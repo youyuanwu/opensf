@@ -5,7 +5,6 @@
 
 #include "Common/NamingUri.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/File.h"
@@ -529,7 +528,7 @@ namespace Common
 
         std::string buffer(static_cast<size_t>(fileSize), '\0');
 
-        DWORD bytesRead;
+        Win32ULong bytesRead;
 
         error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), static_cast<int>(fileSize), bytesRead);
 

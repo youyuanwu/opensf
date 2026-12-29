@@ -138,15 +138,34 @@ namespace Common
             expect(Environment::GetNumberOfProcessors() == std::max(1u, std::thread::hardware_concurrency()));
         };
         "EnvironmentTestSuite/LastRebootTimeTest"_test = [] { Cases().LastRebootTimeTest(); };
+        "EnvironmentTestSuite/EnvironmentBlockRoundTrip"_test = []
+        {
+            EnvironmentMap source{{L"EMPTY", L""}, {L"KEY", L"a=b"}, {L"NAME", L"\u4e2d\U0001f680"}};
+            vector<wchar_t> block;
+            Environment::ToEnvironmentBlock(source, block);
+            EnvironmentMap result;
+            Environment::FromEnvironmentBlock(block.data(), result);
+            expect(result == source) << fatal;
+
+            wchar_t special[] = L"=C:=ignored\0invalid\0KEY=first\0key=second\0";
+            Environment::FromEnvironmentBlock(special, result);
+            expect(result.size() == 1 && result.at(L"KEY") == L"first") << fatal;
+        };
         "EnvironmentTestSuite/NativeExpansion"_test = []
         {
             wstring key = L"OPENSF_TEST_EXPANSION";
             wstring value = L"long value with spaces \u4e2d\U0001f680";
             expect(Environment::SetEnvironmentVariable(key, value)) << fatal;
+            wstring appended = L"prefix/";
+            Environment::GetEnvironmentVariableW(key, appended, NOCLEAR());
+            expect(appended == L"prefix/" + value);
+            expect(Environment::GetEnvironmentVariable(key) == value);
             wstring expanded = L"start/%OPENSF_TEST_EXPANSION%/end";
             expect(Environment::Expand(expanded, expanded).IsSuccess()) << fatal;
             expect(expanded == L"start/" + value + L"/end");
             expect(Environment::SetEnvironmentVariable(key, L"")) << fatal;
+            Environment::GetEnvironmentVariable(key, appended, L"fallback");
+            expect(appended == L"fallback");
 #if defined(PLATFORM_UNIX)
             expect(Environment::Expand(L"a%OPENSF_TEST_EXPANSION%b") == L"ab");
             expect(Environment::Expand(L"a%missing") == L"amissing");

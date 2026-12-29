@@ -34,6 +34,10 @@ SDK_INTERNAL_TYPES_ONLY_TARGETS = {
     "objects_ReliableConcurrentQueue", "objects_ReliableCollectionProviders",
 }
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS | SDK_INTERNAL_TYPES_ONLY_TARGETS
+SDK_HEADER_FREE_CONSUMERS = {
+    "RA.Test", "objects_LoadBalancingCommon", "objects_LoadBalancing",
+    "SfLoadBalancingModules", "LoadBalancing.Test",
+}
 STATE_MANAGER_CORE_TARGETS = {"objects_statemanager_native", "objects_statemanager_metadata"}
 LOGGING_CORE_TARGETS = {"objects_LoggingReplicatorNative", "objects_LoggingReplicatorLog"}
 STORAGE_ADAPTERS = {
@@ -179,6 +183,10 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/Environment.cpp.o", "/Environment.Linux.cpp.o", "/Environment.Test.cpp.o",
+    "/ContainerEnvironment.cpp.o", "/FileConfigStore.cpp.o", "/FileReaderWriterLock.Linux.cpp.o",
+    "/EventLoop.cpp.o", "/MutexHandle.cpp.o", "/NamingUri.Test.cpp.o",
+    "/RouterTestHelper.cpp.o", "/EseStoreTestHelper.cpp.o", "/servicemodel/hosting.cppm.o",
     "/FileWriter.cpp.o", "/CertDirMonitor.Linux.cpp.o", "/TraceManifestGenerator.cpp.o",
     "/File.test.cpp.o", "/FileLock.Test.cpp.o", "/LongPath.Test.cpp.o", "/TextTraceWriter.Test.cpp.o",
     "/FabricClientImpl.CreateContainerAppAsyncOperation.cpp.o", "/FileStreamFullCopyContext.cpp.o",
@@ -328,7 +336,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
-                               or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target == "RA.Test")
+                               or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target in SDK_HEADER_FREE_CONSUMERS)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:

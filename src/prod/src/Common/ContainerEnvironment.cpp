@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ContainerEnvironment.h"
-#include <windows.h>
 #include "Common/Environment.h"
 #include "Common/Global.h"
 #include "Common/OperationFlags.h"

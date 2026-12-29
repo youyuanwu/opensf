@@ -347,7 +347,7 @@ ViolationList Checker::CheckSolution(
 set<Guid> Checker::CheckSolutionForInvalidPartitions(
     TempSolution const& tempSolution,
     DiagnosticsOption option,
-    __out std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
+    std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
     Random& random) const
 {
 
@@ -679,7 +679,7 @@ void Checker::CheckSecondaryToBePlacedUpgradePartition(
     std::vector<ISubspaceUPtr> const& subspaces,
     Random & random) const
 {
-    UNREFERENCED_PARAMETER(random);
+    (void)random;
 
     PlacementReplica const* newReplica = partition.SelectNewReplica(newReplicaId);
     if (!newReplica)
@@ -1912,7 +1912,7 @@ void Checker::GetTargetNodesForPlacedReplica(
         candidateNodes.Clear();
         replica->ForEachBeneficialMetric([&](size_t metricIndex, bool forDefrag) -> bool
         {
-            UNREFERENCED_PARAMETER(forDefrag);
+            (void)forDefrag;
 
             NodeSet const* nodes = pl->GetBeneficialTargetNodesForMetric(metricIndex);
             if (nodes != nullptr)

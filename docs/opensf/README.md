@@ -846,7 +846,11 @@ move its include out of `Common.h` and into its actual callers, as for
 `Common/crc.h` and `Common/Math.h`. Rebuild the affected callers and tests.
 
 Use `Common/EnvironmentMap.h` for the case-insensitive environment map
-without pulling in the environment APIs and text tracing. Use
+without pulling in the environment APIs and text tracing. `Common/Environment.h`
+does not require SDK headers on Linux. Its unsuffixed variable lookup, update
+and expansion methods forward to the existing `W` entry points. Read SF
+environment blocks as NUL-separated UTF-16 strings, not with the host
+library's `wcslen`. Use
 `Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
 without the rest of `Common/Utility.h`.
 
@@ -3075,7 +3079,8 @@ intact. `GetPLBTrace()` returns the existing process-wide PLB trace; use
 the instance's trace for master and CRM-specific events. Only the health
 reporting implementation needs `client/HealthReportingTypes.h`.
 
-Native `LoadBalancing.Test` scans all 19 sources without a PCH. Use
+Native `LoadBalancing.Test` scans all 19 sources without a PCH. The load
+balancing libraries, module providers and tests must remain SDK-header-free. Use
 `TestUtility.h` for description builders and query helpers, `TestFM.h` for
 the mock Failover Manager and `PLBConfigScope.h` for scoped PLB settings.
 Import `opensf.failover.config` when a test adjusts failover settings.

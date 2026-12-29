@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Environment.h"
+#include "Common/TextTraceWriter.h"
 #include "Constants.h"
 #include "MessageTypes.h"
 #include "Common/TimedAsyncOperation.h"
@@ -29,7 +29,7 @@ namespace Naming
     {
         RouteAsyncOperation::RouteAsyncOperation(
             MessageUPtr && request, 
-            __in INamingStoreServiceRouter & messageProcessor,
+            INamingStoreServiceRouter & messageProcessor,
             TimeSpan const timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
@@ -80,7 +80,7 @@ namespace Naming
         {
         }
 
-        void RouterTestHelper::Initialize(__in INamingStoreServiceRouter & messageProcessor, NodeId predNodeId, NodeId succNodeId)
+        void RouterTestHelper::Initialize(INamingStoreServiceRouter & messageProcessor, NodeId predNodeId, NodeId succNodeId)
         {
             NodeId thisNodeId = messageProcessor.Id;
             NodeIdRange range(
