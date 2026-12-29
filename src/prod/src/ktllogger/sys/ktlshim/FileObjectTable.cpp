@@ -23,12 +23,12 @@ FileObjectEntry::~FileObjectEntry()
 {
 }
 
-NTSTATUS FileObjectEntry::Create(
+ktl::StatusCode FileObjectEntry::Create(
     KAllocator& Allocator,
-    ULONG AllocationTag,
+    std::uint32_t AllocationTag,
     FileObjectEntry::SPtr& FOE)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     FOE = nullptr;
     
@@ -79,14 +79,14 @@ FileObjectTable::~FileObjectTable()
 }
 
 
-NTSTATUS
+ktl::StatusCode
 FileObjectTable::Create(
     KAllocator& Allocator,
-    ULONG AllocationTag,
+    std::uint32_t AllocationTag,
     FileObjectTable::SPtr& FOT
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     FileObjectTable::SPtr fot;
 
     FOT = nullptr;
@@ -125,7 +125,7 @@ FileObjectTable::Create(
     return(status);
 }
 
-VOID
+void
 FileObjectTable::ClearObjects(
     )
 {
@@ -151,10 +151,10 @@ FileObjectTable::ClearObjects(
         if (entry != NULL)
         {
             KDbgCheckpointWData(0, "Clear Object", STATUS_SUCCESS,
-                                (ULONGLONG)this,
-                                (ULONGLONG)entry->_ObjectHolder.GetObjectId(),
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);
+                                (std::uint64_t)this,
+                                (std::uint64_t)entry->_ObjectHolder.GetObjectId(),
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
             
             entry->_ObjectHolder.ClearObject();
             entry->Release();
@@ -163,13 +163,13 @@ FileObjectTable::ClearObjects(
 
 }
 
-VOID
+void
 FileObjectTable::AddObject(
     KSharedBase& ObjectPtr,
     KSharedBase* const CloseContext,
     FileObjectEntry& FileObjectEntry,
     RequestMarshaller::OBJECT_TYPE ObjectType,
-    ULONGLONG ObjectId
+    std::uint64_t ObjectId
     )
 {
     KSharedBase::SPtr objectPtr = &ObjectPtr;
@@ -198,10 +198,10 @@ FileObjectTable::AddObject(
             fileObjectEntry->AddRef();
 
             KDbgCheckpointWData(0, "Add Object", STATUS_SUCCESS,
-                                (ULONGLONG)this,
-                                (ULONGLONG)ObjectId,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);
+                                (std::uint64_t)this,
+                                (std::uint64_t)ObjectId,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
             
             if (ObjectType == RequestMarshaller::LogManager)
             {
@@ -220,9 +220,9 @@ FileObjectTable::AddObject(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 FileObjectTable::RemoveObject(
-    ULONGLONG ObjectId
+    std::uint64_t ObjectId
     )
 {
     FileObjectEntry* fileObjectEntry;
@@ -241,10 +241,10 @@ FileObjectTable::RemoveObject(
         _Table.Remove(*fileObjectEntry);
 
         KDbgCheckpointWData(0, "Remove Object", STATUS_SUCCESS,
-                            (ULONGLONG)this,
-                            (ULONGLONG)ObjectId,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)this,
+                            (std::uint64_t)ObjectId,
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
         
         if (fileObjectEntry->_ObjectHolder.GetObjectType() == RequestMarshaller::LogManager)
         {
@@ -265,9 +265,9 @@ FileObjectTable::RemoveObject(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 FileObjectTable::LookupObject(
-    ULONGLONG ObjectId,
+    std::uint64_t ObjectId,
     KtlLogObjectHolder& ObjectHolder
     )
 {
@@ -283,10 +283,10 @@ FileObjectTable::LookupObject(
         {
 
             KDbgCheckpointWData(0, "Object not found", STATUS_NOT_FOUND,
-                                (ULONGLONG)this,
-                                (ULONGLONG)ObjectId,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);
+                                (std::uint64_t)this,
+                                (std::uint64_t)ObjectId,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
 
             return(STATUS_NOT_FOUND);
         }
@@ -302,9 +302,9 @@ FileObjectTable::LookupObject(
     return(STATUS_SUCCESS);
 }
 
-PVOID
+void*
 FileObjectTable::LookupObjectPointer(
-    ULONGLONG ObjectId
+    std::uint64_t ObjectId
     )
 {
     FileObjectEntry* fileObjectEntry = NULL;
@@ -319,10 +319,10 @@ FileObjectTable::LookupObjectPointer(
         {
 
             KDbgCheckpointWData(0, "Object not found", STATUS_NOT_FOUND,
-                                (ULONGLONG)this,
-                                (ULONGLONG)ObjectId,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);
+                                (std::uint64_t)this,
+                                (std::uint64_t)ObjectId,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
 
             return(NULL);
         }
@@ -331,12 +331,12 @@ FileObjectTable::LookupObjectPointer(
     return(fileObjectEntry->_ObjectHolder.GetObjectPointer());
 }
 
-NTSTATUS
+ktl::StatusCode
 FileObjectTable::AddRequest(
     RequestMarshallerKernel* Request
 )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     K_LOCK_BLOCK(_RequestLock)
     {
@@ -346,7 +346,7 @@ FileObjectTable::AddRequest(
     return(status);
 }
 
-VOID
+void
 FileObjectTable::RemoveRequest(
     RequestMarshallerKernel* Request
 )
@@ -357,7 +357,7 @@ FileObjectTable::RemoveRequest(
     }
 }
 
-VOID
+void
 FileObjectTable::CancelAllRequests(
 )
 {
@@ -390,9 +390,9 @@ FileObjectTable::CancelAllRequests(
     KDbgPrintfInformational("EndCancelAllRequests %p\n", this);
 }
 
-VOID
+void
 FileObjectTable::FindRequest(
-    ULONGLONG RequestId,
+    std::uint64_t RequestId,
     RequestMarshallerKernel::SPtr& Request
     )
 {
@@ -402,12 +402,12 @@ FileObjectTable::FindRequest(
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 FileObjectTable::AddIoBufferElement(
     KIoBufferElementKernel& Element
 )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     K_LOCK_BLOCK(_IoBufferElementLock)
     {
@@ -419,7 +419,7 @@ FileObjectTable::AddIoBufferElement(
     return(status);
 }
 
-VOID
+void
 FileObjectTable::RemoveIoBufferElement(
     KIoBufferElementKernel& Element
 )
@@ -433,7 +433,7 @@ FileObjectTable::RemoveIoBufferElement(
     
 }
 
-VOID
+void
 FileObjectTable::WaitForAllIoBufferElements(
 )
 {
@@ -453,16 +453,16 @@ FileObjectTable::WaitForAllIoBufferElements(
 
 std::mutex      FileObjectTable::gs_CreateStopOverlayManagerLock;
    
-NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
+ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManager(
     KAllocator& Allocator,
-    ULONG AllocationTag
+    std::uint32_t AllocationTag
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayManager::SPtr overlayManager;
     
     KDbgCheckpointWData(0, "CreateAndRegisterOverlayManager", STATUS_SUCCESS,
-                        (ULONGLONG)0, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0, 0);
+                        (std::uint64_t)0, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0, 0);
     
     status = CreateAndRegisterOverlayManagerInternal(Allocator, AllocationTag, overlayManager);
     if (status == STATUS_OBJECT_NAME_COLLISION)
@@ -475,7 +475,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
     
     if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0);
         return(status);
     }
 
@@ -488,7 +488,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
                                               NULL);      // GlobalContextOverride
     if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         return(status);
     }
 
@@ -496,23 +496,23 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
     status = serviceSync.WaitForCompletion();
     if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         return(status);
     }
 
     KDbgCheckpointWData(0, "CreateAndRegisterOverlayManager created", STATUS_SUCCESS,
-                        (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0, 0);
+                        (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0, 0);
     
     return(STATUS_SUCCESS);
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
+ktl::Awaitable<ktl::StatusCode> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
     KAllocator& Allocator,
-    ULONG AllocationTag
+    std::uint32_t AllocationTag
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayManager::SPtr overlayManager;
 
     status = CreateAndRegisterOverlayManagerInternal(Allocator, AllocationTag, overlayManager);
@@ -552,7 +552,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
 
     if (!ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         co_return status;
     }
 
@@ -564,13 +564,13 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
 
 #define OVERLAY_MANAGER L"OVERLAY_MANAGER"
 
-NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
+ktl::StatusCode FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     KAllocator& Allocator,
-    ULONG AllocationTag,
+    std::uint32_t AllocationTag,
     OverlayManager::SPtr &OM
 )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     //
     // Create and register the overlay manager
     //
@@ -622,7 +622,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
 
     if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0);
         return(status);
     }
 
@@ -647,7 +647,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
         // Only the first should return STATUS_SUCCESS as that will start
         // the OverlayManager service
         //
-        LONG count = overlayManager->IncrementUsageCount();
+        std::int32_t count = overlayManager->IncrementUsageCount();
         status = (count == 1) ? STATUS_SUCCESS : STATUS_OBJECT_NAME_COLLISION;
     }
 #else
@@ -661,7 +661,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     if (! ktl::status::succeeded(status))
     {
         overlayManager = nullptr;
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         return(status);
     }
 #endif
@@ -671,7 +671,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     return(status);
 }
 
-NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
+ktl::StatusCode FileObjectTable::StopAndUnregisterOverlayManager(
     KAllocator& Allocator,
     OverlayManager* OM
 )
@@ -679,9 +679,9 @@ NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
     //
     // Create and register the overlay manager
     //
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 #if defined(UPASSTHROUGH)
-    LONG count = 0;
+    std::int32_t count = 0;
 #endif
     OverlayManager::SPtr overlayManager;
 
@@ -728,24 +728,24 @@ NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
                                                   serviceSync.CloseCompletionCallback());
         if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+            KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         }
 
         status = serviceSync.WaitForCompletion();
         if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+            KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         }
     } else {
         status = STATUS_NOT_FOUND;
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0);
     }
     
     return(status);
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
+ktl::Awaitable<ktl::StatusCode> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
     KAllocator& Allocator,
     OverlayManager* OM
 )
@@ -753,7 +753,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
     //
     // Create and register the overlay manager
     //
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     OverlayManager::SPtr overlayManager;
 
     if (OM == NULL)
@@ -766,7 +766,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
     if (overlayManager)
     {
 #if defined(UPASSTHROUGH)
-        LONG count = 0;
+        std::int32_t count = 0;
         
         K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock)
         {
@@ -815,25 +815,25 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
 
         if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
+            KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)overlayManager.RawPtr(), (std::uint64_t)0);
         }
             
     } else {
         status = STATUS_NOT_FOUND;
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)&Allocator.GetKtlSystem(), (std::uint64_t)0);
     }
     
     co_return status;
 }
 #endif
 
-VOID FileObjectTable::LookupOverlayManager(
+void FileObjectTable::LookupOverlayManager(
     KAllocator& Allocator,
     OverlayManager::SPtr& GlobalOverlayManager
     )
 {
     KSharedBase::SPtr overlayManager;   
-    WCHAR overlayManagerText[sizeof(OVERLAY_MANAGER) / sizeof(WCHAR)];
+    opensf::utf16::code_unit overlayManagerText[sizeof(OVERLAY_MANAGER) / sizeof(opensf::utf16::code_unit)];
 
     KMemCpySafe(overlayManagerText, sizeof(overlayManagerText), OVERLAY_MANAGER, sizeof(OVERLAY_MANAGER));
     

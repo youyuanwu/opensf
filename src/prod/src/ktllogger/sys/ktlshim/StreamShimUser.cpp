@@ -19,7 +19,7 @@ KtlLogStreamUser::KtlLogStreamUser(
     OpenCloseDriver::SPtr DeviceHandle
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     SetObjectId(0);
     
@@ -63,7 +63,7 @@ KtlLogStreamUser::KtlLogStreamUser(
 }
 
 #if UINTPTR_MAX == UINT64_MAX
-VOID
+void
 KtlLogStreamUser::DeleteObjectCompletion(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -71,7 +71,7 @@ KtlLogStreamUser::DeleteObjectCompletion(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     status = Async.Status();
 
@@ -84,8 +84,8 @@ KtlLogStreamUser::DeleteObjectCompletion(
    
 KtlLogStreamUser::~KtlLogStreamUser()
 {
-    NTSTATUS status;
-    ULONGLONG objectId;
+    ktl::StatusCode status;
+    std::uint64_t objectId;
 
     if (! _IsClosed)
     {
@@ -124,9 +124,9 @@ KtlLogStreamUser::~KtlLogStreamUser()
 }
 
 #ifdef UDRIVER
-PVOID KtlLogStreamUser::GetKernelPointer()
+void* KtlLogStreamUser::GetKernelPointer()
 {
-    PVOID p;
+    void* p;
     
     p = _DeviceHandle->GetKernelPointerFromObjectId(_ObjectId);
     
@@ -137,7 +137,7 @@ PVOID KtlLogStreamUser::GetKernelPointer()
 //
 // Stream specific routines
 //
-VOID
+void
 KtlLogStreamUser::QueryLogStreamId(KtlLogStreamId& LogStreamId
     )
 {
@@ -148,13 +148,13 @@ KtlLogStreamUser::QueryLogStreamId(KtlLogStreamId& LogStreamId
 }
 
 
-ULONG KtlLogStreamUser::QueryReservedMetadataSize(
+std::uint32_t KtlLogStreamUser::QueryReservedMetadataSize(
     )
 {
     return(sizeof(KtlLogVerify::KtlMetadataHeader) + _CoreLoggerMetadataOverhead);
 }
 
-BOOLEAN KtlLogStreamUser::IsFunctional(
+bool KtlLogStreamUser::IsFunctional(
     )
 {
     return(true);
@@ -163,7 +163,7 @@ BOOLEAN KtlLogStreamUser::IsFunctional(
 //
 // Query Record Range async
 //
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordRangeContextUser::RecordRangeQueried(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -172,7 +172,7 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::RecordRangeQueried(
     static_cast<void>(ParentAsync);
     KtlLogAsn lowestAsn, highestAsn, logTruncationAsn;
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (ktl::status::succeeded(status))
     {
@@ -230,11 +230,11 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::RecordRangeQueried(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordRangeContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Fail if object already closed
@@ -252,7 +252,7 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::OnStart(
     //
     // <-                                     LowestAsn, HighestAsn, TruncationAsn        
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::QueryRecordRange);
     if (! ktl::status::succeeded(status))
@@ -273,7 +273,7 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::OnStart(
                                     completion);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordRangeContextUser::StartQueryRecordRange(
     KtlLogAsn* const LowestAsn,
     KtlLogAsn* const HighestAsn,
@@ -289,7 +289,7 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::StartQueryRecordRange(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordRangeContextUser::OnReuse(
     )
 {
@@ -306,12 +306,12 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::~AsyncQueryRecordRangeContex
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncQueryRecordRangeContext(
     AsyncQueryRecordRangeContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncQueryRecordRangeContextUser::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordRangeContextUser();
@@ -355,7 +355,7 @@ KtlLogStreamUser::CreateAsyncQueryRecordRangeContext(
 //
 // Query Record async
 //
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -363,15 +363,15 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
-    ULONGLONG version = 0;
+    ktl::StatusCode status = Async.Status();
+    std::uint64_t version = 0;
 #ifdef USE_RVDLOGGER_OBJECTS
     RvdLogStream::RecordDisposition disposition;
 #else
     KtlLogStream::RecordDisposition disposition;
 #endif
-    ULONG ioBufferSize = 0;
-    ULONGLONG debugInfo = 0;
+    std::uint32_t ioBufferSize = 0;
+    std::uint64_t debugInfo = 0;
         
     if (ktl::status::succeeded(status))
     {
@@ -383,7 +383,7 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
             return;             
         }
 
-        status = _Marshaller->ReadData<ULONGLONG>(version);
+        status = _Marshaller->ReadData<std::uint64_t>(version);
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -409,7 +409,7 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
             *_Disposition =  disposition;
         }
         
-        status = _Marshaller->ReadData<ULONG>(ioBufferSize);
+        status = _Marshaller->ReadData<std::uint32_t>(ioBufferSize);
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -422,7 +422,7 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
             *_IoBufferSize = ioBufferSize;
         }
         
-        status = _Marshaller->ReadData<ULONGLONG>(debugInfo);
+        status = _Marshaller->ReadData<std::uint64_t>(debugInfo);
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -442,11 +442,11 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Fail if object already closed
@@ -466,7 +466,7 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::OnStart(
     
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::QueryRecord);
     if (! ktl::status::succeeded(status))
@@ -496,17 +496,17 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::OnStart(
     
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordContextUser::StartQueryRecord(
     KtlLogAsn RecordAsn,
-    ULONGLONG* const Version,
+    std::uint64_t* const Version,
 #ifdef USE_RVDLOGGER_OBJECTS
     RvdLogStream::RecordDisposition* const Disposition,
 #else
     KtlLogStream::RecordDisposition* const Disposition,
 #endif
-    ULONG* const IoBufferSize,
-    ULONGLONG* const DebugInfo,
+    std::uint32_t* const IoBufferSize,
+    std::uint64_t* const DebugInfo,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
     )
@@ -520,7 +520,7 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::StartQueryRecord(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordContextUser::OnReuse(
     )
 {
@@ -537,11 +537,11 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::~AsyncQueryRecordContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncQueryRecordContext(AsyncQueryRecordContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncQueryRecordContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordContextUser();
@@ -584,7 +584,7 @@ KtlLogStreamUser::CreateAsyncQueryRecordContext(AsyncQueryRecordContext::SPtr& C
 //
 // Query Records async
 //
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordsContextUser::QueryRecordsCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -592,7 +592,7 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::QueryRecordsCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (ktl::status::succeeded(status))
     {
@@ -618,11 +618,11 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::QueryRecordsCompleted(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordsContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Fail if object already closed
@@ -642,7 +642,7 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::OnStart(
     
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::QueryRecords);
     if (! ktl::status::succeeded(status))
@@ -685,7 +685,7 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::OnStart(
     
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordsContextUser::StartQueryRecords(
     KtlLogAsn LowestAsn,
     KtlLogAsn HighestAsn,
@@ -705,7 +705,7 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::StartQueryRecords(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncQueryRecordsContextUser::OnReuse(
     )
 {
@@ -722,12 +722,12 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::~AsyncQueryRecordsContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncQueryRecordsContext(
     AsyncQueryRecordsContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncQueryRecordsContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncQueryRecordsContextUser();
@@ -767,7 +767,7 @@ KtlLogStreamUser::CreateAsyncQueryRecordsContext(
     return(STATUS_SUCCESS); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteContextUser::WriteCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -775,7 +775,7 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     KFinally([&status, this]
     {
@@ -788,7 +788,7 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteCompleted(
             _LogStream->GetActivityId(),
             "UserWriteCompletion",
             status,
-            (ULONGLONG)this,
+            (std::uint64_t)this,
             _RecordAsn.Get(),
             _Version,
             0);
@@ -826,14 +826,14 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteCompleted(
     {
         KAssert(_LogSpaceRemaining != nullptr);
 
-        status = _Marshaller->ReadData<ULONGLONG>(*_LogSize);
+        status = _Marshaller->ReadData<std::uint64_t>(*_LogSize);
         if (!ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             return;
         }
 
-        status = _Marshaller->ReadData<ULONGLONG>(*_LogSpaceRemaining);
+        status = _Marshaller->ReadData<std::uint64_t>(*_LogSpaceRemaining);
         if (!ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -842,14 +842,14 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteCompleted(
     }
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteContextUser::OnStart(
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     KDbgCheckpointWDataInformational(_LogStream->GetActivityId(),
-                        "UserWriteStart", status, (ULONGLONG)this, _RecordAsn.Get(), _Version, 0);
+                        "UserWriteStart", status, (std::uint64_t)this, _RecordAsn.Get(), _Version, 0);
     
     //
     // Fail if object already closed
@@ -880,7 +880,7 @@ KtlLogStreamUser::AsyncWriteContextUser::OnStart(
     // <-
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::WriteAndReturnLogUsage);
     if (! ktl::status::succeeded(status))
@@ -914,7 +914,7 @@ KtlLogStreamUser::AsyncWriteContextUser::OnStart(
         return;
     }
     
-    status = _Marshaller->WriteData<ULONGLONG>(_ReservationSpace);
+    status = _Marshaller->WriteData<std::uint64_t>(_ReservationSpace);
     if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -951,14 +951,14 @@ KtlLogStreamUser::AsyncWriteContextUser::OnStart(
                                     completion);                                                    
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
     KtlLogAsn RecordAsn,
-    ULONGLONG Version,
-    ULONG MetaDataLength,
+    std::uint64_t Version,
+    std::uint32_t MetaDataLength,
     const KIoBuffer::SPtr& MetaDataBuffer,
     const KIoBuffer::SPtr& IoBuffer,
-    ULONGLONG ReservationSpace,
+    std::uint64_t ReservationSpace,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
     )
@@ -977,16 +977,16 @@ KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
     KtlLogAsn RecordAsn,
-    ULONGLONG Version,
-    ULONG MetaDataLength,
+    std::uint64_t Version,
+    std::uint32_t MetaDataLength,
     const KIoBuffer::SPtr& MetaDataBuffer,
     const KIoBuffer::SPtr& IoBuffer,
-    ULONGLONG ReservationSpace,
-    ULONGLONG& LogSize,
-    ULONGLONG& LogSpaceRemaining,
+    std::uint64_t ReservationSpace,
+    std::uint64_t& LogSize,
+    std::uint64_t& LogSpaceRemaining,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
 )
@@ -1006,14 +1006,14 @@ KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
     KtlLogAsn RecordAsn,
-    ULONGLONG Version,
-    ULONG MetaDataLength,
+    std::uint64_t Version,
+    std::uint32_t MetaDataLength,
     const KIoBuffer::SPtr& MetaDataBuffer,
     const KIoBuffer::SPtr& IoBuffer,
-    ULONGLONG ReservationSpace,
+    std::uint64_t ReservationSpace,
     KAsyncContextBase* const ParentAsyncContext
     )
 {
@@ -1028,23 +1028,23 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
     _LogSize = nullptr;
     _LogSpaceRemaining = nullptr;
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
 
     status = co_await awaiter;
     co_return status;
 }
 
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
     KtlLogAsn RecordAsn,
-    ULONGLONG Version,
-    ULONG MetaDataLength,
+    std::uint64_t Version,
+    std::uint32_t MetaDataLength,
     const KIoBuffer::SPtr& MetaDataBuffer,
     const KIoBuffer::SPtr& IoBuffer,
-    ULONGLONG ReservationSpace,
-    ULONGLONG& LogSize,
-    ULONGLONG& LogSpaceRemaining,
+    std::uint64_t ReservationSpace,
+    std::uint64_t& LogSize,
+    std::uint64_t& LogSpaceRemaining,
     KAsyncContextBase* const ParentAsyncContext
 )
 {
@@ -1059,7 +1059,7 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
     _LogSize = &LogSize;
     _LogSpaceRemaining = &LogSpaceRemaining;
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
 
     status = co_await awaiter;
@@ -1067,7 +1067,7 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
 }
 #endif
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteContextUser::OnReuse(
     )
 {
@@ -1084,11 +1084,11 @@ KtlLogStreamUser::AsyncWriteContextUser::~AsyncWriteContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncWriteContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncWriteContextUser();
@@ -1132,7 +1132,7 @@ KtlLogStreamUser::CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context
 //
 // Allocate Reservation Context
 //
-VOID
+void
 KtlLogStreamUser::AsyncReservationContextUser::ReservationSizeChanged(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -1140,7 +1140,7 @@ KtlLogStreamUser::AsyncReservationContextUser::ReservationSizeChanged(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (ktl::status::succeeded(status))
     {
@@ -1152,11 +1152,11 @@ KtlLogStreamUser::AsyncReservationContextUser::ReservationSizeChanged(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReservationContextUser::OnStart(
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     //
     // Fail if object already closed
@@ -1189,7 +1189,7 @@ KtlLogStreamUser::AsyncReservationContextUser::OnStart(
     // <-
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::Reservation);
     if (! ktl::status::succeeded(status))
@@ -1199,7 +1199,7 @@ KtlLogStreamUser::AsyncReservationContextUser::OnStart(
         return;
     }
 
-    status = _Marshaller->WriteData<LONGLONG>(_ReservationDelta);
+    status = _Marshaller->WriteData<std::int64_t>(_ReservationDelta);
     if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -1218,9 +1218,9 @@ KtlLogStreamUser::AsyncReservationContextUser::OnStart(
                                     completion);                                                    
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReservationContextUser::StartExtendReservation(
-    ULONGLONG ReservationSize,
+    std::uint64_t ReservationSize,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
     )
@@ -1230,9 +1230,9 @@ KtlLogStreamUser::AsyncReservationContextUser::StartExtendReservation(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReservationContextUser::StartContractReservation(
-    ULONGLONG ReservationSize,
+    std::uint64_t ReservationSize,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
     )
@@ -1246,7 +1246,7 @@ KtlLogStreamUser::AsyncReservationContextUser::StartContractReservation(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReservationContextUser::OnReuse(
     )
 {
@@ -1263,18 +1263,18 @@ KtlLogStreamUser::AsyncReservationContextUser::~AsyncReservationContextUser()
 {
 }
 
-ULONGLONG
+std::uint64_t
 KtlLogStreamUser::QueryReservationSpace(
     )
 {
     return(_ReservationSpaceHeld);
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncReservationContext(AsyncReservationContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncReservationContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncReservationContextUser();
@@ -1317,9 +1317,9 @@ KtlLogStreamUser::CreateAsyncReservationContext(AsyncReservationContext::SPtr& C
 //
 // Read Record
 //
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::DoComplete(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     _PreAllocMetadataBuffer = nullptr;
@@ -1328,7 +1328,7 @@ KtlLogStreamUser::AsyncReadContextUser::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::ReadCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -1336,9 +1336,9 @@ KtlLogStreamUser::AsyncReadContextUser::ReadCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
-    BOOLEAN tryAgain = false;
-    ULONG size;
+    ktl::StatusCode status = Async.Status();
+    bool tryAgain = false;
+    std::uint32_t size;
     
     if (ktl::status::succeeded(status))
     {
@@ -1365,7 +1365,7 @@ KtlLogStreamUser::AsyncReadContextUser::ReadCompleted(
             *_ActualReadAsnPtr = actualAsn;
         }
         
-        status = _Marshaller->ReadData<ULONGLONG>(*_Version);
+        status = _Marshaller->ReadData<std::uint64_t>(*_Version);
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -1373,7 +1373,7 @@ KtlLogStreamUser::AsyncReadContextUser::ReadCompleted(
             return;             
         }
         
-        status = _Marshaller->ReadData<ULONG>(*_MetaDataLength);
+        status = _Marshaller->ReadData<std::uint32_t>(*_MetaDataLength);
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -1440,12 +1440,12 @@ KtlLogStreamUser::AsyncReadContextUser::ReadCompleted(
     }
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::OnStart(
     )
 {
-    NTSTATUS status;
-    PVOID p;
+    ktl::StatusCode status;
+    void* p;
     
     //
     // Fail if object already closed
@@ -1467,7 +1467,7 @@ KtlLogStreamUser::AsyncReadContextUser::OnStart(
     
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::Read);
     if (! ktl::status::succeeded(status))
@@ -1550,11 +1550,11 @@ KtlLogStreamUser::AsyncReadContextUser::OnStart(
                                     completion);                                                    
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::StartRead(
     KtlLogAsn RecordAsn,
-    ULONGLONG* const Version,
-    ULONG& MetaDataLength,
+    std::uint64_t* const Version,
+    std::uint32_t& MetaDataLength,
     KIoBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer,
     KAsyncContextBase* const ParentAsyncContext,
@@ -1572,12 +1572,12 @@ KtlLogStreamUser::AsyncReadContextUser::StartRead(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::StartReadPrevious(
     KtlLogAsn PreviousRecordAsn,
     KtlLogAsn* RecordAsn,
-    ULONGLONG* const Version,
-    ULONG& MetaDataLength,
+    std::uint64_t* const Version,
+    std::uint32_t& MetaDataLength,
     KIoBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer,
     KAsyncContextBase* const ParentAsyncContext,
@@ -1596,12 +1596,12 @@ KtlLogStreamUser::AsyncReadContextUser::StartReadPrevious(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::StartReadNext(
     KtlLogAsn NextRecordAsn,
     KtlLogAsn* RecordAsn,
-    ULONGLONG* const Version,
-    ULONG& MetaDataLength,
+    std::uint64_t* const Version,
+    std::uint32_t& MetaDataLength,
     KIoBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer,
     KAsyncContextBase* const ParentAsyncContext,
@@ -1620,12 +1620,12 @@ KtlLogStreamUser::AsyncReadContextUser::StartReadNext(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::StartReadContaining(
     KtlLogAsn ContainingRecordAsn,
     KtlLogAsn* RecordAsn,
-    ULONGLONG* const Version,
-    ULONG& MetaDataLength,
+    std::uint64_t* const Version,
+    std::uint32_t& MetaDataLength,
     KIoBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer,
     KAsyncContextBase* const ParentAsyncContext,
@@ -1645,12 +1645,12 @@ KtlLogStreamUser::AsyncReadContextUser::StartReadContaining(
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncReadContextUser::ReadContainingAsync(
     KtlLogAsn ContainingRecordAsn,
     KtlLogAsn* RecordAsn,
-    ULONGLONG* const Version,
-    ULONG& MetaDataLength,
+    std::uint64_t* const Version,
+    std::uint32_t& MetaDataLength,
     KIoBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer,
     KAsyncContextBase* const ParentAsyncContext
@@ -1664,7 +1664,7 @@ KtlLogStreamUser::AsyncReadContextUser::ReadContainingAsync(
     _MetaDataBuffer = &MetaDataBuffer;
     _IoBuffer = &IoBuffer;
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
 
     status = co_await awaiter;
@@ -1672,7 +1672,7 @@ KtlLogStreamUser::AsyncReadContextUser::ReadContainingAsync(
 }
 #endif
 
-VOID
+void
 KtlLogStreamUser::AsyncReadContextUser::OnReuse(
     )
 {
@@ -1690,11 +1690,11 @@ KtlLogStreamUser::AsyncReadContextUser::~AsyncReadContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncReadContext(AsyncReadContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncReadContextUser::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncReadContextUser();
@@ -1737,15 +1737,15 @@ KtlLogStreamUser::CreateAsyncReadContext(AsyncReadContext::SPtr& Context
 //
 // Multi Record Read Record
 //
-VOID
+void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::DoComplete(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     Complete(Status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -1753,7 +1753,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     
     if (ktl::status::succeeded(status))
     {        
@@ -1768,7 +1768,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadCompleted(
         if (status == STATUS_NOT_FOUND)
         {
             KDbgCheckpointWDataInformational(_LogStream->GetActivityId(),
-                                "AsyncMultiRecordReadContextUser", status, (ULONGLONG)this, _RecordAsn.Get(), 0, 0);
+                                "AsyncMultiRecordReadContextUser", status, (std::uint64_t)this, _RecordAsn.Get(), 0, 0);
         } else {        
             KTraceFailedAsyncRequest(status, this, _RecordAsn.Get(), 0);
         }
@@ -1779,11 +1779,11 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadCompleted(
     DoComplete(STATUS_SUCCESS);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     //
     // Ensure that passed KIoBuffers have only a single KIoBufferElement
@@ -1815,7 +1815,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::OnStart(
     
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::MultiRecordRead);
     if (! ktl::status::succeeded(status))
@@ -1862,7 +1862,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::OnStart(
                                     completion);                                                    
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::StartRead(
     KtlLogAsn RecordAsn,
     KIoBuffer& MetaDataBuffer,
@@ -1879,7 +1879,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::StartRead(
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadAsync(
     KtlLogAsn RecordAsn,
     KIoBuffer& MetaDataBuffer,
@@ -1887,7 +1887,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadAsync(
     KAsyncContextBase* const ParentAsyncContext
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
 
     _RecordAsn = RecordAsn;
@@ -1899,7 +1899,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadAsync(
 }
 #endif
 
-VOID
+void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::OnReuse(
     )
 {
@@ -1916,11 +1916,11 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::~AsyncMultiRecordReadContextU
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncMultiRecordReadContext(AsyncMultiRecordReadContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncMultiRecordReadContextUser::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncMultiRecordReadContextUser();
@@ -1963,7 +1963,7 @@ KtlLogStreamUser::CreateAsyncMultiRecordReadContext(AsyncMultiRecordReadContext:
 //
 // Truncate
 //
-VOID
+void
 KtlLogStreamUser::AsyncTruncateContextUser::TruncationCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -1971,7 +1971,7 @@ KtlLogStreamUser::AsyncTruncateContextUser::TruncationCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (! ktl::status::succeeded(status))
     {
@@ -1981,11 +1981,11 @@ KtlLogStreamUser::AsyncTruncateContextUser::TruncationCompleted(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncTruncateContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     //
     // Fail if object already closed
@@ -2004,7 +2004,7 @@ KtlLogStreamUser::AsyncTruncateContextUser::OnStart(
     // <-                                      
         
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::Truncate);
     if (! ktl::status::succeeded(status))
@@ -2042,7 +2042,7 @@ KtlLogStreamUser::AsyncTruncateContextUser::OnStart(
     
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncTruncateContextUser::StartTruncate(
     KtlLogAsn TruncationPoint,
     KtlLogAsn PreferredTruncationPoint,
@@ -2056,7 +2056,7 @@ KtlLogStreamUser::AsyncTruncateContextUser::StartTruncate(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncTruncateContextUser::OnReuse(
     )
 {
@@ -2073,7 +2073,7 @@ KtlLogStreamUser::AsyncTruncateContextUser::~AsyncTruncateContextUser()
 {
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncTruncateContextUser::Truncate(
     KtlLogAsn TruncationPoint,
     KtlLogAsn PreferredTruncationPoint
@@ -2082,12 +2082,12 @@ KtlLogStreamUser::AsyncTruncateContextUser::Truncate(
     StartTruncate(TruncationPoint, PreferredTruncationPoint, nullptr, nullptr); 
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncTruncateContext(
     AsyncTruncateContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncTruncateContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncTruncateContextUser();
@@ -2130,7 +2130,7 @@ KtlLogStreamUser::CreateAsyncTruncateContext(
 //
 // Wait For Notification
 //
-VOID
+void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::WaitCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -2138,7 +2138,7 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::WaitCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (! ktl::status::succeeded(status))
     {
@@ -2148,11 +2148,11 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::WaitCompleted(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     //
     // Fail if object already closed
@@ -2171,7 +2171,7 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::OnStart(
     // <-                                      
         
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::StreamNotification);
     if (! ktl::status::succeeded(status))
@@ -2189,7 +2189,7 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::OnStart(
         return;
     }
     
-    status = _Marshaller->WriteData<ULONGLONG>(_ThresholdValue);
+    status = _Marshaller->WriteData<std::uint64_t>(_ThresholdValue);
     if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -2209,10 +2209,10 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::OnStart(
     
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::StartWaitForNotification(
     ThresholdTypeEnum ThresholdType,
-    ULONGLONG ThresholdValue,
+    std::uint64_t ThresholdValue,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
     )
@@ -2223,7 +2223,7 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::StartWaitForNotification(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::OnReuse(
     )
 {
@@ -2231,7 +2231,7 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::OnReuse(
     _Marshaller->Reset();
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::OnCancel(
     )
 {
@@ -2246,12 +2246,12 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::~AsyncStreamNotificationCo
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncStreamNotificationContext(
     AsyncStreamNotificationContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncStreamNotificationContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncStreamNotificationContextUser();
@@ -2294,7 +2294,7 @@ KtlLogStreamUser::CreateAsyncStreamNotificationContext(
 //
 // Write Metadata
 //
-VOID
+void
 KtlLogStreamUser::AsyncWriteMetadataContextUser::WriteMetadataCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -2302,7 +2302,7 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::WriteMetadataCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     status = Async.Status();
 
@@ -2321,11 +2321,11 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::WriteMetadataCompleted(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteMetadataContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     //
     // Fail if object already closed
@@ -2345,7 +2345,7 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::OnStart(
     // <-                                      
         
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::WriteMetadata);
     if (! ktl::status::succeeded(status))
@@ -2376,7 +2376,7 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::OnStart(
     
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteMetadataContextUser::StartWriteMetadata(
     const KIoBuffer::SPtr& MetadataBuffer,
     KAsyncContextBase* const ParentAsyncContext,
@@ -2389,7 +2389,7 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::StartWriteMetadata(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncWriteMetadataContextUser::OnReuse(
     )
 {
@@ -2406,12 +2406,12 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::~AsyncWriteMetadataContextUser(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncWriteMetadataContext(
     AsyncWriteMetadataContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncWriteMetadataContextUser::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncWriteMetadataContextUser();
@@ -2454,9 +2454,9 @@ KtlLogStreamUser::CreateAsyncWriteMetadataContext(
 //
 // Read Metadata
 //
-VOID
+void
 KtlLogStreamUser::AsyncReadMetadataContextUser::DoComplete(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     _PreAllocMetadataBuffer = nullptr;
@@ -2464,7 +2464,7 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadMetadataContextUser::ReadMetadataCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -2472,9 +2472,9 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::ReadMetadataCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status;
-    ULONG size;
-    BOOLEAN tryAgain = false;
+    ktl::StatusCode status;
+    std::uint32_t size;
+    bool tryAgain = false;
 
     status = Async.Status();
 
@@ -2524,12 +2524,12 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::ReadMetadataCompleted(
     }   
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadMetadataContextUser::OnStart(
     )
 {
-    NTSTATUS status;
-    PVOID p;
+    ktl::StatusCode status;
+    void* p;
     
     //
     // Fail if object already closed
@@ -2549,7 +2549,7 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::OnStart(
     
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::ReadMetadata);
     if (! ktl::status::succeeded(status))
@@ -2595,7 +2595,7 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::OnStart(
                                     completion);                                                    
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadMetadataContextUser::StartReadMetadata(
     KIoBuffer::SPtr& MetadataBuffer,
     KAsyncContextBase* const ParentAsyncContext,
@@ -2608,7 +2608,7 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::StartReadMetadata(
     Start(ParentAsyncContext, CallbackPtr); 
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncReadMetadataContextUser::OnReuse(
     )
 {
@@ -2625,12 +2625,12 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::~AsyncReadMetadataContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncReadMetadataContext(
     AsyncReadMetadataContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncReadMetadataContextUser::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncReadMetadataContextUser();
@@ -2674,9 +2674,9 @@ KtlLogStreamUser::CreateAsyncReadMetadataContext(
 //
 // Ioctl
 //
-VOID
+void
 KtlLogStreamUser::AsyncIoctlContextUser::DoComplete(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     _InBuffer = nullptr;
@@ -2684,7 +2684,7 @@ KtlLogStreamUser::AsyncIoctlContextUser::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncIoctlContextUser::IoctlCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -2692,7 +2692,7 @@ KtlLogStreamUser::AsyncIoctlContextUser::IoctlCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Async.Status();
 
@@ -2706,7 +2706,7 @@ KtlLogStreamUser::AsyncIoctlContextUser::IoctlCompleted(
             return;             
         }
 
-        status = _Marshaller->ReadData<ULONG>(*_Result);
+        status = _Marshaller->ReadData<std::uint32_t>(*_Result);
         if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -2728,11 +2728,11 @@ KtlLogStreamUser::AsyncIoctlContextUser::IoctlCompleted(
     DoComplete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncIoctlContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     //
     // Fail if object already closed
@@ -2767,10 +2767,10 @@ KtlLogStreamUser::AsyncIoctlContextUser::OnStart(
     
     
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::Ioctl);
-    status = _Marshaller->WriteData<ULONG>(_ControlCode);
+    status = _Marshaller->WriteData<std::uint32_t>(_ControlCode);
     if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -2800,11 +2800,11 @@ KtlLogStreamUser::AsyncIoctlContextUser::OnStart(
                                     completion);                                                    
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncIoctlContextUser::StartIoctl(
-    ULONG ControlCode,
+    std::uint32_t ControlCode,
     KBuffer* const InBuffer,
-    ULONG& Result,
+    std::uint32_t& Result,
     KBuffer::SPtr& OutBuffer,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr
@@ -2819,11 +2819,11 @@ KtlLogStreamUser::AsyncIoctlContextUser::StartIoctl(
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncIoctlContextUser::IoctlAsync(
-    ULONG ControlCode,
+    std::uint32_t ControlCode,
     KBuffer* const InBuffer,
-    ULONG& Result,
+    std::uint32_t& Result,
     KBuffer::SPtr& OutBuffer,
     KAsyncContextBase* const ParentAsyncContext
     )
@@ -2833,7 +2833,7 @@ KtlLogStreamUser::AsyncIoctlContextUser::IoctlAsync(
     _Result = &Result;
     _OutBuffer = &OutBuffer;
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
 
     status = co_await awaiter;
@@ -2841,7 +2841,7 @@ KtlLogStreamUser::AsyncIoctlContextUser::IoctlAsync(
 }
 #endif
 
-VOID
+void
 KtlLogStreamUser::AsyncIoctlContextUser::OnReuse(
     )
 {
@@ -2858,12 +2858,12 @@ KtlLogStreamUser::AsyncIoctlContextUser::~AsyncIoctlContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncIoctlContext(
     AsyncIoctlContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncIoctlContextUser::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncIoctlContextUser();
@@ -2907,13 +2907,13 @@ KtlLogStreamUser::CreateAsyncIoctlContext(
 //
 // Close
 //
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::StartClose(
     KAsyncContextBase* const ParentAsyncContext,
     CloseCompletionCallback CloseCallbackPtr
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncCloseContextUser::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
@@ -2927,10 +2927,10 @@ KtlLogStreamUser::StartClose(
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::CloseAsync(KAsyncContextBase* const ParentAsyncContext)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncCloseContextUser::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
@@ -2943,7 +2943,7 @@ KtlLogStreamUser::CloseAsync(KAsyncContextBase* const ParentAsyncContext)
 }
 #endif
 
-VOID
+void
 KtlLogStreamUser::AsyncCloseContextUser::OnCompleted(
     )
 {
@@ -2955,7 +2955,7 @@ KtlLogStreamUser::AsyncCloseContextUser::OnCompleted(
     }
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncCloseContextUser::CloseCompleted(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
@@ -2963,7 +2963,7 @@ KtlLogStreamUser::AsyncCloseContextUser::CloseCompleted(
 {
     static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (! ktl::status::succeeded(status))
     {
@@ -2976,11 +2976,11 @@ KtlLogStreamUser::AsyncCloseContextUser::CloseCompleted(
     Complete(status);
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncCloseContextUser::OnStart(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Fail if object already closed
@@ -3000,7 +3000,7 @@ KtlLogStreamUser::AsyncCloseContextUser::OnStart(
     // <-                                      
 
     status = _Marshaller->InitializeForObjectMethod(static_cast<RequestMarshaller::OBJECT_TYPE>(_LogStream->GetObjectType()),
-                                                    (ULONGLONG)this,
+                                                    (std::uint64_t)this,
                                                     _LogStream->GetObjectId(),
                                                     RequestMarshaller::CloseStream);
     if (! ktl::status::succeeded(status))
@@ -3022,7 +3022,7 @@ KtlLogStreamUser::AsyncCloseContextUser::OnStart(
     
 }
 
-VOID
+void
 KtlLogStreamUser::AsyncCloseContextUser::StartClose(
     KAsyncContextBase* const ParentAsyncContext,
     CloseCompletionCallback CloseCallbackPtr
@@ -3034,12 +3034,12 @@ KtlLogStreamUser::AsyncCloseContextUser::StartClose(
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncCloseContextUser::CloseAsync(
     KAsyncContextBase* const ParentAsyncContext
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
 
     _ParentAsyncContext = ParentAsyncContext;
@@ -3049,7 +3049,7 @@ KtlLogStreamUser::AsyncCloseContextUser::CloseAsync(
 }
 #endif
 
-VOID
+void
 KtlLogStreamUser::AsyncCloseContextUser::OnReuse(
     )
 {
@@ -3066,12 +3066,12 @@ KtlLogStreamUser::AsyncCloseContextUser::~AsyncCloseContextUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLogStreamUser::CreateAsyncCloseContext(
     AsyncCloseContextUser::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogStreamUser::AsyncCloseContextUser::SPtr context;
 
     context = _new(GetThisAllocationTag(), GetThisAllocator()) AsyncCloseContextUser();

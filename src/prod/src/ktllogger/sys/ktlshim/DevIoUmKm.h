@@ -12,35 +12,35 @@ class OpenCloseDriver : public KAsyncContextBase
     K_FORCE_SHARED_WITH_INHERITANCE(OpenCloseDriver);
 
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             OpenCloseDriver::SPtr& Context,
             KAllocator& Allocator,
-            ULONG AllocationTag
+            std::uint32_t AllocationTag
         );
         
-        virtual VOID StartOpenDevice(
+        virtual void StartOpenDevice(
             const KStringView& FileName,
             KAsyncContextBase* const ParentAsyncContext,
             KAsyncContextBase::CompletionCallback CallbackPtr
         ) = 0;
             
-        virtual VOID StartWaitForCloseDevice(
+        virtual void StartWaitForCloseDevice(
             KAsyncContextBase* const ParentAsyncContext,
             KAsyncContextBase::CompletionCallback CallbackPtr
         ) = 0;
         
-        virtual VOID SignalCloseDevice(
+        virtual void SignalCloseDevice(
         ) = 0;
         
-        virtual VOID PostCloseCompletion(
+        virtual void PostCloseCompletion(
         ) = 0;       
 
         virtual FileObjectTable* GetFileObjectTable(
         ) = 0;
 
 #ifdef UDRIVER
-		virtual PVOID GetKernelPointerFromObjectId(
-		    ULONGLONG ObjectId
+		virtual void* GetKernelPointerFromObjectId(
+		    std::uint64_t ObjectId
         ) = 0;		
 #endif
 };
@@ -50,27 +50,27 @@ class DevIoControlUser : public KAsyncContextBase
     K_FORCE_SHARED_WITH_INHERITANCE(DevIoControlUser);
 
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             DevIoControlUser::SPtr& Context,
             KAllocator& Allocator,
-            ULONG AllocationTag
+            std::uint32_t AllocationTag
         );
         
-        virtual VOID StartDeviceIoControl(
+        virtual void StartDeviceIoControl(
             OpenCloseDriver::SPtr& OpenCloseHandle,
-            ULONG Ioctl,
+            std::uint32_t Ioctl,
             KBuffer::SPtr InKBuffer,
-            ULONG InBufferSize,
+            std::uint32_t InBufferSize,
             KBuffer::SPtr OutKBuffer,
-            ULONG OutBufferSize,
+            std::uint32_t OutBufferSize,
             KAsyncContextBase* const ParentAsyncContext,
             KAsyncContextBase::CompletionCallback CallbackPtr
         ) = 0;
             
-        virtual ULONG GetOutBufferSize() = 0;
+        virtual std::uint32_t GetOutBufferSize() = 0;
 
-        virtual VOID SetRetryCount(
-            ULONG MaxRetries
+        virtual void SetRetryCount(
+            std::uint32_t MaxRetries
         ) = 0;
         
     public:
@@ -84,18 +84,18 @@ class DevIoControlKernel abstract : public KObject<DevIoControlKernel>, public K
     K_FORCE_SHARED_WITH_INHERITANCE(DevIoControlKernel);
 
     public:
-        virtual ULONG GetInBufferSize() = 0;
-        virtual ULONG GetOutBufferSize() = 0;
-        virtual PUCHAR GetBuffer() = 0;
+        virtual std::uint32_t GetInBufferSize() = 0;
+        virtual std::uint32_t GetOutBufferSize() = 0;
+        virtual std::uint8_t* GetBuffer() = 0;
 
-        virtual VOID Initialize(
-            PUCHAR Buffer,
-            ULONG InBufferSize,
-            ULONG OutBufferSize
+        virtual void Initialize(
+            std::uint8_t* Buffer,
+            std::uint32_t InBufferSize,
+            std::uint32_t OutBufferSize
         ) = 0;
         
-        virtual VOID CompleteRequest(
-            NTSTATUS Status,
-            ULONG OutBufferSize
+        virtual void CompleteRequest(
+            ktl::StatusCode Status,
+            std::uint32_t OutBufferSize
         ) = 0;
 };

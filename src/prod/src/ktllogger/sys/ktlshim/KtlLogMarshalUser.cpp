@@ -20,16 +20,16 @@ RequestMarshallerUser::~RequestMarshallerUser()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::Create(
     RequestMarshallerUser::SPtr& Result,
     KAllocator& Allocator,
-    ULONG AllocationTag,
-    ULONG InKBufferSize,
-    ULONG OutKBufferSize
+    std::uint32_t AllocationTag,
+    std::uint32_t InKBufferSize,
+    std::uint32_t OutKBufferSize
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     RequestMarshallerUser::SPtr requestMarshaller;
 
     Result = nullptr;
@@ -83,19 +83,19 @@ RequestMarshallerUser::Create(
 // Routines to use from within user mode
 //
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::InitializeRequest(
     REQUEST_TYPE RequestType,
-    ULONG RequestVersion,
-    ULONGLONG RequestId,
+    std::uint32_t RequestVersion,
+    std::uint64_t RequestId,
     OBJECT_TYPE ObjectType,
-    ULONGLONG ObjectId
+    std::uint64_t ObjectId
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _KBuffer = _InKBuffer;
-    _Buffer = static_cast<PUCHAR>(_InKBuffer->GetBuffer());
+    _Buffer = static_cast<std::uint8_t*>(_InKBuffer->GetBuffer());
     _WriteIndex = 0;
     _ReadIndex = 0;
     _MaxIndex = _InKBuffer->QuerySize();
@@ -124,12 +124,12 @@ RequestMarshallerUser::InitializeRequest(
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::InitializeForCreateObject(
     OBJECT_TYPE ObjectType
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OBJECT_TYPEANDID objectTypeAndId;
 
     KInvariant( (ObjectType == LogManager) ||
@@ -146,9 +146,9 @@ RequestMarshallerUser::InitializeForCreateObject(
     objectTypeAndId.ObjectType = ObjectType;
     objectTypeAndId.ObjectId = OBJECTID_NULL;
     
-    status = WriteBytes((PUCHAR)(&objectTypeAndId),
+    status = WriteBytes((std::uint8_t*)(&objectTypeAndId),
                         sizeof(objectTypeAndId),
-                        sizeof(LONGLONG));
+                        sizeof(std::int64_t));
     if (! ktl::status::succeeded(status))
     {
         return(status);
@@ -157,16 +157,16 @@ RequestMarshallerUser::InitializeForCreateObject(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::InitializeForObjectMethod(
     OBJECT_TYPE ObjectType,
-    ULONGLONG RequestId,
-    ULONGLONG ObjectId,
+    std::uint64_t RequestId,
+    std::uint64_t ObjectId,
     OBJECT_METHOD ObjectMethod
     )
 {
-    NTSTATUS status;
-    ULONG requestVersion = REQUEST_VERSION_1;
+    ktl::StatusCode status;
+    std::uint32_t requestVersion = REQUEST_VERSION_1;
 
     if (ObjectMethod == MultiRecordRead)
     {
@@ -188,7 +188,7 @@ RequestMarshallerUser::InitializeForObjectMethod(
         return(status);
     }
 
-    status = WriteBytes((PUCHAR)(&ObjectMethod),
+    status = WriteBytes((std::uint8_t*)(&ObjectMethod),
                         sizeof(ObjectMethod),
                         sizeof(OBJECT_METHOD));
     if (! ktl::status::succeeded(status))
@@ -199,13 +199,13 @@ RequestMarshallerUser::InitializeForObjectMethod(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::InitializeForDeleteObject(
     OBJECT_TYPE ObjectType,
-    ULONGLONG ObjectId
+    std::uint64_t ObjectId
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     status = InitializeRequest(DeleteObjectRequest,
                                REQUEST_VERSION_1,
@@ -221,18 +221,18 @@ RequestMarshallerUser::InitializeForDeleteObject(
     return(STATUS_SUCCESS);
 }
 
-VOID
+void
 RequestMarshallerUser::Reset(
     )
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::InitializeForResponse(
-    ULONG OutBufferSize
+    std::uint32_t OutBufferSize
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     RequestMarshaller::REQUEST_BUFFER* request;
     
     _MaxIndex = OutBufferSize;
@@ -246,7 +246,7 @@ RequestMarshallerUser::InitializeForResponse(
     // Update buffer pointer as it could have changed as a result of a
     // call to kernel
     //
-    _Buffer = (PUCHAR)(_OutKBuffer->GetBuffer());
+    _Buffer = (std::uint8_t*)(_OutKBuffer->GetBuffer());
     
     request = (RequestMarshaller::REQUEST_BUFFER*)(_Buffer);
     if ((! IsValidRequestType(request->RequestType)) ||
@@ -266,13 +266,13 @@ RequestMarshallerUser::InitializeForResponse(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::ReadObject(
     OBJECT_TYPE ObjectTypeExpected,
-    ULONGLONG& ObjectId
+    std::uint64_t& ObjectId
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OBJECT_TYPEANDID objectTypeAndId;
     
     status = ReadObjectTypeAndId(objectTypeAndId);
@@ -291,15 +291,15 @@ RequestMarshallerUser::ReadObject(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::ReadKIoBufferPreAlloc(
     KIoBuffer::SPtr& IoBuffer,
     KIoBuffer::SPtr& PreAllocIoBuffer,
-    ULONG& Size
+    std::uint32_t& Size
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
     KIoBufferElement::SPtr preallocIoBufferElement;
     KIoBufferElement::SPtr ioBufferElement;
 
@@ -308,7 +308,7 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
     //
     // ULONG - updated size
     //
-    status = ReadData<ULONG>(Size);
+    status = ReadData<std::uint32_t>(Size);
     if (! ktl::status::succeeded(status))
     {
         return(status);
@@ -355,14 +355,14 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::WriteKIoBufferElement(
     KIoBufferElement& IoBufferElement,
-    BOOLEAN MakeReadOnly
+    bool MakeReadOnly
     )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
     
@@ -378,10 +378,10 @@ RequestMarshallerUser::WriteKIoBufferElement(
     // This works fine as the "user" and "kernel" sides are in the same
     // process.
     //
-    status = WritePVOID((PVOID)(&IoBufferElement));
+    status = WritePVOID((void*)(&IoBufferElement));
 #endif
 #ifdef KDRIVER
-    status = WritePVOID((PVOID)(IoBufferElement.GetBuffer()));
+    status = WritePVOID((void*)(IoBufferElement.GetBuffer()));
 #endif
     
     if (!ktl::status::succeeded(status))
@@ -398,14 +398,14 @@ RequestMarshallerUser::WriteKIoBufferElement(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshallerUser::WriteKIoBuffer(
     KIoBuffer& IoBuffer,
-    BOOLEAN MakeReadOnly
+    bool MakeReadOnly
 )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
     

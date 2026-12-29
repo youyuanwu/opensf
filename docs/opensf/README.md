@@ -1299,8 +1299,8 @@ insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 `check_modules.py` rejects SDK include paths, headers and module mappings
-in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, their native
-helpers, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
+in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, both SF logger
+shims and their tests, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
 block file and log path tests. Only the legacy KTL test harness and SDK
 interop tests use `KtlSdkHeaders`.
@@ -3098,6 +3098,12 @@ The native build includes `KtlLoggerUser`, both Linux logger shims,
 uses KTL's user-space I/O path when `/dev/sfkxm` is absent. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
+
+`KtlLoggerShimUnify` and `KtlLoggerShimUDriver` exercise the same manager
+query through the direct and marshaled paths. Use `bool` for internal
+flags, but keep the build, flush-mode and memory-pressure flags in query
+records as `std::uint8_t`. The logical log and the overlay share the
+product build in `KLogicalLogInformation::CurrentBuildInformation`.
 
 ```sh
 cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test

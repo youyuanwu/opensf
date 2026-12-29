@@ -16,16 +16,16 @@
 //
 // CoalesceRecords
 //
-const ULONG OverlayStream::CoalesceRecords::_CoalescingLinkageOffset = FIELD_OFFSET(OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext,
+const std::uint32_t OverlayStream::CoalesceRecords::_CoalescingLinkageOffset = FIELD_OFFSET(OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext,
                                                                                     _CoalescingListEntry);
 
-const ULONG OverlayStream::CoalesceRecords::_FlushingRecordsLinkageOffset = FIELD_OFFSET(OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext,
+const std::uint32_t OverlayStream::CoalesceRecords::_FlushingRecordsLinkageOffset = FIELD_OFFSET(OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext,
                                                                                     _FlushingListEntry);
 
 //
 // AsyncReadContext
 //
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnCompleted(
 )
 {
@@ -36,9 +36,9 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnCompleted(
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OperationCompletion);
@@ -47,7 +47,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
     {
         case Initial:
         {
-            ULONGLONG version;
+            std::uint64_t version;
 
             Status = _CoalesceRecords->FindDataInFlushingRecords(_RecordAsn, _ReadType, version, *_MetaDataBuffer, *_IoBuffer);
             if (ktl::status::succeeded(Status))
@@ -66,7 +66,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
                 if (Status == STATUS_NOT_FOUND)
                 {
                     KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(), 
-                        "OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue", Status, _State, (ULONGLONG)this, _RecordAsn.Get(), _ReadType);
+                        "OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue", Status, _State, (std::uint64_t)this, _RecordAsn.Get(), _ReadType);
                 } else {
                     KTraceFailedAsyncRequest(Status, this, _RecordAsn.Get(), _ReadType);
                 }
@@ -83,25 +83,25 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
     }    
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnCancel(
     )
 {
     KTraceCancelCalled(this, false, false, _RecordAsn.Get());
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OperationCompletion(
     KAsyncContextBase* const,
     KAsyncContextBase& Async
     )
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
     )
 {
@@ -109,7 +109,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
 
     _RequestRefAcquired = false;
     
-    NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
+    ktl::StatusCode status = _OverlayStream->TryAcquireRequestRef();
     if (! ktl::status::succeeded(status))
     {
         Complete(status);
@@ -129,10 +129,10 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
                                     completion);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
     RvdLogAsn,
-    ULONGLONG* const ,
+    std::uint64_t* const ,
     KBuffer::SPtr& ,
     KIoBuffer::SPtr& ,
     KAsyncContextBase* const ,
@@ -141,12 +141,12 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
     KInvariant(false);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
     RvdLogAsn ,
     RvdLogStream::AsyncReadContext::ReadType ,
     RvdLogAsn* const ,
-    ULONGLONG* const ,
+    std::uint64_t* const ,
     KBuffer::SPtr& ,
     KIoBuffer::SPtr& ,
     KAsyncContextBase* const ,
@@ -155,12 +155,12 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
     KInvariant(false);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
     RvdLogAsn RecordAsn,
     RvdLogStream::AsyncReadContext::ReadType Type,
     RvdLogAsn* const ActualRecordAsn,
-    ULONGLONG* const Version,
+    std::uint64_t* const Version,
     KBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer,
     // ParentAsync is always OverlayStream object to ensure proper ordering
@@ -195,7 +195,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::~AsyncReadContextCoale
 {
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnReuse(
     )
 {
@@ -207,7 +207,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::AsyncReadContextCoales
     CoalesceRecords& CR
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CR._AlwaysSetEvent.CreateWaitContext(GetThisAllocationTag(), GetThisAllocator(), _WaitContext);
     if (! ktl::status::succeeded(status))
@@ -221,12 +221,12 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::AsyncReadContextCoales
     
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayStream::CoalesceRecords::CreateAsyncReadContext(
     AsyncReadContextCoalesce::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::SPtr context;
 
     Context = nullptr;
@@ -261,15 +261,15 @@ OverlayStream::CoalesceRecords::CreateAsyncReadContext(
 //
 // AsyncAppendOrFlushContext
 //
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::CompleteRequest(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     Complete(Status);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnCompleted(
 )
 {
@@ -292,9 +292,9 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnCompleted(
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
-    NTSTATUS Status
+    ktl::StatusCode Status
 )
 {
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::SPtr flushingRecordsContext = _CoalesceRecords->GetFlushingRecordsContext();
@@ -321,10 +321,10 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 
 #ifdef UDRIVER
     KDbgCheckpointWData(GetActivityId(), "AppendFSMContinue", Status,
-        (ULONGLONG)_AppendState,
-        (ULONGLONG)this,
-        (ULONGLONG)_LLSource.GetStreamBlockHeader() ? _LLSource.GetStreamBlockHeader()->StreamOffset : 0,
-        (ULONGLONG)_LLSource.GetStreamBlockHeader() ? _LLSource.GetStreamBlockHeader()->HighestOperationId : 0);
+        (std::uint64_t)_AppendState,
+        (std::uint64_t)this,
+        (std::uint64_t)_LLSource.GetStreamBlockHeader() ? _LLSource.GetStreamBlockHeader()->StreamOffset : 0,
+        (std::uint64_t)_LLSource.GetStreamBlockHeader() ? _LLSource.GetStreamBlockHeader()->HighestOperationId : 0);
 #endif
     
     KInvariant((_AppendState == AppendState::AppendWritingDirectly) || (_CoalesceRecords->IsCurrentlyExecuting(*this)));
@@ -348,7 +348,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
             //
             // Prepare the source record for copy
             //
-            ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
+            std::uint32_t coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
             _LLSource.Initialize(coreLoggerOffset, coreLoggerOffset, *_RecordMetadataBuffer, _RecordIoBuffer.RawPtr());
             Status = _LLSource.InitializeExisting(false);
 
@@ -376,16 +376,16 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 
 #ifdef UDRIVER
             KDbgCheckpointWData(GetActivityId(), "OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FSMContinue AcceptRecord", Status,
-                (ULONGLONG)(((ULONG)_ForceFlush * 0x100000000) + _LLSource.GetDataSize()),
-                (ULONGLONG)this,
-                (ULONGLONG)_LLSource.GetStreamBlockHeader()->StreamOffset,
-                (ULONGLONG)_LLSource.GetStreamBlockHeader()->HighestOperationId);
+                (std::uint64_t)(((std::uint32_t)_ForceFlush * 0x100000000) + _LLSource.GetDataSize()),
+                (std::uint64_t)this,
+                (std::uint64_t)_LLSource.GetStreamBlockHeader()->StreamOffset,
+                (std::uint64_t)_LLSource.GetStreamBlockHeader()->HighestOperationId);
 
             KDbgCheckpointWData(GetActivityId(), "OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FSMContinue CoalesceState", Status,
-                (ULONGLONG)_CoalesceRecords->GetDestinationDataSize(),
-                (ULONGLONG)this,
-                (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset : 0,
-                (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId : 0);
+                (std::uint64_t)_CoalesceRecords->GetDestinationDataSize(),
+                (std::uint64_t)this,
+                (std::uint64_t)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset : 0,
+                (std::uint64_t)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId : 0);
 #endif
             
             _KIoBufferAllocationOffset = 0;
@@ -451,10 +451,10 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 #ifdef UDRIVER
             KDbgCheckpointWData(GetActivityId(),
                                 "OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FSMContinue CoalesceState2", Status,
-                                (ULONGLONG)_LLSource.GetDataConsumed(),
-                                (ULONGLONG)this,
-                                (ULONGLONG)destinationStreamBlockHeader ? destinationStreamBlockHeader->StreamOffset : 0,
-                                (ULONGLONG)destinationStreamBlockHeader ? destinationStreamBlockHeader->HighestOperationId : 0);
+                                (std::uint64_t)_LLSource.GetDataConsumed(),
+                                (std::uint64_t)this,
+                                (std::uint64_t)destinationStreamBlockHeader ? destinationStreamBlockHeader->StreamOffset : 0,
+                                (std::uint64_t)destinationStreamBlockHeader ? destinationStreamBlockHeader->HighestOperationId : 0);
 #endif
             if (destinationStreamBlockHeader->StreamOffset == 0)
             {
@@ -471,7 +471,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
                 // For subsequent records, verify that the stream offsets are contiguous and that the 
                 // operation id is increasing sequentially
                 //
-                ULONGLONG nextStreamOffset = destinationStreamBlockHeader->StreamOffset +
+                std::uint64_t nextStreamOffset = destinationStreamBlockHeader->StreamOffset +
                                              _CoalesceRecords->GetDestinationDataSize();
 
                 if (nextStreamOffset != sourceStreamBlockHeader->StreamOffset)
@@ -513,24 +513,24 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 #ifdef UDRIVER
             KDbgCheckpointWData(GetActivityId(),
                                 "OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FSMContinue CoalesceState3", Status,
-                                (ULONGLONG)_CoalesceRecords->GetDestinationDataSize(),
-                                (ULONGLONG)this,
-                                (ULONGLONG)destinationStreamBlockHeader ? destinationStreamBlockHeader->StreamOffset : 0,
-                                (ULONGLONG)destinationStreamBlockHeader ? destinationStreamBlockHeader->HighestOperationId : 0);
+                                (std::uint64_t)_CoalesceRecords->GetDestinationDataSize(),
+                                (std::uint64_t)this,
+                                (std::uint64_t)destinationStreamBlockHeader ? destinationStreamBlockHeader->StreamOffset : 0,
+                                (std::uint64_t)destinationStreamBlockHeader ? destinationStreamBlockHeader->HighestOperationId : 0);
 
             KDbgCheckpointWData(GetActivityId(),
                                 "OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FSMContinue UpdateCoalesceRecord", Status,
-                                (ULONGLONG)_CoalesceRecords->GetDestinationDataSize(),
-                                (ULONGLONG)this,
-                                (ULONGLONG)destinationStreamBlockHeader->StreamOffset,
-                                (ULONGLONG)destinationStreamBlockHeader->HighestOperationId);
+                                (std::uint64_t)_CoalesceRecords->GetDestinationDataSize(),
+                                (std::uint64_t)this,
+                                (std::uint64_t)destinationStreamBlockHeader->StreamOffset,
+                                (std::uint64_t)destinationStreamBlockHeader->HighestOperationId);
 #endif
 
             //
             // Assign part of _CoalesceIoBuffer to _CoalesceRecords so that we can build the coalesce buffers
             //
-            ULONG sizeToAssign;
-            ULONG ioBufferSpaceLeftInDestination = _CoalesceRecords->GetDestinationFullRecordSpaceLeft();
+            std::uint32_t sizeToAssign;
+            std::uint32_t ioBufferSpaceLeftInDestination = _CoalesceRecords->GetDestinationFullRecordSpaceLeft();
 
             if (_CoalesceIoBuffer)
             {
@@ -566,10 +566,10 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 #ifdef UDRIVER
                     KDbgCheckpointWData(GetActivityId(),
                         "ExtendIoBuffer", Status,
-                        (ULONGLONG)_CoalesceRecords->GetIoBufferOffsetInDestination(),
-                        (ULONGLONG)this,
-                        (ULONGLONG)_KIoBufferAllocationOffset,
-                        (ULONGLONG)sizeToAssign);
+                        (std::uint64_t)_CoalesceRecords->GetIoBufferOffsetInDestination(),
+                        (std::uint64_t)this,
+                        (std::uint64_t)_KIoBufferAllocationOffset,
+                        (std::uint64_t)sizeToAssign);
 #endif
 
                     Status = _CoalesceRecords->ExtendDestinationIoBuffer(*_CoalesceIoBuffer,
@@ -607,12 +607,12 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
             // not at the maximum record size. This is fine as we still
             // write a record with no wasted space.
             //
-            BOOLEAN isDestinationFull = _CoalesceRecords->DestinationCopyFrom(_LLSource);
+            bool isDestinationFull = _CoalesceRecords->DestinationCopyFrom(_LLSource);
 
             //
             // The coalescing buffer is full or the incoming buffer is empty or both
             //
-            BOOLEAN isRecordEmpty = (_LLSource.GetDataLeftInSource() == 0);
+            bool isRecordEmpty = (_LLSource.GetDataLeftInSource() == 0);
 
             //
             // We may want to force an early flush if we are under
@@ -621,10 +621,10 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
             //
             // TODO: make _MaxBytesPaddingWhenUnderPressure a config
             // value
-            BOOLEAN flushEarly = (_OverlayStream->IsUnderPressureToFlush() &&
+            bool flushEarly = (_OverlayStream->IsUnderPressureToFlush() &&
                                   (_CoalesceRecords->GetSpaceLeftInDestination() < _MaxBytesPaddingWhenUnderPressure));
 
-            BOOLEAN isThisFlushing = isDestinationFull ||
+            bool isThisFlushing = isDestinationFull ||
                                      _ForceFlush ||
                                      flushEarly;
 
@@ -638,8 +638,8 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
                 destinationStreamBlockHeader->HeadTruncationPoint = sourceStreamBlockHeader->HeadTruncationPoint;
                 if (_LLSource.GetRecordMarkerPlusOne() != 0)
                 {
-                    ULONG coalescedRecordMarkerPlusOne =  
-                        (ULONG)((_LLSource.GetStreamOffset() + _LLSource.GetDataSize()) -
+                    std::uint32_t coalescedRecordMarkerPlusOne =
+                        (std::uint32_t)((_LLSource.GetStreamOffset() + _LLSource.GetDataSize()) -
                                 _CoalesceRecords->GetDestinationStreamOffset()) + 1;
                     _CoalesceRecords->SetRecordMarkerPlusOne(coalescedRecordMarkerPlusOne);
 
@@ -677,7 +677,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
                 // Compute the amount of reservation that will be needed for the data that has not been moved into the
                 // coalesce record. 
                 //
-                ULONGLONG reserveToSave;
+                std::uint64_t reserveToSave;
 
                 reserveToSave = KLoggerUtilities::RoundUpTo4K(_LLSource.GetDataLeftInSource());
                 KInvariant(reserveToSave <= _CoalesceRecords->GetReserveToUse());
@@ -708,11 +708,11 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 
                 KDbgCheckpointWDataInformational(GetActivityId(),
                                     "OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext Flush", Status,
-                                    (ULONGLONG)(((_ForceFlush ? 1 : 0) + (flushEarly ? 2 : 0)) * 0x100000000) +
+                                    (std::uint64_t)(((_ForceFlush ? 1 : 0) + (flushEarly ? 2 : 0)) * 0x100000000) +
                                                 destinationStreamBlockHeader->DataSize,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)destinationStreamBlockHeader->StreamOffset,
-                                    (ULONGLONG)destinationStreamBlockHeader->HighestOperationId);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)destinationStreamBlockHeader->StreamOffset,
+                                    (std::uint64_t)destinationStreamBlockHeader->HighestOperationId);
 
                 coalesceRecords->InsertCurrentFlushingRecordsContext();
                 flushingRecordsContext->StartFlushRecords(_ReserveBeingUsed,
@@ -841,9 +841,9 @@ PerformDirectWrite:
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
-    NTSTATUS Status
+    ktl::StatusCode Status
 )
 {
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::SPtr flushingRecordsContext = _CoalesceRecords->GetFlushingRecordsContext();
@@ -867,10 +867,10 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
 
     KDbgCheckpointWDataInformational(GetActivityId(),
                         "OverlayStream::CoalesceRecords::AsyncFlushContext::FSMContinue", Status,
-                        (ULONGLONG)_FlushState,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset : 0,
-                        (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId : 0);
+                        (std::uint64_t)_FlushState,
+                        (std::uint64_t)this,
+                        (std::uint64_t)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset : 0,
+                        (std::uint64_t)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId : 0);
     
     if (! ktl::status::succeeded(Status))
     {
@@ -943,10 +943,10 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
 #ifdef UDRIVER
             KDbgCheckpointWData(GetActivityId(),
                                 "OverlayStream::CoalesceRecords::AsyncFlushContext::FSMContinue PerformWrite", Status,
-                                (ULONGLONG)_CoalesceRecords->GetReserveToUse(),
-                                (ULONGLONG)this,
-                                (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset,
-                                (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId);
+                                (std::uint64_t)_CoalesceRecords->GetReserveToUse(),
+                                (std::uint64_t)this,
+                                (std::uint64_t)_CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset,
+                                (std::uint64_t)_CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId);
 #endif
             _CoalesceRecords->RemoveWriteFromWaitingList(*this);
             flushingRecordsContext->AppendCoalescingWrite(this);
@@ -1003,20 +1003,20 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnCancel(
 )
 {
     KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OperationCompletion(
     KAsyncContextBase* const,
     KAsyncContextBase& Async
 )
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     if (_AppendState == Unassigned)
     {
@@ -1028,7 +1028,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OperationCompletion(
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::WaitToRunContext(
     )
 {
@@ -1062,11 +1062,11 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::WaitToRunContext(
                                     completion);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     KInvariant((_AppendState == AppendState::AppendInitial) || (_FlushState == FlushState::FlushInitial));
     _RequestRefAcquired = false;
@@ -1086,7 +1086,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
         //
         // Prepare the source record for copy
         //
-        ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
+        std::uint32_t coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
         _LLSource.Initialize(coreLoggerOffset, coreLoggerOffset, *_RecordMetadataBuffer, _RecordIoBuffer.RawPtr());
         status = _LLSource.InitializeExisting(false);
 
@@ -1125,12 +1125,12 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
 }
 
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartAppend(
     KBuffer& RecordMetadataBuffer,
     KIoBuffer& RecordIoBuffer,
-    ULONGLONG ReserveToUse,
-    BOOLEAN ForceFlush,
+    std::uint64_t ReserveToUse,
+    bool ForceFlush,
     KIoBuffer* CoalesceIoBuffer,
     AsyncDestagingWriteContextOverlay& DestagingWriteContext,
     // ParentAsync is always OverlayStream object to ensure proper ordering
@@ -1156,9 +1156,9 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartAppend(
     Start(_OverlayStream.RawPtr(), CallbackPtr);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartFlush(
-    BOOLEAN IsClosing,
+    bool IsClosing,
     // ParentAsync is always OverlayStream object to ensure proper ordering
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
@@ -1174,7 +1174,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::~AsyncAppendOrFlushCo
 {
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnReuse(
 )
 {
@@ -1204,7 +1204,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AsyncAppendOrFlushCon
                     false)    // Initial state
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = _DedicatedLogStream->CreateAsyncWriteContext(_DedicatedWrite);
     if (! ktl::status::succeeded(status))
@@ -1236,12 +1236,12 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AsyncAppendOrFlushCon
     _IsClosing = false;
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
     AsyncAppendOrFlushContext::SPtr& Context
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr context;
 
     Context = nullptr;
@@ -1270,11 +1270,11 @@ OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
 }
 
 
-ULONG OverlayStream::CoalesceRecords::ComputeIoBufferNeeded(
-    ULONG RecordDataSize
+std::uint32_t OverlayStream::CoalesceRecords::ComputeIoBufferNeeded(
+    std::uint32_t RecordDataSize
 )
 {
-    ULONG ioBufferNeeded = 0;
+    std::uint32_t ioBufferNeeded = 0;
 
     //
     // Round up to the extent size
@@ -1287,7 +1287,7 @@ ULONG OverlayStream::CoalesceRecords::ComputeIoBufferNeeded(
 }
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
-VOID
+void
 OverlayStream::CoalesceRecords::ForcePeriodicFlush(
     KAsyncContextBase::CompletionCallback CallbackPtr
 )
@@ -1302,10 +1302,10 @@ OverlayStream::CoalesceRecords::ForcePeriodicFlush(
 }
 #endif
 
-VOID
+void
 OverlayStream::CoalesceRecords::StartPeriodicFlush()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Take service activity to represent the outstanding periodic
@@ -1317,14 +1317,14 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
         //
         // If this fails then we are closing
         //
-        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (ULONGLONG)this, 0);
+        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (std::uint64_t)this, 0);
         return;
     }   
     
     KAsyncContextBase::CompletionCallback periodicFlushCompletion(this,
                                                                   &OverlayStream::CoalesceRecords::PeriodicFlushCompletion);
     
-    LONG flushInProgress = 0;
+    std::int32_t flushInProgress = 0;
     if (_PeriodicFlushInProgress.compare_exchange_strong(flushInProgress, 1))
     {
         //
@@ -1341,10 +1341,10 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
         //
         KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
             "Delayed Periodic Flush", STATUS_SUCCESS,
-            (ULONGLONG)flushInProgress,
-            (ULONGLONG)this,
-            (ULONGLONG)0,
-            (ULONGLONG)0);
+            (std::uint64_t)flushInProgress,
+            (std::uint64_t)this,
+            (std::uint64_t)0,
+            (std::uint64_t)0);
 
         ++_PeriodicFlushOnCompletion;
 
@@ -1355,7 +1355,7 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
     KAsyncContextBase* const,
     KAsyncContextBase& Async
@@ -1365,20 +1365,20 @@ OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
     // On exit, release ref take in StartPeriodicFlush()
     //
     KFinally([&] { _OverlayStream->ReleaseRequestRef();  });
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     
     if (! ktl::status::succeeded(status))
     {
         //
         // If this fails then keep going
         //
-        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (ULONGLONG)this, _PeriodicFlushOnCompletion.load());
+        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (std::uint64_t)this, _PeriodicFlushOnCompletion.load());
     }
     
     KInvariant(_PeriodicFlushInProgress == 1);
     _PeriodicFlushInProgress = 0;
 
-    LONG flushOnCompletion;
+    std::int32_t flushOnCompletion;
     flushOnCompletion = _PeriodicFlushOnCompletion.exchange(0);
     if (flushOnCompletion != 0)     
     {
@@ -1389,36 +1389,36 @@ OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
         //
         KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                             "OverlayStream::CoalesceRecords::PeriodicFlushCompletion FlushOnCompletion", STATUS_SUCCESS,
-                            (ULONGLONG)flushOnCompletion,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)flushOnCompletion,
+                            (std::uint64_t)this,
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
         StartPeriodicFlush();
     }          
 }
 
-VOID 
+void
 OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
     KAsyncContextBase* const ParentAsync,
     KAsyncContextBase& Async
 )
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     OverlayStream::SPtr overlayStream = (OverlayStream*)ParentAsync;
 
     //
     // See if the OverlayStream is closing or not. If closing or closed
     // then there is nothing to do here
     //
-    NTSTATUS acquireStatus = overlayStream->TryAcquireRequestRef();
+    ktl::StatusCode acquireStatus = overlayStream->TryAcquireRequestRef();
     if (! ktl::status::succeeded(acquireStatus))
     {
         KDbgCheckpointWDataInformational(overlayStream->GetActivityId(),
                             "OverlayStream::CoalesceRecords::PeriodicTimerCompletion timer die", acquireStatus,
-                            (ULONGLONG)overlayStream.RawPtr(),
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)overlayStream.RawPtr(),
+                            (std::uint64_t)this,
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
         return;
     }
     KFinally([&] { overlayStream->ReleaseRequestRef(); });
@@ -1438,10 +1438,10 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
         //
         KDbgCheckpointWData(_OverlayStream->GetActivityId(),
                             "PeriodicTimer Closing", status,
-                            (ULONGLONG)_PeriodicFlushCounter,
-                            (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)_PeriodicFlushCounter,
+                            (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
         return;
     }
 
@@ -1462,16 +1462,16 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
 #ifdef UDRIVER
             KDbgCheckpointWData(_OverlayStream->GetActivityId(),
                                 "restart timer from cancel", STATUS_SUCCESS,
-                                (ULONGLONG)_PeriodicFlushCounter,
-                                (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);
+                                (std::uint64_t)_PeriodicFlushCounter,
+                                (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
 #endif
             _FlushTimer->Reuse();
             _FlushTimer->StartTimer(_OverlayStream->GetPeriodicTimerIntervalInSec() * 1000,
                                     _OverlayStream.RawPtr(), periodicTimerCompletion);
         } else {
-            KTraceCancelCalled(NULL, false, false, (ULONGLONG)this);
+            KTraceCancelCalled(NULL, false, false, (std::uint64_t)this);
         }
         return;
     }
@@ -1492,34 +1492,34 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
     //
     _PeriodicFlushCounter += _OverlayStream->GetPeriodicTimerIntervalInSec();
 
-    BOOLEAN isUnderPressure = _OverlayStream->IsUnderPressureToFlush();
+    bool isUnderPressure = _OverlayStream->IsUnderPressureToFlush();
 
 #ifdef UDRIVER
     KDbgCheckpointWData(_OverlayStream->GetActivityId(),
                         "flushornot", STATUS_SUCCESS,
-                        (ULONGLONG)_PeriodicFlushCounter,
-                        (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                        (ULONGLONG)isUnderPressure,
-                        (ULONGLONG)0);
+                        (std::uint64_t)_PeriodicFlushCounter,
+                        (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                        (std::uint64_t)isUnderPressure,
+                        (std::uint64_t)0);
 #endif
     
     if ((isUnderPressure) || (_PeriodicFlushCounter >= _OverlayStream->GetPeriodicFlushTimeInSec()))
     {
         KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                             "OverlayStream::CoalesceRecords::PeriodicTimerCompletion Flush", status,
-                            (ULONGLONG)isUnderPressure,
-                            (ULONGLONG)this,
-                            (ULONGLONG)_PeriodicFlushCounter,
-                            (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec());
+                            (std::uint64_t)isUnderPressure,
+                            (std::uint64_t)this,
+                            (std::uint64_t)_PeriodicFlushCounter,
+                            (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec());
         StartPeriodicFlush();
     } else {
 #ifdef UDRIVER
         KDbgCheckpointWData(_OverlayStream->GetActivityId(),
                             "restart timer since not time", STATUS_SUCCESS,
-                            (ULONGLONG)_PeriodicFlushCounter,
-                            (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)_PeriodicFlushCounter,
+                            (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
 #endif
         _IsFlushTimerActive = true;
         _RestartPeriodicFlushTimer = false;
@@ -1529,7 +1529,7 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
     }
 }
 
-VOID 
+void
 OverlayStream::CoalesceRecords::RestartPeriodicTimer(
 )
 {
@@ -1554,10 +1554,10 @@ OverlayStream::CoalesceRecords::RestartPeriodicTimer(
 #ifdef UDRIVER
             KDbgCheckpointWData(_OverlayStream->GetActivityId(),
                                              "restart timer", STATUS_SUCCESS,
-                                             (ULONGLONG)_PeriodicFlushCounter,
-                                             (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                                             (ULONGLONG)0,
-                                             (ULONGLONG)0);
+                                             (std::uint64_t)_PeriodicFlushCounter,
+                                             (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                                             (std::uint64_t)0,
+                                             (std::uint64_t)0);
 #endif
             _FlushTimer->Reuse();
             _FlushTimer->StartTimer(_OverlayStream->GetPeriodicTimerIntervalInSec() * 1000,
@@ -1569,10 +1569,10 @@ OverlayStream::CoalesceRecords::RestartPeriodicTimer(
 #ifdef UDRIVER
             KDbgCheckpointWData(_OverlayStream->GetActivityId(),
                                 "reset timer", STATUS_SUCCESS,
-                                (ULONGLONG)this,
-                                (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                                (ULONGLONG)_PeriodicFlushCounter,
-                                (ULONGLONG)0);
+                                (std::uint64_t)this,
+                                (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                                (std::uint64_t)_PeriodicFlushCounter,
+                                (std::uint64_t)0);
 #endif
             if (! _FlushTimer->ResetTimer(_OverlayStream->GetPeriodicTimerIntervalInSec() * 1000))
             {
@@ -1582,10 +1582,10 @@ OverlayStream::CoalesceRecords::RestartPeriodicTimer(
                 //
                 KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                                                  "cant restart timer", STATUS_SUCCESS,
-                                                 (ULONGLONG)_PeriodicFlushCounter,
-                                                 (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
-                                                 (ULONGLONG)0,
-                                                 (ULONGLONG)0);
+                                                 (std::uint64_t)_PeriodicFlushCounter,
+                                                 (std::uint64_t)_OverlayStream->GetPeriodicFlushTimeInSec(),
+                                                 (std::uint64_t)0,
+                                                 (std::uint64_t)0);
                 _RestartPeriodicFlushTimer = true;
                 _FlushTimer->Cancel();
             }
@@ -1596,7 +1596,7 @@ OverlayStream::CoalesceRecords::RestartPeriodicTimer(
 //
 // AsyncFlushAllRecordsForClose
 //
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnCompleted(
 )
 {
@@ -1607,15 +1607,15 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnCompleted(
     }
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OperationCompletion);
 
     KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(), 
-        "OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue", Status, _State, (ULONGLONG)this, 0, 0);
+        "OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue", Status, _State, (std::uint64_t)this, 0, 0);
 
     switch (_State)
     {
@@ -1649,7 +1649,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue(
             //
             KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(), 
                 "OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue",
-                                             Status, _State, (ULONGLONG)this, _CoalesceRecords->FlushingRecordsCount(), 0);
+                                             Status, _State, (std::uint64_t)this, _CoalesceRecords->FlushingRecordsCount(), 0);
 
             _CoalesceRecords->RemoveAllFailedFlushingRecordsContext();
             if (_CoalesceRecords->IsFlushingRecordsEmpty())
@@ -1680,25 +1680,25 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue(
     }    
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnCancel(
     )
 {
     KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OperationCompletion(
     KAsyncContextBase* const,
     KAsyncContextBase& Async
     )
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnStart(
     )
 {
@@ -1706,7 +1706,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnStart(
 
     _RequestRefAcquired = false;
     
-    NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
+    ktl::StatusCode status = _OverlayStream->TryAcquireRequestRef();
     if (! ktl::status::succeeded(status))
     {
         Complete(status);
@@ -1721,7 +1721,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::~AsyncFlushAllReco
 {
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnReuse(
     )
 {
@@ -1733,7 +1733,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::AsyncFlushAllRecor
     CoalesceRecords& CR
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _OverlayStream = &OS;
     _CoalesceRecords = &CR;
@@ -1746,12 +1746,12 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::AsyncFlushAllRecor
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayStream::CoalesceRecords::CreateAsyncFlushAllRecordsForClose(
     AsyncFlushAllRecordsForClose::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::SPtr context;
 
     Context = nullptr;
@@ -1775,28 +1775,28 @@ OverlayStream::CoalesceRecords::CreateAsyncFlushAllRecordsForClose(
     return(STATUS_SUCCESS); 
 }
 
-VOID 
+void
 OverlayStream::CoalesceRecords::FlushAllRecordsForClose(
     // ParentAsync is always OverlayStream object to ensure proper ordering
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                         "OverlayStream::CoalesceRecords::FlushAllRecordsForClose", STATUS_SUCCESS,
-                        (ULONGLONG)_IsClosing,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_WaitingCoalescingWrites.Count(),
-                        (ULONGLONG)_FlushingRecordsContext ? _FlushingRecordsContext->CoalescingWriteCount() : 0);
+                        (std::uint64_t)_IsClosing,
+                        (std::uint64_t)this,
+                        (std::uint64_t)_WaitingCoalescingWrites.Count(),
+                        (std::uint64_t)_FlushingRecordsContext ? _FlushingRecordsContext->CoalescingWriteCount() : 0);
 
     _FlushAllRecordsForClose->Start(_OverlayStream.RawPtr(), CallbackPtr);
     _FlushAllRecordsForClose = nullptr;
 }
 
-VOID OverlayStream::CoalesceRecords::AddWriteToWaitingList(
+void OverlayStream::CoalesceRecords::AddWriteToWaitingList(
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr appendContext = &AppendContext;
-    BOOLEAN startContextNow;
+    bool startContextNow;
 
     K_LOCK_BLOCK(_ListLock)
     {
@@ -1825,7 +1825,7 @@ VOID OverlayStream::CoalesceRecords::AddWriteToWaitingList(
     }
 }
 
-VOID OverlayStream::CoalesceRecords::RemoveWriteFromWaitingList(
+void OverlayStream::CoalesceRecords::RemoveWriteFromWaitingList(
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
@@ -1845,7 +1845,7 @@ VOID OverlayStream::CoalesceRecords::RemoveWriteFromWaitingList(
 }
 
 
-VOID OverlayStream::CoalesceRecords::AddWriteToIndependentList(
+void OverlayStream::CoalesceRecords::AddWriteToIndependentList(
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
@@ -1860,7 +1860,7 @@ VOID OverlayStream::CoalesceRecords::AddWriteToIndependentList(
     }
 }
 
-VOID OverlayStream::CoalesceRecords::RemoveWriteFromIndependentList(
+void OverlayStream::CoalesceRecords::RemoveWriteFromIndependentList(
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
@@ -1878,7 +1878,7 @@ VOID OverlayStream::CoalesceRecords::RemoveWriteFromIndependentList(
 }
 
 
-VOID OverlayStream::CoalesceRecords::StartNextWrite(
+void OverlayStream::CoalesceRecords::StartNextWrite(
     )
 {
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr appendContext;
@@ -1903,7 +1903,7 @@ VOID OverlayStream::CoalesceRecords::StartNextWrite(
 }
 
 
-NTSTATUS OverlayStream::CoalesceRecords::PrepareRecordForWrite(
+ktl::StatusCode OverlayStream::CoalesceRecords::PrepareRecordForWrite(
     )
 {
     //
@@ -1923,10 +1923,10 @@ NTSTATUS OverlayStream::CoalesceRecords::PrepareRecordForWrite(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS OverlayStream::CoalesceRecords::Initialize(
+ktl::StatusCode OverlayStream::CoalesceRecords::Initialize(
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBuffer::SPtr metadataBuffer;
     KIoBuffer::SPtr ioBuffer;
     CoalesceRecords::AsyncFlushingRecordsContext::SPtr flushingRecordsContext;
@@ -1946,9 +1946,9 @@ NTSTATUS OverlayStream::CoalesceRecords::Initialize(
         return(status);
     }
 
-    ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
+    std::uint32_t coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
 
-    ULONG result;
+    std::uint32_t result;
     if (__builtin_sub_overflow(_MetadataBufferSize, coreLoggerOffset, &result))
     {
         KInvariant(false);
@@ -1979,7 +1979,7 @@ NTSTATUS OverlayStream::CoalesceRecords::Initialize(
     return(STATUS_SUCCESS);
 }
 
-VOID 
+void
 OverlayStream::CoalesceRecords::Clear()
 {
     //
@@ -2005,9 +2005,9 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     RvdLogStream& DedicatedLogStream,
     ThrottledKIoBufferAllocator& ThrottledAllocator,
     KActivityId ActivityId,
-    ULONG IoBufferSize,
-    ULONG MetadataBufferSize,
-    ULONG ReservedMetadataSize
+    std::uint32_t IoBufferSize,
+    std::uint32_t MetadataBufferSize,
+    std::uint32_t ReservedMetadataSize
     ) :
     _WaitingCoalescingWrites(_CoalescingLinkageOffset),
     _IndependentWrites(_CoalescingLinkageOffset),
@@ -2015,7 +2015,7 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     _FlushingRecordsFlushed(true, false),
     _AlwaysSetEvent(true, true)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _OverlayStream = &OS;
     _ActivityId = ActivityId;
@@ -2077,15 +2077,15 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayStream::CreateCoalesceRecords(
     CoalesceRecords::SPtr& Context,
-    ULONG IoBufferSize,
-    ULONG MetadataBufferSize,
-    ULONG ReservedMetadataSize
+    std::uint32_t IoBufferSize,
+    std::uint32_t MetadataBufferSize,
+    std::uint32_t ReservedMetadataSize
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStream::CoalesceRecords::SPtr context;
 
     Context = nullptr;
@@ -2116,7 +2116,7 @@ OverlayStream::CreateCoalesceRecords(
     return(STATUS_SUCCESS);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnCompleted(
     )
 {
@@ -2134,19 +2134,19 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnCompleted(
     }    
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OperationCompletion);
         
     KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                         "OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_StreamOffset,
-                        (ULONGLONG)((_CoalescingWrites.Count() * 0x100000000) + GetDataSize()));
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)_StreamOffset,
+                        (std::uint64_t)((_CoalescingWrites.Count() * 0x100000000) + GetDataSize()));
 
     switch (_State)
     {
@@ -2192,25 +2192,25 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
     }    
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnCancel(
     )
 {
     KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OperationCompletion(
     KAsyncContextBase* const,
     KAsyncContextBase& Async
     )
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnStart(
     )
 {
@@ -2218,7 +2218,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnStart(
     
     _RequestRefAcquired = false;
 
-    NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
+    ktl::StatusCode status = _OverlayStream->TryAcquireRequestRef();
     if (! ktl::status::succeeded(status))
     {
         CompleteFlushingAsyncs(status);
@@ -2231,9 +2231,9 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnStart(
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::StartFlushRecords(
-    ULONGLONG ReserveToUse,
+    std::uint64_t ReserveToUse,
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
@@ -2244,7 +2244,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::StartFlushRecords(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnReuse(
     )
 {
@@ -2261,7 +2261,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::AsyncFlushingRecord
     _DedicatedLogStream(&DedicatedLogStream),
     _CoalescingWrites(OverlayStream::CoalesceRecords::_CoalescingLinkageOffset)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     status = _DedicatedLogStream->CreateAsyncWriteContext(_DedicatedWrite);
     if (! ktl::status::succeeded(status))
@@ -2276,8 +2276,8 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::~AsyncFlushingRecor
 {
 }
 
-VOID OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::CompleteFlushingAsyncs(
-    NTSTATUS Status
+void OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::CompleteFlushingAsyncs(
+    ktl::StatusCode Status
     )
 {
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr appendContext;
@@ -2304,11 +2304,11 @@ VOID OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::CompleteFlushi
     }
 }
 
-NTSTATUS OverlayStream::CoalesceRecords::CreateAsyncFlushingRecordsContext(
+ktl::StatusCode OverlayStream::CoalesceRecords::CreateAsyncFlushingRecordsContext(
     AsyncFlushingRecordsContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     AsyncFlushingRecordsContext::SPtr context;
 
     Context = nullptr;
@@ -2354,7 +2354,7 @@ void OverlayStream::CoalesceRecords::InsertCurrentFlushingRecordsContext()
 }
 
 void OverlayStream::CoalesceRecords::RemoveFlushingRecordsContext(
-    NTSTATUS ,
+    ktl::StatusCode ,
     AsyncFlushingRecordsContext& FlushingRecordsContext
     )
 {
@@ -2410,19 +2410,19 @@ void OverlayStream::CoalesceRecords::RemoveAllFailedFlushingRecordsContext(
 }
 
 
-NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
+ktl::StatusCode OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
     RvdLogAsn& RecordAsn,
     RvdLogStream::AsyncReadContext::ReadType Type,
-    ULONGLONG& Version,
+    std::uint64_t& Version,
     KBuffer::SPtr& MetaDataBuffer,
     KIoBuffer::SPtr& IoBuffer
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::SPtr flushingRecordsContext;
     AsyncAppendOrFlushContext::SPtr independentWriteContext;
     AsyncAppendOrFlushContext::SPtr waitingWriteContext;
-    const ULONG lastBlockSize = 0x1000;
+    const std::uint32_t lastBlockSize = 0x1000;
 
     KInvariant((Type == RvdLogStream::AsyncReadContext::ReadExactRecord) ||
                (Type == RvdLogStream::AsyncReadContext::ReadContainingRecord));
@@ -2452,8 +2452,8 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
             // able to use the IO buffer up to the last 4K since we
             // know that will not change.
             //
-            PUCHAR oldMetadataBuffer = _LLDestination.GetMetadataBuffer();
-            ULONG oldMetadataSize = _LLDestination.GetMetadataBufferSize();
+            std::uint8_t* oldMetadataBuffer = _LLDestination.GetMetadataBuffer();
+            std::uint32_t oldMetadataSize = _LLDestination.GetMetadataBufferSize();
             KBuffer::SPtr metadataBuffer;
             status = KBuffer::Create(oldMetadataSize, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());
             if (! ktl::status::succeeded(status))
@@ -2468,7 +2468,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
 
             KIoBuffer::SPtr ioBuffer;
             KIoBufferElement::SPtr lastBufferElement;
-            PVOID lastBufferElementPtr;
+            void* lastBufferElementPtr;
 
             status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
             if (! ktl::status::succeeded(status))
@@ -2477,7 +2477,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 return(status);
             }
 
-            ULONG trimmedIoBufferSize = _LLDestination.GetTrimmedIoBufferSize();
+            std::uint32_t trimmedIoBufferSize = _LLDestination.GetTrimmedIoBufferSize();
 
             if (trimmedIoBufferSize > 0)
             {                   
@@ -2501,7 +2501,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                     }
                 }
 
-                BOOLEAN b;
+                bool b;
                 b = KIoBufferStream::CopyFrom(*oldIoBuffer, (trimmedIoBufferSize - lastBlockSize), lastBlockSize, lastBufferElementPtr);
                 KInvariant(b);
 
@@ -2518,8 +2518,8 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
             // Seal the record
             //
             KLogicalLogInformation::MetadataBlockHeader* metadataHeader;
-            ULONG dataSizeRead;
-            ULONG ioDataOffset;
+            std::uint32_t dataSizeRead;
+            std::uint32_t ioDataOffset;
 
             status = KLogicalLogInformation::FindLogicalLogHeadersWithCoreLoggerOffset(metadataBuffer,
                 _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead(),
@@ -2615,10 +2615,10 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 //
                 KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                                     "CoalesceRecords::FindDataInFlushingRecords IndependentWrite", STATUS_SUCCESS,
-                                    (ULONGLONG)RecordAsn.Get(),
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)RecordAsn.Get(),
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
 
                 RecordAsn = independentWriteContext->GetStreamOffset();
                 Version = independentWriteContext->GetVersion();
@@ -2669,10 +2669,10 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                     //
                     KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                                         "CoalesceRecords::FindDataInFlushingRecords WaitingWrite", STATUS_SUCCESS,
-                                        (ULONGLONG)RecordAsn.Get(),
-                                        (ULONGLONG)this,
-                                        (ULONGLONG)0,
-                                        (ULONGLONG)0);
+                                        (std::uint64_t)RecordAsn.Get(),
+                                        (std::uint64_t)this,
+                                        (std::uint64_t)0,
+                                        (std::uint64_t)0);
 
                     RecordAsn = waitingWriteContext->GetStreamOffset();
                     Version = waitingWriteContext->GetVersion();

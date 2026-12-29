@@ -57,6 +57,19 @@ target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
+foreach(shim IN ITEMS KtlLoggerShimUnify KtlLoggerShimUDriver)
+    add_executable(${shim}Test ktl/KLoggerShimTest.cpp)
+    set_target_properties(${shim}Test PROPERTIES
+        OPENSF_SDK_FREE TRUE
+        INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_${shim},INCLUDE_DIRECTORIES>"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    target_link_libraries(${shim}Test PRIVATE ${shim})
+    add_test(NAME ${shim} COMMAND ${shim}Test)
+    set_tests_properties(${shim} PROPERTIES TIMEOUT 30)
+endforeach()
+target_compile_definitions(KtlLoggerShimUnifyTest PRIVATE UPASSTHROUGH)
+target_compile_definitions(KtlLoggerShimUDriverTest PRIVATE UDRIVER)
+
 add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN common/CommonPrimitives.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 add_sf_test(OpenSF.DnsWire.Test CUSTOM_MAIN dns/Wire.Test.cpp

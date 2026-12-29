@@ -14,7 +14,7 @@
 //
 GlobalStreamsTable::GlobalStreamsTable(
     KAllocator& Allocator,
-    ULONG AllocationTag
+    std::uint32_t AllocationTag
     ) :
         GlobalTable<OverlayStreamFreeService, KtlLogStreamId>(Allocator, AllocationTag)
 {
@@ -24,22 +24,22 @@ GlobalStreamsTable::~GlobalStreamsTable()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalStreamsTable::CreateOrGetOverlayStream(
-    BOOLEAN ReadOnly,
+    bool ReadOnly,
     KtlLogStreamId& StreamId,
     KGuid& DiskId,
     KString const * const Path,
-    ULONG MaxRecordSize,
-    LONGLONG StreamSize,
-    ULONG StreamMetadataSize,
+    std::uint32_t MaxRecordSize,
+    std::int64_t StreamSize,
+    std::uint32_t StreamMetadataSize,
     OverlayStreamFreeService::SPtr& OS,
-    BOOLEAN& StreamCreated
+    bool& StreamCreated
     )
 {
     static_cast<void>(ReadOnly);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStreamFreeService::SPtr os;
 
     StreamCreated = false;
@@ -85,10 +85,10 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -99,10 +99,10 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -118,10 +118,10 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
                 RemoveObjectNoLock(os, StreamId);
                 
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -141,13 +141,13 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalStreamsTable::FindOverlayStream(
     const KtlLogStreamId& StreamId,
     OverlayStreamFreeService::SPtr& OS
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStreamFreeService::SPtr os;
     
     K_LOCK_BLOCK(GetLock())
@@ -171,12 +171,12 @@ GlobalStreamsTable::FindOverlayStream(
     return(STATUS_SUCCESS);
 }
 
-BOOLEAN
+bool
 GlobalStreamsTable::ReleaseOverlayStream(
     OverlayStreamFreeService& OS
     )
 {
-    BOOLEAN RemoveFromList = false;
+    bool RemoveFromList = false;
     OverlayStreamFreeService::SPtr overlayStream = &OS;
     
     K_LOCK_BLOCK(GetLock())
@@ -184,7 +184,7 @@ GlobalStreamsTable::ReleaseOverlayStream(
         RemoveFromList = overlayStream->DecrementOnListCount();
         if (RemoveFromList)
         {
-            NTSTATUS status;
+            ktl::StatusCode status;
             OverlayStreamFreeService::SPtr os;
 
             status = RemoveObjectNoLock(os, overlayStream->GetStreamId());
@@ -200,17 +200,17 @@ GlobalStreamsTable::ReleaseOverlayStream(
     return(RemoveFromList);
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalStreamsTable::GetFirstStream(
     OverlayStreamFreeService::SPtr& OS
     )
 {
-    NTSTATUS status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = STATUS_NOT_FOUND;
 
     K_LOCK_BLOCK(GetLock())
     {
         KtlLogStreamId key;
-        PVOID index;
+        void* index;
         
         status = GetFirstObjectNoLock(OS, key, index);
     }
@@ -225,7 +225,7 @@ GlobalStreamsTable::GetFirstStream(
 GlobalContainersTable::GlobalContainersTable(
     OverlayManager& OM,
     KAllocator& Allocator,
-    ULONG AllocationTag
+    std::uint32_t AllocationTag
     ) :
         GlobalTable<OverlayLogFreeService, KtlLogContainerId>(Allocator, AllocationTag),
         _OverlayManager(OM)
@@ -236,15 +236,15 @@ GlobalContainersTable::~GlobalContainersTable()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalContainersTable::CreateOrGetOverlayContainer(
     const KGuid& DiskId,
     const KtlLogContainerId& ContainerId,
     OverlayLogFreeService::SPtr& OC,
-    BOOLEAN& ContainerCreated
+    bool& ContainerCreated
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLogFreeService::SPtr oc;
 
     ContainerCreated = false;
@@ -284,10 +284,10 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -298,10 +298,10 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -317,10 +317,10 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
                 RemoveObjectNoLock(oc, ContainerId);
                 
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -340,12 +340,12 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
     return(STATUS_SUCCESS);
 }
 
-BOOLEAN
+bool
 GlobalContainersTable::ReleaseOverlayContainer(
     OverlayLogFreeService& OC
     )
 {
-    BOOLEAN RemoveFromList = false;
+    bool RemoveFromList = false;
     OverlayLogFreeService::SPtr overlayContainer = &OC;
     
     K_LOCK_BLOCK(GetLock())
@@ -353,7 +353,7 @@ GlobalContainersTable::ReleaseOverlayContainer(
         RemoveFromList = overlayContainer->DecrementOnListCount();
         if (RemoveFromList)
         {
-            NTSTATUS status;
+            ktl::StatusCode status;
             OverlayLogFreeService::SPtr oc;
 
             status = RemoveObjectNoLock(oc, overlayContainer->GetContainerId());
@@ -369,17 +369,17 @@ GlobalContainersTable::ReleaseOverlayContainer(
     return(RemoveFromList);
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalContainersTable::GetFirstContainer(
     OverlayLogFreeService::SPtr& OC
     )
 {
-    NTSTATUS status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = STATUS_NOT_FOUND;
 
     K_LOCK_BLOCK(GetLock())
     {
         KtlLogContainerId key;
-        PVOID index;
+        void* index;
         
         status = GetFirstObjectNoLock(OC, key, index);
         if (ktl::status::succeeded(status))
@@ -391,7 +391,7 @@ GlobalContainersTable::GetFirstContainer(
     return(status);
 }
 
-const ULONG ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry);
+const std::uint32_t ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry);
 
 ActiveContext::ActiveContext(
     ) :

@@ -15,7 +15,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
     protected:        
         RequestMarshaller(
-            ULONG AllocationTag
+            std::uint32_t AllocationTag
             );
 
     public:
@@ -24,12 +24,12 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             NullObject, LogManager, LogContainer, LogStream
         } OBJECT_TYPE;
 
-        static const PWCHAR KTLLOGGER_DEVICE_NAME;
+        static const opensf::utf16::code_unit* const KTLLOGGER_DEVICE_NAME;
         // Buffered read/write request, device 0x8000, function 1.
-        static const ULONG KTLLOGGER_DEVICE_IOCTL = 0x8000c004u;
+        static const std::uint32_t KTLLOGGER_DEVICE_IOCTL = 0x8000c004u;
         
     protected:
-        inline BOOLEAN IsValidObjectType(
+        inline bool IsValidObjectType(
             OBJECT_TYPE ObjectType
         )
         {
@@ -46,14 +46,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         //
         // Data structures and helper routines used for passing from user to kernel
         //
-        static const ULONG REQUEST_VERSION_1 = 1;
-        static const ULONG REQUEST_VERSION_2 = 2;
-        static const ULONG REQUEST_VERSION_3 = 3;
-        static const ULONG REQUEST_VERSION_4 = 4;
-        static const ULONG REQUEST_VERSION_5 = 5;
+        static const std::uint32_t REQUEST_VERSION_1 = 1;
+        static const std::uint32_t REQUEST_VERSION_2 = 2;
+        static const std::uint32_t REQUEST_VERSION_3 = 3;
+        static const std::uint32_t REQUEST_VERSION_4 = 4;
+        static const std::uint32_t REQUEST_VERSION_5 = 5;
 
-        inline BOOLEAN IsValidRequestVersion(
-            ULONG RequestVersion
+        inline bool IsValidRequestVersion(
+            std::uint32_t RequestVersion
             )
         {
             return ((RequestVersion == REQUEST_VERSION_1)
@@ -69,7 +69,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         } REQUEST_TYPE;
 
     protected:
-        inline BOOLEAN IsValidRequestType(
+        inline bool IsValidRequestType(
             REQUEST_TYPE RequestType
             )
         {
@@ -109,40 +109,40 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
 
 #ifdef FORCE_REALLOC
-        static const ULONG DefaultPreAllocRecordMetadataSize = 0x1000;    // 4K
-        static const ULONG DefaultPreAllocMetadataSize = 0x1000;
-        static const ULONG DefaultPreAllocDataSize = 0x1000;
+        static const std::uint32_t DefaultPreAllocRecordMetadataSize = 0x1000;    // 4K
+        static const std::uint32_t DefaultPreAllocMetadataSize = 0x1000;
+        static const std::uint32_t DefaultPreAllocDataSize = 0x1000;
 #else
-        static const ULONG DefaultPreAllocRecordMetadataSize = 0x4000;    // 16K
-        static const ULONG DefaultPreAllocMetadataSize = 0x20000;         // 128K
-        static const ULONG DefaultPreAllocDataSize = 0x100000;            // 1MB
+        static const std::uint32_t DefaultPreAllocRecordMetadataSize = 0x4000;    // 16K
+        static const std::uint32_t DefaultPreAllocMetadataSize = 0x20000;         // 128K
+        static const std::uint32_t DefaultPreAllocDataSize = 0x100000;            // 1MB
 #endif
         
         //
         // This specifies a NULL object
         //
-        static const ULONGLONG OBJECTID_NULL = 0;
+        static const std::uint64_t OBJECTID_NULL = 0;
         
         typedef struct
         {
             OBJECT_TYPE ObjectType;
-            ULONGLONG ObjectId;
+            std::uint64_t ObjectId;
         } OBJECT_TYPEANDID;
 
         //
         // Buffer Access methods
         //
-        PVOID GetBuffer()
+        void* GetBuffer()
         {
             return(_Buffer);
         }
 
-        ULONG GetWriteSize()
+        std::uint32_t GetWriteSize()
         {
             return(_WriteIndex);
         }
 
-        ULONG GetBufferSize()
+        std::uint32_t GetBufferSize()
         {
             return(_MaxIndex);
         }
@@ -154,87 +154,87 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         typedef struct 
         {
             REQUEST_TYPE RequestType;
-            ULONG Version;
+            std::uint32_t Version;
             OBJECT_TYPEANDID ObjectTypeAndId;
-            ULONGLONG RequestId;
-            NTSTATUS FinalStatus;
-            ULONG SizeNeeded;
+            std::uint64_t RequestId;
+            ktl::StatusCode FinalStatus;
+            std::uint32_t SizeNeeded;
             char Data[1];
         } REQUEST_BUFFER;
 
     protected:
-        __inline ULONG AlignmentNeeded(
-            ULONG Value,
-            ULONG Alignment
+        __inline std::uint32_t AlignmentNeeded(
+            std::uint32_t Value,
+            std::uint32_t Alignment
         )
         {
             return(((Value + (Alignment-1)) & (~(Alignment-1))) - Value);
         }
 
-        static const ULONG BaseReturnBufferSize = FIELD_OFFSET(REQUEST_BUFFER, Data);
-        static const ULONG ObjectReturnBufferSize =
+        static const std::uint32_t BaseReturnBufferSize = FIELD_OFFSET(REQUEST_BUFFER, Data);
+        static const std::uint32_t ObjectReturnBufferSize =
                           (BaseReturnBufferSize) +
-                          (((BaseReturnBufferSize + (sizeof(LONGLONG)-1)) & (~(sizeof(LONGLONG)-1))) - BaseReturnBufferSize) +
+                          (((BaseReturnBufferSize + (sizeof(std::int64_t)-1)) & (~(sizeof(std::int64_t)-1))) - BaseReturnBufferSize) +
                           sizeof(OBJECT_TYPEANDID);
         
         //
         // Methods to write to the buffer
         //
-        NTSTATUS SetWriteIndex(
-            ULONG WriteIndex
+        ktl::StatusCode SetWriteIndex(
+            std::uint32_t WriteIndex
         );
 
-        NTSTATUS WriteBytes(
-            /* ByteCount bytes */ PUCHAR Bytes,
-            ULONG ByteCount,
-            ULONG Alignment
+        ktl::StatusCode WriteBytes(
+            /* ByteCount bytes */ std::uint8_t* Bytes,
+            std::uint32_t ByteCount,
+            std::uint32_t Alignment
         );
 
     public:
         
         template <typename T>
-        NTSTATUS
+        ktl::StatusCode
         WriteData(T Data)
         {
-            return(WriteBytes((PUCHAR)(&Data),
+            return(WriteBytes((std::uint8_t*)(&Data),
                               sizeof(T),
                               sizeof(T)));           
         }
         
-        NTSTATUS WritePVOID(
-            PVOID Pvoid
+        ktl::StatusCode WritePVOID(
+            void* Pvoid
         )
         {
-            ULONGLONG u = (ULONGLONG)Pvoid;
+            std::uint64_t u = (std::uint64_t)Pvoid;
             
-            return(WriteBytes((PUCHAR)(&u),
-                              sizeof(ULONGLONG),
-                              sizeof(ULONGLONG)));           
+            return(WriteBytes((std::uint8_t*)(&u),
+                              sizeof(std::uint64_t),
+                              sizeof(std::uint64_t)));
         }
         
-        NTSTATUS WriteKBuffer(
+        ktl::StatusCode WriteKBuffer(
             KBuffer::SPtr& Buffer
         );
 
-        NTSTATUS WriteGuid(
+        ktl::StatusCode WriteGuid(
             KGuid& Guid
         )
         {
-            return(WriteBytes((PUCHAR)(&Guid),
-                              sizeof(GUID),
-                              sizeof(ULONG)));
+            return(WriteBytes((std::uint8_t*)(&Guid),
+                              sizeof(opensf::guid),
+                              sizeof(std::uint32_t)));
         }
         
-        NTSTATUS WriteKtlLogContainerId(
+        ktl::StatusCode WriteKtlLogContainerId(
             KtlLogContainerId& Id
         )
         {
-            return(WriteBytes((PUCHAR)(&Id),
+            return(WriteBytes((std::uint8_t*)(&Id),
                               sizeof(KtlLogContainerId),
-                              sizeof(ULONG)));
+                              sizeof(std::uint32_t)));
         }
 
-        NTSTATUS
+        ktl::StatusCode
         RequestMarshaller::WriteKtlLogContainerIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
             KArray<RvdLogId>& Array
@@ -243,16 +243,16 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         #endif
         );      
         
-        NTSTATUS WriteKtlLogStreamId(
+        ktl::StatusCode WriteKtlLogStreamId(
             KtlLogStreamId& Id
         )
         {
-            return(WriteBytes((PUCHAR)(&Id),
+            return(WriteBytes((std::uint8_t*)(&Id),
                               sizeof(KtlLogStreamId),
-                              sizeof(ULONG)));
+                              sizeof(std::uint32_t)));
         }
         
-        NTSTATUS
+        ktl::StatusCode
         RequestMarshaller::WriteKtlLogStreamIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
             KArray<RvdLogStreamId>& Array
@@ -261,16 +261,16 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         #endif
         );      
         
-        NTSTATUS WriteKtlLogStreamType(
+        ktl::StatusCode WriteKtlLogStreamType(
             KtlLogStreamType& Type
         )
         {
-            return(WriteBytes((PUCHAR)(&Type),
+            return(WriteBytes((std::uint8_t*)(&Type),
                               sizeof(KtlLogStreamType),
-                              sizeof(ULONG)));
+                              sizeof(std::uint32_t)));
         }
         
-        NTSTATUS WriteRecordMetadata(
+        ktl::StatusCode WriteRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
             RvdLogStream::RecordMetadata& Record
 #else
@@ -278,7 +278,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         );
         
-        NTSTATUS WriteRecordMetadataArray(
+        ktl::StatusCode WriteRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
             KArray<RvdLogStream::RecordMetadata>& Array
 #else
@@ -286,7 +286,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         );
         
-        NTSTATUS WriteString(
+        ktl::StatusCode WriteString(
             KString::CSPtr String
             );
         
@@ -295,40 +295,40 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         //
     protected:
         
-        NTSTATUS SetReadIndex(
-            ULONG ReadIndex
+        ktl::StatusCode SetReadIndex(
+            std::uint32_t ReadIndex
         );
 
-        NTSTATUS ReadBytes(
-            /* ByteCount bytes */ PUCHAR Bytes,
-            ULONG ByteCount,
-            ULONG Alignment
+        ktl::StatusCode ReadBytes(
+            /* ByteCount bytes */ std::uint8_t* Bytes,
+            std::uint32_t ByteCount,
+            std::uint32_t Alignment
         );
 
     public:
         template <typename T>
-        NTSTATUS
+        ktl::StatusCode
         ReadData(T& Data)
         {
-            return(ReadBytes((PUCHAR)(&Data),
+            return(ReadBytes((std::uint8_t*)(&Data),
                               sizeof(T),
                               sizeof(T)));           
         }
 
-        NTSTATUS ReadObjectTypeAndId(                              
+        ktl::StatusCode ReadObjectTypeAndId(
             OBJECT_TYPEANDID& ObjectTypeAndId
         );
                 
-        NTSTATUS ReadKtlLogContainerId(
+        ktl::StatusCode ReadKtlLogContainerId(
             KtlLogContainerId& Id
         )
         {
-            return(ReadBytes((PUCHAR)(&Id),
+            return(ReadBytes((std::uint8_t*)(&Id),
                              sizeof(KtlLogContainerId),
-                             sizeof(ULONG)));
+                             sizeof(std::uint32_t)));
         }
 
-        NTSTATUS
+        ktl::StatusCode
         RequestMarshaller::ReadKtlLogContainerIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
             KArray<RvdLogId>& Array
@@ -337,16 +337,16 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         #endif
         );
         
-        NTSTATUS ReadKtlLogStreamId(
+        ktl::StatusCode ReadKtlLogStreamId(
             KtlLogStreamId& Id
         )
         {
-            return(ReadBytes((PUCHAR)(&Id),
+            return(ReadBytes((std::uint8_t*)(&Id),
                              sizeof(KtlLogStreamId),
-                             sizeof(ULONG)));
+                             sizeof(std::uint32_t)));
         }       
         
-        NTSTATUS
+        ktl::StatusCode
         RequestMarshaller::ReadKtlLogStreamIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
             KArray<RvdLogStreamId>& Array
@@ -356,31 +356,31 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         );
         
         
-        NTSTATUS ReadKtlLogStreamType(
+        ktl::StatusCode ReadKtlLogStreamType(
             KtlLogStreamType& Type
         )
         {
-            return(ReadBytes((PUCHAR)(&Type),
+            return(ReadBytes((std::uint8_t*)(&Type),
                              sizeof(KtlLogStreamType),
-                             sizeof(ULONG)));
+                             sizeof(std::uint32_t)));
         }       
         
         
-        NTSTATUS ReadReadType(
+        ktl::StatusCode ReadReadType(
             RvdLogStream::AsyncReadContext::ReadType& ReadType
         )
         {
             ReadType = RvdLogStream::AsyncReadContext::ReadTypeNotSpecified;
-            return(ReadBytes((PUCHAR)(&ReadType),
+            return(ReadBytes((std::uint8_t*)(&ReadType),
                               sizeof(RvdLogStream::AsyncReadContext::ReadType),
                               sizeof(RvdLogStream::AsyncReadContext::ReadType)));
         }
 
-        NTSTATUS ReadKBuffer(
+        ktl::StatusCode ReadKBuffer(
             KBuffer::SPtr& Buffer
         );
         
-        NTSTATUS ReadRecordDisposition(
+        ktl::StatusCode ReadRecordDisposition(
 #ifdef USE_RVDLOGGER_OBJECTS
             RvdLogStream::RecordDisposition& Disposition
 #else
@@ -388,7 +388,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         )
         {
-            return(ReadBytes((PUCHAR)(&Disposition),
+            return(ReadBytes((std::uint8_t*)(&Disposition),
 #ifdef USE_RVDLOGGER_OBJECTS
                              sizeof(RvdLogStream::RecordDisposition),
                              sizeof(RvdLogStream::RecordDisposition)));
@@ -398,7 +398,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         }       
 
-        NTSTATUS ReadRecordMetadata(
+        ktl::StatusCode ReadRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
             RvdLogStream::RecordMetadata& Record
 #else
@@ -406,7 +406,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         );
         
-        NTSTATUS ReadRecordMetadataArray(
+        ktl::StatusCode ReadRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
             KArray<RvdLogStream::RecordMetadata>& Array
 #else
@@ -414,50 +414,50 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 #endif
         );
         
-        NTSTATUS ReadGuid(
+        ktl::StatusCode ReadGuid(
             KGuid& Guid
         )
         {
-            return(ReadBytes((PUCHAR)(&Guid),
-                             sizeof(GUID),
-                             sizeof(ULONG)));
+            return(ReadBytes((std::uint8_t*)(&Guid),
+                             sizeof(opensf::guid),
+                             sizeof(std::uint32_t)));
         }
         
-        NTSTATUS ReadString(
+        ktl::StatusCode ReadString(
             KString::CSPtr& String
         );
         
-        NTSTATUS ReadString(
+        ktl::StatusCode ReadString(
             KString::SPtr& String
         );
 
-        NTSTATUS ReadPVOID(
-            PVOID& Pvoid
+        ktl::StatusCode ReadPVOID(
+            void*& Pvoid
         )
         {
-            NTSTATUS status;
+            ktl::StatusCode status;
             
-            ULONGLONG u = 0;
-            status = ReadBytes((PUCHAR)(&u),
-                             sizeof(ULONGLONG),
-                             sizeof(ULONGLONG));
+            std::uint64_t u = 0;
+            status = ReadBytes((std::uint8_t*)(&u),
+                             sizeof(std::uint64_t),
+                             sizeof(std::uint64_t));
             if (ktl::status::succeeded(status))
             {
-                Pvoid = (PVOID)(u);
+                Pvoid = (void*)(u);
             }
             
             return(status);
         }
 
     protected:
-        PUCHAR _Buffer;
-        ULONG _MaxIndex;
-        ULONG _WriteIndex;
-        ULONG _ReadIndex;
-        BOOLEAN _ExtendBuffer;
-        ULONGLONG _LogSize;
-        ULONGLONG _LogSpaceRemaining;
+        std::uint8_t* _Buffer;
+        std::uint32_t _MaxIndex;
+        std::uint32_t _WriteIndex;
+        std::uint32_t _ReadIndex;
+        bool _ExtendBuffer;
+        std::uint64_t _LogSize;
+        std::uint64_t _LogSpaceRemaining;
 
         KBuffer::SPtr _KBuffer;
-        ULONG _AllocationTag;     
+        std::uint32_t _AllocationTag;
 };

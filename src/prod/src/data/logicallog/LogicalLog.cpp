@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "PhysicalLogTypes.h"
-#include <bldver.h>
 
 import std;
 import opensf.common.tracing;
@@ -340,7 +339,7 @@ LogicalLog::QueryUserBuildInformation(
     __out ULONG& buildNumber,
     __out BOOLEAN& isFreeBuild)
 {
-    buildNumber = (InterfaceVersion << 16) + VER_PRODUCTBUILD;
+    buildNumber = (InterfaceVersion << 16) + KLogicalLogInformation::CurrentBuildInformation::ProductBuild;
 #if DBG
     isFreeBuild = FALSE;
 #else

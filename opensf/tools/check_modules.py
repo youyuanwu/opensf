@@ -12,10 +12,10 @@ import sys
 
 PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
 SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
-KTL_CONSUMERS = {"objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
-                 "objects_KmUnitUser"}
 SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser",
+                    "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
+                    "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
                     "objects_ktlfile", "objects_ktllttng", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
@@ -25,7 +25,7 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
-    *KTL_CONSUMERS,
+    "objects_KmUnitUser",
     *SDK_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
@@ -245,7 +245,7 @@ def main():
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
             if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
                 forbidden += ("/kxm/common/KxmRequest.h",)
-        if target in KTL_CONSUMERS:
+        if target == "objects_KmUnitUser":
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h",
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_Common" and source.name in (

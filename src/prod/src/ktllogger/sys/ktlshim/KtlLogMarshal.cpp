@@ -14,23 +14,23 @@
 
 #include "KtlLogMarshal.h"
 
-const PWCHAR RequestMarshaller::KTLLOGGER_DEVICE_NAME = DEVICEFILE_NAME_STRING;
-const ULONG RequestMarshaller::KTLLOGGER_DEVICE_IOCTL;
+const opensf::utf16::code_unit* const RequestMarshaller::KTLLOGGER_DEVICE_NAME = DEVICEFILE_NAME_STRING;
+const std::uint32_t RequestMarshaller::KTLLOGGER_DEVICE_IOCTL;
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::SetWriteIndex(
-    ULONG WriteIndex
+    std::uint32_t WriteIndex
 )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    KInvariant((_KBuffer == nullptr) || ((PVOID)_Buffer == _KBuffer->GetBuffer()));
+    KInvariant((_KBuffer == nullptr) || ((void*)_Buffer == _KBuffer->GetBuffer()));
     
     if (WriteIndex > _MaxIndex)
     {
         if (_ExtendBuffer)
         {
-            ULONG newSize = 2 * _KBuffer->QuerySize();
+            std::uint32_t newSize = 2 * _KBuffer->QuerySize();
             
             status = _KBuffer->SetSize(newSize,
                                           true,                        // PreserveOldContents
@@ -39,7 +39,7 @@ RequestMarshaller::SetWriteIndex(
             {
                 return(status);
             }
-            _Buffer = (PUCHAR)_KBuffer->GetBuffer();
+            _Buffer = (std::uint8_t*)_KBuffer->GetBuffer();
             _MaxIndex = newSize;
         }
     }
@@ -49,18 +49,18 @@ RequestMarshaller::SetWriteIndex(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteBytes(
-    /* ByteCount bytes */ PUCHAR Bytes,
-    ULONG ByteCount,
-    ULONG Alignment
+    /* ByteCount bytes */ std::uint8_t* Bytes,
+    std::uint32_t ByteCount,
+    std::uint32_t Alignment
 )
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    ULONG bytesLeft;
-    ULONG alignmentNeeded;
-    ULONG nextWriteIndex;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status = STATUS_SUCCESS;
+    std::uint32_t bytesLeft;
+    std::uint32_t alignmentNeeded;
+    std::uint32_t nextWriteIndex;
+    std::uint32_t oldWriteIndex;
 
     if (_WriteIndex > _MaxIndex)
     {
@@ -88,7 +88,7 @@ RequestMarshaller::WriteBytes(
     
     if (ktl::status::succeeded(status) && (nextWriteIndex <= _MaxIndex))
     {
-        PUCHAR destination = static_cast<PUCHAR>(_Buffer) + (oldWriteIndex + alignmentNeeded);
+        std::uint8_t* destination = static_cast<std::uint8_t*>(_Buffer) + (oldWriteIndex + alignmentNeeded);
         KMemCpySafe(destination, _MaxIndex - (oldWriteIndex + alignmentNeeded), Bytes, ByteCount);
     }
     
@@ -96,13 +96,13 @@ RequestMarshaller::WriteBytes(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteKBuffer(
     KBuffer::SPtr& Buffer
 )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
 
@@ -114,9 +114,9 @@ RequestMarshaller::WriteKBuffer(
             return(status);
         }
 
-        status = WriteBytes((PUCHAR)Buffer->GetBuffer(),
+        status = WriteBytes((std::uint8_t*)Buffer->GetBuffer(),
                             Buffer->QuerySize(),
-                            sizeof(ULONGLONG));
+                            sizeof(std::uint64_t));
     } else {
         status = WriteData(0);
         if (! ktl::status::succeeded(status))
@@ -134,7 +134,7 @@ RequestMarshaller::WriteKBuffer(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
     RvdLogStream::RecordMetadata& Record
@@ -143,8 +143,8 @@ RequestMarshaller::WriteRecordMetadata(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
 
@@ -185,7 +185,7 @@ RequestMarshaller::WriteRecordMetadata(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
     KArray<RvdLogStream::RecordMetadata>& Array
@@ -194,17 +194,17 @@ RequestMarshaller::WriteRecordMetadataArray(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
-    status = WriteData<ULONG>(Array.Count());
+    status = WriteData<std::uint32_t>(Array.Count());
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
-    for (ULONG i = 0; (i < Array.Count()); i++)
+    for (std::uint32_t i = 0; (i < Array.Count()); i++)
     {
         status = WriteRecordMetadata(Array[i]);
         if (! ktl::status::succeeded(status))
@@ -217,7 +217,7 @@ RequestMarshaller::WriteRecordMetadataArray(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteKtlLogContainerIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
     KArray<RvdLogId>& Array
@@ -226,17 +226,17 @@ RequestMarshaller::WriteKtlLogContainerIdArray(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
-    status = WriteData<ULONG>(Array.Count());
+    status = WriteData<std::uint32_t>(Array.Count());
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
-    for (ULONG i = 0; (i < Array.Count()); i++)
+    for (std::uint32_t i = 0; (i < Array.Count()); i++)
     {
         status = WriteKtlLogContainerId(Array[i]);
         if (! ktl::status::succeeded(status))
@@ -249,7 +249,7 @@ RequestMarshaller::WriteKtlLogContainerIdArray(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteKtlLogStreamIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
     KArray<RvdLogStreamId>& Array
@@ -258,17 +258,17 @@ RequestMarshaller::WriteKtlLogStreamIdArray(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     oldWriteIndex = _WriteIndex;
-    status = WriteData<ULONG>(Array.Count());
+    status = WriteData<std::uint32_t>(Array.Count());
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
-    for (ULONG i = 0; (i < Array.Count()); i++)
+    for (std::uint32_t i = 0; (i < Array.Count()); i++)
     {
         status = WriteKtlLogStreamId(Array[i]);
         if (! ktl::status::succeeded(status))
@@ -281,17 +281,17 @@ RequestMarshaller::WriteKtlLogStreamIdArray(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::WriteString(
     KString::CSPtr String
     )
 {
-    NTSTATUS status;
-    ULONG oldWriteIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldWriteIndex;
 
     if (! String)
     {
-        status = WriteData<ULONG>(0);
+        status = WriteData<std::uint32_t>(0);
         if (! ktl::status::succeeded(status))
         {
             return(status);
@@ -304,9 +304,9 @@ RequestMarshaller::WriteString(
             return(status);
         }
 
-        status = WriteBytes((PUCHAR)((PVOID)(*String)),
+        status = WriteBytes((std::uint8_t*)((void*)(*String)),
                             String->LengthInBytes(),
-                            sizeof(WCHAR));
+                            sizeof(opensf::utf16::code_unit));
 
         if (! ktl::status::succeeded(status))
         {
@@ -314,7 +314,7 @@ RequestMarshaller::WriteString(
             return(status);
         }
 
-        status = WriteData<USHORT>(0);
+        status = WriteData<std::uint16_t>(0);
         if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
@@ -328,9 +328,9 @@ RequestMarshaller::WriteString(
 //
 // Read apis
 //
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::SetReadIndex(
-    ULONG ReadIndex
+    std::uint32_t ReadIndex
 )
 {
     if (ReadIndex > _MaxIndex)
@@ -342,14 +342,14 @@ RequestMarshaller::SetReadIndex(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS RequestMarshaller::ReadBytes(
-    /* ByteCount bytes */ PUCHAR Bytes,
-    ULONG ByteCount,
-    ULONG Alignment
+ktl::StatusCode RequestMarshaller::ReadBytes(
+    /* ByteCount bytes */ std::uint8_t* Bytes,
+    std::uint32_t ByteCount,
+    std::uint32_t Alignment
 )
 {
-    ULONG bytesLeft;
-    ULONG alignmentNeeded;
+    std::uint32_t bytesLeft;
+    std::uint32_t alignmentNeeded;
     
     bytesLeft = _MaxIndex - _ReadIndex;
 
@@ -369,7 +369,7 @@ NTSTATUS RequestMarshaller::ReadBytes(
 
     _ReadIndex += alignmentNeeded;
 
-    PUCHAR source = static_cast<PUCHAR>(_Buffer) + _ReadIndex;
+    std::uint8_t* source = static_cast<std::uint8_t*>(_Buffer) + _ReadIndex;
     KMemCpySafe(Bytes, bytesLeft, source, ByteCount);
 
     _ReadIndex += ByteCount;
@@ -377,32 +377,32 @@ NTSTATUS RequestMarshaller::ReadBytes(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadObjectTypeAndId(
     OBJECT_TYPEANDID& ObjectTypeAndId
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
-    status = ReadBytes((PUCHAR)(&ObjectTypeAndId),
+    status = ReadBytes((std::uint8_t*)(&ObjectTypeAndId),
                        sizeof(ObjectTypeAndId),
-                       sizeof(LONGLONG));
+                       sizeof(std::int64_t));
 
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadKBuffer(
     KBuffer::SPtr& Buffer
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
-    ULONG bufferSize = 0;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
+    std::uint32_t bufferSize = 0;
 
     oldReadIndex = _ReadIndex;
     
-    status = ReadData<ULONG>(bufferSize);
+    status = ReadData<std::uint32_t>(bufferSize);
     if (! ktl::status::succeeded(status))
     {
         return(status);
@@ -417,9 +417,9 @@ RequestMarshaller::ReadKBuffer(
             return(status);
         }
 
-        status = ReadBytes((PUCHAR)Buffer->GetBuffer(),
+        status = ReadBytes((std::uint8_t*)Buffer->GetBuffer(),
                            bufferSize,
-                           sizeof(ULONGLONG));
+                           sizeof(std::uint64_t));
         if (! ktl::status::succeeded(status))
         {
             _ReadIndex = oldReadIndex;
@@ -432,7 +432,7 @@ RequestMarshaller::ReadKBuffer(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
     RvdLogStream::RecordMetadata& Record
@@ -441,8 +441,8 @@ RequestMarshaller::ReadRecordMetadata(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
 
     oldReadIndex = _ReadIndex;
 
@@ -452,7 +452,7 @@ RequestMarshaller::ReadRecordMetadata(
         return(status);
     }
 
-    status = ReadData<ULONGLONG>(Record.Version);
+    status = ReadData<std::uint64_t>(Record.Version);
     if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
@@ -466,14 +466,14 @@ RequestMarshaller::ReadRecordMetadata(
         return(status);
     }
 
-    status = ReadData<ULONG>(Record.Size);
+    status = ReadData<std::uint32_t>(Record.Size);
     if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
     }
 
-    status = ReadData<LONGLONG>(Record.Debug_LsnValue);
+    status = ReadData<std::int64_t>(Record.Debug_LsnValue);
     if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
@@ -483,7 +483,7 @@ RequestMarshaller::ReadRecordMetadata(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
     KArray<RvdLogStream::RecordMetadata>& Array
@@ -492,18 +492,18 @@ RequestMarshaller::ReadRecordMetadataArray(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
-    ULONG recordCount = 0;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
+    std::uint32_t recordCount = 0;
 
     oldReadIndex = _ReadIndex;
-    status = ReadData<ULONG>(recordCount);
+    status = ReadData<std::uint32_t>(recordCount);
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
-    BOOLEAN b;
+    bool b;
 
     status = Array.Reserve(recordCount);
     if (! ktl::status::succeeded(status))
@@ -521,7 +521,7 @@ RequestMarshaller::ReadRecordMetadataArray(
         return(status);             
     }
 
-    for (ULONG i = 0; (i < Array.Count()); i++)
+    for (std::uint32_t i = 0; (i < Array.Count()); i++)
     {
         status = ReadRecordMetadata(Array[i]);
         if (! ktl::status::succeeded(status))
@@ -535,7 +535,7 @@ RequestMarshaller::ReadRecordMetadataArray(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadKtlLogContainerIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
     KArray<RvdLogId>& Array
@@ -544,18 +544,18 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
-    ULONG recordCount = 0;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
+    std::uint32_t recordCount = 0;
 
     oldReadIndex = _ReadIndex;
-    status = ReadData<ULONG>(recordCount);
+    status = ReadData<std::uint32_t>(recordCount);
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
-    BOOLEAN b;
+    bool b;
 
     status = Array.Reserve(recordCount);
     if (! ktl::status::succeeded(status))
@@ -573,7 +573,7 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
         return(status);             
     }
 
-    for (ULONG i = 0; (i < Array.Count()); i++)
+    for (std::uint32_t i = 0; (i < Array.Count()); i++)
     {
         status = ReadKtlLogContainerId(Array[i]);
         if (! ktl::status::succeeded(status))
@@ -586,7 +586,7 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadKtlLogStreamIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
     KArray<RvdLogStreamId>& Array
@@ -595,18 +595,18 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
 #endif
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
-    ULONG recordCount = 0;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
+    std::uint32_t recordCount = 0;
 
     oldReadIndex = _ReadIndex;
-    status = ReadData<ULONG>(recordCount);
+    status = ReadData<std::uint32_t>(recordCount);
     if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
-    BOOLEAN b;
+    bool b;
 
     status = Array.Reserve(recordCount);
     if (! ktl::status::succeeded(status))
@@ -624,7 +624,7 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
         return(status);             
     }
 
-    for (ULONG i = 0; (i < Array.Count()); i++)
+    for (std::uint32_t i = 0; (i < Array.Count()); i++)
     {
         status = ReadKtlLogStreamId(Array[i]);
         if (! ktl::status::succeeded(status))
@@ -637,12 +637,12 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadString(
     KString::CSPtr& String
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KString::SPtr str;
     
     status = ReadString(str);
@@ -655,18 +655,18 @@ RequestMarshaller::ReadString(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS
+ktl::StatusCode
 RequestMarshaller::ReadString(
     KString::SPtr& String
 )
 {
-    NTSTATUS status;
-    ULONG oldReadIndex;
-    ULONG length = 0;
+    ktl::StatusCode status;
+    std::uint32_t oldReadIndex;
+    std::uint32_t length = 0;
 
     oldReadIndex = _ReadIndex;
 
-    status = ReadData<ULONG>(length);
+    status = ReadData<std::uint32_t>(length);
     if (! ktl::status::succeeded(status))
     {
         return(status);
@@ -686,9 +686,9 @@ RequestMarshaller::ReadString(
         }
 
 
-        status = ReadBytes((PUCHAR)((PVOID)*String),
-                           length * sizeof(WCHAR),
-                           sizeof(WCHAR));
+        status = ReadBytes((std::uint8_t*)((void*)*String),
+                           length * sizeof(opensf::utf16::code_unit),
+                           sizeof(opensf::utf16::code_unit));
         if (! ktl::status::succeeded(status))
         {
             String = nullptr;
@@ -707,7 +707,7 @@ RequestMarshaller::RequestMarshaller()
 }
 
 RequestMarshaller::RequestMarshaller(
-    ULONG AllocationTag
+    std::uint32_t AllocationTag
     )
 {
     _AllocationTag = AllocationTag;
