@@ -52,94 +52,94 @@ namespace Data
             /// Creates an NamedOperationData::SPtr from inputs.
             /// Used in the IN path.
             /// </summary>
-            static NTSTATUS Create(
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in SerializationMode::Enum serailizationMode,
-                __in KAllocator & allocator,
-                __in_opt OperationData const * const userOperationData,
-                __out CSPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                std::int64_t stateProviderId,
+                SerializationMode::Enum serailizationMode,
+                KAllocator & allocator,
+                OperationData const * const userOperationData,
+                CSPtr & result) noexcept;
 
             /// <summary>
             /// Creates an NamedOperationData::SPtr by de-serializing the OperationData from LoggingReplicator.
             /// Used in the OUT path.
             /// </summary>
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __in_opt Utilities::OperationData const * const operationData,
-                __out CSPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                Utilities::OperationData const * const operationData,
+                CSPtr & result) noexcept;
 
         public: // Properties
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID get_StateProviderId() const noexcept;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t get_StateProviderId() const noexcept;
 
             __declspec(property(get = get_UserOperationData)) OperationData::CSPtr UserOperationDataCSPtr;
             OperationData::CSPtr get_UserOperationData() const noexcept;
 
         private: // Static header reader
-            static NTSTATUS DeserializeContext(
-                __in_opt Utilities::OperationData const * const operationData,
-                __in KAllocator & allocator,
-                __out ULONG32 & metadataOperationDataCount,
-                __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-                __out OperationData::CSPtr & userOperationData) noexcept;
+            static ktl::StatusCode DeserializeContext(
+                Utilities::OperationData const * const operationData,
+                KAllocator & allocator,
+                std::uint32_t & metadataOperationDataCount,
+                std::int64_t & stateProviderId,
+                OperationData::CSPtr & userOperationData) noexcept;
 
-            static NTSTATUS DeserializeNativeContext(
-                __in_opt Utilities::OperationData const & operationData,
-                __in KAllocator & allocator,
-                __out ULONG32 & metadataOperationDataCount,
-                __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-                __out OperationData::CSPtr & userOperationData) noexcept;
+            static ktl::StatusCode DeserializeNativeContext(
+                Utilities::OperationData const & operationData,
+                KAllocator & allocator,
+                std::uint32_t & metadataOperationDataCount,
+                std::int64_t & stateProviderId,
+                OperationData::CSPtr & userOperationData) noexcept;
 
-            static NTSTATUS DeserializeManagedContext(
-                __in_opt Utilities::OperationData const & operationData,
-                __in KAllocator & allocator,
-                __out ULONG32 & metadataOperationDataCount,
-                __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-                __out OperationData::CSPtr & userOperationData) noexcept;
+            static ktl::StatusCode DeserializeManagedContext(
+                Utilities::OperationData const & operationData,
+                KAllocator & allocator,
+                std::uint32_t & metadataOperationDataCount,
+                std::int64_t & stateProviderId,
+                OperationData::CSPtr & userOperationData) noexcept;
 
         private:
-            __checkReturn NTSTATUS Serialize(
-                __in SerializationMode::Enum mode) noexcept;
+            ktl::StatusCode Serialize(
+                SerializationMode::Enum mode) noexcept;
 
-            __checkReturn NTSTATUS CreateNativeContext(
-                __out OperationData::CSPtr & result) noexcept;
+            ktl::StatusCode CreateNativeContext(
+                OperationData::CSPtr & result) noexcept;
             
             // Managed Header for backwards compatibility.
-            __checkReturn NTSTATUS CreateManagedContext(
-                __out OperationData::CSPtr & result) noexcept;
+            ktl::StatusCode CreateManagedContext(
+                OperationData::CSPtr & result) noexcept;
 
         private: // Constructor
             /// <summary>
             /// Initializes a new instance of the <see cref="NamedOperationData"/> class.
             /// </summary>
             FAILABLE NamedOperationData(
-                __in ULONG32 metadataCount,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in_opt Utilities::OperationData const * const userOperationData) noexcept;
+                std::uint32_t metadataCount,
+                std::int64_t stateProviderId,
+                Utilities::OperationData const * const userOperationData) noexcept;
 
             /// <summary>
             /// Initializes a new instance of the <see cref="NamedOperationData"/> class.
             /// </summary>
             FAILABLE NamedOperationData(
-                __in ULONG32 metadataCount,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in SerializationMode::Enum mode,
-                __in_opt Utilities::OperationData const * const userOperationData) noexcept;
+                std::uint32_t metadataCount,
+                std::int64_t stateProviderId,
+                SerializationMode::Enum mode,
+                Utilities::OperationData const * const userOperationData) noexcept;
 
         private: // Statics
-            static const LONG32 NullUserOperationData;
-            static const ULONG32 NativeContextHeaderSize;
-            static const ULONG32 ManagedContextHeaderSize;
-            static const LONG32 ManagedVersion;
-            static const ULONG32 CurrentWriteMetadataOperationDataCount;
+            static const std::int32_t NullUserOperationData;
+            static const std::uint32_t NativeContextHeaderSize;
+            static const std::uint32_t ManagedContextHeaderSize;
+            static const std::int32_t ManagedVersion;
+            static const std::uint32_t CurrentWriteMetadataOperationDataCount;
 
         private: // Member variables
             // Number of operationData used as metadata.
             // Since this number can only increase, this number is also used as version number.
-            ULONG32 const metadataCount_;
+            std::uint32_t const metadataCount_;
 
             // State Provider ID that the operation data belongs to.
-            FABRIC_STATE_PROVIDER_ID const stateProviderId_;
+            std::int64_t const stateProviderId_;
 
             // Operation data of the SP2 or SM.
             Utilities::OperationData::CSPtr userOperationDataCSPtr_;

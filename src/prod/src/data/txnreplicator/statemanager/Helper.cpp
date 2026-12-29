@@ -3,8 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "MetadataTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/PartitionedReplicaId.h"
+#include "data/utilities/StatusConverter.h"
 #include "Common/Directory.h"
+#include "Common/ErrorCode.h"
+#include "Common/TraceEventWriter.h"
+#include "TracingHeaders.h"
+#include "Helper.h"
 
 import std;
 import opensf.common.tracing;
@@ -17,21 +23,21 @@ using namespace Data::Utilities;
 using namespace Data::StateManager;
 
 KString::SPtr Helper::StateProviderIDToKStringSPtr(
-    __in PartitionedReplicaId const & traceId,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in Component component,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    std::int64_t stateProviderId,
+    Component component,
+    KAllocator & allocator)
 {
     KLocalString<20> stateProviderIdString;
-    BOOLEAN boolStatus = stateProviderIdString.FromLONGLONG(stateProviderId);
+    bool const converted = stateProviderIdString.FromLONGLONG(stateProviderId);
     ASSERT_IFNOT(
-        boolStatus == TRUE,
+        converted,
         "{0}: StateProviderIDToKStringSPtr: Build StateProviderIdString failed. Component: {1}.",
         traceId.TraceId,
         static_cast<int>(component));
 
     KString::SPtr result;
-    NTSTATUS status = KString::Create(result, allocator, stateProviderIdString);
+    ktl::StatusCode status = KString::Create(result, allocator, stateProviderIdString);
     ThrowIfNecessary(
         status,
         traceId.TracePartitionId,
@@ -45,14 +51,14 @@ KString::SPtr Helper::StateProviderIDToKStringSPtr(
 /*
 * #8734667: Use when CreateDirectoryAsync is introduced.
 */
-NTSTATUS Helper::CreateFolder(__in KStringView const & folderPath)
+ktl::StatusCode Helper::CreateFolder(KStringView const & folderPath)
 {
-    if (Common::Directory::Exists(static_cast<LPCWSTR>(folderPath)))
+    if (Common::Directory::Exists(static_cast<wchar_t const *>(folderPath)))
     {
         return STATUS_SUCCESS;
     }
 
-    Common::ErrorCode errorCode = Common::Directory::Create2(static_cast<LPCWSTR>(folderPath));
+    Common::ErrorCode errorCode = Common::Directory::Create2(static_cast<wchar_t const *>(folderPath));
     if (errorCode.IsSuccess() == false)
     {
         return Utilities::StatusConverter::Convert(errorCode.ToHResult());
@@ -64,22 +70,22 @@ NTSTATUS Helper::CreateFolder(__in KStringView const & folderPath)
 /*
 * #8734667: Use when CreateDirectoryAsync is introduced.
 */
-NTSTATUS Helper::CreateFolder(
-    __in KStringView const & folderPath,
-    __in Common::Guid partitionId,
-    __in FABRIC_REPLICA_ID replicaId) noexcept
+ktl::StatusCode Helper::CreateFolder(
+    KStringView const & folderPath,
+    Common::Guid partitionId,
+    FABRIC_REPLICA_ID replicaId) noexcept
 {
-    if (Common::Directory::Exists(static_cast<LPCWSTR>(folderPath)))
+    if (Common::Directory::Exists(static_cast<wchar_t const *>(folderPath)))
     {
         return STATUS_SUCCESS;
     }
 
-    Common::ErrorCode errorCode = Common::Directory::Create2(static_cast<LPCWSTR>(folderPath));
+    Common::ErrorCode errorCode = Common::Directory::Create2(static_cast<wchar_t const *>(folderPath));
     if (errorCode.IsSuccess() == false)
     {
         wstring message = Common::wformatString(
             "Folder could not be created. Folder Path: {0} ErrorCode: {1}",
-            wstring(static_cast<LPCWSTR>(folderPath)),
+            wstring(static_cast<wchar_t const *>(folderPath)),
             errorCode);
 
         StateManagerEventSource::Events->Warning(
@@ -93,14 +99,14 @@ NTSTATUS Helper::CreateFolder(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS Helper::DeleteFolder(__in KStringView const & folderPath)
+ktl::StatusCode Helper::DeleteFolder(KStringView const & folderPath)
 {
-    if (!Common::Directory::Exists(static_cast<LPCWSTR>(folderPath)))
+    if (!Common::Directory::Exists(static_cast<wchar_t const *>(folderPath)))
     {
         return STATUS_SUCCESS;
     }
 
-    Common::ErrorCode errorCode = Common::Directory::Delete(static_cast<LPCWSTR>(folderPath), true);
+    Common::ErrorCode errorCode = Common::Directory::Delete(static_cast<wchar_t const *>(folderPath), true);
     if (!errorCode.IsSuccess())
     {
         return Utilities::StatusConverter::Convert(errorCode.ToHResult());
@@ -112,7 +118,7 @@ NTSTATUS Helper::DeleteFolder(__in KStringView const & folderPath)
     Following code gets stuck if synchronizer is used.
     If synchronizer is not used, we cannot guarantee that the folder was deleted.
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     KSynchronizer synchronizer;
 
     KWString folderName(GetThisAllocator(), folderPath.ToUNICODE_STRING());
@@ -125,11 +131,11 @@ NTSTATUS Helper::DeleteFolder(__in KStringView const & folderPath)
 }
 
 void Helper::ThrowIfNecessary(
-    __in NTSTATUS status,
-    __in Common::Guid partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in std::wstring message,
-    __in Component component)
+    ktl::StatusCode status,
+    Common::Guid partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    std::wstring message,
+    Component component)
 {
     if (ktl::status::succeeded(status))
     {
@@ -193,11 +199,11 @@ void Helper::ThrowIfNecessary(
 }
 
 void Helper::ThrowIfNecessary(
-    __in Common::ErrorCode errorCode,
-    __in Common::Guid partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in std::wstring message,
-    __in Component component)
+    Common::ErrorCode errorCode,
+    Common::Guid partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    std::wstring message,
+    Component component)
 {
     if (errorCode.IsSuccess())
     {
@@ -252,11 +258,11 @@ void Helper::ThrowIfNecessary(
 }
 
 void Helper::TraceErrors(
-    __in NTSTATUS status,
-    __in Common::Guid partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in Component component,
-    __in std::wstring message)
+    ktl::StatusCode status,
+    Common::Guid partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    Component component,
+    std::wstring message)
 {
     switch (component)
     {
@@ -313,11 +319,11 @@ void Helper::TraceErrors(
 }
 
 void Helper::TraceErrors(
-    __in Common::ErrorCode errorCode,
-    __in Common::Guid partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in Component component,
-    __in std::wstring message)
+    Common::ErrorCode errorCode,
+    Common::Guid partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    Component component,
+    std::wstring message)
 {
     switch (component)
     {
@@ -365,7 +371,7 @@ void Helper::TraceErrors(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format)
+    Common::StringLiteral format)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -375,8 +381,8 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format,
-    __in Common::VariableArgument const & arg0)
+    Common::StringLiteral format,
+    Common::VariableArgument const & arg0)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -386,9 +392,9 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format,
-    __in Common::VariableArgument const & arg0,
-    __in Common::VariableArgument const & arg1)
+    Common::StringLiteral format,
+    Common::VariableArgument const & arg0,
+    Common::VariableArgument const & arg1)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -398,10 +404,10 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format,
-    __in Common::VariableArgument const & arg0,
-    __in Common::VariableArgument const & arg1,
-    __in Common::VariableArgument const & arg2)
+    Common::StringLiteral format,
+    Common::VariableArgument const & arg0,
+    Common::VariableArgument const & arg1,
+    Common::VariableArgument const & arg2)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -411,11 +417,11 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format,
-    __in Common::VariableArgument const & arg0,
-    __in Common::VariableArgument const & arg1,
-    __in Common::VariableArgument const & arg2,
-    __in Common::VariableArgument const & arg3)
+    Common::StringLiteral format,
+    Common::VariableArgument const & arg0,
+    Common::VariableArgument const & arg1,
+    Common::VariableArgument const & arg2,
+    Common::VariableArgument const & arg3)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -425,12 +431,12 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format,
-    __in Common::VariableArgument const & arg0,
-    __in Common::VariableArgument const & arg1,
-    __in Common::VariableArgument const & arg2,
-    __in Common::VariableArgument const & arg3,
-    __in Common::VariableArgument const & arg4)
+    Common::StringLiteral format,
+    Common::VariableArgument const & arg0,
+    Common::VariableArgument const & arg1,
+    Common::VariableArgument const & arg2,
+    Common::VariableArgument const & arg3,
+    Common::VariableArgument const & arg4)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -440,13 +446,13 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    __in Common::StringLiteral format,
-    __in Common::VariableArgument const & arg0,
-    __in Common::VariableArgument const & arg1,
-    __in Common::VariableArgument const & arg2,
-    __in Common::VariableArgument const & arg3,
-    __in Common::VariableArgument const & arg4,
-    __in Common::VariableArgument const & arg5)
+    Common::StringLiteral format,
+    Common::VariableArgument const & arg0,
+    Common::VariableArgument const & arg1,
+    Common::VariableArgument const & arg2,
+    Common::VariableArgument const & arg3,
+    Common::VariableArgument const & arg4,
+    Common::VariableArgument const & arg5)
 {
     std::wstring message;
     Common::StringWriter writer(message);

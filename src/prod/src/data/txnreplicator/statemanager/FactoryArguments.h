@@ -15,8 +15,8 @@ namespace Data
             __declspec(property(get = get_Name)) KUri::CSPtr Name;
             KUri::CSPtr get_Name() const;
 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID get_StateProviderId() const;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t get_StateProviderId() const;
 
             __declspec(property(get = get_TypeName)) KString::CSPtr TypeName;
             KString::CSPtr get_TypeName() const;
@@ -24,27 +24,27 @@ namespace Data
             __declspec(property(get = get_PartitionId)) KGuid PartitionId;
             KGuid get_PartitionId() const;
 
-            __declspec(property(get = get_ReplicaId)) FABRIC_REPLICA_ID ReplicaId;
-            FABRIC_REPLICA_ID get_ReplicaId() const;
+            __declspec(property(get = get_ReplicaId)) std::int64_t ReplicaId;
+            std::int64_t get_ReplicaId() const;
 
             __declspec(property(get = get_InitializationParameters)) Data::Utilities::OperationData::CSPtr InitializationParameters;
             Data::Utilities::OperationData::CSPtr get_InitializationParameters() const;
 
         public:
             NOFAIL FactoryArguments(
-                __in KUri const & name,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in KString const & typeName,
-                __in KGuid const & partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in_opt Data::Utilities::OperationData const * const initializationParameters = nullptr) noexcept;
+                KUri const & name,
+                std::int64_t stateProviderId,
+                KString const & typeName,
+                KGuid const & partitionId,
+                std::int64_t replicaId,
+                Data::Utilities::OperationData const * const initializationParameters = nullptr) noexcept;
 
         private:
             KUri::CSPtr name_;
-            FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            std::int64_t stateProviderId_;
             KString::CSPtr typeName_;
             KGuid partitionId_;
-            FABRIC_REPLICA_ID replicaId_;
+            std::int64_t replicaId_;
             Data::Utilities::OperationData::CSPtr initializationParameters_;
         };
     }

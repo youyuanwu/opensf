@@ -19,24 +19,24 @@ namespace Data
             K_FORCE_SHARED(CheckpointFileBlocks)
 
         public:
-            static NTSTATUS Create(
-                std::vector<ULONG32> recordBlockSizes,
-                __in KAllocator & allocator,
-                __out SPtr& result) noexcept;
+            static ktl::StatusCode Create(
+                std::vector<std::uint32_t> recordBlockSizes,
+                KAllocator & allocator,
+                SPtr& result) noexcept;
 
             static SPtr Read(
-                __in Utilities::BinaryReader & reader, 
-                __in Utilities::BlockHandle const & handle, 
-                __in KAllocator & allocator);
+                Utilities::BinaryReader & reader,
+                Utilities::BlockHandle const & handle,
+                KAllocator & allocator);
 
         public:
-            std::vector<ULONG32> const RecordBlockSizes;
+            std::vector<std::uint32_t> const RecordBlockSizes;
 
         public:
-            void Write(__in Utilities::BinaryWriter & writer);
+            void Write(Utilities::BinaryWriter & writer);
 
         private: // Constructor
-            CheckpointFileBlocks(std::vector<ULONG32> recordBlockSizes) noexcept;
+            CheckpointFileBlocks(std::vector<std::uint32_t> recordBlockSizes) noexcept;
         };
     }
 }

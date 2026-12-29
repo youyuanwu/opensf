@@ -13,28 +13,28 @@ using namespace TxnReplicator;
 using namespace Data;
 using namespace Data::StateManager;
 
-NTSTATUS RedoOperationData::Create(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in KString const & typeName,
-    __in OperationData const * const initializationParameters,
-    __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __in SerializationMode::Enum serailizationMode,
-    __in KAllocator & allocator,
-    __out CSPtr & result)
+ktl::StatusCode RedoOperationData::Create(
+    Utilities::PartitionedReplicaId const & traceId,
+    KString const & typeName,
+    OperationData const * const initializationParameters,
+    std::int64_t parentStateProviderId,
+    SerializationMode::Enum serailizationMode,
+    KAllocator & allocator,
+    CSPtr & result)
 {
-    LONG32 bufferCountIncludeHeader = 1;
+    std::int32_t bufferCountIncludeHeader = 1;
 
     if(initializationParameters != nullptr)
     {
         // Buffer count in the Header buffer includes the header buffer, so its initialization parameters buffers add 1
         // Note: Buffer count must be less then MAXLONG32, not include MAXLONG32 here because we will add 1 for the header.
-        ULONG32 bufferCount = initializationParameters->get_BufferCount();
+        std::uint32_t bufferCount = initializationParameters->get_BufferCount();
         ASSERT_IFNOT(
             bufferCount < INT32_MAX,
             "{0}: InitializationParameters buffer count should not be larger then MAXLONG32. BufferCount: {1}",
             traceId.TraceId,
             bufferCount);
-        bufferCountIncludeHeader = static_cast<LONG32>(bufferCount) + bufferCountIncludeHeader;
+        bufferCountIncludeHeader = static_cast<std::int32_t>(bufferCount) + bufferCountIncludeHeader;
     }
 
     result = _new(REDO_OPERATION_DATA_TAG, allocator) RedoOperationData(
@@ -58,11 +58,11 @@ NTSTATUS RedoOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS RedoOperationData::Create(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in KAllocator & allocator,
-    __in_opt OperationData const * const operationData,
-    __out CSPtr & result)
+ktl::StatusCode RedoOperationData::Create(
+    Utilities::PartitionedReplicaId const & traceId,
+    KAllocator & allocator,
+    OperationData const * const operationData,
+    CSPtr & result)
 {
     // State Manager always at least creates OperationData of one buffer to keeps dispatching information.
     ASSERT_IFNOT(
@@ -76,12 +76,12 @@ NTSTATUS RedoOperationData::Create(
         operationData->BufferCount);
 
     // Deserialize the operationData
-    LONG32 bufferCount;
+    std::int32_t bufferCount;
     KString::SPtr typeName;
     OperationData::CSPtr initializationParameters;
-    FABRIC_STATE_PROVIDER_ID parentId;
+    std::int64_t parentId;
 
-    NTSTATUS status = Deserialize(
+    ktl::StatusCode status = Deserialize(
         traceId, 
         allocator, 
         operationData, 
@@ -111,14 +111,14 @@ NTSTATUS RedoOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS RedoOperationData::Deserialize(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in KAllocator & allocator,
-    __in_opt OperationData const * const operationData,
-    __out LONG32 & bufferCount,
-    __out KString::SPtr & typeName,
-    __out OperationData::CSPtr & initializationParameters,
-    __out FABRIC_STATE_PROVIDER_ID & parentId) noexcept
+ktl::StatusCode RedoOperationData::Deserialize(
+    Utilities::PartitionedReplicaId const & traceId,
+    KAllocator & allocator,
+    OperationData const * const operationData,
+    std::int32_t & bufferCount,
+    KString::SPtr & typeName,
+    OperationData::CSPtr & initializationParameters,
+    std::int64_t & parentId) noexcept
 {
     ASSERT_IFNOT(
         operationData != nullptr,
@@ -189,14 +189,14 @@ NTSTATUS RedoOperationData::Deserialize(
         parentId);
 }
 
-NTSTATUS RedoOperationData::DeserializeNativeOperation(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in Utilities::BinaryReader & reader,
-    __in KAllocator & allocator,
-    __in_opt OperationData const * const operationData,
-    __out LONG32 & bufferCount,
-    __out OperationData::CSPtr & initializationParameters,
-    __out FABRIC_STATE_PROVIDER_ID & parentId) noexcept
+ktl::StatusCode RedoOperationData::DeserializeNativeOperation(
+    Utilities::PartitionedReplicaId const & traceId,
+    Utilities::BinaryReader & reader,
+    KAllocator & allocator,
+    OperationData const * const operationData,
+    std::int32_t & bufferCount,
+    OperationData::CSPtr & initializationParameters,
+    std::int64_t & parentId) noexcept
 {
     ASSERT_IFNOT(
         bufferCount < NULL_OPERATIONDATA,
@@ -211,7 +211,7 @@ NTSTATUS RedoOperationData::DeserializeNativeOperation(
 
     OperationData::SPtr initParameters = OperationData::Create(allocator);
 
-    for (LONG32 index = 1; index < bufferCount; index++)
+    for (std::int32_t index = 1; index < bufferCount; index++)
     {
         KBuffer::SPtr buffer = const_cast<KBuffer *>((*operationData)[index].RawPtr());
         initParameters->Append(*buffer);
@@ -221,13 +221,13 @@ NTSTATUS RedoOperationData::DeserializeNativeOperation(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS RedoOperationData::DeserializeManagedOperation(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in Utilities::BinaryReader & reader,
-    __in KAllocator & allocator,
-    __out LONG32 & bufferCount,
-    __out OperationData::CSPtr & initializationParameters,
-    __out FABRIC_STATE_PROVIDER_ID & parentId) noexcept
+ktl::StatusCode RedoOperationData::DeserializeManagedOperation(
+    Utilities::PartitionedReplicaId const & traceId,
+    Utilities::BinaryReader & reader,
+    KAllocator & allocator,
+    std::int32_t & bufferCount,
+    OperationData::CSPtr & initializationParameters,
+    std::int64_t & parentId) noexcept
 {
     ASSERT_IFNOT(
         bufferCount >= 0,
@@ -245,7 +245,7 @@ NTSTATUS RedoOperationData::DeserializeManagedOperation(
     else
     {
         KBuffer::SPtr buffer = nullptr;
-        NTSTATUS status = KBuffer::Create(
+        ktl::StatusCode status = KBuffer::Create(
             bufferCount,
             buffer,
             allocator,
@@ -268,8 +268,8 @@ NTSTATUS RedoOperationData::DeserializeManagedOperation(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS RedoOperationData::Serialize(
-    __in SerializationMode::Enum serailizationMode) noexcept
+ktl::StatusCode RedoOperationData::Serialize(
+    SerializationMode::Enum serailizationMode) noexcept
 {
     if (serailizationMode == SerializationMode::Managed || initializationParametersCSPtr_ == nullptr)
     {
@@ -284,7 +284,7 @@ NTSTATUS RedoOperationData::Serialize(
 }
 
 // Note: The function helps to serialize Native RedoOperationData
-NTSTATUS RedoOperationData::SerializeNativeOperation() noexcept
+ktl::StatusCode RedoOperationData::SerializeNativeOperation() noexcept
 {
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
     RETURN_ON_FAILURE(binaryWriter.Status());
@@ -311,7 +311,7 @@ NTSTATUS RedoOperationData::SerializeNativeOperation() noexcept
 
     // Append each buffer in the initialization parameters array
     // Note: initializationParameters nullptr case should go to Managed serialize function.
-    for (ULONG32 index = 0; index < initializationParametersCSPtr_->get_BufferCount(); index++)
+    for (std::uint32_t index = 0; index < initializationParametersCSPtr_->get_BufferCount(); index++)
     {
         Append(*((*initializationParametersCSPtr_)[index]));
     }
@@ -321,7 +321,7 @@ NTSTATUS RedoOperationData::SerializeNativeOperation() noexcept
 
 // Note: The function helps to serialize Managed RedoOperationData
 // and Native RedoOperationData with initializationParameters nullptr case.
-NTSTATUS RedoOperationData::SerializeManagedOperation() noexcept
+ktl::StatusCode RedoOperationData::SerializeManagedOperation() noexcept
 {
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
     RETURN_ON_FAILURE(binaryWriter.Status());
@@ -331,7 +331,7 @@ NTSTATUS RedoOperationData::SerializeManagedOperation() noexcept
     // In managed the initializationParameters has single buffer and when we
     // Serialize it, first write the size of the buffer then the actual buffer.
     // If the initializationParameters is null, write NULL_OPERATIONDATA(-1).
-    LONG32 bufferSize;
+    std::int32_t bufferSize;
     if (initializationParametersCSPtr_ == nullptr)
     {
         bufferSize = NULL_OPERATIONDATA;
@@ -375,18 +375,18 @@ Data::Utilities::OperationData::CSPtr RedoOperationData::get_InitParams() const
     return initializationParametersCSPtr_;
 }
 
-FABRIC_STATE_PROVIDER_ID RedoOperationData::get_ParentId() const
+std::int64_t RedoOperationData::get_ParentId() const
 {
     return parentStateProviderId_;
 }
 
 RedoOperationData::RedoOperationData(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in LONG32 bufferCountIncludeHeader,
-    __in KString const & typeName,
-    __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __in SerializationMode::Enum serailizationMode,
-    __in_opt OperationData const * const initializationParameters) noexcept
+    Utilities::PartitionedReplicaId const & traceId,
+    std::int32_t bufferCountIncludeHeader,
+    KString const & typeName,
+    std::int64_t parentStateProviderId,
+    SerializationMode::Enum serailizationMode,
+    OperationData const * const initializationParameters) noexcept
     : OperationData()
     , PartitionedReplicaTraceComponent(traceId)
     , bufferCountIncludeHeader_(bufferCountIncludeHeader)
@@ -394,7 +394,7 @@ RedoOperationData::RedoOperationData(
     , parentStateProviderId_(parentStateProviderId)
     , initializationParametersCSPtr_(initializationParameters)
 {
-    NTSTATUS status = Status();
+    ktl::StatusCode status = Status();
     if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
@@ -406,11 +406,11 @@ RedoOperationData::RedoOperationData(
 }
 
 RedoOperationData::RedoOperationData(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in LONG32 bufferCountIncludeHeader,
-    __in KString const & typeName,
-    __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __in_opt OperationData const * const initializationParameters) noexcept
+    Utilities::PartitionedReplicaId const & traceId,
+    std::int32_t bufferCountIncludeHeader,
+    KString const & typeName,
+    std::int64_t parentStateProviderId,
+    OperationData const * const initializationParameters) noexcept
     : OperationData()
     , PartitionedReplicaTraceComponent(traceId)
     , bufferCountIncludeHeader_(bufferCountIncludeHeader)

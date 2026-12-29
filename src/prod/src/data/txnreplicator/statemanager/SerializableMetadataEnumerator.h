@@ -16,11 +16,11 @@ namespace Data
             K_FORCE_SHARED(SerializableMetadataEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KBuffer const & readBuffer,
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                KBuffer const & readBuffer,
+                KAllocator & allocator,
+                SPtr & result);
 
             SerializableMetadata::CSPtr Current() override;
 
@@ -28,12 +28,12 @@ namespace Data
 
         private:
             NOFAIL SerializableMetadataEnumerator(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KBuffer const & readBuffer);
+                Utilities::PartitionedReplicaId const & traceId,
+                KBuffer const & readBuffer);
 
         private:
             Utilities::BinaryReader itemReader_;
-            const ULONG endPos_;
+            const std::uint32_t endPos_;
         };
     }
 }

@@ -41,35 +41,35 @@ namespace Data
             friend class SerializableMetadataEnumerator;
 
         public:
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KWString const & filePath,
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                KWString const & filePath,
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
             static ktl::Awaitable<void> SafeFileReplaceAsync(
-                __in Data::Utilities::PartitionedReplicaId const & partitionedReplicaId,
-                __in KString const & checkpointFileName,
-                __in KString const & temporaryCheckpointFileName,
-                __in KString const & backupCheckpointFileName,
-                __in ktl::CancellationToken const & cancellationToken,
-                __in KAllocator & allocator);
+                Data::Utilities::PartitionedReplicaId const & partitionedReplicaId,
+                KString const & checkpointFileName,
+                KString const & temporaryCheckpointFileName,
+                KString const & backupCheckpointFileName,
+                ktl::CancellationToken const & cancellationToken,
+                KAllocator & allocator);
 
             static OperationDataEnumerator::SPtr GetCopyData(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
+                Data::Utilities::PartitionedReplicaId const & traceId,
                 std::span<SerializableMetadata::CSPtr const> stateArray,
-                __in FABRIC_REPLICA_ID targetReplicaId,
-                __in SerializationMode::Enum serailizationMode,
-                __in KAllocator & allocator);
+                FABRIC_REPLICA_ID targetReplicaId,
+                SerializationMode::Enum serailizationMode,
+                KAllocator & allocator);
 
             static KSharedPtr<SerializableMetadataEnumerator> ReadCopyData(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in_opt Data::Utilities::OperationData const * const operationData,
-                __in KAllocator & allocator);
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                Data::Utilities::OperationData const * const operationData,
+                KAllocator & allocator);
 
         public:
-            __declspec(property(get = get_FileSize)) LONG64 FileSize;
-            LONG64 get_FileSize() const;
+            __declspec(property(get = get_FileSize)) std::int64_t FileSize;
+            std::int64_t get_FileSize() const;
 
             __declspec(property(get = get_PropertiesSPtr)) CheckpointFileProperties::SPtr PropertiesSPtr;
             CheckpointFileProperties::SPtr get_PropertiesSPtr() { return propertiesSPtr_; }
@@ -78,14 +78,14 @@ namespace Data
             // Create a new CheckpointFile and write it to the given file.    
             ktl::Awaitable<void> WriteAsync(
                 std::span<SerializableMetadata::CSPtr const> metadataArray,
-                __in SerializationMode::Enum serailizationMode,
-                __in bool allowPrepareCheckpointLSNToBeInvalid,
-                __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-                __in ktl::CancellationToken const & cancellationToken);
+                SerializationMode::Enum serailizationMode,
+                bool allowPrepareCheckpointLSNToBeInvalid,
+                FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+                ktl::CancellationToken const & cancellationToken);
 
             // Open a existing CheckpointFile
             ktl::Awaitable<void> ReadAsync(
-                __in ktl::CancellationToken const & cancellationToken);
+                ktl::CancellationToken const & cancellationToken);
 
         public:
             CheckpointFileAsyncEnumerator::SPtr GetAsyncEnumerator() const;
@@ -93,61 +93,61 @@ namespace Data
         private:
             ktl::Awaitable<void> WriteMetadataAsync(
                 std::span<SerializableMetadata::CSPtr const> metadataArray,
-                __in SerializationMode::Enum serailizationMode,
-                __in bool allowPrepareCheckpointLSNToBeInvalid,
-                __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-                __in ktl::CancellationToken const & cancellationToken,
-                __inout ktl::io::KStream & fileStream);
+                SerializationMode::Enum serailizationMode,
+                bool allowPrepareCheckpointLSNToBeInvalid,
+                FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+                ktl::CancellationToken const & cancellationToken,
+                ktl::io::KStream & fileStream);
 
             ktl::Awaitable<Utilities::BlockHandle::SPtr> WritePropertiesAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __inout ktl::io::KFileStream & fileStream);
+                ktl::CancellationToken const & cancellationToken,
+                ktl::io::KFileStream & fileStream);
 
             ktl::Awaitable<void> WriteFooterAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __in ktl::io::KFileStream & fileStream,
-                __in Data::Utilities::BlockHandle & propertiesBlockHandle);
+                ktl::CancellationToken const & cancellationToken,
+                ktl::io::KFileStream & fileStream,
+                Data::Utilities::BlockHandle & propertiesBlockHandle);
 
             ktl::Awaitable<void> ReadPropertiesAsync(
-                __in ktl::io::KFileStream & fileStream,
-                __in ktl::CancellationToken const & cancellationToken);
+                ktl::io::KFileStream & fileStream,
+                ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<void> ReadFooterAsync(
-                __in ktl::io::KFileStream & fileStream,
-                __in ktl::CancellationToken const & cancellationToken);
+                ktl::io::KFileStream & fileStream,
+                ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<CheckpointFileBlocks::SPtr> ReadBlocksAsync(
-                __in ktl::io::KStream & stream,
-                __in ktl::CancellationToken const & cancellationToken);
+                ktl::io::KStream & stream,
+                ktl::CancellationToken const & cancellationToken);
 
         private:
-            static ULONG32 WriteMetadata(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Utilities::BinaryWriter & writer, 
-                __in SerializableMetadata const & metadata,
-                __in SerializationMode::Enum serailizationMode);
+            static std::uint32_t WriteMetadata(
+                Utilities::PartitionedReplicaId const & traceId,
+                Utilities::BinaryWriter & writer,
+                SerializableMetadata const & metadata,
+                SerializationMode::Enum serailizationMode);
 
             static void WriteManagedInitializationParameter(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Utilities::BinaryWriter & writer,
-                __in Utilities::OperationData const * const initializationParameter);
+                Utilities::PartitionedReplicaId const & traceId,
+                Utilities::BinaryWriter & writer,
+                Utilities::OperationData const * const initializationParameter);
 
             static void WriteNativeInitializationParameter(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Utilities::BinaryWriter & writer,
-                __in Utilities::OperationData const * const initializationParameter);
+                Utilities::PartitionedReplicaId const & traceId,
+                Utilities::BinaryWriter & writer,
+                Utilities::OperationData const * const initializationParameter);
 
         private: // Constructor
             CheckpointFile(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KWString const & filePath) noexcept;
+                Utilities::PartitionedReplicaId const & traceId,
+                KWString const & filePath) noexcept;
 
         private:
-            static const ULONG32 CopyProtocolVersion;
-            static const ULONG32 DesiredBlockSize;
-            static const ULONG32 Version;
-            static const LONGLONG BlockSizeSectionSize;
-            static const LONGLONG CheckSumSectionSize;
+            static const std::uint32_t CopyProtocolVersion;
+            static const std::uint32_t DesiredBlockSize;
+            static const std::uint32_t Version;
+            static const std::int64_t BlockSizeSectionSize;
+            static const std::int64_t CheckSumSectionSize;
 
         private:
             const KWString filePath_;
@@ -161,9 +161,9 @@ namespace Data
             // footerSPtr has the information about version and offset and size of properties
             Utilities::FileFooter::SPtr footerSPtr_;
 
-            LONG64 fileSize_;
-            ULONG32 rootStateProviderCount_;
-            ULONG32 stateProviderCount_;
+            std::int64_t fileSize_;
+            std::uint32_t rootStateProviderCount_;
+            std::uint32_t stateProviderCount_;
         };
     }
 }

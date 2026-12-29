@@ -11,11 +11,11 @@ import opensf.common.tracing;
 using namespace Data;
 using namespace Data::StateManager;
 
-NTSTATUS ActiveStateProviderEnumerator::Create(
-    __in IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-    __in StateProviderFilterMode::FilterMode mode,
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode ActiveStateProviderEnumerator::Create(
+    IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+    StateProviderFilterMode::FilterMode mode,
+    KAllocator & allocator,
+    SPtr & result)
 {
     result = _new(ACTIVES_STATEPROVIDER_ENUMERATOR, allocator) ActiveStateProviderEnumerator(enumerator, mode);
 
@@ -58,8 +58,8 @@ bool ActiveStateProviderEnumerator::MoveNext()
 }
 
 ActiveStateProviderEnumerator::ActiveStateProviderEnumerator(
-    __in IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-    __in StateProviderFilterMode::FilterMode mode)
+    IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+    StateProviderFilterMode::FilterMode mode)
     : enumerator_(&enumerator)
     , mode_(mode)
 {

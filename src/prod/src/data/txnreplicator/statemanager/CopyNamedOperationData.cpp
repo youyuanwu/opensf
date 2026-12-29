@@ -12,24 +12,24 @@ using namespace TxnReplicator;
 using namespace Data::StateManager;
 using namespace Data::Utilities;
 
-const ULONG32 CopyNamedOperationData::NativeContextHeaderSize = sizeof(ULONG32) + sizeof(FABRIC_STATE_PROVIDER_ID);
-const ULONG32 CopyNamedOperationData::NativeHeaderCount = 1;
+const std::uint32_t CopyNamedOperationData::NativeContextHeaderSize = sizeof(std::uint32_t) + sizeof(std::int64_t);
+const std::uint32_t CopyNamedOperationData::NativeHeaderCount = 1;
 
-const LONG32 CopyNamedOperationData::ManagedVersion = 1;
-const LONG32 CopyNamedOperationData::ManagedVersionBufferSize = sizeof(LONG32);
-const LONG32 CopyNamedOperationData::ManagedStateProviderBufferSize = sizeof(FABRIC_STATE_PROVIDER_ID);
-const ULONG32 CopyNamedOperationData::ManagedHeaderCount = 2;
+const std::int32_t CopyNamedOperationData::ManagedVersion = 1;
+const std::int32_t CopyNamedOperationData::ManagedVersionBufferSize = sizeof(std::int32_t);
+const std::int32_t CopyNamedOperationData::ManagedStateProviderBufferSize = sizeof(std::int64_t);
+const std::uint32_t CopyNamedOperationData::ManagedHeaderCount = 2;
 
-const ULONG32 CopyNamedOperationData::CurrentWriteMetadataOperationDataCount = 1;
+const std::uint32_t CopyNamedOperationData::CurrentWriteMetadataOperationDataCount = 1;
 
-NTSTATUS CopyNamedOperationData::Create(
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in SerializationMode::Enum serailizationMode,
-    __in KAllocator & allocator,
-    __in OperationData const & userOperationData,
-    __out CSPtr & result) noexcept
+ktl::StatusCode CopyNamedOperationData::Create(
+    std::int64_t stateProviderId,
+    SerializationMode::Enum serailizationMode,
+    KAllocator & allocator,
+    OperationData const & userOperationData,
+    CSPtr & result) noexcept
 {
-    ULONG32 metadataCount = serailizationMode == SerializationMode::Native ?
+    std::uint32_t metadataCount = serailizationMode == SerializationMode::Native ?
         CurrentWriteMetadataOperationDataCount :
         ManagedHeaderCount;
 
@@ -52,19 +52,19 @@ NTSTATUS CopyNamedOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS CopyNamedOperationData::Create(
-    __in KAllocator & allocator,
-    __in OperationData const & inputOperationData,
-    __out CSPtr & result) noexcept
+ktl::StatusCode CopyNamedOperationData::Create(
+    KAllocator & allocator,
+    OperationData const & inputOperationData,
+    CSPtr & result) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     // State Manager always at least creates OperationData of one buffer to keeps dispatching information.
     ASSERT_IFNOT(inputOperationData.BufferCount > 0, "Operation data should have at least one buffer during create");
 
     // De-serialize the operationData
-    ULONG32 metadataCount = 0;
-    FABRIC_STATE_PROVIDER_ID stateProviderId = 0;
+    std::uint32_t metadataCount = 0;
+    std::int64_t stateProviderId = 0;
     OperationData::CSPtr userOperationData = nullptr;
     status = DeserializeContext(inputOperationData, allocator, metadataCount, stateProviderId, userOperationData);
     RETURN_ON_FAILURE(status);
@@ -87,7 +87,7 @@ NTSTATUS CopyNamedOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-FABRIC_STATE_PROVIDER_ID CopyNamedOperationData::get_StateProviderId() const noexcept
+std::int64_t CopyNamedOperationData::get_StateProviderId() const noexcept
 {
     return stateProviderId_;
 }
@@ -97,12 +97,12 @@ OperationData::CSPtr CopyNamedOperationData::get_UserOperationData() const noexc
     return userOperationDataCSPtr_;
 }
 
-NTSTATUS CopyNamedOperationData::DeserializeContext(
-    __in OperationData const & operationData,
-    __in KAllocator & allocator,
-    __out ULONG32 & metadataOperationDataCount,
-    __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-    __out OperationData::CSPtr & userOperationData) noexcept
+ktl::StatusCode CopyNamedOperationData::DeserializeContext(
+    OperationData const & operationData,
+    KAllocator & allocator,
+    std::uint32_t & metadataOperationDataCount,
+    std::int64_t & stateProviderId,
+    OperationData::CSPtr & userOperationData) noexcept
 {
     ASSERT_IFNOT(operationData.BufferCount > 0, "Operation data should have at least one buffer during de-serialize context");
 
@@ -117,12 +117,12 @@ NTSTATUS CopyNamedOperationData::DeserializeContext(
     return DeserializeManagedContext(operationData, allocator, metadataOperationDataCount, stateProviderId, userOperationData);
 }
 
-NTSTATUS CopyNamedOperationData::DeserializeNativeContext(
-    __in OperationData const & operationData,
-    __in KAllocator & allocator,
-    __out ULONG32 & metadataOperationDataCount,
-    __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-    __out OperationData::CSPtr & userOperationData) noexcept
+ktl::StatusCode CopyNamedOperationData::DeserializeNativeContext(
+    OperationData const & operationData,
+    KAllocator & allocator,
+    std::uint32_t & metadataOperationDataCount,
+    std::int64_t & stateProviderId,
+    OperationData::CSPtr & userOperationData) noexcept
 {
     KBuffer::CSPtr headerBufferSPtr((operationData)[0]);
     ASSERT_IFNOT(headerBufferSPtr != nullptr, "Null header buffer");
@@ -152,7 +152,7 @@ NTSTATUS CopyNamedOperationData::DeserializeNativeContext(
         return STATUS_SUCCESS;
     }
 
-    ULONG32 userOperationDataCount = operationData.BufferCount - metadataOperationDataCount;
+    std::uint32_t userOperationDataCount = operationData.BufferCount - metadataOperationDataCount;
 
     // #10155818: This operation can throw in OOM cases. 
     // Since this is a fatal case, it is OK to bring down the process.
@@ -160,14 +160,14 @@ NTSTATUS CopyNamedOperationData::DeserializeNativeContext(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS CopyNamedOperationData::DeserializeManagedContext(
-    __in OperationData const & operationData,
-    __in KAllocator & allocator,
-    __out ULONG32 & metadataOperationDataCount,
-    __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-    __out OperationData::CSPtr & userOperationData) noexcept
+ktl::StatusCode CopyNamedOperationData::DeserializeManagedContext(
+    OperationData const & operationData,
+    KAllocator & allocator,
+    std::uint32_t & metadataOperationDataCount,
+    std::int64_t & stateProviderId,
+    OperationData::CSPtr & userOperationData) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     ASSERT_IFNOT(operationData.BufferCount >= ManagedHeaderCount, 
         "Managed: Unexpected Buffer Count: {0} Expected: {1}",
@@ -184,7 +184,7 @@ NTSTATUS CopyNamedOperationData::DeserializeManagedContext(
             ManagedVersionBufferSize,
             versionBufferCSptr->QuerySize());
 
-        LONG32 version;
+        std::int32_t version;
         BinaryReader versionBufferReader(*versionBufferCSptr, allocator);
         status = versionBufferReader.ReadByBytes(version);
         RETURN_ON_FAILURE(status);
@@ -223,10 +223,10 @@ NTSTATUS CopyNamedOperationData::DeserializeManagedContext(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS CopyNamedOperationData::Serialize(
-    __in SerializationMode::Enum mode) noexcept
+ktl::StatusCode CopyNamedOperationData::Serialize(
+    SerializationMode::Enum mode) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     ASSERT_IFNOT(userOperationDataCSPtr_ != nullptr, "User operation data cannot be nullptr.");
 
@@ -253,7 +253,7 @@ NTSTATUS CopyNamedOperationData::Serialize(
             BufferCount);
     }
 
-    for (ULONG32 i = 0; i < userOperationDataCSPtr_->BufferCount; i++)
+    for (std::uint32_t i = 0; i < userOperationDataCSPtr_->BufferCount; i++)
     {
         KBuffer::CSPtr bufferSPtr = (*userOperationDataCSPtr_)[i];
 
@@ -265,7 +265,7 @@ NTSTATUS CopyNamedOperationData::Serialize(
     return status;
 }
 
-NTSTATUS CopyNamedOperationData::CreateNativeContext() noexcept
+ktl::StatusCode CopyNamedOperationData::CreateNativeContext() noexcept
 {
     OperationData::SPtr headerOperationDataSPtr = OperationData::Create(GetThisAllocator());
 
@@ -284,7 +284,7 @@ NTSTATUS CopyNamedOperationData::CreateNativeContext() noexcept
     binaryWriter.Write(stateProviderId_);
 
     ASSERT_IFNOT(
-        binaryWriter.Position == static_cast<ULONG>(NativeContextHeaderSize),
+        binaryWriter.Position == static_cast<std::uint32_t>(NativeContextHeaderSize),
         "Unexpected header size. Expected: {0} Size: {1}",
         NativeContextHeaderSize,
         binaryWriter.Position);
@@ -296,9 +296,9 @@ NTSTATUS CopyNamedOperationData::CreateNativeContext() noexcept
     return STATUS_SUCCESS;
 }
 
-NTSTATUS CopyNamedOperationData::CreateManagedContext() noexcept
+ktl::StatusCode CopyNamedOperationData::CreateManagedContext() noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     // #10156411: BinaryWriter is not noexcept.
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
@@ -329,9 +329,9 @@ NTSTATUS CopyNamedOperationData::CreateManagedContext() noexcept
 }
 
 CopyNamedOperationData::CopyNamedOperationData(
-    __in ULONG32 metadataCount,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in OperationData const & userOperationData) noexcept
+    std::uint32_t metadataCount,
+    std::int64_t stateProviderId,
+    OperationData const & userOperationData) noexcept
     : OperationData()
     , metadataCount_(metadataCount)
     , stateProviderId_(stateProviderId)
@@ -341,16 +341,16 @@ CopyNamedOperationData::CopyNamedOperationData(
 }
 
 CopyNamedOperationData::CopyNamedOperationData(
-    __in ULONG32 metadataCount,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in SerializationMode::Enum mode,
-    __in OperationData const & userOperationData) noexcept
+    std::uint32_t metadataCount,
+    std::int64_t stateProviderId,
+    SerializationMode::Enum mode,
+    OperationData const & userOperationData) noexcept
     : OperationData()
     , metadataCount_(metadataCount)
     , stateProviderId_(stateProviderId)
     , userOperationDataCSPtr_(&userOperationData)
 {
-    NTSTATUS status = Status();
+    ktl::StatusCode status = Status();
     if (ktl::status::succeeded(status) == false)
     {
         return;

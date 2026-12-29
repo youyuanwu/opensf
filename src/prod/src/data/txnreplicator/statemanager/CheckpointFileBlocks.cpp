@@ -11,10 +11,10 @@ import opensf.common.tracing;
 using namespace Data::StateManager;
 using namespace Data::Utilities;
 
-NTSTATUS CheckpointFileBlocks::Create(
-    std::vector<ULONG32> recordBlockSizes,
-    __in KAllocator & allocator,
-    __out SPtr& result) noexcept
+ktl::StatusCode CheckpointFileBlocks::Create(
+    std::vector<std::uint32_t> recordBlockSizes,
+    KAllocator & allocator,
+    SPtr& result) noexcept
 {
     result = _new(CHECKPOINTFILEBLOCKS_TAG, allocator) CheckpointFileBlocks(std::move(recordBlockSizes));
     if (result == nullptr)
@@ -31,25 +31,25 @@ NTSTATUS CheckpointFileBlocks::Create(
 }
 
 CheckpointFileBlocks::SPtr CheckpointFileBlocks::Read(
-    __in BinaryReader & reader, 
-    __in BlockHandle const & handle, 
-    __in KAllocator & allocator)
+    BinaryReader & reader,
+    BlockHandle const & handle,
+    KAllocator & allocator)
 {
     if (handle.Size == 0)
     {
         return nullptr;
     }
 
-    reader.Position = static_cast<ULONG>(handle.Offset);
+    reader.Position = static_cast<std::uint32_t>(handle.Offset);
 
-    LONG32 length;
+    std::int32_t length;
     reader.Read(length);
-    std::vector<ULONG32> recordBlockSizes;
+    std::vector<std::uint32_t> recordBlockSizes;
     try
     {
-        for (LONG32 i = 0; i < length; ++i)
+        for (std::int32_t i = 0; i < length; ++i)
         {
-            ULONG32 size;
+            std::uint32_t size;
             reader.Read(size);
             recordBlockSizes.push_back(size);
         }
@@ -57,28 +57,28 @@ CheckpointFileBlocks::SPtr CheckpointFileBlocks::Read(
     catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 
     ASSERT_IFNOT(
-        reader.Position == static_cast<ULONG>(handle.EndOffset()), 
+        reader.Position == static_cast<std::uint32_t>(handle.EndOffset()),
         "CheckpointFileBlocks: Reader position should be the same as EndOffset specified in the BlockHandle, Position: {0}, EndOffset: {1}.",
         reader.Position,
         handle.EndOffset());
 
     SPtr blocks;
-    NTSTATUS status = Create(std::move(recordBlockSizes), allocator, blocks);
+    ktl::StatusCode status = Create(std::move(recordBlockSizes), allocator, blocks);
     THROW_ON_FAILURE(status)
 
     return blocks;
 }
 
-void CheckpointFileBlocks::Write(__in BinaryWriter & writer)
+void CheckpointFileBlocks::Write(BinaryWriter & writer)
 {
-    writer.Write(static_cast<LONG32>(RecordBlockSizes.size()));
+    writer.Write(static_cast<std::int32_t>(RecordBlockSizes.size()));
     for (auto size : RecordBlockSizes)
     {
         writer.Write(size);
     }
 }
 
-CheckpointFileBlocks::CheckpointFileBlocks(std::vector<ULONG32> recordBlockSizes) noexcept
+CheckpointFileBlocks::CheckpointFileBlocks(std::vector<std::uint32_t> recordBlockSizes) noexcept
     : KObject()
     , KShared()
     , RecordBlockSizes(std::move(recordBlockSizes))

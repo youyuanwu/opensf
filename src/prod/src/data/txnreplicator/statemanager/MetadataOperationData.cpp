@@ -11,21 +11,21 @@ import opensf.common.tracing;
 using namespace TxnReplicator;
 using namespace Data::StateManager;
 
-const ULONG32 MetadataOperationData::WriteBufferCount = 1;
+const std::uint32_t MetadataOperationData::WriteBufferCount = 1;
 
-NTSTATUS MetadataOperationData::Create(
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in KUri const & stateProviderName,
-    __in ApplyType::Enum applyType,
-    __in KAllocator & allocator,
-    __out CSPtr & result)
+ktl::StatusCode MetadataOperationData::Create(
+    std::int64_t stateProviderId,
+    KUri const & stateProviderName,
+    ApplyType::Enum applyType,
+    KAllocator & allocator,
+    CSPtr & result)
 {
     result = _new(METADATA_OPERATION_DATA_TAG, allocator) MetadataOperationData(
         WriteBufferCount,
         stateProviderId,
         stateProviderName,
         applyType,
-        TRUE);
+        true);
     if (result == nullptr)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -39,18 +39,18 @@ NTSTATUS MetadataOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS MetadataOperationData::Create(
-    __in KAllocator & allocator,
-    __in_opt OperationData const * const operationDataPtr,
-    __out CSPtr & result)
+ktl::StatusCode MetadataOperationData::Create(
+    KAllocator & allocator,
+    OperationData const * const operationDataPtr,
+    CSPtr & result)
 {
     // State Manager always at least creates OperationData of one buffer to keeps dispatching information.
     ASSERT_IFNOT(operationDataPtr != nullptr,  "Null metadata operation data during create");
     ASSERT_IFNOT(operationDataPtr->BufferCount > 0, "Metadata operation data should have atleast one buffer during create");
 
     // Deserialize the operationData
-    ULONG32 bufferCount = 0;
-    FABRIC_STATE_PROVIDER_ID stateProviderId = 0;
+    std::uint32_t bufferCount = 0;
+    std::int64_t stateProviderId = 0;
     KUri::SPtr stateProviderName;
     ApplyType::Enum applyType;
 
@@ -61,7 +61,7 @@ NTSTATUS MetadataOperationData::Create(
         stateProviderId,
         *stateProviderName, 
         applyType,
-        FALSE);
+        false);
     if (result == nullptr)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -76,7 +76,7 @@ NTSTATUS MetadataOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-FABRIC_STATE_PROVIDER_ID MetadataOperationData::get_StateProviderId() const
+std::int64_t MetadataOperationData::get_StateProviderId() const
 {
     return stateProviderId_;
 }
@@ -92,14 +92,14 @@ ApplyType::Enum MetadataOperationData::get_ApplyType() const
 }
 
 void MetadataOperationData::Deserialize(
-    __in KAllocator & allocator,
-    __in_opt OperationData const * const operationData,
-    __out ULONG32 & bufferCount,
-    __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-    __out KUri::SPtr & stateProviderName,
-    __out ApplyType::Enum & applyType)
+    KAllocator & allocator,
+    OperationData const * const operationData,
+    std::uint32_t & bufferCount,
+    std::int64_t & stateProviderId,
+    KUri::SPtr & stateProviderName,
+    ApplyType::Enum & applyType)
 {
-    byte applyTypeByte;
+    std::uint8_t applyTypeByte;
 
     ASSERT_IFNOT(operationData != nullptr, "Null metadata operation data during deserialization");
     ASSERT_IFNOT(operationData->BufferCount > 0, "Metadata operation data should have atleast one buffer during deserialization");
@@ -129,17 +129,17 @@ void MetadataOperationData::Serialize()
     binaryWriter.Write(bufferCount_);
     binaryWriter.Write(stateProviderId_);
     binaryWriter.Write(*stateProviderNameSPtr_);
-    binaryWriter.Write(static_cast<byte>(applyType_));
+    binaryWriter.Write(static_cast<std::uint8_t>(applyType_));
 
     Append(*binaryWriter.GetBuffer(0));
 }
 
 MetadataOperationData::MetadataOperationData(
-    __in ULONG32 bufferCount,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in KUri const & stateProviderName,
-    __in ApplyType::Enum applyType,
-    __in bool primeOperationData)
+    std::uint32_t bufferCount,
+    std::int64_t stateProviderId,
+    KUri const & stateProviderName,
+    ApplyType::Enum applyType,
+    bool primeOperationData)
     : OperationData()
     , bufferCount_(bufferCount)
     , stateProviderId_(stateProviderId)

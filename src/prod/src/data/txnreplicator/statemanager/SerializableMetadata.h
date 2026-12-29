@@ -20,22 +20,22 @@ namespace Data
         public:
             // Name and typeString can not be null, thus we use copy by referance here. However initializationParameters can be null, use pointer
             // For type less than 8 bytes, use copy by value
-            static NTSTATUS Create(
-                __in KUri const & name,
-                __in KString const & typeString,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-                __in FABRIC_SEQUENCE_NUMBER createLSN,
-                __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-                __in MetadataMode::Enum metadataMode,
-                __in KAllocator & allocator,
-                __in_opt Utilities::OperationData const * const initializationParameters,
-                __out CSPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KUri const & name,
+                KString const & typeString,
+                std::int64_t stateProviderId,
+                std::int64_t parentStateProviderId,
+                FABRIC_SEQUENCE_NUMBER createLSN,
+                FABRIC_SEQUENCE_NUMBER deleteLSN,
+                MetadataMode::Enum metadataMode,
+                KAllocator & allocator,
+                Utilities::OperationData const * const initializationParameters,
+                CSPtr & result) noexcept;
 
-            static NTSTATUS Create(
-                __in Metadata const & metadata,
-                __in KAllocator & allocator,
-                __out CSPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                Metadata const & metadata,
+                KAllocator & allocator,
+                CSPtr & result) noexcept;
 
         public:
             // All property get with const keyword, making sure can't change member variables
@@ -49,11 +49,11 @@ namespace Data
             __declspec(property(get = get_InitializationParameters)) Utilities::OperationData::CSPtr InitializationParameters;
             Utilities::OperationData::CSPtr SerializableMetadata::get_InitializationParameters() const;
 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID SerializableMetadata::get_StateProviderId() const;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t SerializableMetadata::get_StateProviderId() const;
 
-            __declspec(property(get = get_ParentStateProviderId)) FABRIC_STATE_PROVIDER_ID ParentStateProviderId;
-            FABRIC_STATE_PROVIDER_ID SerializableMetadata::get_ParentStateProviderId() const;
+            __declspec(property(get = get_ParentStateProviderId)) std::int64_t ParentStateProviderId;
+            std::int64_t SerializableMetadata::get_ParentStateProviderId() const;
 
             __declspec(property(get = get_CreateLSN)) FABRIC_SEQUENCE_NUMBER CreateLSN;
             FABRIC_SEQUENCE_NUMBER SerializableMetadata::get_CreateLSN() const;
@@ -66,22 +66,22 @@ namespace Data
 
         private: // Constructor
             SerializableMetadata(
-                __in KUri const & name,
-                __in KString const & typeString,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-                __in FABRIC_SEQUENCE_NUMBER createLSN,
-                __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-                __in MetadataMode::Enum metadataMode,
-                __in_opt Utilities::OperationData const * const initializationParameters) noexcept;
+                KUri const & name,
+                KString const & typeString,
+                std::int64_t stateProviderId,
+                std::int64_t parentStateProviderId,
+                FABRIC_SEQUENCE_NUMBER createLSN,
+                FABRIC_SEQUENCE_NUMBER deleteLSN,
+                MetadataMode::Enum metadataMode,
+                Utilities::OperationData const * const initializationParameters) noexcept;
 
         private: 
             // For SerializableMetadata, all members are initialized in the constructor and will not be changed later, so set all members to const
             // Order of member variables should be the same as order of initializers
             const KUri::CSPtr name_;
             const KString::CSPtr typeString_;
-            const FABRIC_STATE_PROVIDER_ID stateProviderId_;
-            const FABRIC_STATE_PROVIDER_ID parentStateProviderId_;
+            const std::int64_t stateProviderId_;
+            const std::int64_t parentStateProviderId_;
             const FABRIC_SEQUENCE_NUMBER createLSN_;
             const FABRIC_SEQUENCE_NUMBER deleteLSN_;
             const MetadataMode::Enum metadataMode_;

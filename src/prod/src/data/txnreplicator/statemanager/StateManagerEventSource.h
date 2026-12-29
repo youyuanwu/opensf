@@ -100,7 +100,7 @@ namespace Data
                 int,                        // ApplyContext
                 LONG64,                     // Transaction Id
                 FABRIC_SEQUENCE_NUMBER,     // CommitSequenceNumber
-                FABRIC_STATE_PROVIDER_ID,   // StateProviderId
+                std::int64_t,   // StateProviderId
                 Common::WStringLiteral,     // StateProviderName
                 Common::WStringLiteral);    // OperationType: Insert/Delete
 
@@ -110,7 +110,7 @@ namespace Data
                 int,                        // ApplyContext
                 LONG64,                     // Transaction Id
                 FABRIC_SEQUENCE_NUMBER,     // CommitSequenceNumber
-                FABRIC_STATE_PROVIDER_ID,   // StateProviderId
+                std::int64_t,   // StateProviderId
                 Common::WStringLiteral,     // OperationType: Insert/Delete
                 bool);                      // IsStateProviderDeleted
 
@@ -120,7 +120,7 @@ namespace Data
             ApplyOnStaleStateProvider, 
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_SEQUENCE_NUMBER, 
                 LONG64,                     // Transaction Id
-                FABRIC_STATE_PROVIDER_ID);  // StateProviderId
+                std::int64_t);  // StateProviderId
 
             DECLARE_SM_STRUCTURED_TRACE(ServiceOpen, Common::Guid, LONG64, bool, bool);
             DECLARE_SM_STRUCTURED_TRACE(ServiceOpenCompleted, Common::Guid, LONG64);
@@ -191,53 +191,53 @@ namespace Data
             //  8. ApiDispatcher [151, 160]
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::WStringLiteral,     // Function name
                 LONG64);                    // Error code (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_Factory_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::WStringLiteral,     // State Provider Name
                 Common::WStringLiteral,     // Type Name
                 LONG64);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_Initialize_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::WStringLiteral,     // Work Folder
                 ULONG32,                    // Number of children  
                 LONG64);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_ChangeRoleAsync_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 LONG32,                     // Role
                 LONG64);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_SetCurrentStateAsync_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 LONG64,                     // State Record Number
                 ULONG32,                    // OperationData Array Segment count
                 LONG64);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_PrepareCheckpoint_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 FABRIC_SEQUENCE_NUMBER,     // Checkpoint LSN
                 LONG64);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_PrepareForRemoveAsync_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 LONG64,                     // Transaction Id
                 LONG64);                    // Error Code. (0 is not valid)
 
             // ISPM API
             DECLARE_SM_STRUCTURED_TRACE(
             ISPM_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::StringLiteral,      // API Name
                 Common::WStringLiteral,     // State provider name
                 LONG64,                     // Transaction Id

@@ -11,17 +11,17 @@ import opensf.common.tracing;
 using namespace Data;
 using namespace Data::StateManager;
 
-NTSTATUS Metadata::Create(
-    __in KUri const & name,
-    __in KString const & typeString,
-    __in TxnReplicator::IStateProvider2 & stateProvider,
-    __in_opt Utilities::OperationData const * const initializationParameters,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_STATE_PROVIDER_ID parentId,
-    __in MetadataMode::Enum metadataMode,
-    __in bool transientCreate,
-    __in KAllocator& allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode Metadata::Create(
+    KUri const & name,
+    KString const & typeString,
+    TxnReplicator::IStateProvider2 & stateProvider,
+    Utilities::OperationData const * const initializationParameters,
+    std::int64_t stateProviderId,
+    std::int64_t parentId,
+    MetadataMode::Enum metadataMode,
+    bool transientCreate,
+    KAllocator& allocator,
+    SPtr & result) noexcept
 {
     return Create(
         name, 
@@ -38,19 +38,19 @@ NTSTATUS Metadata::Create(
         result);
 }
 
-NTSTATUS Metadata::Create(
-    __in KUri const & name,
-    __in KString const & typeString,
-    __in TxnReplicator::IStateProvider2 & stateProvider,
-    __in_opt Utilities::OperationData const * const initializationParameters,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_STATE_PROVIDER_ID parentId,
-    __in FABRIC_SEQUENCE_NUMBER createLSN,
-    __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-    __in MetadataMode::Enum metadataMode,
-    __in bool transientCreate,
-    __in KAllocator& allocator, 
-    __out SPtr & result) noexcept
+ktl::StatusCode Metadata::Create(
+    KUri const & name,
+    KString const & typeString,
+    TxnReplicator::IStateProvider2 & stateProvider,
+    Utilities::OperationData const * const initializationParameters,
+    std::int64_t stateProviderId,
+    std::int64_t parentId,
+    FABRIC_SEQUENCE_NUMBER createLSN,
+    FABRIC_SEQUENCE_NUMBER deleteLSN,
+    MetadataMode::Enum metadataMode,
+    bool transientCreate,
+    KAllocator& allocator,
+    SPtr & result) noexcept
 {
     // Argument validation
     ASSERT_IFNOT(
@@ -84,19 +84,19 @@ NTSTATUS Metadata::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS Metadata::Create(
-    __in KUri const & name,
-    __in KString const & typeString,
-    __in TxnReplicator::IStateProvider2 & stateProvider,
-    __in_opt Utilities::OperationData const * const initializationParameters,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_STATE_PROVIDER_ID parentId,
-    __in FABRIC_SEQUENCE_NUMBER createLSN,
-    __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-    __in MetadataMode::Enum metadataMode,
-    __in bool transientCreate,
-    __in KAllocator& allocator,
-    __out CSPtr & result) noexcept
+ktl::StatusCode Metadata::Create(
+    KUri const & name,
+    KString const & typeString,
+    TxnReplicator::IStateProvider2 & stateProvider,
+    Utilities::OperationData const * const initializationParameters,
+    std::int64_t stateProviderId,
+    std::int64_t parentId,
+    FABRIC_SEQUENCE_NUMBER createLSN,
+    FABRIC_SEQUENCE_NUMBER deleteLSN,
+    MetadataMode::Enum metadataMode,
+    bool transientCreate,
+    KAllocator& allocator,
+    CSPtr & result) noexcept
 {
     // Argument validation
     ASSERT_IFNOT(stateProviderId != Constants::EmptyStateProviderId, "Empty state provider id during metadata create");
@@ -126,12 +126,12 @@ NTSTATUS Metadata::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS Metadata::Create(
-    __in SerializableMetadata const & metadata,
-    __in TxnReplicator::IStateProvider2 & stateProvider,
-    __in bool transientCreate,
-    __in KAllocator & allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode Metadata::Create(
+    SerializableMetadata const & metadata,
+    TxnReplicator::IStateProvider2 & stateProvider,
+    bool transientCreate,
+    KAllocator & allocator,
+    SPtr & result) noexcept
 {
     return Create(
         *metadata.Name,
@@ -168,22 +168,22 @@ Data::Utilities::OperationData::CSPtr Metadata::get_InitializationParameters() c
     return initializationParameters_;
 }
 
-FABRIC_STATE_PROVIDER_ID Metadata::get_StateProviderId() const
+std::int64_t Metadata::get_StateProviderId() const
 {
     return stateProviderId_;
 }
 
-LONG64 Metadata::get_TransactionId() const
+std::int64_t Metadata::get_TransactionId() const
 {
     return transactionId_;
 }
 
-void Metadata::put_TransactionId(__in LONG64 value)
+void Metadata::put_TransactionId(std::int64_t value)
 {
     transactionId_ = value;
 }
 
-FABRIC_STATE_PROVIDER_ID Metadata::get_ParentId() const
+std::int64_t Metadata::get_ParentId() const
 {
     return parentId_;
 }
@@ -193,7 +193,7 @@ FABRIC_SEQUENCE_NUMBER Metadata::get_CreateLSN() const
     return createLSN_;
 }
 
-void Metadata::put_CreateLSN(__in FABRIC_SEQUENCE_NUMBER value)
+void Metadata::put_CreateLSN(FABRIC_SEQUENCE_NUMBER value)
 {
     createLSN_ = value;
 }
@@ -203,7 +203,7 @@ FABRIC_SEQUENCE_NUMBER Metadata::get_DeleteLSN() const
     return deleteLSN_;
 }
 
-void Metadata::put_DeleteLSN(__in FABRIC_SEQUENCE_NUMBER deleteLSN)
+void Metadata::put_DeleteLSN(FABRIC_SEQUENCE_NUMBER deleteLSN)
 {
     deleteLSN_ = deleteLSN;
 }
@@ -213,7 +213,7 @@ MetadataMode::Enum  Metadata::get_MetadataMode() const
     return metadataMode_;
 }
 
-void Metadata::put_MetadataMode(__in MetadataMode::Enum metadataMode)
+void Metadata::put_MetadataMode(MetadataMode::Enum metadataMode)
 {
     metadataMode_ = metadataMode;
 }
@@ -223,7 +223,7 @@ bool Metadata::get_TransientCreate() const
     return transientCreate_;
 }
 
-void Metadata::put_TransientCreate(__in bool value)
+void Metadata::put_TransientCreate(bool value)
 {
     transientCreate_ = value;
 }
@@ -233,22 +233,22 @@ bool Metadata::get_TransientDelete() const
     return transientDelete_;
 }
 
-void Metadata::put_TransientDelete(__in bool value)
+void Metadata::put_TransientDelete(bool value)
 {
     transientDelete_ = value;
 }
 
 Metadata::Metadata(
-    __in KUri const & name,
-    __in KString const & typeString,
-    __in TxnReplicator::IStateProvider2 & stateProvider,
-    __in_opt Utilities::OperationData const * const initializationParameters,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_STATE_PROVIDER_ID parentId,
-    __in FABRIC_SEQUENCE_NUMBER createLSN,
-    __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-    __in MetadataMode::Enum metadataMode,
-    __in bool transientCreate) noexcept
+    KUri const & name,
+    KString const & typeString,
+    TxnReplicator::IStateProvider2 & stateProvider,
+    Utilities::OperationData const * const initializationParameters,
+    std::int64_t stateProviderId,
+    std::int64_t parentId,
+    FABRIC_SEQUENCE_NUMBER createLSN,
+    FABRIC_SEQUENCE_NUMBER deleteLSN,
+    MetadataMode::Enum metadataMode,
+    bool transientCreate) noexcept
 : KObject()
 , KShared()
 , name_(&name)

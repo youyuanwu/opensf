@@ -22,8 +22,8 @@ namespace Data
             }
 
             StateProviderIdentifier(
-                __in KUri const & name, 
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId)
+                KUri const & name,
+                std::int64_t stateProviderId)
                 : nameSPtr_(&name)
                 , stateProviderId_(stateProviderId)
             {
@@ -42,8 +42,8 @@ namespace Data
                 return *this;
             }
 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID get_StateProviderId() const
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t get_StateProviderId() const
             {
                 return stateProviderId_;
             }
@@ -63,7 +63,7 @@ namespace Data
             /// <summary>
             /// Gets or sets state provider id.
             /// </summary>
-            FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            std::int64_t stateProviderId_;
         };
     }
 }

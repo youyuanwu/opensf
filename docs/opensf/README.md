@@ -3086,7 +3086,17 @@ encode the managed copy version and state-provider ID as little-endian
 `tstore.test` check the wire bytes, short reads, hash table reuse after a
 clear and overlapping moves in aliased COM buffers.
 
-The state manager separates metadata, checkpoints and manager implementations.
+The state manager builds `FactoryArguments` and `NamedOperationContext` in
+`objects_statemanager_native` without SDK headers or modules. `MetadataTypes.h`
+and `CheckpointTypes.h` use public type modules only. They cover metadata,
+operation buffers, copy streams, checkpoint records and the async reader.
+State provider IDs are signed 64-bit values. Native copy headers combine the
+32-bit count and ID in one buffer; managed copy sends a 32-bit version and
+the ID in separate buffers. `MetadataSnapshots` checks both formats.
+Keep file replacement, directory operations and structured event writers
+in the adapters. Only manager implementations need `ManagerTypes.h` and
+the replication interfaces.
+
 TStore separates collections, versioned items, checkpoints, copying and
 recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
 Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`

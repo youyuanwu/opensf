@@ -18,15 +18,17 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
+                    "objects_statemanager_native",
                     "objects_ktlfile", "objects_ktllttng", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
 SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
-                           "objects_txnreplicator_common_transactions"}
+                           "objects_txnreplicator_common_transactions", "objects_statemanager_metadata"}
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS
+STATE_MANAGER_CORE_TARGETS = {"objects_statemanager_native", "objects_statemanager_metadata"}
 TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_common_native",
-                            "objects_txnreplicator_common_transactions"}
+                            "objects_txnreplicator_common_transactions", *STATE_MANAGER_CORE_TARGETS}
 
 
 # Catch incomplete build databases separately from the checks on every object.
@@ -258,6 +260,14 @@ def main():
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
+        if target in STATE_MANAGER_CORE_TARGETS:
+            forbidden += ("/statemanager/ManagerTypes.h", "/statemanager/StateManagerEventSource.h",
+                          "/statemanager/StateManager.Public.h", "/statemanager/StateManager.Internal.h",
+                          "/data/utilities/LockTypes.h")
+        if target == "objects_statemanager" and source.name in (
+                "CheckpointFile.cpp", "Helper.cpp", "StateManagerEventSource.cpp"):
+            forbidden += ("/statemanager/ManagerTypes.h", "/txnreplicator/common/ReplicationTypes.h",
+                          "/txnreplicator/common/TransactionTypes.h", "/KComAdapter.h")
         if target in TRANSACTION_CORE_TARGETS or target == "objects_txnreplicator_common":
             forbidden += ("/txnreplicator/common/ReplicationTypes.h", "/txnreplicator/common/TransactionTypes.h")
         if target in TRANSACTION_CORE_TARGETS:

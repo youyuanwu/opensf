@@ -19,27 +19,27 @@ namespace Data
             K_FORCE_SHARED(NamedOperationContext)
 
         public: // Static creator
-            static NTSTATUS Create(
-                __in OperationContext const * operationContext,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                OperationContext const * operationContext,
+                std::int64_t stateProviderId,
+                KAllocator & allocator,
+                SPtr & result) noexcept;
         
         public: // Properties.
             __declspec(property(get = get_OperationContext)) OperationContext::CSPtr OperationContextCSPtr;
             OperationContext::CSPtr NamedOperationContext::get_OperationContext() const;
 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID NamedOperationContext::get_StateProviderId() const;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t NamedOperationContext::get_StateProviderId() const;
 
         private: // Constructor
             NOFAIL NamedOperationContext(
-                __in OperationContext const * operationContext,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId);
+                OperationContext const * operationContext,
+                std::int64_t stateProviderId);
 
         private:
             OperationContext::CSPtr operationContextCSPtr_;
-            FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            std::int64_t stateProviderId_;
         };
     }
 }

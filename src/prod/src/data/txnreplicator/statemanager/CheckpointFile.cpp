@@ -4,7 +4,12 @@
 // ------------------------------------------------------------
 
 #include "CheckpointTypes.h"
+#include "Common/ErrorCode.h"
 #include "Common/File.h"
+#include "Common/TraceEventWriter.h"
+#include "data/utilities/SharedException.h"
+#include "TracingHeaders.h"
+#include "Helper.h"
 
 import std;
 import opensf.common.tracing;
@@ -16,17 +21,17 @@ using namespace Data;
 using namespace Data::StateManager;
 using namespace Data::Utilities;
 
-const ULONG32 CheckpointFile::CopyProtocolVersion = 1;
-const ULONG32 CheckpointFile::DesiredBlockSize = 32 * 1024;
-const ULONG32 CheckpointFile::Version = 1;
-const LONGLONG CheckpointFile::BlockSizeSectionSize = sizeof(LONG32);
-const LONGLONG CheckpointFile::CheckSumSectionSize = sizeof(ULONG64);
+const std::uint32_t CheckpointFile::CopyProtocolVersion = 1;
+const std::uint32_t CheckpointFile::DesiredBlockSize = 32 * 1024;
+const std::uint32_t CheckpointFile::Version = 1;
+const std::int64_t CheckpointFile::BlockSizeSectionSize = sizeof(std::int32_t);
+const std::int64_t CheckpointFile::CheckSumSectionSize = sizeof(std::uint64_t);
 
-NTSTATUS CheckpointFile::Create(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in KWString const & filePath,
-    __in KAllocator & allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode CheckpointFile::Create(
+    Utilities::PartitionedReplicaId const & traceId,
+    KWString const & filePath,
+    KAllocator & allocator,
+    SPtr & result) noexcept
 {
     result = _new(CHECKPOINTFILE_TAG, allocator) CheckpointFile(traceId, filePath);
     if (result == nullptr)
@@ -56,12 +61,12 @@ NTSTATUS CheckpointFile::Create(
 // Code depends on only being called in cases where next (tmp) checkpoint exists.
 // </remarks>
 Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
-    __in PartitionedReplicaId const & partitionedReplicaId,
-    __in KString const & checkpointFileName,
-    __in KString const & nextCheckpointFileName,
-    __in KString const & backupCheckpointFileName,
-    __in CancellationToken const & cancellationToken,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & partitionedReplicaId,
+    KString const & checkpointFileName,
+    KString const & nextCheckpointFileName,
+    KString const & backupCheckpointFileName,
+    CancellationToken const & cancellationToken,
+    KAllocator & allocator)
 {
     ASSERT_IF(checkpointFileName.IsNull() || checkpointFileName.IsEmpty(), "{0}: SafeFileReplaceAsync: Invalid current checkpoint name.", partitionedReplicaId.TraceId);
     ASSERT_IF(nextCheckpointFileName.IsNull() || nextCheckpointFileName.IsEmpty(), "{0}: SafeFileReplaceAsync: Invalid next checkpoint name.", partitionedReplicaId.TraceId);
@@ -69,9 +74,9 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 
     // 1. Delete backup if exists.
     Common::ErrorCode errorCode;
-    if (Common::File::Exists(static_cast<LPCWSTR>(backupCheckpointFileName)))
+    if (Common::File::Exists(static_cast<wchar_t const *>(backupCheckpointFileName)))
     {
-        errorCode = Common::File::Delete2(static_cast<LPCWSTR>(backupCheckpointFileName));
+        errorCode = Common::File::Delete2(static_cast<wchar_t const *>(backupCheckpointFileName));
         Helper::ThrowIfNecessary(
             errorCode, 
             Common::Guid(partitionedReplicaId.PartitionId),
@@ -81,7 +86,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
     }
 
     // 2. Check if current exists. If not, move next to current (after verifying next), return
-    if (Common::File::Exists(static_cast<LPCWSTR>(checkpointFileName)) == false)
+    if (Common::File::Exists(static_cast<wchar_t const *>(checkpointFileName)) == false)
     {
         // Previous replace could have failed in the middle before the next checkpoint file got renamed to current.
         // Validate the next file is complete (this will throw InvalidDataException if it's not valid).      
@@ -90,7 +95,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
         // For the SerializationMode, there is no difference between passing Native or Managed here. Since the next ReadAsync
         // call only read the file footer and properties to validate the file, which Native and Managed have the exactly format.
         CheckpointFile::SPtr checkpointFileSPtr = nullptr;
-        NTSTATUS status = CheckpointFile::Create(
+        ktl::StatusCode status = CheckpointFile::Create(
             partitionedReplicaId, 
             filePath, 
             allocator, 
@@ -107,7 +112,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
         // MCoskun: Note that File::Move is MOVEFILE_WRITE_THROUGH by default.
         // Not using this flag can cause undetected dataloss.
         // Note: Set Common::File::Move throwIfFail to false to invoke returning error code, otherwise it will throw system_error.
-        errorCode = Common::File::Move(static_cast<LPCWSTR>(nextCheckpointFileName), static_cast<LPCWSTR>(checkpointFileName), false);
+        errorCode = Common::File::Move(static_cast<wchar_t const *>(nextCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
         Helper::ThrowIfNecessary(
             errorCode, 
             Common::Guid(partitionedReplicaId.PartitionId),
@@ -126,7 +131,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
     // This is because ReplaceFile is not guaranteed to be persisted even after it returns.
 
     // 3. Move current to backup
-    errorCode = Common::File::Move(static_cast<LPCWSTR>(checkpointFileName), static_cast<LPCWSTR>(backupCheckpointFileName), false);
+    errorCode = Common::File::Move(static_cast<wchar_t const *>(checkpointFileName), static_cast<wchar_t const *>(backupCheckpointFileName), false);
     Helper::ThrowIfNecessary(
         errorCode, 
         Common::Guid(partitionedReplicaId.PartitionId),
@@ -135,7 +140,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
         Helper::CheckpointFile);
 
     // 4. Move next to current
-    errorCode = Common::File::Move(static_cast<LPCWSTR>(nextCheckpointFileName), static_cast<LPCWSTR>(checkpointFileName), false);
+    errorCode = Common::File::Move(static_cast<wchar_t const *>(nextCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
     Helper::ThrowIfNecessary(
         errorCode,
         Common::Guid(partitionedReplicaId.PartitionId),
@@ -145,7 +150,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 
     // 5. Delete backup, now that we've safely replaced the file.
     // It is safe to ignore this failure since the next safe file replace async will redo it.
-    errorCode = Common::File::Delete2(static_cast<LPCWSTR>(backupCheckpointFileName));
+    errorCode = Common::File::Delete2(static_cast<wchar_t const *>(backupCheckpointFileName));
     Helper::ThrowIfNecessary(
         errorCode, 
         Common::Guid(partitionedReplicaId.PartitionId),
@@ -158,16 +163,16 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 
 // Gets the copy data from the in-memory state provider metadata array.
 OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
+    Data::Utilities::PartitionedReplicaId const & traceId,
     std::span<SerializableMetadata::CSPtr const> stateArray,
-    __in FABRIC_REPLICA_ID targetReplicaId,
-    __in SerializationMode::Enum serailizationMode,
-    __in KAllocator & allocator)
+    FABRIC_REPLICA_ID targetReplicaId,
+    SerializationMode::Enum serailizationMode,
+    KAllocator & allocator)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     // metadataCount used for trace later
-    ULONG32 metadataCount = 0;
+    std::uint32_t metadataCount = 0;
 
     OperationDataEnumerator::SPtr operationDataEnumerator;
     status = OperationDataEnumerator::Create(allocator, operationDataEnumerator);
@@ -189,7 +194,7 @@ OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
     // Send the copy operation protocol version number first.
     {
         itemWriter.Write(CopyProtocolVersion);
-        itemWriter.Write(static_cast<byte>(StateManagerCopyOperation::Version));
+        itemWriter.Write(static_cast<std::uint8_t>(StateManagerCopyOperation::Version));
 
         KBuffer::SPtr versionData = nullptr;
         status = KBuffer::CreateOrCopy(versionData, itemWriter.GetBuffer(0, itemWriter.Position).RawPtr(), allocator);
@@ -238,7 +243,7 @@ OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
         if (itemWriter.Position >= DesiredBlockSize)
         {
             // Send a chunk of state provider metadata.
-            itemWriter.Write(static_cast<byte>(StateManagerCopyOperation::StateProviderMetadata));
+            itemWriter.Write(static_cast<std::uint8_t>(StateManagerCopyOperation::StateProviderMetadata));
 
             KBuffer::SPtr metadataBuffer = nullptr;
             status = KBuffer::CreateOrCopy(metadataBuffer, itemWriter.GetBuffer(0, itemWriter.Position).RawPtr(), allocator);
@@ -284,7 +289,7 @@ OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
     // Send the last chunk, if any exists.
     if (itemWriter.Position > 0)
     {
-        itemWriter.Write(static_cast<byte>(StateManagerCopyOperation::StateProviderMetadata));
+        itemWriter.Write(static_cast<std::uint8_t>(StateManagerCopyOperation::StateProviderMetadata));
 
         KBuffer::SPtr metadataBuffer = nullptr;
         status = KBuffer::CreateOrCopy(metadataBuffer, itemWriter.GetBuffer(0, itemWriter.Position).RawPtr(), allocator);
@@ -323,9 +328,9 @@ OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
 
 // Reads the state provider metadata from the copy data.
 KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in_opt OperationData const * const operationData,
-    __in KAllocator & allocator)
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    OperationData const * const operationData,
+    KAllocator & allocator)
 {
     ASSERT_IFNOT(
         operationData != nullptr,
@@ -340,17 +345,17 @@ KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
     KBuffer::CSPtr itemData = (*operationData)[0];
 
     // get length here, which is used for reading last byte operationType and indicating the end position
-    ULONG length = itemData->QuerySize();
+    std::uint32_t length = itemData->QuerySize();
     ASSERT_IFNOT(
         length >= 1,
         "{0}: ReadCopyData: KBuffer size should be positive. Size: {1}.",
         traceId.TraceId,
         length);
 
-    byte const * point = static_cast<byte const *>(itemData->GetBuffer());
+    std::uint8_t const * point = static_cast<std::uint8_t const *>(itemData->GetBuffer());
 
     // Read the last byte of the buffer, which is the operationType
-    byte operationType = point[length - 1];
+    std::uint8_t operationType = point[length - 1];
 
     if (operationType == StateManagerCopyOperation::Version)
     {
@@ -363,7 +368,7 @@ KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
             Helper::CheckpointFile);
 
         // Verify the copy protocol version is known.
-        ULONG32 copyProtocolVersion;
+        std::uint32_t copyProtocolVersion;
         itemReader.Read(copyProtocolVersion);
 
         // Verify the data is correct 
@@ -376,7 +381,7 @@ KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
     {
         // The end position is length - 1, because we dont need to read the last byte operationType anymore
         SerializableMetadataEnumerator::SPtr result = nullptr;
-        NTSTATUS status = SerializableMetadataEnumerator::Create(traceId, *(itemData), allocator, result);
+        ktl::StatusCode status = SerializableMetadataEnumerator::Create(traceId, *(itemData), allocator, result);
         Helper::ThrowIfNecessary(
             status,
             traceId.TracePartitionId,
@@ -403,14 +408,14 @@ KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
 // 5. Close the file stream and the file.
 Awaitable<void> CheckpointFile::WriteAsync(
     std::span<SerializableMetadata::CSPtr const> metadataArray,
-    __in SerializationMode::Enum serailizationMode,
-    __in bool allowPrepareCheckpointLSNToBeInvalid,
-    __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-    __in CancellationToken const & cancellationToken)
+    SerializationMode::Enum serailizationMode,
+    bool allowPrepareCheckpointLSNToBeInvalid,
+    FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     // #12249219: Without the "allowPrepareCheckpointLSNToBeInvalid" being set to true in the backup code path, 
     // It is possible for all backups before the first checkpoint after the upgrade to fail.
@@ -428,7 +433,7 @@ Awaitable<void> CheckpointFile::WriteAsync(
     KBlockFile::SPtr fileSPtr = nullptr;
     status = co_await KBlockFile::CreateSparseFileAsync(
         const_cast<KWString &>(filePath_),
-        FALSE,
+        false,
         KBlockFile::eCreateAlways,
         static_cast<KBlockFile::CreateOptions>(KBlockFile::eSequentialAccess + KBlockFile::eInheritFileSecurity),
         fileSPtr,
@@ -499,7 +504,7 @@ Awaitable<void> CheckpointFile::WriteAsync(
             L"WriteAsync: Explicitly flush file stream before close.",
             Helper::CheckpointFile);
 
-        fileSize_ = static_cast<ULONG64>(fileStreamSPtr->GetPosition());
+        fileSize_ = static_cast<std::uint64_t>(fileStreamSPtr->GetPosition());
     }
     catch (ktl::Exception & e)
     {
@@ -541,15 +546,15 @@ Awaitable<void> CheckpointFile::WriteAsync(
 // 3. Read and populate the properties.
 // 4. Close the file stream and the file.
 ktl::Awaitable<void> CheckpointFile::ReadAsync(
-    __in CancellationToken const& cancellationToken)
+    CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     KBlockFile::SPtr fileSPtr = nullptr;
     status = co_await KBlockFile::CreateSparseFileAsync(
         const_cast<KWString &>(filePath_),
-        FALSE, // IsWriteThrough.
+        false, // IsWriteThrough.
         KBlockFile::eOpenExisting,
         KBlockFile::eRandomAccess,
         fileSPtr,
@@ -636,7 +641,7 @@ ktl::Awaitable<void> CheckpointFile::ReadAsync(
 CheckpointFileAsyncEnumerator::SPtr CheckpointFile::GetAsyncEnumerator() const
 {
     CheckpointFileAsyncEnumerator::SPtr enumerator = nullptr;
-    NTSTATUS status = CheckpointFileAsyncEnumerator::Create(
+    ktl::StatusCode status = CheckpointFileAsyncEnumerator::Create(
         *PartitionedReplicaIdentifier,
         filePath_,
         *blocks_,
@@ -648,16 +653,16 @@ CheckpointFileAsyncEnumerator::SPtr CheckpointFile::GetAsyncEnumerator() const
     return enumerator;
 }
 
-ULONG32 CheckpointFile::WriteMetadata(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in BinaryWriter & writer, 
-    __in SerializableMetadata const & metadata,
-    __in SerializationMode::Enum serailizationMode)
+std::uint32_t CheckpointFile::WriteMetadata(
+    Utilities::PartitionedReplicaId const & traceId,
+    BinaryWriter & writer,
+    SerializableMetadata const & metadata,
+    SerializationMode::Enum serailizationMode)
 {
-    ULONG startPosition = writer.get_Position();
+    std::uint32_t startPosition = writer.get_Position();
 
     // for the record size
-    writer.Position += static_cast<ULONG>(sizeof(ULONG32));
+    writer.Position += static_cast<std::uint32_t>(sizeof(std::uint32_t));
 
     KUri const & name = *(metadata.Name);
     KString const & type = *(metadata.TypeString);
@@ -676,13 +681,13 @@ ULONG32 CheckpointFile::WriteMetadata(
         WriteNativeInitializationParameter(traceId, writer, metadata.InitializationParameters.RawPtr());
     }
 
-    writer.Write(static_cast<LONG32>(metadata.MetadataMode));
+    writer.Write(static_cast<std::int32_t>(metadata.MetadataMode));
     writer.Write(metadata.StateProviderId);
     writer.Write(metadata.ParentStateProviderId);
 
     // Get the size of the record.
-    ULONG endPosition = writer.Position;
-    LONG32 recordSize = static_cast<LONG32>(endPosition - startPosition);
+    std::uint32_t endPosition = writer.Position;
+    std::int32_t recordSize = static_cast<std::int32_t>(endPosition - startPosition);
 
     // Assert if not larger then 44 bytes: Reserved Size(4), CreateLSN(8), DeleteLSN(8), InitializationParameter Size(4),
     // MetadataMode(4), SPID(8), PID(8), and Since Name can not be empty, size must large then 44.
@@ -703,9 +708,9 @@ ULONG32 CheckpointFile::WriteMetadata(
 }
 
 void CheckpointFile::WriteManagedInitializationParameter(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in Utilities::BinaryWriter & writer,
-    __in OperationData const * const initializationParameter)
+    Utilities::PartitionedReplicaId const & traceId,
+    Utilities::BinaryWriter & writer,
+    OperationData const * const initializationParameter)
 {
     if (initializationParameter == nullptr)
     {
@@ -720,7 +725,7 @@ void CheckpointFile::WriteManagedInitializationParameter(
         traceId,
         initializationParameter->BufferCount);
 
-    LONG32 bufferSize = initializationParameter->BufferCount == 0 ? 0 : (*initializationParameter)[0]->QuerySize();
+    std::int32_t bufferSize = initializationParameter->BufferCount == 0 ? 0 : (*initializationParameter)[0]->QuerySize();
     writer.Write(bufferSize);
 
     if (bufferSize != 0)
@@ -731,9 +736,9 @@ void CheckpointFile::WriteManagedInitializationParameter(
 }
 
 void CheckpointFile::WriteNativeInitializationParameter(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in Utilities::BinaryWriter & writer,
-    __in OperationData const * const initializationParameter)
+    Utilities::PartitionedReplicaId const & traceId,
+    Utilities::BinaryWriter & writer,
+    OperationData const * const initializationParameter)
 {
     // To write the OperationData, first write a LONG32 length. If OperationData is null
     // write NULL_OPERATIONDATA(-1). Otherwise, write the length of OperationData
@@ -754,7 +759,7 @@ void CheckpointFile::WriteNativeInitializationParameter(
             "{0}: BufferCout for initializationParameters can not be larger then MAXLONG32. BufferCount: {1}.",
             traceId,
             initializationParameter->get_BufferCount());
-        LONG32 bufferCount = static_cast<LONG32>(initializationParameter->get_BufferCount());
+        std::int32_t bufferCount = static_cast<std::int32_t>(initializationParameter->get_BufferCount());
         if (bufferCount == 0)
         {
             writer.Write(0);
@@ -764,7 +769,7 @@ void CheckpointFile::WriteNativeInitializationParameter(
             writer.Write(~bufferCount);
         }
 
-        for (LONG32 i = 0; i < bufferCount; i++)
+        for (std::int32_t i = 0; i < bufferCount; i++)
         {
             writer.Write((*initializationParameter)[i].RawPtr());
         }
@@ -777,38 +782,38 @@ void CheckpointFile::WriteNativeInitializationParameter(
 // 2. Write the block section, which records all block's size
 Awaitable<void> CheckpointFile::WriteMetadataAsync(
     std::span<SerializableMetadata::CSPtr const> metadataArray,
-    __in SerializationMode::Enum serailizationMode,
-    __in bool allowPrepareCheckpointLSNToBeInvalid,
-    __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-    __in CancellationToken const & cancellationToken,
-    __inout ktl::io::KStream & fileStream)
+    SerializationMode::Enum serailizationMode,
+    bool allowPrepareCheckpointLSNToBeInvalid,
+    FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+    CancellationToken const & cancellationToken,
+    ktl::io::KStream & fileStream)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<ULONG32> recordBlockSizes;
-    auto appendBlockSize = [&](ULONG32 size)
+    std::vector<std::uint32_t> recordBlockSizes;
+    auto appendBlockSize = [&](std::uint32_t size)
     {
         try { recordBlockSizes.push_back(size); }
         catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
     };
-    ULONG32 recordBlockSize = 0;
+    std::uint32_t recordBlockSize = 0;
 
     BinaryWriter itemWriter(GetThisAllocator());
 
     for (auto const& serializableMetadata : metadataArray)
     {
-        ULONG32 recordPosition = static_cast<ULONG32>(itemWriter.Position);
-        ULONG32 recordSize = WriteMetadata(*(this->PartitionedReplicaIdentifier), itemWriter, *serializableMetadata, serailizationMode);
+        std::uint32_t recordPosition = static_cast<std::uint32_t>(itemWriter.Position);
+        std::uint32_t recordSize = WriteMetadata(*(this->PartitionedReplicaIdentifier), itemWriter, *serializableMetadata, serailizationMode);
 
         // Checksum this metadata record (with the record size included).
-        ULONG64 recordChecksum = CRC64::ToCRC64(*itemWriter.GetBuffer(0), recordPosition, recordSize);
+        std::uint64_t recordChecksum = CRC64::ToCRC64(*itemWriter.GetBuffer(0), recordPosition, recordSize);
 
         // Add the checksum at the end of the memory stream.
         itemWriter.Write(recordChecksum);
 
-        recordBlockSize = static_cast<ULONG32>(itemWriter.Position);
+        recordBlockSize = static_cast<std::uint32_t>(itemWriter.Position);
 
         if (recordBlockSize >= DesiredBlockSize)
         {
@@ -835,7 +840,7 @@ Awaitable<void> CheckpointFile::WriteMetadataAsync(
     }
 
     // Write any remaining bytes to Buffer, and add the last record block size (if any).
-    recordBlockSize = static_cast<ULONG32>(itemWriter.Position);
+    recordBlockSize = static_cast<std::uint32_t>(itemWriter.Position);
     if (recordBlockSize > 0)
     {
         status = co_await fileStream.WriteAsync(*itemWriter.GetBuffer(0), 0, recordBlockSize);
@@ -908,14 +913,14 @@ Awaitable<void> CheckpointFile::WriteMetadataAsync(
 
 // Write the properties to the checkpoint file 
 ktl::Awaitable<BlockHandle::SPtr> CheckpointFile::WritePropertiesAsync(
-    __in CancellationToken const & cancellationToken,
-    __inout io::KFileStream & fileStream)
+    CancellationToken const & cancellationToken,
+    io::KFileStream & fileStream)
 {
     UNREFERENCED_PARAMETER(cancellationToken);
 
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     BlockHandle::SPtr propertiesHandleSPtr = nullptr;
 
     FileBlock<CheckpointFileProperties::SPtr>::SerializerFunc propertiesSerializerFunction(propertiesSPtr_.RawPtr(), &CheckpointFileProperties::Write);
@@ -932,15 +937,15 @@ ktl::Awaitable<BlockHandle::SPtr> CheckpointFile::WritePropertiesAsync(
 
 // Write the footer to the checkpoint file 
 ktl::Awaitable<void> CheckpointFile::WriteFooterAsync(
-    __in CancellationToken const & cancellationToken,
-    __in ktl::io::KFileStream & fileStream,
-    __in Data::Utilities::BlockHandle & propertiesBlockHandle)
+    CancellationToken const & cancellationToken,
+    ktl::io::KFileStream & fileStream,
+    Data::Utilities::BlockHandle & propertiesBlockHandle)
 {
     UNREFERENCED_PARAMETER(cancellationToken);
 
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     status = FileFooter::Create(propertiesBlockHandle, Version, GetThisAllocator(), footerSPtr_);
     Helper::ThrowIfNecessary(
@@ -965,8 +970,8 @@ ktl::Awaitable<void> CheckpointFile::WriteFooterAsync(
 
 // Read properties section
 ktl::Awaitable<void> CheckpointFile::ReadPropertiesAsync(
-    __in io::KFileStream & fileStream,
-    __in CancellationToken const & cancellationToken)
+    io::KFileStream & fileStream,
+    CancellationToken const & cancellationToken)
 {
     UNREFERENCED_PARAMETER(cancellationToken);
 
@@ -989,24 +994,24 @@ ktl::Awaitable<void> CheckpointFile::ReadPropertiesAsync(
 
 // Read footer section
 ktl::Awaitable<void> CheckpointFile::ReadFooterAsync(
-    __in io::KFileStream & fileStream,
-    __in CancellationToken const & cancellationToken)
+    io::KFileStream & fileStream,
+    CancellationToken const & cancellationToken)
 {
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     io::KFileStream::SPtr fileStreamSPtr(&fileStream);
 
     BlockHandle::SPtr footerHandle = nullptr;
-    LONG64 tmpSize = fileStreamSPtr->GetLength();
+    std::int64_t tmpSize = fileStreamSPtr->GetLength();
     fileSize_ = tmpSize;
 
     ASSERT_IFNOT(tmpSize >= 0, "{0}: ReadFooterAsync: Get length from file stream, it must be position number", TraceId);
 
-    ULONG64 fileSize = static_cast<ULONG64>(tmpSize);
-    ULONG32 footerSize = FileFooter::SerializedSize();
-    if (fileSize < (footerSize + static_cast<ULONG64>(CheckSumSectionSize)))
+    std::uint64_t fileSize = static_cast<std::uint64_t>(tmpSize);
+    std::uint32_t footerSize = FileFooter::SerializedSize();
+    if (fileSize < (footerSize + static_cast<std::uint64_t>(CheckSumSectionSize)))
     {
         StateManagerEventSource::Events->CheckpointFileError(
             TracePartitionId,
@@ -1022,7 +1027,7 @@ ktl::Awaitable<void> CheckpointFile::ReadFooterAsync(
 
     // Create a block handle for the footer.
     // Note that size required is footer size + the checksum (sizeof(ULONG64))
-    ULONG64 footerStartingOffset = fileSize - footerSize - CheckSumSectionSize;
+    std::uint64_t footerStartingOffset = fileSize - footerSize - CheckSumSectionSize;
     status = BlockHandle::Create(
         footerStartingOffset,
         footerSize,
@@ -1061,8 +1066,8 @@ ktl::Awaitable<void> CheckpointFile::ReadFooterAsync(
 
 // Read the block size array
 Awaitable<CheckpointFileBlocks::SPtr> CheckpointFile::ReadBlocksAsync(
-    __in io::KStream & stream,
-    __in CancellationToken const & cancellationToken)
+    io::KStream & stream,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
     io::KStream::SPtr streamSPtr(&stream);
@@ -1080,11 +1085,11 @@ Awaitable<CheckpointFileBlocks::SPtr> CheckpointFile::ReadBlocksAsync(
     co_return blocks;
 }
 
-LONG64 CheckpointFile::get_FileSize() const { return fileSize_; }
+std::int64_t CheckpointFile::get_FileSize() const { return fileSize_; }
 
 CheckpointFile::CheckpointFile(
-    __in Utilities::PartitionedReplicaId const & traceId,
-    __in KWString const & filePath) noexcept
+    Utilities::PartitionedReplicaId const & traceId,
+    KWString const & filePath) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)

@@ -21,10 +21,10 @@ StateProviderInfoInternal::StateProviderInfoInternal() noexcept
 }
 
 StateProviderInfoInternal::StateProviderInfoInternal(
-    __in KString const & typeName,
-    __in KUri const & name,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in TxnReplicator::IStateProvider2 & stateProvider) noexcept
+    KString const & typeName,
+    KUri const & name,
+    std::int64_t stateProviderId,
+    TxnReplicator::IStateProvider2 & stateProvider) noexcept
     : KObject()
     , typeName_(&typeName)
     , name_(&name)
@@ -35,12 +35,12 @@ StateProviderInfoInternal::StateProviderInfoInternal(
 }
 
 StateProviderInfoInternal::StateProviderInfoInternal(
-    __in StateProviderInfoInternal const & other) noexcept
+    StateProviderInfoInternal const & other) noexcept
     : StateProviderInfoInternal(*other.TypeName, *other.Name, other.StateProviderId, *other.StateProviderSPtr)
 {
 }
 
-StateProviderInfoInternal& StateProviderInfoInternal::operator=(__in StateProviderInfoInternal const & other) noexcept
+StateProviderInfoInternal& StateProviderInfoInternal::operator=(StateProviderInfoInternal const & other) noexcept
 {
     if (&other == this)
     {

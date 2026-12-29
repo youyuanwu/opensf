@@ -133,6 +133,67 @@ namespace
             expect(std::memcmp(writer.GetBuffer(0)->GetBuffer(), expected, sizeof(expected)) == 0);
         };
 
+        "MetadataSnapshots/CopyHeadersPreserveProviderIdAndPayload"_test = []
+        {
+            using namespace Data::Utilities;
+            SnapshotFixture fixture;
+            auto& allocator = fixture.system->NonPagedAllocator();
+            constexpr std::int64_t provider = 0x0102030405060708;
+            constexpr std::uint8_t header[] = {1, 0, 0, 0, 8, 7, 6, 5, 4, 3, 2, 1};
+            auto data = OperationData::Create(allocator);
+            KBuffer::SPtr payload;
+            expect(KBuffer::Create(3, payload, allocator) == STATUS_SUCCESS) << fatal;
+            data->Append(*payload);
+
+            for (auto mode : {SerializationMode::Native, SerializationMode::Managed})
+            {
+                CopyNamedOperationData::CSPtr copy;
+                expect(CopyNamedOperationData::Create(provider, mode, allocator, *data, copy) == STATUS_SUCCESS) << fatal;
+                if (mode == SerializationMode::Native)
+                {
+                    expect(copy->BufferCount == 2 && (*copy)[0]->QuerySize() == sizeof(header)) << fatal;
+                    expect(std::memcmp((*copy)[0]->GetBuffer(), header, sizeof(header)) == 0);
+                }
+                else
+                {
+                    expect(copy->BufferCount == 3 && (*copy)[0]->QuerySize() == 4 && (*copy)[1]->QuerySize() == 8) << fatal;
+                    expect(std::memcmp((*copy)[0]->GetBuffer(), header, 4) == 0);
+                    expect(std::memcmp((*copy)[1]->GetBuffer(), header + 4, 8) == 0);
+                }
+                CopyNamedOperationData::CSPtr restored;
+                expect(CopyNamedOperationData::Create(allocator, *copy, restored) == STATUS_SUCCESS) << fatal;
+                expect(restored->StateProviderId == provider);
+                auto user = restored->UserOperationDataCSPtr;
+                expect(user && user->BufferCount == 1) << fatal;
+                expect((*user)[0].RawPtr() == payload.RawPtr());
+            }
+        };
+
+        "MetadataSnapshots/NamedOperationsDistinguishNullFromEmptyPayloads"_test = []
+        {
+            using namespace Data::Utilities;
+            SnapshotFixture fixture;
+            auto& allocator = fixture.system->NonPagedAllocator();
+            auto empty = OperationData::Create(allocator);
+            constexpr std::int64_t provider = -(1LL << 40);
+            for (auto mode : {SerializationMode::Native, SerializationMode::Managed})
+            {
+                for (bool isNull : {false, true})
+                {
+                    NamedOperationData::CSPtr data;
+                    expect(NamedOperationData::Create(provider, mode, allocator, isNull ? nullptr : empty.RawPtr(),
+                        data) == STATUS_SUCCESS) << fatal;
+                    expect(data->BufferCount == 1) << fatal;
+                    expect((*data)[0]->QuerySize() == (mode == SerializationMode::Native ? 16u : 13u));
+                    NamedOperationData::CSPtr restored;
+                    expect(NamedOperationData::Create(allocator, data.RawPtr(), restored) == STATUS_SUCCESS) << fatal;
+                    expect(restored->StateProviderId == provider);
+                    auto user = restored->UserOperationDataCSPtr;
+                    expect(isNull ? !user : user && user->BufferCount == 0);
+                }
+            }
+        };
+
         "MetadataSnapshots/CheckpointEnumeratorOwnsBlocksAfterFileRelease"_test = []
         {
             using namespace Data::Utilities;
@@ -152,9 +213,10 @@ namespace
             std::memset(payload->GetBuffer(), 0x5a, payload->QuerySize());
             parameters->Append(*payload);
             SerializableMetadata::CSPtr first, second;
-            expect(ktl::status::succeeded(SerializableMetadata::Create(*name, *type, 5, 0, 10, -1, MetadataMode::Active,
+            constexpr std::int64_t parent = (1LL << 40) + 5;
+            expect(ktl::status::succeeded(SerializableMetadata::Create(*name, *type, parent, 0, 10, -1, MetadataMode::Active,
                 allocator, parameters.RawPtr(), first))) << fatal;
-            expect(ktl::status::succeeded(SerializableMetadata::Create(*name, *type, 3, 5, 3, 7, MetadataMode::DelayDelete,
+            expect(ktl::status::succeeded(SerializableMetadata::Create(*name, *type, 3, parent, 3, 7, MetadataMode::DelayDelete,
                 allocator, nullptr, second))) << fatal;
             std::array records{first, second};
             for (auto mode : {SerializationMode::Native, SerializationMode::Managed})
@@ -171,11 +233,11 @@ namespace
                 KFinally([&] { ktl::SyncAwait(reader->CloseAsync()); });
                 SerializableMetadata::CSPtr item;
                 expect(ktl::SyncAwait(reader->GetNextAsync(token, item)) == STATUS_SUCCESS) << fatal;
-                expect(item->StateProviderId == 5 && item->InitializationParameters &&
+                expect(item->StateProviderId == parent && item->InitializationParameters &&
                     item->InitializationParameters->BufferCount == 1) << fatal;
                 expect((*item->InitializationParameters)[0]->QuerySize() == payload->QuerySize());
                 expect(ktl::SyncAwait(reader->GetNextAsync(token, item)) == STATUS_SUCCESS) << fatal;
-                expect(item->StateProviderId == 3 && item->ParentStateProviderId == 5 && item->DeleteLSN == 7);
+                expect(item->StateProviderId == 3 && item->ParentStateProviderId == parent && item->DeleteLSN == 7);
                 expect(ktl::SyncAwait(reader->GetNextAsync(token, item)) == STATUS_NOT_FOUND);
             }
         };

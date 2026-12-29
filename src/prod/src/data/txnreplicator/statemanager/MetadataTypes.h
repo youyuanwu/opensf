@@ -1,30 +1,36 @@
 #pragma once
 
 #include "AllocationTags.h"
-#include "data/utilities/FileTypes.h"
-#include "data/utilities/LockTypes.h"
-#include "../common/ReplicationTypes.h"
-#include "StateManager.Public.h"
-#include "StateManager.Internal.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/TextWriter.h"
+#include "data/utilities/BinaryTypes.h"
+#include "data/utilities/OperationData.h"
+#include "data/utilities/PartitionedReplicaTraceComponent.h"
+#include "../common/ApplyContext.h"
+#include "../common/OperationContext.h"
+#include "../common/OperationDataStream.h"
+#include "../common/StateProviderInfo.h"
 
-#include "TracingHeaders.h"
+namespace TxnReplicator
+{
+    struct ITransactionalReplicator;
+    class TransactionBase;
+}
+
+#include "../common/IStateProvider2.h"
+#include "Constants.h"
+#include "ApplyType.h"
+#include "MetadataMode.h"
+#include "SerializationMode.h"
 
 namespace Data
 {
     namespace StateManager
     {
-        // Lock Context requires
-        class MetadataManager;
-        class StateManagerTransactionContext;
-
-        // Metadata requires
         class SerializableMetadata;
     }
 }
-
-// Enums
-#include "StateManagerLockMode.h"
-#include "OperationType.h"
 
 // Internal
 #include "StateProviderInfoInternal.h"
@@ -42,8 +48,4 @@ namespace Data
 #include "OperationDataEnumerator.h"
 #include "CopyOperationDataStream.h"
 #include "NamedOperationDataStream.h"
-#include "StateManagerLockContext.h"
-#include "StateManagerTransactionContext.h"
-#include "StateManagerCopyOperation.h"
 #include "Comparer.h"
-#include "Helper.h"

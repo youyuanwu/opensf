@@ -12,11 +12,11 @@ using namespace Data;
 using namespace Data::Utilities;
 using namespace Data::StateManager;
 
-NTSTATUS SerializableMetadataEnumerator::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in KBuffer const & readBuffer,
-    __in KAllocator& allocator,
-    __out SPtr & result)
+ktl::StatusCode SerializableMetadataEnumerator::Create(
+    PartitionedReplicaId const & traceId,
+    KBuffer const & readBuffer,
+    KAllocator& allocator,
+    SPtr & result)
 {
     result = _new(SERIALIZABLE_METADATA_ENUMERATOR, allocator) SerializableMetadataEnumerator(traceId, readBuffer);
 
@@ -36,7 +36,7 @@ NTSTATUS SerializableMetadataEnumerator::Create(
 SerializableMetadata::CSPtr SerializableMetadataEnumerator::Current()
 {
     SerializableMetadata::CSPtr serializableMetadataCSPtr = nullptr;
-    NTSTATUS status = CheckpointFileAsyncEnumerator::ReadMetadata(
+    ktl::StatusCode status = CheckpointFileAsyncEnumerator::ReadMetadata(
         *PartitionedReplicaIdentifier, 
         itemReader_, 
         GetThisAllocator(),
@@ -52,8 +52,8 @@ bool SerializableMetadataEnumerator::MoveNext()
 }
 
 SerializableMetadataEnumerator::SerializableMetadataEnumerator(
-    __in PartitionedReplicaId const & traceId,
-    __in KBuffer const & readBuffer)
+    PartitionedReplicaId const & traceId,
+    KBuffer const & readBuffer)
     : PartitionedReplicaTraceComponent(traceId)
     , itemReader_(readBuffer, GetThisAllocator())
     , endPos_(readBuffer.QuerySize() - 1)

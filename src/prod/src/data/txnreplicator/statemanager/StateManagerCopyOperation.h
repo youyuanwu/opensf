@@ -12,7 +12,7 @@ namespace Data
         //
         // Enumeration to indicate what the operation data from the state manager copy stream contains.
         //
-        enum StateManagerCopyOperation : byte
+        enum StateManagerCopyOperation : std::uint8_t
         {
             // The operation data contains the version (ULONG32) of the copy protocol.
             Version = 0,
