@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/WaitHandle.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -35,7 +34,7 @@ bool WaitHandle<ManualReset>::WaitOne(TimeSpan timeout)
 
 static uint TimeSpanToMilliseconds(TimeSpan timeout)
 {
-    return (timeout == TimeSpan::MaxValue) ? INFINITE : (uint)timeout.TotalPositiveMilliseconds();
+    return (timeout == TimeSpan::MaxValue) ? UINT32_MAX : (uint)timeout.TotalPositiveMilliseconds();
 }
 
 template <bool ManualReset>
@@ -86,7 +85,7 @@ ErrorCode WaitHandle<ManualReset>::Wait(uint timeout)
     WriteNoise(TraceType, "{0}({1}): wait timeout (ms) = {2}", TextTraceThis, ManualReset, timeout);
     std::unique_lock lock(mutex_);
     auto ready = [this] { return signaled_ || closed_; };
-    if (timeout == INFINITE)
+    if (timeout == UINT32_MAX)
     {
         cond_.wait(lock, ready);
     }

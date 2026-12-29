@@ -10,11 +10,12 @@
 #include <stddef.h>
 #include <string.h>
 #include <sys/socket.h>
-#include <windows.h>
 #if defined(PLATFORM_UNIX)
 #include <netdb.h>
+#include <sal.h>
 #include <SocketRecords.h>
 #else
+#include <windows.h>
 #include <winsock2.h>
 #include <ws2def.h>
 #include <ws2tcpip.h>

@@ -149,6 +149,8 @@ UMBRELLAS = (
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/evntprov.h", "/perflib.h", "/winperf.h", "/compat/sdk/security.h", "/windef.h",
+    "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
+    "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
@@ -172,6 +174,9 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/Guid.cpp.o", "/WaitHandle.cpp.o", "/TraceConsoleSink.cpp.o", "/NamingServiceCuidCollection.cpp.o",
+    "/ManagementConfig.cpp.o", "/Bique.Test.cpp.o", "/IntrusivePtr.Test.cpp.o",
+    "/ServiceLookupTable.cpp.o", "/CachedServiceTableEntry.cpp.o", "/MatchedServiceTableEntry.cpp.o",
     "/common/serialization.cppm.o", "/FabricSerializer.cpp.o", "/Uri.cpp.o",
     "/VersionRange.cpp.o", "/VersionRangeCollection.cpp.o", "/MigrationInitData.cpp.o",
     "/servicemodel/faultanalysis.cppm.o", "/servicemodel/chaos.cppm.o",
@@ -266,6 +271,11 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
+            if "/compat/sdk/rpc.h" in record and not any(
+                    path.endswith(("/compat/sdk/xmllite.h", "/Common/JsonInterface.h") + SDK_HEADERS)
+                    or ("/sdk-imports/" in path and not path.endswith(("/FabricTypes.h", "/FabricTypes_.h")))
+                    or path.endswith("_i.c") for path in dependencies):
+                yield f"{obj}: RPC headers outside generated SDK and MIDL interfaces"
             if "/compat/sdk/wtypes.h" in record and not any(
                     path.endswith(SDK_HEADERS + ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
                     for path in dependencies):
@@ -335,6 +345,8 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp"):
+            forbidden += ("/compat/sdk/windows.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
             if target != "opensf_common_json_interfaces_module":

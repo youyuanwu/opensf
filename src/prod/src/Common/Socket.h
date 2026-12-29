@@ -5,10 +5,11 @@
 
 #pragma once
 
-#include <sal.h>
 #include <sys/socket.h>
 #if !defined(PLATFORM_UNIX)
+#include <sal.h>
 #include <winsock2.h>
+#include <synchapi.h>
 #include <ws2def.h>
 #endif
 #include "Common/Endpoint.h"

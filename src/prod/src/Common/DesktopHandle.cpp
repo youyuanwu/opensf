@@ -5,7 +5,6 @@
 
 #include "Common/DesktopHandle.h"
 #include <memory>
-#include <windows.h>
 #include "Common/HandleBase.h"
 #include "Common/Utility.h"
 

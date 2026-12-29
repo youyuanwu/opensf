@@ -108,9 +108,9 @@ using std::wstring;
 #include <fwpmu.h>
 #include <fwpmtypes.h>
 #include <shlobj.h>
+#include <Shlwapi.h>
 #endif
 #include <xmllite.h>
-#include <Shlwapi.h>
 #include <system_error>
 #include <limits>
 #include <tuple>

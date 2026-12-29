@@ -1,3 +1,4 @@
+#include <winerror.h>
 #include "Common/DateTime.h"
 #include "Common/StringCollection.h"
 #include "Common/RwLock.h"

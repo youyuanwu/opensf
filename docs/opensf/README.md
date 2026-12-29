@@ -268,6 +268,11 @@ negative result means failure. The default `int64` and `uint64` properties
 use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
 opts a field into JSON numbers.
 
+On Linux, `Unknwn.h` declares `IUnknown` directly against `FabricAbi.h`.
+`Common/ComPointer.h` needs neither Windows macros nor RPC. Include the
+MIDL declarations only for generated interfaces and `winerror.h` for SDK
+result constants in adapters.
+
 For COM pointer aliases and reference parameters, include
 `Common/ComPointerFwd.h`. Include `Common/ComPointer.h` for owned members
 and `Common/ComUnknownBase.h` for `make_com` and COM interface lists.
@@ -1185,6 +1190,12 @@ The [logger](../../src/prod/src/ktllogger/sys/ktlshim/KtlLogMarshal.h) and
 fixed 32-bit IOCTL values in the interfaces shared with their callers.
 Keep driver definitions out of `ktl.h`, along with the DDK AVL wrapper and
 Winsock implementation.
+
+Linux console colors retain the original foreground and background bit
+positions in `Common/RealConsole.Linux.h`. Keep SCM, console control and
+Winsock startup declarations in Windows branches. The Linux XML reader
+creates its libxml memory stream through `XmlLiteWriterOutputStream`, not
+through a shell API.
 
 Use `import opensf.asio;` for application sockets and endpoints. The native
 build forbids `winsock2.h`. Keep `ktl.h` out of Common's endpoint, prefix,

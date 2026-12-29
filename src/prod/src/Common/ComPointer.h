@@ -8,7 +8,6 @@
 #include <utility>
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 
 namespace Common
@@ -42,14 +41,14 @@ namespace Common
         }
 
         // Supports "casting" a smart-pointer via QueryInterface.  This intentionally does not
-        // make riid an optional parameter so that the mandatory REFIID parameter gives a hint
+        // make riid an optional parameter so that the mandatory IID parameter gives a hint
         // to the caller that a QueryInterface is occurring.
         template <class TOtherComInterface>
-        ComPointer(ComPointer<TOtherComInterface> const & other, REFIID riid) throw()
+        ComPointer(ComPointer<TOtherComInterface> const & other, IID const & riid) throw()
             : p_(NULL)
         {
             CODING_ERROR_ASSERT(other);
-            if (FAILED(other->QueryInterface(riid, reinterpret_cast<void**>(&p_))))
+            if (other->QueryInterface(riid, reinterpret_cast<void**>(&p_)) < 0)
             {
                 // Correct implementations of QI will always set this NULL, but there are many
                 // incorrect implementations of QI in the world.
@@ -58,11 +57,11 @@ namespace Common
         }
 
         // Similar to previous constructor, but uses IUnknown*.
-        ComPointer(IUnknown * other, REFIID riid) throw()
+        ComPointer(IUnknown * other, IID const & riid) throw()
             : p_(NULL)
         {
             CODING_ERROR_ASSERT(other != NULL);
-            if (FAILED(other->QueryInterface(riid, reinterpret_cast<void**>(&p_))))
+            if (other->QueryInterface(riid, reinterpret_cast<void**>(&p_)) < 0)
             {
                 p_ = NULL;
             }
@@ -99,7 +98,7 @@ namespace Common
             return *this;
         }
 
-        void Swap(__in ComPointer<TComInterface> & other) throw()
+        void Swap(ComPointer<TComInterface> & other) throw()
         {
             TComInterface * p = p_;
             p_ = other.p_;
@@ -150,7 +149,7 @@ namespace Common
             return reinterpret_cast<void **>(&p_);
         }
 
-        void SetNoAddRef(__in_opt TComInterface * p) throw()
+        void SetNoAddRef(TComInterface * p) throw()
         {
             if (p != p_)
             {
@@ -159,7 +158,7 @@ namespace Common
             }
         }
 
-        void SetAndAddRef(__in_opt TComInterface * p) throw()
+        void SetAndAddRef(TComInterface * p) throw()
         {
             if (p != p_)
             {

@@ -15,7 +15,7 @@ namespace Reliability
         DENY_COPY(ServiceLookupTable);
 
     public:
-        bool TryGetEntry(ConsistencyUnitId const & cuid, __out ServiceTableEntry & entry) const;
+        bool TryGetEntry(ConsistencyUnitId const & cuid, ServiceTableEntry & entry) const;
 
     protected:
         ServiceLookupTable(Common::ComponentRoot const & root);
@@ -23,9 +23,9 @@ namespace Reliability
         __declspec(property(get=get_LockObject)) Common::RwLock& LockObject;
         Common::RwLock& get_LockObject() const { return lockObject_; }
 
-        bool TryGetEntryCallerHoldsReadLock(ConsistencyUnitId const& cuid, _Out_ ServiceTableEntry & entry) const;
+        bool TryGetEntryCallerHoldsReadLock(ConsistencyUnitId const& cuid, ServiceTableEntry & entry) const;
 
-        __int64 GetVersionForEntryCallerHoldingLock(ConsistencyUnitId const & cuid) const;
+        int64 GetVersionForEntryCallerHoldingLock(ConsistencyUnitId const & cuid) const;
 
         // If the newEntry does not already exists, inserts it to the table.
         // Otherwise, updates the existing entry.

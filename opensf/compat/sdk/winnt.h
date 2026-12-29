@@ -280,19 +280,6 @@ typedef struct _TOKEN_PRIVILEGES
     DWORD PrivilegeCount;
     LUID_AND_ATTRIBUTES Privileges[1];
 } TOKEN_PRIVILEGES, *PTOKEN_PRIVILEGES;
-typedef union _RTL_RUN_ONCE {
-    PVOID Ptr;
-    ULONG_PTR Value;
-    struct
-    {
-        ULONG_PTR State;
-    };
-} RTL_RUN_ONCE, *PRTL_RUN_ONCE;
-typedef struct _RTL_SRWLOCK
-{
-    PVOID Ptr;
-    int Padding[64];
-} RTL_SRWLOCK, *PRTL_SRWLOCK;
 typedef struct _TP_CALLBACK_INSTANCE TP_CALLBACK_INSTANCE, *PTP_CALLBACK_INSTANCE;
 typedef struct _TP_CALLBACK_ENVIRON_V3 *PTP_CALLBACK_ENVIRON;
 typedef struct _TP_WORK TP_WORK, *PTP_WORK;

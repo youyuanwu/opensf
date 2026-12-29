@@ -7,13 +7,14 @@
 #include <opensf/detail/guid_text.h>
 #if defined(PLATFORM_UNIX)
 #include <uuid/uuid.h>
+#else
+#include <windows.h>
+#include <rpc.h>
 #endif
 #include <ktl.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
-#include <rpc.h>
 
 import std;
 import opensf.common.strings;
@@ -50,13 +51,13 @@ namespace Common
         coding_error_assert(TryParse(value, *this));
     }
 
-    Guid::Guid(std::vector<byte> const & bytes)
+    Guid::Guid(std::vector<unsigned char> const & bytes)
     {
         ASSERT_IF(bytes.size() != sizeof(guid), "Guid size needs to be 16 bytes");
         KMemCpySafe(&guid, sizeof(guid), bytes.data(), sizeof(guid));
     }
 
-    void Guid::ToBytes(std::vector <byte> & bytes) const
+    void Guid::ToBytes(std::vector<unsigned char> & bytes) const
     {
         bytes.resize(sizeof(guid));
         KMemCpySafe(bytes.data(), bytes.size(), &guid, sizeof(guid));
@@ -108,11 +109,11 @@ namespace Common
     // Taken from the .NET Framework implementation of System.Guid.GetHashCode
     int Guid::GetHashCode() const
     {
-        DWORD a = guid.Data1;
-        USHORT b = guid.Data2;
-        USHORT c = guid.Data3;
-        BYTE f = guid.Data4[2];
-        BYTE k = guid.Data4[7];
+        auto const a = guid.Data1;
+        auto const b = guid.Data2;
+        auto const c = guid.Data3;
+        auto const f = guid.Data4[2];
+        auto const k = guid.Data4[7];
 
         return (a ^ ((b << 0x10) | c)) ^ ((f << 0x18) | k);
     }
@@ -129,10 +130,10 @@ namespace Common
         auto hashCode = StringUtility::GetHash(path);
 
         int data1 = 0;
-        USHORT data2 = 0;
-        USHORT data3 = 0;
+        uint16 data2 = 0;
+        uint16 data3 = 0;
 
-        byte data4[8];
+        unsigned char data4[8];
         for (auto ix=0; ix<8; ++ix)
         {
             data4[ix] = (hashCode >> ((7-ix) * 8)) & 0xFF;

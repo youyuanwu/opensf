@@ -6,7 +6,6 @@
 #include "Common/RealConsole.Linux.h"
 
 #include <unistd.h>
-#include <windows.h>
 #include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
@@ -18,7 +17,7 @@ import opensf.common.strings;
 using namespace std;
 using namespace Common;
 
-typedef map<DWORD, string> ColorMap;
+using ColorMap = map<uint32, string>;
 
 static ColorMap* CreateColorMap()
 {
@@ -47,7 +46,7 @@ RealConsole::RealConsole() :
     consoleOutput_ = (0 != ttyname(STDERR_FILENO));
 }
 
-void RealConsole::SetColor(DWORD color)
+void RealConsole::SetColor(uint32 color)
 {
     currentColor_ = color;
     string seq = *escSequence;

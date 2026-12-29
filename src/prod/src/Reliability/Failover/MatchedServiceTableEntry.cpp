@@ -88,7 +88,7 @@ void MatchedServiceTableEntry::UpdateMatchedPrimaryOnly(
 bool MatchedServiceTableEntry::TryGetServiceTableEntry(
     ActivityId const & activityId,
     VersionRangeCollectionSPtr const & clientVersions,
-    __out ServiceTableEntryNotificationSPtr & result)
+    ServiceTableEntryNotificationSPtr & result)
 {
     if (checkPrimaryChangeOnly_)
     {

@@ -13,8 +13,6 @@
 #include <ktllogger.h>
 #include <klogicallog.h>
 
-#include <bldver.h>
-
 #include "ktlloggertests.h"
 #include "LWTtests.h"
 

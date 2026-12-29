@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 
@@ -18,10 +17,10 @@ namespace Common
         static ErrorCode CheckMTA();
         static void ClearErrorInfo();
 
-        static HRESULT OnPublicApiReturn(HRESULT hr);
-        static HRESULT OnPublicApiReturn(HRESULT hr, std::wstring && description);
-        static HRESULT OnPublicApiReturn(Common::ErrorCode const & error);
-        static HRESULT OnPublicApiReturn(Common::ErrorCode && error);
+        static SfResult OnPublicApiReturn(SfResult hr);
+        static SfResult OnPublicApiReturn(SfResult hr, std::wstring && description);
+        static SfResult OnPublicApiReturn(Common::ErrorCode const & error);
+        static SfResult OnPublicApiReturn(Common::ErrorCode && error);
     private:
         static Common::StringLiteral const ComUtilitySource;
 

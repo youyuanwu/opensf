@@ -7,11 +7,8 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <stddef.h>
-#include <synchapi.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <windows.h>
-#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"

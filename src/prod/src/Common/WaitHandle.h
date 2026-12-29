@@ -8,7 +8,9 @@
 #include <condition_variable>
 #include <mutex>
 #include <string>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -32,9 +34,9 @@ namespace Common
         bool IsSet();
         ErrorCode Reset();
 
-        bool WaitOne(uint millisecondsTimeout = INFINITE);
+        bool WaitOne(uint millisecondsTimeout = UINT32_MAX);
         bool WaitOne(TimeSpan timeout);
-        ErrorCode Wait(uint millisecondsTimeout = INFINITE);
+        ErrorCode Wait(uint millisecondsTimeout = UINT32_MAX);
         ErrorCode Wait(TimeSpan timeout);
 
 #ifndef PLATFORM_UNIX

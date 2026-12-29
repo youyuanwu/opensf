@@ -42,7 +42,7 @@ namespace Common
         }
     }
   
-    void TraceConsoleSink::Write(DWORD color, std::wstring const & data)
+    void TraceConsoleSink::Write(uint32 color, std::wstring const & data)
     {
         AcquireWriteLock lock(Singleton->lock_);
         {
@@ -57,7 +57,7 @@ namespace Common
         console_.Flush();
     }
 
-    void TraceConsoleSink::PrivateWrite(DWORD color, std::wstring const & data)
+    void TraceConsoleSink::PrivateWrite(uint32 color, std::wstring const & data)
     {
         console_.SetColor(color);
         PrivateWrite(data);

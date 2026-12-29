@@ -6,6 +6,7 @@
 #pragma once
 
 #include <Unknwn.h>
+#include <windows.h>
 
 #ifndef __ISequentialStream_INTERFACE_DEFINED__
 #define __ISequentialStream_INTERFACE_DEFINED__

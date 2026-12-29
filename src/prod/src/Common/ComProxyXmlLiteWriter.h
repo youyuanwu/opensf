@@ -10,6 +10,9 @@
 #include <Unknwn.h>
 #include <windows.h>
 #include <xmllite.h>
+#if !defined(PLATFORM_UNIX)
+#include <Shlwapi.h>
+#endif
 #include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
@@ -30,6 +33,12 @@ namespace Common
     public:
         ComProxyXmlLiteWriter(ComPointer<IXmlWriter> writer);
         ~ComProxyXmlLiteWriter();
+
+#if defined(PLATFORM_UNIX)
+        static IStream * CreateMemoryStream();
+#else
+        static IStream * CreateMemoryStream() { return ::SHCreateMemStream(nullptr, 0); }
+#endif
 
         static ErrorCode Create(
                 __in std::wstring const & outputName,
