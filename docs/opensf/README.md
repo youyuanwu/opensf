@@ -1127,9 +1127,13 @@ fixed 32-bit IOCTL values in the interfaces shared with their callers.
 Keep driver definitions out of `ktl.h`, along with the DDK AVL wrapper and
 Winsock implementation.
 
-Use `import opensf.asio;` for application sockets and endpoints. Only
-objects using Common's legacy `Endpoint.h`, `IpUtility.h` or `Socket.h`
-may depend on `winsock2.h` in the native build. Keep
+Use `import opensf.asio;` for application sockets and endpoints. The native
+build forbids `winsock2.h`. Keep `ktl.h` out of Common's endpoint, prefix,
+IP utility and socket implementations. `Common::Endpoint` uses Asio for IP
+parsing and formatting but retains `sockaddr_storage` for SF's native APIs.
+IPv6 scope IDs are separate from the address text. `Common::Socket` owns
+the Linux descriptor used by SF's epoll transport; `GetHandle()` borrows
+it and `DetachHandle()` transfers ownership. Keep
 [socket compatibility records](../../opensf/compat/sdk/SocketRecords.h)
 at SDK boundaries: `WSABUF` and `SOCKET_ADDRESS` contain process-local
 pointers, not wire data. Lease encodes its UTF-16 endpoint address followed

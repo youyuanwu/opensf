@@ -266,8 +266,8 @@ if(BUILD_SF_NATIVE)
         FILES ${eager_modules}
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
-    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module)
-    target_link_libraries(${lib_Common} PUBLIC SfFormatting)
+    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module opensf::asio_module)
+    target_link_libraries(${lib_Common} PUBLIC SfFormatting PRIVATE opensf::asio_module)
     opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
     set_source_files_properties(
         ${common_os_sources}

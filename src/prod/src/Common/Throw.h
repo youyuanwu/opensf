@@ -106,7 +106,6 @@ namespace Common
 #   define CHK_HMODULE( expr ) Common::CheckHandle( ::HMODULE( 0 ), expr, #expr )
 
 #   define CHK_HANDLE_VALID(__expr) Common::CheckHandle(INVALID_HANDLE_VALUE, __expr, #__expr)
-#   define CHK_SOCKET_HANDLE(__expr) Common::CheckHandle(INVALID_SOCKET,__expr, #__expr)
 
 #   define CHK_W32( expr ) for ( auto __status = expr; __status; ) THROW_WINDOWS_ERROR( __status, COMMON_STRINGIFY( expr ))
 #   define CHK_WBOOL( expr ) if ( expr ) ; else THROW_LAST_ERROR( COMMON_STRINGIFY( expr ))

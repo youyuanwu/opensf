@@ -97,10 +97,9 @@ UMBRELLAS = (
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
-    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h",
+    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
-LEGACY_SOCKET_HEADERS = ("/Common/Endpoint.h", "/Common/IpUtility.h", "/Common/Socket.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h"),
@@ -157,8 +156,6 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, forbidden = objects[obj]
-            if "/winsock2.h" in record and not any(path.endswith(LEGACY_SOCKET_HEADERS) for path in dependencies):
-                yield f"{obj}: unexpected Winsock dependency outside Common socket code"
             uses_pal = False
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
@@ -212,7 +209,7 @@ def main():
         target = match[1]
         seen.add(target)
         if target in ("objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"):
-            forbidden += ("/winsock2.h", "/strsafe.h", "/intsafe.h")
+            forbidden += ("/strsafe.h", "/intsafe.h")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
         if target == "opensf_win32types_module":
@@ -221,9 +218,12 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports))
         source = Path(entry["directory"]) / entry["file"]
+        if target == "objects_Common" and source.name in (
+                "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
+            forbidden += ("/ktl.h",)
         if target == "objects_DnsService" and (
                 source.parent.name in ("DnsParser", "Transport") or source.name in ("wire.cppm", "DnsResolveOp.cpp")):
-            forbidden += ("/winsock2.h", "/SocketRecords.h")
+            forbidden += ("/SocketRecords.h",)
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

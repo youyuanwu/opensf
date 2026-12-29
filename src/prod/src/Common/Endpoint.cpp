@@ -5,14 +5,12 @@
 
 #include "Common/Endpoint.h"
 #include <cstring>
-#include <ktl.h>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <windows.h>
 #include <winerror.h>
-#include <winsock2.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -21,18 +19,26 @@
 #include "Common/Throw.h"
 
 import std;
+import opensf.asio;
 import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.formatting;
 
-#ifdef PLATFORM_UNIX
-
-#include <arpa/inet.h>
-#endif
-
 namespace Common 
 {
     using namespace std;
+
+    // SF compares and formats the IP independently of the IPv6 scope ID.
+    static asio::ip::address IpAddress(Endpoint const & ep)
+    {
+        if (ep.IsIPv4())
+        {
+            return asio::ip::address_v4(ntohl(ep.as_sockaddr_in()->sin_addr.s_addr));
+        }
+
+        Invariant(ep.IsIPv6());
+        return asio::ip::address_v6(bit_cast<asio::ip::address_v6::bytes_type>(ep.as_sockaddr_in6()->sin6_addr));
+    }
 
     // 
     // Returns a 32 bit mask to be used with adresses in network byte order
@@ -81,20 +87,17 @@ namespace Common
 
 #ifdef PLATFORM_UNIX
         auto text = StringUtility::Utf16ToUtf8(str);
-        auto address = ep.as_sockaddr();
-        if (::inet_pton(AF_INET, text.c_str(), &reinterpret_cast<sockaddr_in *>(address)->sin_addr) == 1)
-        {
-            address->sa_family = AF_INET;
-        }
-        else if (::inet_pton(AF_INET6, text.c_str(), &reinterpret_cast<sockaddr_in6 *>(address)->sin6_addr) == 1)
-        {
-            address->sa_family = AF_INET6;
-        }
-        else
+        std::error_code error;
+        auto ip = asio::ip::make_address(text, error);
+        // Asio also accepts zone identifiers; SF takes only a bare address.
+        if (error || text.find('%') != string::npos)
         {
             opensf::os::set_last_error(WSAEINVAL);
             return ErrorCode::FromWin32Error(WSAEINVAL);
         }
+
+        asio::ip::tcp::endpoint endpoint(ip, 0);
+        memcpy(&ep.address, endpoint.data(), endpoint.size());
 #else
         int size = sizeof( ep.address );
 
@@ -154,12 +157,12 @@ namespace Common
         Port = static_cast<::u_short>( port );
     }
 
-    Endpoint::Endpoint ( ::ADDRINFOW const & addrInfo )
+    Endpoint::Endpoint(AddressInfo const & addrInfo)
     {
         ASSERT_IFNOT(
             addrInfo.ai_addrlen <= sizeof(address),
             "addrInfo.ai_addrlen <= sizeof(address)");
-        KMemCpySafe(&address, sizeof(address), addrInfo.ai_addr, addrInfo.ai_addrlen);
+        memcpy(&address, addrInfo.ai_addr, addrInfo.ai_addrlen);
 
         ASSERT_IFNOT(
             get_AddressFamily() == AddressFamily::InterNetwork || get_AddressFamily() == AddressFamily::InterNetworkV6,
@@ -175,9 +178,10 @@ namespace Common
             addr.sa_family == AF_INET || addr.sa_family == AF_INET6 || addr.sa_family == 0,
             "Invalid address family");
 
-#pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
-        size_t size = ( addr.sa_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof( sockaddr_in6 );
-        KMemCpySafe(&address, sizeof(address), &addr, size);
+        if (addr.sa_family != AF_UNSPEC)
+        {
+            memcpy(&address, &addr, addr.sa_family == AF_INET ? sizeof(sockaddr_in) : sizeof(sockaddr_in6));
+        }
     }
 
     Endpoint::Endpoint ( ::SOCKET_ADDRESS const & addr ) 
@@ -188,31 +192,26 @@ namespace Common
 
 #pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
         size_t size = ( addr.lpSockaddr->sa_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof( sockaddr_in6 );
-        KMemCpySafe(&address, sizeof(address), addr.lpSockaddr, size);
+        ASSERT_IFNOT(addr.iSockaddrLength >= static_cast<int>(size), "Truncated socket address");
+        memcpy(&address, addr.lpSockaddr, size);
     }
 
     Endpoint::Endpoint ( int32 networkByteOrderAddress )
     {
-        KMemCpySafe(
-            &(reinterpret_cast<struct ::sockaddr_in*>(&address)->sin_addr),
-            sizeof(reinterpret_cast<struct ::sockaddr_in*>(&address)->sin_addr),
-            &networkByteOrderAddress, 
-            sizeof(networkByteOrderAddress));
-        address.ss_family = (short)AddressFamily::InterNetwork;
+        address.ss_family = AF_INET;
+        as_sockaddr_in()->sin_addr.s_addr = static_cast<uint32_t>(networkByteOrderAddress);
     }
 
     Endpoint::Endpoint(Socket const & socket)
     {
         socklen_t size = static_cast<socklen_t>(sizeof(address));
-        CHK_WSA( ::getsockname(socket.GetHandle() ,
-            reinterpret_cast<LPSOCKADDR>( &this->address ),
-            &size ) );
+        CHK_WSA(::getsockname(socket.GetHandle(), as_sockaddr(), &size));
     }
 
     _Use_decl_annotations_ ErrorCode Endpoint::GetSockName(Socket const & socket, Endpoint & localEndpoint)
     {
         socklen_t size = static_cast<socklen_t>(sizeof(localEndpoint.address));
-        if (::getsockname(socket.GetHandle(), (LPSOCKADDR)(&localEndpoint.address), &size) != 0)
+        if (::getsockname(socket.GetHandle(), localEndpoint.as_sockaddr(), &size) != 0)
         {
             return ErrorCode::FromWin32Error();
         }
@@ -220,26 +219,31 @@ namespace Common
         return ErrorCode();
     }
 
-    bool Endpoint::IsLoopback()const
+    bool Endpoint::IsLoopback() const
     {
-        if (IsIPv4())
-        {
-            static const int loopbackMask = INADDR_LOOPBACK & 0xff000000;
-            auto thisMask = ntohl(as_sockaddr_in()->sin_addr.s_addr) & 0xff000000;
-            return thisMask == loopbackMask; 
-        }
-
-        Invariant(IsIPv6());
-        return ::memcmp(&(as_sockaddr_in6()->sin6_addr), &in6addr_loopback, sizeof(in6_addr)) == 0;
+        return IpAddress(*this).is_loopback();
     }
 
-    SCOPE_LEVEL Endpoint::IpScopeLevel() const
+    bool Endpoint::Is6to4() const
     {
-        if (IsLoopback()) return ScopeLevelInterface;
-        if (IsLinkLocal()) return ScopeLevelLink;
-        if (IsSiteLocal()) return ScopeLevelSite;
+        if (!IsIPv6()) return false;
+        auto const & bytes = as_sockaddr_in6()->sin6_addr.s6_addr;
+        return bytes[0] == 0x20 && bytes[1] == 0x02;
+    }
 
-        return ScopeLevelGlobal;
+    bool Endpoint::IsISATAP() const
+    {
+        if (!IsIPv6()) return false;
+        auto const & bytes = as_sockaddr_in6()->sin6_addr.s6_addr;
+        return (bytes[8] == 0 || bytes[8] == 2) && bytes[9] == 0 && bytes[10] == 0x5e && bytes[11] == 0xfe;
+    }
+
+    Endpoint::ScopeLevel Endpoint::IpScopeLevel() const
+    {
+        if (IsLoopback()) return ScopeLevel::Interface;
+        if (IsLinkLocal()) return ScopeLevel::Link;
+        if (IsSiteLocal()) return ScopeLevel::Site;
+        return ScopeLevel::Global;
     }
 
     _Use_decl_annotations_ void Endpoint::GetIpString(WCHAR * ipString, socklen_t size) const
@@ -265,18 +269,7 @@ namespace Common
     _Use_decl_annotations_ void Endpoint::GetIpString(std::wstring & ipString) const
     {
 #ifdef PLATFORM_UNIX
-        char buffer[INET6_ADDRSTRLEN];
-        if (IsIPv4())
-        {
-            Invariant(inet_ntop(AF_INET, &as_sockaddr_in()->sin_addr, buffer, sizeof(buffer)));
-        }
-        else
-        {
-            Invariant(IsIPv6());
-            Invariant(inet_ntop(AF_INET6, &as_sockaddr_in6()->sin6_addr, buffer, sizeof(buffer)));
-        }
-
-        StringUtility::Utf8ToUtf16(string(buffer), ipString);
+        StringUtility::Utf8ToUtf16(IpAddress(*this).to_string(), ipString);
 #else 
         WCHAR buffer[INET6_ADDRSTRLEN];
         GetIpString(buffer);
@@ -339,10 +332,7 @@ namespace Common
         }
         else if ( address.ss_family == AF_INET6 )
         {
-            return 0 == ::memcmp(
-                &reinterpret_cast<const SOCKADDR_IN6*>(&address)->sin6_addr,
-                &reinterpret_cast<const SOCKADDR_IN6*>(&rhs.address)->sin6_addr,
-                sizeof( in6_addr ) );
+            return 0 == ::memcmp(&as_sockaddr_in6()->sin6_addr, &rhs.as_sockaddr_in6()->sin6_addr, sizeof(in6_addr));
         }
         else
         {
@@ -439,12 +429,7 @@ namespace Common
             }
             else
             {
-                return
-                    0 < ::memcmp(
-                    &reinterpret_cast<const SOCKADDR_IN6*>(&address)->sin6_addr,
-                    &reinterpret_cast<const SOCKADDR_IN6*>(&rhs.address)->sin6_addr,
-                    sizeof(reinterpret_cast<const SOCKADDR_IN6*>(&address)->sin6_addr)
-                    );
+                return 0 < ::memcmp(&as_sockaddr_in6()->sin6_addr, &rhs.as_sockaddr_in6()->sin6_addr, sizeof(in6_addr));
             }
         }
     }

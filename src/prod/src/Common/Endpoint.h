@@ -11,8 +11,11 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <windows.h>
+#if defined(PLATFORM_UNIX)
+#include <netdb.h>
+#include <SocketRecords.h>
+#else
 #include <winsock2.h>
-#if !defined(PLATFORM_UNIX)
 #include <ws2def.h>
 #include <ws2tcpip.h>
 #endif
@@ -63,17 +66,18 @@ namespace Common
 
     namespace SocketShutdown {
         enum Enum {
+#if defined(PLATFORM_UNIX)
+            Receive = SHUT_RD,
+            Send = SHUT_WR,
+            Both = SHUT_RDWR,
+#else
             Receive = SD_RECEIVE,
             Send = SD_SEND,
             Both = SD_BOTH,
+#endif
             None = -1,
         };
     };
-
-    // ISSUE-daviddio-2004/12/7: Static IP address parsing routines that will 
-    // hopefully be exposed by NetIO. In fact, first two stolen from old mstcpip.h.
-    // #define CXL_IN6_IS_ADDR_ISATAP(a) ((bool)(((a->s6_words[4] & 0xfffd) == 0x0000) && (a->s6_words[5] == 0xfe5e)))
-    // #define CXL_IN6_IS_ADDR_6TO4(a) ((bool)(a->s6_words[0] == 0x0220))
 
     int32 CreateMask(int bitsToSet);
 
@@ -96,7 +100,12 @@ namespace Common
 
         explicit Endpoint( std::wstring const & address, int port = 0 );
 
-        explicit Endpoint ( ::ADDRINFOW const & addrInfo );
+#if defined(PLATFORM_UNIX)
+        using AddressInfo = ::addrinfo;
+#else
+        using AddressInfo = ::ADDRINFOW;
+#endif
+        explicit Endpoint(AddressInfo const & addrInfo);
 
         explicit Endpoint ( ::sockaddr const & addr );
 
@@ -128,7 +137,7 @@ namespace Common
         ULONG get_ScopeId() const
         {
             ASSERT_IFNOT(address.ss_family == AF_INET6, "scoped id is supported only for IPv6 address");
-            return reinterpret_cast<const SOCKADDR_IN6*>(&address)->sin6_scope_id;
+            return as_sockaddr_in6()->sin6_scope_id;
         }
 
         //
@@ -137,7 +146,7 @@ namespace Common
         void put_ScopeId(ULONG scopeId)
         {
             if ( address.ss_family == AF_INET6 ) {
-                reinterpret_cast<SOCKADDR_IN6*>(&address)->sin6_scope_id = scopeId;
+                as_sockaddr_in6()->sin6_scope_id = scopeId;
             }
         }
 
@@ -193,30 +202,16 @@ namespace Common
         std::wstring GetIpString2() const; // [] enclosure is added if IPv6
 
         bool IsLoopback() const;
-        SCOPE_LEVEL IpScopeLevel() const;
+        enum class ScopeLevel { Interface = 1, Link = 2, Site = 5, Global = 14 };
+        ScopeLevel IpScopeLevel() const;
 
         static bool IsEndpointIPv6(Common::Endpoint const & e)
         {
             return e.IsIPv6();
         }
 
-        bool Is6to4() const
-        {
-            if ( !IsIPV6() ) {
-                return false;
-            }
-
-            return ( IN6ADDR_IS6TO4(this->as_sockaddr_in6()) == TRUE );
-        }
-
-        bool IsISATAP() const
-        {
-            if ( !IsIPV6() ) {
-                return false;
-            }
-
-            return ( IN6ADDR_ISISATAP(this->as_sockaddr_in6()) == TRUE );
-        }
+        bool Is6to4() const;
+        bool IsISATAP() const;
 
     public:
         struct ::sockaddr_storage * as_sockaddr_storage ()

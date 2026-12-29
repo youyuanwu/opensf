@@ -6,7 +6,7 @@ module;
 #include <asio/error.hpp>
 #include <asio/experimental/channel.hpp>
 #include <asio/io_context.hpp>
-#include <asio/ip/address_v4.hpp>
+#include <asio/ip/address.hpp>
 #include <asio/ip/tcp.hpp>
 #include <asio/ip/udp.hpp>
 #include <asio/post.hpp>
@@ -41,7 +41,10 @@ export namespace asio
 
     namespace ip
     {
+        using ::asio::ip::address;
         using ::asio::ip::address_v4;
+        using ::asio::ip::address_v6;
+        using ::asio::ip::make_address;
         using ::asio::ip::make_address_v4;
         using ::asio::ip::tcp;
         using ::asio::ip::udp;

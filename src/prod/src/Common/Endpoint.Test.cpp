@@ -6,6 +6,9 @@
 #include "Common/Endpoint.h"
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <winerror.h>
+#include "Common/IpAddressPrefix.h"
+#include "Common/Socket.h"
 #include "Common/StringLiteral.h"
 #include "Common/TestPortHelper.h"
 
@@ -174,6 +177,71 @@ static void ConstConstructors()
     linkLocal.sin6_addr.s6_addr[1] = 0x80;
     Endpoint endpoint(*reinterpret_cast<sockaddr const *>(&linkLocal));
     expect(endpoint.EqualAddress(Endpoint(L"fe80::"))) << fatal;
+    SOCKET_ADDRESS record{reinterpret_cast<sockaddr *>(&linkLocal), sizeof(linkLocal)};
+    expect(Endpoint(record) == endpoint) << fatal;
+    sockaddr unspecified{};
+    expect(Endpoint(unspecified) == Endpoint()) << fatal;
+}
+
+static void AddressConversion()
+{
+    Endpoint ep(L"192.0.2.1", 0x1234);
+    expect(ep.as_sockaddr_in()->sin_addr.s_addr == htonl(0xc0000201)) << fatal;
+    expect(ep.as_sockaddr_in()->sin_port == htons(0x1234)) << fatal;
+
+    expect(Endpoint::TryParse(L"fe80::1", ep).IsSuccess()) << fatal;
+    ep.ScopeId = 7;
+    expect(ep.ToString() == L"[fe80::1]:0") << fatal;
+    expect(ep == Endpoint(L"fe80::1")) << fatal;
+    expect(ep.ScopeId == 7) << fatal;
+    expect(Endpoint(L"::1").IsLoopback()) << fatal;
+    expect(!Endpoint(L"::ffff:127.0.0.1").IsLoopback()) << fatal;
+
+    for (auto input : {L"fe80::1%7", L"fe80::1%0", L"[::1]", L"127.0.0.1:80"})
+    {
+        expect(Endpoint::TryParse(input, ep).IsWin32Error(WSAEINVAL)) << fatal;
+        expect(ep.AddressFamily == AddressFamily::Unspecified) << fatal;
+    }
+}
+
+static void TunnelPrefixes()
+{
+    expect(Endpoint(L"2002:c000:201::1").Is6to4()) << fatal;
+    expect(!Endpoint(L"220::1").Is6to4()) << fatal;
+    expect(Endpoint(L"fe80::5efe:192.0.2.1").IsISATAP()) << fatal;
+    expect(Endpoint(L"2001:db8::200:5efe:192.0.2.1").IsISATAP()) << fatal;
+    expect(!Endpoint(L"fe80::5efe:0:0:1").IsISATAP()) << fatal;
+
+    IPPrefix v4(Endpoint(L"192.0.2.0"), 24);
+    IPPrefix isatap(Endpoint(L"2001:db8::"), 64);
+    isatap.AdjustFixedPrefixForTunnel(Endpoint(L"2001:db8::200:5efe:192.0.2.1"), v4);
+    expect(isatap.GetAddress() == Endpoint(L"2001:db8::200:5efe:192.0.2.0")) << fatal;
+    expect(isatap.GetPrefixLength() == 120) << fatal;
+
+    IPPrefix sixToFour(Endpoint(L"2002::"), 16);
+    sixToFour.AdjustFixedPrefixForTunnel(Endpoint(L"2002:c000:201::1"), v4);
+    expect(sixToFour.GetAddress() == Endpoint(L"2002:c000:200::")) << fatal;
+}
+
+static void SocketOwnership()
+{
+    Socket owner;
+    expect(owner.Open(SocketType::Udp).IsSuccess()) << fatal;
+    expect(owner.Bind(Endpoint(L"127.0.0.1")).IsSuccess()) << fatal;
+    auto bound = owner.GetLocalEP();
+    expect(bound.Port != 0) << fatal;
+
+    Socket replacement;
+    expect(replacement.Open(SocketType::Udp).IsSuccess()) << fatal;
+    owner.swap(std::move(replacement));
+    expect(replacement.closed()) << fatal;
+    expect(owner.Bind(bound).IsSuccess()) << fatal;
+
+    Socket adopted(owner.DetachHandle());
+    expect(owner.closed()) << fatal;
+    expect(adopted.GetLocalEP() == bound) << fatal;
+    expect(adopted.Open(SocketType::Udp).IsSuccess()) << fatal;
+    expect(adopted.Bind(bound).IsSuccess()) << fatal;
 }
 
 static void SmokeTest()
@@ -268,6 +336,9 @@ static const boost::ut::suite<"EndpointTests"> tests = []
     "EndpointTests/Comparisons"_test = Comparisons;
     "EndpointTests/IPv6Comparisons"_test = IPv6Comparisons;
     "EndpointTests/ConstConstructors"_test = ConstConstructors;
+    "EndpointTests/AddressConversion"_test = AddressConversion;
+    "EndpointTests/TunnelPrefixes"_test = TunnelPrefixes;
+    "EndpointTests/SocketOwnership"_test = SocketOwnership;
     "EndpointTests/SmokeTest"_test = SmokeTest;
 #ifndef PLATFORM_UNIX
     "EndpointTests/SockaddrConstructor"_test = SockaddrConstructor;
