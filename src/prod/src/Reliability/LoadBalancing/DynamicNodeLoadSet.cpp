@@ -591,13 +591,7 @@ void DynamicNodeLoadSet::ForEachCandidateNode(
 
     if (count < emptyNodesTarget)
     {
-        chooseNodes([&](bool fdUsed, bool udUsed)
-        {
-            UNREFERENCED_PARAMETER(fdUsed);
-            UNREFERENCED_PARAMETER(udUsed);
-
-            return true;
-        });
+        chooseNodes([](bool, bool) { return true; });
     }
 }
 
@@ -608,20 +602,14 @@ void DynamicNodeLoadSet::PrepareBeneficialNodes(
     size_t reservationLoad)
 {
     TESTASSERT_IF(metricIndex == MoveCostIndex, "Invalid metric index, this index is reserved for movecost.");
-    ForEachCandidateNode(metricIndex, emptyNodesTarget, defragDistributionType, reservationLoad, [&](double percentage)
-    {
-        UNREFERENCED_PARAMETER(percentage);
-    }, true);
+    ForEachCandidateNode(metricIndex, emptyNodesTarget, defragDistributionType, reservationLoad, [](double) {}, true);
 }
 
 void DynamicNodeLoadSet::PrepareMoveCostBeneficialNodes(
     int32 emptyNodesTarget,
     Metric::DefragDistributionType const& defragDistributionType)
 {
-    ForEachCandidateNode(MoveCostIndex, emptyNodesTarget, defragDistributionType, 0, [&](double percentage)
-    {
-        UNREFERENCED_PARAMETER(percentage);
-    }, true);
+    ForEachCandidateNode(MoveCostIndex, emptyNodesTarget, defragDistributionType, 0, [](double) {}, true);
 }
 
 void DynamicNodeLoadSet::ForEachNodeOrdered(

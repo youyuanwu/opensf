@@ -7,7 +7,9 @@
 
 #include <memory>
 #include <string>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
 #include "Common/AssertWF.h"
 #include "Common/ConfigStore.h"
 #include "Common/ErrorCode.h"
@@ -29,10 +31,15 @@ namespace Common
     {
         DENY_COPY(Config);
     public:
-        static std::shared_ptr<Config> Create(HMODULE dllModule = 0);
+#if defined(PLATFORM_UNIX)
+        using ModuleHandle = void *;
+#else
+        using ModuleHandle = HMODULE;
+#endif
+        static std::shared_ptr<Config> Create(ModuleHandle dllModule = nullptr);
 
         Config(ConfigStoreSPtr const & store);
-        Config(HMODULE dllModule = 0);
+        Config(ModuleHandle dllModule = nullptr);
         ~Config();
 
         static ConfigStoreSPtr InitConfigStore();

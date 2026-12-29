@@ -8,7 +8,6 @@
 #include <utility>
 #include <map>
 #include <string>
-#include <windows.h>
 #include "Common/ComponentConfig.h"
 #include "Common/Config.h"
 #include "Common/ConfigEntryBase.h"
@@ -59,16 +58,12 @@ namespace Common
 
         T const & GetValue() { return value_; }
 
-        virtual bool LoadValue(std::wstring & stringValue, bool isEncrypted, bool isCheckOnly)
+        bool LoadValue(std::wstring &, bool, bool) override
         {
-            UNREFERENCED_PARAMETER(stringValue);
-            UNREFERENCED_PARAMETER(isEncrypted);
-            UNREFERENCED_PARAMETER(isCheckOnly);
-
             return true;
         }
 
-        bool LoadValue()
+        bool LoadValue() override
         {
             StringMap entries;
             componentConfig_->GetKeyValues(section_, entries);

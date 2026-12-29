@@ -6,9 +6,11 @@
 #pragma once
 
 #include <string>
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes;
+#else
 #include <FabricTypes.h>
-#include <sal.h>
-#include <wincrypt.h>
+#endif
 #include "Common/ErrorCode.h"
 
 namespace Common
@@ -19,11 +21,12 @@ namespace Common
     {
         enum Enum
         {
-            CurrentUser = CERT_SYSTEM_STORE_CURRENT_USER,
-            LocalMachine = CERT_SYSTEM_STORE_LOCAL_MACHINE
+            // Native system store flags, not the public FABRIC_X509_STORE_LOCATION values.
+            CurrentUser = 1 << 16,
+            LocalMachine = 2 << 16
         };
 		
-        Common::ErrorCode Parse(std::wstring const & providerString, __out Enum & result);
+        Common::ErrorCode Parse(std::wstring const & providerString, Enum & result);
         Common::ErrorCode FromPublic(::FABRIC_X509_STORE_LOCATION publicEnum, X509StoreLocation::Enum & internalEnum);
         ::FABRIC_X509_STORE_LOCATION ToPublic(X509StoreLocation::Enum internalEnum);
 

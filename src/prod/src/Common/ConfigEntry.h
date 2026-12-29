@@ -7,7 +7,6 @@
 
 #include <memory>
 #include <string>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComponentConfig.h"
 #include "Common/Config.h"
@@ -151,11 +150,9 @@ namespace Common
                     error);                    
             }
 #else
-            //LINUXTODO
-            UNREFERENCED_PARAMETER(section);
-            UNREFERENCED_PARAMETER(key);
-            UNREFERENCED_PARAMETER(encryptedValue);
-            
+            (void)section;
+            (void)key;
+            (void)encryptedValue;
             Assert::CodingError("Encrypted config entry not yet supported on Linux");
 #endif
         }

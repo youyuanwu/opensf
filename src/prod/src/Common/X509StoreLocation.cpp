@@ -5,8 +5,6 @@
 
 
 #include "Common/X509StoreLocation.h"
-#include <FabricTypes.h>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -75,7 +73,7 @@ namespace Common
             w << "X509StoreLocation(" << static_cast<int>(e) << ')';
         }
 
-        Common::ErrorCode Parse(std::wstring const & inputString, __out Enum & result)
+        Common::ErrorCode Parse(std::wstring const & inputString, Enum & result)
         {
             if (Common::StringUtility::AreEqualCaseInsensitive(inputString, L"CurrentUser"))
             {

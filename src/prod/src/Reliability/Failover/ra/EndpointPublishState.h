@@ -41,8 +41,8 @@ namespace Reliability
             void OnReconfigurationTimer(
                 Infrastructure::IClock const & clock,
                 Infrastructure::StateUpdateContext & stateUpdateContext,
-                __out bool & sendMessage,
-                __out bool & isRetryRequired);
+                bool & sendMessage,
+                bool & isRetryRequired);
 
             void OnFmReply(
                 Infrastructure::StateUpdateContext & stateUpdateContext);

@@ -109,6 +109,13 @@ surrounding ASCII spaces and a leading `+`. Integer base detection accepts
 `0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
 in seconds (`1.5`, not `1.5s`).
 
+Keep `Config`, `ComponentConfig`, `ConfigStore` and the entry templates
+free of SDK headers on Linux. `ComProxyConfigStore.cpp` owns default COM
+store creation, and `FabricVersionInstance.cpp` owns its `Config::TryParse`
+specialization. `X509StoreLocation` imports the public Fabric enum without
+`wincrypt.h`. Its native system store flags differ from the public enum;
+use `FromPublic` and `ToPublic` for conversion.
+
 Use `Common::ThreadRandom` for non-security-sensitive selection, shuffling
 and retry jitter. Its standard engine is local to each thread. Keep
 `Common::Random` when a seed must replay the same sequence, as in placement.

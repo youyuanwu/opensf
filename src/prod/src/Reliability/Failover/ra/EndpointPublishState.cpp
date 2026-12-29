@@ -89,8 +89,8 @@ bool EndpointPublishState::OnEndpointUpdated(
 void EndpointPublishState::OnReconfigurationTimer(
     Infrastructure::IClock const & clock,
     Infrastructure::StateUpdateContext & stateUpdateContext,
-    __out bool & sendMessage,
-    __out bool & isRetryRequired)
+    bool & sendMessage,
+    bool & isRetryRequired)
 {
     isRetryRequired = false;
     sendMessage = false;

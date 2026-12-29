@@ -10,7 +10,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <sal.h>
 #include "Common/GlobalFwd.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/macro.h"
@@ -52,7 +51,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            __out bool & isEncrypted) const = 0;
+            bool & isEncrypted) const = 0;
 
         virtual void GetSections(
             Common::StringCollection & sectionNames,

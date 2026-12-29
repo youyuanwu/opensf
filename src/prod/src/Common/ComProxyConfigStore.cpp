@@ -12,6 +12,7 @@
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
+#include "Common/Config.h"
 #include "Common/ConfigStore.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -222,6 +223,16 @@ void ComProxyConfigStore::GetKeys(
         "IFabricConfigStore.GetKeys failed with HRESULT={1} for PartialSectionName={0}.", 
         partialName, 
         hr);
+}
+
+ConfigStoreSPtr Config::InitConfigStore()
+{
+    auto store = defaultStore_;
+    if (!store)
+    {
+        store = ComProxyConfigStore::Create();
+    }
+    return store;
 }
 
 ConfigStoreSPtr ComProxyConfigStore::Create()

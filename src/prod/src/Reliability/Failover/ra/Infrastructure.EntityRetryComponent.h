@@ -108,7 +108,7 @@ namespace Reliability
                     return RetryContext(sequenceNumber, GenerateInternal());
                 }
 
-                void UpdateFlagIfRetryPending(__out bool & isRetryPending) const
+                void UpdateFlagIfRetryPending(bool & isRetryPending) const
                 {
                     isRetryPending |= IsRetryPending;
                 }

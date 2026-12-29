@@ -158,7 +158,8 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
-                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h"),
+                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
+                           "/Common/X509StoreLocation.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
@@ -169,6 +170,9 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/CommonConfig.cpp.o", "/ComponentConfig.cpp.o", "/Config.cpp.o", "/ConfigEntryBase.cpp.o",
+    "/ConfigEntryUpgradePolicy.cpp.o", "/ConfigEventSource.cpp.o", "/ConfigStore.cpp.o",
+    "/X509StoreLocation.cpp.o",
     "/common/tracing.cppm.o", "/StructuredTrace.Linux.cpp.o", "/TraceEventContext.cpp.o",
     "/TraceKeywords.cpp.o", "/TraceSinkFilter.cpp.o",
     "/data/diagnostics.cppm.o", "/PerformanceCounterAverageTimerData.cpp.o",
