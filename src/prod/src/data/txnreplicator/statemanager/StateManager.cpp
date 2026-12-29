@@ -174,8 +174,7 @@ Awaitable<void> StateManager::ChangeRoleAsync(
         // Port Note: This lock does not exist on managed.
         // Since ChangeRoleAsync does not run concurrently with itself or in-flight ApplyAsync calls,
         // This lock is just used for defensive coding purposes.
-        roleLock_.AcquireExclusive();
-        KFinally([&] {roleLock_.ReleaseExclusive(); });
+        std::lock_guard guard(roleLock_);
 
         changeRoleCompleted_ = true;
         role_ = newRole;
@@ -1556,8 +1555,7 @@ ktl::Awaitable<NTSTATUS> StateManager::RestoreCheckpointAsync(
         // Port Note: This lock does not exist on managed.
         // Since ChangeRoleAsync does not run concurrently with itself or in-flight ApplyAsync calls,
         // This lock is just used for defensive coding purposes.
-        roleLock_.AcquireExclusive();
-        KFinally([&] {roleLock_.ReleaseExclusive(); });
+        std::lock_guard guard(roleLock_);
 
         changeRoleCompleted_ = true;
         role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
@@ -2731,8 +2729,7 @@ NTSTATUS StateManager::UnlockOnLocalState(__in NamedOperationContext const & nam
 
 FABRIC_REPLICA_ROLE StateManager::GetCurrentRole() const noexcept
 {
-    roleLock_.AcquireShared();
-    KFinally([&] {roleLock_.ReleaseShared(); });
+    std::shared_lock guard(roleLock_);
 
     return role_;
 }

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace TxnReplicator
 {
@@ -80,7 +81,7 @@ namespace TxnReplicator
                 Reliability::ReplicationComponent::IReplicatorHealthClientSPtr healthClient);
 
             Data::Utilities::PartitionedReplicaId::SPtr partitionedReplicaId_;
-            KSpinLock lock_;
+            std::mutex lock_;
             Common::ApiMonitoring::MonitoringComponentUPtr monitor_;
             Reliability::ReplicationComponent::IReplicatorHealthClientSPtr healthClient_;
             bool isActive_;

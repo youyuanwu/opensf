@@ -176,10 +176,6 @@ public:
 
     virtual
     BOOLEAN
-    SetThreadPriority(__in KThread::Priority Priority) = 0;
-
-    virtual
-    BOOLEAN
     SetWorkItemExecutionTimeBound(__in ULONG BoundInMilliSeconds) = 0;
 
     virtual

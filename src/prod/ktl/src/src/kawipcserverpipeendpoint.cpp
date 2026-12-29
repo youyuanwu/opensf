@@ -386,14 +386,6 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
     _WorkerThreadExit.SetEvent();
 }
 
-VOID KAWIpcServerPipeEndpoint::ServerWorker(
-    __in PVOID Context
-)
-{
-    KAWIpcServerPipeEndpoint* thisPtr = (KAWIpcServerPipeEndpoint*)Context;
-    thisPtr->ServerWorkerRoutine();
-}
-
 ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
 {
     NTSTATUS status;
@@ -415,7 +407,8 @@ ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
     {
         KTraceFailedAsyncRequest(status, this, _SocketAddress, 0);
     }
-    _WorkerThread = nullptr;
+    _WorkerThread.join();
+    close(std::exchange(_CancelThreadEventFd, -1));
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcServerPipeEndpoint::OpenAsync(
@@ -468,7 +461,7 @@ Task KAWIpcServerPipeEndpoint::OpenTask()
     //
     KAWIpcServerPipeEndpoint::SPtr thisPtr = this;
     
-    _WorkerThread = nullptr;
+    KInvariant(!_WorkerThread.joinable());
     
     //
     // Start up the worker thread that will process incoming
@@ -488,11 +481,12 @@ Task KAWIpcServerPipeEndpoint::OpenTask()
         goto done;
     }
 
-    status = KThread::Create(KAWIpcServerPipeEndpoint::ServerWorker,
-                             this,
-                             _WorkerThread,
-                             GetThisAllocator(),
-                             GetThisAllocationTag());
+    try
+    {
+        _WorkerThread = std::jthread(&KAWIpcServerPipeEndpoint::ServerWorkerRoutine, this);
+    }
+    catch (std::system_error const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
+    catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
     
     if (! NT_SUCCESS(status))
     {
@@ -512,10 +506,9 @@ Task KAWIpcServerPipeEndpoint::OpenTask()
 done:
     if (! NT_SUCCESS(status))
     {
-        if (_WorkerThread)
-        {
-            co_await ShutdownServerWorker();
-        }
+        // Failed startup returns before entering epoll or signaling normal shutdown.
+        if (_WorkerThread.joinable()) { _WorkerThread.join(); }
+        if (_CancelThreadEventFd >= 0) { close(std::exchange(_CancelThreadEventFd, -1)); }
         _Server = nullptr;
     }
 

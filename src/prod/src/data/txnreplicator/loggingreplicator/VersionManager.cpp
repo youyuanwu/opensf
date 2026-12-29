@@ -67,9 +67,8 @@ void VersionManager::Initialize(__in IVersionProvider & versionProvider)
 
 void VersionManager::Reuse()
 {
-    versionListLock_.AcquireExclusive();
     {
-        KFinally([&] {versionListLock_.ReleaseExclusive(); });
+        std::lock_guard guard(versionListLock_);
 
         versions_.clear();
     }
@@ -97,9 +96,8 @@ Awaitable<NTSTATUS> VersionManager::TryRemoveCheckpointAsync(
 
     std::vector<Awaitable<LONG64>> taskList;
 
-    versionListLock_.AcquireShared();
     {
-        KFinally([&] {versionListLock_.ReleaseShared(); });
+        std::shared_lock guard(versionListLock_);
 
         auto first = FirstBlockingReader(checkpointLSNToBeRemoved, nextCheckpointLSN);
         if (first == versions_.end())
@@ -137,9 +135,8 @@ NTSTATUS VersionManager::TryRemoveVersion(
     TryRemoveVersionResult::Versions versionsKeepingItemAlive;
     TryRemoveVersionResult::Notifications notifications;
 
-    versionListLock_.AcquireShared();
     {
-        KFinally([&] {versionListLock_.ReleaseShared(); });
+        std::shared_lock guard(versionListLock_);
 
         auto first = FirstBlockingReader(commitLSN, nextCommitLSN);
         if (first == versions_.end())
@@ -211,9 +208,8 @@ Awaitable<NTSTATUS> VersionManager::RegisterAsync(__out FABRIC_SEQUENCE_NUMBER &
     IVersionProvider::SPtr loggingReplicator = this->versionProviderSPtr_->TryGetTarget();
     ASSERT_IFNOT(loggingReplicator != nullptr, "LoggingReplicator could not have closed.");
 
-    versionListLock_.AcquireExclusive();
     {
-        KFinally([&] {versionListLock_.ReleaseExclusive(); });
+        std::lock_guard guard(versionListLock_);
 
         status = loggingReplicator->GetVersion(vsn);
 
@@ -246,9 +242,8 @@ NTSTATUS VersionManager::UnRegister(__in FABRIC_SEQUENCE_NUMBER visibilityVersio
 {
     AwaitableCompletionSource<LONG64>::SPtr notification = nullptr;
 
-    versionListLock_.AcquireExclusive();
     {
-        KFinally([&] {versionListLock_.ReleaseExclusive(); });
+        std::lock_guard guard(versionListLock_);
 
         auto it = versions_.find(visibilityVersionNumber);
         ASSERT_IFNOT(it != versions_.end(), "An item that is not registered cannot be unregistered");
@@ -273,8 +268,7 @@ bool VersionManager::Test_VerifyState(
     __in LONG32 notificationCount,
     __in LONG32 registeredNotificationsCount)
 {
-    versionListLock_.AcquireShared();
-    KFinally([&] { versionListLock_.ReleaseShared(); });
+    std::shared_lock guard(versionListLock_);
     size_t count = 0;
     for (auto const& [_, readers] : versions_) { count += readers.count; }
     return std::cmp_equal(count, versionCount) && std::cmp_equal(versions_.size(), notificationCount) &&

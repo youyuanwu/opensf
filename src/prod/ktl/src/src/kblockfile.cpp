@@ -74,11 +74,6 @@ class KBlockFileStandard : public KBlockFile {
 
             private:
 
-                struct CreateState {
-                    CreateContext* Create;
-                    NTSTATUS Status;
-                };
-
                 VOID
                 Zero(
                     );
@@ -105,12 +100,6 @@ class KBlockFileStandard : public KBlockFile {
 
                 VOID
                 Execute(
-                    );
-
-                static
-                VOID
-                Worker(
-                    __inout VOID* State
                     );
 
                 friend KBlockFile;
@@ -951,7 +940,7 @@ class KBlockFileStandard : public KBlockFile {
 
         friend class FlushWorkItem;
 
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
         ktl::LinuxBlockFile _Backend;
         ULONG _QueueDepth;
         std::wstring _FileName;
@@ -3220,12 +3209,12 @@ Return Value:
 
     for (;;) {
 
-        _SpinLock.Acquire();
+        _SpinLock.lock();
         transfer = _Foreground.Queue.RemoveHead();
         if (!transfer) {
             transfer = _Background.Queue.RemoveHead();
         }
-        _SpinLock.Release();
+        _SpinLock.unlock();
 
         if (!transfer) {
 
@@ -3406,11 +3395,11 @@ Return Value:
         // Send down IO.
         //
 
-        _SpinLock.Release();
+        _SpinLock.unlock();
 
         SendIoPacket(ioPacket);
 
-        _SpinLock.Acquire();
+        _SpinLock.lock();
     }
 }
 
@@ -4010,7 +3999,7 @@ Return Value:
     //
     // See if there is more IO to do
     //
-    file->_SpinLock.Acquire();
+    file->_SpinLock.lock();
 
     if (ioPacket->Priority == eForeground) {
         KInvariant(file->_NumForegroundIoPacketsOutstanding);
@@ -4041,7 +4030,7 @@ Return Value:
         dumpQueue.AppendTail(file->_Foreground.Queue);
         dumpQueue.AppendTail(file->_Background.Queue);
 
-        file->_SpinLock.Release();
+        file->_SpinLock.unlock();
 
         while (dumpQueue.Count()) {
             transfer1 = dumpQueue.RemoveHead();
@@ -4049,7 +4038,7 @@ Return Value:
         }
 
     } else {
-        file->_SpinLock.Release();
+        file->_SpinLock.unlock();
     }
 
     //
@@ -4167,90 +4156,12 @@ VOID
 KBlockFileStandard::CreateContext::Execute(
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    CreateState createState;
-
-    createState.Create = this;
-
-    //
-    // For the user mode version of this we need to take the privilege.  Doing this is not allowed on the thread pool.  So,
-    // create a thread just for the create file.
-    //
-
-    KThread::SPtr thread;
-
-    status = KThread::Create(Worker, &createState, thread, GetThisAllocator());
-
-    if (!NT_SUCCESS(status)) {
-        goto Finish;
-    }
-
-    //
-    // Wait for the thread to exit.
-    //
-
-    thread->Wait();
-
-    status = createState.Status;
-
-    goto Finish;
-
-Finish:
-
-    //
-    // Complete the request.
-    //
-
+    auto file = _new(_AllocationTag, GetThisAllocator()) KBlockFileStandard(
+        std::move(_FileName), _Disposition, _Options, _IsWriteThrough, _CreateSparseFile, _QueueDepth, _AllocationTag);
+    auto const status = file ? file->Status() : STATUS_INSUFFICIENT_RESOURCES;
+    if (NT_SUCCESS(status)) { *_File = file; }
+    else if (file) { _delete(file); }
     Complete(status);
-}
-
-VOID
-KBlockFileStandard::CreateContext::Worker(
-    __inout VOID* State
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will do the job of creating the KBlockFile object.
-
-Arguments:
-
-    CreateState - Supplies the 'CreateState' context.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    CreateState* state = (CreateState*) State;
-    CreateContext* create = state->Create;
-    KBlockFileStandard* file;
-
-    //
-    // This is executing in a system worker thread.  Invoke blocking constructor here.
-    //
-
-    file = _new(create->_AllocationTag, create->GetThisAllocator()) KBlockFileStandard(std::move(create->_FileName),
-            create->_Disposition, create->_Options,
-            create->_IsWriteThrough, create->_CreateSparseFile, create->_QueueDepth, create->_AllocationTag);
-
-    if (!file) {
-        state->Status = STATUS_INSUFFICIENT_RESOURCES;
-        return;
-    }
-
-    state->Status = file->Status();
-
-    if (!NT_SUCCESS(state->Status)) {
-        _delete(file);
-        return;
-    }
-
-    *(create->_File) = file;
 }
 
 KBlockFileStandard::SetFileSizeContext::~SetFileSizeContext(
@@ -4645,7 +4556,7 @@ Return Value:
         return;
     }
 
-    _File->_SpinLock.Acquire();
+    _File->_SpinLock.lock();
 
     //
     // Take this request and put it at the end of the line.
@@ -4662,7 +4573,7 @@ Return Value:
 
     _File->DispatchIoPackets();
 
-    _File->_SpinLock.Release();
+    _File->_SpinLock.unlock();
 }
 
 VOID
@@ -4686,7 +4597,7 @@ Return Value:
 --*/
 
 {
-    _File->_SpinLock.Acquire();
+    _File->_SpinLock.lock();
 
     if (!_InQueue) {
 
@@ -4695,7 +4606,7 @@ Return Value:
         // complete normally instead.
         //
 
-        _File->_SpinLock.Release();
+        _File->_SpinLock.unlock();
 
         KTraceCancelCalled(this, FALSE, FALSE, 0);
 
@@ -4715,7 +4626,7 @@ Return Value:
     KInvariant(_InQueue);
     _InQueue = FALSE;
 
-    _File->_SpinLock.Release();
+    _File->_SpinLock.unlock();
 
     //
     // Complete this request with STATUS_CANCELLED.

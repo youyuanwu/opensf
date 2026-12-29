@@ -82,7 +82,7 @@ NetIoManager::~NetIoManager()
             static_cast<LONG>(error));
     }
 #else
-    if (_spEpollThread) { _spEpollThread->Wait(); }
+    if (_epollThread.joinable()) { _epollThread.join(); }
     if (_efd >= 0) { ::close(_efd); }
 #endif
 }
@@ -97,8 +97,9 @@ void NetIoManager::OnStart()
     Tracer().Trace(DnsTraceLevel_Info, "DNS NetIoManager started");
 
 #if defined(PLATFORM_UNIX)
-    NTSTATUS status = KThread::Create(NetIoManager::MainLoop, this, _spEpollThread, GetThisAllocator());
-    KInvariant(status == STATUS_SUCCESS);
+    try { _epollThread = std::jthread(&NetIoManager::HandleEpollEvents, this); }
+    catch (std::system_error const&) { KInvariant(false); }
+    catch (std::bad_alloc const&) { KInvariant(false); }
 #endif
 }
 
@@ -543,14 +544,4 @@ void NetIoManager::HandleEpollEvents()
     Tracer().Trace(DnsTraceLevel_Info, "NetIoManager MainLoop finished.");
 }
 
-/*static*/
-void NetIoManager::MainLoop(
-    __inout_opt void* parameter
-)
-{
-    NetIoManager* pThis = static_cast<NetIoManager*>(parameter);
-    KInvariant(pThis != nullptr);
-
-    pThis->HandleEpollEvents();
-}
 #endif

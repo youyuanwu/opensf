@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #include <vector>
 #define STREAMPOOL_TAG 'fpCV'
 
@@ -59,7 +60,7 @@ namespace Data
          ULONG32 maxStreams_;
          bool dropNextStream_ = false;
          bool isClosed_ = false;
-         KSpinLock lock_;
+         std::mutex lock_;
       };
    }
 }

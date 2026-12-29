@@ -6,31 +6,26 @@
 #include <unistd.h>
 #include <vector>
 #include <ktl.h>
+#include <kawipc.h>
+#include <KtlTrackedMutex.h>
 
 static void CheckLocks()
 {
-    static KGlobalSpinLockStorage global;
-    auto& lock = global.Lock();
-    KInvariant(!lock.IsOwned());
-    KInvariant(lock.TryAcquire());
-    KInvariant(lock.IsOwned());
-
-    KReaderWriterSpinLock readers;
-    readers.AcquireShared();
-    std::thread contender([&]
+    ktl::TrackedMutex lock;
+    KInvariant(!lock.owned_by_current_thread());
+    K_LOCK_BLOCK(lock)
     {
-        KInvariant(!lock.IsOwned());
-        KInvariant(!lock.TryAcquire());
-        KInvariant(!readers.TryAcquireExclusive());
-        KInvariant(readers.TryAcquireShared());
-        readers.ReleaseShared();
-    });
-    contender.join();
-    readers.ReleaseShared();
-    lock.Release();
-    KInvariant(!lock.IsOwned());
-    KInvariant(readers.TryAcquireExclusive());
-    readers.ReleaseExclusive();
+        KInvariant(lock.owned_by_current_thread());
+        KInvariant(!lock.try_lock());
+        std::jthread contender([&] {
+            KInvariant(!lock.owned_by_current_thread());
+            KInvariant(!lock.try_lock());
+        });
+        break;
+    }
+    KInvariant(!lock.owned_by_current_thread());
+    std::unique_lock acquired(lock, std::try_to_lock);
+    KInvariant(acquired.owns_lock() && lock.owned_by_current_thread());
 }
 
 static void CheckEvents()
@@ -69,23 +64,17 @@ static void CheckEvents()
     KInvariant(async.IsSignaled());
 }
 
-static void CheckThreadLifetime()
+static void CheckIpcWorkerShutdown()
 {
-    KThread::SPtr thread;
-    auto run = [](void* context)
+    // Rebinding the same abstract socket requires the previous worker to have exited.
+    auto const address = (std::uint64_t{0x4b544c} << 32) | static_cast<unsigned>(getpid());
+    for (int i = 0; i < 2; ++i)
     {
-        KInvariant(KThread::GetCurrentThreadId() == static_cast<KThread::Id>(::gettid()));
-        ++*static_cast<int*>(context);
-    };
-    int completed = 0;
-    auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    KInvariant(NT_SUCCESS(KThread::Create(run, &completed, thread, allocator)));
-    thread->Wait();
-    thread->Wait();
-    KInvariant(completed == 1);
-    KInvariant(NT_SUCCESS(KThread::Create(run, &completed, thread, allocator)));
-    thread.Reset();
-    KInvariant(completed == 2);
+        KAWIpcServer::SPtr server;
+        KInvariant(NT_SUCCESS(KAWIpcServer::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, server)));
+        KInvariant(NT_SUCCESS(ktl::SyncAwait(server->OpenAsync(address))));
+        KInvariant(NT_SUCCESS(ktl::SyncAwait(server->CloseAsync())));
+    }
 }
 
 static void CheckWorkerAffinity()
@@ -180,7 +169,9 @@ static void CheckQueueDrain()
     batch.pool = pool.RawPtr();
     pool->QueueWorkItem(batch);
     KInvariant(batch.submitted.WaitUntilSet(5000));
+    std::jthread concurrentWait([&] { pool->Wait(); });
     pool->Wait();
+    concurrentWait.join();
     pool->Wait();
     KInvariant(batch.completed == 2);
 }
@@ -251,10 +242,10 @@ int main()
     if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
     CheckEvents();
-    CheckThreadLifetime();
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
     CheckQueueDrain();
+    CheckIpcWorkerShutdown();
     CheckDeferredClose();
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckLockHandoff(system);

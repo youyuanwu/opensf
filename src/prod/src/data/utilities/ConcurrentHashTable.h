@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
+#include <shared_mutex>
 
 #include <algorithm>
 #include <atomic>
@@ -71,9 +73,8 @@ namespace Data
                     auto buckets = numBuckets_.load();
                     ULONG locus = hashFunction_(key) % buckets;
 
-                    KReaderWriterSpinLock & lock = locks_[locus % numLocks_];
-                    lock.AcquireShared();
-                    KFinally([&] { lock.ReleaseShared();  });
+                    std::shared_mutex & lock = locks_[locus % numLocks_];
+                    std::shared_lock guard(lock);
 
                     if (buckets != numBuckets_)
                     {
@@ -128,7 +129,7 @@ namespace Data
                 // Acquire all locks
                 for (ULONG32 i = 0; i < numLocks_; i++)
                 {
-                    locks_[i].AcquireExclusive();
+                    locks_[i].lock();
                 }
 
                 auto oldNumBuckets = numBuckets_.load();
@@ -141,7 +142,7 @@ namespace Data
                 // Release all locks
                 for (ULONG32 i = 0; i < numLocks_; i++)
                 {
-                    locks_[i].ReleaseExclusive();
+                    locks_[i].unlock();
                 }
 
                 FreeNodes(emptyTable, oldNumBuckets);
@@ -186,11 +187,10 @@ namespace Data
                 {
                     auto buckets = numBuckets_.load();
                     ULONG locus = hashFunction_(key) % buckets;
-                    KReaderWriterSpinLock & lock = locks_[locus % numLocks_];
+                    std::shared_mutex & lock = locks_[locus % numLocks_];
 
                     {
-                        lock.AcquireExclusive();
-                        KFinally([&] { lock.ReleaseExclusive(); });
+                        std::lock_guard guard(lock);
 
                         if (buckets != numBuckets_)
                         {
@@ -252,11 +252,10 @@ namespace Data
                     ULONG hashValue = hashFunction_(key);
                     ULONG locus = hashValue % buckets;
 
-                    KReaderWriterSpinLock & lock = locks_[locus % numLocks_];
+                    std::shared_mutex & lock = locks_[locus % numLocks_];
 
                     {
-                        lock.AcquireExclusive();
-                        KFinally([&] { lock.ReleaseExclusive(); });
+                        std::lock_guard guard(lock);
 
                         if (buckets != numBuckets_)
                         {
@@ -340,8 +339,7 @@ namespace Data
             {
 
                 // First thread to get first lock gets to do the resizing
-                locks_[0].AcquireExclusive();
-                KFinally([&] { locks_[0].ReleaseExclusive(); });
+                std::lock_guard guard(locks_[0]);
 
                 if (bucketCount != numBuckets_)
                 {
@@ -352,13 +350,13 @@ namespace Data
                 // Get rest of locks
                 for (ULONG32 i = 1; i < numLocks_; i++)
                 {
-                    locks_[i].AcquireExclusive();
+                    locks_[i].lock();
                 }
 
                 KFinally([&] {
                     for (ULONG32 i = 1; i < numLocks_; i++)
                     {
-                        locks_[i].ReleaseExclusive();
+                        locks_[i].unlock();
                     }
                 });
 
@@ -441,7 +439,7 @@ namespace Data
                     return;
                 }
 
-                locks_.reset(new (std::nothrow) KReaderWriterSpinLock[numLocks_]);
+                locks_.reset(new (std::nothrow) std::shared_mutex[numLocks_]);
                 if (locks_ == nullptr)
                 {
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
@@ -473,7 +471,7 @@ namespace Data
 
             HashFunctionType hashFunction_;
 
-            std::unique_ptr<KReaderWriterSpinLock[]> locks_;
+            std::unique_ptr<std::shared_mutex[]> locks_;
             ULONG numLocks_;
 
             EqualityComparisonFunctionType equalityFunction_;

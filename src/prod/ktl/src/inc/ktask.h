@@ -18,6 +18,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 #include <vector>
 
@@ -420,7 +421,7 @@ private:
     {
         typedef KSharedPtr<Table> SPtr;
 
-        KSpinLock         _RowLock;
+        std::mutex         _RowLock;
         KUri::SPtr        _TableId;
         ULONG             _TableFlags;
         std::vector<Row::SPtr> _Rows;
@@ -467,7 +468,7 @@ private:
         Truncate();
     };
 
-    KSpinLock           _TableLock;
+    std::mutex           _TableLock;
     std::vector<Table::SPtr> _Tables;
 };
 
@@ -527,6 +528,6 @@ private:
         );
 
     std::vector<TaskReg>   _TaskRegs;
-    KSpinLock              _DbLock;
+    std::mutex              _DbLock;
     KIDb::SPtr             _Database;
 };

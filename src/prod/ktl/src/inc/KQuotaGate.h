@@ -13,6 +13,7 @@
 --*/
 
 #pragma once
+#include <KtlTrackedMutex.h>
 
 //** KQuotaGate class
 //
@@ -219,7 +220,7 @@ protected:
     UnsafeAcquireActivity();
 
 protected:
-    KSpinLock                       _ThisLock;          // Protects:
+    ktl::TrackedMutex                       _ThisLock;          // Protects:
         ULONG                           _ThisVersion;   // Incremented on each Completion
         BOOLEAN                         _IsActive;
         KNodeList<AcquireContext>       _Waiters;

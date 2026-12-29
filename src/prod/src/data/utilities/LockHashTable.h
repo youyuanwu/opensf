@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 #include <atomic>
 #include <unordered_map>
@@ -46,7 +47,7 @@ namespace Data
       private:
          friend class LockManager;
          std::unordered_map<ULONG64, LockHashValue::SPtr> entries_;
-         KReaderWriterSpinLock lockHashTableLock_;
+         std::shared_mutex lockHashTableLock_;
 
          std::atomic<LONG64> emptyLocksCount_{0};
       };

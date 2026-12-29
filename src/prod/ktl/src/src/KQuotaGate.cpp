@@ -58,7 +58,7 @@ KQuotaGate::UnsafeAcquireActivity()
 // such right will be granted as the instance is in a deactivating state.
 //
 {
-    KAssert(_ThisLock.IsOwned());
+    KAssert(_ThisLock.owned_by_current_thread());
     KAssert(_IsActive && (_ActivityCount > 0));
     _ActivityCount++;
 }
@@ -71,7 +71,7 @@ KQuotaGate::UnsafeReleaseActivity(ULONG ByCountOf)
 // Completes operation cycle when _ActivityCount goes to zero.
 //
 {
-    KAssert(_ThisLock.IsOwned());
+    KAssert(_ThisLock.owned_by_current_thread());
     KAssert(_ActivityCount >= ByCountOf);
     _ActivityCount -= ByCountOf;
 
@@ -130,9 +130,9 @@ KQuotaGate::OnCancel()
     // Wake up any suspended waiters with a status of K_STATUS_SHUTDOWN_PENDING
     ULONG                           totalActivityToRelease = 1;      // Allow eventual Complete(); reverse #2 in Activate()
 
-    _ThisLock.Acquire();
+    _ThisLock.lock();
         KNodeList<AcquireContext>   waiters(std::move(_Waiters));
-    _ThisLock.Release();
+    _ThisLock.unlock();
 
     AcquireContext* currentWaiter = waiters.PeekHead();
 
@@ -221,9 +221,9 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
         BOOLEAN didComplete = Waiter.Complete(STATUS_CANCELLED);
         KFatal(didComplete);
 
-        _ThisLock.Acquire();
+        _ThisLock.lock();
             UnsafeReleaseActivity();
-        _ThisLock.Release();
+        _ThisLock.unlock();
 
         if (topWaiter == &Waiter)
         {

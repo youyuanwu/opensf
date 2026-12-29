@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -28,7 +29,7 @@ namespace Data
          void Close();
 
       private:
-         KSpinLock lock_;
+         std::mutex lock_;
       };
    }
 }

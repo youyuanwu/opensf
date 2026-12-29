@@ -64,7 +64,7 @@ NTSTATUS KXMCloseDev(HANDLE DevFD)
 
 namespace
 {
-    KSpinLock deviceLock;
+    std::mutex deviceLock;
     HANDLE sharedDevice = INVALID_HANDLE_VALUE;
     size_t deviceUsers = 0;
 

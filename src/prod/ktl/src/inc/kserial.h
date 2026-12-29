@@ -18,6 +18,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 #include <unordered_map>
 #include <vector>
@@ -1662,6 +1663,6 @@ private:
     };
     const ULONG _AllocationTag;
     std::unordered_map<GUID, KMessageTypeInfo::SPtr, Hash> _TypeTable;
-    KSpinLock _TableLock;
+    std::mutex _TableLock;
 };
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <atomic>
 #include <vector>
@@ -288,9 +289,9 @@ namespace Data
             LogicalLogReadContext readContext_;  // does this need to be a pointer type for atomic assignment/read?  it doesn't seem threadsafe...
 
             std::vector<LogicalLogReadTask::SPtr> readTasks_;
-            KSpinLock readTasksLock_;
+            std::mutex readTasksLock_;
             std::vector<KWeakRef<LogicalLogStream>::SPtr> streams_;
-            KSpinLock streamsLock_;
+            std::mutex streamsLock_;
 
             std::atomic<bool> internalFlushInProgress_{false};
 

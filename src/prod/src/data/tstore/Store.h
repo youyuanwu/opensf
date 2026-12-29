@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <array>
 #include <atomic>
@@ -5343,9 +5344,9 @@ namespace Data
             ThreadSafeSPtrCache<IDictionaryChangeHandler<TKey, TValue>> dictionaryChangeHandlerSPtr_ = { nullptr };
             DictionaryChangeEventMask::Enum dictionaryChangeHandlerMask_;
             ULONG32 fileId_;
-            KSpinLock fileIdLock_;
+            std::mutex fileIdLock_;
             ULONG64 logicalTimeStamp_;
-            KSpinLock timeStampLock_;
+            std::mutex timeStampLock_;
             KString::CSPtr workFolder_;
             KString::CSPtr tmpMetadataFilePath_;
             KString::CSPtr currentMetadataFilePath_;

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -266,7 +267,7 @@ namespace Data
             Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const healthClient_;
 
         private: // Members for drainable backup logic.
-            KSpinLock backupDrainLock_;
+            std::mutex backupDrainLock_;
             bool isBackupDrainablePhaseAllowed_ = false;
             bool isBackupPhaseInflight_ = false;
             bool isLogUnavailableDueToRestore_ = false;

@@ -31,6 +31,8 @@ Revision History:
 #include <climits>
 #include <memory>
 #include <optional>
+#include <semaphore>
+#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -368,9 +370,6 @@ public:
     IsCurrentThreadOwned() override;
 
     BOOLEAN
-    SetThreadPriority(__in KThread::Priority Priority) override;
-
-    BOOLEAN
     SetWorkItemExecutionTimeBound(__in ULONG BoundInMilliSeconds) override;
 
     LONGLONG
@@ -381,9 +380,7 @@ public:
 
 private:
     FAILABLE
-    KThreadPoolStandard(
-        __in ULONG MaximumNumberOfThreads,
-        __in ULONG AllocationTag);
+    explicit KThreadPoolStandard(ULONG MaximumNumberOfThreads);
 
     VOID
     Zero();
@@ -392,15 +389,9 @@ private:
     Cleanup();
 
     NTSTATUS
-    Initialize(
-        __in ULONG MaximumNumberOfThreads,
-        __in ULONG AllocationTag);
+    Initialize(ULONG MaximumNumberOfThreads);
 
     static constexpr ULONG WorkerLimit = 32;
-
-    static
-    VOID
-    Worker(__inout VOID* Parameter);
 
     struct KPerWorkerThreadState
     {
@@ -415,18 +406,20 @@ private:
     struct WorkerThreadStartupInfo
     {
         KThreadPoolStandard*    ThreadPool;
-        KEvent*                 ReadyEvent;
+        std::binary_semaphore&  ReadyEvent;
         WorkerAffinity&         Affinity;
         ULONG                   Processor;
         bool                    Ready = false;
     };
 
+    static void Worker(WorkerThreadStartupInfo& startup);
+
     friend KThreadPool;
 
     ULONG               _NumberOfThreads;
-    std::array<KThread::SPtr, WorkerLimit> _Threads;
-    BOOLEAN             _WaitPerformed;
-    KSpinLock           _SpinLock;
+    std::array<std::jthread, WorkerLimit> _Threads;
+    std::once_flag _joined;
+    std::mutex           _SpinLock;
     std::atomic<ULONGLONG> _WorkItemExecutionTimeBoundInMilliseconds;
     std::atomic<LONGLONG>  _WorkItemExecutionTooLongCount;
 
@@ -474,7 +467,7 @@ Return Value:
     KThreadPoolStandard* threadPool;
     NTSTATUS status;
 
-    threadPool = _new(AllocationTag, Allocator) KThreadPoolStandard(MaximumNumberOfThreads, AllocationTag);
+    threadPool = _new(AllocationTag, Allocator) KThreadPoolStandard(MaximumNumberOfThreads);
     if (!threadPool)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -493,14 +486,11 @@ Return Value:
     return STATUS_SUCCESS;
 }
  
-KThreadPoolStandard::KThreadPoolStandard(
-    __in ULONG MaximumNumberOfThreads,
-    __in ULONG AllocationTag
-    )
+KThreadPoolStandard::KThreadPoolStandard(ULONG MaximumNumberOfThreads)
         :   _HandleRegistrationList(FIELD_OFFSET(HandleRegistrationContext, ListEntry))
 {
     Zero();
-    SetConstructorStatus(Initialize(MaximumNumberOfThreads, AllocationTag));
+    SetConstructorStatus(Initialize(MaximumNumberOfThreads));
 }
  
 KThreadPoolStandard::~KThreadPoolStandard()
@@ -512,7 +502,6 @@ VOID
 KThreadPoolStandard::Zero()
 {
     _NumberOfThreads = 0;
-    _WaitPerformed = FALSE;
     _WorkItemExecutionTimeBoundInMilliseconds = 0;
     _WorkItemExecutionTooLongCount = 0;
 }
@@ -547,9 +536,7 @@ Return Value:
 }
 
 NTSTATUS
-KThreadPoolStandard::Initialize(
-    __in ULONG MaximumNumberOfThreads,
-    __in ULONG AllocationTag)
+KThreadPoolStandard::Initialize(ULONG MaximumNumberOfThreads)
 
 /*++
 
@@ -587,21 +574,20 @@ Return Value:
     if (!_NumberOfThreads) { return STATUS_UNSUCCESSFUL; }
     if (!_Completions.Open(_NumberOfThreads)) { return STATUS_INSUFFICIENT_RESOURCES; }
 
-    KAutoResetEvent threadReadySignal;
+    std::binary_semaphore threadReadySignal{0};
     for (ULONG i = 0; i < _NumberOfThreads; ++i)
     {
-        WorkerThreadStartupInfo startupInfo{this, &threadReadySignal, affinity, processors[i]};
-        KThread::SPtr thread;
-        status = KThread::Create(KThreadPoolStandard::Worker, &startupInfo, thread, GetThisAllocator(), AllocationTag);
-        if (!NT_SUCCESS(status))
+        WorkerThreadStartupInfo startupInfo{this, threadReadySignal, affinity, processors[i]};
+        try
         {
-            return status;
+            std::jthread thread(Worker, std::ref(startupInfo));
+            // The worker must finish using the shared mask before it can be reused.
+            threadReadySignal.acquire();
+            if (!startupInfo.Ready) { return STATUS_UNSUCCESSFUL; }
+            _Threads[i] = std::move(thread);
         }
-
-        // The worker must finish using the shared mask before it can be reused.
-        KInvariant(threadReadySignal.WaitUntilSet());
-        if (!startupInfo.Ready) { return STATUS_UNSUCCESSFUL; }
-        _Threads[i] = std::move(thread);
+        catch (std::system_error const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     }
 
     return STATUS_SUCCESS;
@@ -642,23 +628,19 @@ Return Value:
 --*/
 
 {
-    if (_WaitPerformed)
-    {
-        return;
-    }
-    _WaitPerformed = TRUE;
-
-    // Startup can fail before all requested workers have been created.
-    for (auto& thread : _Threads)
-    {
-        if (!thread) { break; }
-        KInvariant(_Completions.StopWorker());
-    }
-    for (auto& thread : _Threads)
-    {
-        if (!thread) { break; }
-        thread->Wait();
-    }
+    std::call_once(_joined, [this] {
+        // Only registered workers consume stop messages, including on partial startup.
+        for (auto& thread : _Threads)
+        {
+            if (!thread.joinable()) { break; }
+            KInvariant(_Completions.StopWorker());
+        }
+        for (auto& thread : _Threads)
+        {
+            if (!thread.joinable()) { break; }
+            thread.join();
+        }
+    });
 }
  
 NTSTATUS
@@ -706,9 +688,10 @@ Return Value:
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    _SpinLock.Acquire();
+    {
+        std::lock_guard guard(_SpinLock);
         _HandleRegistrationList.AppendTail(registrationContext);
-    _SpinLock.Release();
+    }
 
     *RegistrationContext = registrationContext;
     return STATUS_SUCCESS;
@@ -721,9 +704,10 @@ KThreadPoolStandard::UnregisterIoCompletionCallback(
 {
     HandleRegistrationContext* registrationContext = (HandleRegistrationContext*) RegistrationContext;
 
-    _SpinLock.Acquire();
+    {
+        std::lock_guard guard(_SpinLock);
         _HandleRegistrationList.Remove(registrationContext);
-    _SpinLock.Release();
+    }
 
     _delete(registrationContext);
 }
@@ -751,32 +735,13 @@ KThreadPoolStandard::ExecuteWorkItem(__in WorkItem& Work)
     }
 }
 
-VOID
-KThreadPoolStandard::Worker(__inout VOID* Parameter)
-
-/*++
-
-Routine Description:
-
-    This routine is the thread worker routine for this thread pool.
-
-Arguments:
-
-    Parameter   - Supplies the per-worker thread state.
-
-Return Value:
-
-    None.
-
---*/
-
+void KThreadPoolStandard::Worker(WorkerThreadStartupInfo& startup)
 {
-    auto& startup = *static_cast<WorkerThreadStartupInfo*>(Parameter);
     auto threadPool = startup.ThreadPool;
     auto& queue = threadPool->_Completions;
     bool ready = startup.Affinity.Pin(startup.Processor) && queue.RegisterWorker();
     startup.Ready = ready;
-    startup.ReadyEvent->SetEvent();
+    startup.ReadyEvent.release();
     if (!ready) { return; }
     KFinally([&] { queue.UnregisterWorker(); });
 
@@ -815,18 +780,6 @@ KThreadPoolStandard::IsCurrentThreadOwned()
 }
 
 BOOLEAN
-KThreadPoolStandard::SetThreadPriority(__in KThread::Priority Priority)
-{
-    for (auto& thread : _Threads)
-    {
-        if (!thread) { break; }
-        if (!thread->SetThreadPriority(Priority)) { return FALSE; }
-    }
-
-    return TRUE;
-}
-
-BOOLEAN
 KThreadPoolStandard::SetWorkItemExecutionTimeBound(__in ULONG BoundInMilliSeconds)
 {
     // The bound can only be set once at the beginning, synchronization is not a concern
@@ -855,13 +808,6 @@ class KSystemThreadPoolStandard : public KThreadPool
 
         VOID
         Wait() override;
-
-        BOOLEAN
-        SetThreadPriority(__in KThread::Priority Priority) override
-        {
-            UNREFERENCED_PARAMETER(Priority);
-            return FALSE;
-        }
 
         BOOLEAN
         SetWorkItemExecutionTimeBound(__in ULONG BoundInMilliSeconds) override
@@ -939,7 +885,7 @@ class KSystemThreadPoolStandard : public KThreadPool
 
         friend class KThreadPool;
 
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
         WorkQueue _Queue;
         ULONG _RefCount;
         BOOLEAN _Draining;
@@ -1162,8 +1108,8 @@ Return Value:
 
     PreAllocatedWorkItem* preAllocatedWorkItem;
 
-    _SpinLock.Acquire();
     {
+        std::lock_guard guard(_SpinLock);
         _RefCount++;
 
         if (_PreAllocatedWorkItems.Count() == 0)
@@ -1171,14 +1117,12 @@ Return Value:
             // There are no available work items.  This means that 'MaxActive' threads are being used.  So, just queue
             // the request to be handled by one of the already active threads.
             _Queue.Insert(WorkItem);
-            _SpinLock.Release();
             return;
         }
 
         // There is an available work item.  Use it and send the work item on its way.
         preAllocatedWorkItem = _PreAllocatedWorkItems.RemoveTail();
     }
-    _SpinLock.Release();
 
     preAllocatedWorkItem->WorkItem = &WorkItem;
 
@@ -1208,8 +1152,8 @@ Return Value:
 
 {
     // Set the _Drain value to TRUE and then wait for all requests to complete.
-    _SpinLock.Acquire();
     {
+        std::lock_guard guard(_SpinLock);
         if (!_Draining)
         {
             _Draining = TRUE;
@@ -1219,8 +1163,6 @@ Return Value:
             }
         }
     }
-    _SpinLock.Release();
-
     _Drained.WaitUntilSet();
 }
  
@@ -1242,8 +1184,8 @@ void KSystemThreadPoolStandard::Worker(void* Context)
     WorkItem::Dispatch(*workItem);
 
     // Return the dispatch slot, retaining the pool reference until both queues drain.
-    K_LOCK_BLOCK(threadPool->_SpinLock)
     {
+        std::lock_guard guard(threadPool->_SpinLock);
         threadPool->_PreAllocatedWorkItems.AppendTail(preAllocatedWorkItem);
     }
 
@@ -1254,22 +1196,13 @@ void KSystemThreadPoolStandard::Worker(void* Context)
     threadState._IsDetached = true;
 
     ULONG toReleaseCount = 1;
-    for (;;)
+    std::unique_lock guard(threadPool->_SpinLock);
+    while ((workItem = threadPool->_Queue.Remove()) != nullptr)
     {
-        threadPool->_SpinLock.Acquire();
-        {
-            // Check to see if there is a work item on the common queue waiting to run.
-            workItem = threadPool->_Queue.Remove();
-            if (workItem == nullptr)
-            {
-                break;
-            }
-        }
-        threadPool->_SpinLock.Release();
-
-        // If such a work item exists, just execute it.
+        guard.unlock();
         WorkItem::Dispatch(*workItem);
         toReleaseCount++;
+        guard.lock();
     }
 
     // All work items that this thread can process have been executed - none todo on either shared or
@@ -1280,7 +1213,7 @@ void KSystemThreadPoolStandard::Worker(void* Context)
     // There is nothing pending, at this point just decrement the ref count and check for draining.
     signalDrained = (threadPool->_Draining && (threadPool->_RefCount == 0));
 
-    threadPool->_SpinLock.Release();
+    guard.unlock();
 
     // Signal the pool is drained after we release the lock.
     // Once we set the event, this thread pool object can be destructed at any moment.

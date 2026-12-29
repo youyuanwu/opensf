@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 class FileObjectTable;
 
@@ -335,7 +336,7 @@ class ActiveList : public ActiveListNoSpinlock<T, KeyType>
         }
         
     private:
-        KSpinLock _Lock;
+        std::mutex _Lock;
 };
 
 //
@@ -1613,7 +1614,7 @@ class KtlLogStreamKernel : public KtlLogStream
 #endif
         
 #ifdef UPASSTHROUGH
-        KSpinLock _Lock;
+        std::mutex _Lock;
         LONGLONG _ReservationSpaceHeld;
 #endif
 
@@ -1623,7 +1624,7 @@ class KtlLogStreamKernel : public KtlLogStream
         KListEntry _OverlayStreamEntry;
         
         ActiveListNoSpinlock<ActiveContext, ULONGLONG> _ContextList;
-        KSpinLock _ThisLock;
+        std::mutex _ThisLock;
         BOOLEAN _IsClosed;
         BOOLEAN _IsOnContainerActiveList;
         
@@ -2412,7 +2413,7 @@ class KtlLogContainerKernel : public KtlLogContainer
 
         KListEntry _OverlayContainerEntry;
         
-        KSpinLock _ThisLock;
+        std::mutex _ThisLock;
         BOOLEAN _IsClosed;
         ActiveListNoSpinlock<ActiveContext, ULONGLONG> _ContextList;
 

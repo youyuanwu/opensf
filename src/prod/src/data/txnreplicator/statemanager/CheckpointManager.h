@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 #include <optional>
 #include <vector>
@@ -131,7 +132,7 @@ namespace Data
             const ApiDispatcher::SPtr apiDispatcherSPtr_;
 
             // Lock used to protect copyOrCheckpointMetadataSnapshot_.
-            KReaderWriterSpinLock checkpointStateLock_;
+            std::shared_mutex checkpointStateLock_;
 
             // Separate snapshots let us reserve the exact number of entries before serialization.
             std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> prepareCheckpointActiveMetadataSnapshot_;

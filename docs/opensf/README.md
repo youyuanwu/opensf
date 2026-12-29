@@ -1496,13 +1496,18 @@ thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
 The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
 be read or a worker cannot be pinned.
 
-`KThread` joins its `std::thread` on `Wait()` or destruction. Its thread ID
-comes from `opensf::os::thread_id()` so dispatch checks and traces use the
-same native ID. `KThreadingTest` builds as a consumer without `KTL_BUILD`
-to catch PAL macros that rename public thread and event methods. KTL locks use
-`std::mutex` and `std::shared_mutex`; events and bounded semaphores use
-condition variables. The native pool suite exercises nested work, ownership,
-detachment and coroutine dispatch without the CPU saturation benchmark.
+The dedicated pool owns `std::jthread` workers. Only successfully registered
+workers receive stop messages. `Wait()` posts all stops before joining and
+uses `std::call_once` so concurrent callers wait for the same shutdown.
+The IPC and DNS event loops join before releasing their descriptors.
+Block-file creation already runs on the blocking system pool and needs no
+extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
+
+Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
+asserts ownership needs the SDK-free [TrackedMutex](../../src/prod/ktl/src/inc/KtlTrackedMutex.h).
+Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
+single-iteration semantics for `break` and `continue`. `KThreadingTest`
+exercises ownership, queue draining, IPC shutdown and coroutine handoff.
 
 ```sh
 cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KCompletionQueueTest

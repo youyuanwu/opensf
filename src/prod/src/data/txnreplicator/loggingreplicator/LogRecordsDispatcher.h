@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <atomic>
 
@@ -68,10 +69,10 @@ namespace Data
 
             ktl::Task StartProcessingLoggedRecords();
 
-            mutable KSpinLock dispatchLock_;
+            mutable std::mutex dispatchLock_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr flushedRecords_;
 
-            mutable KSpinLock dispatchPauseAtBarrierLock_;
+            mutable std::mutex dispatchPauseAtBarrierLock_;
             LogRecordLib::LogRecord::SPtr lastDispatchingBarrier_;
             ktl::AwaitableCompletionSource<void>::SPtr dispatchPauseAtBarrierTcs_;
         };

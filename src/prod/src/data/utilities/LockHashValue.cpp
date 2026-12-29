@@ -53,22 +53,22 @@ NTSTATUS LockHashValue::Create(
 
 void LockHashValue::EnterWriteLock()
 {
-   lock_.Acquire();
+   lock_.lock();
 }
 
 void LockHashValue::ExitWriteLock()
 {
-   lock_.Release();
+   lock_.unlock();
 }
 
 void LockHashValue::EnterReadLock()
 {
-   lock_.Acquire();
+   lock_.lock();
 }
 
 void LockHashValue::ExitReadLock()
 {
-   lock_.Release();
+   lock_.unlock();
 }
 
 void LockHashValue::Close()

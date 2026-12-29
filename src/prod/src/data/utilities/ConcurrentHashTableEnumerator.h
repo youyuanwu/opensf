@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 namespace Data
 {
@@ -52,9 +53,9 @@ namespace Data
 
                 while (currentBucketNumber_ < hashTableSPtr_->numBuckets_ - 1)
                 {
-                    // Order is important - this prevents a potential resize changing the table underneath
-                    AcquireNextLock();
-                    ReleaseCurrentLock();
+                    // Acquire the next stripe before dropping the current one so resize cannot interleave.
+                    auto& next = hashTableSPtr_->locks_[(currentBucketNumber_ + 1) % hashTableSPtr_->numLocks_];
+                    if (stripe_.mutex() != &next) { stripe_ = std::shared_lock(next); }
 
                     currentBucketNumber_++;
                     currentNode_ = hashTableSPtr_->table_[currentBucketNumber_];
@@ -69,24 +70,6 @@ namespace Data
             }
 
         private:
-            void AcquireNextLock()
-            {
-                if (currentBucketNumber_ >= -1 && currentBucketNumber_ < hashTableSPtr_->numBuckets_ - 1)
-                {
-                    KReaderWriterSpinLock & currentLock = hashTableSPtr_->locks_[(currentBucketNumber_ + 1) % hashTableSPtr_->numLocks_];
-                    currentLock.AcquireShared();
-                }
-            }
-
-            void ReleaseCurrentLock()
-            {
-                if (currentBucketNumber_ > -1 && currentBucketNumber_ < hashTableSPtr_->numBuckets_)
-                {
-                    KReaderWriterSpinLock & currentLock = hashTableSPtr_->locks_[currentBucketNumber_ % hashTableSPtr_->numLocks_];
-                    currentLock.ReleaseShared();
-                }
-            }
-
             Enumerator(
                 __in ConcurrentHashTable<TKey, TValue> & hashTable)
                 : hashTableSPtr_(&hashTable)
@@ -96,16 +79,14 @@ namespace Data
             }
 
             KSharedPtr<ConcurrentHashTable<TKey, TValue>> hashTableSPtr_ = nullptr;
+            std::shared_lock<std::shared_mutex> stripe_;
 
             LONG64 currentBucketNumber_;
             HashElement* currentNode_;
         };
 
         template<typename TKey, typename TValue>
-        ConcurrentHashTable<TKey, TValue>::Enumerator::~Enumerator()
-        {
-            ReleaseCurrentLock();
-        }
+        ConcurrentHashTable<TKey, TValue>::Enumerator::~Enumerator() = default;
 
     }
 }

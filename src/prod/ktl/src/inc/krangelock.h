@@ -22,6 +22,8 @@ Revision History:
 
 --*/
 
+#include <mutex>
+
 class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
     K_FORCE_SHARED(KRangeLock);
@@ -145,7 +147,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
             __in ULONG AllocationTag
             );
 
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
         LocksTable::CompareFunction _Compare;
         LocksTable _LocksTable;
         AcquireContext::SPtr _SearchKey;

@@ -103,8 +103,7 @@ KLocalTaskManager::GetTaskDb(
     __out KIDb::SPtr& Database
     )
 {
-    _DbLock.Acquire();
-    KFinally([&](){ _DbLock.Release(); });
+    std::lock_guard guard(_DbLock);
 
     if (_Database)
     {
@@ -205,8 +204,7 @@ KInMemoryDb::DeleteTable(
     __in KUri& TableId
     )
 {
-    _TableLock.Acquire();
-    KFinally([&](){ _TableLock.Release(); });
+    std::lock_guard guard(_TableLock);
 
     for (auto it = _Tables.begin(); it != _Tables.end(); ++it)
     {
@@ -229,8 +227,7 @@ KInMemoryDb::GetTable(
     __in KITable::SPtr& Table
     )
 {
-    _TableLock.Acquire();
-    KFinally([&](){ _TableLock.Release(); });
+    std::lock_guard guard(_TableLock);
 
     for (auto const& Current : _Tables)
     {
@@ -257,8 +254,7 @@ KInMemoryDb::Table::Get(
      )
 {
     NTSTATUS Res;
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
 
     for (auto const& Current : _Rows)
     {
@@ -288,8 +284,7 @@ KInMemoryDb::Table::Delete(
      __in  KStringView& Key
      )
 {
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
 
     for (auto it = _Rows.begin(); it != _Rows.end(); ++it)
     {
@@ -317,8 +312,7 @@ KInMemoryDb::Table::Update(
 {
     NTSTATUS Res;
 
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
 
     for (auto const& Current : _Rows)
     {
@@ -366,8 +360,7 @@ KInMemoryDb::Table::Insert(
     UNREFERENCED_PARAMETER(Metadata);
 
     NTSTATUS Res;
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
 
     if (!_Rows.empty() && (_TableFlags & eSingleton))
     {
@@ -419,8 +412,7 @@ KInMemoryDb::Table::Insert(
 NTSTATUS
 KInMemoryDb::Table::Truncate()
 {
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
     _Rows.clear();
     return STATUS_SUCCESS;
 }

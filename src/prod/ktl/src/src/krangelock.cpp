@@ -266,9 +266,9 @@ Return Value:
 {
     BOOLEAN r;
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
     r = _LocksTable.Count() ? TRUE : FALSE;
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     return r;
 }
@@ -377,10 +377,10 @@ Return Value:
 {
     AcquireContext::SPtr context;
 
-    _RangeLock->_SpinLock.Acquire();
+    _RangeLock->_SpinLock.lock();
 
     if (!_InWaitList) {
-        _RangeLock->_SpinLock.Release();
+        _RangeLock->_SpinLock.unlock();
         return;
     }
 
@@ -391,7 +391,7 @@ Return Value:
         _RangeLock->_LocksTable.Remove(*this);
     }
 
-    _RangeLock->_SpinLock.Release();
+    _RangeLock->_SpinLock.unlock();
 
     while (_Waiters.Count()) {
         context = _Waiters.RemoveHead();
@@ -488,7 +488,7 @@ Return Value:
     // Do an 'AddRef' here to keep the context alive until 'Release'.
     //
 
-    _RangeLock->_SpinLock.Acquire();
+    _RangeLock->_SpinLock.lock();
 
     _RangeLock->_SearchKey->_Id = _Id;
     _RangeLock->_SearchKey->_Offset = _Offset + _LengthAcquired;
@@ -526,7 +526,7 @@ Return Value:
             KFatal(b);
         }
 
-        _RangeLock->_SpinLock.Release();
+        _RangeLock->_SpinLock.unlock();
 
         Complete(STATUS_SUCCESS);
 
@@ -568,7 +568,7 @@ Return Value:
     _InWaitList = context;
     context->_Waiters.AppendTail(this);
 
-    _RangeLock->_SpinLock.Release();
+    _RangeLock->_SpinLock.unlock();
 }
 
 VOID
@@ -594,7 +594,7 @@ Return Value:
 {
     AcquireContext::SPtr context;
 
-    _RangeLock->_SpinLock.Acquire();
+    _RangeLock->_SpinLock.lock();
 
     KFatal(_LengthAcquired == _LengthDesired);
     KFatal(!_InWaitList);
@@ -605,7 +605,7 @@ Return Value:
 
     _RangeLock->_LocksTable.Remove(*this);
 
-    _RangeLock->_SpinLock.Release();
+    _RangeLock->_SpinLock.unlock();
 
     //
     // Anything in the 'waiters' list can be retried.

@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
+
+#include <thread>
 
 import opensf.asio;
 
@@ -79,11 +82,6 @@ namespace DNS
         virtual void OnCompleted() override;
 
     private:
-        static void MainLoop(
-            __inout_opt void* parameter
-        );
-
-    private:
         void HandleEpollEvents();
         IDnsTracer& Tracer() { return *_spTracer; }
 
@@ -107,7 +105,7 @@ namespace DNS
         asio::io_context _socketContext;
         int _efd;
         IDnsTracer::SPtr _spTracer;
-        KThread::SPtr _spEpollThread;
+        std::jthread _epollThread;
 
         typedef KSharedType<KQueue<IUdpAsyncOp::SPtr>> Queue;
         struct Queues
@@ -116,6 +114,6 @@ namespace DNS
             Queue::SPtr WriteQueue;
         };
         KHashTable<ULONG_PTR, Queues> _htSockets;
-        KSpinLock _lockSockets;
+        std::mutex _lockSockets;
     };
 }

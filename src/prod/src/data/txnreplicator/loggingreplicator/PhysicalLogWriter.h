@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -246,7 +247,7 @@ namespace Data
             //
             // Protects the flushing Notification tcs to enable the group commit code to wait on any pending flush before issuing a new group commit
             //
-            mutable KSpinLock flushNotificationLock_;
+            mutable std::mutex flushNotificationLock_;
             ktl::AwaitableCompletionSource<void>::SPtr completedFlushNotificationTcs_;
 
             // If this tcs is NULL, it means there is a pending flush going on.
@@ -257,7 +258,7 @@ namespace Data
             //
             // Protects the flushing logic to ensure that there is a single flush issued to the underlying logger at any point in time
             //
-            mutable KSpinLock flushLock_;
+            mutable std::mutex flushLock_;
 
             Common::atomic_long closedError_;
             Common::atomic_long loggingError_;

@@ -156,6 +156,27 @@ namespace
             });
         };
 
+        "BufferOperations/HashEnumeratorReleasesStripes"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                using Table = ConcurrentHashTable<ULONG, ULONG>;
+                for (ULONG stripes : {1u, 4u})
+                {
+                    Table::SPtr table;
+                    expect(NT_SUCCESS(Table::Create(K_DefaultHashFunction, stripes, allocator, table))) << fatal;
+                    for (ULONG i = 0; i < 100; ++i) { table->Add(i, i + 1); }
+                    {
+                        auto cursor = table->GetEnumerator();
+                        ULONG count = 0;
+                        while (cursor->MoveNext()) { ++count; }
+                        expect(count == 100u);
+                    }
+                    table->Clear();
+                    expect(table->TryAdd(1, 2));
+                }
+            });
+        };
+
         "BufferOperations/ComStatusPreservesUnmappedFailures"_test = []
         {
             using Ktl::Com::KComUtility;

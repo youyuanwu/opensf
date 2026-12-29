@@ -14,6 +14,10 @@
 --*/
 
 #pragma once
+#include <mutex>
+#include <KtlTrackedMutex.h>
+
+#include <thread>
 
 class KAsyncLock;
 
@@ -639,14 +643,14 @@ private:
     FreeWorkItemEntry();
 
 private:
-    KSpinLock                   _ThisLock;
+    std::mutex                   _ThisLock;
     ExecutionState              _ExecutionState;
     LinkListHeader              _CompletionQueue;   // BUG, richhas, xxxxx, consider only fwd link - saves 8 bytes
     ULONG                       _PendingWorkCount;  // Includes all sub-ops that are not complete;
                                                     // a pending lock acquire (if outstanding); and additionally
                                                     // includes count events via AcquireActivity()/ReleaseActivities()
     std::atomic<LONG>           _LocksHeld;
-    std::atomic<KThread::Id>    _CurrentDispatchThreadId;
+    std::atomic<std::thread::id> _CurrentDispatchThreadId{};
 
     // State to support ReleaseApartment() behavior
     class ApartmentState;
@@ -733,13 +737,13 @@ KAsyncContextBase::UnsafeEnsureThread()
 inline VOID
 KAsyncContextBase::SubOpStarted()
 {
-    _ThisLock.Acquire();
+    _ThisLock.lock();
     {
         // Sub-ops can be started in any of the following states:
         KInvariant(IsStarting() || IsOperatingState() || IsCompletingState());
         _PendingWorkCount++;
     }
-    _ThisLock.Release();
+    _ThisLock.unlock();
 }
 
 // NOTE: This is "called" (inlined) only by KAsyncLock::CancelAcquire to which is ONLY called by
@@ -952,7 +956,7 @@ private:
 
 private:
 
-    static KGlobalSpinLockStorage      gs_GlobalLock;
+    static ktl::TrackedMutex      gs_GlobalLock;
 
     static KNodeList<KAsyncContextInterceptor>*
     UnsafeGetKAsyncContextInterceptors();
@@ -1041,7 +1045,6 @@ private:
 #include <kevent.h>
 #include <algorithm>
 #include <chrono>
-#include <thread>
 #include <exception>
 #include <new>
 
@@ -1129,7 +1132,7 @@ namespace ktl
             // Debug extension support
             promise_type()
             {
-                K_LOCK_BLOCK(gs_GlobalLock.Lock())
+                K_LOCK_BLOCK(gs_GlobalLock)
                 {
                     gs_List.InsertBottom(_ListEntry);
                 }
@@ -1137,14 +1140,14 @@ namespace ktl
 
             ~promise_type()
             {
-                K_LOCK_BLOCK(gs_GlobalLock.Lock())
+                K_LOCK_BLOCK(gs_GlobalLock)
                 {
                     _ListEntry.Remove();
                 }
             }
 
             LinkListEntry                   _ListEntry;
-            static KGlobalSpinLockStorage   gs_GlobalLock;
+            static std::mutex   gs_GlobalLock;
             static LinkListHeader           gs_List;
         #else   
             promise_type() {}
@@ -1299,7 +1302,7 @@ namespace ktl
     struct PromiseCommon
     {
     #if defined(K_UseResumableDbgExt)
-        static KGlobalSpinLockStorage   gs_GlobalLock;
+        static std::mutex   gs_GlobalLock;
         static LinkListHeader           gs_List;
         LinkListEntry                   _ListEntry;
         void*                           _ReturnAddress;
@@ -1402,7 +1405,7 @@ namespace ktl
 #if defined(K_UseResumableDbgExt)
             // Untrack this awaiting promise
             h.promise()._ReturnAddress = nullptr;
-            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock.Lock())
+            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
                 h.promise()._ListEntry.Remove();
             }
@@ -1600,7 +1603,7 @@ namespace ktl
 #if defined(K_UseResumableDbgExt)
                                                             // Record our suspension address and track this awaiting promise - to be undone if not suspended
             _myHandle.promise()._ReturnAddress = __builtin_return_address(0);
-            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock.Lock())
+            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);
             }
@@ -1622,7 +1625,7 @@ namespace ktl
 #if defined(K_UseResumableDbgExt)
             // UNDO: Untrack this awaiting promise
             _myHandle.promise()._ReturnAddress = nullptr;
-            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock.Lock())
+            K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock)
             {
                 _myHandle.promise()._ListEntry.Remove();
             }
@@ -1839,7 +1842,7 @@ namespace ktl
         }
 
     private:
-        KSpinLock       _myLock;
+        std::mutex       _myLock;
         LinkListHeader  _awaiters;
         bool            _isOwned = false;
         KtlSystem&      _system;
@@ -2087,7 +2090,7 @@ namespace ktl
             public:
                 coroutine_handle<>  _coToContinue = nullptr;
                 bool                _WasScheduled = false;
-                KSpinLock           _callbackThreadHold;
+                std::mutex           _callbackThreadHold;
                 void (*_startFunc)(void*);
 
                 // Guarenteeded to be called after the current ktl thread has returned from QueueUserWorkItem
@@ -2096,11 +2099,11 @@ namespace ktl
                 {
                     // We must schedule a system TP thread to resume activity and get that indication 
                     // before it is allowed to run
-                    _callbackThreadHold.Acquire();
+                    _callbackThreadHold.lock();
 
                     bool scheduled = KThreadPool::TrySubmit(_startFunc, this);
                     _WasScheduled = scheduled;
-                    _callbackThreadHold.Release();      // let _startFunc() run
+                    _callbackThreadHold.unlock();      // let _startFunc() run
                     if (!scheduled)
                     {
                         // Could not schedule the sys TP work item - force resumption
@@ -2115,8 +2118,8 @@ namespace ktl
                 DeferredCallback&       callbackState = *((DeferredCallback*)Param);
 
                 // Sync to Execute() realizing result of QueueUserWorkItem();
-                callbackState._callbackThreadHold.Acquire();
-                callbackState._callbackThreadHold.Release();
+                callbackState._callbackThreadHold.lock();
+                callbackState._callbackThreadHold.unlock();
 
                 callbackState._coToContinue.resume();               // Continue at #1
             };

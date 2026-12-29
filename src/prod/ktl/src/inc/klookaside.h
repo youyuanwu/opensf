@@ -22,6 +22,7 @@ Notes:
 --*/
 
 #pragma once
+#include <mutex>
 
 #include <chrono>
 #include <vector>
@@ -116,7 +117,7 @@ class KLookaside : public KObject<KLookaside<T>>,
         void AdjustDepth();
 
 private:
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
         std::vector<T*> _LookasideList;
         AllocateRoutine _AllocateCallback;
         FreeRoutine _FreeCallback;
@@ -160,7 +161,7 @@ template <class T> inline
 VOID
 KLookaside<T>::Clear()
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     for (auto item : _LookasideList)
     {
@@ -168,7 +169,7 @@ KLookaside<T>::Clear()
     }
 
     _LookasideList.clear();
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
 template <class T> inline
@@ -177,9 +178,9 @@ KLookaside<T>::Count()
 {
     ULONG n;
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
         n = static_cast<ULONG>(_LookasideList.size());
-    _SpinLock.Release();
+    _SpinLock.unlock();
     return n;
 }
 
@@ -217,7 +218,7 @@ NTSTATUS KLookaside<T>::Create(
 template <class T> inline
 T* KLookaside<T>::Allocate()
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     auto const now = std::chrono::steady_clock::now();
     if (now >= _NextBalance)
@@ -233,19 +234,19 @@ T* KLookaside<T>::Allocate()
     {
         auto r = _LookasideList.back();
         _LookasideList.pop_back();
-        _SpinLock.Release();
+        _SpinLock.unlock();
         return r;
     }
 
     _TotalAllocateMisses++;
-    _SpinLock.Release();
+    _SpinLock.unlock();
     return _AllocateCallback();
 }
 
 template <class T> inline
 void KLookaside<T>::Free(__in T* ToFree)
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     auto const now = std::chrono::steady_clock::now();
     if (now >= _NextBalance)
@@ -259,11 +260,11 @@ void KLookaside<T>::Free(__in T* ToFree)
     if (_LookasideList.size() < std::min(_TargetDepth, _MaximumDepth))
     {
         _LookasideList.push_back(ToFree);
-        _SpinLock.Release();
+        _SpinLock.unlock();
         return;
     }
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
     _FreeCallback(ToFree);
 }
 

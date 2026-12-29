@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <atomic>
 #include <chrono>
@@ -95,7 +96,7 @@ class GlobalTable : public KObject<GlobalTable<T, Key>>
         VOID Clear(
         );
 
-        KSpinLock& GetLock()
+        std::mutex& GetLock()
         {
             return(_Lock);
         }
@@ -134,7 +135,7 @@ class GlobalTable : public KObject<GlobalTable<T, Key>>
 
     private:
         KNodeTable<Entry> _Table;
-        KSpinLock _Lock;
+        std::mutex _Lock;
         Entry _LookupKey;
 };
 
@@ -715,7 +716,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         LONGLONG _MaxAllocationLimit;
         LONG _PerStreamAllocation;
 
-        KSpinLock _Lock;
+        std::mutex _Lock;
         KTimer::SPtr _Timer;
         BOOLEAN _TimerRunning;
         BOOLEAN _ShuttingDown;
@@ -2494,7 +2495,7 @@ class OverlayStream : public OverlayStreamBase
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr _PeriodicFlushContext;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr _CloseFlushContext;
 
-            KSpinLock _ListLock;
+            std::mutex _ListLock;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* _CurrentlyExecuting;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* _LastExecuting;
             static const ULONG _CoalescingLinkageOffset;
@@ -2507,7 +2508,7 @@ class OverlayStream : public OverlayStreamBase
             ULONG _MaxCoreLoggerRecordSize;
 
             KAsyncEvent _AlwaysSetEvent;
-            KSpinLock _FRListLock;
+            std::mutex _FRListLock;
             static const ULONG _FlushingRecordsLinkageOffset;
             ULONG _FailedFlushingRecordCount;
             KNodeList<AsyncFlushingRecordsContext> _FlushingRecords;
@@ -2746,7 +2747,7 @@ class OverlayStream : public OverlayStreamBase
                 RvdLogStream::SPtr _SharedLogStream;
                 RvdLog::SPtr _DedicatedLogContainer;
                 RvdLogStream::SPtr _DedicatedLogStream;
-                KSpinLock _ThisLock;
+                std::mutex _ThisLock;
                 KInstrumentedOperation _ContainerOperation;
 
                 //
@@ -3396,7 +3397,7 @@ class OverlayStream : public OverlayStreamBase
         //
         KNodeListShared<KtlLogStreamKernel> _StreamUsers;
 
-        KSpinLock _StreamUsersLock;
+        std::mutex _StreamUsersLock;
 
         //
         // Pointers to underlying core logger objects
@@ -3433,9 +3434,9 @@ class OverlayStream : public OverlayStreamBase
 
         CoalesceRecords::SPtr _CoalesceRecords;
 
-        KSpinLock _SharedTruncationValuesLock;
+        std::mutex _SharedTruncationValuesLock;
 
-        KSpinLock _Lock;
+        std::mutex _Lock;
         KNodeTable<AsyncDestagingWriteContextOverlay> _OutstandingDedicatedWriteTable;
         KNodeTable<AsyncDestagingWriteContextOverlay> _OutstandingSharedWriteTable;
         AsyncDestagingWriteContextOverlay::SPtr _WriteTableLookupKey;
@@ -3449,7 +3450,7 @@ class OverlayStream : public OverlayStreamBase
         
         
         KNodeList<AsyncDestagingWriteContextOverlay> _ThrottledWritesList;
-        KSpinLock _ThrottleWriteLock;
+        std::mutex _ThrottleWriteLock;
         ULONG _ThrottledAllocatorBytes;
 
         KAsyncEvent _SharedTruncationEvent;
@@ -4499,7 +4500,7 @@ class OverlayLog : public OverlayLogBase
         GlobalStreamsTable _StreamsTable;
 
     private:
-        KSpinLock _AliasTablesLock;
+        std::mutex _AliasTablesLock;
         ContainerAliasToStreamTable _AliasToStreamTable;
         ContainerStreamToAliasTable _StreamToAliasTable;
 
@@ -4507,7 +4508,7 @@ class OverlayLog : public OverlayLogBase
         // Shared log throttling
         //
         KNodeList<OverlayStream::AsyncDestagingWriteContextOverlay> _ThrottledWritesList;
-        KSpinLock _ThrottleWriteLock;
+        std::mutex _ThrottleWriteLock;
 
         ULONG _AccelerateFlushActiveTimerInMs;
         ULONG _AccelerateFlushPassiveTimerInMs;
@@ -5665,7 +5666,7 @@ class OverlayManager : public OverlayManagerBase
         KVolumeNamespace::VolumeInformationArray _VolumeList;
 #endif
 
-        KSpinLock _GateTableSpinLock;
+        std::mutex _GateTableSpinLock;
         KNodeList<GateTableEntry> _GateList;  // TODO: move these
         ULONG _GateCount;
 

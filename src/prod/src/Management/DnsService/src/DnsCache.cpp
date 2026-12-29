@@ -11,38 +11,6 @@ import std;
 
 using namespace DNS;
 
-class StackSharedLock
-{
-public:
-    StackSharedLock(KReaderWriterSpinLock& lock) : _lock(lock)
-    {
-        _lock.AcquireShared();
-    }
-
-    ~StackSharedLock()
-    {
-        _lock.ReleaseShared();
-    }
-private:
-    KReaderWriterSpinLock& _lock;
-};
-
-class StackExLock
-{
-public:
-    StackExLock(KReaderWriterSpinLock& lock) : _lock(lock)
-    {
-        _lock.AcquireExclusive();
-    }
-
-    ~StackExLock()
-    {
-        _lock.ReleaseExclusive();
-    }
-private:
-    KReaderWriterSpinLock& _lock;
-};
-
 void DNS::CreateDnsCache(
     __out IDnsCache::SPtr& spCache,
     __in KAllocator& allocator,
@@ -84,7 +52,7 @@ void DnsCache::Remove(
     __in KString& serviceName
 )
 {
-    StackExLock lock(_lock);
+    std::lock_guard lock(_lock);
 
     KString::SPtr spDnsName;
     KString::SPtr spServiceName(&serviceName);
@@ -100,7 +68,7 @@ bool DnsCache::IsDnsNameKnown(
     __in KString& dnsName
 )
 {
-    StackSharedLock lock(_lock);
+    std::shared_lock lock(_lock);
 
     KString::SPtr spKey(&dnsName);
     return !!_htDnsToFabric.ContainsKey(spKey);
@@ -110,7 +78,7 @@ bool DnsCache::IsServiceKnown(
     __in KString& serviceName
 )
 {
-    StackSharedLock lock(_lock);
+    std::shared_lock lock(_lock);
 
     KString::SPtr spKey(&serviceName);
     return !!_htFabricToDns.ContainsKey(spKey);
@@ -122,7 +90,7 @@ DnsNameType DnsCache::Read(
 )
 {
     {
-        StackSharedLock lock(_lock);
+        std::shared_lock lock(_lock);
 
         // Check if the name is in fabric
 
@@ -138,7 +106,7 @@ DnsNameType DnsCache::Read(
     {
         // Has to be under Exclusive lock.
         // PublicCache is LRU cache. It gets updated on cache hit.
-        StackExLock lock(_lock);
+        std::lock_guard lock(_lock);
 
         if (_publicCache.Contains(dnsName))
         {
@@ -153,7 +121,7 @@ void DnsCache::MarkNameAsPublic(
     __in KString& dnsName
 )
 {
-    StackExLock lock(_lock);
+    std::lock_guard lock(_lock);
 
     // Only do it if the name is NOT in the fabric dictionary
     // Service Fabric notifications take precedence, always
@@ -175,7 +143,7 @@ void DnsCache::Put(
 {
     // Update cache
     {
-        StackExLock lock(_lock);
+        std::lock_guard lock(_lock);
 
         _publicCache.Remove(dnsName);
 
@@ -198,7 +166,7 @@ void DnsCache::Put(
 
     // Execute notifications
     {
-        StackSharedLock lock(_lockNotifications);
+        std::shared_lock lock(_lockNotifications);
 
         for (ULONG i = 0; i < _arrNotifications.Count(); i++)
         {
@@ -211,7 +179,7 @@ void DnsCache::RegisterNotification(
     __in IDnsCacheNotification& notification
 )
 {
-    StackExLock lock(_lockNotifications);
+    std::lock_guard lock(_lockNotifications);
 
     for (ULONG i = 0; i < _arrNotifications.Count(); i++)
     {
@@ -230,7 +198,7 @@ void DnsCache::UnregisterNotification(
     __in IDnsCacheNotification& notification
 )
 {
-    StackExLock lock(_lockNotifications);
+    std::lock_guard lock(_lockNotifications);
 
     for (ULONG i = 0; i < _arrNotifications.Count(); i++)
     {

@@ -90,7 +90,7 @@ KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit
     }
 
     // Keep global list of KtlSyetmBase instances for debug support
-    K_LOCK_BLOCK(gs_GlobalLock.Lock())
+    K_LOCK_BLOCK(gs_GlobalLock)
     {
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         systemsList.AppendTail(this);
@@ -134,7 +134,7 @@ KtlSystemBase::~KtlSystemBase()
     }
 
     // drop this instance from global list of KtlSystemBase instances
-    K_LOCK_BLOCK(gs_GlobalLock.Lock())
+    K_LOCK_BLOCK(gs_GlobalLock)
     {
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         if (_KtlSystemsListEntry.Flink) { systemsList.Remove(this); }
@@ -572,7 +572,7 @@ KtlSystemBase::TimeoutDuringDeactivation()
 
 //* Global KtlSystemBase implementation
 
-KGlobalSpinLockStorage    KtlSystemBase::gs_GlobalLock;
+ktl::TrackedMutex    KtlSystemBase::gs_GlobalLock;
 
 
 UCHAR KtlSystemListStorage[sizeof(KNodeList<KtlSystemBase>)];
@@ -580,7 +580,7 @@ UCHAR KtlSystemListStorage[sizeof(KNodeList<KtlSystemBase>)];
 KNodeList<KtlSystemBase>*
 KtlSystemBase::UnsafeGetKtlSystemBases()
 {
-    KAssert(gs_GlobalLock.Lock().IsOwned());
+    KAssert(gs_GlobalLock.owned_by_current_thread());
 
     static BOOLEAN volatile     isInitialized = FALSE;
 
@@ -601,7 +601,7 @@ KtlSystemBase::GetKtlSystemBases()
 {
     KNodeList<KtlSystemBase>*   result = nullptr;
 
-    K_LOCK_BLOCK(gs_GlobalLock.Lock())
+    K_LOCK_BLOCK(gs_GlobalLock)
     {
         result = UnsafeGetKtlSystemBases();
     }
@@ -611,7 +611,7 @@ KtlSystemBase::GetKtlSystemBases()
 
 KtlSystemBase* KtlSystemBase::TryFindKtlSystem(__in GUID& ForId)
 {
-    K_LOCK_BLOCK(gs_GlobalLock.Lock())
+    K_LOCK_BLOCK(gs_GlobalLock)
     {
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         KtlSystemBase*              nextSystem = systemsList.PeekHead();
@@ -632,7 +632,7 @@ KtlSystemBase* KtlSystemBase::TryFindKtlSystem(__in GUID& ForId)
 VOID
 KtlSystemBase::DebugOutputKtlSystemBases()
 {
-    K_LOCK_BLOCK(gs_GlobalLock.Lock())
+    K_LOCK_BLOCK(gs_GlobalLock)
     {
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
         KtlSystemBase*              nextSystem = systemsList.PeekHead();
@@ -680,7 +680,7 @@ KtlSystem::GlobalPagedAllocator()
 BOOLEAN
 KtlSystem::IsCurrentThreadOwned()
 {
-	K_LOCK_BLOCK(KtlSystemBase::gs_GlobalLock.Lock())
+	K_LOCK_BLOCK(KtlSystemBase::gs_GlobalLock)
 	{
 		KNodeList<KtlSystemBase>&   systemsList = *KtlSystemBase::UnsafeGetKtlSystemBases();
 		KtlSystemBase*              nextSystem = systemsList.PeekHead();

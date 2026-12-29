@@ -27,11 +27,10 @@ KtlCoreAllocator::KtlCoreAllocator(KtlSystemBase* const System)
 KtlCoreAllocator::~KtlCoreAllocator()
 {
     // Hold dtor until HeapWentEmptyNotification() is not in interlocked section
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         KAssert(_HeapEmptyEvent == nullptr);
     }
-    _ThisLock.Release();
 }
 
 PVOID
@@ -50,12 +49,11 @@ KtlCoreAllocator::GetKtlSystem()
 VOID
 KtlCoreAllocator::SignalWhenEmpty(KEvent& HeapEmptyEvent)
 {
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         KAssert(_HeapEmptyEvent == nullptr);
         _HeapEmptyEvent = &HeapEmptyEvent;
     }
-    _ThisLock.Release();
 
     HeapWentEmptyNotification();
 }
@@ -63,8 +61,8 @@ KtlCoreAllocator::SignalWhenEmpty(KEvent& HeapEmptyEvent)
 VOID
 KtlCoreAllocator::HeapWentEmptyNotification()
 {
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         if (_HeapEmptyEvent && GetAllocsRemaining() == 0)
         {
             // Heap is empty and notification and locking is being requested - signal empty
@@ -74,18 +72,16 @@ KtlCoreAllocator::HeapWentEmptyNotification()
             _HeapEmptyEvent = nullptr;
         }
     }
-    _ThisLock.Release();
 }
 
 VOID
 KtlCoreAllocator::ClearHeapEmptyEvent()
 {
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         _HeapEmptyEvent = nullptr;
         // NOTE: Leaves _IsLocked set
     }
-    _ThisLock.Release();
 }
 
 BOOLEAN

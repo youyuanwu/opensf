@@ -20,6 +20,7 @@ Abstract:
 #include <chrono>
 #include <semaphore>
 #include <thread>
+#include <unistd.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -161,7 +162,7 @@ class NestedWorkItem : public KThreadPool::WorkItem, public KShared<NestedWorkIt
     KEvent&             _CompEvent;
     ULONG               _DepthToDo;
     ULONG               _DepthDone;
-    static KThread::Id      g_ThreadId;
+    static std::thread::id      g_ThreadId;
     static UCHAR*           g_TestAddr;
 
 public:
@@ -186,14 +187,14 @@ public:
         // Level 1 is note one of our thread pool threads - it's the test main thread.
         if (_DepthDone == 2)
         {
-            g_ThreadId = KThread::GetCurrentThreadId();
+            g_ThreadId = std::this_thread::get_id();
             g_TestAddr = &testAddr;
         }
 
         if (_DepthDone > 2)
         {
             // Prove we are still executing on the same thread and at the same stack depth
-            KInvariant(KThread::GetCurrentThreadId() == g_ThreadId);
+            KInvariant(std::this_thread::get_id() == g_ThreadId);
             KInvariant(&testAddr == g_TestAddr);
         }
 
@@ -219,7 +220,7 @@ public:
     }
 };
 
-KThread::Id     NestedWorkItem::g_ThreadId;
+std::thread::id     NestedWorkItem::g_ThreadId;
 LONG volatile   NestedWorkItem::g_NumberDone;
 UCHAR*          NestedWorkItem::g_TestAddr;
 
@@ -427,14 +428,14 @@ void TestCoreLoading()
         {
             if (tls_TestCoreLoadingCount == 0)
             {
-                KTestPrintf("TestCoreLoading: Thread Start: %llu\n", KThread::GetCurrentThreadId());
+                KTestPrintf("TestCoreLoading: Thread Start: %d\n", gettid());
             }
             tls_TestCoreLoadingCount++;
             ++std::atomic_ref(TotalTestCoreLoadingThreadCount);
 
             if (TestCoreLoadingDone)
             {
-                KTestPrintf("TestCoreLoading: Thread Stop: %llu; Count: %i\n", KThread::GetCurrentThreadId(), tls_TestCoreLoadingCount);
+                KTestPrintf("TestCoreLoading: Thread Stop: %d; Count: %i\n", gettid(), tls_TestCoreLoadingCount);
             }
             else
             {

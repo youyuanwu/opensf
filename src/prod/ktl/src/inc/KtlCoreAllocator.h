@@ -12,6 +12,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 #if DBG
 #ifndef TRACK_ALLOCATIONS
@@ -48,7 +49,7 @@ protected:
     HeapWentEmptyNotification();
 
 protected:
-    KSpinLock           _ThisLock;
+    std::mutex           _ThisLock;
     std::atomic<bool>   _IsLocked{false};
 		#if defined(TRACK_ALLOCATIONS)
 			std::atomic<ULONGLONG> _TotalAllocations{0};

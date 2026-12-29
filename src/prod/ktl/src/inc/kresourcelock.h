@@ -23,6 +23,7 @@ Notes:
 --*/
 
 #pragma once
+#include <mutex>
 
 class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLock> {
 
@@ -112,7 +113,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
 
     private:
 
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
         std::atomic<LONG> _SharedRefCount;
         std::atomic<bool> _ExclusiveAcquireInProgress;
         AcquireContext* _ExclusiveWaiter;

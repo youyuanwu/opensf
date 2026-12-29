@@ -15,6 +15,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 //** KAsyncServiceBase class
 //
@@ -351,7 +352,7 @@ private:
     static_assert(sizeof(DeferredCloseState) == sizeof(LONG));
 
     std::atomic<DeferredCloseState> _DeferredCloseState{};
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
         BOOLEAN                     _IsOpen;
         BOOLEAN                     _OpenCompleted;
 
@@ -564,7 +565,7 @@ namespace ktl
             KAsyncServiceBase*      _service;
             KAsyncContextBase*      _parentAsync;
             KAsyncGlobalContext*    _globalContext;
-            KSpinLock               _awaiterHandleLock;
+            std::mutex               _awaiterHandleLock;
             coroutine_handle<>      _awaiterHandle = nullptr;
             NTSTATUS                _status;
         };
@@ -675,7 +676,7 @@ namespace ktl
             KAsyncServiceBase*      _service;
             KAsyncContextBase*      _parentAsync;
             KAsyncGlobalContext*    _globalContext;
-            KSpinLock               _awaiterHandleLock;
+            std::mutex               _awaiterHandleLock;
             coroutine_handle<>      _awaiterHandle = nullptr;
             NTSTATUS                _status;
         };

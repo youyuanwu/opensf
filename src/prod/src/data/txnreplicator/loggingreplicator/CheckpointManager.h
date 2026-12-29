@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -364,8 +365,8 @@ namespace Data
             // Ensures that the last End Checkpoint and Complete Checkpoint records in the full backup log correspond to State Provider checkpoints that were backed up.
             Utilities::ReaderWriterAsyncLock::SPtr backupAndCopyConsistencyLock_;
 
-            KSpinLock headTruncationLock_;
-            mutable KSpinLock thisLock_;
+            std::mutex headTruncationLock_;
+            mutable std::mutex thisLock_;
 
             KWeakRef<TxnReplicator::IStateProviderManager>::SPtr stateManager_;
             ReplicatedLogManager::IsGoodLogHeadCandidateCalculator goodLogHeadCalculator_;

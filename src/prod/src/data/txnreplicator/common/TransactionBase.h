@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace TxnReplicator
 {
@@ -145,14 +146,14 @@ namespace TxnReplicator
 
     private:
         static LONG64 lastTransactionId_;
-        static KSpinLock transactionIdLock_;
+        static std::mutex transactionIdLock_;
 
         LONG64 const transactionId_;
         bool const isPrimaryTransaction_;
 
         KArray<LockContext::SPtr> lockContexts_;
         KWeakRef<ITransactionManager>::SPtr transactionManager_;
-        KSpinLock transactionManagerLock_;
+        std::mutex transactionManagerLock_;
 
         Data::Utilities::ThreadSafeSPtrCache<TransactionStateMachine> stateMachine_;
 

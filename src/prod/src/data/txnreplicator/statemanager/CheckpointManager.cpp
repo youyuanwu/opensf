@@ -168,10 +168,9 @@ Awaitable<void> CheckpointManager::PerformCheckpointAsync(
 
     std::vector<SerializableMetadata::CSPtr> serializableMetadataCollection;
 
-    checkpointStateLock_.AcquireExclusive();
     try
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
 
         auto const count = prepareCheckpointActiveMetadataSnapshot_.size() + prepareCheckpointDeletedMetadataSnapshot_.size();
         serializableMetadataCollection.reserve(count);
@@ -433,9 +432,8 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
         activeCount,
         deleteCount);
 
-    checkpointStateLock_.AcquireExclusive();
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
 
         std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManager.GetInMemoryMetadataArray(
@@ -538,8 +536,7 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
     Common::Stopwatch stopwatch;
 
     stopwatch.Start();
-    checkpointStateLock_.AcquireShared();
-    KFinally([&] {checkpointStateLock_.ReleaseShared(); });
+    std::shared_lock guard(checkpointStateLock_);
 
     NamedOperationDataStream::SPtr namedOperationDataStream;
     status = NamedOperationDataStream::Create(
@@ -643,9 +640,8 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
 void CheckpointManager::RemoveStateProvider(
     __in FABRIC_STATE_PROVIDER_ID stateProviderId)
 {
-    checkpointStateLock_.AcquireExclusive();
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
 
         // Both item exist and non-exist case, the undered_map erase will successfully return,
         // so we don't need to check status and return as before.
@@ -677,10 +673,9 @@ ktl::Awaitable<void> CheckpointManager::BackupCheckpointAsync(
 
     std::vector<SerializableMetadata::CSPtr> serializableMetadataCollection;
 
-    checkpointStateLock_.AcquireShared();
     try
     {
-        KFinally([&] {checkpointStateLock_.ReleaseShared(); });
+        std::shared_lock guard(checkpointStateLock_);
         serializableMetadataCollection.reserve(copyOrCheckpointMetadataSnapshot_.size());
 
         // CopyOrCheckpointMetadataSnapshot gets updated only during perform checkpoint and replicator guarantees that perform 
@@ -888,8 +883,7 @@ std::vector<Metadata::CSPtr> CheckpointManager::GetPreparedActiveOrDeletedList(
 std::vector<Metadata::CSPtr> CheckpointManager::GetCopyOrCheckpointActiveList()
 {
     std::vector<Metadata::CSPtr> activeStateProviders;
-    checkpointStateLock_.AcquireShared();
-    KFinally([&] { checkpointStateLock_.ReleaseShared(); });
+    std::shared_lock guard(checkpointStateLock_);
     activeStateProviders.reserve(copyOrCheckpointMetadataSnapshot_.size());
     for (auto const& [id, metadata] : copyOrCheckpointMetadataSnapshot_)
     {
@@ -933,9 +927,8 @@ void CheckpointManager::Clean()
     // Port Note: Difference with managed.
     // "copyOrCheckpointMetadataSnapshot_" gets cleaned when the MetadataManager is replaced with a new one.
     // In native, since this data structure is in Checkpoint Manager as oppose to MetadataManager, we need to clear it here.
-    checkpointStateLock_.AcquireExclusive();
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
         copyOrCheckpointMetadataSnapshot_.clear();
     }
 }

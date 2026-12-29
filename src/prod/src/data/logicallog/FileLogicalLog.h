@@ -5,6 +5,7 @@
 
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -99,7 +100,7 @@ namespace Data
             ktl::io::KFileStream::SPtr writeStream_;
             LONGLONG lastFlushStreamOffset_;
 
-            KSpinLock readStreamListLock_;
+            std::mutex readStreamListLock_;
             static const ULONG readStreamListOffset_;
             KNodeList<FileLogicalLogReadStream> readStreamList_;
 

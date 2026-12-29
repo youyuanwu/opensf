@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -70,7 +71,7 @@ namespace Data
 
             bool isDisposed_;
 
-            KSpinLock callbackLock_;
+            std::mutex callbackLock_;
             bool isCallingback_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr loggedRecordsArray_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr recordsToCallback_;

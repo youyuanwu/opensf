@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -423,9 +424,9 @@ namespace Data
             // This is because we check its value outside the lock in the hot path and acquire the lock only if needed
             volatile PrimaryElectionStatus primaryStatus_; 
 
-            KSpinLock flushWaitLock_;
-            KSpinLock primaryStatusLock_;
-            KSpinLock changeHandlerLock_;
+            std::mutex flushWaitLock_;
+            std::mutex primaryStatusLock_;
+            std::mutex changeHandlerLock_;
 
             Utilities::ThreadSafeSPtrCache<ktl::AwaitableCompletionSource<void>> primaryTransactionsAbortingTask_;
             Utilities::ThreadSafeSPtrCache<ktl::CancellationTokenSource> primaryTransactionsAbortingCts_;

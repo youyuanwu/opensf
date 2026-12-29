@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <kspinlock.h>
+#include <mutex>
 #include <KLinkList.h>
 #include <atomic>
 #include <memory>
@@ -721,16 +721,14 @@ public:
 
     VOID AddTrackedSPtr(__inout LinkListEntry* SptrLinkage)
     {
-        _ListLock.Acquire();
+        std::lock_guard guard(_ListLock);
         _SharedPtrList.InsertBottom(*SptrLinkage);
-        _ListLock.Release();
     }
 
     VOID RemoveTrackedSPtr(__inout LinkListEntry* SptrLinkage)
     {
-        _ListLock.Acquire();
+        std::lock_guard guard(_ListLock);
         SptrLinkage->Remove();
-        _ListLock.Release();
     }
 
 #endif
@@ -755,7 +753,7 @@ protected:
     // The list of KSharedPtr objects that reference this object.
     //
     LinkListHeader _SharedPtrList;
-    KSpinLock _ListLock;
+    std::mutex _ListLock;
 
     #endif
 };
@@ -1334,7 +1332,7 @@ private:
     TargetIsDestructing(KWeakRefType<T>* Target);
 
 private:
-    KSpinLock           _ThisLock;
+    std::mutex           _ThisLock;
     KWeakRefType<T>*    _TargetObj;
 
 #if EnableKWeakRefUnitTest

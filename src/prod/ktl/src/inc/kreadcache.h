@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <mutex>
 #include <chrono>
 
 class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
@@ -288,7 +289,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
             __inout CacheItemList& DeleteList
             );
 
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
 
         ULONGLONG _TotalCacheSize;
         ULONGLONG _TargetBurstCacheSize;

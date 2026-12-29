@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <atomic>
 #include <vector>
@@ -426,7 +427,7 @@ namespace Data
             bool isReadOnly_;
             LONG64 id_;
             LONG64 owner_;
-            KSpinLock lock_;
+            std::mutex lock_;
             struct PrimeLockRequest
             {
                 LockManager::SPtr manager;

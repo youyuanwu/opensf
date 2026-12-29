@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <mutex>
 #include <ktl.h>
 #include <ktrace.h>
 #include <minmax.h>
@@ -1120,7 +1121,7 @@ class KtlLogStreamUser : public KtlLogStream
         KtlLogStreamId _LogStreamId;   // Cached value of the log stream id
         KAsyncEvent _DummyTruncationEvent;         // AutomaticReset, InitialStateFalse
 
-        KSpinLock _Lock;
+        std::mutex _Lock;
         LONGLONG _ReservationSpaceHeld;
 
         BOOLEAN _IsClosed;

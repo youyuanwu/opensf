@@ -541,7 +541,7 @@ VOID KtlTraceCallbackRoutine(
     }
     
     fprintf(fp, "%s,%s,%llu,%d,%s,%s\n", timeBuf, level,
-            static_cast<unsigned long long>(KThread::GetCurrentThreadId()), getpid(), Utf16To8(TypeText).c_str(), Text);
+            static_cast<unsigned long long>(gettid()), getpid(), Utf16To8(TypeText).c_str(), Text);
     fflush(fp);
 }
 

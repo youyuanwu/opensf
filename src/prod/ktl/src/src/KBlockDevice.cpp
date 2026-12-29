@@ -299,7 +299,7 @@ private:
         //
         // General members
         //
-        KSpinLock _Lock;
+        std::mutex _Lock;
         KDiskBlockDevice* _BlockDevice;
         ULONG _ReadAheadSize;
 

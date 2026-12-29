@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #if KTL_USER_MODE
 
 #include "FabricAsyncContextBase.h"
@@ -56,7 +57,7 @@ namespace Ktl
             VOID Execute() override;
 
         private:
-            KSpinLock                   _ThisLock;
+            std::mutex                   _ThisLock;
             KUniquePtr<KEvent>          _WaitHandle; 
             BOOLEAN                     _Completed;
         };

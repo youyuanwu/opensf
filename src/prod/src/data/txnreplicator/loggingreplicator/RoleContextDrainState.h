@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 namespace Data
 {
@@ -30,9 +31,8 @@ namespace Data
                 TxnReplicator::ApplyContext::Enum result;
 
                 {
-                    lock_.AcquireShared();
+                    std::shared_lock guard(lock_);
                     result = applyRedoContext_;
-                    lock_.ReleaseShared();
                 }
 
                 return result;
@@ -44,9 +44,8 @@ namespace Data
                 DrainingStream::Enum result;
 
                 {
-                    lock_.AcquireShared();
+                    std::shared_lock guard(lock_);
                     result = drainingStream_;
-                    lock_.ReleaseShared();
                 }
 
                 return result;
@@ -64,9 +63,8 @@ namespace Data
                 FABRIC_REPLICA_ROLE result;
 
                 {
-                    lock_.AcquireShared();
+                    std::shared_lock guard(lock_);
                     result = role_;
-                    lock_.ReleaseShared();
                 }
 
                 return result;
@@ -98,7 +96,7 @@ namespace Data
 
             void BecomeActiveSecondaryCallerholdsLock();
 
-            mutable KReaderWriterSpinLock lock_;
+            mutable std::shared_mutex lock_;
             Data::Utilities::IStatefulPartition::SPtr partition_;
             FABRIC_REPLICA_ROLE role_;
             DrainingStream::Enum drainingStream_;

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -278,7 +279,7 @@ namespace Data
             RecoveredOrCopiedCheckpointState::SPtr const recoveredOrCopiedCheckpointState_;
             LogRecordLib::InvalidLogRecords::SPtr const invalidLogRecords_;
 
-            mutable KSpinLock lsnOrderingLock_;
+            mutable std::mutex lsnOrderingLock_;
             KArray<LogRecordLib::LogicalLogRecord::SPtr> lsnOrderingQueue_;
             ktl::AwaitableCompletionSource<void>::SPtr lsnOrderingTcs_;
             Common::atomic_long operationAcceptedCount_;
@@ -296,7 +297,7 @@ namespace Data
 
             // It is possible InitiateCheckpoint method is trying to read progress vector while update epoch is invoked in parallel
             // Hence need to protect it
-            mutable KSpinLock progressVectorLock_;
+            mutable std::mutex progressVectorLock_;
             LogRecordLib::ProgressVector::SPtr progressVector_;
         };
     }

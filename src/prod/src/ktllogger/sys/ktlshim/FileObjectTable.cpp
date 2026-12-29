@@ -451,7 +451,7 @@ FileObjectTable::WaitForAllIoBufferElements(
 }
 #endif
 
-KGlobalSpinLockStorage      FileObjectTable::gs_CreateStopOverlayManagerLock;
+std::mutex      FileObjectTable::gs_CreateStopOverlayManagerLock;
    
 NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
     __in KAllocator& Allocator,
@@ -627,7 +627,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     }
 
 #if defined(UPASSTHROUGH)
-    K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock.Lock())
+    K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock)
     {
         //
         // Register the overlay manager. RegisterGlobalObject is atomic as
@@ -695,7 +695,7 @@ NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
     if (overlayManager)
     {
 #if defined(UPASSTHROUGH)
-        K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock.Lock())
+        K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock)
         {
             count = overlayManager->DecrementUsageCount();
 
@@ -768,7 +768,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
 #if defined(UPASSTHROUGH)
         LONG count = 0;
         
-        K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock.Lock())
+        K_LOCK_BLOCK(gs_CreateStopOverlayManagerLock)
         {
             count = overlayManager->DecrementUsageCount();
             

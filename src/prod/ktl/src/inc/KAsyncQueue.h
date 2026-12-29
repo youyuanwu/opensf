@@ -13,6 +13,7 @@
 --*/
 
 #pragma once
+#include <KtlTrackedMutex.h>
 
 //** KAsyncQueue class
 //
@@ -411,7 +412,7 @@ protected:
     ULONG const                 _AllocationTag;
     DroppedItemCallback         _DroppedItemCallback;
 
-    KSpinLock                   _ThisLock;          // Protects:
+    ktl::TrackedMutex                   _ThisLock;          // Protects:
     ULONG                       _ThisVersion;       // Incremented on each Completion
     BOOLEAN                     _IsActive;
 
@@ -572,9 +573,9 @@ KAsyncQueue<IType, NPriorities>::OnCancel()
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
     while (TRUE)
     {
-        _ThisLock.Acquire();
+        _ThisLock.lock();
              DequeueOperation* nextWaiter = _Waiters.RemoveHead();
-        _ThisLock.Release();
+        _ThisLock.unlock();
 
         if (nextWaiter == nullptr)
         {
@@ -640,7 +641,7 @@ typename KAsyncQueue<IType, NPriorities>::DequeueOperation*
     KAsyncQueue<IType, NPriorities>::UnsafeEnqueueOrGetWaiter(IType& ItemToQueue, ULONG Priority)
 {
     KAssert(Priority < NPriorities);
-    KAssert(_ThisLock.IsOwned() && _IsActive);
+    KAssert(_ThisLock.owned_by_current_thread() && _IsActive);
 
     DequeueOperation* nextWaiter = _IsDequeuePaused ? nullptr : _Waiters.RemoveHead();
 
@@ -665,7 +666,7 @@ VOID
 KAsyncQueue<IType, NPriorities>::UnsafeEnqueue(IType& ItemToQueue, ULONG Priority)
 {
     KFatal(Priority < NPriorities);
-    KFatal(_ThisLock.IsOwned() && _IsActive);
+    KFatal(_ThisLock.owned_by_current_thread() && _IsActive);
     DequeueOperation* nextWaiter = UnsafeEnqueueOrGetWaiter(ItemToQueue, Priority);
 
     if (nextWaiter != nullptr)
@@ -714,7 +715,7 @@ template<class IType, ULONG NPriorities>
 VOID
 KAsyncQueue<IType, NPriorities>::UnsafeCancelEnqueuedItem(ULONG ForPriority, IType& ItemToCancel)
 {
-    KAssert(_ThisLock.IsOwned() && _IsActive);
+    KAssert(_ThisLock.owned_by_current_thread() && _IsActive);
     KFatal(ForPriority < NPriorities);
     IType* removedItem = _EnqueuedItemLists[ForPriority].Remove(&ItemToCancel);
 

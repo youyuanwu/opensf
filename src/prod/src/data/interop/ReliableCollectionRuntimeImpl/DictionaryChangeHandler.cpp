@@ -17,7 +17,7 @@ using namespace ktl;
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
 ConcurrentDictionary2<Transaction *, KSharedArray<DictionaryChangeHandler::StoreChangeDataItem>::SPtr>::SPtr DictionaryChangeHandler::s_txnChangeDict;
 Common::atomic_bool DictionaryChangeHandler::s_initialized;
-KGlobalSpinLockStorage DictionaryChangeHandler::s_txnChangeDictLock;
+std::mutex DictionaryChangeHandler::s_txnChangeDictLock;
 #endif
 
 HRESULT DictionaryChangeHandler::Create(
@@ -223,7 +223,7 @@ NTSTATUS DictionaryChangeHandler::StaticInit(__in KAllocator &allocator)
     if (s_initialized.load())
         return STATUS_SUCCESS;
 
-    K_LOCK_BLOCK(s_txnChangeDictLock.Lock())
+    K_LOCK_BLOCK(s_txnChangeDictLock)
     {
         // Check again in case more than one thread try to initialize
         if (s_initialized.load())

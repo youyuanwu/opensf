@@ -14,7 +14,7 @@ using namespace TxnReplicator;
 
 ULONG const TransactionBase::MaxRetryDelayMilliseconds = 4096;
 LONG64 TransactionBase::lastTransactionId_ = KDateTime::Now();
-KSpinLock TransactionBase::transactionIdLock_;
+std::mutex TransactionBase::transactionIdLock_;
 
 TransactionBase::TransactionBase(
     __in LONG64 transactionId,

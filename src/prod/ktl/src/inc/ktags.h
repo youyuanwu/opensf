@@ -32,7 +32,6 @@ const ULONG KTL_TAG_KOBJECT             = 'jbOK';   // 'KObj' Default TAG for KO
 const ULONG KTL_TAG_KSHARED             = 'ahSK';   // 'KSha' Default TAG for KShared<> allocations.
 const ULONG KTL_TAG_BUFFER              = 'fuBK';   // 'KBuf' Default TAG for KBuffer() allocations.
 const ULONG KTL_TAG_IO_BUFFER           = 'bOIK';   // 'KIOb' Default TAG for KIoBuffer() allocations.
-const ULONG KTL_TAG_THREAD              = 'rhTK';   // 'KThr' Default TAG for KThread() allocations.
 const ULONG KTL_TAG_THREAD_POOL         = 'opTK';   // 'KTpo' Default TAG for KThreadPool() allocations.
 const ULONG KTL_TAG_WSTRING             = 'tsWK';   // 'KWst' Default TAG for KWString() allocations.
 const ULONG KTL_TAG_FILE                = 'liFK';   // 'KFil' Default TAG for KFile() allocations.

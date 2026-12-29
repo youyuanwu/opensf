@@ -164,7 +164,7 @@ class DevIoControlInprocUser : public DevIoControlUser
         // General members
         //
         ULONG _AllocationTag;
-        KSpinLock _CancelLock;
+        std::mutex _CancelLock;
 
         //
         // Parameters to api

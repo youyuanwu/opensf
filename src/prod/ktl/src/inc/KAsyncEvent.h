@@ -13,6 +13,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 //** KAsyncEvent class
 //
@@ -165,7 +166,7 @@ private:
     CancelWait(WaitContext* const Waiter);
 
 private:
-    KSpinLock                   _ThisLock;
+    std::mutex                   _ThisLock;
     BOOLEAN                     _IsSignaled;
     BOOLEAN                     _IsManualReset;
     KNodeList<WaitContext>      _Waiters;

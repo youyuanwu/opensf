@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -109,7 +110,7 @@ namespace Data
                 }
             };
 
-            KSpinLock lock_;
+            std::mutex lock_;
 
             KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> completedTransactions_;
 

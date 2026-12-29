@@ -2,7 +2,7 @@
 
 static KtlSystemCoreImp* DefaultKtlSystemCoreImpSingleton = nullptr;
 
-KSpinLock KtlSystemCoreImp::gs_SingletonLock;
+std::mutex KtlSystemCoreImp::gs_SingletonLock;
 
 KtlSystemCore&
 KtlSystemCoreImp::GetDefaultKtlSystemCore()

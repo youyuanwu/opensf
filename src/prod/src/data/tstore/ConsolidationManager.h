@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <algorithm>
 #include <vector>
@@ -1161,7 +1162,7 @@ namespace Data
             KSharedPtr<IConsolidationProvider<TKey, TValue>> consolidationProviderSPtr_;
             ThreadSafeSPtrCache<AggregatedStoreComponent<TKey, TValue>> aggregatedStoreComponentSPtr_;
             KSharedPtr<AggregatedStoreComponent<TKey, TValue>> newAggregatedStoreComponentSPtr_;
-            KSpinLock indexLock_;
+            std::mutex indexLock_;
             ULONG32 numberOfDeltasToBeConsolidated_;
             ULONG32 snapshotOfHighestIndexOnConsolidation_;
 

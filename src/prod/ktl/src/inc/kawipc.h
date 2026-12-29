@@ -69,6 +69,9 @@
 --*/
 
 #pragma once
+#include <mutex>
+
+#include <thread>
 
 #include <palerr.h>
 
@@ -596,10 +599,6 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         // windows, we do not use it but instead rely on mechanisms
         // common to linux and windows.
         //
-        static VOID ServerWorker(
-            __in PVOID Context
-        );
-
         VOID ServerWorkerRoutine();
 
         ktl::Awaitable<VOID> ShutdownServerWorker();
@@ -663,9 +662,8 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         ktl::AwaitableCompletionSource<NTSTATUS>::SPtr _WorkerStartAcs;
         KAsyncEvent _WorkerThreadExit;
         KAsyncEvent::WaitContext::SPtr _WorkerThreadExitWait;
-        KThread::SPtr _WorkerThread;
-
-        int _CancelThreadEventFd;
+        int _CancelThreadEventFd = -1;
+        std::jthread _WorkerThread;
 };
 
 //
@@ -865,7 +863,7 @@ class KAWIpcPipe : public KAsyncServiceBase
     
     private:
         KNodeList<KAWIpcPipeAsyncOperation> _OperationsList;
-        KSpinLock _OperationsListLock;
+        std::mutex _OperationsListLock;
         static const ULONG _OperationLinkageOffset;
 };
 
@@ -1174,7 +1172,7 @@ class KAWIpcServer : public KAsyncServiceBase
 
         static const ULONG _ConnectionLinkageOffset;
         KNodeList<KAWIpcServerClientConnection> _ConnectionsList;
-        KSpinLock _ConnectionsListLock;
+        std::mutex _ConnectionsListLock;
 };
 
 
@@ -1292,7 +1290,7 @@ class KAWIpcClient : public KAsyncServiceBase
     private:
         static const ULONG _ConnectionLinkageOffset;
         KNodeList<KAWIpcClientServerConnection> _ConnectionsList;
-        KSpinLock _ConnectionsListLock;
+        std::mutex _ConnectionsListLock;
 
 };
 
@@ -1406,7 +1404,7 @@ class KAWIpcPageAlignedHeap : public KAsyncServiceBase
         KCoQuotaGate::SPtr _QuotaGate;
         std::atomic<LONG> _NumberAllocations;
 
-        KSpinLock _Lock;
+        std::mutex _Lock;
         KAllocationBitmap::SPtr _Bitmap;
 
         ULONG _NumberFreeElements;

@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
+#include <shared_mutex>
 
 #include <unordered_map>
 #include <unordered_set>
@@ -644,11 +646,11 @@ namespace Data
             OpenParameters::CSPtr openParametersSPtr_ = nullptr;
 
         private: // StateProviderId Lock and variables protected by it.
-            KSpinLock stateProviderIdLock_;
+            std::mutex stateProviderIdLock_;
             FABRIC_STATE_PROVIDER_ID lastStateProviderId_ = -1;
 
         private: // Role Lock and variables protected by it.
-            mutable KReaderWriterSpinLock roleLock_;
+            mutable std::shared_mutex roleLock_;
             bool changeRoleCompleted_ = true;
             FABRIC_REPLICA_ROLE role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
 

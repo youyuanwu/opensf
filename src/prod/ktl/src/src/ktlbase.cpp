@@ -42,14 +42,12 @@ public:
 
     VOID Delete(__in ULONG TimeoutInMs = 5000);    
 
-	static KGlobalSpinLockStorage      gs_GrandFatheredSingletonLock;
     
     BOOLEAN _EnableVNetworking;
 };
 
 KtlSystemImp* GrandFatheredKtlSystemSingleton = nullptr;
 
-KGlobalSpinLockStorage KtlSystemImp::gs_GrandFatheredSingletonLock;
 
 NTSTATUS
 KtlSystemImp::Create(

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #define READER_WRITER_LOCK_TAG 'lwrA'
 
@@ -88,7 +89,7 @@ namespace Data
             int waitingReaderCount_ = 0;
             int activeReaderCount_ = 0;
             bool isClosed_ = false;
-            KSpinLock readerWriterLock_;
+            std::mutex readerWriterLock_;
 
             SignalOwnersTestFunctionType signalOwnersTestAction_;
             void SignalCompletionSource(__in ktl::AwaitableCompletionSource<bool> & tcs);

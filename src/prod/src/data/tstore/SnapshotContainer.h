@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #define SNAPSHOT_CONTAINER_TAG 'snCO'
 
@@ -321,7 +322,7 @@ namespace Data
             IComparer<ULONG32>::SPtr fileIdComparerSPtr_;
 
             // This is to synchronize Close and Remove, otherwise Remove won't have a valid container
-            KSpinLock closeLock_;
+            std::mutex closeLock_;
 
             // Dictionary for keeping track of pending removes
             KSharedPtr<ConcurrentDictionary<LONG64, ktl::AwaitableCompletionSource<bool>::SPtr>> inflightRemovesSPtr_;

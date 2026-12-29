@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 namespace DNS
 {
@@ -117,12 +118,12 @@ namespace DNS
         void EnsureSize();
 
     private:
-        KReaderWriterSpinLock _lock;
+        std::shared_mutex _lock;
         PublicNameCache _publicCache;
         KHashTable<KString::SPtr, KString::SPtr> _htDnsToFabric;
         KHashTable<KString::SPtr, KString::SPtr> _htFabricToDns;
 
-        KReaderWriterSpinLock _lockNotifications;
+        std::shared_mutex _lockNotifications;
         KArray<IDnsCacheNotification::SPtr> _arrNotifications;
     };
 }

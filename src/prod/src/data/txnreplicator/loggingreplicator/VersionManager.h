@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 #include <map>
 
@@ -66,7 +67,7 @@ namespace Data
 
         private: // Private variables
             Versions versions_;
-            KReaderWriterSpinLock versionListLock_;
+            std::shared_mutex versionListLock_;
             Utilities::ThreadSafeSPtrCache<TxnReplicator::CompletionTask> lastDispatchingBarrier_;
 
             Utilities::ConcurrentDictionary<NotificationKey::SPtr, byte>::SPtr registeredNotifications_;

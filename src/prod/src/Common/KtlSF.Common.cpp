@@ -13,7 +13,7 @@ namespace Common
 {
     #if KTL_USER_MODE
 
-        static KSpinLock _gs_GetSFDefaultKtlSystemLock;
+        static std::mutex _gs_GetSFDefaultKtlSystemLock;
 
         KtlSystem& GetSFDefaultKtlSystem()
         {
@@ -25,8 +25,8 @@ namespace Common
                 return *system;
             }
 
-            _gs_GetSFDefaultKtlSystemLock.Acquire();
             {
+                std::lock_guard guard(_gs_GetSFDefaultKtlSystemLock);
                 if (system == nullptr)
                 {
                     KGuid       thisSystemGuid;
@@ -53,7 +53,6 @@ namespace Common
                     system = newSys;
                 }
             }
-            _gs_GetSFDefaultKtlSystemLock.Release();
 
             return *system;
         }

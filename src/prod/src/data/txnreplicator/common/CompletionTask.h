@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace TxnReplicator
 {
@@ -67,7 +68,7 @@ namespace TxnReplicator
 
     private:
 
-        mutable KSpinLock thisLock_;
+        mutable std::mutex thisLock_;
         ktl::AwaitableCompletionSource<NTSTATUS>::SPtr completionTcs_;
         Common::atomic_bool isCompleted_;
         Common::atomic_long errorCode_;

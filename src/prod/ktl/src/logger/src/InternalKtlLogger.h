@@ -1445,7 +1445,7 @@ private:
 
 
 private:
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
     KAllocator&                     _Allocator;
     KNodeList<RvdLogLsnEntryBlock>  _Blocks;                // Lowest LSNs at Head; highest at Tail
     ULONG                           _HeadBlockFirstEntryIx;
@@ -1852,7 +1852,7 @@ private:
     }
 
 private:
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
     KNodeTable<RvdAsnIndexEntry>    _Table;
     RvdAsnIndexEntry::SPtr          _LookupKey;
 
@@ -2227,7 +2227,7 @@ private:
     KSharedPtr<AsyncWriteStream>                _AutoCloseReserveOp;
 
     KAsyncContextBase::CompletionCallback       _TruncationCompletion;
-    KSpinLock                                   _ThisLock;
+    std::mutex                                   _ThisLock;
     KAsyncEvent*                                _TruncationCompletionEvent;
 };
 
@@ -2792,7 +2792,7 @@ private:
         KSharedPtr<RvdLogStreamImp::AsyncWriteStream>
                                             _PhysicalCheckPointWriteOp;   // Should only exist iif there is at least 1 user stream opened
 
-    KSpinLock                           _ThisLock;      // Protects:
+    std::mutex                           _ThisLock;      // Protects:
         KNodeList<LogStreamDescriptor>  _Streams;       // BUG, richhas, xxxxx, consider a better data structure aimed at
                                                         //                      1000's of streams per log
                                                         // BUG, richhas, xxxxx, consider using KSharedNodeList

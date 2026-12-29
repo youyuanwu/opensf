@@ -151,14 +151,14 @@ Return Value:
 {
     CacheItemList deleteList(FIELD_OFFSET(CacheItem, LruListEntry));
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     _TotalCacheSize = TotalCacheSize;
     _TargetBurstCacheSize = TargetBurstCacheSize;
 
     AdjustCacheUsage(deleteList);
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     DeleteCacheItems(deleteList);
 }
@@ -188,12 +188,12 @@ Return Value:
 --*/
 
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     TotalCacheSize = _TotalCacheSize;
     TargetBurstCacheSize = _TargetBurstCacheSize;
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
 VOID
@@ -221,12 +221,12 @@ Return Value:
 --*/
 
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     TotalCacheUsage = _CurrentCacheSize;
     BurstCacheUsage = _CurrentBurstCacheSize;
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
 NTSTATUS
@@ -273,7 +273,7 @@ Return Value:
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     //
     // Remove any entries currently in the range.
@@ -293,7 +293,7 @@ Return Value:
 
     AdjustCacheUsage(deleteList);
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     DeleteCacheItems(deleteList);
 
@@ -336,7 +336,7 @@ Return Value:
     CacheItem searchKey(FileId, FileOffset, 1);
     CacheItem* item;
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     //
     // Check the table to see if the requested item is present.
@@ -350,7 +350,7 @@ Return Value:
         // The requested item is not in the cache.
         //
 
-        _SpinLock.Release();
+        _SpinLock.unlock();
 
         return FALSE;
     }
@@ -369,7 +369,7 @@ Return Value:
 
     IoBufferElement = item->_IoBufferElement;
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     return TRUE;
 }
@@ -408,7 +408,7 @@ Return Value:
     CacheItem searchKey(FileId, FileOffset, 1);
     CacheItem* item;
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     item = _RangeSorted.LookupEqualOrNext(searchKey);
 
@@ -420,7 +420,7 @@ Return Value:
         }
     }
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     return item ? TRUE : FALSE;
 }
@@ -455,11 +455,11 @@ Return Value:
 {
     CacheItemList deleteList(FIELD_OFFSET(CacheItem, LruListEntry));
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     RemoveRangeHelper(FileId, FileOffset, Length, deleteList);
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     DeleteCacheItems(deleteList);
 }
@@ -579,13 +579,13 @@ Return Value:
 --*/
 
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     if (Async._Item) {
         Async._Item->Touch();
     }
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
 VOID
@@ -789,7 +789,7 @@ Return Value:
             //
 
             i = 0;
-            _SpinLock.Release();
+            _SpinLock.unlock();
 
             //
             // Also allow the processor to be taken by another thread.
@@ -797,7 +797,7 @@ Return Value:
 
             std::this_thread::yield();
 
-            _SpinLock.Acquire();
+            _SpinLock.lock();
         }
     }
 }
@@ -845,7 +845,7 @@ KReadCache::RegisterForEvictionContext::OnStart(
     CacheItem* item;
     ULONG i;
 
-    _ReadCache->_SpinLock.Acquire();
+    _ReadCache->_SpinLock.lock();
 
     item = _ReadCache->_RangeSorted.Lookup(searchKey);
 
@@ -855,7 +855,7 @@ KReadCache::RegisterForEvictionContext::OnStart(
         // The item to register for eviction with was not found.  Simply return that the item is actually already evicted.
         //
 
-        _ReadCache->_SpinLock.Release();
+        _ReadCache->_SpinLock.unlock();
 
         Complete(STATUS_SUCCESS);
 
@@ -880,7 +880,7 @@ KReadCache::RegisterForEvictionContext::OnStart(
        item->UpdateHistory(TRUE);
     }
 
-    _ReadCache->_SpinLock.Release();
+    _ReadCache->_SpinLock.unlock();
 }
 
 VOID
@@ -889,14 +889,14 @@ KReadCache::RegisterForEvictionContext::OnCancel(
 {
     BOOLEAN b;
 
-    _ReadCache->_SpinLock.Acquire();
+    _ReadCache->_SpinLock.lock();
 
     if (_Item) {
         _Item->_EvictionNotificationList.Remove(this);
         Release();
     }
 
-    _ReadCache->_SpinLock.Release();
+    _ReadCache->_SpinLock.unlock();
 
     b = Complete(STATUS_CANCELLED);
 

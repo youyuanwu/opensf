@@ -638,7 +638,7 @@ public:
         return TRUE;
     }
 
-    __inline KSpinLock& GetGraphLock() { return _GraphLock; }
+    __inline std::mutex& GetGraphLock() { return _GraphLock; }
 
 private:
     DomRoot(BOOLEAN IsMutable);
@@ -652,7 +652,7 @@ private:
 private:
     std::shared_ptr<std::wstring const> Intern(std::wstring_view text);
     std::unordered_map<std::wstring_view, std::shared_ptr<std::wstring const>> _DomStrings;
-    KSpinLock                                           _GraphLock;
+    std::mutex                                           _GraphLock;
 };
 
 
@@ -1865,7 +1865,7 @@ DomNode::GetApiObject(DomNodeApi::SPtr& Result)
             return status;
         }
 
-        KSpinLock&  rootLock = GetRoot().GetGraphLock();
+        std::mutex&  rootLock = GetRoot().GetGraphLock();
         K_LOCK_BLOCK(rootLock)
         {
             if (_ApiObj == nullptr)

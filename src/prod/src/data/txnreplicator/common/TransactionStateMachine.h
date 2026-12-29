@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace TxnReplicator
 {
@@ -142,7 +143,7 @@ namespace TxnReplicator
         NTSTATUS ValidateStateCallerHoldsLock() noexcept;
 
         LONG64 const txId_;
-        KSpinLock stateLock_;
+        std::mutex stateLock_;
         TransactionState::Enum state_;
         AbortReason::Enum abortReason_;
     };

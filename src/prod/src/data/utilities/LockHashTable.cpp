@@ -40,22 +40,22 @@ NTSTATUS LockHashTable::Create(
 
 void LockHashTable::EnterWriteLock()
 {
-   lockHashTableLock_.AcquireExclusive();
+   lockHashTableLock_.lock();
 }
 
 void LockHashTable::ExitWriteLock()
 {
-   lockHashTableLock_.ReleaseExclusive();
+   lockHashTableLock_.unlock();
 }
 
 void LockHashTable::EnterReadLock()
 {
-   lockHashTableLock_.AcquireShared();
+   lockHashTableLock_.lock_shared();
 }
 
 void LockHashTable::ExitReadLock()
 {
-   lockHashTableLock_.ReleaseShared();
+   lockHashTableLock_.unlock_shared();
 }
 
 void LockHashTable::IncrementEmptyLocksCount()

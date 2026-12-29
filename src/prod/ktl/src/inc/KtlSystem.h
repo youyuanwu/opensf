@@ -13,6 +13,8 @@
 --*/
 
 #pragma once
+#include <mutex>
+#include <KtlTrackedMutex.h>
 
 #if DBG
 #ifndef TRACK_ALLOCATIONS
@@ -201,7 +203,7 @@ private:
     UnsafeGetKtlSystemBases();
 
 private:
-    static KGlobalSpinLockStorage     gs_GlobalLock;
+    static ktl::TrackedMutex     gs_GlobalLock;
     static ULONG const                SizeOfAsciiGUIDStr = 32 + 7;
 
 private:
@@ -230,7 +232,7 @@ private:
 
     typedef KNodeTable<ObjectEntry, ObjectEntryKey>          ObjectTable;
 
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
     KListEntry                      _KtlSystemsListEntry;
     BOOLEAN volatile                _IsActive;
     const GUID                      _InstanceId;

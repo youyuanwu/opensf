@@ -470,8 +470,6 @@ struct KMemRef : public _KMemRef
 
 #ifdef KTL_CORE_LIB
 #include <kdelegate.h>
-#include <kspinlock.h>
-#include <kthread.h>
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
@@ -485,7 +483,6 @@ struct KMemRef : public _KMemRef
 
 #include <KGuid.h>
 #include <kevent.h>
-#include <kspinlock.h>
 #include <karray.h>
 #include <knodelist.h>
 #include <KtlCoreAllocator.h>
@@ -493,8 +490,6 @@ struct KMemRef : public _KMemRef
 #include <kmemchannel.h>
 #else
 #include <kdelegate.h>
-#include <kspinlock.h>
-#include <kthread.h>
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>

@@ -29,6 +29,7 @@
 // and determination of which copy is the most recent.
 //
 #pragma once
+#include <mutex>
 
 class MBInfoAccess : public KAsyncContextBase
 {
@@ -930,7 +931,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         ULONG _NumberOfBlocks;
         ULONG _MaxNumberEntries;
 
-        KSpinLock _Lock;
+        std::mutex _Lock;
         KArray<BOOLEAN> _AvailableEntries;
 
         //

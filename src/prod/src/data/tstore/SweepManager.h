@@ -3,6 +3,7 @@
 //-----------------------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #define SWEEP_MANAGER_TAG 'swMG'
 
@@ -245,7 +246,7 @@ namespace Data
             ktl::AwaitableCompletionSource<bool>::SPtr sweepCompletionSourceSPtr_ =  nullptr ;
             LONG64 previousConsolidatedStateSize_ = 0;
             KTimer::SPtr timerSPtr_ = nullptr;
-            KSpinLock closeLock_;
+            std::mutex closeLock_;
             bool isClosed_ = false;
          };
 

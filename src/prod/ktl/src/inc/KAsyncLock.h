@@ -18,6 +18,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 //** KAsyncLock Definitions
 class KAsyncLock 
@@ -52,7 +53,7 @@ private:
     HandleWasDestroyed();
 
 private:
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
     KSharedPtr<KAsyncContextBase>   _OwnerSPtr;
     LinkListHeader                  _Waiters;
 };

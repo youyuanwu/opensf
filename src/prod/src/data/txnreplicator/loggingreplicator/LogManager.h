@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -357,7 +358,7 @@ namespace Data
             bool isDisposed_;
             PhysicalLogWriterCallbackManager::SPtr emptyCallbackManager_;
 
-            KSpinLock readersLock_; // protects the earliest log reader and the ranges below
+            std::mutex readersLock_; // protects the earliest log reader and the ranges below
             LogReaderRange earliestLogReader_;
             KArray<LogReaderRange> logReaderRanges_;
 

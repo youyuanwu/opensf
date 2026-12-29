@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #include <atomic>
 
 #if defined(UDRIVER) || defined(KDRIVER)
@@ -81,7 +82,7 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
             __out OverlayManager::SPtr& GlobalOverlayManager
         );
 
-        static KGlobalSpinLockStorage      gs_CreateStopOverlayManagerLock;     
+        static std::mutex      gs_CreateStopOverlayManagerLock;
         
 #if defined(UDRIVER) || defined(KDRIVER)
         static NTSTATUS Create(
@@ -172,7 +173,7 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
         }
 
     private:
-        KSpinLock _Lock;
+        std::mutex _Lock;
         FileObjectEntry::SPtr _LookupKey;
         KNodeTable<FileObjectEntry> _Table;
 
@@ -182,11 +183,11 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
         KtlLogManagerKernel::SPtr _LogManager;
 
         ActiveList<RequestMarshallerKernel, ULONGLONG> _RequestList;
-        KSpinLock _RequestLock;
+        std::mutex _RequestLock;
 
         std::atomic<LONGLONG> _IoBufferElementsSize{0};
         ActiveList<KIoBufferElementKernel, ULONGLONG> _IoBufferElementList;
-        KSpinLock _IoBufferElementLock;
+        std::mutex _IoBufferElementLock;
 
     public:
 #if DBG
