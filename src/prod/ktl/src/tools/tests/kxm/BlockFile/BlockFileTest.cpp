@@ -37,7 +37,6 @@ Abstract:
 #include <sys/wait.h>
 #include <sys/uio.h>
 #include "strsafe.h"
-#include "ktlpal.h"
 
 import opensf.os.error;
 

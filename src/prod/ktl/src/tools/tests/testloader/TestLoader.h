@@ -2,7 +2,7 @@
 
 #ifdef PLATFORM_UNIX
 
-#include <ktlpal.h>
+#include <KtlAbi.h>
 #include <strsafe.h>
 #include "../../inc/KmUnitDefs.h"
 

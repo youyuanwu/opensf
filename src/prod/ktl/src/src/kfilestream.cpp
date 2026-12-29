@@ -2,6 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
+#include <limits>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -212,7 +213,7 @@ Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
 Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(__in LONGLONG potentialEOF)
 {
     ULONGLONG fileSize = _File->QueryFileSize();
-    KAssert(fileSize <= LONGLONG_MAX);
+    KAssert(fileSize <= std::numeric_limits<LONGLONG>::max());
     if (_CachedFileMetadataEOF < potentialEOF || static_cast<LONGLONG>(_File->QueryFileSize()) < potentialEOF)
     {
         // KBlockFile will handle rounding to a block boundary
@@ -224,7 +225,7 @@ Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(__in LONGLONG potentialEOF
         }
 
         fileSize = _File->QueryFileSize();
-        KAssert(fileSize <= LONGLONG_MAX);
+        KAssert(fileSize <= std::numeric_limits<LONGLONG>::max());
         _CachedFileMetadataEOF = static_cast<LONGLONG>(_File->QueryFileSize()); // get the rounded value
     }
 

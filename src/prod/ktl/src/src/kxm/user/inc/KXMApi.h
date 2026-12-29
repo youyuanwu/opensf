@@ -14,6 +14,9 @@ Abstract:
 
 #pragma once
 #include <sys/ioctl.h>
+#include <sys/types.h>
+#include <ntdef.h>
+#include <ntstatus.h>
 #include <KUShared.h>
 
 #define KXM_DEVICE_FILE	"/dev/sfkxm"
@@ -194,7 +197,7 @@ HANDLE KXMCreateFile(
 //  CompletionPort          Returns completion port handle associated with FileHandle
 //  CompletionKey           Returns completion key associated with FileHandle
 //  MaxConcurrentThreads    Returns max concurent threads handle associated with FileHandle
-VOID KXMGetCompletionPortInfo(
+void KXMGetCompletionPortInfo(
 	HANDLE FileHandle,
 	HANDLE& CompletionPort,
 	ULONG_PTR& CompletionKey,

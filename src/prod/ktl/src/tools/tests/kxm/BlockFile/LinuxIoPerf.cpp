@@ -56,7 +56,6 @@ Abstract:
 #include "KUShared.h"
 #include "KXMApi.h"
 #include "strsafe.h"
-#include "ktlpal.h"
 
 #define PERF_TEST_CONFIG _IOWR(0, 1, struct test_config)
 #define KXM_DEVICE_FILENAME "/dev/kxm_perf"

@@ -27,6 +27,7 @@ Notes:
 
 --*/
 
+#include <limits>
 #include "ktl.h"
 #include "ktrace.h"
 
@@ -2174,7 +2175,7 @@ KDiskBlockDevice::KReadAheadContextImp::Invalidate(
     //
     UNREFERENCED_PARAMETER(Offset);
 
-    SetReadAheadBuffer(nullptr, ULONGLONG_MAX, 0);
+    SetReadAheadBuffer(nullptr, std::numeric_limits<ULONGLONG>::max(), 0);
 }
 
 VOID
@@ -2270,7 +2271,7 @@ KDiskBlockDevice::KReadAheadContextImp::InvalidateReadAheadIfNeeded(
         if (isInBuffer)
         {
             _ReadAheadBuffer = nullptr;
-            _BaseOffset = ULONGLONG_MAX;
+            _BaseOffset = std::numeric_limits<ULONGLONG>::max();
             _TopReadAheadOffset = 0;
         }
     }

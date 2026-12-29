@@ -96,7 +96,7 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
-    "/ktlevents.um.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
+    "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {

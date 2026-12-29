@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <limits>
 #include <ktl.h>
 
 
@@ -40,7 +41,7 @@ Warning:
 --*/
 
 #define Mask(Bits) ((1ULL << Bits) - 1ULL)
-#define RangeMask(Start, Length) ((ULONGLONG_MAX >> (64 - Length)) << Start)
+#define RangeMask(Start, Length) ((std::numeric_limits<ULONGLONG>::max() >> (64 - Length)) << Start)
 #define NumberOfBytes(Bits) (Bits / CHAR_BIT)
 #define RemainderBits(Bits) (Bits & (CHAR_BIT - 1))
 typedef ULONGLONG KBitmapChunkType;
@@ -453,7 +454,7 @@ AreBitsOkay(
     //
 
     ++CurrentChunk;
-    ChunkMask = ULONGLONG_MAX;
+    ChunkMask = std::numeric_limits<ULONGLONG>::max();
     Expected = Set ? ChunkMask : 0;
     for (; CurrentChunk <= LastChunk; ++CurrentChunk) {
         Actual = *CurrentChunk & ChunkMask;

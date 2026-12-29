@@ -30,7 +30,6 @@ Abstract:
 #include "KXMApi.h"
 #include "KXMKApi.h"
 #include "strsafe.h"
-#include "ktlpal.h"
 
 import opensf.os.error;
 

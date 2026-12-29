@@ -40,7 +40,6 @@
 #define LONG64_MAX INT64_MAX
 #define BYTE_MAX UINT8_MAX
 #define STRSAFEAPI EXTERN_C HRESULT
-#define LWSTDAPI_(type) type
 #define __reserved
 #define VOID void
 #define EVENT_ALL_ACCESS (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | 3)

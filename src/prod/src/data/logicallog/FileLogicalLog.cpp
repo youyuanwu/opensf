@@ -383,7 +383,7 @@ ULONGLONG FileLogicalLog::GetSize() const
 
 ULONGLONG FileLogicalLog::GetSpaceRemaining() const
 {
-    return ULONGLONG_MAX - GetSize();
+    return std::numeric_limits<ULONGLONG>::max() - GetSize();
 }
 
 NTSTATUS FileLogicalLog::CreateReadStream(

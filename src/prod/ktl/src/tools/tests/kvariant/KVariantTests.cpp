@@ -17,7 +17,7 @@ Abstract:
     this file or any other file.
 
 --*/
-#include <string.h>
+#include <cstring>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
@@ -616,7 +616,7 @@ KBufferTests()
         return Res;
     }
 
-    RtlFillMemory(Tmp->GetBuffer(), 1024, L'Z');
+    std::memset(Tmp->GetBuffer(), 'Z', 1024);
 
 
     KVariant t(Tmp);

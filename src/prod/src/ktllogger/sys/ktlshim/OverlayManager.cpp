@@ -2194,7 +2194,7 @@ VOID ThrottledKIoBufferAllocator::SetLimit(
 
     if (Max == KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {
-        Max = LONGLONG_MAX;
+        Max = std::numeric_limits<LONGLONG>::max();
     }
     _MaxAllocationLimit = Max;
     _PerStreamAllocation = PerStream;

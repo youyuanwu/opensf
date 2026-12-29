@@ -326,6 +326,8 @@ typedef enum _SYSTEM_INFORMATION_CLASS
 
 #define METHOD_BUFFERED 0
 #define METHOD_NEITHER 3
+#define FILE_READ_ACCESS 0x0001
+#define FILE_WRITE_ACCESS 0x0002
 #define CTL_CODE(DeviceType, Function, Method, Access)                                                       \
     (((DeviceType) << 16) | ((Access) << 14) | ((Function) << 2) | (Method))
 

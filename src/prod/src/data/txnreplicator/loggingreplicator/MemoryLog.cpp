@@ -95,7 +95,8 @@ BOOLEAN MemoryLog::GetIsFunctional()
 LONGLONG MemoryLog::GetLength() const
 {
     ULONG64 length = tail_ - head_;
-    ASSERT_IFNOT(length < LONGLONG_MAX, "{0}: length={0} < {1}", length, LONGLONG_MAX);
+    constexpr auto maxLength = std::numeric_limits<LONGLONG>::max();
+    ASSERT_IFNOT(length < maxLength, "{0}: length={0} < {1}", length, maxLength);
     return static_cast<LONGLONG>(length);
 }
 
@@ -132,7 +133,7 @@ ULONGLONG MemoryLog::GetSize() const
 
 ULONGLONG MemoryLog::GetSpaceRemaining() const
 {
-    return ULONGLONG_MAX - GetSize();
+    return std::numeric_limits<ULONGLONG>::max() - GetSize();
 }
 
 NTSTATUS MemoryLog::CreateReadStream(__out ILogicalLogReadStream::SPtr& Stream, __in LONG SequentialAccessReadSize)

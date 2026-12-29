@@ -34,10 +34,7 @@
 #include <type_traits>
 #include <utility>
 #include <KtlUtf.h>
-#include <ktlpal.h>
-#if !defined(OPENSF_KTL_ABI)
-#include "winrt/ntassert.h"
-#endif
+#include <KtlAbi.h>
 #include <wchar.h>
 #include <new>
 

@@ -1191,7 +1191,10 @@ This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
 backends and checks native objects (including tests) for both references to
 and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
-on the retired headers, including `KInterlocked.h`.
+on the retired headers, including `ktlpal.h` and `KInterlocked.h`.
+`ktl.h` includes `KtlAbi.h` directly. Keep the KXM driver interface
+independent of KTL: the user-space side of `KUShared.h` uses the SDK's
+`FileRecords.h` for `OVERLAPPED` and the shared scalar types.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
@@ -1221,10 +1224,7 @@ millisecond `GetTickCount64()`. Do not compare monotonic and UTC values.
 Paged and nonpaged allocators share the same C++ implementation but track
 their allocations separately. Each KTL system owns its bootstrap allocator;
 `KAllocatorSupport` retains the tag, size and owning allocator for `_new`.
-Raw I/O allocations are page-aligned and zero-filled. Use `std::atomic` for
-owned counters and `std::atomic_ref` for externally visible integer storage.
-The volatile exchange shims and the pointer broker's 128-bit compare-exchange
-remain at the KTL compatibility boundary.
+Raw I/O allocations are page-aligned and zero-filled.
 
 Use standard containers directly for new code. `KArray` remains for fixed
 capacities, status returns and existing interface contracts. It uses ordinary

@@ -25,7 +25,6 @@ Abstract:
 #include "KUShared.h"
 #include "KXMApi.h"
 #include "strsafe.h"
-#include "ktlpal.h"
 #include <sys/types.h>
 #include <sys/wait.h>
 

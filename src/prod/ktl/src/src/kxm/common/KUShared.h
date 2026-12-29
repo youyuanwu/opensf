@@ -14,7 +14,7 @@ Abstract:
 #pragma once
 
 #ifndef __KERNEL__
-#include <ktlpal.h>
+#include <FileRecords.h>
 #endif
 
 ////////////////////////////////////////////////////////////////////////////
