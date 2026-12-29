@@ -1000,8 +1000,8 @@ RvdLogOnDiskConfig::IsValidConfig()
         (GetCheckpointInterval() < GetMinFileSize()) &&
         (_MaxNumberOfStreams >= 2) &&
         (_Filler0 == 0) &&
-        (GetCheckpointInterval() <= MAXLONGLONG) &&
-        (GetStreamCheckpointInterval() <= MAXLONGLONG) &&
+        (GetCheckpointInterval() <= INT64_MAX) &&
+        (GetStreamCheckpointInterval() <= INT64_MAX) &&
         (GetCheckpointInterval() >= _MaxQueuedWriteDepth) &&
         (GetStreamCheckpointInterval() >= _MaxQueuedWriteDepth) &&
         (RvdLogPhysicalCheckpointRecord::ComputeMaxSizeOnDisk(this) <= _MaxQueuedWriteDepth);

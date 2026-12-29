@@ -288,7 +288,7 @@ KtlSystemBase::WaitUntil(KEvent& Event, ULONGLONG UntilTimeOfDayInMsecs)
 
         // Calc remaining duration in msecs
         ULONGLONG       unsignedDuration = UntilTimeOfDayInMsecs - now;
-        KFatal(unsignedDuration <= MAXLONGLONG);
+        KFatal(unsignedDuration <= INT64_MAX);
 
         // Wait for event signal OR timeout
         return Event.WaitUntilSet((ULONG)unsignedDuration);

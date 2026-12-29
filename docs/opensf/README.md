@@ -1227,10 +1227,13 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-directly. Use standard fixed-width limits instead of adding Windows limit
-macros there. The native build rejects `winsock2.h`, `strsafe.h` and
-`intsafe.h`. Check arithmetic at the destination width and use `std::in_range`
-before narrowing SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
+directly for NT records and status codes. Keep `winbase.h`, `windef.h` and
+`winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger. Only
+`KGuid.cpp` pulls in `rpc.h` through `Unknwn.h` to define `IID_IUnknown`.
+Use standard fixed-width limits instead of adding Windows limit macros.
+The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
+arithmetic at the destination width and use `std::in_range` before narrowing
+SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 

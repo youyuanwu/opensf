@@ -12,11 +12,13 @@ import sys
 
 PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
 SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
+KTL_TARGETS = {"objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"}
 
 
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
+    *KTL_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -224,6 +226,10 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports))
         source = Path(entry["directory"]) / entry["file"]
+        if target in KTL_TARGETS:
+            forbidden += ("/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
+            if not source.as_posix().endswith("/ktl/src/src/KGuid.cpp"):  # Defines IID_IUnknown via Unknwn.h.
+                forbidden += ("/compat/sdk/rpc.h",)
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)

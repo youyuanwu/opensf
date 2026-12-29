@@ -10,7 +10,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <windows.h>
+#include <winnt.h>
 #include "Common/Atomics.h"
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCode.h"
