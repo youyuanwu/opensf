@@ -92,7 +92,7 @@ VOID CreateGuidPathname(
     b = path->Concat(*filename, TRUE);
     VERIFY_IS_TRUE(b ? true : false);
 
-    FullPathname = Ktl::Move(path);
+    FullPathname = std::move(path);
 }
 
 //

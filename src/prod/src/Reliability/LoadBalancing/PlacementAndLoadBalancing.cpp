@@ -3901,7 +3901,7 @@ void PlacementAndLoadBalancing::TriggerUpdateTargetReplicaCount(Common::Guid con
 
 size_t PlacementAndLoadBalancing::GetMovementThreshold(size_t existingReplicaCount, size_t absoluteThreshold, double percentageThreshold)
 {
-    size_t maxReplicasToMove = SIZE_T_MAX;
+    size_t maxReplicasToMove = SIZE_MAX;
 
     if (absoluteThreshold != 0)
     {
@@ -3918,7 +3918,7 @@ size_t PlacementAndLoadBalancing::GetMovementThreshold(size_t existingReplicaCou
         }
     }
 
-    if (maxReplicasToMove == SIZE_T_MAX)
+    if (maxReplicasToMove == SIZE_MAX)
     {
         // 0 means do not throttle
         maxReplicasToMove = 0;
@@ -3936,10 +3936,10 @@ size_t PlacementAndLoadBalancing::GetAllowedMovements(
     //this value isnt used anyway for phases other than creationwithmove and balancing.....
     if (!action.IsCreationWithMove() && !action.IsBalancing())
     {
-        return SIZE_T_MAX;
+        return SIZE_MAX;
     }
 
-    size_t allowedMovements = SIZE_T_MAX;
+    size_t allowedMovements = SIZE_MAX;
     size_t threshold = GetMovementThreshold(existingReplicaCount,
         PLBConfig::GetConfig().GlobalMovementThrottleThreshold,
         PLBConfig::GetConfig().GlobalMovementThrottleThresholdPercentage);

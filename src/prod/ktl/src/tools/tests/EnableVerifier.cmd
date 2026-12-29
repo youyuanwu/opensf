@@ -17,8 +17,6 @@ verifier /standard /driver KNetChannelKernel.sys
 verifier /standard /driver KNetworkEndpointKernel.sys
 verifier /standard /driver KNetworkKernel.sys
 verifier /standard /driver KNodeTableKernel.sys
-verifier /standard /driver KPerfCounterKernel.sys
-verifier /standard /driver KRegistryKernel.sys
 verifier /standard /driver KRTTKernel.sys
 verifier /standard /driver KSerialKernel.sys
 verifier /standard /driver KSocketKernel.sys

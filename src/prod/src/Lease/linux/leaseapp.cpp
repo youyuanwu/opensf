@@ -5,6 +5,7 @@
 
 #include "LeaseTypes.h"
 #include "Common/ThreadRandom.h"
+#include <cassert>
 
 import std;
 import opensf.common.tracing;
@@ -892,7 +893,7 @@ Return Value:
     }
     else
     {
-        ASSERT(LEASING_APPLICATION_NONE != EventType);
+        assert(LEASING_APPLICATION_NONE != EventType);
 
         if( NULL == LeaseEventBuffer )
         {

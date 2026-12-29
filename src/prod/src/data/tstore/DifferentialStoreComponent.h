@@ -45,7 +45,7 @@ namespace Data
                return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
          }
 
@@ -89,7 +89,7 @@ namespace Data
             auto sortedComponentSPtr_ = sortedComponentSPtr.DownCast<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>>();
 
             STORE_ASSERT(sortedComponentSPtr_ != nullptr, "sortedComponentSPtr_ != nullptr");
-            componentSPtr_.Put(Ktl::Move(sortedComponentSPtr_));
+            componentSPtr_.Put(std::move(sortedComponentSPtr_));
             isReadOnly_ = true;
          }
 
@@ -175,14 +175,8 @@ namespace Data
 
                   if (!removeVersionResult->CanBeRemoved)
                   {
-                     auto set = removeVersionResult->EnumerationSet;
-                     auto enumerator = set->GetEnumerator();
-
-                     STORE_ASSERT(enumerator != nullptr, "enumerator != nullptr");
-                     while (enumerator->MoveNext())
+                     for (auto snapshotVisibilityLsn : removeVersionResult->EnumerationSet)
                      {
-                        LONG64 snapshotVisibilityLsn = enumerator->Current();
-
                         KSharedPtr<SnapshotComponent<TKey, TValue>> snapshotComponentSPtr = snapshotContainerSPtr_->Read(snapshotVisibilityLsn);
                         if (snapshotComponentSPtr == nullptr)
                         {
@@ -203,17 +197,10 @@ namespace Data
                      }
 
                      // Wait on notifications and remove the entry from the container.
-                     if (removeVersionResult->EnumerationCompletionNotifications != nullptr)
+                     for (auto const& enumerationResult : removeVersionResult->EnumerationCompletionNotifications)
                      {
-                        auto lEnumerator = removeVersionResult->EnumerationCompletionNotifications->GetEnumerator();
-
-                        while (lEnumerator->MoveNext())
-                        {
-                           auto enumerationResult = lEnumerator->Current();
-                           STORE_ASSERT(enumerationResult != nullptr, "(enumerationResult != nullptr");
-                           ktl::Task task = RemoveFromContainer(*enumerationResult);
-                           STORE_ASSERT(task.IsTaskStarted(), "Remove from snapshot container task should have started");
-                        }
+                        ktl::Task task = RemoveFromContainer(*enumerationResult);
+                        STORE_ASSERT(task.IsTaskStarted(), "Remove from snapshot container task should have started");
                      }
                   }
 
@@ -556,7 +543,7 @@ namespace Data
 
          KSharedPtr<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>> componentSPtr;
          componentSPtr = static_cast<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> *>(fastSkipListSPtr.RawPtr());
-         componentSPtr_.Put(Ktl::Move(componentSPtr));
+         componentSPtr_.Put(std::move(componentSPtr));
 
          this->SetConstructorStatus(status);
       }

@@ -1,9 +1,9 @@
-// ------------------------------------------------------------
-// Copyright (c) Microsoft Corporation.  All rights reserved.
+// Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
-// ------------------------------------------------------------
 
 #pragma once
+
+#include <unordered_set>
 
 namespace TxnReplicator
 {
@@ -13,38 +13,39 @@ namespace TxnReplicator
     {
         K_FORCE_SHARED(TryRemoveVersionResult)
 
+        struct VersionHash
+        {
+            size_t operator()(FABRIC_SEQUENCE_NUMBER version) const { return K_DefaultHashFunction(version); }
+        };
+
+        struct NotificationHash
+        {
+            size_t operator()(EnumerationCompletionResult::SPtr const& value) const { return value->GetHashCode(); }
+        };
+
+        struct NotificationEqual
+        {
+            bool operator()(EnumerationCompletionResult::SPtr const& a, EnumerationCompletionResult::SPtr const& b) const
+            {
+                return a->VisibilitySequenceNumber == b->VisibilitySequenceNumber;
+            }
+        };
+
     public:
-        static NTSTATUS Create(
-            __in bool canBeRemoved,
-            __in KAllocator & allocator,
-            __out SPtr & result) noexcept;
+        using Versions = std::unordered_set<FABRIC_SEQUENCE_NUMBER, VersionHash>;
+        using Notifications = std::unordered_set<EnumerationCompletionResult::SPtr, NotificationHash, NotificationEqual>;
 
-        static NTSTATUS Create(
-            __in bool canBeRemoved,
-            __in_opt Data::Utilities::KHashSet<LONG64> const * const enumerationSet,
-            __in_opt Data::Utilities::KHashSet<EnumerationCompletionResult::SPtr> const * const enumerationCompletionNotifications,
-            __in KAllocator & allocator,
-            __out SPtr & result) noexcept;
+        static NTSTATUS Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept;
+        static NTSTATUS Create(bool canBeRemoved, Versions versions, Notifications notifications,
+                               KAllocator& allocator, SPtr& result) noexcept;
 
-        __declspec(property(get = get_CanBeRemoved)) bool CanBeRemoved;
-        bool get_CanBeRemoved() const;
+        bool const CanBeRemoved;
+        Versions const EnumerationSet;
+        Notifications const EnumerationCompletionNotifications;
 
-        __declspec(property(get = get_EnumerationSet)) Data::Utilities::KHashSet<FABRIC_SEQUENCE_NUMBER>::CSPtr EnumerationSet;
-        Data::Utilities::KHashSet<FABRIC_SEQUENCE_NUMBER>::CSPtr get_EnumerationSet() const;
-
-        __declspec(property(get = get_EnumerationCompletionNotifications)) Data::Utilities::KHashSet<EnumerationCompletionResult::SPtr>::CSPtr EnumerationCompletionNotifications;
-        Data::Utilities::KHashSet<EnumerationCompletionResult::SPtr>::CSPtr get_EnumerationCompletionNotifications() const;
-
-        bool operator==(const TryRemoveVersionResult & other) const;
+        bool operator==(TryRemoveVersionResult const& other) const;
 
     private:
-        NOFAIL TryRemoveVersionResult(
-            __in bool canBeRemoved,
-            __in Data::Utilities::KHashSet<FABRIC_SEQUENCE_NUMBER> const * const enumerationSet,
-            __in Data::Utilities::KHashSet<EnumerationCompletionResult::SPtr> const * const enumerationCompletionNotifications) noexcept;
-
-        bool canBeRemoved_;
-        Data::Utilities::KHashSet<LONG64>::CSPtr enumerationSetSPtr_;
-        Data::Utilities::KHashSet<EnumerationCompletionResult::SPtr>::CSPtr enumerationCompletionNotificationSetSPtr_;
+        TryRemoveVersionResult(bool canBeRemoved, Versions versions, Notifications notifications) noexcept;
     };
 }

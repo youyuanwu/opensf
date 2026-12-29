@@ -69,8 +69,6 @@ RvdLogRecoveryBase::DoComplete(__in NTSTATUS Status)
 
 //*** RvdLogRecovery implementation
 RvdLogRecovery::RvdLogRecovery()
-    :   _StreamInfos(GetThisAllocator(), 0),
-        _AllocatedRanges(GetThisAllocator())
 {
     _CreationDirectory[0] = 0;
 }
@@ -87,7 +85,7 @@ RvdLogRecovery::StartRecovery(
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _BlockDevice = Ktl::Move(BlockDevice);
+    _BlockDevice = std::move(BlockDevice);
     _LogId = LogId;
     _CreationFlags = CreationFlags;
     Start(ParentAsyncContext, CallbackPtr);
@@ -129,13 +127,8 @@ RvdLogRecovery::SnapLogState(__out LogState::SPtr& Result)
             &_LogType[0], 
             RvdLogManager::AsyncCreateLog::MaxLogTypeLength*sizeof(WCHAR));
 
-        status = result->_StreamDescs.Reserve(_Config.GetMaxNumberOfStreams());
-        if (! NT_SUCCESS(status))
-        {
-            return status;
-        }
-        
-        KInvariant(result->_StreamDescs.SetCount(_Config.GetMaxNumberOfStreams()));
+        try { result->_StreamDescs = std::vector<LogState::StreamDescriptor>(_Config.GetMaxNumberOfStreams()); }
+        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
         if (NT_SUCCESS(status))
         {
@@ -604,7 +597,7 @@ RvdLogRecovery::StartNextChunckRead(
             //
             _AllocatedRangeIndex++;
             _ChunckIndexInRange = 0;
-            if (_AllocatedRangeIndex >= _AllocatedRanges.Count())
+            if (_AllocatedRangeIndex >= _AllocatedRanges.size())
             {
                 //
                 // All allocation processed
@@ -718,7 +711,7 @@ RvdLogRecovery::GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Par
         return;
     }
 
-    if (_AllocatedRanges.Count() == 0)
+    if (_AllocatedRanges.size() == 0)
     {
         //
         // If there are no allocations at all, this is a special case and we let the normal
@@ -733,7 +726,7 @@ RvdLogRecovery::GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Par
     // file. It will be fixed up when read actually happens. This is to make it easier for reading
     // to start on a chunck boundary and has the proper length
     //
-    for (ULONG i = 0; i < _AllocatedRanges.Count(); i++)
+    for (ULONG i = 0; i < _AllocatedRanges.size(); i++)
     {
         ULONGLONG baseOffset = _AllocatedRanges[i].Offset - RvdDiskLogConstants::BlockSize;
         ULONGLONG baseLength = _AllocatedRanges[i].Length;
@@ -815,7 +808,7 @@ RvdLogRecovery::ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __i
             _DetermineChunckState = DetermineHighChunck;
             _HighChunkIndex = (ULONG)-1;
 
-            _AllocatedRangeIndex = _AllocatedRanges.Count() - 1;
+            _AllocatedRangeIndex = _AllocatedRanges.size() - 1;
 
             ULONG chuncksInAllocation = (ULONG)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
             KInvariant(chuncksInAllocation >= 1);
@@ -874,15 +867,13 @@ RvdLogRecovery::DetermineChuncksComplete(
     _MaxCheckPointLogRecordSize = RvdLogPhysicalCheckpointRecord::ComputeMaxSizeOnDisk(_Config);
     _LogFileFreeSpace = _LogFileLsnSpace;
 
-    // Allocate steam info array
-    _StreamInfos.Reserve(_Config.GetMaxNumberOfStreams());
-    if (!NT_SUCCESS(_StreamInfos.Status()))
+    try { _StreamInfos.resize(_Config.GetMaxNumberOfStreams()); }
+    catch (const std::bad_alloc&)
     {
         MemoryAllocationFailed(__LINE__);
-        DoComplete(_StreamInfos.Status());
+        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
-    KInvariant(_StreamInfos.SetCount(_Config.GetMaxNumberOfStreams()));
 
     ReportFileSizeLayout(
         *_BlockDevice,
@@ -1007,9 +998,10 @@ RvdLogRecovery::SplitRecordReadComplete(__in_opt KAsyncContextBase* const Parent
     
     NTSTATUS status = CompletedContext.Status();
 
-    InterlockedCompareExchange(&_ValidationProcessStatus, status, STATUS_SUCCESS);
+    NTSTATUS expected = STATUS_SUCCESS;
+    _ValidationProcessStatus.compare_exchange_strong(expected, status);
     KAssert(_ReadOpCount > 0);
-    if (InterlockedDecrement(&_ReadOpCount) != 0)
+    if (--_ReadOpCount != 0)
     {
         return;
     }
@@ -1560,9 +1552,10 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
     NTSTATUS status = CompletedContext.Status();
 
     // NOTE: Multiple completions could be in flight for this logical read due to file wrap - see StartMultipartRead()
-    InterlockedCompareExchange(&_ValidationProcessStatus, status, STATUS_SUCCESS);
+    NTSTATUS expected = STATUS_SUCCESS;
+    _ValidationProcessStatus.compare_exchange_strong(expected, status);
     KAssert(_ReadOpCount > 0);
-    if (InterlockedDecrement(&_ReadOpCount) != 0)
+    if (--_ReadOpCount != 0)
     {
         // More read ops in this logical read
         return;
@@ -2356,8 +2349,9 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
 
         if (!K_ASYNC_SUCCESS(status))
         {
-            InterlockedCompareExchange(&_ValidationProcessStatus, status, STATUS_SUCCESS);
-            if (InterlockedDecrement(&_ReadOpCount) == 0)
+            NTSTATUS expected = STATUS_SUCCESS;
+            _ValidationProcessStatus.compare_exchange_strong(expected, status);
+            if (--_ReadOpCount == 0)
             {
                 DoComplete(status);
                 return;
@@ -2439,7 +2433,7 @@ RvdLogRecoveryBase::RecordReader::RecordReader(
     __in ULONGLONG const    LogSpace,
     __in RvdLogId&          LogId,
     __in ULONG(&            LogSignature)[RvdDiskLogConstants::SignatureULongs])
-    :   _BlockDevice(Ktl::Move(FromBlockDevice)),
+    :   _BlockDevice(std::move(FromBlockDevice)),
         _LogSpace(LogSpace),
         _LogId(LogId),
         _LogSignature(LogSignature),
@@ -2752,7 +2746,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         }
     }
 
-    (*_ResultingIoBuffer) = Ktl::Move(_IoBuffer0);
+    (*_ResultingIoBuffer) = std::move(_IoBuffer0);
 
     DoComplete(STATUS_SUCCESS);
 }
@@ -2799,7 +2793,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         __in_opt KAsyncContextBase* const ParentAsyncContext,
         __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
     {
-        _BlockDevice = Ktl::Move(BlockDevice);
+        _BlockDevice = std::move(BlockDevice);
         _LogId = LogId;
         _IsDoingSurfaceScan = TRUE;
         Start(ParentAsyncContext, CallbackPtr);

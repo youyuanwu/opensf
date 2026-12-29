@@ -20,8 +20,6 @@
 
 #pragma once
 
-#if KTL_USER_MODE
-
 #include <KAsyncService.h>
 
 #if NTDDI_VERSION >= NTDDI_WIN8
@@ -2916,16 +2914,8 @@ protected:
     LPSTR                              _ResponseReason;
 };
 
-#else
-class KHttpServer : public KAsyncContextBase
-{
-    K_FORCE_SHARED_WITH_INHERITANCE(KHttpServer);
-public:
-};
-#endif  //  #if KTL_USER_MODE
 
-
-#if NTDDI_VERSION >= NTDDI_WIN8 && KTL_USER_MODE
+#if NTDDI_VERSION >= NTDDI_WIN8
 
 class KHttpServerWebSocket;
 class KHttpClientWebSocket;

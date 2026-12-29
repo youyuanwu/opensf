@@ -47,8 +47,8 @@ LogicalLogBuffer::LogicalLogBuffer(
         return;
     }
 
-    combinedKIoBuffer_ = Ktl::Move(combined);
-    combinedView_ = Ktl::Move(view);
+    combinedKIoBuffer_ = std::move(combined);
+    combinedView_ = std::move(view);
 
     status = OpenForRead(startingStreamPosition);
     if (!NT_SUCCESS(status))
@@ -170,10 +170,10 @@ LogicalLogBuffer::LogicalLogBuffer(
 
     offsetToData_ = mdHdr->OffsetToStreamHeader + sizeof(KLogicalLogInformation::StreamBlockHeader);
 
-    metadataKIoBuffer_ = Ktl::Move(metadata);
-    pageAlignedKIoBuffer_ = Ktl::Move(pageAligned);
-    combinedKIoBuffer_ = Ktl::Move(combined);
-    pageAlignedKIoBufferView_ = Ktl::Move(pageAlignedView);
+    metadataKIoBuffer_ = std::move(metadata);
+    pageAlignedKIoBuffer_ = std::move(pageAligned);
+    combinedKIoBuffer_ = std::move(combined);
+    pageAlignedKIoBufferView_ = std::move(pageAlignedView);
 }
 
 LogicalLogBuffer::~LogicalLogBuffer()
@@ -211,7 +211,7 @@ NTSTATUS LogicalLogBuffer::CreateWriteBuffer(
     status = writeBuffer->Status();
     if (!NT_SUCCESS(status))
     {
-        return Ktl::Move(writeBuffer)->Status();
+        return std::move(writeBuffer)->Status();
     }
 
     return STATUS_SUCCESS;
@@ -246,7 +246,7 @@ NTSTATUS LogicalLogBuffer::CreateReadBuffer(
     status = readBuffer->Status();
     if (!NT_SUCCESS(status))
     {
-        return Ktl::Move(readBuffer)->Status();
+        return std::move(readBuffer)->Status();
     }
 
     return STATUS_SUCCESS;

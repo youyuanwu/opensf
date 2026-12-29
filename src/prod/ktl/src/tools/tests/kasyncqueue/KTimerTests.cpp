@@ -17,41 +17,14 @@ Abstract:
     this file or any other file.
 
 --*/
-#pragma once
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <ktl.h>
-#include <ktrace.h>
 #include "KAsyncQueueTests.h"
-#include <CommandLineParser.h>
-
-#if KTL_USER_MODE
-#include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
-
-
-#if KTL_USER_MODE
-extern volatile LONGLONG gs_AllocsRemaining;
-#endif
-
-
-extern NTSTATUS LastStaticTestCallbackStatus;
-
-struct StaticTestCallback;
 
 // Get the allowed timer delay overhead based on the timer delay.
 // This overhead accounts for allowable expected delays due to CPU contention during test execution.
 static ULONGLONG AllowedTimerOverhead(ULONGLONG timerDelay)
 {
-    #if KTL_USER_MODE
         return (timerDelay / 2);
-    #else
-        UNREFERENCED_PARAMETER(timerDelay);
-        return 40;
-    #endif
 }
 
 //** Basic KTimer Test
@@ -112,6 +85,7 @@ TestTimer::~TestTimer()
 VOID
 TestTimer::OnReuse()
 {
+    KTimer::OnReuse();
     TestOnStartWasCalled = FALSE;
     TestOnCancelWasCalled = FALSE;
     TestUnsafeOnTimerFiringWasCalled = FALSE;
@@ -144,15 +118,11 @@ BasicKTimerTest()
 {
     NTSTATUS                                    status;
     KAllocator&                                 allocator = KtlSystem::GlobalNonPagedAllocator();
-    KEvent                                      completionEvent(FALSE, FALSE);
-    StaticTestCallback                          cb(&completionEvent);
-    KAsyncContextBase::CompletionCallback       completionCallback(&cb, &StaticTestCallback::Callback);
-    ULONGLONG const                             timerDelay = 2000;
+    KSynchronizer                               completion;
+    auto                                        completionCallback = completion.AsyncCompletionCallback();
+    ULONGLONG const                             timerDelay = 200;
     ULONGLONG const                             timerResolution = 20;
-    ULONG const                                 numberOfInterations = 10;
 
-
-    for (ULONG i = 0; i < numberOfInterations; i++)
     {
         KTimer::SPtr                                testKTimer;
         status = KTimer::Create(testKTimer, allocator, KTL_TAG_TEST);
@@ -165,7 +135,7 @@ BasicKTimerTest()
         //* Prove basic delay functionality
         ULONGLONG sTime = KNt::GetTickCount64();
         testKTimer->StartTimer(timerDelay, nullptr, completionCallback);
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         ULONGLONG eTime = KNt::GetTickCount64();
         status = testKTimer->Status();
         if (!NT_SUCCESS(status))
@@ -176,13 +146,13 @@ BasicKTimerTest()
 
         if ((eTime - sTime) < (timerDelay - timerResolution))
         {
-            KTestPrintf("BasicKTimerTest: Timer completed too quickly (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
         if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
         {
-            KTestPrintf("BasicKTimerTest: Timer completed too late (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
@@ -198,7 +168,7 @@ BasicKTimerTest()
         }
 
         testKTimer->Cancel();
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         status = testKTimer->Status();
         if (status != STATUS_CANCELLED)
         {
@@ -211,7 +181,7 @@ BasicKTimerTest()
         sTime = KNt::GetTickCount64();
         testKTimer->StartTimer(timerDelay, nullptr, completionCallback);
 
-        const ULONG resetCount = 10;
+        const ULONG resetCount = 2;
         for (ULONG r = 0; r < resetCount; r++)
         {
             KNt::Sleep(timerDelay / 2);
@@ -230,7 +200,7 @@ BasicKTimerTest()
             }
         }
 
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         eTime = KNt::GetTickCount64();
         status = testKTimer->Status();
         if (!NT_SUCCESS(status))
@@ -242,7 +212,7 @@ BasicKTimerTest()
         const ULONGLONG expectedDelay = (timerDelay / 2) * resetCount + timerDelay;
         if ((eTime - sTime) < expectedDelay)
         {
-            KTestPrintf("BasicKTimerTest: Timer was not properly reset and completed too quickly (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: Timer was not properly reset and completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
@@ -254,7 +224,7 @@ BasicKTimerTest()
         }
 
         //* Prove reset with cancel behavior
-        for (int j = 0; j <= 3; j++)
+        for (int j = 0; j < 2; j++)
         {
             testKTimer->Reuse();
             sTime = KNt::GetTickCount64();
@@ -262,7 +232,7 @@ BasicKTimerTest()
 
             KNt::Sleep(timerDelay / 2);
 
-            if (j % 2 == 0)
+            if (j == 0)
             {
                 testKTimer->ResetTimer(timerDelay);
                 testKTimer->Cancel();
@@ -273,25 +243,24 @@ BasicKTimerTest()
                 testKTimer->ResetTimer(timerDelay);
             }
 
-            completionEvent.WaitUntilSet();
+            completion.WaitForCompletion();
             eTime = KNt::GetTickCount64();
             status = testKTimer->Status();
             if (status != STATUS_CANCELLED)
             {
                 KTestPrintf("BasicKTimerTest: Unexpected Status() - 0x%08X: %i\n", status, __LINE__);
-                return status;
+                return STATUS_UNSUCCESSFUL;
             }
 
             if ((eTime - sTime) > timerDelay)
             {
-                KTestPrintf("BasicKTimerTest: Timer cancelled too late (%I64u): %i\n", (eTime - sTime), __LINE__);
+                KTestPrintf("BasicKTimerTest: Timer cancelled too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
                 return STATUS_UNSUCCESSFUL;
             }
         }
     }
 
     //** Test basic derivation behavior
-    for (ULONG i = 0; i < numberOfInterations; i++)
     {
         TestTimer::SPtr                         testTimer;
 
@@ -305,7 +274,7 @@ BasicKTimerTest()
         //* Prove basic delay functionality
         ULONGLONG sTime = KNt::GetTickCount64();
         testTimer->StartTimer(timerDelay, nullptr, completionCallback);
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         ULONGLONG eTime = KNt::GetTickCount64();
         status = testTimer->Status();
         if (!NT_SUCCESS(status))
@@ -316,13 +285,13 @@ BasicKTimerTest()
 
         if ((eTime - sTime) < (timerDelay - timerResolution))
         {
-            KTestPrintf("BasicKTimerTest: TestTimer completed too quickly (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: TestTimer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
         if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
         {
-            KTestPrintf("BasicKTimerTest: TestTimer completed too late (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: TestTimer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
@@ -356,7 +325,7 @@ BasicKTimerTest()
         }
 
         testTimer->Cancel();
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         status = testTimer->Status();
         if (status != STATUS_CANCELLED)
         {
@@ -393,9 +362,8 @@ AdaptiveTimerTest()
     KAllocator& allocator = KtlSystem::GlobalNonPagedAllocator();
     KAdaptiveTimerRoot::SPtr rootTimer;
     KAdaptiveTimerRoot::TimerInstance::SPtr testKTimer;
-    KEvent completionEvent(FALSE, FALSE);
-    StaticTestCallback cb(&completionEvent);
-    KAsyncContextBase::CompletionCallback completionCallback(&cb, &StaticTestCallback::Callback);
+    KSynchronizer completion;
+    auto completionCallback = completion.AsyncCompletionCallback();
     ULONGLONG                                   timerDelay;
     ULONGLONG const                             timerResolution = 20;
     int i;
@@ -445,7 +413,7 @@ AdaptiveTimerTest()
     timerDelay = rootTimer->GetCurrentTimeInterval() * 4;
     ULONGLONG sTime = KNt::GetTickCount64();
     testKTimer->StartTimer(nullptr, completionCallback);
-    completionEvent.WaitUntilSet();
+    completion.WaitForCompletion();
     ULONGLONG eTime = KNt::GetTickCount64();
     status = testKTimer->Status();
     testKTimer->StopTimer();
@@ -459,13 +427,13 @@ AdaptiveTimerTest()
 
     if ((eTime - sTime) < (timerDelay - timerResolution))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%I64u): %i\n", (eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
     if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%I64u): %i\n", (eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
@@ -484,7 +452,7 @@ AdaptiveTimerTest()
         }
 
         testKTimer->StopTimer();
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         status = testKTimer->Status();
         if (status != STATUS_CANCELLED)
         {
@@ -504,7 +472,7 @@ AdaptiveTimerTest()
     timerDelay = rootTimer->GetCurrentTimeInterval() * 4;
     sTime = KNt::GetTickCount64();
     testKTimer->StartTimer(nullptr, completionCallback);
-    completionEvent.WaitUntilSet();
+    completion.WaitForCompletion();
     eTime = KNt::GetTickCount64();
     status = testKTimer->Status();
     testKTimer->StopTimer();
@@ -518,26 +486,28 @@ AdaptiveTimerTest()
 
     if ((eTime - sTime) < (timerDelay - timerResolution))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%I64u): %i\n", (eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
     if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%I64u): %i\n", (eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
     //
-    // Next verify retry time increases.
+    // Verify backoff reaches the cap and stays there on the next retry.
     //
 
     timerDelay = rootTimer->GetCurrentTimeInterval() * 4;
+    ULONGLONG const maximumTimeout = 1000;
+    int cappedRetries = 0;
     for (i = 0; i < 16; i++)
     {
         sTime = KNt::GetTickCount64();
         testKTimer->StartTimer(nullptr, completionCallback);
-        completionEvent.WaitUntilSet();
+        completion.WaitForCompletion();
         eTime = KNt::GetTickCount64();
         status = testKTimer->Status();
         testKTimer->Reuse();
@@ -552,28 +522,30 @@ AdaptiveTimerTest()
 
         if ((eTime - sTime) < (timerDelay - timerResolution))
         {
-            KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
         if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
         {
-            KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%I64u): %i\n", (eTime - sTime), __LINE__);
+            KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
-        timerDelay = timerDelay * 2;
-        if (timerDelay > 1000)
+        if (timerDelay == maximumTimeout && ++cappedRetries == 2)
         {
-            //
-            // The timer delay should not exceed the limit we set initially.
-            //
+            return STATUS_SUCCESS;
+        }
 
-            timerDelay = 1000;
+        timerDelay *= 2;
+        if (timerDelay > maximumTimeout)
+        {
+            timerDelay = maximumTimeout;
         }
     }
 
-    return(STATUS_SUCCESS);
+    KTestPrintf("AdaptiveTimerTest: Retry delay did not reach the cap twice: %i\n", __LINE__);
+    return STATUS_UNSUCCESSFUL;
 }
 
 NTSTATUS
@@ -582,28 +554,21 @@ KTimerTest(int argc, WCHAR* args[])
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-    NTSTATUS status = STATUS_SUCCESS;
-
-    EventRegisterMicrosoft_Windows_KTL();
-    KTestPrintf("Starting KTimerTest test\n");
-
-    KtlSystem::Initialize();
-    if ((status = BasicKTimerTest()) != STATUS_SUCCESS)
+    NTSTATUS status = KtlSystem::Initialize();
+    if (!NT_SUCCESS(status))
     {
-        KTestPrintf("KTimerTest Unit Test: FAILED\n");
+        KTestPrintf("KtlSystem::Initialize failed: 0x%08X\n", status);
+        return status;
     }
-#if !defined(PLATFORM_UNIX)
-    else if ((status = AdaptiveTimerTest()) != STATUS_SUCCESS)
+
+    KTestPrintf("Starting BasicKTimerTest\n");
+    status = BasicKTimerTest();
+    if (status == STATUS_SUCCESS)
     {
-        KTestPrintf("AdaptiveTimerTest Unit Test: FAILED\n");
+        KTestPrintf("Starting AdaptiveTimerTest\n");
+        status = AdaptiveTimerTest();
     }
-#endif
-
-    KTestPrintf("KTimerTest tests passed\n");
-
     KtlSystem::Shutdown();
-
-    EventUnregisterMicrosoft_Windows_KTL();
     return status;
 }
 

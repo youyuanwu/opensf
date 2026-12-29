@@ -41,7 +41,6 @@
     <ClInclude Include="..\..\..\inc\kfinally.h"/>
     <ClInclude Include="..\..\..\inc\KGuid.h"/>
     <ClInclude Include="..\..\..\inc\khashtable.h"/>
-    <ClInclude Include="..\..\..\inc\HLPalFunctions.h"/>
     <ClInclude Include="..\..\..\inc\khttp.h"/>
     <ClInclude Include="..\..\..\inc\kinstrumentop.h"/>
     <ClInclude Include="..\..\..\inc\kiobuffer.h"/>
@@ -59,26 +58,22 @@
     <ClInclude Include="..\..\..\inc\knodelist.h"/>
     <ClInclude Include="..\..\..\inc\knodetable.h"/>
     <ClInclude Include="..\..\..\inc\knt.h"/>
-    <ClInclude Include="..\..\..\inc\kperfcounter.h"/>
     <ClInclude Include="..\..\..\inc\kpointer.h"/>
     <ClInclude Include="..\..\..\inc\kPriorityQueue.h"/>
     <ClInclude Include="..\..\..\inc\kqueue.h"/>
     <ClInclude Include="..\..\..\inc\KQuotaGate.h"/>
     <ClInclude Include="..\..\..\inc\krangelock.h"/>
     <ClInclude Include="..\..\..\inc\kreadcache.h"/>
-    <ClInclude Include="..\..\..\inc\kregistry.h"/>
     <ClInclude Include="..\..\..\inc\kresourcelock.h"/>
     <ClInclude Include="..\..\..\inc\KResumable.h"/>
     <ClInclude Include="..\..\..\inc\krtt.h"/>
     <ClInclude Include="..\..\..\inc\ksemaphore.h"/>
     <ClInclude Include="..\..\..\inc\kserial.h"/>
-    <ClInclude Include="..\..\..\inc\KShiftArray.h"/>
     <ClInclude Include="..\..\..\inc\ksocket.h"/>
     <ClInclude Include="..\..\..\inc\ksockettable.h"/>
     <ClInclude Include="..\..\..\inc\kspinlock.h"/>
     <ClInclude Include="..\..\..\inc\kssl.h"/>
     <ClInclude Include="..\..\..\inc\ksspi.h"/>
-    <ClInclude Include="..\..\..\inc\kstack.h"/>
     <ClInclude Include="..\..\..\inc\kstatus.h"/>
     <ClInclude Include="..\..\..\inc\kstream.h"/>
     <ClInclude Include="..\..\..\inc\KStreams.h"/>
@@ -95,7 +90,6 @@
     <ClInclude Include="..\..\..\inc\ktlcommon.h"/>
     <ClInclude Include="..\..\..\inc\KtlCoreAllocator.h"/>
     <ClInclude Include="..\..\..\inc\ktlevents.um.h"/>
-    <ClInclude Include="..\..\..\inc\ktlperf.h"/>
     <ClInclude Include="..\..\..\inc\KtlSystem.h"/>
     <ClInclude Include="..\..\..\inc\KtlSystemCoreImp.h"/>
     <ClInclude Include="..\..\..\inc\KTpl.h"/>
@@ -112,7 +106,6 @@
     <ClCompile Include="..\..\KtlCoreAllocator.cpp" />
     <ClCompile Include="..\..\KtlSystemCoreImp.cpp" />
     <ClCompile Include="..\..\ktpl.cpp" />
-    <ClCompile Include="..\..\probeandlock.c" />
     <ClCompile Include="..\..\kwebsocket.cpp" />
     <ClCompile Include="..\..\KAWIpcSharedMemory.cpp" />
     <ClCompile Include="..\..\KAWIpcEventWaiter.cpp" />
@@ -144,7 +137,6 @@
     <ClCompile Include="..\..\kasynccontext.cpp" />
     <ClCompile Include="..\..\ktrace.cpp"/>
     <ClCompile Include="..\..\kwstring.cpp" />
-    <ClCompile Include="..\..\kregistry.cpp" />
     <ClCompile Include="..\..\ktimer.cpp" />
     <ClCompile Include="..\..\kblockfile.cpp" />
     <ClCompile Include="..\..\kblockdevice.cpp" />
@@ -168,7 +160,6 @@
     <ClCompile Include="..\..\ktlsystembase.cpp" />
     <ClCompile Include="..\..\knetchannel.cpp" />
     <ClCompile Include="..\..\kresourcelock.cpp" />
-    <ClCompile Include="..\..\kperfcounter.cpp" />
     <ClCompile Include="..\..\kxmlparser.cpp" />
     <ClCompile Include="..\..\kdompipe.cpp" />
     <ClCompile Include="..\..\ksynchronizer.cpp" />
@@ -187,7 +178,6 @@
     <ClCompile Include="..\..\ksspi.cpp" />
     <ClCompile Include="..\..\kpointer.cpp" />
     <ClCompile Include="..\..\kfilestream.cpp" />
-    <ClCompile Include="..\..\winpal.cpp" />
   </ItemGroup>
   <ItemGroup>
     <PostBuildCopy Include="$(IntDir)\$(TargetName).pdb">

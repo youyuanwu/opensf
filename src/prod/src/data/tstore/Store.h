@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <array>
+#include <atomic>
+#include <exception>
+#include <ranges>
+#include <unordered_set>
+#include <vector>
+
 #define STORE_TAG 'rtST'
 
 namespace Data
@@ -73,7 +80,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -145,7 +152,7 @@ namespace Data
 
             void set_MergeMetadataTable(MetadataTable::SPtr tableSPtr) override
             {
-                mergeMetadataTableSPtr_.Put(Ktl::Move(tableSPtr));
+                mergeMetadataTableSPtr_.Put(std::move(tableSPtr));
             }
 
             __declspec(property(get = get_NextMetadataTable)) MetadataTable::SPtr NextMetadataTableSPtr;
@@ -182,7 +189,7 @@ namespace Data
             __declspec(property(get = get_Count)) LONG64 Count;
             LONG64 get_Count() const override
             {
-                auto countSnap = count_;
+                auto countSnap = count_.load();
                 STORE_ASSERT(countSnap >= 0, "Count {1} cannot be negative", countSnap);
                 return countSnap;
             }
@@ -206,7 +213,7 @@ namespace Data
 
             void set_DictionaryChangeHandler(KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> dictionaryChangeHandlerSPtr) override
             {
-                dictionaryChangeHandlerSPtr_.Put(Ktl::Move(dictionaryChangeHandlerSPtr));
+                dictionaryChangeHandlerSPtr_.Put(std::move(dictionaryChangeHandlerSPtr));
             }
 
             __declspec(property(get = get_DictionaryChangeHandlerMask, put = set_DictionaryChangeHandlerMask)) DictionaryChangeEventMask::Enum DictionaryChangeHandlerMask;
@@ -324,7 +331,7 @@ namespace Data
 
             void set_SweepTask(ktl::AwaitableCompletionSource<bool>::SPtr sweepCompletionSource)
             {
-                return sweepTcsSPtr_.Put(Ktl::Move(sweepCompletionSource));
+                return sweepTcsSPtr_.Put(std::move(sweepCompletionSource));
             }
 
             __declspec(property(get = get_ShouldLoadValuesOnRecovery, put = set_ShouldLoadValuesOnRecovery)) bool ShouldLoadValuesOnRecovery;
@@ -1408,41 +1415,30 @@ namespace Data
                     traceComponent_->PartitionId, traceComponent_->TraceTag,
                     Data::Utilities::ToStringLiteral(*workFolder_));
 
-                KHashSet<KString::SPtr>::SPtr referencedFiles = GetCurrentMetadataFilesSet();
-                KArray<KString::SPtr> filesToBeDeleted(this->GetThisAllocator());
-
-                KSharedArray<KString::SPtr>::SPtr checkpointFilesSPtr = GetCheckpointFiles();
-
-                for (ULONG32 i = 0; i < checkpointFilesSPtr->Count(); i++)
-                {
-                    KString::SPtr filenameSPtr = (*checkpointFilesSPtr)[i];
-                    if (!referencedFiles->TryRemove(filenameSPtr))
-                    {
-                        // The file does not exist in the set, so it must not be referenced - so delete it
-                        StoreEventSource::Events->StoreMetadataTableTrimFilesToDelete(
-                            traceComponent_->PartitionId, traceComponent_->TraceTag,
-                            Data::Utilities::ToStringLiteral(*filenameSPtr));
-
-                        filesToBeDeleted.Append(filenameSPtr);
-                    }
-                }
+                auto referencedFiles = GetCurrentMetadataFilesSet();
+                auto filesToBeDeleted = GetCheckpointFiles();
+                std::erase_if(filesToBeDeleted, [&](auto const& file) {
+                    if (referencedFiles.erase(file)) { return true; }
+                    StoreEventSource::Events->StoreMetadataTableTrimFilesToDelete(
+                        traceComponent_->PartitionId, traceComponent_->TraceTag,
+                        Data::Utilities::ToStringLiteral(file));
+                    return false;
+                });
 
                 // Safety verification - if we didn't find all the currently referenced files, something went wrong
                 // and we should not deleted any files (case mismatch? drive\network path mismatch?)
-                STORE_ASSERT(referencedFiles->Count() == 0, "failed to find all referenced files when trimming unreferenced files. {1} remaining. NOT deleting any files", referencedFiles->Count());
+                STORE_ASSERT(referencedFiles.empty(), "failed to find all referenced files when trimming unreferenced files. {1} remaining. NOT deleting any files", referencedFiles.size());
 
                 // We can now assume it's safe to delete the unreferenced files
-                for (ULONG32 i = 0; i < filesToBeDeleted.Count(); i++)
+                for (auto const& file : filesToBeDeleted)
                 {
-                    KString::SPtr tableFileSPtr = filesToBeDeleted[i];
-
                     StoreEventSource::Events->StoreMetadataTableTrimFilesDeleting(
                         traceComponent_->PartitionId, traceComponent_->TraceTag,
-                        Data::Utilities::ToStringLiteral(*tableFileSPtr));
+                        Data::Utilities::ToStringLiteral(file));
 
                     try
                     {
-                        Common::File::Delete(tableFileSPtr->operator LPCWSTR(), true);
+                        Common::File::Delete(file, true);
                     }
                     catch (ktl::Exception const & e)
                     {
@@ -1456,49 +1452,22 @@ namespace Data
                     Data::Utilities::ToStringLiteral(*workFolder_));
             }
 
-            KSharedArray<KString::SPtr>::SPtr GetCheckpointFiles()
+            std::vector<std::wstring> GetCheckpointFiles()
             {
-                KString::SPtr keyCheckpointFilePatternSPtr = nullptr;
-                NTSTATUS status = KString::Create(keyCheckpointFilePatternSPtr, this->GetThisAllocator(), L"*");
-                Diagnostics::Validate(status);
-                BOOLEAN result = keyCheckpointFilePatternSPtr->Concat(KeyCheckpointFile::GetFileExtension());
-                STORE_ASSERT(result, "Unable to build key checkpoint file pattern");
-
-                KString::SPtr valueCheckpointFilePatternSPtr = nullptr;
-                status = KString::Create(valueCheckpointFilePatternSPtr, this->GetThisAllocator(), L"*");
-                Diagnostics::Validate(status);
-                result = valueCheckpointFilePatternSPtr->Concat(ValueCheckpointFile::GetFileExtension());
-                STORE_ASSERT(result, "Unable to build key checkpoint file pattern");
-
-                KSharedArray<KString::SPtr>::SPtr checkpointFiles = _new(this->GetThisAllocationTag(), this->GetThisAllocator()) KSharedArray<KString::SPtr>();
-
-                std::vector<std::wstring> keyFiles = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), keyCheckpointFilePatternSPtr->operator LPCWSTR(), true, true);
-                std::vector<std::wstring> valueFiles = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), valueCheckpointFilePatternSPtr->operator LPCWSTR(), true, true);
-
-                for (std::wstring keyFile : keyFiles)
+                std::vector<std::wstring> checkpointFiles;
+                for (auto extension : {KeyCheckpointFile::GetFileExtension(), ValueCheckpointFile::GetFileExtension()})
                 {
-                    KString::SPtr keyFileSPtr = nullptr;
-                    status = KString::Create(keyFileSPtr, this->GetThisAllocator(), KStringView(keyFile.c_str()));
-                    status = checkpointFiles->Append(keyFileSPtr);
-                    STORE_ASSERT(NT_SUCCESS(status), "Unable to add key checkpoint file to checkpoint files");
+                    std::wstring pattern = L"*";
+                    pattern.append(extension.AsView());
+                    auto files = Common::Directory::GetFiles(workFolder_->operator LPCWSTR(), pattern, true, true);
+                    checkpointFiles.append_range(std::move(files) | std::views::as_rvalue);
                 }
-
-                for (std::wstring valueFile : valueFiles)
-                {
-                    KString::SPtr valueFileSPtr = nullptr;
-                    status = KString::Create(valueFileSPtr, this->GetThisAllocator(), KStringView(valueFile.c_str()));
-                    status = checkpointFiles->Append(valueFileSPtr);
-                    STORE_ASSERT(NT_SUCCESS(status), "Unable to add value checkpoint file to checkpoint files");
-                }
-
                 return checkpointFiles;
             }
 
-            KHashSet<KString::SPtr>::SPtr GetCurrentMetadataFilesSet()
+            std::unordered_set<std::wstring> GetCurrentMetadataFilesSet()
             {
-                // Construct a hash set from the currently referenced files.
-                KHashSet<KString::SPtr>::SPtr referencedFilesSPtr = nullptr;
-                KHashSet<KString::SPtr>::Create(32, K_DefaultHashFunction, StringEquals, this->GetThisAllocator(), referencedFilesSPtr);
+                std::unordered_set<std::wstring> referencedFiles;
 
                 auto cachedCurrentMetadataTableSPtr = currentMetadataTableSPtr_.Get();
                 if (cachedCurrentMetadataTableSPtr != nullptr)
@@ -1512,14 +1481,14 @@ namespace Data
                         auto keyCheckpointFileName = fileMetadataSPtr->CheckpointFileSPtr->KeyCheckpointFileNameSPtr;
                         auto valueCheckpointFileName = fileMetadataSPtr->CheckpointFileSPtr->ValueCheckpointFileNameSPtr;
 
-                        bool added = referencedFilesSPtr->TryAdd(keyCheckpointFileName);
+                        bool added = referencedFiles.emplace(keyCheckpointFileName->AsView()).second;
                         STORE_ASSERT(added, "key checkpoint file should have been added to hash set");
-                        added = referencedFilesSPtr->TryAdd(valueCheckpointFileName);
+                        added = referencedFiles.emplace(valueCheckpointFileName->AsView()).second;
                         STORE_ASSERT(added, "value checkpoint file should have been added to hash set");
                     }
                 }
 
-                return referencedFilesSPtr;
+                return referencedFiles;
             }
 
             void StartBackgroundSweep()
@@ -1543,7 +1512,7 @@ namespace Data
             KArray<TxnReplicator::StateProviderInfo> GetChildren(KUriView const & rootName) override
             {
                 UNREFERENCED_PARAMETER(rootName);
-                return KArray<TxnReplicator::StateProviderInfo>(this->GetThisAllocator(), 0);
+                return KArray<TxnReplicator::StateProviderInfo>(0);
             }
 
             VOID Initialize(
@@ -1597,7 +1566,7 @@ namespace Data
                     this->GetThisAllocator(),
                     differentialStoreComponentSPtr);
 
-                differentialStoreComponentSPtr_.Put(Ktl::Move(differentialStoreComponentSPtr));
+                differentialStoreComponentSPtr_.Put(std::move(differentialStoreComponentSPtr));
                 if (!NT_SUCCESS(status))
                 {
                     this->SetConstructorStatus(status);
@@ -1624,7 +1593,7 @@ namespace Data
 
                 KeySizeEstimator::SPtr estimatorSPtr = nullptr;
                 status = KeySizeEstimator::Create(this->GetThisAllocator(), estimatorSPtr);
-                keySizeEstimatorSPtr_.Put(Ktl::Move(estimatorSPtr));
+                keySizeEstimatorSPtr_.Put(std::move(estimatorSPtr));
                 if (!NT_SUCCESS(status))
                 {
                     this->SetConstructorStatus(status);
@@ -1663,7 +1632,7 @@ namespace Data
                     return;
                 }
 
-                currentMetadataTableSPtr_.Put(Ktl::Move(currentMetadataTableSPtr));
+                currentMetadataTableSPtr_.Put(std::move(currentMetadataTableSPtr));
 
                 KSharedPtr<FileMetaDataComparer> fileMetaDataComparer = nullptr;
                 status = FileMetaDataComparer::Create(this->GetThisAllocator(), fileMetaDataComparer);
@@ -1829,7 +1798,7 @@ namespace Data
                     else
                     {
                         // Since this assignment is not thread safe, protecting it.
-                        deltaDifferentialStoreComponentSPtr_.Put(Ktl::Move(cachedDifferentialComponentSPtr));
+                        deltaDifferentialStoreComponentSPtr_.Put(std::move(cachedDifferentialComponentSPtr));
 
                         cachedDeltaDifferentialComponentSPtr = deltaDifferentialStoreComponentSPtr_.Get();
                         STORE_ASSERT(cachedDeltaDifferentialComponentSPtr != nullptr, "cachedDeltaDifferentialComponentSPtr != nullptr");
@@ -1854,12 +1823,12 @@ namespace Data
                     Diagnostics::Validate(status);
 
                     STORE_ASSERT(differentialStoreComponentSPtr != nullptr, "differentialStoreComponentSPtr != nullptr");
-                    differentialStoreComponentSPtr_.Put(Ktl::Move(differentialStoreComponentSPtr));
+                    differentialStoreComponentSPtr_.Put(std::move(differentialStoreComponentSPtr));
 
                     KeySizeEstimator::SPtr estimatorSPtr = nullptr;
                     KeySizeEstimator::Create(this->GetThisAllocator(), estimatorSPtr);
                     estimatorSPtr->SetInitialEstimate(lastEstimate);
-                    keySizeEstimatorSPtr_.Put(Ktl::Move(estimatorSPtr));
+                    keySizeEstimatorSPtr_.Put(std::move(estimatorSPtr));
                 }
                 catch (const ktl::Exception & e)
                 {
@@ -1892,7 +1861,7 @@ namespace Data
                 ULONG64 diskSize = co_await GetDiskSizeAsync(nextMetadataTableSPtr_);
                 LONG64 memorySize = this->Size;
 
-                perfCounters_->ItemCount.Value = count_;
+                perfCounters_->ItemCount.Value = count_.load();
                 perfCounters_->DiskSize.Value = diskSize;
                 perfCounters_->MemorySize.Value = memorySize;
 
@@ -1900,7 +1869,7 @@ namespace Data
                     traceComponent_->PartitionId, traceComponent_->TraceTag,
                     fileId_,
                     stopwatch.ElapsedMilliseconds,
-                    count_,
+                    count_.load(),
                     diskSize,
                     memorySize);
             }
@@ -1944,7 +1913,7 @@ namespace Data
                             STORE_ASSERT(cachedCurrentMetadataTableSPtr != nullptr, "cachedCurrentMetadataTableSPtr != nullptr");
 
                             MetadataTable::SPtr tempMetadataTable = cachedCurrentMetadataTableSPtr;
-                            currentMetadataTableSPtr_.Put(Ktl::Move(cachedNextMetadataTableSPtr));
+                            currentMetadataTableSPtr_.Put(std::move(cachedNextMetadataTableSPtr));
 
                             nextMetadataTableSPtr_.Put(nullptr);
                             co_await tempMetadataTable->ReleaseReferenceAsync();
@@ -1959,7 +1928,8 @@ namespace Data
                         L"next metadata table has been reset to the current metadatat table");
 
                     // Release files that need to be deleted
-                    KArray<FileMetadata::SPtr> filesToDelete(this->GetThisAllocator(), filesToBeDeletedSPtr_->Count);
+                    std::vector<FileMetadata::SPtr> filesToDelete;
+                    filesToDelete.reserve(filesToBeDeletedSPtr_->Count);
 
                     auto enumerator = filesToBeDeletedSPtr_->GetEnumerator();
                     while (enumerator->MoveNext())
@@ -1970,7 +1940,7 @@ namespace Data
                         bool immediate = enumerator->Current().Value;
                         if (immediate)
                         {
-                            filesToDelete.Append(fileMetadata);
+                            filesToDelete.push_back(std::move(fileMetadata));
                         }
                         else
                         {
@@ -1982,9 +1952,8 @@ namespace Data
                     snapTime = stopwatch.ElapsedMilliseconds;
 
                     // Delete files in filesToDelete
-                    for (ULONG i = 0; i < filesToDelete.Count(); i++)
+                    for (auto& fileMetadata : filesToDelete)
                     {
-                        auto fileMetadata = filesToDelete[i];
                         co_await fileMetadata->ReleaseReferenceAsync();
                         STORE_ASSERT(filesToBeDeletedSPtr_->Remove(fileMetadata), "Failed to remove file id {1} from filesToBeDeleted", fileMetadata->FileId);
                     }
@@ -2457,7 +2426,7 @@ namespace Data
                         this->GetThisAllocator(),
                         cachedDifferentialStoreComponentSPtr);
                     Diagnostics::Validate(status);
-                    differentialStoreComponentSPtr_.Put(Ktl::Move(cachedDifferentialStoreComponentSPtr));
+                    differentialStoreComponentSPtr_.Put(std::move(cachedDifferentialStoreComponentSPtr));
 
                     // Consolidation Manager.
                     status = ConsolidationManager<TKey, TValue>::Create(
@@ -2614,7 +2583,7 @@ namespace Data
                         NTSTATUS status = MetadataTable::Create(this->GetThisAllocator(), currentMetadataTableSPtr);
                         Diagnostics::Validate(status);
 
-                        currentMetadataTableSPtr_.Put(Ktl::Move(currentMetadataTableSPtr));
+                        currentMetadataTableSPtr_.Put(std::move(currentMetadataTableSPtr));
 
                         // Update count
                         KSharedPtr<VolatileCopyManager<TKey, TValue>> volatileCopyManager = dynamic_cast<VolatileCopyManager<TKey, TValue> *>(copyManagerSPtr_.RawPtr());
@@ -3223,7 +3192,7 @@ namespace Data
                   // Set next metadatatable only after adding and merging of items.
                   // Merge metadata table gets updated as part of processing consolidation task.
 
-                  nextMetadataTableSPtr_.Put(Ktl::Move(tempMetadataTableSPtr));
+                  nextMetadataTableSPtr_.Put(std::move(tempMetadataTableSPtr));
 
                   if (consolidate)
                   {
@@ -3232,7 +3201,7 @@ namespace Data
                         // Do not start consolidation task, if it is already in progress
                         if (cachedConsolidationTcsSPtr == nullptr)
                         {
-                            mergeMetadataTableSPtr_.Put(Ktl::Move(nullptr));
+                            mergeMetadataTableSPtr_.Put(std::move(nullptr));
 
                             ktl::AwaitableCompletionSource<PostMergeMetadataTableInformation::SPtr>::SPtr newConsolidationTcsSPtr = nullptr;
 
@@ -3242,7 +3211,7 @@ namespace Data
 
                             auto cachedTempMetadataTableSPtr = nextMetadataTableSPtr_.Get();
                             auto cancellationToken = consolidationTaskCancellationSourceSPtr_->Token;
-                            consolidationTcsSPtr_.Put(Ktl::Move(newConsolidationTcsSPtr));
+                            consolidationTcsSPtr_.Put(std::move(newConsolidationTcsSPtr));
 
                             cachedConsolidationTcsSPtr = consolidationTcsSPtr_.Get();
                             ktl::Task task = consolidationManagerSPtr_->ConsolidateAsync(*cachedTempMetadataTableSPtr, *cachedConsolidationTcsSPtr, perfCounters_, cancellationToken);
@@ -3255,7 +3224,7 @@ namespace Data
                     auto cachedConsolidationTaskSPtr = consolidationTcsSPtr_.Get();
 
                     STORE_ASSERT(cachedConsolidationTaskSPtr == nullptr, "ConsolidationTask should be null");
-                    mergeMetadataTableSPtr_.Put(Ktl::Move(nullptr));
+                    mergeMetadataTableSPtr_.Put(std::move(nullptr));
 
                     if (consolidate)
                     {
@@ -3268,15 +3237,15 @@ namespace Data
                         ktl::Task task = consolidationManagerSPtr_->ConsolidateAsync(*tempMetadataTableSPtr, *newConsolidationTcsSPtr, perfCounters_, token);
                         STORE_ASSERT(task.IsTaskStarted(), "Expected consolidation task to start");
                         co_await newConsolidationTcsSPtr->GetAwaitable();
-                        consolidationTcsSPtr_.Put(Ktl::Move(newConsolidationTcsSPtr));
+                        consolidationTcsSPtr_.Put(std::move(newConsolidationTcsSPtr));
                         ProcessConsolidationTask(*tempMetadataTableSPtr);
-                        mergeMetadataTableSPtr_.Put(Ktl::Move(nullptr));
+                        mergeMetadataTableSPtr_.Put(std::move(nullptr));
                     }
 
                   // Update the consolidated state only after assigning the next metadata table.
                   // Set next metadata table only after adding and merging of items.
                   // Merge metadata table gets updated as a part of processing consolidation task
-                  nextMetadataTableSPtr_.Put(Ktl::Move(tempMetadataTableSPtr));
+                  nextMetadataTableSPtr_.Put(std::move(tempMetadataTableSPtr));
 
                   if (consolidate)
                   {
@@ -3319,12 +3288,8 @@ namespace Data
                         MetadataManager::AddFile(*tmpMetadataTable.Table, fileMetadataSPtr->FileId, *fileMetadataSPtr);
                     }
 
-                    auto deletedFileIdsSPtr = mergeMetadataTableInformationSPtr->DeletedFileIdsSPtr;
-
-                    for (ULONG32 i = 0; i < deletedFileIdsSPtr->Count(); i++)
+                    for (auto fileId : mergeMetadataTableInformationSPtr->DeletedFileIds)
                     {
-                        auto fileId = (*deletedFileIdsSPtr)[i];
-
                         // Mark the file as about to be deleted, and remove it from the metadata table.
                         FileMetadata::SPtr fileMetadataSPtr = nullptr;
                         STORE_ASSERT(tmpMetadataTable.Table->TryGetValue(fileId, fileMetadataSPtr), "Expected to find {1} in table", fileId);
@@ -4247,14 +4212,14 @@ namespace Data
 
             LONG64 IncrementCount(__in LONG64 txnId, __in LONG64 commitLSN)
             {
-                LONG64 newCount = InterlockedIncrement64(&count_);
+                LONG64 newCount = ++count_;
                 STORE_ASSERT(newCount >= 0, "New count {1} cannot be negative. TxnID: {2}, CommitLSN: {3}", newCount, txnId, commitLSN);
                 return newCount;
             }
 
             LONG64 DecrementCount(__in LONG64 txnId, __in LONG64 commitLSN)
             {
-                LONG64 newCount = InterlockedDecrement64(&count_);
+                LONG64 newCount = --count_;
                 STORE_ASSERT(newCount >= 0, "New count {1} cannot be negative. TxnID: {2}, CommitLSN: {3}", newCount, txnId, commitLSN);
                 return newCount;
             }
@@ -4536,15 +4501,33 @@ namespace Data
 
                 STORE_ASSERT(consolidationManagerSPtr_ != nullptr, "consolidationManagerSPtr_ != nullptr");
 
-                LONG64 oldCount = InterlockedExchange64(&count_, 0);
+                LONG64 oldCount = count_.exchange(0);
                 STORE_ASSERT(oldCount >= 0, "Old count {1} must not be negative", oldCount);
 
                 bool snapEnableSweep = enableSweep_;
-                KSharedPtr<KSharedArray<ktl::Awaitable<TValue>>> loadTasks = _new(STORE_TAG, this->GetThisAllocator()) KSharedArray<ktl::Awaitable<TValue>>();
+                struct LoadSlot
+                {
+                    ktl::Awaitable<void> task;
+                    std::atomic<bool> finished{false};
+                };
+                auto limit = shouldLoadValuesInRecovery_ ? numberOfInflightRecoveryTasks_ : 0;
+                std::vector<LoadSlot> loads(std::min<size_t>(limit, recoveryComponentSPtr->TotalKeyCount));
+                KAsyncEvent ready;
+                KAsyncEvent::WaitContext::SPtr wait;
+                auto load = [&](LoadSlot& slot, KSharedPtr<VersionedItem<TValue>> item) -> ktl::Awaitable<void> {
+                    KFinally([&] {
+                        slot.finished.store(true);
+                        ready.SetEvent();
+                    });
+                    co_await item->GetValueAsync(*cachedCurrentMetadataTableSPtr, *valueConverterSPtr_,
+                        ReadMode::CacheResult, *traceComponent_, cancellationToken);
+                };
                 Common::Stopwatch stopwatch;
 
                 if (shouldLoadValuesInRecovery_)
                 {
+                    STORE_ASSERT(limit > 0, "Value recovery requires at least one load slot");
+                    Diagnostics::Validate(ready.CreateWaitContext(STORE_TAG, this->GetThisAllocator(), wait));
                     StoreEventSource::Events->StorePreloadValues(
                         traceComponent_->PartitionId, traceComponent_->TraceTag,
                         numberOfInflightRecoveryTasks_,
@@ -4555,74 +4538,62 @@ namespace Data
                 }
 
                 KSharedPtr<RecoveryStoreEnumerator<TKey, TValue>> enumerator = recoveryComponentSPtr->GetEnumerable();
-                while (enumerator->MoveNext())
+                std::exception_ptr error;
+                try
                 {
-                    KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> row = enumerator->Current();
-                    if (row.Value->GetRecordKind() == RecordKind::DeletedVersion)
+                    while (enumerator->MoveNext())
                     {
-                        continue;
-                    }
+                        auto row = enumerator->Current();
+                        if (row.Value->GetRecordKind() == RecordKind::DeletedVersion) { continue; }
 
-                    OnRecoverKeyCallback(row.Key, *row.Value);
+                        OnRecoverKeyCallback(row.Key, *row.Value);
+                        consolidationManagerSPtr_->Add(row.Key, *row.Value);
 
-                    consolidationManagerSPtr_->Add(row.Key, *row.Value);
-
-                    if (shouldLoadValuesInRecovery_)
-                    {
-                        ktl::Awaitable<TValue> task = row.Value->GetValueAsync(
-                            *cachedCurrentMetadataTableSPtr,
-                            *valueConverterSPtr_,
-                            ReadMode::CacheResult,
-                            *traceComponent_,
-                            cancellationToken);
-                        loadTasks->Append(Ktl::Move(task));
-                        STORE_ASSERT(loadTasks->Count() <= numberOfInflightRecoveryTasks_, "Number of inflight value load tasks is limited to {1}. It cannot be {2}", numberOfInflightRecoveryTasks_, loadTasks->Count());
-
-                        // Check if the number of inflight value load tasks is at the max limit
-                        if (loadTasks->Count() == numberOfInflightRecoveryTasks_)
+                        if (wait)
                         {
-                            // Wait for at least one of them to complete
-                            co_await TaskUtilities<TValue>::WhenAny(*loadTasks, this->GetThisAllocator());
-
-                            // Remove all completed tasks from the list
-                            for (ULONG32 i = 0; i < loadTasks->Count(); i++)
+                            auto available = [](LoadSlot const& slot) { return !slot.task || slot.finished.load(); };
+                            auto slot = std::ranges::find_if(loads, available);
+                            while (slot == loads.end())
                             {
-                                ktl::Awaitable<TValue>& loadTask = (*loadTasks)[i];
-                                if (loadTask.IsComplete())
-                                {
-                                    if (loadTask.IsExceptionCompletion())
-                                    {
-                                        auto exceptionHandle = loadTask.GetExceptionHandle();
-                                        ktl::Exception exception = ktl::Exception::ToException(exceptionHandle);
-
-
-                                        throw exception;
-                                    }
-
-                                    loadTasks->Remove(i);
-                                    i--;
-                                }
+                                Diagnostics::Validate(co_await wait->StartWaitUntilSetAsync(nullptr));
+                                wait->Reuse();
+                                slot = std::ranges::find_if(loads, available);
                             }
+                            if (slot->task)
+                            {
+                                auto completed = std::move(slot->task);
+                                co_await completed;
+                            }
+                            slot->finished.store(false);
+                            slot->task = load(*slot, row.Value);
+                            if (!slot->task) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
                         }
-                    }
 
-                    // Using invalid LSN in Recovery since we do not have the LSNs
-                    IncrementCount(Constants::InvalidLsn, Constants::InvalidLsn);
+                        IncrementCount(Constants::InvalidLsn, Constants::InvalidLsn);
+                    }
+                }
+                catch (...) { error = std::current_exception(); }
+
+                // Join every reader before releasing the metadata and the completion event.
+                for (auto& slot : loads)
+                {
+                    if (!slot.task) { continue; }
+                    try { co_await slot.task; }
+                    catch (...) { if (!error) { error = std::current_exception(); } }
+                }
+                if (error)
+                {
+                    enableSweep_ = snapEnableSweep;
+                    std::rethrow_exception(error);
                 }
 
                 if (shouldLoadValuesInRecovery_)
                 {
-                    // TODO: Replace with WhenAll
-                    for (ULONG32 i = 0; i < loadTasks->Count(); i++)
-                    {
-                        co_await (*loadTasks)[i];
-                    }
-
                     stopwatch.Stop();
 
                     // Introducing a memory barrier since order of the instructions is significant.
                     // We do not want to enable sweep before all load operations have completed.
-                    MemoryBarrier();
+                    std::atomic_thread_fence(std::memory_order_seq_cst);
                     enableSweep_ = snapEnableSweep;
                     StoreEventSource::Events->StorePreloadValues(
                         traceComponent_->PartitionId, traceComponent_->TraceTag,
@@ -4676,12 +4647,12 @@ namespace Data
                     NTSTATUS status = MetadataTable::Create(GetThisAllocator(), metadataTable);
                     Diagnostics::Validate(status);
 
-                    currentMetadataTableSPtr_.Put(Ktl::Move(metadataTable));
+                    currentMetadataTableSPtr_.Put(std::move(metadataTable));
                 }
                 else
                 {
                     auto copiedMetadataTableSPtr = persistentCopyManager->MetadataTableSPtr;
-                    currentMetadataTableSPtr_.Put(Ktl::Move(copiedMetadataTableSPtr));
+                    currentMetadataTableSPtr_.Put(std::move(copiedMetadataTableSPtr));
                 }
 
                 try
@@ -4777,30 +4748,25 @@ namespace Data
                     visibilitySequenceNumber);
 
                 // Build enumerable.
-                KSharedPtr<KSharedArray<KSharedPtr<IEnumerator<TKey>>>> enumerablesSPtr = nullptr;
-                enumerablesSPtr = _new(STORE_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<IEnumerator<TKey>>>();
-                STORE_ASSERT(enumerablesSPtr != nullptr, "enumerablesSPtr != nullptr");
-
-                KSharedPtr<IEnumerator<TKey>> differentialStateEnumeratorSPtr = static_cast<IEnumerator<TKey> *>(differentialStateFilterableEnumeratorSPtr.RawPtr());
-                enumerablesSPtr->Append(differentialStateEnumeratorSPtr);
-
-                enumerablesSPtr->Append(consolidatedStateEnumeratorSPtr);
+                std::array<KSharedPtr<IEnumerator<TKey>>, 4> sources;
+                size_t count = 0;
+                sources[count++] = differentialStateFilterableEnumeratorSPtr.RawPtr();
+                sources[count++] = consolidatedStateEnumeratorSPtr;
 
                 if (rwtxStateEnumeratorSPtr != nullptr)
                 {
-                    enumerablesSPtr->Append(rwtxStateEnumeratorSPtr);
+                    sources[count++] = rwtxStateEnumeratorSPtr;
                 }
 
                 if (snapshotStateFilterableEnumeratorSPtr != nullptr)
                 {
-                    KSharedPtr<IEnumerator<TKey>> snapshotStateEnumeratorSPtr = static_cast<IEnumerator<TKey> *>(snapshotStateFilterableEnumeratorSPtr.RawPtr());
-                    enumerablesSPtr->Append(snapshotStateEnumeratorSPtr);
+                    sources[count++] = snapshotStateFilterableEnumeratorSPtr.RawPtr();
                 }
 
                 // Merge the key sources, in order, while enumerating
                 KSharedPtr<IEnumerator<TKey>> orderedKeyEnumerableSPtr = nullptr;
                 NTSTATUS status = SortedSequenceMergeEnumerator<TKey>::Create(
-                    *enumerablesSPtr,
+                    std::span(sources).first(count),
                     *keyComparerSPtr_,
                     useFirstKey,
                     snapshotFirstKey,
@@ -5311,11 +5277,6 @@ namespace Data
                 }
             }
 
-            static BOOLEAN StringEquals(const KString::SPtr & keyOne, const KString::SPtr & keyTwo)
-            {
-                return *keyOne == *keyTwo ? TRUE : FALSE;
-            }
-
         protected:
             FAILABLE Store(
                 __in PartitionedReplicaId const & traceId,
@@ -5350,7 +5311,7 @@ namespace Data
             bool hasPersistedState_;
 
             FABRIC_STATE_PROVIDER_ID storeId_;
-            LONG64 count_;
+            std::atomic<LONG64> count_;
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_ = nullptr;
             HashFunctionType func_;
             LockManager::SPtr lockManager_ = nullptr;

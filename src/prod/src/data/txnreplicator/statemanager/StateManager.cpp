@@ -17,7 +17,7 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace Data::StateManager;
 
-const FABRIC_STATE_PROVIDER_ID StateManager::StateManagerId(LONG64_MIN);
+const FABRIC_STATE_PROVIDER_ID StateManager::StateManagerId(INT64_MIN);
 const KUriView StateManager::StateManagerName(L"fabric:/StateManager");
 const KStringView StateManager::InsertOperation = L"Insert";
 const KStringView StateManager::DeleteOperation = L"Delete";
@@ -47,7 +47,7 @@ NTSTATUS StateManager::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -589,32 +589,12 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
         co_return status;
     }
     
-    KHashTable<KUri::CSPtr, StateProviderInfoInternal> stateProviders(
-        Constants::NumberOfBuckets,
-        K_DefaultHashFunction,
-        Utilities::Comparer::Compare,
-        GetThisAllocator());
-    status = stateProviders.Status();
-    if (NT_SUCCESS(status) == false)
-    {
-        StateManagerEventSource::Events->Error(
-            TracePartitionId,
-            ReplicaId,
-            L"GetOrAddAsync: Create KHashTable.",
-            status);
-        co_return status;
-    }
-
+    Children stateProviders;
     status = GetChildren(*stateProviderSPtr, stateProviders);
     CO_RETURN_ON_FAILURE(status);
 
-    // Prime enumeration.
-    stateProviders.Reset();
-    KUri::CSPtr childName;
-    StateProviderInfoInternal childStateProviderInfo;
-
     // Process and replicate the children.
-    while (NEXT_EXIST(stateProviders.Next(childName, childStateProviderInfo)))
+    for (auto const& [childName, childStateProviderInfo] : stateProviders)
     {
         KString::CSPtr childTypeName = nullptr;
         status = Copy(*childStateProviderInfo.TypeName, childTypeName);
@@ -724,21 +704,7 @@ Awaitable<NTSTATUS> StateManager::AddAsync(
     CO_RETURN_ON_FAILURE(status);
 
     // Can return NTSTATUS error code due to duplicate name.
-    KHashTable<KUri::CSPtr, StateProviderInfoInternal> stateProviders(
-        Constants::NumberOfBuckets,
-        K_DefaultHashFunction,
-        Utilities::Comparer::Compare,
-        GetThisAllocator());
-    status = stateProviders.Status();
-    if (NT_SUCCESS(status) == false)
-    {
-        StateManagerEventSource::Events->Error(
-            TracePartitionId,
-            ReplicaId,
-            L"AddAsync: Create KHashTable.",
-            status);
-        co_return status;
-    }
+    Children stateProviders;
 
     // GetChildren will trace if it fails
     status = GetChildren(*stateProviderSPtr, stateProviders);
@@ -821,13 +787,8 @@ Awaitable<NTSTATUS> StateManager::AddAsync(
         parentStateProviderId = smLockContextSPtr->StateProviderId;
     }
 
-    // Prime enumeration.
-    stateProviders.Reset();
-    KUri::CSPtr childName;
-    StateProviderInfoInternal childStateProviderInfo;
-
     // Process and replicate the children.
-    while(NEXT_EXIST(stateProviders.Next(childName, childStateProviderInfo)))
+    for (auto const& [childName, childStateProviderInfo] : stateProviders)
     {
         KString::CSPtr childTypeName = nullptr;
 
@@ -929,21 +890,7 @@ Awaitable<NTSTATUS> StateManager::RemoveAsync(
     // Note: PreethaS: This is a workaround until state manager supports hierarchy. Once hierarchy is supported,
     // hierarchical information should be available in the state manager and should not be queried from the state provider.
     // Query for children
-    KHashTable<KUri::CSPtr, StateProviderInfoInternal> children(
-        Constants::NumberOfBuckets,
-        K_DefaultHashFunction,
-        Utilities::Comparer::Compare,
-        GetThisAllocator());
-    status = children.Status();
-    if (NT_SUCCESS(status) == false)
-    {
-        StateManagerEventSource::Events->Error(
-            TracePartitionId,
-            ReplicaId,
-            L"RemoveAsync: Create KHashTable.",
-            status);
-        co_return status;
-    }
+    Children children;
 
     // GetChildren will trace if it fails
     status = GetChildren(*metadataSPtr->StateProvider, children);
@@ -954,12 +901,8 @@ Awaitable<NTSTATUS> StateManager::RemoveAsync(
     status = co_await this->RemoveSingleAsync(transaction, *copyStateProviderName, timeout, cancellationToken);
     CO_RETURN_ON_FAILURE(status);
 
-    children.Reset();
-    KUri::CSPtr childName;
-    StateProviderInfoInternal childStateProviderInfo;
-
     // Process and replicate the children.
-    while (NEXT_EXIST(children.Next(childName, childStateProviderInfo)))
+    for (auto const& [childName, info] : children)
     {
         // RemoveSingleAsync will trace if it fails
         status = co_await this->RemoveSingleAsync(
@@ -1675,26 +1618,22 @@ ktl::Awaitable<NTSTATUS> StateManager::RestoreStateProvidersAsync(
         TracePartitionId,
         ReplicaId);
 
-    KArray<Metadata::CSPtr> stateProviders = checkpointManagerSPtr_->GetCopyOrCheckpointActiveList();
-    KArray<KString::CSPtr> backupDirectoryArray(GetThisAllocator(), stateProviders.Count());
-    CO_RETURN_ON_FAILURE(backupDirectoryArray.Status());
-    
-    for (ULONG i = 0; i < stateProviders.Count(); i++)
+    std::vector<Metadata::CSPtr> stateProviders;
+    std::vector<KString::CSPtr> backupDirectoryArray;
+    try
     {
-        Metadata::CSPtr const metadataCSPtr = stateProviders[i];
-
-        KString::SPtr stateProviderIdStringSPtr = Helper::StateProviderIDToKStringSPtr(
-            *PartitionedReplicaIdentifier,
-            metadataCSPtr->StateProviderId,
-            Helper::StateManager,
-            GetThisAllocator());
-
-        // Can only fail with OOM.
-        KString::SPtr folderName = KPath::Combine(backupDirectory, *stateProviderIdStringSPtr, GetThisAllocator());
-
-        status = backupDirectoryArray.Append(folderName.RawPtr());
-        CO_RETURN_ON_FAILURE(status);
+        stateProviders = checkpointManagerSPtr_->GetCopyOrCheckpointActiveList();
+        backupDirectoryArray.reserve(stateProviders.size());
+        for (auto const& metadata : stateProviders)
+        {
+            auto id = Helper::StateProviderIDToKStringSPtr(
+                *PartitionedReplicaIdentifier, metadata->StateProviderId, Helper::StateManager, GetThisAllocator());
+            auto folder = KPath::Combine(backupDirectory, *id, GetThisAllocator());
+            backupDirectoryArray.emplace_back(folder.RawPtr());
+        }
     }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (ktl::Exception const& e) { co_return e.GetStatus(); }
 
     status = co_await apiDispatcher_->RestoreCheckpointAsync(stateProviders, backupDirectoryArray, cancellationToken);
     CO_RETURN_ON_FAILURE(status);
@@ -2603,7 +2542,7 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryInsertAsync(
         L"ApplyOnRecoveryInsertAsync: Create Metadata.",
         Helper::StateManager);
 
-    KSharedArray<Metadata::SPtr>::SPtr stateProviderList = InitializeStateProvidersInOrder(*parentMetadataSPtr);
+    auto stateProviderList = InitializeStateProvidersInOrder(*parentMetadataSPtr);
 
     // MCoskun: Note that state manager send the notification once the state provider is added but before it is opened.
     // This means that the state provider needs to allow operations that it expected notification user to use,
@@ -2620,16 +2559,15 @@ Awaitable<OperationContext::CSPtr> StateManager::ApplyOnRecoveryInsertAsync(
         NotifyStateManagerChangedAction::Add);
     THROW_ON_FAILURE(status);
 
-    // Invariant: If the state provider is a child, the stateProviderList should be nullptr, and 
-    // thus we skip the OpenAsync and RecoverCheckpointAsync call and just return.
-    if (stateProviderList == nullptr)
+    // Children are opened and recovered by their parent.
+    if (stateProviderList.empty())
     {
         co_return transactionContext.RawPtr();
     }
 
     // Children will always initialize themselves before parent based on the name reverse order. 
     // Only parent call OpenAsync and RecoverCheckpointAsync on itself and all its children.
-    for (Metadata::SPtr metadataSPtr : *stateProviderList)
+    for (auto const& metadataSPtr : stateProviderList)
     {
         // Note: If open fails, there is nothing to do but to report fault and let the exception bubble up.
         status = co_await apiDispatcher_->OpenAsync(*metadataSPtr, CancellationToken::None);
@@ -3171,21 +3109,18 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
     StateManagerEventSource::Events->OpenSP(TracePartitionId, ReplicaId);
 
 #ifdef DBG
-    KSharedArray<Metadata::CSPtr>::SPtr transientStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> transientStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Transient, transientStateProviders);
     CO_RETURN_ON_FAILURE(status);
     ASSERT_IFNOT(
-        transientStateProviders->Count() == 0,
+        transientStateProviders.empty(),
         "{0}: Number of transient state providers must be 0. First transient SPid: {1}",
         TraceId,
-        (*transientStateProviders)[0]->StateProviderId);
+        transientStateProviders.front()->StateProviderId);
 #endif
 
-    KArray<Awaitable<NTSTATUS>> awaitables(GetThisAllocator(), 2, 0);
-    ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: Could not allocate array of size two.", TraceId);
-
     // Open all active and deleted state providers.
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3193,25 +3128,18 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
         co_return status;
     }
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
-    status =  metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
+    std::vector<Metadata::CSPtr> deletedStateProviders;
+    status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     if (NT_SUCCESS(status) == false)
     {
         TraceError(L"OpenStateProvidersAsync: GetDeletedMetadataArray.", status);
         co_return status;
     }
 
-    Awaitable<NTSTATUS> activeAwaitable = apiDispatcher_->OpenAsync(*activeStateProviders, cancellationToken);
-    Awaitable<NTSTATUS> deletedAwaitable = apiDispatcher_->OpenAsync(*deletedStateProviders, cancellationToken);
-     
-    status = awaitables.Append(Ktl::Move(activeAwaitable));
-    ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: Append failed even though array is reserved.", TraceId);
-
-    status = awaitables.Append(Ktl::Move(deletedAwaitable));
-    ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: Append failed even though array is reserved.", TraceId);
-
-    status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
-    co_return status;
+    std::array awaitables{
+        apiDispatcher_->OpenAsync(activeStateProviders, cancellationToken),
+        apiDispatcher_->OpenAsync(deletedStateProviders, cancellationToken)};
+    co_return co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
 }
 
 Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
@@ -3234,7 +3162,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
 
     KFinally([&] { ReleaseChangeRoleLock(); });
 
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3242,7 +3170,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
         co_return status;
     }
 
-    status = co_await apiDispatcher_->ChangeRoleAsync(*activeStateProviders, newRole, cancellationToken);
+    status = co_await apiDispatcher_->ChangeRoleAsync(activeStateProviders, newRole, cancellationToken);
     if (NT_SUCCESS(status) == false)
     {
         TraceError(L"ChangeRoleOnStateProvidersAsync: ChangeRoleAsync.", status);
@@ -3271,7 +3199,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
 
     KFinally([&] { ReleaseChangeRoleLock(); });
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3280,7 +3208,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
     }
 
     status = co_await apiDispatcher_->ChangeRoleAsync(
-        *deletedStateProviders, 
+        deletedStateProviders,
         FABRIC_REPLICA_ROLE_NONE, 
         cancellationToken);
     if (NT_SUCCESS(status) == false)
@@ -3308,8 +3236,7 @@ static ULONGLONG ElapsedMilliseconds(std::chrono::steady_clock::time_point start
 // Algorithm:
 // 1. Get state providers to be closed (Active and deleted)
 // 2. Start closing all above state providers. (ApiDispatcher ensures close is failure free).
-// 3. Populate the WhenAll array
-// 4. Await the in-flight closes.
+// 3. Await the in-flight closes.
 Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     __in CancellationToken const & cancellationToken) noexcept
 {
@@ -3322,22 +3249,8 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     // On Primary, these transient state providers must not have been opened yet, so we should not close/abort them anyways.
     // On !Primary, there is no transient state.
 
-    // Preallocate the Awaitable array.
-    KArray<Awaitable<NTSTATUS>> awaitables(GetThisAllocator(), 2, 0);
-    if (NT_SUCCESS(awaitables.Status()) == false)
-    {
-        StateManagerEventSource::Events->Dispatch_CloseAsync(
-            TracePartitionId,
-            ReplicaId,
-            -1,
-            -1,
-            ElapsedMilliseconds(start),
-            awaitables.Status());
-        co_return awaitables.Status();
-    }
-
     // Stage 1. Get state providers to be closed (Active and deleted)
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3351,14 +3264,14 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
         co_return status;
     }
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     if (NT_SUCCESS(status) == false)
     {
         StateManagerEventSource::Events->Dispatch_CloseAsync(
             TracePartitionId,
             ReplicaId,
-            activeStateProviders->Count(),
+            activeStateProviders.size(),
             -1,
             ElapsedMilliseconds(start),
             status);
@@ -3366,63 +3279,20 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     }
 
     // Stage 2: Start closing all deleted providers. (ApiDispatcher ensures close is failure free).
-    Awaitable<NTSTATUS> activeAwaitable = apiDispatcher_->CloseAsync(
-        *activeStateProviders,
-        ApiDispatcher::FailureAction::AbortStateProvider,
-        cancellationToken);
-
-    Awaitable<NTSTATUS> deletedAwaitable = apiDispatcher_->CloseAsync(
-        *deletedStateProviders, 
-        ApiDispatcher::FailureAction::AbortStateProvider,
-        cancellationToken);
-
-    // 3. Populate the WhenAll array
-    status = awaitables.Append(Ktl::Move(activeAwaitable));
-    if (NT_SUCCESS(status) == false)
-    {
-        StateManagerEventSource::Events->Dispatch_CloseAsync(
-            TracePartitionId,
-            ReplicaId,
-            activeStateProviders->Count(),
-            deletedStateProviders->Count(),
-            ElapsedMilliseconds(start),
-            status);
-        co_return status;
-    }
-
-    status = awaitables.Append(Ktl::Move(deletedAwaitable));
-    if (NT_SUCCESS(status) == false)
-    {
-        StateManagerEventSource::Events->Dispatch_CloseAsync(
-            TracePartitionId,
-            ReplicaId,
-            activeStateProviders->Count(),
-            deletedStateProviders->Count(),
-            ElapsedMilliseconds(start),
-            status);
-        co_return status;
-    }
+    constexpr auto action = ApiDispatcher::FailureAction::AbortStateProvider;
+    std::array awaitables{
+        apiDispatcher_->CloseAsync(activeStateProviders, action, cancellationToken),
+        apiDispatcher_->CloseAsync(deletedStateProviders, action, cancellationToken)};
 
     // Stage 3: Await all in flight closes.
-    co_await Data::Utilities::TaskUtilities<void>::WhenAll(awaitables);
-
-#ifdef DBG
-    for (ULONG index = 0; index < awaitables.Count(); index++)
-    {
-        status = co_await awaitables[index];
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0} ApiDispatcher::CloseAsync failed even though FailureAction is AbortStateProvider. Status: {1}",
-            TraceId,
-            status);
-    }
-#endif
+    status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
+    ASSERT_IFNOT(NT_SUCCESS(status), "{0} ApiDispatcher::CloseAsync failed with status {1}", TraceId, status);
 
     StateManagerEventSource::Events->Dispatch_CloseAsync(
         TracePartitionId,
         ReplicaId,
-        activeStateProviders->Count(),
-        deletedStateProviders->Count(),
+        activeStateProviders.size(),
+        deletedStateProviders.size(),
         ElapsedMilliseconds(start),
         status);
     co_return status;
@@ -3444,22 +3314,22 @@ void StateManager::AbortStateProviders() noexcept
     // Abort all active and deleted state providers.
     // Stage 1: Abort active state provider.
     {
-        KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
         ASSERT_IFNOT(NT_SUCCESS(status), "{0}: AbortStateProviders: GetInMemoryMetadataArray failed. Status {1}.", TraceId, status);
 
-        apiDispatcher_->Abort(*activeStateProviders, 0, activeStateProviders->Count());
-        activeCount = activeStateProviders->Count();
+        apiDispatcher_->Abort(activeStateProviders, 0, static_cast<ULONG>(activeStateProviders.size()));
+        activeCount = activeStateProviders.size();
     }
 
     // Stage 2: Abort deleted state providers.
     {
-        KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> deletedStateProviders;
         status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
         ASSERT_IFNOT(NT_SUCCESS(status), "{0}: AbortStateProviders: GetDeletedMetadataArray failed. Status {1}.", TraceId, status);
 
-        apiDispatcher_->Abort(*deletedStateProviders, 0, deletedStateProviders->Count());
-        deletedCount = deletedStateProviders->Count();
+        apiDispatcher_->Abort(deletedStateProviders, 0, static_cast<ULONG>(deletedStateProviders.size()));
+        deletedCount = deletedStateProviders.size();
     }
 
     StateManagerEventSource::Events->Dispatch_Abort(
@@ -3479,7 +3349,7 @@ Awaitable<NTSTATUS> StateManager::RecoverStateProvidersAsync(
         TracePartitionId,
         ReplicaId);
 
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3487,7 +3357,7 @@ Awaitable<NTSTATUS> StateManager::RecoverStateProvidersAsync(
         co_return status;
     }
 
-    status = co_await apiDispatcher_->RecoverCheckpointAsync(*activeStateProviders, cancellationToken);
+    status = co_await apiDispatcher_->RecoverCheckpointAsync(activeStateProviders, cancellationToken);
     co_return status;
 }
 
@@ -3507,29 +3377,18 @@ Awaitable<NTSTATUS> StateManager::RemoveStateOnStateProvidersAsync(
     CO_RETURN_ON_FAILURE(status);
 
     // Call Remove State on active and soft deleted state providers.
-    KArray<Awaitable<NTSTATUS>> awaitables(GetThisAllocator(), 2, 0);
-    ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: Could not allocate array of size two.", TraceId);
-
-    // Open all active and deleted state providers.
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     CO_RETURN_ON_FAILURE(status);
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     CO_RETURN_ON_FAILURE(status);
 
-    Awaitable<NTSTATUS> activeAwaitable = apiDispatcher_->RemoveStateAsync(*activeStateProviders, cancellationToken);
-    Awaitable<NTSTATUS> deletedAwaitable = apiDispatcher_->RemoveStateAsync(*deletedStateProviders, cancellationToken);
-
-    status = awaitables.Append(Ktl::Move(activeAwaitable));
-    ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: RemoveStateOnStateProvidersAsync: Append failed even though array is reserved.", TraceId);
-
-    status = awaitables.Append(Ktl::Move(deletedAwaitable));
-    ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: RemoveStateOnStateProvidersAsync: Append failed even though array is reserved.", TraceId);
-
-    status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
-    co_return status;
+    std::array awaitables{
+        apiDispatcher_->RemoveStateAsync(activeStateProviders, cancellationToken),
+        apiDispatcher_->RemoveStateAsync(deletedStateProviders, cancellationToken)};
+    co_return co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
 }
 
 Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(__in CancellationToken const& cancellationToken)
@@ -3537,14 +3396,16 @@ Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(__in Cancellati
     Common::Stopwatch stopwatch;
     stopwatch.Start();
 
-    KSharedArray<Metadata::SPtr>::SPtr recoveredMetadataList = co_await checkpointManagerSPtr_->RecoverCheckpointAsync(
+    CheckpointManager::RecoveredMetadata recovered;
+    co_await checkpointManagerSPtr_->RecoverCheckpointAsync(
         *metadataManagerSPtr_,
+        recovered,
         cancellationToken);
 
     stopwatch.Stop();
     int64 timer = stopwatch.ElapsedMilliseconds;
 
-    if (recoveredMetadataList == nullptr)
+    if (!recovered)
     {
         StateManagerEventSource::Events->RecoverSMCheckpointEmpty(
             TracePartitionId,
@@ -3556,24 +3417,25 @@ Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(__in Cancellati
 
     // Sort the array recoveredMetadataList in the descending state provider name order to ensure 
     // InitializeStateProvidersInOrder works in case of hierarchical state providers.
+    auto& recoveredMetadataList = *recovered;
     Sort<Metadata::SPtr>::QuickSort(false, Comparer::Compare, recoveredMetadataList);
 
-    for (ULONG index = 0; index < recoveredMetadataList->Count(); index++)
+    for (size_t index = 0; index < recoveredMetadataList.size(); ++index)
     {
         // To make sure the metadata in the array are sorted in the descending order
         if (index != 0)
         {
-            bool itemsAreSortedInDescendingOrder = *(*recoveredMetadataList)[index]->Name <= *(*recoveredMetadataList)[index - 1]->Name;
+            bool itemsAreSortedInDescendingOrder = *recoveredMetadataList[index]->Name <= *recoveredMetadataList[index - 1]->Name;
             ASSERT_IFNOT(
                 itemsAreSortedInDescendingOrder,
                 "{0}: Items must be in sorted order. Index: {1} Current: {2} Last: {3}",
                 TraceId,
                 index,
-                ToStringLiteral(*(*recoveredMetadataList)[index]->Name),
-                ToStringLiteral(*(*recoveredMetadataList)[index - 1]->Name));
+                ToStringLiteral(*recoveredMetadataList[index]->Name),
+                ToStringLiteral(*recoveredMetadataList[index - 1]->Name));
         }
 
-        KSharedPtr<Metadata> metadataSPtr = (*recoveredMetadataList)[index];
+        auto const& metadataSPtr = recoveredMetadataList[index];
         InitializeStateProvidersInOrder(*metadataSPtr);
         UpdateLastStateProviderId(metadataSPtr->StateProviderId);
     }
@@ -3622,7 +3484,7 @@ void StateManager::BeginSetCurrentLocalState()
     metadataManagerSPtr_->MoveStateProvidersToDeletedList();
 
     // Copy all the deleted state providers and saved in the local array, because metadataManager will be re-initialized
-    KSharedArray<Metadata::SPtr>::SPtr copyOfDeletedStateProviders;
+    std::vector<Metadata::SPtr> copyOfDeletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedMetadataArray(copyOfDeletedStateProviders);
     Helper::ThrowIfNecessary(
         status,
@@ -3644,7 +3506,7 @@ void StateManager::BeginSetCurrentLocalState()
         Helper::StateManager);
 
     // Track these state providers for file clean up and avoid recreating them, if they are present in secondary.
-    for (Metadata::SPtr metadata : *copyOfDeletedStateProviders)
+    for (auto const& metadata : copyOfDeletedStateProviders)
     {
         ASSERT_IF(metadata == nullptr, "{0}: BeginSetCurrentLocalState: Metadata cannot be null", TraceId);
         bool isAdded = metadataManagerSPtr_->AddDeleted(metadata->StateProviderId, *metadata);
@@ -3729,13 +3591,8 @@ Awaitable<void> StateManager::CopyToLocalStateAsync(
                 L"CopyToLocalStateAsync: BeginSettingCurrentState failed.",
                 Helper::StateManager);
 
-            status = copyProgressArray_.Append(metadata.RawPtr());
-            Helper::ThrowIfNecessary(
-                status,
-                TracePartitionId,
-                ReplicaId,
-                L"CopyToLocalStateAsync: Put to copyProgressMap if metadata is stale.",
-                Helper::StateManager);
+            try { copyProgressArray_.emplace_back(metadata.RawPtr()); }
+            catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 
             co_return;
         }
@@ -3763,15 +3620,14 @@ Awaitable<void> StateManager::CopyToLocalStateAsync(
             L"CopyToLocalStateAsync: Create Metadata.",
             Helper::StateManager);
 
-        KSharedArray<Metadata::SPtr>::SPtr stateproviderMetadataArray = InitializeStateProvidersInOrder(*metadata);
-        // If it is a child, metadata array will be null.
-        if (stateproviderMetadataArray == nullptr)
+        auto stateProviders = InitializeStateProvidersInOrder(*metadata);
+        if (stateProviders.empty())
         {
             co_return;
         }
 
         // Note that metadata array includes the parent.
-        for (Metadata::SPtr stateProviderMetadataSPtr : *stateproviderMetadataArray)
+        for (auto const& stateProviderMetadataSPtr : stateProviders)
         {
             // This is where a given state provider tree (parent and all the children) get opened and prepared one at a time.
             // 11908441: We can make this parallel: This will only help state providers that are hierarchical. 
@@ -3834,13 +3690,8 @@ Awaitable<void> StateManager::CopyToLocalStateAsync(
                 L"CopyToLocalStateAsync: BeginSettingCurrentState",
                 Helper::StateManager);
 
-            status = copyProgressArray_.Append(stateProviderMetadataSPtr.RawPtr());
-            Helper::ThrowIfNecessary(
-                status,
-                TracePartitionId,
-                ReplicaId,
-                L"CopyToLocalStateAsync: Put Metadata to copyProgressMap.",
-                Helper::StateManager);
+            try { copyProgressArray_.emplace_back(stateProviderMetadataSPtr.RawPtr()); }
+            catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
         }
 
         co_return;
@@ -3896,14 +3747,13 @@ Awaitable<void> StateManager::CopyToLocalStateAsync(
         ReplicaId,
         metadata->StateProviderId);
 
-    KSharedArray<Metadata::SPtr>::SPtr stateProviderMetadataArray = InitializeStateProvidersInOrder(*metadata);
-    // If it is a child, metadata array will be null.
-    if (stateProviderMetadataArray == nullptr)
+    auto stateProviders = InitializeStateProvidersInOrder(*metadata);
+    if (stateProviders.empty())
     {
         co_return;
     }
 
-    for (Metadata::SPtr stateProviderMetadata : *stateProviderMetadataArray)
+    for (auto const& stateProviderMetadata : stateProviders)
     {
         // PreethaS: OpenAsync is called for now to be consistent with delete during replication.
         // MCoskun: Order of the following operations is significant to prevent potentially closing a replica that has not opened.
@@ -3936,7 +3786,7 @@ Awaitable<NTSTATUS> StateManager::EndSettingCurrentLocalStateAsync(
 
 NTSTATUS StateManager::GetChildren(
     __in IStateProvider2 & root,
-    __inout KHashTable<KUri::CSPtr, StateProviderInfoInternal> & children) noexcept
+    __inout Children & children) noexcept
 {
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
@@ -3944,27 +3794,14 @@ NTSTATUS StateManager::GetChildren(
         TracePartitionId,
         ReplicaId);
 
-    KQueue<IStateProvider2::SPtr> treeEntries(GetThisAllocator());
-    BOOLEAN queueOperationResult = treeEntries.Enq(&root);
-    ASSERT_IFNOT(
-        queueOperationResult == TRUE,
-        "{0}: GetChildren: Enqueue failed.",
-        TraceId);
-
-    while (treeEntries.Count() > 0)
+    try
     {
-        IStateProvider2::SPtr stateProvider;
-        queueOperationResult = treeEntries.Deq(stateProvider);
-        ASSERT_IFNOT(
-            queueOperationResult == TRUE,
-            "{0}: GetChildren: Dequeue failed.",
-            TraceId);
-
-        // In the following try catch block, the only function that may throw exception is IStateProvider2::GetChildren
-        // #10260729: Make a GetChildren function in ApiDispatcher. Make sure KArray is passed in and every GetChildren
-        // interface implementation needs to make changes accordingly.
-        try
+        std::deque<IStateProvider2::SPtr> treeEntries;
+        treeEntries.emplace_back(&root);
+        while (!treeEntries.empty())
         {
+            auto stateProvider = std::move(treeEntries.front());
+            treeEntries.pop_front();
             KArray<StateProviderInfo> childrenInfoArray = stateProvider->GetChildren(stateProvider->GetName());
             status = childrenInfoArray.Status();
             if (NT_SUCCESS(status) == false)
@@ -4007,34 +3844,24 @@ NTSTATUS StateManager::GetChildren(
                     entry != nullptr,
                     "{0}: GetChildren: CreateStateProvider return nullptr.",
                     TraceId);
-                queueOperationResult = treeEntries.Enq(entry);
-                ASSERT_IFNOT(
-                    queueOperationResult == TRUE,
-                    "{0}: GetChildren: Children Enqueue failed.",
-                    TraceId);
+                treeEntries.push_back(entry);
 
-                StateProviderInfoInternal info(*childInfo.TypeName, *childInfo.Name, stateProviderId, *entry);
-                status = children.Put(childInfo.Name, info, FALSE);
-                if (NT_SUCCESS(status) == false && status != STATUS_OBJECT_NAME_COLLISION)
-                {
-                    StateManagerEventSource::Events->Error(
-                        TracePartitionId,
-                        ReplicaId,
-                        L"GetChildren: Put StateProviderInfoInternal to KHashTable.",
-                        status);
-                    return status;
-                }
+                children.try_emplace(childInfo.Name, *childInfo.TypeName, *childInfo.Name, stateProviderId, *entry);
             }
         }
-        catch (Exception & exception)
-        {
-            StateManagerEventSource::Events->Error(
-                TracePartitionId,
-                ReplicaId,
-                L"GetChildren: IStateProvider2::GetChildren",
-                status);
-            return exception.GetStatus();
-        }
+    }
+    catch (std::bad_alloc const&)
+    {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+    catch (Exception & exception)
+    {
+        StateManagerEventSource::Events->Error(
+            TracePartitionId,
+            ReplicaId,
+            L"GetChildren: IStateProvider2::GetChildren",
+            exception.GetStatus());
+        return exception.GetStatus();
     }
 
     return status;
@@ -4767,7 +4594,7 @@ ILoggingReplicator::SPtr StateManager::GetReplicator() const
     KSharedPtr<ILoggingReplicator> loggingReplicatorSPtr = loggingReplicatorWRef_->TryGetTarget();
     ASSERT_IFNOT(loggingReplicatorSPtr != nullptr, "{0}: Null replicator object", TraceId);
 
-    return Ktl::Move(loggingReplicatorSPtr);
+    return std::move(loggingReplicatorSPtr);
 }
 
 void StateManager::TraceException(
@@ -4812,7 +4639,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
     ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
-    KSharedArray<Metadata::SPtr>::SPtr stateProviderListSPtr = nullptr;
+    std::vector<Metadata::SPtr> stateProviders;
 
     ASSERT_IF(
         metadata.StateProvider == nullptr, 
@@ -4824,8 +4651,8 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
     try
     {
         // Empty array indicates that this is a child.
-        stateProviderListSPtr = InitializeStateProvidersInOrder(metadata);
-        if (stateProviderListSPtr == nullptr)
+        stateProviders = InitializeStateProvidersInOrder(metadata);
+        if (stateProviders.empty())
         {
             co_return;
         }
@@ -4836,7 +4663,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
         throw;
     }
 
-    for (Metadata::SPtr stateProviderMetadataSPtr : *stateProviderListSPtr)
+    for (auto const& stateProviderMetadataSPtr : stateProviders)
     {
         IStateProvider2::SPtr stateProviderSPtr = stateProviderMetadataSPtr->StateProvider;
         ASSERT_IFNOT(
@@ -4934,58 +4761,38 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
     co_return;
 }
 
-KSharedArray<Metadata::SPtr>::SPtr StateManager::InitializeStateProvidersInOrder(
+std::vector<Metadata::SPtr> StateManager::InitializeStateProvidersInOrder(
     __in Metadata & metadata)
 {
-    NTSTATUS status;
-
-    KSharedArray<IStateProvider2::SPtr>::SPtr childrenSPtr = nullptr;
-    bool isParenStateProvider = metadataManagerSPtr_->GetChildren(metadata.StateProviderId, childrenSPtr);
-    if (isParenStateProvider == false)
-    {
-        KString::CSPtr stateProviderWorkDirectory = CreateStateProviderWorkDirectory(metadata.StateProviderId);
-        status = apiDispatcher_->Initialize(metadata, *transactionalReplicatorWRef_, *stateProviderWorkDirectory, nullptr);
-        THROW_ON_FAILURE(status);
-        // We can not remove it from parentToChildren because it not opened yet.
-    }
-    else
-    {
-        KString::CSPtr stateProviderWorkDirectory = CreateStateProviderWorkDirectory(metadata.StateProviderId);
-        status = apiDispatcher_->Initialize(metadata, *transactionalReplicatorWRef_, *stateProviderWorkDirectory, childrenSPtr.RawPtr());
-        THROW_ON_FAILURE(status);
-    }
+    KSharedArray<IStateProvider2::SPtr>::SPtr children;
+    metadataManagerSPtr_->GetChildren(metadata.StateProviderId, children);
+    auto workDirectory = CreateStateProviderWorkDirectory(metadata.StateProviderId);
+    auto status = apiDispatcher_->Initialize(metadata, *transactionalReplicatorWRef_, *workDirectory, children.RawPtr());
+    THROW_ON_FAILURE(status);
 
     // If this is a child, add it to the parent's children
     if (metadata.ParentId != EmptyStateProviderId)
     {
         metadataManagerSPtr_->AddChild(metadata.ParentId, metadata);
-        return nullptr;
+        return {};
     }
 
     // If parent return all state Providers.
-    KSharedArray<Metadata::SPtr>::SPtr output = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::SPtr>();
-    THROW_ON_ALLOCATION_FAILURE(output);
-    Helper::ThrowIfNecessary(
-        output->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"InitializeStateProvidersInOrder: Create KSharedArray.",
-        Helper::StateManager);
-
-    AddChildrenToList(metadata, output);
+    std::vector<Metadata::SPtr> output;
+    try { AddChildrenToList(metadata, output); }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
     return output;
 }
 
 NTSTATUS StateManager::PrepareCheckpointOnStateProviders(
     __in FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    KArray<Metadata::CSPtr> stateProviders(checkpointManagerSPtr_->GetPreparedActiveOrDeletedList(MetadataMode::Active));
-
-    status = apiDispatcher_->PrepareCheckpoint(stateProviders, checkpointLSN);
-
-    return status;
+    try
+    {
+        auto providers = checkpointManagerSPtr_->GetPreparedActiveOrDeletedList(MetadataMode::Active);
+        return apiDispatcher_->PrepareCheckpoint(providers, checkpointLSN);
+    }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
 }
 
 Awaitable<NTSTATUS> StateManager::PerformCheckpointOnStateProvidersAsync(
@@ -4998,13 +4805,15 @@ Awaitable<NTSTATUS> StateManager::PerformCheckpointOnStateProvidersAsync(
     // Hence here instead we read from the prepareCheckpointMetadataSnapshot which cannot change since no PrepareCheckpoint, Close/Abort or 
     // CompleteCheckpoint could be inflight at this point of time.
 
-    KArray<Metadata::CSPtr> stateProviders(checkpointManagerSPtr_->GetPreparedActiveOrDeletedList(MetadataMode::Active));
+    std::vector<Metadata::CSPtr> stateProviders;
+    try { stateProviders = checkpointManagerSPtr_->GetPreparedActiveOrDeletedList(MetadataMode::Active); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
     status = co_await apiDispatcher_->PerformCheckpointAsync(stateProviders, cancellationToken);
  
     StateManagerEventSource::Events->PerformCheckpointSP(
         TracePartitionId,
         ReplicaId,
-        stateProviders.Count());
+        stateProviders.size());
 
     co_return status;
 }
@@ -5012,36 +4821,27 @@ Awaitable<NTSTATUS> StateManager::PerformCheckpointOnStateProvidersAsync(
 Awaitable<NTSTATUS> StateManager::CompleteCheckpointOnStateProvidersAsync(
     __in CancellationToken const& cancellationToken) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    KArray<Metadata::CSPtr> stateProviders = checkpointManagerSPtr_->GetCopyOrCheckpointActiveList();
-    status = co_await apiDispatcher_->CompleteCheckpointAsync(stateProviders, cancellationToken);
-
-    co_return status;
+    std::vector<Metadata::CSPtr> stateProviders;
+    try { stateProviders = checkpointManagerSPtr_->GetCopyOrCheckpointActiveList(); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
+    co_return co_await apiDispatcher_->CompleteCheckpointAsync(stateProviders, cancellationToken);
 }
 
 void StateManager::AddChildrenToList(
     __in Metadata & metadata, 
-    __inout KSharedArray<Metadata::SPtr>::SPtr& children)
+    __inout std::vector<Metadata::SPtr>& children)
 {
-    NTSTATUS status = children->Append(&metadata);
-    Helper::ThrowIfNecessary(
-        status,
-        TracePartitionId,
-        ReplicaId,
-        L"AddChildrenToList: Append metadata to children array.",
-        Helper::StateManager);
+    children.emplace_back(&metadata);
 
-    KSharedArray<Metadata::SPtr>::SPtr myChildren = nullptr;
-    bool removeSuccess = metadataManagerSPtr_->TryRemoveParent(metadata.StateProviderId, myChildren);
-    if (removeSuccess == false)
+    std::vector<Metadata::SPtr> myChildren;
+    if (!metadataManagerSPtr_->TryRemoveParent(metadata.StateProviderId, myChildren))
     {
         return;
     }
 
-    for(ULONG32 i = 0; i < myChildren->Count(); i++)
+    for (auto const& child : myChildren)
     {
-        AddChildrenToList(*(*myChildren)[i], children);
+        AddChildrenToList(*child, children);
     }
 }
 
@@ -5188,35 +4988,23 @@ bool StateManager::TryDeleteStateProviderWorkDirectory(__in FABRIC_STATE_PROVIDE
     return true;
 }
 
-KHashSet<KString::CSPtr>::SPtr StateManager::GetCurrentStateProviderDirectories()
+std::unordered_set<std::wstring> StateManager::GetCurrentStateProviderDirectories()
 {
     ULONG stateCount = metadataManagerSPtr_->GetInMemoryStateProvidersCount() + metadataManagerSPtr_->GetDeletedStateProvidersCount();
 
-    // Compare the stateCount with default NumberOfBuckets to avoid the situation that the stateCount is 0.
-    KHashSet<KString::CSPtr>::SPtr referencedDirectories;
-    NTSTATUS status = KHashSet<KString::CSPtr>::Create(
-        stateCount > Constants::NumberOfBuckets ? stateCount : Constants::NumberOfBuckets,
-        K_DefaultHashFunction,
-        Comparer::Equals,
-        GetThisAllocator(),
-        referencedDirectories);
-    Helper::ThrowIfNecessary(
-        status,
-        TracePartitionId,
-        ReplicaId,
-        L"GetCurrentStateProviderDirectories: Create referencedDirectories KHashSet.",
-        Helper::StateManager);
+    std::unordered_set<std::wstring> referencedDirectories;
+    referencedDirectories.reserve(stateCount);
 
     auto activeStateProviderEnumerator = metadataManagerSPtr_->GetMetadataCollection();
     while (activeStateProviderEnumerator->MoveNext())
     {
         auto row = activeStateProviderEnumerator->Current();
         FABRIC_STATE_PROVIDER_ID stateProviderId = row.Value->StateProviderId;
-        referencedDirectories->TryAdd(GetStateProviderWorkDirectory(stateProviderId));
+        referencedDirectories.emplace(GetStateProviderWorkDirectory(stateProviderId)->AsView());
     }
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
-    status= metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
+    std::vector<Metadata::CSPtr> deletedStateProviders;
+    auto status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     Helper::ThrowIfNecessary(
         status,
         TracePartitionId,
@@ -5224,52 +5012,13 @@ KHashSet<KString::CSPtr>::SPtr StateManager::GetCurrentStateProviderDirectories(
         L"GetCurrentStateProviderDirectories: GetDeletedConstMetadataArray.",
         Helper::StateManager);
 
-    for (Metadata::CSPtr metadata : *deletedStateProviders)
+    for (auto const& metadata : deletedStateProviders)
     {
         FABRIC_STATE_PROVIDER_ID stateProviderId = metadata->StateProviderId;
-        referencedDirectories->TryAdd(GetStateProviderWorkDirectory(stateProviderId));
+        referencedDirectories.emplace(GetStateProviderWorkDirectory(stateProviderId)->AsView());
     }
 
-    return Ktl::Move(referencedDirectories);
-}
-
-KArray<KString::CSPtr> StateManager::GetDirectoriesInWorkDirectory()
-{
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    KArray<KString::CSPtr> workDirectoryArray(GetThisAllocator());
-    Helper::ThrowIfNecessary(
-        workDirectoryArray.Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"GetDirectoriesInWorkDirectory: Create workDirectoryArray.",
-        Helper::StateManager);
-
-    // #8734667: Use KVolumeNamespace::QueryDirectories()
-    wstring smFolder(*workDirectoryPath_);
-
-    std::vector<wstring> directoryVector = Common::Directory::GetSubDirectories(smFolder, L"*", true, true);
-    for (wstring folder : directoryVector)
-    {
-        KString::SPtr folderPath;
-        status = KString::Create(folderPath, GetThisAllocator(), KStringView(folder.c_str()));
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"GetDirectoriesInWorkDirectory: Create folder KStringSPtr.",
-            Helper::StateManager);
-
-        status = workDirectoryArray.Append(folderPath.RawPtr());
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"GetDirectoriesInWorkDirectory: Append folderPath to workDirectoryArray.",
-            Helper::StateManager);
-    }
-
-    return Ktl::Move(workDirectoryArray);
+    return referencedDirectories;
 }
 
 FABRIC_STATE_PROVIDER_ID StateManager::CreateStateProviderId() noexcept
@@ -5330,12 +5079,12 @@ Awaitable<void> StateManager::CleanUpMetadataAsync(
             static_cast<int>(cleanUpLSN));
 
         // 2. Get all stale state providers.
-        KSharedArray<Metadata::CSPtr>::SPtr staleStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> staleStateProviders;
         status = metadataManagerSPtr_->GetDeletedConstMetadataArray(staleStateProviders);
         THROW_ON_FAILURE(status);
 
         // 3. Mark and delete the persisted state of state providers whose LSN < SafeLSN and close them.
-        for (Metadata::CSPtr metadata : *staleStateProviders)
+        for (auto const& metadata : staleStateProviders)
         {
             bool shouldBeDeleted = false;
 
@@ -5464,52 +5213,33 @@ void StateManager::RemoveUnreferencedStateProviders()
     stopwatch.Start();
 
     // 1. Get all state provider folders that are expected to exist (active or stale in memory)
-    KHashSet<KString::CSPtr>::SPtr referencedDirectories(GetCurrentStateProviderDirectories());
-    KArray<KString::CSPtr> directoriesToBeDeleted(GetThisAllocator());
+    auto referencedDirectories = GetCurrentStateProviderDirectories();
 
     // 2. Get all state provider folders from file system.
-    KArray<KString::CSPtr> currentStateProviderDirectories(GetDirectoriesInWorkDirectory());
+    auto directoriesToBeDeleted = Common::Directory::GetSubDirectories(wstring(*workDirectoryPath_), L"*", true, true);
 
     // 3. Mark all state provider folders in the file system but not in-memory as "to be deleted"
-    for (ULONG32 index = 0; index < currentStateProviderDirectories.Count(); index++)
-    {
-        KString::CSPtr currentFolder = currentStateProviderDirectories[index];
-
-        // If this table file does not exist in the hash set, it must not be referenced - so delete it.
-        bool isReferenced = referencedDirectories->TryRemove(currentFolder);
-        if (isReferenced == false)
-        {
-            status = directoriesToBeDeleted.Append(currentFolder);
-            Helper::ThrowIfNecessary(
-                status,
-                TracePartitionId,
-                ReplicaId,
-                L"RemoveUnreferencedStateProviders: Append currentFolder to directoriesToBeDeleted array.",
-                Helper::StateManager);
-
-            StateManagerEventSource::Events->RemoveUnreferencedSPMark(
-                TracePartitionId,
-                ReplicaId,
-                ToStringLiteral(*currentFolder));
-        }
-    }
+    std::erase_if(directoriesToBeDeleted, [&](auto const& folder) {
+        if (referencedDirectories.erase(folder)) { return true; }
+        StateManagerEventSource::Events->RemoveUnreferencedSPMark(TracePartitionId, ReplicaId, ToStringLiteral(folder));
+        return false;
+    });
 
     // We expect all referencedDirectories to exist in the file system.
     ASSERT_IFNOT(
-        referencedDirectories->Count() == 0,
+        referencedDirectories.empty(),
         "{0}: Failed to find all referenced directories when trimming unreferenced directories. NOT deleting any directory.",
         TraceId);
 
     // 4. Delete all marked folders.
-    for (ULONG32 i = 0; i < directoriesToBeDeleted.Count(); i++)
+    for (auto const& directory : directoriesToBeDeleted)
     {
-        KString::CSPtr directory = directoriesToBeDeleted[i];
         StateManagerEventSource::Events->RemoveUnreferencedSPDelete(
             TracePartitionId,
             ReplicaId,
-            ToStringLiteral(*directory));
+            ToStringLiteral(directory));
 
-        Common::ErrorCode errorCode = Common::Directory::Delete(wstring(*directory), true);
+        Common::ErrorCode errorCode = Common::Directory::Delete(directory, true);
         if (errorCode.IsSuccess() == false)
         {
             // MCoskun: Consider ignoring this since it is not fatal.
@@ -5517,7 +5247,7 @@ void StateManager::RemoveUnreferencedStateProviders()
             StateManagerEventSource::Events->RemoveUnreferencedSPDeleteErr(
                 TracePartitionId,
                 ReplicaId,
-                ToStringLiteral(*directory),
+                ToStringLiteral(directory),
                 status);
 
             throw Exception(status);
@@ -5547,21 +5277,6 @@ void StateManager::RemoveUnreferencedStateProviders()
         ReplicaId,
         ToStringLiteral(*workDirectoryPath_),
         stopwatch.ElapsedMilliseconds);
-}
-
-bool StateManager::Contains(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId)
-{
-    for (Metadata::CSPtr metadata : metadataArray)
-    {
-        if (metadata->StateProviderId == stateProviderId)
-        {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 Awaitable<NTSTATUS> StateManager::AcquireChangeRoleLockAsync() noexcept
@@ -5740,7 +5455,9 @@ Awaitable<NTSTATUS> StateManager::SetCurrentStateAsync(
 
 #ifdef DBG
         ASSERT_IFNOT(
-            Contains(copyProgressArray_, namedOperationData->StateProviderId),
+            std::ranges::any_of(copyProgressArray_, [&](auto const& entry) {
+                return entry->StateProviderId == namedOperationData->StateProviderId;
+            }),
             "{0}: SPid {1} not in the copy progress",
             TraceId,
             namedOperationData->StateProviderId);
@@ -5776,7 +5493,7 @@ Awaitable<NTSTATUS> StateManager::EndSettingCurrentState() noexcept
     status = co_await apiDispatcher_->EndSettingCurrentStateAsync(copyProgressArray_, CancellationToken::None);
     CO_RETURN_ON_FAILURE(status);
 
-    copyProgressArray_.Clear();
+    copyProgressArray_.clear();
 
     StateManagerEventSource::Events->EndSettingCurrentState(
         TracePartitionId,
@@ -5895,8 +5612,7 @@ FAILABLE StateManager::StateManager(
     , PartitionedReplicaTraceComponent(traceId)
     , runtimeFolders_(&runtimeFolders)
     , partitionSPtr_(&partition)
-    , workDirectoryPath_(Ktl::Move(CreateReplicaFolderPath(runtimeFolders.get_WorkDirectory(), traceId.PartitionId, traceId.ReplicaId, GetThisAllocator())))
-    , copyProgressArray_(GetThisAllocator())
+    , workDirectoryPath_(std::move(CreateReplicaFolderPath(runtimeFolders.get_WorkDirectory(), traceId.PartitionId, traceId.ReplicaId, GetThisAllocator())))
     , changeHandlerCache_(nullptr)
     , apiDispatcher_(ApiDispatcher::Create(traceId, stateProviderFactory, GetThisAllocator()))
     , transactionalReplicatorConfig_(transactionalReplicatorConfig)
@@ -5913,12 +5629,6 @@ FAILABLE StateManager::StateManager(
             SetConstructorStatus(status);
             return;
         }
-    }
-
-    if (NT_SUCCESS(copyProgressArray_.Status()) == false)
-    {
-        SetConstructorStatus(copyProgressArray_.Status());
-        return;
     }
 
     status = MetadataManager::Create(*(this->PartitionedReplicaIdentifier), GetThisAllocator(), metadataManagerSPtr_);

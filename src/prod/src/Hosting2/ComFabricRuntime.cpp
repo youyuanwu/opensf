@@ -48,14 +48,14 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         wchar_t const * serviceType,
         IFabricStatelessServiceFactory *factory,
         uint32 timeoutMilliseconds,
         IFabricAsyncOperationCallback * callback)
     {
-        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
 
         if (serviceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
@@ -80,7 +80,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -148,14 +148,14 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         wchar_t const * serviceType,
         IFabricStatefulServiceFactory *factory,
         uint32 timeoutMilliseconds,
         IFabricAsyncOperationCallback * callback)
     {
-        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
         
         if (serviceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
@@ -180,7 +180,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -250,14 +250,14 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         wchar_t const * groupServiceType,
         IFabricServiceGroupFactory * factory,
         uint32 timeoutMilliseconds,
         IFabricAsyncOperationCallback * callback)
     {
-        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        SfResult hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
         if (hr < 0) { return hr; }
 
         if (groupServiceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
@@ -306,7 +306,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -391,7 +391,7 @@ ComFabricRuntime::~ComFabricRuntime()
         fabricRuntime_->RuntimeId);
 }
 
-Win32Long ComFabricRuntime::BeginRegisterStatelessServiceFactory(
+SfResult ComFabricRuntime::BeginRegisterStatelessServiceFactory(
     /* [in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatelessServiceFactory *factory,
     /* [in] */ uint32 timeoutMilliseconds,
@@ -399,7 +399,7 @@ Win32Long ComFabricRuntime::BeginRegisterStatelessServiceFactory(
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
-    Win32Long hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
+    SfResult hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
@@ -417,20 +417,20 @@ Win32Long ComFabricRuntime::BeginRegisterStatelessServiceFactory(
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
         
-Win32Long ComFabricRuntime::EndRegisterStatelessServiceFactory(
+SfResult ComFabricRuntime::EndRegisterStatelessServiceFactory(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(RegisterStatelessServiceFactoryComAsyncOperationContext::End(context));
 }
 
-Win32Long ComFabricRuntime::RegisterStatelessServiceFactory(
+SfResult ComFabricRuntime::RegisterStatelessServiceFactory(
     /* [string][in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatelessServiceFactory *factory)
 {
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    Win32Long hr = this->BeginRegisterStatelessServiceFactory(
+    SfResult hr = this->BeginRegisterStatelessServiceFactory(
         serviceType,
         factory,
         0,  // use default from the configuration
@@ -452,7 +452,7 @@ Win32Long ComFabricRuntime::RegisterStatelessServiceFactory(
     }
 }
 
-Win32Long ComFabricRuntime::BeginRegisterStatefulServiceFactory(
+SfResult ComFabricRuntime::BeginRegisterStatefulServiceFactory(
     /* [in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatefulServiceFactory *factory,
     /* [in] */ uint32 timeoutMilliseconds,
@@ -460,7 +460,7 @@ Win32Long ComFabricRuntime::BeginRegisterStatefulServiceFactory(
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
-    Win32Long hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
+    SfResult hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     ComponentRootSPtr root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
@@ -478,20 +478,20 @@ Win32Long ComFabricRuntime::BeginRegisterStatefulServiceFactory(
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
         
-Win32Long ComFabricRuntime::EndRegisterStatefulServiceFactory(
+SfResult ComFabricRuntime::EndRegisterStatefulServiceFactory(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(RegisterStatefulServiceFactoryComAsyncOperationContext::End(context));
 }
 
-Win32Long ComFabricRuntime::RegisterStatefulServiceFactory(
+SfResult ComFabricRuntime::RegisterStatefulServiceFactory(
     /* [string][in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatefulServiceFactory *factory)
 {
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    Win32Long hr = this->BeginRegisterStatefulServiceFactory(
+    SfResult hr = this->BeginRegisterStatefulServiceFactory(
         serviceType,
         factory,
         0, // use default from the configuration
@@ -513,7 +513,7 @@ Win32Long ComFabricRuntime::RegisterStatefulServiceFactory(
     }
 }
  
-Win32Long ComFabricRuntime::CreateServiceGroupFactoryBuilder(
+SfResult ComFabricRuntime::CreateServiceGroupFactoryBuilder(
     /* [retval][out] */ IFabricServiceGroupFactoryBuilder ** builder)
 {
     ComPointer<IFabricCodePackageActivationContext> activationContext;
@@ -532,7 +532,7 @@ Win32Long ComFabricRuntime::CreateServiceGroupFactoryBuilder(
     }
 }
 
-Win32Long ComFabricRuntime::BeginRegisterServiceGroupFactory(
+SfResult ComFabricRuntime::BeginRegisterServiceGroupFactory(
     /* [in] */ wchar_t const * groupServiceType,
     /* [in] */ IFabricServiceGroupFactory *factory,
     /* [in] */ uint32 timeoutMilliseconds,
@@ -540,7 +540,7 @@ Win32Long ComFabricRuntime::BeginRegisterServiceGroupFactory(
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
-    Win32Long hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
+    SfResult hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
     if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     ComponentRootSPtr root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
@@ -558,20 +558,20 @@ Win32Long ComFabricRuntime::BeginRegisterServiceGroupFactory(
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
         
-Win32Long ComFabricRuntime::EndRegisterServiceGroupFactory(
+SfResult ComFabricRuntime::EndRegisterServiceGroupFactory(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(RegisterServiceGroupFactoryComAsyncOperationContext::End(context));
 }
 
-Win32Long ComFabricRuntime::RegisterServiceGroupFactory(
+SfResult ComFabricRuntime::RegisterServiceGroupFactory(
     /* [string][in] */ wchar_t const * groupServiceType,
     /* [retval][out] */ IFabricServiceGroupFactory * factory)
 {
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    Win32Long hr = this->BeginRegisterServiceGroupFactory(
+    SfResult hr = this->BeginRegisterServiceGroupFactory(
         groupServiceType,
         factory,
         0, // use default from the configuration,

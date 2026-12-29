@@ -15,6 +15,7 @@
 #include "InternalKtlLogger.h"
 
 #include "ktrace.h"
+#include <cstdlib>
 
 
 //** CreateLog Implementation
@@ -37,7 +38,7 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(__out AsyncCreateLog::SPtr&
 
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::AsyncCreateLog(
     RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
-    :   _Owner(Ktl::Move(Owner))
+    :   _Owner(std::move(Owner))
 {
 }
 
@@ -48,23 +49,18 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::~AsyncCreateLog()
 VOID
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::StartCreateLog(
     __in RvdLogConfig& Config,
-    __in KWString& LogType,
+    __in std::wstring_view LogType,
     __in LONGLONG const LogSize,
-    __in KStringView& OptionalLogFileLocation,
+    __in bool hasCustomPath,
     __in DWORD CreationFlags,
     __in_opt KAsyncContextBase* const ParentAsyncContext, 
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    // BUG, richhas, xxxxx, add log type support
-    _LogType = &LogType;
+    _LogType = ktl::log::log_type(LogType);
     _LogSize = LogSize;
     _ConfigParams = Config;
     _CreationFlags = CreationFlags;
-    _OptionalLogFileLocation = nullptr;
-    if (OptionalLogFileLocation.Length() > 0)
-    {
-        _OptionalLogFileLocation = &OptionalLogFileLocation;
-    }
+    _HasCustomPath = hasCustomPath;
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -155,66 +151,26 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
     //
     // Try and create the Log directory
     //
-    NTSTATUS            status = STATUS_SUCCESS;
-    KWString            fullyQualifiedDirName(GetThisAllocator());
-
-#if !defined(PLATFORM_UNIX)
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(_Owner->_DiskId, fullyQualifiedDirName);
-#else
-    fullyQualifiedDirName = L"";
-    status = fullyQualifiedDirName.Status();
-#endif
-    if (!NT_SUCCESS(status))
+    std::wstring_view directory(&RvdDiskLogConstants::DirectoryName());
+    if (_HasCustomPath)
     {
-        DoComplete(status);
-        return;
-    }
-
-    if (_OptionalLogFileLocation != nullptr)
-    {
-        KWString path(GetThisAllocator());
-        KWString filename(GetThisAllocator());
-        status = KVolumeNamespace::SplitObjectPathInPathAndFilename(GetThisAllocator(),
-                                                  *_OptionalLogFileLocation,
-                                                  path,
-                                                  filename);
-        if (NT_SUCCESS(status))
+        std::wstring_view path = _Owner->_FullyQualifiedLogName;
+        auto separator = path.rfind(L'/');
+        if (separator == path.npos)
         {
-            
-            KWString rootPath(GetThisAllocator(), KVolumeNamespace::PathSeparator);
-        
-            status = rootPath.Status();        
-            if (! NT_SUCCESS(status))
-            {
-                DoComplete(status);
-                return;
-            }
-            
-            if (path == rootPath)
-            {
-                //
-                // Logs in the root directory are a special case
-                //
-                OnLogDirCreateComplete();
-                return;
-            }
-            
-            fullyQualifiedDirName += path;
-            status = fullyQualifiedDirName.Status();
+            DoComplete(STATUS_INVALID_PARAMETER);
+            return;
         }
-    } else {
-        fullyQualifiedDirName += &RvdDiskLogConstants::DirectoryName();
-        status = fullyQualifiedDirName.Status();
+        if (separator == 0)
+        {
+            OnLogDirCreateComplete();
+            return;
+        }
+        directory = path.substr(0, separator + 1);
     }
-        
-    if (!NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-        
-    status = KVolumeNamespace::CreateDirectory(
-        fullyQualifiedDirName, 
+
+    auto status = KVolumeNamespace::CreateDirectory(
+        directory,
         GetThisAllocator(),
         CompletionCallback(this, &AsyncCreateLog::LogDirCreateComplete),
         this);
@@ -347,7 +303,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
 
     // Build up a master block; also capture the unique log file sig locally
     // which is needed to stamp all log records
-    RtlZeroMemory(masterBlkBuffer, RvdDiskLogConstants::MasterBlockSize);
+    std::memset(masterBlkBuffer, 0, RvdDiskLogConstants::MasterBlockSize);
     masterBlk->MajorVersion = RvdDiskLogConstants::MajorFormatVersion;
     masterBlk->MinorVersion = RvdDiskLogConstants::MinorFormatVersion; 
     masterBlk->LogFormatGuid = RvdDiskLogConstants::LogFormatGuid();
@@ -359,17 +315,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     masterBlk->MasterBlockLocation = 0;
     masterBlk->CreationDirectory[0] = 0;        // Only default location supported at this point
 
-    if (_OptionalLogFileLocation != nullptr)
+    if (_HasCustomPath)
     {
         // Aliased log file path name is provided
         // Once Header::CreationDirectory contains an alias, all attempts will be made to verify its existance
         // with auto-deletion of the corresponding log occuring if it does not exist.
-        KAssert((_Owner->_FullyQualifiedLogName.Length() > 0) && NT_SUCCESS(_Owner->_FullyQualifiedLogName.Status()));
-        KMemCpySafe(
-            &masterBlk->CreationDirectory[0], 
-            sizeof(masterBlk->CreationDirectory), 
-            (WCHAR*)_Owner->_FullyQualifiedLogName, 
-            _Owner->_FullyQualifiedLogName.Length());
+        const auto& path = _Owner->_FullyQualifiedLogName;
+        KInvariant(path.size() < std::size(masterBlk->CreationDirectory));
+        std::copy_n(path.c_str(), path.size() + 1, masterBlk->CreationDirectory);
     }
     
     _Owner->_LogFileSize = _LogSize;
@@ -379,33 +332,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     _Owner->_LogFileMinFreeSpace = _Owner->_Config.GetMinFreeSpace();
     KAssert(_Owner->_LogFileMinFreeSpace < _Owner->_LogFileFreeSpace);
 
-    // Write LogType into master block
-    ULONG lenSrc = _LogType->Length();
-    ULONG lenDest = (RvdLogManager::AsyncCreateLog::MaxLogTypeLength) * sizeof(WCHAR);
-    if (lenSrc > lenDest)
-    {
-        lenSrc = lenDest;
-    }
-
-    KMemCpySafe(
-        &masterBlk->LogType[0],
-        lenDest,
-        _LogType->Buffer(),
-        lenSrc);
-    masterBlk->LogType[(lenDest-1)/sizeof(WCHAR)] = 0;
-
-    KMemCpySafe(
-        &_Owner->_LogType[0], 
-        sizeof(_Owner->_LogType), 
-        &masterBlk->LogType[0], 
-        RvdLogManager::AsyncCreateLog::MaxLogTypeLength * sizeof(WCHAR));
+    std::ranges::copy(_LogType, masterBlk->LogType);
+    std::ranges::copy(_LogType, _Owner->_LogType);
 
     ULONG seed = (ULONG)KNt::GetTickCount64();
     for (int i = 0; i < RvdDiskLogConstants::SignatureULongs; i++) 
     {
-        ULONG r = RtlRandomEx(&seed);
-        masterBlk->LogSignature[i] = r;
-        _Owner->_LogSignature[i] = r;
+        std::srand(seed);
+        seed = std::rand() % INT32_MAX;
+        masterBlk->LogSignature[i] = seed;
+        _Owner->_LogSignature[i] = seed;
     }
 
     // Checksum of this header.

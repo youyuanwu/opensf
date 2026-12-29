@@ -16,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -65,12 +65,10 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         IsReference(
             );
 
-#if KTL_USER_MODE
         NTSTATUS
         SetPageAccess(
             __in DWORD ProtectFlag
         );
-#endif
         
     protected:
 
@@ -159,11 +157,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         ULONG _Size;
         BOOLEAN _FreeBuffer;
         BOOLEAN _IsReference;
-#if KTL_USER_MODE
-#if defined(PLATFORM_UNIX)      
-        BOOLEAN _PageAccessChanged;
-#endif
-#endif
+        bool _PageAccessChanged = false;
 };
 
 class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {

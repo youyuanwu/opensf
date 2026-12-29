@@ -8,6 +8,8 @@
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 #include "TStoreTestBase.h"
+#include <memory>
+#include <unordered_map>
 
 #define ALLOC_TAG 'lsTP'
 
@@ -25,6 +27,8 @@ namespace TStoreTests
 {
     using namespace ktl;
     using namespace Data::Utilities;
+    using Updates = std::unordered_map<LONG64, KString::SPtr>;
+    using CommitHistory = ConcurrentDictionary<LONG64, std::shared_ptr<Updates>>;
 
     class StoreStressTest : public TStoreTestBase<LONG64, KString::SPtr, LongComparer, TestStateSerializer<LONG64>, StringStateSerializer>
     {
@@ -109,9 +113,9 @@ namespace TStoreTests
             __in ULONG32 keysUpdatedPerTransaction,
             __in LONG64 keyCount,
             __in LONG64 & iterationNumber,
-            __in ConcurrentDictionary<LONG64, Dictionary<LONG64, KString::SPtr>::SPtr> & operations)
+            __in CommitHistory & operations)
         {
-            ConcurrentDictionary<LONG64, Dictionary<LONG64, KString::SPtr>::SPtr>::SPtr operationsSPtr = &operations;
+            CommitHistory::SPtr operationsSPtr = &operations;
             Common::Random random = GetRandom();
 
             KSharedArray<LONG64>::SPtr keys = _new(ALLOC_TAG, GetAllocator()) KSharedArray<LONG64>();
@@ -131,9 +135,7 @@ namespace TStoreTests
                     auto txn = CreateWriteTransaction();
 
                     // Track the updates that are applied to each key
-                    Dictionary<LONG64, KString::SPtr>::SPtr updatesSPtr = nullptr;
-                    NTSTATUS status = Dictionary<LONG64, KString::SPtr>::Create(100, K_DefaultHashFunction, *Store->KeyComparerSPtr, GetAllocator(), updatesSPtr);
-                    CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                    auto updatesSPtr = std::make_shared<Updates>();
 
                     for (ULONG32 k = 0; k < keys->Count(); k++)
                     {
@@ -141,7 +143,7 @@ namespace TStoreTests
                         KString::SPtr value = GenerateStringValue(static_cast<ULONG32>(InterlockedIncrement64(&iterationNumber)));
 
                         co_await Store->ConditionalUpdateAsync(*txn->StoreTransactionSPtr, key, value, DefaultTimeout, ktl::CancellationToken::None);
-                        updatesSPtr->AddOrUpdate(key, value);
+                        updatesSPtr->insert_or_assign(key, value);
                     }
 
                     if (random.Next() % 10 > 0)
@@ -315,9 +317,7 @@ namespace TStoreTests
         // Sequence number to generate unique values for verification
         LONG64 iterationNumber = 0;
 
-        Dictionary<LONG64, KString::SPtr>::SPtr expectedSPtr = nullptr;
-        NTSTATUS status = Dictionary<LONG64, KString::SPtr>::Create(1000, K_DefaultHashFunction, *Store->KeyComparerSPtr, GetAllocator(), expectedSPtr);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        Updates expected;
 
         // Add initial keys to operate on concurrently
         {
@@ -327,15 +327,15 @@ namespace TStoreTests
                 {
                     KString::SPtr value = GenerateStringValue(static_cast<ULONG32>(key));
                     SyncAwait(Store->AddAsync(*txn->StoreTransactionSPtr, key, value, DefaultTimeout, ktl::CancellationToken::None));
-                    expectedSPtr->AddOrUpdate(key, value);
+                    expected.insert_or_assign(key, value);
                 }
             }
             SyncAwait(txn->CommitAsync());
         }
 
         // We will use the commit sequence numbers to observe the order the updates were applied to compute the expectedValue final state
-        ConcurrentDictionary<LONG64, Dictionary<LONG64, KString::SPtr>::SPtr>::SPtr operationsSPtr = nullptr; // { LSN -> { key -> value }}
-        status = ConcurrentDictionary<LONG64, Dictionary<LONG64, KString::SPtr>::SPtr>::Create(GetAllocator(), operationsSPtr);
+        CommitHistory::SPtr operationsSPtr;
+        NTSTATUS status = CommitHistory::Create(GetAllocator(), operationsSPtr);
         CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
         // Concurrently update keys from multiple tasks, with overlapping writes
@@ -363,17 +363,13 @@ namespace TStoreTests
         for (ULONG32 i = 0; i < sequenceNumbers->Count(); i++)
         {
             LONG64 commitSequenceNumber = (*sequenceNumbers)[i];
-            Dictionary<LONG64, KString::SPtr>::SPtr transactionOperationsSPtr = nullptr;
+            std::shared_ptr<Updates> transactionOperationsSPtr;
             bool found = operationsSPtr->TryGetValue(commitSequenceNumber, transactionOperationsSPtr);
             CODING_ERROR_ASSERT(found);
             
-            auto transactionOperationsEnumeratorSPtr = transactionOperationsSPtr->GetEnumerator();
-            while (transactionOperationsEnumeratorSPtr->MoveNext())
+            for (auto const& [key, value] : *transactionOperationsSPtr)
             {
-                auto item = transactionOperationsEnumeratorSPtr->Current();
-                LONG64 key = item.Key;
-                KString::SPtr value = item.Value;
-                expectedSPtr->AddOrUpdate(key, value);
+                expected.insert_or_assign(key, value);
             }
         }
 
@@ -387,9 +383,7 @@ namespace TStoreTests
                 auto txn = CreateWriteTransaction();
                 for (LONG64 key = 0; key < keyCount; key++)
                 {
-                    KString::SPtr expectedValue = nullptr;
-                    bool found = expectedSPtr->TryGetValue(key, expectedValue);
-                    CODING_ERROR_ASSERT(found);
+                    auto expectedValue = expected.at(key);
                     SyncAwait(VerifyKeyExistsAsync(*store, key, nullptr, expectedValue, StringEquals));
                 }
 

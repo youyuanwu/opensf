@@ -39,7 +39,8 @@ VOID KOutChannel::Enqueue(
     )
 {
     Ref._Param = Ref._Size;
-    _DeferredQ.Enq(Ref);
+    try { _DeferredBlocks.push_back(Ref); }
+    catch (std::bad_alloc const&) { SetStatus(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 
@@ -56,7 +57,8 @@ VOID KInChannel::Enqueue(
     __in KMemRef const & Ref
     )
 {
-    _DeferredQ.Enq(Ref);
+    try { _DeferredBlocks.push_back(Ref); }
+    catch (std::bad_alloc const&) { SetStatus(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 
@@ -469,7 +471,7 @@ KMemChannel& operator >>(
         case KVariant::Type_GUID:
         {
             GUID Guid;
-            RtlZeroMemory(&Guid, sizeof(GUID));
+            std::memset(&Guid, 0, sizeof(GUID));
             In >> Guid;
             Var = Guid;
             break;
@@ -477,8 +479,7 @@ KMemChannel& operator >>(
 
         case KVariant::Type_KString_SPtr:
         {
-            UNICODE_STRING Str;
-            RtlInitUnicodeString(&Str, NULL);
+            UNICODE_STRING Str{};
             PUNICODE_STRING PStr = &Str;
             In >> PStr;     // BUGBUG: Don't know if this succeeded
             Var = KVariant::Create(*PStr, In.Allocator()    );
@@ -646,38 +647,6 @@ KInChannel& operator>>(
     return In;
 }
 
-NTSTATUS
-_KMemChannelTransfer(
-    __in KMemChannel& Dest,
-    __in KMemChannel& Src,
-    __in KAllocator& Allocator
-    )
-{
-    KArray<KMemRef> Ary(Allocator);
-
-    ULONG NumBlocks = Src.GetBlockCount();
-
-    for (ULONG i = 0; i < NumBlocks; i++)
-    {
-        KMemRef x;
-        Src.GetBlock(i, x);
-        Ary.Append(x);
-    }
-
-    Src.DetachMemory();
-
-    Dest.StartCapture();
-
-    for (ULONG i = 0; i < Ary.Count(); i++)
-    {
-        Dest.Capture(Ary[i]);
-    }
-
-    Dest.EndCapture();
-    Dest.ResetCursor();
-    return STATUS_SUCCESS;
-}
-
 // _KIoChannelTransfer
 //
 //
@@ -685,30 +654,20 @@ NTSTATUS
 _KIoChannelTransfer(
     __in KInChannel&  Dest,
     __in KOutChannel& Src,
-    __in KAllocator& Allocator
+    __in KAllocator&
     )
 {
-    NTSTATUS Result;
-    
-    // Write the deferred blocks at the end of the stream
-    Src._DeferredQ.ResetCursor();
-    while (! Src._DeferredQ.IsEmpty())
+    RETURN_ON_ERROR(Src.Status());
+    RETURN_ON_ERROR(Src.Meta.Status());
+    for (auto const& ref : Src._DeferredBlocks)
     {
-        KMemRef ref = Src._DeferredQ.Peek();
-        Result = Src.Data.Write(ref._Size, ref._Address);
-        RETURN_ON_ERROR(Result);
-        KInvariant(Src._DeferredQ.Deq());
+        auto status = Src.Data.Write(ref._Size, ref._Address);
+        RETURN_ON_ERROR(status);
     }
-
-
-    // Transfer all the normal memory channels.
-    Result = _KMemChannelTransfer(Dest.Data, Src.Data, Allocator);
-    RETURN_ON_ERROR(Result);
-
-    Result = _KMemChannelTransfer(Dest.Meta, Src.Meta, Allocator);
-    RETURN_ON_ERROR(Result);
-
-    return STATUS_SUCCESS;
+    auto status = Dest.Data.TakeBlocks(Src.Data);
+    RETURN_ON_ERROR(status);
+    Src._DeferredBlocks.clear();
+    return Dest.Meta.TakeBlocks(Src.Meta);
 }
 
 // KSerializer::GetSizes
@@ -722,7 +681,7 @@ KSerializer::GetSizes(
 {
     if (_OutChannel.Meta.GetBlockCount() == 0 &&
         _OutChannel.Data.GetBlockCount() == 0 &&
-        _OutChannel._DeferredQ.Count() ==0)
+        _OutChannel._DeferredBlocks.empty())
     {
         return STATUS_NO_DATA_DETECTED;
     }
@@ -731,10 +690,7 @@ KSerializer::GetSizes(
     DataBytes = _OutChannel.Data.Size();
 
     DeferredBytes = 0;
-    _OutChannel._DeferredQ.ResetCursor();
-
-    KMemRef BlockRef;
-    while (_OutChannel._DeferredQ.Next(BlockRef))
+    for (auto const& BlockRef : _OutChannel._DeferredBlocks)
     {
         DeferredBytes += BlockRef._Size;
     }
@@ -750,7 +706,6 @@ KSerializer::Reset(
    )
 {
     _Iterator = 0;
-    _OutChannel._DeferredQ.ResetCursor();
     _MetaBlockCount = _OutChannel.Meta.GetBlockCount();
     _DataBlockCount = _OutChannel.Data.GetBlockCount();
 
@@ -769,11 +724,7 @@ KSerializer::Reset(
 BOOLEAN
 KSerializer::HasDeferredBlocks()
 {
-    if (_OutChannel._DeferredQ.Count())
-    {
-        return TRUE;
-    }
-    return FALSE;
+    return !_OutChannel._DeferredBlocks.empty();
 }
 
 
@@ -820,11 +771,11 @@ KSerializer::NextBlock(
     }
     else if (_FilterType == eBlockTypeDeferred)
     {
-       BOOLEAN Result1 = _OutChannel._DeferredQ.Next(BlockRef);
-       if (!Result1)
+       if (_Iterator >= _OutChannel._DeferredBlocks.size())
        {
            return STATUS_NO_MORE_ENTRIES;
        }
+       BlockRef = _OutChannel._DeferredBlocks[_Iterator++];
        return STATUS_SUCCESS;
     }
     return STATUS_INTERNAL_ERROR;
@@ -911,8 +862,8 @@ KDeserializer::LoadBlock(
 BOOLEAN
 KDeserializer::HasDeferredBlocks()
 {
-   _InChannel._DeferredQ.ResetCursor();
-   return _InChannel._DeferredQ.Count() ? TRUE : FALSE;
+    _InChannel._DeferredCursor = 0;
+    return !_InChannel._DeferredBlocks.empty();
 }
 
 // NextDeferredBlock
@@ -923,12 +874,12 @@ KDeserializer::NextDeferredBlock(
     KMemRef& Destination
     )
 {
-    BOOLEAN Result = _InChannel._DeferredQ.Next(Destination);
-    if (Result == FALSE)
+    if (_InChannel._DeferredCursor >= _InChannel._DeferredBlocks.size())
     {
         return STATUS_NO_MORE_ENTRIES;
     }
 
+    Destination = _InChannel._DeferredBlocks[_InChannel._DeferredCursor++];
     return STATUS_SUCCESS;
 }
 
@@ -1167,7 +1118,7 @@ KMessageTypeInfo::Create(
 
 KMessageTypeInfo::KMessageTypeInfo()
 {
-    RtlZeroMemory(&_MessageTypeId, sizeof(_MessageTypeId));
+    std::memset(&_MessageTypeId, 0, sizeof(_MessageTypeId));
 
     _KConstruct = nullptr;
     _KDeserializer = nullptr;
@@ -1213,15 +1164,26 @@ KMessageTypeInfoTable::KMessageTypeInfoTable(
     __in ULONG AllocationTag,
     __in ULONG HashTableSize
     ) :
-    _AllocationTag(AllocationTag),
-    _TypeTable(GetThisAllocator())
+    _AllocationTag(AllocationTag)
 {
-    NTSTATUS status = _TypeTable.Initialize(HashTableSize, K_DefaultHashFunction);
-    if (!NT_SUCCESS(status))
+    try { _TypeTable.reserve(HashTableSize); }
+    catch (std::bad_alloc const&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+}
+
+NTSTATUS KMessageTypeInfoTable::Register(GUID const& id, KMessageTypeInfo::SPtr entry, bool replace)
+{
+    K_LOCK_BLOCK(_TableLock)
     {
-        SetConstructorStatus(status);
-        return;
+        try
+        {
+            auto [it, added] = _TypeTable.try_emplace(id, std::move(entry));
+            if (added) { return STATUS_SUCCESS; }
+            if (!replace) { return STATUS_OBJECT_NAME_COLLISION; }
+            it->second = std::move(entry);
+        }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     }
+    return STATUS_OBJECT_NAME_EXISTS;
 }
 
 KMessageTypeInfoTable::~KMessageTypeInfoTable()

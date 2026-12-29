@@ -78,7 +78,7 @@ NTSTATUS Metadata::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -120,7 +120,7 @@ NTSTATUS Metadata::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (CSPtr(Ktl::Move(result)))->Status();
+        return (CSPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;

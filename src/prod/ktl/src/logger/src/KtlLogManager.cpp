@@ -46,39 +46,17 @@ RvdLogManager::Create(
 
 //** RvdLogManagerImp Implementation
 RvdLogManagerImp::RvdLogManagerImp(__in ULONG MaxNumberOfLogsHint)
-    :   _OnDiskLogObjectArray(GetThisAllocator(), MaxNumberOfLogsHint),
-        _ActivityCount(0),
+    :   _ActivityCount(0),
         _IsActive(FALSE),
-        _CallbackArray(100, &K_DefaultHashFunction, GetThisAllocator()),
-        _DiskRecoveryGates(GetThisAllocator()),
         _Lock(1, 1)            // only allow 1 thread at a time
 {
-    NTSTATUS status;
-
-    status = _OnDiskLogObjectArray.Status();
-    if (!NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-
-    status = _CallbackArray.Status();
-    if (!NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
+    try { _OnDiskLogObjectArray.reserve(MaxNumberOfLogsHint); }
+    catch (const std::bad_alloc&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); return; }
 }
 
 RvdLogManagerImp::~RvdLogManagerImp()
 {
     KInvariant(_ActivityCount == 0);
-
-    // Validate that all gates have been opened if present - guarentees no waitors
-    for (ULONG ix = 0; ix < _DiskRecoveryGates.Count(); ix++)
-    {
-        KInvariant(_DiskRecoveryGates[ix]->_Event.IsSignaled());
-    }
 }
 
 NTSTATUS
@@ -106,7 +84,8 @@ RvdLogManagerImp::Activate(
 
     // A ref count representing that this instance is active; the API is "locked"
     // while _ActivityCount == 0  || !_IsActive. So this also unlocks the API.
-    KInvariant(_InterlockedCompareExchange(&_ActivityCount, 1, 0) == 0);
+    LONG expected = 0;
+    KInvariant(_ActivityCount.compare_exchange_strong(expected, 1));
 
     Start(ParentAsyncContext, CallbackPtr);
     return STATUS_PENDING;
@@ -146,7 +125,7 @@ RvdLogManagerImp::FindOrCreateLog(
     __in BOOLEAN const MustCreate,
     __in KGuid& DiskId,
     __in RvdLogId& LogId,
-    __in KWString& OptionalLoggerPath,
+    __in std::wstring_view OptionalLoggerPath,
     __out KSharedPtr<RvdOnDiskLog>& ResultRvdLog)
 //
 //  Common logic for maintaining _OnDiskLogObjectArray for log open, create, and delete Async Contexts
@@ -163,31 +142,12 @@ RvdLogManagerImp::FindOrCreateLog(
     KGuid               diskId;
     RvdLogId            logId;
     RvdOnDiskLog::SPtr  logObject;
-    KWString            fullyQualifiedLogName(GetThisAllocator());
+    std::wstring        fullyQualifiedLogName;
     NTSTATUS            status;
 
-    if (OptionalLoggerPath.Length() == 0)
-    {
-        status = RvdDiskLogConstants::BuildFullyQualifiedLogName(DiskId, LogId, fullyQualifiedLogName);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-    } else {
-#if !defined(PLATFORM_UNIX)
-        status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-                    DiskId,
-                    fullyQualifiedLogName);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-#endif
-
-        fullyQualifiedLogName += OptionalLoggerPath;
-    }
-
-    status = fullyQualifiedLogName.Status();
+    status = OptionalLoggerPath.empty()
+        ? RvdDiskLogConstants::BuildFullyQualifiedLogName(DiskId, LogId, fullyQualifiedLogName)
+        : ktl::log::copy_path(OptionalLoggerPath, fullyQualifiedLogName);
     if (!NT_SUCCESS(status))
     {
         return status;
@@ -201,7 +161,7 @@ RvdLogManagerImp::FindOrCreateLog(
     {
         // Try to find an existing log object.
         LONG lastFreeElement = -1;
-        for (ULONG index = 0; index < _OnDiskLogObjectArray.Count(); index++)
+        for (ULONG index = 0; index < _OnDiskLogObjectArray.size(); index++)
         {
             if (_OnDiskLogObjectArray[index].WRef)
             {
@@ -220,13 +180,6 @@ RvdLogManagerImp::FindOrCreateLog(
                     }
                     else
                     {
-#if KTL_USER_MODE
-#else
-                        //
-                        // Verify that this is not being called at raised IRQL
-                        //
-                        KInvariant(KeGetCurrentIrql() <= APC_LEVEL);
-#endif
 
                         logObject.Reset();      // May cause destruction
                     }
@@ -249,7 +202,7 @@ RvdLogManagerImp::FindOrCreateLog(
             // BUG, richhas, xxxxx, limit the number of total logs to be <= MaxNumberOfDisksPerNode*MaxNumberOfLogsPerDisk
 
             // Create new log object
-            logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, fullyQualifiedLogName);
+            logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
             if (!logObject)
             {
                 return STATUS_INSUFFICIENT_RESOURCES;
@@ -273,19 +226,13 @@ RvdLogManagerImp::FindOrCreateLog(
             {
                 // Reuse an empty array slot
                 KAssert(!_OnDiskLogObjectArray[lastFreeElement].WRef);
-                _OnDiskLogObjectArray[lastFreeElement].WRef = Ktl::Move(newDiskLogWRef);
+                _OnDiskLogObjectArray[lastFreeElement].WRef = std::move(newDiskLogWRef);
                 _OnDiskLogObjectArray[lastFreeElement].Key = LogId;
             }
             else
             {
-                KeyedDiskLogWRef item;
-                item.Key = LogId;
-                item.WRef = Ktl::Move(newDiskLogWRef);
-                status1 = _OnDiskLogObjectArray.Append(Ktl::Move(item));
-                if (!NT_SUCCESS(status1))
-                {
-                    return status1;
-                }
+                try { _OnDiskLogObjectArray.push_back({LogId, std::move(newDiskLogWRef)}); }
+                catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
             }
         }
         else if (MustCreate)
@@ -294,7 +241,7 @@ RvdLogManagerImp::FindOrCreateLog(
         }
     }
 
-    ResultRvdLog = Ktl::Move(logObject);
+    ResultRvdLog = std::move(logObject);
     return STATUS_SUCCESS;
 }
 
@@ -304,36 +251,27 @@ RvdLogManagerImp::RegisterVerificationCallback(
     __in const RvdLogStreamType& LogStreamType,
     __in VerificationCallback Callback)
 {
-    return _CallbackArray.Put(LogStreamType.Get(), Callback);
+    try
+    {
+        auto inserted = _callbacks.insert_or_assign(LogStreamType.Get(), std::move(Callback)).second;
+        return inserted ? STATUS_SUCCESS : STATUS_OBJECT_NAME_EXISTS;
+    }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
 }
 
 //** UnRegisterVerificationCallback
 RvdLogManager::VerificationCallback
 RvdLogManagerImp::UnRegisterVerificationCallback(__in const RvdLogStreamType& LogStreamType)
 {
-    RvdLogManager::VerificationCallback result;
-    NTSTATUS    status = _CallbackArray.Remove(LogStreamType.Get(), &result);
-
-    if (!NT_SUCCESS(status))
-    {
-        result.Reset();
-    }
-
-    return result;
+    auto entry = _callbacks.extract(LogStreamType.Get());
+    return entry ? std::move(entry.mapped()) : VerificationCallback{};
 }
 
 //** QueryVerificationCallback
 RvdLogManager::VerificationCallback
 RvdLogManagerImp::QueryVerificationCallback(__in const RvdLogStreamType& LogStreamType)
 {
-    RvdLogManager::VerificationCallback result;
-    NTSTATUS    status = _CallbackArray.Get(LogStreamType.Get(), result);
-
-    if (!NT_SUCCESS(status))
-    {
-        result.Reset();
-    }
-
-    return result;
+    auto found = _callbacks.find(LogStreamType.Get());
+    return found == _callbacks.end() ? VerificationCallback{} : found->second;
 }
 

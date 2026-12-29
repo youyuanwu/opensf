@@ -20,15 +20,16 @@ Abstract:
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
-#include <palio.h>
+#include <ktl.h>
 #include <palerr.h>
 #include "KXMApi.h"
-#include <ktl.h>
 #include <ktrace.h>
 
-#include <palhandle.h>
-
+#include "KxmDevice.h"
+#include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
+
+import opensf.os.error;
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
 
@@ -61,6 +62,50 @@ NTSTATUS KXMCloseDev(HANDLE DevFD)
     return STATUS_SUCCESS;
 }
 
+namespace
+{
+    KSpinLock deviceLock;
+    HANDLE sharedDevice = INVALID_HANDLE_VALUE;
+    size_t deviceUsers = 0;
+
+    KXMFileHandle::SPtr ResolveFile(HANDLE file)
+    {
+        auto handle = static_cast<KXMFileHandle*>(file);
+        KInvariant(is_type<KXMFileHandle>(handle));
+        return handle;
+    }
+
+    // Only the legacy BOOL/HANDLE APIs publish an SF error for the caller.
+    BOOL Report(std::error_code error)
+    {
+        if (!error) { return TRUE; }
+        auto code = error.category() == std::generic_category()
+            ? LinuxError::LinuxErrorToWinError(error.value())
+            : static_cast<DWORD>(error.value());
+        opensf::os::set_last_error(code);
+        return FALSE;
+    }
+}
+
+ktl::KxmDevice::KxmDevice()
+{
+    K_LOCK_BLOCK(deviceLock)
+    {
+        if (deviceUsers++ == 0) { sharedDevice = KXMOpenDev(); }
+        handle_ = sharedDevice;
+    }
+}
+
+ktl::KxmDevice::~KxmDevice()
+{
+    K_LOCK_BLOCK(deviceLock)
+    {
+        if (--deviceUsers != 0) { return; }
+        sharedDevice = INVALID_HANDLE_VALUE;
+    }
+    KInvariant(KXMCloseDev(handle_) == STATUS_SUCCESS);
+}
+
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -72,136 +117,113 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
                         HANDLE CompHandle, ULONG_PTR CompletionKey, 
                         DWORD MaxConcurrentThreads)
 {
-   KXMFileHandle::SPtr handle;
-   
-   if (FileHandle == INVALID_HANDLE_VALUE)
+    if (DevFD == KXM_USER_EMULATION_FD && FileHandle == INVALID_HANDLE_VALUE)
     {
-        handle = nullptr;
-    } else {    
-        handle = ResolveHandle<KXMFileHandle>(FileHandle);
+        if (CompHandle) { return CompHandle; }
+        auto& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
+        auto queue = _new('pcoI', allocator) ktl::UserCompletionQueue();
+        if (!queue) { opensf::os::set_last_error(ERROR_NOT_ENOUGH_MEMORY); }
+        return queue;
     }
-    
-    if ((handle) && ((handle->UseFileSystemOnly()) || DevFD == KXM_USER_EMULATION_FD))
+
+    KXMFileHandle::SPtr handle;
+    if (FileHandle != INVALID_HANDLE_VALUE) { handle = ResolveFile(FileHandle); }
+    if (DevFD != KXM_USER_EMULATION_FD && (!handle || !handle->UseFileSystemOnly()))
     {
-        if (CompHandle != INVALID_HANDLE_VALUE)
+        auto port = CreateIoCompletionPortK(DevFD, handle ? handle->GetKxmHandle() : INVALID_HANDLE_VALUE,
+                                            CompHandle, CompletionKey, MaxConcurrentThreads);
+        if (!port)
         {
-            //
-            // If the file handle being registered with the completion port
-            // is for user mode access then keep track of the completion
-            // port handle and completion port key so that the IO
-            // completions can use them.
-            //
-            // This is not the first handle being registered on the
-            // completion port and so we can capture it now.
-            //
-            BOOLEAN isAlreadySet;
-
-            isAlreadySet = handle->SetCompletionPort(CompHandle);
-            if (isAlreadySet)
-            {
-                SetLastError(ERROR_ALREADY_ASSIGNED);
-                return(NULL);
-            }
-
-            handle->SetCompletionKey(CompletionKey);
-            handle->SetMaxConcurrentThreads(MaxConcurrentThreads);
-
-            return(CompHandle);
-        } else {
-            //
-            // Do not expect to register a file handle and create
-            // completion port at the same time.
-            //
-            KInvariant(FALSE);
+            Report(port.error());
+            return nullptr;
         }
-        
+        CompHandle = *port;
     }
-        
-    if (DevFD == KXM_USER_EMULATION_FD)
+    if (!handle) { return CompHandle; }
+    if (!CompHandle || CompHandle == INVALID_HANDLE_VALUE)
     {
-        CompHandle = CreateIoCompletionPortU(FileHandle, CompHandle,
-                                               CompletionKey, MaxConcurrentThreads);
-    } else {    
-        CompHandle = CreateIoCompletionPortK(DevFD,
-                                             handle ? handle->GetKxmHandle() : INVALID_HANDLE_VALUE,
-                                             CompHandle,
-                                             CompletionKey,
-                                             MaxConcurrentThreads);
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
+        return nullptr;
     }
-
-    if (CompHandle != NULL)
+    if (handle->SetCompletionPort(CompHandle))
     {
-        if (handle)
-        {
-            //
-            // If the file handle being registered with the completion port
-            // is for user mode access then keep track of the completion
-            // port handle and completion port key so that the IO
-            // completions can use them.
-            //
-            BOOLEAN isAlreadySet;
-
-            isAlreadySet = handle->SetCompletionPort(CompHandle);
-            if (isAlreadySet)
-            {
-                SetLastError(ERROR_ALREADY_ASSIGNED);
-                return(NULL);
-            }
-
-            handle->SetCompletionKey(CompletionKey);
-        }
+        opensf::os::set_last_error(ERROR_ALREADY_ASSIGNED);
+        return nullptr;
     }
-    return(CompHandle);
+    handle->SetCompletionKey(CompletionKey);
+    handle->SetMaxConcurrentThreads(MaxConcurrentThreads);
+    return CompHandle;
 }
 
 
-BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
+std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(HANDLE device, HANDLE port, DWORD timeout)
+{
+    if (device == KXM_USER_EMULATION_FD)
+    {
+        auto& queue = *static_cast<UserCompletionQueue*>(port);
+        return std::get<IoCompletion>(queue.Take());
+    }
+    auto event = GetQueuedCompletionStatusK(device, port, timeout);
+    if (!event) { return std::unexpected(event.error()); }
+    IoCompletion io{event->CompletionKey, event->Overlapped, event->DataXfred};
+    if (event->Status != STATUS_SUCCESS) { io.Error = ERROR_IO_DEVICE; }
+    return io;
+}
+
+std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, DWORD bytes, ULONG_PTR key, OVERLAPPED* request)
+{
+    if (device == KXM_USER_EMULATION_FD)
+    {
+        auto& queue = *static_cast<UserCompletionQueue*>(port);
+        if (!queue.Post(IoCompletion{key, request, bytes})) { return std::make_error_code(std::errc::not_enough_memory); }
+        return {};
+    }
+    return PostQueuedCompletionStatusK(device, port, bytes, key, request);
+}
+
+BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
                         LPDWORD DataXfred,
                         PULONG_PTR CompletionKey, 
                         LPOVERLAPPED *Poverlapped, DWORD MilliSecondsTimeout)
 {
-    if(DevFD == KXM_USER_EMULATION_FD)
-        return GetQueuedCompletionStatusU(CompHandle, DataXfred, 
-                    CompletionKey, Poverlapped, MilliSecondsTimeout);
-
-    return GetQueuedCompletionStatusK(DevFD, CompHandle, DataXfred, 
-                    CompletionKey, Poverlapped, MilliSecondsTimeout);
+    auto io = ktl::kxm::Take(DevFD, CompHandle, MilliSecondsTimeout);
+    if (!io)
+    {
+        *Poverlapped = nullptr;
+        return Report(io.error());
+    }
+    *DataXfred = io->Bytes;
+    *CompletionKey = io->Key;
+    *Poverlapped = io->Request;
+    if (io->Error) { opensf::os::set_last_error(io->Error); }
+    return io->Error == NO_ERROR;
 }
 
 BOOL KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
                         DWORD DataXfred, ULONG_PTR CompletionKey, 
                         LPOVERLAPPED Overlapped)
 {
-    if(DevFD == KXM_USER_EMULATION_FD)
-        return PostQueuedCompletionStatusU(CompHandle, 
-                        DataXfred, CompletionKey, Overlapped);
-
-    return PostQueuedCompletionStatusK(DevFD, CompHandle, 
-                DataXfred, CompletionKey, Overlapped);
+    return Report(ktl::kxm::Post(DevFD, CompHandle, DataXfred, CompletionKey, Overlapped));
 }
 
 BOOL KXMRegisterCompletionThread(HANDLE DevFD, HANDLE CompHandle)
 {
-    if(DevFD == KXM_USER_EMULATION_FD)
-        return RegisterCompletionThreadU(CompHandle);
-
-    return RegisterCompletionThreadK(DevFD, CompHandle);
+    return DevFD == KXM_USER_EMULATION_FD || Report(SetCompletionThreadK(DevFD, CompHandle, RegisterThread));
 }
 
 BOOL KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle)
 {
-    if(DevFD == KXM_USER_EMULATION_FD)
-        return UnregisterCompletionThreadU(CompHandle);
-
-    return UnregisterCompletionThreadK(DevFD, CompHandle);
+    return DevFD == KXM_USER_EMULATION_FD || Report(SetCompletionThreadK(DevFD, CompHandle, UnregisterThread));
 }
 
 BOOL KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle)
 {
-    if(DevFD == KXM_USER_EMULATION_FD)
-        return CloseIoCompletionPortU(CompHandle);
-
-    return CloseIoCompletionPortK(DevFD, CompHandle);
+    if (DevFD == KXM_USER_EMULATION_FD)
+    {
+        _delete(static_cast<ktl::UserCompletionQueue*>(CompHandle));
+        return TRUE;
+    }
+    return Report(CloseIoCompletionPortK(DevFD, CompHandle));
 }
 
 
@@ -232,12 +254,8 @@ KXMFileHandle::SPtr KXMFileHandle::Create()
 
 BOOL KXMFileHandle::Close()
 {
-    LONG wasOpen;
-
-    wasOpen = InterlockedCompareExchange(&_IsOpen, 0, 1);
-    if (wasOpen == 0)
+    if (!_IsOpen.exchange(0))
     {
-        SetLastError(ERROR_INVALID_HANDLE);
         return FALSE;
     }
 
@@ -257,9 +275,7 @@ VOID KXMGetCompletionPortInfo(
     ULONG& MaxConcurrentThreads
     )
 {
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     CompletionPort = handle->GetCompletionPort();
     CompletionKey = handle->GetCompletionKey();
     MaxConcurrentThreads = handle->GetMaxConcurrentThreads();
@@ -276,70 +292,59 @@ HANDLE KXMCreateFile(
     ULONG& Flags
     )
 {
-    BOOLEAN useFileSystemOnly;
-    KXMFileHandle::SPtr handle;
-    HANDLE kxmHandle;
-
-    useFileSystemOnly = ((Flags & KXMFLAG_USE_FILESYSTEM_ONLY) != 0);
-    handle = KXMFileHandle::Create();
+    auto handle = KXMFileHandle::Create();
     if (! handle)
     {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        opensf::os::set_last_error(ERROR_NOT_ENOUGH_MEMORY);
         return(INVALID_HANDLE_VALUE);
     }
     
-    if (useFileSystemOnly) 
+    HANDLE kxmHandle = INVALID_HANDLE_VALUE;
+    if (!(Flags & KXMFLAG_USE_FILESYSTEM_ONLY) && DevFD != KXM_USER_EMULATION_FD)
     {
-		//
-		// Configure to use file system only
-		//
-        handle->SetUseFileSystemOnly();
-        kxmHandle = KXMCreateFileUFS(FileFD, IsEventFile, Mode, RemotePID, Flags);        
-    } else if (DevFD == KXM_USER_EMULATION_FD) {
-		//
-		// First try to access via direct read/write
-		//
-        kxmHandle = KXMCreateFileUDW(FileName, IsEventFile, Mode, RemotePID, Flags);
-		
-		if (kxmHandle == INVALID_HANDLE_VALUE)
-		{
-			//
-			// If direct read/write failed, it could be because the
-			// caller has no access to the disk block device. Fall back
-			// and try to use file system only
-			//
-			useFileSystemOnly = TRUE;
-			handle->SetUseFileSystemOnly();
-			kxmHandle = KXMCreateFileUFS(FileFD, IsEventFile, Mode, RemotePID, Flags);
-			Flags |= KXMFLAG_USE_FILESYSTEM_ONLY;
-		}
-    } else {
-        kxmHandle = KXMCreateFileK(DevFD, FileName, NumCacheEntries, IsEventFile, Mode, RemotePID, Flags);
+        auto file = KXMCreateFileK(DevFD, FileName, NumCacheEntries, IsEventFile, Mode, RemotePID, Flags);
+        if (!file)
+        {
+            Report(file.error());
+            return INVALID_HANDLE_VALUE;
+        }
+        kxmHandle = *file;
     }
-
-    if (kxmHandle != INVALID_HANDLE_VALUE)
+    else
     {
-        handle->SetKxmHandle(kxmHandle);
-        handle->SetOpen();
-
-        //
-        // Ref is released when the handle is closed in KXMCloseFile
-        //
-        handle->AddRef();
-    } else {
-        return(INVALID_HANDLE_VALUE);
+        if (IsEventFile)
+        {
+            opensf::os::set_last_error(ERROR_NOT_SUPPORTED);
+            return INVALID_HANDLE_VALUE;
+        }
+        if (!(Flags & KXMFLAG_USE_FILESYSTEM_ONLY))
+        {
+            auto direct = GetDirectDiskDeviceFD(FileName);
+            if (direct) { kxmHandle = reinterpret_cast<HANDLE>(static_cast<intptr_t>(*direct)); }
+            else { Flags |= KXMFLAG_USE_FILESYSTEM_ONLY; }
+        }
+        if (Flags & KXMFLAG_USE_FILESYSTEM_ONLY)
+        {
+            // The upper layer owns the descriptor, including after direct I/O fallback.
+            handle->SetUseFileSystemOnly();
+            kxmHandle = reinterpret_cast<HANDLE>(static_cast<intptr_t>(FileFD));
+        }
     }
-
-    return(handle.RawPtr());
+    if (kxmHandle == INVALID_HANDLE_VALUE)
+    {
+        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
+        return INVALID_HANDLE_VALUE;
+    }
+    handle->SetKxmHandle(kxmHandle);
+    handle->SetOpen();
+    return handle.Detach();
 }
 
 NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -355,9 +360,7 @@ NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -374,9 +377,7 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
                         LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -393,9 +394,7 @@ NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle,
                         LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -413,9 +412,7 @@ NTSTATUS KXMFlushBuffersFile(
 )
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -430,9 +427,7 @@ NTSTATUS KXMFlushBuffersFile(
 NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -441,8 +436,6 @@ NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle)
         status = KXMCloseFileK(DevFD, handle->GetKxmHandle());
     }
 
-	handle->Close();
-    
-    return(status);
+    return handle->Close() ? status : STATUS_INVALID_HANDLE;
 }
 

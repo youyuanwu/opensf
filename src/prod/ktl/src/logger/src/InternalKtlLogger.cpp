@@ -13,7 +13,45 @@
 --*/
 
 #pragma once
+#include <opensf/detail/guid_text.h>
+#include <span>
 #include "InternalKtlLogger.h"
+
+std::wstring ktl::log::default_path(const GUID& id)
+{
+    auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
+    std::wstring path(&RvdDiskLogConstants::DirectoryName());
+    path.append(&RvdDiskLogConstants::NamePrefix()).append(text.begin(), text.end());
+    path += &RvdDiskLogConstants::NameExtension();
+    return path;
+}
+
+namespace
+{
+    bool equal_ascii(std::wstring_view left, std::wstring_view right)
+    {
+        auto lower = [](wchar_t c) { return c >= L'A' && c <= L'Z' ? c + 32 : c; };
+        return std::ranges::equal(left, right, std::equal_to{}, lower, lower);
+    }
+}
+
+bool RvdDiskLogConstants::IsValidLogFileName(std::wstring_view name, KGuid& id)
+{
+    id.SetToNull();
+    if (name.size() != LogFileNameLength || !equal_ascii(name.substr(0, NamePrefixSize), &NamePrefix()) ||
+        !equal_ascii(name.substr(LogFileNameExtensionOffset), &NameExtension())) { return false; }
+    auto text = name.substr(LogFileNameGuidOffset, LogFileNameGuidStrLength);
+    return text.front() == L'{' && text.back() == L'}' &&
+        opensf::guid_text::parse(text.substr(1, text.size() - 2), id);
+}
+
+NTSTATUS RvdDiskLogConstants::ValidatePath(std::wstring_view path)
+{
+    auto slash = path.find(L'/');
+    if (slash == path.npos) { return STATUS_INVALID_PARAMETER; }
+    std::wstring_view reserved(&DirectoryName());
+    return equal_ascii(path.substr(slash, reserved.size()), reserved) ? STATUS_ACCESS_DENIED : STATUS_SUCCESS;
+}
 
 #pragma prefast(push)
 #pragma prefast(disable: 28167, "DevDiv:422165: Prefast not recognizing c++ dtor being called")
@@ -2037,8 +2075,7 @@ LogState::LogState()
         _LogFileLsnSpace(0),
         _MaxCheckPointLogRecordSize(0),
         _LogFileFreeSpace(0),
-        _NumberOfStreams(0),
-        _StreamDescs(GetThisAllocator(), 0)
+        _NumberOfStreams(0)
 {
 }
 
@@ -2051,46 +2088,9 @@ LogState::~LogState()
 VOID
 RvdLogUtility::GuidToAcsii(__in const GUID& Guid, __out_bcount(38) UCHAR* ResultArray)
 {
-    struct HexPair
-    {
-        static VOID
-        ToAscii(UCHAR Value, UCHAR* OutputPtr)
-        {
-            static UCHAR        printableChars[] = "0123456789ABCDEF";
-
-            OutputPtr[0] = printableChars[((Value & 0xF0) >> 4)];
-            OutputPtr[1] = printableChars[(Value & 0x0F)];
-        }
-    };
-
-    ResultArray[0] = '{';
-
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 24), &ResultArray[1+0]);
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 16), &ResultArray[1+2]);
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 8), &ResultArray[1+4]);
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 0), &ResultArray[1+6]);
-    ResultArray[1+8] = '-';
-
-    HexPair::ToAscii((UCHAR)(Guid.Data2 >> 8), &ResultArray[10+0]);
-    HexPair::ToAscii((UCHAR)(Guid.Data2 >> 0), &ResultArray[10+2]);
-    ResultArray[10+4] = '-';
-
-    HexPair::ToAscii((UCHAR)(Guid.Data3 >> 8), &ResultArray[15+0]);
-    HexPair::ToAscii((UCHAR)(Guid.Data3 >> 0), &ResultArray[15+2]);
-    ResultArray[15+4] = '-';
-
-    HexPair::ToAscii(Guid.Data4[0], &ResultArray[20+0]);
-    HexPair::ToAscii(Guid.Data4[1], &ResultArray[20+2]);
-    ResultArray[20+4] = '-';
-
-    HexPair::ToAscii(Guid.Data4[2], &ResultArray[25+0]);
-    HexPair::ToAscii(Guid.Data4[3], &ResultArray[25+2]);
-    HexPair::ToAscii(Guid.Data4[4], &ResultArray[25+4]);
-    HexPair::ToAscii(Guid.Data4[5], &ResultArray[25+6]);
-    HexPair::ToAscii(Guid.Data4[6], &ResultArray[25+8]);
-    HexPair::ToAscii(Guid.Data4[7], &ResultArray[25+10]);
-
-    ResultArray[25+12] = '}';
+    auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(Guid);
+    std::span<UCHAR, AsciiGuidLength> output(ResultArray, AsciiGuidLength);
+    std::ranges::transform(text, output.begin(), [](char c) { return c >= 'a' && c <= 'f' ? c - 32 : c; });
 }
 
 RvdLogUtility::AsciiGuid::AsciiGuid()
@@ -2161,18 +2161,14 @@ RvdLogUtility::AsciiTwinGuid::Init()
 #pragma prefast(pop)
 
 VOID AsyncParseLogFilename::StartParseFilename(
-    __in KWString& Filename,
+    __in std::wstring_view Filename,
     __out KGuid& DiskId,
-    __out KWString& RootPath,
-    __out KWString& RelativePath,
     __out RvdLogId& LogId,
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _Filename = Filename;
     _DiskId = &DiskId;
-    _RootPath = &RootPath;
-    _RelativePath = &RelativePath;
     _LogId = &LogId;
 
     Start(ParentAsyncContext, CallbackPtr);
@@ -2183,114 +2179,12 @@ VOID AsyncParseLogFilename::OnStart()
 {
     // continued from StartParseFilename
 
-    NTSTATUS status;
-
-    status = _Filename.Status();
-    if (! NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    KWString        rootPath(GetThisAllocator());
-    KWString        rootRelativePath(GetThisAllocator());
-    
-    status = KVolumeNamespace::SplitAndNormalizeObjectPath(_Filename, rootPath, rootRelativePath);
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    //
-    // Disallow use of reserved directory
-    //
-    if (RvdDiskLogConstants::IsReservedDirectory(KStringView((UNICODE_STRING)rootRelativePath)))
-    {
-        status = STATUS_ACCESS_DENIED;
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-    
-#if !defined(PLATFORM_UNIX)
-    //
-    // return back the component parts of the pathname
-    //
-    *_RootPath = rootPath;
-    status = _RootPath->Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    *_RelativePath = rootRelativePath;
-    status = _RelativePath->Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    //
-    // Convert the rootPath into the appropriate disk id
-    //
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(
-            rootPath,
-            GetThisAllocator(),
-            *_DiskId,
-            KAsyncContextBase::CompletionCallback(this, &AsyncParseLogFilename::OnQueryStableVolumeId), 
-            this);
-
-    if (!K_ASYNC_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-    // Continued @ OnQueryStableVolumeId
-#else
+    auto status = RvdDiskLogConstants::ValidatePath(_Filename);
+    if (!NT_SUCCESS(status)) { Complete(status); return; }
     *_DiskId = RvdDiskLogConstants::HardCodedVolumeGuid();
-    
-    *_RelativePath = _Filename;
-    status = _RelativePath->Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-    
-    OnStartContinue();
-    // Continued @ OnStartContinue
-#endif
-}
-
-// Continued from OnStartOpenByPath
-VOID 
-AsyncParseLogFilename::OnQueryStableVolumeId(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
-{
-    UNREFERENCED_PARAMETER(Parent);
-
-    NTSTATUS        status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }    
-
     OnStartContinue();
     // Continued @ OnStartContinue
 }
-
 
 // Continued from OnStartOpenByPath
 VOID 
@@ -2313,36 +2207,6 @@ AsyncParseLogFilename::OnStartContinue()
         return;
     }
 
-    KWString        filePath(GetThisAllocator());
-    
-#if !defined(PLATFORM_UNIX)
-    //
-    // rebuild the filename using the disk id instead of drive letter
-    //
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-                            *_DiskId,
-                            filePath);
-
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    filePath += *_RelativePath;
-#else
-    filePath = _Filename;
-#endif
-
-    status = filePath.Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-        
     //
     // Open the logfile so that we can read the log id for it
     //
@@ -2352,7 +2216,7 @@ AsyncParseLogFilename::OnStartContinue()
                           static_cast<ULONG>(KBlockFile::CreateOptions::eReadOnly);
     
     status = KBlockFile::Create(
-        filePath,
+        _Filename,
         FALSE,
         KBlockFile::CreateDisposition::eOpenExisting,
         static_cast<KBlockFile::CreateOptions>(createOptions),
@@ -2483,14 +2347,11 @@ AsyncParseLogFilename::Create(
         return(status);
     }
 
-    Result = Ktl::Move(result);
+    Result = std::move(result);
     return(STATUS_SUCCESS);
 }
 
-AsyncParseLogFilename::AsyncParseLogFilename() :
-    _Filename(GetThisAllocator())
-{
-}
+AsyncParseLogFilename::AsyncParseLogFilename() = default;
 
 AsyncParseLogFilename::~AsyncParseLogFilename()
 {

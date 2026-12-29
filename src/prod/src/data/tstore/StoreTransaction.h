@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <atomic>
+#include <vector>
+
 #define STORETRANSACTION_TAG 'nxTS'
 
 namespace Data
@@ -47,7 +50,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -75,7 +78,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -190,26 +193,24 @@ namespace Data
 
                 co_await lockManagerSPtr->AcquirePrimeLockAsync(lockMode, lockTimeout);
 
-                bool release = false;
+                NTSTATUS status = STATUS_SUCCESS;
                 K_LOCK_BLOCK(lock_)
                 {
                     if (isClosed_ == true)
                     {
-                        release = true;
+                        status = SF_STATUS_TRANSACTION_ABORTED;
                     }
                     else
                     {
-                        PrimeLockRequest::SPtr primeLockRequestSPtr = nullptr;
-                        NTSTATUS status = PrimeLockRequest::Create(*lockManagerSPtr, lockMode, GetThisAllocator(), primeLockRequestSPtr);
-                        Diagnostics::Validate(status);
-                        primeLockRequestsSPtr_->Append(primeLockRequestSPtr);
+                        try { primeLockRequests_.push_back({lockManagerSPtr, lockMode}); }
+                        catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
                     }
                 }
 
-                if (release)
+                if (!NT_SUCCESS(status))
                 {
                     lockManagerSPtr->ReleasePrimeLock(lockMode);
-                    throw ktl::Exception(SF_STATUS_TRANSACTION_ABORTED);
+                    throw ktl::Exception(status);
                 }
 
                 // Reset initializer.
@@ -285,25 +286,28 @@ namespace Data
                KInvariant(acquiredLock->GetCount() > 0);
                KInvariant(acquiredLock->GetLockManager() != nullptr);
 
-               bool release = false;
+               NTSTATUS status = STATUS_SUCCESS;
 
                // todo: Not needed since we do not have concurrent operation support.
                K_LOCK_BLOCK(lock_)
                {
                   // Store transaction acquire can race with close.
-                  release = (isClosed_ == true);
-
-                  if (acquiredLock->GetCount() == 1 && !release)
+                  if (isClosed_)
                   {
-                     keyLockRequestsSPtr_->Append(acquiredLock);
+                     status = SF_STATUS_TRANSACTION_ABORTED;
+                  }
+                  else if (acquiredLock->GetCount() == 1)
+                  {
+                     try { keyLockRequests_.push_back(acquiredLock); }
+                     catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
                   }
                }
 
-               if (release)
+               if (!NT_SUCCESS(status))
                {
                   lockManagerSPtr->ReleaseLock(*acquiredLock);
                   acquiredLock->Close();
-                  throw ktl::Exception(SF_STATUS_TRANSACTION_ABORTED);
+                  throw ktl::Exception(status);
                }
             }
 
@@ -315,7 +319,7 @@ namespace Data
 
             void Close() override
             {
-                if (InterlockedIncrement64(&clearLocks_) == 1)
+                if (++clearLocks_ == 1)
                 {
                     ClearLocks();
                     if (containerSPtr_ != nullptr)
@@ -347,26 +351,17 @@ namespace Data
                     isClosed_ = true;
                 }
 
-                KFinally([&] {
-                    // Reset prime locks.
-                    primeLockRequestsSPtr_->Clear();
-                    primeLockRequestsSPtr_ = nullptr;
-
-                    // Reset key locks
-                    keyLockRequestsSPtr_->Clear();
-                    keyLockRequestsSPtr_ = nullptr;
-                });
+                auto keyLocks = std::move(keyLockRequests_);
+                auto primeLocks = std::move(primeLockRequests_);
 
                 // For subclasses such as Queue
                 OnClearLocks();
 
-                for (ULONG32 index = 0; index < primeLockRequestsSPtr_->Count(); index++)
+                for (auto const& request : primeLocks)
                 {
-                    PrimeLockRequest::SPtr primeLockSPtr = (*primeLockRequestsSPtr_)[index];
-
                     try
                     {
-                        primeLockSPtr->LockManagerSPtr->ReleasePrimeLock(primeLockSPtr->Mode);
+                        request.manager->ReleasePrimeLock(request.mode);
                     }
                     catch (ktl::Exception const & e)
                     {
@@ -375,9 +370,8 @@ namespace Data
                     }
                 }
 
-                for (ULONG32 index = 0; index < keyLockRequestsSPtr_->Count(); index++)
+                for (auto const& keyLockSPtr : keyLocks)
                 {
-                    LockControlBlock::SPtr keyLockSPtr = (*keyLockRequestsSPtr_)[index];
                     while (keyLockSPtr->GetCount() > 0)
                     {
                         try
@@ -433,10 +427,15 @@ namespace Data
             LONG64 id_;
             LONG64 owner_;
             KSpinLock lock_;
-            KSharedArray<KSharedPtr<LockControlBlock>>::SPtr keyLockRequestsSPtr_;
-            KSharedArray<KSharedPtr<PrimeLockRequest>>::SPtr primeLockRequestsSPtr_;
+            struct PrimeLockRequest
+            {
+                LockManager::SPtr manager;
+                LockMode::Enum mode;
+            };
+            std::vector<LockControlBlock::SPtr> keyLockRequests_;
+            std::vector<PrimeLockRequest> primeLockRequests_;
             bool status_;
-            LONG64 clearLocks_;
+            std::atomic<LONG64> clearLocks_;
             StoreTransactionReadIsolationLevel::Enum readIsolationLevel_;
             LockingHints::Enum lockingHints_;
             KSharedPtr<ConcurrentDictionary2<LONG64, KSharedPtr<StoreTransaction<TKey, TValue>>>> containerSPtr_;
@@ -461,8 +460,6 @@ namespace Data
             isReadOnly_(false),
             id_(id),
             owner_(owner),
-            keyLockRequestsSPtr_(nullptr),
-            primeLockRequestsSPtr_(nullptr),
             status_(true),
             clearLocks_(0),
             containerSPtr_(&container),
@@ -470,9 +467,6 @@ namespace Data
             keyComparerSPtr_(&keyComparer),
             traceComponent_(&traceComponent)
         {
-            keyLockRequestsSPtr_ = _new(STORETRANSACTION_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<LockControlBlock>>();
-            primeLockRequestsSPtr_ = _new(STORETRANSACTION_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<PrimeLockRequest>>();
-
             readIsolationLevel_ = StoreTransactionReadIsolationLevel::Enum::Snapshot;
             lockingHints_ = LockingHints::Enum::None;
         }
@@ -490,16 +484,11 @@ namespace Data
             isClosed_(false),
             id_(id),
             owner_(owner),
-            keyLockRequestsSPtr_(nullptr),
-            primeLockRequestsSPtr_(nullptr),
             status_(true),
             clearLocks_(0),
             keyComparerSPtr_(&keyComparer),
             traceComponent_(&traceComponent)
         {
-            keyLockRequestsSPtr_ = _new(STORETRANSACTION_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<LockControlBlock>>();
-            primeLockRequestsSPtr_ = _new(STORETRANSACTION_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<PrimeLockRequest>>();
-
             readIsolationLevel_ = StoreTransactionReadIsolationLevel::Enum::Snapshot;
             lockingHints_ = LockingHints::Enum::None;
         }

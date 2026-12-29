@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data 
 {
     namespace TStore
@@ -21,12 +23,12 @@ namespace Data
 
             ktl::Awaitable<bool> ShouldMerge(
                 __in MetadataTable& mergeTable,
-                __out KSharedArray<ULONG32>::SPtr& mergeList);
+                __out std::vector<ULONG32>& mergeList);
 
             //
             // Determine which file ids to merge.
             //
-            KSharedArray<ULONG32>::SPtr GetMergeList(__in MetadataTable & mergeTable);
+            std::vector<ULONG32> GetMergeList(__in MetadataTable & mergeTable);
 
             //
             // Get or set the file count for merge.
@@ -100,15 +102,9 @@ namespace Data
 
         
         private:
-            static ULONG FileTypeHashFunc(__in const USHORT & key)
-            {
-                return ~key;
-            }
-
-
             ktl::Awaitable<bool> ShouldMergeDueToFileCountPolicy(
                 __in MetadataTable& mergeTable,
-                __out KSharedArray<ULONG32>::SPtr& filesToBeMerged);
+                __out std::vector<ULONG32>& filesToBeMerged);
 
             ktl::Awaitable<bool> ShouldMergeForSizeOnDiskPolicy(__in MetadataTable& mergeTable);
 
@@ -116,8 +112,6 @@ namespace Data
             bool IsFileQualifiedForDeletedEntriesMergePolicy(__in Data::KeyValuePair<ULONG32, FileMetadata::SPtr> item);
 
             bool IsMergePolicyEnabled(__in MergePolicy mergePolicy);
-            void CleanMap();
-            void AssertIfMapIsNotClean();
 
             // Approximate size, 200 MB, of a typical unmerged checkpoint file.
             static const LONG64 ApproxCheckpointFileSize = 200LL << 20;
@@ -151,8 +145,6 @@ namespace Data
             ULONG32 percentageOfDeletedEntriesPerFile_;
 
             MergePolicy mergePolicy_;
-
-            Dictionary<ULONG32, KSharedArray<ULONG32>::SPtr>::SPtr fileTypeToMergeList_;
 
         };
     }

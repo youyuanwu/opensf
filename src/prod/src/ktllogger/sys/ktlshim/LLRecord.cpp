@@ -273,7 +273,7 @@ VOID LLRecordObject::InitializeHeadersForNewRecord(
     metadataBlockHeader->Flags = Flags;
 
     streamBlockHeader = (KLogicalLogInformation::StreamBlockHeader*)(_MetadataBuffer + offsetToStreamBlockHeader);
-    RtlZeroMemory(streamBlockHeader, sizeof(KLogicalLogInformation::StreamBlockHeader));
+    std::memset(streamBlockHeader, 0, sizeof(KLogicalLogInformation::StreamBlockHeader));
 
     streamBlockHeader->Signature = KLogicalLogInformation::StreamBlockHeader::Sig;
     streamBlockHeader->StreamId = StreamId;
@@ -657,7 +657,7 @@ KtlLogVerify::ComputeRecordVerification(
     UNREFERENCED_PARAMETER(MetaDataLength);
     UNREFERENCED_PARAMETER(MetaDataBuffer);
     
-    RtlZeroMemory(&VerificationData, sizeof(VerificationData));
+    std::memset(&VerificationData, 0, sizeof(VerificationData));
     VerificationData.Signature = KtlLogVerify::VerificationDataSignature;
     ComputeCrc64ForIoBuffer(IoBuffer,
                             IoBuffer->QuerySize(),

@@ -7,7 +7,6 @@
 
 #include <atomic>
 #include "servicewrapper.h"
-#include "../inc/KtlLogCounters.h"
 
 // CONSIDER: Figure out a way to make OverlayStream and OverlayContainer
 // proper derivations from RvdLog counterparts
@@ -658,24 +657,14 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
     inline LONGLONG GetCurrentAllocations()
     {
-        return std::atomic_ref(_CurrentAllocations).load();
+        return _CurrentAllocations.load();
     }
 
     inline LONGLONG GetTotalAllocationLimit()
     {
-        return std::atomic_ref(_TotalAllocationLimit).load();
+        return _TotalAllocationLimit.load();
     }
     
-    inline LONGLONG* GetCurrentAllocationsPointer()
-    {
-        return(&_CurrentAllocations);
-    }
-
-    inline LONGLONG* GetTotalAllocationLimitPointer()
-    {
-        return(&_TotalAllocationLimit);
-    }
-
     VOID SetAllocationTimeoutInMs(ULONG AllocationTimeoutInMs)
     {
         _AllocationTimeoutInMs = AllocationTimeoutInMs;
@@ -719,8 +708,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
     private:
         static const ULONG _ThrottleLinkageOffset;
         ULONG _AllocationTimeoutInMs;
-        // Performance counters retain pointers to the underlying integers.
-        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _TotalAllocationLimit;
+        std::atomic<LONGLONG> _TotalAllocationLimit;
         LONGLONG _MaxAllocationLimit;
         LONG _PerStreamAllocation;
 
@@ -729,7 +717,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         BOOLEAN _TimerRunning;
         BOOLEAN _ShuttingDown;
         KNodeList<AsyncAllocateKIoBufferContext> _WaitingAllocsList;
-        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _CurrentAllocations;
+        std::atomic<LONGLONG> _CurrentAllocations;
 };
 
 class OverlayStreamBase : public WrappedServiceBase
@@ -981,12 +969,6 @@ class OverlayStream : public OverlayStreamBase
             return(_SharedLogQuota);
         }
 
-        LONGLONG* GetSharedQuotaPointer(
-        )
-        {
-            return(&_SharedLogQuota);
-        }
-
         VOID SetLastSharedLogStatus(
             __in NTSTATUS Status
         )
@@ -998,7 +980,7 @@ class OverlayStream : public OverlayStreamBase
 
         LONGLONG GetDedicatedWriteBytesOutstanding()
         {
-            return std::atomic_ref(_DedicatedWriteBytesOutstanding).load();
+            return _DedicatedWriteBytesOutstanding.load();
         }
 
         LONGLONG GetDedicatedWriteBytesOutstandingThreshold()
@@ -1006,40 +988,18 @@ class OverlayStream : public OverlayStreamBase
             return(_DedicatedWriteBytesOutstandingThreshold);
         }
 
-        VOID SetSharedWriteBytesOutstanding(
-            __in LONGLONG NumberBytes
-            )
-        {
-            _SharedWriteBytesOutstanding = NumberBytes;
-        }
-        
-        volatile LONGLONG* GetSharedWriteBytesOutstandingPointer()
-        {
-            return(&_SharedWriteBytesOutstanding);
-        }
-
         VOID AddDedicatedWriteBytesOutstanding(
             __in ULONG NumberBytes
             )
         {
-            std::atomic_ref(_DedicatedWriteBytesOutstanding).fetch_add(NumberBytes);
+            _DedicatedWriteBytesOutstanding.fetch_add(NumberBytes);
         }
 
         VOID SubtractDedicatedWriteBytesOutstanding(
             __in ULONG NumberBytes
             )
         {
-            std::atomic_ref(_DedicatedWriteBytesOutstanding).fetch_sub(NumberBytes);
-        }
-
-        volatile LONGLONG* GetDedicatedWriteBytesOutstandingPointer()
-        {
-            return(&_DedicatedWriteBytesOutstanding);
-        }
-
-        LONGLONG* GetDedicatedWriteBytesOutstandingThresholdPointer()
-        {
-            return(&_DedicatedWriteBytesOutstandingThreshold);
+            _DedicatedWriteBytesOutstanding.fetch_sub(NumberBytes);
         }
 
         VOID SetDedicatedWriteBytesOutstandingThreshold(__in LONGLONG Number)
@@ -1047,24 +1007,6 @@ class OverlayStream : public OverlayStreamBase
             _DedicatedWriteBytesOutstandingThreshold = Number;
         }
 
-        LONGLONG* GetSharedWriteLatencyTimeAveragePointer()
-        {
-            return(&_SharedWriteLatencyTimeAverage);
-        }
-
-        LONGLONG* GetDedicatedWriteLatencyTimeAveragePointer()
-        {
-            return(&_DedicatedWriteLatencyTimeAverage);
-        }
-        
-        VOID UpdateDedicatedWriteLatencyTime(
-            __in LONGLONG DedicatedWriteLatencyTime
-        );
-
-        VOID UpdateSharedWriteLatencyTime(
-            __in LONGLONG SharedWriteLatencyTime
-        );        
-        
         //
         // This is the delay time to use when debugging the scenario
         // where the shared or dedicated log is delayed to force
@@ -1153,38 +1095,6 @@ class OverlayStream : public OverlayStreamBase
             return(_SharedTruncationVersion);
         }
 
-        inline VOID AddPerfCounterDedicatedBytesWritten(__in LONGLONG TotalNumberBytesToWrite)
-        {
-            std::atomic_ref(_DedicatedBytesWritten).fetch_add(TotalNumberBytesToWrite);
-            std::atomic_ref(*_ContainerDedicatedBytesWritten).fetch_add(TotalNumberBytesToWrite);
-        }
-        
-        inline volatile LONGLONG* GetPerfCounterDedicatedBytesWrittenPointer()
-        {
-            return(&_DedicatedBytesWritten);
-        }
-
-        inline VOID AddPerfCounterSharedBytesWritten(__in LONGLONG TotalNumberBytesToWrite)
-        {
-            std::atomic_ref(_SharedBytesWritten).fetch_add(TotalNumberBytesToWrite);
-            std::atomic_ref(*_ContainerSharedBytesWritten).fetch_add(TotalNumberBytesToWrite);
-        }
-
-        inline volatile LONGLONG* GetPerfCounterSharedBytesWrittenPointer()
-        {
-            return(&_SharedBytesWritten);
-        }
-        
-        inline VOID AddPerfCounterBytesWritten(__in LONGLONG TotalNumberBytesToWrite)
-        {
-            std::atomic_ref(_ApplicationBytesWritten).fetch_add(TotalNumberBytesToWrite);
-        }
-
-        inline volatile LONGLONG* GetPerfConterApplicationBytesWrittenPointer()
-        {
-            return(&_ApplicationBytesWritten);
-        }
-        
         inline VOID UpdateSharedTruncationVersion(__in ULONGLONG Version)
         {
             K_LOCK_BLOCK(_SharedTruncationValuesLock)
@@ -1397,7 +1307,7 @@ class OverlayStream : public OverlayStreamBase
                 ULONGLONG _CopyVersion;
                 KBuffer::SPtr _CopyMetadataBuffer;
                 KIoBuffer::SPtr _CopyIoBuffer;
-                KWString _LogType;
+                static constexpr std::wstring_view _LogType = L"Winfab Backup Logical Log";
         };
 
         NTSTATUS
@@ -1954,7 +1864,6 @@ class OverlayStream : public OverlayStreamBase
                 KIoBuffer::SPtr _IoBuffer;
                 BOOLEAN _RequestRefAcquired;
                 RvdLogStream::AsyncWriteContext::SPtr _DedicatedWrite;
-                LONGLONG _FlushLatencyStart;
             };
 
             NTSTATUS CreateAsyncFlushingRecordsContext(
@@ -2577,8 +2486,8 @@ class OverlayStream : public OverlayStreamBase
             BOOLEAN _RestartPeriodicFlushTimer;
 
             KTimer::SPtr _FlushTimer;
-            volatile LONG _PeriodicFlushInProgress;
-            volatile LONG _PeriodicFlushOnCompletion;
+            std::atomic<LONG> _PeriodicFlushInProgress;
+            std::atomic<LONG> _PeriodicFlushOnCompletion;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr _PeriodicFlushContext;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr _CloseFlushContext;
 
@@ -2853,11 +2762,10 @@ class OverlayStream : public OverlayStreamBase
                 //
                 RvdLogStream::AsyncWriteContext::SPtr _DedicatedWrite;
                 RvdLogStream::AsyncWriteContext::SPtr _SharedWrite;
-                LONG _CompletedToCaller;
-                LONG _AsyncsOutstanding;
+                std::atomic<LONG> _CompletedToCaller;
+                std::atomic<LONG> _AsyncsOutstanding;
                 NTSTATUS _DedicatedCompletionStatus;
                 KSharedPtr<AsyncWriteContextOverlay> _CallerAsync;
-                ULONGLONG _SharedWriteLatencyTimeStart;
                 KTimer::SPtr _SharedLogFullTimer;
                 static const ULONG _SharedLogFullRetryTimerInMs = 3 * 1000;
                 ULONG _SharedLogFullRetries;
@@ -3498,25 +3406,9 @@ class OverlayStream : public OverlayStreamBase
         KAsyncEvent _DedicatedLogShutdownEvent;
         KAsyncEvent::WaitContext::SPtr _DedicatedLogShutdownWait;
 
-        //
-        // Performance counter
-        //
-        static const ULONG _LatencyOperationSampleCount;
-        std::atomic<LONGLONG> _SharedWriteLatencyTime{0};
-        std::atomic<LONG> _SharedWriteLatencyTimeIntervals{0};
-        LONGLONG _SharedWriteLatencyTimeAverage;
-        std::atomic<LONGLONG> _DedicatedWriteLatencyTime{0};
-        std::atomic<LONG> _DedicatedWriteLatencyTimeIntervals{0};
-        LONGLONG _DedicatedWriteLatencyTimeAverage;
-                
-        LONGLONG* _ContainerDedicatedBytesWritten;
-        LONGLONG* _ContainerSharedBytesWritten;
-        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _ApplicationBytesWritten = 0;
-        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _SharedBytesWritten = 0;
-        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _DedicatedBytesWritten = 0;
-#if !defined(PLATFORM_UNIX)
-        KPerfCounterSetInstance::SPtr _PerfCounterSetInstance;
-#endif
+        std::atomic<LONGLONG> _ApplicationBytesWritten{0};
+        std::atomic<LONGLONG> _SharedBytesWritten{0};
+        std::atomic<LONGLONG> _DedicatedBytesWritten{0};
         
         //
         // Write processor values
@@ -3549,9 +3441,7 @@ class OverlayStream : public OverlayStreamBase
         // Throttling
         LONG _StreamAllocation;
         LONGLONG _SharedLogQuota;
-        volatile LONGLONG _SharedWriteBytesOutstanding;
-
-        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _DedicatedWriteBytesOutstanding;
+        std::atomic<LONGLONG> _DedicatedWriteBytesOutstanding;
         LONGLONG _DedicatedWriteBytesOutstandingThreshold;   // TODO: Make configurable
         
         
@@ -3676,7 +3566,7 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         inline OverlayStream::SPtr GetOverlayStream()
         {
-            OverlayStream::SPtr os = Ktl::Move(down_cast<OverlayStream>(GetUnderlyingService()));
+            OverlayStream::SPtr os = std::move(down_cast<OverlayStream>(GetUnderlyingService()));
             return(os);
         }
 
@@ -4129,9 +4019,9 @@ class OverlayStreamFreeService : public ServiceWrapper
         //
         // Count of number of times referenced on global streams list
         //
-        LONG _OnListCount;
+        std::atomic<LONG> _OnListCount;
 
-        KWString _DedicatedLogContainerType;
+        static constexpr std::wstring_view _DedicatedLogContainerType = L"Winfab Dedicated Logical Log";
 
         //
         // This is the maximum number of streams that can be created
@@ -4498,16 +4388,6 @@ class OverlayLog : public OverlayLogBase
             return(_ThrottledWritesList.Count());
         }               
         
-        LONGLONG* GetContainerDedicatedBytesWrittenPointer()
-        {
-            return(&_PerfCounterData.DedicatedBytesWritten);
-        }
-        
-        LONGLONG* GetContainerSharedBytesWrittenPointer()
-        {
-            return(&_PerfCounterData.SharedBytesWritten);
-        }
-        
     private:
 
         VOID
@@ -4609,13 +4489,6 @@ class OverlayLog : public OverlayLogBase
 
         ULONGLONG _ThrottleThreshold;
         
-#if !defined(PLATFORM_UNIX)
-        //
-        // Performance counter
-        //
-        KPerfCounterSetInstance::SPtr _PerfCounterSetInstance;
-#endif
-        LogContainerPerfCounterData _PerfCounterData;
         KInstrumentedComponent::SPtr _LogInstrumentedComponent;
         
     public:
@@ -4647,15 +4520,15 @@ class OverlayLog : public OverlayLogBase
         KAsyncEvent::WaitContext::SPtr _AcceleratedFlushInProgress;
         ULONGLONG _AcceleratedFlushInProgressTimestamp;
         KtlLogStreamId _AcceleratedFlushInProgressStreamId;
-        volatile LONG _ActiveFlushCount;
+        std::atomic<LONG> _ActiveFlushCount;
                 
         
     //
     // Interface to the container should match that of the core logger
     //
     public:
-        VOID
-        QueryLogType(__out KWString& LogType) override ;
+        NTSTATUS
+        QueryLogType(std::wstring& LogType) override ;
 
         VOID
         QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) override ;
@@ -5343,7 +5216,7 @@ class OverlayLogFreeService : public ServiceWrapper
                     __in KtlLogContainerId ContainerId,
                     __in ULONG MaxRecordSize,
                     __in ULONG MaxNumberStreams,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in DWORD Flags,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -5395,11 +5268,11 @@ class OverlayLogFreeService : public ServiceWrapper
                 RvdLogManager::SPtr _BaseLogManager;
                 KGuid _DiskId;
                 KString::CSPtr _Path;
-                KString::SPtr _PathTemp;
+                std::wstring _PathTemp;
                 KtlLogContainerId _ContainerId;
                 ULONG _MaxNumberStreams;
                 ULONG _MaxRecordSize;
-                KWString* _LogType;
+                ktl::log::LogType _LogType;
                 LONGLONG _LogSize;
                 DWORD _Flags;
 
@@ -5516,7 +5389,7 @@ class OverlayLogFreeService : public ServiceWrapper
 
                 KAsyncEvent _DeleteStreamCompletionEvent;
                 KAsyncEvent::WaitContext::SPtr _DeleteStreamCompletionWait;
-                LONG _DeleteStreamAsyncCount;
+                std::atomic<LONG> _DeleteStreamAsyncCount;
         };
 
         NTSTATUS
@@ -5564,7 +5437,7 @@ class OverlayLogFreeService : public ServiceWrapper
                                 __in_opt KString const * const Path,
                                 __in ULONG MaxRecordSize,
                                 __in ULONG MaxNumberStreams,
-                                __in KWString& LogType,
+                                __in std::wstring_view LogType,
                                 __in LONGLONG LogSize,
                                 __in DWORD Flags
                                 );
@@ -5574,7 +5447,7 @@ class OverlayLogFreeService : public ServiceWrapper
                 KString::CSPtr _Path;
                 ULONG _MaxRecordSize;
                 ULONG _MaxNumberStreams;
-                KWString* _LogType;
+                ktl::log::LogType _LogType;
                 LONGLONG _LogSize;
                 DWORD _Flags;
         };
@@ -5608,7 +5481,7 @@ class OverlayLogFreeService : public ServiceWrapper
         //
         // Members used while running
         //
-        ULONG _OnListCount;
+        std::atomic<ULONG> _OnListCount;
 };
 
 class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogContainerId>
@@ -5815,38 +5688,6 @@ class OverlayManager : public OverlayManagerBase
             );
 
 
-#if !defined(PLATFORM_UNIX)
-    //
-    // Perf counter definitions
-    //
-    private:
-        NTSTATUS ConfigurePerfCounters(
-            );
-
-    public:
-        NTSTATUS CreateNewLogStreamPerfCounterSet(
-            __in KtlLogStreamId StreamId,
-            __in OverlayStream& LogStream,
-            __out KPerfCounterSetInstance::SPtr& PerfCounterSetInstance
-            );
-
-        NTSTATUS CreateNewLogContainerPerfCounterSet(
-            __in KtlLogContainerId ContainerId,
-            __in LogContainerPerfCounterData* Data,
-            __out KPerfCounterSetInstance::SPtr& PerfCounterSetInstance
-            );
-
-        NTSTATUS 
-        CreateNewLogManagerPerfCounterSet(
-            __out KPerfCounterSetInstance::SPtr& PerfCounterSetInstance
-            );
-        
-        KPerfCounterManager::SPtr _PerfCounterMgr;
-        KPerfCounterSet::SPtr _PerfCounterSetLogStream;                
-        KPerfCounterSet::SPtr _PerfCounterSetLogContainer;                
-        KPerfCounterSet::SPtr _PerfCounterSetLogManager;
-        KPerfCounterSetInstance::SPtr _PerfCounterSetLogManagerInstance;
-#endif
         
     //
     // Service mangement definitions
@@ -5981,7 +5822,7 @@ class OverlayManager : public OverlayManagerBase
                     __in KGuid const& DiskId,
                     __in_opt KString const * const Path,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -5994,7 +5835,7 @@ class OverlayManager : public OverlayManagerBase
                 StartCreateLog(
                     __in KGuid const& DiskId,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __out RvdLog::SPtr& Log,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -6019,7 +5860,7 @@ class OverlayManager : public OverlayManagerBase
                 StartCreateLog(
                     __in KGuid const& DiskId,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -6046,9 +5887,9 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartCreateLog(
-                    __in KStringView const& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -6077,7 +5918,7 @@ class OverlayManager : public OverlayManagerBase
                 StartCreateLog(
                     __in KGuid const& DiskId,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -6106,9 +5947,9 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartCreateLog(
-                    __in KStringView const& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -6185,7 +6026,7 @@ class OverlayManager : public OverlayManagerBase
                 KGuid _DiskId;
                 KString::CSPtr _Path;
                 RvdLogId _LogId;
-                KWString* _LogType;
+                ktl::log::LogType _LogType;
                 LONGLONG _LogSize;
                 ULONG _MaxNumberStreams;
                 ULONG _MaxRecordSize;
@@ -6246,7 +6087,7 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartOpenLog(
-                    __in const KStringView& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __out RvdLog::SPtr& Log,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
                     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override
@@ -6337,7 +6178,7 @@ class OverlayManager : public OverlayManagerBase
 
             VOID
             StartQueryLogId(
-                __in const KStringView& FullyQualifiedLogFilePath,
+                __in std::wstring_view FullyQualifiedLogFilePath,
                 __out RvdLogId& LogId,
                 __in_opt KAsyncContextBase* const ParentAsyncContext,
                 __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override ;
@@ -6383,7 +6224,8 @@ class OverlayManager : public OverlayManagerBase
                 // Parameters to api
                 //
                 RvdLogId* _LogId;
-                const KStringView* _Path;
+                std::wstring _Path;
+                NTSTATUS _PathStatus;
 
                 //
                 // Members needed for functionality
@@ -6494,7 +6336,7 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartDeleteLog(
-                    __in const KStringView& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
                     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
@@ -6718,7 +6560,7 @@ class OverlayManager : public OverlayManagerBase
 #if DBG
         inline VOID IncrementPinMemoryFailureCount()
         {
-            InterlockedIncrement(&_PinMemoryFailureCount);
+            ++_PinMemoryFailureCount;
         }
 
         inline LONG GetPinMemoryFailureCount()
@@ -6775,7 +6617,7 @@ class OverlayManager : public OverlayManagerBase
         {
             LONG count;
 
-            count = InterlockedIncrement(&_UsageCount);
+            count = ++_UsageCount;
             return(count);
         }
 
@@ -6783,7 +6625,7 @@ class OverlayManager : public OverlayManagerBase
         {
             LONG count;
 
-            count = InterlockedDecrement(&_UsageCount);
+            count = --_UsageCount;
             return(count);
         }
 #endif
@@ -6815,11 +6657,11 @@ class OverlayManager : public OverlayManagerBase
         
         std::atomic<LONGLONG> _PinnedIoBufferUsage;
 #if DBG
-        volatile LONG _PinMemoryFailureCount;
+        std::atomic<LONG> _PinMemoryFailureCount;
 #endif
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
-        volatile LONG _UsageCount;
+        std::atomic<LONG> _UsageCount;
 #endif
 
 #if defined(UPASSTHROUGH)

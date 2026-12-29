@@ -5,12 +5,20 @@
 
 #pragma once
 
+#include <unordered_map>
+#include <unordered_set>
+
 namespace Data
 {
     namespace Log
     {
         class PhysicalLog;
         class LogManagerHandle;
+
+        struct LogIdHash
+        {
+            size_t operator()(KGuid const& id) const { return K_DefaultHashFunction(id); }
+        };
 
         /// <summary>
         /// LogManager implementation
@@ -113,10 +121,10 @@ namespace Data
             BOOLEAN get_IsLoaded() const { return ktlLogManager_ != nullptr; }
 
             __declspec(property(get = get_LogsCount)) LONG LogsCount;
-            LONG get_LogsCount() { return logs_.Count(); }
+            LONG get_LogsCount() { return static_cast<LONG>(logs_.size()); }
 
             __declspec(property(get = get_HandlesCount)) LONG HandlesCount;
-            LONG get_HandlesCount() { return handles_.Count(); }
+            LONG get_HandlesCount() { return static_cast<LONG>(handles_.size()); }
 
             VOID OnServiceOpen() override;
             ktl::Task OpenTask();
@@ -178,8 +186,8 @@ namespace Data
             unsigned short openState_ = 0;
 
             KAsyncEvent lock_;
-            KHashTable<LONG, KSharedPtr<KWeakRef<LogManagerHandle>>> handles_;
-            KHashTable<KGuid, KSharedPtr<PhysicalLog>> logs_;
+            std::unordered_set<LONG> handles_;
+            std::unordered_map<KGuid, KSharedPtr<PhysicalLog>, LogIdHash> logs_;
             LONG nextHandleId_;
             KtlLogManager::SPtr ktlLogManager_;
             KtlLogger::SharedLogSettingsSPtr sharedLogSettings_;

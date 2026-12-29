@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
+
+#include <span>
+
 namespace Data 
 {
     namespace Utilities
@@ -13,41 +16,19 @@ namespace Data
         class TaskUtilities
         {
         public:
-            static ktl::Awaitable<void> WhenAny(
-                __in KSharedArray<ktl::Awaitable<T>>& awaitables, 
-                __in KAllocator& Allocator)
-            {
-                KSharedPtr<KSharedArray<ktl::Awaitable<T>>> tempAwaitables(&awaitables);
-                ktl::AwaitableCompletionSource<bool>::SPtr signalCompletion = nullptr;
-                NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(Allocator, 0, signalCompletion);
-
-                if (NT_SUCCESS(status) == false)
-                {
-                    throw ktl::Exception(status);
-                }
-                for (int i = 0; i < static_cast<int>(tempAwaitables->Count()); i++)
-                {
-                    AwaitAndSignal(*signalCompletion, *tempAwaitables, i);
-                }
-
-                co_await signalCompletion->GetAwaitable();
-
-                co_return;
-            }
-
             // Note: This function must be co_awaited.
             // Ensure to keep the awaitables array alive and unmodified for the duration of the call.
-            template<typename TResult>
-            static ktl::Awaitable<void> WhenAll(__in KArray<ktl::Awaitable<TResult>> const & awaitables)
+            template<typename Tasks>
+            static ktl::Awaitable<void> WhenAll(Tasks& awaitables)
             {
                 // Wait for all operations to drain.
                 bool exceptionCaught = false;
                 ktl::Exception snappedException = ktl::Exception(STATUS_SUCCESS);
-                for (ULONG i = 0; i < awaitables.Count(); i++)
+                for (auto& task : awaitables)
                 {
                     try
                     {
-                        co_await awaitables[i];
+                        co_await task;
                     }
                     catch (ktl::Exception & exception)
                     {
@@ -67,48 +48,20 @@ namespace Data
                 co_return;
             }
 
-            static ktl::Awaitable<NTSTATUS> WhenAll_NoException(__in KArray<ktl::Awaitable<NTSTATUS>> const & awaitables)
+            static ktl::Awaitable<NTSTATUS> WhenAll_NoException(std::span<ktl::Awaitable<NTSTATUS>> awaitables)
             {
                 // Wait for all operations to drain.
                 NTSTATUS firstError = STATUS_SUCCESS;
 
-                for (ULONG i = 0; i < awaitables.Count(); i++)
+                for (auto& task : awaitables)
                 {
-                    if (firstError == STATUS_SUCCESS)
-                    {
-                        firstError = co_await awaitables[i];
-                    }
-                    else
-                    {
-                        co_await awaitables[i];
-                    }
+                    auto status = co_await task;
+                    if (firstError == STATUS_SUCCESS) { firstError = status; }
                 }
 
                 co_return firstError;
             }
 
-        private:
-            static ktl::Task AwaitAndSignal(
-                __in ktl::AwaitableCompletionSource<bool>& signalCompletion,
-                __in KSharedArray<ktl::Awaitable<T>>& awaitables, 
-                __in int index)
-            {
-                ktl::AwaitableCompletionSource<bool>::SPtr tempCompletion(&signalCompletion);
-                KSharedPtr<KSharedArray<ktl::Awaitable<T>>> tempAwaitables(&awaitables);
-
-                try
-                {
-                    co_await (*tempAwaitables)[index];
-                }
-                catch (ktl::Exception const & e)
-                {
-                    tempCompletion->SetException(e);
-                    co_return;
-                }
-
-                tempCompletion->SetResult(true);
-                co_return;
-            }
         };
     }
 }

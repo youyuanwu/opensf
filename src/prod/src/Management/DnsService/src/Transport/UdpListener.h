@@ -5,6 +5,8 @@
 
 #pragma once
 
+import opensf.asio;
+
 namespace DNS
 {
     using ::_delete;
@@ -22,6 +24,7 @@ namespace DNS
             __in KAllocator& allocator,
             __in const IDnsTracer::SPtr& spTracer,
             __in const INetIoManager::SPtr& spManager,
+            asio::io_context& context,
             __in bool fEnableSocketAddressReuse
         );
 
@@ -29,6 +32,7 @@ namespace DNS
         UdpListener(
             __in const IDnsTracer::SPtr& spTracer,
             __in const INetIoManager::SPtr& spManager,
+            asio::io_context& context,
             __in bool fEnableSocketAddressReuse
         );
 
@@ -83,7 +87,7 @@ namespace DNS
         USHORT _port;
         UdpListenerCallback _openCallback;
         UdpListenerCallback _closeCallback;
-        SOCKET _socket;
+        asio::ip::udp::socket _socket;
         PVOID _ioRegistrationContext;
         bool _fEnableSocketAddressReuse;
     };

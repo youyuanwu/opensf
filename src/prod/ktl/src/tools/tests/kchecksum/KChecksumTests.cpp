@@ -26,12 +26,9 @@ Abstract:
 #include "KChecksumTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
+#if !defined(PLATFORM_UNIX)
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
 #endif
-
 
 NTSTATUS
 SlowCrc32(
@@ -299,6 +296,6 @@ main(int argc, char* args[])
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-    return RtlNtStatusToDosError(KChecksumTest(0, NULL));
+    return KChecksumTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }
 #endif

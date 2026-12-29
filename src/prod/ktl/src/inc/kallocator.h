@@ -14,21 +14,10 @@
 
 #pragma once
 
+#include <atomic>
+#include <cstring>
+#include <new>
 #include <ktlcommon.h>
-
-//
-// Types and routines not available in user mode.
-//
-
-#if KTL_USER_MODE
-typedef enum _POOL_TYPE {
-    NonPagedPool,
-    PagedPool
-} POOL_TYPE;
-
-PVOID ExAllocatePoolWithTag(__in HANDLE HeapHandle, __in POOL_TYPE Type, __in size_t Size, __in ULONG Tag);
-VOID ExFreePool(__in HANDLE HeapHandle, __in PVOID Mem);
-#endif
 
 //
 // An abstract memory allocator interface.
@@ -45,59 +34,12 @@ public:
     virtual KtlSystem& GetKtlSystem() = 0;
     virtual ULONGLONG GetAllocsRemaining() = 0;
 	
-	#if KTL_USER_MODE
 		#if DBG
 			virtual ULONGLONG GetTotalAllocations() = 0;	// Test support only: Returns the total bytes allocated by a KAllocator 
 		#endif
-	#endif
 
 protected:
     friend class KAllocatorSupport;
-};
-
-//  All non-KShared types that require use of a KAllocator SHOULD be decorated with the
-//  KAllocator_Required() macro call.
-//
-//  The use of this macro indicates that a KAllocator is needed by the implementation to
-//  allocate memory. Further it indicates a pattern where the ctor form T(KAllocator&)
-//  must be implemented.
-//
-//  Example:
-//      struct MyStruct
-//      {
-//          ...
-//          KWString        Str1;
-//          ...
-//          MyStruct(KAllocator& Allocator)
-//              :   Str1(Allocator)
-//          {}
-//
-//          ...
-//          KAllocator_Required();
-//      };
-//
-//  This would allow:
-//      KArray<MyStruct>    myStructArray(Allocator);
-//
-//
-#define KAllocator_Required() \
-    public: \
-        const static BOOLEAN KAllocatorRequired = TRUE; \
-    private:
-
-//
-// Traits that can be used to check if type T is decorated with the KAllocator_Required() or not
-//
-template <class T, class = int>
-struct KAllocatorRequired
-{
-	static constexpr bool value = false;
-};
-
-template <class T>
-struct KAllocatorRequired<T, decltype((void)T::KAllocatorRequired, 0)>
-{
-	static constexpr bool value = true;
 };
 
 //
@@ -116,9 +58,7 @@ public:
 
 private:
     friend void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator);
-#if defined(PLATFORM_UNIX)
     friend void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator);
-#endif
 
     friend void operator delete(__in void*, __in ULONG Tag, __in KAllocator& Allocator);
     template<typename T> friend VOID _deleteArray(T* HeapArrayObj);
@@ -143,25 +83,8 @@ private:
         void*           AllocationCaller;
         size_t          AllocatedSize;
 
-        union
-        {
-            #pragma warning(push)
-            #pragma warning(disable:4201)   // C4201: nonstandard extension used : nameless struct/union
-
-            struct
-            {
-            #if defined(_WIN64)
-                ULONG   Tag;
-            #endif
-                ULONG   ArrayElementCount;  // 0 == not treated as an array
-            };
-
-            #pragma warning(pop)
-
-            // Padding to make sure the user-visible buffer is aligned properly
-            // for interlocked singly linked lists. See static_assert below.
-            void* Reserved;
-        };
+        ULONG           Tag;
+        ULONG           ArrayElementCount;  // 0 == not treated as an array
     };
     static_assert((sizeof(Preamble) % (sizeof(void*) * 2)) == 0, "Preamble size not correct");
 
@@ -169,17 +92,17 @@ public:
     static ULONG const          MaxAllocationBlockOverhead = sizeof(Preamble) + (2 * sizeof(void*));
     static ULONG const          AllocationBlockOverhead = sizeof(Preamble);
 
-    static bool                 gs_AllocCountsDisabled;
+    static std::atomic<bool> gs_AllocCountsDisabled;
     static const ULONG          gs_AllocCountsSize = 64;
-    static LONG volatile        gs_AllocCounts[gs_AllocCountsSize];
+    alignas(16) static std::atomic<LONG> gs_AllocCounts[gs_AllocCountsSize];
 
     static __inline LONGLONG AllocsRemaining(void)
     {
         LONGLONG    result = 0;
 
-        for (int ix = 0; ix < gs_AllocCountsSize; ix++)
+        for (auto const& count : gs_AllocCounts)
         {
-            result += gs_AllocCounts[ix];
+            result += count.load();
         }
         return result;
     }
@@ -196,7 +119,7 @@ KAllocatorSupport::Allocate(
 )
 {
     KInvariant(Allocator != nullptr);
-    return Allocate(*Allocator, Size, Tag, _ReturnAddress());
+    return Allocate(*Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 __forceinline VOID
@@ -207,13 +130,10 @@ KAllocatorSupport::Free(__in PVOID Mem)
 
     if (!gs_AllocCountsDisabled)
     {
-        KAssert(gs_AllocCounts[(((ULONGLONG)base) >> 4) & (KAllocatorSupport::gs_AllocCountsSize - 1)] > 0);
-
-        // NOTE: The low order 4 bits of heap allocated objects are on 16 bytes boundaries (hence the >> 4) and so the most random
-        //       bits to be usd as a counter index start at the 5th bit.
-
-		InterlockedDecrement(&gs_AllocCounts[(((ULONGLONG)base) >> 4) & (KAllocatorSupport::gs_AllocCountsSize - 1)]);
-	}
+        auto& count = gs_AllocCounts[(reinterpret_cast<uintptr_t>(base) >> 4) & (gs_AllocCountsSize - 1)];
+        KAssert(count.load() > 0);
+        --count;
+    }
 
     KInvariant(preamble->Allocator != nullptr);
     preamble->Allocator->Free(base);
@@ -223,32 +143,16 @@ KAllocatorSupport::Free(__in PVOID Mem)
 // KTL specific global new operator - _new/_newArray() should be used by all application code
 inline void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, _ReturnAddress());
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
-#if defined(PLATFORM_UNIX)
 inline void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, _ReturnAddress());
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
-#endif
 
 // Simple operator placement delete for matching operator placement new
 void operator delete(__in void *, __in ULONG, __in KAllocator&);
-
-
-#ifndef __PLACEMENT_NEW_INLINE
-#define __PLACEMENT_NEW_INLINE
-    // Either use KTL or STL/ATL defined placement new - but not both
-    inline void* operator new(__in size_t Size, __in void* Placement)
-    {
-        UNREFERENCED_PARAMETER(Size);
-        return Placement;
-    }
-
-	// Simple operator placement delete for matching operator placement new
-	inline void operator delete(_Pre_maybenull_ void *, __in void*) {}
-#endif
 
 
 //* Allocate simple block or simple contained array
@@ -305,13 +209,14 @@ template<typename T>
 T*
 _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
 {
-	ULONG bytes;
-	HRESULT hr;
-
-	hr = ULongMult(sizeof(T), Dim0Limit, &bytes);
-	KInvariant(SUCCEEDED(hr));
-	T*      result = (T*)(KAllocatorSupport::Allocate(Allocator, bytes, Tag, _ReturnAddress(), Dim0Limit));
-	if (!result)
+    ULONG bytes;
+    if (__builtin_mul_overflow(sizeof(T), Dim0Limit, &bytes))
+    {
+        KInvariant(false);
+        return nullptr;
+    }
+    auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
+    if (!result)
     {
         return nullptr;
     }
@@ -331,24 +236,26 @@ template<typename T>
 T*
 _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in ULONG Dim1Limit)
 {
-	HRESULT hr;
-	ULONG result;
-	hr = ULongMult(Dim0Limit, Dim1Limit, &result);
-	KInvariant(SUCCEEDED(hr));
-	return _newArray<T>(Tag, Allocator, result);
+    ULONG count;
+    if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
+    {
+        KInvariant(false);
+        return nullptr;
+    }
+    return _newArray<T>(Tag, Allocator, count);
 }
 
 template<typename T>
 T*
 _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in ULONG Dim1Limit, __in ULONG Dim2Limit)
 {
-	HRESULT hr;
-	ULONG result;
-	hr = ULongMult(Dim0Limit, Dim1Limit, &result);
-	KInvariant(SUCCEEDED(hr));
-	hr = ULongMult(result, Dim2Limit, &result);
-	KInvariant(SUCCEEDED(hr));
-    return _newArray<T>(Tag, Allocator, result);
+    ULONG count;
+    if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
+    {
+        KInvariant(false);
+        return nullptr;
+    }
+    return _newArray<T>(Tag, Allocator, count, Dim2Limit);
 }
 
 //* Deallocate an array of objects allocated via _newArray()
@@ -386,7 +293,7 @@ _newArray<UCHAR>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limi
     UCHAR* ret = _new(Tag, Allocator) UCHAR[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(UCHAR));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(UCHAR));
     }
     return ret;
 }
@@ -398,7 +305,7 @@ _newArray<ULONG>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limi
     ULONG* ret =  _new(Tag, Allocator) ULONG[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(ULONG));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(ULONG));
     }
     return ret;
 }
@@ -410,7 +317,7 @@ _newArray<ULONGLONG>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0
     ULONGLONG* ret = _new(Tag, Allocator) ULONGLONG[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(ULONGLONG));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(ULONGLONG));
     }
     return ret;
 }
@@ -422,7 +329,7 @@ _newArray<WCHAR>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limi
     WCHAR* ret = _new(Tag, Allocator) WCHAR[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(WCHAR));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(WCHAR));
     }
     return ret;
 }

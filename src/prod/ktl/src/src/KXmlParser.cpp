@@ -369,12 +369,10 @@ KXmlParser::RecognizeElement()
     };
 
     // Allocate local stack
-	HRESULT hr;
-	ULONG size;
-	hr = ULongMult(sizeof(StackFrame), MaxNestedElements, &size);
-	KInvariant(SUCCEEDED(hr));
-	StackFrame *const   stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) UCHAR[size];
-                        KFinally([stack]() {    _delete(stack); });
+    constexpr auto size = sizeof(StackFrame) * MaxNestedElements;
+    static_assert(size <= UINT32_MAX);
+    StackFrame *const stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) UCHAR[size];
+    KFinally([stack]() { _delete(stack); });
 
     if (stack == nullptr)
     {

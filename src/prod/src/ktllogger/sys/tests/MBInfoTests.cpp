@@ -278,7 +278,7 @@ NTSTATUS CreateMBInfoFile(
     
     status = MBInfoAccess::Create(Mbi,
                                   DiskId,
-                                  fileNameString.RawPtr(),
+                                  fileNameString ? std::optional(fileNameString->AsView()) : std::nullopt,
                                   logContainerId,
                                   NumberOfBlocks,
                                   BlockSize,
@@ -591,7 +591,7 @@ VOID BasicMBInfoTest(
     
     status = MBInfoAccess::Create(mbi,
                                   DiskId,
-                                  nullptr,
+                                  std::nullopt,
                                   logContainerId,
                                   NumberOfBlocks,
                                   BlockSize,
@@ -1494,7 +1494,7 @@ VOID FailOpenCorruptedMBInfoTest(
     
     status = MBInfoAccess::Create(Mbi,
                                   DiskId,
-                                  fileNameString.RawPtr(),
+                                  fileNameString ? std::optional(fileNameString->AsView()) : std::nullopt,
                                   logContainerId,
                                   NumberOfBlocks,
                                   BlockSize,
@@ -1816,7 +1816,7 @@ VOID SharedLCMBInfoTest(
     
     status = SharedLCMBInfoAccess::Create(slcmb,
                                           DiskId,
-                                          nullptr,
+                                          std::nullopt,
                                           logContainerId,
                                           NumberOfEntries,
                                           *g_Allocator,
@@ -2197,7 +2197,7 @@ VOID DedicatedLCMBInfoTest(
 
         status = DedicatedLCMBInfoAccess::Create(dlcmb,
                                               DiskId,
-                                              nullptr,
+                                              std::nullopt,
                                               logContainerId,
                                               maxLLMetadataSize,
                                               *g_Allocator,

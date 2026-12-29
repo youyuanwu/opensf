@@ -82,6 +82,9 @@ NetIoManager::~NetIoManager()
             static_cast<LONG>(err),
             static_cast<LONG>(error));
     }
+#else
+    if (_spEpollThread) { _spEpollThread->Wait(); }
+    if (_efd >= 0) { ::close(_efd); }
 #endif
 }
 
@@ -165,14 +168,14 @@ void NetIoManager::CreateUdpListener(
 )
 {
     UdpListener::SPtr spInternal;
-    UdpListener::Create(/*out*/spInternal, GetThisAllocator(), _spTracer, this, fEnableSocketAddressReuse);
+    UdpListener::Create(/*out*/spInternal, GetThisAllocator(), _spTracer, this, _socketContext, fEnableSocketAddressReuse);
 
     spListener = spInternal.RawPtr();
 }
 
 #if defined(PLATFORM_UNIX)
 bool NetIoManager::RegisterSocket(
-    __in SOCKET socket
+    __in int socket
 )
 {
     K_LOCK_BLOCK(_lockSockets)
@@ -203,7 +206,7 @@ bool NetIoManager::RegisterSocket(
 }
 
 void NetIoManager::UnregisterSocket(
-    __in SOCKET socket
+    __in int socket
 )
 {
     K_LOCK_BLOCK(_lockSockets)
@@ -230,7 +233,11 @@ void NetIoManager::UnregisterSocket(
                 }
             }
         }
-
+        else
+        {
+            // A timed-out read may already have unregistered this listener.
+            return;
+        }
         if (STATUS_SUCCESS != _htSockets.Remove(h))
         {
             Tracer().Trace(DnsTraceLevel_Warning, "Dns NetIoManage, failed to remove socket {0} from the map", socket);
@@ -241,7 +248,7 @@ void NetIoManager::UnregisterSocket(
 }
 
 int NetIoManager::ReadInternal(
-    __in SOCKET socket,
+    __in int socket,
     __in IUdpAsyncOp& overlapOp,
     __out ULONG& bytesRead
 )
@@ -253,7 +260,7 @@ int NetIoManager::ReadInternal(
     ISocketAddress::SPtr spAddress = overlapOp.GetAddress();
 
     int count = recvfrom(socket, spBuffer->GetBuffer(), spBuffer->QuerySize(), 0 /*flags*/,
-        reinterpret_cast<SOCKADDR*>(spAddress->Address()), spAddress->SizePtr());
+        static_cast<sockaddr*>(spAddress->Address()), spAddress->SizePtr());
 
     if (count < 0)
     {
@@ -268,7 +275,7 @@ int NetIoManager::ReadInternal(
 }
 
 int NetIoManager::ReadAsync(
-    __in SOCKET socket,
+    __in int socket,
     __in IUdpAsyncOp& overlapOp,
     __out ULONG& bytesRead
 )
@@ -317,32 +324,26 @@ int NetIoManager::ReadAsync(
 }
 
 int NetIoManager::WriteInternal(
-    __in SOCKET socket,
+    __in int socket,
     __in KBuffer& buffer,
     __in ULONG count,
     __in ISocketAddress& address,
     __out ULONG& bytesWritten
 )
 {
-    int error = NOERROR;
-    bytesWritten = sendto(socket, buffer.GetBuffer(), count, 0/*flags*/,
-        reinterpret_cast<SOCKADDR*>(address.Address()), address.Size());
-
-    if (bytesWritten < 0)
+    auto sent = sendto(socket, buffer.GetBuffer(), count, 0/*flags*/,
+        static_cast<sockaddr*>(address.Address()), address.Size());
+    if (sent < 0)
     {
         bytesWritten = 0;
-        error = errno;
+        return errno;
     }
-    else
-    {
-        error = NOERROR;
-    }
-
-    return error;
+    bytesWritten = static_cast<ULONG>(sent);
+    return NOERROR;
 }
 
 int NetIoManager::WriteAsync(
-    __in SOCKET socket,
+    __in int socket,
     __in KBuffer& buffer,
     __in ULONG count,
     __in ISocketAddress& address,

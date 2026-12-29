@@ -3,7 +3,6 @@ set (exe_KVolumeNamespaceUserTests "KVolumeNamespaceUserTests.exe" CACHE STRING 
 set ( SOURCES
     ../KVolumeNamespace.cpp
     ../kmuser.cpp
-    ../Common.cpp
 )
 
 add_compile_options(-rdynamic)

@@ -40,7 +40,7 @@ NTSTATUS AsyncLock::Create(
         return pointer->Status();
     }
 
-    result = Ktl::Move(pointer);
+    result = std::move(pointer);
     return STATUS_SUCCESS;
 }
 
@@ -67,9 +67,9 @@ Awaitable<bool> AsyncLock::AcquireAsync(__in Common::TimeSpan const & timeout) n
     }
 
     // Timeout is too big
-    if (timeout.TotalPositiveMilliseconds() > MAXUINT)
+    if (timeout.TotalPositiveMilliseconds() > UINT32_MAX)
     {
-        uintTimeout = MAXUINT;
+        uintTimeout = UINT32_MAX;
     }
     else
     {

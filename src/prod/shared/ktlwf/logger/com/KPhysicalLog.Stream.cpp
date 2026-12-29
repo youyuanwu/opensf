@@ -1090,7 +1090,7 @@ namespace Ktl
                     AsyncCallInAdapter::Extended<CloseStreamResults>&   adaptor = 
                         (AsyncCallInAdapter::Extended<CloseStreamResults>&)Adaptor;
 
-                    adaptor.Extension._FakeCloseOp = Ktl::Move(op);
+                    adaptor.Extension._FakeCloseOp = std::move(op);
                     adaptor.Extension._OuterCallback = AsyncCallback;
                     return  _BackingStream->StartClose(
                         nullptr, 

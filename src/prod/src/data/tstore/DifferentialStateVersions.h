@@ -36,7 +36,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -54,12 +54,12 @@ namespace Data
 
             void SetCurrentVersion(__in VersionedItem<TValue>& value)
             {
-                currentVersionSPtr_.Put(Ktl::Move(&value));
+                currentVersionSPtr_.Put(std::move(&value));
             }
 
             void SetPreviousVersion(__in KSharedPtr<VersionedItem<TValue>> value)
             {
-                previousVersionSPtr_.Put(Ktl::Move(value));
+                previousVersionSPtr_.Put(std::move(value));
             }
 
         private:

@@ -7,6 +7,7 @@
 #include "Common/ServiceInfoUtility.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/JsonReaderHelper.h"
+#include <intsafe.h>
 #include "Common/JsonWriter.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"

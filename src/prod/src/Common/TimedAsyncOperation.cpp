@@ -56,9 +56,7 @@ namespace Common
             this->timer_ = Timer::Create(
                 "TimedAsyncOperation",
                 [thisSPtr](TimerSPtr const &) -> void { TimedAsyncOperation::OnTimerCallback(thisSPtr); });
-#ifdef PLATFORM_UNIX
             this->timer_->LimitToOneShot();
-#endif
             this->timer_->Change(this->timeout_);
         }
     }

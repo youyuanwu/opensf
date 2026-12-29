@@ -3,6 +3,7 @@
 #include <thread>
 #include <utility>
 #include <vector>
+#include <unistd.h>
 
 #define KCo$ForceTaskFrameAllocationFailure
 #define KCo$ForceAwaitableTFrameAllocationFailure
@@ -45,16 +46,20 @@ static bool CheckFrameAllocationFailure()
 // Observe the saved frames without depending on debug symbols in the test binary.
 struct FrameRecorder final : ktl::ExceptionDebugInfoProvider
 {
-    std::vector<DWORD64> frames;
-    void AcquireLock() noexcept override {}
-    void ReleaseLock() noexcept override {}
-    BOOL UnsafeSymInitialize(HANDLE, PCSTR, BOOL) noexcept override { return TRUE; }
-    BOOL UnsafeSymFromAddr(HANDLE, DWORD64 address, PDWORD64, PSYMBOL_INFO) noexcept override
+    std::vector<void*> frames;
+    std::uint32_t process = 0;
+    unsigned initializations = 0;
+    void Initialize(std::uint32_t id) noexcept override
     {
-        frames.push_back(address);
-        return FALSE;
+        process = id;
+        ++initializations;
     }
-    BOOL UnsafeSymGetLineFromAddr64(HANDLE, DWORD64, PDWORD, PIMAGEHLP_LINE64) noexcept override { return FALSE; }
+    Frame Resolve(void* address) noexcept override
+    {
+        KInvariant(process == static_cast<std::uint32_t>(getpid()));
+        frames.push_back(address);
+        return {};
+    }
 };
 
 static bool CheckExceptionCopy()
@@ -64,7 +69,8 @@ static bool CheckExceptionCopy()
     KDynStringA text(KtlSystem::GlobalNonPagedAllocator());
     Exception original(STATUS_CANCELLED, Exception(STATUS_INVALID_PARAMETER));
     Exception::SetDebugInfoProvider(recorder);
-    bool formatted = original.ToString(text);
+    bool formatted = original.ToString(text) &&
+        text.AsView() == "***** Exception *****\n***** Nested Exception *****\n";
     auto frames = std::exchange(recorder.frames, {});
     Exception copy(original);
     original = Exception(STATUS_SUCCESS);
@@ -74,9 +80,53 @@ static bool CheckExceptionCopy()
     Exception moved(std::move(original));
     formatted = formatted && moved.ToString(text);
     Exception::ClearDebugInfoProvider();
+    ULONG position = 0;
+    formatted = formatted && moved.ToString(text) && text.Search(KStringViewA(" Line(0)"), position);
     auto inner = moved.GetInnerException<Exception>();
-    return formatted && !frames.empty() && recorder.frames == frames &&
+    return formatted && recorder.initializations == 1 &&
+        !frames.empty() && recorder.frames == frames &&
         moved.GetStatus() == STATUS_CANCELLED && inner && inner->GetStatus() == STATUS_INVALID_PARAMETER;
+}
+
+static void CheckExceptionFormatting()
+{
+    struct Provider final : ktl::ExceptionDebugInfoProvider
+    {
+        unsigned initializations = 0;
+        unsigned lookups = 0;
+        void Initialize(std::uint32_t) noexcept override { ++initializations; }
+        Frame Resolve(void*) noexcept override
+        {
+            KInvariant(initializations == 1);
+            switch (++lookups)
+            {
+            case 1: return {"ktl::Exception::Exception(int)"};
+            case 2: return {"Read", "store.cpp", 42};
+            default: return {"Worker"};
+            }
+        }
+    } provider;
+
+    ktl::Exception ex(STATUS_CANCELLED);
+    ktl::Exception::SetDebugInfoProvider(provider);
+    std::latch start(2);
+    KDynStringA first, second;
+    auto format = [&](KDynStringA& text)
+    {
+        start.arrive_and_wait();
+        KInvariant(ex.ToString(text, "\r\n"));
+    };
+    std::thread worker([&] { format(first); });
+    format(second);
+    worker.join();
+    ktl::Exception::ClearDebugInfoProvider();
+    KInvariant(provider.initializations == 1);
+    auto a = first.AsView();
+    auto b = second.AsView();
+    if (b.contains("store.cpp")) { std::swap(a, b); }
+    KInvariant(a.starts_with("***** Exception *****\r\nstore.cpp!Read Line(42)\r\n"));
+    KInvariant(b.starts_with("***** Exception *****\r\n!Worker Line(0)\r\n"));
+    KInvariant(!a.contains("ktl::Exception") && !b.contains("store.cpp"));
 }
 
 static bool CheckCompletionSource()
@@ -99,7 +149,97 @@ static bool CheckCompletionSource()
     bool second = source->TrySetResult(2);
     writer.join();
     return first != second && source->IsCompleted() && !source->TrySetCanceled() &&
-        ktl::SyncAwait(Ktl::Move(pending)) == (first ? 1 : 2);
+        ktl::SyncAwait(std::move(pending)) == (first ? 1 : 2);
+}
+
+static bool CheckTimerReuse()
+{
+    KTimer::SPtr timer;
+    if (!NT_SUCCESS(KTimer::Create(timer, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST)))
+    {
+        return false;
+    }
+
+    KSynchronizer done;
+    timer->StartTimer(0, nullptr, done);
+    if (done.WaitForCompletion() != STATUS_SUCCESS || timer->ResetTimer(1)) { return false; }
+
+    timer->Reuse();
+    timer->StartTimer(60000, nullptr, done);
+    BOOLEAN completed = FALSE;
+    if (done.WaitForCompletion(10, &completed) != STATUS_IO_TIMEOUT || completed) { return false; }
+    if (!timer->ResetTimer(1))
+    {
+        timer->Cancel();
+        done.WaitForCompletion();
+        return false;
+    }
+    if (done.WaitForCompletion() != STATUS_SUCCESS) { return false; }
+
+    for (unsigned i = 0; i < 64; ++i)
+    {
+        timer->Reuse();
+        timer->StartTimer(60000, nullptr, done);
+        if (!timer->ResetTimer(1))
+        {
+            timer->Cancel();
+            done.WaitForCompletion();
+            return false;
+        }
+        timer->Cancel();
+        auto status = done.WaitForCompletion();
+        if (status != STATUS_CANCELLED && status != STATUS_SUCCESS) { return false; }
+    }
+
+    timer->Reuse();
+    timer->StartTimer(60000, nullptr, done);
+    if (!timer->ResetTimer(0))
+    {
+        timer->Cancel();
+        done.WaitForCompletion();
+        return false;
+    }
+    if (done.WaitForCompletion() != STATUS_SUCCESS) { return false; }
+
+    timer->Reuse();
+    timer->StartTimer(60000, nullptr, done);
+    timer->Cancel();
+    return done.WaitForCompletion() == STATUS_CANCELLED;
+}
+
+class BlockingTimer final : public KTimer
+{
+public:
+    KEvent entered;
+    KEvent release;
+
+private:
+    void UnsafeOnTimerFiring() override
+    {
+        entered.SetEvent();
+        release.WaitUntilSet();
+        KTimer::UnsafeOnTimerFiring();
+    }
+};
+
+static bool CheckIndependentExpirations()
+{
+    auto & allocator = KtlSystem::GlobalNonPagedAllocator();
+    KSharedPtr<BlockingTimer> first = _new(KTL_TAG_TEST, allocator) BlockingTimer();
+    KTimer::SPtr second;
+    if (!first || !NT_SUCCESS(first->Status()) ||
+        !NT_SUCCESS(KTimer::Create(second, allocator, KTL_TAG_TEST))) { return false; }
+
+    KSynchronizer firstDone, secondDone;
+    first->StartTimer(1, nullptr, firstDone);
+    bool entered = first->entered.WaitUntilSet(5000);
+    second->StartTimer(1, nullptr, secondDone);
+    BOOLEAN completed = FALSE;
+    auto status = secondDone.WaitForCompletion(2000, &completed);
+    first->release.SetEvent();
+    if (!completed) { secondDone.WaitForCompletion(); }
+    auto firstStatus = firstDone.WaitForCompletion();
+    return entered && completed && status == STATUS_SUCCESS && firstStatus == STATUS_SUCCESS;
 }
 
 int main()
@@ -113,13 +253,17 @@ int main()
 
     status = ktl::SyncAwait(KTimer::StartTimerAsync(
         KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 10, nullptr));
+    bool timers = CheckTimerReuse();
+    bool independent = CheckIndependentExpirations();
     bool completed = CheckCompletionSource();
     bool frames = CheckFrameAllocationFailure();
     bool exceptions = CheckExceptionCopy();
+    CheckExceptionFormatting();
     KtlSystem::Shutdown();
-    if (status != STATUS_SUCCESS)
+    if (status != STATUS_SUCCESS || !timers || !independent)
     {
-        std::fprintf(stderr, "KTimer::StartTimerAsync failed: %#x\n", static_cast<ULONG>(status));
+        std::fprintf(stderr, "KTimer await status: %#x, reset/cancel/reuse: %d, independent expirations: %d\n",
+            static_cast<ULONG>(status), timers, independent);
         return 1;
     }
     if (!completed)

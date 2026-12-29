@@ -202,7 +202,7 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateSPtr(FABRIC_HEALTH_RE
     }
 }
 
-Serialization::Status EntityHealthInformation::GetTypeInformation(
+Common::SfStatus EntityHealthInformation::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<Serialization::UChar const *>(&kind_);

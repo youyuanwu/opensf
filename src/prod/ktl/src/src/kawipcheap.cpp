@@ -27,10 +27,7 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
-#include <palio.h>
 
-#endif
 
 ULONG KAWIpcKIoBufferElement::GetSharedMemoryOffset()
 {
@@ -55,7 +52,7 @@ KAWIpcKIoBufferElement::~KAWIpcKIoBufferElement()
     _Heap->Free(_Size, _Buffer);
     _Buffer = nullptr;
     
-    allocations = InterlockedDecrement(&_Heap->_NumberAllocations);
+    allocations = --_Heap->_NumberAllocations;
 
     //
     // Release service activity taken when this KIoBufferElement was
@@ -96,7 +93,7 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     
     _Heap = &Heap;
 
-    InterlockedIncrement(&_Heap->_NumberAllocations);
+    ++_Heap->_NumberAllocations;
     
     //
     // KIoBufferElement fields
@@ -105,9 +102,7 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     _IsReference = FALSE;
     _Buffer = Buffer;
     _Size = Size;
-#if defined(PLATFORM_UNIX)      
     _PageAccessChanged = FALSE;
-#endif
     
     //
     // Acquire a service activity on the parent heap which will be
@@ -252,7 +247,7 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
             return;
         }
         
-        RtlZeroMemory(ptr, sizeof(KAWIpcKIoBufferElement));
+        std::memset(ptr, 0, sizeof(KAWIpcKIoBufferElement));
         element =  (KAWIpcKIoBufferElement*)ptr;
         _FreeIoBufferElements.InsertHead(element);
     }
@@ -279,7 +274,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -602,7 +597,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         ioBuffer->AddIoBufferElement(*ioBufferElement);
     }
     
-    IoBuffer = Ktl::Move(ioBuffer);
+    IoBuffer = std::move(ioBuffer);
     return(STATUS_SUCCESS);
 }
 
@@ -722,7 +717,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         return(status);         
     }
     
-    IoBufferElement = Ktl::Move(ioBufferElement);
+    IoBufferElement = std::move(ioBufferElement);
     return(STATUS_SUCCESS);
 }
 

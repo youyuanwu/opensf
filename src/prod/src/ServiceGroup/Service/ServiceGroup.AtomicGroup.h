@@ -168,7 +168,7 @@ namespace ServiceGroup
     protected:
         IFabricOperation* innerOperation_;
         FABRIC_OPERATION_METADATA operationMetadata_;
-        LONG count_;
+        std::atomic<LONG> count_;
         FABRIC_OPERATION_DATA_BUFFER dataBuffer_;
         BOOLEAN isCommit_;
     };

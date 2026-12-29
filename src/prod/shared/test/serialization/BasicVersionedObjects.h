@@ -46,7 +46,7 @@ struct BasicUnknownNestedObject : public FabricSerializable
             return *this;
         }
 
-        __super::operator=(Ktl::Move(rhs));
+        __super::operator=(std::move(rhs));
 
         this->_char1 = rhs._char1;
         this->_ulong64 = rhs._ulong64;

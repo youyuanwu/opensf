@@ -339,7 +339,7 @@ namespace TStoreTests
             __in TxnReplicator::Transaction & tx);
 
         FABRIC_REPLICA_ROLE role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
-        volatile LONG64 lastLSN_ = 0;
+        std::atomic<LONG64> lastLSN_ = 0;
         bool isReadable_ = false;
 
         bool hasPersistedState_;

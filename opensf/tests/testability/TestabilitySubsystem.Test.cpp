@@ -1,4 +1,5 @@
 #include "Common/TestPortHelper.h"
+#include "Common/WaitHandle.h"
 #include "Reliability/Failover/fm/FederationTypes.h"
 #include "Common/FileChangeMonitor.h"
 #include "Common/Path.h"

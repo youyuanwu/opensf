@@ -51,7 +51,7 @@ ReaderWriterAsyncLock::Create(
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 
@@ -76,7 +76,7 @@ ReaderWriterAsyncLock::Create(
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 
@@ -154,7 +154,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
         {
             if (isClosed_)
             {
-                exceptionCSPtr = SharedException::Create(Ktl::Move(ktl::Exception(SF_STATUS_OBJECT_CLOSED)), GetThisAllocator());
+                exceptionCSPtr = SharedException::Create(std::move(ktl::Exception(SF_STATUS_OBJECT_CLOSED)), GetThisAllocator());
 
                 // This will be caught below
                 auto exec = exceptionCSPtr->Info;
@@ -167,7 +167,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
                 {
                     isLockAcquired = false;
                     // todo: use NT status codes here.
-                    exceptionCSPtr = SharedException::Create(Ktl::Move(ktl::Exception(SF_STATUS_OBJECT_CLOSED)), GetThisAllocator());
+                    exceptionCSPtr = SharedException::Create(std::move(ktl::Exception(SF_STATUS_OBJECT_CLOSED)), GetThisAllocator());
                 }
                 else
                 {
@@ -296,7 +296,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(__in int timeou
                     throw ktl::Exception(status);
                 }
 
-                waitingReadersAcs_.Put(Ktl::Move(cachedWaitingReadersAcs));
+                waitingReadersAcs_.Put(std::move(cachedWaitingReadersAcs));
                 cachedWaitingReadersAcs = waitingReadersAcs_.Get();
             }
 
@@ -350,7 +350,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(__in int timeo
 
         if (activeWriterAcs_.Get() == nullptr && activeReaderCount_ == 0)
         {
-            activeWriterAcs_.Put(Ktl::Move(waitingWriterAcs));
+            activeWriterAcs_.Put(std::move(waitingWriterAcs));
             waitingWriterAcs = activeWriterAcs_.Get();
             isLockAcquired = true;
         }
@@ -394,7 +394,7 @@ void ReaderWriterAsyncLock::ReleaseReadLock()
             tcsToBeSignalled = waitingWritersList_[0];
             ASSERT_IFNOT(tcsToBeSignalled != nullptr, "Null to be signalled TCS");
 
-            activeWriterAcs_.Put(Ktl::Move(tcsToBeSignalled));
+            activeWriterAcs_.Put(std::move(tcsToBeSignalled));
             tcsToBeSignalled = activeWriterAcs_.Get();
             BOOLEAN removed = waitingWritersList_.Remove(0);
             ASSERT_IFNOT(removed == TRUE, "Failed to remove from waitingWritersList in ReaderWriterAsyncLock::ReleaseReadLock");
@@ -421,7 +421,7 @@ void ReaderWriterAsyncLock::ReleaseWriteLock()
         {
             // Active writer is already true so do not have to set it, just signal the waiting writer.
             tcsToBeSignalled = waitingWritersList_[0];
-            activeWriterAcs_.Put(Ktl::Move(tcsToBeSignalled));
+            activeWriterAcs_.Put(std::move(tcsToBeSignalled));
             tcsToBeSignalled = activeWriterAcs_.Get();
             BOOLEAN removed = waitingWritersList_.Remove(0);
             ASSERT_IFNOT(removed == TRUE, "Failed to remove from waitingWritersList in ReaderWriterAsyncLock::ReleaseWriteLock");

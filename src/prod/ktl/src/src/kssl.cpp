@@ -14,17 +14,9 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
  #include <ws2tcpip.h>
  #include <ws2ipdef.h>
  #include <iphlpapi.h>
-#else
- #include <netioapi.h>
- #include <windef.h>
- #include <wbasek.h>
- #include <winerror.h>
- #include <spseal.h>
-#endif
 
 #include <schannel.h>
 
@@ -34,7 +26,7 @@ KSslSocket::KSslSocket(
     KSspiTransport::SPtr && sspiTransport,
     ISocket::SPtr && innerSocket,
     KSspiContext::UPtr && sspiContext)
-    : KSspiSocket(Ktl::Move(sspiTransport), Ktl::Move(innerSocket), Ktl::Move(sspiContext))
+    : KSspiSocket(std::move(sspiTransport), std::move(innerSocket), std::move(sspiContext))
 {
 }
 
@@ -172,7 +164,7 @@ NTSTATUS KSslTransport::Initialize(
     AuthorizationContext::SPtr const & authorizationContext)
 {
     transport = _new (KTL_TAG_SSPI, alloc) KSslTransport(
-        Ktl::Move(innerTransport),
+        std::move(innerTransport),
         clientCredential,
         serverCredential,
         authorizationContext);
@@ -232,8 +224,8 @@ NTSTATUS KSslTransport::CreateSspiSocket(
 {
     sspiSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KSslSocket(
         this,
-        Ktl::Move(innerSocket),
-        Ktl::Move(sspiContext));
+        std::move(innerSocket),
+        std::move(sspiContext));
     if (!sspiSocket)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -246,7 +238,7 @@ NTSTATUS KSslTransport::CreateFramingSocket(
     ISocket::SPtr && innerSocket,
     __out ISocket::SPtr & framingSocket)
 {
-    framingSocket = Ktl::Move(innerSocket);
+    framingSocket = std::move(innerSocket);
     return STATUS_SUCCESS;
 }
 
@@ -345,19 +337,11 @@ void KSslSocketReadOp::DecryptMessage()
     bufferDesc.cBuffers = 4;
     bufferDesc.pBuffers = buffers;
 
-#if KTL_USER_MODE
     NTSTATUS status = ::DecryptMessage(
         _sspiSocket->SspiContext().Handle(),
         &bufferDesc,
         0,
         nullptr);
-#else
-    NTSTATUS status = ::UnsealMessage(
-        _sspiSocket->SspiContext().Handle(),
-        &bufferDesc,
-        0,
-        nullptr);
-#endif
 
     if (status == SEC_E_INCOMPLETE_MESSAGE)
     {
@@ -470,11 +454,7 @@ NTSTATUS KSslSocketWriteOp::EncryptMessage()
     bufferDesc.cBuffers = 3;
     bufferDesc.pBuffers = buffers;
 
-#if KTL_USER_MODE
     NTSTATUS status = ::EncryptMessage(_sspiSocket->SspiContext().Handle(), 0, &bufferDesc, 0);
-#else
-    NTSTATUS status = ::SealMessage(_sspiSocket->SspiContext().Handle(), 0, &bufferDesc, 0);
-#endif
 
     if (status == SEC_E_OK)
     {

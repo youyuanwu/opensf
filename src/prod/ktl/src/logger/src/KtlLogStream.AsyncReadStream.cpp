@@ -534,10 +534,8 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     _HeaderBuffer = _WorkingIoBuffer0->First();
     _UserRecordHeader = (RvdLogUserRecordHeader*)_HeaderBuffer->GetBuffer();
 
-    if ((RtlCompareMemory(
-            &_UserRecordHeader->LogSignature[0], 
-            &_Log->_LogSignature[0], 
-            RvdLogUserRecordHeader::LogSignatureSize) != RvdLogUserRecordHeader::LogSignatureSize)  ||
+    if ((std::memcmp(_UserRecordHeader->LogSignature, _Log->_LogSignature,
+            RvdLogUserRecordHeader::LogSignatureSize) != 0)                                        ||
         (_UserRecordHeader->Reserved1 != 0)                                                         ||
         (_UserRecordHeader->Lsn != _RecordLsn)                                                      ||
         (_UserRecordHeader->LogId != _Log->_LogId)                                                  ||

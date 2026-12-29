@@ -131,7 +131,6 @@ public:
     CallbackAsyncContext(__in ULONG AllocationTag, __in CompletionCallback Completion);
 
 
-    #if KTL_USER_MODE
     //* Advanced threading behavior control API
 
     // Control which Thread Pool the current async uses to schedule worker threads for itself.
@@ -172,39 +171,6 @@ public:
 
     BOOLEAN
     GetDetachThreadOnCompletion();
-    #else
-    //
-    // Controls how the async is dispatched. Although DPC dispatch flag may change dynamically, the value for it
-    // is snapped when the async starts and is sticky until the async
-    // completes.  Note there are additional restrictions on asyncs that are set to dispatch on a DPC thread.
-    // These are the same restrictions that apply to any code running
-    // at DPC. Some are described below:
-    //
-    // Asyncs that run on a DPC thread run at IRQL = DISPATCH and this need to follow the following guidelines:
-    //     * All code and data must be non-paged
-    //     * All apis called must be safe for running at DISPATCH
-    //     * Other restrictions as described in the DDK
-    //
-    // Asyncs that are DPCDispatch may have children that are DPCDispatch but not children that are not DPCDispatch.
-    // Asyncs that are not DPCDispatch may not have parents that are DPCDispatch.
-    //
-    // Even for DPCDispatch asyncs, not all async operations are dispatched on a DPC thread:
-    //
-    //     OnReuse() - always invoked at Reuse() callers IRQL.  This is
-    //                 ok as the contract is for the async to be ready to go once Reuse() returns.
-    //     OnStart() - always invoked at DPC
-    //     OnComplete() - always invoked at DPC
-    //     OnCancel() - always invoked at DPC
-    //     Completion callback - always invoked at DPC. Note implications for code that starts a DPCDispatch async
-    //
-    // Parameters
-    //    SetDPCDispatch  - TRUE if the async should be marked as DPCDispatch when next started
-    //
-    NTSTATUS
-    SetDispatchOnDPCThread(
-        __in BOOLEAN SetDPCDispatch
-        );
-    #endif
 
 
 protected:
@@ -361,7 +327,6 @@ protected:
     ULONG
     QueryActivityCount();
 
-    #if KTL_USER_MODE
     // Release the current KAsync's apartment.
     //
     //      After this call returns, the calling thread is no longer executing within the async's
@@ -379,7 +344,6 @@ protected:
     //
     VOID
     ReleaseApartment();
-    #endif
 
 protected:
     // Derivation extension API: These methods and any callbacks provided to sub-operations and AcquireLock() are dispatched
@@ -509,14 +473,9 @@ private:
 
         DispatcherState _DispatcherState : 8;
         BOOLEAN         _AcquireLockRequested : 1;
-        #if KTL_USER_MODE
-            BOOLEAN         _DetachThreadOnCompletion : 1;              // Thread will be detached before completion callback
-            BOOLEAN         _UsingSystemThreadPool : 1;                 // Captures the default thread pool for this instance
-            BOOLEAN         _KtlUsingSystemThreadPool : 1;              // Captures the default thread pool for ThisKtlSystem
-        #else
-            BOOLEAN         _IsDPCDispatch : 1;                         // When async is started dispatch async on a DPC thread
-            BOOLEAN         _IsCurrentlyDPCDispatch : 1;                // If async currently running then dispatch async on a DPC thread
-        #endif
+        BOOLEAN         _DetachThreadOnCompletion : 1;              // Thread will be detached before completion callback
+        BOOLEAN         _UsingSystemThreadPool : 1;                 // Captures the default thread pool for this instance
+        BOOLEAN         _KtlUsingSystemThreadPool : 1;              // Captures the default thread pool for ThisKtlSystem
     };
 
     // Data structure types for the overloaded _WaitListEntrySpace storage space
@@ -679,16 +638,6 @@ private:
     inline VOID
     FreeWorkItemEntry();
 
-    #if ! KTL_USER_MODE
-    static VOID
-    DPCHandler(
-        __in PKDPC DPC,
-        __in_opt PVOID Context,
-        __in_opt PVOID SystemArgument1,
-        __in_opt PVOID SystemArgument2
-        );
-
-    #endif
 private:
     KSpinLock                   _ThisLock;
     ExecutionState              _ExecutionState;
@@ -696,19 +645,13 @@ private:
     ULONG                       _PendingWorkCount;  // Includes all sub-ops that are not complete;
                                                     // a pending lock acquire (if outstanding); and additionally
                                                     // includes count events via AcquireActivity()/ReleaseActivities()
-    LONG volatile               _LocksHeld;         // Count of KAsyncLocks owned by this instance
-    KThread::Id volatile        _CurrentDispatchThreadId;
+    std::atomic<LONG>           _LocksHeld;
+    std::atomic<KThread::Id>    _CurrentDispatchThreadId;
 
-    #if KTL_USER_MODE
-        // State to support ReleaseApartment() behavior
-        class ApartmentState;
-        friend class ApartmentState;
-        ApartmentState* volatile    _ApartmentState;
-    #endif
-
-    #if !KTL_USER_MODE
-        KUniquePtr<KDPC> _KDPC;
-    #endif
+    // State to support ReleaseApartment() behavior
+    class ApartmentState;
+    friend class ApartmentState;
+    ApartmentState* volatile    _ApartmentState;
 
     // Current State:
     StateSpecificDispatcher     _CurrentStateDispatcher;
@@ -975,35 +918,19 @@ protected:
     virtual void OnCompletedIntercepted() {}
     virtual void OnReuseIntercepted() {}
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnStartVtableOffset = 2;
-#else
     static const ULONG OnStartVtableOffset = 3;
-#endif
     typedef void(*OnStartCallback)(PVOID);
     OnStartCallback _OnStartCallback;
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnCancelVtableOffset = 3;
-#else
     static const ULONG OnCancelVtableOffset = 4;
-#endif
     typedef void(*OnCancelCallback)(PVOID);
     OnCancelCallback _OnCancelCallback;
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnReuseVtableOffset = 4;
-#else
     static const ULONG OnReuseVtableOffset = 5;
-#endif
     typedef void(*OnReuseCallback)(PVOID);
     OnReuseCallback _OnReuseCallback;
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnCompletedVtableOffset = 5;
-#else
     static const ULONG OnCompletedVtableOffset = 6;
-#endif
     typedef void(*OnCompletedCallback)(PVOID);
     OnCompletedCallback _OnCompletedCallback;
 
@@ -1103,27 +1030,12 @@ private:
 //
 //
 
-#if KTL_USER_MODE
-#if !defined(PLATFORM_UNIX) && defined (_M_X64) && (_MSC_FULL_VER) && (_MSC_FULL_VER >= 190024215)
-    // co_routines only valid on 64-bit ms compiler version 19 update 3 or above
-    #if !defined(K_UseResumable)
-        #define K_UseResumable
-    #endif
-#elif defined(PLATFORM_UNIX) && (__clang__) && (__clang_major__ >= 4)
-    // For Linux, co_routines only valid on clang compiler version 4.* and above
-    #if !defined(K_UseResumable)
-        #define K_UseResumable
-    #endif
-#endif
+#ifndef K_UseResumable
+#define K_UseResumable
 #endif
 
 #if defined(K_UseResumable)
 
-#if !defined(PLATFORM_UNIX)
-#if DBG
-    // #define K_UseResumableDbgExt
-#endif
-#endif
 
 #include <KResumable.h>
 #include <kevent.h>
@@ -1169,12 +1081,7 @@ namespace ktl
     {
         struct promise_type
         {
-            #if defined(PLATFORM_UNIX)
             void *operator new(__in size_t sz) noexcept
-            #else
-            template <typename... Args>
-            void *operator new(__in size_t sz, std::nothrow_t, Args const&...) noexcept
-            #endif
             {
 #if defined(KCo$ForceTaskFrameAllocationFailure)
                 {
@@ -1186,7 +1093,7 @@ namespace ktl
 #endif
                 auto frame = ::operator new(sz, std::nothrow);
 #if defined(KCo$IncludeAllocationCounting)
-                if (frame) InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
+                if (frame) ++std::atomic_ref(_g_KCo$TotalObjects);
 #endif
                 return frame;
             }
@@ -1194,7 +1101,7 @@ namespace ktl
             void operator delete(__in void* p) noexcept
             {
 #if defined(KCo$IncludeAllocationCounting)
-                KInvariant(InterlockedDecrement((volatile LONG*) &_g_KCo$TotalObjects) < MAXULONGLONG);
+                KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
 #endif
                 ::operator delete(p);
             }
@@ -1262,204 +1169,126 @@ namespace ktl
     typedef std::exception_ptr ExceptionHandle;
 
     // Common state-machine state helper for Awaitable<> implementations
-    #pragma warning(disable:4201)
-    union AwaitableState
+    class AwaitableState
     {
-    private:
-        volatile unsigned __int32 _StateValue;
-        struct
-        {
-            bool    _ResultReady : 1;   // Set if return_value() OR return_void OR set_exception() called
-            bool    _Suspended : 1;     // Set iff _FinalAwaiter not set - await_suspend() suspended
-            bool    _FinalHeld : 1;     // Set iif _Suspended not set - FinalAwaiter::await_suspend() will not resume, 
-                                        //                              await_suspend() must
-            bool    _CalloutOnFinalHeld : 1;    // Set if TryToScheduleCalloutOnFinalHeld() has been called and returned true
-            bool    _AwaitSuspendActive : 1;    // Set iif await_suspend() has been called and is active. Once set first co_await
-                                                // must complete before another can be invoked - racing co_await are illegal
-            bool    _Resumed : 1;               // Set iif continuation calls to await_resume() after compiler statemachine is "done"
-        } _StateBits;
+        static constexpr uint32_t ReadyBit = 1u << 0;
+        static constexpr uint32_t SuspendedBit = 1u << 1;
+        static constexpr uint32_t FinalHeldBit = 1u << 2;
+        static constexpr uint32_t CalloutBit = 1u << 3;
+        static constexpr uint32_t AwaitSuspendBit = 1u << 4;
+        static constexpr uint32_t ResumedBit = 1u << 5;
+        static constexpr uint32_t UnusedBits = ~(ReadyBit | SuspendedBit | FinalHeldBit |
+            CalloutBit | AwaitSuspendBit | ResumedBit);
+        std::atomic<uint32_t> _StateValue{0};
 
-    private:
-        __forceinline bool TrySetBitsWhileNot(
-            AwaitableState BitsToSet, 
-            AwaitableState WhileNotSet, 
-            AwaitableState* ResultOnTrue = nullptr)
-        {
-            AwaitableState          oldValue;
-            AwaitableState          newValue;
-            unsigned __int32        icxResult;
-            static AwaitableState   invalidBits = AwaitableState::Make_None();
+        explicit AwaitableState(uint32_t bits) : _StateValue(bits) {}
 
+        bool TrySetBitsWhileNot(uint32_t bits, uint32_t excluded, AwaitableState* ResultOnTrue = nullptr)
+        {
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-            // Unit Test support
-            bool                didSpin = false;
+            bool didSpin = false;
 #endif
-
-            // Safely set and test state bits
-            do
+            auto current = _StateValue.load();
+            for (;;)
             {
-                oldValue._StateValue = _StateValue;
-
-                KInvariant((oldValue._StateValue & invalidBits._StateValue) == 0);      // Memory corruption!
-
-                if ((oldValue._StateValue & BitsToSet._StateValue) != 0)    // All set bits are one-shots
-                {
-                    // !Failfast!
-                    AwaitableState      faultingBits;
-                    faultingBits._StateValue = (oldValue._StateValue & BitsToSet._StateValue);
-
-                    KInvariant(!faultingBits._StateBits._AwaitSuspendActive);   // Application fault: Awaitable<>: secondary co_awaits can't occur until a first one has
-                                                                                // returned
-                    KInvariant(!faultingBits._StateBits._Suspended);            // Application fault: Awaitable<>: secondary co_awaits can't occur until a first one has
-                                                                                // returned
-
-                    KInvariant(!faultingBits._StateBits._FinalHeld);            // System fault: Multiple completions detected from underpinnings
-                    KInvariant(!faultingBits._StateBits._ResultReady);          // System fault: Multiple attempts to set completion state from underpinnings
-                    KInvariant(!faultingBits._StateBits._CalloutOnFinalHeld);   // System fault: Multiple calls to TryToScheduleCalloutOnFinalHeld()
-                    KInvariant(!faultingBits._StateBits._Resumed);              // System fault: Multiple calls to SetResumed()
-
-                    KInvariant(FALSE);                                          // System Fault: Unknown bits - should never occur
-                }
-
-                if ((oldValue._StateValue & WhileNotSet._StateValue) != 0)
-                {
-                    // at least one of the "WhileNotSet" bits is set, abort set attempt
-                    return false;
-                }
-
-                newValue._StateValue = oldValue._StateValue | BitsToSet._StateValue;
-                icxResult = InterlockedCompareExchange((volatile LONG*) &_StateValue, newValue._StateValue, oldValue._StateValue);
-
+                KInvariant((current & UnusedBits) == 0);
+                KInvariant((current & bits) == 0); // Each transition is a one-shot.
+                if (current & excluded) { return false; }
+                if (_StateValue.compare_exchange_strong(current, current | bits)) { break; }
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-                // Unit Test support
-                if (icxResult != oldValue._StateValue)
-                {
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestCount);
-                    didSpin = true;
-                }
+                ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestCount);
+                didSpin = true;
 #endif
-
-            } while (icxResult != oldValue._StateValue);
+            }
 
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-            // Unit Test support to prove race occured, were detected, and resolved correctly
             if (didSpin)
             {
-                if (BitsToSet.IsReady())
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount);
-                else if (BitsToSet.IsSuspended())
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount);
-                else if (BitsToSet.IsFinalHeld())
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount);
-                else if (BitsToSet.IsCalloutOnFinalHeld()) {}
-                else if (BitsToSet.IsAwaitSuspendActive()) {}
-                else if (BitsToSet.IsResumed()) {}
-                else
-                    KInvariant(false);
+                if (bits == ReadyBit)
+                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount);
+                else if (bits == SuspendedBit)
+                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount);
+                else if (bits == FinalHeldBit)
+                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount);
             }
 #endif
 
             if (ResultOnTrue != nullptr)
             {
-                (*ResultOnTrue)._StateValue = newValue._StateValue;
+                ResultOnTrue->_StateValue = current | bits;
             }
             return true;
         }
 
     public:
-        __forceinline AwaitableState() : _StateValue(0) {};
-        __forceinline AwaitableState(const AwaitableState& Other) : _StateValue(Other._StateValue) {};
+        AwaitableState() = default;
+        AwaitableState(const AwaitableState& other) : _StateValue(other._StateValue.load()) {}
+        AwaitableState& operator=(const AwaitableState& other)
+        {
+            _StateValue = other._StateValue.load();
+            return *this;
+        }
 
         __forceinline void Reuse() { _StateValue = 0; }
 
         __forceinline void ResultReady()
         {
             // Indicate Ready: Result (void, value, or exception yielded)
-            TrySetBitsWhileNot(Make_ResultReady(), Make_ResultReady());
+            TrySetBitsWhileNot(ReadyBit, 0);
         }
 
         __forceinline bool TryToSuspend()
         {
             // Set Suspended iif TryToFinalize() has not raced ahead
-            return TrySetBitsWhileNot(Make_Suspended(), Make_FinalHeld());
+            return TrySetBitsWhileNot(SuspendedBit, FinalHeldBit);
         }
 
         __forceinline bool TryToFinalize(AwaitableState* ResultOnTrue = nullptr)
         {
             // Set _FinalHeld iif TryToSuspend() has not raced ahead
-            return TrySetBitsWhileNot(Make_FinalHeld(), Make_Suspended(), ResultOnTrue);
+            return TrySetBitsWhileNot(FinalHeldBit, SuspendedBit, ResultOnTrue);
         }
 
         __forceinline bool TryToScheduleCalloutOnFinalHeld()
         {
             // Set _CalloutOnFinalHeld iif TryToFinalize() has not raced ahead
-            return TrySetBitsWhileNot(Make_CalloutOnFinalHeld(), Make_FinalHeld());
+            return TrySetBitsWhileNot(CalloutBit, FinalHeldBit);
         }
 
         __forceinline void SetAwaitSuspendActive()
         {
             // Indicate suspend_await (co_await) is active and must be completed before another call to is is valid
-            TrySetBitsWhileNot(Make_AwaitSuspendActive(), Make_AwaitSuspendActive());
+            TrySetBitsWhileNot(AwaitSuspendBit, 0);
         }
 
         __forceinline void SetResumed()
         {
             // Indicate that continuation occured async via resume()
-            TrySetBitsWhileNot(Make_Resumed(), Make_None());
+            TrySetBitsWhileNot(ResumedBit, 0);
         }
 
-        __forceinline bool IsUnusedBitsValid()
-        { 
-            static AwaitableState   invalidBits = AwaitableState::Make_None();
-            return ((_StateValue & invalidBits._StateValue) == 0); 
-        }
+        bool IsUnusedBitsValid() const { return !(GetValue() & UnusedBits); }
+        bool IsReady() const { return GetValue() & ReadyBit; }
+        bool IsSuspended() const { return GetValue() & SuspendedBit; }
+        bool IsFinalHeld() const { return GetValue() & FinalHeldBit; }
+        bool IsCalloutOnFinalHeld() const { return GetValue() & CalloutBit; }
+        bool IsAwaitSuspendActive() const { return GetValue() & AwaitSuspendBit; }
+        bool IsResumed() const { return GetValue() & ResumedBit; }
+        ULONGLONG GetValue() const { return _StateValue.load(); }
 
-        __forceinline bool IsReady() { return _StateBits._ResultReady; }
-        __forceinline bool IsSuspended() { return _StateBits._Suspended; }
-        __forceinline bool IsFinalHeld() { return _StateBits._FinalHeld; }
-        __forceinline bool IsCalloutOnFinalHeld() { return _StateBits._CalloutOnFinalHeld; }
-        __forceinline bool IsAwaitSuspendActive() { return _StateBits._AwaitSuspendActive; }
-        __forceinline bool IsResumed() { return _StateBits._Resumed; }
-        __forceinline ULONGLONG GetValue() { return _StateValue; }
+        static AwaitableState Make_ResultReady() { return AwaitableState(ReadyBit); }
+        static AwaitableState Make_Suspended() { return AwaitableState(SuspendedBit); }
+        static AwaitableState Make_FinalHeld() { return AwaitableState(FinalHeldBit); }
+        static AwaitableState Make_CalloutOnFinalHeld() { return AwaitableState(CalloutBit); }
+        static AwaitableState Make_AwaitSuspendActive() { return AwaitableState(AwaitSuspendBit); }
+        static AwaitableState Make_Resumed() { return AwaitableState(ResumedBit); }
+        static AwaitableState Make_None() { return AwaitableState(UnusedBits); }
 
-        __forceinline static AwaitableState Make_ResultReady() { AwaitableState x; x._StateBits._ResultReady = true; return x; }
-        __forceinline static AwaitableState Make_Suspended() { AwaitableState x; x._StateBits._Suspended = true; return x; }
-        __forceinline static AwaitableState Make_FinalHeld() { AwaitableState x; x._StateBits._FinalHeld = true; return x; }
-        __forceinline static AwaitableState Make_CalloutOnFinalHeld() { AwaitableState x; x._StateBits._CalloutOnFinalHeld = true; return x; }
-        __forceinline static AwaitableState Make_AwaitSuspendActive() { AwaitableState x; x._StateBits._AwaitSuspendActive = true; return x; }
-        __forceinline static AwaitableState Make_Resumed() { AwaitableState x; x._StateBits._Resumed = true; return x; }
-
-        __forceinline static AwaitableState Make_None()
-        { 
-            AwaitableState x;
-            x._StateValue = (unsigned __int32)-1;
-            x._StateBits._FinalHeld = false; 
-            x._StateBits._Suspended = false;
-            x._StateBits._ResultReady = false;
-            x._StateBits._CalloutOnFinalHeld = false;
-            x._StateBits._AwaitSuspendActive = false;
-            x._StateBits._Resumed = false;
-            return x;
-        }
-
-        __forceinline bool ResetCalloutOnFinalHeld()
+        bool ResetCalloutOnFinalHeld()
         {
-            AwaitableState          oldValue;
-            AwaitableState          newValue;
-            unsigned __int32        icxResult;
-            const unsigned __int32  notCalloutOnFinalHeld = ~Make_CalloutOnFinalHeld()._StateValue;
-
-            do
-            {
-                oldValue._StateValue = _StateValue;
-                newValue._StateValue = oldValue._StateValue & notCalloutOnFinalHeld;
-                icxResult = InterlockedCompareExchange((volatile LONG*) &_StateValue, newValue._StateValue, oldValue._StateValue);
-            } while (icxResult != oldValue._StateValue);
-
-            return oldValue.IsCalloutOnFinalHeld();
+            return _StateValue.fetch_and(~CalloutBit) & CalloutBit;
         }
     };
-    #pragma warning(default:4201)
 
     // Special exceptions from underlying co_routine allocation plumbing
     struct FrameNotBoundException {};
@@ -1485,12 +1314,7 @@ namespace ktl
         std::exception_ptr          _exception = nullptr;
         AwaitableState              _state;
 
-#if defined(PLATFORM_UNIX)
         void *operator new(__in size_t sz) noexcept
-#else
-        template <typename... Args>
-        void *operator new(__in size_t sz, std::nothrow_t, Args const&...) noexcept
-#endif
         {
 #if defined(KCo$ForceAwaitableTFrameAllocationFailure)
             if (::_g_ForceAwaitableTFrameAllocationFailure)
@@ -1500,7 +1324,7 @@ namespace ktl
 #endif
             auto frame = ::operator new(sz, std::nothrow);
 #if defined(KCo$IncludeAllocationCounting)
-            if (frame) InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
+            if (frame) ++std::atomic_ref(_g_KCo$TotalObjects);
 #endif
             return frame;
         }
@@ -1508,7 +1332,7 @@ namespace ktl
         void operator delete(__in void* p) noexcept
         {
 #if defined(KCo$IncludeAllocationCounting)
-            KInvariant(InterlockedDecrement((volatile LONG*) &_g_KCo$TotalObjects) < MAXULONGLONG);
+            KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
 #endif
             ::operator delete(p);
         }
@@ -1526,7 +1350,7 @@ namespace ktl
         {
             _exception = Exception;
 #endif
-            MemoryBarrier();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
 
             // Safely mark as return value ready
             _state.ResultReady();
@@ -1597,7 +1421,7 @@ namespace ktl
         void return_value(__in const _RetT& Value)
         {
             _returnValue = Value;
-            MemoryBarrier();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
 
             // Safely mark as return value ready
             _state.ResultReady();
@@ -1747,11 +1571,7 @@ namespace ktl
 
             if ((bool)(_myHandle.promise()._exception))
             {
-#if !defined(PLATFORM_UNIX)
-                _myHandle.promise()._exception._RethrowException();
-#else
                 rethrow_exception(_myHandle.promise()._exception);
-#endif
             }
 
             return _myHandle.promise().value();
@@ -1777,13 +1597,13 @@ namespace ktl
             _myHandle.promise()._awaiterHandle = Handle;    // to be undone if not suspended
 #if defined(K_UseResumableDbgExt)
                                                             // Record our suspension address and track this awaiting promise - to be undone if not suspended
-            _myHandle.promise()._ReturnAddress = ::_ReturnAddress();
+            _myHandle.promise()._ReturnAddress = __builtin_return_address(0);
             K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock.Lock())
             {
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);
             }
 #endif
-            MemoryBarrier();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
 
             KAssert(!_myHandle.promise()._state.IsCalloutOnFinalHeld());     // Application fault: Callout can't be scheduled and co_await issued
             if (_myHandle.promise()._state.TryToSuspend())
@@ -1948,7 +1768,6 @@ namespace ktl
         {
             LinkListEntry*      nextOwner = nullptr;
             bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
-            PTP_WORK            work = nullptr;
 
             K_LOCK_BLOCK(_myLock)
             {
@@ -1964,16 +1783,6 @@ namespace ktl
                 nextOwner = &_awaiters.GetTop().Remove();
                 _isOwned = true;
 
-                if (doScheduleOnSysTP)
-                {
-                    // Must be done under lock in case we need to backout and we only now know the nextOwner
-                    work = CreateThreadpoolWork(Callback, Continuation::FromLinkAddress(*nextOwner), nullptr);
-                    if (work == nullptr)
-                    {
-                        // #1 must backout scheduling next awaiter
-                        &_awaiters.InsertTop(*nextOwner);
-                    }
-                }
             }
 
             if (AllowRecursion)
@@ -1988,16 +1797,14 @@ namespace ktl
                 // Defer to top of this ktl thread stack
                 _system.DefaultSystemThreadPool().QueueWorkItem(*Continuation::FromLinkAddress(*nextOwner), TRUE);
             }
-            else
+            else if (!KThreadPool::TrySubmit(Callback, Continuation::FromLinkAddress(*nextOwner)))
             {
-                // Continuance must done on sys TP worker thread - "work" was allocated under lock above
-                if (work == nullptr)
+                // Ownership was reserved, so new waiters can only have joined the tail.
+                K_LOCK_BLOCK(_myLock)
                 {
-                    // Was undone because of #1 above 
-                    return false;
+                    _awaiters.InsertTop(*nextOwner);
                 }
-
-                SubmitThreadpoolWork(work);
+                return false;
             }
 
             return true;
@@ -2024,9 +1831,8 @@ namespace ktl
         KCoLock() = delete;
 
         // continue from a sys TP worker thread
-        static void Callback(PTP_CALLBACK_INSTANCE, PVOID Param, PTP_WORK Work)
+        static void Callback(void* Param)
         {
-            CloseThreadpoolWork(Work);
             ((Continuation*)Param)->_crHandle.resume();
         }
 
@@ -2070,18 +1876,18 @@ namespace ktl
         };
 
         ktl::Awaitable<void>    staller = SuspendUntil();           // Start a suspended coroutine
-        CHAR                    firstAwaiter = false;               // set true by first completing awaitable
+        std::atomic<bool>       firstAwaiter{false};
 
                                                                     // Callback Binding w/callback handler
         struct CallbackBinding
         {
             coroutine_handle<>      _stallerCRHandle = nullptr;
             KCoLock                 _awaiterCallbackDone;
-            CHAR&                   _firstAwaiter;
+            std::atomic<bool>&      _firstAwaiter;
 
             CallbackBinding() = delete;
 
-            CallbackBinding(KtlSystem& Sys, coroutine_handle<> Stallerhandle, CHAR& FirstAwaiter)
+            CallbackBinding(KtlSystem& Sys, coroutine_handle<> Stallerhandle, std::atomic<bool>& FirstAwaiter)
                 : _stallerCRHandle(Stallerhandle),
                 _firstAwaiter(FirstAwaiter),
                 _awaiterCallbackDone(Sys)
@@ -2092,7 +1898,7 @@ namespace ktl
             {
                 CallbackBinding&       _this = *((CallbackBinding*)Ctx);
 
-                bool wasSet = (bool)InterlockedExchange8(&_this._firstAwaiter, CHAR(true));
+                bool wasSet = _this._firstAwaiter.exchange(true);
                 if (!wasSet)
                 {
                     // First thru - cause staller to unstall pending co_await
@@ -2192,7 +1998,7 @@ namespace ktl
     template <typename _AwrT>
     Task ToTask(_AwrT&& A)
     {
-        auto awaitable = Ktl::Move(A);      // Take the contents of A
+        auto awaitable = std::move(A);      // Take the contents of A
         if (awaitable)
         {
             try
@@ -2280,7 +2086,7 @@ namespace ktl
                 coroutine_handle<>  _coToContinue = nullptr;
                 bool                _WasScheduled = false;
                 KSpinLock           _callbackThreadHold;
-                PTP_WORK_CALLBACK   _startFunc;
+                void (*_startFunc)(void*);
 
                 // Guarenteeded to be called after the current ktl thread has returned from QueueUserWorkItem
                 // because of co_await suspension
@@ -2290,16 +2096,10 @@ namespace ktl
                     // before it is allowed to run
                     _callbackThreadHold.Acquire();
 
-                    PTP_WORK work = CreateThreadpoolWork(_startFunc, this, nullptr);
-                    _WasScheduled = (work != nullptr);
-
-                    if (_WasScheduled)
-                    {
-                        SubmitThreadpoolWork(work);
-                        work = nullptr;
-                    }
+                    bool scheduled = KThreadPool::TrySubmit(_startFunc, this);
+                    _WasScheduled = scheduled;
                     _callbackThreadHold.Release();      // let _startFunc() run
-                    if (!_WasScheduled)
+                    if (!scheduled)
                     {
                         // Could not schedule the sys TP work item - force resumption
                         _coToContinue.resume();
@@ -2308,7 +2108,7 @@ namespace ktl
 
             } deferedCallback;
 
-            static auto callback = [](_TP_CALLBACK_INSTANCE*, void* Param, _TP_WORK* Work) -> void
+            static auto callback = [](void* Param) -> void
             {
                 DeferredCallback&       callbackState = *((DeferredCallback*)Param);
 
@@ -2316,7 +2116,6 @@ namespace ktl
                 callbackState._callbackThreadHold.Acquire();
                 callbackState._callbackThreadHold.Release();
 
-                CloseThreadpoolWork(Work);
                 callbackState._coToContinue.resume();               // Continue at #1
             };
 
@@ -2375,7 +2174,7 @@ namespace ktl
             {
                 coroutine_handle<> handle = _myHandle;
                 _myHandle = nullptr;
-                MemoryBarrier();
+                std::atomic_thread_fence(std::memory_order_seq_cst);
 
                 handle.resume();
             }
@@ -2411,7 +2210,7 @@ namespace ktl
             __declspec(noinline) void await_suspend(coroutine_handle<> h)
             {
                 _myHandle = h;
-                MemoryBarrier();
+                std::atomic_thread_fence(std::memory_order_seq_cst);
 
                 _threadPoolToUse->QueueWorkItem(*this);
             }
@@ -2590,7 +2389,7 @@ namespace ktl
 
                 if (!NT_SUCCESS(Result->Status()))
                 {
-                    return (Ktl::Move(Result))->Status();
+                    return (std::move(Result))->Status();
                 }
 
                 return STATUS_SUCCESS;

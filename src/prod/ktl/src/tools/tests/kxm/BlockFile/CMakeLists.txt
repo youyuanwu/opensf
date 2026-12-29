@@ -20,8 +20,10 @@ include_directories(".")
 
 add_executable(${exe_KXMBlockFilePerfTest} ${SOURCES})
 add_executable(${exe_KXMBlockFileTest} ${SOURCES1})
+set_property(TARGET ${exe_KXMBlockFileTest} PROPERTY CXX_SCAN_FOR_MODULES ON)
 
 target_link_libraries(${exe_KXMBlockFileTest}
+  opensf::os_module
   ${lib_ktlfull}
   ${lib_KtlLttng}
   ${Cxx}

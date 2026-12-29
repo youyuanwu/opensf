@@ -30,7 +30,7 @@ NTSTATUS RedoOperationData::Create(
         // Note: Buffer count must be less then MAXLONG32, not include MAXLONG32 here because we will add 1 for the header.
         ULONG32 bufferCount = initializationParameters->get_BufferCount();
         ASSERT_IFNOT(
-            bufferCount < MAXLONG32,
+            bufferCount < INT32_MAX,
             "{0}: InitializationParameters buffer count should not be larger then MAXLONG32. BufferCount: {1}",
             traceId.TraceId,
             bufferCount);
@@ -52,7 +52,7 @@ NTSTATUS RedoOperationData::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (CSPtr(Ktl::Move(result)))->Status();
+        return (CSPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -105,7 +105,7 @@ NTSTATUS RedoOperationData::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (CSPtr(Ktl::Move(result)))->Status();
+        return (CSPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;

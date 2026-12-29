@@ -77,7 +77,7 @@ namespace Data
 
             void SetReplicationTask(TxnReplicator::CompletionTask::SPtr && replicationTask)
             {
-                replicationTask_ = Ktl::Move(replicationTask);
+                replicationTask_ = std::move(replicationTask);
             }
 
             ktl::Awaitable<NTSTATUS> AwaitReplication();

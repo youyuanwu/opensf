@@ -31,7 +31,7 @@ NTSTATUS ComProxyDataLossHandler::Create(
         return tmpPtr->Status();
     }
 
-    result = Ktl::Move(tmpPtr);
+    result = std::move(tmpPtr);
     return STATUS_SUCCESS;
 }
 

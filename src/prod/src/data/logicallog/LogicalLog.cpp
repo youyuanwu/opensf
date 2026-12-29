@@ -61,7 +61,7 @@ LogicalLog::Create(
             prId.TraceId,
             status);
 
-        return Ktl::Move(logicalLog)->Status();
+        return std::move(logicalLog)->Status();
     }
 
     return STATUS_SUCCESS;
@@ -90,42 +90,11 @@ LogicalLog::LogicalLog(
     , writeBuffer_(nullptr)
     , blockMetadataSize_(underlyingStream.QueryReservedMetadataSize())
     , readContext_()
-    , readTasks_(GetThisAllocator())
-    , streams_(GetThisAllocator())
     , randomGenerator_()
-    , internalFlushInProgress_(0)
     , openReason_(OpenReason::Invalid)
     , logSize_(0)
     , logSpaceRemaining_(0)
 {
-    NTSTATUS status;
-    
-    status = readTasks_.Status();
-    if (!NT_SUCCESS(status))
-    {
-        WriteError(
-            TraceComponent,
-            "{0} - constructor - readTasks constructed with error status. Status: {1}",
-            prId.TraceId,
-            status);
-
-        SetConstructorStatus(status);
-        return;
-    }
-    
-    status = streams_.Status();
-    if (!NT_SUCCESS(status))
-    {
-        WriteError(
-            TraceComponent,
-            "{0} - constructor - streams constructed with error status. Status: {1}",
-            prId.TraceId,
-            status);
-
-        SetConstructorStatus(status);
-        return;
-    }
-
     recordOverhead_ = sizeof(KLogicalLogInformation::MetadataBlockHeader) 
         + sizeof(KLogicalLogInformation::StreamBlockHeader)
         + blockMetadataSize_;
@@ -613,7 +582,7 @@ LogicalLog::CreateAndAddLogicalLogStream(
 
     K_LOCK_BLOCK(streamsLock_)
     {
-        ULONG length = streams_.Count();
+        ULONG length = static_cast<ULONG>(streams_.size());
         for (ULONG i = 0; i < length; i++)
         {
             if (streams_[i] == nullptr)
@@ -688,9 +657,10 @@ LogicalLog::CreateAndAddLogicalLogStream(
             break; // break out of lock block
         }
 
-        status = streams_.Append(stream->GetWeakRef());
-        if (!NT_SUCCESS(status))
+        try { streams_.push_back(stream->GetWeakRef()); }
+        catch (std::bad_alloc const&)
         {
+            status = STATUS_INSUFFICIENT_RESOURCES;
             WriteError(
                 TraceComponent,
                 "{0} - CreateAndAddLogicalLogStream - Failed to append LogicalLogStream. Status: {1}",
@@ -729,21 +699,19 @@ LogicalLog::InvalidateAllReads()
 {
     K_LOCK_BLOCK(readTasksLock_)
     {
-        ULONG length = readTasks_.Count();
-        for (ULONG i = 0; i < length; i++)
+        for (auto const& task : readTasks_)
         {
-            readTasks_[i]->InvalidateRead();
+            task->InvalidateRead();
         }
     }
 
     K_LOCK_BLOCK(streamsLock_)
     {
-        ULONG length = streams_.Count();
-        for (ULONG i = 0; i < length; i++)
+        for (auto const& weak : streams_)
         {
-            if (streams_[i] != nullptr)
+            if (weak != nullptr)
             {
-                LogicalLogStream::SPtr stream = streams_[i]->TryGetTarget();
+                LogicalLogStream::SPtr stream = weak->TryGetTarget();
                 if (stream != nullptr)
                 {
                     stream->InvalidateReadAhead();
@@ -783,7 +751,8 @@ LogicalLog::StartBackgroundRead(
     
     K_LOCK_BLOCK(readTasksLock_)
     {
-        status = readTasks_.Append(task);
+        try { readTasks_.push_back(task); }
+        catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
     }
 
     if (!NT_SUCCESS(status))
@@ -798,9 +767,7 @@ LogicalLog::StartBackgroundRead(
         return status;
     }
 
-    task->AddRef(); // add a ref while the task is in the array
-
-    readTask = Ktl::Move(task);
+    readTask = std::move(task);
     return STATUS_SUCCESS;
 }
 
@@ -808,31 +775,15 @@ Awaitable<NTSTATUS> LogicalLog::GetReadResultsAsync(
     __in LogicalLogReadTask& readTask,
     __out PhysicalLogStreamReadResults& results)
 {
-    LogicalLogReadTask::SPtr readTaskSPtr = nullptr;
+    LogicalLogReadTask::SPtr readTaskSPtr = &readTask;
 
     K_LOCK_BLOCK(readTasksLock_)
     {
-        ULONG length = readTasks_.Count();
-        ULONG i = 0;
-
-        while (i < length && readTaskSPtr == nullptr)
-        {
-            if (readTasks_[i].RawPtr() == &readTask)
-            {
-                BOOLEAN res = readTasks_.Remove(i);
-                KInvariant(res);
-
-                readTaskSPtr = &readTask;
-
-                readTask.Release(); // release the ref added when put into the array
-            }
-
-            i++;
-        }
+        std::erase_if(readTasks_, [&](auto const& task) { return task.RawPtr() == &readTask; });
     }
     // todo: take an argument which says whether or not the task has already been removed (e.g. during close)
 
-    co_return co_await readTask.GetReadResults(results);
+    co_return co_await readTaskSPtr->GetReadResults(results);
 }
 
 Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
@@ -883,7 +834,7 @@ Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
             headTruncationPoint_,
             nextWritePosition_);
 
-        readAsyncResults = Ktl::Move(results);
+        readAsyncResults = std::move(results);
         co_return STATUS_SUCCESS;
     }
 
@@ -1250,7 +1201,7 @@ Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
         }
     }
 
-    readAsyncResults = Ktl::Move(results);
+    readAsyncResults = std::move(results);
     co_return STATUS_SUCCESS;
 }
 
@@ -1345,12 +1296,10 @@ Task LogicalLog::CloseTask()
 
         K_LOCK_BLOCK(readTasksLock_)
         {
-            ULONG count = readTasks_.Count();
-            if (count != 0)
+            if (!readTasks_.empty())
             {
-                readTask = readTasks_[count - 1];
-                readTasks_.Remove(count - 1);
-                readTask->Release(); // release the ref added when put into the array
+                readTask = std::move(readTasks_.back());
+                readTasks_.pop_back();
             }
         }
 
@@ -1633,9 +1582,8 @@ LogicalLog::InternalFlushAsync(
     __in BOOLEAN isBarrier,
     __in CancellationToken const & cancellationToken)
 {
-    LONG flushInProgress = InterlockedCompareExchange(&internalFlushInProgress_, 1, 0);
-
-    if (flushInProgress == 0)
+    bool expected = false;
+    if (internalFlushInProgress_.compare_exchange_strong(expected, true))
     {
         KInvariant(!writeBuffer_->IsSealed);
 
@@ -1758,7 +1706,7 @@ LogicalLog::InternalFlushAsync(
 
         KInvariant(!writeBuffer_->IsSealed);
 
-        internalFlushInProgress_ = 0;
+        internalFlushInProgress_.store(false);
     }
     else
     {

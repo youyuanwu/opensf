@@ -241,7 +241,7 @@ void ErrorCode::WriteToEtw(uint16 contextSequenceId) const
     CommonEventSource::Events->ErrorCode(contextSequenceId, temp);
 }
 
-HRESULT ErrorCode::ToHResult() const
+SfResult ErrorCode::ToHResult() const
 {
     ErrorCodeValue::Enum value = ReadValue();
 
@@ -261,7 +261,7 @@ HRESULT ErrorCode::ToHResult() const
             break;
     }
 
-    return static_cast<HRESULT>(value);
+    return static_cast<SfResult>(value);
 }
 
 Common::NtStatusInterop::Status Common::NtStatusInterop::FromErrorCode(ErrorCode const & error)
@@ -269,12 +269,12 @@ Common::NtStatusInterop::Status Common::NtStatusInterop::FromErrorCode(ErrorCode
     return error.ToHResult() & ~FACILITY_NT_BIT;
 }
 
-ErrorCode ErrorCode::FromHResult(HRESULT hr)
+ErrorCode ErrorCode::FromHResult(SfResult hr)
 {
     return FromHResult(hr, false);
 }
 
-ErrorCode ErrorCode::FromHResult(HRESULT hr, bool captureThreadErrorMessage)
+ErrorCode ErrorCode::FromHResult(SfResult hr, bool captureThreadErrorMessage)
 {
     if (SUCCEEDED(hr))
     {
@@ -291,7 +291,7 @@ ErrorCode ErrorCode::FromHResult(HRESULT hr, bool captureThreadErrorMessage)
     }
 }
 
-ErrorCode ErrorCode::FromHResult(HRESULT hr, std::wstring && message)
+ErrorCode ErrorCode::FromHResult(SfResult hr, std::wstring && message)
 {
     if (SUCCEEDED(hr))
     {

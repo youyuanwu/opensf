@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <map>
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -50,26 +52,20 @@ namespace Data
                 __in LONG32 registeredNotificationsCount);
 
         private: // Private methods.
-            bool CanVersionBeRemovedCallerHoldsLock(
-                __in LONG64 toBeRemovedLSN,
-                __in LONG64 newPreviousLastCommittedLSN,
-                __out LONG32 & indexOfEqualOrImmediatelyHigher);
-
-            Utilities::KHashSet<LONG64>::SPtr FindAllVisibilitySequenceNumbersKeepingVersionAliveCallerHoldsLock(
-                __in LONG32 startIndex,
-                __in LONG64 newPreviousLastCommittedLSN);
+            struct Readers
+            {
+                size_t count;
+                ktl::AwaitableCompletionSource<LONG64>::SPtr removed;
+            };
+            using Versions = std::map<LONG64, Readers>;
+            Versions::const_iterator FirstBlockingReader(LONG64 version, LONG64 nextVersion) const;
 
             ktl::Task ProcessNotificationTask(
                 __in ktl::AwaitableCompletionSource<LONG64> & acs,
                 __in NotificationKey & key);
 
         private: // Private variables
-            const ULONG DefaultHashSetSize = 997;
-            const ULONG ExpectedNumberOfInflightNotifications = 997;
-            const ULONG ExpectedNumberOfInflightVisibilitySequenceNumbers = 31;
-
-            KHashTable<LONG64, ktl::AwaitableCompletionSource<LONG64>::SPtr> readerRemovalNotifications_;
-            KArray<FABRIC_SEQUENCE_NUMBER> versionList_;
+            Versions versions_;
             KReaderWriterSpinLock versionListLock_;
             Utilities::ThreadSafeSPtrCache<TxnReplicator::CompletionTask> lastDispatchingBarrier_;
 

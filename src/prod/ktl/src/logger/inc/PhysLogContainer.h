@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 public:
-    virtual VOID
-    QueryLogType(__out KWString& LogType) = 0;
+    virtual NTSTATUS
+    QueryLogType(std::wstring& LogType) = 0;
 
     virtual VOID
     QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) = 0;

@@ -18,16 +18,16 @@ namespace Transport
 
         static bool Supports(SecurityProvider::Enum provider);
 
-        Common::Win32Long AuthorizeRemoteEnd() override;
+        SecurityStatus AuthorizeRemoteEnd() override;
 
-        Common::Win32Long EncodeMessage(MessageUPtr & message) override;
-        Common::Win32Long EncodeMessage(
+        SecurityStatus EncodeMessage(MessageUPtr & message) override;
+        SecurityStatus EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) override;
 
-        Common::Win32Long DecodeMessage(MessageUPtr & message) override;
-        Common::Win32Long DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
+        SecurityStatus DecodeMessage(MessageUPtr & message) override;
+        SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
 
         bool AuthenticateRemoteByClaims() const override;
         bool ShouldPerformClaimsRetrieval() const override;
@@ -41,7 +41,7 @@ namespace Transport
             PCCERT_CONTEXT certContext,
             Common::Thumbprint const & issuerCertThumbprint);
 
-        static Common::Win32Long VerifyCertificate(
+        static SecurityStatus VerifyCertificate(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
             Common::Win32ULong certChainFlags,
@@ -52,49 +52,49 @@ namespace Transport
             bool traceCert,
             std::wstring * commonNameMatched = nullptr);
 
-        static Common::Win32Long Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
+        static SecurityStatus Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
 #ifdef PLATFORM_UNIX
         Common::ErrorCode Encrypt(void const* buffer, size_t len);
         Common::ByteBuffer2 EncryptFinal();
 #endif
 
-        Common::Win32Long ProcessClaimsMessage(MessageUPtr & message) override;
+        SecurityStatus ProcessClaimsMessage(MessageUPtr & message) override;
 
     private:
         void OnInitialize() override;
 
-        Common::Win32Long OnNegotiateSecurityContext(
+        SecurityStatus OnNegotiateSecurityContext(
             MessageUPtr const & inputMessage,
             PSecBufferDesc pOutput,
             MessageUPtr & outputMessage) override;
 
-        Common::Win32Long OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
+        SecurityStatus OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
 
-        Common::Win32Long CheckClientAuthHeader(MessageUPtr const & inputMessage);
+        SecurityStatus CheckClientAuthHeader(MessageUPtr const & inputMessage);
 
 #ifndef PLATFORM_UNIX
-        SECURITY_STATUS SspiDecrypt(_Inout_ byte* input, ULONG inputLength, _Inout_ SecBuffer buffers[4]);
-        SECURITY_STATUS DecryptMessageHeaders(_Inout_ std::vector<byte> & input, _Out_ ByteBique & output);
-        SECURITY_STATUS DecryptMessageBody(_Inout_ MessageUPtr & message);
+        SecurityStatus SspiDecrypt(_Inout_ byte* input, ULONG inputLength, _Inout_ SecBuffer buffers[4]);
+        SecurityStatus DecryptMessageHeaders(_Inout_ std::vector<byte> & input, _Out_ ByteBique & output);
+        SecurityStatus DecryptMessageBody(_Inout_ MessageUPtr & message);
 
-        HRESULT GetSslOutputLimit(ULONG inputBytes, _Out_ ULONG & outputLimit);
+        Common::SfResult GetSslOutputLimit(ULONG inputBytes, _Out_ ULONG & outputLimit);
 
-        SECURITY_STATUS WriteSslRecord(
+        SecurityStatus WriteSslRecord(
             ULONG dataLength,
             _Inout_ byte * sslRecord,
             _Out_ ULONG & sslRecordSize);
 
-        static SECURITY_STATUS TryMatchCertThumbprint(
+        static SecurityStatus TryMatchCertThumbprint(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
             Common::Thumbprint const & incoming,
-            SECURITY_STATUS certChainErrorStatus,
+            SecurityStatus certChainErrorStatus,
             uint certChainFlags,
             bool onlyCrlOfflineEncountered,
             Common::ThumbprintSet const & thumbprintSet);
 
-        static SECURITY_STATUS GetCertChainContext(
+        static SecurityStatus GetCertChainContext(
             std::wstring const & traceId,
             _In_ PCCERT_CONTEXT certContext,
             _In_ LPSTR usage,
@@ -103,7 +103,7 @@ namespace Transport
             _Out_opt_ Common::X509Identity::SPtr* issuerPubKey,
             _Out_opt_ Common::X509Identity::SPtr* issuerCertThumbprint);
 
-        static SECURITY_STATUS VerifySslCertChain(
+        static SecurityStatus VerifySslCertChain(
             std::wstring const & traceId,
             PCCERT_CHAIN_CONTEXT certChainContext,
             DWORD authType,
@@ -118,7 +118,7 @@ namespace Transport
             _In_ PCCERT_CONTEXT certContext,
             LPCSTR usageIdentifier);
 
-        static SECURITY_STATUS VerifyAsServerAuthCert(
+        static SecurityStatus VerifyAsServerAuthCert(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
             PCCERT_CHAIN_CONTEXT certChainContext,
@@ -145,7 +145,7 @@ namespace Transport
         int CertVerifyCallback(int, X509_STORE_CTX*);
 
         void AddDataToDecrypt(void const* buffer, size_t len);
-        Common::Win32Long Decrypt(void* buffer, int64& len);
+        SecurityStatus Decrypt(void* buffer, int64& len);
         static constexpr size_t DecryptedPendingMax();
 
         Common::LinuxCryptUtil cryptUtil_;
@@ -159,8 +159,8 @@ namespace Transport
         ///
         static inline bool IsExpectedCertChainTrustError(
             PCCERT_CHAIN_CONTEXT certChainContext,
-            SECURITY_STATUS certChainValidationStatus,
-            HRESULT expectedChainValidationStatus,
+            SecurityStatus certChainValidationStatus,
+            Common::SfResult expectedChainValidationStatus,
             DWORD nonFatalCertChainErrorMask)
         {
             return (certChainValidationStatus == expectedChainValidationStatus)                                                 // act on specific validation errors

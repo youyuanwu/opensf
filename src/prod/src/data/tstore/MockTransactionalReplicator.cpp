@@ -71,7 +71,7 @@ NTSTATUS MockTransactionalReplicator::Create(
       return status;
    }
 
-   result = Ktl::Move(output);
+   result = std::move(output);
    return STATUS_SUCCESS;
 }
 
@@ -436,7 +436,7 @@ NTSTATUS MockTransactionalReplicator::BeginTransaction(
     __in LONG64 stateProviderId,
     __in_opt OperationContext const * const operationContext) noexcept
 {
-    LONG64 operationLSN = InterlockedIncrement64(&lastLSN_);
+    LONG64 operationLSN = ++lastLSN_;
     TestTransactionContext operation(operationLSN, metaData, undo, redo, operationContext, stateProviderId);
     AddTransaction(transaction, stateProviderId, operation);
     return STATUS_SUCCESS;
@@ -467,7 +467,7 @@ NTSTATUS MockTransactionalReplicator::AddOperation(
         return SF_STATUS_NO_WRITE_QUORUM;
     }
 
-    LONG64 operationLSN = InterlockedIncrement64(&lastLSN_);
+    LONG64 operationLSN = ++lastLSN_;
     TestTransactionContext operation(operationLSN, metaData, undo, redo, operationContext, stateProviderId);
     AddTransaction(transaction, stateProviderId, operation);
 
@@ -549,7 +549,7 @@ Awaitable<NTSTATUS> MockTransactionalReplicator::CommitTransactionAsync(
     __in Transaction & transaction,
     __out LONG64 & lsn) noexcept
 {
-    lsn = InterlockedIncrement64(&lastLSN_);
+    lsn = ++lastLSN_;
     transaction.CommitSequenceNumber = lsn;
     co_await CommitAsync(transaction);
     UpdateSecondaryLSN();
@@ -615,7 +615,7 @@ NTSTATUS MockTransactionalReplicator::GetCurrentEpoch(__out FABRIC_EPOCH & resul
 LONG64 MockTransactionalReplicator::IncrementAndGetCommitSequenceNumber()
 {
     KInvariant(role_ == FABRIC_REPLICA_ROLE_PRIMARY);
-    auto lsn = InterlockedIncrement64(&lastLSN_);
+    auto lsn = ++lastLSN_;
     UpdateSecondaryLSN();
     return lsn;
 }

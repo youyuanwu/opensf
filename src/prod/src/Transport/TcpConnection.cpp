@@ -39,21 +39,10 @@ atomic_uint64  TcpConnection::socketSendShutdownCount_(0);
 atomic_uint64  TcpConnection::socketReceiveDrainedCount_(0);
 #endif
 
-#pragma region ConnectionCleanupThreadpool
-
 namespace
 {
     StringLiteral const TraceType("Connection");
-
-    Threadpool & GetCleanupThreadpool()
-    {
-        static auto threadpoolForCleanup = Threadpool::CreateCustomPool(
-            0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
-        return *threadpoolForCleanup;
-    }
 }
-
-#pragma endregion ConnectionCleanupThreadpool
 
 ErrorCode TcpConnection::Create(
     TcpDatagramTransportSPtr const & transport,
@@ -572,7 +561,7 @@ bool TcpConnection::Open()
     MessageUPtr negoMessageToSend = nullptr;
     if (securityContext_ && !inbound_)
     {
-        Common::Win32Long status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
+        SecurityStatus status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
         if (securityContext_->NegotiationSucceeded())
         {
             OnSessionSecured(move(negoMessageToSend), false);
@@ -755,7 +744,7 @@ void TcpConnection::CreateCloseTimer()
         "ConnectionClose",
         [thisSPtr](TimerSPtr const&) { thisSPtr->OnCloseTimeout(); },
         true,
-        Throttle::GetThrottle()->MonitorCallbackEnv());
+        Throttle::MonitorDispatch);
 }
 
 void TcpConnection::StartCloseTimer_CallerHoldingLock()
@@ -1006,10 +995,14 @@ void TcpConnection::ScheduleCleanup_CallerHoldingLock()
 
 #ifndef PLATFORM_UNIX
     ::CancelIoEx((HANDLE)socket_.GetHandle(), nullptr);
+    static auto pool = Threadpool::CreateCustomPool(0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
+    auto & cleanup = *pool;
+#else
+    static Threadpool const cleanup;
 #endif
 
     auto tcpConnectionSPtr = this->shared_from_this();
-    GetCleanupThreadpool().Submit(
+    cleanup.Submit(
         [tcpConnectionSPtr]()
         {
             tcpConnectionSPtr->CancelOpenTimer();
@@ -1265,9 +1258,7 @@ void TcpConnection::StartOpenTimerIfNeeded(TimeSpan timeout)
         "ConnectionOpen",
         [connection](TimerSPtr const&) { connection->OnConnectionOpenTimeout(); });
 
-#ifdef PLATFORM_UNIX
     openTimer_->LimitToOneShot();
-#endif
 
     WriteInfo(TraceType, traceId_, "ConnectionOpenTimeout = {0}", timeout);
     openTimer_->Change(timeout);
@@ -1351,7 +1342,7 @@ void TcpConnection::ProcessReceivedBytes()
         // return value is true if there are enough bytes for an entire message and
         // succeeded is true if the tcp frames were correct
         MessageUPtr message;
-        Serialization::Status status = receiveBuffer_->GetNextMessage(message, lastReceiveCompleteTime_);
+        Common::SfStatus status = receiveBuffer_->GetNextMessage(message, lastReceiveCompleteTime_);
         if (status == opensf::abi::Pending)
         {
             break;
@@ -2066,7 +2057,7 @@ void TcpConnection::OnNegotiationMessageReceived(MessageUPtr && message)
     trace.SecurityNegotiationDispatch(traceId_, message->TraceId(), message->IsReply(), message->Actor);
 
     unique_ptr<Message> negoMessageToSend;
-    Common::Win32Long status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
+    SecurityStatus status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
     if (securityContext_->NegotiationSucceeded())
     {
         OnSessionSecured(move(negoMessageToSend), true);
@@ -2114,9 +2105,9 @@ void TcpConnection::OnSecuredMessageReceived(MessageUPtr && message)
 {
 //LINUXTODO remove this conditional compile and always call ProcessClaimsMessage here
 #ifdef PLATFORM_UNIX
-    Common::Win32Long status = securityContext_->ProcessClaimsMessage(message);
+    SecurityStatus status = securityContext_->ProcessClaimsMessage(message);
 #else
-    SECURITY_STATUS status =
+    SecurityStatus status =
         securityContext_->FramingProtectionEnabled() ?
         securityContext_->ProcessClaimsMessage(message) : securityContext_->DecodeMessage(message);
 #endif

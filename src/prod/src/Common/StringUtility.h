@@ -108,7 +108,7 @@ namespace Common
 //
 
 #define ON_PUBLIC_COM_PARSE_RESULT( InputPtr, OutputVar, HResult ) \
-    if (static_cast<Common::Win32Long>(HResult) < 0) \
+    if (static_cast<Common::SfResult>(HResult) < 0) \
     { \
         TRACE_PARSE_FAILURE( InputPtr, OutputVar, HResult ) \
         return Common::ComUtility::OnPublicApiReturn(HResult); \
@@ -528,11 +528,11 @@ namespace Common
             return FormatValue(item);
         }
 
-        static Win32Long LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output);
-        static Win32Long LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
+        static SfResult LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output);
+        static SfResult LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
         static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, std::wstring & output);
         static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
-        static Win32Long LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path);
+        static SfResult LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path);
         static ErrorCode LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
 
         static bool TruncateIfNeeded(std::wstring & s, size_t maxSize);
@@ -654,7 +654,7 @@ namespace Common
         // -----------------------------------------------------
         // Convert from NATIVE type
         // -----------------------------------------------------
-        static Win32Long FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output);
+        static SfResult FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output);
 
         static Win32ULong GetDataLength(wchar_t const * data)
         {

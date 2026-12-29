@@ -446,11 +446,7 @@ KNetwork::MakeAndRegisterLocalEndpoint(
     //
     if (RelativeOrFullUri.IsRelative())
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("MakeAndRegisterLocalEndpoint() URI is relative [%s]  Creating a new composed URI\n", Utf16To8(LPWSTR(RelativeOrFullUri.Get(KUri::eRaw))).c_str());
-#else
-        KDbgPrintf("MakeAndRegisterLocalEndpoint() URI is relative [%S]  Creating a new composed URI\n", LPWSTR(RelativeOrFullUri.Get(KUri::eRaw)));
-#endif
 
         Result = KUri::Create(*RootUri, RelativeOrFullUri, GetThisAllocator(), NewEpUri);
         if (!NT_SUCCESS(Result))
@@ -471,13 +467,8 @@ KNetwork::MakeAndRegisterLocalEndpoint(
             KDbgPrintf("MakeAndRegisterLocalEndpoint() failed to create new full URI\n");
             return Result;
         }
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("NewEpUri is %s\n", Utf16To8(LPWSTR(NewEpUri->Get(KUri::eRaw))).c_str());
         KDbgPrintf("RootUri is %s\n", Utf16To8(LPWSTR(RootUri->Get(KUri::eRaw))).c_str());
-#else
-        KDbgPrintf("NewEpUri is %S\n", LPWSTR(NewEpUri->Get(KUri::eRaw)));
-        KDbgPrintf("RootUri is %S\n", LPWSTR(RootUri->Get(KUri::eRaw)));
-#endif
 
         if (!RootUri->IsPrefixFor(*NewEpUri))
         {
@@ -507,11 +498,7 @@ KNetwork::MakeAndRegisterLocalEndpoint(
         return StrFormOfUri.Status();
     }
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintf("MakeAndRegisterLocalEp is registering %s\n", Utf16To8(LPCWSTR(StrFormOfUri)).c_str());
-#else
-    KDbgPrintf("MakeAndRegisterLocalEp is registering %S\n", LPCWSTR(StrFormOfUri));
-#endif
 
     // See if it is there.
     //
@@ -1679,7 +1666,6 @@ LONG      VNetwork::_g_VNetPtrUseCount = 0;
 //
 VNetwork::VNetwork(
     ) :
-    _Queue(GetThisAllocator()),
     _Networks(GetThisAllocator())
 {
     _ThreadHandle = 0;
@@ -1892,12 +1878,7 @@ void VNetwork::ShutdownSequence()
 
     while (~VNET_SHUTDOWN_FLAG & _g_VNetPtrUseCount)
     {
-#if KTL_USER_MODE
         SleepEx(50, TRUE);
-#else
-        ULONGLONG WaitIn100nsUnit = 10000 * 50;
-        KeDelayExecutionThread(KernelMode, FALSE, PLARGE_INTEGER(&WaitIn100nsUnit));
-#endif
     }
 
     _ShutdownEvent.SetEvent();
@@ -1934,27 +1915,12 @@ NTSTATUS
 VNetwork::StartThreads()
 {
     // Create the servicing thread
-#if KTL_USER_MODE
     DWORD dwId;
     _ThreadHandle = CreateThread(0, 0, &VNetwork::_UmThreadEntry, this, 0, &dwId);
     if (_ThreadHandle == NULL)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
-#else
-
-    NTSTATUS Status;
-    OBJECT_ATTRIBUTES oa;
-
-    InitializeObjectAttributes(&oa, NULL, OBJ_KERNEL_HANDLE, NULL, NULL);
-
-    Status = PsCreateSystemThread(&_ThreadHandle, 0, &oa, 0, NULL, &VNetwork::_KmThreadEntry, this);
-
-    if (!NT_SUCCESS(Status)) {
-        _ThreadHandle = NULL;
-        return Status;
-    }
-#endif
 
     return STATUS_SUCCESS;
 }
@@ -2655,22 +2621,6 @@ KDatagramReadOp::~KDatagramReadOp()
 
 
 //
-// KNetHostFile::IsHexDigit
-//
-BOOLEAN
-KNetHostFile::IsHexDigit(WCHAR c)
-{
-    if ( (c >= L'a' && c <= L'f') ||
-         (c >= L'A' && c <= L'F') ||
-         (c >= L'0' && c <= L'9'))
-    {
-        return TRUE;
-    }
-    return FALSE;
-}
-
-
-//
 //  KNetHostFile::IsDigit
 //
 BOOLEAN
@@ -2754,76 +2704,14 @@ KNetHostFile::TryGuid(
     __out   KGuid& Guid
     )
 {
-    KWString GuidStr(*_Allocator);
-    NTSTATUS Res;
-    Res = GuidStr.Reserve(0x2000);
-    if (!NT_SUCCESS(Res))
-    {
-        return Res;
-    }
-
-    if (!Count || *Current != L'{')
+    constexpr ULONG length = KStringView::GuidLengthInChars;
+    if (Count < length || !KStringView(Current, length, length).ToGUID(Guid))
     {
         return STATUS_OBJECT_PATH_SYNTAX_BAD;
     }
-    GuidStr += *Current++;
-    Count--;
-
-    for (ULONG Prefix = 0; Prefix < 8; Prefix++)
-    {
-        if (!Count || !IsHexDigit(*Current))
-        {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-        }
-        GuidStr += *Current++;
-        Count--;
-    }
-
-    if (!Count || *Current != L'-')
-    {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
-    }
-    GuidStr += *Current++;
-    Count--;
-
-    for (ULONG Inner = 0; Inner < 3; Inner++)
-    {
-        for (ULONG InnerSequence = 0; InnerSequence < 4; InnerSequence++)
-        {
-            if (!Count || !IsHexDigit(*Current))
-            {
-                return STATUS_OBJECT_PATH_SYNTAX_BAD;
-            }
-            GuidStr += *Current++;
-            Count--;
-        }
-
-        if (!Count || *Current != L'-')
-        {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-        }
-        GuidStr += *Current++;
-        Count--;
-    }
-
-    for (ULONG Suffix = 0; Suffix < 12; Suffix++)
-    {
-        if (!Count || !IsHexDigit(*Current))
-        {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-        }
-        GuidStr += *Current++;
-        Count--;
-    }
-
-    if (!Count || *Current != L'}')
-    {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
-    }
-    GuidStr += *Current++;
-    Count--;
-
-    return RtlGUIDFromString(PUNICODE_STRING(GuidStr), &Guid);
+    Current += length;
+    Count -= length;
+    return STATUS_SUCCESS;
 }
 
 
@@ -3106,7 +2994,7 @@ KNetHostFile::TryUri(
 //
 NTSTATUS
 KNetHostFile::ParseLine(
-    __in  KWString& Line,
+    __in  std::wstring& Line,
     __out KGuid&    Guid,
     __out USHORT&   Port,
     __out KWString& FullUri,
@@ -3115,8 +3003,8 @@ KNetHostFile::ParseLine(
     __out ULONG&    Flags
     )
 {
-    wchar_t* Current = PWSTR(Line);
-    ULONG    Count = Line.Length()/2; // Count of chars
+    wchar_t* Current = Line.data();
+    ULONG    Count = Line.size();
     NTSTATUS Res;
 
     // Recognize comment or line with all whitespace
@@ -3186,7 +3074,7 @@ KNetHostFile::Parse(
 
     for (;;)
     {
-        KWString Line(*_Allocator);
+        std::wstring Line;
         Result = TxtFile->ReadLine(Line);
         if (Result == STATUS_END_OF_FILE)
         {
@@ -3418,25 +3306,12 @@ KNetServiceLayer::Startup(
 
     KDbgCheckpoint(3, "Initializing transport");
 
-#if KTL_USER_MODE
-
     Result = KUmTcpTransport::Initialize(GetThisAllocator(), _Transport);
     if (!NT_SUCCESS(Result))
     {
         _StartupCallback(Result, _StartupCtx);
         return;
     }
-
-#else
-
-    Result = KKmTcpTransport::Initialize(GetThisAllocator(), _Transport);
-    if (!NT_SUCCESS(Result))
-    {
-        _StartupCallback(Result, _StartupCtx);
-        return;
-    }
-
-#endif
 
     //
     // Use the default wildcard local address.
@@ -3705,7 +3580,7 @@ KNetServiceLayer::Shutdown()
     // Prevent new operations
     // BUGBUG Consider using __KSocket_Shutdown to prevent new operations.
     //
-    KNetServiceLayer::SPtr Tmp = Ktl::Move(*_gSvcLayer);
+    KNetServiceLayer::SPtr Tmp = std::move(*_gSvcLayer);
 
     Tmp->_Shutdown();
 
@@ -3834,11 +3709,7 @@ KNetServiceLayerStartup::StartNetwork(
         return STATUS_INVALID_PARAMETER;
     }
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintf("Startup root endpoint URI = %s\n", Utf16To8(LPCWSTR(TestUri->Get(KUri::eRaw))).c_str());
-#else
-    KDbgPrintf("Startup root endpoint URI = %S\n", LPCWSTR(TestUri->Get(KUri::eRaw)));
-#endif
 
     _SvcLayer = _new(KTL_TAG_NET, GetThisAllocator()) KNetServiceLayer(Ep);
     if (!_SvcLayer)
@@ -4774,11 +4645,7 @@ KNetHeaderReadOp::Phase2ReadComplete(
 
     if (!NT_SUCCESS(Result))
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("Unable to find a KNetwork to receive destination URI=%s [SourceUri=%s]\n", Utf16To8(PWSTR(_DestUriInf->_FullUri)).c_str(), Utf16To8(PWSTR(_SrcUriInf->_FullUri)).c_str());
-#else
-        KDbgPrintf("Unable to find a KNetwork to receive destination URI=%S [SourceUri=%S]\n", PWSTR(_DestUriInf->_FullUri), PWSTR(_SrcUriInf->_FullUri));
-#endif
         StripMessage();
         InterlockedIncrement(&__KNetwork_DroppedInboundMessages);
         return;
@@ -5049,17 +4916,10 @@ KNetServiceLayer::DumpAddressTableToDebugger()
             break;
         }
 
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("Entry Key=<%s>\n", Utf16To8(PWSTR(UriStr)).c_str());
         KDbgPrintf("    _FullUri      = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_FullUri)).c_str());
         KDbgPrintf("    _Authority    = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_Authority)).c_str());
         KDbgPrintf("    _RelUri       = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_RelUri)).c_str());
-#else
-        KDbgPrintf("Entry Key=<%S>\n", PWSTR(UriStr));
-        KDbgPrintf("    _FullUri      = <%S>\n", PWSTR(Entry->_UriInfo->_FullUri));
-        KDbgPrintf("    _Authority    = <%S>\n", PWSTR(Entry->_UriInfo->_Authority));
-        KDbgPrintf("    _RelUri       = <%S>\n", PWSTR(Entry->_UriInfo->_RelUri));
-#endif
         KDbgPrintf("    _Port         = %u\n", Entry->_UriInfo->_Port);
         KDbgPrintf("\n");
     }
@@ -5085,17 +4945,10 @@ KNetServiceLayer::DumpEpTableToDebugger()
             break;
         }
 
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("Entry Key=<%s>\n", Utf16To8(PWSTR(RelUri)).c_str());
         KDbgPrintf("    _FullUri      = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_FullUri)).c_str());
         KDbgPrintf("    _Authority    = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_Authority)).c_str());
         KDbgPrintf("    _RelUri       = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_RelUri)).c_str());
-#else
-        KDbgPrintf("Entry Key=<%S>\n", PWSTR(RelUri));
-        KDbgPrintf("    _FullUri      = <%S>\n", PWSTR(Entry->_UriInfo->_FullUri));
-        KDbgPrintf("    _Authority    = <%S>\n", PWSTR(Entry->_UriInfo->_Authority));
-        KDbgPrintf("    _RelUri       = <%S>\n", PWSTR(Entry->_UriInfo->_RelUri));
-#endif
         KDbgPrintf("    _Port         = %u\n", Entry->_UriInfo->_Port);
         KDbgPrintf("\n");
     }

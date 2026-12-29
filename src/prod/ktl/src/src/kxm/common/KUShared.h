@@ -13,8 +13,8 @@ Abstract:
 
 #pragma once
 
-#if defined(KTL_USER_MODE)
-#include <ktlpal.h>
+#ifndef __KERNEL__
+#include <FileRecords.h>
 #endif
 
 ////////////////////////////////////////////////////////////////////////////

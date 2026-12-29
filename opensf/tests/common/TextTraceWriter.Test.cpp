@@ -1,3 +1,5 @@
+#include "Common/CommonConfig.h"
+#include "Common/Config.h"
 #include "Common/DateTime.h"
 #include "Common/FileWriter.h"
 #include "Common/ErrorCode.h"
@@ -5,11 +7,13 @@
 #include "Common/NamingUri.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
+#include "Common/TimerQueue.h"
 #include "Common/TraceChannelType.h"
 #include "Common/TraceKeywords.h"
 #include "Common/TraceSinkFilter.h"
 #include "Common/TraceSinkType.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/TraceTextFileSink.h"
 #include "ServiceModel/federation/NodeId.h"
 
 import std;
@@ -215,5 +219,35 @@ int main(int argc, char ** argv)
         std::string const expected(TraceEventContext::MaxStringSize, 'x');
         expect(eq(fields[2].Size, expected.size() + 1)) << fatal;
         expect(std::memcmp(reinterpret_cast<void const *>(fields[2].Ptr), expected.c_str(), fields[2].Size) == 0) << fatal;
+    };
+
+    "SerializedTimerTraceExcludesQueueTime"_test = []
+    {
+        Config config;
+        auto & settings = CommonConfig::GetConfig();
+        auto threshold = settings.TimerQueueDispatchTimeThreshold;
+        settings.TimerQueueDispatchTimeThreshold = TimeSpan::FromMilliseconds(20);
+        TimerQueue queue(false);
+        settings.TimerQueueDispatchTimeThreshold = threshold;
+
+        auto path = Guid::NewGuid().ToString() + L".trace";
+        TraceTextFileSink::SetOption(L"");
+        TraceTextFileSink::SetPath(path);
+
+        // The fast callback queues behind the slow one. A third callback drains both traces.
+        auto drained = std::make_shared<std::promise<void>>();
+        queue.Enqueue("SlowTimer", [] { std::this_thread::sleep_for(std::chrono::milliseconds(60)); }, TimeSpan::Zero);
+        queue.Enqueue("FastTimer", [] {}, TimeSpan::FromMilliseconds(5));
+        queue.Enqueue("Drain", [drained] { drained->set_value(); }, TimeSpan::FromMilliseconds(10));
+        auto status = drained->get_future().wait_for(std::chrono::seconds(5));
+        TraceProvider::Test_ReloadConfiguration(config);
+
+        std::ifstream file(StringUtility::Utf16ToUtf8(path));
+        std::string output(std::istreambuf_iterator<char>{file}, {});
+        file.close();
+        File::Delete(path);
+        expect(status == std::future_status::ready) << fatal;
+        expect(output.contains("'SlowTimer': slow callback"));
+        expect(!output.contains("'FastTimer': slow callback"));
     };
 }

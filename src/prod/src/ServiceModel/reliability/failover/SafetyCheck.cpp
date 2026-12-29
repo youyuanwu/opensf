@@ -201,7 +201,7 @@ Serialization::IFabricSerializable * SafetyCheck::FabricSerializerActivator(
     }
 }
 
-Serialization::Status SafetyCheck::GetTypeInformation(
+Common::SfStatus SafetyCheck::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);

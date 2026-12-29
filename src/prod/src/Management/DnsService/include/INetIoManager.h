@@ -6,13 +6,14 @@
 #pragma once
 #include "IDnsTracer.h"
 
-namespace DNS
-{
 #if defined(PLATFORM_UNIX)
+#include <sys/socket.h>
 #define WSA_IO_PENDING (ERROR_IO_PENDING)
 #define WSA_OPERATION_ABORTED (WSAEINTR)
 #endif
 
+namespace DNS
+{
     typedef KDelegate<void(__in NTSTATUS)> UdpListenerCallback;
     typedef KDelegate<void(__in NTSTATUS, __in KBuffer&, __in ULONG)> UdpReadOpCompletedCallback;
     typedef KDelegate<void(__in NTSTATUS, __in ULONG)> UdpWriteOpCompletedCallback;
@@ -103,21 +104,21 @@ namespace DNS
 
 #if defined(PLATFORM_UNIX)
         virtual bool RegisterSocket(
-            __in SOCKET socket
+            __in int socket
         ) = 0;
 
         virtual void UnregisterSocket(
-            __in SOCKET socket
+            __in int socket
         ) = 0;
 
         virtual int ReadAsync(
-            __in SOCKET socket,
+            __in int socket,
             __in IUdpAsyncOp& overlapOp,
             __out ULONG& bytesRead
         ) = 0;
 
         virtual int WriteAsync(
-            __in SOCKET socket,
+            __in int socket,
             __in KBuffer& buffer,
             __in ULONG count,
             __in ISocketAddress& address,

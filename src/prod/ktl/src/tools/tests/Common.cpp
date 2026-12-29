@@ -2,13 +2,8 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
 #include <KmUser.h>
 #include <ktlevents.um.h>
-#else
-#include <KmUnit.h>
-#include <ktlevents.km.h>
-#endif
 
 using namespace ktl::test::file;
 
@@ -82,9 +77,9 @@ CreateTestFileOnVolume(
 
     KWString volumeName(KtlSystem::GlobalNonPagedAllocator());
     KWString testDirName(KtlSystem::GlobalNonPagedAllocator());
-    KWString dirName(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring dirName;
     KWString testFileName(KtlSystem::GlobalNonPagedAllocator());
-    KWString fullyQualifiedTestFileName(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring fullyQualifiedTestFileName;
 
     KBlockFile::CreateOptions createOptions;
 

@@ -9,6 +9,7 @@
 #include "Infrastructure.ThreadpoolTypes.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/StringResource.h"
+#include "Common/WaitHandle.h"
 #include "resources/Resources.h"
 #include "Transport/IpcTypes.h"
 #include "RAPTransport.h"

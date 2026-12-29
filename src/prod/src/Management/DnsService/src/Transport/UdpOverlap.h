@@ -5,8 +5,12 @@
 
 #pragma once
 
+import opensf.asio;
+
 namespace DNS
 {
+    using UdpHandle = asio::ip::udp::socket::native_handle_type;
+
     enum SOCKET_OP_TYPE
     {
         SOCKET_OP_TYPE_INVALID = 0,

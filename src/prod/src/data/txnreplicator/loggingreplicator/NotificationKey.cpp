@@ -24,7 +24,7 @@ NTSTATUS NotificationKey::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;

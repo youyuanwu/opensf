@@ -153,7 +153,7 @@ Task LogRecordsDispatcher::StartProcessingLoggedRecords()
             TraceId,
             processingRecords_->Count());
 
-        LONGLONG initialValue = InterlockedCompareExchange64(&numberOfSpawnedTransactions_, 0, 0);
+        auto initialValue = numberOfSpawnedTransactions_.load();
 
         ASSERT_IFNOT(
             initialValue == 0,

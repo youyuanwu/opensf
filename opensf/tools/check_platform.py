@@ -20,6 +20,8 @@ def inventory(build):
     commands = json.loads((build / "compile_commands.json").read_text())
     sources = set()
     for entry in commands:
+        if re.search(r"(?:^|\s)-D\s*_WIN64\b", entry["command"]):
+            raise ValueError(f"{entry['file']}: _WIN64 makes OpenSSL select Windows headers on Linux")
         path = (Path(entry["directory"]) / entry["file"]).resolve()
         if path.is_relative_to(ROOT / "src") or path.is_relative_to(ROOT / "opensf"):
             sources.add(path.relative_to(ROOT))

@@ -14,7 +14,7 @@ using namespace DNS;
 void UdpReadOp::Create(
     __out UdpReadOp::SPtr& spReadOp,
     __in KAllocator& allocator,
-    __in SOCKET socket,
+    __in UdpHandle socket,
     __in INetIoManager& netIoManager
 )
 {
@@ -23,7 +23,7 @@ void UdpReadOp::Create(
 }
 
 UdpReadOp::UdpReadOp(
-    __in SOCKET socket,
+    __in UdpHandle socket,
     __in INetIoManager& netIoManager
 ) : _socket(socket),
 _netIoManager(netIoManager),
@@ -105,10 +105,10 @@ void UdpReadOp::OnStart()
 
 void UdpReadOp::OnCancel()
 {
-    closesocket(_socket);
-
 #if defined(PLATFORM_UNIX)
     _netIoManager.UnregisterSocket(_socket);
+#else
+    CancelIoEx(reinterpret_cast<HANDLE>(_socket), &_olap);
 #endif
 
     // No need to call Complete

@@ -115,8 +115,8 @@ LogStreamIoContext::AllocateBuffers()
         RepStoreULongLong((UCHAR*)ioBufferPtr, fillValue, _IoBufferSize);
     }
 
-    _IoBuffer = Ktl::Move(ioBuffer);
-    _Metadata = Ktl::Move(metadataBuffer);
+    _IoBuffer = std::move(ioBuffer);
+    _Metadata = std::move(metadataBuffer);
 
     return status;
 }
@@ -672,7 +672,7 @@ AsyncLogStreamIoEngine::StaticStreamWriteCompleted(
     AsyncLogStreamIoContext::SPtr       writeReq;
     writeReq.Attach((AsyncLogStreamIoContext*)Context);
 
-    thisPtr->StreamWriteCompleted(Ktl::Move(writeReq), *writeOp);
+    thisPtr->StreamWriteCompleted(std::move(writeReq), *writeOp);
 }
 
 VOID
@@ -751,7 +751,7 @@ AsyncLogStreamIoEngine::StaticStreamReadAfterWriteCompleted(
     AsyncLogStreamIoContext::SPtr       writeReq;
     writeReq.Attach((AsyncLogStreamIoContext*)Context);
 
-    thisPtr->StreamReadAfterWriteCompleted(Ktl::Move(writeReq), *readOp);
+    thisPtr->StreamReadAfterWriteCompleted(std::move(writeReq), *readOp);
 }
 
 VOID
@@ -767,7 +767,7 @@ AsyncLogStreamIoEngine::StaticStreamReReadDelayCompleted(
     AsyncLogStreamIoContext::SPtr       writeReq;
     writeReq.Attach((AsyncLogStreamIoContext*)WriteReqContext);
 
-    thisPtr->StreamReReadDelayCompleted(Ktl::Move(writeReq));
+    thisPtr->StreamReReadDelayCompleted(std::move(writeReq));
 }
 
 VOID

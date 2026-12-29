@@ -2056,13 +2056,10 @@ public:
     __inline BOOLEAN
     SetIfLarger(ULONGLONG newValue)
     {
-        ULONGLONG volatile  oldValue;
-        while (newValue > (oldValue = _Value))
+        auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
+        while (newValue > oldValue)
         {
-            if (InterlockedCompareExchange64(
-                (LONGLONG volatile*)&_Value,
-                (LONGLONG)newValue,
-                (LONGLONG)oldValue) == oldValue)
+            if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             {
                 return TRUE;
             }

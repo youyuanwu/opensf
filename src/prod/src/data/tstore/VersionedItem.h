@@ -38,22 +38,8 @@ namespace Data
 
          virtual void SetIsInMemory(__in bool value)
          {
-            LONGLONG offset = 0;
-            LONGLONG newOffset = 0;
-
-            do
-            {
-               offset = valueOffset_;
-               if (value)
-               {
-                  newOffset = offset | VersionedItem<TValue>::IsInMemoryFlag;
-               }
-               else
-               {
-                  newOffset = offset & (~VersionedItem<TValue>::IsInMemoryFlag);
-               }
-
-            } while (::InterlockedCompareExchange64(&valueOffset_, newOffset, offset) != offset);
+            if (value) { valueOffset_.fetch_or(IsInMemoryFlag); }
+            else { valueOffset_.fetch_and(~IsInMemoryFlag); }
          }
 
          LONG64 GetVersionSequenceNumber() const
@@ -93,22 +79,8 @@ namespace Data
 
          virtual void SetInUse(__in bool value)
          {
-            LONG64 offset = 0;
-            LONG64 newOffset = 0;
-
-            do
-            {
-               offset = valueOffset_;
-               if (value)
-               {
-                  newOffset = offset | VersionedItem<TValue>::InUseFlag;
-               }
-               else
-               {
-                  newOffset = offset & (~VersionedItem<TValue>::InUseFlag);
-               }
-
-            } while (::InterlockedCompareExchange64(&valueOffset_, newOffset, offset) != offset);
+            if (value) { valueOffset_.fetch_or(InUseFlag); }
+            else { valueOffset_.fetch_and(~InUseFlag); }
          }
 
          virtual bool GetLockBit()
@@ -118,31 +90,16 @@ namespace Data
 
          virtual void SetLockBit(__in bool value)
          {
-            LONG64 offset = 0;
-            LONG64 newOffset = 0;
-
-            // TODO: Check if the loop below spins taking up CPU cycles on perf runs.
-            while (true)
+            if (!value)
             {
-               offset = valueOffset_;
-
-               if (value)
-               {
-                  if ((offset & VersionedItem::LockFlag) != 0i64) // already locked
-                     continue;
-
-                  newOffset = offset | VersionedItem::LockFlag;
-               }
-               else
-               {
-                  newOffset = offset & (~VersionedItem::LockFlag);
-               }
-
-               if(InterlockedCompareExchange64(&valueOffset_, newOffset, offset) == offset)
-               {
-                  break;
-               }
+               valueOffset_.fetch_and(~LockFlag);
+               return;
             }
+            auto offset = valueOffset_.load();
+            do
+            {
+               while (offset & LockFlag) { offset = valueOffset_.load(); }
+            } while (!valueOffset_.compare_exchange_weak(offset, offset | LockFlag));
          }
 
          virtual LONG64 GetOffset() const
@@ -152,23 +109,10 @@ namespace Data
 
          virtual void SetOffset(__in LONG64 value, __in StoreTraceComponent & traceComponent)
          {
-            if ((value & VersionedItem<TValue>::IsInMemoryFlag) == VersionedItem<TValue>::IsInMemoryFlag
-               || (value & VersionedItem<TValue>::InUseFlag) == VersionedItem<TValue>::InUseFlag
-               || (value & VersionedItem<TValue>::LockFlag) == VersionedItem<TValue>::LockFlag) // If either InUse or InMemory or LockFlagare set, then flag as error 
-            {
-               // Offset only supports long values up till 2^62-1.
-               ASSERT_IFNOT(false, "{0}: Offset only supports long values up till 2^62-1", traceComponent.AssertTag);
-            }
+            ASSERT_IFNOT((value & MetadataMask) == 0, "{0}: Offset exceeds 61 bits", traceComponent.AssertTag);
 
-            LONG64 offset = 0;
-            LONG64 newOffset = 0;
-
-            do
-            {
-               offset = valueOffset_;
-               newOffset = (offset & VersionedItem<TValue>::MetadataMask) | value; // Retain the InMemory/InUse flags from old value but replace the last 62 bits
-
-            } while (::InterlockedCompareExchange64(&valueOffset_, newOffset, offset) != offset);
+            auto offset = valueOffset_.load();
+            while (!valueOffset_.compare_exchange_weak(offset, (offset & MetadataMask) | value)) {}
          }
 
          virtual void AcquireLock()
@@ -326,7 +270,7 @@ namespace Data
          virtual void UnSetValue() = 0;
 
       protected:
-         volatile LONG64 valueOffset_ = 0;
+         std::atomic<LONG64> valueOffset_ = 0;
          LONG64          versionSequenceNumber_ = 0;
 
          ULONG32     fileId_ = 0;

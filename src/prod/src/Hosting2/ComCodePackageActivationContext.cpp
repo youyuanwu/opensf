@@ -99,7 +99,7 @@ const FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION * ComCodePackageActivationContex
     return codePackageActivationContextSPtr_->ApplicationPrincipals.GetRawPointer();
 }
 
-Win32Long ComCodePackageActivationContext::GetCodePackageNames(
+SfResult ComCodePackageActivationContext::GetCodePackageNames(
     /*[out, retval]*/ IFabricStringListResult ** names)
 {
     StringCollection nameCollection;
@@ -107,7 +107,7 @@ Win32Long ComCodePackageActivationContext::GetCodePackageNames(
     return ComStringCollectionResult::ReturnStringCollectionResult(move(nameCollection), names);
 }
 
-Win32Long ComCodePackageActivationContext::GetDataPackageNames(
+SfResult ComCodePackageActivationContext::GetDataPackageNames(
     /*[out, retval]*/ IFabricStringListResult ** names)
 {
     StringCollection nameCollection;
@@ -115,7 +115,7 @@ Win32Long ComCodePackageActivationContext::GetDataPackageNames(
     return ComStringCollectionResult::ReturnStringCollectionResult(move(nameCollection), names);
 }
 
-Win32Long ComCodePackageActivationContext::GetConfigurationPackageNames(
+SfResult ComCodePackageActivationContext::GetConfigurationPackageNames(
     /*[out, retval]*/ IFabricStringListResult ** names)
 {
     StringCollection nameCollection;
@@ -123,7 +123,7 @@ Win32Long ComCodePackageActivationContext::GetConfigurationPackageNames(
     return ComStringCollectionResult::ReturnStringCollectionResult(move(nameCollection), names);
 }
 
-Win32Long ComCodePackageActivationContext::GetCodePackage(
+SfResult ComCodePackageActivationContext::GetCodePackage(
     /* [in] */ wchar_t const * codePackageName,
     /* [retval][out] */ IFabricCodePackage **codePackage)
 {
@@ -137,7 +137,7 @@ Win32Long ComCodePackageActivationContext::GetCodePackage(
     return ComUtility::OnPublicApiReturn(comCodePackage->QueryInterface(IID_IFabricCodePackage, reinterpret_cast<void**>(codePackage)));
 }
 
-Win32Long ComCodePackageActivationContext::GetConfigurationPackage(
+SfResult ComCodePackageActivationContext::GetConfigurationPackage(
     /* [in] */ wchar_t const * configPackageName,
     /* [retval][out] */ IFabricConfigurationPackage **configPackage)
 {
@@ -151,7 +151,7 @@ Win32Long ComCodePackageActivationContext::GetConfigurationPackage(
     return ComUtility::OnPublicApiReturn(comConfigPackage->QueryInterface(IID_IFabricConfigurationPackage, reinterpret_cast<void**>(configPackage)));
 }
 
-Win32Long ComCodePackageActivationContext::GetDataPackage(
+SfResult ComCodePackageActivationContext::GetDataPackage(
     /* [in] */ wchar_t const * dataPackageName,
     /* [retval][out] */ IFabricDataPackage **dataPackage)
 {
@@ -165,7 +165,7 @@ Win32Long ComCodePackageActivationContext::GetDataPackage(
     return ComUtility::OnPublicApiReturn(comDataPackage->QueryInterface(IID_IFabricDataPackage, reinterpret_cast<void**>(dataPackage)));
 }
 
-Win32Long ComCodePackageActivationContext::GetServiceEndpointResource(
+SfResult ComCodePackageActivationContext::GetServiceEndpointResource(
     /*[in]*/ wchar_t const * serviceEndpointResourceName,
     /*[out, retval]*/ const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION ** bufferedValue)
 {
@@ -186,7 +186,7 @@ Win32Long ComCodePackageActivationContext::GetServiceEndpointResource(
     return FABRIC_E_SERVICE_ENDPOINT_RESOURCE_NOT_FOUND;
 }
 
-Win32Long ComCodePackageActivationContext::RegisterCodePackageChangeHandler(
+SfResult ComCodePackageActivationContext::RegisterCodePackageChangeHandler(
     /* [in] */ IFabricCodePackageChangeHandler * callback,
     /* [out, retval] */ int64 * callbackHandle)
 {
@@ -204,14 +204,14 @@ Win32Long ComCodePackageActivationContext::RegisterCodePackageChangeHandler(
     return HResultValues::Success;
 }
 
-Win32Long ComCodePackageActivationContext::UnregisterCodePackageChangeHandler(
+SfResult ComCodePackageActivationContext::UnregisterCodePackageChangeHandler(
     /* [in] */ int64 callbackHandle)
 {
     codePackageActivationContextSPtr_->UnregisterCodePackageChangeHandler(callbackHandle);
 
     return HResultValues::Success;
 }
-Win32Long ComCodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
+SfResult ComCodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
     /* [in] */ IFabricConfigurationPackageChangeHandler * callback,
     /* [out, retval] */ int64 * callbackHandle)
 {
@@ -229,7 +229,7 @@ Win32Long ComCodePackageActivationContext::RegisterConfigurationPackageChangeHan
     return HResultValues::Success;
 }
 
-Win32Long ComCodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(
+SfResult ComCodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(
     /* [in] */ int64 callbackHandle)
 {
     codePackageActivationContextSPtr_->UnregisterConfigurationPackageChangeHandler(callbackHandle);
@@ -237,7 +237,7 @@ Win32Long ComCodePackageActivationContext::UnregisterConfigurationPackageChangeH
     return HResultValues::Success;
 }
 
-Win32Long ComCodePackageActivationContext::RegisterDataPackageChangeHandler(
+SfResult ComCodePackageActivationContext::RegisterDataPackageChangeHandler(
     /* [in] */ IFabricDataPackageChangeHandler * callback,
     /* [out, retval] */ int64 * callbackHandle)
 {
@@ -255,7 +255,7 @@ Win32Long ComCodePackageActivationContext::RegisterDataPackageChangeHandler(
     return HResultValues::Success;
 }
 
-Win32Long ComCodePackageActivationContext::UnregisterDataPackageChangeHandler(
+SfResult ComCodePackageActivationContext::UnregisterDataPackageChangeHandler(
     /* [in] */ int64 callbackHandle)
 {
     codePackageActivationContextSPtr_->UnregisterDataPackageChangeHandler(callbackHandle);
@@ -273,7 +273,7 @@ wchar_t const * ComCodePackageActivationContext::get_ApplicationTypeName(void)
     return codePackageActivationContextSPtr_->ApplicationTypeName.c_str();
 }
 
-Win32Long ComCodePackageActivationContext::GetServiceManifestName(
+SfResult ComCodePackageActivationContext::GetServiceManifestName(
     /* [retval][out] */ IFabricStringResult **serviceManifestName)
 {
     wstring result;
@@ -281,7 +281,7 @@ Win32Long ComCodePackageActivationContext::GetServiceManifestName(
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, serviceManifestName));
 }
 
-Win32Long ComCodePackageActivationContext::GetServiceManifestVersion(
+SfResult ComCodePackageActivationContext::GetServiceManifestVersion(
     /* [retval][out] */ IFabricStringResult **serviceManifestVersion)
 {
     wstring result;
@@ -289,22 +289,22 @@ Win32Long ComCodePackageActivationContext::GetServiceManifestVersion(
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, serviceManifestVersion));
 }
 
-Win32Long ComCodePackageActivationContext::ReportApplicationHealth(FABRIC_HEALTH_INFORMATION const *healthInformation)
+SfResult ComCodePackageActivationContext::ReportApplicationHealth(FABRIC_HEALTH_INFORMATION const *healthInformation)
 {
     return ReportApplicationHealth2(healthInformation, nullptr);
 }
 
-Win32Long ComCodePackageActivationContext::ReportDeployedApplicationHealth(FABRIC_HEALTH_INFORMATION const *healthInformation)
+SfResult ComCodePackageActivationContext::ReportDeployedApplicationHealth(FABRIC_HEALTH_INFORMATION const *healthInformation)
 {
     return ReportDeployedApplicationHealth2(healthInformation, nullptr);
 }
 
-Win32Long ComCodePackageActivationContext::ReportDeployedServicePackageHealth(FABRIC_HEALTH_INFORMATION const *healthInformation)
+SfResult ComCodePackageActivationContext::ReportDeployedServicePackageHealth(FABRIC_HEALTH_INFORMATION const *healthInformation)
 {
     return ReportDeployedServicePackageHealth2(healthInformation, nullptr);
 }
 
-Win32Long ComCodePackageActivationContext::ReportApplicationHealth2(
+SfResult ComCodePackageActivationContext::ReportApplicationHealth2(
     FABRIC_HEALTH_INFORMATION const *healthInformation,
     FABRIC_HEALTH_REPORT_SEND_OPTIONS const *sendOptions)
 {
@@ -335,7 +335,7 @@ Win32Long ComCodePackageActivationContext::ReportApplicationHealth2(
     return ComUtility::OnPublicApiReturn(move(error));
 }
 
-Win32Long ComCodePackageActivationContext::ReportDeployedApplicationHealth2(
+SfResult ComCodePackageActivationContext::ReportDeployedApplicationHealth2(
     FABRIC_HEALTH_INFORMATION const *healthInformation,
     FABRIC_HEALTH_REPORT_SEND_OPTIONS const *sendOptions)
 {
@@ -366,7 +366,7 @@ Win32Long ComCodePackageActivationContext::ReportDeployedApplicationHealth2(
     return ComUtility::OnPublicApiReturn(move(error));
 }
 
-Win32Long ComCodePackageActivationContext::ReportDeployedServicePackageHealth2(
+SfResult ComCodePackageActivationContext::ReportDeployedServicePackageHealth2(
     FABRIC_HEALTH_INFORMATION const *healthInformation,
     FABRIC_HEALTH_REPORT_SEND_OPTIONS const *sendOptions)
 {
@@ -397,12 +397,12 @@ Win32Long ComCodePackageActivationContext::ReportDeployedServicePackageHealth2(
     return ComUtility::OnPublicApiReturn(move(error));
 }
 
-Win32Long ComCodePackageActivationContext::GetDirectory(
+SfResult ComCodePackageActivationContext::GetDirectory(
     /* [in] */ wchar_t const * logicalDirectoryName,
     /* [out, retval] */ IFabricStringResult **directoryPath)
 {
     wstring logicalDirectoryNameStr;
-    Win32Long hr = StringUtility::LpcwstrToWstring(logicalDirectoryName, false /* acceptsNull */, logicalDirectoryNameStr);
+    SfResult hr = StringUtility::LpcwstrToWstring(logicalDirectoryName, false /* acceptsNull */, logicalDirectoryNameStr);
     if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);

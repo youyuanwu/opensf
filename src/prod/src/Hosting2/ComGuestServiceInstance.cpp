@@ -48,7 +48,7 @@ ComGuestServiceInstance::~ComGuestServiceInstance()
 {
 }
 
-Win32Long ComGuestServiceInstance::BeginOpen(
+SfResult ComGuestServiceInstance::BeginOpen(
     /* [in] */ IFabricStatelessServicePartition *partition,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
@@ -74,13 +74,13 @@ Win32Long ComGuestServiceInstance::BeginOpen(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
         
-Win32Long ComGuestServiceInstance::EndOpen(
+SfResult ComGuestServiceInstance::EndOpen(
     /* [in] */ IFabricAsyncOperationContext *context,
     /* [retval][out] */ IFabricStringResult **serviceAddress)
 {
     *serviceAddress = nullptr;
 
-    Win32Long hr;
+    SfResult hr;
     if (typeHost_.HostContext.IsCodePackageActivatorHost == true)
     {
         hr = typeHost_.ActivationManager->EndActivateCodePackagesAndWaitForEvent(context);
@@ -116,7 +116,7 @@ Win32Long ComGuestServiceInstance::EndOpen(
     return ComStringResult::ReturnStringResult(endpointsAsJsonStr_, serviceAddress);
 }
 
-Win32Long ComGuestServiceInstance::BeginClose(
+SfResult ComGuestServiceInstance::BeginClose(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -148,10 +148,10 @@ Win32Long ComGuestServiceInstance::BeginClose(
         context);
 }
 
-Win32Long ComGuestServiceInstance::EndClose(
+SfResult ComGuestServiceInstance::EndClose(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
-    Win32Long hr;
+    SfResult hr;
     if (typeHost_.HostContext.IsCodePackageActivatorHost == true &&
         hasReportedFault_.load() == false)
     {

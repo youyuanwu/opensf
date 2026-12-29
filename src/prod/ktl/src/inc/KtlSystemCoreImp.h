@@ -32,25 +32,16 @@ public:
     KAllocator&
     PageAlignedRawAllocator() override;
 
-    #if KTL_USER_MODE
         void SetEnableAllocationCounters(bool ToEnabled) override;
-    #endif
 
 protected:
-    typedef KtlCoreNonPageAlignedAllocator<NonPagedPool> NonPagedKAllocator;
-    typedef KtlCoreNonPageAlignedAllocator<PagedPool>    PagedKAllocator;
 
-    // Heap used only for the first order contents of this instance
-    NonPagedKAllocator*          _SystemHeap;
+    KtlCoreNonPageAlignedAllocator  _SystemHeap{nullptr};
+    KtlCoreNonPageAlignedAllocator* _NonPagedAllocator = nullptr;
+    KtlCoreNonPageAlignedAllocator* _PagedAllocator = nullptr;
+    KtlCorePageAlignedAllocator*    _RawPageAlignedAllocator = nullptr;
 
-    NonPagedKAllocator*          _NonPagedAllocator;
-    PagedKAllocator*             _PagedAllocator;
-    KtlCorePageAlignedAllocator* _RawPageAlignedAllocator;
-
-    #if KTL_USER_MODE
     static KSpinLock             gs_SingletonLock;
-    HANDLE                       _HeapHandle;
-    #endif
 
     static NTSTATUS
     Create(__out KtlSystemCoreImp*& ResultSystem);

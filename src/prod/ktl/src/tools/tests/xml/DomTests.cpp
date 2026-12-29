@@ -18,6 +18,8 @@ Abstract:
 
 --*/
 #pragma once
+#include <algorithm>
+#include <string_view>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,11 +27,7 @@ Abstract:
 #include <ktrace.h>
 #include "XmlTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 //** Test version of KIOutputStream
@@ -41,46 +39,18 @@ private:
 
 
     void
-    Append(WCHAR* Format, ...)
+    Append(std::wstring_view text)
     {
-
-        va_list         args;
-        va_start(args, Format);
-
-        static const ULONG  maxXmlLineSize = 1024;
-        static WCHAR        dest[maxXmlLineSize];
-        NTSTATUS            status;
-
-        #if KTL_USER_MODE
-        status = StringCchVPrintfW(STRSAFE_LPWSTR(dest), maxXmlLineSize, Format, args);
-        #else
-        status = RtlStringCchVPrintfW(dest, maxXmlLineSize, Format, args);
-        #endif
-
-        KFatal(NT_SUCCESS(status));
-
-        size_t      cb;
-
-        #if KTL_USER_MODE
-        status = StringCbLengthW(STRSAFE_LPWSTR(dest), maxXmlLineSize, &cb);
-        #else
-        status = RtlStringCchLengthW(dest, maxXmlLineSize, &cb);
-        cb *= sizeof(WCHAR);
-        #endif
-
-        KFatal(NT_SUCCESS(status));
-
+        auto cb = text.size() * sizeof(WCHAR);
         if ((_NextOffset + cb + sizeof(WCHAR)) > _Buffer->QuerySize())
         {
-            status = _Buffer->SetSize(_Buffer->QuerySize() * 2, TRUE);
-            KFatal(NT_SUCCESS(status));
+            auto size = _NextOffset + cb + sizeof(WCHAR);
+            KFatal(size <= MAXULONG);
+            KFatal(NT_SUCCESS(_Buffer->SetSize(static_cast<ULONG>(size), TRUE)));
         }
 
-        KMemCpySafe(
-            (UCHAR*)(_Buffer->GetBuffer()) + _NextOffset, 
-            _Buffer->QuerySize() - _NextOffset, 
-            &dest[0], cb + sizeof(WCHAR));
-
+        auto dest = static_cast<WCHAR*>(_Buffer->GetBuffer()) + _NextOffset / sizeof(WCHAR);
+        *std::copy(text.begin(), text.end(), dest) = 0;
         _NextOffset += cb;
     }
 
@@ -100,35 +70,35 @@ public:
 
     NTSTATUS Put(__in WCHAR Value) override
     {
-        Append(L"%c", Value);
+        Append({&Value, 1});
         KTestPrintf("%C", Value);
         return STATUS_SUCCESS;
     }
 
     NTSTATUS Put(__in LONG Value)  override
     {
-        Append(L"%i", Value);
-        KTestPrintf("%i", Value);
-        return STATUS_SUCCESS;
+        return Put(static_cast<LONGLONG>(Value));
     }
 
     NTSTATUS Put(__in ULONG Value) override
     {
-        Append(L"%u", Value);
-        KTestPrintf("%u", Value);
-        return STATUS_SUCCESS;
+        return Put(static_cast<ULONGLONG>(Value));
     }
 
     NTSTATUS Put(__in LONGLONG Value) override
     {
-        Append(L"%I64i", Value);
+        KLocalString<24> text;
+        KFatal(text.FromLONGLONG(Value));
+        Append(text.AsView());
         KTestPrintf("%I64i", Value);
         return STATUS_SUCCESS;
     }
 
     NTSTATUS Put(__in ULONGLONG Value) override
     {
-        Append(L"%I64u", Value);
+        KLocalString<24> text;
+        KFatal(text.FromULONGLONG(Value));
+        Append(text.AsView());
         KTestPrintf("%I64u", Value);
         return STATUS_SUCCESS;
     }
@@ -137,11 +107,10 @@ public:
     {
         WCHAR       guidStr[39];
         GuidToUChars(Value, &guidStr[0]);
+        Append(guidStr);
 #if !defined(PLATFORM_UNIX)
-        Append(L"%s", &guidStr[0]);
         KTestPrintf("%S", &guidStr[0]);
 #else
-        Append(L"%s", Utf16To8(&guidStr[0]).c_str());
         KTestPrintf("%s", Utf16To8(&guidStr[0]).c_str());
 #endif
         return STATUS_SUCCESS;
@@ -150,13 +119,11 @@ public:
 
     NTSTATUS Put(__in_z const WCHAR* Value) override
     {
+        Append(Value);
 #if !defined(PLATFORM_UNIX)
-        Append(L"%s", Value);
         KTestPrintf("%S", Value);
 #else
-        std::string ValueA = Utf16To8(Value);
-        Append(L"%s", ValueA.c_str());
-        KTestPrintf("%s", ValueA.c_str());
+        KTestPrintf("%s", Utf16To8(Value).c_str());
 #endif
         return STATUS_SUCCESS;
     }
@@ -176,11 +143,7 @@ public:
             KFatal(FALSE);
         }
 
-#if !defined(PLATFORM_UNIX)
-        Append(L"%s", LPWSTR(Tmp));
-#else
-        Append(L"%s", Utf16To8(LPWSTR(Tmp)).c_str());
-#endif
+        Append(Tmp.AsView());
         return STATUS_SUCCESS;
     }
 
@@ -191,44 +154,21 @@ public:
             KFatal(FALSE);
         }
 
-#if !defined(PLATFORM_UNIX)
-        KTestPrintf("%S", LPWSTR(*Value));
-        Append(L"%s", LPCWSTR(*Value));
-#else
-        KTestPrintf("%s", Utf16To8(LPWSTR(*Value)).c_str());
-        Append(L"%s", Utf16To8(LPCWSTR(*Value)).c_str());
-#endif
-
-        return STATUS_SUCCESS;
+        return Put(LPCWSTR(*Value));
    }
 
     NTSTATUS Put(__in KDateTime Value) override
     {
         KString::SPtr Tmp;
         Value.ToString(KtlSystem::GlobalNonPagedAllocator(), Tmp);
-#if !defined(PLATFORM_UNIX)
-        KTestPrintf("%S", LPWSTR(*Tmp));
-        Append(L"%s", LPWSTR(*Tmp));
-#else
-        KTestPrintf("%s", Utf16To8(LPWSTR(*Tmp)).c_str());
-        Append(L"%s", Utf16To8(LPWSTR(*Tmp)).c_str());
-#endif
-
-        return STATUS_SUCCESS;
+        return Put(Tmp);
     }
 
     NTSTATUS Put(__in KDuration Value) override
     {
         KString::SPtr Tmp;
         Value.ToString(KtlSystem::GlobalNonPagedAllocator(), Tmp);
-#if !defined(PLATFORM_UNIX)
-        Append(L"%s", LPWSTR(*Tmp));
-        KTestPrintf("%S", LPWSTR(*Tmp));
-#else
-        Append(L"%s", Utf16To8(LPWSTR(*Tmp)).c_str());
-        KTestPrintf("%s", Utf16To8(LPWSTR(*Tmp)).c_str());
-#endif
-        return STATUS_SUCCESS;
+        return Put(Tmp);
     }
 
     NTSTATUS Put(__in BOOLEAN Value) override
@@ -318,8 +258,8 @@ IsEqual(KVariant& V0, KVariant& V1)
     {
         case KVariant::KVariantType::Type_GUID:
         {
-            GUID        v0 = Ktl::Move(V0);
-            GUID        v1 = Ktl::Move(V1);
+            GUID        v0 = std::move(V0);
+            GUID        v1 = std::move(V1);
             return memcmp(&v0, &v1, sizeof(GUID)) == 0;
         }
 
@@ -2120,7 +2060,7 @@ CreateEmptyDomTest()
 
                 if (NT_SUCCESS(CompletingOperation.Status()))
                 {
-                    _Dom = Ktl::Move(((KDomPipe::DequeueOperation*)&CompletingOperation)->GetDom());
+                    _Dom = std::move(((KDomPipe::DequeueOperation*)&CompletingOperation)->GetDom());
                 }
             }
         };

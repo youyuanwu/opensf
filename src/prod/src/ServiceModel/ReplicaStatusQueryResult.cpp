@@ -78,7 +78,7 @@ ReplicaStatusQueryResult * ReplicaStatusQueryResult::CreateNew(FABRIC_SERVICE_RE
     }
 }
 
-Serialization::Status ReplicaStatusQueryResult::GetTypeInformation(
+Common::SfStatus ReplicaStatusQueryResult::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);

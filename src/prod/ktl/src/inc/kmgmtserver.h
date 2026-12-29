@@ -48,8 +48,6 @@ public:
         );
 
 
-#if KTL_USER_MODE
-
     // Activate
     //
     // Activates the user mode server.
@@ -82,15 +80,6 @@ public:
         __in_opt KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-
-#else  // Kernel
-
-   NTSTATUS Activate()
-   {
-       return STATUS_SUCCESS;
-   }
-
-#endif
 
     // Deactivate
     //
@@ -181,8 +170,6 @@ private:
         __out KIManagementOps::SPtr& Provider,
         __in  BOOLEAN AcquireLock = TRUE
         );
-
-#if KTL_USER_MODE
 
     VOID
     HttpHandler(
@@ -279,8 +266,6 @@ private:
 
     KHttpServer::SPtr _HttpServer;
     KUri::SPtr        _HttpUrlSuffix;
-
-#endif
 
     friend struct OpRequest;
 

@@ -1371,7 +1371,7 @@ namespace Store
 
         if (error.IsSuccess())
         {
-            result = make_com<ComReplicatedOperationData>(Ktl::Move(serializedStreamUPtr));
+            result = make_com<ComReplicatedOperationData>(std::move(serializedStreamUPtr));
 
             stopwatch_.Stop();
 

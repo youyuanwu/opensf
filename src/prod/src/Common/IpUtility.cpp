@@ -8,7 +8,6 @@
 #include <stddef.h>
 #include <sys/socket.h>
 #include <windows.h>
-#include <winsock2.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -17,10 +16,10 @@
 #if defined(PLATFORM_UNIX)
 #include <ifaddrs.h>
 #include <resolv.h>
-#include <arpa/inet.h>
 #endif
 
 import std;
+import opensf.asio;
 import opensf.common.strings;
 import opensf.common.formatting;
 
@@ -62,7 +61,7 @@ ErrorCode IpUtility::GetDnsServers(
         pIPAddr = pIPAddr->Next;
     }
 #else
-    struct __res_state state;
+    struct __res_state state{};
     int error = res_ninit(/*out*/&state);
     if (error == -1)
     {
@@ -71,16 +70,10 @@ ErrorCode IpUtility::GetDnsServers(
 
     for (int i = 0; i < state.nscount; i++)
     {
-        SOCKADDR_IN& addr = state.nsaddr_list[i];
-
-        char address[INET_ADDRSTRLEN];
-        Invariant(inet_ntop(AF_INET, &addr.sin_addr, address, sizeof(address)));
-
-        std::wstring addressW;
-        StringUtility::Utf8ToUtf16(address, addressW);
-
-        list.push_back(addressW);
+        auto address = asio::ip::address_v4(ntohl(state.nsaddr_list[i].sin_addr.s_addr));
+        list.push_back(StringUtility::Utf8ToUtf16(address.to_string()));
     }
+    res_nclose(&state);
 #endif
 
     return ErrorCode::Success();
@@ -195,17 +188,8 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
     {
         if ((ifa->ifa_addr != nullptr) && (ifa->ifa_addr->sa_family == AF_INET) && (ifa->ifa_netmask != nullptr))
         {
-            SOCKADDR_IN& subnetmask = (SOCKADDR_IN&)*ifa->ifa_netmask;
-            ULONG mask = subnetmask.sin_addr.s_addr;
-            int prefix = 0;
-            // Convert subnet mask to prefix
-            for (int i = 0; i < 32; i++)
-            {
-                if (mask & (1 << i))
-                {
-                    prefix++;
-                }
-            }
+            auto const & subnetmask = *reinterpret_cast<sockaddr_in const *>(ifa->ifa_netmask);
+            int prefix = std::popcount(subnetmask.sin_addr.s_addr);
 
             std::vector<IPPrefix> addresses;
 
@@ -231,7 +215,7 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
 
 ErrorCode IpUtility::GetIpAddressOnAdapter(
     __in std::wstring adapterName,
-    ADDRESS_FAMILY addressFamily,
+    decltype(sockaddr::sa_family) addressFamily,
     __out std::wstring & ipAddress
    )
 {

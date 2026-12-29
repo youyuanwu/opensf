@@ -27,7 +27,7 @@ TestReplicatedLogManager::SPtr TestReplicatedLogManager::Create(
 void TestReplicatedLogManager::SetProgressVector(
     __in ProgressVector::SPtr && vector)
 {
-    progressVectorSPtr_ = Ktl::Move(vector);
+    progressVectorSPtr_ = std::move(vector);
 }
 
 Epoch TestReplicatedLogManager::get_CurrentLogTailEpoch() const

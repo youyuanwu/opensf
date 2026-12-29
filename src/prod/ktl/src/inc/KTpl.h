@@ -17,6 +17,7 @@
 #if defined(K_UseResumable)
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <new>
 
@@ -24,16 +25,21 @@ namespace ktl
 {
     using ::_delete;
 
-    // Common User Mode Exceptions for ::ktl
-    #if KTL_USER_MODE
+    // KTL serializes provider calls and initializes once per registration.
+    class ExceptionDebugInfoProvider
+    {
+    public:
+        struct Frame
+        {
+            // Strings are borrowed until the next lookup. A null symbol skips this frame.
+            char const* symbol = nullptr;
+            char const* file = nullptr;
+            std::uint32_t line = 0;
+        };
 
-    #if !defined(OPENSF_KTL_ABI)
-    #include "dbghelp.h"
-    #include <winbase.h>
-    #endif
-
-	// Forward defs
-	class ExceptionDebugInfoProvider;
+        virtual void Initialize(std::uint32_t processId) noexcept {}
+        virtual Frame Resolve(void* address) noexcept = 0;
+    };
 
 	// Common KTL++ Exception base class definition
     class Exception : public KRTT
@@ -43,7 +49,6 @@ namespace ktl
     private:
         void SaveStackTrace(void* const* frames, USHORT count) noexcept;
         void CaptureStack() noexcept;
-        static void InitSymbols() noexcept;
 
         Exception() noexcept
         {
@@ -51,32 +56,12 @@ namespace ktl
             _stackSize = 0;
         }
 
-	public:
-		class DefaultDebugInfoProvider;
-
-	private:
-		friend DefaultDebugInfoProvider;
-		
 		NTSTATUS            _status;
         std::unique_ptr<void*[]> _stack;
         USHORT              _stackSize;
         std::exception_ptr  _innerExceptionPtr;
 
         static const int                _maxStackItems = 50;
-        static KGlobalSpinLockStorage   g_SymInit;
-        static volatile bool            g_SymbolsInited;
-		static ExceptionDebugInfoProvider* g_InfoProvider;
-
-    public:
-        //* Global heap KUniquePtr<> Deleter
-        template <class T>
-        struct HeapDeleter
-        {
-            static void Delete(T * pointer)
-            {
-                ::delete pointer;
-            }
-        };
 
     public:
         template<typename _NestedT>
@@ -99,9 +84,9 @@ namespace ktl
         Exception(Exception&& Right) noexcept
         {
             _status = Right._status;
-            _stack = Ktl::Move(Right._stack);
+            _stack = std::move(Right._stack);
             _stackSize = Right._stackSize; Right._stackSize = 0;
-            _innerExceptionPtr = Ktl::Move(Right._innerExceptionPtr);
+            _innerExceptionPtr = std::move(Right._innerExceptionPtr);
         }
 
         Exception(Exception const& Right) noexcept
@@ -115,10 +100,10 @@ namespace ktl
         { 
             if (this == &Right) return *this;
             _status = Right._status;
-            _stack = Ktl::Move(Right._stack);
+            _stack = std::move(Right._stack);
             _stackSize = Right._stackSize;
             Right._stackSize = 0;
-            _innerExceptionPtr = Ktl::Move(Right._innerExceptionPtr);
+            _innerExceptionPtr = std::move(Right._innerExceptionPtr);
             return *this;
         }
 
@@ -152,9 +137,9 @@ namespace ktl
             }
         }
 
-        /// Returns null KUniquePtr if no inner exception OR OOM
+        /// Returns null if no inner exception OR OOM
         template<typename _ExcpT>
-        KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>> GetInnerException() const noexcept
+        std::unique_ptr<_ExcpT> GetInnerException() const noexcept
         {
             if (!_innerExceptionPtr)
             {
@@ -167,7 +152,7 @@ namespace ktl
             }
             catch (_ExcpT& Ex)
             {
-                return KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>(::new (std::nothrow) _ExcpT(Ex));
+                return std::unique_ptr<_ExcpT>(::new (std::nothrow) _ExcpT(Ex));
             }
             catch (...)
             {
@@ -178,35 +163,11 @@ namespace ktl
 
         bool ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator = "\n") noexcept;
 
-		// NOTE: Vary restricted behavior: Once the default provider has been overriden via this method, only a call to
-		//       ClearDebugInfoProvider() is allowed otherwise a process fault will occur. The purpose of this 
-		//		 facility is to support very controlled overrides (and maybe reversals) to occur managed by some component
-		//       having process-wide visability. That component must provide ordering between calls if needed.
-		static void SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept;
-		static void ClearDebugInfoProvider() noexcept;
+        // The caller owns the provider until ClearDebugInfoProvider returns.
+        // Clear before replacing it. Do not reenter these methods or ToString from a provider.
+        static void SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept;
+        static void ClearDebugInfoProvider() noexcept;
     };
-
-	// This interface is for a process wide wrapper over the dbghelp library //
-	//
-	//		By default Exception::DebugInfoProvider is set to a KTL++ provider which assumes minimal
-	//		wrt other non-ktl components that would be using these dbghelp (non-thread safe) facilities.
-	//		For those wishing to mix use of dbghelp, they must provide their own KExceptionDebugInfoProvider 
-	//		implementation and set it via KException::SetDebugInfoProvider() and 
-	//		KException::RestoreDebugInfoProvider().
-	//
-	class ExceptionDebugInfoProvider
-	{
-	public:
-		virtual void AcquireLock() noexcept = 0;
-		virtual void ReleaseLock() noexcept = 0;
-
-		// Assumes AcquireLock() was called
-		virtual BOOL UnsafeSymInitialize(_In_ HANDLE hProcess, _In_opt_ PCSTR UserSearchPath, _In_ BOOL fInvadeProcess) noexcept = 0;
-		virtual BOOL UnsafeSymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol) noexcept = 0;
-		virtual BOOL UnsafeSymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64) noexcept = 0;
-	};
-
-    #endif
 
 
     //** AwaitableCompletionSource - A multi-Awaitable<> completion distributer
@@ -216,9 +177,7 @@ namespace ktl
 
     //* Common base class for AwaitableCompletionSource<void> and AwaitableCompletionSource<_RetT>
 
-#if defined(PLATFORM_UNIX)
     template<typename _RetT> class AwaitableCompletionSource;
-#endif
     class AwaitableCompletionSourceBase : public KShared<AwaitableCompletionSourceBase>, public KObject<AwaitableCompletionSourceBase>
     {
         K_FORCE_SHARED_WITH_INHERITANCE(AwaitableCompletionSourceBase);
@@ -475,7 +434,7 @@ namespace ktl
 
         if (!NT_SUCCESS(Result->Status()))
         {
-            typename AwaitableCompletionSource<_RetT>::SPtr bad = Ktl::Move(Result);
+            typename AwaitableCompletionSource<_RetT>::SPtr bad = std::move(Result);
             return bad->Status();
         }
 

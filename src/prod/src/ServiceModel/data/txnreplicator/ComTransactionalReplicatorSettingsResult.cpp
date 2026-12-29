@@ -30,7 +30,7 @@ const TRANSACTIONAL_REPLICATOR_SETTINGS * TxnReplicator::ComTransactionalReplica
     return settings_.GetRawPointer();
 }
 
-Common::Win32Long TxnReplicator::ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
+Common::SfResult TxnReplicator::ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
     TransactionalReplicatorSettingsUPtr && settings,
     IFabricTransactionalReplicatorSettingsResult ** value)
 {

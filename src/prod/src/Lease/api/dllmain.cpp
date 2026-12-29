@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 //
 // Global variables.
@@ -159,7 +160,7 @@ Return Value:
     //
     ThreadPool = CreateThreadpoolIo(
         LeaseLayerDeviceAsync,
-        LeaseLayerIoCompletionCallback,
+        &Common::WindowsThreadpool::IoCallback<&LeaseLayerIoCompletionCallback>,
         NULL,
         NULL
         );

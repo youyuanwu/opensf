@@ -98,7 +98,7 @@ NTSTATUS LogicalLogStream::Create(
             prId.TraceId,
             status);
 
-        return Ktl::Move(stream)->Status();
+        return std::move(stream)->Status();
     }
 
     return STATUS_SUCCESS;

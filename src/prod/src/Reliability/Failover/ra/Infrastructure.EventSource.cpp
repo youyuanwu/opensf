@@ -14,6 +14,7 @@
 #include "ServiceModel/FabricUpgradeSpecification.h"
 #include "ServiceModel/reliability/failover/ServiceTypeUpdateKind.h"
 #include "Reliability/Failover/common/NodeUpAckMessageBody.h"
+#include <cassert>
 
 import std;
 import opensf.common.tracing;
@@ -83,7 +84,7 @@ void RAEventSource::TraceEventData(
         break;
     }
     default:
-        ASSERT("Invalid TraceEventType");
+        assert("Invalid TraceEventType");
         break;
     }
 }

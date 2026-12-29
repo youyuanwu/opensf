@@ -806,7 +806,7 @@ Return Value:
 --*/
 
 {
-    LONG RefCount = InterlockedIncrement(&RemoteLeaseAgentContext->RefCount);
+    LONG RefCount = ++std::atomic_ref(RemoteLeaseAgentContext->RefCount);
     LAssert(!IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext));
 
     KeClearEvent(&RemoteLeaseAgentContext->ZeroRefCountEvent);
@@ -836,7 +836,7 @@ Return Value:
 --*/
 
 {
-    LONG RefCount = InterlockedDecrement(&RemoteLeaseAgentContext->RefCount);
+    LONG RefCount = --std::atomic_ref(RemoteLeaseAgentContext->RefCount);
     LAssert(0 <= RefCount);
 
     if (0 == RefCount) {

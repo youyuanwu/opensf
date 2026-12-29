@@ -84,6 +84,9 @@ jobs:
       - name: Check native PAL dependencies
         run: python3 opensf/tools/check_pal.py
 
+      - name: Check KTL shim dependencies
+        run: python3 opensf/tools/check_ktl_shims.py
+
       - name: Check platform conditionals
         run: python3 opensf/tools/check_platform.py
 

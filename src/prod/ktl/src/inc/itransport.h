@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <sys/socket.h>
+
 class ISocket;
 
 class INetAddress : public KObject<INetAddress>, public KShared<INetAddress>
@@ -26,7 +28,7 @@ public:
     typedef KSharedPtr<INetAddress> SPtr;
     enum { eNone = 0, eWinsock_IPv4 = 1, eWSK_IPv4, eWinsock_IPv6, eWSK_IPv6 };
 
-    virtual PSOCKADDR Get() = 0;
+    virtual sockaddr* Get() = 0;
 
     virtual ULONG
     GetFormat() = 0;
@@ -424,7 +426,7 @@ public:
     virtual NTSTATUS
     StartBind(
         __in PWSTR  StringAddress,
-        __in ADDRESS_FAMILY addressFamily,
+        __in sa_family_t addressFamily,
         __in USHORT Port,
         __in_opt    KAsyncContextBase::CompletionCallback Callback = 0,
         __in_opt    KAsyncContextBase* const ParentContext = nullptr
@@ -433,7 +435,7 @@ public:
     virtual NTSTATUS
     StartBind(
         _In_ PWSTR  StringAddress,
-        ADDRESS_FAMILY addressFamily,
+        sa_family_t addressFamily,
         USHORT Port,
         PCWSTR sspiTarget,
         _In_opt_ KAsyncContextBase::CompletionCallback Callback = 0,
@@ -464,7 +466,7 @@ public:
     virtual ~ITransport(){}
 
     virtual NTSTATUS CreateNetAddress(
-        SOCKADDR_STORAGE const * address,
+        sockaddr_storage const * address,
         __out INetAddress::SPtr & netAddress) = 0;
 
     virtual NTSTATUS

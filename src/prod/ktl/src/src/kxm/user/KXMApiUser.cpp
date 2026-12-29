@@ -12,6 +12,9 @@ Abstract:
 
 --*/
 
+#include "WorkerPool.h"
+#include "Common/Global.h"
+#include <system_error>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -22,145 +25,19 @@ Abstract:
 #include <string.h>
 #include <mntent.h>
 #include <errno.h>
-#include <palio.h>
+#include <ktl.h>
 #include <palerr.h>
 #include "KXMApi.h"
-#include <ktl.h>
 #include <ktrace.h>
 
-#include <palhandle.h>
+#include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
+
+import opensf.os.error;
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
 
 ULONG pageSize = sysconf(_SC_PAGESIZE);
-
-//////////////////////////////////////
-//////////////////////////////////////
-////////CompletionPort APIs///////////
-//////////////////////////////////////
-//////////////////////////////////////
-
-const ULONG KTL_TAG_IOCOMPLETION = 'pcoI';
-struct TpIoCompletionMessage
-{
-    DWORD        _NumBytes;
-    ULONG_PTR    _Key;
-    LPOVERLAPPED _LpOverlapped;
-};
-
-class TpIoCompletionPort : public KObject<TpIoCompletionPort>
-{
-public:
-
-    TpIoCompletionPort(KAllocator& Allocator)
-    : _Msgs(Allocator)
-    {
-        pthread_mutex_init(&_Mutex, NULL);
-        sem_init(&_Sem, 0, 0);
-    };
-
-    ~TpIoCompletionPort()
-    {
-        pthread_mutex_destroy(&_Mutex);
-        sem_destroy(&_Sem);
-    };
-
-    TpIoCompletionMessage Get()
-    {
-        sem_wait(&_Sem);
-        pthread_mutex_lock(&_Mutex);
-        TpIoCompletionMessage msg = _Msgs.Peek();
-        _Msgs.Deq();
-        pthread_mutex_unlock(&_Mutex);
-        return msg;
-    };
-
-    void Post(TpIoCompletionMessage msg)
-    {
-        pthread_mutex_lock(&_Mutex);
-        _Msgs.Enq(msg);
-        pthread_mutex_unlock(&_Mutex);
-        sem_post(&_Sem);
-    };
-
-private:
-    sem_t                         _Sem;
-    pthread_mutex_t               _Mutex;
-    KQueue<TpIoCompletionMessage> _Msgs;
-};
-
-BOOL
-WINAPI
-GetQueuedCompletionStatusU(
-    _In_  HANDLE       CompletionPort,
-    _Out_ LPDWORD      lpNumberOfBytes,
-    _Out_ PULONG_PTR   lpCompletionKey,
-    _Out_ LPOVERLAPPED *lpOverlapped,
-    _In_  DWORD        dwMilliseconds
-    )
-{
-    TpIoCompletionPort *cp = (TpIoCompletionPort*)CompletionPort;
-    TpIoCompletionMessage msg = cp->Get();
-    *lpNumberOfBytes = msg._NumBytes;
-    *lpCompletionKey = msg._Key;
-    *lpOverlapped = msg._LpOverlapped;
-    return TRUE;
-}
-
-BOOL
-WINAPI
-PostQueuedCompletionStatusU(
-    _In_     HANDLE       CompletionPort,
-    _In_     DWORD        dwNumberOfBytesTransferred,
-    _In_     ULONG_PTR    dwCompletionKey,
-    _In_opt_ LPOVERLAPPED lpOverlapped
-    )
-{
-    TpIoCompletionPort *cp = (TpIoCompletionPort*)CompletionPort;
-    TpIoCompletionMessage msg {dwNumberOfBytesTransferred, dwCompletionKey, lpOverlapped};
-    cp->Post(msg);
-    return TRUE;
-}
-
-HANDLE
-CreateIoCompletionPortU(
-    _In_     HANDLE      FileHandle,
-    _In_opt_ HANDLE      ExistingCompletionPort,
-    _In_     ULONG_PTR   CompletionKey,
-    _In_     DWORD       NumberOfConcurrentThreads
-    )
-{
-    TpIoCompletionPort *cp = static_cast<TpIoCompletionPort*>(ExistingCompletionPort);
-    KAllocator& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
-    
-    if (!cp) {
-        cp = _new(KTL_TAG_IOCOMPLETION, allocator) TpIoCompletionPort(allocator);
-        if (!cp) {
-            KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, sizeof(TpIoCompletionPort), (ULONGLONG)&allocator);
-            return nullptr;
-        }
-    }
-
-    return (HANDLE)cp;
-}
-
-BOOL RegisterCompletionThreadU(HANDLE CompHandle)
-{
-    return true;
-}
-
-BOOL UnregisterCompletionThreadU(HANDLE CompHandle)
-{
-    return true;
-}
-
-BOOL CloseIoCompletionPortU(HANDLE CompHandle)
-{
-    TpIoCompletionPort *cp = static_cast<TpIoCompletionPort*>(CompHandle);   
-    _delete(cp);
-    return true;
-}
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -272,140 +149,37 @@ class ReadWriteHelpers
 
 };
 
-
-//
-// This is the open routine for those files that need to be opened and
-// accessed via the file system only.
-//
-HANDLE KXMCreateFileUFS(int FileFD, BOOLEAN IsEventFile, FileMode Mode,
-                        pid_t RemotePID, ULONG Flags)
+std::expected<int, std::error_code> GetDirectDiskDeviceFD(const char* fileName)
 {
-    HANDLE handle;
-    
-    if (! IsEventFile)
+    struct stat info;
+    if (stat(fileName, &info) != 0) { return std::unexpected(opensf::os::errno_code()); }
+    auto device = info.st_dev;
+    auto mounts = setmntent("/proc/mounts", "r");
+    if (!mounts) { return std::unexpected(opensf::os::errno_code()); }
+    KFinally([&] { endmntent(mounts); });
+    mntent entry;
+    char buffer[4096];
+    while (getmntent_r(mounts, &entry, buffer, sizeof(buffer)))
     {
-        //
-        // For Blockfile, the file is opened by the upper layer so we
-        // just hang on to the FD here
-        //
-        handle = (HANDLE)FileFD;
-    } else {
-        // TODO:  emulate event files
-        KTraceFailedAsyncRequest(STATUS_NOT_SUPPORTED, NULL, Mode, (ULONGLONG)FileFD);
-        handle = INVALID_HANDLE_VALUE;
-        SetLastError(ERROR_NOT_SUPPORTED);
-    }
-    
-    return(handle);
-}
-
-NTSTATUS GetDirectDiskDeviceFD(
-    const char *FileName,
-    int& DiskDeviceFD
-    )
-{
-    NTSTATUS status = STATUS_NOT_FOUND;
-    struct mntent mm;
-    struct mntent *m = NULL;
-    struct stat s;
-    FILE * fp;
-    dev_t  dev;
-    const ULONG buflen = 4096;
-    char buf[buflen];
-    const char *devdirprefix = "/dev/";
-
-    //
-    // Map the file to the underlying disk device name
-    //
-    if (stat(FileName, &s) != 0) {
-        status = LinuxError::LinuxErrorToNTStatus(errno);
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-        return status;
-    }
-
-    dev = s.st_dev;
-
-    if ((fp = setmntent("/proc/mounts", "r")) == NULL) {
-        status = LinuxError::LinuxErrorToNTStatus(errno);
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-        return(status);
-    }
-
-    while (getmntent_r(fp, &mm, buf, buflen)) {
-        if (stat(mm.mnt_dir, &s) != 0) {
+        if (stat(entry.mnt_dir, &info) != 0 || info.st_dev != device || !strstr(entry.mnt_fsname, "/dev/"))
+        {
             continue;
         }
-
-        if (s.st_dev == dev && (strstr(mm.mnt_fsname, devdirprefix) != nullptr) ) {
-            m = &mm;
-            //
-            // Try to open the disk device and get its FD
-            // TODO: We can be smart and cache the FD for the different disk
-            //       block devices
-            //
-            DiskDeviceFD = open(m->mnt_fsname, O_RDWR | O_SYNC | O_DIRECT | O_CLOEXEC, S_IRWXU);
-            if (DiskDeviceFD == -1)
-            {
-                status = LinuxError::LinuxErrorToNTStatus(errno);
-                KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-                //TODO: we can continue and see if file is mapped by any other dev file. 
-                break;
-            }
-            endmntent(fp);
-            return(STATUS_SUCCESS);
-        }
+        int fd = open(entry.mnt_fsname, O_RDWR | O_SYNC | O_DIRECT | O_CLOEXEC);
+        if (fd < 0) { return std::unexpected(opensf::os::errno_code()); }
+        return fd;
     }
-
-    endmntent(fp);
-    KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-    return (status);
+    return std::unexpected(std::make_error_code(std::errc::no_such_device));
 }
 
-//
-// This is the open routine for those files that need to be opened and
-// accessed via direct write to disk blocks.
-//
-HANDLE KXMCreateFileUDW(const char *FileName, BOOLEAN IsEventFile, FileMode Mode,
-                        pid_t RemotePID, ULONG Flags)
-{
-    NTSTATUS status;
-    HANDLE handle;
-    int diskDeviceFD;
-    
-    if (! IsEventFile)
-    {
-        //
-        // For Blockfile, the file will be read and written using
-        // direct disk access. Need to map the file handle from file to
-        // disk.
-        //
-        status = GetDirectDiskDeviceFD(FileName, diskDeviceFD);
-        if (! NT_SUCCESS(status))
-        {
-            SetLastError(WinError::NTStatusToWinError(status));
-            handle = INVALID_HANDLE_VALUE;
-        } else {        
-            handle = (HANDLE)diskDeviceFD;
-        }
-    } else {
-        // TODO:  emulate event files
-        KTraceFailedAsyncRequest(STATUS_NOT_SUPPORTED, NULL, Mode, (ULONGLONG)0);
-        handle = INVALID_HANDLE_VALUE;
-        SetLastError(ERROR_NOT_SUPPORTED);
-    }
-    
-    return(handle);
-}
-
-class KXMFileOperation : public KShared<KXMFileOperation>, public SystemThreadWorker<KXMFileOperation>
+class KXMFileOperation : public KShared<KXMFileOperation>
 {
     K_FORCE_SHARED(KXMFileOperation);
 
     public:
-        static KXMFileOperation::SPtr KXMFileOperation::Create();
-        VOID Execute();
+        static SPtr Create();
+        static NTSTATUS Submit(SPtr operation);
 
-    public:
         enum { WriteFileAsync, ReadFileAsync, ReadFileScatterAsync, WriteFileGatherAsync } _Operation;
 
         HANDLE _DevFD;
@@ -416,6 +190,9 @@ class KXMFileOperation : public KShared<KXMFileOperation>, public SystemThreadWo
         int _NumEntries;
         struct iovec _Iov[KXM_MAX_FILE_SG];
         KXMFileOffset _Frags[KXM_MAX_FILE_SG];
+
+    private:
+        VOID Execute();
 };
 
 KXMFileOperation::KXMFileOperation()
@@ -433,10 +210,33 @@ KXMFileOperation::SPtr KXMFileOperation::Create()
             KXMFileOperation();
 }
 
+NTSTATUS KXMFileOperation::Submit(SPtr operation)
+{
+    try
+    {
+        // Blocking file calls must not compete with the KTL workers that deliver completions.
+        constexpr unsigned maxWorkers = 16;
+        constexpr unsigned initialWorkers = 4;
+        static auto pool = Common::make_global<opensf::worker_pool>(maxWorkers, initialWorkers);
+        pool->post([operation = std::move(operation)] { operation->Execute(); });
+        return STATUS_PENDING;
+    }
+    catch (std::bad_alloc const&)
+    {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+    catch (std::system_error const& error)
+    {
+        return LinuxError::LinuxErrorToNTStatus(error.code().value());
+    }
+}
+
 VOID KXMFileOperation::Execute()
 {
     NTSTATUS status;
-    ssize_t bytes;
+    ssize_t bytes = 0;
+    // A zero-byte transfer must not inherit errno from a previous request.
+    errno = 0;
     int fd;
     ULONGLONG offset = (((unsigned long long)_Overlapped->OffsetHigh) << 32) |
                         ((unsigned long long)_Overlapped->Offset & 0xffffffffU);
@@ -641,8 +441,6 @@ VOID KXMFileOperation::Execute()
     //
     // Complete the request back through the completion port
     //
-    BOOL bl;
-
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, NULL, _Operation, (ULONGLONG)_FileHandle.RawPtr());
@@ -651,33 +449,19 @@ VOID KXMFileOperation::Execute()
     }
     
     _Overlapped->Internal = status;
-    bl = KXMPostQueuedCompletionStatus(_DevFD,
-                                       _FileHandle->GetCompletionPort(),
-                                       bytes,
-                                       _FileHandle->GetCompletionKey(),
-                                       _Overlapped);
-    
-    // TODO: What else can we do if we can't post ??
-    if (! bl)
+    auto error = ktl::kxm::Post(_DevFD, _FileHandle->GetCompletionPort(), bytes,
+                                _FileHandle->GetCompletionKey(), _Overlapped);
+    if (error)
     {
-        KTraceFailedAsyncRequest(status, NULL, GetLastError(), (ULONGLONG)_FileHandle.RawPtr());
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)_FileHandle.RawPtr());
-        KInvariant(bl);
+        KTraceFailedAsyncRequest(status, nullptr, error.value(), (ULONGLONG)_FileHandle.RawPtr());
+        KInvariant(!error);
     }
-    
-    //
-    // Remove ref taken when thread started
-    //
-    Release();
 }
 
 NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                            int NumPages, LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -692,40 +476,13 @@ NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAd
     operation->_NumPages = NumPages;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-    
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -740,42 +497,14 @@ NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserA
     operation->_NumPages = NumPages;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-    
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-        
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
                         LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    ULONG fragSize;
-
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -784,49 +513,20 @@ NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
 
     operation->_Operation = KXMFileOperation::ReadFileScatterAsync;
 
-    fragSize = NumEntries * sizeof(KXMFileOffset);
-    memcpy(operation->_Frags, Frag, fragSize);
+    memcpy(operation->_Frags, Frag, NumEntries * sizeof(KXMFileOffset));
     operation->_DevFD = DevFD;
     operation->_FileHandle = &FileHandle;
     operation->_NumEntries = NumEntries;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-    
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-    
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
                         LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    ULONG fragSize;
-
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -835,38 +535,13 @@ NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
 
     operation->_Operation = KXMFileOperation::WriteFileGatherAsync;
 
-    fragSize = NumEntries * sizeof(KXMFileOffset);
-    memcpy(operation->_Frags, Frag, fragSize);  
+    memcpy(operation->_Frags, Frag, NumEntries * sizeof(KXMFileOffset));
     operation->_DevFD = DevFD;
     operation->_FileHandle = &FileHandle;
     operation->_NumEntries = NumEntries;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-    
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-    
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle)

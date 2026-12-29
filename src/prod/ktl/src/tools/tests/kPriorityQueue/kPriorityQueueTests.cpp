@@ -13,15 +13,11 @@ Abstract:   This file contains test case implementations for KPriorityQueue.
 #include "KPriorityQueueTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 void IsEmpty_EmptyPriorityQueue_True(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     VerifyIsEmpty(kPriorityQueue);
@@ -29,7 +25,7 @@ void IsEmpty_EmptyPriorityQueue_True(__in KAllocator & allocator)
 
 void IsEmpty_NonEmpty_False(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     NTSTATUS status = kPriorityQueue.Push(1);
@@ -42,7 +38,7 @@ void IsEmpty_NonEmpty_False(__in KAllocator & allocator)
 
 void Pop_NonEmpty_False(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     int item;
@@ -57,7 +53,7 @@ void Pop_Emptied_False(__in KAllocator & allocator)
     int inputArray[10] =            { 0, 2, 0, 1, 0, 5, 4, 5, 1, 3 };
     int expectedOutputArray[10] =   { 0, 0, 0, 1, 1, 2, 3, 4, 5, 5 };
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     InsertItems<int>(inputArray, 0, 10, kPriorityQueue);
@@ -73,7 +69,7 @@ void Pop_Emptied_False(__in KAllocator & allocator)
 
 void Peek_NonEmpty_False(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     int item;
@@ -88,7 +84,7 @@ void Peek_Emptied_False(__in KAllocator & allocator)
     int inputArray[10] =            { 0, 2, 0, 1, 0, 5, 4, 5, 1, 3 };
     int expectedOutputArray[10] =   { 0, 0, 0, 1, 1, 2, 3, 4, 5, 5 };
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     InsertItems<int>(inputArray, 0, 10, kPriorityQueue);
@@ -123,7 +119,7 @@ void PushPop_SPtrValue_OrderedOutput(__in KAllocator & allocator)
     status = KString::Create(stringC, allocator, L"c");
     KInvariant(NT_SUCCESS(status));
 
-    KPriorityQueue<KString::SPtr> kPriorityQueue(allocator, Compare);
+    KPriorityQueue<KString::SPtr> kPriorityQueue(Compare);
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     status = kPriorityQueue.Push(stringC);
@@ -162,7 +158,7 @@ void PushPop_PushsPops_OrderedOutput(__in KAllocator & allocator)
     int inputArray[10] =            {0, 2, 0, 1, 0, 5, 4, 5, 1, 3};
     int expectedOutputArray[10] =   {0, 0, 0, 1, 1, 2, 3, 4, 5, 5};
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     InsertItems<int>(inputArray, 0, 10, kPriorityQueue);
@@ -179,7 +175,7 @@ void PushPop_PushsPopsPushsPops_OrderedOutput(__in KAllocator & allocator)
     int inputArrayTwo[10] =             { 5, 2, 3, 1, 1, 1, 2, 3, 4, 0 };
     int expectedOutputArrayTwo[10] =    { 0, 1, 1, 1, 2, 2, 3, 3, 4, 5 };
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     InsertItems<int>(inputArrayOne, 0, 10, kPriorityQueue);
@@ -197,7 +193,7 @@ void PushPop_AllItemsSame_OrderedOutput(__in KAllocator & allocator)
 {
     int expectedOutput[10] = { 7, 7, 7, 7, 7, 7, 7, 7, 7, 7};
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     InsertItems<int>(expectedOutput, 0, 10, kPriorityQueue);
@@ -216,7 +212,7 @@ void PushPop_PushTwoPopOne_OrderedOutput(__in KAllocator & allocator)
     int inputArray[20] =            { 0, 10, 1, 11, 2, 12, 3, 13, 4, 14, 5, 15, 5, 15, 6, 16, 7, 17, 8, 18 };
     int expectedOutputArray[20] =   { 0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 15, 16, 17, 18 };
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     for(int i = 0; i < 10; i++)
@@ -236,7 +232,7 @@ void BubbleDown_LeftChildBiggerThanRightChildButSmallerThanParent_OrderedOutput(
     int inputArray[4] =             { 1, 6, 5, 4 };
     int expectedOutputArray[4] =    { 1, 4, 5, 6 };
 
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     InsertItems<int>(inputArray, 0, 4, kPriorityQueue);
@@ -256,7 +252,7 @@ int CompareNeverEqual(__in int const & a, __in int const & b)
 
 void BubbleDown_ItemsNotComparedWithThemselves_OrderedOutput(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator, CompareNeverEqual);
+    KPriorityQueue<int> kPriorityQueue(CompareNeverEqual);
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     int inputArray[4] = { 1, 6, 5, 4 };
@@ -272,7 +268,7 @@ void BubbleDown_ItemsNotComparedWithThemselves_OrderedOutput(__in KAllocator & a
 
 void Random_PushSomePopSome_OrderedOutput(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     for(int i = 0; i < 256; i++)
@@ -305,7 +301,7 @@ void Random_PushSomePopSome_OrderedOutput(__in KAllocator & allocator)
 
 void Random_PushSomePopSomeButLeaveSome_OrderedOutput(__in KAllocator & allocator)
 {
-    KPriorityQueue<int> kPriorityQueue(allocator);
+    KPriorityQueue<int> kPriorityQueue;
     KTestAssert::IsTrue(kPriorityQueue.Status());
 
     for (int i = 0; i < 256; i++)

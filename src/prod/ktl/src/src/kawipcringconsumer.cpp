@@ -27,9 +27,6 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
-#include <palio.h>
-#endif
 
 KAWIpcRingConsumer::KAWIpcRingConsumer()
 {
@@ -59,7 +56,7 @@ NTSTATUS KAWIpcRingConsumer::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 

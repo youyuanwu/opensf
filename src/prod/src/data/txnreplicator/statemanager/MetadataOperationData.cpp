@@ -33,7 +33,7 @@ NTSTATUS MetadataOperationData::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (CSPtr(Ktl::Move(result)))->Status();
+        return (CSPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -70,7 +70,7 @@ NTSTATUS MetadataOperationData::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (CSPtr(Ktl::Move(result)))->Status();
+        return (CSPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;

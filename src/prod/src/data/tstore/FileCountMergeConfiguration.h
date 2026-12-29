@@ -15,6 +15,7 @@ namespace Data
             K_FORCE_SHARED(FileCountMergeConfiguration)
 
         public:
+            static constexpr ULONG32 FileTypeCount = 5;
             // 
             // File size threshold for a file to be considered very small: 1 MB
             // 

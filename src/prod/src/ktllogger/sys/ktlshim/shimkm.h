@@ -2963,7 +2963,7 @@ class KtlLogManagerKernel : public KtlLogManager
         VOID OnServiceReuse() override ;  // Reuse() was called; default: nothing 
 
     public:
-        KWString _LogContainerType;
+        static constexpr std::wstring_view _LogContainerType = L"Winfab Logical Log";
         
     private:
         NTSTATUS _FinalStatus;

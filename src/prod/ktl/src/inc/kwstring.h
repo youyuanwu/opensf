@@ -16,13 +16,12 @@
 --*/
 #pragma once
 
+#include <memory>
+#include <string_view>
+
 class KWString : public KObject<KWString> {
-    KAllocator_Required();         // Enable nested KArrays
-
     public:
-
-        ~KWString(
-            );
+        KWString() { Zero(); }
 
         NOFAIL
         KWString(
@@ -35,9 +34,7 @@ class KWString : public KObject<KWString> {
             );
 
         FAILABLE
-        KWString(
-            __in const KWString&& Source
-            );
+        KWString(KWString&& source) noexcept;
 
         FAILABLE
         KWString(
@@ -72,9 +69,7 @@ class KWString : public KObject<KWString> {
 
         NOFAIL
         KWString&
-        operator=(
-            __in const KWString&& Source
-            );
+        operator=(KWString&& source) noexcept;
 
         FAILABLE
         KWString&
@@ -104,6 +99,12 @@ class KWString : public KObject<KWString> {
         operator=(
             __in const KStringView& View
             );
+
+        KWString& operator=(std::wstring_view source)
+        {
+            SetConstructorStatus(Assign(source));
+            return *this;
+        }
 
         FAILABLE
         KWString&
@@ -179,53 +180,9 @@ class KWString : public KObject<KWString> {
             __in const UNICODE_STRING& Comparand
             ) const
         {
-            PWSTR Other = Comparand.Buffer;
-            USHORT OtherLength = Comparand.Length / 2;
-            PWSTR This =  _String.Buffer;
-            USHORT ThisLength = _String.Length / 2;
-
-            // Check for either of these still being null.
-            //
-            if (!Other)
-            {
-                if (This == nullptr)
-                {
-                    return 0;
-                }
-                else
-                {
-                    return 1;
-                }
-            }
-            else if (!This)
-            {
-                return -1;
-            }
-
-            // If here, there are real strings to compare.  One may be a prefix
-            // of the other, so a simple memcmp doesn't work.
-            //
-            for ( ; ThisLength && OtherLength; ThisLength--, OtherLength--)
-            {
-                LONG Res = *This++ - *Other++;
-                if (Res)
-                {
-                    return Res;
-                }
-            }
-
-            if (ThisLength)
-            {
-                return 1;
-            }
-            else if (OtherLength)
-            {
-                return -1;
-            }
-            else
-            {
-                return 0;
-            }
+            if (!Comparand.Buffer) { return _String.Buffer ? 1 : 0; }
+            if (!_String.Buffer) { return -1; }
+            return View(_String).compare(View(Comparand));
         }
 
         // Compare
@@ -267,6 +224,13 @@ class KWString : public KObject<KWString> {
             return _String.Length;
         }
 
+        std::wstring_view AsView() const
+        {
+            return View(_String);
+        }
+
+        operator std::wstring_view() const { return AsView(); }
+
         PVOID
         Buffer() const
         {
@@ -280,6 +244,7 @@ class KWString : public KObject<KWString> {
         {
             Cleanup();
             _String = Src;
+            _storage = Storage(Src.Buffer, _deleteArray<WCHAR>);
         }
 
         // Reserves a buffer of arbitrary size.
@@ -293,13 +258,6 @@ class KWString : public KObject<KWString> {
             __in USHORT BufferSizeInBytes
             );
 
-        // Retreive the KAllocator used by a KWString instance
-        KAllocator&
-        GetAllocator()
-        {
-            return *_Allocator;
-        }
-
         // Null out an instance of a KWString
         VOID
         Reset()
@@ -309,17 +267,20 @@ class KWString : public KObject<KWString> {
 
     private:
 
+        static std::wstring_view View(UNICODE_STRING const& value)
+        {
+            if (!value.Length) { return {}; }
+            return {value.Buffer, value.Length / sizeof(WCHAR)};
+        }
+
+        NTSTATUS Assign(std::wstring_view first, std::wstring_view second = {});
+
         VOID
         Zero(
             );
 
         VOID
         Cleanup(
-            );
-
-        NTSTATUS
-        InitializeFromUnicodeString(
-            __in const UNICODE_STRING& Source
             );
 
         NTSTATUS
@@ -333,11 +294,9 @@ class KWString : public KObject<KWString> {
             __in ULONG Base
             );
 
-        UNICODE_STRING      _String;
-#if !defined(PLATFORM_UNIX)
-        KAllocator* const   _Allocator;
-#else
-        KAllocator*   _Allocator;
-#endif
+        using Storage = std::unique_ptr<WCHAR[], void (*)(WCHAR*)>;
+        static void Free(WCHAR* data) { delete[] data; }
+        UNICODE_STRING _String;
+        Storage _storage{nullptr, Free};
 };
 

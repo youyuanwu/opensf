@@ -79,7 +79,7 @@ namespace HttpApplicationGateway
             KWString headerNameStr(allocator);
             headerNameStr = KStringView(headerName->c_str());
 
-            return Ktl::Move(headerNameStr);
+            return std::move(headerNameStr);
         }
 
         static KMemRef AdjustBufferForCTE(KBuffer::SPtr &readBuffer)

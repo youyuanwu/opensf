@@ -20,13 +20,11 @@
       [3] Excessively long header value check (cookies from BING, etc.)
 --*/
 
+#include <cstring>
 #include <ktl.h>
 #include <ktrace.h>
 
 
-// No kernel mode implementation for now
-
-#if KTL_USER_MODE
 
 #if NTDDI_VERSION >= NTDDI_WIN8
 #include <websocket.h>
@@ -96,7 +94,7 @@ KHttpServerRequest::Create(
         return status;
     }
 
-    NewRequest = Ktl::Move(tmp);
+    NewRequest = std::move(tmp);
 
     return STATUS_SUCCESS;
 }
@@ -1527,11 +1525,7 @@ KHttpServerRequest::ReadCertificate()
 
     if (error == ERROR_NOT_FOUND)
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("HttpServer Client certificate requested, but not found for url %s", Utf16To8(_PHttpRequest->CookedUrl.pFullUrl).c_str());
-#else
-        KDbgPrintf("HttpServer Client certificate requested, but not found for url %S", _PHttpRequest->CookedUrl.pFullUrl);
-#endif
         return(STATUS_NOT_FOUND);
     }
     
@@ -1742,13 +1736,8 @@ KHttpServerRequest::GetRequestCertificate(
         CertInfo = (PHTTP_SSL_CLIENT_CERT_INFO)_ClientCertificateInfoBuffer->GetBuffer();
         if ( (! CertInfo->pCertEncoded) || (CertInfo->CertFlags))
         {
-#if defined(PLATFORM_UNIX)
             KDbgPrintf("Client certificate for url %s has CERT_CHAIN_POLICY_STATUS other than S_OK: - 0x%x", 
                 Utf16To8(_PHttpRequest->CookedUrl.pFullUrl).c_str(), CertInfo->CertFlags);
-#else
-            KDbgPrintf("Client certificate for url %S has CERT_CHAIN_POLICY_STATUS other than S_OK: - 0x%x",
-                _PHttpRequest->CookedUrl.pFullUrl, CertInfo->CertFlags);
-#endif
         }
         return(STATUS_SUCCESS);
     }
@@ -2028,7 +2017,7 @@ KHttpServerRequest::FormatResponse(
             // If we failed to allocate or copy, then we just skip this,
             // as it is not that important to return a 'Reason' message.
             //
-            StringCchCopyA(_ResponseReason, NullTerminatedReasonLen, ReasonMessage);
+            std::memcpy(_ResponseReason, ReasonMessage, NullTerminatedReasonLen);
 
             // ReasonLen is the size of the string pointed to by pReason not including the terminating null.
             if (ReasonLen > MAXUSHORT)
@@ -2255,7 +2244,7 @@ KHttpServerRequest::AsyncResponseDataContext::GetReceiveBuffer(KMemRef& Mem)
             return status;
         }
 
-        Mem = Ktl::Move(KMemRef(_ReadBuffer->QuerySize(), _ReadBuffer->GetBuffer()));
+        Mem = std::move(KMemRef(_ReadBuffer->QuerySize(), _ReadBuffer->GetBuffer()));
         return STATUS_SUCCESS;
     }
 
@@ -3340,11 +3329,7 @@ KHttpServer::Initialize()
         goto done;
     }
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintf("HttpServer configured for URL %s", Utf16To8(PWSTR(KStringView(_Url))).c_str());
-#else
-    KDbgPrintf("HttpServer configured for URL %S", PWSTR(KStringView(_Url)));
-#endif
 
     HTTP_BINDING_INFO BindingInfo;
     BindingInfo.Flags.Present = 1;
@@ -3372,11 +3357,7 @@ KHttpServer::Initialize()
 done:
     if (Result != NO_ERROR)
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("HttpServer initialization for URL %s failed with error - 0x%x", Utf16To8(PWSTR(KStringView(_Url))).c_str(), Result);
-#else
-        KDbgPrintf("HttpServer initialization for URL %S failed with error - 0x%x", PWSTR(KStringView(_Url)), Result);
-#endif
 
         if (Result == ERROR_ALREADY_EXISTS)
         {
@@ -3516,7 +3497,7 @@ KHttpServerWebSocket::KHttpServerWebSocket(
 
 KHttpServerWebSocket::~KHttpServerWebSocket()
 {
-    _ResponseHeaders.Detach();
+    _ResponseHeaders.release();
 
     if (_WebSocketHandle != nullptr)
     {
@@ -3686,7 +3667,7 @@ KHttpServerWebSocket::Create(
         return webSocket->Status();
     }
 
-    WebSocket = Ktl::Move(webSocket);
+    WebSocket = std::move(webSocket);
 
     return STATUS_SUCCESS;
 }
@@ -3928,7 +3909,7 @@ KHttpServerWebSocket::OnServiceOpen()
             return;
         }
 
-        _PingTimer = Ktl::Move(pingTimer);
+        _PingTimer = std::move(pingTimer);
 
         //
         //  Only create the Pong Timeout Timer if pings will be issued and the pong timeout constant is set
@@ -3945,7 +3926,7 @@ KHttpServerWebSocket::OnServiceOpen()
                 return;
             }
 
-            _PongTimeoutTimer = Ktl::Move(pongTimeoutTimer);
+            _PongTimeoutTimer = std::move(pongTimeoutTimer);
         }
     }
     
@@ -3965,7 +3946,7 @@ KHttpServerWebSocket::OnServiceOpen()
             return;
         }
 
-        _UnsolicitedPongTimer = Ktl::Move(unsolicitedPongTimer);
+        _UnsolicitedPongTimer = std::move(unsolicitedPongTimer);
     }
 
     //
@@ -4180,7 +4161,7 @@ KHttpServerWebSocket::GetRequestedSubprotocols(
         //
         KUniquePtr<CHAR, ArrayDeleter<CHAR>> requestedSubprotocolsPCHAR;
 
-        requestedSubprotocolsPCHAR = _newArray<CHAR>(Context.GetThisAllocationTag(), Context.GetThisAllocator(), requestedSubprotocolsWide->Length());
+        requestedSubprotocolsPCHAR.reset(_newArray<CHAR>(Context.GetThisAllocationTag(), Context.GetThisAllocator(), requestedSubprotocolsWide->Length()));
         if (requestedSubprotocolsPCHAR == nullptr)
         {
             status = STATUS_INSUFFICIENT_RESOURCES;
@@ -4189,7 +4170,7 @@ KHttpServerWebSocket::GetRequestedSubprotocols(
             return status;
         }
 
-        BOOLEAN res = requestedSubprotocolsWide->CopyToAnsi(requestedSubprotocolsPCHAR, requestedSubprotocolsWide->Length());
+        BOOLEAN res = requestedSubprotocolsWide->CopyToAnsi(requestedSubprotocolsPCHAR.get(), requestedSubprotocolsWide->Length());
         if (! res)
         {
             status = K_STATUS_WEBSOCKET_STANDARD_VIOLATION;  //  The header contained non-ASCII characters
@@ -4200,7 +4181,7 @@ KHttpServerWebSocket::GetRequestedSubprotocols(
         status = KStringA::Create(
             requestedSubprotocolsAnsi,
             Context.GetThisAllocator(),
-            KStringViewA(requestedSubprotocolsPCHAR, requestedSubprotocolsWide->Length(), requestedSubprotocolsWide->Length()),
+            KStringViewA(requestedSubprotocolsPCHAR.get(), requestedSubprotocolsWide->Length(), requestedSubprotocolsWide->Length()),
             TRUE
             );
         if (! NT_SUCCESS(status))
@@ -4210,7 +4191,7 @@ KHttpServerWebSocket::GetRequestedSubprotocols(
         }
     }
 
-    RequestedSubprotocolsString = Ktl::Move(requestedSubprotocolsAnsi);
+    RequestedSubprotocolsString = std::move(requestedSubprotocolsAnsi);
     return STATUS_SUCCESS;
 }
 
@@ -4363,8 +4344,8 @@ KHttpServerWebSocket::BeginServerHandshake(
         return status;
     }
 
-    RequestHeaders = requestHeaders;
-    ResponseHeaders = responseHeaders;
+    RequestHeaders.reset(requestHeaders);
+    ResponseHeaders.reset(responseHeaders);
     ResponseHeadersCount = responseHeadersCount;
 
     return STATUS_SUCCESS;
@@ -4404,20 +4385,20 @@ KHttpServerWebSocket::GetHttpResponse(
 	HRESULT hr;
     for (ULONG i = 0; i < ResponseHeaderCount; i++)
     {
-        KStringViewA headerString(ResponseHeaders[i].pcName, ResponseHeaders[i].ulNameLength, ResponseHeaders[i].ulNameLength);
+        KStringViewA headerString(ResponseHeaders.get()[i].pcName, ResponseHeaders.get()[i].ulNameLength, ResponseHeaders.get()[i].ulNameLength);
         if (KHttpUtils::StringAToStdHeader(headerString, headerType)
             && headerType != KHttpUtils::HttpHeaderType::HttpHeaderConnection // http.sys won't send the Connection header if set as a known header
             )
         {
-            if (ResponseHeaders[i].ulValueLength > MAXUSHORT)
+            if (ResponseHeaders.get()[i].ulValueLength > MAXUSHORT)
             {
                 status = K_STATUS_OUT_OF_BOUNDS;  //  Interop problem - http.sys uses USHORT for header value length
-                KTraceFailedAsyncRequest(status, &Context, ResponseHeaders[i].ulValueLength, MAXUSHORT);
+                KTraceFailedAsyncRequest(status, &Context, ResponseHeaders.get()[i].ulValueLength, MAXUSHORT);
                 return status;
             }
 
-            response.Headers.KnownHeaders[headerType].pRawValue = ResponseHeaders[i].pcValue;
-            response.Headers.KnownHeaders[headerType].RawValueLength = static_cast<USHORT>(ResponseHeaders[i].ulValueLength);
+            response.Headers.KnownHeaders[headerType].pRawValue = ResponseHeaders.get()[i].pcValue;
+            response.Headers.KnownHeaders[headerType].RawValueLength = static_cast<USHORT>(ResponseHeaders.get()[i].ulValueLength);
         }
         else
         {
@@ -4429,7 +4410,7 @@ KHttpServerWebSocket::GetHttpResponse(
     //
     //  Allocate the unknown headers
     //
-    HttpResponseUnknownHeaders = _newArray<HTTP_UNKNOWN_HEADER>(Context.GetThisAllocationTag(), Context.GetThisAllocator(), unknownHeaderCount);
+    HttpResponseUnknownHeaders.reset(_newArray<HTTP_UNKNOWN_HEADER>(Context.GetThisAllocationTag(), Context.GetThisAllocator(), unknownHeaderCount));
     if (! HttpResponseUnknownHeaders)
     {
         status = STATUS_INSUFFICIENT_RESOURCES;
@@ -4438,7 +4419,7 @@ KHttpServerWebSocket::GetHttpResponse(
     }
 
     response.Headers.UnknownHeaderCount = unknownHeaderCount;
-    response.Headers.pUnknownHeaders = HttpResponseUnknownHeaders;
+    response.Headers.pUnknownHeaders = HttpResponseUnknownHeaders.get();
 
     //
     //  Set the unknown headers
@@ -4446,29 +4427,29 @@ KHttpServerWebSocket::GetHttpResponse(
     USHORT unknownHeaderIndex = 0;
     for (ULONG i = 0; i < ResponseHeaderCount; i++)
     {
-        KStringViewA headerString(ResponseHeaders[i].pcName, ResponseHeaders[i].ulNameLength, ResponseHeaders[i].ulNameLength);
+        KStringViewA headerString(ResponseHeaders.get()[i].pcName, ResponseHeaders.get()[i].ulNameLength, ResponseHeaders.get()[i].ulNameLength);
         if (! KHttpUtils::StringAToStdHeader(headerString, headerType)
             || headerType == KHttpUtils::HttpHeaderType::HttpHeaderConnection // send the Connection header as an unknown header
             )
         {
-            if (ResponseHeaders[i].ulNameLength > MAXUSHORT)
+            if (ResponseHeaders.get()[i].ulNameLength > MAXUSHORT)
             {
                 status = K_STATUS_OUT_OF_BOUNDS;  //  Interop problem - http.sys uses USHORT for header name length
-                KTraceFailedAsyncRequest(status, &Context, ResponseHeaders[i].ulNameLength, MAXUSHORT);
+                KTraceFailedAsyncRequest(status, &Context, ResponseHeaders.get()[i].ulNameLength, MAXUSHORT);
                 return status;
             }
             
-            if (ResponseHeaders[i].ulValueLength > MAXUSHORT)
+            if (ResponseHeaders.get()[i].ulValueLength > MAXUSHORT)
             {
                 status = K_STATUS_OUT_OF_BOUNDS;  //  Interop problem - http.sys uses USHORT for header value length
-                KTraceFailedAsyncRequest(status, &Context, ResponseHeaders[i].ulValueLength, MAXUSHORT);
+                KTraceFailedAsyncRequest(status, &Context, ResponseHeaders.get()[i].ulValueLength, MAXUSHORT);
                 return status;
             }
 
-            response.Headers.pUnknownHeaders[unknownHeaderIndex].pName = ResponseHeaders[i].pcName;
-            response.Headers.pUnknownHeaders[unknownHeaderIndex].NameLength = static_cast<USHORT>(ResponseHeaders[i].ulNameLength);
-            response.Headers.pUnknownHeaders[unknownHeaderIndex].pRawValue = ResponseHeaders[i].pcValue;
-            response.Headers.pUnknownHeaders[unknownHeaderIndex].RawValueLength = static_cast<USHORT>(ResponseHeaders[i].ulValueLength);
+            response.Headers.pUnknownHeaders[unknownHeaderIndex].pName = ResponseHeaders.get()[i].pcName;
+            response.Headers.pUnknownHeaders[unknownHeaderIndex].NameLength = static_cast<USHORT>(ResponseHeaders.get()[i].ulNameLength);
+            response.Headers.pUnknownHeaders[unknownHeaderIndex].pRawValue = ResponseHeaders.get()[i].pcValue;
+            response.Headers.pUnknownHeaders[unknownHeaderIndex].RawValueLength = static_cast<USHORT>(ResponseHeaders.get()[i].ulValueLength);
 
             unknownHeaderIndex++;
         }
@@ -4599,7 +4580,7 @@ KHttpServerWebSocket::SendResponseCallback(
     //  Now that the handshake is complete, we are no longer interested in the request headers and the response headers allocated by the external FSM
     //
     _RequestHeaders = nullptr;
-    _ResponseHeaders.Detach();  
+    _ResponseHeaders.release();
 
     NTSTATUS status;
 
@@ -4771,7 +4752,7 @@ KHttpServerWebSocket::CleanupWebSocket(
     if (_ReceiveOperationProcessor._CurrentOperation)
     {
         _ReceiveOperationProcessor._CurrentOperation->CompleteOperation(Status);
-        _ReceiveOperationProcessor._CurrentOperation.Detach();
+        _ReceiveOperationProcessor._CurrentOperation.release();
     }
 
     //
@@ -5129,7 +5110,7 @@ KHttpServerWebSocket::ReceiveOperationProcessor::FSM()
 
             if (! receiveMoreData)
             {
-                _CurrentOperation.Detach();
+                _CurrentOperation.release();
             }
 
             //
@@ -5396,13 +5377,13 @@ KHttpServerWebSocket::ReceiveOperationProcessor::RequestDequeueCallback(
     }
 
     KDbgCheckpointWData(0, "Receive request dequeued.", status, ULONG_PTR(&_ParentWebSocket), 0, 0, 0);
-    _CurrentOperation = &_RequestDequeueOperation->GetDequeuedItem();
+    _CurrentOperation.reset(&_RequestDequeueOperation->GetDequeuedItem());
 
     if (_ParentWebSocket.GetConnectionStatus() == ConnectionStatus::Error)
     {
         KDbgCheckpointWData(0, "Aborting the dequeued receive request as the WebSocket has failed.", _ParentWebSocket._FailureStatus, ULONG_PTR(&_ParentWebSocket), 0, 0, 0);
         _CurrentOperation->CompleteOperation(STATUS_REQUEST_ABORTED);
-        _CurrentOperation.Detach();
+        _CurrentOperation.release();
         return;
     }
 
@@ -6795,7 +6776,5 @@ KHttpServerWebSocket::PongTimeoutTimerCallback(
 #pragma endregion KHttpServerWebSocket_TimerCallbacks
 
 #endif  //  NTDDI_VERSION >= NTDDI_WIN8
-
-#endif  //  KTL_USER_MODE
 
 // kernel proxy code would go here, when/if we need it

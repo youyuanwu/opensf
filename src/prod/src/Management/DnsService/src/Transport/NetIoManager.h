@@ -5,6 +5,8 @@
 
 #pragma once
 
+import opensf.asio;
+
 namespace DNS
 {
     using ::_delete;
@@ -45,21 +47,21 @@ namespace DNS
 
 #if defined(PLATFORM_UNIX)
         virtual bool RegisterSocket(
-            __in SOCKET socket
+            __in int socket
         ) override;
 
         virtual void UnregisterSocket(
-            __in SOCKET socket
+            __in int socket
         ) override;
 
         virtual int ReadAsync(
-            __in SOCKET socket,
+            __in int socket,
             __in IUdpAsyncOp& overlapOp,
             __out ULONG& bytesRead
         ) override;
 
         virtual int WriteAsync(
-            __in SOCKET socket,
+            __in int socket,
             __in KBuffer& buffer,
             __in ULONG count,
             __in ISocketAddress& address,
@@ -87,13 +89,13 @@ namespace DNS
 
 #if defined(PLATFORM_UNIX)
         int ReadInternal(
-            __in SOCKET socket,
+            __in int socket,
             __in IUdpAsyncOp& overlapOp,
             __out ULONG& bytesRead
         );
 
         int WriteInternal(
-            __in SOCKET socket,
+            __in int socket,
             __in KBuffer& buffer,
             __in ULONG count,
             __in ISocketAddress& address,
@@ -102,6 +104,7 @@ namespace DNS
 #endif
 
     private:
+        asio::io_context _socketContext;
         int _efd;
         IDnsTracer::SPtr _spTracer;
         DnsServiceParams _params;

@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KIoBuffer object.
+    This file contains the user mode implementation of a KIoBuffer object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -23,6 +23,7 @@ Revision History:
 --*/
 
 #include <cstring>
+#include <sys/mman.h>
 #include <ktl.h>
 
 #include <ktrace.h>
@@ -86,22 +87,11 @@ KIoBufferElement::~KIoBufferElement(
     )
 {
     if (_FreeBuffer) {
-#if defined(PLATFORM_UNIX)
-        //
-        // Windows does not need to change the page protection back as 
-        // VirtualFree will take care of it. Linux requires the page
-        // protection to be reset.
-        //
+        // The allocator must be able to write to the pages when reclaiming them.
         if (_PageAccessChanged)
         {
-            DWORD oldPageProtection;
-
-            VirtualProtect((PVOID)GetBuffer(),
-                           QuerySize(),
-                           PAGE_EXECUTE_READWRITE,
-                           &oldPageProtection);         
+            KInvariant(NT_SUCCESS(SetPageAccess(PAGE_READWRITE)));
         }
-#endif
         PageAlignedFree(_Buffer, _Size);
         _FreeBuffer = FALSE;
     }
@@ -376,35 +366,35 @@ KIoBufferElement::IsReference(
 {
     return _IsReference ? TRUE : FALSE;
 }
-#if KTL_USER_MODE
 
 NTSTATUS
 KIoBufferElement::SetPageAccess(
     __in DWORD ProtectFlag
 )
 {
-    BOOL b;
-    DWORD oldPageProtection;
-
     if (! _FreeBuffer)
     {
         return(STATUS_INVALID_PARAMETER);
     }
-    
-    b = VirtualProtect((PVOID)GetBuffer(),
-                       QuerySize(),
-                       ProtectFlag,
-                       &oldPageProtection);
-    if (! b)
+
+    int protection;
+    switch (ProtectFlag)
+    {
+        case PAGE_NOACCESS:          protection = PROT_NONE; break;
+        case PAGE_READONLY:          protection = PROT_READ; break;
+        case PAGE_READWRITE:         protection = PROT_READ | PROT_WRITE; break;
+        case PAGE_EXECUTE:           protection = PROT_EXEC; break;
+        case PAGE_EXECUTE_READ:      protection = PROT_EXEC | PROT_READ; break;
+        case PAGE_EXECUTE_READWRITE: protection = PROT_EXEC | PROT_READ | PROT_WRITE; break;
+        default: return STATUS_INVALID_PARAMETER;
+    }
+    if (::mprotect(_Buffer, _Size, protection) != 0)
     {
         return(STATUS_UNSUCCESSFUL);
     }
-#if defined(PLATFORM_UNIX)      
-    _PageAccessChanged = TRUE;
-#endif
+    _PageAccessChanged = true;
     return(STATUS_SUCCESS);
 }
-#endif
 
 KIoBufferElement::KIoBufferElement(
     __in ULONG Size,
@@ -526,10 +516,6 @@ Return Value:
     _IsReference = FALSE;
     _InIoBuffer = FALSE;
 
-#if defined(PLATFORM_UNIX)      
-    _PageAccessChanged = FALSE;
-#endif
-    
     _Buffer = PageAlignedAllocate(Size, AllocationTag);
 
     if (!_Buffer) {
@@ -783,7 +769,7 @@ Return Value:
         return status;
     }
 
-    IoBuffer = Ktl::Move(ioBuffer);
+    IoBuffer = std::move(ioBuffer);
     return STATUS_SUCCESS;
 }
 

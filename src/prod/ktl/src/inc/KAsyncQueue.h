@@ -1303,12 +1303,10 @@ template<class IType, typename OType>
 VOID
 KAsyncOrderedGate<IType, OType>::DeactivateGate(__in_opt DroppedGateItemCallback Callback)
 {
-    // BUG, richhas, xxxxx, consider other apporaches for stronger type equiv test
-    static_assert(
-        sizeof(DroppedGateItemCallback) == sizeof(typename KAsyncQueue<IType>::DroppedItemCallback),
-        "KAsyncOrderedGate::DroppedGateItemCallback type mis-match with KAsyncQueue::DroppedItemCallback");
-
-    Deactivate(*((typename KAsyncQueue<IType>::DroppedItemCallback*)((void*)&Callback)));
+    if (!Callback) { this->Deactivate(); return; }
+    this->Deactivate(DroppedItemCallback([this, callback = std::move(Callback)](KAsyncQueue<IType>&, IType& item) {
+        callback(*this, item);
+    }));
 }
 
 template<class IType, typename OType>

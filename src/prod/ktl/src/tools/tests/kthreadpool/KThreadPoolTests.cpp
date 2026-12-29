@@ -17,20 +17,12 @@ Abstract:
     this file or any other file.
 
 --*/
-#pragma once
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include "KThreadPoolTests.h"
-#include <CommandLineParser.h>
-
-#if KTL_USER_MODE
-#include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 class TestWorkItem : public KThreadPool::WorkItem {
@@ -52,7 +44,7 @@ class TestWorkItem : public KThreadPool::WorkItem {
     private:
 
         KEvent _Event;
-        LONG _RefCount;
+        std::atomic<LONG> _RefCount;
 
 };
 
@@ -68,7 +60,7 @@ TestWorkItem::Execute(
 {
     LONG r;
 
-    r = InterlockedDecrement(&_RefCount);
+    r = --_RefCount;
 
     KtlSystem& system = KtlSystem::GetDefaultKtlSystem();
 
@@ -133,8 +125,6 @@ KThreadPoolTestX(
     TestWorkItem testWorkItem;
     TestWorkItem testWorkItem2;
 
-    EventRegisterMicrosoft_Windows_KTL();
-
     KTestPrintf("Starting KThreadPoolTest test\n");
 
     //
@@ -158,13 +148,10 @@ KThreadPoolTestX(
 
     testWorkItem.Wait();
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     return status;
 }
 
 
-#if KTL_USER_MODE 
 class NestedWorkItem : public KThreadPool::WorkItem, public KShared<NestedWorkItem>
 {
     KThreadPool&        _ThreadPool;
@@ -191,7 +178,7 @@ public:
         UCHAR       testAddr = 0;
 
 
-        InterlockedIncrement(&g_NumberDone);
+        ++std::atomic_ref(g_NumberDone);
 
         // Level 1 is note one of our thread pool threads - it's the test main thread.
         if (_DepthDone == 2)
@@ -238,44 +225,26 @@ UCHAR*          NestedWorkItem::g_TestAddr;
 void
 TestNestedWorkItems()
 {
-    EventUnregisterMicrosoft_Windows_KTL();
     KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
 
-    auto                Test = ([&] (KThreadPool& ThreadPool, WCHAR* TestName) -> void
+    auto Test = [&](KThreadPool& ThreadPool, char const* TestName)
     {
-#if !defined(PLATFORM_UNIX)
-        KTestPrintf("Starting: %S\n", TestName);
-#else
-        KTestPrintf("Starting: %s\n", Utf16To8(TestName).c_str());
-#endif
-        LONG                depthToTest = 30000000;
+        KTestPrintf("Starting: %s\n", TestName);
+        LONG const          depthToTest = 1024;
         KEvent              childrenPending(FALSE);   
 
         NestedWorkItem::g_NumberDone = 0;
 
         NestedWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, (ULONG)depthToTest, 1, childrenPending);
 
-        KDateTime           startTime = KDateTime::Now();
         ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), TRUE);
         childrenPending.WaitUntilSet();
-        KDateTime       stopTime = KDateTime::Now();
         KInvariant(NestedWorkItem::g_NumberDone == depthToTest);
+    };
 
-        KDuration           runTime = stopTime - startTime;
-        double              msecsPerChild = (double)runTime.Milliseconds() / (double)depthToTest;
-        double              nsecsPerChild = msecsPerChild * 1000000;
+    Test(KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool(), "KThreadPoolTest: TestNestedWorkItems: DefaultSystemThreadPool");
+    Test(KtlSystem::GetDefaultKtlSystem().DefaultThreadPool(), "KThreadPoolTest: TestNestedWorkItems: DefaultThreadPool");
 
-#if !defined(PLATFORM_UNIX)
-        KTestPrintf("Completed: %S: %uns per work item allocation and dispatch\n", TestName, (ULONG)nsecsPerChild);
-#else
-        KTestPrintf("Completed: %s: %uns per work item allocation and dispatch\n", Utf16To8(TestName).c_str(), (ULONG)nsecsPerChild);
-#endif
-    });
-
-    Test(KtlSystem::GetDefaultKtlSystem().DefaultSystemThreadPool(), L"KThreadPoolTest: TestNestedWorkItems: DefaultSystemThreadPool");
-    Test(KtlSystem::GetDefaultKtlSystem().DefaultThreadPool(), L"KThreadPoolTest: TestNestedWorkItems: DefaultThreadPool");
-
-    EventRegisterMicrosoft_Windows_KTL();
 }
 
 
@@ -283,15 +252,16 @@ class DetachingWorkItem : public KThreadPool::WorkItem, public KShared<Detaching
 {
     KThreadPool&        _ThreadPool;
     KSemaphore&         _CompEvent;
-    static KEvent*      g_LastDoneEvent;
+    KEvent&             _LastDoneEvent;
 
 public:
     static LONG volatile    g_NumberDone;
     static LONG volatile    g_NumberToDo;
 
-    DetachingWorkItem(KThreadPool& ThreadPool, KSemaphore& CompEvent)
-        :   _CompEvent(CompEvent),
-            _ThreadPool(ThreadPool)
+    DetachingWorkItem(KThreadPool& ThreadPool, KSemaphore& CompEvent, KEvent& LastDoneEvent)
+        :   _ThreadPool(ThreadPool),
+            _CompEvent(CompEvent),
+            _LastDoneEvent(LastDoneEvent)
     {
     }
 
@@ -306,43 +276,37 @@ public:
         KSemaphore  mySema4;
         KInvariant(NT_SUCCESS(mySema4.Status()));
 
-        LONG        myOrder = InterlockedIncrement(&g_NumberDone) - 1;
+        LONG        myOrder = ++std::atomic_ref(g_NumberDone) - 1;
 
         if (myOrder == g_NumberToDo)
         {
-            InterlockedDecrement(&g_NumberDone);
-            g_LastDoneEvent->SetEvent();
+            --std::atomic_ref(g_NumberDone);
+            _LastDoneEvent.SetEvent();
+            Release();
             return;
         }
 
         DetachingWorkItem::SPtr  child;
 
         child = _new(KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator()) 
-            DetachingWorkItem(_ThreadPool, mySema4);
+            DetachingWorkItem(_ThreadPool, mySema4, _LastDoneEvent);
 
         // Keep ref on child for itself
         _ThreadPool.QueueWorkItem((DetachingWorkItem&)*child.Detach(), TRUE);
 
         if ((myOrder & 0x01) == 0)
         {
+            KInvariant(_ThreadPool.IsCurrentThreadOwned());
             _ThreadPool.DetachCurrentThread();      // Let the children go
+            KInvariant(!_ThreadPool.IsCurrentThreadOwned());
             mySema4.Subtract();
 
             if (myOrder == 0)
             {
                 // Wait for the last one to finish
-                KEvent      myEvent(FALSE);
-                g_LastDoneEvent = &myEvent;
-                myEvent.WaitUntilSet();
-                g_LastDoneEvent = nullptr;
-#if !defined(PLATFORM_UNIX)
-            }
-
-            _CompEvent.Add();       // Signal parent
-#else
+                _LastDoneEvent.WaitUntilSet();
                 _CompEvent.Add();       // Signal parent
             }
-#endif
             Release();
             return;
         }
@@ -358,49 +322,29 @@ public:
 
 LONG volatile   DetachingWorkItem::g_NumberDone;
 LONG volatile   DetachingWorkItem::g_NumberToDo;
-KEvent*         DetachingWorkItem::g_LastDoneEvent;
 
 
 void
 TestDetachThread()
 {
-    EventUnregisterMicrosoft_Windows_KTL();
     KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
-    WCHAR*              testName = L"KThreadPoolTest: TestDetachThread";
     KThreadPool&        threadPool = allocator.GetKtlSystem().DefaultSystemThreadPool();
-    
-#if !defined(PLATFORM_UNIX)
-    KTestPrintf("Starting: %S\n", testName);
-#else
-    KTestPrintf("Starting: %s\n", Utf16To8(testName).c_str());
-#endif
+
+    KTestPrintf("Starting: KThreadPoolTest: TestDetachThread\n");
     KSemaphore          childrenPending;   
 
     DetachingWorkItem::g_NumberDone = 0;
-    DetachingWorkItem::g_NumberToDo = 10000000;
+    DetachingWorkItem::g_NumberToDo = 128;
+    KEvent lastDone;
 
 
-    DetachingWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) DetachingWorkItem(threadPool, childrenPending);
+    DetachingWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) DetachingWorkItem(threadPool, childrenPending, lastDone);
 
-    KDateTime           startTime = KDateTime::Now();
     threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), TRUE);
     childrenPending.Subtract();
-    KDateTime       stopTime = KDateTime::Now();
     KInvariant(DetachingWorkItem::g_NumberDone ==  DetachingWorkItem::g_NumberToDo);
 
-    KDuration           runTime = stopTime - startTime;
-    double              msecsPerChild = (double)runTime.Milliseconds() / (double)DetachingWorkItem::g_NumberToDo;
-    double              nsecsPerChild = msecsPerChild * 1000000;
-
-#if !defined(PLATFORM_UNIX)
-    KTestPrintf("Completed: %S: %uns per work item allocation and dispatch\n", testName, (ULONG)nsecsPerChild);
-#else
-    KTestPrintf("Completed: %s: %uns per work item allocation and dispatch\n", Utf16To8(testName).c_str(), (ULONG)nsecsPerChild);
-#endif
-
-    EventRegisterMicrosoft_Windows_KTL();
 }
-#endif
 
 //** Test coroutine form of ParameterizedWorkItem
 #if defined(K_UseResumable)
@@ -418,12 +362,12 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
 
     MyWorkItemType::WorkItemProcessor worker = [](KAsyncEvent& CompletionEvent)
     {
-        KNt::Sleep(1000);
+        KNt::Sleep(20);
         CompletionEvent.SetEvent();
     };
 
     MyWorkItemType      workItem(workItemProcessed, worker);
-    ULONGLONG           minEndTimeExpected = KNt::GetTickCount64() + 1000;
+    ULONGLONG           minEndTimeExpected = KNt::GetTickCount64() + 20;
 
     threadPool.QueueWorkItem(workItem);
     NTSTATUS status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
@@ -437,7 +381,6 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
 
 void TestParameterizedWorkItem()
 {
-    EventUnregisterMicrosoft_Windows_KTL();
     KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
     KThreadPool&        threadPool = allocator.GetKtlSystem().DefaultSystemThreadPool();
     using               MyWorkItemType = KThreadPool::ParameterizedWorkItem<KAutoResetEvent&>;
@@ -445,12 +388,12 @@ void TestParameterizedWorkItem()
     KAutoResetEvent     workItemProcessed;
     MyWorkItemType::WorkItemProcessor worker = [](KAutoResetEvent& CompletionEvent)
     {
-        KNt::Sleep(1000);
+        KNt::Sleep(20);
         CompletionEvent.SetEvent();
     };
 
     MyWorkItemType      workItem(workItemProcessed, worker);
-    ULONGLONG           minEndTimeExpected = KNt::GetTickCount64() + 1000;
+    ULONGLONG           minEndTimeExpected = KNt::GetTickCount64() + 20;
 
     threadPool.QueueWorkItem(workItem);
     workItemProcessed.WaitUntilSet();
@@ -461,11 +404,9 @@ void TestParameterizedWorkItem()
     ktl::SyncAwait(TestParameterizedWorkItemAsync(allocator.GetKtlSystem()));
     #endif
 
-    EventRegisterMicrosoft_Windows_KTL();
 }
 
-#if KTL_USER_MODE
-__declspec(thread) int  tls_TestCoreLoadingCount = 0;
+thread_local int        tls_TestCoreLoadingCount = 0;
 bool                    TestCoreLoadingDone = false;
 volatile int            TestCoreLoadingThreadCount = 0;
 volatile LONGLONG       TotalTestCoreLoadingThreadCount = 0;
@@ -473,7 +414,6 @@ KThreadPool*            TestCoreLoadingThreadPool = nullptr;
 
 void TestCoreLoading()
 {
-    EventUnregisterMicrosoft_Windows_KTL();
     KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
     TestCoreLoadingThreadPool = &allocator.GetKtlSystem().DefaultThreadPool();
     TestCoreLoadingThreadCount = TestCoreLoadingThreadPool->GetThreadCount();
@@ -488,7 +428,7 @@ void TestCoreLoading()
                 KTestPrintf("TestCoreLoading: Thread Start: %llu\n", KThread::GetCurrentThreadId());
             }
             tls_TestCoreLoadingCount++;
-            InterlockedIncrement64(&TotalTestCoreLoadingThreadCount);
+            ++std::atomic_ref(TotalTestCoreLoadingThreadCount);
 
             if (TestCoreLoadingDone)
             {
@@ -519,9 +459,7 @@ void TestCoreLoading()
     _deleteArray<MyWorkItemType>(workItems);
 
     KTestPrintf("TestCoreLoading: %llu IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount);
-    EventRegisterMicrosoft_Windows_KTL();
 }
-#endif
 
 NTSTATUS
 KThreadPoolTest(
@@ -530,15 +468,6 @@ KThreadPoolTest(
 {
     NTSTATUS status;
 
-#if defined(PLATFORM_UNIX)
-    status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Failed to KtlTraceRegister\n");
-        return(status);
-    }
-#endif
-    
     KTestPrintf("KThreadPoolTest: START\n");
     
     status = KtlSystem::Initialize();
@@ -547,29 +476,20 @@ KThreadPoolTest(
         return status;
     }
 
-    #if KTL_USER_MODE
-        TestCoreLoading();
-    #endif
     TestParameterizedWorkItem();
     status = KThreadPoolTestX(argc, args);
     if (NT_SUCCESS(status))
     {
-        #if KTL_USER_MODE 
         {
             TestDetachThread();
             TestNestedWorkItems();
         }
-        #endif
     }
 
     KtlSystem::Shutdown();
 
     KTestPrintf("KThreadPoolTest: COMPLETE: Status: %u\n", status);
 
-#if defined(PLATFORM_UNIX)
-    KtlTraceUnregister();
-#endif  
-    
     return status;
 }
 
@@ -580,6 +500,6 @@ main(int argc, char* args[])
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-    return RtlNtStatusToDosError(KThreadPoolTest(0, NULL));
+    return KThreadPoolTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }
 #endif

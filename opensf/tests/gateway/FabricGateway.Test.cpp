@@ -3,6 +3,7 @@
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/TestPortHelper.h"
+#include "Common/WaitHandle.h"
 #include "FabricGateway/FabricGateway.h"
 #include "Naming/GatewayProxyTypes.h"
 #include "client/ClientServerTransport/QueryMessageTypes.h"

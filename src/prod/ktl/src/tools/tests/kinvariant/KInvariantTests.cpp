@@ -30,15 +30,9 @@ Abstract:
 #include <ktrace.h>
 #include "KInvariantTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 #define TextConditionSize 256
 #define TextFileSize 512
@@ -58,8 +52,8 @@ BOOLEAN MyKInvariantCallout(
     //
     // Remember the info passed
     //
-    StringCchCopyA(KInvariantTextCondition, TextConditionSize, Condition);
-    StringCchCopyA(KInvariantTextFile, TextFileSize, File);
+    std::snprintf(KInvariantTextCondition, TextConditionSize, "%s", Condition);
+    std::snprintf(KInvariantTextFile, TextFileSize, "%s", File);
     KInvariantTextLine = Line;
     
     //

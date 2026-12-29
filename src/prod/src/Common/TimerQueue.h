@@ -7,65 +7,27 @@
 
 #include <functional>
 #include <memory>
-#include <vector>
-#include <signal.h>
-#include <stddef.h>
-#include <time.h>
-#include "Common/macro.h"
-#include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
-#include "Common/TextTraceComponent.h"
 #include "Common/TimeSpan.h"
-#include "Common/TraceTaskCodes.h"
 
-namespace Common 
+namespace Common
 {
-    class TimerQueue : public TextTraceComponent<TraceTaskCodes::Timer>
+    class TimerQueue
     {
-        DENY_COPY(TimerQueue);
-
     public:
-        typedef std::function<void(void)> Callback;
-
+        using Callback = std::function<void()>;
         class Timer;
-        typedef std::shared_ptr<Timer> TimerSPtr;
-        TimerSPtr CreateTimer(StringLiteral tag, Callback const & callback);
+        using TimerSPtr = std::shared_ptr<Timer>;
 
         static TimerQueue & GetDefault();
-        TimerQueue(bool asyncDispatch = true);
-
+        explicit TimerQueue(bool asyncDispatch = true);
+        TimerSPtr CreateTimer(StringLiteral tag, Callback const & callback);
         void Enqueue(TimerSPtr const & timer, TimeSpan dueTime);
-        void Enqueue(TimerSPtr && timer, TimeSpan dueTime);
         void Enqueue(StringLiteral tag, Callback const & callback, TimeSpan dueTime);
         bool Dequeue(TimerSPtr const & timer);
-
         bool IsTimerArmed(TimerSPtr const & timer);
 
     private:
-        static void SigHandler(int sig, siginfo_t *si, void*);
-        static void* SignalPipeLoopStatic(void*);
-
-        template <typename TSPtr>
-        void EnqueueT(TSPtr &&  timer, TimeSpan dueTime);
-
-        void InitSignalPipe();
-        void CreatePosixTimer();
-        void SignalPipeLoop();
-        void SetTimer(Common::TimeSpan dueTime);
-        void FireDueTimers();
-
-        void HeapAdjustUp_LockHeld(size_t nodeIndex);
-        void HeapAdjustDown_LockHeld(size_t nodeIndex);
-        void HeapNodeSwap_LockHeld(size_t index1, size_t index2);
-        void HeapCheck_Dbg();
-
-        mutable Common::RwLock lock_;
-
-        timer_t timer_;
-        int pipeFd_[2];
-
-        std::vector<TimerSPtr> heap_;
-
         const bool asyncDispatch_;
         const TimeSpan dispatchTimeThreshold_;
     };

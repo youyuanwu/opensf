@@ -50,7 +50,7 @@ bool SecurityContextSsl::Supports(SecurityProvider::Enum provider)
     return provider == SecurityProvider::Ssl || provider == SecurityProvider::Claims;
 }
 
-Common::Win32Long SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & inputMessage)
+SecurityStatus SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & inputMessage)
 {
     if (!inbound_ || !transportSecurity_->Settings().ClaimBasedClientAuthEnabled() || NegotiationStarted())
     {
@@ -186,14 +186,14 @@ void SecurityContextSsl::CompleteClientAuth(ErrorCode const & error, SecuritySet
     ScheduleSessionExpiration(expiration);
 }
 
-Common::Win32Long SecurityContextSsl::OnNegotiateSecurityContext(
+SecurityStatus SecurityContextSsl::OnNegotiateSecurityContext(
     MessageUPtr const & inputMessage,
     PSecBufferDesc pOutput,
     MessageUPtr & outputMessage)
 {
     outputMessage.reset();
 
-    Common::Win32Long status = CheckClientAuthHeader(inputMessage);
+    SecurityStatus status = CheckClientAuthHeader(inputMessage);
     if (FAILED(status))
     {
         return status;
@@ -344,7 +344,7 @@ Common::Win32Long SecurityContextSsl::OnNegotiateSecurityContext(
     return negotiationState_;
 }
 
-Common::Win32Long SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
+SecurityStatus SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
 {
     if (!ConnectionAuthorizationPending() || claimsMessageReceived_)
     {
@@ -409,13 +409,13 @@ ByteBuffer2 SecurityContextSsl::EncryptFinal()
     return BioMemToByteBuffer2(outBio_);
 }
 
-Common::Win32Long SecurityContextSsl::DecodeMessage(MessageUPtr & message)
+SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
 {
     message;
     Assert::CodingError("not implemented");
 }
 
-Common::Win32Long SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
 {
     // prepare data for decryption
     size_t totalBufferUsed = receiveQueue.end() - receiveQueue.begin();
@@ -446,7 +446,7 @@ Common::Win32Long SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue
     auto decryptLimit = decrypted.uninitialized_end();
     Invariant(decryptIter < decryptLimit);
     size_t decryptedTotal = 0; 
-    Common::Win32Long status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
 
     for(;;)
     {
@@ -501,7 +501,7 @@ constexpr size_t SecurityContextSsl::DecryptedPendingMax()
     return 16*1024; // TLS record size max 
 }
 
-Common::Win32Long SecurityContextSsl::Decrypt(void* buffer, int64& len)
+SecurityStatus SecurityContextSsl::Decrypt(void* buffer, int64& len)
 {
     auto pending = BIO_ctrl_pending(inBio_);
     auto bufferSize = len;
@@ -672,7 +672,7 @@ void SecurityContextSsl::SslInfoCallback(int where, int ret)
     }
 }
 
-Common::Win32Long SecurityContextSsl::AuthorizeRemoteEnd()
+SecurityStatus SecurityContextSsl::AuthorizeRemoteEnd()
 {
     if(AuthenticateRemoteByClaims())
     {
@@ -759,13 +759,13 @@ Common::Win32Long SecurityContextSsl::AuthorizeRemoteEnd()
     return SEC_E_OK; 
 }
 
-Common::Win32Long SecurityContextSsl::EncodeMessage(MessageUPtr & message)
+SecurityStatus SecurityContextSsl::EncodeMessage(MessageUPtr & message)
 {
     Assert::CodingError("NotImplemented");
     return Common::HResultValues::OperationFailed;
 }
 
-Common::Win32Long SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message &, ByteBuffer2 &)
+SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message &, ByteBuffer2 &)
 {
     Assert::CodingError("NotImplemented");
     return Common::HResultValues::OperationFailed;
@@ -777,7 +777,7 @@ bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, Commo
     return false;
 }
 
-Common::Win32Long SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &)
+SecurityStatus SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &)
 {
 //    if (AuthenticateRemoteByClaims()) return SEC_E_OK;
 //
@@ -809,9 +809,9 @@ void SecurityContextSsl::OnInitialize()
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::DecodeMessage(MessageUPtr & message)
+SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
 {
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
     if (transportSecurity_->MessageHeaderProtectionLevel == ProtectionLevel::EncryptAndSign)
     {
         SecurityHeader securityHeader;
@@ -867,7 +867,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(MessageUPtr & message)
     return status;
 }
 
-SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
 {
     auto iter = receiveQueue.begin();
     auto endIter = receiveQueue.end();
@@ -930,7 +930,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, 
 #endif
 
         SecBuffer buffers[4] = {};
-        SECURITY_STATUS status = SspiDecrypt(decryptInput, bytesToDecrypt, buffers);
+        SecurityStatus status = SspiDecrypt(decryptInput, bytesToDecrypt, buffers);
         if (status == SEC_E_INCOMPLETE_MESSAGE)
         {
             if (iter >= endIter)
@@ -988,7 +988,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, 
 // In some cases, this simple "merge all input buffers and then decrypt" code below actually performs
 // better than the optimized version above, where mering is only done when absolutely needed. 
 
-SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+SecurityStatus SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
 {
     const auto sslRecordSize = (uint)decryptionInputMergeBuffer_.size();
     const auto receiveChunkSize = TransportConfig::GetConfig().SslReceiveChunkSize;
@@ -997,7 +997,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, 
     auto endIter = receiveQueue.end();
     ::byte* decryptBegin = nullptr;
     uint bytesToDecrypt = 0;
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
 
     auto cipherTextLength = endIter - iter;
     if (cipherTextLength > numeric_limits<uint>::max())
@@ -1079,7 +1079,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, 
 
 #endif
 
-SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
+SecurityStatus SecurityContextSsl::AuthorizeRemoteEnd()
 {
     if(AuthenticateRemoteByClaims())
     {
@@ -1089,7 +1089,7 @@ SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
 
     TryAuthenticateRemoteAsPeer();
 
-    SECURITY_STATUS status = VerifyCertificate(
+    SecurityStatus status = VerifyCertificate(
         id_,
         remoteCertContext_.get(),
         transportSecurity_->Settings().X509CertChainFlags(),
@@ -1107,7 +1107,7 @@ SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
 
     if (transportSecurity_->Settings().IsClientRoleInEffect())
     {
-        SECURITY_STATUS adminRoleStatus = VerifyCertificate(
+        SecurityStatus adminRoleStatus = VerifyCertificate(
             id_,
             remoteCertContext_.get(),
             transportSecurity_->Settings().X509CertChainFlags(),
@@ -1184,7 +1184,7 @@ void SecurityContextSsl::TraceCertificate(
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::GetCertChainContext(
+SecurityStatus SecurityContextSsl::GetCertChainContext(
     wstring const & id,
     PCCERT_CONTEXT certContext,
     LPSTR usage,
@@ -1206,7 +1206,7 @@ SECURITY_STATUS SecurityContextSsl::GetCertChainContext(
     }
 
     PCCERT_CHAIN_CONTEXT certChainContextPtr = nullptr;
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
     BOOL retval = FALSE;
     auto api = [&]
     {
@@ -1290,17 +1290,17 @@ SECURITY_STATUS SecurityContextSsl::GetCertChainContext(
     return status;
 }
 
-SECURITY_STATUS SecurityContextSsl::TryMatchCertThumbprint(
+SecurityStatus SecurityContextSsl::TryMatchCertThumbprint(
     wstring const & id,
     PCCERT_CONTEXT certContext,
     Thumbprint const & incoming,
-    SECURITY_STATUS certChainErrorStatus,
+    SecurityStatus certChainErrorStatus,
     uint certChainFlags,
     bool onlyCrlOfflineEncountered,
     ThumbprintSet const & thumbprintSet)
 {
     bool matched = false;
-    SECURITY_STATUS status = S_FALSE;
+    SecurityStatus status = S_FALSE;
 
     auto match = thumbprintSet.Value().find(incoming);
     if (match != thumbprintSet.Value().cend())
@@ -1320,7 +1320,7 @@ SECURITY_STATUS SecurityContextSsl::TryMatchCertThumbprint(
     return status;
 }
 
-_Use_decl_annotations_ SECURITY_STATUS SecurityContextSsl::VerifyAsServerAuthCert(
+_Use_decl_annotations_ SecurityStatus SecurityContextSsl::VerifyAsServerAuthCert(
     wstring const & id,
     PCCERT_CONTEXT certContext,
     PCCERT_CHAIN_CONTEXT certChainContext,
@@ -1436,7 +1436,7 @@ _Use_decl_annotations_ SECURITY_STATUS SecurityContextSsl::VerifyAsServerAuthCer
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch)
+SecurityStatus SecurityContextSsl::Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch)
 {
     SecurityConfig::X509NameMap names;
     names.Add(commonNameToMatch);
@@ -1452,7 +1452,7 @@ SECURITY_STATUS SecurityContextSsl::Test_VerifyCertificate(PCCERT_CONTEXT certCo
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::VerifyCertificate(
+SecurityStatus SecurityContextSsl::VerifyCertificate(
     wstring const & id,
     const PCCERT_CONTEXT certContext,
     DWORD inputCertChainFlags,
@@ -1498,7 +1498,7 @@ SECURITY_STATUS SecurityContextSsl::VerifyCertificate(
     if (IsClientAuthenticationCertificate(id, certContext))
     {
         CertChainContextUPtr clientAuthCertChain;
-        SECURITY_STATUS status = GetCertChainContext(
+        SecurityStatus status = GetCertChainContext(
             id,
             certContext,
             szOID_PKIX_KP_CLIENT_AUTH,
@@ -1592,7 +1592,7 @@ SECURITY_STATUS SecurityContextSsl::VerifyCertificate(
     // if szOID_PKIX_KP_SERVER_AUTH exists in the certificate before verifying it as a server certificate, in 
     // order to be backward-compatible, since we do not check for szOID_PKIX_KP_SERVER_AUTH in previous releases.
     CertChainContextUPtr serverAuthCertChain;
-    SECURITY_STATUS status = GetCertChainContext(
+    SecurityStatus status = GetCertChainContext(
         id,
         certContext,
         szOID_PKIX_KP_SERVER_AUTH,
@@ -1652,7 +1652,7 @@ SECURITY_STATUS SecurityContextSsl::VerifyCertificate(
         commonNameMatched);
 }
 
-SECURITY_STATUS SecurityContextSsl::VerifySslCertChain(
+SecurityStatus SecurityContextSsl::VerifySslCertChain(
     wstring const & id,
     PCCERT_CHAIN_CONTEXT certChainContext,
     DWORD authType,
@@ -1770,9 +1770,9 @@ bool SecurityContextSsl::CertCheckEnhancedKeyUsage(
     return false;
 }
 
-SECURITY_STATUS SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &)
+SecurityStatus SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &)
 {
-    SECURITY_STATUS status = QueryAttributes(SECPKG_ATTR_STREAM_SIZES, &streamSizes_);
+    SecurityStatus status = QueryAttributes(SECPKG_ATTR_STREAM_SIZES, &streamSizes_);
     if (status != SEC_E_OK)
     {
         WriteWarning(
@@ -1859,7 +1859,7 @@ bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::WriteSslRecord(ULONG dataLength, byte * record, ULONG & sslRecordSize)
+SecurityStatus SecurityContextSsl::WriteSslRecord(ULONG dataLength, byte * record, ULONG & sslRecordSize)
 {
     SecBuffer buffers[3];
     buffers[0].BufferType = SECBUFFER_STREAM_HEADER;
@@ -1879,7 +1879,7 @@ SECURITY_STATUS SecurityContextSsl::WriteSslRecord(ULONG dataLength, byte * reco
     bufferDesc.cBuffers = 3;
     bufferDesc.pBuffers = buffers;
 
-    SECURITY_STATUS status = ::EncryptMessage(&hSecurityContext_, 0, &bufferDesc, 0);
+    SecurityStatus status = ::EncryptMessage(&hSecurityContext_, 0, &bufferDesc, 0);
     if (status == SEC_E_OK)
     {
         KAssert(buffers[0].cbBuffer == streamSizes_.cbHeader);
@@ -1898,7 +1898,7 @@ class SecurityContextSsl::TemplateHelper
 {
 public:
     template<class TChunkIterator>
-    static SECURITY_STATUS Encrypt(
+    static SecurityStatus Encrypt(
         SecurityContextSsl & context,
         TChunkIterator const & inputChunkBegin,
         TChunkIterator const & inputChunkEnd,
@@ -1907,13 +1907,13 @@ public:
 };
 
 _Use_decl_annotations_
-HRESULT SecurityContextSsl::GetSslOutputLimit(ULONG inputBytes, ULONG & outputLimit)
+SfResult SecurityContextSsl::GetSslOutputLimit(ULONG inputBytes, ULONG & outputLimit)
 {
     outputLimit = 0;
 
     KAssert(streamSizes_.cbMaximumMessage > 0);
     ULONG sslRecordCount;
-    HRESULT hr = ULongAdd(inputBytes, streamSizes_.cbMaximumMessage - 1, &sslRecordCount);
+    SfResult hr = ULongAdd(inputBytes, streamSizes_.cbMaximumMessage - 1, &sslRecordCount);
     if (FAILED(hr)) return hr;
 
     sslRecordCount /= streamSizes_.cbMaximumMessage;
@@ -1929,14 +1929,14 @@ HRESULT SecurityContextSsl::GetSslOutputLimit(ULONG inputBytes, ULONG & outputLi
 
 _Use_decl_annotations_
 template<class TChunkIterator>
-SECURITY_STATUS SecurityContextSsl::TemplateHelper::Encrypt(
+SecurityStatus SecurityContextSsl::TemplateHelper::Encrypt(
     SecurityContextSsl & context,
     TChunkIterator const & inputChunkBegin,
     TChunkIterator const & inputChunkEnd,
     ::byte * const encrypted,
     ULONG & outputSize)
 {
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
     ::byte* sslRecord = encrypted;
     ULONG sslRecordSize;
     SecPkgContext_StreamSizes const & streamSizes = context.streamSizes_;
@@ -1992,7 +1992,7 @@ SECURITY_STATUS SecurityContextSsl::TemplateHelper::Encrypt(
     return status;
 }
 
-SECURITY_STATUS SecurityContextSsl::EncodeMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & encrypted)
+SecurityStatus SecurityContextSsl::EncodeMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & encrypted)
 {
     ULONG outputLimit;
     auto status = GetSslOutputLimit(frameHeader.FrameLength(), outputLimit);
@@ -2081,9 +2081,9 @@ SECURITY_STATUS SecurityContextSsl::EncodeMessage(TcpFrameHeader const & frameHe
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::EncodeMessage(MessageUPtr & message)
+SecurityStatus SecurityContextSsl::EncodeMessage(MessageUPtr & message)
 {
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
 
     SecurityHeader securityHeader(transportSecurity_->MessageHeaderProtectionLevel, transportSecurity_->MessageBodyProtectionLevel);
 
@@ -2167,7 +2167,7 @@ SECURITY_STATUS SecurityContextSsl::EncodeMessage(MessageUPtr & message)
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG inputLength, SecBuffer buffers[4])
+SecurityStatus SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG inputLength, SecBuffer buffers[4])
 {
     buffers[0].BufferType = SECBUFFER_DATA;
     buffers[0].pvBuffer = input;
@@ -2176,7 +2176,7 @@ SECURITY_STATUS SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG input
 
     SecBufferDesc bufferDesc = {SECBUFFER_VERSION, 4, buffers};
 
-    SECURITY_STATUS status = ::DecryptMessage(&hSecurityContext_, &bufferDesc, 0, nullptr);
+    SecurityStatus status = ::DecryptMessage(&hSecurityContext_, &bufferDesc, 0, nullptr);
     if ((buffers[1].BufferType != SECBUFFER_DATA) && (status == SEC_E_OK))
     {
         WriteError(
@@ -2191,7 +2191,7 @@ SECURITY_STATUS SecurityContextSsl::SspiDecrypt(_Inout_ byte* input, ULONG input
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::DecryptMessageHeaders(vector<::byte> & input, ByteBique & output)
+SecurityStatus SecurityContextSsl::DecryptMessageHeaders(vector<::byte> & input, ByteBique & output)
 {
     if (input.empty())
     {
@@ -2209,7 +2209,7 @@ SECURITY_STATUS SecurityContextSsl::DecryptMessageHeaders(vector<::byte> & input
     for (;;)
     {
         SecBuffer buffers[4] = {};
-        SECURITY_STATUS status = SspiDecrypt(inputCursor, bytesToDecrypt, buffers);
+        SecurityStatus status = SspiDecrypt(inputCursor, bytesToDecrypt, buffers);
         if (status != SEC_E_OK)
         {
             return status;
@@ -2238,7 +2238,7 @@ SECURITY_STATUS SecurityContextSsl::DecryptMessageHeaders(vector<::byte> & input
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
+SecurityStatus SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
 {
     const size_t encryptedBodySize = message->SerializedBodySize();
     if (encryptedBodySize == 0)
@@ -2262,7 +2262,7 @@ SECURITY_STATUS SecurityContextSsl::DecryptMessageBody(MessageUPtr & message)
     ULONG bytesToDecrypt = 0;
     ULONG readFromThisChunk = 0;
     ::byte* sslRecordStartInFirstChunk = nullptr;
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
     for (auto chunk = message->BeginBodyChunks(); chunk != message->EndBodyChunks(); )
     {
         const bool inputMergeBufferUsed = decryptBegin == decryptionInputMergeBuffer_.data();

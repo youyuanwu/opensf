@@ -20,12 +20,21 @@
  * 3. Add a replacement macro for Windows equivalent, in "// Event Macros" section
  *    // Event Macro for EID_NEWEVENT
  *    #define TRACE_EID_NEWEVENT(Value)\
- *           EventEnabledEID_NEWEVENT() ?\
+ *           ktl::detail::trace_enabled(0x400) ?\
  *           KTraceWrite(&KEID_EVENT, Value)\
  *           : ERROR_SUCCESS\
  *
  *    This example uses one parameter, but it could be multiple.
  */
+
+namespace ktl::detail
+{
+    // Keep the Linux provider's original event groups, independent of ETW registration.
+    constexpr bool trace_enabled(unsigned group) noexcept
+    {
+        return (0x1a8u & group) != 0;
+    }
+}
 
 extern "C" {
 
@@ -45,8 +54,8 @@ extern "C" {
     typedef struct _LttngEventTemplate
     {
         int level;
-        char* name;
-        char* format;
+        const char* name;
+        const char* format;
     } LttngEventTemplate;
 
     #define KTRACE_TASKNAME_KTL "KTL"
@@ -59,6 +68,7 @@ extern "C" {
         va_list args;
         va_start(args, event);
         vsnprintf(DestA, 1024, event->format, args);
+        va_end(args);
 
         int si = 0;
         for (; DestA[si]; si++)
@@ -105,49 +115,49 @@ extern "C" {
 
     // Event Macro for EID_DBG_PRINTF
     #define TRACE_EID_DBG_PRINTF(Value)\
-            EventEnabledEID_DBG_PRINTF() ?\
+            ktl::detail::trace_enabled(0x001) ?\
             KTraceWrite(&KEID_DBG_PRINTF, Value)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_FUNCTION_ENTRY
     #define TRACE_EID_DBG_FUNCTION_ENTRY(Function, Line, File)\
-            EventEnabledEID_DBG_FUNCTION_ENTRY() ?\
+            ktl::detail::trace_enabled(0x001) ?\
             KTraceWrite(&KEID_DBG_FUNCTION_ENTRY, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT
     #define TRACE_EID_DBG_CHECKPOINT(CheckpointId, Message, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT, CheckpointId, Message, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_FUNCTION_EXIT
     #define TRACE_EID_DBG_FUNCTION_EXIT(Function, Status, Message)\
-            EventEnabledEID_DBG_FUNCTION_EXIT() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_FUNCTION_EXIT, Function, Status, Message)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_MY_MODULE_CHECKPOINTEXAMPLE
     #define TRACE_EID_MY_MODULE_CHECKPOINTEXAMPLE(CheckpointId, Status, Message)\
-            EventEnabledEID_MY_MODULE_CHECKPOINTEXAMPLE() ?\
+            ktl::detail::trace_enabled(0x004) ?\
             KTraceWrite(&KEID_MY_MODULE_CHECKPOINTEXAMPLE, CheckpointId, Status, Message)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_WDATA
     #define TRACE_EID_DBG_CHECKPOINT_WDATA(CheckpointId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_WDATA() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_WDATA, CheckpointId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_WSTATUS
     #define TRACE_EID_DBG_CHECKPOINT_WSTATUS(CheckpointId, Message, Status, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_WSTATUS() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_WSTATUS, CheckpointId, Message, Status, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_ERROR_WDATA
     #define TRACE_EID_DBG_ERROR_WDATA(ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
-            EventEnabledEID_DBG_ERROR_WDATA() ?\
+            ktl::detail::trace_enabled(0x008) ?\
             KTraceWrite(&KEID_DBG_ERROR_WDATA, ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
             : ERROR_SUCCESS\
 
@@ -155,91 +165,91 @@ extern "C" {
     // Event Macro for EID_DBG_ERROR_WSTATUS
     //
     #define TRACE_EID_DBG_ERROR_WSTATUS(ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
-            EventEnabledEID_DBG_ERROR_WSTATUS() ?\
+            ktl::detail::trace_enabled(0x008) ?\
             KTraceWrite(&KEID_DBG_ERROR_WSTATUS, ActivityId, Message, Status, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for ThreadHeldTooLong
     #define TRACE_ThreadHeldTooLong(Value)\
-            EventEnabledThreadHeldTooLong() ?\
+            ktl::detail::trace_enabled(0x010) ?\
             KTraceWrite(&KThreadHeldTooLong, Value)\
             : ERROR_SUCCESS\
 
     // Event Macro for SecurityNegotiationSucceeded
     #define TRACE_SecurityNegotiationSucceeded(traceId, inbound, packageName, capabilities)\
-            EventEnabledSecurityNegotiationSucceeded() ?\
+            ktl::detail::trace_enabled(0x020) ?\
             KTraceWrite(&KSecurityNegotiationSucceeded, traceId, inbound, packageName, capabilities)\
             : ERROR_SUCCESS\
 
     // Event Macro for SecurityNegotiationFailed
     #define TRACE_SecurityNegotiationFailed(traceId, inbound, error)\
-            EventEnabledSecurityNegotiationFailed() ?\
+            ktl::detail::trace_enabled(0x040) ?\
             KTraceWrite(&KSecurityNegotiationFailed, traceId, inbound, error)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_AI
     #define TRACE_EID_DBG_CHECKPOINT_AI(ActivityId, Message, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_AI() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_AI, ActivityId, Message, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_WDATA_AI
     #define TRACE_EID_DBG_CHECKPOINT_WDATA_AI(ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_WDATA_AI() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_WDATA_AI, ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_WSTATUS_AI
     #define TRACE_EID_DBG_CHECKPOINT_WSTATUS_AI(ActivityId, Message, Status, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_WSTATUS_AI() ?\
+            ktl::detail::trace_enabled(0x002) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_WSTATUS_AI, ActivityId, Message, Status, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_PRINTF_INFORMATIONAL
     #define TRACE_EID_DBG_PRINTF_INFORMATIONAL(Value)\
-            EventEnabledEID_DBG_PRINTF_INFORMATIONAL() ?\
+            ktl::detail::trace_enabled(0x020) ?\
             KTraceWrite(&KEID_DBG_PRINTF_INFORMATIONAL, Value)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_INFORMATIONAL
     #define TRACE_EID_DBG_CHECKPOINT_INFORMATIONAL(ActivityId, Message, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_INFORMATIONAL() ?\
+            ktl::detail::trace_enabled(0x080) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_INFORMATIONAL, ActivityId, Message, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_WDATA_INFORMATIONAL
     #define TRACE_EID_DBG_CHECKPOINT_WDATA_INFORMATIONAL(ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_WDATA_INFORMATIONAL() ?\
+            ktl::detail::trace_enabled(0x080) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_WDATA_INFORMATIONAL, ActivityId, Message, Status, D1, D2, D3, D4, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL
     #define TRACE_EID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL(ActivityId, Message, Status, Function, Line, File)\
-            EventEnabledEID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL() ?\
+            ktl::detail::trace_enabled(0x080) ?\
             KTraceWrite(&KEID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL, ActivityId, Message, Status, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_ERR_OUT_OF_MEMORY
     #define TRACE_EID_ERR_OUT_OF_MEMORY(ActivityId, Status, ContextPointer, D1, D2, Function, Line, File)\
-            EventEnabledEID_ERR_OUT_OF_MEMORY() ?\
+            ktl::detail::trace_enabled(0x100) ?\
             KTraceWrite(&KEID_ERR_OUT_OF_MEMORY, ActivityId, Status, ContextPointer, D1, D2, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_FAILED_ASYNC_REQUEST
     #define TRACE_EID_FAILED_ASYNC_REQUEST(ActivityId, Status, ContextPointer, D1, D2, Function, Line, File)\
-            EventEnabledEID_FAILED_ASYNC_REQUEST() ?\
+            ktl::detail::trace_enabled(0x100) ?\
             KTraceWrite(&KEID_FAILED_ASYNC_REQUEST, ActivityId, Status, ContextPointer, D1, D2, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_TRACE_CANCEL_CALLED
     #define TRACE_EID_TRACE_CANCEL_CALLED(ActivityId, ContextPointer, Cancelable, Completed, D1, Function, Line, File)\
-            EventEnabledEID_TRACE_CANCEL_CALLED() ?\
+            ktl::detail::trace_enabled(0x200) ?\
             KTraceWrite(&KEID_TRACE_CANCEL_CALLED, ActivityId, ContextPointer, Cancelable, Completed, D1, Function, Line, File)\
             : ERROR_SUCCESS\
 
     // Event Macro for EID_TRACE_CONFIG_CHANGE
     #define TRACE_EID_TRACE_CONFIG_CHANGE(ClassName, ContextPointer, ParameterName, OldValue, NewValue)\
-            EventEnabledEID_TRACE_CONFIG_CHANGE() ?\
+            ktl::detail::trace_enabled(0x400) ?\
             KTraceWrite(&KEID_TRACE_CONFIG_CHANGE, ClassName, ContextPointer, ParameterName, OldValue, NewValue)\
             : ERROR_SUCCESS\
 

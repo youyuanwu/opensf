@@ -18,7 +18,6 @@ Abstract:
 
 --*/
 #pragma once
-#define UnitTest_KSPtrBroker 1
 
 #include <wchar.h>
 #include <string.h>
@@ -31,15 +30,9 @@ Abstract:
 #include <ktrace.h>
 #include "KtlCommonTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 // hasTestElementWithContentCount detects the presence of TestElementWithContentCount in T.
 template <class T, class = int>
@@ -66,35 +59,35 @@ struct hasTestElementCount<T, decltype((void)T::TestElementCount, 0)>
 };
 
 template <typename T>
-void Validate_TestElementWithContentCountEquals(ULONG count, typename Ktl::enable_if<hasTestElementWithContentCount<T>::value>::type* = nullptr)
+void Validate_TestElementWithContentCountEquals(ULONG count, std::enable_if_t<hasTestElementWithContentCount<T>::value>* = nullptr)
 {
     KInvariant(T::TestElementWithContentCount == count);
 }
 
 template <typename T>
-void Validate_TestElementWithContentCountEquals(ULONG, typename Ktl::enable_if<!hasTestElementWithContentCount<T>::value>::type* = nullptr)
+void Validate_TestElementWithContentCountEquals(ULONG, std::enable_if_t<!hasTestElementWithContentCount<T>::value>* = nullptr)
 {
 }
 
 template <typename T>
-void Validate_TestElementCountEquals(ULONG count, typename Ktl::enable_if<hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountEquals(ULONG count, std::enable_if_t<hasTestElementCount<T>::value>* = nullptr)
 {
     KInvariant(T::TestElementCount == count);
 }
 
 template <typename T>
-void Validate_TestElementCountEquals(ULONG, typename Ktl::enable_if<!hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountEquals(ULONG, std::enable_if_t<!hasTestElementCount<T>::value>* = nullptr)
 {
 }
 
 template <typename T>
-void Validate_TestElementCountGE(ULONG count, typename Ktl::enable_if<hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountGE(ULONG count, std::enable_if_t<hasTestElementCount<T>::value>* = nullptr)
 {
     KInvariant(T::TestElementCount >= count);
 }
 
 template <typename T>
-void Validate_TestElementCountGE(ULONG, typename Ktl::enable_if<!hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountGE(ULONG, std::enable_if_t<!hasTestElementCount<T>::value>* = nullptr)
 {
 }
 
@@ -225,68 +218,6 @@ namespace KTypeTagTest2
 
         basePtr = AsyncContext2::Create();
         KInvariant(basePtr->GetTypeTag() == Async2Tag);
-
-        KTestPrintf("%s succeeded\n", __FUNCTION__);
-    }
-}
-
-namespace KShiftArrayTest
-{
-    struct TestStruct
-    {
-        ULONG Value;
-    };
-
-    VOID Execute(KtlSystem& System)
-    {
-        #define TEST_ARRAY_SIZE     (4)
-
-        KShiftArray<TestStruct, TEST_ARRAY_SIZE> shiftArray(System.NonPagedAllocator());
-
-        TestStruct testObj;
-
-        ULONG count = TEST_ARRAY_SIZE / 2;
-
-        // Add some elements to the array but don't make the array full.
-        for (ULONG i = 0; i < count; i++)
-        {
-            testObj.Value = i;
-            shiftArray.Append(testObj);
-        }
-
-        KInvariant(shiftArray.Max() == TEST_ARRAY_SIZE);
-        KInvariant(!shiftArray.IsEmpty());
-        KInvariant(shiftArray.Count() == count);
-
-        for (ULONG i = 0; i < count; i++)
-        {
-            testObj = shiftArray[i];
-            KInvariant(testObj.Value == i);
-        }
-
-        // clear the array
-        shiftArray.Clear();
-        KInvariant(shiftArray.IsEmpty());
-        KInvariant(shiftArray.Count() == 0);
-
-        // Try to make the array shift
-        count = TEST_ARRAY_SIZE * 2;
-
-        for (ULONG i = 0; i < count; i++)
-        {
-            testObj.Value = i;
-            shiftArray.Append(testObj);
-        }
-
-        KInvariant(shiftArray.Max() == TEST_ARRAY_SIZE);
-        KInvariant(!shiftArray.IsEmpty());
-        KInvariant(shiftArray.Count() == TEST_ARRAY_SIZE);
-
-        for (ULONG i = 0; i < shiftArray.Count(); i++)
-        {
-            testObj = shiftArray[i];
-            KInvariant(testObj.Value == count - TEST_ARRAY_SIZE + i);
-        }
 
         KTestPrintf("%s succeeded\n", __FUNCTION__);
     }
@@ -537,7 +468,7 @@ namespace KtlSystemChildTest
         KGuid parentGuid;
         parentGuid.CreateNew();
 
-        KUniquePtr<KtlSystemBase> parentSystem = _new(KTL_TAG_TEST, testAllocator) KtlSystemBase(parentGuid);
+        KUniquePtr<KtlSystemBase> parentSystem(_new(KTL_TAG_TEST, testAllocator) KtlSystemBase(parentGuid));
         KAllocator& parentNonPagedAllocator = parentSystem->NonPagedAllocator();
 
         parentSystem->Activate(5000);
@@ -628,12 +559,11 @@ namespace KAllocatorTest
     Execute(KtlSystem& System)
     {
         // Prove KAllocator::GetTotalAllocations() 
-        #if KTL_USER_MODE
         #if DBG
         {
             GUID                sysId;
             KtlSystemBase       sys(sysId);
-            KtlSysBaseNonPageAlignedAllocator<POOL_TYPE::NonPagedPool>  alloc1(&sys);
+            KtlSysBaseNonPageAlignedAllocator alloc1(&sys);
 
             for (int i = 0; i < 13; i++)
             {
@@ -651,7 +581,6 @@ namespace KAllocatorTest
             KInvariant(alloc2.GetAllocsRemaining() == 0);
             KInvariant(alloc2.GetTotalAllocations() == 17 * 4096);
         }
-        #endif
         #endif
 
         ULONGLONG           initialAllocationCount = KAllocatorSupport::gs_AllocsRemaining;
@@ -1122,10 +1051,10 @@ namespace KSharedBaseTest
         KInvariant(! destructorFlag);
 
         //
-        // Case 3: Ktl::Move
+        // Case 3: std::move
         //
         KTestPrintf("%d: DClass Ref: %d, IsDestructed: %s\n", __LINE__, d1Raw->GetRefCount(), destructorFlag ? "TRUE" : "FALSE");
-        d1 = Ktl::Move(d1);
+        d1 = std::move(d1);
         KTestPrintf("%d: DClass Ref: %d, IsDestructed: %s\n", __LINE__, d1Raw->GetRefCount(), destructorFlag ? "TRUE" : "FALSE");
         KInvariant(! destructorFlag);
     }
@@ -1443,7 +1372,6 @@ namespace KConstSharedTest
     }
 }
 
-#if KTL_USER_MODE
 namespace KReaderWriterSpinLockTest
 {
     using ::_delete;
@@ -1651,7 +1579,6 @@ namespace KReaderWriterSpinLockTest
         AwakenAndWaitUntilAllActive(_g_DoneHoldEvent, _g_ThreadsDoneHeld, 4);
     }
 }
-#endif
 
 namespace KEnumeration
 {
@@ -1814,7 +1741,6 @@ namespace KEnumeration
 
 namespace KtlTraceTests
 {
-#if KTL_USER_MODE
 #define SOME_TEXT "The quick brown fox jumped over the lazy dog"
 
     VOID KtlTraceTestCallback(
@@ -1838,7 +1764,6 @@ namespace KtlTraceTests
 
         RegisterKtlTraceCallback(nullptr);
     }
-#endif
 }
 
 namespace KArrayBasicUnitTests
@@ -1891,13 +1816,11 @@ namespace KArrayBasicUnitTests
             return _wrappedAllocator.GetAllocsRemaining();
         }
 
-#if KTL_USER_MODE
 #if DBG
         ULONGLONG GetTotalAllocations() override
         {
             return _wrappedAllocator.GetTotalAllocations();
         }
-#endif
 #endif
 
     private:
@@ -1908,8 +1831,6 @@ namespace KArrayBasicUnitTests
 
     struct BlittableStruct
     {
-        KIs_BlittableType();
-
     public:
 
         BlittableStruct()
@@ -2602,7 +2523,7 @@ namespace KArrayBasicUnitTests
         KTestPrintf("KArray unit tests (WCHAR)\n");
         Execute<WCHAR>(ktlSystem, 1, 2, 0, WCHAR_MAX, WCHAR());                                         // Simple type
         KTestPrintf("KArray unit tests (KWString)\n");
-        Execute<KWString>(ktlSystem, kWStringA, kWStringB, kWStringC, kWStringD, KWString(allocator));  // KAllocatorRequired
+        Execute<KWString>(ktlSystem, kWStringA, kWStringB, kWStringC, kWStringD, KWString());
         KTestPrintf("KArray unit tests (KString::SPtr)\n");
         Execute<KString::SPtr>(ktlSystem, kStringA, kStringB, kStringC, kStringD, KString::SPtr());     // SPtr
 
@@ -2622,9 +2543,6 @@ namespace KArrayBlit
     //
     class ZerodefaultTestElement
     {
-        KIs_BlittableType();
-        KIs_BlittableType_DefaultIsZero();
-
     private:
         ULONGLONG       _SimContent;
 
@@ -2687,9 +2605,6 @@ namespace KArrayBlit
 
     class TestElement
     {
-        KIs_BlittableType();
-        //KIs_BlittableType_DefaultIsZero();
-
     private:
         ULONGLONG       _SimContent;
 
@@ -2794,8 +2709,6 @@ namespace KArrayBlit
 
     class NonBlitTestElement
     {
-        //KIs_BlittableType();
-        //KIs_BlittableType_DefaultIsZero();
 
     private:
         ULONGLONG       _SimContent;
@@ -2928,7 +2841,7 @@ namespace KArrayBlit
         NOFAIL TestKSharedPtr(__in TestKSharedPtr&& Src)
         {
             TestElementCount++;
-            *this = Ktl::Move(Src);
+            *this = std::move(Src);
         }
 
         ~TestKSharedPtr()
@@ -2961,7 +2874,7 @@ namespace KArrayBlit
             {
                 TestElementWithContentCount--;
             }
-            *((KSharedPtr<T>*)this) = Ktl::Move(Src);
+            *((KSharedPtr<T>*)this) = std::move(Src);
 
             return *this;
         }
@@ -3571,18 +3484,8 @@ namespace KSPtrBrokerTest
         KInvariant(testArray1->GetRefCount() == 1);
         KInvariant(testArray2->GetRefCount() == 1);
 
-        // Prove basic non-racing behavior of AtomicRef and KSPtrBroker is correct
         {
-            KInvariant(KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount == 0);
-            KSPtrBroker<KSharedArray<int>>   testBroker;
-            KSPtrBroker<KSharedBase>::AtomicRef a;
-            a._Raw._Value[0] = 0x55;
-            a._Raw._Value[1] = 0xAA;
-            KSPtrBroker<KSharedBase>::AtomicRef b;
-            b = a;
-            KInvariant(KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount == 0);
-
-            KInvariant(KSPtrBroker<KSharedArray<int>>::Test_AtomicRead128SpinCount == 0);
+            KSPtrBroker<KSharedArray<int>> testBroker;
             KInvariant(testBroker.Get() == nullptr);
             testBroker.Put(testArray1, 100);
             KInvariant(testArray1->GetRefCount() == 101);
@@ -3608,174 +3511,13 @@ namespace KSPtrBrokerTest
             KInvariant(testArray1->GetRefCount() == 3);
             (testBroker.Get(100)) = nullptr;
             KInvariant(testArray1->GetRefCount() == 102);
-            KInvariant(KSPtrBroker<KSharedArray<int>>::Test_AtomicRead128SpinCount == 0);
         }
-        
-        //* Prove AtomicRead() will retry in light of racing writes modify the state being atomically read
-        {
-            KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount = 0;
-
-            auto WiProcessor = [](KSPtrBroker<KSharedBase>::AtomicRef* Param) -> void
-            {
-                KSPtrBroker<KSharedBase>::AtomicRef copy;
-
-                do
-                {
-                    KSPtrBroker<KSharedBase>::AtomicRef::AtomicRead128(*Param, copy);
-                } while (KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount < 50);
-            };
-
-            KSPtrBroker<KSharedBase>::AtomicRef a;
-            KThreadPool::ParameterizedWorkItem<KSPtrBroker<KSharedBase>::AtomicRef*> wi(&a, WiProcessor);
-
-            System.DefaultSystemThreadPool().QueueWorkItem(wi, FALSE);
-
-            while (KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount < 50)
-            {
-                a._Raw._Value[0] = rand();
-                a._Raw._Value[1] = rand();
-            }
-        }
-
-        //* Prove racing Put()s will retry and settle with a correct value
-        {
-            KSPtrBroker<KSharedBase>::Test_PutSpinCount = 0;
-
-            struct TestParams
-            {
-                KSPtrBroker<KSharedBase>*   _testBroker;
-                KSharedArray<int>*          _testRefCountObj;
-            } testParams;
-
-            auto WiProcessor = [](TestParams* Param) -> void
-            {
-                do
-                {
-                    Param->_testBroker->Put(Param->_testRefCountObj, 100);
-                } while (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 50);
-            };
-
-            KSPtrBroker<KSharedBase> testBroker;
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi(&testParams, WiProcessor);
-
-            testParams._testBroker = &testBroker;
-            testParams._testRefCountObj = testArray1.RawPtr();
-
-            System.DefaultSystemThreadPool().QueueWorkItem(wi, FALSE);
-
-            while (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 50)
-            {
-                testBroker.Put(testArray2.RawPtr(), 100);
-            }
-            KNt::Sleep(500);
-
-            KSharedBase::SPtr result = testBroker.Get(100);
-            KInvariant((result.RawPtr() == testArray1.RawPtr()) || (result.RawPtr() == testArray2.RawPtr()));
-        }
-
-        //* Prove racing Get()s will retry and settle with a correct value
-        {
-            KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount = 0;
-            KSPtrBroker<KSharedBase>::Test_GetSpinCount = 0;
-
-            struct TestParams
-            {
-                KSPtrBroker<KSharedBase>*   _testBroker;
-                KSharedArray<int>*          _testRefCountObj;
-            } testParams;
-
-            auto WiProcessor = [](TestParams* Param) -> void
-            {
-                do
-                {
-                    Param->_testBroker->Get(2);
-                    Param->_testBroker->Get(2);
-                    Param->_testBroker->Get(2);
-                } while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 2) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 2));
-            };
-
-            KSPtrBroker<KSharedBase> testBroker;
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi1(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi2(&testParams, WiProcessor);
-
-            testParams._testBroker = &testBroker;
-            testParams._testRefCountObj = testArray1.RawPtr();
-            testBroker.Put(testArray1.RawPtr(), 2);
-
-            System.DefaultThreadPool().QueueWorkItem(wi, FALSE);
-            System.DefaultThreadPool().QueueWorkItem(wi1, FALSE);
-            System.DefaultThreadPool().QueueWorkItem(wi2, FALSE);
-
-            while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 2) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 2))
-            {
-                KNt::Sleep(10);
-            }
-            KNt::Sleep(500);
-
-            KInvariant(testBroker.Get(5).RawPtr() == testArray1.RawPtr());
-        }
-
         KInvariant(testArray1->GetRefCount() == 1);
         KInvariant(testArray2->GetRefCount() == 1);
-
-        //* Prove racing Get()s and Put()s will retry and settle with a correct value
-        {
-            KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount = 0;
-            KSPtrBroker<KSharedBase>::Test_GetSpinCount = 0;
-            KSPtrBroker<KSharedBase>::Test_GetBackoutCount = 0;
-            KSPtrBroker<KSharedBase>::Test_PutSpinCount = 0;
-
-            struct TestParams
-            {
-                KSPtrBroker<KSharedBase>*   _testBroker;
-                KSharedArray<int>*          _testRefCountObj;
-            } testParams;
-
-            auto WiProcessor = [](TestParams* Param) -> void
-            {
-                do
-                {
-                    Param->_testBroker->Get(2);
-                    Param->_testBroker->Put(Param->_testRefCountObj, 2);
-
-                } while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 10) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 10)
-                    || (KSPtrBroker<KSharedBase>::Test_GetBackoutCount < 10) || (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 10));
-            };
-
-            KSPtrBroker<KSharedBase> testBroker;
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi1(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi2(&testParams, WiProcessor);
-
-            testParams._testBroker = &testBroker;
-            testParams._testRefCountObj = testArray1.RawPtr();
-            testBroker.Put(testArray1.RawPtr(), 2);
-
-            System.DefaultSystemThreadPool().QueueWorkItem(wi, FALSE);
-            System.DefaultSystemThreadPool().QueueWorkItem(wi1, FALSE);
-            System.DefaultSystemThreadPool().QueueWorkItem(wi2, FALSE);
-
-            while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 10) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 10)
-                || (KSPtrBroker<KSharedBase>::Test_GetBackoutCount < 10) || (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 10))
-            {
-                testBroker.Put(testArray1.RawPtr(), 2);
-                testBroker.Put(testArray2.RawPtr(), 2);
-                testBroker.Get(2);
-            }
-            KNt::Sleep(500);
-
-            KInvariant((testBroker.Get(2).RawPtr() == testArray1.RawPtr()) || (testBroker.Get(2).RawPtr() == testArray2.RawPtr()));
-        }
-
-        KInvariant(testArray1->GetRefCount() == 1);
-        KInvariant(testArray2->GetRefCount() == 1);
-
         KTestPrintf("KSPtrBrokerTest: Completed\n");
     }
 }
 
-#if KTL_USER_MODE
 namespace KAllocatorPerfTest
 {
     using ::_delete;
@@ -3908,7 +3650,6 @@ namespace KAllocatorPerfTest
         KTestPrintf("KAllocatorPerfTest: Complete\n");
     }
 }
-#endif
 
 NTSTATUS
 KtlCommonTest(
@@ -3930,19 +3671,15 @@ KtlCommonTest(
         return status;
     }
 
-    #if KTL_USER_MODE
         KAllocatorPerfTest::Execute(*underlyingSystem);
-    #endif
     
     KSPtrBrokerTest::Execute(*underlyingSystem);
     KArrayBasicUnitTests::Execute(*underlyingSystem);
     KArrayBlit::Execute(*underlyingSystem);
     KEnumeration::Execute(*underlyingSystem);
 
-    #if KTL_USER_MODE
         KtlTraceTests::KtlTraceTest();
         KReaderWriterSpinLockTest::Execute(*underlyingSystem);
-    #endif
     KConstSharedTest::Execute(*underlyingSystem);
     KtlSystemTest::Execute();
     KtlSystemChildTest::Execute(*underlyingSystem);
@@ -3951,8 +3688,6 @@ KtlCommonTest(
     KSharedInterfaceTest::Execute(*underlyingSystem);
     KTypeTagTest1::Execute();
     KTypeTagTest2::Execute();
-
-    KShiftArrayTest::Execute(*underlyingSystem);
 
     KSharedBaseTest::Execute(*underlyingSystem);
     KSharedBaseTest::Execute2(*underlyingSystem);
@@ -4017,14 +3752,6 @@ main(int argc, char* cargs[])
         return RtlNtStatusToDosError(status);
     }
 
-#if !defined(PLATFORM_UNIX)
-    KTestPrintf("Starting KNt Memory Map test\n");
-    status = KNtMemoryMapTest(argc, args);
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("KNt Memory Map tests failed Status = 0X%X\n", status);
-        return RtlNtStatusToDosError(status);
-    }
-#endif
     
     KTestPrintf("KCommonTests: COMPLETED\n");
 

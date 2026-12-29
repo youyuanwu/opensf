@@ -30,7 +30,7 @@ Serialization::IFabricSerializable * QueryResultListWrapperBase::FabricSerialize
     return QueryResultHelpers::CreateNew(resultKind);
 }        
 
-Serialization::Status QueryResultListWrapperBase::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
+Common::SfStatus QueryResultListWrapperBase::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&resultKind_);
     typeInformation.length = sizeof(resultKind_);   

@@ -1,0 +1,567 @@
+#include <algorithm>
+#include <barrier>
+#include <chrono>
+#include <cstring>
+#include <thread>
+#include <ktl.h>
+#include <kPriorityQueue.h>
+
+static void CheckClocks()
+{
+    using namespace std::chrono;
+    using ticks = duration<int64_t, std::ratio<1, 10'000'000>>;
+    auto before = duration_cast<ticks>(steady_clock::now().time_since_epoch()).count();
+    auto performance = KNt::GetPerformanceTime();
+    auto after = duration_cast<ticks>(steady_clock::now().time_since_epoch()).count();
+    KInvariant(before <= performance && performance <= after);
+
+    constexpr int64_t unixEpoch = 116444736000000000LL;
+    KLocalStringA<32> text;
+    KInvariant(text.FromSystemTimeToIso8601(0));
+    KInvariant(text.Compare(KStringViewA("1601-01-01T00:00:00Z")) == 0);
+    KInvariant(text.FromSystemTimeToIso8601(unixEpoch - 1));
+    KInvariant(text.Compare(KStringViewA("1969-12-31T23:59:59Z")) == 0);
+    KInvariant(text.FromSystemTimeToIso8601(unixEpoch + 951782400LL * ticks::period::den));
+    KInvariant(text.Compare(KStringViewA("2000-02-29T00:00:00Z")) == 0);
+
+    auto utc = [] { return duration_cast<ticks>(system_clock::now().time_since_epoch()).count(); };
+    auto start = utc();
+    auto now = KNt::GetSystemTime() - unixEpoch;
+    KInvariant(start <= now && now <= utc());
+
+    KDuration interval;
+    interval.SetSeconds(86'400);
+    auto tomorrow = KDateTime(unixEpoch + 1234) + interval;
+    tomorrow.NormalizeToMilliseconds();
+    KInvariant((tomorrow - KDateTime(unixEpoch)).Milliseconds() == 86'400'000);
+    KInvariant(static_cast<LONGLONG>(tomorrow) == unixEpoch + 864'000'000'000LL);
+}
+
+static void CheckVariantStorage(KAllocator& allocator)
+{
+    auto number = KVariant::Create(KStringView(L"18446744073709551615"), KVariant::Type_ULONGLONG, allocator);
+    KInvariant(number.Type() == KVariant::Type_ULONGLONG && static_cast<ULONGLONG>(number) == UINT64_MAX);
+    auto invalid = KVariant::Create(KStringView(L"18446744073709551616"), KVariant::Type_ULONGLONG, allocator);
+    KInvariant(!invalid && invalid.Status() == STATUS_OBJECT_TYPE_MISMATCH);
+
+    WCHAR source[] = {L'a', 0, L'b', 0};
+    auto value = KVariant::Create(KStringView(source, 4, 3), KVariant::Type_KBuffer_SPtr, allocator);
+    KInvariant(value.Type() == KVariant::Type_KBuffer_SPtr);
+    KVariant clone;
+    KInvariant(value.CloneTo(clone, allocator));
+    KBuffer::SPtr original = value;
+    KBuffer::SPtr copy = clone;
+    KInvariant(copy != original && copy->QuerySize() == sizeof(source));
+    KInvariant(std::memcmp(copy->GetBuffer(), source, sizeof(source)) == 0);
+    value = KString::SPtr{};
+    KInvariant(value.CloneTo(clone, allocator) && clone.IsNull() && clone.IsSPtr() && !clone.IsEmpty());
+}
+
+static void CheckHashTable(KAllocator& allocator)
+{
+    auto hash = +[](ULONG const&) -> ULONG { return 1; };
+    auto equal = +[](ULONG const& a, ULONG const& b) -> BOOLEAN { return a % 100 == b % 100; };
+    KHashTable<ULONG, ULONG> table(1, hash, equal, allocator);
+    for (ULONG key = 0; key < 40; ++key) { KInvariant(table.Put(key, key, false) == STATUS_SUCCESS); }
+    ULONG previous = 0;
+    KInvariant(table.Put(103, 99, false, &previous) == STATUS_OBJECT_NAME_COLLISION && previous == 3);
+    KInvariant(table.Put(103, 99, true, &previous) == STATUS_OBJECT_NAME_EXISTS && previous == 3);
+    ULONG* stored = nullptr;
+    KInvariant(table.GetPtr(3, stored) == STATUS_SUCCESS && *stored == 99);
+    KInvariant(NT_SUCCESS(table.Resize(200)) && *stored == 99);
+    ULONG key, value;
+    while (table.Next(key, value) == STATUS_SUCCESS)
+    {
+        KInvariant(table.Remove(key, &previous) == STATUS_SUCCESS && previous == value);
+    }
+    KInvariant(table.Count() == 0 && table.Remove(3) == STATUS_NOT_FOUND);
+}
+
+static void CheckCallbacks(KAllocator& allocator)
+{
+    struct Left { int offset = 100; };
+    struct Right { int offset = 7; int Add(int n) { return offset + n; } };
+    struct Both : Left, Right {} target;
+    KDelegate<int(int)> callback(&target, &Right::Add);
+    KInvariant(callback(4) == 11);
+    callback.Bind(&target, +[](void* context, int n) { return static_cast<Both*>(context)->Left::offset + n; });
+    KInvariant(callback(4) == 104);
+
+    struct Receiver
+    {
+        KEvent done;
+        int sum = 0;
+        void Run(int a, int b, int c, int d) { sum = a + b + c + d; done.SetEvent(); }
+    } receiver;
+    {
+        KDeferredJump<void(int, int, int, int)> jump(receiver, &Receiver::Run, allocator);
+        KInvariant(NT_SUCCESS(jump(1, 2, 3, 4)));
+    }
+    KInvariant(receiver.done.WaitUntilSet(5000) && receiver.sum == 10);
+}
+
+static void CheckGuidStrings(KAllocator& allocator)
+{
+    KGuid guid(0x0123abcd, 0x45ef, 0x6789, 0x80, 0x09, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45);
+    constexpr WCHAR expected[] = L"{0123abcd-45ef-6789-8009-abcdef012345}";
+    KWString text(allocator, guid);
+    KInvariant(NT_SUCCESS(text.Status()));
+    auto& value = static_cast<UNICODE_STRING&>(text);
+    KInvariant(value.Length == sizeof(expected) - sizeof(WCHAR));
+    KInvariant(value.MaximumLength >= sizeof(expected));
+    KInvariant(std::memcmp(value.Buffer, expected, sizeof(expected)) == 0);
+
+    KGuid parsed;
+    KLocalStringA<39> narrow;
+    KInvariant(narrow.AppendChar('!') && narrow.FromGUID(guid, TRUE));
+    KInvariant(narrow.Compare(KStringViewA("!{0123abcd-45ef-6789-8009-abcdef012345}")) == 0);
+    KInvariant(narrow.RightString(38).ToGUID(parsed) && parsed == guid);
+    KInvariant(!narrow.FromGUID(guid, TRUE) && narrow.Length() == 39);
+    KWString name(allocator, L"Log");
+    name += guid;
+    KInvariant(NT_SUCCESS(name.Status()));
+    KInvariant(NT_SUCCESS(name.ExtractGuidSuffix(parsed)) && parsed == guid);
+    name = L"Log{0123ABCD-45ef-6789-8009-AbCdEf012345}";
+    KInvariant(NT_SUCCESS(name.ExtractGuidSuffix(parsed)) && parsed == guid);
+    for (auto invalid : {L"", L"0123abcd-45ef-6789-8009-abcdef012345",
+                         L"{0123abcd-45ef-6789-8009-abcdef01234g}", L"{0123abcd-45ef-6789-8009-abcdef012345}."})
+    {
+        name = invalid;
+        KInvariant(name.ExtractGuidSuffix(parsed) == STATUS_INVALID_PARAMETER);
+    }
+}
+
+static void CheckStringsAndNumbers(KAllocator& allocator)
+{
+    KWString name(allocator, L"prefix-AbC");
+    name = static_cast<WCHAR*>(name) + 7;
+    name += name;
+    KInvariant(NT_SUCCESS(name.Status()) && name.CompareTo(L"AbCAbC") == 0);
+    KInvariant(name.CompareTo(L"abcabc", TRUE) == 0 && name.CompareTo(L"abcabc") != 0);
+    WCHAR counted[] = {L'x', 0, L'y'};
+    UNICODE_STRING source{sizeof(counted), sizeof(counted), counted};
+    name = source;
+    KInvariant(name.Length() == sizeof(counted) && name.Compare(source) == 0 && name.CompareTo(L"x") > 0);
+    KInvariant(name.AsView() == std::wstring_view(counted, 3));
+    KStringView view(source);
+    ULONG pos = 7;
+    KInvariant(view.Find(0, pos) && pos == 1);
+    KInvariant(view.RFind(L'y', pos) && pos == 2);
+    KInvariant(view.Search(KStringView(L"y"), pos, 1) && pos == 2);
+    KStringViewA repeated("ababa");
+    KInvariant(repeated.RSearch(KStringViewA("aba"), pos) && pos == 2);
+    KInvariant(repeated.RSearch(KStringViewA("aba"), pos, 3) && pos == 0);
+    KInvariant(!repeated.RSearch(KStringViewA("aba"), pos, 1) && pos == 0);
+    KInvariant(!repeated.Search(KStringViewA(""), pos));
+
+    KWString binary(allocator, UINT64_MAX, 2);
+    KInvariant(NT_SUCCESS(binary.Status()) && binary.Length() == 64 * sizeof(WCHAR));
+    KInvariant(binary.CompareTo(L"1111111111111111111111111111111111111111111111111111111111111111") == 0);
+    KInvariant(KWString(allocator, 255, 16).CompareTo(L"FF") == 0);
+    KInvariant(KWString(allocator, 255, 8).CompareTo(L"377") == 0);
+    KInvariant(KWString(allocator, UINT64_MAX, 0).CompareTo(L"18446744073709551615") == 0);
+    KInvariant(KWString(allocator, 42, 3).Status() == STATUS_INVALID_PARAMETER);
+
+    KLocalString<20> number;
+    LONGLONG signedValue;
+    KInvariant(number.FromLONGLONG(INT64_MIN) && number.Compare(KStringView(L"-9223372036854775808")) == 0);
+    KInvariant(number.ToLONGLONG(signedValue) && signedValue == INT64_MIN);
+    KInvariant(!KStringView(L"9223372036854775808").ToLONGLONG(signedValue) && signedValue == 0);
+    KInvariant(!KStringView(L"-9223372036854775809").ToLONGLONG(signedValue) && signedValue == 0);
+    ULONGLONG unsignedValue;
+    KInvariant(KStringViewA("  0X0000ff  ").ToULONGLONG(unsignedValue) && unsignedValue == 255);
+    KInvariant(!KStringViewA("28446744073709551616").ToULONGLONG(unsignedValue) && unsignedValue == 0);
+    KInvariant(!KStringView(L"1\u0131").ToULONGLONG(unsignedValue) && unsignedValue == 0);
+    KLocalStringA<5> hex;
+    KInvariant(hex.AppendChar(':') && hex.FromULONGLONG(255, TRUE, TRUE));
+    KInvariant(!hex.FromLONGLONG(1, TRUE) && hex.Compare(KStringViewA(":0xFF")) == 0);
+}
+
+static void CheckOwnedText(KAllocator& allocator)
+{
+    KString::SPtr text;
+    KInvariant(NT_SUCCESS(KString::Create(text, allocator, L"0123456789abcdef")));
+    auto suffix = text->RightString(8);
+    KInvariant(text->Concat(suffix) && text->AsView() == L"0123456789abcdef89abcdef");
+    KInvariant(text->Prepend(text->RightString(2)) && text->AsView() == L"ef0123456789abcdef89abcdef");
+    KInvariant(text->CopyFrom(text->RightString(4)) && text->AsView() == L"cdef" && text->IsNullTerminated());
+
+    char bytes[] = {'a', 0, 'b'};
+    KStringA::SPtr narrow;
+    KInvariant(NT_SUCCESS(KStringA::Create(narrow, allocator, KStringViewA(bytes, 3, 3), FALSE)));
+    auto clone = narrow->Clone(TRUE);
+    KInvariant(clone && clone->IsNullTerminated() && clone->AsView() == std::string_view(bytes, 3));
+    KInvariant(narrow->Concat(*narrow) && narrow->Length() == 6 && clone->Length() == 3);
+
+    KLocalString<64> duration;
+    LONGLONG ticks;
+    KInvariant(duration.ToDurationFromTime(37'230'000'001LL) && duration.AsView() == L"PT1H2M3.0000001S");
+    KInvariant(duration.ToTimeFromDuration(ticks) && ticks == 37'230'000'001LL);
+    KLocalStringA<64> maximum;
+    KInvariant(maximum.ToDurationFromTime(INT64_MAX) && maximum.ToTimeFromDuration(ticks) && ticks == INT64_MAX);
+    KInvariant(!KStringViewA("PT922337203685.4775808S").ToTimeFromDuration(ticks));
+    KInvariant(!KStringView(L"PT1S2S").ToTimeFromDuration(ticks));
+    KLocalStringA<6> shortText;
+    KInvariant(shortText.AppendChar('!') && !shortText.ToDurationFromTime(1) && shortText.AsView() == "!");
+}
+
+static void CheckParsedText(KAllocator& allocator)
+{
+    std::wstring input = L"fabric://[::1]:8080/a/b?x=1;y=2#z";
+    KDynUri uri(KStringView(input.data()), allocator);
+    input.clear();
+    KInvariant(uri.IsValid() && uri.GetPort() == 8080 && uri.Get(KUriView::eHost).AsView() == L"::1");
+    KStringView key, value;
+    KInvariant(uri.GetQueryStringParam(1, key, value) && key.AsView() == L"y" && value.AsView() == L"2");
+    KInvariant(NT_SUCCESS(uri.Set(uri.Get(KUriView::ePath))));
+    KInvariant(uri.IsRelative() && uri.GetSegmentCount() == 2 && !uri.GetQueryStringParamCount());
+    KInvariant(uri.GetSegment(1, value) && value.AsView() == L"b");
+    KInvariant(NT_SUCCESS(uri.Set(L"item?x=y&malformed")) && !uri.HasStandardQueryString());
+    KInvariant(!uri.GetQueryStringParamCount() && uri.Get(KUriView::ePath).AsView() == L"item");
+    KInvariant(!KUriView(L"http://host:4294967296").IsValid());
+    KInvariant(!KUriView(L"http://[::1").IsValid());
+
+    std::vector<KDomPath::PToken> tokens;
+    KInvariant(NT_SUCCESS(KDomPath(L"ns:root/item[3]/@id").Parse(tokens)));
+    KInvariant(tokens.size() == 3 && tokens[0]._NsPrefix == L"ns" && tokens[1]._LiteralIndex == 3);
+    KInvariant(tokens[2]._IdentType == KDomPath::eAttribute && tokens[2]._NsPrefix.empty());
+    for (auto bad : {L"a/@id/b", L"a/b[2147483648]", L"a//b", L"a/b/", L"a/::b"})
+    {
+        KInvariant(KDomPath(bad).Parse(tokens) == STATUS_OBJECT_PATH_INVALID);
+    }
+}
+
+static void CheckArrayStorage(KAllocator& allocator)
+{
+    KArray<std::string> words(1);
+    KInvariant(NT_SUCCESS(words.Append("first")));
+    KInvariant(NT_SUCCESS(words.Append(words[0])));
+    words[1] = "second";
+    KInvariant(NT_SUCCESS(words.InsertAt(0, words[1])));
+    KInvariant(words.Count() == 3 && words[0] == "second" && words[1] == "first" && words[2] == "second");
+    std::string reversed;
+    for (auto& word : words.GetEnumerator(2, -1, -1)) { reversed += word; }
+    KInvariant(reversed == "secondfirstsecond");
+    KInvariant(words.RemoveRange(1, MAXULONG) && words.Count() == 1);
+    KInvariant(words.SetCount(3) && words[1].empty() && words[2].empty());
+
+    KArray<bool> flags(2, 0);
+    bool* decoded = flags.Data();
+    decoded[0] = true;
+    decoded[1] = false;
+    KInvariant(flags.SetCount(2) && flags[0] && !flags[1]);
+    KInvariant(flags.Append(true) == STATUS_INSUFFICIENT_RESOURCES && flags.Count() == 2);
+
+    auto before = allocator.GetAllocsRemaining();
+    KArray<KWString> names(1, 1, 100);
+    names[0] = L"fabric:/a";
+    KInvariant(NT_SUCCESS(names.Append(names[0])));
+    auto copy = names;
+    names.Clear();
+    KInvariant(copy.Count() == 2 && copy[0].AsView() == L"fabric:/a" && copy[1].AsView() == L"fabric:/a");
+
+    KArray<KArray<KWString>> nested;
+    KInvariant(NT_SUCCESS(nested.Append(copy)));
+    copy.Clear();
+    KInvariant(nested[0][0].AsView() == L"fabric:/a");
+    KInvariant(allocator.GetAllocsRemaining() == before);
+
+    auto adopted = _newArray<WCHAR>(KTL_TAG_TEST, allocator, 4);
+    KInvariant(adopted != nullptr);
+    std::memcpy(adopted, L"abc", 4 * sizeof(WCHAR));
+    UNICODE_STRING descriptor{};
+    descriptor.Buffer = adopted;
+    descriptor.Length = 3 * sizeof(WCHAR);
+    descriptor.MaximumLength = 4 * sizeof(WCHAR);
+    KWString value;
+    value.Acquire(descriptor);
+    KInvariant(NT_SUCCESS(names.Append(std::move(value))));
+    KInvariant(names[0].Buffer() == adopted && value.AsView().empty());
+    names[0] += L"d";
+    KInvariant(names[0].AsView() == L"abcd" && allocator.GetAllocsRemaining() == before);
+
+    KArray<std::unique_ptr<int>> owners(0);
+    KInvariant(NT_SUCCESS(owners.Append(std::make_unique<int>(7))));
+    KInvariant(NT_SUCCESS(owners.Append(std::move(owners[0]))));
+    KInvariant(!owners[0] && *owners[1] == 7);
+    KInvariant(owners.Remove(0) && *owners[0] == 7);
+}
+
+static void CheckChannelBlocks(KAllocator& allocator)
+{
+    UCHAR borrowed[] = {1, 2, 3};
+    KMemChannel source(allocator, 4, 4, 4), target(allocator);
+    KInvariant(NT_SUCCESS(source.CaptureBorrowed(borrowed)));
+    KInvariant(NT_SUCCESS(source.SetCursor(0, KMemChannel::eBeforeEnd)));
+    UCHAR tail[] = {4, 5, 6, 7, 8};
+    KInvariant(NT_SUCCESS(source.Write(sizeof(tail), tail)));
+    KMemRef before, after;
+    KInvariant(NT_SUCCESS(source.GetBlock(1, before)));
+    KInvariant(NT_SUCCESS(target.TakeBlocks(source)));
+    KInvariant(source.Size() == 0 && source.GetBlockCount() == 0);
+    KInvariant(NT_SUCCESS(target.GetBlock(1, after)) && before._Address == after._Address);
+    KInvariant(NT_SUCCESS(target.GetBlock(2, after)) && after._Param == 1 && after._Size == 4);
+    borrowed[1] = 9;
+    UCHAR result[10]{};
+    ULONG read = 0;
+    KInvariant(NT_SUCCESS(target.Read(sizeof(result), result, &read)) && read == 8);
+    KInvariant(result[1] == 9 && std::memcmp(result + 3, tail, sizeof(tail)) == 0);
+    KInvariant(NT_SUCCESS(target.SetCursor(1, KMemChannel::eBeforeEnd)));
+    target.SetReadFullRequired(TRUE);
+    KInvariant(target.Read(2, result) == K_STATUS_COULD_NOT_READ_STREAM);
+    KInvariant(target.ResetCursor() == K_STATUS_COULD_NOT_READ_STREAM);
+    target.Reset();
+    KInvariant(NT_SUCCESS(target.Write(1, tail)) && borrowed[1] == 9);
+
+    KOutChannel out(allocator);
+    KInChannel in(allocator);
+    KMemRef first(3, borrowed), second(5, tail);
+    out.Enqueue(first);
+    out.Enqueue(second);
+    KInvariant(NT_SUCCESS(_KIoChannelTransfer(in, out, allocator)));
+    KInvariant(in.Meta.Size() == 0 && NT_SUCCESS(in.Meta.Status()));
+    KInvariant(NT_SUCCESS(in.Data.Read(8, result, &read)) && read == 8);
+    KInvariant(std::memcmp(result, borrowed, 3) == 0 && std::memcmp(result + 3, tail, 5) == 0);
+}
+
+static void CheckMetadata(KAllocator& allocator)
+{
+    KDatagramMetadata::SPtr metadata;
+    KInvariant(NT_SUCCESS(KDatagramMetadata::Create(allocator, metadata)));
+    for (ULONG i = 0; i < 32; ++i) { KInvariant(NT_SUCCESS(metadata->Set(i, KVariant(i)))); }
+    KInvariant(NT_SUCCESS(metadata->Set(3, KVariant(ULONG{42}))));
+    KInvariant(metadata->RemoveById(2) && !metadata->RemoveById(2));
+    ULONG id = 0;
+    KVariant value;
+    KInvariant(metadata->Count() == 31 && metadata->GetAt(2, id, value));
+    KInvariant(id == 3 && static_cast<ULONG>(value) == 42);
+
+    KIMutableDomNode::SPtr root, first, second;
+    KInvariant(NT_SUCCESS(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST)));
+    KInvariant(NT_SUCCESS(root->SetName(L"root")));
+    WCHAR name[] = L"item";
+    KInvariant(NT_SUCCESS(root->AddChild({L"ns", name}, first)));
+    name[0] = L'X';
+    KInvariant(NT_SUCCESS(root->AddChild({L"ns", L"item"}, second)));
+    KInvariant(std::wstring_view(first->GetName().Name) == L"item");
+    KInvariant(first->GetName().Name == second->GetName().Name);
+}
+
+static void CheckQueues()
+{
+    KQueue<int> pending;
+    KInvariant(pending.Enq(3) && pending.Enq(7));
+    pending.ResetCursor();
+    int value;
+    KInvariant(pending.Next(value) && value == 3);
+    KInvariant(pending.Deq(value) && value == 3);
+    KInvariant(pending.Next(value) && value == 7 && !pending.Next(value));
+    KInvariant(pending.Deq(value) && value == 7 && pending.IsEmpty());
+
+    KPriorityQueue<int> heap([](int const& a, int const& b) { return a - b; });
+    for (int item : {8, 3, 8, 1}) { KInvariant(NT_SUCCESS(heap.Push(item))); }
+    auto moved = std::move(heap);
+    for (int expected : {1, 3, 8, 8})
+    {
+        KInvariant(moved.Peek(value) && value == expected);
+        KInvariant(moved.Pop(value) && value == expected);
+    }
+    KInvariant(!moved.Pop(value));
+}
+
+static void CheckArrayAndStringSizes(KAllocator& allocator)
+{
+    struct Cell { int value = 42; };
+    auto cells = _newArray<Cell>(KTL_TAG_TEST, allocator, 2, 3, 4);
+    KInvariant(cells && KAllocatorSupport::GetAllocatedSize(cells) == 24 * sizeof(Cell) && cells[23].value == 42);
+    _deleteArray(cells);
+
+    KMemChannel channel(allocator);
+    WCHAR text[] = L"A\U0001f30d";
+    UNICODE_STRING source{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
+    channel << &source;
+    KInvariant(NT_SUCCESS(channel.ResetCursor()));
+    UNICODE_STRING decoded{};
+    channel >> &decoded;
+    KInvariant(decoded.Length == source.Length && decoded.MaximumLength == sizeof(text));
+    KInvariant(decoded.Buffer && std::memcmp(decoded.Buffer, text, sizeof(text)) == 0);
+    _deleteArray(reinterpret_cast<UCHAR*>(decoded.Buffer));
+
+    // An invariant hook can decline to trap. Do not allocate a wrapped size in that case.
+    channel.Reset();
+    USHORT length = UINT16_MAX - 1;
+    KInvariant(NT_SUCCESS(channel.Write(sizeof(length), &length)));
+    KInvariant(NT_SUCCESS(channel.ResetCursor()));
+    static std::atomic<unsigned> failures{0};
+    auto previous = SetKInvariantCallout([](LPCSTR, LPCSTR, ULONG) -> BOOLEAN { ++failures; return FALSE; });
+    auto tooMany = _newArray<Cell>(KTL_TAG_TEST, allocator, 256, 256, 65536);
+    auto tooLarge = _newArray<Cell>(KTL_TAG_TEST, allocator, UINT32_MAX / sizeof(Cell) + 1);
+    UNICODE_STRING oversized{};
+    channel >> &oversized;
+    SetKInvariantCallout(previous);
+    KInvariant(failures == 3 && !tooMany && !tooLarge && !oversized.Buffer && !oversized.Length);
+}
+
+static void CheckAllocators(KtlSystem& system)
+{
+    auto& paged = system.PagedAllocator();
+    auto& nonPaged = system.NonPagedAllocator();
+    auto pagedBefore = paged.GetAllocsRemaining();
+    auto nonPagedBefore = nonPaged.GetAllocsRemaining();
+    auto block = KAllocatorSupport::Allocate(&paged, 37, KTL_TAG_TEST);
+    KInvariant(block && reinterpret_cast<uintptr_t>(block) % 16 == 0);
+    KInvariant(KAllocatorSupport::GetAllocationTag(block) == KTL_TAG_TEST);
+    KInvariant(KAllocatorSupport::GetAllocatedSize(block) == 37);
+    KInvariant(&KAllocatorSupport::GetAllocator(block) == &paged);
+    KInvariant(paged.GetAllocsRemaining() == pagedBefore + 1);
+    KInvariant(nonPaged.GetAllocsRemaining() == nonPagedBefore);
+    KAllocatorSupport::Free(block);
+    KInvariant(KAllocatorSupport::Allocate(&paged, SIZE_MAX, KTL_TAG_TEST) == nullptr);
+    KInvariant(paged.GetAllocsRemaining() == pagedBefore);
+
+    auto& pages = system.PageAlignedRawAllocator();
+    auto pagesBefore = pages.GetAllocsRemaining();
+    KIoBufferElement::SPtr element;
+    void* buffer = nullptr;
+    auto size = KNt::GetPageSize();
+    KInvariant(NT_SUCCESS(KIoBufferElement::CreateNew(size, element, buffer, nonPaged)));
+    KInvariant(reinterpret_cast<uintptr_t>(buffer) % size == 0);
+    auto bytes = static_cast<unsigned char*>(buffer);
+    KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == 0; }));
+    KInvariant(element->SetPageAccess(0) == STATUS_INVALID_PARAMETER);
+    KInvariant(NT_SUCCESS(element->SetPageAccess(PAGE_NOACCESS)));
+    KInvariant(NT_SUCCESS(element->SetPageAccess(PAGE_READWRITE)));
+    bytes[0] = 42;
+    KInvariant(NT_SUCCESS(element->SetPageAccess(PAGE_READONLY)));
+    KInvariant(bytes[0] == 42);
+    element.Reset();
+    KInvariant(pages.GetAllocsRemaining() == pagesBefore);
+}
+
+static void CheckBufferAndReferences(KAllocator& allocator)
+{
+    KBuffer::SPtr buffer, expected;
+    KInvariant(NT_SUCCESS(KBuffer::Create(6, buffer, allocator)));
+    KInvariant(NT_SUCCESS(KBuffer::Create(6, expected, allocator)));
+    std::memcpy(buffer->GetBuffer(), "abcdef", 6);
+    std::memcpy(expected->GetBuffer(), "ababcd", 6);
+    buffer->Move(2, 0, 4);
+    KInvariant(*buffer == *expected);
+    buffer->Zero(5, 1);
+    KInvariant(*buffer != *expected);
+
+    auto hold = [&]
+    {
+        for (int i = 0; i < 1000; ++i)
+        {
+            buffer->AddRefs(3);
+            KBuffer::SPtr copy = buffer;
+            buffer->ReleaseRefs(3);
+        }
+    };
+    std::thread worker(hold);
+    hold();
+    worker.join();
+    KInvariant(buffer->GetRefCount() == 1);
+}
+
+static void CheckSharedPointerBroker(KAllocator& allocator)
+{
+    KBuffer::SPtr first, second;
+    KInvariant(NT_SUCCESS(KBuffer::Create(1, first, allocator)));
+    KInvariant(NT_SUCCESS(KBuffer::Create(2, second, allocator)));
+    {
+        KSPtrBroker<KBuffer> broker;
+        KInvariant(!broker.Get());
+        KBuffer::SPtr moved = first;
+        broker.Put(std::move(moved), 2);
+        KInvariant(!moved);
+        auto held = broker.Get(2);
+        broker.Put(nullptr);
+        KInvariant(held.RawPtr() == first.RawPtr() && first->GetRefCount() == 2);
+        held.Reset();
+
+        broker.Put(first, 1);
+        KInvariant(first->GetRefCount() == 3);
+        KInvariant(broker.Get(2).RawPtr() == first.RawPtr());
+        KInvariant(first->GetRefCount() == 4);
+
+        std::barrier start(4);
+        auto read = [&]
+        {
+            start.arrive_and_wait();
+            for (int i = 0; i < 2000; ++i)
+            {
+                auto value = broker.Get(2);
+                KInvariant(value.RawPtr() == first.RawPtr() || value.RawPtr() == second.RawPtr());
+            }
+        };
+        auto write = [&](KBuffer* value)
+        {
+            start.arrive_and_wait();
+            for (int i = 0; i < 2000; ++i) { broker.Put(value, 2); }
+        };
+        std::thread reader(read), writer1(write, first.RawPtr()), writer2(write, second.RawPtr());
+        read();
+        reader.join();
+        writer1.join();
+        writer2.join();
+    }
+    KInvariant(first->GetRefCount() == 1 && second->GetRefCount() == 1);
+}
+
+static void CheckAwaitableRace()
+{
+    ktl::AwaitableState state;
+    std::barrier sync(2);
+    bool suspended = false;
+    std::thread worker([&]
+    {
+        for (int i = 0; i < 128; ++i)
+        {
+            sync.arrive_and_wait();
+            suspended = state.TryToSuspend();
+            sync.arrive_and_wait();
+        }
+    });
+    for (int i = 0; i < 128; ++i)
+    {
+        state.Reuse();
+        state.ResultReady();
+        KInvariant(state.TryToScheduleCalloutOnFinalHeld());
+        sync.arrive_and_wait();
+        ktl::AwaitableState snapshot;
+        bool finalized = state.TryToFinalize(&snapshot);
+        sync.arrive_and_wait();
+        KInvariant(finalized != suspended && state.IsSuspended() == suspended);
+        KInvariant(state.ResetCalloutOnFinalHeld() && !state.ResetCalloutOnFinalHeld());
+        KInvariant(state.IsReady() && state.IsFinalHeld() == finalized);
+        if (finalized) { KInvariant(snapshot.IsReady() && snapshot.IsCalloutOnFinalHeld()); }
+    }
+    worker.join();
+}
+
+int main()
+{
+    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    auto& system = KtlSystem::GetDefaultKtlSystem();
+    CheckClocks();
+    CheckVariantStorage(system.NonPagedAllocator());
+    CheckHashTable(system.NonPagedAllocator());
+    CheckCallbacks(system.NonPagedAllocator());
+    CheckGuidStrings(system.NonPagedAllocator());
+    CheckStringsAndNumbers(system.NonPagedAllocator());
+    CheckOwnedText(system.NonPagedAllocator());
+    CheckParsedText(system.NonPagedAllocator());
+    CheckArrayStorage(system.NonPagedAllocator());
+    CheckChannelBlocks(system.NonPagedAllocator());
+    CheckArrayAndStringSizes(system.NonPagedAllocator());
+    CheckMetadata(system.NonPagedAllocator());
+    CheckQueues();
+    CheckAllocators(system);
+    CheckBufferAndReferences(system.NonPagedAllocator());
+    CheckSharedPointerBroker(system.NonPagedAllocator());
+    CheckAwaitableRace();
+    KtlSystem::Shutdown();
+    return 0;
+}

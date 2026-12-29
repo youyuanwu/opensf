@@ -19,11 +19,7 @@ Abstract:
     --*/
 
 #pragma once
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 
 NTSTATUS
 KtlCommonTest(
@@ -36,12 +32,4 @@ KtlTextTest(
     __in int argc,
     __in_ecount(argc) WCHAR* args[]
     );
-
-#if !defined(PLATFORM_UNIX)
-NTSTATUS
-KNtMemoryMapTest(
-    __in int argc,
-    __in_ecount(argc) WCHAR* args[]
-    );
-#endif
 

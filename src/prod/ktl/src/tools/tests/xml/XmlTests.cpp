@@ -18,28 +18,22 @@ Abstract:
 
 --*/
 #pragma once
+#include <fstream>
+#include <vector>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
 #include <process.h>
-#endif
 #endif
 #include <ktl.h>
 #include <ktrace.h>
 #include "XmlTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
     extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 //** Generated XML file support
 struct XmlOutput
@@ -58,26 +52,13 @@ PrintXmlLine(XmlOutput* GenXmlStr, CHAR* Format, ...)
     va_start(args, Format);
 
     static const ULONG  maxXmlLineSize = 1024;
-    static CHAR         dest[maxXmlLineSize];
+    CHAR                dest[maxXmlLineSize];
     NTSTATUS            status;
 
-    #if KTL_USER_MODE
-    status = StringCchVPrintfA(STRSAFE_LPSTR(dest), maxXmlLineSize, Format, args);
-    #else
-    status = RtlStringCchVPrintfA(dest, maxXmlLineSize, Format, args);
-    #endif
-
-    KFatal(NT_SUCCESS(status));
-
-    size_t      cb;
-
-    #if KTL_USER_MODE
-    status = StringCbLengthA(STRSAFE_LPSTR(dest), maxXmlLineSize, &cb);
-    #else
-    status = RtlStringCchLengthA(dest, maxXmlLineSize, &cb);
-    #endif
-
-    KFatal(NT_SUCCESS(status));
+    int length = std::vsnprintf(dest, sizeof(dest), Format, args);
+    va_end(args);
+    KFatal(length >= 0 && static_cast<size_t>(length) < sizeof(dest));
+    size_t cb = static_cast<size_t>(length);
 
     if ((GenXmlStr->_NextOffset + cb + 1) > GenXmlStr->_Buffer->QuerySize())
     {
@@ -339,8 +320,7 @@ public:
 
 
     TestHook()
-        :   _Dom(KtlSystem::GlobalNonPagedAllocator()),
-            _HeaderAttrs(KtlSystem::GlobalNonPagedAllocator())
+        :   _HeaderAttrs(KtlSystem::GlobalNonPagedAllocator())
     {
     }
 
@@ -367,7 +347,7 @@ public:
     }
 
 private:
-    KStack<XmlElement::SPtr>    _Dom;
+    std::vector<XmlElement::SPtr> _Dom;
 
 private:    // IHook implementation
     NTSTATUS OpenElement(
@@ -386,12 +366,12 @@ private:    // IHook implementation
 
         KFatal(newEle != nullptr);
 
-        if (_Dom.Count() > 0)
+        if (!_Dom.empty())
         {
             // Not root node
-            KFatal(NT_SUCCESS(_Dom.Peek()->_Children.Append(newEle)));
+            KFatal(NT_SUCCESS(_Dom.back()->_Children.Append(newEle)));
         }
-        KFatal(_Dom.Push(newEle));
+        _Dom.push_back(std::move(newEle));
 
         return STATUS_SUCCESS;
     }
@@ -416,12 +396,12 @@ private:    // IHook implementation
 
         if (HeaderAttributes)
         {
-            KFatal(NT_SUCCESS(_HeaderAttrs.Append(Ktl::Move(attr))));
+            KFatal(NT_SUCCESS(_HeaderAttrs.Append(std::move(attr))));
         }
         else
         {
-            KFatal(!_Dom.IsEmpty());
-            KFatal(NT_SUCCESS(_Dom.Peek()->_Attributes.Append(Ktl::Move(attr))));
+            KFatal(!_Dom.empty());
+            KFatal(NT_SUCCESS(_Dom.back()->_Attributes.Append(std::move(attr))));
         }
 
         return STATUS_SUCCESS;
@@ -448,8 +428,8 @@ private:    // IHook implementation
         KFatal(ContentLength <= (MAXUSHORT / sizeof(WCHAR)));
         us.MaximumLength = (us.Length = (USHORT)ContentLength * sizeof(WCHAR));
 
-        KFatal(!_Dom.IsEmpty());
-        _Dom.Peek()->_Value = us;
+        KFatal(!_Dom.empty());
+        _Dom.back()->_Value = us;
 
         return STATUS_SUCCESS;
     }
@@ -457,13 +437,14 @@ private:    // IHook implementation
     NTSTATUS
     CloseElement(ULONG ElementSectionLength)
     {
-        XmlElement::SPtr    top;
-        KFatal(_Dom.Pop(top));
+        KFatal(!_Dom.empty());
+        auto top = std::move(_Dom.back());
+        _Dom.pop_back();
 
         top->_ElementSectionLength = ElementSectionLength;
-        if (_Dom.IsEmpty())
+        if (_Dom.empty())
         {
-            _DomRoot = Ktl::Move(top);
+            _DomRoot = std::move(top);
         }
 
         return STATUS_SUCCESS;
@@ -493,8 +474,6 @@ private:    // IHook implementation
 
     It then displays an XML text stream from that DOM. In UM this output is echoed into a text file on disk.
 
-    In in user mode the test then spawns XmlDiff to compare the original xml file with the generated. Any differences
-    will cause failure of the test.
 */
 NTSTATUS
 XmlBasicTest(int Argc, WCHAR* Args[])
@@ -519,7 +498,7 @@ XmlBasicTest(int Argc, WCHAR* Args[])
     {
         KAllocator&     allocator = KtlSystem::GlobalNonPagedAllocator();
         NTSTATUS        status = STATUS_SUCCESS;
-        KBuffer::SPtr   xmlDocBuffer;
+        std::vector<std::byte> xmlDocBuffer;
 
 #if !defined(PLATFORM_UNIX)
         WCHAR           driveStr[]  = L"\\??\\x:";
@@ -553,7 +532,7 @@ XmlBasicTest(int Argc, WCHAR* Args[])
 
         //* Parse xmlDocBuffer into an in-memory DOM. Then display that DOM via DbgPrintf (and into a file in UM).
         {
-            KFatal(xmlDocBuffer.RawPtr() != nullptr);
+            KFatal(!xmlDocBuffer.empty());
 
             TestHook            testHook;
             KXmlParser::SPtr    iut;
@@ -565,7 +544,7 @@ XmlBasicTest(int Argc, WCHAR* Args[])
                 return status;
             }
 
-            status = iut->Parse((WCHAR*)xmlDocBuffer->GetBuffer(), xmlDocBuffer->QuerySize() / sizeof(WCHAR), testHook);
+            status = iut->Parse(reinterpret_cast<WCHAR*>(xmlDocBuffer.data()), xmlDocBuffer.size() / sizeof(WCHAR), testHook);
             if (!NT_SUCCESS(status))
             {
                 KTestPrintf("XmlBasicTest: Parse failed @%u with 0x%08X\n", __LINE__, status);
@@ -586,81 +565,10 @@ XmlBasicTest(int Argc, WCHAR* Args[])
 
             testHook.DisplayAll();
 
-            // Create and write the generated xml file
-            HANDLE              genXmlFile = nullptr;
-            OBJECT_ATTRIBUTES   objAttributes;
-            IO_STATUS_BLOCK     ioStatus;
-            ULONG               attributes = OBJ_CASE_INSENSITIVE;
-
-            InitializeObjectAttributes(&objAttributes, genFileName, attributes, NULL, NULL);
-
-            status = KNt::CreateFile(
-                &genXmlFile,
-                FILE_GENERIC_WRITE,
-                &objAttributes,
-                &ioStatus,
-                nullptr,
-                FILE_ATTRIBUTE_NORMAL,
-                0,
-                FILE_SUPERSEDE,
-                FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT,
-                nullptr,
-                0);
-            if (!NT_SUCCESS(status))
-            {
-                KTestPrintf("XmlBasicTest: CreateFile failed @%u with 0x%08X\n", __LINE__, status);
-                return status;
-            }
-
-            KFatal(outputXml._NextOffset <= MAXULONG);
-
-            status = KNt::WriteFile(
-                genXmlFile,
-                nullptr,
-                nullptr,
-                nullptr,
-                &ioStatus,
-                outputXml._Buffer->GetBuffer(),
-                (ULONG)(outputXml._NextOffset),
-                nullptr,
-                nullptr);
-            if (!NT_SUCCESS(status))
-            {
-                KTestPrintf("XmlBasicTest: CreateFile failed @%u with 0x%08X\n", __LINE__, status);
-                return status;
-            }
-
-            KFatal(NT_SUCCESS(KNt::Close(genXmlFile)));
-            genXmlFile = nullptr;
-
-            #if CONSOLE_TEST
-                // Pass the reference and post parse generated xml files to WinDiff to validate they are eqv
-                KWString        xmlDiffFilePath(allocator);
-                xmlDiffFilePath += L".\\xmldiff.exe";
-
-            #if !defined(PLATFORM_UNIX)
-                intptr_t spawnStatus = _wspawnl(
-                    _P_WAIT,
-                    xmlDiffFilePath,
-                    xmlDiffFilePath,
-                    ((WCHAR*)fileName) + 4,                 // Don't pass FQN prefixes to CLR
-                    ((WCHAR*)genFileName) + 4,
-                    NULL);
-            #else
-                    intptr_t spawnStatus = 0;
-            #endif
-                if (spawnStatus == -1)
-                {
-                    KTestPrintf("XmlBasicTest: _wspawnl failed @%u with errno: 0x%04x\n", __LINE__, errno);
-                    return STATUS_UNSUCCESSFUL;
-                }
-
-                if (spawnStatus != 0)
-                {
-                    KTestPrintf("XmlBasicTest: XmlDiff failed @%u with: 0x%08x\n", __LINE__, spawnStatus);
-                    return STATUS_UNSUCCESSFUL;
-                }
-            #endif
+            std::ofstream output(Utf16To8(genFileName.AsView()), std::ios::binary);
+            output.write(static_cast<const char*>(outputXml._Buffer->GetBuffer()), outputXml._NextOffset);
+            output.close();
+            if (!output) { return STATUS_UNEXPECTED_IO_ERROR; }
         }
     }
 

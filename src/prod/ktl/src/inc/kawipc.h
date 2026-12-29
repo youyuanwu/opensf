@@ -70,9 +70,7 @@
 
 #pragma once
 
-#if defined(PLATFORM_UNIX)
 #include <palerr.h>
-#endif
 
 #include <KTpl.h>
 
@@ -110,29 +108,6 @@ public:
 //
 // Platform independent type for identifying an eventing object
 //
-#if !defined(PLATFORM_UNIX)
-class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, HANDLE>
-{
-    K_STRONG_TYPE(EVENTHANDLEFD, HANDLE);
-
-public:
-    EVENTHANDLEFD() {};
-    ~EVENTHANDLEFD() {};
-};
-
-//
-// Platform independent type for identifying a pipe socket
-//
-class SOCKETHANDLEFD : public KStrongType<SOCKETHANDLEFD, HANDLE>
-{
-    K_STRONG_TYPE(SOCKETHANDLEFD, HANDLE);
-
-public:
-    SOCKETHANDLEFD() {};
-    ~SOCKETHANDLEFD() {};
-};
-
-#else
 class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, int>
 {
     K_STRONG_TYPE(EVENTHANDLEFD, int);
@@ -150,7 +125,6 @@ public:
     SOCKETHANDLEFD() {};
     ~SOCKETHANDLEFD() {};
 };
-#endif
 
 //
 // Platform encapsulation for functionality to execute a work item on a
@@ -162,20 +136,6 @@ template<class T> class SystemThreadWorker
         
     NTSTATUS StartThread()
     {
-#if !defined(PLATFORM_UNIX)
-        NTSTATUS status = STATUS_SUCCESS;
-        ULONG error;
-        BOOL b;
-        b = QueueUserWorkItem(T::ThreadProcA, (T*)this, WT_EXECUTEDEFAULT);
-        
-        if (! b)
-        {
-            error = GetLastError();
-            status = KAWIpcPipe::MapErrorToNTStatus(error);
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)error);
-        }
-        return(status);
-#else
         NTSTATUS status = STATUS_SUCCESS;
         int error;
         pthread_t thread;
@@ -219,23 +179,14 @@ template<class T> class SystemThreadWorker
         }
 
         return(status);
-#endif
     }
     
     protected:
-#if !defined(PLATFORM_UNIX)
-    static DWORD WINAPI ThreadProcA(_In_ LPVOID lpParameter)
-    {
-        ((T*)lpParameter)->Execute();
-        return 0;
-    }
-#else
     static void* ThreadProcA(void* context)
     {
         ((T*)context)->Execute();
         return(nullptr);
     }
-#endif
 
     protected:
         
@@ -338,7 +289,6 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
             __out KAWIpcSharedMemory::SPtr& Context
         );
 
-#if defined(PLATFORM_UNIX)
         //
         // Remove any shared memory sections that might not have been
         // cleaned up previously due to a crash. This would typically
@@ -353,7 +303,6 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // This is for testing purposes only
         //
         __inline VOID SetOwnSection(__in BOOLEAN OwnSection) { _OwnSection = OwnSection; };
-#endif
         
         __inline SHAREDMEMORYID GetId() { return(_Id); };
         __inline ULONG GetSize() { return(_Size); };
@@ -393,16 +342,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
             return(o);
         }
 
-        static WCHAR const * const _SharedMemoryNamePrefix;
-        static CHAR const * const _SharedMemoryNamePrefixAnsi;
-        
-    private:
-        static const ULONG _SharedMemoryNameLength = 128;
-        NTSTATUS CreateSectionName(
-            __in SHAREDMEMORYID SharedMemoryId,
-            __out KDynString& Name
-            );
-        
+        static constexpr char _SharedMemoryNamePrefixAnsi[] = "_KtlLogger_Microsoft_";
 
     private:
         SHAREDMEMORYID _Id;
@@ -416,11 +356,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // This is the base address that the shared memory is mapped
         // into this process.
         PVOID _BaseAddress;
-#if !defined(PLATFORM_UNIX)
-        HANDLE _SectionHandle;
-#else
         int _SectionFd;
-#endif
 };
 
 //
@@ -520,11 +456,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         EVENTHANDLEFD _EventHandleFd;
         BOOLEAN _Cancel;
         static const ULONG _PollIntervalInMs = 2000;
-#if !defined(PLATFORM_UNIX)
-        ULONG _LastError;
-#else
         int _LastError;
-#endif
 };
 
 //
@@ -733,12 +665,7 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         KAsyncEvent::WaitContext::SPtr _WorkerThreadExitWait;
         KThread::SPtr _WorkerThread;
 
-#if !defined(PLATFORM_UNIX)
-        HANDLE _CancelThreadEvent;
-        static const ULONG _ListenBacklog = 1024;
-#else
         int _CancelThreadEventFd;
-#endif
 };
 
 //
@@ -781,18 +708,6 @@ class KAWIpcPipe : public KAsyncServiceBase
         // or pipe handle.
         //
         static VOID CloseSocketHandleFd(__in SOCKETHANDLEFD SocketHandleFd);
-#if !defined(PLATFORM_UNIX)
-        static NTSTATUS MapErrorToNTStatus(
-            __in DWORD Error
-            );
-
-        static const ULONG _SocketNameLength = 128;
-        
-        static NTSTATUS GetSocketName(
-            __in ULONGLONG SocketAddress,
-            __out KDynString& Name
-        );
-#endif
         VOID SetSocketHandleFd(__in SOCKETHANDLEFD SocketHandleFd) { _SocketHandleFd = SocketHandleFd; };
         SOCKETHANDLEFD GetSocketHandleFd() { return(_SocketHandleFd); };
 
@@ -853,10 +768,6 @@ class KAWIpcPipe : public KAsyncServiceBase
                 ULONG* _BytesSent;
                 BOOLEAN _Cancelled;
 				BOOLEAN _SendFd;
-#if !defined(PLATFORM_UNIX)
-                HANDLE _IoCompleteEvent;
-                OVERLAPPED _Overlapped;
-#endif
         };
         
         NTSTATUS CreateAsyncSendData(
@@ -931,10 +842,6 @@ class KAWIpcPipe : public KAsyncServiceBase
                 ULONG* _BytesReceived;
                 BOOLEAN _Cancelled;
 				BOOLEAN _ReceiveFd;
-#if !defined(PLATFORM_UNIX)         
-                HANDLE _IoCompleteEvent;
-                OVERLAPPED _Overlapped;
-#endif
         };
         
         NTSTATUS CreateAsyncReceiveData(
@@ -1497,7 +1404,7 @@ class KAWIpcPageAlignedHeap : public KAsyncServiceBase
         KAWIpcSharedMemory::SPtr _SharedMemory;
         ULONG _MaximumAllocationPossible;
         KCoQuotaGate::SPtr _QuotaGate;
-        volatile LONG _NumberAllocations;
+        std::atomic<LONG> _NumberAllocations;
 
         KSpinLock _Lock;
         KAllocationBitmap::SPtr _Bitmap;
@@ -1645,32 +1552,32 @@ class KAWIpcLIFOList : public KObject<KAWIpcLIFOList>, public KShared<KAWIpcLIFO
         //
         typedef union
         {
-            volatile ULONG Head;
+            ULONG Head;
             LONG OwnerId;
         } SingleListHead;
         
         // TODO: Figure out the right sizes
         typedef struct 
         {
-            volatile SingleListHead Head64;
+            SingleListHead Head64;
             ULONG Offset64;
-            volatile SingleListHead Head1024;
+            SingleListHead Head1024;
             ULONG Offset1024;
-            volatile SingleListHead Head4096;
+            SingleListHead Head4096;
             ULONG Offset4096;
-            volatile SingleListHead Head64K;
+            SingleListHead Head64K;
             ULONG Offset64K;
-            volatile LONG OnListCount;
+            LONG OnListCount;
         } ListHeads;
         
     private:
         BOOLEAN _IsCreator;
         KAWIpcSharedMemory::SPtr _SharedMemory;
-        volatile ULONG* _ListHead64;
-        volatile ULONG* _ListHead1024;       
-        volatile ULONG* _ListHead4096;       
-        volatile ULONG* _ListHead64K;       
-        volatile LONG* _OnListCountPtr;
+        ULONG* _ListHead64;
+        ULONG* _ListHead1024;
+        ULONG* _ListHead4096;
+        ULONG* _ListHead64K;
+        LONG* _OnListCountPtr;
         ULONG _Count64;
         ULONG _Count1024;
         ULONG _Count4096;
@@ -1777,15 +1684,13 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
 
         inline NTSTATUS Lock() { NTSTATUS status = LockInternal(_OwnerId); return(status); };
         NTSTATUS LockForClose();
-        inline BOOLEAN IsLockedForClose() { return(_Ring->LockedForClose != 0); };
+        inline BOOLEAN IsLockedForClose() { return std::atomic_ref(_Ring->LockedForClose).load() != 0; }
 
         inline VOID Unlock(
             )
         {
-            LONG result;
-
-            result = InterlockedCompareExchange(&_Ring->Lock, 0, _OwnerId);
-            KInvariant(result == _OwnerId);
+            LONG expected = _OwnerId;
+            KInvariant(std::atomic_ref(_Ring->Lock).compare_exchange_strong(expected, 0));
         };
 
         ULONG GetNumberEntries() { return(_Ring->NumberEntries); };
@@ -1816,9 +1721,9 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
         typedef struct
         {
             PANDC PC;
-            volatile LONG Lock;
+            LONG Lock;
             volatile LONG WaitingForEvent;
-            volatile LONG LockedForClose;
+            LONG LockedForClose;
             ULONG NumberEntries;
             ULONG Data[1];        // 1018 in first block, 1024 in others
         } RingHead;

@@ -72,6 +72,75 @@ namespace
             });
         };
 
+        "BufferOperations/CopyBatchDoesNotRelocateEveryRecord"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                KBuffer::SPtr payload;
+                expect(NT_SUCCESS(KBuffer::Create(1, payload, allocator))) << fatal;
+                auto record = OperationData::Create(allocator);
+                for (int i = 0; i < 4; ++i) { record->Append(*payload); }
+
+                auto batch = OperationData::Create(allocator);
+                batch->Append(*record);
+                unsigned relocations = 0;
+                for (int i = 1; i < 1024; ++i)
+                {
+                    auto before = reinterpret_cast<uintptr_t>(std::addressof((*batch)[0]));
+                    batch->Append(*record);
+                    if (before != reinterpret_cast<uintptr_t>(std::addressof((*batch)[0]))) { ++relocations; }
+                }
+                expect(relocations < 64) << "Repeated appends must not reserve exact capacity per record";
+                expect(batch->BufferCount == 4096 && (*batch)[4095].RawPtr() == payload.RawPtr());
+            });
+        };
+
+        "BufferOperations/OperationDataPreservesEmptySegmentsAndWireLengths"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                KBuffer::SPtr empty, bytes;
+                expect(NT_SUCCESS(KBuffer::Create(0, empty, allocator))) << fatal;
+                expect(NT_SUCCESS(KBuffer::Create(3, bytes, allocator))) << fatal;
+                std::memcpy(bytes->GetBuffer(), "abc", 3);
+                auto input = OperationData::Create(allocator);
+                input->Append(*bytes);
+                input->InsertAt0(*empty);
+                input->Append(*input);
+                auto slice = OperationData::Create(*input, 1, 2, allocator);
+                input.Reset();
+                expect(slice->BufferCount == 2 && (*slice)[0].RawPtr() == bytes.RawPtr()) << fatal;
+                expect((*slice)[1]->QuerySize() == 0);
+
+                BinaryWriter writer(allocator);
+                auto encoded = OperationData::Create(allocator);
+                OperationData::Serialize(writer, nullptr, *encoded);
+                OperationData::Serialize(writer, slice.RawPtr(), *encoded);
+                expect(encoded->BufferCount == 5) << fatal;
+                expect((*encoded)[3].RawPtr() == bytes.RawPtr());
+                constexpr BYTE expected[] = {255,255,255,255, 2,0,0,0, 3,0,0,0, 'a','b','c', 0,0,0,0};
+                std::vector<BYTE> flat;
+                for (ULONG i = 0; i < encoded->BufferCount; ++i)
+                {
+                    auto const& buffer = (*encoded)[i];
+                    auto first = static_cast<BYTE const*>(buffer->GetBuffer());
+                    flat.insert(flat.end(), first, first + buffer->QuerySize());
+                }
+                expect(std::ranges::equal(flat, expected));
+                INT index = -1;
+                expect(!OperationData::DeSerialize(*encoded, index, allocator));
+                auto decoded = OperationData::DeSerialize(*encoded, index, allocator);
+                expect(index == 4 && decoded->BufferCount == 2) << fatal;
+                expect((*decoded)[0].RawPtr() == bytes.RawPtr() && (*decoded)[1]->QuerySize() == 0);
+                KBuffer::SPtr contiguous;
+                expect(NT_SUCCESS(KBuffer::Create(sizeof(expected), contiguous, allocator))) << fatal;
+                std::memcpy(contiguous->GetBuffer(), expected, sizeof(expected));
+                BinaryReader wire(*contiguous, allocator);
+                expect(!OperationData::DeSerialize(wire, allocator));
+                decoded = OperationData::DeSerialize(wire, allocator);
+                expect(decoded->BufferCount == 2 && wire.Position == sizeof(expected)) << fatal;
+                expect((*decoded)[1]->QuerySize() == 0 && std::memcmp((*decoded)[0]->GetBuffer(), "abc", 3) == 0);
+            });
+        };
+
         "BufferOperations/HashBucketsAfterGrowthAndClear"_test = []
         {
             WithAllocator([](KAllocator & allocator) {
@@ -85,6 +154,14 @@ namespace
                 expect(table->Count == 0 && !table->ContainsKey(42));
                 expect(table->TryAdd(42, 99) && table->TryGetValue(42, value) && value == 99);
             });
+        };
+
+        "BufferOperations/ComStatusPreservesUnmappedFailures"_test = []
+        {
+            using Ktl::Com::KComUtility;
+            expect(KComUtility::ToHRESULT(STATUS_CANCELLED) == E_ABORT);
+            expect(KComUtility::ToHRESULT(STATUS_ACCESS_VIOLATION) == static_cast<HRESULT>(STATUS_ACCESS_VIOLATION));
+            expect(KComUtility::ToHRESULT(STATUS_PENDING) == HRESULT_FROM_NT(STATUS_PENDING));
         };
 
         "BufferOperations/ComProxyOwnsCopiesAndAcceptsEmptySegments"_test = []

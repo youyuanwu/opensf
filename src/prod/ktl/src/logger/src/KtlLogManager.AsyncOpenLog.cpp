@@ -30,7 +30,7 @@ public:
     
     VOID
     StartOpenLog(
-        __in const KStringView& FullyQualifiedLogFilePath,
+        __in std::wstring_view FullyQualifiedLogFilePath,
         __out RvdLog::SPtr& Log,
         __in_opt KAsyncContextBase* const ParentAsyncContext,
         __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
@@ -68,9 +68,8 @@ private:
 
 
     // Per operation state:
-    KWString                                _FullyQualifiedLogFilename;
-    KWString                                _RootPath;
-    KWString                                _RelativePath;
+    std::wstring                            _FilePath;
+    NTSTATUS                                _PathStatus = STATUS_SUCCESS;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
     RvdLog::SPtr*                           _ResultLogPtr;
@@ -103,10 +102,7 @@ RvdLogManagerImp::AsyncOpenLog::~AsyncOpenLog()
 }
 
 RvdLogManagerImp::AsyncOpenLogImp::AsyncOpenLogImp(RvdLogManagerImp* Owner)
-    :   _LogManager(Owner),
-        _FullyQualifiedLogFilename(GetThisAllocator()),
-        _RootPath(GetThisAllocator()),
-        _RelativePath(GetThisAllocator())
+    :   _LogManager(Owner)
 {
 }
 
@@ -134,12 +130,12 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
 //* Open a log file via a FQ path and name
 VOID
 RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
-    __in const KStringView& FullyQualifiedLogFilePath,
+    __in std::wstring_view FullyQualifiedLogFilePath,
     __out RvdLog::SPtr& ResultLog,
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _FullyQualifiedLogFilename = FullyQualifiedLogFilePath;
+    _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _ResultLogPtr = &ResultLog;
     ResultLog.Reset();
     KAssert(!_OnDiskLog);
@@ -150,8 +146,8 @@ RvdLogManagerImp::AsyncOpenLogImp::StartOpenLog(
 VOID
 RvdLogManagerImp::AsyncOpenLogImp::OnReuse()
 {
-    _FullyQualifiedLogFilename = L"";
-    _RelativePath = L"";
+    _FilePath.clear();
+    _PathStatus = STATUS_SUCCESS;
 }
 
 VOID 
@@ -171,7 +167,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStart()
 {
     NTSTATUS status;
 
-    status = _FullyQualifiedLogFilename.Status();
+    status = _PathStatus;
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -179,7 +175,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStart()
         return;
     }
 
-    if (_FullyQualifiedLogFilename.Length() > 0)
+    if (!_FilePath.empty())
     {
         //
         // We are doing an open via filename
@@ -206,10 +202,8 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartOpenByPath()
     }
 
     KAsyncContextBase::CompletionCallback completion(this, &RvdLogManagerImp::AsyncOpenLogImp::ParseFileCompletion);
-    parseAsync->StartParseFilename(_FullyQualifiedLogFilename,
+    parseAsync->StartParseFilename(_FilePath,
                                    _DiskId,
-                                   _RootPath,
-                                   _RelativePath,
                                    _LogId,
                                    this,
                                    completion);
@@ -260,7 +254,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartContinue()
     //       Release the acquired activity slot for this operation.
 
 
-    status = _LogManager->FindOrCreateLog(FALSE, _DiskId, _LogId, _RelativePath, logObject);
+    status = _LogManager->FindOrCreateLog(FALSE, _DiskId, _LogId, _FilePath, logObject);
     if (!NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -279,7 +273,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartContinue()
     }
 
     // We are going to start the async open - pass along the constructed RvdOnDiskLog sptr
-    _OnDiskLog = Ktl::Move(logObject);
+    _OnDiskLog = std::move(logObject);
 
     KAsyncContextBase::CompletionCallback callback;
     callback.Bind(this, &AsyncOpenLogImp::MountCompletionCallback);
@@ -300,7 +294,7 @@ RvdLogManagerImp::AsyncOpenLogImp::MountCompletionCallback(
         return;
     }
 
-    (*_ResultLogPtr) = Ktl::Move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
+    (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
     DoComplete(STATUS_SUCCESS);
 }
 

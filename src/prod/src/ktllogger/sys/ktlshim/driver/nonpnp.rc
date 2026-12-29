@@ -8,5 +8,3 @@
 #define VER_INTERNALNAME_STR     "KTLLogger.sys"
 
 #include "common.ver"
-
-#include "KtlLoggerCounters.rc"

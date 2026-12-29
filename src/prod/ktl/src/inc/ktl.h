@@ -25,20 +25,16 @@
 #pragma warning(disable:4481)   // C4481: nonstandard extension used: override specifier 'override'
 #pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
 
-#if defined(PLATFORM_UNIX)
 #include <unistd.h>
 // At this point NULL is defined to be __null, but this gets set to nothing by our PAL headers (__null is used by SAL)
 // Let's define it to 0, which is "normal" for C++
 #define NULL 0
 #include <cstddef>
 #include <string>
-#include <codecvt>
-#include <locale>
-#include <semaphore.h>
-#include <ktlpal.h>
-#if !defined(OPENSF_KTL_ABI)
-#include "winrt/ntassert.h"
-#endif
+#include <type_traits>
+#include <utility>
+#include <KtlUtf.h>
+#include <KtlAbi.h>
 #include <wchar.h>
 #include <new>
 
@@ -89,77 +85,6 @@ namespace KtlIfExistsUtil
 
 #define abstract
 #define sealed
-
-inline std::wstring Utf8To16(const char *str)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    std::u16string u16str = conv.from_bytes(str);
-    std::basic_string<wchar_t> result;
-    for(int index = 0; index < u16str.length(); index++)
-    {
-        result.push_back((wchar_t)u16str[index]);
-    }
-    return result;
-}
-
-inline std::string Utf16To8(const wchar_t *wstr)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    return conv.to_bytes((const char16_t *) wstr);
-}
-
-#include "paldef.h"
-
-#else // PLATFORM_UNIX
-
-#define IMPLEMENTS(T, func)   T::func
-
-#endif // PLATFORM_UNIX
-
-#if KTL_USER_MODE
-#define SECURITY_WIN32
-#else
-#define SECURITY_KERNEL
-#endif
-
-#if !KTL_USER_MODE
-#define interface class         // kernel compiler does not current support "interface"
-#endif
-
-//  All types that are blittable SHOULD be decorated with this marco in their type definition to
-//  help cause optimized datastructure behavior - e.g. KArray
-//
-//  By definition a blittable object can be "moved" (not copied) without side effects first copying
-//  the raw bytes of the object to another non-constructed location and the source bytes.
-//
-//  Further if a blittable type is all zeros by default (including after it is Moved), 
-//  DefaultIsZero() can be used to further indicate this fact and enable optimazations.
-//
-//  KIs_BlittableType_DefaultIsZero():
-//      1) Can be zeroed after it is a source of a move
-//
-//  Example:
-//      struct MyStruct
-//      {
-//          ... POD fields
-//
-//          KIs_BlittableType();
-//      };
-//
-//  This would allow:
-//      KArray<MyStruct>    myStructArray(Allocator);
-//
-//
-//
-#define KIs_BlittableType() \
-    public: \
-        const static BOOLEAN KIsBlittableType = TRUE; \
-    private:
-
-#define KIs_BlittableType_DefaultIsZero() \
-    public: \
-        const static BOOLEAN KIsBlittableType_DefaultIsZero = TRUE; \
-    private:
 
 #include <ktlcommon.h>
 #include <kstatus.h>
@@ -279,22 +204,6 @@ protected:
     }
 };
 
-namespace Ktl
-{
-    template <typename T> struct RemoveConst;
-    template <typename T> struct RemoveReference;
-    template <typename T> typename RemoveReference<T>::type&& Move(T&& t);
-
-    //
-    // Implementation of STL enable_if
-    //
-    template<bool B, class T = void>
-    struct enable_if {};
-
-    template<class T>
-    struct enable_if<true, T> { typedef T type; };
-}
-
 #include <kpointer.h>
 #include <krtt.h>
 
@@ -369,9 +278,7 @@ public:
     virtual KAllocator&
     PageAlignedRawAllocator() = 0;
 
-    #if KTL_USER_MODE
-        virtual void SetEnableAllocationCounters(bool ToEnabled) = 0;
-    #endif
+    virtual void SetEnableAllocationCounters(bool ToEnabled) = 0;
 };
 
 __inline
@@ -475,18 +382,15 @@ public:
     virtual BOOLEAN
     GetStrictAllocationChecks() = 0;
 
-    #if KTL_USER_MODE
-        // Set default KAsyncContextBase internal thread pool usage
-        // Defaults: UM - TRUE; KM - FALSE
-        virtual void
-        SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) = 0;
+    // KAsyncContextBase uses the system thread pool by default.
+    virtual void
+    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) = 0;
 
-        virtual BOOLEAN
-        GetDefaultSystemThreadPoolUsage() = 0;
+    virtual BOOLEAN
+    GetDefaultSystemThreadPoolUsage() = 0;
 
-		//* Returns TRUE is the calling thread is a dedicated KTL thread associated with any active KtlSystem
-		static BOOLEAN	IsCurrentThreadOwned();
-    #endif
+    // Returns TRUE for dedicated KTL threads associated with any active KtlSystem.
+    static BOOLEAN IsCurrentThreadOwned();
 
     // Global allocation support for Test applications
     static KAllocator&
@@ -564,24 +468,6 @@ struct KMemRef : public _KMemRef
     }
 };
 
-// Ktl::Remove*::type - type conversions to remove type modifiers
-//
-namespace Ktl
-{
-    // Remove outer "const"
-    template<typename T>
-    struct RemoveConst         // non-const normalization
-    {
-        typedef T type;
-    };
-
-    template<typename T>
-    struct RemoveConst<const T>
-    {
-        typedef T type;
-    };
-}
-
 #include <knt.h>
 
 #ifdef KTL_CORE_LIB
@@ -592,11 +478,9 @@ namespace Ktl
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
-#include <kstack.h>
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
-#include <kavltree.h>
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
@@ -618,13 +502,9 @@ namespace Ktl
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
-#include <kstack.h>
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
-#ifndef OPENSF_KTL_NO_LEGACY_NETWORK
-#include <kavltree.h>
-#endif
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
@@ -645,11 +525,9 @@ namespace Ktl
 #include <KStreams.h>
 
 #include <khashtable.h>
-#include <kregistry.h>
 #include <kevent.h>
 #include <ksynchronizer.h>
 #include <KGuid.h>
-#include <kperfcounter.h>
 #include <kblockfile.h>
 #include <KTimer.h>
 #include <kvolumenamespace.h>
@@ -657,7 +535,6 @@ namespace Ktl
 #include <kreadcache.h>
 #include <kcachedblockfile.h>
 #include <KBlockDevice.h>
-#include <KShiftArray.h>
 #include <KAsyncQueue.h>
 #include <kvariant.h>
 
@@ -672,13 +549,8 @@ namespace Ktl
 #ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kserial.h>
 #endif
-#include <knetfaultinjector.h>
-#include <ksocket.h>
 #include <kmessageport.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <knetwork.h>
-#endif
 
 #include <KTextFile.h>
 #include <KQuotaGate.h>
@@ -686,37 +558,19 @@ namespace Ktl
 #include <KtlSystem.h>
 #include <KtlSystemCoreImp.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <knetchannel.h>
-#endif
 
 #include <KXmlParser.h>
-#include <ktlperf.h>
 #include <kdompath.h>
 #include <KDom.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <kwebsocket.h>
-#include <khttp.h>
-#include <kmgmt.h>
-#include <kmgmtserver.h>
-#endif
 
 #include <ktask.h>
 #include <KAsyncService.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <ksspi.h>
-#include <kssl.h>
-#include <kKerberos.h>
-#endif
 #include <kstream.h>
 #include <kfilestream.h>
 
 #endif
 
-#if defined(PLATFORM_UNIX) && !defined(KTL_BUILD)
-#include "palundef.h"
-#endif
 #pragma warning(pop)
 

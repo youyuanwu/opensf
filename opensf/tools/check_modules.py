@@ -95,7 +95,10 @@ UMBRELLAS = (
     "/Management/infrastructureservice/InfrastructureService.h",
     "/Management/TokenValidationService/TokenValidationService.h",
 )
-FORBIDDEN = PCH_FILES + UMBRELLAS
+FORBIDDEN = PCH_FILES + UMBRELLAS + (
+    "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
+    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h",
+)
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
@@ -205,6 +208,8 @@ def main():
             continue
         target = match[1]
         seen.add(target)
+        if target in ("objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"):
+            forbidden += ("/strsafe.h", "/intsafe.h")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
         if target == "opensf_win32types_module":
@@ -213,6 +218,12 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports))
         source = Path(entry["directory"]) / entry["file"]
+        if target == "objects_Common" and source.name in (
+                "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
+            forbidden += ("/ktl.h",)
+        if target == "objects_DnsService" and (
+                source.parent.name in ("DnsParser", "Transport") or source.name in ("wire.cppm", "DnsResolveOp.cpp")):
+            forbidden += ("/SocketRecords.h",)
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

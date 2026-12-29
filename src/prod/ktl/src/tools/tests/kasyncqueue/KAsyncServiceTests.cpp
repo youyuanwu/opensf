@@ -26,15 +26,9 @@ Abstract:
 #include "KAsyncQueueTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 class TestService : public KAsyncServiceBase
 {
@@ -419,11 +413,7 @@ KAsyncServiceTest(__in int argc, __in_ecount(argc) WCHAR* args[])
         KtlSystem::Shutdown();
     });
 
-#if KTL_USER_MODE
     ((KtlSystemBase*)ourSys)->SetDefaultSystemThreadPoolUsage(FALSE);
-#else
-    ourSys;
-#endif
 
     status = DoBasicServiceTest(KtlSystem::GlobalNonPagedAllocator());
     if (!NT_SUCCESS(status))

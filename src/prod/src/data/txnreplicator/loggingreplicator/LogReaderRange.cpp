@@ -13,14 +13,14 @@ using namespace Data::LoggingReplicator;
 using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
-LogReaderRange const LogReaderRange::DefaultLogReaderRangeValue = LogReaderRange(MAXLONG64, MAXULONG64, L"Default", LogReaderType::Enum::Default);
+LogReaderRange const LogReaderRange::DefaultLogReaderRangeValue = LogReaderRange(INT64_MAX, UINT64_MAX, L"Default", LogReaderType::Enum::Default);
 
 LogReaderRange::LogReaderRange()
     : KObject()
-    , fullcopyStartingLsn_(MAXLONG64)
+    , fullcopyStartingLsn_(INT64_MAX)
     , referenceCount_(1)
     , logReaderType_(LogReaderType::Enum::Default)
-    , startingRecordPosition_(MAXULONG64)
+    , startingRecordPosition_(UINT64_MAX)
     , readerName_()
 {
     BOOLEAN result = readerName_.Concat(L"Default");
@@ -89,7 +89,7 @@ LogReaderRange const & LogReaderRange::DefaultLogReaderRange()
 void LogReaderRange::AddRef()
 {
     ASSERT_IFNOT(
-        startingRecordPosition_ != MAXULONG64,
+        startingRecordPosition_ != UINT64_MAX,
         "LogReaderRange::AddRef : startingRecordPosition_ cannot be equal to MAXULONG64");
 
     ++referenceCount_;
@@ -98,7 +98,7 @@ void LogReaderRange::AddRef()
 int LogReaderRange::Release()
 {
     ASSERT_IFNOT(
-        startingRecordPosition_ != MAXULONG64,
+        startingRecordPosition_ != UINT64_MAX,
         "LogReaderRange::Release : startingRecordPosition_ cannot be equal to MAXULONG64");
 
     --referenceCount_;

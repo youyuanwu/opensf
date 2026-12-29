@@ -1915,21 +1915,21 @@ IBackupRestoreProvider::SPtr BackupManager::GetLoggingReplicator()
 {
     TxnReplicator::IBackupRestoreProvider::SPtr backupRestoreProviderSPtr = backupRestoreProviderWRef_->TryGetTarget();
     ASSERT_IFNOT(backupRestoreProviderSPtr != nullptr, "{0}: Backup restore provider has been released.", TraceId);
-    return Ktl::Move(backupRestoreProviderSPtr);
+    return std::move(backupRestoreProviderSPtr);
 }
 
 ICheckpointManager::SPtr BackupManager::GetCheckpointManager()
 {
     ICheckpointManager::SPtr checkpointManagerSPtr = checkpointManagerWRef_->TryGetTarget();
     ASSERT_IFNOT(checkpointManagerSPtr != nullptr, "{0}: Checkpoint Manager has been released.", TraceId);
-    return Ktl::Move(checkpointManagerSPtr);
+    return std::move(checkpointManagerSPtr);
 }
 
 IOperationProcessor::SPtr BackupManager::GetOperationProcessor()
 {
     IOperationProcessor::SPtr operationProcssorSPtr = operationProcessorWRef_->TryGetTarget();
     ASSERT_IFNOT(operationProcssorSPtr != nullptr, "{0}: Operation Processor has been released.", TraceId);
-    return Ktl::Move(operationProcssorSPtr);
+    return std::move(operationProcssorSPtr);
 }
 
 void BackupManager::TraceException(

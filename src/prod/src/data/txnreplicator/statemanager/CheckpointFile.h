@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <span>
+
 namespace Data
 {
     namespace StateManager
@@ -55,7 +57,7 @@ namespace Data
 
             static OperationDataEnumerator::SPtr GetCopyData(
                 __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in KArray<SerializableMetadata::CSPtr> const & stateArray,
+                std::span<SerializableMetadata::CSPtr const> stateArray,
                 __in FABRIC_REPLICA_ID targetReplicaId,
                 __in SerializationMode::Enum serailizationMode,
                 __in KAllocator & allocator);
@@ -75,7 +77,7 @@ namespace Data
         public:
             // Create a new CheckpointFile and write it to the given file.    
             ktl::Awaitable<void> WriteAsync(
-                __in KSharedArray<SerializableMetadata::CSPtr> const & metadataArray,
+                std::span<SerializableMetadata::CSPtr const> metadataArray,
                 __in SerializationMode::Enum serailizationMode,
                 __in bool allowPrepareCheckpointLSNToBeInvalid,
                 __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
@@ -90,6 +92,7 @@ namespace Data
 
         private:
             ktl::Awaitable<void> WriteMetadataAsync(
+                std::span<SerializableMetadata::CSPtr const> metadataArray,
                 __in SerializationMode::Enum serailizationMode,
                 __in bool allowPrepareCheckpointLSNToBeInvalid,
                 __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
@@ -113,7 +116,7 @@ namespace Data
                 __in ktl::io::KFileStream & fileStream,
                 __in ktl::CancellationToken const & cancellationToken);
 
-            ktl::Awaitable<KSharedArray<ULONG32>::SPtr> ReadBlocksAsync(
+            ktl::Awaitable<CheckpointFileBlocks::SPtr> ReadBlocksAsync(
                 __in ktl::io::KStream & stream,
                 __in ktl::CancellationToken const & cancellationToken);
 
@@ -150,9 +153,7 @@ namespace Data
             const KWString filePath_;
 
         private:
-            // stateProviderMetadata stores all the state provider metadata
-            KSharedArray<SerializableMetadata::CSPtr>::CSPtr stateProviderMetadata_;
-            KSharedArray<ULONG32>::SPtr blockSize_;
+            CheckpointFileBlocks::SPtr blocks_;
 
             // propertiesSPtr is the file properties
             CheckpointFileProperties::SPtr propertiesSPtr_;

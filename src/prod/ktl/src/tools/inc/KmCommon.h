@@ -1,11 +1,7 @@
 #pragma once
 #include <ktl.h>
 
-#if KTL_USER_MODE
 void KTestPrintf(const char *Fmt, ...);
-#else
-#define KTestPrintf(...) KDbgPrintf(__VA_ARGS__)
-#endif
 
 typedef
 NTSTATUS

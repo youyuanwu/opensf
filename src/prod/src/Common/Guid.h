@@ -152,8 +152,6 @@ namespace Common
         ::GUID guid;
 
         static Guid empty_;
-        
-        static void Parse(std::wstring const & value, Guid & guid);
     };
     static_assert(sizeof(Guid) == sizeof(GUID), "sizeof(Guid) != sizeof(GUID)");
 

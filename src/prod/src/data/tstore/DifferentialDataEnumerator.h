@@ -23,8 +23,10 @@ namespace Data
          K_FORCE_SHARED(DifferentialDataEnumerator)
 
       public:
+         using Queue = KPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>;
+
          static NTSTATUS Create(
-            __in SharedPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>& priorityQueue,
+            Queue&& priorityQueue,
             __in IComparer<TKey>& comparer,
             __in ConsolidationManager<TKey, TValue>& consolidationManager,
             __in MetadataTable& metadataTable,
@@ -32,7 +34,7 @@ namespace Data
             __out SPtr & result)
          {
             NTSTATUS status;
-            SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialDataEnumerator(priorityQueue, comparer, consolidationManager, metadataTable);
+            SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialDataEnumerator(std::move(priorityQueue), comparer, consolidationManager, metadataTable);
 
             if (!output)
             {
@@ -46,7 +48,7 @@ namespace Data
                return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
          }
 
@@ -58,13 +60,13 @@ namespace Data
 
          bool MoveNext()
          {
-            if (priorityQueueSPtr_->IsEmpty())
+            if (priorityQueue_.IsEmpty())
             {
                return false;
             }
 
             KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> enumerator = nullptr;
-            bool result  = priorityQueueSPtr_->Pop(enumerator);
+            bool result = priorityQueue_.Pop(enumerator);
             ASSERT_IFNOT(result, "Priority queue cannot be empty");
             ASSERT_IFNOT(enumerator != nullptr, "Enumerator cannot be null");
 
@@ -75,10 +77,10 @@ namespace Data
             auto nextValue = value;
 
             // Ignore all duplicate keys with smaller LSNs.
-            while (!priorityQueueSPtr_->IsEmpty())
+            while (!priorityQueue_.IsEmpty())
             {
                KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> peekedEnumerator = nullptr;
-               result = priorityQueueSPtr_->Peek(peekedEnumerator);
+               result = priorityQueue_.Peek(peekedEnumerator);
                ASSERT_IFNOT(result, "Priority queue cannot be empty");
                ASSERT_IFNOT(peekedEnumerator != nullptr, "Enumerator cannot be null");
 
@@ -87,7 +89,7 @@ namespace Data
                if (keyComparerSPtr_->Compare(currentKey, key) == 0)
                {
                   KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> poppedEnumerator = nullptr;
-                  result = priorityQueueSPtr_->Pop(poppedEnumerator);
+                  result = priorityQueue_.Pop(poppedEnumerator);
 
                   ASSERT_IFNOT(result, "Priority queue pop unsuccessful");
                   ASSERT_IFNOT(enumerator != nullptr, "PoppedEnumerator cannot be null");
@@ -106,7 +108,7 @@ namespace Data
 
                   if (poppedEnumerator->MoveNext())
                   {
-                     priorityQueueSPtr_->Push(poppedEnumerator);
+                     Diagnostics::Validate(priorityQueue_.Push(poppedEnumerator));
                   }
                   else
                   {
@@ -122,7 +124,7 @@ namespace Data
             // Move the enumerator to the next key and add it back to the heap
             if (enumerator->MoveNext())
             {
-               priorityQueueSPtr_->Push(enumerator);
+               Diagnostics::Validate(priorityQueue_.Push(enumerator));
             }
             else
             {
@@ -153,12 +155,12 @@ namespace Data
       private:
 
          DifferentialDataEnumerator(
-            __in SharedPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>& priorityQueue,
+            Queue&& priorityQueue,
             __in IComparer<TKey>& comparer,
             __in ConsolidationManager<TKey, TValue>& consolidationManager,
             __in MetadataTable& metadataTable);
 
-         KSharedPtr<SharedPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>> priorityQueueSPtr_;
+         Queue priorityQueue_;
          KSharedPtr<DifferentialData<TKey, TValue>> currentDifferentialDataSPtr_ = nullptr;
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
          MetadataTable::SPtr metadataTableSPtr_;
@@ -167,11 +169,11 @@ namespace Data
 
       template <typename TKey, typename TValue>
       DifferentialDataEnumerator<TKey, TValue>::DifferentialDataEnumerator(
-         __in SharedPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>& priorityQueue,
+         Queue&& priorityQueue,
          __in IComparer<TKey>& comparer,
          __in ConsolidationManager<TKey, TValue>& consolidationManager,
          __in MetadataTable& metadataTable)
-         : priorityQueueSPtr_(&priorityQueue),
+         : priorityQueue_(std::move(priorityQueue)),
          keyComparerSPtr_(&comparer),
          consolidationManagerSPtr_(&consolidationManager),
          metadataTableSPtr_(&metadataTable)

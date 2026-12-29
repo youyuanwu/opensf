@@ -130,7 +130,7 @@ namespace UtilitiesTests
             for (ULONG32 i = 0; i < count; i++)
             {
                 auto reader = managerSPtr->AcquireLockAsync(static_cast<LONG64>(i + offset), key, LockMode::Enum::Shared, timeout);
-                readers->Append(Ktl::Move(reader));
+                readers->Append(std::move(reader));
             }
 
             for (ULONG32 i = 0; i < readers->Count(); i++)
@@ -208,7 +208,7 @@ namespace UtilitiesTests
                 for (ULONG32 l = 0; l < numLocksPerOwner; l++)
                 {
                     auto writer = lockManagerSPtr->AcquireLockAsync(n, resourceNameHash, LockMode::Enum::Exclusive, timeout);
-                    locksAwaitableArray->Append(Ktl::Move(writer));
+                    locksAwaitableArray->Append(std::move(writer));
                     resourceNameHash++;
                 }
             }

@@ -41,9 +41,7 @@ private:
     RvdLogManagerImp::SPtr      _LogManager;
 
     // Per operation state
-    KGuid                       _DiskId;
     KArray<RvdLogId>*           _LogIdArray;
-    KWString                    _DirectoryName;
     KVolumeNamespace::NameArray _NameArray;
 };
 
@@ -76,9 +74,7 @@ RvdLogManager::AsyncEnumerateLogs::~AsyncEnumerateLogs()
 }
 
 RvdLogManagerImp::AsyncEnumerateLogsImp::AsyncEnumerateLogsImp(RvdLogManagerImp* Owner)
-    : _LogManager(Owner),
-      _NameArray(GetThisAllocator()),
-      _DirectoryName(GetThisAllocator())
+    : _LogManager(Owner)
 {
 }
 
@@ -89,12 +85,11 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
     __in KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    // BUG, richhas, xxxxx, validate _out params as !IsOnStack()...
-    _DiskId = DiskId;
+    UNREFERENCED_PARAMETER(DiskId);
     _LogIdArray = &LogIdArray;
 
     LogIdArray.Clear();
-    _NameArray.Clear();
+    _NameArray.clear();
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -124,30 +119,8 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::OnStart()
     // NOTE: Beyond this point all completion is done thru DoComplete() to
     //       Release the acquired activity slot for this operation.
 
-	NTSTATUS status;
-#if !defined(PLATFORM_UNIX)     
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-        _DiskId,
-        _DirectoryName);
-#else
-    _DirectoryName = L"";
-#endif
-
-    if (!NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-
-    _DirectoryName += &RvdDiskLogConstants::DirectoryName();
-    if (!NT_SUCCESS(_DirectoryName.Status()))
-    {
-        DoComplete(_DirectoryName.Status());
-        return;
-    }
-
-    status = KVolumeNamespace::QueryFiles(
-        _DirectoryName,
+    auto status = KVolumeNamespace::QueryFiles(
+        &RvdDiskLogConstants::DirectoryName(),
         _NameArray,
         GetThisAllocator(),
         KAsyncContextBase::CompletionCallback(this, &AsyncEnumerateLogsImp::EnumCompletionCallback),
@@ -171,58 +144,19 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
     NTSTATUS status = CompletingSubOp.Status();
     if (NT_SUCCESS(status))
     {
-        // BUG, richhas, xxxxx, review with others to find a more direct way if possible of parsing...
-        //                      From Peng: "You could first skip the prefix to the GUID part, call
-        //                                  RtlGUIDFromString() to get the GUID, then construct a valid
-        //                                  log file name based on the log GUID, then compare if the two
-        //                                  name strings match."
-
-        // Walk thru each _NameArray item (unicode filename) and extract those that are
-        // formatted as valid log file names into the the result array, _LogIdArray.
-        for (ULONG ix = 0; ix < _NameArray.Count(); ix++)
+        for (const auto& name : _NameArray)
         {
-            UNICODE_STRING s = _NameArray[ix];
-            if (s.Length == (RvdDiskLogConstants::LogFileNameLength * sizeof(WCHAR)))
+            KGuid logGuid;
+            if (!RvdDiskLogConstants::IsValidLogFileName(name, logGuid))
             {
-                // Overall length of strings match - verify proper prefix
-                UNICODE_STRING t;
-                t.Buffer = (PWCH)(&RvdDiskLogConstants::NamePrefix());
-                t.Length = (s.Length = (RvdDiskLogConstants::NamePrefixSize * sizeof(WCHAR)));
-                t.MaximumLength = t.Length + sizeof(WCHAR);
+                continue;
+            }
 
-                if (RtlCompareUnicodeString(&t, &s, TRUE) == 0)
-                {
-                    // Prefix matches - verify proper extention
-                    PWCH sBuffer = s.Buffer;        // saved buffer base*
-
-                    t.Buffer = (PWCH)(&RvdDiskLogConstants::NameExtension());
-                    s.Buffer += RvdDiskLogConstants::LogFileNameExtensionOffset;
-                    t.Length = (s.Length = RvdDiskLogConstants::NameExtensionSize);
-                    t.MaximumLength = t.Length + sizeof(WCHAR);
-
-                    if (RtlCompareUnicodeString(&t, &s, TRUE) == 0)
-                    {
-                        // extension matches - try and extract a {GUID}
-                        s.Buffer = sBuffer + RvdDiskLogConstants::LogFileNameGuidOffset;
-                        s.Length = (RvdDiskLogConstants::LogFileNameGuidStrLength * sizeof(WCHAR));
-                        s.MaximumLength = s.Length + sizeof(WCHAR);
-                        sBuffer[RvdDiskLogConstants::LogFileNameExtensionOffset] = UNICODE_NULL;
-
-                        GUID logGuid;
-                        if (NT_SUCCESS(RtlGUIDFromString(&s, &logGuid)))
-                        {
-                            // Have a valid {GUID} - try and append into the result set
-                            _LogIdArray->Append(RvdLogId(KGuid(logGuid)));
-                            status = _LogIdArray->Status();
-                            if (!NT_SUCCESS(status))
-                            {
-                                // Either everything or nothing returned
-                                _LogIdArray->Clear();
-                                break;
-                            }
-                        }
-                    }
-                }
+            status = _LogIdArray->Append(RvdLogId(logGuid));
+            if (!NT_SUCCESS(status))
+            {
+                _LogIdArray->Clear();
+                break;
             }
         }
     }

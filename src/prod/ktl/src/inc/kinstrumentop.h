@@ -51,16 +51,16 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         static const ULONG DefaultReportFrequency = 60 * 1000;   // every minute
         
         NTSTATUS SetComponentName(
-            __in KStringView& Component
+            __in std::wstring_view Component
             );
         
         NTSTATUS SetComponentName(
-            __in KStringView& ComponentPrefix,
+            __in std::wstring_view ComponentPrefix,
             __in GUID Guid
             );
 
         NTSTATUS SetComponentName(
-            __in KStringView& ComponentPrefix,
+            __in std::wstring_view ComponentPrefix,
             __in GUID Guid1,
             __in GUID Guid2
             );
@@ -75,8 +75,8 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         inline void Report()
         {
             KDbgPrintfInformational("%s: %d Operations, %lld Total Size, %lld Min Size, %lld Max Size, %lld Total ms, %lld Min ms, %lld Max ms, %lld Between Total ms, %lld Between Min ms, %lld Between Max ms",
-                                    (PCHAR)(*_ComponentName),
-                                    _OperationCount,
+                                    _ComponentName.c_str(),
+                                    _OperationCount.load(),
                                     _OperationTotalSize.load(),
                                     _OperationMinSize,
                                     _OperationMaxSize,
@@ -98,15 +98,15 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         inline void Reset()
         {
             _OperationTotalTime = 0;
-            _OperationMinTime = MAXULONGLONG;
+            _OperationMinTime = UINT64_MAX;
             _OperationMaxTime = 0;
             _OperationCount = 0;
             _OperationTotalSize = 0;
-            _OperationMinSize = MAXULONGLONG;
+            _OperationMinSize = UINT64_MAX;
             _OperationMaxSize = 0;
             _LastOperationTime = 0;
             _BetweenOperationTotalTime = 0;
-            _BetweenOperationMinTime = MAXULONGLONG;
+            _BetweenOperationMinTime = UINT64_MAX;
             _BetweenOperationMaxTime = 0;                                                       
         }
         
@@ -180,7 +180,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                 return;
             }
 
-            InterlockedIncrement(&_OperationCount);
+            ++_OperationCount;
             
             _OperationTotalTime += OperationTime;
             
@@ -215,7 +215,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         }
         
     private:
-        KStringA::SPtr _ComponentName;
+        std::string _ComponentName;
         ULONGLONG _ReportFrequency;          // Use MAX_ULONGLONG to disable reporting
         
         ULONGLONG _LastReportTime;
@@ -225,7 +225,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         volatile ULONGLONG _OperationMinTime;
         volatile ULONGLONG _OperationMaxTime;
 
-        volatile LONG _OperationCount;
+        std::atomic<LONG> _OperationCount;
         std::atomic<LONGLONG> _OperationTotalSize{0};
         volatile ULONGLONG _OperationMinSize;
         volatile ULONGLONG _OperationMaxSize;

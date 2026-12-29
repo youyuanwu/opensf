@@ -172,7 +172,7 @@ using ::_delete;
 
         HRESULT hr = AsyncCallInAdapter::CreateAndStart(
             *_allocator,
-            Ktl::Move(operation),
+            std::move(operation),
             callback.GetRawPointer(),
             context.InitializationAddress(),
             [&] (AsyncCallInAdapter&, TestAsyncOperation& o, KAsyncContextBase::CompletionCallback c) -> HRESULT
@@ -237,7 +237,7 @@ using ::_delete;
 
         HRESULT hr = AsyncCallInAdapter::CreateAndStart(
             *_allocator,
-            Ktl::Move(operation),
+            std::move(operation),
             callback.GetRawPointer(),
             context.InitializationAddress(),
             [&] (AsyncCallInAdapter&, TestKAsyncOperation& o, KAsyncContextBase::CompletionCallback c) -> NTSTATUS
@@ -272,7 +272,7 @@ using ::_delete;
 
         HRESULT hr = AsyncCallInAdapter::CreateAndStart(
             *_allocator,
-            Ktl::Move(operation),
+            std::move(operation),
             nullptr,
             context.InitializationAddress(),
             [&] (AsyncCallInAdapter& a, TestKAsyncOperation& o, KAsyncContextBase::CompletionCallback c) -> NTSTATUS

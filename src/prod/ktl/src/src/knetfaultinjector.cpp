@@ -416,16 +416,11 @@ _ObjectDelayEngine::_ObjectDelayEngine(
 -*/
 
 {
-#if KTL_USER_MODE
     _TimerPtr = CreateThreadpoolTimer(&TimerCallback, (PVOID)this, nullptr);
     if (_TimerPtr == nullptr)
     {
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
     }
-#else
-    KeInitializeTimer(&_KTimer);
-    KeInitializeDpc(&_KDpc, &DpcCallback, (PVOID)this);
-#endif
 }
 
 NTSTATUS
@@ -598,15 +593,11 @@ _ObjectDelayEngine::StopAndDrain()
         }
     }
 
-#if KTL_USER_MODE
     if (_TimerPtr != nullptr)
     {
         SetThreadpoolTimer(_TimerPtr, nullptr, 0, 0);
         WaitForThreadpoolTimerCallbacks(_TimerPtr, TRUE);
     }
-#else
-   KeCancelTimer(&_KTimer);
-#endif
 
    K_LOCK_BLOCK(_Lock)
    {
@@ -642,16 +633,13 @@ _ObjectDelayEngine::~_ObjectDelayEngine()
 -*/
 {
     StopAndDrain();
-#if KTL_USER_MODE
     if (_TimerPtr != nullptr)
     {
         CloseThreadpoolTimer(_TimerPtr);
         _TimerPtr = nullptr;
     }
-#endif
 }
 
-#if KTL_USER_MODE
 VOID CALLBACK
 _ObjectDelayEngine::TimerCallback(
     __inout PTP_CALLBACK_INSTANCE   Instance,
@@ -666,23 +654,6 @@ _ObjectDelayEngine::TimerCallback(
 
     thisPtr->ProcessTimeout();
 }
-#else
-VOID
-_ObjectDelayEngine::DpcCallback(
-    _In_ struct _KDPC *Dpc,
-    _In_opt_ PVOID DeferredContext,
-    _In_opt_ PVOID SystemArgument1,
-    _In_opt_ PVOID SystemArgument2
-    )
-{
-    UNREFERENCED_PARAMETER(Dpc);
-    UNREFERENCED_PARAMETER(SystemArgument1);
-    UNREFERENCED_PARAMETER(SystemArgument2);
-    _ObjectDelayEngine* thisPtr = (_ObjectDelayEngine*)DeferredContext;
-
-    thisPtr->ProcessTimeout();
-}
-#endif
 
 VOID
 _ObjectDelayEngine::ProcessTimeout()
@@ -748,14 +719,10 @@ _ObjectDelayEngine::SetTimeout(
     LARGE_INTEGER ticksToWait;
     ticksToWait.QuadPart = -1 * (((ULONGLONG)Delay) * ((LONGLONG)10000));     // To100NanoTicksFromMSecs()
 
-#if KTL_USER_MODE
     FILETIME t;
     t.dwHighDateTime = ticksToWait.u.HighPart;
     t.dwLowDateTime = ticksToWait.u.LowPart;
     SetThreadpoolTimer(_TimerPtr, &t, 0, 0);
-#else
-    KeSetTimer(&_KTimer, ticksToWait, &_KDpc);
-#endif
 
 }
 _ObjectDelayEngine::Element::Element(

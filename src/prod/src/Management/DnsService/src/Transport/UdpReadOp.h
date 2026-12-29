@@ -24,13 +24,13 @@ namespace DNS
         static void Create(
             __out UdpReadOp::SPtr& spReadOp,
             __in KAllocator& allocator,
-            __in SOCKET socket,
+            __in UdpHandle socket,
             __in INetIoManager& netIoManager
         );
 
     private:
         UdpReadOp(
-            __in SOCKET socket,
+            __in UdpHandle socket,
             __in INetIoManager& netIoManager
         );
 
@@ -71,7 +71,7 @@ namespace DNS
         );
 
     private:
-        SOCKET _socket;
+        UdpHandle _socket;
         INetIoManager& _netIoManager;
         ISocketAddress::SPtr _spAddress;
         KBuffer::SPtr _spBuffer;

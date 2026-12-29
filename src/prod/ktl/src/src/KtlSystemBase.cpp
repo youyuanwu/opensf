@@ -33,86 +33,41 @@ KtlSysBasePageAlignedAllocator::~KtlSysBasePageAlignedAllocator()
 }
 
 //** KtlSystemBase Implementation
-volatile LONG KtlSystemBase::CountOfSystemInstances = 0;
+std::atomic<LONG> KtlSystemBase::CountOfSystemInstances{0};
 
 KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit) 
     :   _InstanceId(InstanceId),
         _ObjectCompare(&ObjectEntryKey::Compare),
         _ObjectTable(FIELD_OFFSET(ObjectEntryKey, TableEntry), _ObjectCompare)
 {
-    InterlockedIncrement(&CountOfSystemInstances);
+    ++CountOfSystemInstances;
 
     _IsActive = FALSE;
     _AllocationChecksOn = TRUE;
-    #if KTL_USER_MODE
-        _IsSystemThreadPoolDefault = TRUE;
-    #else
-        _IsSystemThreadPoolDefault = FALSE;
-    #endif
+    _IsSystemThreadPoolDefault = TRUE;
 
-    #if KTL_USER_MODE
-        _HeapHandle = nullptr;
-        //
-        // For user mode, create our own heap dedicated to this KtlSystem
-        //
-        _HeapHandle = HeapCreate(0,          // No Options
-                                 0,          // start with 1 page
-                                 0);         // No maximum size
-
-    if (_HeapHandle == nullptr)
-    {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        return;
-    }
-    #endif
-
-    // Create the allocators
-    _NonPagedThreadPoolAllocator = nullptr;
-    _NonPagedAllocator = nullptr;
-    _PagedAllocator = nullptr;
-    _RawPageAlignedAllocator = nullptr;
-
-    // This "first" allocation must be done from an external heap - not using any of the "new"
-    // plumbing.
-    _SystemHeap = (NonPagedKAllocator*)ExAllocatePoolWithTag(
-#if KTL_USER_MODE
-        _HeapHandle,
-#endif
-        NonPagedPool,
-        sizeof(NonPagedKAllocator),
-        KTL_TAG_BASE);
-
-    if (_SystemHeap == nullptr)
-    {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        return;
-    }
-    _SystemHeap->KtlSysBaseNonPageAlignedAllocator<NonPagedPool>::KtlSysBaseNonPageAlignedAllocator(this);    // CTOR
-
-    // Now we can use _SystemHeap for the internal KtlSystemBase state - using the normal
-    // "new" plumbing
-    _NonPagedThreadPoolAllocator = _new(KTL_TAG_BASE, *_SystemHeap) NonPagedKAllocator(this);
+    _NonPagedThreadPoolAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_NonPagedThreadPoolAllocator == nullptr)
     {
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
 
-    _NonPagedAllocator = _new(KTL_TAG_BASE, *_SystemHeap) NonPagedKAllocator(this);
+    _NonPagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_NonPagedAllocator == nullptr)
     {
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
 
-    _PagedAllocator = _new(KTL_TAG_BASE, *_SystemHeap) PagedKAllocator(this);
+    _PagedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_PagedAllocator == nullptr)
     {
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
 
-    _RawPageAlignedAllocator = _new(KTL_TAG_BASE, *_SystemHeap) KtlSysBasePageAlignedAllocator(this);
+    _RawPageAlignedAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBasePageAlignedAllocator(this);
     if (_RawPageAlignedAllocator == nullptr)
     {
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
@@ -120,10 +75,10 @@ KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit
     }
 
     // Allocate the thread pools for the system
-    KThreadPool::Create(_ThreadPool, *_NonPagedThreadPoolAllocator, KTL_TAG_BASE, ThreadPoolThreadLimit);
-    if (!_ThreadPool)
+    auto status = KThreadPool::Create(_ThreadPool, *_NonPagedThreadPoolAllocator, KTL_TAG_BASE, ThreadPoolThreadLimit);
+    if (!NT_SUCCESS(status))
     {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        SetConstructorStatus(status);
         return;
     }
 
@@ -182,39 +137,17 @@ KtlSystemBase::~KtlSystemBase()
     K_LOCK_BLOCK(gs_GlobalLock.Lock())
     {
         KNodeList<KtlSystemBase>&   systemsList = *UnsafeGetKtlSystemBases();
-        systemsList.Remove(this);
+        if (_KtlSystemsListEntry.Flink) { systemsList.Remove(this); }
     }
 
-    // Do last
-    if (_SystemHeap != nullptr)
-    {
-        _SystemHeap->~KtlSysBaseNonPageAlignedAllocator();
-#if KTL_USER_MODE
-        ExFreePool(_HeapHandle, _SystemHeap);
-#else
-        ExFreePool(_SystemHeap);
-#endif
-        _SystemHeap = nullptr;
-    }
-
-#if KTL_USER_MODE
-    if (_HeapHandle != nullptr)
-    {
-        HeapDestroy(_HeapHandle);
-        _HeapHandle = nullptr;
-    }
-#endif
-
-    InterlockedDecrement(&CountOfSystemInstances);
+    --CountOfSystemInstances;
 }
 
-#if KTL_USER_MODE
-    void KtlSystemBase::SetEnableAllocationCounters(bool ToEnabled)
-    {
-        _PagedAllocator->SetEnableAllocationCounters(ToEnabled);
-        _NonPagedAllocator->SetEnableAllocationCounters(ToEnabled);
-    }
-#endif
+void KtlSystemBase::SetEnableAllocationCounters(bool ToEnabled)
+{
+    _PagedAllocator->SetEnableAllocationCounters(ToEnabled);
+    _NonPagedAllocator->SetEnableAllocationCounters(ToEnabled);
+}
 
 
 VOID
@@ -235,9 +168,7 @@ KtlSystemBase::Activate(__in ULONG MaxActiveDurationInMsecs)
 VOID
 KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
 {
-    #if KTL_USER_MODE
         KInvariant(!IsCurrentThreadOwned());        // NOTE: Deactivate() can't be called on a KTL thread - will deadlock/fail
-    #endif
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -266,7 +197,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
     if (_AllocationChecksOn)
     {
         // Wait for our allocators(heaps) to drain - or MaxDeactiveDurationInMsecs
-        ULONGLONG       maxActiveTime = MAXULONGLONG;       // default to no-timeout
+        ULONGLONG       maxActiveTime = UINT64_MAX;       // default to no-timeout
 
         if (MaxDeactiveDurationInMsecs != KtlSystem::InfiniteTime)
         {
@@ -336,10 +267,8 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
         _NonPagedThreadPoolAllocator = nullptr;
 
         // The system heap is hidden and thus should be empty
-        _SystemHeap->SignalWhenEmpty(heapEmptyEvent);
+        _SystemHeap.SignalWhenEmpty(heapEmptyEvent);
         KFatal(WaitUntil(heapEmptyEvent, maxActiveTime));
-
-        // NOTE: _SystemHeap will be dtor'd and deallocated in this instance's dtor
     }
 }
 
@@ -347,7 +276,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
 BOOLEAN
 KtlSystemBase::WaitUntil(KEvent& Event, ULONGLONG UntilTimeOfDayInMsecs)
 {
-    if (UntilTimeOfDayInMsecs != MAXULONGLONG)
+    if (UntilTimeOfDayInMsecs != UINT64_MAX)
     {
         // Make sure not too late
         ULONGLONG       now = KNt::GetTickCount64();
@@ -518,7 +447,6 @@ KtlSystemBase::GetStrictAllocationChecks()
     return _AllocationChecksOn;
 }
 
-#if KTL_USER_MODE
 void
 KtlSystemBase::SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff)
 {
@@ -530,7 +458,6 @@ KtlSystemBase::GetDefaultSystemThreadPoolUsage()
 {
     return _IsSystemThreadPoolDefault;
 }
-#endif
 
 // Debug support
 VOID
@@ -569,7 +496,7 @@ KtlSystemBase::DumpDebugInfo()
 
     AllocatorDesc           allocatorDescs[] =
     {
-        AllocatorDesc("_SystemHeap", _SystemHeap),
+        AllocatorDesc("_SystemHeap", &_SystemHeap),
         AllocatorDesc("_NonPagedThreadPoolAllocator", _NonPagedThreadPoolAllocator),
         AllocatorDesc("_NonPagedAllocator", _NonPagedAllocator),
         AllocatorDesc("_PagedAllocator", _PagedAllocator),
@@ -775,7 +702,6 @@ KtlSystem::GlobalPagedAllocator()
     return GetDefaultKtlSystem().PagedAllocator();
 }
 
-#if KTL_USER_MODE
 BOOLEAN
 KtlSystem::IsCurrentThreadOwned()
 {
@@ -815,7 +741,6 @@ KtlSystem::IsCurrentThreadOwned()
 
 	return FALSE;
 }
-#endif
 
 //
 // KtlSystemChildCleanup methods
@@ -841,7 +766,7 @@ KtlSystemChildCleanup::RunCleanup(
     // Each KtlSystemChildCleanup should only be attached to one child KTL system.
     // Otherwise we run the risk of leaking the child KTL system.
     //
-    PVOID p = InterlockedExchangePointer((volatile PVOID*)(&_ChildKtlSystem), &ChildKtlSystem);
+    auto p = std::atomic_ref(_ChildKtlSystem).exchange(&ChildKtlSystem);
     KAssert(!p);
 #if !DBG
     UNREFERENCED_PARAMETER(p);

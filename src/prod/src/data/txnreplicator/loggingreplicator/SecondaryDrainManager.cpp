@@ -1018,16 +1018,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::DrainStateStreamAsync(
 
         if (copyStage == CopyStage::Enum::CopyState)
         {
-            KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-
-            CO_RETURN_ON_FAILURE(buffers.Status());
-
-            for (ULONG32 i = 0; i < data->BufferCount - 1; i++)
-            {
-                buffers.Append((*data)[i]);
-            }
-
-            OperationData::CSPtr copiedData = OperationData::Create(buffers, GetThisAllocator());
+            auto copiedData = OperationData::Create(*data, 0, data->BufferCount - 1, GetThisAllocator());
 
             EventSource::Events->DrainStateNoise(
                 TracePartitionId,

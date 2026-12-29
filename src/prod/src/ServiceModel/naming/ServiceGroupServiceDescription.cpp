@@ -25,7 +25,7 @@ namespace Naming
     {
     }
 
-    Common::Win32Long ServiceGroupServiceDescription::FromServiceGroupDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
+    Common::SfResult ServiceGroupServiceDescription::FromServiceGroupDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
         if (description.Description == nullptr)
         {
@@ -52,7 +52,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::Win32Long ServiceGroupServiceDescription::ProcessServiceDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
+    Common::SfResult ServiceGroupServiceDescription::ProcessServiceDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
         uint32 initializationDataSize = 0;
         byte* initializationData = nullptr;
@@ -145,7 +145,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::Win32Long ServiceGroupServiceDescription::ProcessMembers(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
+    Common::SfResult ServiceGroupServiceDescription::ProcessMembers(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
         if ((0 == description.MemberCount && nullptr != description.MemberDescriptions) ||
             (0 != description.MemberCount && nullptr == description.MemberDescriptions) ||
@@ -165,7 +165,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::Win32Long ServiceGroupServiceDescription::ProcessMemberDescription(FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & memberDescription, size_t memberIndex)
+    Common::SfResult ServiceGroupServiceDescription::ProcessMemberDescription(FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & memberDescription, size_t memberIndex)
     {
         NamingUri memberName;
 
@@ -251,7 +251,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::Win32Long ServiceGroupServiceDescription::AddLoadMetric(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
+    Common::SfResult ServiceGroupServiceDescription::AddLoadMetric(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
     {
         wstring name;
         auto hr = StringUtility::LpcwstrToWstring(loadMetric.Name, false /*acceptNull*/, name);
@@ -292,7 +292,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::Win32Long ServiceGroupServiceDescription::UpdateInitializationData()
+    Common::SfResult ServiceGroupServiceDescription::UpdateInitializationData()
     {
         FabricSerializer::Serialize(&serviceGroupDescription_, serializedServiceGroupDescription_);
         if (!std::in_range<uint32>(serializedServiceGroupDescription_.size()))

@@ -96,7 +96,7 @@ LogRecords::LogRecords(
     , readerType_(LogReaderType::Enum::Default)
     , readStream_(&readStream)
     , enumerationStartingPosition_(enumerationStartingPosition)
-    , enumerationStartAtLsn_(MAXLONG64)
+    , enumerationStartAtLsn_(INT64_MAX)
     , currentRecord_()
     , lastPhysicalRecord_()
     , invalidLogRecords_(&invalidLogRecords)
@@ -253,7 +253,7 @@ Awaitable<bool> LogRecords::MoveNextAsync(__in CancellationToken const & cancell
         currentRecord_ = record;
 
         // If the starting lsn is not initialized (recovery reader case), initialize it to the first record's lsn
-        if (enumerationStartAtLsn_ == MAXLONG64)
+        if (enumerationStartAtLsn_ == INT64_MAX)
         {
             enumerationStartAtLsn_ = currentRecord_->Lsn;
         }

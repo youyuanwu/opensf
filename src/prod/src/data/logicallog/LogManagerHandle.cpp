@@ -216,7 +216,7 @@ NTSTATUS LogManagerHandle::Create(
             prId.TraceId,
             status);
 
-        return Ktl::Move(handle)->Status();
+        return std::move(handle)->Status();
     }
 
     return STATUS_SUCCESS;

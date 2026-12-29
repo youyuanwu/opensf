@@ -692,7 +692,7 @@ NTSTATUS KManagementService::FindDOMNode(
         }
     };
 
-    Node = Ktl::Move(node);
+    Node = std::move(node);
     
     return(STATUS_SUCCESS);
 }

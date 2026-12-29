@@ -32,7 +32,7 @@ namespace Client
         Api::ServicePartitionResolutionChangeCallback const & handler,
         __out LONGLONG & handlerId)
     {
-        handlerId = InterlockedIncrement64(&Constants::CurrentNotificationHandlerId);
+        handlerId = ++std::atomic_ref(Constants::CurrentNotificationHandlerId);
            
         // If a previous request received notifications, raise them to the newcomer;
         ASSERT_IF(lastUpdate_ && lastError_, "Only one of error/update should be set");

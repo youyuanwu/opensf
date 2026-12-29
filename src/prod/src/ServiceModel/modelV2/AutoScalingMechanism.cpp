@@ -67,7 +67,7 @@ Serialization::IFabricSerializable * AutoScalingMechanism::FabricSerializerActiv
     }
 }
 
-Serialization::Status AutoScalingMechanism::GetTypeInformation(
+Common::SfStatus AutoScalingMechanism::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);

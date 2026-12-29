@@ -457,7 +457,7 @@ namespace Data
                     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
                     Awaitable<NTSTATUS> awaitable = PopulateAsync(*underlyingSystem_, *replica->TxnReplicator, *store, 0, numberOfTxnPerSP, numberOfOperationPerTxn);
-                    status = awaitableArray.Append(Ktl::Move(awaitable));
+                    status = awaitableArray.Append(std::move(awaitable));
                     VERIFY_IS_TRUE(NT_SUCCESS(status));
                 }
 

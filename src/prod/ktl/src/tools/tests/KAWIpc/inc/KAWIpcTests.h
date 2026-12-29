@@ -20,11 +20,7 @@ Abstract:
 
 #pragma once
 #include <ktl.h>
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 
 NTSTATUS
 KAWIpcTest(

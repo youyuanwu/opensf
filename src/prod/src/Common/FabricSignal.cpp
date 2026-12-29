@@ -23,13 +23,3 @@ void SigUtil::BlockSignalOnCallingThread(int sig)
 
     ZeroRetValAssert(pthread_sigmask(SIG_BLOCK, &sset, nullptr));
 }
-
-void SigUtil::BlockAllFabricSignalsOnCallingThread()
-{
-    sigset_t sset;
-    sigemptyset(&sset);
-    sigaddset(&sset, FABRIC_SIGNO_TIMER);
-    sigaddset(&sset, FABRIC_SIGNO_LEASE_TIMER);
-
-    ZeroRetValAssert(pthread_sigmask(SIG_BLOCK, &sset, nullptr));
-}

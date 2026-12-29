@@ -255,13 +255,13 @@ Return Value:
 --*/
 
 {
-    _NetBinding = Ktl::Move(NetBinding);
+    _NetBinding = std::move(NetBinding);
     KAssert(_NetBinding);
 
-    _InDatagram = Ktl::Move(InDatagram);
+    _InDatagram = std::move(InDatagram);
     KAssert(_InDatagram);    
 
-    _RequestMessage = Ktl::Move(RequestMessage);
+    _RequestMessage = std::move(RequestMessage);
     KAssert(_RequestMessage);
 
     _ReceiverCallback = ReceiverCallback;
@@ -566,7 +566,7 @@ KNetChannelServer::Create(
         return status;
     }
 
-    Result = Ktl::Move(server);
+    Result = std::move(server);
     return STATUS_SUCCESS;    
 }
 
@@ -776,7 +776,7 @@ KNetChannelServer::RequestMessageHandler(
             // This will fail the pending client request right away instead of letting it retry and timeout.
             //
 
-            SendSystemStatusMessage(Ktl::Move(Binding), Message->GetActivityId(), Ktl::Move(requestMessage), RPC_NT_ENTRY_NOT_FOUND);
+            SendSystemStatusMessage(std::move(Binding), Message->GetActivityId(), std::move(requestMessage), RPC_NT_ENTRY_NOT_FOUND);
         }
         
         return;
@@ -807,7 +807,7 @@ KNetChannelServer::RequestMessageHandler(
         // This will fail the pending client request right away instead of letting it retry and timeout.        
         //
     
-        SendSystemStatusMessage(Ktl::Move(Binding), Message->GetActivityId(), Ktl::Move(requestMessage), RPC_NT_ENTRY_NOT_FOUND);        
+        SendSystemStatusMessage(std::move(Binding), Message->GetActivityId(), std::move(requestMessage), RPC_NT_ENTRY_NOT_FOUND);
         return;
     }                    
 
@@ -831,9 +831,9 @@ KNetChannelServer::RequestMessageHandler(
 
     KAsyncContextBase::CompletionCallback callback(requestInstance.RawPtr(), &KNetChannelRequestInstance::CompletionCallback);
     status = requestInstance->StartRequest(
-        Ktl::Move(Binding),
-        Ktl::Move(Message),
-        Ktl::Move(requestMessage),        
+        std::move(Binding),
+        std::move(Message),
+        std::move(requestMessage),
         receiverCallback,
         callback,       // Callback
         this            // ParentAsync
@@ -936,7 +936,7 @@ Return Value:
     //
     
     status = writeOp->StartWrite(
-        Ktl::Move(message),
+        std::move(message),
         Flags,              // Flags
         nullptr,            // Callback
         this,               // ParentAsync
@@ -1485,7 +1485,7 @@ Return Value:
         }
     }    
     
-    _ReplyMessage = Ktl::Move(ReplyMessage);
+    _ReplyMessage = std::move(ReplyMessage);
     CompleteRequest(STATUS_SUCCESS);
 }
 
@@ -1598,7 +1598,7 @@ KNetChannelClient::Create(
         return status;
     }
 
-    Result = Ktl::Move(client);
+    Result = std::move(client);
     return STATUS_SUCCESS;    
 }
 
@@ -1845,7 +1845,7 @@ KNetChannelClient::SetServerAddress(
         _RemoteUri = ServerUri;
         _RemoteEp = ServerNetworkEndpoint;
 
-        _NetBinding = Ktl::Move(netBinding);
+        _NetBinding = std::move(netBinding);
     }
 
     return STATUS_SUCCESS;
@@ -1886,7 +1886,7 @@ KNetChannelClient::AllocateRequestContext(
         return status;
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return STATUS_SUCCESS;
 }
 
@@ -2019,6 +2019,6 @@ KNetChannelClient::ReplyMessageHandler(
     if (requestContext)
     {
         KAssert(requestContext->_ActivityId == Message->GetActivityId());        
-        requestContext->ReplyMessageHandler(Ktl::Move(replyMessage));
+        requestContext->ReplyMessageHandler(std::move(replyMessage));
     }
 }    

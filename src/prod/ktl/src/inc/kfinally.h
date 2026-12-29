@@ -37,7 +37,7 @@ struct __KFinally
 {
   T _Lam;
 
-  __KFinally(T && Src) : _Lam(Ktl::Move(Src)){}
+  __KFinally(T && Src) : _Lam(std::move(Src)){}
 
   ~__KFinally()
   {
@@ -48,7 +48,7 @@ struct __KFinally
 template<class T>
 auto __MakeKFinally(T && Src)->__KFinally<T>  // Receive the lambda body by ref and construct a __KFinally around it
 {
-  return __KFinally<T>(Ktl::Move(Src)); // Convert to an anonymous auto
+  return __KFinally<T>(std::move(Src)); // Convert to an anonymous auto
 }
 
 #define KFinally \

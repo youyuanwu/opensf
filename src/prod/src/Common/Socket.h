@@ -7,8 +7,8 @@
 
 #include <sal.h>
 #include <sys/socket.h>
-#include <winsock2.h>
 #if !defined(PLATFORM_UNIX)
+#include <winsock2.h>
 #include <ws2def.h>
 #endif
 #include "Common/Endpoint.h"
@@ -34,11 +34,18 @@ namespace Common
         DENY_COPY(Socket)
 
     public:
-        enum { ADDRESS_LENGTH = sizeof(SOCKADDR_STORAGE) + 16 };
+#if defined(PLATFORM_UNIX)
+        using Handle = int;
+        static constexpr Handle InvalidHandle = -1;
+#else
+        using Handle = SOCKET;
+        static constexpr Handle InvalidHandle = INVALID_SOCKET;
+#endif
+        enum { ADDRESS_LENGTH = sizeof(sockaddr_storage) + 16 };
         enum { MIN_ACCEPTEX_BUFFER_SIZE = 2 * ADDRESS_LENGTH };
 
-        Socket() : handle_(INVALID_SOCKET) {}
-        explicit Socket(SOCKET handle) ;
+        Socket() = default;
+        explicit Socket(Handle handle);
         Socket ( Socket && r );
         ~Socket() ;
 
@@ -65,13 +72,13 @@ namespace Common
         void swap(Socket && r);
         void swap(Socket & r);
 
-        SOCKET GetHandle() const;
-        SOCKET DetachHandle();
+        Handle GetHandle() const;
+        Handle DetachHandle();
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
     private:
-        SOCKET handle_;
+        Handle handle_ = InvalidHandle;
 
 #ifndef PLATFORM_UNIX
     public:
@@ -103,10 +110,10 @@ namespace Common
         void InitExtensionFunctions();
 
     private:
-        LPFN_ACCEPTEX AcceptEx_;
-        LPFN_GETACCEPTEXSOCKADDRS GetAcceptExSockaddrs_;
-        LPFN_CONNECTEX ConnectEx_;
-        LPFN_DISCONNECTEX DisconnectEx_;
+        LPFN_ACCEPTEX AcceptEx_ = nullptr;
+        LPFN_GETACCEPTEXSOCKADDRS GetAcceptExSockaddrs_ = nullptr;
+        LPFN_CONNECTEX ConnectEx_ = nullptr;
+        LPFN_DISCONNECTEX DisconnectEx_ = nullptr;
 #endif
     }; //Socket
 

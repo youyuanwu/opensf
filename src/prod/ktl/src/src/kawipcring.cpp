@@ -27,9 +27,6 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
-#include <palio.h>
-#endif
 
 KAWIpcRing::KAWIpcRing()
 {
@@ -40,7 +37,8 @@ KAWIpcRing::~KAWIpcRing()
 {
     if (_IsCreator)
     {
-        KInvariant((_Ring->Lock == 0) || (_Ring->Lock == _ClosedOwnerId));
+        auto owner = std::atomic_ref(_Ring->Lock).load();
+        KInvariant(owner == 0 || owner == _ClosedOwnerId);
         KInvariant(IsEmpty());
     }
 }
@@ -61,7 +59,7 @@ KAWIpcRing::KAWIpcRing(
     _Ring = (RingHead*)_RingSharedMemory->OffsetToPtr(ringOffset);
     if (Initialize)
     {
-        RtlZeroMemory(_RingSharedMemory->GetBaseAddress(), _RingSharedMemory->GetSize());
+        std::memset(_RingSharedMemory->GetBaseAddress(), 0, _RingSharedMemory->GetSize());
         ULONG ringSize = ((_RingSharedMemory->GetSize() - FIELD_OFFSET(RingHead, Data)) / sizeof(ULONG))-1;
         _Ring->PC.a.P = 0;
         _Ring->PC.a.C = ringSize;
@@ -95,7 +93,7 @@ NTSTATUS KAWIpcRing::CreateAndInitialize(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -122,7 +120,7 @@ NTSTATUS KAWIpcRing::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -245,12 +243,9 @@ NTSTATUS KAWIpcRing::Dequeue(
 NTSTATUS KAWIpcRing::LockForClose(
     )
 {
-    NTSTATUS status;
-    LONG result;
-
-    result = InterlockedCompareExchange(&_Ring->LockedForClose, _OwnerId, 0);
-    status = (result != 0)  ? STATUS_FILE_FORCED_CLOSED : STATUS_SUCCESS;
-    return(status);
+    LONG expected = 0;
+    return std::atomic_ref(_Ring->LockedForClose).compare_exchange_strong(expected, _OwnerId)
+        ? STATUS_SUCCESS : STATUS_FILE_FORCED_CLOSED;
 }
 
 NTSTATUS KAWIpcRing::LockInternal(
@@ -264,8 +259,8 @@ NTSTATUS KAWIpcRing::LockInternal(
 
     do
     {
-        result = InterlockedCompareExchange(&_Ring->Lock, OwnerId, 0);
-        if (result != 0) 
+        result = 0;
+        if (!std::atomic_ref(_Ring->Lock).compare_exchange_strong(result, OwnerId))
         {
             if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
             {
@@ -295,9 +290,8 @@ VOID KAWIpcRing::BreakOwner(
     __in LONG OwnerId
 )
 {
-    if (_Ring->Lock == OwnerId)
+    if (std::atomic_ref(_Ring->Lock).compare_exchange_strong(OwnerId, 0))
     {
         KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (ULONGLONG)this, (ULONGLONG)OwnerId);      
-        _Ring->Lock = 0;
     }
 }

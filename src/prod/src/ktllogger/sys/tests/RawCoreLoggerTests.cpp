@@ -616,8 +616,8 @@ VOID QueryLogTypeTest(
     KGuid logContainerGuid;
     RvdLogId logContainerId;
     KWString logType(KtlSystem::GlobalNonPagedAllocator(), L"TestLogType");
-    KWString readCreatedLogType(KtlSystem::GlobalNonPagedAllocator());
-    KWString readOpenedLogType(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring readCreatedLogType;
+    std::wstring readOpenedLogType;
 
     logContainerGuid.CreateNew();
     logContainerId = static_cast<RvdLogId>(logContainerGuid);
@@ -649,8 +649,8 @@ VOID QueryLogTypeTest(
         //
         // Query log type
         //
-        logContainer->QueryLogType(readCreatedLogType);
-        VERIFY_IS_TRUE((readCreatedLogType == logType) ? TRUE : FALSE);
+        VERIFY_IS_TRUE(NT_SUCCESS(logContainer->QueryLogType(readCreatedLogType)));
+        VERIFY_IS_TRUE(readCreatedLogType == logType.AsView());
 
         logContainer.Reset();
     }
@@ -679,8 +679,8 @@ VOID QueryLogTypeTest(
         //
         // Query log type
         //
-        logContainer->QueryLogType(readOpenedLogType);
-        VERIFY_IS_TRUE((readOpenedLogType == logType) ? TRUE : FALSE);
+        VERIFY_IS_TRUE(NT_SUCCESS(logContainer->QueryLogType(readOpenedLogType)));
+        VERIFY_IS_TRUE(readOpenedLogType == logType.AsView());
         logContainer.Reset();
     }
 
@@ -699,8 +699,8 @@ VOID QueryLogTypeTest(
     // Max length is 16 chars - only 15 char plus nul saved
     KWString longLogType(KtlSystem::GlobalNonPagedAllocator(), L"12345678901234567890");
     KWString longCompareLogType(KtlSystem::GlobalNonPagedAllocator(), L"123456789012345");
-    KWString longCreatedLogType(KtlSystem::GlobalNonPagedAllocator());
-    KWString longOpenedLogType(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring longCreatedLogType;
+    std::wstring longOpenedLogType;
 
     logContainerGuid.CreateNew();
     logContainerId = static_cast<RvdLogId>(logContainerGuid);
@@ -732,8 +732,8 @@ VOID QueryLogTypeTest(
         //
         // Query log type
         //
-        logContainer->QueryLogType(longCreatedLogType);
-        VERIFY_IS_TRUE((longCreatedLogType == longCompareLogType) ? TRUE : FALSE);
+        VERIFY_IS_TRUE(NT_SUCCESS(logContainer->QueryLogType(longCreatedLogType)));
+        VERIFY_IS_TRUE(longCreatedLogType == longCompareLogType.AsView());
 
         logContainer.Reset();
     }
@@ -762,8 +762,8 @@ VOID QueryLogTypeTest(
         //
         // Query log type
         //
-        logContainer->QueryLogType(longOpenedLogType);
-        VERIFY_IS_TRUE((longOpenedLogType == longCompareLogType) ? TRUE : FALSE);
+        VERIFY_IS_TRUE(NT_SUCCESS(logContainer->QueryLogType(longOpenedLogType)));
+        VERIFY_IS_TRUE(longOpenedLogType == longCompareLogType.AsView());
 
         logContainer.Reset();
     }

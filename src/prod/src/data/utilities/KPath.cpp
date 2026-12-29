@@ -41,7 +41,7 @@ KString::SPtr KPath::Combine(
     BOOLEAN boolStatus = newPath->Concat(path2);
     ASSERT_IFNOT(boolStatus == TRUE, "Path::Combine concat failed.");
     
-    return Ktl::Move(newPath);
+    return std::move(newPath);
 }
 
 void KPath::CombineInPlace(
@@ -126,7 +126,7 @@ NTSTATUS KPath::RemoveGlobalDosDevicesNamespaceIfExist(
             allocator,
             directoryPath.SubString(prefixLength, dirLength - prefixLength));
 
-        result = NT_SUCCESS(status) ? Ktl::Move(newPath.RawPtr()) : nullptr;
+        result = NT_SUCCESS(status) ? std::move(newPath.RawPtr()) : nullptr;
         return status;
     }
 

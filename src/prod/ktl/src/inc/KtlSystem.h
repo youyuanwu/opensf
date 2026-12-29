@@ -23,30 +23,19 @@
 #include <ktl.h>
 
 //* KtlSysBaseNonPageAlignedAllocator
-template <POOL_TYPE PoolType>
-class KtlSysBaseNonPageAlignedAllocator : public KtlCoreNonPageAlignedAllocator<PoolType>
+class KtlSysBaseNonPageAlignedAllocator : public KtlCoreNonPageAlignedAllocator
 {
 public:
-    KtlSysBaseNonPageAlignedAllocator(KtlSystemBase* const system);
-    virtual ~KtlSysBaseNonPageAlignedAllocator();
-};
+    using KtlCoreNonPageAlignedAllocator::KtlCoreNonPageAlignedAllocator;
 
-template <POOL_TYPE PoolType>
-KtlSysBaseNonPageAlignedAllocator<PoolType>::~KtlSysBaseNonPageAlignedAllocator()
-{
-    if (this->GetKtlSystem().GetStrictAllocationChecks())
+    ~KtlSysBaseNonPageAlignedAllocator() override
     {
-#if KTL_USER_MODE
-#if defined(TRACK_ALLOCATIONS)
-        KInvariant(this->_AllocatedEntries.Count() == 0);
-#else
-        KInvariant(this->GetAllocsRemaining() == 0);
-#endif
-#else
-        KInvariant(this->_AllocatedEntries.Count() == 0);
-#endif
+        if (GetKtlSystem().GetStrictAllocationChecks())
+        {
+            KInvariant(GetAllocsRemaining() == 0);
+        }
     }
-}
+};
 
 //* KtlSysBasePageAlignedAllocator
 class KtlSysBasePageAlignedAllocator : public KtlCorePageAlignedAllocator
@@ -107,30 +96,14 @@ public:
     BOOLEAN
     GetStrictAllocationChecks() override;
 
-    #if KTL_USER_MODE
-    HANDLE
-    GetHeapHandle()
-    {
-        return(_HeapHandle);
-    }
-    #endif
+    // Individual async contexts can override the system thread pool default.
+    void
+    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) override;
 
-    #if KTL_USER_MODE
-        // Controls what thread pool is used by KAsyncContextBase derivations for their internal
-        // threading needs. By default the System thread pool is used in user-mode while in
-        // kernel-mode KTL's dedicated thread pool is the default. This behavior may be overriden
-        // via this method for the async with a current KtlSystem instance and then on an async by
-        // async basis via the KAsyncContextBase::SetDefaultSystemThreadPoolUsage().
-        void
-        SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) override;
+    BOOLEAN
+    GetDefaultSystemThreadPoolUsage() override;
 
-        BOOLEAN
-        GetDefaultSystemThreadPoolUsage() override;
-
-        #if KTL_USER_MODE
-            void SetEnableAllocationCounters(bool ToEnabled) override;
-        #endif
-    #endif
+    void SetEnableAllocationCounters(bool ToEnabled) override;
 
     static KNodeList<KtlSystemBase>&
     GetKtlSystemBases();
@@ -141,7 +114,7 @@ public:
     static VOID
     DebugOutputKtlSystemBases();
 
-    static volatile LONG CountOfSystemInstances;
+    static std::atomic<LONG> CountOfSystemInstances;
 
 protected:
     //* Derivation override API
@@ -258,8 +231,6 @@ private:
         ObjectEntry(KAllocator& Alloc) : ObjectName(Alloc) {}
     };
 
-    typedef KtlSysBaseNonPageAlignedAllocator<NonPagedPool>  NonPagedKAllocator;
-    typedef KtlSysBaseNonPageAlignedAllocator<PagedPool>     PagedKAllocator;
     typedef KNodeTable<ObjectEntry, ObjectEntryKey>          ObjectTable;
 
     KSpinLock                       _ThisLock;
@@ -268,20 +239,16 @@ private:
     const GUID                      _InstanceId;
     BOOLEAN                         _IsSystemThreadPoolDefault;
 
-    // Heap used only for the first order contents of this instance
-    NonPagedKAllocator*             _SystemHeap;
     BOOLEAN                         _AllocationChecksOn;
 
-    NonPagedKAllocator*             _NonPagedThreadPoolAllocator;
-    NonPagedKAllocator*             _NonPagedAllocator;
-    PagedKAllocator*                _PagedAllocator;
-    KtlSysBasePageAlignedAllocator* _RawPageAlignedAllocator;
+    KtlSysBaseNonPageAlignedAllocator  _SystemHeap{this};
+    KtlSysBaseNonPageAlignedAllocator* _NonPagedThreadPoolAllocator = nullptr;
+    KtlSysBaseNonPageAlignedAllocator* _NonPagedAllocator = nullptr;
+    KtlSysBaseNonPageAlignedAllocator* _PagedAllocator = nullptr;
+    KtlSysBasePageAlignedAllocator*    _RawPageAlignedAllocator = nullptr;
     KThreadPool::SPtr               _ThreadPool;
     KThreadPool::SPtr               _SystemThreadPool;
 
-    #if KTL_USER_MODE
-    HANDLE _HeapHandle;
-    #endif
 
     //
     // General object table.
@@ -291,16 +258,6 @@ private:
     ObjectTable                     _ObjectTable;
 
 };
-
-template <POOL_TYPE PoolType>
-KtlSysBaseNonPageAlignedAllocator<PoolType>::KtlSysBaseNonPageAlignedAllocator(KtlSystemBase* const System)
-#if KTL_USER_MODE
-    :   KtlCoreNonPageAlignedAllocator<PoolType>(System->GetHeapHandle(), System)
-#else
-    :   KtlCoreNonPageAlignedAllocator<PoolType>(System)
-#endif
-{
-}
 
 //
 // A KtlSystemChildCleanup object is used to deactivate and clean up all resources related to a child KTL system.

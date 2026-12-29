@@ -37,18 +37,10 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
 # define VERIFY_IS_TRUE(__condition) if (! (__condition)) {  printf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", "_condition", __FILE__, __LINE__); KInvariant(FALSE); };
-#else
-# define VERIFY_IS_TRUE(__condition) if (! (__condition)) {  KDbgPrintf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", "_condition", __FILE__, __LINE__); KInvariant(FALSE); };
-#endif
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
  extern volatile LONGLONG gs_AllocsRemaining;
-#else
-#include <ktlevents.km.h>
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
@@ -63,7 +55,7 @@ ULONG GetNumberKAWIpcSharedMemorySections()
     {
         while ((dir = readdir(d)) != nullptr)
         {
-            if (memcmp(dir->d_name, KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi, sizeof(KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi)) == 0)
+            if (std::string_view(dir->d_name).starts_with(KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi))
             {
                 count++;
             }
@@ -396,7 +388,7 @@ class EventTestThread : public TestThread
 
             VERIFY_IS_TRUE(NT_SUCCESS(context->Status()));
 
-            Context = Ktl::Move(context);
+            Context = std::move(context);
             return(STATUS_SUCCESS); 
             
         }
@@ -531,7 +523,7 @@ NTSTATUS Test5Client::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 Test5ClientServerConnection::Test5ClientServerConnection()
@@ -562,7 +554,7 @@ NTSTATUS Test5ClientServerConnection::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -890,7 +882,7 @@ NTSTATUS EchoPlusOneServer::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -1009,7 +1001,7 @@ NTSTATUS EchoPlusOneServer::CreateEchoPlusOneServerClientConnection(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -1074,7 +1066,7 @@ NTSTATUS FailToConnectServer::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -2803,8 +2795,8 @@ VOID CreateLIFOAllocator(
     status = SyncAwait(mallocR->OpenAsync(*lifoR));
     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
-    MessageSharedMemoryR = Ktl::Move(messageSharedMemoryR);
-    MallocR = Ktl::Move(mallocR);
+    MessageSharedMemoryR = std::move(messageSharedMemoryR);
+    MallocR = std::move(mallocR);
 }
 
 VOID CreateAndInitializeLIFOAllocator(
@@ -2843,8 +2835,8 @@ VOID CreateAndInitializeLIFOAllocator(
     Count1024 = lifoR->GetCount1024();
     Count4096 = lifoR->GetCount4096();
     Count64k = lifoR->GetCount64k();
-    MallocR = Ktl::Move(mallocR);
-    MessageSharedMemoryR = Ktl::Move(messageSharedMemoryR);
+    MallocR = std::move(mallocR);
+    MessageSharedMemoryR = std::move(messageSharedMemoryR);
 }
 VOID CreateCPRingPair(
     __in LONG OwnerIdC,
@@ -2928,8 +2920,8 @@ VOID CreateCPRingPair(
     // Return results
     //
     RingCount = ringP->GetNumberEntries();
-    ConsumerRing = Ktl::Move(ringConsumer);
-    ProducerRing = Ktl::Move(ringProducer);
+    ConsumerRing = std::move(ringConsumer);
+    ProducerRing = std::move(ringProducer);
 }
 
 VOID CreateCPPair(
@@ -3007,7 +2999,7 @@ VOID CreateAdditionalP(
     //
     // Return results
     //
-    ProducerRing = Ktl::Move(ringProducer);
+    ProducerRing = std::move(ringProducer);
 }
 
 VOID CreateGuidText(
@@ -4392,7 +4384,7 @@ KAWIpcCPRingTests()
                              clientConsumers[i], ringProducer,
                              ringClientSharedMemoryId,
                              efdhClient[i]);
-            clientProducers[i] = Ktl::Move(ringProducer);
+            clientProducers[i] = std::move(ringProducer);
         }
         
         {
@@ -4559,7 +4551,7 @@ KAWIpcCPRingTests()
                              clientConsumers[i], ringProducer,
                              ringClientSharedMemoryId,
                              efdhClient);
-            clientProducers[i] = Ktl::Move(ringProducer);
+            clientProducers[i] = std::move(ringProducer);
         }
         
         {           
@@ -4712,7 +4704,7 @@ KAWIpcCPRingTests()
                              clientConsumers[i], ringProducer,
                              ringClientSharedMemoryId,
                              efdhClient);
-            clientProducers[i] = Ktl::Move(ringProducer);
+            clientProducers[i] = std::move(ringProducer);
         }
         
         {           

@@ -298,7 +298,7 @@ void RecoveryPhysicalLogReader::MoveStartingRecordPosition(
 
 Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::SeekToLastRecord()
 {
-    ASSERT_IFNOT(endingRecordPosition_ == MAXLONG64, "Expected invalid ending record position, current: {0}", endingRecordPosition_);
+    ASSERT_IFNOT(endingRecordPosition_ == INT64_MAX, "Expected invalid ending record position, current: {0}", endingRecordPosition_);
 
     readStream_->SetPosition(readStream_->GetLength());
 

@@ -43,7 +43,7 @@ namespace Data
             {
                 KCoShared$ApiEntry();
 
-                auto awaitable = Ktl::Move(A);
+                auto awaitable = std::move(A);
                 co_await awaitable;
                 lock_.Release(false);
             }

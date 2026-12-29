@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <limits>
 #include <ktl.h>
 
 
@@ -40,7 +41,7 @@ Warning:
 --*/
 
 #define Mask(Bits) ((1ULL << Bits) - 1ULL)
-#define RangeMask(Start, Length) ((ULONGLONG_MAX >> (64 - Length)) << Start)
+#define RangeMask(Start, Length) ((std::numeric_limits<ULONGLONG>::max() >> (64 - Length)) << Start)
 #define NumberOfBytes(Bits) (Bits / CHAR_BIT)
 #define RemainderBits(Bits) (Bits & (CHAR_BIT - 1))
 typedef ULONGLONG KBitmapChunkType;
@@ -453,7 +454,7 @@ AreBitsOkay(
     //
 
     ++CurrentChunk;
-    ChunkMask = ULONGLONG_MAX;
+    ChunkMask = std::numeric_limits<ULONGLONG>::max();
     Expected = Set ? ChunkMask : 0;
     for (; CurrentChunk <= LastChunk; ++CurrentChunk) {
         Actual = *CurrentChunk & ChunkMask;
@@ -591,7 +592,7 @@ Return Value:
     //
 
     if (BitValue) {
-        fullBits = MAXULONGLONG;
+        fullBits = UINT64_MAX;
     } else {
         fullBits = 0;
     }
@@ -731,7 +732,7 @@ Return Value:
     //
 
     if (BitValue) {
-        fullBits = MAXULONGLONG;
+        fullBits = UINT64_MAX;
     } else {
         fullBits = 0;
     }
@@ -1434,7 +1435,7 @@ KAllocationBitmap::Zero(
     )
 {
     _NumberOfFreeListBitmapRuns = 0;
-    _FreeListBitmapRuns = NULL;
+    _FreeListBitmapRuns.reset();
     _FreeBits = 0;
 }
 
@@ -1475,7 +1476,7 @@ KAllocationBitmap::Cleanup(
         _LengthSorted.Remove(*run);
     }
 
-    _deleteArray(_FreeListBitmapRuns);
+    _FreeListBitmapRuns.reset();
 }
 
 NTSTATUS
@@ -1707,7 +1708,7 @@ Return Value:
 
     // BUG: RLH Possible Overflow
     _NumberOfFreeListBitmapRuns = (ULONG) r*2;
-    _FreeListBitmapRuns = _newArray<BitmapRun>(KTL_TAG_BITMAP, GetThisAllocator(), _NumberOfFreeListBitmapRuns);
+    _FreeListBitmapRuns.reset(new (std::nothrow) BitmapRun[_NumberOfFreeListBitmapRuns]);
 
     if (!_FreeListBitmapRuns) {
         return STATUS_INSUFFICIENT_RESOURCES;

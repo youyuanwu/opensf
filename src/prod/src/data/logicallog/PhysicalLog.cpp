@@ -15,12 +15,6 @@ using namespace Data::Utilities;
 
 Common::StringLiteral const TraceComponent("PhysicalLog");
 
-// todo: move to someplace common
-inline ULONG KGuidHashFn(const KGuid &Key)
-{
-    return K_DefaultHashFunction(Key);
-}
-
 FAILABLE
 PhysicalLog::PhysicalLog(
     __in LogManager& manager,
@@ -31,28 +25,15 @@ PhysicalLog::PhysicalLog(
     , id_(id)
     , path_(&path)
     , underlyingContainer_(&underlyingContainer)
-    , handles_(13, K_DefaultHashFunction, GetThisAllocator())
-    , logicalLogs_(653, &KGuidHashFn, GetThisAllocator())
     , manager_(&manager)
     , lock_(FALSE, TRUE)
 {
-    if (!NT_SUCCESS(handles_.Status()))
-    {
-        SetConstructorStatus(handles_.Status());
-        return;
-    }
-
-    if (!NT_SUCCESS(logicalLogs_.Status()))
-    {
-        SetConstructorStatus(logicalLogs_.Status());
-        return;
-    }
 }
 
 PhysicalLog::~PhysicalLog()
 {
-    KInvariant(handles_.Count() == 0);
-    KInvariant(logicalLogs_.Count() == 0);
+    KInvariant(handles_.empty());
+    KInvariant(logicalLogs_.empty());
 }
 
 NTSTATUS PhysicalLog::Create(
@@ -77,7 +58,7 @@ NTSTATUS PhysicalLog::Create(
     status = physicalLog->Status();
     if (!NT_SUCCESS(status))
     {
-        return Ktl::Move(physicalLog)->Status();
+        return std::move(physicalLog)->Status();
     }
 
     return STATUS_SUCCESS;
@@ -194,9 +175,8 @@ Awaitable<NTSTATUS> PhysicalLog::GetHandle(
             co_return status;
         }
 
-        KWeakRef<PhysicalLogHandle>::SPtr ref;
-        LONGLONG id = result->Id;
-        status = handles_.Put(id, ref);
+        try { KInvariant(handles_.insert(result->Id).second); }
+        catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
         if (!NT_SUCCESS(status))
         {
             // #1 - Release the activity representing the PhysicalLogHandle acquired in GetHandle.
@@ -238,14 +218,12 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseHandle(
         AsyncLockBlock(lock_)
 
         NTSTATUS status;
-        LONGLONG id = toClose.Id;
-        status = handles_.Remove(id, nullptr);
-        KInvariant(NT_SUCCESS(status)); // handle missing from handles_
+        KInvariant(handles_.erase(toClose.Id) == 1);
 
         // #1 - Release the activity representing the PhysicalLogHandle acquired in GetHandle.
         ReleaseServiceActivity();
 
-        if ((handles_.Count() == 0) && (logicalLogs_.Count() == 0))
+        if (handles_.empty() && logicalLogs_.empty())
         {
             lastHandleClosed = TRUE;
 
@@ -297,11 +275,10 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
         AsyncLockBlock(lock_)
 
         NTSTATUS status;
-        LogicalLogInfo llInfo;
-        status = logicalLogs_.Get(toClose.Id, llInfo);
-        KInvariant(NT_SUCCESS(status));
-
-        status = co_await llInfo.UnderlyingStream->CloseAsync(nullptr);
+        auto found = logicalLogs_.find(toClose.Id);
+        KInvariant(found != logicalLogs_.end());
+        auto stream = found->second.UnderlyingStream;
+        status = co_await stream->CloseAsync(nullptr);
         if (!NT_SUCCESS(status))
         {
             if (status == STATUS_OBJECT_NO_LONGER_EXISTS)
@@ -324,13 +301,12 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
             }
         }
 
-        status = logicalLogs_.Remove(toClose.Id);
-        KInvariant(NT_SUCCESS(status));
+        logicalLogs_.erase(found);
 
         // #2 OR #3 - Release the activity representing the LogicalLog acquired in OnCreateAndOpenLogicalLogAsync or OnOpenLogicalLogAsync.
         ReleaseServiceActivity();
 
-        if ((handles_.Count() == 0) && (logicalLogs_.Count() == 0))
+        if (handles_.empty() && logicalLogs_.empty())
         {
             lastHandleClosed = TRUE;
 
@@ -396,7 +372,6 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
         AsyncLockBlock(lock_)
 
         NTSTATUS status;
-        LogicalLogInfo llInfo;
 
         KString::CSPtr actualPath;
 
@@ -438,10 +413,8 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
         actualPath = KString::CSPtr(&path);
 #endif
 
-        // if the logical log info is not in the list (meaning there is no weakref),
-        // or if it is in the list and the weakref is not alive (meaning the logical log has gone away)
-        if (((status = logicalLogs_.Get(logicalLogId, llInfo)) == STATUS_NOT_FOUND)
-            || (NT_SUCCESS(status) && (llInfo.LogicalLog->TryGetTarget() == nullptr)))
+        auto found = logicalLogs_.find(logicalLogId);
+        if (found == logicalLogs_.end() || !found->second.LogicalLog->TryGetTarget())
         {
             KtlLogStream::SPtr underlyingStream;
             KtlLogContainer::AsyncCreateLogStreamContext::SPtr context;
@@ -533,25 +506,11 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
                 goto HandleError;
             }
 
-            if (llInfo.LogicalLog == nullptr)
+            try { logicalLogs_.insert_or_assign(logicalLogId, LogicalLogInfo(*newLogicalLog, *underlyingStream)); }
+            catch (std::bad_alloc const&)
             {
-                // if the llInfo was not in the list, llInfo did not get assigned to, so its weakref::SPtr is the default value (nullptr)
-                status = logicalLogs_.Put(logicalLogId, LogicalLogInfo(*newLogicalLog, *underlyingStream));
-                if (!NT_SUCCESS(status))
-                {
-                    WriteError(
-                        TraceComponent,
-                        "{0} - OnCreateAndOpenLogicalLogAsync: Failed to insert new logical log into logs list. Status: {1}",
-                        prId.TraceId,
-                        status);
-
-                    goto HandleError;
-                }
-            }
-            else
-            {
-                // llInfo was in the list, so its kweakref::sptr is valid (but the weakref is not alive)
-                llInfo.LogicalLog = newLogicalLog->GetWeakRef();
+                status = STATUS_INSUFFICIENT_RESOURCES;
+                goto HandleError;
             }
 
             WriteInfo(
@@ -582,7 +541,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
                 }
             }
 
-            logicalLogs_.Remove(logicalLogId);
+            logicalLogs_.erase(logicalLogId);
 
             // consider tracing these status
             {
@@ -621,27 +580,9 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
             // #2 - Release the activity representing the LogicalLog acquired in OnCreateAndOpenLogicalLogAsync.
             ReleaseServiceActivity();
 
-            if (NT_SUCCESS(status))  // if the llinfo was in the list and its weakref was active
-            {
-                WriteInfo(
-                    TraceComponent,
-                    "{0} - OnCreateAndOpenLogicalLogAsync: Attempt to create logical log with id {1} rejected, as a log with this id already exists.",
-                    prId.TraceId,
-                    Common::Guid(logicalLogId));
-
-                co_return STATUS_OBJECT_NAME_COLLISION;
-            }
-            else  // some error status trying to check the weakref status
-            {
-                WriteWarning(
-                    TraceComponent,
-                    "{0} - OnCreateAndOpenLogicalLogAsync: Failed to lookup logical log with id {1}. Status: {2}",
-                    prId.TraceId,
-                    Common::Guid(logicalLogId),
-                    status);
-
-                co_return status;
-            }
+            WriteInfo(TraceComponent, "{0} - OnCreateAndOpenLogicalLogAsync: log {1} already exists.",
+                prId.TraceId, Common::Guid(logicalLogId));
+            co_return STATUS_OBJECT_NAME_COLLISION;
         }
     }
 }
@@ -666,12 +607,8 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
         AsyncLockBlock(lock_)
 
         NTSTATUS status;
-        LogicalLogInfo llInfo;
-
-        // if the logical log info is not in the list (meaning there is no weakref),
-        // or if it is in the list and the weakref is not alive (meaning the logical log has gone away)
-        if (((status = logicalLogs_.Get(logicalLogId, llInfo)) == STATUS_NOT_FOUND)
-            || (NT_SUCCESS(status) && (llInfo.LogicalLog->TryGetTarget() == nullptr)))
+        auto found = logicalLogs_.find(logicalLogId);
+        if (found == logicalLogs_.end() || !found->second.LogicalLog->TryGetTarget())
         {
             KtlLogStream::SPtr underlyingStream;
             KtlLogContainer::AsyncOpenLogStreamContext::SPtr context;
@@ -775,25 +712,11 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
                 goto HandleError;
             }
 
-            if (llInfo.LogicalLog == nullptr)
+            try { logicalLogs_.insert_or_assign(logicalLogId, LogicalLogInfo(*newLogicalLog, *underlyingStream)); }
+            catch (std::bad_alloc const&)
             {
-                // if the llInfo was not in the list, llInfo did not get assigned to, so its weakref::SPtr is the default value (nullptr)
-                status = logicalLogs_.Put(logicalLogId, LogicalLogInfo(*newLogicalLog, *underlyingStream));
-                if (!NT_SUCCESS(status))
-                {
-                    WriteError(
-                        TraceComponent,
-                        "{0} - OnOpenLogicalLogAsync: Failed to insert logical log into list. Status: {1}",
-                        prId.TraceId,
-                        status);
-
-                    goto HandleError;
-                }
-            }
-            else
-            {
-                // llInfo was in the list, so its kweakref::sptr is valid (but the weakref is not alive)
-                llInfo.LogicalLog = newLogicalLog->GetWeakRef();
+                status = STATUS_INSUFFICIENT_RESOURCES;
+                goto HandleError;
             }
 
             WriteInfo(
@@ -826,7 +749,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
                 }
             }
 
-            logicalLogs_.Remove(logicalLogId);
+            logicalLogs_.erase(logicalLogId);
 
             status2 = co_await underlyingStream->CloseAsync(nullptr);
 
@@ -846,27 +769,9 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
             // #3 - Release the activity representing the LogicalLog acquired in OnOpenLogicalLogAsync.
             ReleaseServiceActivity();
 
-            if (NT_SUCCESS(status))  // if the llinfo was in the list and its weakref was active
-            {
-                WriteInfo(
-                    TraceComponent,
-                    "{0} - OnOpenLogicalLogAsync: Attempt to open logical log with id {1} rejected, as a log with this id already exists and is open.",
-                    prId.TraceId,
-                    Common::Guid(logicalLogId));
-
-                co_return STATUS_OBJECT_NAME_COLLISION;
-            }
-            else  // some error status trying to check the weakref status
-            {
-                WriteWarning(
-                    TraceComponent,
-                    "{0} - OnOpenLogicalLogAsync: Failed to lookup logical log with id {1}. Status: {2}",
-                    prId.TraceId,
-                    Common::Guid(logicalLogId),
-                    status);
-
-                co_return status;
-            }
+            WriteInfo(TraceComponent, "{0} - OnOpenLogicalLogAsync: log {1} is already open.",
+                prId.TraceId, Common::Guid(logicalLogId));
+            co_return STATUS_OBJECT_NAME_COLLISION;
         }
     }
 }

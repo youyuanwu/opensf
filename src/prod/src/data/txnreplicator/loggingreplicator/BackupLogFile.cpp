@@ -329,7 +329,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
 
         // Assert: We rely on LoggingReplicator enforcing a single log record size to be limited to 4 GB.
         LONG64 operationDataSize = OperationData::GetOperationSize(*operationDataSPtr);
-        ASSERT_IFNOT(operationDataSize <= MAXULONG32, "{0}: WriteLogRecordsAsync: Log Record size {1} is greater than max log record size {2}.", TraceId, operationDataSize, MAXULONG32);
+        ASSERT_IFNOT(operationDataSize <= UINT32_MAX, "{0}: WriteLogRecordsAsync: Log Record size {1} is greater than max log record size {2}.", TraceId, operationDataSize, UINT32_MAX);
 
         // MCoskun: Block size is ULONG32, so it can at max hold 4 GB.
         // Max log record supported by LoggingReplicator is 4 GB so the block size is sufficient.
@@ -337,7 +337,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
         // then the size of the block may surpass 4 GB.
         // To avoid this, we need flush the existing buffer first.
         LONG64 nextSize = operationDataSize + bufferedSize;
-        if (nextSize > MAXULONG32)
+        if (nextSize > UINT32_MAX)
         {
             ASSERT_IFNOT(bufferedSize > 0, "{0}: WriteLogRecordsAsync: Buffered size {1} must already be greater than 0.", TraceId, bufferedSize);
 
@@ -416,7 +416,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
 
         // Assert: We rely on LoggingReplicator enforcing a single log record size to be limited to 4 GB.
         LONG64 operationDataSize = OperationData::GetOperationSize(*operationDataSPtr);
-        ASSERT_IFNOT(operationDataSize <= MAXULONG32, "{0}: WriteLogRecordsAsync: Log Record size {1} is greater than max log record size {2}.", TraceId, operationDataSize, MAXULONG32);
+        ASSERT_IFNOT(operationDataSize <= UINT32_MAX, "{0}: WriteLogRecordsAsync: Log Record size {1} is greater than max log record size {2}.", TraceId, operationDataSize, UINT32_MAX);
 
         // MCoskun: Block size is ULONG32, so it can at max hold 4 GB.
         // Max log record supported by LoggingReplicator is 4 GB so the block size is sufficient.
@@ -424,7 +424,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
         // then the size of the block may surpass 4 GB.
         // To avoid this, we need flush the existing buffer first.
         LONG64 nextSize = operationDataSize + bufferedSize;
-        if (nextSize > MAXULONG32)
+        if (nextSize > UINT32_MAX)
         {
             ASSERT_IFNOT(bufferedSize > 0, "{0}: WriteLogRecordsAsync: Buffered size {1} must already be greater than 0.", TraceId, bufferedSize);
 
@@ -474,12 +474,9 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordBlockAsync(
     binaryWriter.Position = 0;
     binaryWriter.Write(blockSize);
     KBuffer::SPtr blockSizeBuffer = binaryWriter.GetBuffer(0, sizeof(ULONG32));
-    KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-    NTSTATUS status = buffers.Append(blockSizeBuffer.RawPtr());
-    THROW_ON_FAILURE(status);
-
-    OperationData::CSPtr operationData = OperationData::Create(buffers, GetThisAllocator());
-    status = operationDataArray.InsertAt(0, operationData);
+    auto operationData = OperationData::Create(GetThisAllocator());
+    operationData->Append(*blockSizeBuffer);
+    NTSTATUS status = operationDataArray.InsertAt(0, operationData.RawPtr());
     THROW_ON_FAILURE(status);
 
     for (OperationData::CSPtr opData : operationDataArray)
@@ -625,7 +622,7 @@ ktl::Awaitable<BlockHandle::SPtr> BackupLogFile::WritePropertiesAsync(
         propertiesHandleSPtr);
     THROW_ON_FAILURE(status);
 
-    co_return Ktl::Move(propertiesHandleSPtr);
+    co_return std::move(propertiesHandleSPtr);
 }
 
 ktl::Awaitable<void> BackupLogFile::ReadPropertiesAsync(

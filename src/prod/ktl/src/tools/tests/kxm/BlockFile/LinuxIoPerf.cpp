@@ -15,11 +15,6 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "KUShared.h"
-#include "KXMApi.h"
-#include "strsafe.h"
-#include "ktlpal.h"
-#include "paldef.h"
 
 /*
 #include <uuid/uuid.h>
@@ -58,6 +53,9 @@ Abstract:
 #include <linux/aio_abi.h>
 #include <sys/syscall.h>    /* for __NR_* definitions */
 #include <sys/mman.h>
+#include "KUShared.h"
+#include "KXMApi.h"
+#include "strsafe.h"
 
 #define PERF_TEST_CONFIG _IOWR(0, 1, struct test_config)
 #define KXM_DEVICE_FILENAME "/dev/kxm_perf"

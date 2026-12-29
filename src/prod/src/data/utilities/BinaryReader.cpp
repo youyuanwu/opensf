@@ -17,7 +17,6 @@ BinaryReader::BinaryReader(
     __in KBuffer const & readBuffer,
     __in KAllocator & allocator)
     : KObject()
-    , in_(allocator)
     , memChannel_(allocator)
     , allocator_(allocator)
 {

@@ -30,10 +30,12 @@ namespace
             endpoint.Address[0] = L'a';
             endpoint.ResolveType = AF_INET;
             endpoint.Port = 20018;
-            constexpr ULONG size = 2 * sizeof(WCHAR) + sizeof(ADDRESS_FAMILY) + sizeof(USHORT);
+            constexpr BYTE expected[]{'a', 0, 0, 0, 2, 0, 0x32, 0x4e};
+            constexpr ULONG size = sizeof(expected);
             BYTE storage[size + 1]{};
             auto bytes = storage + 1;
             expect(NT_SUCCESS(SerializeMessageListenEndPoint(&endpoint, bytes, size))) << fatal;
+            expect(std::memcmp(bytes, expected, size) == 0);
             TRANSPORT_LISTEN_ENDPOINT restored{};
             expect(NT_SUCCESS(DeserializeMessageListenEndPoint(&restored, bytes, size))) << fatal;
             expect(restored.Address[0] == L'a' && restored.Address[1] == 0);

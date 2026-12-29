@@ -1,6 +1,6 @@
 #pragma once
 
-// SF defines _WIN64 for its ABI. OpenSSL must select the host's socket headers.
+// Only the legacy PAL build defines _WIN64 on Linux.
 #pragma push_macro("_WIN64")
 #undef _WIN64
 #include <openssl/err.h>

@@ -27,22 +27,8 @@ KtlLogManagerKernel::~KtlLogManagerKernel()
 #if defined(KDRIVER) || defined(UDRIVER) || defined(DAEMON)
 KtlLogManagerKernel::KtlLogManagerKernel(
     __in OverlayManager& GlobalOverlayManager
-    ) :
-   _LogContainerType(GetThisAllocator())
+    )
 {
-    NTSTATUS status;
-    
-    //
-    // Use hardcoded log container type
-    //
-    _LogContainerType = L"Winfab Logical Log";
-    status = _LogContainerType.Status();
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }   
-
     _OverlayManager = &GlobalOverlayManager;
 
 #if defined(UDRIVER) || defined(KDRIVER)
@@ -135,22 +121,7 @@ KtlLogManagerKernel::OnServiceClose(
 // manager needs to be created on demand
 //
 #ifdef UPASSTHROUGH
-KtlLogManagerKernel::KtlLogManagerKernel() :
-   _LogContainerType(GetThisAllocator())
-{
-    NTSTATUS status;
-    
-    //
-    // Use hardcoded log container type
-    //
-    _LogContainerType = L"Winfab Logical Log";
-    status = _LogContainerType.Status();
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }   
-}
+KtlLogManagerKernel::KtlLogManagerKernel() = default;
 
 #if defined(PLATFORM_UNIX)
 NTSTATUS
@@ -377,7 +348,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::LogContainerCreated(
     
     if (NT_SUCCESS(status))
     {
-        (*_ResultLogContainerPtr) = Ktl::Move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
+        (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
     }
     
     Complete(status);
@@ -804,7 +775,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
                 (_Path))
             {
                 _State = LookupLogId;               
-                _BaseAsyncQueryLogIdContainer->StartQueryLogId(*_Path, _LogContainerId, this, completion);
+                _BaseAsyncQueryLogIdContainer->StartQueryLogId(_Path->AsView(), _LogContainerId, this, completion);
                 
                 break;
             }
@@ -881,7 +852,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
 
         case OpenBaseLogContainer:
         {
-            (*_ResultLogContainerPtr) = Ktl::Move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
+            (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
             
             DoComplete(STATUS_SUCCESS);   
             return;
@@ -1140,7 +1111,7 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerFSM(
                 (_Path))
             {
                 _State = LookupLogId;               
-                _BaseAsyncQueryLogIdContainer->StartQueryLogId(*_Path, _LogContainerId, this, completion);
+                _BaseAsyncQueryLogIdContainer->StartQueryLogId(_Path->AsView(), _LogContainerId, this, completion);
                 
                 break;
             }

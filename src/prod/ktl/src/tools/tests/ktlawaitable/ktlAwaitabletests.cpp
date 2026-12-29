@@ -42,11 +42,7 @@ unsigned long       _g_KCo$TotalObjects = 0;
 #include <ktrace.h>
 #include "KtlAwaitableTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 #include <KTpl.h>
 #include <functional>
 
@@ -54,9 +50,7 @@ unsigned long       _g_KCo$TotalObjects = 0;
 #include <pthread.h>
 #endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 using namespace ktl;
 using namespace ktl::kasync;
@@ -834,7 +828,7 @@ public:
    }
    
    MyException(MyException&& Right) noexcept
-       : ktl::Exception(Ktl::Move(Right))
+       : ktl::Exception(std::move(Right))
    {
        _desc = Right._desc;
    }
@@ -918,7 +912,7 @@ Awaitable<void> ExpTest1(KAllocator& Alloc, const char* EStr)
     catch (ktl::Exception Ex)
     {
         printf("ExpTest1: %s: caught exception - rethrowing as nested Exception\n", EStr);
-        throw MyException(Ex.GetStatus(), "From: ExpTest1", Ktl::Move(Ex));
+        throw MyException(Ex.GetStatus(), "From: ExpTest1", std::move(Ex));
     }
     co_await suspend_never{};
     co_return;
@@ -1150,58 +1144,22 @@ void ProveAwaitableState(KAllocator& Allocator)
 class TestDebugInfoProvider : public ExceptionDebugInfoProvider
 {
 public:
-    static KSpinLock        _g_Lock;
-    static volatile LONG    _g_AcquireCount;
-    static volatile LONG    _g_ReleaseCount;
-    static volatile LONG    _g_UnsafeSymInitializeCount;
-    static volatile LONG    _g_UnsafeSymFromAddrCount;
-    static volatile LONG    _g_UnsafeSymGetLineFromAddr64Count;
+    unsigned initializations = 0;
+    unsigned lookups = 0;
 
-public:
-    void AcquireLock() noexcept override
+    void Initialize(std::uint32_t processId) noexcept override
     {
-        InterlockedIncrement(&_g_AcquireCount);
-        _g_Lock.Acquire();
+        KInvariant(processId != 0);
+        ++initializations;
     }
 
-    void ReleaseLock() noexcept override
+    Frame Resolve(void* address) noexcept override
     {
-        InterlockedIncrement(&_g_ReleaseCount);
-        _g_Lock.Release();
-    }
-
-    // Assumes AcquireLock() was called
-    BOOL UnsafeSymInitialize(_In_ HANDLE hProcess, _In_opt_ PCSTR UserSearchPath, _In_ BOOL fInvadeProcess) noexcept override
-    {
-        KInvariant(_g_Lock.IsOwned());
-        InterlockedIncrement(&_g_UnsafeSymInitializeCount);
-        return ::SymInitialize(hProcess, UserSearchPath, fInvadeProcess);
-    }
-
-    BOOL UnsafeSymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol) noexcept override
-    {
-        KInvariant(_g_Lock.IsOwned());
-        InterlockedIncrement(&_g_UnsafeSymFromAddrCount);
-        return ::SymFromAddr(hProcess, Address, Displacement, Symbol);
-    }
-
-    // Assumes AcquireLock() was called
-    BOOL UnsafeSymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64) noexcept override
-    {
-        KInvariant(_g_Lock.IsOwned());
-        InterlockedIncrement(&_g_UnsafeSymGetLineFromAddr64Count);
-        return ::SymGetLineFromAddr64(hProcess, qwAddr, pdwDisplacement, Line64);
+        KInvariant(initializations == 1 && address != nullptr);
+        ++lookups;
+        return {"TestFrame", __FILE__, __LINE__};
     }
 };
-
-KSpinLock           TestDebugInfoProvider::_g_Lock;
-volatile LONG       TestDebugInfoProvider::_g_AcquireCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_ReleaseCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_UnsafeSymInitializeCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_UnsafeSymFromAddrCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_UnsafeSymGetLineFromAddr64Count = 0;
-
-TestDebugInfoProvider   _g_TestDebugInfoProvider;
 
 void InitAll()
 {
@@ -1360,7 +1318,7 @@ NTSTATUS AsyncFunWaitEvent::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS);
 
 }
@@ -1637,9 +1595,6 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
 
    LONGLONG     StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
    KAllocator&  allocator = UnderlyingSystem.NonPagedAllocator();
-
-   //* Cause Exception::InitSymbols()'s call to SymInitialize() to fail - allows secondary callers
-   SymInitialize(GetCurrentProcess(), NULL, TRUE);
 
    //** Prove SyncAwait<T> implemented within an on-demand created KShared<> derivation
    //   instance 
@@ -2077,27 +2032,9 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
             coroutine_handle<Task::promise_type>::_Resumable_frame_prefix* framePreamble = 
             (coroutine_handle<Task::promise_type>::_Resumable_frame_prefix*)coHandle.address();
 
-            const int       maxSymbolSize = 256;
-            union
-            {
-                SYMBOL_INFO symbol;
-                char        pad[sizeof(SYMBOL_INFO) + (maxSymbolSize * sizeof(char))];
-            }               entry;
-
-            entry.symbol.MaxNameLen = maxSymbolSize - 1;
-            entry.symbol.SizeOfStruct = sizeof(SYMBOL_INFO);
-            KInvariant(::SymFromAddr(GetCurrentProcess(), (DWORD64)framePreamble->_Fn, 0, &entry.symbol));
-            KStringViewA        funcName((LPCSTR)(&entry.symbol.Name[0]));
-
-            DWORD               lineDisplacement = 0;
-            IMAGEHLP_LINE64     imageHelp; imageHelp.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
-            ::SymGetLineFromAddr64(GetCurrentProcess(), (DWORD64)framePreamble->_Fn, &lineDisplacement, &imageHelp);
-
-            printf("ActiveTask: Promise: 0x%llX; FramePreamble: 0x%llX; ResumePoint: %s (Line: %u)\n",
-                (ULONGLONG)&Promise, 
-                (ULONGLONG)framePreamble,
-                (char*)funcName,
-                imageHelp.LineNumber);
+            KInvariant(framePreamble->_Fn != nullptr);
+            printf("ActiveTask: Promise: %p; FramePreamble: %p; ResumePoint: %p\n",
+                &Promise, framePreamble, reinterpret_cast<void*>(framePreamble->_Fn));
         });
 
         Task::EnumActiveTasks(callback);
@@ -2110,27 +2047,9 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
 
             void* framePreamble = coHandle.address();
 
-            const int       maxSymbolSize = 256;
-            union
-            {
-                SYMBOL_INFO symbol;
-                char        pad[sizeof(SYMBOL_INFO) + (maxSymbolSize * sizeof(char))];
-            }               entry;
-
-            entry.symbol.MaxNameLen = maxSymbolSize - 1;
-            entry.symbol.SizeOfStruct = sizeof(SYMBOL_INFO);
-            KInvariant(::SymFromAddr(GetCurrentProcess(), (DWORD64)Promise._ReturnAddress, 0, &entry.symbol));
-            KStringViewA        funcName((LPCSTR)(&entry.symbol.Name[0]));
-
-            DWORD               lineDisplacement = 0;
-            IMAGEHLP_LINE64     imageHelp; imageHelp.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
-            ::SymGetLineFromAddr64(GetCurrentProcess(), (DWORD64)Promise._ReturnAddress, &lineDisplacement, &imageHelp);
-
-            printf("SuspendedAwaitable: Promise: 0x%llX; FramePreamble@: 0x%llX; Ret@: %s (Line: %u)\n",
-                (ULONGLONG)&Promise,
-                (ULONGLONG)framePreamble,
-                (char*)funcName,
-                imageHelp.LineNumber);
+            KInvariant(Promise._ReturnAddress != nullptr);
+            printf("SuspendedAwaitable: Promise: %p; FramePreamble: %p; Ret: %p\n",
+                &Promise, framePreamble, Promise._ReturnAddress);
         });
 
         PromiseCommon::EnumActiveAwaitables(callback1);
@@ -2204,7 +2123,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        }
 
        // Prove GetInnerException()
-       KUniquePtr<Exception, ktl::Exception::HeapDeleter<Exception>> x1(tExp2.GetInnerException<Exception>());
+       std::unique_ptr<Exception> x1(tExp2.GetInnerException<Exception>());
        KInvariant(x1);
 
        // Prove resulting nested exception is correct.
@@ -2222,7 +2141,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
            KInvariant(false);
        }
 
-       KUniquePtr<MyException, ktl::Exception::HeapDeleter<MyException>> x(x1->GetInnerException<MyException>());
+       std::unique_ptr<MyException> x(x1->GetInnerException<MyException>());
        KInvariant(x);
 
        // Prove resulting nested exception is correct.
@@ -2259,7 +2178,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       CancellationToken t2 = t1;
       KInvariant(testSPtr->_RefCount == 3);
 
-      CancellationToken t3 = Ktl::Move(t2);
+      CancellationToken t3 = std::move(t2);
       KInvariant(testSPtr->_RefCount == 3);
       KInvariant(!t1.IsCancellationRequested);
       KInvariant(!t2.IsCancellationRequested);
@@ -2382,9 +2301,9 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    //** Simple Exception propagation (void) test
    {
       ktl::Awaitable<void> awaitable = ExpTest1(allocator, "Test void Exception Timeout Str");
-      ktl::Awaitable<void> a2 = Ktl::Move(awaitable);       // Prove copy ctor
+      ktl::Awaitable<void> a2 = std::move(awaitable);       // Prove copy ctor
       ktl::Awaitable<void> a1;                              // Prove default ctor
-      a1 = Ktl::Move(a2);                                  // Prove copy 
+      a1 = std::move(a2);                                  // Prove copy
 
       try
       {
@@ -2438,20 +2357,21 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
 
    //** Simple Exception propagation (typed) test; custom exception; custom debug info provider
-   Exception::SetDebugInfoProvider(_g_TestDebugInfoProvider);
+   TestDebugInfoProvider provider;
+   Exception::SetDebugInfoProvider(provider);
    {
        char* testStr = "Test typed Exception Timeout Str";
        ktl::Awaitable<int> awaitable = ExpTypedTest1(allocator, testStr);
-       ktl::Awaitable<int> a2 = Ktl::Move(awaitable);       // Prove copy ctor
+       ktl::Awaitable<int> a2 = std::move(awaitable);       // Prove copy ctor
        ktl::Awaitable<int> a1;                              // Prove default ctor
-       a1 = Ktl::Move(a2);                                  // Prove copy 
+       a1 = std::move(a2);                                  // Prove copy
 
        KArray<ktl::Awaitable<int>>  ta(allocator, 20);
        KInvariant(ta.SetCount(20));
 
-       ta[0] = Ktl::Move(a1);
+       ta[0] = std::move(a1);
 
-       a1 = Ktl::Move(ta[0]);
+       a1 = std::move(ta[0]);
 
        try
        {
@@ -2506,17 +2426,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
 
    Exception::ClearDebugInfoProvider();
-   KInvariant(TestDebugInfoProvider::_g_AcquireCount > 0);
-   KInvariant(TestDebugInfoProvider::_g_ReleaseCount == TestDebugInfoProvider::_g_AcquireCount);
-   KInvariant(TestDebugInfoProvider::_g_UnsafeSymInitializeCount > 0);
-   KInvariant(TestDebugInfoProvider::_g_UnsafeSymFromAddrCount > 0);
-   KInvariant(TestDebugInfoProvider::_g_UnsafeSymGetLineFromAddr64Count > 0);
-
-   TestDebugInfoProvider::_g_AcquireCount = 0;
-   TestDebugInfoProvider::_g_ReleaseCount = 0;
-   TestDebugInfoProvider::_g_UnsafeSymInitializeCount = 0;
-   TestDebugInfoProvider::_g_UnsafeSymFromAddrCount = 0;
-   TestDebugInfoProvider::_g_UnsafeSymGetLineFromAddr64Count = 0;
+   KInvariant(provider.initializations == 1 && provider.lookups > 0);
 
    //** Prove basic kasync::StartAwaiter in a Task behavior
    {
@@ -2749,7 +2659,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    {
         ktl::Exception exception = ktl::Exception(0);
         ktl::Exception temp = ktl::Exception(K_STATUS_API_CLOSED);
-        exception = Ktl::Move(temp);
+        exception = std::move(temp);
         KInvariant(exception.GetStatus() == K_STATUS_API_CLOSED);
    }
 

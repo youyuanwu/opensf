@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "TransactionTypes.h"
+#include "Common/WaitHandle.h"
 #include "ReplicatedStore.Transaction.h"
 #include "ReplicatedStore.SimpleTransactionGroup.h"
 #include "ReplicatedStore.SimpleTransaction.h"

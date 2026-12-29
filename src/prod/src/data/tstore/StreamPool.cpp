@@ -13,7 +13,6 @@ using namespace Data::TStore;
 
 StreamPool::StreamPool(__in StreamPool::StreamFactoryType streamFactory, __in ULONG32 maxStreams)
    :streamFactory_(streamFactory),
-   streams_(GetThisAllocator()),
    maxStreams_(maxStreams)
 {
 }
@@ -46,13 +45,10 @@ ktl::Awaitable<ktl::io::KFileStream::SPtr> StreamPool::AcquireStreamAsync()
 {
    K_LOCK_BLOCK(lock_)
    {
-      ULONG32 count = streams_.Count();
-      if (count > 0)
+      if (!streams_.empty())
       {
-         ULONG32 lastIndex = count - 1;
-         auto stream = streams_[lastIndex];
-         BOOLEAN result = streams_.Remove(lastIndex);
-         ASSERT_IFNOT(result == TRUE, "remove for index {0} failed", lastIndex);
+         auto stream = std::move(streams_.back());
+         streams_.pop_back();
          stream->SetPosition(0);
          co_return stream;
       }
@@ -63,10 +59,6 @@ ktl::Awaitable<ktl::io::KFileStream::SPtr> StreamPool::AcquireStreamAsync()
    co_return stream;
 }
 
-//
-// Acquire a re-usable stream for exclusive use.  This will either return an existing
-// stream from the pool, or create a new one if none exist.
-//
 ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(__in io::KFileStream& stream)
 {
    io::KFileStream::SPtr streamSPtr = &stream;
@@ -77,31 +69,20 @@ ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(__in io::KFileStream& stream
       {
          shouldClose = true;
       }
+      else if (streams_.size() >= maxStreams_ && dropNextStream_)
+      {
+         // Above the target, drop alternate returns to absorb temporary bursts.
+         shouldClose = true;
+         dropNextStream_ = false;
+      }
       else
       {
-         if (streams_.Count() < maxStreams_)
+         try
          {
-            NTSTATUS status = streams_.Append(streamSPtr);
-            ASSERT_IFNOT(NT_SUCCESS(status), "Falied to appen stream");
-            dropNextStream_ = (static_cast<ULONG32>(streams_.Count()) == maxStreams_);
+            streams_.push_back(streamSPtr);
+            dropNextStream_ = streams_.size() >= maxStreams_;
          }
-         else
-         {
-            // There are too many streams - drop approximately every other stream.
-            // We only drop gradually because, if there was a burst of requests, we should
-            // attempt to keep those already created streams around until the load decreases.
-            if (!dropNextStream_)
-            {
-               NTSTATUS status = streams_.Append(streamSPtr);
-               ASSERT_IFNOT(NT_SUCCESS(status), "Falied to appen stream");
-               dropNextStream_ = true;
-            }
-            else
-            {
-               shouldClose = true;
-               dropNextStream_ = false;
-            }
-         }
+         catch (std::bad_alloc const&) { shouldClose = true; }
       }
    }
 
@@ -114,17 +95,17 @@ ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(__in io::KFileStream& stream
 
 ktl::Awaitable<void> StreamPool::CloseAsync()
 {
+   std::vector<io::KFileStream::SPtr> closing;
    K_LOCK_BLOCK(lock_)
    {
       isClosed_ = true;
+      closing.swap(streams_);
    }
 
-   for (ULONG32 i = 0; i < streams_.Count(); i++)
+   for (auto& stream : closing)
    {
-      co_await (streams_[i])->CloseAsync();
+      co_await stream->CloseAsync();
    }
-
-   streams_.Clear();
 }
 
 
@@ -136,7 +117,7 @@ ULONG32 StreamPool::Count()
    ULONG32 count = 0;
    K_LOCK_BLOCK(lock_)
    {
-      count = streams_.Count();
+      count = static_cast<ULONG32>(streams_.size());
    }
 
    return count;

@@ -34,7 +34,7 @@ ComStatefulGuestServiceTypeFactory::~ComStatefulGuestServiceTypeFactory()
     WriteNoise(TraceType, traceId_, "dtor");
 }
 
-Win32Long ComStatefulGuestServiceTypeFactory::CreateReplica(
+SfResult ComStatefulGuestServiceTypeFactory::CreateReplica(
     /* [in] */ wchar_t const * serviceTypeName,
     /* [in] */ FABRIC_URI serviceName,
     /* [in] */ Win32ULong,

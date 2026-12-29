@@ -40,7 +40,7 @@ NTSTATUS BackupMetadataFile::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return result->Status();

@@ -28,7 +28,7 @@ NTSTATUS OpenParameters::Create(
 
     if (NT_SUCCESS(result->Status()) == false)
     {
-        return (CSPtr(Ktl::Move(result)))->Status();
+        return (CSPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;

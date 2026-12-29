@@ -46,7 +46,7 @@ namespace Management
             static Serialization::IFabricSerializable * FabricSerializerActivator(
                 Serialization::FabricTypeInformation typeInformation);
 
-            virtual Serialization::Status GetTypeInformation(
+            virtual Common::SfStatus GetTypeInformation(
                 Serialization::FabricTypeInformation & typeInformation) const;
 
             static ChaosEventBase * CreateNew(FABRIC_CHAOS_EVENT_KIND kind);

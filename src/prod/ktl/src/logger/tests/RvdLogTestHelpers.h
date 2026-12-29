@@ -16,11 +16,7 @@ Abstract:
 #pragma once
 
 #ifdef KMUNIT_FRAMEWORK
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 #endif
 
 #include <string.h>
@@ -100,15 +96,7 @@ public:
 
     static ULONG GetAutoSeed()
     {
-        LARGE_INTEGER li;
-
-    #if KTL_USER_MODE
-        QueryPerformanceCounter(&li);
-    #else
-        KeQueryPerformanceCounter(&li);
-    #endif
-
-        return (ULONG)li.LowPart;
+        return static_cast<ULONG>(KNt::GetPerformanceTime());
     }
 
     //
@@ -415,7 +403,7 @@ public:
     QueryAllocations(
         __in ULONGLONG QueryFrom,
         __in ULONGLONG Length,
-        __inout KArray<KBlockFile::AllocatedRange>& Results,
+        __inout std::vector<KBlockFile::AllocatedRange>& Results,
         __in KAsyncContextBase::CompletionCallback Completion,
         __in_opt KAsyncContextBase* const ParentAsync,
         __in_opt KAsyncContextBase::SPtr Async);

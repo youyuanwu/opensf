@@ -12,7 +12,6 @@
 #include "../inc/ktllogger.h"
 #include "../inc/KLogicalLog.h"
 
-#include "fileio.h"
 
 #include "KtlLogMarshal.h"
 #include "DevIoUmKm.h"

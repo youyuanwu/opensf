@@ -89,8 +89,8 @@ namespace TStoreTests
             ULONG32 fileId = 1;
             metadataTableSPtr->Table->Add(fileId, fileMeta);
 
-            KSharedArray<ULONG32>::SPtr mergeList = mergeHelperSPtr->GetMergeList(*metadataTableSPtr);
-            CODING_ERROR_ASSERT((*mergeList)[0] == 1);
+            auto mergeList = mergeHelperSPtr->GetMergeList(*metadataTableSPtr);
+            CODING_ERROR_ASSERT(mergeList[0] == 1);
             co_return;
         }
 
@@ -114,8 +114,8 @@ namespace TStoreTests
             ULONG32 fileId = 1;
             metadataTableSPtr->Table->Add(fileId, fileMeta);
 
-            KSharedArray<ULONG32>::SPtr mergeList = mergeHelperSPtr->GetMergeList(*metadataTableSPtr);
-            CODING_ERROR_ASSERT((*mergeList)[0] == 1);
+            auto mergeList = mergeHelperSPtr->GetMergeList(*metadataTableSPtr);
+            CODING_ERROR_ASSERT(mergeList[0] == 1);
             co_return;
         }
 
@@ -130,7 +130,7 @@ namespace TStoreTests
             status = MetadataTable::Create(allocator, metadataTableSPtr);
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
         
-            KSharedArray<ULONG32>::SPtr mergeList = nullptr;
+            std::vector<ULONG32> mergeList;
             bool res = co_await mergeHelperSPtr->ShouldMerge(*metadataTableSPtr, mergeList);
             CODING_ERROR_ASSERT(res == false);
             co_return;
@@ -157,10 +157,10 @@ namespace TStoreTests
             ULONG32 fileId = 1;
             metadataTableSPtr->Table->Add(fileId, fileMeta);
 
-            KSharedArray<ULONG32>::SPtr mergeList = nullptr;
+            std::vector<ULONG32> mergeList;
             bool res = co_await mergeHelperSPtr->ShouldMerge(*metadataTableSPtr, mergeList);
             CODING_ERROR_ASSERT(res == true);
-            CODING_ERROR_ASSERT((*mergeList)[0] == 1);
+            CODING_ERROR_ASSERT(mergeList[0] == 1);
             co_return;
         }
     #pragma endregion
@@ -216,10 +216,10 @@ namespace TStoreTests
     //        metadataTableSPtr->Table->Add(fileId, fileMeta);
     //    }
 
-    //    KSharedArray<ULONG32>::SPtr mergeList = nullptr;
+    //    std::vector<ULONG32> mergeList;
     //    bool res = SyncAwait(mergeHelperSPtr->ShouldMerge(*metadataTableSPtr, mergeList));
     //    CODING_ERROR_ASSERT(res == true);
-    //    CODING_ERROR_ASSERT(mergeList->Count() == mergeHelperSPtr->FileCountMergeConfigurationSPtr->FileCountMergeThreshold);
+    //    CODING_ERROR_ASSERT(mergeList.size() == mergeHelperSPtr->FileCountMergeConfigurationSPtr->FileCountMergeThreshold);
     //}
 
     BOOST_AUTO_TEST_SUITE_END()

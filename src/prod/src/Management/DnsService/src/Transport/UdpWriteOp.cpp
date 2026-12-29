@@ -14,7 +14,7 @@ using namespace DNS;
 void UdpWriteOp::Create(
     __out UdpWriteOp::SPtr& spWriteOp,
     __in KAllocator& allocator,
-    __in SOCKET socket,
+    __in UdpHandle socket,
     __in INetIoManager& netIoManager
 )
 {
@@ -23,7 +23,7 @@ void UdpWriteOp::Create(
 }
 
 UdpWriteOp::UdpWriteOp(
-    __in SOCKET socket,
+    __in UdpHandle socket,
     __in INetIoManager& netIoManager
 ) : _socket(socket),
 _netIoManager(netIoManager),

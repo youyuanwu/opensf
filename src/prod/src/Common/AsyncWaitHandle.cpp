@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 using namespace std;
 using namespace Common;
@@ -57,7 +58,7 @@ protected:
         int64 ticks = -this->timeout_.Ticks;
         PFILETIME timeoutPtr = (this->timeout_ == TimeSpan::MaxValue) ? NULL : reinterpret_cast<PFILETIME>(&ticks);
 
-        wait_ = ::CreateThreadpoolWait(&Threadpool::WaitCallback<WaitAsyncOperation>, this, NULL /*no specific environment*/);
+        wait_ = ::CreateThreadpoolWait(&WindowsThreadpool::WaitCallback<WaitAsyncOperation>, this, nullptr);
         if (wait_ == nullptr)
         {
             this->TryComplete(thisSPtr, ErrorCode::FromHResult(HRESULT_FROM_WIN32(::GetLastError())));

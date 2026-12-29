@@ -4,14 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/Timer.h"
-#include <ktl.h>
 #include <windows.h>
 #include "Common/Atomics.h"
-#include "Common/CommonConfig.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeSpan.h"
+#include "Common/TimerQueue.h"
 #include "Common/WaitHandle.h"
 
 import boost.ut;
@@ -144,12 +143,7 @@ namespace Common
         timer->Change(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(1));
         expect(taskCompleted->WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
-#ifdef PLATFORM_UNIX
-        // POSIX timer does not support wait for callback completion
-        expect(callCounter->load() >= total) << fatal;
-#else
         expect(callCounter->load() == total) << fatal;
-#endif
     }
 
     void TestRecurringWithConcurrency()
@@ -294,108 +288,11 @@ namespace Common
     }
 
 
-#ifdef PLATFORM_UNIX
-
-#include <unistd.h>
-#include <sys/syscall.h>
-
-    static void BasicTest_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        BasicTest(TimeSpan::Zero);
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void TestOneTickDueTime_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        BasicTest(TimeSpan::FromTicks(1));
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void TestTimerCancelInCallback_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        TestCancelInCallback();
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void TestTimerRecurringNoConcurrency_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        TestRecurringNoConcurrency();
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        TestRecurringNoConcurrencyCancelInCallback();
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void TestTimerRecurringWithConcurrency_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        TestRecurringWithConcurrency();
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        TestRecurringWithConcurrencyCancelInCallback();
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
     void ScaleTestFunc(TimeSpan dueTime, bool limitToOneShot)
     {
         auto timerCountBefore = Timer::ObjCount.load();
         Trace.WriteInfo(TraceType, "timerCount before = {0}", timerCountBefore);
 
-        auto testStart = Stopwatch::Now();
 
         vector<TimerSPtr> timers;
         Common::AutoResetEvent allCompleted(false);
@@ -408,7 +305,6 @@ namespace Common
                 [&](TimerSPtr const & timer)
                 {
                     auto value = ++callCount;
-                    Trace.WriteInfo(TraceType, "tid = {0:x}, callCount = {1}", syscall(SYS_gettid), value); 
                     if (value == timerCount)
                     {
                         allCompleted.Set();
@@ -430,15 +326,6 @@ namespace Common
         {
             expect(allCompleted.WaitOne(CompletionWait)) << fatal;
         }
-        auto afterWait = Stopwatch::Now();
-
-        auto timerDisposeDelay = CommonConfig::GetConfig().TimerDisposeDelay;
-        auto extraWait = timerDisposeDelay + timerDisposeDelay - (afterWait - testStart);
-        if (extraWait > TimeSpan::Zero)
-        {
-            Trace.WriteInfo(TraceType, "wait {0} for timers created before this test to dispose", extraWait);
-            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(extraWait.TotalPositiveMilliseconds())));
-        }
 
         // clean up timers created in this test
         for(auto const & timer : timers)
@@ -447,8 +334,7 @@ namespace Common
         }
         timers.clear();
 
-        // wait for TimerFinalizer to dispose all timers
-        // config Common/TimerDisposeDelay is set to 1 seconds in Common.Test.exe.cfg
+        // Already dispatched workers may still own the last timer reference.
         auto checkInterval = TimeSpan::FromMilliseconds(300);
         TimeSpan totalWait = TimeSpan::Zero;
         while((Timer::ObjCount.load() > timerCountBefore) && (totalWait < TimeSpan::FromSeconds(60)))
@@ -477,32 +363,6 @@ namespace Common
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
-    static void ScaleTest_AlwaysQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 0;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        ScaleTestFunc(TimeSpan::Zero, false);
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
-    static void ScaleTest_MayQueue()
-    {
-        Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
-
-        auto saved = CommonConfig::GetConfig().PosixTimerLimit;
-        CommonConfig::GetConfig().PosixTimerLimit = 10;
-        KFinally([=] { CommonConfig::GetConfig().PosixTimerLimit = saved; });
-
-        ScaleTestFunc(TimeSpan::Zero, false);
-
-        Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
-    }
-
     static void ScaleTest_LimitToOneShot()
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
@@ -520,8 +380,6 @@ namespace Common
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
-
-#endif
 
     static void TestTimerWaitOnCancel()
     {
@@ -767,24 +625,45 @@ namespace Common
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
 
+    static void DisarmAndRearm()
+    {
+        ManualResetEvent fired(false);
+        auto timer = Timer::Create(TimerTagDefault, [&](TimerSPtr const &) { fired.Set(); }, false);
+        timer->SetCancelWait();
+        timer->Change(TimeSpan::FromMilliseconds(50));
+        timer->Change(TimeSpan::MaxValue);
+        expect(!timer->Test_IsSet()) << fatal;
+        expect(!fired.WaitOne(TimeSpan::FromMilliseconds(100))) << fatal;
+        timer->Change(TimeSpan::Zero);
+        expect(fired.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        timer->Cancel();
+        timer->Change(TimeSpan::Zero);
+        expect(!timer->Test_IsSet()) << fatal;
+    }
+
+    static void QueueDequeueClaimsOnlyPendingExpiry()
+    {
+        TimerQueue queue(false);
+        ManualResetEvent fired(false);
+        auto timer = queue.CreateTimer(TimerTagDefault, [&] { fired.Set(); });
+        queue.Enqueue(timer, TimeSpan::FromSeconds(60));
+        expect(queue.IsTimerArmed(timer)) << fatal;
+        expect(queue.Dequeue(timer)) << fatal;
+        expect(!queue.Dequeue(timer)) << fatal;
+        queue.Enqueue(timer, TimeSpan::FromSeconds(60));
+        queue.Enqueue(timer, TimeSpan::Zero);
+        expect(fired.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(!queue.Dequeue(timer)) << fatal;
+    }
+
     static const boost::ut::suite<"TimerTests"> tests = []
     {
         using boost::ut::operator""_test;
         using boost::ut::operator/;
-#ifdef PLATFORM_UNIX
-        "TimerTests/BasicTest_AlwaysQueue"_test = BasicTest_AlwaysQueue;
-        "TimerTests/TestOneTickDueTime_AlwaysQueue"_test = TestOneTickDueTime_AlwaysQueue;
-        "TimerTests/TestTimerCancelInCallback_AlwaysQueue"_test = TestTimerCancelInCallback_AlwaysQueue;
-        "TimerTests/TestTimerRecurringNoConcurrency_AlwaysQueue"_test = TestTimerRecurringNoConcurrency_AlwaysQueue;
-        "TimerTests/TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue"_test = TestTimerRecurringNoConcurrencyCancelInCallback_AlwaysQueue;
-        "TimerTests/TestTimerRecurringWithConcurrency_AlwaysQueue"_test = TestTimerRecurringWithConcurrency_AlwaysQueue;
-        "TimerTests/TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue"_test = TestTimerRecurringWithConcurrencyCancelInCallback_AlwaysQueue;
+        "TimerTests/BasicTest"_test = [] { BasicTest(TimeSpan::Zero); };
         boost::ut::tag("manual") / "TimerTests/ScaleTest"_test = ScaleTest;
-        boost::ut::tag("manual") / "TimerTests/ScaleTest_AlwaysQueue"_test = ScaleTest_AlwaysQueue;
-        boost::ut::tag("manual") / "TimerTests/ScaleTest_MayQueue"_test = ScaleTest_MayQueue;
         boost::ut::tag("manual") / "TimerTests/ScaleTest_LimitToOneShot"_test = ScaleTest_LimitToOneShot;
         boost::ut::tag("manual") / "TimerTests/ScaleTest_LimitToOneShot2"_test = ScaleTest_LimitToOneShot2;
-#endif
         "TimerTests/TestTimerWaitOnCancel"_test = TestTimerWaitOnCancel;
         "TimerTests/TestTimerWaitOnCancel2"_test = TestTimerWaitOnCancel2;
         "TimerTests/TestTimerWaitOnCancelFromCallback"_test = TestTimerWaitOnCancelFromCallback;
@@ -798,6 +677,8 @@ namespace Common
         "TimerTests/TestTimerChangingDueTimeInCallback"_test = TestTimerChangingDueTimeInCallback;
         "TimerTests/TestTimerChangingDueTimeInCallbackCancelInCallback"_test = TestTimerChangingDueTimeInCallbackCancelInCallback;
         "TimerTests/CancelWithoutStart"_test = CancelWithoutStart;
+        "TimerTests/DisarmAndRearm"_test = DisarmAndRearm;
+        "TimerTests/QueueDequeueClaimsOnlyPendingExpiry"_test = QueueDequeueClaimsOnlyPendingExpiry;
     };
     }
 }

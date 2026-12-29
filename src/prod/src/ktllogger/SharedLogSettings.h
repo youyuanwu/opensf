@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <strsafe.h>
+
 template <> struct FabricSerializableTraits<RvdLogId>
 {
     static const bool IsSerializable = true;

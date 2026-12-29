@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TextTraceComponent.h"
+
 namespace Store
 {
     template <Common::TraceTaskCodes::Enum TraceType>

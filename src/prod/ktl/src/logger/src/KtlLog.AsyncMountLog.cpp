@@ -602,7 +602,7 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncMountLog(__out AsyncMountLog::SPtr& C
 }
 
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::AsyncMountLog(__in RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
-    :   _Owner(Ktl::Move(Owner))
+    :   _Owner(std::move(Owner))
 {
 }
 

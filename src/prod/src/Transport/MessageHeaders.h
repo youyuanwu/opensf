@@ -116,19 +116,19 @@ namespace Transport
         // comes first, followed by the size of the MessageHeader object, then followed by the actual
         // MessageHeader object.
         // Adds to the end of the header.
-        template <class T> Serialization::Status Add(T const & header);
+        template <class T> Common::SfStatus Add(T const & header);
 
         // Headers can be serialized once and add in serialized form to multiple messages, instead of serializing
         // multiple times for different messages. This helps when a set of headers need to be added to more than
         // one messages with different message body. If message body is also shared, then CheckPoint() and Clone()
         // should be used.
-        template <class T> static Serialization::Status Serialize(Serialization::IFabricSerializableStream& stream, T const & header);
+        template <class T> static Common::SfStatus Serialize(Serialization::IFabricSerializableStream& stream, T const & header);
 
-        Serialization::Status Add(Serialization::IFabricSerializableStream const& serializedHeaders, bool addingCommonHeaders);
+        Common::SfStatus Add(Serialization::IFabricSerializableStream const& serializedHeaders, bool addingCommonHeaders);
 
         // If serialized headers in a stream needs to be added to many messages, then it is better to merge
         // buffers in the stream to a single continuous buffer, instead of looping through buffer list everytime
-        Serialization::Status Add(KBuffer const& buffer, bool addingCommonHeaders);
+        Common::SfStatus Add(KBuffer const& buffer, bool addingCommonHeaders);
 
         // Serialize into buffers that can be shared across messages, no copy
         static void MakeSharedBuffers(
@@ -145,15 +145,15 @@ namespace Transport
         template <class T> void Replace(T const & header);
 
         // Specialization for common headers
-        template <> inline Serialization::Status Add<ActionHeader>(ActionHeader const & header);
-        template <> inline Serialization::Status Add<ActorHeader>(ActorHeader const & header);
-        template <> inline Serialization::Status Add<MessageIdHeader>(MessageIdHeader const & header);
-        template <> inline Serialization::Status Add<RelatesToHeader>(RelatesToHeader const & header);
-        template <> inline Serialization::Status Add<RetryHeader>(RetryHeader const & header);
-        template <> inline Serialization::Status Add<ExpectsReplyHeader>(ExpectsReplyHeader const & header);
-        template <> inline Serialization::Status Add<HighPriorityHeader>(HighPriorityHeader const & header);
-        template <> inline Serialization::Status Add<FaultHeader>(FaultHeader const & header);
-        template <> inline Serialization::Status Add<UncorrelatedReplyHeader>(UncorrelatedReplyHeader const & header);
+        template <> inline Common::SfStatus Add<ActionHeader>(ActionHeader const & header);
+        template <> inline Common::SfStatus Add<ActorHeader>(ActorHeader const & header);
+        template <> inline Common::SfStatus Add<MessageIdHeader>(MessageIdHeader const & header);
+        template <> inline Common::SfStatus Add<RelatesToHeader>(RelatesToHeader const & header);
+        template <> inline Common::SfStatus Add<RetryHeader>(RetryHeader const & header);
+        template <> inline Common::SfStatus Add<ExpectsReplyHeader>(ExpectsReplyHeader const & header);
+        template <> inline Common::SfStatus Add<HighPriorityHeader>(HighPriorityHeader const & header);
+        template <> inline Common::SfStatus Add<FaultHeader>(FaultHeader const & header);
+        template <> inline Common::SfStatus Add<UncorrelatedReplyHeader>(UncorrelatedReplyHeader const & header);
 
         // Removes a header at position and returns an iterator that
         // points at the following element.
@@ -242,7 +242,7 @@ namespace Transport
 
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         private:
-            virtual void OnFault(Serialization::Status status);
+            virtual void OnFault(Common::SfStatus status);
 
         private:
             bool TryDeserializeInternal(Serialization::IFabricSerializable* header);
@@ -286,7 +286,7 @@ namespace Transport
         private:
             HeaderIterator(const BiqueRangeStream& chunkBufferStream, const BiqueRangeStream& biqueBufferStream, MessageHeaders & parent);
             bool ErrorOccurred();
-            virtual void OnFault(Serialization::Status status);
+            virtual void OnFault(Common::SfStatus status);
 
         private:
             MessageHeaders & parent_;
@@ -298,34 +298,34 @@ namespace Transport
         };
 
     private:
-        static Serialization::Status Serialize(
+        static Common::SfStatus Serialize(
             Serialization::IFabricSerializableStream& stream,
             Serialization::IFabricSerializable const & header,
             MessageHeaderId::Enum id);
 
-        static Serialization::Status Add(
+        static Common::SfStatus Add(
             BiqueWriteStream& bws,
             Serialization::IFabricSerializableStream const& serializedHeaders);
 
-        Serialization::Status Add(
+        Common::SfStatus Add(
             Serialization::IFabricSerializableStream & stream,
             Serialization::IFabricSerializable const & header,
             MessageHeaderId::Enum id);
 
-        Serialization::Status CheckSizeLimitBeforeAdd(size_t toAdd);
+        Common::SfStatus CheckSizeLimitBeforeAdd(size_t toAdd);
         void CheckSize();
 
         void CheckPoint();
         void CopyFrom(const MessageHeaders & other);
         void CopyNonSharedHeadersFrom(const MessageHeaders & other);
-        Serialization::Status UpdateCommonHeaders();
+        Common::SfStatus UpdateCommonHeaders();
         void ResetCommonHeaders();
         void RaiseSizeLimitForTracingUnsafe();
 
         void Replace(ByteBiqueRange && headers); // it is assumed that headers do not contain IdempotentHeader
         void ReplaceUnsafe(ByteBiqueRange && headers); // No common header updates
 
-        Serialization::Status FinalizeIdempotentHeader();
+        Common::SfStatus FinalizeIdempotentHeader();
 
         static const size_t defaultOutgoingChunkSize_ = 1024;
         static size_t outgoingChunkSize_;
@@ -432,7 +432,7 @@ namespace Transport
         return result;
     }
 
-    template <class T> Serialization::Status MessageHeaders::Serialize(Serialization::IFabricSerializableStream& stream, T const & header)
+    template <class T> Common::SfStatus MessageHeaders::Serialize(Serialization::IFabricSerializableStream& stream, T const & header)
     {
         return Serialize(stream, header, header.Id);
     }
@@ -441,12 +441,12 @@ namespace Transport
     // A message header object is serialized into byte stream in the following way: MessageHeaderId
     // comes first, followed by the size of the MessageHeader object, then followed by the actual
     // MessageHeader object.
-    template <class T> Serialization::Status MessageHeaders::Add(T const & header)
+    template <class T> Common::SfStatus MessageHeaders::Add(T const & header)
     {
         return Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<ActionHeader>(ActionHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<ActionHeader>(ActionHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
 
@@ -458,14 +458,14 @@ namespace Transport
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<ActorHeader>(ActorHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<ActorHeader>(ActorHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         actor_ = header.Actor;
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<MessageIdHeader>(MessageIdHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<MessageIdHeader>(MessageIdHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         messageId_ = header.MessageId;
@@ -473,7 +473,7 @@ namespace Transport
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<RelatesToHeader>(RelatesToHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<RelatesToHeader>(RelatesToHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         relatesTo_ = header.MessageId;
@@ -481,28 +481,28 @@ namespace Transport
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<RetryHeader>(RetryHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<RetryHeader>(RetryHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         retryCount_ = header.RetryCount;
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<ExpectsReplyHeader>(ExpectsReplyHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<ExpectsReplyHeader>(ExpectsReplyHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         expectsReply_ = header.ExpectsReply;
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<HighPriorityHeader>(HighPriorityHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<HighPriorityHeader>(HighPriorityHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         highPriority_ = header.HighPriority;
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<FaultHeader>(FaultHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<FaultHeader>(FaultHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         faultErrorCodeValue_ = header.ErrorCodeValue;
@@ -510,7 +510,7 @@ namespace Transport
         return status;
     }
 
-    template <> inline Serialization::Status MessageHeaders::Add<UncorrelatedReplyHeader>(UncorrelatedReplyHeader const & header)
+    template <> inline Common::SfStatus MessageHeaders::Add<UncorrelatedReplyHeader>(UncorrelatedReplyHeader const & header)
     {
         auto status = Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
         isUncorrelatedReply_ = header.IsUncorrelatedReply;

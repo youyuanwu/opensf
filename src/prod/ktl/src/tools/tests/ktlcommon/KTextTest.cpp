@@ -16,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel Mode or User Mode
+    User mode
 
 Notes:
 
@@ -24,134 +24,13 @@ Revision History:
 
 --*/
 
+#include <algorithm>
+#include <fstream>
 #include "KtlCommonTests.h"
 #include "ktl.h"
 #include "ktrace.h"
 #include "CommandLineParser.h"
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
-
-NTSTATUS
-WriteSynchronous(
-    __in const KWString& FileName,
-    __in KBuffer::SPtr Buffer,
-    __in KBlockFile::CreateDisposition Disposition
-    )
-/*++
- *
- * Routine Description:
- *      This function opens the the text file and writes the supplied buffer into the
- *      file.
- *
- * Arguments:
- *      FileName - Supplies the path name of the file to open.
- *
- *      Buffer - Supplies the data to be written.
- *
- *      Disposition - Indicates how the file should be opened.
- *
- * Return Value:
- *      Returns the status of the operation.
- *
- * Note:
- *      This routine is synchronous and should not be run on one of Rvd's
- *      asynchronous worker threads.
--*/
-{
-    NTSTATUS LocalStatus;
-    OBJECT_ATTRIBUTES ObjAttributes;
-    IO_STATUS_BLOCK IoStatus;
-    HANDLE Handle;
-    ULONG Attributes;
-    ULONG CreateDisposition;
-
-    //
-    // Translate the create disposition.
-    //
-
-    switch (Disposition) {
-
-        case KBlockFile::eCreateNew:
-            CreateDisposition = FILE_CREATE;
-            break;
-
-        case KBlockFile::eCreateAlways:
-            CreateDisposition = FILE_OVERWRITE_IF;
-            break;
-
-        case KBlockFile::eOpenExisting:
-            CreateDisposition = FILE_OPEN;
-            break;
-
-        case KBlockFile::eOpenAlways:
-            CreateDisposition = FILE_OPEN_IF;
-            break;
-
-        case KBlockFile::eTruncateExisting:
-            CreateDisposition = FILE_OVERWRITE;
-            break;
-
-        default:
-            return(STATUS_INVALID_PARAMETER);
-    }
-
-
-    Attributes = OBJ_CASE_INSENSITIVE;
-
-    InitializeObjectAttributes(
-        &ObjAttributes,
-        const_cast<KWString&>(FileName),
-        Attributes,
-        NULL,
-        NULL
-        );
-
-    LocalStatus = KNt::CreateFile(
-        &Handle,
-        FILE_GENERIC_WRITE,
-        &ObjAttributes,
-        &IoStatus,
-        nullptr,
-        0,
-        0,
-        CreateDisposition,
-        FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT,
-        nullptr,
-        0
-        );
-
-    if (!NT_SUCCESS(LocalStatus))
-    {
-        return(LocalStatus);
-    }
-
-    KFinally([&Handle](){
-        KNt::Close(Handle);
-    });
-
-
-    LocalStatus = KNt::WriteFile(
-        Handle,
-        nullptr,
-        nullptr,
-        nullptr,
-        &IoStatus,
-        Buffer->GetBuffer(),
-        Buffer->QuerySize(),
-        nullptr,
-        nullptr
-        );
-
-    if (!NT_SUCCESS(LocalStatus))
-    {
-        return(LocalStatus);
-    }
-
-    return(STATUS_SUCCESS);
-}
 
 CHAR TestData[] = {
     "The quick fox jumped over the lazy brown dog.\r\n"
@@ -167,29 +46,23 @@ WriteAndCount(
     )
 {
     NTSTATUS LocalStatus = STATUS_SUCCESS;
-#if !defined(PLATFORM_UNIX)
-    PCWCHAR Path = L"\\SystemRoot\\temp\\KTextTest.txt";
-#else
-    PCWCHAR Path = L"/tmp/KTextTest.txt";
-#endif
+    char temporary[] = "ktl-text-XXXXXX";
+    int fd = mkstemp(temporary);
+    if (fd < 0) { return STATUS_UNEXPECTED_IO_ERROR; }
+    close(fd);
+    KFinally([&] { unlink(temporary); });
+    auto path = Utf8To16(temporary);
+    auto Path = path.c_str();
 
     CharCount = 0;
     LineCount = 0;
 
-    LocalStatus = WriteSynchronous(
-        KWString(KtlSystem::GlobalNonPagedAllocator(), Path),
-        Buffer,
-        KBlockFile::eCreateAlways
-        );
-
-    if (!NT_SUCCESS(LocalStatus))
-    {
-        KDbgCheckpointWStatus(static_cast<ULONG>(-1), "WriteSynchronous failed.", LocalStatus);
-        return(LocalStatus);
-    }
+    std::ofstream output(temporary, std::ios::binary);
+    output.write(static_cast<const char*>(Buffer->GetBuffer()), Buffer->QuerySize());
+    output.close();
+    if (!output) { return STATUS_UNEXPECTED_IO_ERROR; }
 
     KTextFile::SPtr File;
-
     for (ULONG TestRun = 0; TestRun < 2; TestRun++)
     {
         if (TestRun % 2 == 0)
@@ -247,7 +120,7 @@ WriteAndCount(
         CharCount = 0;
         while(!File->EndOfFile())
         {
-            KWString Line(KtlSystem::GlobalNonPagedAllocator());
+            std::wstring Line;
 
             LocalStatus = File->ReadLine(Line);
             if (!NT_SUCCESS(LocalStatus))
@@ -256,7 +129,7 @@ WriteAndCount(
                 return(LocalStatus);
             }
 
-            CharCount += Line.Length()/sizeof(WCHAR);
+            CharCount += Line.size();
         }
 
         if (TmpCharCount && TmpCharCount != CharCount)
@@ -395,20 +268,8 @@ KtlTextTest(
         // Create a unicode version of the file.
         //
 
-        LocalStatus = RtlMultiByteToUnicodeSize(
-            &i,
-            TestData,
-            sizeof(TestData)
-            );
-
-        if (!NT_SUCCESS(LocalStatus))
-        {
-            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "RtlMultiByteToUnicodeSize failed", LocalStatus);
-            return(LocalStatus);
-        }
-
         LocalStatus = KBuffer::Create(
-            i,
+            sizeof(TestData) * sizeof(WCHAR),
             Buffer,
             KtlSystem::GlobalNonPagedAllocator(),
             KTL_TAG_TEST
@@ -434,19 +295,7 @@ KtlTextTest(
         // This should succeed.
         //
 
-        LocalStatus = RtlMultiByteToUnicodeN(
-            CharPtr,
-            i - sizeof(WCHAR),
-            nullptr,
-            TestData,
-            sizeof(TestData) -1
-            );
-
-        if (!NT_SUCCESS(LocalStatus))
-        {
-            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "RtlMultiByteToUnicodeN failed", LocalStatus);
-            return(LocalStatus);
-        }
+        std::copy_n(TestData, sizeof(TestData) - 1, CharPtr);
 
         LocalStatus = WriteAndCount( Buffer, i, CharCount);
 
@@ -475,19 +324,6 @@ KtlTextTest(
         }
 
 
-#if !defined(PLATFORM_UNIX)
-        PCWCHAR Path1 = L"\\SystemRoot\\temp\\KTextTest.txt";
-#else
-        PCWCHAR Path1 = L"/tmp/KTextTest.txt";
-#endif
-
-        LocalStatus = KNt::DeleteFile(Path1);
-
-        if (!NT_SUCCESS(LocalStatus))
-        {
-            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "RtlMultiByteToUnicodeN failed", LocalStatus);
-            return(LocalStatus);
-        }
     }
     else
     {
@@ -552,7 +388,7 @@ KtlTextTest(
             i = CharCount = 0;
             while(!File->EndOfFile())
             {
-                KWString Line(KtlSystem::GlobalNonPagedAllocator());
+                std::wstring Line;
 
                 LocalStatus = File->ReadLine(Line);
                 if (!NT_SUCCESS(LocalStatus))
@@ -562,7 +398,7 @@ KtlTextTest(
                 }
 
                 i++;
-                CharCount += Line.Length()/sizeof(WCHAR);
+                CharCount += Line.size();
             }
 
             KTestPrintf("File has %d lines and %d characters\n", i, CharCount);

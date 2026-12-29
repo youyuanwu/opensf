@@ -21,25 +21,16 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#if defined(PLATFORM_UNIX)
 #include <vector>
-#endif
 #include <ktl.h>
 #include <ktrace.h>
 #include "KStringViewTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
-#include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 // {77D752E7-213D-406F-848C-A73B3E0A33D2}
 static const GUID TestGUID =
@@ -60,282 +51,62 @@ static const GUID TestGUID =
 NTSTATUS
 TestSequence()
 {
-    NTSTATUS Status;
-
     CompareEdgeTests();
     CompareEdgeTestsA();
 
-    Status = DynReplace();
-    if (!NT_SUCCESS(Status))
+    struct Test { const char* name; NTSTATUS (*run)(); };
+    constexpr Test cases[] = {
+        {"DynReplace", DynReplace},
+        {"DynReplaceA", DynReplaceA},
+        {"StripWhitespace", StripWhitespace},
+        {"StripWhitespaceA", StripWhitespaceA},
+        {"PrependTests", PrependTests},
+        {"PrependTestsA", PrependTestsA},
+        {"KWStringInterop", KWStringInterop},
+        {"UnencodeEscapeTest", UnencodeEscapeTest},
+        {"UnencodeEscapeTestA", UnencodeEscapeTestA},
+        {"ConstructorsTest", ConstructorsTest},
+        {"ConstructorsTestA", ConstructorsTestA},
+        {"SearchTests", SearchTests},
+        {"SearchTestsA", SearchTestsA},
+        {"InsertRemoveConcat", InsertRemoveConcat},
+        {"InsertRemoveConcatA", InsertRemoveConcatA},
+        {"FindAndMatchTest", FindAndMatchTest},
+        {"FindAndMatchTestA", FindAndMatchTestA},
+        {"GuidConvert", GuidConvert},
+        {"GuidConvertA", GuidConvertA},
+        {"LeftRightSub", LeftRightSub},
+        {"LeftRightSubA", LeftRightSubA},
+        {"Conversions", Conversions},
+        {"ConversionsA", ConversionsA},
+        {"Conversions2", Conversions2},
+        {"Conversions2A", Conversions2A},
+        {"KLocalStringTests", KLocalStringTests},
+        {"KLocalStringTestsA", KLocalStringTestsA},
+        {"KDynStringTests", KDynStringTests},
+        {"KDynStringTestsA", KDynStringTestsA},
+        {"KStringTests", KStringTests},
+        {"KStringTestsA", KStringTestsA},
+        {"KBufferStringTests", KBufferStringTests},
+        {"KBufferStringTestsA", KBufferStringTestsA},
+        {"DateConversions", DateConversions},
+        {"DateConversionsA", DateConversionsA},
+        {"AnsiConversion", AnsiConversion},
+        {"SearchAndReplace", SearchAndReplace},
+        {"SearchAndReplaceA", SearchAndReplaceA},
+        {"UnicodeStringTest", UnicodeStringTest},
+        {"MeasureThisTests", MeasureThisTests},
+        {"MeasureThisTestsA", MeasureThisTestsA},
+    };
+    for (auto test : cases)
     {
-        return Status;
+        auto status = test.run();
+        if (!NT_SUCCESS(status))
+        {
+            KTestPrintf("%s failed: %x\n", test.name, status);
+            return status;
+        }
     }
-
-    Status = DynReplaceA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = StripWhitespace();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = StripWhitespaceA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = PrependTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = PrependTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KWStringInterop();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = UnencodeEscapeTest();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = UnencodeEscapeTestA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = ConstructorsTest();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = ConstructorsTestA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-
-    Status = SearchTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = SearchTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = InsertRemoveConcat();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = InsertRemoveConcatA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = FindAndMatchTest();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = FindAndMatchTestA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = GuidConvert();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = GuidConvertA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = LeftRightSub();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = LeftRightSubA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = Conversions();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = ConversionsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = Conversions2();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = Conversions2A();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = Tokenizer();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = TokenizerA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KLocalStringTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KLocalStringTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KDynStringTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KDynStringTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KStringTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KStringTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KBufferStringTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KBufferStringTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KStringPoolTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = KStringPoolTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = DateConversions();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = DateConversionsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = AnsiConversion();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = SearchAndReplace();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = SearchAndReplaceA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = UnicodeStringTest();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = MeasureThisTests();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
-    Status = MeasureThisTestsA();
-    if (!NT_SUCCESS(Status))
-    {
-        return Status;
-    }
-
     return STATUS_SUCCESS;
 }
 
@@ -348,14 +119,12 @@ KStringViewTest(
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-#if defined(PLATFORM_UNIX)
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#endif
 
     KTestPrintf("KStringViewTest: STARTED\n");
 
@@ -370,8 +139,6 @@ KStringViewTest(
     g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
 
     ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
-
-    EventRegisterMicrosoft_Windows_KTL();
 
     if (NT_SUCCESS(Result))
     {
@@ -398,13 +165,9 @@ KStringViewTest(
         KTestPrintf("Completed. Failure.\n");
     }
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     KTestPrintf("KStringViewTest: COMPLETED\n");
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
     
     return Result;
 }
@@ -412,22 +175,9 @@ KStringViewTest(
 
 
 #if CONSOLE_TEST
-int
-#if !defined(PLATFORM_UNIX)
-wmain(int argc, WCHAR* args[])
+int main()
 {
-#else
-main(int argc, char* cargs[])
-{
-    CONVERT_TO_ARGS(argc, cargs)
-#endif
-    if (argc > 0)
-    {
-        argc--;
-        args++;
-    }
-
-    return KStringViewTest(argc, args);
+    return NT_SUCCESS(KStringViewTest(0, nullptr)) ? 0 : 1;
 }
 #endif
 

@@ -60,7 +60,7 @@ namespace Data
                 return tableSPtr_;
             }
 
-            void set_Table(Dictionary<ULONG32, FileMetadata::SPtr>& value)
+            void set_Table(IDictionary<ULONG32, FileMetadata::SPtr>& value)
             {
                tableSPtr_ = &value;
             }
@@ -80,7 +80,7 @@ namespace Data
 
             LONG64 checkpointLSN_;
             bool isClosed_;
-            LONG64 referenceCount_;
+            std::atomic<LONG64> referenceCount_;
             ULONG64 metadataFileSize_;
 
             IDictionary<ULONG32, FileMetadata::SPtr>::SPtr tableSPtr_;

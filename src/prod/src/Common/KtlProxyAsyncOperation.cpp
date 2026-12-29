@@ -28,7 +28,7 @@ namespace Common
         //
         thisSPtr_ = shared_from_this();
 
-        NTSTATUS status = StartKtlAsyncOperation(parentAsyncContext_, callback);
+        SfStatus status = StartKtlAsyncOperation(parentAsyncContext_, callback);
         if (!NT_SUCCESS(status))
         {
             TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));

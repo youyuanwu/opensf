@@ -329,14 +329,6 @@ KSharedArray<SerializableMetadata::CSPtr>::SPtr TestHelper::CreateSerializableMe
     return outputArraySPtr;
 }
 
-KSharedArray<ULONG32>::SPtr TestHelper::CreateRecordBlockSizesArray(__in KAllocator & allocator)
-{
-    KSharedArray<ULONG32>::SPtr outputArraySPtr = _new(CHECKPOINTFILE_TAG, allocator) KSharedArray<ULONG32>();
-    CODING_ERROR_ASSERT(outputArraySPtr != nullptr);
-    CODING_ERROR_ASSERT(NT_SUCCESS(outputArraySPtr->Status()));
-    return outputArraySPtr;
-}
-
 KSharedArray<Metadata::CSPtr>::SPtr TestHelper::CreateMetadataArray(__in KAllocator & allocator)
 {
     KSharedArray<Metadata::CSPtr>::SPtr outputArraySPtr = _new(CHECKPOINT_MANAGER_TAG, allocator) KSharedArray<Data::StateManager::Metadata::CSPtr>();
@@ -474,7 +466,7 @@ KString::CSPtr TestHelper::CreateFileString(
     KString::SPtr path = KPath::CreatePath(currentDirectory.c_str(), allocator);
     KPath::CombineInPlace(*path, name);
 
-    return Ktl::Move(path.RawPtr());
+    return std::move(path.RawPtr());
 }
 
 SerializableMetadata::CSPtr TestHelper::CreateSerializableMetadata(

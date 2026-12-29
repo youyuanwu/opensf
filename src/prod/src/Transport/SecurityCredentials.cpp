@@ -136,7 +136,7 @@ ErrorCode SecurityCredentials::AcquireWin(
     ULONG credentialUse = outboundOnly ? SECPKG_CRED_OUTBOUND : SECPKG_CRED_BOTH;
 
     TimeStamp expiration;
-    SECURITY_STATUS status = ::AcquireCredentialsHandle(
+    SecurityStatus status = ::AcquireCredentialsHandle(
         principal,
         package,
         credentialUse,
@@ -256,7 +256,7 @@ ErrorCode SecurityCredentials::AcquireSsl(
     }
 
     TimeStamp expiration;
-    SECURITY_STATUS status = ::AcquireCredentialsHandle(
+    SecurityStatus status = ::AcquireCredentialsHandle(
         nullptr,
         UNISP_NAME,
         credentialUse,

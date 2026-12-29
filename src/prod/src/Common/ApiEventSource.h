@@ -8,6 +8,7 @@
 #include <string>
 #include "Common/ApiMonitoring.ApiNameDescription.h"
 #include "Common/ApiMonitoring.MonitoringComponent.h"
+#include "Common/ErrorCode.h"
 #include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"

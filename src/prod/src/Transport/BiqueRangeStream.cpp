@@ -20,7 +20,7 @@ namespace Transport
     {
     }
 
-    Serialization::Status TransportObject::GetStatus() const
+    Common::SfStatus TransportObject::GetStatus() const
     {
         return status_;
     }
@@ -30,7 +30,7 @@ namespace Transport
         return GetStatus() >= 0;
     }
 
-    void TransportObject::Fault(Serialization::Status status)
+    void TransportObject::Fault(Common::SfStatus status)
     {
         TESTASSERT_IFNOT(status >= 0);
 
@@ -42,7 +42,7 @@ namespace Transport
         }
     }
 
-    void TransportObject::OnFault(Serialization::Status /*status*/)
+    void TransportObject::OnFault(Common::SfStatus /*status*/)
     {
     }
 

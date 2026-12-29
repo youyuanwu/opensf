@@ -203,8 +203,8 @@ class RvdLogShim : public RvdLog
     K_FORCE_SHARED_WITH_INHERITANCE(RvdLogShim);
 
 public:
-    VOID
-    QueryLogType(__out KWString& LogType) override ;
+    NTSTATUS
+    QueryLogType(std::wstring& LogType) override ;
 
     VOID
     QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) override ;
@@ -379,7 +379,7 @@ public:
         StartCreateLog(
             __in KGuid const& DiskId,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __out RvdLog::SPtr& Log,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -389,7 +389,7 @@ public:
         StartCreateLog(
             __in KGuid const& DiskId,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -399,9 +399,9 @@ public:
 
         VOID
         StartCreateLog(
-            __in KStringView const& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -413,7 +413,7 @@ public:
         StartCreateLog(
             __in KGuid const& DiskId,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -424,9 +424,9 @@ public:
 
         VOID
         StartCreateLog(
-            __in KStringView const& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -485,7 +485,7 @@ public:
 
         VOID
         StartOpenLog(
-            __in KStringView& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __out RvdLog::SPtr& Log,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
             __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override ;
@@ -530,7 +530,7 @@ public:
 
         VOID
         StartDeleteLog(
-            __in KStringView& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
             __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
@@ -744,7 +744,7 @@ VOID
 RvdLogManagerShim::AsyncCreateLogShim::StartCreateLog(
 	__in KGuid const& DiskId,
 	__in RvdLogId const& LogId,
-	__in KWString& LogType,
+	__in std::wstring_view LogType,
 	__in LONGLONG LogSize,
 	__out RvdLog::SPtr& Log,
 	__in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -757,7 +757,7 @@ VOID
 RvdLogManagerShim::AsyncCreateLogShim::StartCreateLog(
 	__in KGuid const& DiskId,
 	__in RvdLogId const& LogId,
-	__in KWString& LogType,
+	__in std::wstring_view LogType,
 	__in LONGLONG LogSize,
 	__in ULONG MaxAllowedStreams,
 	__in ULONG MaxRecordSize,
@@ -769,9 +769,9 @@ RvdLogManagerShim::AsyncCreateLogShim::StartCreateLog(
 
 VOID
 RvdLogManagerShim::AsyncCreateLogShim::StartCreateLog(
-	__in KStringView const& FullyQualifiedLogFilePath,
+	__in std::wstring_view FullyQualifiedLogFilePath,
 	__in RvdLogId const& LogId,
-	__in KWString& LogType,
+	__in std::wstring_view LogType,
 	__in LONGLONG LogSize,
 	__in ULONG MaxAllowedStreams,
 	__in ULONG MaxRecordSize,
@@ -785,7 +785,7 @@ VOID
 RvdLogManagerShim::AsyncCreateLogShim::StartCreateLog(
 	__in KGuid const& DiskId,
 	__in RvdLogId const& LogId,
-	__in KWString& LogType,
+	__in std::wstring_view LogType,
 	__in LONGLONG LogSize,
 	__in ULONG MaxAllowedStreams,
 	__in ULONG MaxRecordSize,
@@ -798,9 +798,9 @@ RvdLogManagerShim::AsyncCreateLogShim::StartCreateLog(
 
 VOID
 StartCreateLog(
-	__in KStringView const& FullyQualifiedLogFilePath,
+	__in std::wstring_view FullyQualifiedLogFilePath,
 	__in RvdLogId const& LogId,
-	__in KWString& LogType,
+	__in std::wstring_view LogType,
 	__in LONGLONG LogSize,
 	__in ULONG MaxAllowedStreams,
 	__in ULONG MaxRecordSize,
@@ -873,8 +873,8 @@ QueryVerificationCallback(__in const RvdLogStreamType& LogStreamType) override ;
 //
 // RvdLog
 //
-VOID
-QueryLogType(__out KWString& LogType) override ;
+NTSTATUS
+QueryLogType(std::wstring& LogType) override ;
 
 VOID
 QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) override ;

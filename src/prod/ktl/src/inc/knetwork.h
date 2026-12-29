@@ -1355,7 +1355,7 @@ private:  // Functions
             _KDeserialize = nullptr;
             _Flags = 0;
             _UserContext = nullptr;
-            _Network = Ktl::Move(Network);
+            _Network = std::move(Network);
 
             //
             // The ReceiverInfo structure is referenced while any callouts are
@@ -1483,9 +1483,6 @@ public:
 private:
 
     BOOLEAN
-    IsHexDigit(WCHAR c);
-
-    BOOLEAN
     IsDigit(WCHAR c);
 
     BOOLEAN
@@ -1525,7 +1522,7 @@ private:
 
     NTSTATUS
     ParseLine(
-        __in  KWString& Line,
+        __in  std::wstring& Line,
         __out KGuid&    Guid,
         __out USHORT&   Port,
         __out KWString& FullUri,

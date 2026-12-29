@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Transport/SecurityStatus.h"
+
 namespace Common { class FabricNodeConfig; }
 
 namespace Transport
@@ -12,7 +14,7 @@ namespace Transport
     class SecurityUtil: public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
     {
     public:
-        static Common::Win32Long VerifyCertificate(
+        static SecurityStatus VerifyCertificate(
             PCCERT_CONTEXT certContext,
             Common::ThumbprintSet const & certThumbprintsToMatch,
             Common::SecurityConfig::X509NameMap const & x509NamesToMatch,

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cassert>
 #include <Serialization.h>
 
 using namespace Serialization;
@@ -33,10 +34,11 @@ NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, ULONG maxGrowBy)
     return status;
 }
 
-NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, __in KMemChannel::UPtr && byteStream, __in KArray<FabricIOBuffer> && extensionBuffers)
+NTSTATUS FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers)
 {
-    FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(Ktl::Move(byteStream), Ktl::Move(extensionBuffers));
     *outPtr = nullptr;
+    if (byteStream && !byteStream->Size() && extensionBuffers.empty()) { return STATUS_INTERNAL_ERROR; }
+    FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(std::move(byteStream), std::move(extensionBuffers));
 
     if (ptr == nullptr)
     {
@@ -62,59 +64,25 @@ FabricStream::FabricStream(ULONG maxGrowBy)
     : byteStream_()
     , regularDataCursor_(0)
     , extensionDataCursor_(0)
-    , extensionBuffers_(FabricSerializationCommon::GetPagedKtlAllocator())
-    , completionCallbacks_(FabricSerializationCommon::GetPagedKtlAllocator())
     , RefCount_(1)
     , cursorOnExtensionData_(false)
 {
-    this->SetConstructorStatus(this->extensionBuffers_.Status());
-    this->SetConstructorStatus(this->completionCallbacks_.Status());
-
-    if (NT_SUCCESS(this->Status()))
-    {
-        if (maxGrowBy == 0)
-        {
-            byteStream_ = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) KMemChannel(FabricSerializationCommon::GetPagedKtlAllocator(), 128));
-        }
-        else
-        {
-            byteStream_ = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) KMemChannel(FabricSerializationCommon::GetPagedKtlAllocator(), 128, 4096, maxGrowBy));
-        }
-
-        if (byteStream_)
-        {
-            this->SetConstructorStatus(byteStream_->Status());
-        }
-        else
-        {
-            this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        }
-    }
+    auto& allocator = FabricSerializationCommon::GetPagedKtlAllocator();
+    byteStream_.reset(maxGrowBy == 0
+        ? _new (WF_SERIALIZATION_TAG, allocator) KMemChannel(allocator, 128)
+        : _new (WF_SERIALIZATION_TAG, allocator) KMemChannel(allocator, 128, 4096, maxGrowBy));
+    SetConstructorStatus(byteStream_ ? byteStream_->Status() : STATUS_INSUFFICIENT_RESOURCES);
 }
 
-FabricStream::FabricStream(__in KMemChannel::UPtr && byteStream, __in KArray<FabricIOBuffer> && extensionBuffers)
-    : byteStream_(Ktl::Move(byteStream))
+FabricStream::FabricStream(KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> && extensionBuffers)
+    : byteStream_(std::move(byteStream))
     , regularDataCursor_(0)
     , extensionDataCursor_(0)
-    , extensionBuffers_(Ktl::Move(extensionBuffers))
-    , completionCallbacks_(FabricSerializationCommon::GetPagedKtlAllocator())
     , RefCount_(1)
     , cursorOnExtensionData_(false)
+    , extensionBuffers_(std::move(extensionBuffers))
 {
-    this->SetConstructorStatus(this->extensionBuffers_.Status());
-    this->SetConstructorStatus(this->completionCallbacks_.Status());
-
-    if (NT_SUCCESS(this->Status()))
-    {
-        if (this->byteStream_)
-        {
-            this->SetConstructorStatus(this->byteStream_->Status());
-        }
-        else
-        {
-            this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        }
-    }
+    SetConstructorStatus(byteStream_ ? byteStream_->Status() : STATUS_INSUFFICIENT_RESOURCES);
 }
 
 FabricStream::~FabricStream()
@@ -133,14 +101,14 @@ NTSTATUS FabricStream::QueryInterface(
 
 LONG FabricStream::AddRef()
 {
-    return InterlockedIncrement(&RefCount_);
+    return ++RefCount_;
 }
 
 LONG FabricStream::Release()
 {
-    LONG result = InterlockedDecrement(&RefCount_);
+    LONG result = --RefCount_;
 
-    ASSERT(result >= 0);
+    assert(result >= 0);
 
     if (result == 0)
     {
@@ -161,12 +129,9 @@ NTSTATUS FabricStream::WriteBytes(__in ULONG size, __in VOID const * source)
 
 NTSTATUS FabricStream::WriteBytesNoCopy(__in ULONG size, __in VOID const * source)
 {
-    // TODO: add buffer to a karray
-
-    // TODO: shouldnt be using const cast
-    return this->extensionBuffers_.Append(FabricIOBuffer(static_cast<UCHAR*>(const_cast<VOID*>(source)), size));
-
-    //return STATUS_SUCCESS;
+    try { extensionBuffers_.emplace_back(static_cast<UCHAR*>(const_cast<VOID*>(source)), size); }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    return STATUS_SUCCESS;
 }
 
 NTSTATUS FabricStream::ReadBytes(__in ULONG size, __out VOID * destination)
@@ -187,7 +152,7 @@ NTSTATUS FabricStream::ReadBytes(__in ULONG size, __out VOID * destination)
 
 NTSTATUS FabricStream::ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & buffer)
 {
-    if (index < this->extensionBuffers_.Count())
+    if (index < extensionBuffers_.size())
     {
         buffer = this->extensionBuffers_[index];
 
@@ -200,14 +165,15 @@ NTSTATUS FabricStream::ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & 
 _Use_decl_annotations_
 NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count) const
 {
-    if (count < (byteStream_->GetBlockCount() + extensionBuffers_.Count()))
+    auto required = byteStream_->GetBlockCount() + extensionBuffers_.size();
+    if (count < required)
     {
-        count = byteStream_->GetBlockCount() + extensionBuffers_.Count();
+        count = required;
         return K_STATUS_BUFFER_TOO_SMALL;
     }
 
     size_t outputIdx = 0;
-    for (int i = 0; i < static_cast<int>(byteStream_->GetBlockCount()); ++i)
+    for (ULONG i = 0; i < byteStream_->GetBlockCount(); ++i)
     {
         KMemRef memRef;
         NTSTATUS status = byteStream_->GetBlock(i, memRef);
@@ -218,9 +184,9 @@ NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count)
         ++outputIdx;
     }
 
-    for (int i = 0; i < static_cast<int>(extensionBuffers_.Count()); ++i)
+    for (auto const& buffer : extensionBuffers_)
     {
-        bufferArray[outputIdx++] = extensionBuffers_[i];
+        bufferArray[outputIdx++] = buffer;
     }
 
     count = outputIdx;
@@ -259,7 +225,7 @@ NTSTATUS FabricStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool &
         this->cursorOnExtensionData_ = true;
     }
 
-    if (this->extensionBuffers_.Count() > this->extensionDataCursor_)
+    if (extensionDataCursor_ < extensionBuffers_.size())
     {
         isExtensionData = true;
 
@@ -301,24 +267,19 @@ ULONG FabricStream::Size() const
 
 NTSTATUS FabricStream::AddCompletionCallback(__in FabricCompletionCallback completionCallback, __in VOID * state)
 {
-    _CallbackInfo info;
-    info.callback_ = completionCallback;
-    info.state_ = state;
-
-    NTSTATUS status = this->completionCallbacks_.Append(info);
-
-    // TODO: if failed return some error
-
-    return status;
+    try { completionCallbacks_.push_back({completionCallback, state}); }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    return STATUS_SUCCESS;
 }
 
 //NTSTATUS FabricStream::AddCompletionCallback(IFabricCompletionCallback const & completionCallback, void * state) const;
 
 NTSTATUS FabricStream::InvokeCompletionCallbacks()
 {
-    ULONG callbackCount = this->completionCallbacks_.Count();
+    // A callback can register another callback for the next invocation.
+    auto const callbackCount = completionCallbacks_.size();
 
-    for (ULONG i = 0; i < callbackCount; ++i)
+    for (size_t i = 0; i < callbackCount; ++i)
     {
         _CallbackInfo info = this->completionCallbacks_[i];
 

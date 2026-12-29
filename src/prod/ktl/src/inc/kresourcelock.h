@@ -113,8 +113,8 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
     private:
 
         KSpinLock _SpinLock;
-        LONG _SharedRefCount;
-        LONG _ExclusiveAcquireInProgress;
+        std::atomic<LONG> _SharedRefCount;
+        std::atomic<bool> _ExclusiveAcquireInProgress;
         AcquireContext* _ExclusiveWaiter;
         KNodeList<AcquireContext> _Waiters;
 

@@ -52,7 +52,7 @@ RequestMarshallerKernel::Create(
     requestMarshaller->_AllocationTag = AllocationTag;
     requestMarshaller->_ExtendBuffer = FALSE;
     
-    Result = Ktl::Move(requestMarshaller);
+    Result = std::move(requestMarshaller);
     return(status); 
 }
 
@@ -462,7 +462,7 @@ RequestMarshallerKernel::CreateLogManagerMethod(
         return(status);
     }           
     
-    _LogManager = Ktl::Move(logManager);
+    _LogManager = std::move(logManager);
     
     //
     // Place on the file object table list so that the request can be
@@ -601,7 +601,7 @@ RequestMarshallerKernel::CreateLogContainerCompletion(
     // object.
     //
     KtlLogContainerKernel::AsyncCloseContextKernel::SPtr closeContext;
-    closeContext = Ktl::Move(_LogContainer->GetAutoCloseContext());
+    closeContext = std::move(_LogContainer->GetAutoCloseContext());
     closeContext->BindToParent(*_LogContainer);
         
     objectId = _FOT->GetNextObjectIdIndex();
@@ -789,7 +789,7 @@ RequestMarshallerKernel::OpenLogContainerCompletion(
     // object.
     //
     KtlLogContainerKernel::AsyncCloseContextKernel::SPtr closeContext;
-    closeContext = Ktl::Move(_LogContainer->GetAutoCloseContext());
+    closeContext = std::move(_LogContainer->GetAutoCloseContext());
     closeContext->BindToParent(*_LogContainer);
         
     objectId = _FOT->GetNextObjectIdIndex();
@@ -1314,7 +1314,7 @@ RequestMarshallerKernel::CreateLogStreamCompletion(
     // object.
     //
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr closeContext;
-    closeContext = Ktl::Move(_LogStream->GetAutoCloseContext());
+    closeContext = std::move(_LogStream->GetAutoCloseContext());
     closeContext->BindToParent(*_LogStream);
         
     objectId = _FOT->GetNextObjectIdIndex();
@@ -1648,7 +1648,7 @@ RequestMarshallerKernel::OpenLogStreamCompletion(
     // object.
     //
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr closeContext;
-    closeContext = Ktl::Move(_LogStream->GetAutoCloseContext());
+    closeContext = std::move(_LogStream->GetAutoCloseContext());
     closeContext->BindToParent(*_LogStream);
             
     objectId = _FOT->GetNextObjectIdIndex();

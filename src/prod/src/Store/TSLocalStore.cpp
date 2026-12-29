@@ -6,6 +6,7 @@
 #include "TSReplicaTypes.h"
 #include "TSLocalStoreTypes.h"
 #include <kstream.h>
+#include <strsafe.h>
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"

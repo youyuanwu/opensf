@@ -47,7 +47,7 @@ NTSTATUS FileObjectEntry::Create(
         return(status);
     }
 
-    FOE = Ktl::Move(fileObjectEntry);
+    FOE = std::move(fileObjectEntry);
     return(STATUS_SUCCESS);
 }
 
@@ -120,7 +120,7 @@ FileObjectTable::Create(
     
     fot->_ObjectIdIndex = 1;
     
-    FOT = Ktl::Move(fot);
+    FOT = std::move(fot);
     
     return(status);
 }
@@ -666,7 +666,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     }
 #endif
     
-    OM = Ktl::Move(overlayManager);
+    OM = std::move(overlayManager);
 
     return(status);
 }

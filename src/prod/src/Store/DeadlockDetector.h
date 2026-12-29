@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/RwLock.h"
+
 namespace Store
 {
     class DeadlockDetector 

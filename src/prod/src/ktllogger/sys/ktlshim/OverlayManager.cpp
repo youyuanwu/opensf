@@ -278,17 +278,6 @@ OverlayManager::OnServiceOpen(
         return;
     }
 
-#if !defined(PLATFORM_UNIX)
-    //
-    // Setup performance counters
-    //
-    status = ConfigurePerfCounters();
-    if (! NT_SUCCESS(status))
-    {
-        CompleteOpen(status);
-        return;
-    }
-#endif
     
     //
     // Register verification callback for winfab logical log records
@@ -383,7 +372,7 @@ OverlayManager::DoCompleteClose(
             // Stop queue as we shut this down. 
             //
             _State = CloseCleanup;
-            OverlayLogFreeService::SPtr oc = Ktl::Move(_LastOverlayLogFS);            
+            OverlayLogFreeService::SPtr oc = std::move(_LastOverlayLogFS);
             _FinalStatus = Status;
             ServiceWrapper::DeactivateQueueCallback queueDeactivated(this,
                                                                    &OverlayManager::QueueDeactivated);           
@@ -470,7 +459,7 @@ CloseContainersCode:
                     freed = _ContainersTable.ReleaseOverlayContainer(*_LastOverlayLogFS);
                 } while (! freed);
 
-                OverlayLogFreeService::SPtr oc = Ktl::Move(_LastOverlayLogFS);
+                OverlayLogFreeService::SPtr oc = std::move(_LastOverlayLogFS);
             
                 ServiceWrapper::DeactivateQueueCallback queueDeactivated(this,
                                                                        &OverlayManager::QueueDeactivated);
@@ -621,454 +610,6 @@ OverlayManager::Deactivate()
     KInvariant(FALSE);
 }
 
-#if !defined(PLATFORM_UNIX)
-//
-// Perfcounter support
-//
-NTSTATUS 
-OverlayManager::ConfigurePerfCounters(
-    )
-{
-    NTSTATUS status;
-
-    status = KPerfCounterManager::Create(GUID_KTLLOGGER_COUNTER_PROVIDER,
-                                         GetThisAllocator(), 
-                                         _PerfCounterMgr);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    //
-    // Log stream counter set
-    //
-    KWString counterSetNameLogStream(GetThisAllocator(), KTLLOGGER_COUNTER_LOGSTREAM_NAME);
-
-    if (! NT_SUCCESS(counterSetNameLogStream.Status()))
-    {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory(0, status, this, 0, 0);
-        return(status);
-    }
-
-    status = _PerfCounterMgr->CreatePerfCounterSet(counterSetNameLogStream,
-                                                   GUID_KTLLOGGER_COUNTER_LOGSTREAM,
-                                                   KPerfCounterSet::CounterSetMultiInstance,
-                                                   _PerfCounterSetLogStream);
-
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(1,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(2,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(3,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(4,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(5,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(6,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(7,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(8,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->DefineCounter(9,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogStream->CommitDefinition();
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-
-    //
-    // Log container counter set
-    //
-    KWString counterSetNameLogContainer(GetThisAllocator(), KTLLOGGER_COUNTER_LOGCONTAINER_NAME);
-
-    if (! NT_SUCCESS(counterSetNameLogContainer.Status()))
-    {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory(0, status, this, 0, 0);
-        return(status);
-    }
-
-    status = _PerfCounterMgr->CreatePerfCounterSet(counterSetNameLogContainer,
-                                                   GUID_KTLLOGGER_COUNTER_LOGCONTAINER,
-                                                   KPerfCounterSet::CounterSetMultiInstance,
-                                                   _PerfCounterSetLogContainer);
-
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogContainer->DefineCounter(1,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogContainer->DefineCounter(2,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogContainer->CommitDefinition();
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-
-    //
-    // LogManager counters
-    //
-    KWString counterSetNameLogManager(GetThisAllocator(), KTLLOGGER_COUNTER_LOGMANAGER_NAME);
-
-    if (! NT_SUCCESS(counterSetNameLogManager.Status()))
-    {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory(0, status, this, 0, 0);
-        return(status);
-    }
-
-    status = _PerfCounterMgr->CreatePerfCounterSet(counterSetNameLogManager,
-                                                   GUID_KTLLOGGER_COUNTER_LOGMANAGER,
-                                                   KPerfCounterSet::CounterSetSingleton,
-                                                   _PerfCounterSetLogManager);
-
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogManager->DefineCounter(1,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogManager->DefineCounter(2,  KPerfCounterSet::Type_ULONGLONG);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    status = _PerfCounterSetLogManager->CommitDefinition();
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    //
-    // Create counter set associated with log manager
-    //
-    status = CreateNewLogManagerPerfCounterSet(_PerfCounterSetLogManagerInstance);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::ConfigurePerfCounters", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-                                               
-    return(status);
-}
-
-NTSTATUS 
-OverlayManager::CreateNewLogStreamPerfCounterSet(
-    __in KtlLogStreamId StreamId,
-    __in OverlayStream& LogStream,
-    __out KPerfCounterSetInstance::SPtr& PerfCounterSetInstance
-)
-{
-    NTSTATUS status;
-    KDynString s(GetThisAllocator(),40);
-    BOOLEAN b;
-
-    b = s.FromGUID(StreamId.Get());
-    if (! b)
-    {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogStreamPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-    s.SetNullTerminator();
-
-    status = _PerfCounterSetLogStream->SpawnInstance(s, 
-                                                     PerfCounterSetInstance);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogStreamPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    PerfCounterSetInstance->SetCounterAddress(1, (PVOID)LogStream.GetPerfConterApplicationBytesWrittenPointer());
-    PerfCounterSetInstance->SetCounterAddress(2, (PVOID)LogStream.GetPerfCounterDedicatedBytesWrittenPointer());
-    PerfCounterSetInstance->SetCounterAddress(3, (PVOID)LogStream.GetPerfCounterSharedBytesWrittenPointer());
-    PerfCounterSetInstance->SetCounterAddress(4, (PVOID)LogStream.GetDedicatedWriteBytesOutstandingThresholdPointer());
-    PerfCounterSetInstance->SetCounterAddress(5, (PVOID)LogStream.GetDedicatedWriteBytesOutstandingPointer());
-    PerfCounterSetInstance->SetCounterAddress(6, (PVOID)LogStream.GetSharedQuotaPointer());
-    PerfCounterSetInstance->SetCounterAddress(7, (PVOID)LogStream.GetSharedWriteBytesOutstandingPointer());
-    PerfCounterSetInstance->SetCounterAddress(8, (PVOID)LogStream.GetSharedWriteLatencyTimeAveragePointer());
-    PerfCounterSetInstance->SetCounterAddress(9, (PVOID)LogStream.GetDedicatedWriteLatencyTimeAveragePointer());
-
-    status = PerfCounterSetInstance->Start();
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogStreamPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        PerfCounterSetInstance = nullptr;
-        return(status);
-    }
-    return(status);
-}
-
-NTSTATUS 
-OverlayManager::CreateNewLogContainerPerfCounterSet(
-    __in KtlLogContainerId ContainerId,
-    __in LogContainerPerfCounterData* Data,
-    __out KPerfCounterSetInstance::SPtr& PerfCounterSetInstance
-)
-{
-    NTSTATUS status;
-    KDynString s(GetThisAllocator(),40);
-    BOOLEAN b;
-
-    b = s.FromGUID(ContainerId.Get());
-    if (! b)
-    {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogContainerPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-    s.SetNullTerminator();
-
-    status = _PerfCounterSetLogContainer->SpawnInstance(s, 
-                                                     PerfCounterSetInstance);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogContainerPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    PerfCounterSetInstance->SetCounterAddress(1, &Data->DedicatedBytesWritten);
-    PerfCounterSetInstance->SetCounterAddress(2, &Data->SharedBytesWritten);
-
-    status = PerfCounterSetInstance->Start();
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogContainerPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        PerfCounterSetInstance = nullptr;
-        return(status);
-    }
-    return(status);
-}
-
-NTSTATUS 
-OverlayManager::CreateNewLogManagerPerfCounterSet(
-    __out KPerfCounterSetInstance::SPtr& PerfCounterSetInstance
-)
-{
-    NTSTATUS status;
-
-    status = _PerfCounterSetLogManager->SpawnInstance(L"LogManager", 
-                                                        PerfCounterSetInstance);
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogContainerPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        return(status);
-    }
-
-    PerfCounterSetInstance->SetCounterAddress(1, _ThrottledAllocator->GetTotalAllocationLimitPointer());
-    PerfCounterSetInstance->SetCounterAddress(2, _ThrottledAllocator->GetCurrentAllocationsPointer());
-
-    status = PerfCounterSetInstance->Start();
-    if (! NT_SUCCESS(status))
-    {
-        KDbgCheckpointWData(0, "OverlayManager::CreateNewLogContainerPerfCounterSet", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);                                
-        PerfCounterSetInstance = nullptr;
-        return(status);
-    }
-    return(status);
-}
-#endif
 
 //
 // KQuotaGate management
@@ -1696,7 +1237,7 @@ OverlayManager::AsyncCreateLogOverlay::FSMContinue(
                                                         _Path.RawPtr(),
                                                         _MaxRecordSize,
                                                         _MaxNumberStreams,
-                                                        *_LogType,
+                                                        _LogType.data(),
                                                         _LogSize,
                                                         _Flags);
 
@@ -1799,7 +1340,7 @@ OverlayManager::AsyncCreateLogOverlay::StartCreateLog(
     __in KGuid const& DiskId,
     __in_opt KString const * const Path,
     __in RvdLogId const& LogId,
-    __in KWString& LogType,
+    __in std::wstring_view LogType,
     __in LONGLONG LogSize,
     __in ULONG MaxAllowedStreams,
     __in ULONG MaxRecordSize,
@@ -1812,7 +1353,7 @@ OverlayManager::AsyncCreateLogOverlay::StartCreateLog(
     _DiskId = DiskId;
     _Path = Path;
     _LogId = LogId;
-    _LogType = &LogType;
+    _LogType = ktl::log::log_type(LogType);
     _LogSize = LogSize;
     _LogPtr = &Log;
     _MaxNumberStreams = MaxAllowedStreams == 0 ? _DefaultMaxNumberStreams : MaxAllowedStreams;
@@ -2189,7 +1730,7 @@ OverlayManager::AsyncQueryLogIdOverlay::FSMContinue(
             }
 
             _State = QueryLogId;
-            context->StartQueryLogId(*_Path, *_LogId, this, completion);
+            context->StartQueryLogId(_Path, *_LogId, this, completion);
             
             break;
         }
@@ -2218,6 +1759,7 @@ VOID
 OverlayManager::AsyncQueryLogIdOverlay::OnStart(
     )
 {
+    if (!NT_SUCCESS(_PathStatus)) { Complete(_PathStatus); return; }
     NTSTATUS status = _OM->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
     {
@@ -2232,13 +1774,13 @@ OverlayManager::AsyncQueryLogIdOverlay::OnStart(
 
 VOID
 OverlayManager::AsyncQueryLogIdOverlay::StartQueryLogId(
-    __in const KStringView& FullyQualifiedLogFilePath,
+    __in std::wstring_view FullyQualifiedLogFilePath,
     __out RvdLogId& LogId,
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    _Path = &FullyQualifiedLogFilePath;
+    _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _Path);
     _LogId = &LogId;
 
     Start(ParentAsyncContext, CallbackPtr);
@@ -2640,7 +2182,7 @@ VOID ThrottledKIoBufferAllocator::SetLimit(
     __in LONG PerStream                                         
 )
 {
-    auto previous = std::atomic_ref(_TotalAllocationLimit).exchange(Min);
+    auto previous = _TotalAllocationLimit.exchange(Min);
     if (Min > previous)
     {
         //
@@ -2652,7 +2194,7 @@ VOID ThrottledKIoBufferAllocator::SetLimit(
 
     if (Max == KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {
-        Max = LONGLONG_MAX;
+        Max = std::numeric_limits<LONGLONG>::max();
     }
     _MaxAllocationLimit = Max;
     _PerStreamAllocation = PerStream;
@@ -2664,12 +2206,11 @@ LONG ThrottledKIoBufferAllocator::AddToLimit(
 {
     LONG addedToLimit = 0;
     
-    auto limit = std::atomic_ref(_TotalAllocationLimit);
-    auto expected = limit.load();
+    auto expected = _TotalAllocationLimit.load();
     while (expected != KtlLogManager::MemoryThrottleLimits::_NoLimit && _PerStreamAllocation != 0)
     {
         if (expected > _MaxAllocationLimit - _PerStreamAllocation) break;
-        if (limit.compare_exchange_weak(expected, expected + _PerStreamAllocation))
+        if (_TotalAllocationLimit.compare_exchange_weak(expected, expected + _PerStreamAllocation))
         {
             addedToLimit = _PerStreamAllocation;
             break;
@@ -2692,7 +2233,7 @@ VOID ThrottledKIoBufferAllocator::RemoveFromLimit(
     if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {
         KInvariant(Limit <= GetTotalAllocationLimit());
-        std::atomic_ref(_TotalAllocationLimit).fetch_sub(Limit);
+        _TotalAllocationLimit.fetch_sub(Limit);
         //
         // Allocator may be running above the new limit but won't be
         // providing allocations until the allocator is back under the
@@ -2858,7 +2399,7 @@ ThrottledKIoBufferAllocator::FreeKIoBuffer(
 {
     
     KInvariant(GetCurrentAllocations() >= Size);
-    std::atomic_ref(_CurrentAllocations).fetch_sub(Size);
+    _CurrentAllocations.fetch_sub(Size);
 
     //
     // Since memory has been freed, there may be waiting allocs that
@@ -2906,7 +2447,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
                 // or a newer alloc with no older allocs waiting then move
                 // forward
                 // 
-                std::atomic_ref(_CurrentAllocations).fetch_add(alloc->GetSize());
+                _CurrentAllocations.fetch_add(alloc->GetSize());
             } else {
                 //
                 // Not enough space, if this is a retry of an allocation
@@ -2935,7 +2476,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
             }
         }
     } else {
-        std::atomic_ref(_CurrentAllocations).fetch_add(alloc->GetSize());
+        _CurrentAllocations.fetch_add(alloc->GetSize());
     }
 
     //
@@ -2997,7 +2538,7 @@ ThrottledKIoBufferAllocator::AllocateIfPossible(
         
         K_LOCK_BLOCK(_Lock)   
         {
-            std::atomic_ref(_CurrentAllocations).fetch_sub(alloc->GetSize());
+            _CurrentAllocations.fetch_sub(alloc->GetSize());
 
             //
             // Not enough space, if this is a retry of an allocatin
@@ -3451,22 +2992,8 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
 #if !defined(PLATFORM_UNIX)                     
                         Status = _OM->MapPathToDiskId(*path, diskId);
 #else
-                        // CONSIDER; Doing the below for both windows
-                        // and linux
-                        KWString objectRoot(GetThisAllocator());
-                        KWString rootRelative(GetThisAllocator());
-
-                        Status = objectRoot.Status();
-                        if (NT_SUCCESS(Status))
-                        {
-                            Status = rootRelative.Status();
-                            if (NT_SUCCESS(Status))
-                            {
-                                Status = KVolumeNamespace::SplitAndNormalizeObjectPath(*path,
-                                                                                       objectRoot,
-                                                                                       rootRelative);
-                            }
-                        }
+                        std::wstring objectRoot, rootRelative;
+                        Status = KVolumeNamespace::SplitAndNormalizeObjectPath(path->AsView(), objectRoot, rootRelative);
 #endif
                         if (! NT_SUCCESS(Status))
                         {
@@ -3943,7 +3470,7 @@ OverlayManager::CreateAsyncConfigureContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

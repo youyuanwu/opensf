@@ -17,8 +17,6 @@
 #pragma once
 #include <KAsyncService.h>
 
-#if KTL_USER_MODE
-
 //
 //  Define narrow and wide versions of a string constant
 //
@@ -913,5 +911,3 @@ private:
 
     volatile ULONG _IsCloseStarted;
 };
-
-#endif

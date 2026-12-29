@@ -279,15 +279,11 @@ public:
 
 private:
 
-#if KTL_USER_MODE
     static VOID CALLBACK
     TimerCallback(
         __inout PTP_CALLBACK_INSTANCE   Instance,
         __inout_opt PVOID               Context,
         __inout PTP_TIMER               Timer);
-#else
-    static KDEFERRED_ROUTINE DpcCallback;
-#endif
 
     VOID
     SetTimeout(
@@ -319,12 +315,7 @@ private:
     KNodeList<Element> _ElementList;
     KDelegate<VOID(PVOID Msg)> _Callout;
 
-#if KTL_USER_MODE
     PTP_TIMER           _TimerPtr;
-#else
-    KTIMER              _KTimer;
-    KDPC                _KDpc;
-#endif
 };
 
 

@@ -95,39 +95,6 @@ namespace TStoreTests
             return snapshotComponentSPtr;
         }
 
-        ktl::Awaitable<void> DictionaryRemoveWithRandomPauses(__in Dictionary<LONG64, LONG64> & dict, __in LONG64 numItems)
-        {
-            KSharedPtr<Dictionary<LONG64, LONG64>> dictSPtr = &dict;
-
-            auto seed = Common::Stopwatch::Now().Ticks;
-            Common::Random random(static_cast<int>(seed));
-
-            for (LONG64 i = random.Next(20); i < numItems; i += random.Next(1,20))
-            {
-                dictSPtr->Remove(i);
-                int timeout = random.Next(0, 1000);
-                co_await KTimer::StartTimerAsync(GetAllocator(), ALLOC_TAG, static_cast<ULONG>(timeout), nullptr);
-            }
-        }
-
-        ktl::Awaitable<void> DictionaryEnumerateWithRandomPauses(__in Dictionary<LONG64, LONG64> & dict, __in LONG64 numItems)
-        {
-            KSharedPtr<Dictionary<LONG64, LONG64>> dictSPtr = &dict;
-
-            auto seed = Common::Stopwatch::Now().Ticks;
-            Common::Random random(static_cast<int>(seed));
-
-            auto enumeratorSPtr = dict.GetEnumerator();
-
-            while (enumeratorSPtr->MoveNext())
-            {
-                auto current = enumeratorSPtr->Current();
-                CODING_ERROR_ASSERT(current.Key == current.Value);
-                int timeout = random.Next(0, 120);
-                co_await KTimer::StartTimerAsync(GetAllocator(), ALLOC_TAG, static_cast<ULONG>(timeout), nullptr);
-            }
-        }
-
     private:
         KtlSystem* ktlSystem_;
         IComparer<int>::SPtr keyComparerSPtr_;
@@ -400,29 +367,6 @@ namespace TStoreTests
     {
         SyncAwait(SnapshotContainer_Remove_ShouldSucceed_Test());
     }
-
-    // TODO: Remove this test
-    //BOOST_AUTO_TEST_CASE(Dictionary_EnumerateWithConcurrentRemoves_ShouldSucceed)
-    //{
-    //    LongComparer::SPtr longComparerSPtr;
-    //    LongComparer::Create(GetAllocator(), longComparerSPtr);
-
-    //    Dictionary<LONG64, LONG64>::SPtr dictSPtr = nullptr;
-    //    Dictionary<LONG64, LONG64>::Create(32, K_DefaultHashFunction, *longComparerSPtr, GetAllocator(), dictSPtr);
-
-    //    LONG64 numItems = 1000;
-
-    //    for (LONG64 key = 0; key < numItems; key++)
-    //    {
-    //        dictSPtr->Add(key, key);
-    //    }
-
-    //    auto removeTask = DictionaryRemoveWithRandomPauses(*dictSPtr, numItems);
-    //    auto enumerateTask = DictionaryEnumerateWithRandomPauses(*dictSPtr, numItems);
-
-    //    SyncAwait(removeTask);
-    //    SyncAwait(enumerateTask);
-    //}
 
     // TODO: Tests that require values to be loaded from disk
 

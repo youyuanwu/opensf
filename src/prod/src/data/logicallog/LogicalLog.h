@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <atomic>
+#include <vector>
+
 namespace Data
 {
     namespace Log
@@ -284,12 +287,12 @@ namespace Data
 
             LogicalLogReadContext readContext_;  // does this need to be a pointer type for atomic assignment/read?  it doesn't seem threadsafe...
 
-            KArray<LogicalLogReadTask::SPtr> readTasks_;
+            std::vector<LogicalLogReadTask::SPtr> readTasks_;
             KSpinLock readTasksLock_;
-            KArray<KWeakRef<LogicalLogStream>::SPtr> streams_;
+            std::vector<KWeakRef<LogicalLogStream>::SPtr> streams_;
             KSpinLock streamsLock_;
 
-            volatile LONG internalFlushInProgress_;
+            std::atomic<bool> internalFlushInProgress_{false};
 
             // Recoverable stream state
             LONGLONG nextWritePosition_;

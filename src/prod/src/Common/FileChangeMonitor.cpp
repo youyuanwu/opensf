@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 using namespace std;
 using namespace Common;
@@ -166,7 +167,7 @@ ErrorCode FileChangeMonitor2::WaitForNextChange()
 
     ASSERT_IFNOT(this->wait_ == nullptr, "The wait object must be null.");
 
-    this->wait_ = ::CreateThreadpoolWait(&Threadpool::WaitCallback<FileChangeMonitor2>, this, NULL);
+    this->wait_ = ::CreateThreadpoolWait(&WindowsThreadpool::WaitCallback<FileChangeMonitor2>, this, nullptr);
     if (this->wait_ == nullptr)
     {
         return OnWin32Error(L"CreateThreadpoolWait");

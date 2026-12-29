@@ -46,7 +46,7 @@ void ScalingMechanism::WriteTo(TextWriter & w, FormatOptions const&) const
     w.Write("{0}", kind_);
 }
 
-Serialization::Status ScalingMechanism::GetTypeInformation(
+Common::SfStatus ScalingMechanism::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
@@ -76,7 +76,7 @@ Serialization::IFabricSerializable * ScalingMechanism::FabricSerializerActivator
     }
 }
 
-Common::Win32Long ScalingMechanism::CheckScalingMechanism(std::shared_ptr<ScalingMechanism> * scalingMechanismSptr)
+Common::SfResult ScalingMechanism::CheckScalingMechanism(std::shared_ptr<ScalingMechanism> * scalingMechanismSptr)
 {
     //if the scaling policy is None that means the user is calling update service and resetting it so no need to keep it
     if (*scalingMechanismSptr != nullptr && (*scalingMechanismSptr)->Kind == ScalingMechanismKind::Invalid)

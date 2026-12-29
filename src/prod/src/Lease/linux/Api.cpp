@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
+#include <strsafe.h>
 
 import std;
 import opensf.os.error;

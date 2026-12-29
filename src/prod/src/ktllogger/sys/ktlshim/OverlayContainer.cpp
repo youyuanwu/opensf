@@ -31,7 +31,7 @@ VOID
 OverlayLogFreeService::IncrementOnListCount(
     )
 {
-    InterlockedIncrement((LONG*)&_OnListCount);
+    ++_OnListCount;
 }
         
 BOOLEAN
@@ -40,7 +40,7 @@ OverlayLogFreeService::DecrementOnListCount(
 {
     ULONG count;
 
-    count = InterlockedDecrement((LONG*)&_OnListCount);
+    count = --_OnListCount;
 
     return(count == 0);
 }
@@ -102,38 +102,16 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
     {
         case Initial:
         {
+            _PathTemp.clear();
             if (_Path)
             {
-                BOOLEAN b;
-                
-                //
-                // Create the log container with a temp filename first,
-                // it will be renamed to the actual filename once all
-                // initialization is complete.
-                //
-                Status = KString::Create(_PathTemp,
-                                         GetThisAllocator(),
-                                         (LPCWSTR)(*_Path));
-                if (! NT_SUCCESS(Status))
+                try { _PathTemp.assign(_Path->AsView()).append(L".temp"); }
+                catch (const std::bad_alloc&)
                 {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
                     _State = CompletedWithError;
-                    Complete(Status);
+                    Complete(STATUS_INSUFFICIENT_RESOURCES);
                     return;
                 }
-
-                KStringView tempString(L".temp");
-                b = _PathTemp->Concat(tempString);
-                if (! b)
-                {
-                    Status = STATUS_INSUFFICIENT_RESOURCES;
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                    _State = CompletedWithError;
-                    Complete(Status);
-                    return;                 
-                }
-            } else {
-                _PathTemp = nullptr;
             }
 
             //
@@ -153,7 +131,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
             //
             Status = SharedLCMBInfoAccess::Create(_LCMBInfo,
                                                   _DiskId,
-                                                  _PathTemp.RawPtr(),
+                                                  _PathTemp.empty() ? std::nullopt : std::optional(std::wstring_view(_PathTemp)),
                                                   _ContainerId,
                                                   _MaxNumberStreams,
                                                   GetThisAllocator(),
@@ -166,24 +144,13 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
                 return;
             }
 
-            if (_PathTemp)
+            if (!_PathTemp.empty())
             {
                 //
                 // Delete any old temporary log container files
                 //
-                KWString fileName(GetThisAllocator(), (WCHAR*)(*_PathTemp));
-
-                Status = fileName.Status();
-                if (! NT_SUCCESS(Status))
-                {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                    _State = CompletedWithError;
-                    Complete(Status);
-                    return;
-                }
-
                 _State = DeleteTempContainer;
-                Status = KVolumeNamespace::DeleteFileOrDirectory(fileName, GetThisAllocator(), completion);
+                Status = KVolumeNamespace::DeleteFileOrDirectory(_PathTemp, GetThisAllocator(), completion);
                 if (! NT_SUCCESS(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
@@ -204,22 +171,18 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
 
         case DeleteTempContainer:
         {
-#if defined(PLATFORM_UNIX)
             //
             // Delete any old temporary log container files
             //
-            KWString fileName(GetThisAllocator(), (WCHAR*)(*_PathTemp));
-            fileName += L":MBInfo";
-
-            Status = fileName.Status();
-            if (! NT_SUCCESS(Status))
+            std::wstring fileName;
+            try { fileName.assign(_PathTemp).append(L":MBInfo"); }
+            catch (const std::bad_alloc&)
             {
-                KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _State = CompletedWithError;
-                Complete(Status);
+                Complete(STATUS_INSUFFICIENT_RESOURCES);
                 return;
             }
-            
+
             _State = DeleteTempMBInfo;
             Status = KVolumeNamespace::DeleteFileOrDirectory(fileName, GetThisAllocator(), completion);
             if (! NT_SUCCESS(Status))
@@ -231,9 +194,6 @@ OverlayLogFreeService::AsyncInitializeContainerContext::FSMContinue(
             }
             
             break;
-#else
-            // Fall through
-#endif
         }
 
         case DeleteTempMBInfo:
@@ -243,11 +203,11 @@ DeleteTempMBInfo:
             // First step is to create the base log container
             //
             _State = CreateBaseContainer;
-            if (_PathTemp)
+            if (!_PathTemp.empty())
             {                
-                _CreateLogContext->StartCreateLog(*_PathTemp,
+                _CreateLogContext->StartCreateLog(_PathTemp,
                                                   _ContainerId,
-                                                  *_LogType,
+                                                  _LogType.data(),
                                                   _LogSize,
                                                   _MaxNumberStreams,
                                                   _MaxRecordSize,
@@ -258,7 +218,7 @@ DeleteTempMBInfo:
             } else {
                 _CreateLogContext->StartCreateLog(_DiskId,
                                                   _ContainerId,
-                                                  *_LogType,
+                                                  _LogType.data(),
                                                   _LogSize,
                                                   _MaxNumberStreams,
                                                   _MaxRecordSize,
@@ -316,37 +276,23 @@ DeleteTempMBInfo:
         //
         case WaitForContainerClose:
         {
-            if (_PathTemp)
+            if (!_PathTemp.empty())
             {                
                 _State = MarkContainerReadyMetadata;
 
-#if defined(PLATFORM_UNIX)
                 //
-                // Rename the metdata file
+                // Rename the metadata file
                 //
-                KStringView pathTempMBInfoView((WCHAR*)(*_PathTemp));
-                KWString pathTempMBInfo(GetThisAllocator(), pathTempMBInfoView);
-                KStringView pathMBInfoView((WCHAR*)(*_Path));
-                KWString pathMBInfo(GetThisAllocator(), pathMBInfoView);
-
-                pathTempMBInfo += L":MBInfo";
-                pathMBInfo += L":MBInfo";
-
-                Status = pathTempMBInfo.Status();
-                if (! NT_SUCCESS(Status))
+                std::wstring pathTempMBInfo, pathMBInfo;
+                try
                 {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                    _State = CompletedWithError;
-                    Complete(Status);
-                    return;
+                    pathTempMBInfo.assign(_PathTemp).append(L":MBInfo");
+                    pathMBInfo.assign(_Path->AsView()).append(L":MBInfo");
                 }
-
-                Status = pathMBInfo.Status();
-                if (! NT_SUCCESS(Status))
+                catch (const std::bad_alloc&)
                 {
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
                     _State = CompletedWithError;
-                    Complete(Status);
+                    Complete(STATUS_INSUFFICIENT_RESOURCES);
                     return;
                 }
 
@@ -366,9 +312,6 @@ DeleteTempMBInfo:
 
 
                 break;
-#else
-                // Fall through
-#endif
             } else {
                 _State = MarkContainerReady;
                 goto MarkContainerReady;
@@ -381,8 +324,8 @@ DeleteTempMBInfo:
             // Rename the log container file
             //
             _State = MarkContainerReady;
-            Status = KVolumeNamespace::RenameFile((PWCHAR)(*_PathTemp),
-                                                  (PWCHAR)(*_Path),
+            Status = KVolumeNamespace::RenameFile(_PathTemp,
+                                                  _Path->AsView(),
                                                   TRUE,
                                                   GetThisAllocator(),
                                                   completion,
@@ -451,7 +394,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::StartInitializeContainer
     __in KtlLogContainerId ContainerId,                    
     __in ULONG MaxRecordSize,
     __in ULONG MaxNumberStreams,
-    __in KWString& LogType,
+    __in std::wstring_view LogType,
     __in LONGLONG LogSize,
     __in DWORD Flags,
     __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -466,7 +409,7 @@ OverlayLogFreeService::AsyncInitializeContainerContext::StartInitializeContainer
     _ContainerId = ContainerId;
     _MaxRecordSize = MaxRecordSize;
     _MaxNumberStreams = MaxNumberStreams;
-    _LogType = &LogType;
+    _LogType = ktl::log::log_type(LogType);
     _LogSize = LogSize;
     _Flags = Flags;
     
@@ -582,7 +525,7 @@ OverlayLogFreeService::OnOperationCreate(
                                           _ContainerId,
                                           operationCreate->_MaxRecordSize,
                                           operationCreate->_MaxNumberStreams,
-                                          *operationCreate->_LogType,
+                                          operationCreate->_LogType.data(),
                                           operationCreate->_LogSize,
                                           operationCreate->_Flags,
                                           &Op,
@@ -605,14 +548,14 @@ OverlayLogFreeService::OperationCreate::OperationCreate(
     __in_opt KString const * const Path,
     __in ULONG MaxRecordSize,
     __in ULONG MaxNumberStreams,
-    __in KWString& LogType,
+    __in std::wstring_view LogType,
     __in LONGLONG LogSize,
     __in DWORD Flags
    ) : ServiceWrapper::Operation(static_cast<ServiceWrapper&>(OC)),
        _DiskId(DiskId),
        _Path(Path),
        _MaxNumberStreams(MaxNumberStreams),
-       _LogType(&LogType),
+       _LogType(ktl::log::log_type(LogType)),
        _LogSize(LogSize),
        _MaxRecordSize(MaxRecordSize),
        _Flags(Flags)
@@ -655,7 +598,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion(
         KTraceFailedAsyncRequest(status, this, _State, 0);
     }
 
-    LONG count = InterlockedDecrement(&_DeleteStreamAsyncCount);
+    LONG count = --_DeleteStreamAsyncCount;
     if ((count == 0) && (_State >= CloseLCMBInfo))
     {
         _DeleteStreamCompletionEvent.SetEvent();
@@ -709,7 +652,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
     // then it doesn't effect the returned status of the container
     // deletion.
     //    
-    InterlockedIncrement(&_DeleteStreamAsyncCount);
+    ++_DeleteStreamAsyncCount;
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion);
     deleteStreamContext->StartDeleteStream(*_BaseLogManager,
                                            NULL,            // No shared rvdlog ptr
@@ -801,7 +744,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
                 //
                 if (_Path)
                 {
-                    _OpenBaseLog->StartOpenLog(*_Path,
+                    _OpenBaseLog->StartOpenLog(_Path->AsView(),
                                                _BaseSharedLog,
                                                this,
                                                completion);
@@ -830,7 +773,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
                 _State = DeleteAllStreams;
                 Status = SharedLCMBInfoAccess::Create(_LCMBInfo,
                                                       _DiskId,
-                                                      _Path.RawPtr(),
+                                                      _Path ? std::optional(_Path->AsView()) : std::nullopt,
                                                       _ContainerId,
                                                       _BaseSharedLog->QueryMaxAllowedStreams(),
                                                       GetThisAllocator(),
@@ -926,7 +869,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::FSMContinue(
 
                 if (_Path)
                 {
-                    _DeleteLogContext->StartDeleteLog(*_Path,
+                    _DeleteLogContext->StartDeleteLog(_Path->AsView(),
                                                       this,
                                                       completion);
                 } else {

@@ -463,7 +463,7 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
                     static_cast<LONG64>(firstRecordFromBackupLog->RecordType),
                     firstRecordFromBackupLog->Lsn,
                     firstRecordFromBackupLog->Psn,
-                    LONG64_MAX);
+                    INT64_MAX);
             }
 
             // Process remaining records in the backup log.
@@ -602,7 +602,7 @@ Awaitable<NTSTATUS> LogManager::PerformLogTailTruncationAsync(LogRecord & newTai
 Awaitable<NTSTATUS> LogManager::CloseLogAsync()
 {
     NTSTATUS status = STATUS_SUCCESS;
-    Data::Log::ILogicalLog::SPtr logicalLog = Ktl::Move(logicalLog_);
+    Data::Log::ILogicalLog::SPtr logicalLog = std::move(logicalLog_);
 
     if (logicalLog != nullptr)
     {
@@ -771,7 +771,7 @@ bool LogManager::AddLogReader(
     }
 
     ASSERT_IFNOT(
-        endingRecordPosition == MAXLONG64 || physicalLogWriter_->CurrentLogTailRecord->RecordPosition >= endingRecordPosition,
+        endingRecordPosition == INT64_MAX || physicalLogWriter_->CurrentLogTailRecord->RecordPosition >= endingRecordPosition,
         "{0}: Ending record position:{1} should be less than current tail record position: {2}",
         TraceId,
         endingRecordPosition, 
@@ -822,7 +822,7 @@ void LogManager::RemoveLogReader(__in ULONG64 startingRecordPosition)
                 {
                     logHeadRecordPosition_ = pendingLogHeadTruncationContext_->ProposedPosition;
 
-                    PendingLogHeadTruncationContext::SPtr pendingTruncationContext = Ktl::Move(pendingLogHeadTruncationContext_);
+                    PendingLogHeadTruncationContext::SPtr pendingTruncationContext = std::move(pendingLogHeadTruncationContext_);
                     
                     EventSource::Events->RemoveLogReaderInitiateTruncation(
                         TracePartitionId,
@@ -850,7 +850,7 @@ void LogManager::SetLogHeadRecordPosition(ULONG64 newHeadPosition)
 
 LONG64 LogManager::GetEarliestFullCopyStartingLsn()
 {
-    LONG64 earliestFullCopyStartingLsn = MAXLONG64;
+    LONG64 earliestFullCopyStartingLsn = INT64_MAX;
 
     K_LOCK_BLOCK(readersLock_)
     {

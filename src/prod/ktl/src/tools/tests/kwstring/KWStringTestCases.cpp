@@ -28,3 +28,5 @@ const KU_TEST_ENTRY gs_KuTestCases[] =
 {
     {   L"KWStringTest",              KWStringTest,         L"BVT", L"KWString unit test"}
 };
+
+const ULONG gs_KuTestCasesSize = ARRAYSIZE(gs_KuTestCases);

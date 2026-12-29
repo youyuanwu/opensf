@@ -52,7 +52,7 @@ FileLogicalLog::FileLogicalLog()
         return;
     }
 
-    writeStreamLock_ = Ktl::Move(lock);
+    writeStreamLock_ = std::move(lock);
 }
 
 FileLogicalLog::~FileLogicalLog()
@@ -80,7 +80,7 @@ NTSTATUS FileLogicalLog::Create(
         return status;
     }
 
-    fileLogicalLog = Ktl::Move(context);
+    fileLogicalLog = std::move(context);
 
     return STATUS_SUCCESS;
 }
@@ -383,7 +383,7 @@ ULONGLONG FileLogicalLog::GetSize() const
 
 ULONGLONG FileLogicalLog::GetSpaceRemaining() const
 {
-    return ULONGLONG_MAX - GetSize();
+    return std::numeric_limits<ULONGLONG>::max() - GetSize();
 }
 
 NTSTATUS FileLogicalLog::CreateReadStream(

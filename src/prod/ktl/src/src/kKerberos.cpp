@@ -16,17 +16,9 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
  #include <ws2tcpip.h>
  #include <ws2ipdef.h>
  #include <iphlpapi.h>
-#else
- #include <netioapi.h>
- #include <windef.h>
- #include <wbasek.h>
- #include <winerror.h>
- #include <spseal.h>
-#endif
 
 #include <schannel.h>
 
@@ -123,7 +115,7 @@ private:
 };
 
 KerbFramingSocketReadOp::KerbFramingSocketReadOp(KerbFramingSocket::SPtr && framingSocket)
-    : _framingSocket(Ktl::Move(framingSocket))
+    : _framingSocket(std::move(framingSocket))
 {
     NTSTATUS status = _framingSocket->_innerSocket->CreateReadOp(_innerSocketReadOp);
     if (!NT_SUCCESS(status))
@@ -310,7 +302,7 @@ private:
     CompletionCallback _innerWriteCallback;
 };
 
-KerbFramingSocketWriteOp::KerbFramingSocketWriteOp(KerbFramingSocket::SPtr && framingSocket) : _framingSocket(Ktl::Move(framingSocket))
+KerbFramingSocketWriteOp::KerbFramingSocketWriteOp(KerbFramingSocket::SPtr && framingSocket) : _framingSocket(std::move(framingSocket))
 {
     NTSTATUS status = _framingSocket->_innerSocket->CreateWriteOp(_innerSocketWriteOp);
     if (!NT_SUCCESS(status))
@@ -425,7 +417,7 @@ PVOID KerbFramingSocketWriteOp::GetUserData()
     return _userData;
 }
 
-KerbFramingSocket::KerbFramingSocket(ISocket::SPtr && innerSocket) : _innerSocket(Ktl::Move(innerSocket))
+KerbFramingSocket::KerbFramingSocket(ISocket::SPtr && innerSocket) : _innerSocket(std::move(innerSocket))
 {
 }
 
@@ -561,19 +553,11 @@ void KKerbSocketReadOp::DecryptMessage()
     bufferDesc.cBuffers = 3;
     bufferDesc.pBuffers = secBuffer;
 
-#if KTL_USER_MODE
     NTSTATUS status = ::DecryptMessage(
         _sspiSocket->SspiContext().Handle(),
         &bufferDesc,
         0,
         nullptr);
-#else
-    NTSTATUS status = ::UnsealMessage(
-        _sspiSocket->SspiContext().Handle(),
-        &bufferDesc,
-        0,
-        nullptr);
-#endif
 
     if (status != SEC_E_OK)
     {
@@ -664,11 +648,7 @@ NTSTATUS KKerbSocketWriteOp::EncryptMessage()
     secBufferDesc.pBuffers = secBuffer;
     secBufferDesc.ulVersion = SECBUFFER_VERSION;
 
-#if KTL_USER_MODE
     NTSTATUS status = ::EncryptMessage(_sspiSocket->SspiContext().Handle(), 0, &secBufferDesc, 0);
-#else
-    NTSTATUS status = ::SealMessage(_sspiSocket->SspiContext().Handle(), 0, &secBufferDesc, 0);
-#endif
 
     if (status != SEC_E_OK)
     {
@@ -705,7 +685,7 @@ KKerbSocket::KKerbSocket(
     KSspiTransport::SPtr && sspiTransport,
     ISocket::SPtr && innerSocket,
     KSspiContext::UPtr && sspiContext)
-    : KSspiSocket(Ktl::Move(sspiTransport), Ktl::Move(innerSocket), Ktl::Move(sspiContext))
+    : KSspiSocket(std::move(sspiTransport), std::move(innerSocket), std::move(sspiContext))
 {
 }
 
@@ -807,7 +787,7 @@ NTSTATUS KKerbTransport::Initialize(
     AuthorizationContext::SPtr const & clientAuthContext)
 {
     transport = _new (KTL_TAG_SSPI, alloc) KKerbTransport(
-        Ktl::Move(innerTransport),
+        std::move(innerTransport),
         credential,
         clientAuthContext);
 
@@ -865,8 +845,8 @@ NTSTATUS KKerbTransport::CreateSspiSocket(
 {
     sspiSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KKerbSocket(
         this,
-        Ktl::Move(innerSocket),
-        Ktl::Move(sspiContext));
+        std::move(innerSocket),
+        std::move(sspiContext));
     if (!sspiSocket)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -879,7 +859,7 @@ NTSTATUS KKerbTransport::CreateFramingSocket(
     ISocket::SPtr && innerSocket,
     __out ISocket::SPtr & framingSocket)
 {
-    framingSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KerbFramingSocket(Ktl::Move(innerSocket));
+    framingSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KerbFramingSocket(std::move(innerSocket));
     if (!framingSocket)
     {
         return STATUS_INSUFFICIENT_RESOURCES;

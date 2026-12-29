@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 using namespace std;
 using namespace Common;
@@ -56,7 +57,7 @@ void ThreadpoolWait::ThreadpoolWaitImpl::Initialize()
     int64 ticks = -this->timeout_.Ticks;
     PFILETIME timeoutPtr = (this->timeout_ == TimeSpan::MaxValue) ? NULL : reinterpret_cast<PFILETIME>(&ticks);
 
-    wait_ = CreateThreadpoolWait(&Threadpool::WaitCallback<ThreadpoolWaitImpl>, this, NULL /*no specific environment*/);
+    wait_ = CreateThreadpoolWait(&WindowsThreadpool::WaitCallback<ThreadpoolWaitImpl>, this, nullptr);
     CHK_WBOOL(wait_ != nullptr);
     SetThreadpoolWait(wait_, handle_.Value, timeoutPtr);
 }

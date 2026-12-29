@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 namespace Common
 {
@@ -52,7 +53,7 @@ namespace Common
     {
         io_ = ::CreateThreadpoolIo(
             handle,
-            &Threadpool::IoCallback<OverlappedIo>,
+            &WindowsThreadpool::IoCallback<&OverlappedIo::Callback>,
             nullptr,
             nullptr);
 

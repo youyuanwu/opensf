@@ -346,11 +346,7 @@ public:
         )
     {
         WCHAR buffer[] = L"0x12345678 + 0x12345678 = 0x12345678";
-#if KTL_USER_MODE
         StringCchPrintfW(
-#else
-        RtlStringCchPrintfW(
-#endif        
             buffer, ARRAYSIZE(buffer),
             L"0x%08x + 0x%08x = 0x%08x",
             Arg1, Arg2, Arg1 + Arg2
@@ -472,7 +468,7 @@ public:
             __in KAsyncContextBase::CompletionCallback Callback        
             )
         {
-            _RequestInstance = Ktl::Move(RequestInstance);
+            _RequestInstance = std::move(RequestInstance);
             Start(Parent, Callback);
         }
         
@@ -556,7 +552,7 @@ public:
             Req1HandlerContext();
 
         context->StartRequest(
-            Ktl::Move(NewRequest),
+            std::move(NewRequest),
             NewRequest.RawPtr(),    // ParentAsync
             nullptr                 // Callback
             );
@@ -611,7 +607,7 @@ public:
             Req2HandlerContext();
 
         context->StartRequest(
-            Ktl::Move(NewRequest),
+            std::move(NewRequest),
             NewRequest.RawPtr(),    // ParentAsync
             nullptr                 // Callback
             );
@@ -986,10 +982,10 @@ KNetChannelTestInternal(
     ClientTestContext::_CompletionEvent = &testDoneEvent;
 
     KUniquePtr<ClientTestContext, ArrayDeleter<ClientTestContext>> contextArray;
-    contextArray = _newArray<ClientTestContext>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), 32);
+    contextArray.reset(_newArray<ClientTestContext>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), 32));
     for (ULONG i = 0; i < 32; i++)
     {
-        ClientTestContext& context = contextArray[i];
+        ClientTestContext& context = contextArray.get()[i];
         context._Client = client;
         
         status = client->AllocateRequestContext(context._NetChannelContext);

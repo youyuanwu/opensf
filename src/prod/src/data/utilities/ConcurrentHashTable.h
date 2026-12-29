@@ -6,6 +6,8 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
+#include <memory>
 
 #define CONCURRENTHASHTABLE_TAG 'btHC'
 
@@ -25,6 +27,7 @@ namespace Data
 
         private:
             class HashElement;
+            using Buckets = std::unique_ptr<HashElement*[]>;
             class Enumerator;
 
             friend class Enumerator;
@@ -46,6 +49,7 @@ namespace Data
                 __in KAllocator& allocator,
                 __out SPtr & result)
             {
+                if (!concurrencyLevel) { return STATUS_INVALID_PARAMETER; }
                 SPtr output = _new(CONCURRENTHASHTABLE_TAG, allocator) ConcurrentHashTable(hashFunction, concurrencyLevel);
 
                 if (!output)
@@ -53,7 +57,8 @@ namespace Data
                     return STATUS_INSUFFICIENT_RESOURCES;
                 }
 
-                result = Ktl::Move(output);
+                if (!NT_SUCCESS(output->Status())) { return output->Status(); }
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -63,15 +68,14 @@ namespace Data
             {
                 while (true)
                 {
-                    HashElement** snapTable = table_;
-
-                    ULONG locus = hashFunction_.ConstCall(key) % numBuckets_;
+                    auto buckets = numBuckets_.load();
+                    ULONG locus = hashFunction_(key) % buckets;
 
                     KReaderWriterSpinLock & lock = locks_[locus % numLocks_];
                     lock.AcquireShared();
                     KFinally([&] { lock.ReleaseShared();  });
 
-                    if (snapTable != table_)
+                    if (buckets != numBuckets_)
                     {
                         // Table was resized, we may be holding onto the wrong lock. Retry...
                         continue;
@@ -127,12 +131,11 @@ namespace Data
                     locks_[i].AcquireExclusive();
                 }
 
-                HashElement** oldTable = table_;
-                LONG64 oldNumBuckets = numBuckets_;
+                auto oldNumBuckets = numBuckets_.load();
 
                 currentPrimeIndex_ = 0;
                 numBuckets_ = Primes[currentPrimeIndex_];
-                table_ = emptyTable;
+                table_.swap(emptyTable);
                 count_ = 0;
 
                 // Release all locks
@@ -141,22 +144,7 @@ namespace Data
                     locks_[i].ReleaseExclusive();
                 }
 
-                if (oldTable)
-                {
-                    for (ULONG32 locus = 0; locus < oldNumBuckets; locus++)
-                    {
-                        HashElement* node = oldTable[locus];
-                        while (node)
-                        {
-                            HashElement* temp = node->Next;
-                            _delete(node);
-                            node = temp;
-                        }
-                        oldTable[locus] = nullptr;
-                    }
-                }
-
-                _deleteArray(oldTable);
+                FreeNodes(emptyTable, oldNumBuckets);
             }
 
             // Using this enumerator is potentially dangerous since it is not lock free
@@ -194,20 +182,17 @@ namespace Data
                 bool removed = false;
                 bool resizeNeeded = false;
 
-                HashElement** snapTable = nullptr;
-
                 while (true)
                 {
-                    snapTable = table_;
-
-                    ULONG locus = hashFunction_.ConstCall(key) % numBuckets_;
+                    auto buckets = numBuckets_.load();
+                    ULONG locus = hashFunction_(key) % buckets;
                     KReaderWriterSpinLock & lock = locks_[locus % numLocks_];
 
                     {
                         lock.AcquireExclusive();
                         KFinally([&] { lock.ReleaseExclusive(); });
 
-                        if (snapTable != table_)
+                        if (buckets != numBuckets_)
                         {
                             // Table was re-sized so it is possible that wrong lock is taken. Retry...
                             continue;
@@ -232,7 +217,7 @@ namespace Data
                                 value = node->Data;
 
                                 _delete(node);
-                                LONG64 newCount = InterlockedDecrement64(&count_);
+                                LONG64 newCount = --count_;
                                 resizeNeeded = IsUnderSaturated(newCount);
 
                                 removed = true;
@@ -245,8 +230,7 @@ namespace Data
 
                     if (resizeNeeded)
                     {
-                        ASSERT_IFNOT(snapTable != nullptr, "Snapped table should not be null before resize");
-                        Resize(snapTable, false);
+                        Resize(buckets, false);
                     }
 
                     return removed;
@@ -260,14 +244,13 @@ namespace Data
                 __in bool forceUpdate,
                 __out bool & keyAdded)
             {
-                HashElement** snapTable = nullptr;;
                 bool resizeNeeded = false;
 
                 while (true)
                 {
-                    snapTable = table_;
+                    auto buckets = numBuckets_.load();
                     ULONG hashValue = hashFunction_(key);
-                    ULONG locus = hashValue % numBuckets_;
+                    ULONG locus = hashValue % buckets;
 
                     KReaderWriterSpinLock & lock = locks_[locus % numLocks_];
 
@@ -275,7 +258,7 @@ namespace Data
                         lock.AcquireExclusive();
                         KFinally([&] { lock.ReleaseExclusive(); });
 
-                        if (snapTable != table_)
+                        if (buckets != numBuckets_)
                         {
                             // Resize occurred and so it is possible wrong lock was held. Retry...
                             continue;
@@ -315,7 +298,7 @@ namespace Data
                             table_[locus] = newNode;
                         }
 
-                        LONG64 newCount = InterlockedIncrement64(&count_);
+                        LONG64 newCount = ++count_;
                         resizeNeeded = IsOverSaturated(newCount);
                     }
                     
@@ -323,8 +306,7 @@ namespace Data
 
                     if (resizeNeeded)
                     {
-                        ASSERT_IFNOT(snapTable != nullptr, "snapTable should not be null");
-                        Resize(snapTable, true);
+                        Resize(buckets, true);
                     }
 
                     keyAdded = true;
@@ -332,23 +314,36 @@ namespace Data
                 }
             }
 
-            HashElement** AllocateBuckets(ULONG count)
+            static Buckets AllocateBuckets(ULONG count)
             {
-                auto buckets = _newArray<HashElement*>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), count);
-                if (buckets) std::fill_n(buckets, count, nullptr);
-                return buckets;
+                return Buckets(new (std::nothrow) HashElement*[count]{});
+            }
+
+            static void FreeNodes(Buckets const& buckets, ULONG count)
+            {
+                if (!buckets) { return; }
+                for (ULONG i = 0; i < count; ++i)
+                {
+                    auto node = buckets[i];
+                    while (node)
+                    {
+                        auto next = node->Next;
+                        _delete(node);
+                        node = next;
+                    }
+                }
             }
 
             // Resize should be called sparingly
             // Since Resize takes all the locks, there can potentially be a pause in the system while all threads wait for the resize to complete
-            void Resize(__in HashElement** snappedTable, __in bool grow)
+            void Resize(ULONG bucketCount, bool grow)
             {
 
                 // First thread to get first lock gets to do the resizing
                 locks_[0].AcquireExclusive();
                 KFinally([&] { locks_[0].ReleaseExclusive(); });
 
-                if (snappedTable != table_)
+                if (bucketCount != numBuckets_)
                 {
                     // Some other thread resized, nothing needs to be done
                     return;
@@ -372,27 +367,12 @@ namespace Data
                     throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                 }
 
-                LONG64 oldIndex = currentPrimeIndex_;
-
-                if (grow)
-                {
-                    currentPrimeIndex_ = __min(PrimesSize, currentPrimeIndex_ + 1);
-                }
-                else
-                {
-                    currentPrimeIndex_ = __max(0, currentPrimeIndex_ - 1);
-                }
-
-                if (currentPrimeIndex_ == oldIndex)
-                {
-                    // Unable to resize
-                    return;
-                }
-
-                ULONG newSize = Primes[currentPrimeIndex_];
+                auto nextIndex = currentPrimeIndex_ + (grow ? 1 : -1);
+                if (nextIndex < 0 || nextIndex >= PrimesSize) { return; }
+                ULONG newSize = Primes[nextIndex];
 
                 // Create the new hash bucket table
-                HashElement** tempTable = AllocateBuckets(newSize);
+                auto tempTable = AllocateBuckets(newSize);
 
                 if (tempTable == nullptr)
                 {
@@ -416,9 +396,9 @@ namespace Data
                     }
                 }
 
-                _deleteArray(table_);
+                table_ = std::move(tempTable);
+                currentPrimeIndex_ = nextIndex;
                 numBuckets_ = newSize;
-                table_ = tempTable;
             }
 
             __forceinline bool IsUnderSaturated(__in LONG64 count)
@@ -443,7 +423,7 @@ namespace Data
                     return keyOne == keyTwo;
                 }
 
-                return equalityFunction_.ConstCall(keyOne, keyTwo);
+                return equalityFunction_(keyOne, keyTwo);
             }
 
             ConcurrentHashTable(
@@ -461,7 +441,7 @@ namespace Data
                     return;
                 }
 
-                locks_ = _newArray<KReaderWriterSpinLock>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), numLocks_);
+                locks_.reset(new (std::nothrow) KReaderWriterSpinLock[numLocks_]);
                 if (locks_ == nullptr)
                 {
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
@@ -487,18 +467,19 @@ namespace Data
             };
 
         private:
-            HashElement** table_;
-            ULONG numBuckets_;
+            Buckets table_;
+            // Readers select a stripe before locking, then recheck its modulus under the lock.
+            std::atomic<ULONG> numBuckets_;
 
             HashFunctionType hashFunction_;
 
-            KReaderWriterSpinLock* locks_;
+            std::unique_ptr<KReaderWriterSpinLock[]> locks_;
             ULONG numLocks_;
 
             EqualityComparisonFunctionType equalityFunction_;
             bool equalityFunctionSet_ = false;
 
-            LONG64 count_ = 0;
+            std::atomic<LONG64> count_ = 0;
 
             LONG currentPrimeIndex_;
             static ULONG const      Primes[];
@@ -508,9 +489,7 @@ namespace Data
         template<typename TKey, typename TValue>
         ConcurrentHashTable<TKey, TValue>::~ConcurrentHashTable()
         {
-            Clear();
-            _deleteArray(table_);
-            _deleteArray(locks_);
+            FreeNodes(table_, numBuckets_);
         }
 
         template <typename TKey, typename TValue>

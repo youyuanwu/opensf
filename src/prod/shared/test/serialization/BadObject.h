@@ -95,7 +95,7 @@ struct BadObjectV2 : public FabricSerializable
                 return STATUS_INSUFFICIENT_RESOURCES;
             }
 
-            this->_byteBufferUPtr = byteBuffer;
+            this->_byteBufferUPtr.reset(byteBuffer);
             FabricIOBuffer buffer;
             buffer.buffer = byteBuffer;
             buffer.length = 1024;

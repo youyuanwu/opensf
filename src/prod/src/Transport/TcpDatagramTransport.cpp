@@ -316,7 +316,7 @@ void TcpDatagramTransport::StartListenerStateTraceTimer_CallerHoldingWLock()
         "ListenerStateTrace",
         [this](TimerSPtr const&) { ListenerStateTraceCallback(); },
         false,
-        Throttle::GetThrottle()->MonitorCallbackEnv());
+        Throttle::MonitorDispatch);
 
     listenerStateTraceTimer_->SetCancelWait();
     auto randomStartDelay = TimeSpan::FromMilliseconds(traceInterval.TotalMilliseconds() * (0.5 + 0.5 * ThreadRandom::NextDouble()));

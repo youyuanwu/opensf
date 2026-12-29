@@ -167,7 +167,7 @@ namespace UtilitiesTests
           for (ULONG32 i = 0; i < count; i++)
           {
              ktl::Awaitable<KSharedPtr<LockControlBlock>> reader = lockManagerSptr->AcquireLockAsync(i, 100, LockMode::Enum::Shared, TimeSpan::FromMilliseconds(100));
-             locksAwaitableArray.Append(Ktl::Move(reader));
+             locksAwaitableArray.Append(std::move(reader));
           }
 
           // Acquire locks
@@ -204,7 +204,7 @@ namespace UtilitiesTests
           for (ULONG32 i = 0; i < count; i++)
           {
              ktl::Awaitable<KSharedPtr<LockControlBlock>> reader = lockManagerSptr->AcquireLockAsync(i, static_cast<ULONG64>(i), LockMode::Enum::Shared, TimeSpan::FromMilliseconds(100));
-             locksAwaitableArray.Append(Ktl::Move(reader));
+             locksAwaitableArray.Append(std::move(reader));
           }
 
           // Acquire locks
@@ -239,7 +239,7 @@ namespace UtilitiesTests
           for (ULONG32 i = 0; i < count; i++)
           {
              ktl::Awaitable<KSharedPtr<LockControlBlock>> writer = lockManagerSptr->AcquireLockAsync(i, 100, LockMode::Enum::Exclusive, TimeSpan::MaxValue);
-             locksAwaitableArray.Append(Ktl::Move(writer));
+             locksAwaitableArray.Append(std::move(writer));
           }
 
           for (ULONG32 i = 0; i < count; i++)
@@ -267,7 +267,7 @@ namespace UtilitiesTests
            for (ULONG32 i = 0; i < count; i++)
            {
                ktl::Awaitable<KSharedPtr<LockControlBlock>> reader = lockManagerSptr->AcquireLockAsync(i, 100, LockMode::Enum::Shared, TimeSpan::MaxValue);
-               locksAwaitableArray.Append(Ktl::Move(reader));
+               locksAwaitableArray.Append(std::move(reader));
            }
 
            lockManagerSptr->ReleaseLock(*writer);
@@ -298,7 +298,7 @@ namespace UtilitiesTests
           for (ULONG32 i = 0; i < count; i++)
           {
              ktl::Awaitable<KSharedPtr<LockControlBlock>> writer = lockManagerSptr->AcquireLockAsync(17, static_cast<ULONG64>(i), LockMode::Enum::Exclusive, TimeSpan::FromMilliseconds(100));
-             locksAwaitableArray.Append(Ktl::Move(writer));
+             locksAwaitableArray.Append(std::move(writer));
           }
 
           // Acquire locks
@@ -485,7 +485,7 @@ namespace UtilitiesTests
                for (UINT16 i = 0; i < count; i++)
                {
                    auto lockRequest = lockManagerSptr->AcquireLockAsync(i, i, mode, TimeSpan::FromMilliseconds(100));
-                   locksAwaitableArray.Append(Ktl::Move(lockRequest));
+                   locksAwaitableArray.Append(std::move(lockRequest));
                }
 
                // Wait to acquire lock

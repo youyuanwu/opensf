@@ -17,7 +17,6 @@ Abstract:
     this file or any other file.
 
     --*/
-#pragma once
 #include "KThreadPoolTests.h"
 
 //
@@ -29,7 +28,5 @@ const KU_TEST_ENTRY gs_KuTestCases[] =
     {   L"KThreadPoolTest",              KThreadPoolTest,         L"BVT", L"KThreadPool unit test"}
 };
 
-#if defined(PLATFORM_UNIX)
 const ULONG gs_KuTestCasesSize = ARRAYSIZE(gs_KuTestCases);
-#endif
 

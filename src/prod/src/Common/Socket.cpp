@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Socket.h"
+#include <cerrno>
 #include <fcntl.h>
 #include <stddef.h>
 #include <synchapi.h>
@@ -11,7 +12,6 @@
 #include <unistd.h>
 #include <windows.h>
 #include <winerror.h>
-#include <winsock2.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
@@ -19,26 +19,10 @@
 #include "Common/Throw.h"
 
 import std;
-import opensf.os.error;
 import opensf.common.formatting;
 
 using namespace Common;
 using std::swap;
-
-#ifdef PLATFORM_UNIX
-
-int WSAAPI closesocket(
-    _In_ SOCKET s
-    )
-{
-    close(s);
-    return 0;
-}
-
-#endif
-
-static INIT_ONCE initSocketOnce_ = INIT_ONCE_STATIC_INIT;            
-static bool wsockStarted = Sockets::Startup(); 
 
 bool Sockets::IsAFSupported (AddressFamily::Enum af)
 {
@@ -55,30 +39,29 @@ bool Sockets::IsAFSupported (AddressFamily::Enum af)
     }
 }
 
-//
-// This method is from the IPv6 wiki at
-// http://wiki/default.aspx/Microsoft.Projects.Tnlpdev/Ipv6Faq.html
-//
+static bool ProbeAddressFamily(AddressFamily::Enum family)
+{
+    Socket probe;
+    auto error = probe.Open(SocketType::Udp, family);
+#ifdef PLATFORM_UNIX
+    return !error.IsErrno(EAFNOSUPPORT);
+#else
+    return !error.IsWin32Error(WSAEAFNOSUPPORT);
+#endif
+}
+
 bool Sockets::IsIPv4Supported()
 {
-    SOCKET sock = socket( AF_INET, SOCK_DGRAM, 0 );
-    bool supported = (sock != INVALID_SOCKET) || (opensf::os::last_error() != WSAEAFNOSUPPORT);
-    ::closesocket( sock );
-
-    return supported;
+    return ProbeAddressFamily(AddressFamily::InterNetwork);
 }
 
 bool Sockets::IsIPv6Supported()
 {
-    SOCKET sock = socket( AF_INET6, SOCK_DGRAM, 0 );
-    bool supported = (sock != INVALID_SOCKET) || (opensf::os::last_error() != WSAEAFNOSUPPORT);
-    ::closesocket( sock );
-
-    return supported;
+    return ProbeAddressFamily(AddressFamily::InterNetworkV6);
 }
 
-Socket::Socket(SOCKET handle) 
-    : handle_(CHK_SOCKET_HANDLE( handle )) 
+Socket::Socket(Handle handle)
+    : handle_(CheckHandle(InvalidHandle, handle, "handle"))
 {
 #ifndef PLATFORM_UNIX
     InitExtensionFunctions();
@@ -86,7 +69,7 @@ Socket::Socket(SOCKET handle)
 }
 
 Socket::Socket(Socket && r)
-    : handle_(r.handle_)
+    : handle_(r.DetachHandle())
 #ifndef PLATFORM_UNIX
     , AcceptEx_(r.AcceptEx_)
     , GetAcceptExSockaddrs_(r.GetAcceptExSockaddrs_)
@@ -94,19 +77,12 @@ Socket::Socket(Socket && r)
     , DisconnectEx_(r.DisconnectEx_)
 #endif
 {
-    r.handle_ = INVALID_SOCKET;
 }
 
 void Socket::swap(Socket && r)
 {
-    handle_ = r.handle_;
-    r.handle_ = INVALID_SOCKET;
-#ifndef PLATFORM_UNIX
-    AcceptEx_ = r.AcceptEx_;
-    GetAcceptExSockaddrs_ = r.GetAcceptExSockaddrs_;
-    ConnectEx_ = r.ConnectEx_;
-    DisconnectEx_ = r.DisconnectEx_;
-#endif
+    Socket replacement(std::move(r));
+    swap(replacement);
 }
 
 void Socket::swap(Socket & r)
@@ -127,19 +103,17 @@ Socket::~Socket()
 
 bool Socket::closed() const
 {
-    return INVALID_SOCKET == handle_;
+    return InvalidHandle == handle_;
 }
 
-SOCKET Socket::GetHandle() const
+Socket::Handle Socket::GetHandle() const
 {
     return handle_;
 }
 
-SOCKET Socket::DetachHandle()
+Socket::Handle Socket::DetachHandle()
 { 
-    SOCKET detachedHandle = handle_; 
-    handle_ = INVALID_SOCKET; 
-    return detachedHandle;
+    return std::exchange(handle_, InvalidHandle);
 }
 
 Endpoint Socket::GetLocalEP() const
@@ -154,7 +128,7 @@ void Socket::WriteTo(TextWriter & w, FormatOptions const &) const
 
 ErrorCode Socket::Shutdown(SocketShutdown::Enum how)
 {
-    if (handle_ == INVALID_SOCKET) 
+    if (closed())
         return ErrorCode::Success();
 
     if (how != SocketShutdown::None)
@@ -170,23 +144,28 @@ ErrorCode Socket::Shutdown(SocketShutdown::Enum how)
 
 ErrorCode Socket::Close(SocketShutdown::Enum how)
 {
-    if (handle_ == INVALID_SOCKET) 
+    if (closed())
         return ErrorCode::Success();
 
-    if (how != SocketShutdown::None)
+    auto error = Shutdown(how);
+    if (!error.IsSuccess())
     {
-        if (::shutdown(handle_, how) != 0)
-        {
-            return ErrorCode::FromWin32Error();
-        }
+        return error;
     }
 
+#ifdef PLATFORM_UNIX
+    if (::close(DetachHandle()) != 0)
+    {
+        return ErrorCode::FromErrno();
+    }
+#else
     if (::closesocket(handle_) != 0)
     {
         return ErrorCode::FromWin32Error();
     }
 
     handle_ = INVALID_SOCKET;
+#endif
     return ErrorCode::Success();
 }
 
@@ -250,12 +229,14 @@ ErrorCode Socket::Open(
     int type    = (SocketType::Tcp == socketType) ? SOCK_STREAM : SOCK_DGRAM;
     int proto    = (SocketType::Tcp == socketType) ? IPPROTO_TCP : IPPROTO_UDP;
 
-    handle_ = socket(static_cast<int>(addressFamily), type | SOCK_CLOEXEC, proto);
-    if (handle_ == -1)
+    auto handle = ::socket(static_cast<int>(addressFamily), type | SOCK_CLOEXEC, proto);
+    if (handle == InvalidHandle)
     {
         return ErrorCode::FromErrno();
     }
 
+    Socket replacement(handle);
+    swap(replacement);
     return ErrorCode::Success();
 }
 
@@ -461,7 +442,9 @@ ErrorCode Socket::EnableFastLoopback()
     return ErrorCode::FromWin32Error(::WSAGetLastError());
 }
 
+static INIT_ONCE initSocketOnce_ = INIT_ONCE_STATIC_INIT;
 static ::WSADATA wsaData = {};
+static bool wsockStarted = Sockets::Startup();
 
 static BOOL SocketsStartupImpl(
     PINIT_ONCE InitOnce,

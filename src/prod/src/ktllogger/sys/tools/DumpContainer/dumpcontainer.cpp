@@ -469,7 +469,7 @@ VOID DumpCoreContainerInfo(
         status = logManager->CreateAsyncOpenLogContext(openLogOp);
         VERIFY_IS_TRUE(NT_SUCCESS(status), "CreateAsyncOpenLogContext");
 
-        openLogOp->StartOpenLog(KStringView(ContainerPath), logContainer, nullptr, sync);
+        openLogOp->StartOpenLog(ContainerPath, logContainer, nullptr, sync);
         status = sync.WaitForCompletion();
         if (! NT_SUCCESS(status))
         {
@@ -667,7 +667,7 @@ void DumpSharedContainerMBInfo(
 
     status = SharedLCMBInfoAccess::Create(slcmb,
                                           diskId,
-                                          containerPath.RawPtr(),
+                                          containerPath ? std::optional(containerPath->AsView()) : std::nullopt,
                                           logContainerId,
                                           NumberStreams,
                                           *g_Allocator,
@@ -1695,7 +1695,7 @@ void DumpRecords(
         status = logManager->CreateAsyncOpenLogContext(openLogOp);
         VERIFY_IS_TRUE(NT_SUCCESS(status), "CreateAsyncOpenLogContext");
 
-        openLogOp->StartOpenLog(KStringView(ContainerPath), logContainer, nullptr, sync);
+        openLogOp->StartOpenLog(ContainerPath, logContainer, nullptr, sync);
         status = sync.WaitForCompletion();
         if (!NT_SUCCESS(status))
         {

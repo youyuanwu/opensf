@@ -9,11 +9,11 @@
 #include <kinstrumentop.h>
 
 #include "KtlPhysicalLog.h"
+#include <KtlLogPath.h>
 #include "../inc/ktllogger.h"
 #include "../inc/KLogicalLog.h"
 
 #include "DevIoUmKm.h"
-#include "fileio.h"
 
 #include "KtlLogMarshal.h"
 

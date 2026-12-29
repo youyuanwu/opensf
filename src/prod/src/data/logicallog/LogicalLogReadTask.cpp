@@ -30,7 +30,7 @@ NTSTATUS LogicalLogReadTask::Create(
     status = readTask->Status();
     if (!NT_SUCCESS(status))
     {
-        return Ktl::Move(readTask)->Status();
+        return std::move(readTask)->Status();
     }
 
     return STATUS_SUCCESS;
@@ -52,7 +52,7 @@ LogicalLogReadTask::LogicalLogReadTask(__in KtlLogStream& underlyingStream)
         return;
     }
 
-    readTcs_ = Ktl::Move(readTcs);
+    readTcs_ = std::move(readTcs);
 }
 
 LogicalLogReadTask::~LogicalLogReadTask()
@@ -151,8 +151,8 @@ Task LogicalLogReadTask::StartReadInternal()
     results_.ResultingAsn = 0;
     results_.Version = 0;
     results_.ResultingMetadataSize = 0;
-    results_.ResultingMetadata = Ktl::Move(metadataBuffer);
-    results_.ResultingIoPageAlignedBuffer = Ktl::Move(ioBuffer);
+    results_.ResultingMetadata = std::move(metadataBuffer);
+    results_.ResultingIoPageAlignedBuffer = std::move(ioBuffer);
 
     readTcs_->SetResult(STATUS_SUCCESS);
     co_return;

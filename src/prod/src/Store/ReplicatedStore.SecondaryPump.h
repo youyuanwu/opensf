@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/WaitHandle.h"
+
 namespace Store
 {
     class ReplicatedStore::SecondaryPump 

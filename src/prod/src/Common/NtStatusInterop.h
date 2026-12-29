@@ -8,7 +8,7 @@ namespace Common
 
     namespace NtStatusInterop
     {
-        using Status = Win32Long;
+        using Status = SfStatus;
 
         ErrorCode ToErrorCode(Status status);
         Status FromErrorCode(ErrorCode const & error);

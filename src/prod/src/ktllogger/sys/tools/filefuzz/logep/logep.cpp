@@ -325,7 +325,7 @@ void OpenAndReadStream(
     status = serviceSync.WaitForCompletion();
     // Ignore status
 
-    coreOpenLog->StartOpenLog(*containerPath,
+    coreOpenLog->StartOpenLog(containerPath->AsView(),
                               coreLog,
                               NULL,
                               sync);
@@ -456,7 +456,7 @@ void ReadListOfStreams(
     status = logManager->CreateAsyncOpenLogContext(openLogOp);
     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
-    openLogOp->StartOpenLog(ContainerFullPath, logContainer, nullptr, sync);
+    openLogOp->StartOpenLog(ContainerFullPath.AsView(), logContainer, nullptr, sync);
     status = sync.WaitForCompletion();
 
     openLogOp = nullptr;

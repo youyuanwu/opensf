@@ -30,7 +30,7 @@ NTSTATUS ComProxyStateProvider2Factory::Create(
         return tmpPtr->Status();
     }
 
-    result = Ktl::Move(tmpPtr);
+    result = std::move(tmpPtr);
     return STATUS_SUCCESS;
 }
 

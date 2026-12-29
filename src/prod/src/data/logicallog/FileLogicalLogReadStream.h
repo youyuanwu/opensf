@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Data
 {
     namespace Log
@@ -99,7 +101,7 @@ namespace Data
 
         private:
 
-            volatile LONG closed_ = 0;
+            std::atomic<bool> closed_{false};
             static const ULONG defaultLockTimeoutMs_ = 20000;
             KListEntry listEntry_;
             KSharedPtr<FileLogicalLog> fileLogicalLog_;

@@ -662,10 +662,13 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
         return;     
     }
 
-    HRESULT hr;
     ULONG result;
-    hr = ULongSub(metaDataSize, _LogStream->_CoreLoggerMetadataOverhead, &result);
-    KInvariant(SUCCEEDED(hr));
+    if (__builtin_sub_overflow(metaDataSize, _LogStream->_CoreLoggerMetadataOverhead, &result))
+    {
+        KInvariant(false);
+        Complete(STATUS_INTEGER_OVERFLOW);
+        return;
+    }
     status = KBuffer::Create(result,
                              metaDataKBuffer, GetThisAllocator());
     if (! NT_SUCCESS(status))
@@ -1216,10 +1219,13 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
     //
     ULONG bytesToSkip = _LogStream->_CoreLoggerMetadataOverhead;
 
-    HRESULT hr;
     ULONG result;
-    hr = ULongAdd(metaDataSize, bytesToSkip, &result);
-    KInvariant(SUCCEEDED(hr));
+    if (__builtin_add_overflow(metaDataSize, bytesToSkip, &result))
+    {
+        KInvariant(false);
+        Complete(STATUS_INTEGER_OVERFLOW);
+        return;
+    }
     status = KIoBuffer::CreateSimple(result,
                                      metaDataKIoBuffer,
                                      metaDataBuffer,
@@ -2611,7 +2617,7 @@ KtlLogStreamKernel::CreateAsyncCloseContext(__out AsyncCloseContextKernel::SPtr&
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

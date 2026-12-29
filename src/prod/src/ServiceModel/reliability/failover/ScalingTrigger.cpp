@@ -46,7 +46,7 @@ void ScalingTrigger::WriteTo(TextWriter & w, FormatOptions const&) const
     w.Write("{0}", kind_);
 }
 
-Serialization::Status ScalingTrigger::GetTypeInformation(
+Common::SfStatus ScalingTrigger::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
@@ -54,7 +54,7 @@ Serialization::Status ScalingTrigger::GetTypeInformation(
     return FabricSerializationStatus::Success;
 }
 
-Common::Win32Long Reliability::ScalingTrigger::CheckScalingTrigger(std::shared_ptr<ScalingTrigger>* scalingTriggerSPtr)
+Common::SfResult Reliability::ScalingTrigger::CheckScalingTrigger(std::shared_ptr<ScalingTrigger>* scalingTriggerSPtr)
 {
     //if the scaling policy is None that means the user is calling update service and resetting it so no need to keep it
     if (*scalingTriggerSPtr != nullptr && (*scalingTriggerSPtr)->Kind == ScalingTriggerKind::Invalid)

@@ -140,7 +140,7 @@ ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(F
     }
 
     size_t totalSize = 0;
-    if (!SUCCEEDED(SizeTAdd(composeFileSize, overridesFileSize, &totalSize)) ||
+    if (__builtin_add_overflow(composeFileSize, overridesFileSize, &totalSize) ||
         (totalSize > INT_MAX) ||
         (totalSize > Utility::GetMessageContentThreshold()))
     {

@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <span>
+#include <vector>
+
 namespace Data
 {
     namespace Utilities
@@ -24,7 +27,7 @@ namespace Data
             static OperationData::SPtr Create(__in KAllocator & allocator);
 
             static OperationData::CSPtr Create(
-                __in KArray<KBuffer::CSPtr> const & buffers,
+                std::span<KBuffer::CSPtr const> buffers,
                 __in KAllocator & allocator);
 
             static OperationData::CSPtr Create(
@@ -76,11 +79,12 @@ namespace Data
             __declspec(property(get = get_BufferCount)) ULONG32 BufferCount;
             ULONG32 const get_BufferCount() const
             {
-                return buffers_.Count();
+                return static_cast<ULONG32>(buffers_.size());
             }
 
-            KBuffer::CSPtr & operator[](ULONG32 i) const
+            KBuffer::CSPtr const& operator[](ULONG32 i) const
             {
+                KInvariant(i < buffers_.size());
                 return buffers_[i];
             }
             
@@ -103,8 +107,6 @@ namespace Data
 
         private:
 
-            OperationData(__in KArray<KBuffer::CSPtr> const & buffers);
-
             static KBuffer::CSPtr DeSerializeBytes(
                 __in Utilities::BinaryReader & binaryReader,
                 __in KAllocator & allocator);
@@ -114,7 +116,7 @@ namespace Data
                 __inout INT & index,
                 __in KAllocator & allocator);
 
-            KArray<KBuffer::CSPtr> buffers_;
+            std::vector<KBuffer::CSPtr> buffers_;
         };
     }
 }

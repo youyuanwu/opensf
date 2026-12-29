@@ -146,7 +146,7 @@ NTSTATUS SimpleCreateTestFile(
         partialFileName);
     VERIFY_SUCCESS(status);
 
-    File = Ktl::Move(file);
+    File = std::move(file);
 
     return STATUS_SUCCESS;
 }

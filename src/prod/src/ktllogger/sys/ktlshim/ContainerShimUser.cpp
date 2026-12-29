@@ -8,6 +8,7 @@
 #endif
 
 #include "KtlLogShimUser.h"
+#include <stdint.h>
 
 //************************************************************************************
 //
@@ -51,7 +52,7 @@ KtlLogContainerUser::KtlLogContainerUser(
     _LogContainerId = LogContainerId;
 }
 
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
 VOID
 KtlLogContainerUser::DeleteObjectCompletion(
     __in_opt KAsyncContextBase* const ParentAsync,
@@ -93,7 +94,7 @@ KtlLogContainerUser::~KtlLogContainerUser()
 
         _DevIoCtl->Reuse();
         
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
         KAsyncContextBase::CompletionCallback completion(&KtlLogContainerUser::DeleteObjectCompletion);
 #endif
         _DevIoCtl->StartDeviceIoControl(_DeviceHandle,
@@ -103,7 +104,7 @@ KtlLogContainerUser::~KtlLogContainerUser()
                                         nullptr,
                                         0,
                                         nullptr,    // ParentAsync
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
                                         completion);
 #else
                                         nullptr);
@@ -177,8 +178,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
             return;             
         }
 
-        KStringView prefix(L"UserWrite");
-        status = _LogStream->_InstrumentedComponent->SetComponentName(prefix, _LogStreamId.Get());
+        status = _LogStream->_InstrumentedComponent->SetComponentName(L"UserWrite", _LogStreamId.Get());
         if (! NT_SUCCESS(status))
         {
             _LogStream = nullptr;
@@ -194,7 +194,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
         
         _LogStream->_CoreLoggerMetadataOverhead = coreLoggerMetadataOverhead;
         
-        (*_ResultLogStreamPtr) = Ktl::Move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
+        (*_ResultLogStreamPtr) = std::move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -794,8 +794,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
             return;             
         }
 
-        KStringView prefix(L"UserWrite");
-        status = _LogStream->_InstrumentedComponent->SetComponentName(prefix, _LogStreamId.Get());
+        status = _LogStream->_InstrumentedComponent->SetComponentName(L"UserWrite", _LogStreamId.Get());
         if (! NT_SUCCESS(status))
         {
             _LogStream = nullptr;
@@ -812,7 +811,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
         
         *_MaximumMetaDataLength = maximumMetaDataLength;
         _LogStream->_CoreLoggerMetadataOverhead = coreLoggerMetadataOverhead;
-        (*_ResultLogStreamPtr) = Ktl::Move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
+        (*_ResultLogStreamPtr) = std::move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -1904,7 +1903,7 @@ KtlLogContainerUser::CreateAsyncCloseContext(
     
     context->_LogContainer = this;
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

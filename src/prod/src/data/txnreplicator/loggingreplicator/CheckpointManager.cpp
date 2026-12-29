@@ -917,7 +917,7 @@ NTSTATUS CheckpointManager::ErrorIfThrottled(__in LogicalLogRecord const & logic
             // Implies no tx's have been committed, leading to this condition where group commits are not happening
             if (abortTxList.Count() > 0)
             {
-                AbortOldTransactions(Ktl::Move(abortTxList), replicatedLogManager_->CurrentLogTailLsn);
+                AbortOldTransactions(std::move(abortTxList), replicatedLogManager_->CurrentLogTailLsn);
             }
         }
     }
@@ -948,7 +948,7 @@ void CheckpointManager::AbortOldTransactions(
         abortTxList[abortTxList.Count() - 1]->Lsn,
         checkpointPreventedAtLsn);
 
-    AbortOldTransactionsWorkItem::SPtr pointer = _new(CHECKPOINTMANAGER_TAG, GetThisAllocator())AbortOldTransactionsWorkItem(*this, Ktl::Move(abortTxList), checkpointPreventedAtLsn);
+    AbortOldTransactionsWorkItem::SPtr pointer = _new(CHECKPOINTMANAGER_TAG, GetThisAllocator())AbortOldTransactionsWorkItem(*this, std::move(abortTxList), checkpointPreventedAtLsn);
     THROW_ON_ALLOCATION_FAILURE(pointer);
     pointer->AddRef(); // Ensure work item does not get destroyed after this thread returns
     // The work item releases itself after execute via KFinally block
@@ -961,7 +961,7 @@ void CheckpointManager::AbortOldTransactions(
 
 Awaitable<bool> CheckpointManager::AcquireStateManagerApiLockAsync(__in KStringView const locker)
 {
-    bool isAcquired = co_await AcquireStateManagerApiLockAsync(locker, MAXINT, CancellationToken::None);
+    bool isAcquired = co_await AcquireStateManagerApiLockAsync(locker, INT32_MAX, CancellationToken::None);
     co_return isAcquired;
 }
 
@@ -1096,7 +1096,7 @@ BeginCheckpointLogRecord::SPtr CheckpointManager::CheckpointIfNecessary(__in boo
 
     if (abortTxList.Count() > 0)
     {
-        AbortOldTransactions(Ktl::Move(abortTxList), replicatedLogManager_->CurrentLogTailLsn);
+        AbortOldTransactions(std::move(abortTxList), replicatedLogManager_->CurrentLogTailLsn);
     }
 
     return nullptr;
@@ -1750,7 +1750,7 @@ CheckpointManager::AbortOldTransactionsWorkItem::AbortOldTransactionsWorkItem(
     __in KArray<BeginTransactionOperationLogRecord::SPtr> && abortTxList,
     __in LONG64 checkpointPreventedAtLsn)
     : PartitionedReplicaTraceComponent(parent)
-    , abortTxList_(Ktl::Move(abortTxList))
+    , abortTxList_(std::move(abortTxList))
     , checkpointPreventedAtLsn_(checkpointPreventedAtLsn)
 {
     THROW_ON_CONSTRUCTOR_FAILURE(abortTxList_);

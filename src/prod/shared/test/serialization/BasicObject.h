@@ -299,7 +299,7 @@ struct BasicObjectUsingMacro : public FabricSerializable
             return *this;
         }
 
-        __super::operator=(Ktl::Move(rhs));
+        __super::operator=(std::move(rhs));
 
         this->_ulong = rhs._ulong;
         this->_bool = rhs._bool;

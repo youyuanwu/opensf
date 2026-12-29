@@ -50,13 +50,13 @@ namespace Data
                     if (diff == 0)
                     {
                         // the item is not occupied
-                        if (InterlockedCompareExchange64(&tail_, tail + 1, tail) == tail)
+                        if (tail_.compare_exchange_strong(tail, tail + 1))
                         {
                             // we win the race and incremented the tail
                             slots_[index].Value = value;
 
                             // mark the item as occupied / enqueued
-                            InterlockedExchange64(&slots_[index].Sequence, (tail + 1));
+                            slots_[index].Sequence.store(tail + 1);
 
                             return true;
                         }
@@ -129,7 +129,7 @@ namespace Data
                     {
                         // the item has been enqueued earlier
                         // try to reserve the item
-                        if (InterlockedCompareExchange64(&head_, (head + 1), head) == head)
+                        if (head_.compare_exchange_strong(head, head + 1))
                         {
                             value = slots_[index].Value;
                             
@@ -138,7 +138,7 @@ namespace Data
                             // Mark sequence number as head + segment size for two reasons:
                             // 1. Another dequeuer will know this item has already been dequeued, and will retry
                             // 2. When dequeue come around and see this item again, it will treat this as empty
-                            InterlockedExchange64(&slots_[index].Sequence, (head + mask_ + 1));
+                            slots_[index].Sequence.store(head + mask_ + 1);
 
                             if (value == TValue())
                             {
@@ -181,7 +181,7 @@ namespace Data
 
             bool SetNextIfNull(__in SPtr &&sptr)
             {
-                return next_.PutIf(Ktl::Move(sptr), nullptr);
+                return next_.PutIf(std::move(sptr), nullptr);
             }
 
             size_t GetSize()
@@ -192,13 +192,13 @@ namespace Data
         private :
             struct ConcurrentQueueSegmentItem
             {
-                LONG64 Sequence;        // Sequence number
+                std::atomic<LONG64> Sequence;
                 TValue Value;           // value
             };
 
         private :
-            LONG64 head_;               // index for dequeue 
-            LONG64 tail_;               // index for enqueue
+            std::atomic<LONG64> head_;  // index for dequeue
+            std::atomic<LONG64> tail_;  // index for enqueue
             LONG64 mask_;               // masking index into (0, size-1). size is always power of 2
 
             ConcurrentQueueSegmentItem *slots_;                             // all data
@@ -309,7 +309,7 @@ namespace Data
                     // Set the head - try again if we lose the race
                     // This takes a R/W lock to avoid ABA problem
                     //
-                    if (!head_.PutIf(Ktl::Move(newHead), head))
+                    if (!head_.PutIf(std::move(newHead), head))
                     {
                         continue;
                     }
@@ -349,7 +349,7 @@ namespace Data
                     //
                     // Unlink head - try again if we lost the race
                     //
-                    if (!head_.PutIf(Ktl::Move(newHead), head))
+                    if (!head_.PutIf(std::move(newHead), head))
                     {
                         continue;
                     }
@@ -429,7 +429,7 @@ namespace Data
                         continue;
                     }
 
-                    tail_.Put(Ktl::Move(newSegment));
+                    tail_.Put(std::move(newSegment));
                 }
             }
 
@@ -451,7 +451,7 @@ namespace Data
                 return;
             }
 
-            head_.Put(Ktl::Move(newSegment));
+            head_.Put(std::move(newSegment));
             tail_.Put(head_.Get());
 
             maxSegmentSize_ = maxSegmentSize;

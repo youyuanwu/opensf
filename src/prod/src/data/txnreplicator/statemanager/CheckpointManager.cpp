@@ -35,7 +35,7 @@ NTSTATUS CheckpointManager::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -48,10 +48,10 @@ void CheckpointManager::PrepareCheckpoint(
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
     // Add active state providers to the list of state providers to checkpoint.
-    KSharedArray<Metadata::CSPtr>::SPtr activeMetadataArraySPtr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManager.GetInMemoryMetadataArray(
         StateProviderFilterMode::Active,
-        activeMetadataArraySPtr);
+        activeStateProviders);
     Helper::ThrowIfNecessary(
         status,
         TracePartitionId,
@@ -61,9 +61,9 @@ void CheckpointManager::PrepareCheckpoint(
 
     // Clean up snapshot and reserve the size of active state providers.
     prepareCheckpointActiveMetadataSnapshot_.clear();
-    prepareCheckpointActiveMetadataSnapshot_.reserve(static_cast<size_t>(activeMetadataArraySPtr->Count()));
+    prepareCheckpointActiveMetadataSnapshot_.reserve(activeStateProviders.size());
 
-    for (Metadata::CSPtr current : *activeMetadataArraySPtr)
+    for (auto const& current : activeStateProviders)
     {
         Metadata::CSPtr copiedMetadata;
         status = Metadata::Create(
@@ -101,7 +101,7 @@ void CheckpointManager::PrepareCheckpoint(
     // Add soft deleted state providers to the list of state providers to checkpoint.
     // PrepareCheckpoint has to snap deleted state providers because copy uses this snap and copy needs to know
     // deletes stated providers to be able to handle duplicates that can be applied on copy.
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManager.GetDeletedConstMetadataArray(deletedStateProviders);
     Helper::ThrowIfNecessary(
         status,
@@ -112,9 +112,9 @@ void CheckpointManager::PrepareCheckpoint(
 
     // Clean up snapshot and reserve the size of deleted state providers.
     prepareCheckpointDeletedMetadataSnapshot_.clear();
-    prepareCheckpointDeletedMetadataSnapshot_.reserve(static_cast<size_t>(deletedStateProviders->Count()));
+    prepareCheckpointDeletedMetadataSnapshot_.reserve(deletedStateProviders.size());
 
-    for (Metadata::CSPtr current : *deletedStateProviders)
+    for (auto const& current : deletedStateProviders)
     {
         if (current->MetadataMode != MetadataMode::DelayDelete)
         {
@@ -166,25 +166,22 @@ Awaitable<void> CheckpointManager::PerformCheckpointAsync(
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KSharedArray<SerializableMetadata::CSPtr>::SPtr serializableMetadataCollection = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<SerializableMetadata::CSPtr>();;
-    THROW_ON_ALLOCATION_FAILURE(serializableMetadataCollection);
-    Helper::ThrowIfNecessary(
-        serializableMetadataCollection->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"PerformCheckpointAsync: Create serializableMetadataCollection KSharedArray.",
-        Helper::CheckpointManager);
+    std::vector<SerializableMetadata::CSPtr> serializableMetadataCollection;
 
     checkpointStateLock_.AcquireExclusive();
+    try
     {
         KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
 
+        auto const count = prepareCheckpointActiveMetadataSnapshot_.size() + prepareCheckpointDeletedMetadataSnapshot_.size();
+        serializableMetadataCollection.reserve(count);
         copyOrCheckpointMetadataSnapshot_.clear();
-        copyOrCheckpointMetadataSnapshot_.reserve(prepareCheckpointActiveMetadataSnapshot_.size() + prepareCheckpointDeletedMetadataSnapshot_.size());
+        copyOrCheckpointMetadataSnapshot_.reserve(count);
 
-        this->PopulateSnapshotAndMetadataCollection(*serializableMetadataCollection, MetadataMode::Active);
-        this->PopulateSnapshotAndMetadataCollection(*serializableMetadataCollection, MetadataMode::DelayDelete);
+        this->PopulateSnapshotAndMetadataCollection(serializableMetadataCollection, MetadataMode::Active);
+        this->PopulateSnapshotAndMetadataCollection(serializableMetadataCollection, MetadataMode::DelayDelete);
     }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 
     if (hasPersistedState == false)
     {
@@ -209,7 +206,7 @@ Awaitable<void> CheckpointManager::PerformCheckpointAsync(
         Helper::CheckpointManager);
     
     co_await checkpointFileSPtr->WriteAsync(
-        *serializableMetadataCollection,
+        serializableMetadataCollection,
         serializationMode_,
         false,
         prepareCheckpointLSN_,
@@ -218,7 +215,7 @@ Awaitable<void> CheckpointManager::PerformCheckpointAsync(
     StateManagerEventSource::Events->CheckpointManagerPerformCheckpoint(
         TracePartitionId,
         ReplicaId,
-        serializableMetadataCollection->Count(),
+        serializableMetadataCollection.size(),
         checkpointFileSPtr->FileSize);
 
     co_return;
@@ -280,8 +277,9 @@ Awaitable<void> CheckpointManager::CompleteCheckpointAsync(
     co_return;
 }
 
-Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpointAsync(
+Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
     __in MetadataManager & metadataManager,
+    __out RecoveredMetadata & recoveredMetadata,
     __in CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
@@ -295,7 +293,8 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
         prepareCheckpointLSN_ = FABRIC_AUTO_SEQUENCE_NUMBER;
         co_await PerformCheckpointAsync(metadataManager, cancellationToken);
         co_await CompleteCheckpointAsync(metadataManager, cancellationToken);
-        co_return nullptr;
+        recoveredMetadata.reset();
+        co_return;
     }
 
     StateManagerEventSource::Events->CheckpointManagerRecover(
@@ -323,21 +322,11 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
     co_await checkpointFileSPtr->ReadAsync(cancellationToken);
     prepareCheckpointLSN_ = checkpointFileSPtr->PropertiesSPtr->PrepareCheckpointLSN;
 
-    KSharedArray<Metadata::SPtr>::SPtr recoveredMetadataList = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::SPtr>();
-    THROW_ON_ALLOCATION_FAILURE(recoveredMetadataList);
-    Helper::ThrowIfNecessary(
-        recoveredMetadataList->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"RecoverCheckpointAsync: Create recoveredMetadataList KSharedArray.",
-        Helper::CheckpointManager);
+    std::vector<Metadata::SPtr> recoveredMetadataList;
 
     ULONG count = 0;
     ULONG activeCount = 0;
     ULONG deleteCount = 0;
-
-    // Save the exception, close the enumerator and then throw the exception 
-    Utilities::SharedException::CSPtr exceptionSPtr = nullptr;
 
     CheckpointFileAsyncEnumerator::SPtr enumerator = checkpointFileSPtr->GetAsyncEnumerator();
 
@@ -399,7 +388,8 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
             metadataSPtr);
         co_await CloseEnumeratorAndThrowIfOnFailureAsync(status, *enumerator);
 
-        status = recoveredMetadataList->Append(metadataSPtr);
+        try { recoveredMetadataList.push_back(metadataSPtr); }
+        catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
         co_await CloseEnumeratorAndThrowIfOnFailureAsync(status, *enumerator);
 
         if (metadataSPtr->MetadataMode == MetadataMode::Active)
@@ -447,10 +437,10 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
     {
         KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
 
-        KSharedArray<Metadata::CSPtr>::SPtr activeMetadataArrays = nullptr;
+        std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManager.GetInMemoryMetadataArray(
             StateProviderFilterMode::FilterMode::Active,
-            activeMetadataArrays);
+            activeStateProviders);
         Helper::ThrowIfNecessary(
             status,
             TracePartitionId,
@@ -458,7 +448,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
             L"RecoverCheckpointAsync: GetInMemoryMetadataArray.",
             Helper::CheckpointManager);
 
-        for (Metadata::CSPtr current : *activeMetadataArrays)
+        for (auto const& current : activeStateProviders)
         {
             Metadata::CSPtr copiedMetadata;
             status = Metadata::Create(
@@ -492,7 +482,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
                 current->StateProviderId);
         }
 
-        KSharedArray<Metadata::CSPtr>::SPtr softDeletedStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> softDeletedStateProviders;
         status = metadataManager.GetDeletedConstMetadataArray(softDeletedStateProviders);
         Helper::ThrowIfNecessary(
             status,
@@ -501,7 +491,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
             L"RecoverCheckpointAsync: GetDeletedConstMetadataArray.",
             Helper::CheckpointManager);
 
-        for (Metadata::CSPtr current : *softDeletedStateProviders)
+        for (auto const& current : softDeletedStateProviders)
         {
             ASSERT_IFNOT(current->MetadataMode != MetadataMode::Active, "{0}: Metadata mode: {1} is not Active", TraceId, current->MetadataMode);
 
@@ -538,7 +528,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
         }
     }
 
-    co_return recoveredMetadataList;
+    recoveredMetadata = std::move(recoveredMetadataList);
 }
 
 TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
@@ -565,12 +555,14 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
         Helper::CheckpointManager);
 
     int64 time = stopwatch.ElapsedMilliseconds;
-    KSharedArray<Metadata::CSPtr>::SPtr sortedMetadataArraySPtr = GetOrderedMetadataArray();
+    auto sortedMetadata = GetOrderedMetadataArray();
     time = stopwatch.ElapsedMilliseconds - time;
     
-    KArray<SerializableMetadata::CSPtr> checkpointMetadataArray = KArray<SerializableMetadata::CSPtr>(GetThisAllocator(), sortedMetadataArraySPtr->Count());
+    std::vector<SerializableMetadata::CSPtr> checkpointMetadataArray;
+    try { checkpointMetadataArray.reserve(sortedMetadata.size()); }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 
-    for (Metadata::CSPtr metadata : *sortedMetadataArraySPtr)
+    for (auto const& metadata : sortedMetadata)
     {
         SerializableMetadata::CSPtr serializableMetadata;
         status = SerializableMetadata::Create(*metadata, GetThisAllocator(), serializableMetadata);
@@ -582,13 +574,7 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
             Helper::CheckpointManager);
 
         // Insert in descending sorted order for hierarchy.
-        status = checkpointMetadataArray.Append(serializableMetadata);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"GetCurrentState: Append SerializableMetadata to checkpointMetadataArray.",
-            Helper::CheckpointManager);
+        checkpointMetadataArray.push_back(std::move(serializableMetadata));
     }
 
     // #9175765: Ktl should support creating with KUriView const
@@ -614,7 +600,7 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
     
     namedOperationDataStream->Add(stateManagerIdentifier, *copyOperationDataStream);
 
-    for (Metadata::CSPtr metadata : *sortedMetadataArraySPtr)
+    for (auto const& metadata : sortedMetadata)
     {
         if (metadata->MetadataMode != MetadataMode::Active)
         {
@@ -689,24 +675,18 @@ ktl::Awaitable<void> CheckpointManager::BackupCheckpointAsync(
     bool isExist = Common::File::Exists(static_cast<LPCWSTR>(*backupFilePath));
     ASSERT_IFNOT(isExist == false, "{0}: The backup folder should be empty.", TraceId);
 
-    KSharedArray<SerializableMetadata::CSPtr>::SPtr serializableMetadataCollection = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<SerializableMetadata::CSPtr>();
-    THROW_ON_ALLOCATION_FAILURE(serializableMetadataCollection);
-    Helper::ThrowIfNecessary(
-        serializableMetadataCollection->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"BackupCheckpointAsync: Create serializableMetadataCollection.",
-        Helper::CheckpointManager);
+    std::vector<SerializableMetadata::CSPtr> serializableMetadataCollection;
 
     checkpointStateLock_.AcquireShared();
+    try
     {
         KFinally([&] {checkpointStateLock_.ReleaseShared(); });
+        serializableMetadataCollection.reserve(copyOrCheckpointMetadataSnapshot_.size());
 
         // CopyOrCheckpointMetadataSnapshot gets updated only during perform checkpoint and replicator guarantees that perform 
         // and backup cannot happen at the same time, so it is safe to use it here.
-        for (auto & row : dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID,Metadata::CSPtr> &>(copyOrCheckpointMetadataSnapshot_))
+        for (auto const& [id, metadataCSPtr] : copyOrCheckpointMetadataSnapshot_)
         {
-            Metadata::CSPtr metadataCSPtr = row.second;
             ASSERT_IFNOT(metadataCSPtr != nullptr, "{0}: Null metadata on apply", TraceId);
             SerializableMetadata::CSPtr serializableMetadataCSPtr = nullptr;
             status = SerializableMetadata::Create(*metadataCSPtr, GetThisAllocator(), serializableMetadataCSPtr);
@@ -717,15 +697,10 @@ ktl::Awaitable<void> CheckpointManager::BackupCheckpointAsync(
                 L"BackupCheckpointAsync: Create SerializableMetadata.",
                 Helper::CheckpointManager);
 
-            status = serializableMetadataCollection->Append(serializableMetadataCSPtr);
-            Helper::ThrowIfNecessary(
-                status,
-                TracePartitionId,
-                ReplicaId,
-                L"BackupCheckpointAsync: Append SerializableMetadata to serializableMetadataCollection.",
-                Helper::CheckpointManager);
+            serializableMetadataCollection.push_back(std::move(serializableMetadataCSPtr));
         }
     }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 
     KWString backupCheckpointFileName(GetThisAllocator(), *backupFilePath);
     CheckpointFile::SPtr checkpointFileSPtr = nullptr;
@@ -745,7 +720,7 @@ ktl::Awaitable<void> CheckpointManager::BackupCheckpointAsync(
     // #12249219: Without the "allowPrepareCheckpointLSNToBeInvalid" being set to true in the backup code path, 
     // It is possible for all backups before the first checkpoint after the upgrade to fail.
     co_await checkpointFileSPtr->WriteAsync(
-        *serializableMetadataCollection, 
+        serializableMetadataCollection,
         serializationMode_,
         true,
         prepareCheckpointLSN_,
@@ -859,53 +834,28 @@ ktl::Awaitable<void> CheckpointManager::BackupActiveStateProviders(
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    // Run all backup operations in parallel
-    KArray<Awaitable<void>> tasks(GetThisAllocator());
-    Helper::ThrowIfNecessary(
-        tasks.Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"BackupActiveStateProviders: Create KArray.",
-        Helper::CheckpointManager);
-
-    checkpointStateLock_.AcquireShared();
+    // Keep the providers and folder names alive until every backup has drained.
+    std::vector<Metadata::CSPtr> providers;
+    std::vector<KString::SPtr> folders;
+    std::vector<Awaitable<void>> tasks;
+    try
     {
-        KFinally([&] {checkpointStateLock_.ReleaseShared(); });
-
-        // CopyOrCheckpointMetadataSnapshot gets updated only during perform checkpoint and replicator guarantees that perform and backup cannot happen at the same time,
-        // so it is safe to use it here.
-        // Backup all active state providers checkpoints
-        for (auto & row : dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID,Metadata::CSPtr> &>(copyOrCheckpointMetadataSnapshot_))
-        {
-            Metadata::CSPtr metadataCSPtr = row.second;
-            if (metadataCSPtr->MetadataMode == MetadataMode::Active)
-            {
-                KString::SPtr stateProviderIdStringSPtr = Helper::StateProviderIDToKStringSPtr(
-                    *PartitionedReplicaIdentifier,
-                    metadataCSPtr->StateProviderId,
-                    Helper::CheckpointManager,
-                    GetThisAllocator());
-                KString::SPtr folderName = KPath::Combine(backupDirectory, *stateProviderIdStringSPtr, GetThisAllocator());
-
-                status = Helper::CreateFolder(*folderName);
-                Helper::ThrowIfNecessary(
-                    status,
-                    TracePartitionId,
-                    ReplicaId,
-                    L"BackupActiveStateProviders: CreateFolder.",
-                    Helper::CheckpointManager);
-
-                status = tasks.Append(metadataCSPtr->StateProvider->BackupCheckpointAsync(*folderName, cancellationToken));
-                Helper::ThrowIfNecessary(
-                    status,
-                    TracePartitionId,
-                    ReplicaId,
-                    L"BackupActiveStateProviders: Append BackupCheckpointAsync to task.",
-                    Helper::CheckpointManager);
-            }
-        }
+        providers = GetCopyOrCheckpointActiveList();
+        tasks.reserve(providers.size());
+        folders.reserve(providers.size());
+    }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+    for (auto const& metadata : providers)
+    {
+        auto id = Helper::StateProviderIDToKStringSPtr(
+            *PartitionedReplicaIdentifier, metadata->StateProviderId, Helper::CheckpointManager, GetThisAllocator());
+        folders.push_back(KPath::Combine(backupDirectory, *id, GetThisAllocator()));
+        Helper::ThrowIfNecessary(Helper::CreateFolder(*folders.back()), TracePartitionId, ReplicaId,
+            L"BackupActiveStateProviders: CreateFolder.", Helper::CheckpointManager);
+    }
+    for (size_t i = 0; i < providers.size(); ++i)
+    {
+        tasks.push_back(providers[i]->StateProvider->BackupCheckpointAsync(*folders[i], cancellationToken));
     }
 
     // Wait for all operations to drain.
@@ -927,73 +877,25 @@ ktl::Awaitable<void> CheckpointManager::BackupActiveStateProviders(
     co_return;
 }
 
-KArray<Metadata::CSPtr> CheckpointManager::GetPreparedActiveOrDeletedList(
+std::vector<Metadata::CSPtr> CheckpointManager::GetPreparedActiveOrDeletedList(
     __in MetadataMode::Enum filterMode)
 {
-    auto & snapshot = filterMode == MetadataMode::Active ?
-        dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> &>(prepareCheckpointActiveMetadataSnapshot_) :
-        dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> &>(prepareCheckpointDeletedMetadataSnapshot_);
-
-    KArray<Metadata::CSPtr> stateProviders(GetThisAllocator(), static_cast<ULONG>(snapshot.size()));
-    Helper::ThrowIfNecessary(
-        stateProviders.Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"GetPreparedActiveOrDeletedList: Create KArray.",
-        Helper::CheckpointManager);
-
-    for (auto & row : snapshot)
-    {
-        NTSTATUS status = stateProviders.Append(row.second);
-        if (!NT_SUCCESS(status)) 
-        { 
-            TRACE_ERRORS(
-                status,
-                TracePartitionId,
-                ReplicaId,
-                Helper::CheckpointManager,
-                "GetPreparedActiveOrDeletedList: Append metadata to array failed. SPId: {0}, FilterMode: {1}.",
-                row.second->StateProviderId,
-                static_cast<int>(filterMode));
-            throw ktl::Exception(status); 
-        } 
-    }
-
-    return stateProviders;
+    auto const& snapshot = filterMode == MetadataMode::Active ?
+        prepareCheckpointActiveMetadataSnapshot_ : prepareCheckpointDeletedMetadataSnapshot_;
+    return std::vector<Metadata::CSPtr>(std::from_range, snapshot | std::views::values);
 }
 
-KArray<Metadata::CSPtr> CheckpointManager::GetCopyOrCheckpointActiveList()
+std::vector<Metadata::CSPtr> CheckpointManager::GetCopyOrCheckpointActiveList()
 {
-    KArray<Metadata::CSPtr> activeStateProviders(GetThisAllocator());
-    Helper::ThrowIfNecessary(
-        activeStateProviders.Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"GetCopyOrCheckpointActiveList: Create KArray.",
-        Helper::CheckpointManager);
-
+    std::vector<Metadata::CSPtr> activeStateProviders;
     checkpointStateLock_.AcquireShared();
+    KFinally([&] { checkpointStateLock_.ReleaseShared(); });
+    activeStateProviders.reserve(copyOrCheckpointMetadataSnapshot_.size());
+    for (auto const& [id, metadata] : copyOrCheckpointMetadataSnapshot_)
     {
-        KFinally([&] {checkpointStateLock_.ReleaseShared(); });
-
-        for (auto & row : dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID,Metadata::CSPtr> &>(copyOrCheckpointMetadataSnapshot_))
+        if (metadata->MetadataMode == MetadataMode::Active)
         {
-            Metadata::CSPtr metadataCSPtr = row.second;
-            if (metadataCSPtr->MetadataMode == MetadataMode::Active)
-            {
-                NTSTATUS status = activeStateProviders.Append(metadataCSPtr);
-                if (!NT_SUCCESS(status))
-                {
-                    TRACE_ERRORS(
-                        status,
-                        TracePartitionId,
-                        ReplicaId,
-                        Helper::CheckpointManager,
-                        "GetCopyOrCheckpointActiveList: Append metadata to array failed. SPId: {0}.",
-                        metadataCSPtr->StateProviderId);
-                    throw ktl::Exception(status);
-                }
-            }
+            activeStateProviders.push_back(metadata);
         }
     }
 
@@ -1044,38 +946,18 @@ KString::CSPtr CheckpointManager::GetCheckpointFilePath(__in KStringView const &
     return filePath.RawPtr();
 }
 
-KSharedArray<Metadata::CSPtr>::SPtr CheckpointManager::GetOrderedMetadataArray()
+std::vector<Metadata::CSPtr> CheckpointManager::GetOrderedMetadataArray()
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    KSharedArray<Metadata::CSPtr>::SPtr metadataArray = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::CSPtr>();
-    THROW_ON_ALLOCATION_FAILURE(metadataArray);
-    Helper::ThrowIfNecessary(
-        metadataArray->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"GetOrderedMetadataArray: Create metadataArray.",
-        Helper::CheckpointManager);
-
-    // GetCurrentState already got the shared lock for copyOrCheckpointMetadataSnapshot, so don't
-    // need to acquire the lock again.
-    for (auto & row : dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID,Metadata::CSPtr> &>(copyOrCheckpointMetadataSnapshot_))
+    // GetCurrentState holds the shared lock. Descending URI order puts children before parents.
+    try
     {
-        Metadata::CSPtr metadataCSPtr = row.second;
-
-        status = metadataArray->Append(metadataCSPtr);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"GetOrderedMetadataArray: Append metadata to copyOrCheckpointMetadataSnapshot.",
-            Helper::CheckpointManager);
+        std::vector<Metadata::CSPtr> metadata(std::from_range, copyOrCheckpointMetadataSnapshot_ | std::views::values);
+        std::sort(metadata.begin(), metadata.end(), [](auto const& a, auto const& b) {
+            return Comparer::Compare(a, b) > 0;
+        });
+        return metadata;
     }
-
-    // Used QuickSort instead of inserting metadatas in order, time costs 92499 ms to 3397 ms when 
-    // adding and sorting 50,000 items, which improves the performance by 96% (~27 times faster)
-    Utilities::Sort<Metadata::CSPtr>::QuickSort(false, Comparer::Compare, metadataArray);
-    return Ktl::Move(metadataArray);
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 ktl::Awaitable<void> CheckpointManager::CloseEnumeratorAndThrowIfOnFailureAsync(
@@ -1147,13 +1029,12 @@ NTSTATUS CheckpointManager::MoveManagedFileIfNecessary(
 }
 
 void CheckpointManager::PopulateSnapshotAndMetadataCollection(
-    __in KSharedArray<SerializableMetadata::CSPtr> & metadataArray,
+    __inout std::vector<SerializableMetadata::CSPtr> & metadataArray,
     __in MetadataMode::Enum filterMode)
 {
     NTSTATUS status = STATUS_UNSUCCESSFUL;
-    auto & prepareCheckpointSnapshot = (filterMode == MetadataMode::Active ?
-        dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> &>(prepareCheckpointActiveMetadataSnapshot_) :
-        dynamic_cast<const std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> &>(prepareCheckpointDeletedMetadataSnapshot_));
+    auto const& prepareCheckpointSnapshot = filterMode == MetadataMode::Active ?
+        prepareCheckpointActiveMetadataSnapshot_ : prepareCheckpointDeletedMetadataSnapshot_;
 
     for (auto & row : prepareCheckpointSnapshot)
     {
@@ -1175,13 +1056,7 @@ void CheckpointManager::PopulateSnapshotAndMetadataCollection(
             L"PerformCheckpointAsync: Create SerializableMetadata.",
             Helper::CheckpointManager);
 
-        status = metadataArray.Append(serializableMetadataCSPtr);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"PerformCheckpointAsync: Append SerializableMetadata to serializableMetadataCollection.",
-            Helper::CheckpointManager);
+        metadataArray.push_back(std::move(serializableMetadataCSPtr));
     }
 }
 

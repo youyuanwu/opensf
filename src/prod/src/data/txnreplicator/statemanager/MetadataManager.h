@@ -5,6 +5,11 @@
 
 #pragma once
 
+#include <mutex>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
 namespace Data
 {
     namespace StateManager
@@ -45,9 +50,7 @@ namespace Data
                 __out SPtr & result) noexcept;
 
         public: // In-flight transaction related APIs
-            bool TryRemoveInflightTransaction(
-                __in LONG64 transactionId,
-                __out Data::Utilities::KHashSet<KUri::CSPtr>::SPtr lockSet) noexcept;
+            bool TryRemoveInflightTransaction(LONG64 transactionId) noexcept;
 
             ULONG32 GetInflightTransactionCount() const noexcept;
              
@@ -102,12 +105,12 @@ namespace Data
 
             NTSTATUS GetInMemoryMetadataArray(
                 __in StateProviderFilterMode::FilterMode filterMode,
-                __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept;
+                __out std::vector<Metadata::CSPtr> & outputArray) const noexcept;
 
             NTSTATUS GetDeletedMetadataArray(
-                __out KSharedArray<Metadata::SPtr>::SPtr & outputArray) const noexcept;
+                __out std::vector<Metadata::SPtr> & outputArray) const noexcept;
             NTSTATUS GetDeletedConstMetadataArray(
-                __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept;
+                __out std::vector<Metadata::CSPtr> & outputArray) const noexcept;
 
             NTSTATUS MarkAllDeletedStateProviders(
                 __in MetadataMode::Enum metadataMode) noexcept;
@@ -168,19 +171,19 @@ namespace Data
 
             bool GetChildrenMetadata(
                 __in FABRIC_STATE_PROVIDER_ID parentId,
-                __out KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata);
+                __out std::vector<Metadata::SPtr> & childrenMetadata) const;
 
             bool GetChildren(
                 __in FABRIC_STATE_PROVIDER_ID parentId,
-                __out KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr & childrenMetadata);
+                __out KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr & children) const;
 
             void AddChild(
                 __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
                 __in Metadata & childMetadata);
 
             bool TryRemoveParent(
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId, 
-                __inout KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata);
+                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
+                __out std::vector<Metadata::SPtr> & childrenMetadata);
 
             void ResetTransientState(__in KUri const & stateProviderName);
 
@@ -204,11 +207,11 @@ namespace Data
                 __in Utilities::ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & stateProviderIdMap,
                 __in Utilities::ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & deletedStateProviderIdMap,
                 __in Data::Utilities::ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
-                __in Data::Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap,
-                __in Data::Utilities::ConcurrentDictionary<LONG64, Data::Utilities::KHashSet<KUri::CSPtr>::SPtr> & inflightTransactionMap,
-                __in Data::Utilities::ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr> & parentChildrenMap) noexcept;
+                __in Data::Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept;
 
         private: // Private methods
+            NTSTATUS TrackKeyLock(LONG64 transactionId, KUri const& key) noexcept;
+
             bool DoesTransactionContainKeyLock(
                 __in LONG64 transactionId, 
                 __in KUri const & key) const;
@@ -245,13 +248,20 @@ namespace Data
             // they are the same state provider
             Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr>::SPtr const keyLocksSPtr_;
 
-            // Table of in-flight transactionIds to State Providers they have touched.
-            // Using KUri::CSPtr instead of KUriView to avoid access violation when obj destructed. Using shared pointer because
-            // the object is destroyed and its memory deallocated only when the last remaining shared pointer owning the object is destroyed.
-            Utilities::ConcurrentDictionary<LONG64, Utilities::KHashSet<KUri::CSPtr>::SPtr>::SPtr const inflightTransactionsSPtr_;
+            struct UriHash
+            {
+                size_t operator()(KUri::CSPtr const& key) const { return K_DefaultHashFunction(key); }
+            };
+            struct UriEqual
+            {
+                bool operator()(KUri::CSPtr const& a, KUri::CSPtr const& b) const { return *a == *b; }
+            };
+            using LockedKeys = std::unordered_set<KUri::CSPtr, UriHash, UriEqual>;
+            mutable std::mutex inflightLock_;
+            std::unordered_map<LONG64, LockedKeys> inflightTransactions_;
            
-            // In-flight parent state providers to their children's metadata.
-            Utilities::ConcurrentDictionary<FABRIC_STATE_PROVIDER_ID, KSharedArray<Metadata::SPtr>::SPtr>::SPtr const parentToChildrenStateProviderMapSPtr_;
+            mutable std::mutex childrenLock_;
+            std::unordered_map<FABRIC_STATE_PROVIDER_ID, std::vector<Metadata::SPtr>> childrenByParent_;
         };
     }
 }

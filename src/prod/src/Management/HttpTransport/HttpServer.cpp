@@ -116,7 +116,7 @@ public:
             return Common::NtStatusInterop::ToErrorCode(status);
         }
 
-        request = Ktl::Move(tmp);
+        request = std::move(tmp);
 
         return ErrorCodeValue::Success;
     }

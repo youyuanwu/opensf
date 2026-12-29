@@ -31,11 +31,7 @@ Abstract:
 #include "KBlockFileTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 using namespace ktl::test::file;
 
@@ -106,7 +102,6 @@ ULONGLONG
 RandomNumber(
     )
 {
-#if KTL_USER_MODE
     unsigned int r;
 #ifdef PLATFORM_UNIX
     rand_r(&r);
@@ -114,9 +109,6 @@ RandomNumber(
     rand_s(&r);
 #endif
     return r;
-#else
-    return rand();
-#endif
 }
 
 BOOLEAN
@@ -361,11 +353,7 @@ DeleteTestFile(
     status = TestContext::Create(context);
 
     if (!NT_SUCCESS(status)) {
-#if KTL_USER_MODE
         printf("Could not create test context %x\n", status);
-#else
-        KTestPrintf("Could not create test context %x\n", status);
-#endif
         goto Finish;
     }
 
@@ -378,11 +366,7 @@ DeleteTestFile(
     }
 
     if (!NT_SUCCESS(status)) {
-#if KTL_USER_MODE
         printf("Could not delete file %x\n", status);
-#else
-        KTestPrintf("Could not delete file %x\n", status);
-#endif
         goto Finish;
     }
 
@@ -518,11 +502,6 @@ BasicTest(
 
     if (elapsedSeconds > 3) {
         KTestPrintf("valid data length didn't work.  The write to the last block of the file took %d seconds. This may be ok if running in a non-elevated window.\n", elapsedSeconds);
-#if KTL_USER_MODE
-#else
-        status = STATUS_INVALID_PARAMETER;
-        goto Finish;
-#endif
     }
 
     //
@@ -1070,11 +1049,7 @@ Finish:
 
 #endif
 
-#if KTL_USER_MODE
 # define VERIFY_IS_TRUE(__condition, s) if (! (__condition)) {  KTestPrintf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", s, __FILE__, __LINE__); KInvariant(FALSE); };
-#else
-# define VERIFY_IS_TRUE(__condition, s) if (! (__condition)) {  KDbgPrintf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", s, __FILE__, __LINE__); KInvariant(FALSE); };
-#endif
 
 class WorkerAsync : public KAsyncContextBase
 {
@@ -1506,9 +1481,7 @@ NTSTATUS ReadAheadCacheTestWorker(
             status = syncs[i]->WaitForCompletion(10 * 1000);
             if (status == STATUS_IO_TIMEOUT)
             {
-#if KTL_USER_MODE
                 KTestPrintf("%d read/write blocks complete\n", (int)blockIndex);
-#endif
                 i--;
             }
             else
@@ -1539,9 +1512,7 @@ NTSTATUS ReadAheadCacheTestWorker(
             status = syncs[i]->WaitForCompletion(10 * 1000);
             if (status == STATUS_IO_TIMEOUT)
             {
-#if KTL_USER_MODE
                 KTestPrintf("%d read blocks complete\n", (int)blockIndex);
-#endif
                 i--;
             }
             else
@@ -1980,7 +1951,6 @@ NTSTATUS ReadVerifyAllZero(
     return(STATUS_SUCCESS);
 }
 
-#if KTL_USER_MODE
 NTSTATUS WriteAfterCloseTest(
     __in KWString dirName
     )
@@ -2126,7 +2096,6 @@ NTSTATUS WriteAfterCloseTest(
     
     return(STATUS_SUCCESS);
 }
-#endif
 
 NTSTATUS MiscTest(
     __in ULONGLONG TestSize,
@@ -2145,7 +2114,7 @@ NTSTATUS MiscTest(
     //
     // First test against sparse file
     //
-    KArray<KBlockFile::AllocatedRange> allocations(KtlSystem::GlobalNonPagedAllocator());
+    std::vector<KBlockFile::AllocatedRange> allocations;
     KIoBuffer::SPtr io128KBuffer;
     KIoBuffer::SPtr ioRead128KBuffer;
     PVOID pp;
@@ -2202,7 +2171,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(blockFile->IsSparseFile() == TRUE, "Verify Sparse File");
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == 0, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2212,7 +2181,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 0, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 0, "AllocationCount");
 
     
     //
@@ -2225,7 +2194,7 @@ NTSTATUS MiscTest(
 
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2235,7 +2204,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 0, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 0, "AllocationCount");
     status = ReadVerifyAllZero(*blockFile, 0, (ULONG)TestSize);
     VERIFY_IS_TRUE(NT_SUCCESS(status), "ReadVerifyAllZero");
 
@@ -2254,7 +2223,7 @@ NTSTATUS MiscTest(
 
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2264,7 +2233,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 1, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 1, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos3, "Offset == filepos3");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
 
@@ -2299,7 +2268,7 @@ NTSTATUS MiscTest(
 
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2309,7 +2278,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 3, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 3, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos1, "Offset == filepos1");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
     VERIFY_IS_TRUE(allocations[1].Offset == filepos2, "Offset == filepos2");
@@ -2334,7 +2303,7 @@ NTSTATUS MiscTest(
     
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2344,7 +2313,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 2, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 2, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos1, "Offset == filepos1");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
     VERIFY_IS_TRUE(allocations[1].Offset == filepos3, "Offset == filepos3");
@@ -2378,7 +2347,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(blockFile->IsSparseFile() == TRUE, "Verify Sparse File");
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2388,7 +2357,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 2, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 2, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos1, "Offset == filepos1");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
     VERIFY_IS_TRUE(allocations[1].Offset == filepos3, "##__LINE__");
@@ -2853,30 +2822,6 @@ RunTheTests(
 #endif
     
 
-#if KTL_USER_MODE
-#else
-    if (! SparseFile)
-    {
-#if !defined(PLATFORM_UNIX) 
-        //
-        // Now do this with high IO priority
-        //
-        status = file->SetSystemIoPriorityHint(KBlockFile::SystemIoPriorityHint::eHigh, sync);
-        KInvariant(NT_SUCCESS(status));
-        status = sync.WaitForCompletion();
-
-        KInvariant(NT_SUCCESS(status));
-#endif
-        status = KnarlyTest(*file, g_TestSize);
-
-        if (!NT_SUCCESS(status)) {
-            KTestPrintf("knarly testing failed with %x\n", status);
-            goto Finish;
-        }
-    }
-#endif
-
-
     //
     // Do delayed close test. This verifies that the file is not closed
     // while in the context of the IoCompletion routine
@@ -2980,7 +2925,6 @@ KBlockFileTestX(
         goto Finish;
     }
 
-#if KTL_USER_MODE
     //
     // Misc tests
     //
@@ -2990,7 +2934,6 @@ KBlockFileTestX(
             goto Finish;
         }
     }
-#endif
 
     {
         status = MiscTest(g_TestSize, dirName);

@@ -34,7 +34,7 @@ namespace ServiceModel
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
-        virtual Serialization::Status GetTypeInformation(
+        virtual Common::SfStatus GetTypeInformation(
             __out Serialization::FabricTypeInformation & typeInformation) const;
 
         static ReplicatorStatusQueryResult * CreateNew(FABRIC_REPLICA_ROLE role);

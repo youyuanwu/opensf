@@ -48,7 +48,7 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         FABRIC_STRING_MAP *environment,
         uint32 timeoutMilliseconds,
@@ -77,7 +77,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -144,7 +144,7 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         uint32 timeoutMilliseconds,
         IFabricAsyncOperationCallback * callback)
@@ -157,7 +157,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -228,7 +228,7 @@ public:
 protected:
     uint32 GetTimeoutMilliseconds() { return static_cast<uint32>(timeout_.TotalMilliseconds()); }
 
-    Win32Long BeginComAsyncOperation(
+    SfResult BeginComAsyncOperation(
         IFabricAsyncOperationCallback * callback, 
         IFabricAsyncOperationContext ** context)
     {
@@ -258,7 +258,7 @@ protected:
             context);
     }
 
-    Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context)
+    SfResult EndComAsyncOperation(IFabricAsyncOperationContext * context)
     {
         return owner_.activator_->EndActivateCodePackage(context);
     }
@@ -299,7 +299,7 @@ public:
 protected:
     uint32 GetTimeoutMilliseconds() { return static_cast<uint32>(timeout_.TotalMilliseconds()); }
 
-    Win32Long BeginComAsyncOperation(
+    SfResult BeginComAsyncOperation(
         IFabricAsyncOperationCallback * callback,
         IFabricAsyncOperationContext ** context)
     {
@@ -314,7 +314,7 @@ protected:
             context);
     }
 
-    Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context)
+    SfResult EndComAsyncOperation(IFabricAsyncOperationContext * context)
     {
         return owner_.activator_->EndDeactivateCodePackage(context);
     }
@@ -618,7 +618,7 @@ void ComGuestServiceCodePackageActivationManager::Close()
     }
 }
 
-Win32Long ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAndWaitForEvent(
+SfResult ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAndWaitForEvent(
     /* [in] */ FABRIC_STRING_MAP *environment,
     /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
@@ -643,13 +643,13 @@ Win32Long ComGuestServiceCodePackageActivationManager::BeginActivateCodePackages
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-Win32Long ComGuestServiceCodePackageActivationManager::EndActivateCodePackagesAndWaitForEvent(
+SfResult ComGuestServiceCodePackageActivationManager::EndActivateCodePackagesAndWaitForEvent(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(ActivateCodePackagesComAsyncOperationContext::End(context));
 }
 
-Win32Long ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages(
+SfResult ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages(
     /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
@@ -673,7 +673,7 @@ Win32Long ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackag
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-Win32Long ComGuestServiceCodePackageActivationManager::EndDeactivateCodePackages(
+SfResult ComGuestServiceCodePackageActivationManager::EndDeactivateCodePackages(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(DeactivateCodePackagesComAsyncOperationContext::End(context));

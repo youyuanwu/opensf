@@ -20,7 +20,7 @@ const ULONG32 CheckpointFileAsyncEnumerator::DesiredBlockSize = 32 * 1024;
 NTSTATUS CheckpointFileAsyncEnumerator::Create(
     __in PartitionedReplicaId const & traceId,
     __in KWString const & fileName,
-    __in KSharedArray<ULONG32> const & blockSize,
+    __in CheckpointFileBlocks const & blocks,
     __in CheckpointFileProperties const & properties,
     __in KAllocator & allocator,
     __out SPtr & result) noexcept
@@ -28,7 +28,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::Create(
     result = _new(Checkpoint_FILE_ASYNC_ENUMERATOR_TAG, allocator) CheckpointFileAsyncEnumerator(
         traceId,
         fileName,
-        blockSize,
+        blocks,
         properties);
 
     if (result == nullptr)
@@ -38,7 +38,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -124,26 +124,27 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::GetNextAsync(
 
         // Create the local FileStream and set the member only if open file stream is successful.
         // This is used to avoid CloseAsync call on fileStream if Create succeed but OpenAsync failed.
-        fileStreamSPtr_ = Ktl::Move(localFileStream);
+        fileStreamSPtr_ = std::move(localFileStream);
     }
 
     // Step 2: If there are items in the cache that have not been returned yet,
     // move the cursor and return true.
-    LONG32 count = static_cast<LONG32>(currentSerializableMetadataCSPtr_->Count());
+    LONG32 count = static_cast<LONG32>(currentMetadata_.size());
     if (currentIndex_ < count - 1)
     {
         ++currentIndex_;
 
-        result = (*currentSerializableMetadataCSPtr_)[currentIndex_];
+        result = currentMetadata_[currentIndex_];
         co_return STATUS_SUCCESS;
     }
 
     // Step 3: Since there are no items in the cache, read the next block.
-    // This call populates the cache (currentSerializableMetadataCSPtr_) if there is another block.
+    // This call populates the cache if there is another block.
     status = co_await ReadBlockAsync();
     if (NT_SUCCESS(status))
     {
-        result = (*currentSerializableMetadataCSPtr_)[currentIndex_];
+        KInvariant(!currentMetadata_.empty());
+        result = currentMetadata_[currentIndex_];
     }
 
     co_return status;
@@ -169,17 +170,18 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
     }
 
     // Check if another block exists. If not return.
-    if (blockIndex_ >= blockSize_->Count())
+    if (blockIndex_ >= blocks_->RecordBlockSizes.size())
     {
         co_return STATUS_NOT_FOUND;
     }
     
     // Reset the cache
-    currentSerializableMetadataCSPtr_->Clear();
+    currentMetadata_.clear();
     currentIndex_ = 0;
 
     ULONG64 endOffset = propertiesCSPtr_->MetadataHandle->EndOffset();
-    if (static_cast<ULONG64>(fileStreamSPtr_->GetPosition()) + static_cast<ULONG64>((*blockSize_)[blockIndex_]) > endOffset)
+    auto const blockSize = blocks_->RecordBlockSizes[blockIndex_];
+    if (static_cast<ULONG64>(fileStreamSPtr_->GetPosition()) + blockSize > endOffset)
     {
         co_return STATUS_INTERNAL_DB_CORRUPTION;
     }
@@ -198,9 +200,9 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
     }
 
     // Read the block into memory.
-    itemStream->SetSize((*blockSize_)[blockIndex_]);
+    itemStream->SetSize(blockSize);
     ULONG bytesRead = 0;
-    status = co_await fileStreamSPtr_->ReadAsync(*itemStream, bytesRead, 0, (*blockSize_)[blockIndex_]);
+    status = co_await fileStreamSPtr_->ReadAsync(*itemStream, bytesRead, 0, blockSize);
     if (NT_SUCCESS(status) == false)
     {
         StateManagerEventSource::Events->CheckpointFileError(
@@ -223,7 +225,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
     }
 
     // Read to the end of the metadata section.
-    ULONG64 endBlockOffset = (*blockSize_)[blockIndex_];
+    ULONG64 endBlockOffset = blockSize;
 
     while (itemReader.Position < endBlockOffset)
     {
@@ -269,15 +271,15 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
         status = ReadMetadata(*PartitionedReplicaIdentifier, itemReader, GetThisAllocator(), metadataSPtr);
         CO_RETURN_ON_FAILURE(status);
 
-        status = currentSerializableMetadataCSPtr_->Append(metadataSPtr);
-        if (NT_SUCCESS(status) == false)
+        try { currentMetadata_.push_back(std::move(metadataSPtr)); }
+        catch (std::bad_alloc const&)
         {
             StateManagerEventSource::Events->CheckpointFileError(
                 TracePartitionId,
                 ReplicaId,
-                L"CheckpointFileAsyncEnumerator: Append SerializableMetadata to KArray failed.",
-                status);
-            co_return status;
+                L"CheckpointFileAsyncEnumerator: Append SerializableMetadata failed.",
+                STATUS_INSUFFICIENT_RESOURCES);
+            co_return STATUS_INSUFFICIENT_RESOURCES;
         }
 
         itemReader.Position = position + recordSizeWithChecksum;
@@ -378,7 +380,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::ReadMetadata(
         return status;
     }
 
-    result = Ktl::Move(serializableMetadataSPtr);
+    result = std::move(serializableMetadataSPtr);
     return STATUS_SUCCESS;
 }
 
@@ -387,7 +389,6 @@ NTSTATUS CheckpointFileAsyncEnumerator::DeSerialize(
     __in KAllocator & allocator,
     __out Data::Utilities::OperationData::CSPtr & result) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
     result = nullptr;
 
     LONG32 size = 0;
@@ -397,48 +398,21 @@ NTSTATUS CheckpointFileAsyncEnumerator::DeSerialize(
         return STATUS_SUCCESS;
     }
 
-    KArray<KBuffer::CSPtr> items(allocator);
-    RETURN_ON_FAILURE(items.Status());
-
-    // If the size == 0, we return a empty operation data for both managed and native case.
-    // If the size > 0, it is managed code, the size indicates the buffer size, and then we 
-    //      return the operation data based on the single buffer we read from stream.
-    // If the size < 0, it is native code, the size indicates the buffer count, then we read
-    //      the corresponding buffers and create operation data.
-    if (size > 0)
+    // Managed records carry a single byte length, native records a complemented buffer count.
+    auto items = OperationData::Create(allocator);
+    auto count = size < 0 ? ~size : (size > 0 ? 1 : 0);
+    for (LONG32 i = 0; i < count; ++i)
     {
+        ULONG32 bufferSize = static_cast<ULONG32>(size);
+        if (size < 0) { binaryReader.Read(bufferSize); }
         KBuffer::SPtr buffer = nullptr;
-        status = KBuffer::Create(
-            size,
-            buffer,
-            allocator,
-            Checkpoint_FILE_ASYNC_ENUMERATOR_TAG);
+        auto status = KBuffer::Create(bufferSize, buffer, allocator, Checkpoint_FILE_ASYNC_ENUMERATOR_TAG);
         RETURN_ON_FAILURE(status);
-        binaryReader.Read(size, buffer);
-        status = items.Append(buffer.RawPtr());
-        RETURN_ON_FAILURE(status);
+        binaryReader.Read(bufferSize, buffer);
+        try { items->Append(*buffer); }
+        catch (ktl::Exception const& error) { return error.GetStatus(); }
     }
-    else if (size < 0)
-    {
-        size = ~size;
-        for (LONG32 i = 0; i < size; i++)
-        {
-            ULONG32 bufferSize;
-            binaryReader.Read(bufferSize);
-            KBuffer::SPtr buffer = nullptr;
-            status = KBuffer::Create(
-                bufferSize,
-                buffer,
-                allocator,
-                Checkpoint_FILE_ASYNC_ENUMERATOR_TAG);
-            RETURN_ON_FAILURE(status);
-            binaryReader.Read(bufferSize, buffer);
-            status = items.Append(buffer.RawPtr());
-            RETURN_ON_FAILURE(status);
-        }
-    }
-    
-    result = OperationData::Create(items, allocator);
+    result = items.RawPtr();
     return STATUS_SUCCESS;
 }
 
@@ -491,23 +465,15 @@ void CheckpointFileAsyncEnumerator::Dispose()
 CheckpointFileAsyncEnumerator::CheckpointFileAsyncEnumerator(
     __in PartitionedReplicaId const & traceId,
     __in KWString const & fileName,
-    __in KSharedArray<ULONG32> const & blockSize,
+    __in CheckpointFileBlocks const & blocks,
     __in CheckpointFileProperties const & properties) noexcept
     : KObject<CheckpointFileAsyncEnumerator>()
     , KShared<CheckpointFileAsyncEnumerator>()
     , PartitionedReplicaTraceComponent(traceId)
     , fileName_(fileName)
     , propertiesCSPtr_(&properties)
-    , blockSize_(&blockSize)
+    , blocks_(&blocks)
 {
-    currentSerializableMetadataCSPtr_ = _new(GetThisAllocationTag(), GetThisAllocator())KSharedArray<SerializableMetadata::CSPtr>;
-    if (currentSerializableMetadataCSPtr_ == nullptr)
-    {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        return;
-    }
-
-    SetConstructorStatus(currentSerializableMetadataCSPtr_->Status());
 }
 
 CheckpointFileAsyncEnumerator::~CheckpointFileAsyncEnumerator()

@@ -47,7 +47,7 @@ KAsyncServiceBase::KAsyncServiceBase()
 
 KAsyncServiceBase::~KAsyncServiceBase()
 {
-    KInvariant(_DeferredCloseState._PendingActivities == 0);
+    KInvariant(_DeferredCloseState.load()._PendingActivities == 0);
 }
 
 //** Service Open logic
@@ -95,8 +95,8 @@ KAsyncServiceBase::StartOpen(
     KAssert(_CloseContext == nullptr);
     KAssert(!_IsOpenedGate.IsSignaled());       // Closes will be held
 
-    _OpenContext = Ktl::Move(openContext);
-    _CloseContext = Ktl::Move(closeContext);
+    _OpenContext = std::move(openContext);
+    _CloseContext = std::move(closeContext);
     _OpenCallback = CallbackPtr;
         
     // Start the open op - comps in parent's appt - see OnOpenCallback()
@@ -286,7 +286,7 @@ KAsyncServiceBase::OnCancel()
 {
     // Continued from StartClose() or OnCloseContinuation()
 
-    if (_DeferredCloseState._IsDeferredCloseEnabled)
+    if (_DeferredCloseState.load()._IsDeferredCloseEnabled)
     {
         OnDeferredClosing();        // Inform the derivation that it may start its internal deferred closure steps
     }
@@ -314,8 +314,9 @@ KAsyncServiceBase::CompleteClose(NTSTATUS CloseStatus, void* CloseCompleteCtx)
 {
     // Continued from OnCancel() or OnCloseContinuation()
     
-    KInvariant((_CloseContext->Status() == STATUS_PENDING) &&               // Validate proper closing state
-               (!_DeferredCloseState._IsDeferredCloseEnabled || (_DeferredCloseState._IsClosePending)));
+    auto state = _DeferredCloseState.load();
+    KInvariant((_CloseContext->Status() == STATUS_PENDING) &&
+               (!state._IsDeferredCloseEnabled || state._IsClosePending));
 
     // Can be called from any thread; also allows for multiple calls - first wins
     BOOLEAN     result = KAsyncContextBase::Complete(
@@ -392,8 +393,8 @@ KAsyncServiceBase::OnReuse()
     _OpenContext = nullptr;
     _IsOpen = FALSE;
     _OpenCompleted = FALSE;
-    KInvariant(_DeferredCloseState._PendingActivities == 0);
-    _DeferredCloseState._Value = 0;
+    KInvariant(_DeferredCloseState.load()._PendingActivities == 0);
+    _DeferredCloseState.store({});
     OnServiceReuse();
 }
 
@@ -401,18 +402,6 @@ VOID
 KAsyncServiceBase::OnServiceReuse()
 {
 }
-
-//** API delay support
-KAsyncServiceBase::DeferredCloseState::DeferredCloseState()
-    :   _Value(0)
-{
-}
-
-KAsyncServiceBase::DeferredCloseState::DeferredCloseState(const DeferredCloseState& From)
-    :   _Value(From._Value)
-{
-}
-
 
 NTSTATUS
 KAsyncServiceBase::GetOpenStatus()
@@ -438,14 +427,10 @@ KAsyncServiceBase::IsOpen()
 VOID
 KAsyncServiceBase::SetDeferredCloseBehavior()
 {
-    DeferredCloseState      mustBeBefore;
-    DeferredCloseState      mustBeAfter;
-
-    mustBeAfter._IsDeferredCloseEnabled = true;
-    KInvariant(_InterlockedCompareExchange(
-                    &_DeferredCloseState._Value, 
-                    mustBeAfter._Value, 
-                    mustBeBefore._Value) ==  mustBeBefore._Value);
+    DeferredCloseState expected{};
+    DeferredCloseState enabled{};
+    enabled._IsDeferredCloseEnabled = true;
+    KInvariant(_DeferredCloseState.compare_exchange_strong(expected, enabled));
 }
 
 // Test (DEBUG) only 
@@ -459,7 +444,7 @@ KAsyncServiceBase::SetDeferredCloseBehavior()
 BOOLEAN
 KAsyncServiceBase::TryAcquireServiceActivity()
 {
-    KInvariant(_DeferredCloseState._IsDeferredCloseEnabled);
+    KInvariant(_DeferredCloseState.load()._IsDeferredCloseEnabled);
 
     if (TryAcquireActivities())
     {
@@ -470,12 +455,9 @@ KAsyncServiceBase::TryAcquireServiceActivity()
         }
 
         // Try acquire ServiceActivity by incrementing _PendingActivities
-        DeferredCloseState  currentValue;
-        LONG                icxResult;
-
-        do
+        auto currentValue = _DeferredCloseState.load();
+        for (;;)
         {
-            currentValue._Value = _DeferredCloseState._Value;   // snapshot current
             if (currentValue._IsClosePending)
             {
                 // Close is occuring
@@ -487,16 +469,11 @@ KAsyncServiceBase::TryAcquireServiceActivity()
             newValue._PendingActivities++;
             KAssert(newValue._PendingActivities > 0);
 
-            icxResult = InterlockedCompareExchange(&_DeferredCloseState._Value, newValue._Value, currentValue._Value);
-            #if DBG
-                if (icxResult !=  currentValue._Value)
-                {
-                    InterlockedIncrement(&KAsyncServiceBase::Test_TryAcquireServiceActivitySpinCount);
-                }
-            #endif
-        } while (icxResult != currentValue._Value);
-
-        return TRUE;
+            if (_DeferredCloseState.compare_exchange_strong(currentValue, newValue)) { return TRUE; }
+#if DBG
+            ++std::atomic_ref(Test_TryAcquireServiceActivitySpinCount);
+#endif
+        }
     }
 
     return FALSE;
@@ -505,30 +482,24 @@ KAsyncServiceBase::TryAcquireServiceActivity()
 BOOLEAN
 KAsyncServiceBase::ReleaseServiceActivity()
 {
-    KInvariant(_DeferredCloseState._IsDeferredCloseEnabled);
+    auto currentValue = _DeferredCloseState.load();
+    KInvariant(currentValue._IsDeferredCloseEnabled);
 
     // Release Service Activity by decrementing _PendingActivities; calling OnServiceClosed when
     // last release is done while _IsClosePending
 
-    DeferredCloseState  currentValue;
-    LONG                icxResult;
-
-    do
+    for (;;)
     {
-        currentValue._Value = _DeferredCloseState._Value;   // snapshot current
         KInvariant(currentValue._PendingActivities > 0);
 
         DeferredCloseState  newValue(currentValue);
         newValue._PendingActivities--;
 
-        icxResult = InterlockedCompareExchange(&_DeferredCloseState._Value, newValue._Value, currentValue._Value);
-        #if DBG
-            if (icxResult !=  currentValue._Value)
-            {
-                InterlockedIncrement(&KAsyncServiceBase::Test_ReleaseServiceActivitySpinCount);
-            }
-        #endif
-    } while (icxResult != currentValue._Value);
+        if (_DeferredCloseState.compare_exchange_strong(currentValue, newValue)) { break; }
+#if DBG
+        ++std::atomic_ref(Test_ReleaseServiceActivitySpinCount);
+#endif
+    }
 
     ReleaseActivities();
 
@@ -542,28 +513,22 @@ KAsyncServiceBase::ReleaseServiceActivity()
 VOID
 KAsyncServiceBase::ScheduleOnServiceClose()
 {
-    if (_DeferredCloseState._IsDeferredCloseEnabled)
+    auto currentValue = _DeferredCloseState.load();
+    if (currentValue._IsDeferredCloseEnabled)
     {
         // Set _IsClosePending; calling OnServiceClose() if no outstanding activities
-        DeferredCloseState  currentValue;
-        LONG                icxResult;
-
-        do
+        for (;;)
         {
-            currentValue._Value = _DeferredCloseState._Value;   // snapshot current
-            KInvariant(!_DeferredCloseState._IsClosePending);
+            KInvariant(!currentValue._IsClosePending);
 
             DeferredCloseState  newValue(currentValue);
             newValue._IsClosePending = true;
 
-            icxResult = InterlockedCompareExchange(&_DeferredCloseState._Value, newValue._Value, currentValue._Value);
-            #if DBG
-                if (icxResult !=  currentValue._Value)
-                {
-                    InterlockedIncrement(&KAsyncServiceBase::Test_ScheduleOnServiceCloseSpinCount);
-                }
-            #endif
-        } while (icxResult != currentValue._Value);
+            if (_DeferredCloseState.compare_exchange_strong(currentValue, newValue)) { break; }
+#if DBG
+            ++std::atomic_ref(Test_ScheduleOnServiceCloseSpinCount);
+#endif
+        }
 
         if (currentValue._PendingActivities > 0)
         {

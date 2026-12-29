@@ -60,7 +60,7 @@ NTSTATUS FileLogicalLogReadStream::Create(
         return status;
     }
 
-    readStream = Ktl::Move(context);
+    readStream = std::move(context);
 
     return STATUS_SUCCESS;
 }
@@ -81,7 +81,7 @@ FileLogicalLogReadStream::FileLogicalLogReadStream(
         return;
     }
 
-    apiLock_ = Ktl::Move(lock);
+    apiLock_ = std::move(lock);
 
     logFile_ = &logFile;
     fileLogicalLog_ = &fileLogicalLog;
@@ -193,7 +193,8 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::CloseAsync()
         co_return K_STATUS_API_CLOSED;
     }
 
-    if (InterlockedCompareExchange(&closed_, 1, 0) == 0)
+    bool expected = false;
+    if (closed_.compare_exchange_strong(expected, true))
     {
         fileLogicalLog_->RemoveReadStreamFromList(*this);
         fileLogicalLog_ = nullptr;

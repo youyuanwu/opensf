@@ -17,7 +17,8 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <intrin.h>
+#include <algorithm>
+#include <cstring>
 #include <ktl.h>
 #include <ktrace.h>
 #include <InternalKtlLogger.h>
@@ -129,11 +130,7 @@ private:
             ULONGLONG       value = Value | (blockOffset << 32);
             blockOffset++;
             ULONG todo = __min((4096 / sizeof(ULONGLONG)), ULongLongCount);
-#ifdef _WIN64
-            __stosq((ULONGLONG*)DestPtr, value, todo);
-#else
-            UNREFERENCED_PARAMETER(value);
-#endif
+            std::fill_n(reinterpret_cast<ULONGLONG*>(DestPtr), todo, value);
             ULongLongCount -= todo;
             DestPtr += (todo * sizeof(ULONGLONG));
         }
@@ -141,7 +138,7 @@ private:
         if (SizeInBytes > 0)
         {
             ULONGLONG       value = Value | (blockOffset << 32);
-            __movsb(DestPtr, ((UCHAR*)&value), SizeInBytes);
+            std::memcpy(DestPtr, &value, SizeInBytes);
         }
     }
 

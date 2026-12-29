@@ -1,0 +1,202 @@
+#include <algorithm>
+#include <array>
+#include <cstring>
+#include <filesystem>
+#include <mutex>
+#include <set>
+#include <sys/uio.h>
+#include <unistd.h>
+#include <ktl.h>
+
+namespace fs = std::filesystem;
+using File = KBlockFile;
+using ktl::SyncAwait;
+constexpr ULONG block = File::BlockSize;
+
+static std::mutex writerLock;
+static std::set<pid_t> writers;
+
+extern "C" ssize_t __real_pwritev(int, const iovec*, int, off_t);
+extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
+{
+    {
+        std::lock_guard lock(writerLock);
+        writers.insert(gettid());
+    }
+    return __real_pwritev(fd, buffers, count, offset);
+}
+
+static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& directory)
+{
+    constexpr ULONG count = 48;
+    std::array<File::SPtr, 2> files;
+    for (size_t i = 0; i < files.size(); ++i)
+    {
+        auto name = Utf8To16((directory / std::to_string(i)).native());
+        KInvariant(SyncAwait(File::CreateAsync(name, FALSE, File::eCreateNew, File::eAlwaysUseFileSystem,
+            files[i], nullptr, allocator)) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(files[i]->SetFileSizeAsync(count * block)) == STATUS_SUCCESS);
+    }
+
+    KIoBuffer::SPtr storage;
+    void* data;
+    KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(count * block, storage, data, allocator)));
+    auto bytes = static_cast<unsigned char*>(data);
+    std::array<KSynchronizer, count> done;
+    for (ULONG i = 0; i < count; ++i)
+    {
+        // Leave gaps in each file so the block layer cannot merge adjacent requests.
+        std::memset(bytes + i * block, i + 1, block);
+        KInvariant(files[i % 2]->Transfer(File::eForeground, File::eWrite, i * block,
+            bytes + i * block, block, done[i]) == STATUS_PENDING);
+    }
+    for (auto& completion : done) { KInvariant(completion.WaitForCompletion() == STATUS_SUCCESS); }
+    {
+        std::lock_guard lock(writerLock);
+        KInvariant(!writers.empty() && writers.size() <= 16);
+    }
+    std::memset(bytes, 0, count * block);
+    for (ULONG i = 0; i < count; ++i)
+    {
+        KInvariant(files[i % 2]->Transfer(File::eForeground, File::eRead, i * block,
+            bytes + i * block, block, done[i]) == STATUS_PENDING);
+    }
+    for (ULONG i = 0; i < count; ++i)
+    {
+        KInvariant(done[i].WaitForCompletion() == STATUS_SUCCESS);
+        KInvariant(std::all_of(bytes + i * block, bytes + (i + 1) * block,
+            [i](auto byte) { return byte == i + 1; }));
+    }
+}
+
+static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
+{
+    auto path = directory / "data";
+    auto renamed = directory / "renamed";
+    auto name = Utf8To16(path.native());
+    File::SPtr file;
+    auto open = [&](File::CreateDisposition disposition, File::CreateOptions options = File::eAlwaysUseFileSystem) {
+        return SyncAwait(File::CreateAsync(name, TRUE, disposition, options, file, nullptr, allocator));
+    };
+    KInvariant(open(File::eTruncateExisting) == STATUS_OBJECT_NAME_NOT_FOUND && !fs::exists(path));
+    KSynchronizer sync;
+    auto temporary = name + L"-unused";
+    KInvariant(File::Create(std::wstring_view(temporary).substr(0, name.size()), TRUE, File::eCreateNew,
+        File::eAlwaysUseFileSystem, file, sync, nullptr, allocator) == STATUS_PENDING);
+    temporary.assign(temporary.size(), L'?');
+    KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && file->IsWriteThrough());
+    KInvariant(std::wstring_view(file->GetFileName()) == name);
+    fs::rename(path, renamed);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(2 * block)) == STATUS_SUCCESS);
+    KInvariant(fs::file_size(renamed) == 2 * block && !fs::exists(path));
+    KInvariant(SyncAwait(file->SetEndOfFileAsync(block + 3)) == STATUS_SUCCESS);
+    LONGLONG eof;
+    KInvariant(SyncAwait(file->GetEndOfFileAsync(eof)) == STATUS_SUCCESS && eof == block + 3);
+    KInvariant(SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
+    file->Close();
+    file->Close();
+    KInvariant(SyncAwait(file->FlushAsync()) == STATUS_INVALID_HANDLE);
+    file.Reset();
+
+    auto invalid = name;
+    invalid.append(L"\0tail", 5);
+    KInvariant(SyncAwait(File::CreateAsync(invalid, FALSE, File::eCreateNew, file, nullptr, allocator))
+        == STATUS_OBJECT_PATH_INVALID && !fs::exists(path));
+    fs::rename(renamed, path);
+    KInvariant(open(File::eCreateNew) == STATUS_OBJECT_NAME_COLLISION);
+    KInvariant(open(File::eTruncateExisting, File::eReadOnly) == STATUS_ACCESS_DENIED);
+    KInvariant(fs::file_size(path) == block + 3);
+    KInvariant(open(File::eOpenExisting, static_cast<File::CreateOptions>(File::eReadOnly | File::eAlwaysUseFileSystem))
+        == STATUS_SUCCESS);
+    KInvariant(file->QueryFileSize() == 2 * block);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(block)) == STATUS_ACCESS_DENIED);
+    file.Reset();
+    KInvariant(open(File::eTruncateExisting) == STATUS_SUCCESS && fs::file_size(path) == 0);
+}
+
+static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory)
+{
+    auto name = Utf8To16((directory / "fragmented").native());
+    File::SPtr file;
+    KInvariant(SyncAwait(File::CreateAsync(name, FALSE, File::eCreateNew, File::eAlwaysUseFileSystem,
+        file, nullptr, allocator)) == STATUS_SUCCESS);
+    constexpr ULONG count = 35;
+    constexpr ULONG size = 2 * block * count;
+    KInvariant(SyncAwait(file->SetFileSizeAsync(size)) == STATUS_SUCCESS);
+    KInvariant(file->SetSparseFile(TRUE) == STATUS_SUCCESS);
+    for (ULONG offset = block; offset < size; offset += 2 * block)
+    {
+        KInvariant(SyncAwait(file->TrimAsync(offset, offset + block)) == STATUS_SUCCESS);
+    }
+    std::vector<File::AllocatedRange> ranges;
+    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, size, ranges)) == STATUS_SUCCESS);
+    KInvariant(ranges.size() == count);
+    for (ULONG i = 0; i < count; ++i)
+    {
+        KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
+    }
+}
+
+static void CheckSparseTransfers(KAllocator& allocator, const fs::path& directory)
+{
+    auto path = directory / "sparse";
+    auto name = Utf8To16(path.native());
+    File::SPtr file;
+    KInvariant(SyncAwait(File::CreateSparseFileAsync(name, FALSE, File::eCreateNew, file, nullptr, allocator))
+        == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->SetFileSizeAsync(4 * block)) == STATUS_SUCCESS);
+    KIoBuffer::SPtr buffers;
+    void* first;
+    void* second;
+    KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(block, buffers, first, allocator)));
+    KIoBufferElement::SPtr element;
+    KInvariant(NT_SUCCESS(KIoBufferElement::CreateNew(block, element, second, allocator)));
+    buffers->AddIoBufferElement(*element);
+    std::memset(first, 0x25, block);
+    std::memset(second, 0x42, block);
+    auto transfer = [&](File::TransferType type) {
+        return SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, type, 0, *buffers));
+    };
+    KInvariant(transfer(File::eWrite) == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
+    std::memset(first, 0, block);
+    std::memset(second, 0, block);
+    KInvariant(transfer(File::eRead) == STATUS_SUCCESS);
+    auto filled = [](void* buffer, unsigned char value) {
+        auto bytes = static_cast<unsigned char*>(buffer);
+        return std::all_of(bytes, bytes + block, [value](auto byte) { return byte == value; });
+    };
+    KInvariant(filled(first, 0x25) && filled(second, 0x42));
+
+    KSynchronizer sync;
+    KInvariant(file->Copy(File::eForeground, block, 3 * block, first, block, sync) == STATUS_PENDING);
+    KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
+    KInvariant(SyncAwait(file->TrimAsync(block, 3 * block)) == STATUS_SUCCESS);
+    KInvariant(fs::file_size(path) == 4 * block);
+    std::vector<File::AllocatedRange> ranges;
+    KInvariant(SyncAwait(file->QueryAllocationsAsync(0, 4 * block, ranges)) == STATUS_SUCCESS);
+    KInvariant(ranges.size() == 2);
+    KInvariant(ranges[0].Offset == 0 && ranges[0].Length == block);
+    KInvariant(ranges[1].Offset == 3 * block && ranges[1].Length == block);
+    KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0x25) && filled(second, 0));
+
+    File::NoScatterGather = TRUE;
+    KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
+        3 * block, second, block)) == STATUS_SUCCESS);
+    File::NoScatterGather = FALSE;
+    KInvariant(filled(second, 0x42));
+}
+
+int main()
+{
+    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    char directory[] = "ktl-block-XXXXXX";
+    KInvariant(mkdtemp(directory));
+    KFinally([&] { fs::remove_all(directory); });
+    auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    CheckSharedFileWorkers(allocator, directory);
+    CheckOpenAndResize(allocator, directory);
+    CheckFragmentedFile(allocator, directory);
+    CheckSparseTransfers(allocator, directory);
+    KtlSystem::Shutdown();
+}

@@ -42,10 +42,6 @@ namespace LoggingReplicatorTests
             __in TxnReplicator::TryRemoveVersionResult & inputResult, 
             __in TxnReplicator::TryRemoveVersionResult & expectedResult);
 
-        bool ContainsNotification(
-            __in Data::Utilities::KHashSet<TxnReplicator::EnumerationCompletionResult::SPtr> const & set,
-            __in LONG64 enumeration);
-
         void VerifyState(
             __in Data::LoggingReplicator::VersionManager & versionManager,
             __in LONG32 retryCount,
@@ -59,14 +55,6 @@ namespace LoggingReplicatorTests
     protected:
         VersionManagerTestBase();
         virtual ~VersionManagerTestBase();
-
-    private:
-        static ULONG VersionManagerTestBase::HashFunction(
-            __in const TxnReplicator::EnumerationCompletionResult::SPtr & Key);
-
-        static BOOLEAN Equals(
-            __in TxnReplicator::EnumerationCompletionResult::SPtr const & one,
-            __in TxnReplicator::EnumerationCompletionResult::SPtr const & two);
 
     protected:
         ULONG DefaultBackoff = 128;

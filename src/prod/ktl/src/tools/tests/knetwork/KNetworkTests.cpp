@@ -26,15 +26,9 @@ Abstract:
 #include "KNetworkTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
@@ -56,13 +50,9 @@ static const GUID CLIENT_GUID =
 //
 // GetUnicast
 
-#if KTL_USER_MODE
  #include <ws2tcpip.h>
  #include <ws2ipdef.h>
  #include <iphlpapi.h>
-#else
- #include <netioapi.h>
-#endif
 
 void GetLocalAddresses()
 {

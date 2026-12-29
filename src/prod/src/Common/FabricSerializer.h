@@ -18,8 +18,8 @@
 namespace Common
 {
 
-const NTSTATUS K_STATUS_NULL_REF_POINTER = KtlStatusCode(STATUS_SEVERITY_ERROR, FacilityKtl, 39);
-const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERITY_ERROR, FacilityKtl, 40);
+const SfStatus K_STATUS_NULL_REF_POINTER = KtlStatusCode(STATUS_SEVERITY_ERROR, FacilityKtl, 39);
+const SfStatus K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERITY_ERROR, FacilityKtl, 40);
 
     struct FabricSerializer
     {
@@ -27,7 +27,7 @@ const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
 
         static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, KBuffer::SPtr & bytes);
 
-        static NTSTATUS Serialize(Serialization::IFabricSerializable const * serializable, KBuffer & bytes);
+        static SfStatus Serialize(Serialization::IFabricSerializable const * serializable, KBuffer & bytes);
 
         // This serializer method is used by the replicated store to serialize atomic replication operations to avoid an extra memory copy
         static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy = 0);
@@ -46,19 +46,19 @@ const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
 
         static Serialization::IFabricSerializableStreamUPtr CreateSerializableStream();
 
-        static NTSTATUS CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KBuffer::SPtr& mergeBuffer);
+        static SfStatus CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KBuffer::SPtr& mergeBuffer);
 
     private:
-        static NTSTATUS InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize);
+        static SfStatus InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize);
 
         // This serializer method is used by the replicated store to serialize atomic replication operations to avoid a memory copy
-        static NTSTATUS InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy = 0);
+        static SfStatus InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy = 0);
 
-        static NTSTATUS InnerSerialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes);
+        static SfStatus InnerSerialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes);
 
-        static NTSTATUS InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer);
+        static SfStatus InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer);
 
-        static NTSTATUS InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers);
+        static SfStatus InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers);
     };
 
     template <class T>
@@ -73,7 +73,7 @@ const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
             size = 0;
             Serialization::FabricIOBuffer buffer;
             bool isExtensionBuffer;
-            NTSTATUS status;
+            SfStatus status;
             while (NT_SUCCESS(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
             {
                 if (isExtensionBuffer)
@@ -84,7 +84,7 @@ const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
                 size += buffer.length;
             }
 
-            if (status != (NTSTATUS)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
+            if (status != (SfStatus)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
             {
                 return Common::NtStatusInterop::ToErrorCode(status);
             }

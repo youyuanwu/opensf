@@ -29,7 +29,7 @@ typedef struct
     //   AF_UNSPEC : unspecified
     //   AF_INET   : IP v4
     //   AF_INET6  : IP v6
-    ADDRESS_FAMILY ResolveType;
+    USHORT ResolveType;
 
     unsigned short Port;
 

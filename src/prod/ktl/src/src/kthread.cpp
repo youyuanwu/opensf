@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KThread object.
+    This file contains the user mode implementation of a KThread object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -23,27 +23,48 @@ Revision History:
 --*/
 
 #include <ktl.h>
-#if defined(PLATFORM_UNIX)
-#include <signal.h>
-#include <unistd.h>
-#define NULL 0
-#endif
 
-
+import opensf.os.process;
+
+KThread::KThread(StartRoutine start, void* parameter)
+{
+    try
+    {
+        _thread = std::thread(start, parameter);
+    }
+    catch (std::system_error const&)
+    {
+        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+    }
+    catch (std::bad_alloc const&)
+    {
+        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+    }
+}
+
 KThread::~KThread()
 {
-    Cleanup();
+    Wait();
 }
-
-KThread::KThread(
-    __in StartRoutine StartRoutine,
-    __inout_opt VOID* Parameter
-    )
+
+void KThread::Wait()
 {
-    Zero();
-    SetConstructorStatus(Initialize(StartRoutine, Parameter));
+    std::call_once(_joined, [this] { if (_thread.joinable()) { _thread.join(); } });
 }
-
+
+KThread::Id KThread::GetCurrentThreadId()
+{
+    return opensf::os::thread_id();
+}
+
+const KThread::Id KThread::InvalidThreadId = UINT64_MAX;
+
+BOOLEAN KThread::SetThreadPriority(Priority priority)
+{
+    UNREFERENCED_PARAMETER(priority);
+    return FALSE;
+}
+
 NTSTATUS
 KThread::Create(
     __in StartRoutine StartRoutine,
@@ -95,271 +116,4 @@ Return Value:
     Thread = thread;
 
     return STATUS_SUCCESS;
-}
-
-VOID
-KThread::Wait(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will wait until the thread exits.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-#if KTL_USER_MODE
-
-    #if !defined(PLATFORM_UNIX)
-    WaitForSingleObject(_ThreadHandle, INFINITE);
-    #else
-    VOID WaitThread(HANDLE hThread);
-    WaitThread(_ThreadHandle);
-    #endif
-
-#else
-
-    KeWaitForSingleObject(&_ThreadStarted, Executive, KernelMode, FALSE, NULL);
-    KeWaitForSingleObject(_Thread, Executive, KernelMode, FALSE, NULL);
-
-#endif
-
-    _WaitPerformed = TRUE;
-}
-
-VOID
-KThread::Zero(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine initializes the KThread object.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    _ThreadHandle = NULL;
-    _StartRoutine = NULL;
-    _Parameter = NULL;
-    _WaitPerformed = FALSE;
-
-#if KTL_USER_MODE
-#else
-    _Thread = NULL;
-    KeInitializeEvent(&_ThreadStarted, NotificationEvent, FALSE);
-#endif
-}
-
-VOID
-KThread::Cleanup(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine runs down the given thread, holding this thread hostage until it exits.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    if (!_ThreadHandle) {
-        return;
-    }
-
-    if (!_WaitPerformed) {
-        Wait();
-    }
-
-#if KTL_USER_MODE
-
-    CloseHandle(_ThreadHandle);
-
-#else
-
-    KNt::Close(_ThreadHandle);
-
-#endif
-}
-
-
-#if KTL_USER_MODE
-
-DWORD
-KThread::HostStartRoutine(
-    __inout VOID* Thread
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is the proxy start routine for this thread object.
-
-Arguments:
-
-    Thread  - Supplies a pointer to the thread object.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    KThread* thread = (KThread*) Thread;
-
-    thread->_StartRoutine(thread->_Parameter);
-
-    return 0;
-}
-
-#else
-
-VOID
-KThread::HostStartRoutine(
-    __inout VOID* Thread
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is the proxy start routine for this thread object.
-
-Arguments:
-
-    Thread  - Supplies a pointer to the thread object.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    KThread* thread = (KThread*) Thread;
-
-    thread->_Thread = KeGetCurrentThread();
-    KeSetEvent(&thread->_ThreadStarted, IO_NO_INCREMENT, FALSE);
-
-    thread->_StartRoutine(thread->_Parameter);
-
-    PsTerminateSystemThread(STATUS_SUCCESS);
-}
-
-#endif
-
-NTSTATUS
-KThread::Initialize(
-    __in StartRoutine StartRoutine,
-    __inout VOID* Parameter
-    )
-
-/*++
-
-Routine Description:
-
-    This routine initializes a new KThread object.
-
-Arguments:
-
-    StartRoutine    - Supplies the start routine.
-
-    Parameter       - Supplies the parameter.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
-{
-    _StartRoutine = StartRoutine;
-    _Parameter = Parameter;
-
-#if KTL_USER_MODE
-
-    _ThreadHandle = CreateThread(NULL, 0, KThread::HostStartRoutine, this, 0, NULL);
-
-    if (!_ThreadHandle) {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-#else
-
-    NTSTATUS status;
-    OBJECT_ATTRIBUTES oa;
-
-    InitializeObjectAttributes(&oa, NULL, OBJ_KERNEL_HANDLE, NULL, NULL);
-
-    status = PsCreateSystemThread(&_ThreadHandle, 0, &oa, 0, NULL, KThread::HostStartRoutine, this);
-
-    if (!NT_SUCCESS(status)) {
-        _ThreadHandle = NULL;
-        return status;
-    }
-
-#endif
-
-    return STATUS_SUCCESS;
-}
-
-
-KThread::Id
-KThread::GetCurrentThreadId()
-//
-//  Return the calling thread's unique ThreadId
-//
-{
-    #if KTL_USER_MODE
-        return static_cast<KThread::Id>(::GetCurrentThreadId());
-    #else
-        return reinterpret_cast<KThread::Id>(KeGetCurrentThread());
-    #endif
-}
-
-const KThread::Id
-KThread::InvalidThreadId = MAXULONGLONG;
-
-BOOLEAN
-KThread::SetThreadPriority(
-    __in KThread::Priority Priority
-    )
-{
-#if KTL_USER_MODE
-    BOOL b = ::SetThreadPriority(_ThreadHandle, Priority);
-    return b ? TRUE : FALSE;
-#else
-    KeSetPriorityThread(_Thread, Priority);
-    return TRUE;
-#endif
 }

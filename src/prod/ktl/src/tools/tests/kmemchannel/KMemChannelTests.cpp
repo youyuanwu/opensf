@@ -17,28 +17,14 @@ Abstract:
     this file or any other file.
 
 --*/
-#pragma once
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#if defined(PLATFORM_UNIX)
 #include <vector>
-#endif
 #include <ktl.h>
 #include <ktrace.h>
 #include "KMemChannelTests.h"
 #include <CommandLineParser.h>
-
-#if KTL_USER_MODE
-#include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
-
-
-#if KTL_USER_MODE
-extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 #define RETURN_ON_FAIL(x)  if (!NT_SUCCESS(x)) { return x; }
 
@@ -47,20 +33,7 @@ extern volatile LONGLONG gs_AllocsRemaining;
 
 ULONG BoundedRandNz(ULONG Max)
 {
-#if !defined(PLATFORM_UNIX)
-    ULONG r;
-    while (1)
-    {
-        r = rand();
-        if (r == 0 || r > Max)
-            continue;
-        break;
-    }
-
-    return r;
-#else
     return (rand() % Max) + 1;
-#endif
 }
 
 ULONG BoundedRandNz(ULONG Min, ULONG Max)
@@ -87,13 +60,9 @@ NTSTATUS RandomReadWrite()
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), randBlockSize);
 
     unsigned ArrayLength = BoundedRandNz(512);
-    ULONG* Values = _newArray<ULONG>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), ArrayLength);
-    KFinally([&](){ _deleteArray(Values); });
-
-    for (unsigned i = 0; i < ArrayLength; i++)
+    for (ULONG i = 0; i < ArrayLength; i++)
     {
-        Values[i] = i;
-        Result = Ch.Write(sizeof(ULONG), &Values[i]);
+        Result = Ch.Write(sizeof(i), &i);
         RETURN_ON_FAIL(Result);
     }
 
@@ -148,13 +117,9 @@ NTSTATUS Test2()
     NTSTATUS Result;
 
     unsigned ArrayLength = 512;
-    ULONG* Values = _newArray<ULONG>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), ArrayLength);
-    KFinally([&](){ _deleteArray(Values); });
-
-    for (unsigned i = 0; i < ArrayLength; i++)
+    for (ULONG i = 0; i < ArrayLength; i++)
     {
-        Values[i] = i;
-        Result = Ch.Write(sizeof(ULONG), &Values[i]);
+        Result = Ch.Write(sizeof(i), &i);
         RETURN_ON_FAIL(Result);
     }
 
@@ -330,49 +295,9 @@ NTSTATUS Test4_b(unsigned NUM_ELEMENTS, unsigned channelSize)
 
     Ch1.SetCursor(0, KMemChannel::eFromBegin);
 
-    // Grab the blocks
-    KArray<KMemRef> Ary(KtlSystem::GlobalNonPagedAllocator());
-
-    ULONG NumBlocks = Ch1.GetBlockCount();
-//    KTestPrintf("Ch1 has %d blocks\n", NumBlocks);
-
-    for (ULONG i = 0; i < NumBlocks; i++)
-    {
-        KMemRef x;
-        Ch1.GetBlock(i, x);
-        Ary.Append(x);
-
-//        KTestPrintf("Ch1 Block [%d] Address = %x  Size = %d  Param=%d\n", i, x._Address, x._Size, x._Param);
-    }
-
     ULONG Ch1Size = Ch1.Size();
-
-//    KTestPrintf("Channel 1 size is %d\n", Ch1Size);
-
-    Ch1.DetachMemory();
-
-    // Now we have everything in Ary
-
-    Ch2.StartCapture();
-
-    for (ULONG i = 0; i < Ary.Count(); i++)
-    {
-        Ch2.Capture(Ary[i]);
-    }
-
-    Ch2.EndCapture();
-    Ch2.ResetCursor();
-
-    NumBlocks = Ch2.GetBlockCount();
- //   KTestPrintf("Ch2 has %d blocks\n", NumBlocks);
-
-    for (ULONG i = 0; i < NumBlocks; i++)
-    {
-        KMemRef x;
-        Ch2.GetBlock(i, x);
-
-   //     KTestPrintf("Ch2 Block [%d] Address = %x  Size = %d  Param=%d\n", i, x._Address, x._Size, x._Param);
-    }
+    NTSTATUS status = Ch2.TakeBlocks(Ch1);
+    if (!NT_SUCCESS(status)) { return status; }
 
 
     for (ULONG i = 0; i < NUM_ELEMENTS; i++)
@@ -630,14 +555,14 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
 
     NTSTATUS Res;
 
-    KArray<ULONG> Tracker(KtlSystem::GlobalNonPagedAllocator());
+    std::vector<ULONG> Tracker(Limit);
 
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator(), ChannelCfg, ChannelCfg, ChannelCfg);
 
     for (ULONG i = 0; i < Limit; i++)
     {
         Ch.Write(sizeof(ULONG), &i);
-        Tracker.Append(i);
+        Tracker[i] = i;
     }
 
     // Now, randomly seek & populate
@@ -724,8 +649,6 @@ NTSTATUS Test6()
 }
 
 
-// This test introduces a leak on purpose.
-//
 NTSTATUS Test7()
 {
     KMemChannel Ch(KtlSystem::GlobalNonPagedAllocator());
@@ -734,7 +657,6 @@ NTSTATUS Test7()
 
     Ch.Write(sizeof(ULONG), &Val1);
 
- //   Ch.DetachOnDestruct();
     return STATUS_SUCCESS;
 }
 
@@ -896,18 +818,15 @@ KMemChannelTest(
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-#if defined(PLATFORM_UNIX)
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#endif
     
     KTestPrintf("KMemChannelTest: STARTED\n");
 
-    EventRegisterMicrosoft_Windows_KTL();
     KTestPrintf("Starting KMemChannelTest test");
 
     KFatal(NT_SUCCESS(KtlSystem::Initialize()));
@@ -916,27 +835,16 @@ KMemChannelTest(
 
     KtlSystem::Shutdown();
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     KTestPrintf("KMemChannelTest: COMPLETED\n");
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
     
     return Result;
 }
 
 #if CONSOLE_TEST
-int
-#if !defined(PLATFORM_UNIX)
-main(int argc, WCHAR* args[])
+int main()
 {
-#else
-main(int argc, char* cargs[])
-{
-    CONVERT_TO_ARGS(argc, cargs)
-#endif
-    return KMemChannelTest(argc, args);
+    return NT_SUCCESS(KMemChannelTest(0, nullptr)) ? 0 : 1;
 }
 #endif

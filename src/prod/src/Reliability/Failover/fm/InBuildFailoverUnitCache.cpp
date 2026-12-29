@@ -9,6 +9,7 @@
 #include "ServiceCacheTypes.h"
 #include "StoreTypes.h"
 #include "client/HealthReportingTypes.h"
+#include "Common/WaitHandle.h"
 #include "InBuildFailoverUnit.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 

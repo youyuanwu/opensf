@@ -329,7 +329,7 @@ HRESULT ComTransactionalReplicator::BeginOpen(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncOperation),
+        std::move(asyncOperation),
         callback,
         context,
         [&](Ktl::Com::AsyncCallInAdapter&,
@@ -398,7 +398,7 @@ HRESULT ComTransactionalReplicator::BeginChangeRole(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncOperation),
+        std::move(asyncOperation),
         callback,
         context,
         [&](Ktl::Com::AsyncCallInAdapter&,
@@ -457,7 +457,7 @@ HRESULT ComTransactionalReplicator::BeginClose(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncOperation),
+        std::move(asyncOperation),
         callback,
         context,
         [&](Ktl::Com::AsyncCallInAdapter&,

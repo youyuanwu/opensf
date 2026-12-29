@@ -211,7 +211,7 @@ namespace Data
                         return status;
                     }
 
-                    result = Ktl::Move(output);
+                    result = std::move(output);
                     return STATUS_SUCCESS;
                 }
 
@@ -299,39 +299,22 @@ namespace Data
             
             void UpdateId(LONG64 newId)
             {
-                while (true)
-                {
-                    LONG64 curId = id_;
-
-                    // We've already past that
-                    if (curId >= newId)
-                        break;
-                    
-                    // Otherwise, increase to that ID
-                    if (InterlockedCompareExchange64(&id_, newId, curId) == curId)
-                    {
-                        break;
-                    }
-                }
+                auto curId = id_.load();
+                while (curId < newId && !id_.compare_exchange_strong(curId, newId)) {}
             }
 
             void OnUnlockedCallback(__in StoreTransaction<LONG64, TValue> &storeTransaction)
             {
                 KSharedPtr<WriteSetStoreComponent<LONG64, TValue>> component = storeTransaction.GetComponent(this->GetFunc());
 
-                NTSTATUS status;
-                auto enumerator = component->GetEnumerator();
-                while (enumerator->MoveNext())
+                for (auto const& [key, versionedItem] : *component)
                 {
-                    auto kv = enumerator->Current();
-                    auto key = kv.Key;
-                    auto versionedItem = kv.Value.LatestValue;
                     if (versionedItem->GetRecordKind() == RecordKind::DeletedVersion && 
                         versionedItem->GetVersionSequenceNumber() == 0)
                     {
                         // Dequeue that haven't yet been applied (otherwise it would have a valid version sequence number)
                         // Abort the dequeue by enqueuing the ID
-                        status = queue_->Enqueue(key);
+                        NTSTATUS status = queue_->Enqueue(key);
                         if (!NT_SUCCESS(status))
                         {
                             throw ktl::Exception(status);
@@ -383,7 +366,7 @@ namespace Data
 #pragma endregion
 
         private:
-            LONG64 id_;
+            std::atomic<LONG64> id_;
             typename ConcurrentQueue<LONG64>::SPtr queue_;
             typename DictionaryChangeForwarder::SPtr dictionaryChangeForwarder_;
 
@@ -432,7 +415,7 @@ namespace Data
                 return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
         }
 
@@ -506,7 +489,7 @@ namespace Data
         template <typename TValue>
         LONG64 ReliableConcurrentQueue<TValue>::GetNextId()
         {
-            return InterlockedIncrement64((LONG64 *)&id_);
+            return ++id_;
         }
 
         template <typename TValue>

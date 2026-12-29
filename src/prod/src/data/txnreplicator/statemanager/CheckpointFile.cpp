@@ -37,7 +37,7 @@ NTSTATUS CheckpointFile::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -159,7 +159,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 // Gets the copy data from the in-memory state provider metadata array.
 OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
     __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KArray<SerializableMetadata::CSPtr> const & stateArray,
+    std::span<SerializableMetadata::CSPtr const> stateArray,
     __in FABRIC_REPLICA_ID targetReplicaId,
     __in SerializationMode::Enum serailizationMode,
     __in KAllocator & allocator)
@@ -402,7 +402,7 @@ KSharedPtr<SerializableMetadataEnumerator> CheckpointFile::ReadCopyData(
 // 4. Write the footer.
 // 5. Close the file stream and the file.
 Awaitable<void> CheckpointFile::WriteAsync(
-    __in KSharedArray<SerializableMetadata::CSPtr> const & metadataArray,
+    std::span<SerializableMetadata::CSPtr const> metadataArray,
     __in SerializationMode::Enum serailizationMode,
     __in bool allowPrepareCheckpointLSNToBeInvalid,
     __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
@@ -467,8 +467,8 @@ Awaitable<void> CheckpointFile::WriteAsync(
         // fileSPtr->SetSystemIoPriorityHint(IO_PRIORITY_HINT::IoPriorityLow);
 
         // Step 2: Write the state provider metadata.
-        stateProviderMetadata_ = &metadataArray;
         co_await this->WriteMetadataAsync(
+            metadataArray,
             serailizationMode, 
             allowPrepareCheckpointLSNToBeInvalid,
             prepareCheckpointLSN, 
@@ -602,7 +602,7 @@ ktl::Awaitable<void> CheckpointFile::ReadAsync(
         // if we just want to check the file is completed or not, like the one in SafeFileReplaceAsync. Because we always
         // write properties and footer after metadata, so it is safe to check only these two section if we want to verify the 
         // file is completed
-        blockSize_ = co_await this->ReadBlocksAsync(*fileStreamSPtr, cancellationToken);
+        blocks_ = co_await this->ReadBlocksAsync(*fileStreamSPtr, cancellationToken);
     }
     catch (ktl::Exception & e)
     {
@@ -639,7 +639,7 @@ CheckpointFileAsyncEnumerator::SPtr CheckpointFile::GetAsyncEnumerator() const
     NTSTATUS status = CheckpointFileAsyncEnumerator::Create(
         *PartitionedReplicaIdentifier,
         filePath_,
-        *blockSize_,
+        *blocks_,
         *propertiesSPtr_,
         GetThisAllocator(),
         enumerator);
@@ -750,7 +750,7 @@ void CheckpointFile::WriteNativeInitializationParameter(
         // length(taking a NOT operation of the length). We do this to distinguish the native and managed format.
         // Note: We only support Buffer size less then MAXLONG32. Otherwise it will overflow.
         ASSERT_IFNOT(
-            initializationParameter->get_BufferCount() <= MAXLONG32,
+            initializationParameter->get_BufferCount() <= INT32_MAX,
             "{0}: BufferCout for initializationParameters can not be larger then MAXLONG32. BufferCount: {1}.",
             traceId,
             initializationParameter->get_BufferCount());
@@ -776,6 +776,7 @@ void CheckpointFile::WriteNativeInitializationParameter(
 // 1. Write metadata block by block
 // 2. Write the block section, which records all block's size
 Awaitable<void> CheckpointFile::WriteMetadataAsync(
+    std::span<SerializableMetadata::CSPtr const> metadataArray,
     __in SerializationMode::Enum serailizationMode,
     __in bool allowPrepareCheckpointLSNToBeInvalid,
     __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
@@ -786,12 +787,17 @@ Awaitable<void> CheckpointFile::WriteMetadataAsync(
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KSharedArray<ULONG32>::SPtr recordBlockSizes = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<ULONG32>();
+    std::vector<ULONG32> recordBlockSizes;
+    auto appendBlockSize = [&](ULONG32 size)
+    {
+        try { recordBlockSizes.push_back(size); }
+        catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+    };
     ULONG32 recordBlockSize = 0;
 
     BinaryWriter itemWriter(GetThisAllocator());
 
-    for (SerializableMetadata::CSPtr serializableMetadata : *stateProviderMetadata_)
+    for (auto const& serializableMetadata : metadataArray)
     {
         ULONG32 recordPosition = static_cast<ULONG32>(itemWriter.Position);
         ULONG32 recordSize = WriteMetadata(*(this->PartitionedReplicaIdentifier), itemWriter, *serializableMetadata, serailizationMode);
@@ -815,13 +821,7 @@ Awaitable<void> CheckpointFile::WriteMetadataAsync(
                 L"WriteMetadataAsync: Write metadata records to the stream.",
                 Helper::CheckpointFile);
 
-            status = recordBlockSizes->Append(recordBlockSize);
-            Helper::ThrowIfNecessary(
-                status,
-                TracePartitionId,
-                ReplicaId,
-                L"WriteMetadataAsync: Append size to BlockSizeArray.",
-                Helper::CheckpointFile);
+            appendBlockSize(recordBlockSize);
             itemWriter.Position = 0;
         }
 
@@ -846,18 +846,12 @@ Awaitable<void> CheckpointFile::WriteMetadataAsync(
             L"WriteMetadataAsync: Write the remaining items to the stream.",
             Helper::CheckpointFile);
 
-        status = recordBlockSizes->Append(recordBlockSize);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"WriteMetadataAsync: Append size to BlockSizeArray for the remaining items.",
-            Helper::CheckpointFile);
+        appendBlockSize(recordBlockSize);
     }
 
     // Return the record block sizes.
     CheckpointFileBlocks::SPtr blocks = nullptr;
-    status = CheckpointFileBlocks::Create(*recordBlockSizes, GetThisAllocator(), blocks);
+    status = CheckpointFileBlocks::Create(std::move(recordBlockSizes), GetThisAllocator(), blocks);
     Helper::ThrowIfNecessary(
         status,
         TracePartitionId,
@@ -1066,7 +1060,7 @@ ktl::Awaitable<void> CheckpointFile::ReadFooterAsync(
 }
 
 // Read the block size array
-Awaitable<KSharedArray<ULONG32>::SPtr> CheckpointFile::ReadBlocksAsync(
+Awaitable<CheckpointFileBlocks::SPtr> CheckpointFile::ReadBlocksAsync(
     __in io::KStream & stream,
     __in CancellationToken const & cancellationToken)
 {
@@ -1083,7 +1077,7 @@ Awaitable<KSharedArray<ULONG32>::SPtr> CheckpointFile::ReadBlocksAsync(
         throw Exception(STATUS_INTERNAL_DB_CORRUPTION);
     }
 
-    co_return blocks->RecordBlockSizes;
+    co_return blocks;
 }
 
 LONG64 CheckpointFile::get_FileSize() const { return fileSize_; }
@@ -1094,13 +1088,11 @@ CheckpointFile::CheckpointFile(
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
-    , stateProviderMetadata_(nullptr)
     , footerSPtr_(nullptr)
     , filePath_(filePath)
     , fileSize_(0)
     , rootStateProviderCount_(0)
     , stateProviderCount_(0)
-    , blockSize_(nullptr)
     , propertiesSPtr_(nullptr)
 {
 }

@@ -9,11 +9,7 @@ Abstract:       Contains definitions for test asserts.
 
 #include "ktl.h"
 
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 
 class KTestAssert
 {

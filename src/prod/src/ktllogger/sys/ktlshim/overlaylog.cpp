@@ -11,9 +11,6 @@
 
 OverlayLog::~OverlayLog()
 {
-#if !defined(PLATFORM_UNIX)
-    KInvariant(! _PerfCounterSetInstance);
-#endif
 }
 
 NTSTATUS
@@ -90,9 +87,6 @@ OverlayLog::OverlayLog(
         _ContainerId(ContainerId),
         _ContainerUsers(KtlLogContainerKernel::OverlayLinkageOffset),
         _TotalDedicatedSpace(0),
-#if !defined(PLATFORM_UNIX)
-        _PerfCounterSetInstance(nullptr),
-#endif
         _ThrottledAllocator(&ThrottledAllocator),
         _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
 {
@@ -125,9 +119,6 @@ OverlayLog::OverlayLog(
         _ContainerId(ContainerId),
         _ContainerUsers(KtlLogContainerKernel::OverlayLinkageOffset),
         _TotalDedicatedSpace(0),
-#if !defined(PLATFORM_UNIX)
-        _PerfCounterSetInstance(nullptr),
-#endif
         _ThrottledAllocator(&ThrottledAllocator),
         _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
 {
@@ -584,13 +575,6 @@ OverlayLog::OpenServiceFSM(
             // On failure to open base container just propogate the
             // error back
             //
-#if !defined(PLATFORM_UNIX)
-            if (_PerfCounterSetInstance)
-            {
-                _PerfCounterSetInstance->Stop();
-            }
-            _PerfCounterSetInstance = nullptr;
-#endif
             _BaseLogContainer = nullptr;
             CompleteOpen(Status);
             return;
@@ -626,8 +610,7 @@ OverlayLog::OpenServiceFSM(
             
             SetDeferredCloseBehavior();
             
-            KStringView prefix(L"SharedLogWrite");
-            Status = _LogInstrumentedComponent->SetComponentName(prefix, _ContainerId.Get());
+            Status = _LogInstrumentedComponent->SetComponentName(L"SharedLogWrite", _ContainerId.Get());
             if (! NT_SUCCESS(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
@@ -636,23 +619,6 @@ OverlayLog::OpenServiceFSM(
             }
 
             
-#if !defined(PLATFORM_UNIX)
-            RtlZeroMemory(&_PerfCounterData, sizeof(_PerfCounterData));
-            OverlayManager::SPtr overlayManager = GetOverlayManager();
-            if (overlayManager)
-            {
-                Status = overlayManager->CreateNewLogContainerPerfCounterSet(_ContainerId,
-                                                                             &_PerfCounterData,
-                                                                             _PerfCounterSetInstance);
-                if (! NT_SUCCESS(Status))
-                {
-                    //
-                    // Not having perf counters is not fatal
-                    //
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                }
-            }
-#endif
             
             //
             // First step is to open the base log container
@@ -660,7 +626,7 @@ OverlayLog::OpenServiceFSM(
             _State = OpenBaseContainer;
             if (_Path)
             {
-                _OpenLogContext->StartOpenLog(*_Path,
+                _OpenLogContext->StartOpenLog(_Path->AsView(),
                                               _BaseLogContainer,
                                               this,
                                               completion);
@@ -730,7 +696,7 @@ OverlayLog::OpenServiceFSM(
             //
             Status = SharedLCMBInfoAccess::Create(_LCMBInfo,
                                                   _DiskId,
-                                                  _Path.RawPtr(),
+                                                  _Path ? std::optional(_Path->AsView()) : std::nullopt,
                                                   _ContainerId,
                                                   _BaseLogContainer->QueryMaxAllowedStreams(),
                                                   GetThisAllocator(),
@@ -739,13 +705,6 @@ OverlayLog::OpenServiceFSM(
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _BaseLogContainer = nullptr;
-#if !defined(PLATFORM_UNIX)
-                if (_PerfCounterSetInstance)
-                {
-                    _PerfCounterSetInstance->Stop();
-                }
-                _PerfCounterSetInstance = nullptr;
-#endif
 
                 CompleteOpen(Status);
                 return;
@@ -873,13 +832,6 @@ OverlayLog::OpenServiceFSM(
 
         case CloseBaseLog:
         {
-#if !defined(PLATFORM_UNIX)
-            if (_PerfCounterSetInstance)
-            {
-                _PerfCounterSetInstance->Stop();
-            }
-            _PerfCounterSetInstance = nullptr;
-#endif
             CompleteOpen(_FinalStatus);
             return;
         }
@@ -967,13 +919,6 @@ OverlayLog::CloseServiceFSM(
 
                 _State = CleanupStreams;
                 _LastOverlayStreamFS = nullptr;
-#if !defined(PLATFORM_UNIX)
-                if (_PerfCounterSetInstance)
-                {
-                    _PerfCounterSetInstance->Stop();
-                }
-                _PerfCounterSetInstance = nullptr;
-#endif
 
                 _AccelerateFlushTimer->Cancel();
                 
@@ -1328,9 +1273,8 @@ OverlayLog::AccelerateFlushesIfNeeded(
     // Only allow a single thread to be actively flushing or starting a
     // flush
     //
-    LONG activeFlushCount = InterlockedCompareExchange(&_ActiveFlushCount, 1, 0);
-
-    if (activeFlushCount == 0)
+    LONG activeFlushCount = 0;
+    if (_ActiveFlushCount.compare_exchange_strong(activeFlushCount, 1))
     {
         //
         // Accelerate flushes when above threshold for shared log usage.
@@ -1441,7 +1385,7 @@ OverlayLog::AccelerateFlushesIfNeeded(
     } else {
         KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_AcceleratedFlushInProgressStreamId),
                                          "IsTimeToAccelerateFlush Busy", STATUS_SUCCESS,
-                                         (ULONGLONG)_AcceleratedFlushInProgress.RawPtr(), _ActiveFlushCount,
+                                         (ULONGLONG)_AcceleratedFlushInProgress.RawPtr(), _ActiveFlushCount.load(),
                                          0, 0);
     }
 }

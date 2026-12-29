@@ -23,6 +23,7 @@ Notes:
 
 #pragma once
 
+#include <vector>
 
 template <class T>
 class KLookaside : public KObject<KLookaside<T>>,
@@ -114,8 +115,8 @@ class KLookaside : public KObject<KLookaside<T>>,
         void AdjustDepth();
 
 private:
-    KSpinLock _SpinLock;
-        KArray<T*> _LookasideList;
+        KSpinLock _SpinLock;
+        std::vector<T*> _LookasideList;
         AllocateRoutine _AllocateCallback;
         FreeRoutine _FreeCallback;
         ULONGLONG _NextBalanceTickCount;
@@ -134,8 +135,7 @@ KLookaside<T>::KLookaside(
     __in ULONG MinimumDepth,
     __in ULONG MaximumDepth,
     __in ULONG BalanceIntervalInMs
-    ) :
-    _LookasideList(this->GetThisAllocator(), MaximumDepth)
+    )
 {
     _AllocateCallback = AllocateCallback;
     _FreeCallback = FreeCallback;
@@ -146,7 +146,8 @@ KLookaside<T>::KLookaside(
     _MinimumDepth = MinimumDepth;
     _MaximumDepth = MaximumDepth;
     _BalanceIntervalInMs = BalanceIntervalInMs;
-    SetConstructorStatus(_LookasideList.Status());
+    try { _LookasideList.reserve(MaximumDepth); }
+    catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 template <class T> inline
@@ -161,13 +162,12 @@ KLookaside<T>::Clear()
 {
     _SpinLock.Acquire();
 
-    for (ULONG i = 0; i < _LookasideList.Count(); i++)
+    for (auto item : _LookasideList)
     {
-        T* Item = _LookasideList[i];
-        _FreeCallback(Item);
+        _FreeCallback(item);
     }
 
-    _LookasideList.Clear();
+    _LookasideList.clear();
     _SpinLock.Release();
 }
 
@@ -178,7 +178,7 @@ KLookaside<T>::Count()
     ULONG n;
 
     _SpinLock.Acquire();
-        n = _LookasideList.Count();
+        n = static_cast<ULONG>(_LookasideList.size());
     _SpinLock.Release();
     return n;
 }
@@ -218,8 +218,6 @@ template <class T> inline
 T* KLookaside<T>::Allocate()
 {
     ULONGLONG tickCount;
-    ULONG n;
-    T* r;
 
     _SpinLock.Acquire();
 
@@ -234,13 +232,10 @@ T* KLookaside<T>::Allocate()
 
     _TotalAllocates++;
 
-    n = _LookasideList.Count();
-
-    if (n) 
+    if (!_LookasideList.empty())
     {
-        n--;
-        r = _LookasideList[n];
-        _LookasideList.SetCount(n);
+        auto r = _LookasideList.back();
+        _LookasideList.pop_back();
         _SpinLock.Release();
         return r;
     }
@@ -254,8 +249,6 @@ template <class T> inline
 void KLookaside<T>::Free(__in T* ToFree)
 {
     ULONGLONG tickCount;
-    NTSTATUS status;
-
     _SpinLock.Acquire();
 
     tickCount = KNt::GetTickCount64();
@@ -268,11 +261,10 @@ void KLookaside<T>::Free(__in T* ToFree)
     }
 
 
-    if (_LookasideList.Count() < _TargetDepth) 
+    if (_LookasideList.size() < std::min(_TargetDepth, _MaximumDepth))
     {
-        status = _LookasideList.Append(ToFree);
+        _LookasideList.push_back(ToFree);
         _SpinLock.Release();
-        KInvariant(NT_SUCCESS(status));
         return;
     }
 

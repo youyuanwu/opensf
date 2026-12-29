@@ -21,13 +21,3 @@ BOOLEAN DNS::CompareKString(
 
     return FALSE;
 }
-
-#if defined(PLATFORM_UNIX)
-int WSAAPI DNS::closesocket(
-    __in SOCKET s
-    )
-{
-    close(s);
-    return 0;
-}
-#endif

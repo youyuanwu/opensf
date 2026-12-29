@@ -12,7 +12,7 @@ namespace Transport
     public:
         TcpReceiveBuffer(TcpConnection* connectionPtr);
 
-        Serialization::Status GetNextMessage(MessageUPtr & message, Common::StopwatchTime recvTime) override;
+        Common::SfStatus GetNextMessage(MessageUPtr & message, Common::StopwatchTime recvTime) override;
         void ConsumeCurrentMessage() override;
 
     private:

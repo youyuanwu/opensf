@@ -5,7 +5,7 @@
 
 #pragma once
 #include <ntdef.h>
-#include <winsock2.h>
+#include <sys/socket.h>
 #if !defined(PLATFORM_UNIX)
 #include <KtmW32.h>
 #endif

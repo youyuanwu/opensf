@@ -4,9 +4,6 @@
 //* Copyright (c) Microsoft Corporation. All Rights Reserved.          *`
 //**********************************************************************`
 #pragma once
-#if !defined(PLATFORM_UNIX)
-#include <wmistr.h>
-#endif
 #if !defined(OPENSF_KTL_ABI)
 #include <evntrace.h>
 #endif
@@ -190,7 +187,7 @@ Remarks:
             Ctx->MatchAnyKeyword = 0;
             Ctx->MatchAllKeyword = 0;
             if (Ctx->EnableBitsCount > 0) {
-                RtlZeroMemory(Ctx->EnableBitMask, (((Ctx->EnableBitsCount - 1) / 32) + 1) * sizeof(ULONG));
+                memset(Ctx->EnableBitMask, 0, (((Ctx->EnableBitsCount - 1) / 32) + 1) * sizeof(ULONG));
             }
             break;
 

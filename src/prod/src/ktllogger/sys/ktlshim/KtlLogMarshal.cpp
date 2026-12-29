@@ -12,28 +12,10 @@
 
 #include "../inc/ktllogger.h"
 
-#if KTL_USER_MODE
-extern "C"
-{
-#if !defined(PLATFORM_UNIX)
-#include <winioctl.h>
-#endif
-};
-#else
-extern "C"
-{
-#include <ntddk.h>
-};
-#endif
-
 #include "KtlLogMarshal.h"
 
 const PWCHAR RequestMarshaller::KTLLOGGER_DEVICE_NAME = DEVICEFILE_NAME_STRING;
-
-//
-// Use device type outside the range of Windows
-//
-const ULONG RequestMarshaller::KTLLOGGER_DEVICE_IOCTL = static_cast<ULONG>(KTLLOGGER_DEVICE_IOCTL_X);
+const ULONG RequestMarshaller::KTLLOGGER_DEVICE_IOCTL;
 
 NTSTATUS
 RequestMarshaller::SetWriteIndex(

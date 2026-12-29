@@ -20,11 +20,7 @@ Abstract:
 #include "RvdLogStreamAsyncIOTests.h"
 #include <KtlLogRecovery.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 // BUG, richhas, xxxxxx, Once fault injection tests are in place - factor out more common functionality across the existing tests.

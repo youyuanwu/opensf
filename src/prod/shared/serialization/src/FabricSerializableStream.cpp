@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cassert>
 #include <cstring>
 #include <Serialization.h>
 #include "ByteCompressor.h"
@@ -60,7 +61,7 @@ NTSTATUS FabricSerializableStream::Create(__out IFabricSerializableStream ** out
 
     if (stream)
     {
-        ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream(Ktl::Move(stream));
+        ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream(std::move(stream));
     }
     else
     {
@@ -90,12 +91,9 @@ NTSTATUS FabricSerializableStream::Create(__out IFabricSerializableStream ** out
 FabricSerializableStream::FabricSerializableStream()
     : _stream(nullptr)
     , _lastMetadataPosition(0)
-    , _objectStack(FabricSerializationCommon::GetPagedKtlAllocator())
     , _noCopyIndex(0)
     , _RefCount(1)
 {
-    // TODO: make empty array
-
     IFabricStream * streamPtr = nullptr;
     NTSTATUS status = FabricStream::Create(&streamPtr);
 
@@ -112,7 +110,6 @@ FabricSerializableStream::FabricSerializableStream()
 FabricSerializableStream::FabricSerializableStream(IFabricStreamUPtr && stream)
     : _stream(nullptr)
     , _lastMetadataPosition(0)
-    , _objectStack(FabricSerializationCommon::GetPagedKtlAllocator())
     , _noCopyIndex(0)
     , _RefCount(1)
 {
@@ -120,7 +117,7 @@ FabricSerializableStream::FabricSerializableStream(IFabricStreamUPtr && stream)
 
     if (stream)
     {
-        this->_stream = Ktl::Move(stream);
+        this->_stream = std::move(stream);
     }
     else
     {
@@ -151,14 +148,14 @@ ULONG FabricSerializableStream::Size() const
 
 LONG FabricSerializableStream::AddRef()
 {
-    return InterlockedIncrement(&_RefCount);
+    return ++_RefCount;
 }
 
 LONG FabricSerializableStream::Release()
 {
-    LONG result = InterlockedDecrement(&_RefCount);
+    LONG result = --_RefCount;
 
-    ASSERT(result >= 0);
+    assert(result >= 0);
 
     if (result == 0)
     {
@@ -430,9 +427,9 @@ NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * 
         return status;
     }
 
-    ASSERT(object == poppedPtr);
+    assert(object == poppedPtr);
 
-    if (this->_objectStack.Count() > 0 && ((header.flags & HeaderFlags::ContainsExtensionData) == HeaderFlags::ContainsExtensionData))
+    if (!_objectStack.empty() && ((header.flags & HeaderFlags::ContainsExtensionData) == HeaderFlags::ContainsExtensionData))
     {
         // We just wrote a child object, update current flags with anything useful
         ObjectContext * contextPtr = nullptr;
@@ -605,7 +602,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(__out IFabricSerial
         }
 
         UCHAR temporaryBuffer[4];
-        KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> temporaryBufferUPtr;
+        std::unique_ptr<UCHAR[]> temporaryBufferUPtr;
         UCHAR* bufferPtr;
         if (typeInfo.length <= sizeof(temporaryBuffer))
         {
@@ -613,14 +610,13 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(__out IFabricSerial
         }
         else
         {
-            #pragma prefast(suppress:6001, "saving raw pointer to a smart pointer");
-            bufferPtr = _new(WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) UCHAR[typeInfo.length];
+            temporaryBufferUPtr.reset(new (std::nothrow) UCHAR[typeInfo.length]);
+            bufferPtr = temporaryBufferUPtr.get();
             if (!bufferPtr)
             {
                 return STATUS_INSUFFICIENT_RESOURCES;
             }
 
-            temporaryBufferUPtr = bufferPtr;
         }
 
         status = this->_stream->ReadBytes(typeInfo.length, bufferPtr);
@@ -713,7 +709,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableInternal(__in IFabricSerializ
     IFabricSerializable * poppedPtr;
     status = this->PopObject(&poppedPtr);
 
-    ASSERT(poppedPtr == object);
+    assert(poppedPtr == object);
 
     if (NT_ERROR(status))
     {
@@ -1709,21 +1705,20 @@ NTSTATUS FabricSerializableStream::ReadUnknownData()
         return K_STATUS_INVALID_STREAM_FORMAT;
     }
 
-#pragma warning (suppress : 6001) // Assigning to UPtr
-    KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> unknownDataBufferUPtr(_new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) UCHAR[sizeOfUnknownData]);
+    std::unique_ptr<UCHAR[]> unknownDataBufferUPtr(new (std::nothrow) UCHAR[sizeOfUnknownData]);
     if (!unknownDataBufferUPtr)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    status = this->_stream->ReadBytes(sizeOfUnknownData, unknownDataBufferUPtr);
+    status = this->_stream->ReadBytes(sizeOfUnknownData, unknownDataBufferUPtr.get());
 
     if (NT_ERROR(status))
     {
         return status;
     }
 
-    FabricIOBuffer buffer(unknownDataBufferUPtr, sizeOfUnknownData);
+    FabricIOBuffer buffer(unknownDataBufferUPtr.get(), sizeOfUnknownData);
 
     ObjectContext * context;
     status = this->CurrentObjectContext(&context);
@@ -2348,34 +2343,32 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
 
 NTSTATUS FabricSerializableStream::PushObject(__in IFabricSerializable * object)
 {
-    ObjectContext context(object);
-
-    return this->_objectStack.Append(context);
+    try { _objectStack.emplace_back(object); }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    return STATUS_SUCCESS;
 }
 
 NTSTATUS FabricSerializableStream::PopObject(__out IFabricSerializable ** object)
 {
-    if (this->_objectStack.IsEmpty())
+    if (_objectStack.empty())
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    *object = (this->_objectStack[this->_objectStack.Count() - 1]).object_;
-
-    // assert?
-    this->_objectStack.Remove(this->_objectStack.Count() - 1);
+    *object = _objectStack.back().object_;
+    _objectStack.pop_back();
 
     return STATUS_SUCCESS;
 }
 
 NTSTATUS FabricSerializableStream::CurrentObjectContext(__out ObjectContext ** context)
 {
-    if (this->_objectStack.IsEmpty())
+    if (_objectStack.empty())
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    *context = &(this->_objectStack[this->_objectStack.Count() - 1]);
+    *context = &_objectStack.back();
 
     return STATUS_SUCCESS;
 }

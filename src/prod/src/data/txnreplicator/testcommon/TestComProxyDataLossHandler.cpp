@@ -42,7 +42,7 @@ HRESULT TestComProxyDataLossHandler::BeginOnDataLoss(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncOperation),
+        std::move(asyncOperation),
         callback,
         context,
         [&](Ktl::Com::AsyncCallInAdapter&,

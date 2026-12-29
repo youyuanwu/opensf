@@ -3,6 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <optional>
+#include <vector>
+
 //
 // This class provides access the to the metadata block information
 // associated with a log container. It abstracts access to the data
@@ -55,7 +58,7 @@ class MBInfoAccess : public KAsyncContextBase
         static NTSTATUS Create(
             __out MBInfoAccess::SPtr& Context,
             __in KGuid DiskId,
-            __in_opt KString const * const Path,
+            std::optional<std::wstring_view> Path,
             __in KtlLogContainerId ContainerId,
             __in ULONG NumberOfBlocks,
             __in ULONG BlockSize,
@@ -154,37 +157,13 @@ class MBInfoAccess : public KAsyncContextBase
         //
         typedef enum { NotKnown, CopyA, CopyB } CopyTypeEnum;
         
-        class BlockInfo : public KObject<BlockInfo>
+        struct BlockInfo
         {
-            KAllocator_Required();
-
-            public:
-                BlockInfo(
-                    __in KAllocator& Allocator
-                );
-
-                ~BlockInfo();
-
-                BlockInfo&
-                BlockInfo::operator=(
-                    __in const MBInfoAccess::BlockInfo& Source
-                    );
-                
-            public:             
-                ULONGLONG LatestGenerationNumber;
-                CopyTypeEnum LatestCopy;
-                KIoBuffer::SPtr IoBuffer;
-
-                KAllocator* const   _Allocator;             
+            ULONGLONG LatestGenerationNumber = 0;
+            CopyTypeEnum LatestCopy = NotKnown;
+            KIoBuffer::SPtr IoBuffer;
         };
 
-        static const ULONG GUID_STRING_LENGTH = 40;
-        
-        NTSTATUS
-        GenerateFileName(
-            __out KWString& FileName
-            );
-        
         //
         // This method validates the section data read
         //
@@ -312,16 +291,14 @@ class MBInfoAccess : public KAsyncContextBase
                InError        // Error encountered accessing MB info
                          } _ObjectState;
 
-        KGuid _DiskId;
-        KString::CSPtr _Path;
-        KtlLogContainerId _ContainerId;
+        std::wstring _FileName;
 
         KBlockFile::SPtr _File;
         
         ULONG _NumberOfBlocks;
         ULONG _BlockSize;
         ULONG _TotalBlockSize;
-        KArray<BlockInfo> _BlockInfo;
+        std::vector<BlockInfo> _BlockInfo;
         
         NTSTATUS _LastError;    // If object is InError ObjectState then this is the error that caused it
         
@@ -556,7 +533,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         static NTSTATUS Create(
             __out SharedLCMBInfoAccess::SPtr& Context,
             __in KGuid DiskId,
-            __in_opt KString const * const Path,
+            std::optional<std::wstring_view> Path,
             __in KtlLogContainerId ContainerId,
             __in ULONG MaxNumberStreams,
             __in KAllocator& Allocator,
@@ -1150,7 +1127,7 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         static NTSTATUS Create(
             __out DedicatedLCMBInfoAccess::SPtr& Context,
             __in KGuid DiskId,
-            __in_opt KString const * const Path,                              
+            std::optional<std::wstring_view> Path,
             __in KtlLogContainerId ContainerId,
             __in ULONG MaxMetadataSize,
             __in KAllocator& Allocator,

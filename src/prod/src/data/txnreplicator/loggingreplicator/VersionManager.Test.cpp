@@ -78,10 +78,8 @@ namespace LoggingReplicatorTests
 
         UnRegisterMultipleSnapshots(*versionManagerSPtr, barrierResponses);
 
-        auto enumerator = result->EnumerationCompletionNotifications->GetEnumerator();
-        while (enumerator->MoveNext())
+        for (auto const& current : result->EnumerationCompletionNotifications)
         {
-            EnumerationCompletionResult::SPtr current = enumerator->Current();
             VERIFY_IS_TRUE(current->IsNotificationCompleted);
             Awaitable<LONG64> notificationAwaitable = current->Notification;
             co_await notificationAwaitable;
@@ -115,18 +113,15 @@ namespace LoggingReplicatorTests
 
         versionManagerSPtr->UnRegister(10);
 
-        auto enumerator = result->EnumerationCompletionNotifications->GetEnumerator();
-        while (enumerator->MoveNext())
+        for (auto const& current : result->EnumerationCompletionNotifications)
         {
-            VERIFY_IS_FALSE(enumerator->Current()->IsNotificationCompleted);
+            VERIFY_IS_FALSE(current->IsNotificationCompleted);
         }
 
         versionManagerSPtr->UnRegister(10);
 
-        enumerator = result->EnumerationCompletionNotifications->GetEnumerator();
-        while (enumerator->MoveNext())
+        for (auto const& current : result->EnumerationCompletionNotifications)
         {
-            EnumerationCompletionResult::SPtr current = enumerator->Current();
             VERIFY_IS_TRUE(current->IsNotificationCompleted);
             Awaitable<LONG64> notificationAwaitable = current->Notification;
             co_await notificationAwaitable;
@@ -162,19 +157,16 @@ namespace LoggingReplicatorTests
         {
             versionManagerSPtr->UnRegister(10);
 
-            auto enumerator = result->EnumerationCompletionNotifications->GetEnumerator();
-            while (enumerator->MoveNext())
+            for (auto const& current : result->EnumerationCompletionNotifications)
             {
-                VERIFY_IS_FALSE(enumerator->Current()->IsNotificationCompleted);
+                VERIFY_IS_FALSE(current->IsNotificationCompleted);
             }
         }
 
         versionManagerSPtr->UnRegister(10);
 
-        auto enumerator = result->EnumerationCompletionNotifications->GetEnumerator();
-        while (enumerator->MoveNext())
+        for (auto const& current : result->EnumerationCompletionNotifications)
         {
-            EnumerationCompletionResult::SPtr current = enumerator->Current();
             VERIFY_IS_TRUE(current->IsNotificationCompleted);
             Awaitable<LONG64> notificationAwaitable = current->Notification;
             co_await notificationAwaitable;
@@ -597,10 +589,8 @@ namespace LoggingReplicatorTests
 
         auto initialResult = TestTryRemoveVersion(*versionManagerSPtr, stateProviderId, 5, 15, *initialeExpectedResult);
         vector<EnumerationCompletionResult::SPtr> tasks{};
-        auto enumerator = initialResult->EnumerationCompletionNotifications->GetEnumerator();
-        bool isNotEmpty = enumerator->MoveNext();
-        CODING_ERROR_ASSERT(isNotEmpty);
-        tasks.push_back(enumerator->Current());
+        CODING_ERROR_ASSERT(!initialResult->EnumerationCompletionNotifications.empty());
+        tasks.push_back(*initialResult->EnumerationCompletionNotifications.begin());
 
         // Test
         for (LONG64 i = 1; i < testNumber - 2; i++)
@@ -611,10 +601,8 @@ namespace LoggingReplicatorTests
 
             auto tmpResult = TestTryRemoveVersion(*versionManagerSPtr, stateProviderId, 5, currentHigh, *expectedResult);
 
-            auto tmpEnumerator = initialResult->EnumerationCompletionNotifications->GetEnumerator();
-            bool tmpIsNotEmpty = tmpEnumerator->MoveNext();
-            CODING_ERROR_ASSERT(tmpIsNotEmpty);
-            tasks.push_back(tmpEnumerator->Current());
+            CODING_ERROR_ASSERT(!tmpResult->EnumerationCompletionNotifications.empty());
+            tasks.push_back(*tmpResult->EnumerationCompletionNotifications.begin());
 
             currentHigh += 10;
 

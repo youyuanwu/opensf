@@ -60,7 +60,7 @@ const FABRIC_CONFIGURATION_SETTINGS * ComConfigPackage::get_Settings(void)
     return configSettings_.GetRawPointer();
 }
 
-Win32Long ComConfigPackage::GetSection(
+SfResult ComConfigPackage::GetSection(
     /* [in] */ wchar_t const * sectionName,
     /* [retval][out] */ const FABRIC_CONFIGURATION_SECTION **bufferedValue)
 {
@@ -72,7 +72,7 @@ Win32Long ComConfigPackage::GetSection(
     return FindSection(configSettings_.GetRawPointer(), sectionName, bufferedValue);
 }
 
-Win32Long ComConfigPackage::GetValue(
+SfResult ComConfigPackage::GetValue(
     /* [in] */ wchar_t const * sectionName,
     /* [in] */ wchar_t const * parameterName,
     /* [out] */ uint8_t *isEncrypted,
@@ -103,7 +103,7 @@ Win32Long ComConfigPackage::GetValue(
     return HResultValues::Success;
 }
 
-Win32Long ComConfigPackage::GetValues(
+SfResult ComConfigPackage::GetValues(
     /* [in] */ wchar_t const * sectionName,
     /* [in] */ wchar_t const * parameterPrefix,
     /* [out, retval] */ FABRIC_CONFIGURATION_PARAMETER_LIST ** bufferedValue)
@@ -151,7 +151,7 @@ Win32Long ComConfigPackage::GetValues(
     return HResultValues::Success;
 }
 
-Win32Long ComConfigPackage::DecryptValue(
+SfResult ComConfigPackage::DecryptValue(
     /* [in] */ wchar_t const * encryptedValue,
     /* [out, retval] */ IFabricStringResult ** decryptedValue)
 {
@@ -173,7 +173,7 @@ Win32Long ComConfigPackage::DecryptValue(
     }
 }
 
-Win32Long ComConfigPackage::FindSection(
+SfResult ComConfigPackage::FindSection(
     const FABRIC_CONFIGURATION_SETTINGS * settings,
     wchar_t const * sectionName,
     const FABRIC_CONFIGURATION_SECTION **section)
@@ -190,7 +190,7 @@ Win32Long ComConfigPackage::FindSection(
     return ::FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND;
 }
 
-Win32Long ComConfigPackage::FindParameter(
+SfResult ComConfigPackage::FindParameter(
     const FABRIC_CONFIGURATION_SECTION * section,
     wchar_t const * parameterName,
     const FABRIC_CONFIGURATION_PARAMETER **parameter)

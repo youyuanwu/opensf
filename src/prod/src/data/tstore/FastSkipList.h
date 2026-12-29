@@ -6,8 +6,9 @@
 
 #pragma once
 
+#include <atomic>
+#include <memory>
 #include <mutex>
-#pragma once
 
 #define CONCURRENTSKIPLIST_TAG 'tlSC'
 
@@ -17,13 +18,13 @@ namespace Data
     {
 
 #define FastSkipListConcurrentApi() \
-        InterlockedIncrement64(&numInflightOperations_); \
-        KFinally([&] {InterlockedDecrement64(&numInflightOperations_); })
+        ++numInflightOperations_; \
+        KFinally([&] { --numInflightOperations_; })
 
 #define FastSkipListSerialApi() \
-        LONG64 numInFlight = InterlockedIncrement64(&numInflightOperations_); \
+        LONG64 numInFlight = ++numInflightOperations_; \
         ASSERT_IFNOT(numInFlight == 1, "Unexpected number of inflight operations={0}", numInFlight); \
-        KFinally([&] {InterlockedDecrement64(&numInflightOperations_); }) 
+        KFinally([&] { --numInflightOperations_; })
 
       //
       // This skiplist supports concurrent adds, deletes and updates. Deltes cannot be concurrent. 
@@ -43,8 +44,8 @@ namespace Data
 
       private:
          class Node;
-         class SearchResult;
-         class SearchResultForRead;
+         struct SearchResult;
+         struct SearchResultForRead;
 
       public:
          class Enumerator;
@@ -64,7 +65,7 @@ namespace Data
          typename Node::SPtr tail_ = nullptr;
          typename IComparer<TKey>::SPtr keyComparer_;
          RandomGenerator randomGenerator_;
-         mutable LONG64 numInflightOperations_;
+         mutable std::atomic<LONG64> numInflightOperations_;
 
       public:
          static NTSTATUS Create(
@@ -119,7 +120,7 @@ namespace Data
                return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
          }
 
@@ -140,15 +141,17 @@ namespace Data
             ASSERT_IFNOT(promotionProbability < 1, "Invalid promotion probability: {0}", promotionProbability);
 
             this->head_ = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Head, topLevel_);
-            if (this->head_ == nullptr)
+            if (!this->head_ || !NT_SUCCESS(this->head_->Status()))
             {
                this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+               return;
             }
 
             this->tail_ = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Tail, topLevel_);
-            if (this->tail_ == nullptr)
+            if (!this->tail_ || !NT_SUCCESS(this->tail_->Status()))
             {
                this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+               return;
             }
 
             // Always link in bottom up.
@@ -197,7 +200,7 @@ namespace Data
             auto searchResult = this->WeakSearchForRead(key);
 
             // If node is not found, not logically inserted or logically removed, return false.
-            if (searchResult->IsFound && searchResult->SearchNode->IsInserted && searchResult->SearchNode->IsDeleted == false)
+            if (searchResult.IsFound && searchResult.SearchNode->IsInserted && searchResult.SearchNode->IsDeleted == false)
             {
                return true;
             }
@@ -210,20 +213,20 @@ namespace Data
              FastSkipListConcurrentApi();
 
              auto searchResult = this->WeakSearchForRead(key);
-             return searchResult->GetNode();
+             return searchResult.SearchNode;
          }
 
          bool TryGetValue(__in TKey const & key, __out TValue & value) const override
          {
             FastSkipListConcurrentApi();
 
-            typename SearchResultForRead::SPtr searchResult = WeakSearchForRead(key);
-            if (!searchResult->IsFound)
+            auto searchResult = WeakSearchForRead(key);
+            if (!searchResult.IsFound)
             {
                return false;
             }
 
-            typename Node::SPtr node = searchResult->SearchNode;
+            typename Node::SPtr node = searchResult.SearchNode;
             if (!node->IsInserted || node->IsDeleted)
             {
                return false;
@@ -326,20 +329,20 @@ namespace Data
          {
             FastSkipListConcurrentApi();
 
-            typename SearchResult::SPtr searchResult = this->WeakSearch(key);
+            auto searchResult = this->WeakSearch(key);
 
             typename Node::SPtr nodeToBeUpdated = nullptr;
-            if (searchResult->IsFound)
+            if (searchResult.IsFound())
             {
-               nodeToBeUpdated = searchResult->GetNodeFound();
+               nodeToBeUpdated = searchResult.GetNodeFound();
             }
 
-            if (searchResult->IsFound == false || nodeToBeUpdated->IsInserted == false || nodeToBeUpdated->IsDeleted)
+            if (searchResult.IsFound() == false || nodeToBeUpdated->IsInserted == false || nodeToBeUpdated->IsDeleted)
             {
                return false;
             }
 
-            nodeToBeUpdated = searchResult->GetNodeFound();
+            nodeToBeUpdated = searchResult.GetNodeFound();
             nodeToBeUpdated->Lock();
 
             KFinally([&]()
@@ -379,20 +382,20 @@ namespace Data
          {
             FastSkipListConcurrentApi();
 
-            typename SearchResult::SPtr searchResult = this->WeakSearch(key);
+            auto searchResult = this->WeakSearch(key);
 
             typename Node::SPtr nodeToBeUpdated = nullptr;
-            if (searchResult->IsFound)
+            if (searchResult.IsFound())
             {
-               nodeToBeUpdated = searchResult->GetNodeFound();
+               nodeToBeUpdated = searchResult.GetNodeFound();
             }
 
-            if (searchResult->IsFound == false || nodeToBeUpdated->IsInserted == false || nodeToBeUpdated->IsDeleted)
+            if (searchResult.IsFound() == false || nodeToBeUpdated->IsInserted == false || nodeToBeUpdated->IsDeleted)
             {
                throw ktl::Exception(STATUS_INVALID_PARAMETER_1);
             }
 
-            nodeToBeUpdated = searchResult->GetNodeFound();
+            nodeToBeUpdated = searchResult.GetNodeFound();
             nodeToBeUpdated->Lock();
 
             KFinally([&]()
@@ -420,20 +423,20 @@ namespace Data
          {
             FastSkipListConcurrentApi();
 
-            typename SearchResult::SPtr searchResult = this->WeakSearch(key);
+            auto searchResult = this->WeakSearch(key);
 
             typename Node::SPtr nodeToBeUpdated = nullptr;
-            if (searchResult->IsFound)
+            if (searchResult.IsFound())
             {
-               nodeToBeUpdated = searchResult->GetNodeFound();
+               nodeToBeUpdated = searchResult.GetNodeFound();
             }
 
-            if (searchResult->IsFound == false || nodeToBeUpdated->IsInserted == false || nodeToBeUpdated->IsDeleted)
+            if (searchResult.IsFound() == false || nodeToBeUpdated->IsInserted == false || nodeToBeUpdated->IsDeleted)
             {
                throw ktl::Exception(STATUS_INVALID_PARAMETER);
             }
 
-            nodeToBeUpdated = searchResult->GetNodeFound();
+            nodeToBeUpdated = searchResult.GetNodeFound();
             nodeToBeUpdated->Lock();
             KFinally([&]()
             {
@@ -472,18 +475,18 @@ namespace Data
 
             while (true)
             {
-               typename SearchResult::SPtr searchResult = this->WeakSearch(key);
+               auto searchResult = this->WeakSearch(key);
 
-               if (searchResult->IsFound)
+               if (searchResult.IsFound())
                {
-                  nodeToBeDeleted = searchResult->GetNodeFound();
+                  nodeToBeDeleted = searchResult.GetNodeFound();
                }
 
                // A node gets physically linked from level 0 up to its top level.
                // Top level check ensures that we found the node at the level we were expecting it.
                // Due to the lock-free nature of weak-search, there is a race between predecessors being physically linked to the node and node being marked logically inserted.
                // It is possible for the weak search to snap predecessors in between the above points, then node gets marked as logically inserted and then the IsInserted below happening.
-               if (!isLogicallyDeleted && (searchResult->IsFound == false || nodeToBeDeleted->IsInserted == false || nodeToBeDeleted->TopLevel != searchResult->LevelFound || nodeToBeDeleted->IsDeleted))
+               if (!isLogicallyDeleted && (searchResult.IsFound() == false || nodeToBeDeleted->IsInserted == false || nodeToBeDeleted->TopLevel != searchResult.LevelFound || nodeToBeDeleted->IsDeleted))
                {
                   return false;
                }
@@ -491,7 +494,7 @@ namespace Data
                // If not already logically removed, lock it and mark it.
                if (!isLogicallyDeleted)
                {
-                  topLevel = searchResult->LevelFound;
+                  topLevel = searchResult.LevelFound;
                   nodeToBeDeleted->Lock();
                   if (nodeToBeDeleted->IsDeleted)
                   {
@@ -509,7 +512,7 @@ namespace Data
                {
                   for (int level = highestLevelLocked; level >= 0; level--)
                   {
-                     searchResult->GetPredecessor(level)->Unlock();
+                     searchResult.GetPredecessor(level)->Unlock();
                   }
                });
                try
@@ -517,7 +520,7 @@ namespace Data
                   bool isValid = true;
                   for (int level = 0; isValid && level <= topLevel; level++)
                   {
-                     auto predecessor = searchResult->GetPredecessor(level);
+                     auto predecessor = searchResult.GetPredecessor(level);
                      predecessor->Lock();
                      highestLevelLocked = level;
                      isValid = predecessor->IsDeleted == false && predecessor->GetNextNode(level) == nodeToBeDeleted;
@@ -534,7 +537,7 @@ namespace Data
                   // Memory Barrier could have been used to guarantee above but the node is already under lock
                   for (int level = topLevel; level >= 0; level--)
                   {
-                     auto predecessor = searchResult->GetPredecessor(level);
+                     auto predecessor = searchResult.GetPredecessor(level);
                      auto newLink = nodeToBeDeleted->GetNextNode(level);
 
                      predecessor->SetNextNode(level, newLink);
@@ -548,7 +551,7 @@ namespace Data
 #ifdef DBG
                   // This is an expensive assert that ensures that the node is physically removed from the skip list.
                   auto temp = this->WeakSearch(key);
-                  ASSERT_IFNOT(temp->IsFound == false, "Node not removed from skip list");
+                  ASSERT_IFNOT(temp.IsFound() == false, "Node not removed from skip list");
 #endif
 
                   return true;
@@ -618,10 +621,10 @@ namespace Data
 
             while (true)
             {
-               typename SearchResult::SPtr searchResult = WeakSearch(key);
-               if (searchResult->IsFound)
+               auto searchResult = WeakSearch(key);
+               if (searchResult.IsFound())
                {
-                  typename Node::SPtr nodeToBeUpdated = searchResult->GetNodeFound();
+                  typename Node::SPtr nodeToBeUpdated = searchResult.GetNodeFound();
                   if (nodeToBeUpdated->IsDeleted)
                   {
                      continue;
@@ -655,7 +658,7 @@ namespace Data
                   // Unlock order is not important.
                   for (int level = highestLevelLocked; level >= 0; level--)
                   {
-                     searchResult->GetPredecessor(level)->Unlock();
+                     searchResult.GetPredecessor(level)->Unlock();
                   }
                });
                try
@@ -663,8 +666,8 @@ namespace Data
                   bool isValid = true;
                   for (int level = 0; isValid && level <= insertLevel; level++)
                   {
-                     auto predecessor = searchResult->GetPredecessor(level);
-                     auto successor = searchResult->GetSuccessor(level);
+                     auto predecessor = searchResult.GetPredecessor(level);
+                     auto successor = searchResult.GetSuccessor(level);
 
                      predecessor->Lock();
                      highestLevelLocked = level;
@@ -681,17 +684,17 @@ namespace Data
                   // Create the new node and initialize all the next pointers.
                   TValue value = valueFactory(key);
                   typename Node::SPtr newNode = _new(CONCURRENTSKIPLIST_TAG, this->GetThisAllocator()) Node(key, value, insertLevel);
-                  if (newNode == nullptr)
+                  if (!newNode || !NT_SUCCESS(newNode->Status()))
                   {
                      throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                   }
                   for (int level = 0; level <= insertLevel; level++)
                   {
-                     newNode->SetNextNode(level, searchResult->GetSuccessor(level));
+                     newNode->SetNextNode(level, searchResult.GetSuccessor(level));
                   }
 
                   // Ensure that the node is fully initialized before physical linking starts.
-                  MemoryBarrier();
+                  std::atomic_thread_fence(std::memory_order_seq_cst);
 
                   for (int level = 0; level <= insertLevel; level++)
                   {
@@ -699,10 +702,10 @@ namespace Data
                      // Hence we only need to use a MemoryBarrier before linking in the top level.
                      if (level == insertLevel)
                      {
-                        MemoryBarrier();
+                        std::atomic_thread_fence(std::memory_order_seq_cst);
                      }
 
-                     searchResult->GetPredecessor(level)->SetNextNode(level, newNode);
+                     searchResult.GetPredecessor(level)->SetNextNode(level, newNode);
                   }
 
                   // Linearization point: MemoryBarrier not required since IsInserted is a volatile member (hence implicitly uses MemoryBarrier).
@@ -787,23 +790,11 @@ namespace Data
 
          }
 
-         typename SearchResult::SPtr WeakSearch(__in TKey const & key) const
+         SearchResult WeakSearch(__in TKey const & key) const
          {
             int levelFound = InvalidLevel;
 
-            typename ShareableArray<Node*>::SPtr predecessorArray = nullptr;
-            NTSTATUS status = ShareableArray<Node*>::Create(this->GetThisAllocator(), predecessorArray, this->numberOfLevels_, this->numberOfLevels_, 0);
-            if (!NT_SUCCESS(status))
-            {
-               throw ktl::Exception(status);
-            }
-
-            typename ShareableArray<Node*>::SPtr successorArray = nullptr;
-            status = ShareableArray<Node*>::Create(this->GetThisAllocator(), successorArray, this->numberOfLevels_, this->numberOfLevels_, 0);
-            if (!NT_SUCCESS(status))
-            {
-               throw ktl::Exception(status);
-            }
+            SearchResult result(numberOfLevels_);
 
             Node* predecessor = this->head_.RawPtr();
             for (int level = this->topLevel_; level >= 0; level--)
@@ -822,8 +813,7 @@ namespace Data
                   // current is >= searchKey, search at this level is over.
                   if (nodeComparison >= 0)
                   {
-                     (*predecessorArray)[level] = predecessor;
-                     (*successorArray)[level] = current;
+                     result.levels[level] = {predecessor, current};
 
                      break;
                   }
@@ -836,15 +826,11 @@ namespace Data
 #ifdef DBG
             ASSERT_IFNOT(levelFound >= InvalidLevel && levelFound <= this->topLevel_, "Invalid level found: {0}", levelFound);
 #endif
-            typename SearchResult::SPtr result = _new(CONCURRENTSKIPLIST_TAG, this->GetThisAllocator()) SearchResult(levelFound, predecessorArray, successorArray);
-            if (result == nullptr)
-            {
-               throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-            }
+            result.LevelFound = levelFound;
             return result;
          }
 
-         typename SearchResultForRead::SPtr WeakSearchForRead(__in TKey const & key) const
+         SearchResultForRead WeakSearchForRead(__in TKey const & key) const
          {
             int levelFound = InvalidLevel;
             typename Node* predecessor = this->head_.RawPtr();
@@ -876,13 +862,7 @@ namespace Data
 #ifdef DBG
             ASSERT_IFNOT(levelFound >= InvalidLevel && levelFound <= this->topLevel_, "Invalid level found: {0}", levelFound);
 #endif
-            typename SearchResultForRead::SPtr result = _new(CONCURRENTSKIPLIST_TAG, this->GetThisAllocator()) SearchResultForRead(levelFound, *current);
-            if (result == nullptr)
-            {
-               throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-            }
-
-            return result;
+            return {levelFound != InvalidLevel, current};
          }
 
          int Compare(Node* const & node, TKey const & key) const
@@ -939,31 +919,27 @@ namespace Data
             };
 
             Node(__in NodeType nodeType, __in int height)
-               : nodeType_(nodeType),
+               : nextNodeArray_(new (std::nothrow) Link[height + 1]),
+                 topLevel_(height),
+                 nodeType_(nodeType),
                key_(),
                value_(),
                isInserted_(false),
                isDeleted_(false)
             {
-               NTSTATUS status = ShareableArray<typename Node::SPtr>::Create(this->GetThisAllocator(), nextNodeArray_, height + 1, height + 1, 0);
-               if (!NT_SUCCESS(status))
-               {
-                  this->SetConstructorStatus(status);
-               }
+               if (!nextNodeArray_) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
             }
 
             Node(__in TKey const & key, __in TValue const & value, __in int height)
-               : nodeType_(NodeType::Data),
+               : nextNodeArray_(new (std::nothrow) Link[height + 1]),
+                 topLevel_(height),
+                 nodeType_(NodeType::Data),
                key_(key),
                value_(value),
                isInserted_(false),
                isDeleted_(false)
             {
-               NTSTATUS status = ShareableArray<typename Node::SPtr>::Create(this->GetThisAllocator(), nextNodeArray_, height + 1, height + 1, 0);
-               if (!NT_SUCCESS(status))
-               {
-                  this->SetConstructorStatus(status);
-               }
+               if (!nextNodeArray_) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
             }
 
             __declspec(property(get = get_Key)) TKey const & Key;
@@ -1011,25 +987,23 @@ namespace Data
             __declspec(property(get = get_TopLevel)) int TopLevel;
             int get_TopLevel() const
             {
-               return nextNodeArray_->Count() - 1;;
+               return topLevel_;
             }
 
             SPtr GetNextNode(__in int height) const
             {
-               (*nextNodeArray_)[height];
-
-               return (*nextNodeArray_)[height];
+               return nextNodeArray_[height];
             }
 
             Node* GetNextNode1(__in int height) const
             {
-               KSharedPtr<Node>& nextNode = (*nextNodeArray_)[height];
+               KSharedPtr<Node>& nextNode = nextNodeArray_[height];
                return nextNode.RawPtr();
             }
 
             void SetNextNode(__in int height, __in SPtr const & next)
             {
-               (*nextNodeArray_)[height] = next;
+               nextNodeArray_[height] = next;
             }
 
             void Lock()
@@ -1044,7 +1018,9 @@ namespace Data
 
          private:
             mutable std::recursive_mutex nodeLock_;
-            KSharedPtr<ShareableArray<typename Node::SPtr>> nextNodeArray_;
+            using Link = typename Node::SPtr;
+            std::unique_ptr<Link[]> nextNodeArray_;
+            int const topLevel_;
             NodeType nodeType_;
             TKey key_;
             TValue value_;
@@ -1052,106 +1028,35 @@ namespace Data
             volatile bool isDeleted_;
          };
 
-         class SearchResult :
-            public KObject<SearchResult>,
-            public KShared<SearchResult>
+         struct SearchResult
          {
-            K_FORCE_SHARED(SearchResult)
-
-         private:
-            int levelFound_;
-            typename ShareableArray<Node*>::SPtr predecessorArray_;
-            typename ShareableArray<Node*>::SPtr successorArray_;
-
-         public:
-            SearchResult(
-               __in int lvlFound,
-               __in typename ShareableArray<Node*>::SPtr const & predArray,
-               __in typename ShareableArray<Node*>::SPtr const & succArray)
-               : levelFound_(lvlFound),
-               predecessorArray_(predArray),
-               successorArray_(succArray)
+            struct Level
             {
+               Node* predecessor;
+               Node* successor;
+            };
+
+            explicit SearchResult(int count) : levels(new (std::nothrow) Level[count])
+            {
+               if (!levels) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
             }
 
-            __declspec(property(get = get_LevelFound)) int LevelFound;
-            int get_LevelFound() const
+            int LevelFound = InvalidLevel;
+            std::unique_ptr<Level[]> levels;
+            bool IsFound() const { return LevelFound != InvalidLevel; }
+            Node* GetPredecessor(int level) const { return levels[level].predecessor; }
+            Node* GetSuccessor(int level) const { return levels[level].successor; }
+            Node* GetNodeFound() const
             {
-               return this->levelFound_;
-            }
-
-            __declspec(property(get = get_IsFound)) bool IsFound;
-            bool get_IsFound() const
-            {
-               return this->levelFound_ != InvalidLevel;
-            }
-
-            Node* GetPredecessor(int level)
-            {
-               ASSERT_IFNOT(this->predecessorArray_ != nullptr, "Predecessor array is null");
-               return (*predecessorArray_)[level];
-            }
-
-            Node* GetSuccessor(int level)
-            {
-               ASSERT_IFNOT(this->successorArray_ != nullptr, "Successor array is null");
-               return (*successorArray_)[level];
-            }
-
-            Node* GetNodeFound()
-            {
-#ifdef DBG
-               ASSERT_IFNOT(this->successorArray_ != nullptr, "Successor array is null");
-               ASSERT_IFNOT(this->IsFound, "Node not found");
-#endif
-               return (*successorArray_)[levelFound_];
+               KInvariant(IsFound());
+               return GetSuccessor(LevelFound);
             }
          };
 
-         class SearchResultForRead :
-            public KObject<SearchResultForRead>,
-            public KShared<SearchResultForRead>
+         struct SearchResultForRead
          {
-            K_FORCE_SHARED(SearchResultForRead)
-
-         private:
-            int levelFound_;
-            typename Node::SPtr searchNode_ = nullptr;
-
-         public:
-            SearchResultForRead(
-               __in int levelFound,
-               __in Node& node)
-               : levelFound_(levelFound),
-               searchNode_(&node)
-            {
-            }
-
-            __declspec(property(get = get_LevelFound)) int LevelFound;
-            int get_LevelFound() const
-            {
-               return this->levelFound_;
-            }
-
-            __declspec(property(get = get_IsFound)) bool IsFound;
-            bool get_IsFound() const
-            {
-               return this->levelFound_ != InvalidLevel;
-            }
-
-            __declspec(property(get = get_SearchNode))  typename Node::SPtr SearchNode;
-            typename Node::SPtr  get_SearchNode() const
-            {
-#ifdef DBG
-               ASSERT_IFNOT(this->IsFound, "Node not found");
-#endif
-               return this->searchNode_;
-            }
-
-            typename Node::SPtr GetNode() const
-            {
-                return this->searchNode_;
-            }
+            bool IsFound;
+            typename Node::SPtr SearchNode;
          };
       };
 
@@ -1164,14 +1069,6 @@ namespace Data
       {
       }
 
-      template<typename TKey, typename TValue>
-      FastSkipList<TKey, TValue>::SearchResult::~SearchResult()
-      {
-      }
 
-      template<typename TKey, typename TValue>
-      FastSkipList<TKey, TValue>::SearchResultForRead::~SearchResultForRead()
-      {
-      }
    }
 }

@@ -14,6 +14,10 @@
 
 #pragma once
 
+#include <memory>
+#include <mutex>
+
+namespace opensf::timer_service { struct timer; }
 
 //** KTimer Definitions
 static const ULONGLONG KTimerTypeName = K_MAKE_TYPE_TAG('  re', 'miTK');
@@ -186,42 +190,17 @@ protected:
     VOID
     CancelTimerAndComplete(NTSTATUS Status);
 
-    // Cancels the underlying system timer an returns an indication if the caller
-    // should take responsibiliy for calling Complete().
+    // The caller must call Complete() only if it claimed the pending expiry.
     BOOLEAN
     CancelTimer();
 
-#if KTL_USER_MODE
-#if defined(PLATFORM_UNIX)
-    static VOID CALLBACK
-    TimerCallback(union sigval Context);
-#else
-    static VOID CALLBACK
-    TimerCallback(
-        __inout PTP_CALLBACK_INSTANCE   Instance,
-        __inout_opt PVOID               Context,
-        __inout PTP_TIMER               Timer);
-#endif
-#else
-    static KDEFERRED_ROUTINE DpcCallback;
-#endif
-
-protected:
     ULONG               _MSecsToWait;
 
 private:
-    volatile SHORT      _TimerFired;
-
-#if KTL_USER_MODE
-#if defined(PLATFORM_UNIX)
-    timer_t             _Timer;
-#else
-    PTP_TIMER           _TimerPtr;
-#endif
-#else
-    KTIMER              _KTimer;
-    KDPC                _KDpc;
-#endif
+    std::shared_ptr<opensf::timer_service::timer> _Timer;
+    KThreadPool::ParameterizedWorkItem<KTimer*> _ExpiryWork;
+    std::mutex _StartLock;
+    bool _Scheduled = false;
 };
 
 //
@@ -346,7 +325,7 @@ public:
             __in KAdaptiveTimerRoot* TimerRoot
             );
 
-        volatile LONGLONG _StartTime;
+        std::atomic<LONGLONG> _StartTime;
         ULONG _PreviousTimeout;
 
         KSharedPtr<KAdaptiveTimerRoot> _TimerRoot;
@@ -396,7 +375,7 @@ private:
        ULONG PreviousTimeout
         );
 
-    volatile ULONG _CurrentTimeInterval;
+    std::atomic<ULONG> _CurrentTimeInterval;
 
     const ULONG _MaximumTimeout;
     const ULONG _MinimumTimeout;

@@ -11,13 +11,15 @@
 
 --*/
 
+#include <cstdlib>
+#include <cstring>
+#include <new>
 #include <ktl.h>
 
 //** KtlCoreAllocator implementation
 KtlCoreAllocator::KtlCoreAllocator(KtlSystemBase* const System)
     :   _System(reinterpret_cast<KtlSystem * const>(System)),
-        _HeapEmptyEvent(nullptr),
-        _IsLocked(FALSE)
+        _HeapEmptyEvent(nullptr)
 {
 }
 
@@ -62,7 +64,7 @@ KtlCoreAllocator::HeapWentEmptyNotification()
 {
     _ThisLock.Acquire();
     {
-        if ((GetAllocsRemaining() == 0) && (_HeapEmptyEvent != nullptr))
+        if (_HeapEmptyEvent && GetAllocsRemaining() == 0)
         {
             // Heap is empty and notification and locking is being requested - signal empty
             // and lock the allocator
@@ -91,12 +93,72 @@ KtlCoreAllocator::GetIsLocked()
     return _IsLocked;
 }
 
+void* KtlCoreNonPageAlignedAllocator::AllocWithTag(size_t size, ULONG)
+{
+#if defined(TRACK_ALLOCATIONS)
+    if (size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
+    auto block = std::malloc(sizeof(Preamble) + size);
+    if (!block) { return nullptr; }
+    K_LOCK_BLOCK(_ThisLock)
+    {
+        if (!_IsLocked)
+        {
+            auto header = new (block) Preamble{};
+            _AllocatedEntries.AppendTail(header);
+            ++_TrackedCount;
+            _TotalAllocations += size;
+            return header + 1;
+        }
+    }
+    std::free(block);
+    return nullptr;
+#else
+    auto block = std::malloc(size);
+    if (!block) { return nullptr; }
+    if (_AllocationCountsEnabled) { ++Counter(block); }
+    if (_IsLocked)
+    {
+        Free(block);
+        return nullptr;
+    }
+    return block;
+#endif
+}
 
+void KtlCoreNonPageAlignedAllocator::Free(void* block)
+{
+    if (!block) { return; }
+    bool maybeEmpty = false;
+#if defined(TRACK_ALLOCATIONS)
+    auto header = static_cast<Preamble*>(block) - 1;
+    K_LOCK_BLOCK(_ThisLock)
+    {
+        _AllocatedEntries.Remove(header);
+        maybeEmpty = --_TrackedCount == 0;
+    }
+    header->~Preamble();
+    std::free(header);
+#else
+    if (_AllocationCountsEnabled) { maybeEmpty = --Counter(block) == 0; }
+    std::free(block);
+#endif
+    if (maybeEmpty) { HeapWentEmptyNotification(); }
+}
+
+ULONGLONG KtlCoreNonPageAlignedAllocator::GetAllocsRemaining()
+{
+#if defined(TRACK_ALLOCATIONS)
+    return _TrackedCount.load();
+#else
+    ULONGLONG count = 0;
+    for (auto const& bucket : _AllocationCounts) { count += bucket.load(); }
+    return count;
+#endif
+}
 
 //* page-aligned allocator implementation
 KtlCorePageAlignedAllocator::KtlCorePageAlignedAllocator(KtlSystemBase* const System)
-    :   KtlCoreAllocator(System),
-        _AllocationCount(0)
+    :   KtlCoreAllocator(System)
 {
 }
 
@@ -105,27 +167,20 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 }
 
 PVOID
-KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG Tag)
+KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG)
 {
-    PVOID       result;
-
-    #if KTL_USER_MODE
-        UNREFERENCED_PARAMETER(Tag);
-        result = VirtualAlloc(NULL, Size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    #else
-        result = ExAllocatePoolWithTag(NonPagedPool, Size < PAGE_SIZE ? PAGE_SIZE : Size, Tag);
-    #endif
-
-    if (result != nullptr)
+    auto result = ::operator new(Size, std::align_val_t{KNt::GetPageSize()}, std::nothrow);
+    if (!result) { return nullptr; }
+    ++_AllocationCount;
+    if (_IsLocked)
     {
-        InterlockedIncrement64(&_AllocationCount);
-		#if KTL_USER_MODE
-			#if defined(TRACK_ALLOCATIONS)
-				_TotalAllocations += Size;
-			#endif
-		#endif
+        Free(result);
+        return nullptr;
     }
-
+    std::memset(result, 0, Size);
+#if defined(TRACK_ALLOCATIONS)
+    _TotalAllocations += Size;
+#endif
     return result;
 }
 
@@ -134,18 +189,9 @@ KtlCorePageAlignedAllocator::Free(__in PVOID Mem)
 {
     if (Mem != nullptr)
     {
-        BOOLEAN     heapWentEmpty;
-
         KInvariant(_AllocationCount > 0);
-		heapWentEmpty = (InterlockedDecrement64(&_AllocationCount) == 0);
-
-        #if KTL_USER_MODE
-            VirtualFree(Mem, 0, MEM_RELEASE);
-        #else
-            ExFreePool(Mem);
-        #endif
-
-        if (heapWentEmpty)
+        ::operator delete(Mem, std::align_val_t{KNt::GetPageSize()});
+        if (--_AllocationCount == 0)
         {
             // Report possible empty heap
             HeapWentEmptyNotification();
@@ -156,7 +202,7 @@ KtlCorePageAlignedAllocator::Free(__in PVOID Mem)
 ULONGLONG
 KtlCorePageAlignedAllocator::GetAllocsRemaining()
 {
-    return (ULONGLONG)_AllocationCount;
+    return _AllocationCount.load();
 }
 
 VOID
@@ -183,14 +229,11 @@ BOOLEAN DefaultKInvariantCallout(
     return(TRUE);
 }
 
-KInvariantCalloutType KInvariantCallout = DefaultKInvariantCallout;
+std::atomic<KInvariantCalloutType> KInvariantCallout{DefaultKInvariantCallout};
 
 KInvariantCalloutType SetKInvariantCallout(
     __in KInvariantCalloutType Callout
 )
 {
-    KInvariantCalloutType previousCallout = (KInvariantCalloutType)InterlockedExchangePointer(
-        (volatile PVOID*)&KInvariantCallout, reinterpret_cast<PVOID>(Callout));
-
-    return(previousCallout);
+    return KInvariantCallout.exchange(Callout);
 }

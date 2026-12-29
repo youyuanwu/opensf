@@ -7,6 +7,7 @@
 #include "Common/NtStatusInterop.h"
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/Threadpool.h"
+#include <strsafe.h>
 
 import std;
 import opensf.common.tracing;

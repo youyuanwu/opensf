@@ -252,7 +252,7 @@ namespace LeaseWrapper
         HANDLE leaseAgentHandle_; // The handle to the drivers lease agent for this site.
         int64 instanceId_; // Instance of kernel lease agent.
         mutable bool calledFromIPC_; // Ever called from IPC.
-        LONGLONG expiryTime_; // The expiry time for this lease agent and hence this site node.
+        std::atomic<LONGLONG> expiryTime_; // The expiry time for this lease agent and hence this site node.
         Common::RwLock leaseAgentLock_; // Lock for ensuring serialization of data structure operations.
         static Common::Global<Common::RwLock> healthReportGlobalLock_;
 

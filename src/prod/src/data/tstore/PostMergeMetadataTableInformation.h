@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 #define POSTMERGEMETADATAINFO_TAG 'psMI'
 
 namespace Data
@@ -19,28 +21,16 @@ namespace Data
 
         public:
             static NTSTATUS Create(
-                __in KSharedArray<ULONG32> & deletedFileIds,
+                std::vector<ULONG32> deletedFileIds,
                 __in FileMetadata::SPtr newMergedFileSPtr, // Can be null
                 __in KAllocator & allocator,
                 __out SPtr & result);
 
-            __declspec(property(get = get_DeletedFileIds)) KSharedArray<ULONG32>::SPtr DeletedFileIdsSPtr;
-            KSharedArray<ULONG32>::SPtr get_DeletedFileIds() const
-            {
-                return deletedFileIdsSPtr_;
-            }
-
-            __declspec(property(get = get_NewMergedFile)) FileMetadata::SPtr NewMergedFileSPtr;
-            FileMetadata::SPtr get_NewMergedFile() const
-            {
-                return newMergedFileSPtr_;
-            }
+            std::vector<ULONG32> const DeletedFileIds;
+            FileMetadata::SPtr const NewMergedFileSPtr;
 
         private:
-            PostMergeMetadataTableInformation(__in KSharedArray<ULONG32> & deletedFileIds, __in FileMetadata::SPtr  newMergedFileSPtr);
-
-            KSharedArray<ULONG32>::SPtr deletedFileIdsSPtr_;
-            FileMetadata::SPtr newMergedFileSPtr_;
+            PostMergeMetadataTableInformation(std::vector<ULONG32> deletedFileIds, FileMetadata::SPtr newMergedFileSPtr);
         };
     }
 }

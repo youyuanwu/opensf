@@ -3,218 +3,189 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "StdAfx.h"
+#include "Common/Timer.h"
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/OneShotTimer.h"
+#include "Common/Threadpool.h"
+#include "Common/TimerEventSource.h"
+#include "Common/TracePointer.h"
+#include "Common/macro.h"
+#include "TimerService.h"
 
-namespace Common
+import std;
+import opensf.common.tracing;
+
+using namespace Common;
+namespace timers = opensf::timer_service;
+
+namespace
 {
-    atomic_uint64 Timer::ObjCount(0);
-    static Global<TimerEventSource> const trace = make_global<TimerEventSource>();
+    auto trace = make_global<TimerEventSource>();
 
-    Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON pcbe)
-        : tag_(tag.cbegin())
-        , pcbe_(pcbe)
-        , callback_(callback)
-        , allowConcurrency_(allowConcurrency)
+    Threadpool const & Scheduler(Timer::Dispatch dispatch)
     {
-        Invariant(callback_);
-        Invariant(tag.size()); // empty tag is not allowed
-        trace->Created(TraceThis, tag, ++ObjCount);
-    }
-    
-    Timer::~Timer()
-    {
-        LONG callbackRunning = -- callbackRunning_;
-        ASSERT_IFNOT(
-            callbackRunning == -1,
-            "Timer('{0}')@{1}: Cancel() must be called before destruction, callbackRunning = {2}",
-            tag_? tag_ : "",
-            TextTraceThis,
-            callbackRunning);
-
-        trace->Destructed(TraceThis, --ObjCount);
-    }
-
-    TimerSPtr Timer::Create(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON pcbe)
-    {
-        return std::make_shared<Timer>(tag, callback, allowConcurrency, pcbe);
-    }
-
-    void Timer::SetCallback(TimerCallback const & callback)
-    {
-        CODING_ERROR_ASSERT(callback_ == nullptr);
-        CODING_ERROR_ASSERT(callback != nullptr);
-        callback_ = callback;
-    }
-
-    void Timer::Change(TimeSpan dueTime, TimeSpan period) 
-    {
-        int64 ticks = (dueTime <= TimeSpan::Zero)? -1 : -dueTime.Ticks; // -1 means firing timer immediately
-        PFILETIME dueTimePtr = (dueTime == TimeSpan::MaxValue) ? NULL : reinterpret_cast<PFILETIME>(&ticks);
-        DWORD periodValue = ComputeDWordPeriod(period);
-
-        bool scheduled = SetTimer(dueTimePtr, periodValue);
-        trace->Scheduled(
-            TraceThis,
-            scheduled,
-            dueTime,
-            period);
-    }
-
-    void Timer::ChangeWithLowerBoundDelay(TimeSpan dueTime, TimeSpan bound)
-    {
-        Change(std::max(dueTime, bound));
-    }
-
-    bool Timer::SetTimer(PFILETIME dueTimePtr, DWORD periodValue)
-    {
-        started_ = true;
-
-        AcquireExclusiveLock grab(thisLock_);
-        PTP_TIMER timer = GetTimerCallerHoldingLock();
-        if (timer != nullptr)
+        if (dispatch == Timer::Dispatch::Monitor)
         {
-            // It is assumed that Windows thread pool won't schedule timer callback synchronously inside SetThreadpoolTimer().
-            SetThreadpoolTimer(timer, dueTimePtr, periodValue, 0);
-            return true;
+            static auto monitor = Threadpool::CreateCustomPool(1, 10);
+            return *monitor;
         }
-
-        return false;
+        static Threadpool const shared;
+        return shared;
     }
+}
 
-    void Timer::SetCancelWait()
+atomic_uint64 Timer::ObjCount(0);
+
+Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch dispatch)
+    : timer_(timers::create())
+    , callback_(callback)
+    , allowConcurrency_(allowConcurrency)
+    , dispatch_(dispatch)
+{
+    Invariant(tag.size());
+    trace->Created(TraceThis, tag, ++ObjCount);
+}
+
+Timer::~Timer()
+{
+    trace->Destructed(TraceThis, --ObjCount);
+}
+
+TimerSPtr Timer::Create(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch dispatch)
+{
+    return std::make_shared<Timer>(tag, callback, allowConcurrency, dispatch);
+}
+
+void Common::StartOneShotTimer(TimeSpan delay, std::function<void()> const & callback)
+{
+    auto timer = Timer::Create("threadpool", [callback](TimerSPtr const & self)
     {
-        ASSERT_IF(started_, "SetCancelWait() cannot be called after timer is started");
-        ASSERT_IF(allowConcurrency_, "SetCancelWait() not supported for concurrent callbacks");
-        waitForCallbackOnCancel_ = true;
-    }
+        self->Cancel();
+        callback();
+    }, false);
+    timer->LimitToOneShot();
+    timer->Change(delay);
+}
 
-    void Timer::Cancel()
+void Timer::SetCallback(TimerCallback const & callback)
+{
+    std::lock_guard guard(lock_);
+    Invariant(!callback_ && callback && !cancelled_);
+    callback_ = callback;
+}
+
+void Timer::SetCancelWait()
+{
+    std::lock_guard guard(lock_);
+    Invariant(!generation_ && !allowConcurrency_);
+    waitOnCancel_ = true;
+}
+
+void Timer::LimitToOneShot()
+{
+    std::lock_guard guard(lock_);
+    Invariant(!generation_ && !oneShot_);
+    oneShot_ = true;
+}
+
+void Timer::ChangeWithLowerBoundDelay(TimeSpan dueTime, TimeSpan lowerBound)
+{
+    Change(std::max(dueTime, lowerBound));
+}
+
+void Timer::Change(TimeSpan dueTime, TimeSpan period)
+{
     {
-        trace->CancelCalled(TraceThis, waitForCallbackOnCancel_);
-
-        PTP_TIMER timerToCancel = nullptr;
-        bool shouldCancel;
-        {
-            AcquireExclusiveLock grab(thisLock_);
-            shouldCancel = ! cancelCalled_;
-            if (shouldCancel)
-            {
-                cancelCalled_ = true;
-                timerToCancel = timer_;
-                timer_ = nullptr;
-            }
-        }
-
-        if (shouldCancel)
-        {
-            if (timerToCancel != nullptr)
-            {
-                if (waitForCallbackOnCancel_ && (::GetCurrentThreadId() == callbackThreadId_))
-                {
-                    trace->CancelWaitSkipped(TraceThis);
-                }
-                else
-                {
-                    trace->CancelWait(TraceThis);
-                    SetThreadpoolTimer(timerToCancel, NULL, 0, 0 );
-                    WaitForThreadpoolTimerCallbacks(timerToCancel, TRUE /* cancel pending callbacks */);
-                    CloseThreadpoolTimer(timerToCancel);
-                }
-            }
-
-            // "--callbackRunning_" to indicate cancellation to Timer::Callback(). This cancel decrement has to happen after the 
-            // call to WaitForThreadpoolTimerCallbacks() above. Otherwise, the result of "++callbackRunning_" in Timer::Callback()
-            // may be affected by this, thus cannot be used to determine whether client callback should be called.
-            LONG callbackRunning = -- callbackRunning_;
-            ASSERT_IF(
-                callbackRunning < 0,
-                "Timer('{0}')@{1}: Cancel() must be called before destruction, callbackRunning = {2}",
-                tag_? tag_ : "",
-                TextTraceThis,
-                callbackRunning);
-
-            if (callbackRunning == 0)
-            {
-                callback_ = nullptr;
-            }
-        }
+        std::lock_guard guard(lock_);
+        if (cancelled_) { return; }
+        Invariant(!oneShot_ || (!generation_ && (period <= TimeSpan::Zero || period == TimeSpan::MaxValue)));
+        ++generation_;
+        recurring_ = period > TimeSpan::Zero && period != TimeSpan::MaxValue;
+        armed_ = dueTime != TimeSpan::MaxValue;
+        if (armed_) { ArmLocked(dueTime, period); }
+        else { timers::cancel(*timer_); }
     }
+    trace->Scheduled(TraceThis, true, dueTime, period);
+}
 
-    void Timer::Callback(PTP_CALLBACK_INSTANCE pci, void* callbackParameter, PTP_TIMER)
+void Timer::ArmLocked(TimeSpan delay, TimeSpan period)
+{
+    timers::arm(*timer_, timers::duration(delay.Ticks), [self = shared_from_this(), generation = generation_]
     {
-        // Increment ref count to make sure Timer object is alive 
-        TimerSPtr thisSPtr = reinterpret_cast<Timer*>(callbackParameter)->shared_from_this();
-        trace->EnterCallback(TracePtr(thisSPtr.get()));
-
-        if (thisSPtr->waitForCallbackOnCancel_)
+        // Drop an overlapping tick even if no worker is free to check it yet.
+        if (!self->allowConcurrency_)
         {
-            thisSPtr->callbackThreadId_ = ::GetCurrentThreadId();
+            std::lock_guard guard(self->lock_);
+            if (self->cancelled_ || generation != self->generation_) { return; }
+            if (self->recurring_ && self->running_) { return; }
         }
+        Scheduler(self->dispatch_).Submit([self, generation] { self->Fire(generation); });
+    }, recurring_ ? timers::duration(period.Ticks) : timers::duration::zero());
+}
 
-        LONG callbackRunning = ++ thisSPtr->callbackRunning_;
-        if ((callbackRunning == 2) // is this the only callback instance running currently?
-            // or, if there are more than callback instances running, is concurrency allowed? 
-            || ((callbackRunning > 2) && thisSPtr->allowConcurrency_))
-        {
-            if (!thisSPtr->waitForCallbackOnCancel_)
-            {
-                // The following call makes sure WaitForThreadpoolTimerCallbacks() won't wait for this callback to complete. This way,
-                // Timer::Cancel() won't block on callbacks, since it only needs to wait for the completion of minimal work above.
-                DisassociateCurrentThreadFromCallback(pci);
-            }
-
-            thisSPtr->callback_(thisSPtr);
-        }
-
-        // Clean up
-        if (-- thisSPtr->callbackRunning_ == 0)
-        { 
-            // We cannot do this under the lock, since disconnecting callback can trigger destructor, which might call back into Timer.
-            thisSPtr->callback_ = nullptr;
-        }
-
-        if (thisSPtr->waitForCallbackOnCancel_)
-        {
-            thisSPtr->callbackThreadId_ = 0;
-        }
-
-        trace->LeaveCallback(TracePtr(thisSPtr.get()));
-    }
-
-    PTP_TIMER Timer::GetTimerCallerHoldingLock()
+void Timer::Fire(uint64 generation)
+{
+    TimerCallback callback;
     {
-        if (cancelCalled_) { return nullptr; }
-        if (timer_ == nullptr)
-        {
-            timer_ = ::CreateThreadpoolTimer(&Threadpool::TimerCallback<Timer>, this, pcbe_);
-            CHK_WBOOL( timer_ != nullptr );
-        }
-
-        return timer_;
+        std::lock_guard guard(lock_);
+        // The deadline may already have been posted when Change or Cancel wins.
+        if (cancelled_ || generation != generation_) { return; }
+        armed_ = recurring_;
+        if (!allowConcurrency_ && running_) { return; }
+        callback = callback_;
+        ++running_;
+        if (waitOnCancel_) { callbackThread_ = std::this_thread::get_id(); }
     }
 
-    DWORD Timer::ComputeDWordPeriod(TimeSpan period)
+    struct Completion
     {
-        if (period == TimeSpan::MaxValue)
-        {
-            return 0;
-        }
+        Timer & timer;
+        ~Completion() { timer.FinishCallback(); }
+    } completion{*this};
 
-        ASSERT_IFNOT(period >= TimeSpan::Zero, "period cannot be negative: {0}", period);
-        TESTASSERT_IFNOT(period.TotalMilliseconds() <= std::numeric_limits<DWORD>().max(), "period in milliseconds is beyond DWORD range: {0}", period);
-        int64 totalMilliseconds = (period.TotalMilliseconds() <= std::numeric_limits<DWORD>().max()) ? period.TotalMilliseconds() : std::numeric_limits<DWORD>().max();
-        return static_cast<DWORD>(totalMilliseconds);
-    }
+    trace->EnterCallback(TraceThis);
+    if (callback) { callback(shared_from_this()); }
+    trace->LeaveCallback(TraceThis);
+}
 
-    bool Timer::Test_IsSet() const
+void Timer::FinishCallback()
+{
+    std::lock_guard guard(lock_);
+    if (--running_ == 0)
     {
-        AcquireReadLock grab(thisLock_);
-
-        if (!timer_)
-        {
-            return false;
-        }
-
-        return IsThreadpoolTimerSet(timer_) == TRUE;
+        callbackThread_ = {};
+        if (waitOnCancel_) { drained_.notify_all(); }
     }
+}
+
+void Timer::Cancel()
+{
+    // Releasing the callback can destroy objects that in turn cancel this timer.
+    TimerCallback released;
+    std::unique_lock guard(lock_);
+    trace->CancelCalled(TraceThis, waitOnCancel_);
+    if (!cancelled_)
+    {
+        cancelled_ = true;
+        armed_ = false;
+        released.swap(callback_);
+        timers::cancel(*timer_);
+    }
+    if (waitOnCancel_ && running_)
+    {
+        if (callbackThread_ == std::this_thread::get_id())
+        {
+            trace->CancelWaitSkipped(TraceThis);
+            return;
+        }
+        trace->CancelWait(TraceThis);
+        drained_.wait(guard, [this] { return running_ == 0; });
+    }
+}
+
+bool Timer::Test_IsSet() const
+{
+    std::lock_guard guard(lock_);
+    return !cancelled_ && (armed_ || running_);
 }

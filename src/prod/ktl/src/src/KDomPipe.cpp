@@ -118,7 +118,7 @@ KDomPipe::DequeueOperation::~DequeueOperation()
 void    /* override */
 KDomPipe::DequeueOperation::CompleteDequeue(KDomPipeQueuedWriteOp& ItemDequeued)
 {
-    _Dom = Ktl::Move(ItemDequeued._Dom);
+    _Dom = std::move(ItemDequeued._Dom);
     KFatal(ItemDequeued.Complete(STATUS_SUCCESS));
     __super::CompleteDequeue(ItemDequeued);
 }

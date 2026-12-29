@@ -120,7 +120,7 @@ bool Message::IsReply() const
     return headers_.IsReply();
 }
 
-Serialization::Status Message::GetStatus() const
+Common::SfStatus Message::GetStatus() const
 {
     if (!headers_.IsValid)
     {
@@ -322,7 +322,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
         return nullptr;
     }
 
-    Serialization::Status status = memoryStream->Status();
+    Common::SfStatus status = memoryStream->Status();
     if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
@@ -331,26 +331,9 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
         return nullptr;
     }
 
-    // Tell the stream not to delete what it is looking at
-    memoryStream->DetachOnDestruct();
-
-    status = memoryStream->StartCapture();
-    if (FabricSerializationStatus::IsError(status))
+    for (auto const& buffer : buffers)
     {
-        Fault(status);
-        trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
-        Common::Assert::TestAssert();
-        return nullptr;
-    }
-
-    for (Common::Win32ULong i = 0; i < buffers.size(); ++i)
-    {
-        auto buffer = buffers[i];
-
-        KMemRef memoryReference(buffer.len, buffer.buf);
-        memoryReference._Param = buffer.len;
-
-        status = memoryStream->Capture(memoryReference);
+        status = memoryStream->CaptureBorrowed({reinterpret_cast<unsigned char*>(buffer.buf), buffer.len});
 
         if (FabricSerializationStatus::IsError(status))
         {
@@ -361,29 +344,9 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
         }
     }
 
-    status = memoryStream->EndCapture();
-    if (FabricSerializationStatus::IsError(status))
-    {
-        Fault(status);
-        trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
-        Common::Assert::TestAssert();
-        return nullptr;
-    }
-
-    KArray<Serialization::FabricIOBuffer> receivingExtensionBuffers(Common::GetSFDefaultKtlSystem().NonPagedAllocator());
-
-    status = receivingExtensionBuffers.Status();
-    if (FabricSerializationStatus::IsError(status))
-    {
-        Fault(status);
-        trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
-        Common::Assert::TestAssert();
-        return nullptr;
-    }
-
     Serialization::IFabricStream * receiveByteStream;
 
-    status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream), std::move(receivingExtensionBuffers));
+    status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream));
     if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
@@ -433,7 +396,7 @@ bool Message::GetBodyInternal(Serialization::IFabricSerializable* body)
         return false;
     }
 
-    Serialization::Status status = readStreamUPtr->ReadSerializable(body);
+    Common::SfStatus status = readStreamUPtr->ReadSerializable(body);
     if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
@@ -589,7 +552,7 @@ void Message::BodyBuffers::PrepareForSend()
     Serialization::FabricIOBuffer buffer;
     bool isExtensionBuffer;
 
-    Serialization::Status status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
+    Common::SfStatus status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
 
     while (status >= 0)
     {
@@ -601,7 +564,7 @@ void Message::BodyBuffers::PrepareForSend()
         status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
     }
 
-    if (status != (Serialization::Status)opensf::abi::NoMoreExtensionBuffers)
+    if (status != (Common::SfStatus)opensf::abi::NoMoreExtensionBuffers)
     {
         Assert::CodingError("GetNextBuffer returned an error other than opensf::abi::NoMoreExtensionBuffers: {0}", status);
     }

@@ -19,31 +19,18 @@ Abstract:
     --*/
 
 #pragma once
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 
-#if KTL_USER_MODE
  #define _printf(...)   printf(__VA_ARGS__)
 // #define _printf(...)   KDbgPrintf(__VA_ARGS__)
 
  extern volatile LONGLONG gs_AllocsRemaining;
-#else
- #define _printf(...)   KDbgPrintf(__VA_ARGS__)
- #define wprintf(...)    KDbgPrintf(__VA_ARGS__)
-#endif
 
 extern KAllocator* g_Allocator;
 
 #define KHTTP_TAG 'PHHK'
 
-#if KTL_USER_MODE
-
 extern volatile LONGLONG gs_AllocsRemaining;
-
-#endif
 
 class QuickTimer
 {

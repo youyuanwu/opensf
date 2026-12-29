@@ -27,9 +27,7 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 // {0FA792A1-E63F-432D-922E-E5283FEE78F1}
 static GUID TestGuid1 =
@@ -428,7 +426,7 @@ NTSTATUS TestSequence()
 
     DelayTest();
 
-    KUniquePtr<KNetFaultInjector> Faulter = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) KNetFaultInjector(KtlSystem::GlobalNonPagedAllocator());
+    KUniquePtr<KNetFaultInjector> Faulter(_new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) KNetFaultInjector(KtlSystem::GlobalNonPagedAllocator()));
     if (!Faulter)
     {
         return STATUS_INSUFFICIENT_RESOURCES;

@@ -14,7 +14,6 @@ set( LINUX_SOURCES
   ../LockHashTable.cpp
   ../LockHashValue.cpp
   ../LockManager.cpp
-  ../LockModeComparer.cpp
   ../LockResourceControlBlock.cpp
   ../LongComparer.cpp
   ../MemoryStream.cpp
@@ -23,7 +22,6 @@ set( LINUX_SOURCES
   ../KStringComparer.cpp
   ../PartitionedReplicaId.cpp
   ../Partition.cpp
-  ../PrimeLockRequest.cpp
   ../RandomGenerator.cpp
   ../ReaderWriterAsyncLock.cpp
   ../SharedException.cpp

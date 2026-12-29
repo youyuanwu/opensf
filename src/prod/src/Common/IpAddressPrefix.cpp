@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/IpAddressPrefix.h"
-#include <ktl.h>
+#include <cstring>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <windows.h>
@@ -88,8 +88,7 @@ namespace Common
         //
         // There is some confusion about the link local prefix being 10 or 64
         //
-        const IPPrefix IPv6LinkLocal ( Endpoint( *detail::linklocal_in6 ),
-                                       IN6ADDR_LINKLOCALPREFIX_LENGTH );
+        const IPPrefix IPv6LinkLocal(Endpoint(*detail::linklocal_in6), 64);
 
         const IPPrefix IPv6SiteLocal ( Endpoint( *detail::sitelocal_in6 ),
                                        10 );
@@ -191,47 +190,23 @@ namespace Common
         debug_assert(tunnelAddr.IsISATAP() || tunnelAddr.Is6to4());
         debug_assert(DoesAddressMatchPrefix(tunnelAddr, *this));
 
+        auto & bytes = address.as_sockaddr_in6()->sin6_addr.s6_addr;
+        auto const & v4 = v4Prefix.address.as_sockaddr_in()->sin_addr;
         if (tunnelAddr.IsISATAP())
         {
-            // Write the ISATAP identifier into the prefix, as we
-            // find it in the tunnel address. This should be 
-            // 0x0000 or 0x2000 and 0xfe5e.
-            ((USHORT*)&this->address.as_sockaddr_in6()->sin6_addr)[4] = 
-                ((USHORT*)&tunnelAddr.as_sockaddr_in6()->sin6_addr)[4];
-            ((USHORT*)&this->address.as_sockaddr_in6()->sin6_addr)[5] = 
-                ((USHORT*)&tunnelAddr.as_sockaddr_in6()->sin6_addr)[5];
-
-            // Write the IPv4 prefix as the v4 address.
-            KMemCpySafe(
-                (UCHAR*)&this->address.as_sockaddr_in6()->sin6_addr + 12,
-                sizeof(struct in_addr),
-                (PVOID)&(v4Prefix.address.as_sockaddr_in()->sin_addr),
-                sizeof(struct in_addr)
-                );
-
-            // Update the prefix length to include the ISATAP id and IPv4 prefix.
-            this->prefixLength = 64 + 32 + v4Prefix.GetPrefixLength();
-
-            ///TODO: remove
-            //for serialization (temporary)
-            address.ToString(temp_str_);
-            temp_str_.append(L"/" + Int32_ToString(prefixLength));
+            // The ISATAP interface ID is a four-byte marker followed by IPv4.
+            std::memmove(bytes + 8, tunnelAddr.as_sockaddr_in6()->sin6_addr.s6_addr + 8, 4);
+            std::memcpy(bytes + 12, &v4, sizeof(v4));
+            prefixLength = 96 + v4Prefix.GetPrefixLength();
         }
         else
         {
-            // Write the IPv4 prefix as the v4 address.
-            KMemCpySafe(
-                (UCHAR*)&this->address.as_sockaddr_in6()->sin6_addr + 2,
-                sizeof(struct in_addr),
-                (PVOID)&(v4Prefix.address.as_sockaddr_in()->sin_addr),
-                sizeof(struct in_addr)
-                );
-
-            ///TODO:remove
-            //for serialization (temporary)
-            address.ToString(temp_str_);
-            temp_str_.append(L"/" + Int32_ToString(prefixLength));
+            // 6to4 embeds IPv4 immediately after 2002::/16.
+            std::memcpy(bytes + 2, &v4, sizeof(v4));
         }
+
+        address.ToString(temp_str_);
+        temp_str_.append(L"/" + Int32_ToString(prefixLength));
     }
 #pragma prefast(pop)
 

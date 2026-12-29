@@ -22,99 +22,76 @@ Revision History:
 
 --*/
 
+#include "KtlNumber.h"
+#include <opensf/detail/guid_text.h>
 #include <ktl.h>
 
 static WCHAR gs_Null = 0;
 
-
-KWString::~KWString(
-    )
+static auto guid_text(const GUID& guid)
 {
-    Cleanup();
+    auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(guid);
+    std::array<WCHAR, KStringView::GuidLengthInChars> wide;
+    std::copy(text.begin(), text.end(), wide.begin());
+    return wide;
 }
 
-//
-//
-//
-KWString::KWString(
-    __in KAllocator& Allocator
-    )
-    :   _Allocator(&Allocator)
-{
-    Zero();
-}
+KWString::KWString(KAllocator&) : KWString() {}
 
 KWString::KWString(
     __in const KWString& Source
     )
-    :   _Allocator(Source._Allocator)
+    : KWString()
 {
-    Zero();
     if (NT_SUCCESS(Source.Status())) {
-        SetConstructorStatus(InitializeFromUnicodeString(Source._String));
+        SetConstructorStatus(Assign(Source.AsView()));
     } else {
         SetConstructorStatus(Source.Status());
     }
 }
 
-KWString::KWString(__in const KWString&& Source)
-    :   _Allocator(nullptr)
+KWString::KWString(KWString&& source) noexcept
+    : _String(source._String), _storage(std::move(source._storage))
 {
-    Zero();
-#if !defined(PLATFORM_UNIX)
-    #pragma warning(disable:4213)   // C4213: nonstandard extension used : cast on l-value
-    const_cast<KAllocator*>(_Allocator) = Source._Allocator;    // Copy Allocator
-#else
-    _Allocator = Source._Allocator;
-#endif
-
-    SetConstructorStatus(Source.Status());                      // Move Status
-    ((KWString&)Source).SetConstructorStatus(STATUS_SUCCESS);
-
-    _String = Source._String;                                   // Move string
-    ((KWString&)Source).Zero();
+    SetStatus(source.Status());
+    source.SetStatus(STATUS_SUCCESS);
+    source.Zero();
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in const UNICODE_STRING& Source
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
-    SetConstructorStatus(InitializeFromUnicodeString(Source));
+    SetConstructorStatus(Assign(View(Source)));
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in_z const WCHAR* Source
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    UNICODE_STRING string;
-    Zero();
-    RtlInitUnicodeString(&string, Source);
-    SetConstructorStatus(InitializeFromUnicodeString(string));
+    SetConstructorStatus(Assign(Source ? Source : L""));
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in const GUID& Guid
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
     SetConstructorStatus(InitializeFromGuid(Guid));
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in ULONGLONG Value,
     __in ULONG Base
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
     SetConstructorStatus(InitializeFromULONGLONG(Value, Base));
 }
 
@@ -124,7 +101,7 @@ KWString::operator=(
     )
 {
     if (NT_SUCCESS(Source.Status())) {
-        SetConstructorStatus(InitializeFromUnicodeString(Source._String));
+        SetConstructorStatus(Assign(Source.AsView()));
     } else {
         SetConstructorStatus(Source.Status());
     }
@@ -133,25 +110,16 @@ KWString::operator=(
 
 
 KWString&
-KWString::operator=(
-    __in const KWString&& Source
-    )
+KWString::operator=(KWString&& source) noexcept
 {
-    Cleanup();      // Deallocate this.<state>
-
-#if !defined(PLATFORM_UNIX)
-    #pragma warning(disable:4213)   // C4213: nonstandard extension used : cast on l-value
-    const_cast<KAllocator*>(_Allocator) = Source._Allocator;    // Copy Allocator
-#else
-    _Allocator = Source._Allocator;    // Copy Allocator
-#endif
-
-    SetConstructorStatus(Source.Status());                      // Move Status
-    ((KWString&)Source).SetConstructorStatus(STATUS_SUCCESS);
-
-    _String = Source._String;                                   // Move string
-    ((KWString&)Source).Zero();
-
+    if (this != &source)
+    {
+        _storage = std::move(source._storage);
+        _String = source._String;
+        SetStatus(source.Status());
+        source.SetStatus(STATUS_SUCCESS);
+        source.Zero();
+    }
     return *this;
 }
 
@@ -160,7 +128,7 @@ KWString::operator=(
     __in const UNICODE_STRING& Source
     )
 {
-    SetConstructorStatus(InitializeFromUnicodeString(Source));
+    SetConstructorStatus(Assign(View(Source)));
     return *this;
 }
 
@@ -170,16 +138,7 @@ KWString::operator=(
     __in const KStringView &Src
     )
 {
-    UNICODE_STRING Tmp;
-
-    KFatal(Src.Length() * 2 < 0x10000);
-    KFatal(Src.BufferSizeInChars() * 2 < 0x10000);
-
-    Tmp.Buffer = PWCHAR(Src);
-    Tmp.Length = (USHORT) Src.Length() * 2;
-    Tmp.MaximumLength = (USHORT) Src.BufferSizeInChars() * 2;
-
-    SetConstructorStatus(InitializeFromUnicodeString(Tmp));
+    SetConstructorStatus(Assign(Src.AsView()));
     return *this;
 }
 
@@ -188,9 +147,7 @@ KWString::operator=(
     __in_z const WCHAR* Source
     )
 {
-    UNICODE_STRING string;
-    RtlInitUnicodeString(&string, Source);
-    SetConstructorStatus(InitializeFromUnicodeString(string));
+    SetConstructorStatus(Assign(Source ? Source : L""));
     return *this;
 }
 
@@ -250,12 +207,13 @@ KWString::Reserve(
     __in USHORT MaxBytes
     )
 {
-    Cleanup();
-    _String.Buffer = PWSTR(_newArray<UCHAR>(KTL_TAG_WSTRING, *_Allocator, MaxBytes));
-    if (!_String.Buffer)
+    Storage buffer(new (std::nothrow) WCHAR[(MaxBytes + sizeof(WCHAR) - 1) / sizeof(WCHAR)]{}, Free);
+    if (!buffer)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
+    _storage = std::move(buffer);
+    _String.Buffer = _storage.get();
     _String.Length = 0;
     _String.MaximumLength = MaxBytes;
     return STATUS_SUCCESS;
@@ -284,38 +242,9 @@ Return Value:
 --*/
 
 {
-    UNICODE_STRING newString;
-
-    if (!NT_SUCCESS(Status())) {
-        return *this;
+    if (NT_SUCCESS(Status()) && Addend.Length) {
+        SetConstructorStatus(Assign(AsView(), View(Addend)));
     }
-
-    if (!Addend.Length) {
-        return *this;
-    }
-
-    newString.Length = 0;
-    HRESULT hr;
-    hr = UShortAdd(_String.Length, Addend.Length, &newString.MaximumLength);
-    KInvariant(SUCCEEDED(hr));
-    hr = UShortAdd(newString.MaximumLength, sizeof(WCHAR), &newString.MaximumLength);
-    KInvariant(SUCCEEDED(hr));
-
-    newString.Buffer = _newArray<WCHAR>(KTL_TAG_WSTRING, *_Allocator, newString.MaximumLength/sizeof(WCHAR));
-
-    if (!newString.Buffer) {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        return *this;
-    }
-
-    RtlCopyUnicodeString(&newString, &_String);
-
-    Cleanup();
-
-    _String = newString;
-
-    RtlAppendUnicodeStringToString(&_String, &Addend);
-
     return *this;
 }
 
@@ -324,9 +253,10 @@ KWString::operator+=(
     __in_z const WCHAR* Addend
     )
 {
-    UNICODE_STRING string;
-    RtlInitUnicodeString(&string, Addend);
-    return (*this += string);
+    if (NT_SUCCESS(Status()) && Addend && *Addend) {
+        SetConstructorStatus(Assign(AsView(), Addend));
+    }
+    return *this;
 }
 
 KWString&
@@ -334,8 +264,9 @@ KWString::operator+=(
     __in const GUID& Guid
     )
 {
-    KWString string(*_Allocator, Guid);
-    return (*this += string);
+    auto text = guid_text(Guid);
+    if (NT_SUCCESS(Status())) { SetConstructorStatus(Assign(AsView(), std::wstring_view(text))); }
+    return *this;
 }
 
 KWString::operator UNICODE_STRING*(
@@ -362,16 +293,26 @@ KWString::CompareTo(
     __in BOOLEAN CaseInsensitive
     ) const
 {
-    return RtlCompareUnicodeString(&_String, &Comparand._String, CaseInsensitive);
+    return CompareTo(Comparand._String, CaseInsensitive);
 }
 
+static LONG CompareViews(std::wstring_view left, std::wstring_view right, bool caseInsensitive)
+{
+    if (!caseInsensitive) { return left.compare(right); }
+    auto upper = KStringView::CharToUpper;
+    auto [a, b] = std::mismatch(left.begin(), left.end(), right.begin(), right.end(),
+        [upper](WCHAR x, WCHAR y) { return upper(x) == upper(y); });
+    if (a == left.end() || b == right.end()) { return LONG(left.size()) - LONG(right.size()); }
+    return LONG(upper(*a)) - LONG(upper(*b));
+}
+
 LONG
 KWString::CompareTo(
     __in const UNICODE_STRING& Comparand,
     __in BOOLEAN CaseInsensitive
     ) const
 {
-    return RtlCompareUnicodeString(&_String, &Comparand, CaseInsensitive);
+    return CompareViews(AsView(), View(Comparand), CaseInsensitive);
 }
 
 LONG
@@ -380,9 +321,7 @@ KWString::CompareTo(
     __in BOOLEAN CaseInsensitive
     ) const
 {
-    UNICODE_STRING string;
-    RtlInitUnicodeString(&string, Comparand);
-    return RtlCompareUnicodeString(&_String, &string, CaseInsensitive);
+    return CompareViews(AsView(), Comparand ? Comparand : L"", CaseInsensitive);
 }
 
 NTSTATUS
@@ -407,20 +346,13 @@ Return Value:
 --*/
 
 {
-    const int GuidLength = 38;
-    UNICODE_STRING suffixString;
-    NTSTATUS status;
-
-    suffixString.Length = GuidLength*sizeof(WCHAR);
-    if (suffixString.Length > _String.Length) {
-        suffixString.Length = _String.Length;
-    }
-    suffixString.Buffer = (WCHAR*) (((UCHAR*) _String.Buffer) + (_String.Length - suffixString.Length));
-    suffixString.MaximumLength = suffixString.Length + sizeof(WCHAR);
-
-    status = RtlGUIDFromString(&suffixString, &Guid);
-
-    return status;
+    auto text = AsView();
+    if (text.size() < KStringView::GuidLengthInChars) { return STATUS_INVALID_PARAMETER; }
+    auto suffix = text.substr(text.size() - KStringView::GuidLengthInChars);
+    Guid = {};
+    return suffix.front() == L'{' && suffix.back() == L'}' &&
+        opensf::guid_text::parse(suffix.substr(1, suffix.size() - 2), Guid)
+        ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
 
 VOID
@@ -436,47 +368,28 @@ VOID
 KWString::Cleanup(
     )
 {
-    if (_String.Buffer && _String.Buffer != &gs_Null) {
-        _deleteArray(_String.Buffer);
-    }
+    _storage.reset();
     Zero();
 }
 
-NTSTATUS
-KWString::InitializeFromUnicodeString(
-    __in const UNICODE_STRING& Source
-    )
-
-/*++
-
-Routine Description:
-
-    This routine initializes this string to be equal to the given string.
-
-Arguments:
-
-    Source  - Supplies the source string.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
+NTSTATUS KWString::Assign(std::wstring_view first, std::wstring_view second)
 {
-    Cleanup();
-
-    HRESULT hr;
-    hr = UShortAdd(Source.Length, sizeof(WCHAR), &_String.MaximumLength);
-    KInvariant(SUCCEEDED(hr));
-    _String.Buffer = _newArray<WCHAR>(KTL_TAG_WSTRING, *_Allocator, _String.MaximumLength/sizeof(WCHAR));
-
-    if (!_String.Buffer) {
-        Cleanup();
-        return STATUS_INSUFFICIENT_RESOURCES;
+    constexpr size_t maxChars = MAXUSHORT / sizeof(WCHAR) - 1;
+    if (first.size() > maxChars || second.size() > maxChars - first.size())
+    {
+        return STATUS_INTEGER_OVERFLOW;
     }
+    auto length = first.size() + second.size();
+    Storage buffer(new (std::nothrow) WCHAR[length + 1], Free);
+    if (!buffer) { return STATUS_INSUFFICIENT_RESOURCES; }
 
-    RtlCopyUnicodeString(&_String, &Source);
+    // Either view can refer to the buffer we are replacing.
+    auto end = std::copy(first.begin(), first.end(), buffer.get());
+    *std::copy(second.begin(), second.end(), end) = L'\0';
+    _storage = std::move(buffer);
+    _String.Buffer = _storage.get();
+    _String.Length = static_cast<USHORT>(length * sizeof(WCHAR));
+    _String.MaximumLength = _String.Length + sizeof(WCHAR);
 
     return STATUS_SUCCESS;
 }
@@ -503,20 +416,8 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
-    UNICODE_STRING guidString;
-
-    status = RtlStringFromGUID(Guid, &guidString);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = InitializeFromUnicodeString(guidString);
-
-    RtlFreeUnicodeString(&guidString);
-
-    return status;
+    auto text = guid_text(Guid);
+    return Assign(std::wstring_view(text));
 }
 
 NTSTATUS
@@ -545,21 +446,12 @@ Return Value:
 --*/
 
 {
-    _String.MaximumLength = 65 * sizeof(WCHAR); // for max 64-bit binary string.
-    _String.Length = 0;
-
-    _String.Buffer = _newArray<WCHAR>(KTL_TAG_WSTRING, *_Allocator, _String.MaximumLength/sizeof(WCHAR));
-    if (!_String.Buffer) {
-        Cleanup();
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    NTSTATUS status = RtlInt64ToUnicodeString(Value, Base, &_String);
-    if (!NT_SUCCESS(status))
+    if (Base == 0) { Base = 10; }
+    if (Base != 2 && Base != 8 && Base != 10 && Base != 16)
     {
-        Cleanup();
-        return status;
+        return STATUS_INVALID_PARAMETER;
     }
-
-    return STATUS_SUCCESS;
+    std::array<WCHAR, 64> digits;
+    auto length = ktl::detail::format_integer(std::span<WCHAR>(digits), Value, Base);
+    return Assign({digits.data(), length});
 }

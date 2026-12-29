@@ -22,8 +22,6 @@
 #include <ktrace.h>
 
 
-#if KTL_USER_MODE
-
 //
 //  _Raw_IOCP_Completion
 //
@@ -99,7 +97,7 @@ KHttpHeaderList::Create(
         return headerList->Status();
     }
 
-    List = Ktl::Move(headerList);
+    List = std::move(headerList);
     return STATUS_SUCCESS;
 }
 
@@ -1466,7 +1464,7 @@ KHttpWebSocket::InitializeHandshakeTimers()
             return status;
         }
 
-        _CloseTimeoutTimer = Ktl::Move(closeTimeoutTimer);
+        _CloseTimeoutTimer = std::move(closeTimeoutTimer);
     }
 
     //
@@ -1485,7 +1483,7 @@ KHttpWebSocket::InitializeHandshakeTimers()
             return status;
         }
 
-        _OpenTimeoutTimer = Ktl::Move(openTimeoutTimer);
+        _OpenTimeoutTimer = std::move(openTimeoutTimer);
     }
 
     return STATUS_SUCCESS;
@@ -1640,7 +1638,5 @@ KHttpWebSocket::DoClose()
     CleanupWebSocket(STATUS_SUCCESS);
 }
 #endif  //  #if NTDDI_VERSION >= NTDDI_WIN8
-
-#endif  //  # if KTL_USER_MODE
 
 // kernel proxy code would go here, when/if we need it

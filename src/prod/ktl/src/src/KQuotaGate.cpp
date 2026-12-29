@@ -131,7 +131,7 @@ KQuotaGate::OnCancel()
     ULONG                           totalActivityToRelease = 1;      // Allow eventual Complete(); reverse #2 in Activate()
 
     _ThisLock.Acquire();
-        KNodeList<AcquireContext>   waiters(Ktl::Move(_Waiters));
+        KNodeList<AcquireContext>   waiters(std::move(_Waiters));
     _ThisLock.Release();
 
     AcquireContext* currentWaiter = waiters.PeekHead();

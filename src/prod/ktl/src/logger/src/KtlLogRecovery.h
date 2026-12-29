@@ -647,11 +647,11 @@ private:
     BOOLEAN                             _FirstMasterBlockIsValid;
     ULONG                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
-    NTSTATUS volatile                   _ValidationProcessStatus;
+    std::atomic<NTSTATUS>                   _ValidationProcessStatus;
     KIoBuffer::SPtr                     _IoBuffer0;
     KIoBuffer::SPtr                     _IoBuffer1;
     KIoBufferElement::SPtr              _SplitReadBuffer;
-    LONG volatile                       _ReadOpCount;
+    std::atomic<LONG>                       _ReadOpCount;
     ULONGLONG                           _FileOffset;
     ULONGLONG                           _FileOffset1;
     ULONG                               _MultipartReadSize;
@@ -685,7 +685,7 @@ private:
     RvdLogLsn                           _HighestCheckpointLsn;
     ULONG                               _NumberOfStreams;
     RvdLogConfig                        _Config;
-    KArray<RvdLogStreamInformation>     _StreamInfos;
+    std::vector<RvdLogStreamInformation>     _StreamInfos;
     WCHAR                               _CreationDirectory[RvdDiskLogConstants::MaxCreationPathSize];
     WCHAR                               _LogType[RvdLogManager::AsyncCreateLog::MaxLogTypeLength];
 
@@ -693,7 +693,7 @@ private:
     // Sparse file recovery
     //
     DWORD                               _CreationFlags;
-    KArray<KBlockFile::AllocatedRange>  _AllocatedRanges;
+    std::vector<KBlockFile::AllocatedRange>  _AllocatedRanges;
     ULONG                               _AllocatedRangeIndex;
     ULONG                               _ChunckIndexInRange;
     ULONG                               _CurrentChunckIndex;

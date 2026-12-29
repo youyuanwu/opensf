@@ -1150,7 +1150,7 @@ namespace ReplicationUnitTest
         vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;
-        volatile size_t count = replicas.size();
+        std::atomic<size_t> count = replicas.size();
 
         for(size_t i = 0; i < replicas.size(); ++i)
         {
@@ -1164,12 +1164,12 @@ namespace ReplicationUnitTest
                         expect(false) << Common::formatString("Copy failed with error {0}.", error) << fatal;
                     }
 
-                    if (0 == InterlockedDecrement64((volatile LONGLONG *)&count))
+                    auto remaining = --count;
+                    Trace.WriteInfo(ComProxyTestReplicatorSource, "Copy done; {0} IDLE replicas to build left.", remaining);
+                    if (remaining == 0)
                     {
                         copyDoneEvent.Set();
                     }
-
-                    Trace.WriteInfo(ComProxyTestReplicatorSource, "Copy done; {0} IDLE replicas to build left.", count);
                 }, AsyncOperationSPtr());
         }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 #define AGGREGATEDSTATE_TAG 'tsGA'
 
 namespace Data
@@ -40,7 +42,7 @@ namespace Data
                return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
          }
 
@@ -66,7 +68,7 @@ namespace Data
                return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
          }
 
@@ -208,7 +210,7 @@ namespace Data
 
          KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(__in bool useFirstKey, __in TKey & firstKey, __in bool useLastKey, __in TKey & lastKey)
          {
-             KSharedPtr<KSharedArray<KSharedPtr<IEnumerator<TKey>>>> enumeratorsSPtr = _new(AGGREGATEDSTATE_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<IEnumerator<TKey>>>();
+             std::vector<KSharedPtr<IEnumerator<TKey>>> enumerators;
              
              auto deltaDifferentialStateListEnumerator = deltaDifferentialStateListSPtr_->GetEnumerator();
 
@@ -224,7 +226,7 @@ namespace Data
                  }
 
                  KSharedPtr<IEnumerator<TKey>> enumerator = static_cast<IEnumerator<TKey> *>(filterableEnumerator.RawPtr());
-                 enumeratorsSPtr->Append(enumerator);
+                 enumerators.push_back(std::move(enumerator));
              }
 
              auto consolidatedEnumerator = consolidatedStoreComponentSPtr_->EnumerateKeys();
@@ -235,10 +237,10 @@ namespace Data
              
              KSharedPtr<IEnumerator<TKey>> enumerator = static_cast<IEnumerator<TKey> *>(consolidatedEnumerator.RawPtr());
 
-             enumeratorsSPtr->Append(enumerator);
+             enumerators.push_back(std::move(enumerator));
 
              KSharedPtr<IEnumerator<TKey>> resultSPtr;
-             NTSTATUS status = SortedSequenceMergeEnumerator<TKey>::Create(*enumeratorsSPtr, *keyComparerSPtr_, useFirstKey, firstKey, useLastKey, lastKey, this->GetThisAllocator(), resultSPtr);
+             NTSTATUS status = SortedSequenceMergeEnumerator<TKey>::Create(enumerators, *keyComparerSPtr_, useFirstKey, firstKey, useLastKey, lastKey, this->GetThisAllocator(), resultSPtr);
              Diagnostics::Validate(status);
              ASSERT_IFNOT(resultSPtr != nullptr, "result enumerator should not be null");
              return resultSPtr;
@@ -246,8 +248,8 @@ namespace Data
 
          KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> GetKeysAndValuesEnumerator()
          {
-             KSharedPtr<KSharedArray<KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>>>> enumeratorsSPtr = 
-                 _new(AGGREGATEDSTATE_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>>>();
+             using Entry = KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>;
+             std::vector<KSharedPtr<IEnumerator<Entry>>> enumerators;
 
              auto deltaDifferentialStateListEnumerator = deltaDifferentialStateListSPtr_->GetEnumerator();
 
@@ -259,12 +261,12 @@ namespace Data
                  auto differentialEnumerator = componentSPtr->GetKeyAndValues();
 
                  KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> enumerator = static_cast<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> *>(differentialEnumerator.RawPtr());
-                 enumeratorsSPtr->Append(enumerator);
+                 enumerators.push_back(std::move(enumerator));
              }
 
              auto consolidatedStateEnumerator = consolidatedStoreComponentSPtr_->EnumerateEntries();
              KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> enumerator = static_cast<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> *>(consolidatedStateEnumerator.RawPtr());
-             enumeratorsSPtr->Append(enumerator);
+             enumerators.push_back(std::move(enumerator));
 
              KSharedPtr<KeyVersionedItemComparer<TKey, TValue>> comparerSPtr;
              KeyVersionedItemComparer<TKey, TValue>::Create(*keyComparerSPtr_, this->GetThisAllocator(), comparerSPtr);
@@ -272,7 +274,7 @@ namespace Data
              KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> defaultKV;
              KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> resultSPtr;
              NTSTATUS status = SortedSequenceMergeEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>::Create(
-                 *enumeratorsSPtr, 
+                 enumerators,
                  *comparerSPtr, 
                  false, 
                  defaultKV, 

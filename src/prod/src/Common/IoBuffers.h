@@ -8,12 +8,14 @@
 #include <vector>
 #include <stddef.h>
 #include <windows.h>
-#if !defined(PLATFORM_UNIX)
+#if defined(PLATFORM_UNIX)
+#include <SocketRecords.h>
+#else
 #include <ws2def.h>
+#include <winsock2.h>
 #endif
 #include "Common/AssertWF.h"
 #include "Common/Throw.h"
-#include <winsock2.h>
 
 namespace Common
 {

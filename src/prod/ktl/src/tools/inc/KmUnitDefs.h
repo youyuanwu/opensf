@@ -13,13 +13,13 @@ Abstract:
 
 Environment:
 
-    Kernel mode, user mode.
+    User mode.
 
 --*/
 
 #pragma once
 
-#if KTL_USER_MODE && !defined(OPENSF_KTL_ABI)
+#if !defined(OPENSF_KTL_ABI)
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
@@ -46,19 +46,10 @@ Environment:
 #define KU_CONTROL_NAME             L"\\\\.\\KmUnit"
 #endif
 
-//
-// Define the device type in the "user defined" range
-//
-
-#define KU_CONTROL_TYPE         (40000)
-
-//
-// The following IOCTLs are supported by the control object.
-//
-
-#define IOCTL_KU_CONTROL_QUERY_NUMBER_OF_TESTS          CTL_CODE(KU_CONTROL_TYPE, 0x800, METHOD_BUFFERED, FILE_READ_ACCESS)
-#define IOCTL_KU_CONTROL_QUERY_TESTS                    CTL_CODE(KU_CONTROL_TYPE, 0x801, METHOD_BUFFERED, FILE_READ_ACCESS)
-#define IOCTL_KU_CONTROL_START_TEST                     CTL_CODE(KU_CONTROL_TYPE, 0x802, METHOD_BUFFERED, FILE_READ_ACCESS | FILE_WRITE_ACCESS)
+// Buffered driver ABI: device 0x9c40, read-only queries and read/write start.
+constexpr ULONG IOCTL_KU_CONTROL_QUERY_NUMBER_OF_TESTS = 0x9c406000u;
+constexpr ULONG IOCTL_KU_CONTROL_QUERY_TESTS = 0x9c406004u;
+constexpr ULONG IOCTL_KU_CONTROL_START_TEST = 0x9c40e008u;
 
 //
 // Input structure for IOCTL_KU_CONTROL_START_TEST.

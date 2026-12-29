@@ -36,7 +36,7 @@ const FABRIC_NODE_CONTEXT * ComFabricNodeContextResult::get_NodeContext( void)
     return nodeContextImplSPtr_->get_NodeContext();
 }
 
-Win32Long ComFabricNodeContextResult::GetDirectory(
+SfResult ComFabricNodeContextResult::GetDirectory(
     /* [in] */ wchar_t const * logicalDirectoryName,
     /* [out, retval] */ IFabricStringResult **directoryPath)
 {

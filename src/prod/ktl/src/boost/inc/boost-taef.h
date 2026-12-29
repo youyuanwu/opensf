@@ -1,13 +1,11 @@
 #pragma once
-#include <codecvt>
+#include <KtlUtf.h>
 #include <pdhmsg.h>
 #include <regex>
 
-inline static boost::unit_test::const_string BoostTaef_UnicodeToAnsi(WCHAR const * ws = nullptr)
+inline static std::string BoostTaef_UnicodeToAnsi(WCHAR const * ws = nullptr)
 {
-    if (ws == nullptr) return boost::unit_test::const_string();
-    std::string ansiString = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>().to_bytes((const char16_t*)ws);
-    return boost::unit_test::const_string(ansiString.c_str(), ansiString.size());
+    return ws ? Utf16To8(ws) : std::string{};
 }
 
 #define VERIFY_IS_TRUE(e, ...) \

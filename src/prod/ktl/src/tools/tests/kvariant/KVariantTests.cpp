@@ -17,27 +17,15 @@ Abstract:
     this file or any other file.
 
 --*/
-#pragma once
-#include <string.h>
+#include <cstring>
 #include <stdio.h>
 #include <stdlib.h>
-#if defined(PLATFORM_UNIX)
-#include <vector>
-#endif
 #include <ktl.h>
 #include <ktrace.h>
 
 
 #include "KVariantTests.h"
 #include <CommandLineParser.h>
-
-
-#if KTL_USER_MODE
-#include <ktlevents.um.h>
- extern volatile LONGLONG gs_AllocsRemaining;
-#else
-#include <ktlevents.km.h>
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
@@ -240,8 +228,6 @@ BasicCopyConstructTests()
 NTSTATUS
 DateTimeTests()
 {
-    NTSTATUS Res;
-
     KDateTime dtStart(KDateTime::Now());
     KNt::Sleep(500);
     KDateTime dtStop(KDateTime::Now());
@@ -274,17 +260,12 @@ DateTimeTests()
     }
 
     KString::SPtr Tmp;
-    Res = v2.ToString(*g_Allocator, Tmp);
-    if (!NT_SUCCESS(Res))
+    if (!v2.ToString(*g_Allocator, Tmp))
     {
-        return Res;
+        return STATUS_UNSUCCESSFUL;
     }
 
-#ifdef PLATFORM_UNIX
     KTestPrintf("Duration string is %s\n", Utf16To8(PWSTR(*Tmp)).c_str());
-#else
-    KTestPrintf("Duration string is %S\n", PWSTR(*Tmp));
-#endif
 
     if (v1.Type() != KVariant::Type_KDuration)
     {
@@ -307,17 +288,12 @@ DateTimeTests()
         dt = (KDuration(dt) += More);
 
         KString::SPtr Tmp1;
-        Res = dt.ToString(*g_Allocator, Tmp1);
-        if (!NT_SUCCESS(Res))
+        if (!dt.ToString(*g_Allocator, Tmp1))
         {
-            return Res;
+            return STATUS_UNSUCCESSFUL;
         }
 
-#ifdef PLATFORM_UNIX
-        KTestPrintf("Duration string is %s\n", Utf16To8(PWSTR(*Tmp)).c_str());
-#else
-        KTestPrintf("Duration string is %S\n", PWSTR(*Tmp1));
-#endif
+        KTestPrintf("Duration string is %s\n", Utf16To8(PWSTR(*Tmp1)).c_str());
 
 
         KVariant vReverse = KVariant::Create(
@@ -336,8 +312,6 @@ DateTimeTests()
             return STATUS_UNSUCCESSFUL;
         }
     }
-
-
 
     KTestPrintf("DateTime tests passed\n");
     return STATUS_SUCCESS;
@@ -400,11 +374,9 @@ BasicStringTests()
    KVariant s1(Str);
 
    KVariant s2;
-   NTSTATUS Res = s1.CloneTo(s2, *g_Allocator);
-
-   if (!NT_SUCCESS(Res))
+   if (!s1.CloneTo(s2, *g_Allocator))
    {
-      return Res;
+      return STATUS_UNSUCCESSFUL;
    }
 
    if (KString::SPtr(s2)->Compare(*KString::SPtr(s1)) != 0)
@@ -644,7 +616,7 @@ KBufferTests()
         return Res;
     }
 
-    RtlFillMemory(Tmp->GetBuffer(), 1024, L'Z');
+    std::memset(Tmp->GetBuffer(), 'Z', 1024);
 
 
     KVariant t(Tmp);
@@ -682,29 +654,17 @@ UriTests()
 
     KUri::SPtr TheUri = (KUri::SPtr) u2;
 
-#ifdef PLATFORM_UNIX
     KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(*TheUri)).c_str());
-#else
-    KTestPrintf("URI = %S\n", LPCWSTR(*TheUri));
-#endif
 
     KUriView Test = u2;
 
-#ifdef PLATFORM_UNIX
     KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(u2)).c_str());
-#else
-    KTestPrintf("URI = %S\n", LPCWSTR(u2));
-#endif
 
     KVariant x;
     u2.CloneTo(x, *g_Allocator);
     u2.Clear();
 
-#ifdef PLATFORM_UNIX
     KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(x)).c_str());
-#else
-    KTestPrintf("URI = %S\n", LPCWSTR(x));
-#endif
 
     KVariant vv = KVariant::Create(KStringView(L"http://www.bing.com"), KVariant::Type_KUri_SPtr, *g_Allocator);
     if (!vv)
@@ -712,16 +672,10 @@ UriTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-#ifdef PLATFORM_UNIX
     KTestPrintf("URI = %s\n", Utf16To8(LPCWSTR(vv)).c_str());
-#else
-    KTestPrintf("URI = %S\n", LPCWSTR(vv));
-#endif
 
     return STATUS_SUCCESS;
 }
-
-
 
 NTSTATUS
 ToStringTests()
@@ -729,10 +683,7 @@ ToStringTests()
     KVariant v1;
     KString::SPtr Str;
 
-    NTSTATUS Res;
-
-    Res = v1.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v1.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -742,8 +693,7 @@ ToStringTests()
     }
 
     KVariant v2(LONG(12));
-    Res = v2.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v2.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -754,8 +704,7 @@ ToStringTests()
     }
 
     KVariant v3(LONGLONG(-13));
-    Res = v3.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v3.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -765,8 +714,7 @@ ToStringTests()
     }
 
     KVariant v4(ULONG(14));
-    Res = v4.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v4.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -777,8 +725,7 @@ ToStringTests()
 
 
     KVariant v5(ULONGLONG(1500));
-    Res = v5.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v5.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -788,8 +735,7 @@ ToStringTests()
     }
 
     KVariant v6(Test_GUID_1);
-    Res = v6.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v6.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -799,8 +745,7 @@ ToStringTests()
     }
 
     KVariant v7(BOOLEAN(TRUE));
-    Res = v7.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -809,8 +754,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
     v7 = BOOLEAN(FALSE);
-    Res = v7.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -821,28 +765,18 @@ ToStringTests()
 
     KDateTime t(KDateTime::Now());
     KVariant vt(t);
-    Res = vt.ToString(*g_Allocator, Str);
-    if (!NT_SUCCESS(Res))
+    if (!vt.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
     }
-#ifdef PLATFORM_UNIX
     KTestPrintf("The date is %s\n", Utf16To8(PWSTR(*Str)).c_str());
-#else
-    KTestPrintf("The date is %S\n", PWSTR(*Str));
-#endif
 
     KString::SPtr Str2;
-    Res = vt.ToString(*g_Allocator, Str2);
-    if (!NT_SUCCESS(Res))
+    if (!vt.ToString(*g_Allocator, Str2))
     {
         return STATUS_UNSUCCESSFUL;
     }
-#ifdef PLATFORM_UNIX
     KTestPrintf("The recreated date is %s\n", Utf16To8(PWSTR(*Str2)).c_str());
-#else
-    KTestPrintf("The recreated date is %S\n", PWSTR(*Str2));
-#endif
 
 
     return STATUS_SUCCESS;
@@ -854,7 +788,7 @@ ToStringTests()
 NTSTATUS Test2(KAllocator& Alloc)
 {
     KVariant v1 = KVariant::Create(KStringView(L"A string"), KVariant::Type_KString_SPtr, Alloc);
-    PWSTR Test = L"A string";
+    LPCWSTR Test = L"A string";
     KVariant v2;
     KVariant v3(v1);
 
@@ -1069,11 +1003,7 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
             case KVariant::Type_LONG:           KTestPrintf("[%u]  LONG=%I32d\n", Index, LONG(Item)); break;
             case KVariant::Type_ULONG:          KTestPrintf("[%u]  ULONG=%I32u\n", Index, ULONG(Item)); break;
             case KVariant::Type_ULONGLONG:      KTestPrintf("[%u]  ULONGLONG=%I64u\n", Index,  ULONGLONG(Item)); break;
-#ifdef PLATFORM_UNIX
             case KVariant::Type_KString_SPtr:   KTestPrintf("[%u]  String=%s\n", Index,  Utf16To8(PWCHAR(Item)).c_str()); break;
-#else
-            case KVariant::Type_KString_SPtr:   KTestPrintf("[%u]  String=%S\n", Index,  PWCHAR(Item)); break;
-#endif
             default:
                 KTestPrintf("[%u] <error>\n", Index);
         }
@@ -1179,14 +1109,12 @@ KVariantTest(
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-#if defined(PLATFORM_UNIX)
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#endif
 
     KTestPrintf("KVariantTest: STARTED\n");
 
@@ -1199,8 +1127,6 @@ KVariantTest(
     }
     KFinally([&](){ KtlSystem::Shutdown(); });
     g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
-
-    EventRegisterMicrosoft_Windows_KTL();
 
     ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
 
@@ -1222,39 +1148,18 @@ KVariantTest(
         KTestPrintf("No leaks.\n");
     }
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     KTestPrintf("KVariantTest: COMPLETED\n");
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
     
     return Result;
 }
 
 
 #if CONSOLE_TEST
-int
-#if !defined(PLATFORM_UNIX)
-main(int argc, WCHAR* args[])
+int main()
 {
-#else
-main(int argc, char* cargs[])
-{
-    std::vector<WCHAR*> args_vec(argc);
-    WCHAR** args = (WCHAR**)args_vec.data();
-    std::vector<std::wstring> wargs(argc);
-    for (int iter = 0; iter < argc; iter++)
-    {
-        wargs[iter] = Utf8To16(cargs[iter]);
-        args[iter] = (WCHAR*)(wargs[iter].data());
-    }
-#endif
-    KVariantTest(argc, args);
-return 0;
+    return NT_SUCCESS(KVariantTest(0, nullptr)) ? 0 : 1;
 }
 #endif
-
-
 

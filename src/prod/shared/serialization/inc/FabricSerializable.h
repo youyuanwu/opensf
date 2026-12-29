@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <memory>
+#include <vector>
+
 namespace Serialization
 {
     class FabricSerializable : public IFabricSerializable, public KObject<FabricSerializable>
@@ -37,40 +40,12 @@ namespace Serialization
 
         virtual void ClearUnknownData()
         {
-            if (unknownScopeData_ != nullptr)
-            {                                             
-                this->unknownScopeData_->Clear();
-            }
+            unknownScopeData_.reset();
         }
 
     private:
 
-        struct DataContext : public KObject<DataContext>
-        {
-        public:
-            DataContext()
-                : _length(0)
-            {
-            }            
-
-            DataContext(DataContext && context);
-            
-            DataContext& operator=(DataContext const & context);
-            
-            DataContext& operator=(DataContext && context);
-            
-            bool operator==(DataContext & context);         
-
-            DataContext(ULONG length, KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> && data)
-                : _length(length)
-                , _data(Ktl::Move(data))
-            {
-            }
-
-            ULONG _length;
-            KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> _data;
-        };
-
-        KArray<DataContext> * unknownScopeData_;
+        using Scopes = std::vector<std::vector<UCHAR>>;
+        std::unique_ptr<Scopes> unknownScopeData_;
     };
 }

@@ -654,7 +654,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
 
         currentLogTailPosition_ += numberOfBytes;
         newTail = (*flushingRecords_)[flushingRecords_->Count() - 1];
-        currentLogTailRecord_.Put(Ktl::Move(newTail));
+        currentLogTailRecord_.Put(std::move(newTail));
 
         if (flushWatch.Elapsed > transactionalReplicatorConfig_->SlowLogIODuration)
         {
@@ -882,7 +882,7 @@ Awaitable<NTSTATUS> PhysicalLogWriter::TruncateLogHeadAsync(__in ULONG64 headRec
     if (logicalLog != nullptr)
     {
         ASSERT_IFNOT(
-            headRecordPosition <= MAXULONG64,
+            headRecordPosition <= UINT64_MAX,
             "{0}:Invalid head position during truncate log head",
             TraceId);
 
@@ -892,7 +892,7 @@ Awaitable<NTSTATUS> PhysicalLogWriter::TruncateLogHeadAsync(__in ULONG64 headRec
         // and FileLogicalLog takes its own async locks
         K_LOCK_BLOCK(flushLock_)
         {
-            truncateTask = Ktl::Move(logicalLog->TruncateHead((LONG64)headRecordPosition));
+            truncateTask = std::move(logicalLog->TruncateHead((LONG64)headRecordPosition));
         }
 
         co_await truncateTask;

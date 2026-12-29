@@ -37,22 +37,12 @@ NTSTATUS MetadataManager::Create(
     status = ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr>::Create(allocator, keyLockSPtr);
     RETURN_ON_FAILURE(status);
 
-    ConcurrentDictionary<LONG64, KHashSet<KUri::CSPtr>::SPtr>::SPtr inflightTransactionMapSPtr;
-    status = ConcurrentDictionary<LONG64, KHashSet<KUri::CSPtr>::SPtr>::Create(allocator, inflightTransactionMapSPtr);
-    RETURN_ON_FAILURE(status);
-
-    ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr>::SPtr parentToChildrenStateProviderMapSPtr;
-    status = ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr>::Create(allocator, parentToChildrenStateProviderMapSPtr);
-    RETURN_ON_FAILURE(status);
-
     result = _new(METADATA_MANAGER_TAG, allocator) MetadataManager(
         traceType, 
         *activeMapSPtr, 
         *deletedMapSPtr,
         *inMemoryStateSPtr,
-        *keyLockSPtr,
-        *inflightTransactionMapSPtr,
-        *parentToChildrenStateProviderMapSPtr);
+        *keyLockSPtr);
 
     if (result == nullptr)
     {
@@ -61,22 +51,43 @@ NTSTATUS MetadataManager::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
 }
 
-bool MetadataManager::TryRemoveInflightTransaction(
-    __in LONG64 transactionId,
-    __out KHashSet<KUri::CSPtr>::SPtr lockSet) noexcept
+NTSTATUS MetadataManager::TrackKeyLock(LONG64 transactionId, KUri const& key) noexcept
 {
-    return inflightTransactionsSPtr_->TryRemove(transactionId, lockSet);
+    std::lock_guard guard(inflightLock_);
+    auto found = inflightTransactions_.find(transactionId);
+    if (found == inflightTransactions_.end())
+    {
+        try
+        {
+            LockedKeys keys;
+            keys.reserve(Constants::NumberOfBuckets);
+            found = inflightTransactions_.emplace(transactionId, std::move(keys)).first;
+        }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    }
+
+    // As with the old TryAdd, recording a key is best-effort once the transaction exists.
+    try { found->second.emplace(&key); }
+    catch (std::bad_alloc const&) { return STATUS_SUCCESS; }
+    return STATUS_SUCCESS;
+}
+
+bool MetadataManager::TryRemoveInflightTransaction(LONG64 transactionId) noexcept
+{
+    std::lock_guard guard(inflightLock_);
+    return inflightTransactions_.erase(transactionId) != 0;
 }
 
 ULONG32 MetadataManager::GetInflightTransactionCount() const noexcept
 {
-    return inflightTransactionsSPtr_->Count;
+    std::lock_guard guard(inflightLock_);
+    return static_cast<ULONG32>(inflightTransactions_.size());
 }
 
 Awaitable<void> MetadataManager::AcquireLockAndAddAsync(
@@ -222,7 +233,7 @@ bool MetadataManager::ContainsKey(
     __in bool allowTransientState) const
 {
     Metadata::SPtr metadataSPtr = nullptr;
-    bool stateProviderExists = inMemoryStateSPtr_->TryGetValue(Ktl::Move(KUri::CSPtr(&key)), metadataSPtr);
+    bool stateProviderExists = inMemoryStateSPtr_->TryGetValue(std::move(KUri::CSPtr(&key)), metadataSPtr);
     if (stateProviderExists == false)
     {
         return false;
@@ -356,138 +367,74 @@ bool MetadataManager::TryGetDeletedMetadata(
 // 11908632: We could add support for differentiating between TransientCreate and TransientDelete.
 NTSTATUS MetadataManager::GetInMemoryMetadataArray(
     __in StateProviderFilterMode::FilterMode filterMode,
-    __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept
+    __out std::vector<Metadata::CSPtr> & outputArray) const noexcept
 {
-    // Stage 1: Resource allocations.
-    KSharedArray<Metadata::CSPtr>::SPtr result = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::CSPtr>();
-    if (result == nullptr )
+    try
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-    else if (NT_SUCCESS(result->Status()) == false)
-    {
-        return result->Status();
-    }
+        std::vector<Metadata::CSPtr> result;
+        result.reserve(inMemoryStateSPtr_->Count);
 
-    NTSTATUS status = result->Reserve(inMemoryStateSPtr_->Count);
-    if (NT_SUCCESS(status) == false)
-    {
-        return status;
-    }
+        auto enumerator = inMemoryStateSPtr_->GetEnumerator();
+        if (!enumerator) { return STATUS_INSUFFICIENT_RESOURCES; }
+        RETURN_ON_FAILURE(enumerator->Status());
 
-    // Stage 2: Create the enumerable.
-    IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>>::SPtr enumerator(inMemoryStateSPtr_->GetEnumerator());
-    if (enumerator == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-    else if (NT_SUCCESS(enumerator->Status()) == false)
-    {
-        return enumerator->Status();
-    }
-
-    // Stage 3: Shallow copy.
-    while (enumerator->MoveNext())
-    {
-        // Note: Copy constructor of CSPtr is NOFAIL. 
-        Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
-        if ((filterMode == StateProviderFilterMode::Active) && (metadata->TransientCreate))
+        while (enumerator->MoveNext())
         {
-            continue;
-        }
-        else if ((filterMode == StateProviderFilterMode::Transient) && (metadata->TransientCreate == false))
-        {
-            continue;
+            Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
+            if ((filterMode == StateProviderFilterMode::Active && metadata->TransientCreate) ||
+                (filterMode == StateProviderFilterMode::Transient && !metadata->TransientCreate))
+            {
+                continue;
+            }
+            result.push_back(std::move(metadata));
         }
 
-        // Since the array is preallocated with the worst case size, the append must not fail.
-        status = result->Append(Ktl::Move(metadata));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Adding into preallocated array failed with status: {1}.",
-            TraceId,
-            status);
+        outputArray = std::move(result);
+        return STATUS_SUCCESS;
     }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+}
 
-    // Stage 4: Assign the result only on successful completion.
-    outputArray = result;
-    return STATUS_SUCCESS;
+namespace
+{
+    using DeletedProviders = ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>;
+
+    template<class MetadataPtr>
+    NTSTATUS SnapshotDeletedProviders(
+        DeletedProviders::SPtr const& providers,
+        std::vector<MetadataPtr>& output) noexcept
+    {
+        try
+        {
+            std::vector<MetadataPtr> result;
+            result.reserve(providers->Count);
+
+            Data::IEnumerator<Data::KeyValuePair<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>>::SPtr enumerator;
+            auto status = DeletedProviders::Enumerator::Create(providers, enumerator);
+            RETURN_ON_FAILURE(status);
+
+            while (enumerator->MoveNext())
+            {
+                result.emplace_back(enumerator->Current().Value.RawPtr());
+            }
+
+            output = std::move(result);
+            return STATUS_SUCCESS;
+        }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    }
 }
 
 NTSTATUS MetadataManager::GetDeletedMetadataArray(
-    __out KSharedArray<Metadata::SPtr>::SPtr & outputArray) const noexcept
+    __out std::vector<Metadata::SPtr> & outputArray) const noexcept
 {
-    // Stage 1: Resource allocations.
-    KSharedArray<Metadata::SPtr>::SPtr result = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::SPtr>();
-    if (result == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    RETURN_ON_FAILURE(result->Status());
-
-    NTSTATUS status = result->Reserve(deletedStateProvidersSPtr_->Count);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 2: Create the enumerable.
-    IEnumerator<KeyValuePair<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>>::SPtr enumerator = nullptr;
-    status = ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>::Enumerator::Create(deletedStateProvidersSPtr_, enumerator);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 3: Shallow copy.
-    while (enumerator->MoveNext())
-    {
-        // Note: Copy constructor of CSPtr is NOFAIL. 
-        Metadata::SPtr metadata(enumerator->Current().Value);
-
-        status = result->Append(Ktl::Move(metadata));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Adding into preallocated array failed with status: {1}.",
-            TraceId,
-            status);
-    }
-
-    outputArray = result;
-    return STATUS_SUCCESS;
+    return SnapshotDeletedProviders(deletedStateProvidersSPtr_, outputArray);
 }
 
 NTSTATUS MetadataManager::GetDeletedConstMetadataArray(
-    __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept
+    __out std::vector<Metadata::CSPtr> & outputArray) const noexcept
 {
-    // Stage 1: Resource allocations.
-    KSharedArray<Metadata::CSPtr>::SPtr result = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::CSPtr>();
-    if (result == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    RETURN_ON_FAILURE(result->Status());
-
-    NTSTATUS status = result->Reserve(deletedStateProvidersSPtr_->Count);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 2: Create the enumerable.
-    IEnumerator<KeyValuePair<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>>::SPtr enumerator = nullptr;
-    status = ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>::Enumerator::Create(deletedStateProvidersSPtr_, enumerator);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 3: Shallow copy.
-    while (enumerator->MoveNext())
-    {
-        // Note: Copy constructor of CSPtr is NOFAIL. 
-        Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
-
-        status = result->Append(Ktl::Move(metadata));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Adding into preallocated array failed with status: {1}.",
-            TraceId,
-            status);
-    }
-
-    outputArray = result;
-    return STATUS_SUCCESS;
+    return SnapshotDeletedProviders(deletedStateProvidersSPtr_, outputArray);
 }
 
 NTSTATUS MetadataManager::MarkAllDeletedStateProviders(
@@ -638,41 +585,7 @@ __checkReturn Awaitable<NTSTATUS> MetadataManager::LockForReadAsync(
         // try to acquire lock.
     }
 
-    KHashSet<KUri::CSPtr>::SPtr keyLocks = nullptr;
-
-    // Use the while loop to check the key and add for now to avoid the race condition
-    bool lockSetExists = false;
-    while (!lockSetExists)
-    {
-        lockSetExists = inflightTransactionsSPtr_->TryGetValue(transaction.TransactionId, keyLocks);
-        if (lockSetExists == false)
-        {
-            status = KHashSet<KUri::CSPtr>::Create(Constants::NumberOfBuckets, K_DefaultHashFunction, Comparer::Equals, GetThisAllocator(), keyLocks);
-            if (NT_SUCCESS(status) == false)
-            {
-                TRACE_ERRORS(
-                    status,
-                    TracePartitionId,
-                    ReplicaId,
-                    Helper::MetadataManager,
-                    "LockForReadAsync: Create KHashSet. SPName: {0}, SPId: {1}, TxnId: {2}.",
-                    ToStringLiteral(key),
-                    stateProviderId,
-                    transaction.TransactionId);
-                co_return status;
-            }
-
-            bool isAdded = inflightTransactionsSPtr_->TryAdd(transaction.TransactionId, keyLocks);
-            if (isAdded)
-            {
-                break;
-            }
-        }
-    }
-
-    keyLocks->TryAdd(&key);
-
-    co_return STATUS_SUCCESS;
+    co_return TrackKeyLock(transaction.TransactionId, key);
 }
 
 __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
@@ -788,40 +701,7 @@ __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
         // If the status code is SF_STATUS_OBJECT_DISPOSED, just Ignore and continue to create another lock context.
     }
 
-    KHashSet<KUri::CSPtr>::SPtr keyLocks = nullptr;
-
-    bool lockSetExists = false;
-    while (!lockSetExists)
-    {
-        lockSetExists = inflightTransactionsSPtr_->TryGetValue(transaction.TransactionId, keyLocks);
-        if (lockSetExists == false)
-        {
-            status = KHashSet<KUri::CSPtr>::Create(Constants::NumberOfBuckets, K_DefaultHashFunction, Comparer::Equals, GetThisAllocator(), keyLocks);
-            if (!NT_SUCCESS(status))
-            {
-                TRACE_ERRORS(
-                    status,
-                    TracePartitionId,
-                    ReplicaId,
-                    Helper::MetadataManager,
-                    "LockForWriteAsync: Create KHashSet. SPName: {0}, SPId: {1}, TxnId: {2}.",
-                    ToStringLiteral(key),
-                    stateProviderId,
-                    transaction.TransactionId);
-                co_return status;
-            }
-
-            bool isAdded = inflightTransactionsSPtr_->TryAdd(transaction.TransactionId, keyLocks);
-            if (isAdded)
-            {
-                break;
-            }
-        }
-    }
-
-    keyLocks->TryAdd(&key);
-
-    co_return STATUS_SUCCESS;
+    co_return TrackKeyLock(transaction.TransactionId, key);
 }
 
 void MetadataManager::MoveStateProvidersToDeletedList()
@@ -925,7 +805,7 @@ Awaitable<Metadata::SPtr> MetadataManager::ResurrectStateProviderAsync(
         TraceId,
         stateProviderId);
 
-    co_return Ktl::Move(metadataSPtr);
+    co_return std::move(metadataSPtr);
 }
 
 void MetadataManager::SoftDelete(
@@ -1119,20 +999,9 @@ bool MetadataManager::DoesTransactionContainKeyLock(
         return false;
     }
 
-    KHashSet<KUri::CSPtr>::SPtr keySetSPtr = nullptr;
-    bool transactionExists = inflightTransactionsSPtr_->TryGetValue(transactionId, keySetSPtr);
-    if (transactionExists == false)
-    {
-        return false;
-    }
-
-    ASSERT_IFNOT(
-        keySetSPtr != nullptr,
-        "{0}: Locked state providers for this transaction cannot be nullptr. TxnID: {1}",
-        TraceId,
-        transactionId);
-
-    return keySetSPtr->ContainsKey(&key);
+    std::lock_guard guard(inflightLock_);
+    auto found = inflightTransactions_.find(transactionId);
+    return found != inflightTransactions_.end() && found->second.contains(&key);
 }
 
 // Requirement: Caller must keep lockContext alive for the duration of the call.
@@ -1146,8 +1015,7 @@ NTSTATUS MetadataManager::RemoveLock(
         {
             if (transactionId != Constants::InvalidTransactionId)
             {
-                KHashSet<KUri::CSPtr>::SPtr keyLockCollection;
-                inflightTransactionsSPtr_->TryRemove(transactionId, keyLockCollection);
+                TryRemoveInflightTransaction(transactionId);
             }
 
             StateManagerLockContext::SPtr deletedLockContext = nullptr;
@@ -1190,92 +1058,82 @@ void MetadataManager::AddChild(
     __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
     __in Metadata & childMetadata)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    KSharedArray<Metadata::SPtr>::SPtr currentChildren = nullptr;
-    bool parentExists = parentToChildrenStateProviderMapSPtr_->TryGetValue(parentStateProviderId, currentChildren);
-
-    if (parentExists == false)
+    try
     {
-        currentChildren = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::SPtr>();
-        THROW_ON_ALLOCATION_FAILURE(currentChildren);
-        Helper::ThrowIfNecessary(
-            currentChildren->Status(),
-            TracePartitionId,
-            ReplicaId,
-            L"AddChild: Create currentChildren array.",
-            Helper::MetadataManager);
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentStateProviderId);
+        if (parent != childrenByParent_.end())
+        {
+            parent->second.emplace_back(&childMetadata);
+            return;
+        }
 
-        status = currentChildren->Append(&childMetadata);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"AddChild: Append childMetadata to the currentChildren array if parent doesn't exist.",
-            Helper::MetadataManager);
-
-        bool addSuccess = parentToChildrenStateProviderMapSPtr_->TryAdd(parentStateProviderId, currentChildren);
-        ASSERT_IFNOT(addSuccess, "{0}: could not add child.", TraceId);
-        return;
+        // Publish a parent only after its first child is retained.
+        std::vector<Metadata::SPtr> children;
+        children.emplace_back(&childMetadata);
+        childrenByParent_.emplace(parentStateProviderId, std::move(children));
     }
-
-    status = currentChildren->Append(&childMetadata);
-    Helper::ThrowIfNecessary(
-        status,
-        TracePartitionId,
-        ReplicaId,
-        L"AddChild: Append childMetadata to the currentChildren array if parent exists.",
-        Helper::MetadataManager);
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 bool MetadataManager::GetChildrenMetadata(
     __in FABRIC_STATE_PROVIDER_ID parentId,
-    __out KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata)
+    __out std::vector<Metadata::SPtr> & childrenMetadata) const
 {
-    return parentToChildrenStateProviderMapSPtr_->TryGetValue(parentId, childrenMetadata);
+    std::vector<Metadata::SPtr> snapshot;
+    try
+    {
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentId);
+        if (parent == childrenByParent_.end()) { return false; }
+        snapshot = parent->second;
+    }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+    childrenMetadata = std::move(snapshot);
+    return true;
 }
 
 bool MetadataManager::GetChildren(
     __in FABRIC_STATE_PROVIDER_ID parentId,
-    __out KSharedArray<IStateProvider2::SPtr>::SPtr & childrenMetadata)
+    __out KSharedArray<IStateProvider2::SPtr>::SPtr & children) const
 {
-    KSharedArray<Metadata::SPtr>::SPtr childrenMetadataSPtr = nullptr;
-    bool hasChildren = GetChildrenMetadata(parentId, childrenMetadataSPtr);
-
-    if (hasChildren == false)
+    // IStateProvider2::Initialize expects nullptr for leaves and a shared array for parents.
+    KSharedArray<IStateProvider2::SPtr>::SPtr providers;
     {
-        childrenMetadata = nullptr;
-        return false;
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentId);
+        if (parent != childrenByParent_.end())
+        {
+            providers = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<IStateProvider2::SPtr>();
+            THROW_ON_ALLOCATION_FAILURE(providers);
+            THROW_ON_FAILURE(providers->Status());
+            auto status = providers->Reserve(static_cast<ULONG>(parent->second.size()));
+            THROW_ON_FAILURE(status);
+            for (auto const& child : parent->second)
+            {
+                status = providers->Append(child->StateProvider);
+                THROW_ON_FAILURE(status);
+            }
+        }
     }
-
-    childrenMetadata = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<IStateProvider2::SPtr>();
-    THROW_ON_ALLOCATION_FAILURE(childrenMetadata);
-    Helper::ThrowIfNecessary(
-        childrenMetadata->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"GetChildren: Create childrenMetadata array.",
-        Helper::MetadataManager);
-
-    for (ULONG32 i = 0; i < childrenMetadataSPtr->Count(); ++i)
-    {
-        NTSTATUS status = childrenMetadata->Append((*childrenMetadataSPtr)[i]->StateProvider);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"GetChildren: Append childrenMetadata to childrenMetadata array.",
-            Helper::MetadataManager);
-    }
-
-    return true;
+    children = std::move(providers);
+    return children != nullptr;
 }
 
 bool MetadataManager::TryRemoveParent(
     __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __out KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata)
+    __out std::vector<Metadata::SPtr> & childrenMetadata)
 {
-    return parentToChildrenStateProviderMapSPtr_->TryRemove(parentStateProviderId, childrenMetadata);
+    std::vector<Metadata::SPtr> children;
+    {
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentStateProviderId);
+        if (parent == childrenByParent_.end()) { return false; }
+        children = std::move(parent->second);
+        childrenByParent_.erase(parent);
+    }
+    childrenMetadata = std::move(children);
+    return true;
 }
 
 void MetadataManager::ResetTransientState(__in KUri const & stateProviderName)
@@ -1299,9 +1157,7 @@ MetadataManager::MetadataManager(
     __in ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & stateProviderIdMap,
     __in ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & deletedStateProviderIdMap,
     __in ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
-    __in ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap,
-    __in ConcurrentDictionary<LONG64, KHashSet<KUri::CSPtr>::SPtr> & inflightTransactionMap,
-    __in ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr> & parentChildrenMap) noexcept
+    __in ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept
     : KObject()
     , KShared()
     , KWeakRefType()
@@ -1310,8 +1166,6 @@ MetadataManager::MetadataManager(
     , deletedStateProvidersSPtr_(&deletedStateProviderIdMap)
     , inMemoryStateSPtr_(&inMemoryStateMap)
     , keyLocksSPtr_(&keyLockMap)
-    , inflightTransactionsSPtr_(&inflightTransactionMap)
-    , parentToChildrenStateProviderMapSPtr_(&parentChildrenMap)
 {
 }
 

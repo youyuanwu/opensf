@@ -64,7 +64,7 @@ namespace TStoreTests
       }
 
    private:
-      LONG64 sequenceNumber_ = LONG64_MIN;
+      LONG64 sequenceNumber_ = INT64_MIN;
       Data::Utilities::OperationData::CSPtr metaData_;
       Data::Utilities::OperationData::CSPtr undo_;
       Data::Utilities::OperationData::CSPtr redo_;

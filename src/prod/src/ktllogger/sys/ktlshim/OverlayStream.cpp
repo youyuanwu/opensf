@@ -54,7 +54,7 @@ NTSTATUS OverlayGlobalContext::Create(
         return(globalContext->Status());
     }
 
-    GlobalContext = Ktl::Move(globalContext);
+    GlobalContext = std::move(globalContext);
     return(STATUS_SUCCESS);
 }
 
@@ -94,10 +94,6 @@ OverlayStream::OverlayStream(
        _StreamUsers(KtlLogStreamKernel::OverlayLinkageOffset),
        _WriteOnlyToDedicated(FALSE),
        _IsStreamForLogicalLog(FALSE),
-#if !defined(PLATFORM_UNIX)
-       _PerfCounterSetInstance(nullptr),
-#endif
-       _SharedWriteBytesOutstanding(0),
        _DedicatedWriteBytesOutstanding(0),
        _DedicatedWriteBytesOutstandingThreshold(KLogicalLogInformation::WriteThrottleThresholdNoLimit),
        _ThrottledWritesList(_ThrottleLinkageOffset),
@@ -180,16 +176,13 @@ OverlayStream::OverlayStream(
         _OpenGateContext = nullptr;
     }
         
-    RtlZeroMemory(&_RecoveredLogicalLogHeader, sizeof(_RecoveredLogicalLogHeader));
+    std::memset(&_RecoveredLogicalLogHeader, 0, sizeof(_RecoveredLogicalLogHeader));
 }
 
 OverlayStream::~OverlayStream()
 {
     KInvariant(_OutstandingSharedWriteTable.Count() == 0);
     KInvariant(_OutstandingDedicatedWriteTable.Count() == 0);
-#if !defined(PLATFORM_UNIX)
-    KInvariant(! _PerfCounterSetInstance);
-#endif
 }
 
 //
@@ -369,13 +362,6 @@ OverlayStream::DoCompleteOpen(
             _DedicatedLogContainer = nullptr;
         }
         
-#if !defined(PLATFORM_UNIX)
-        if (_PerfCounterSetInstance)
-        {
-            _PerfCounterSetInstance->Stop();
-        }
-        _PerfCounterSetInstance = nullptr;
-#endif
         _CoalesceRecords = nullptr;
     } else {
         _ObjectState = Opened;
@@ -550,43 +536,14 @@ StateMachine:
                 return;
             }
 
-            //
-            // Create perfcounter set and grab dedicated log backlog
-            // threshold
-            //
-            _SharedWriteBytesOutstanding = 0;
             _DedicatedWriteBytesOutstanding = 0;
 
-            _SharedWriteLatencyTime = 0;
-            _SharedWriteLatencyTimeIntervals = 0;
-            _SharedWriteLatencyTimeAverage = 0;         
-
-            _DedicatedWriteLatencyTime = 0;
-            _DedicatedWriteLatencyTimeIntervals = 0;
-            _DedicatedWriteLatencyTimeAverage = 0;          
-            
-#if !defined(PLATFORM_UNIX)
-            KInvariant(! _PerfCounterSetInstance);
-            
-#endif
             OverlayManager::SPtr overlayManager = _OverlayLog->GetOverlayManager();
             if (overlayManager)
             {
-#if !defined(PLATFORM_UNIX)
-                Status = overlayManager->CreateNewLogStreamPerfCounterSet(_StreamId, *this, _PerfCounterSetInstance);
-                if (! NT_SUCCESS(Status))
-                {
-                    //
-                    // Not having perf counters is not fatal
-                    //
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                }
-#endif
                 _DedicatedWriteBytesOutstandingThreshold = overlayManager->GetMaximumDestagingWriteOutstanding();                   
             }
 
-            _ContainerDedicatedBytesWritten = _OverlayLog->GetContainerDedicatedBytesWrittenPointer();
-            _ContainerSharedBytesWritten = _OverlayLog->GetContainerSharedBytesWrittenPointer();
             
             //
             // Remember the max record size for the base shared log
@@ -662,7 +619,7 @@ StateMachine:
 
             if (_Path)
             {
-                _OpenDedicatedLog->StartOpenLog(*_Path,
+                _OpenDedicatedLog->StartOpenLog(_Path->AsView(),
                                                 _DedicatedLogContainer,
                                                 this,
                                                 completion);
@@ -1133,13 +1090,6 @@ CloseDedicatedContainer:
             _LastReadContext = nullptr;
 
             _WriteTableLookupKey = nullptr;
-#if !defined(PLATFORM_UNIX)
-            if (_PerfCounterSetInstance)
-            {
-                _PerfCounterSetInstance->Stop();
-            }
-            _PerfCounterSetInstance = nullptr;
-#endif
 
             _DedicatedLogStream = nullptr;
             if (_SharedLogStream)
@@ -1265,13 +1215,6 @@ OverlayStream::CloseServiceFSM(
             _State = CloseDedicatedLog;
 
             _WriteTableLookupKey = nullptr;
-#if !defined(PLATFORM_UNIX)
-            if (_PerfCounterSetInstance)
-            {
-                _PerfCounterSetInstance->Stop();
-            }
-            _PerfCounterSetInstance = nullptr;
-#endif
 
             //
             // Force all waiters on the shared truncation event to be
@@ -1397,53 +1340,6 @@ OverlayStream::StartServiceClose(
     status = StartClose(ParentAsync, CloseCallbackPtr);
 
     return(status);
-}
-
-//
-// Number of operations to include in a single sample of latency
-//
-const ULONG OverlayStream::_LatencyOperationSampleCount = 100;
-
-VOID OverlayStream::UpdateSharedWriteLatencyTime(
-    __in LONGLONG SharedWriteLatencyTime
-    )
-{
-    LONGLONG sharedWriteLatencyTime; 
-    LONG i;
-
-    //
-    // Do not take a lock here as we tolerate races. Worst case is that
-    // we miss a latency measurement.
-    //
-    i = ++_SharedWriteLatencyTimeIntervals;
-    sharedWriteLatencyTime = (_SharedWriteLatencyTime += SharedWriteLatencyTime);
-    if (i == _LatencyOperationSampleCount)
-    {
-        _SharedWriteLatencyTimeAverage = (sharedWriteLatencyTime / i);
-        _SharedWriteLatencyTime = 0;
-        _SharedWriteLatencyTimeIntervals = 0;
-    }
-}
-
-VOID OverlayStream::UpdateDedicatedWriteLatencyTime(
-    __in LONGLONG DedicatedWriteLatencyTime
-    )
-{
-    LONGLONG dedicatedWriteLatencyTime; 
-    LONG i;
-
-    //
-    // Do not take a lock here as we tolerate races. Worst case is that
-    // we miss a latency measurement.
-    //
-    i = ++_DedicatedWriteLatencyTimeIntervals;
-    dedicatedWriteLatencyTime = (_DedicatedWriteLatencyTime += DedicatedWriteLatencyTime);
-    if (i == _LatencyOperationSampleCount)
-    {
-        _DedicatedWriteLatencyTimeAverage = (dedicatedWriteLatencyTime / i);
-        _DedicatedWriteLatencyTime = 0;
-        _DedicatedWriteLatencyTimeIntervals = 0;
-    }
 }
 
 void ComputeLogUsage(
@@ -2296,7 +2192,7 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
     // complete this before the  The second completion can race ahead and  
     // first is done. So first completion takes a reference on this to keep it alive until it is done processing.
     //
-    asyncsOutstanding = InterlockedDecrement(&_AsyncsOutstanding);
+    asyncsOutstanding = --_AsyncsOutstanding;
     if (asyncsOutstanding == 1)
     {
         //
@@ -2335,7 +2231,7 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
         goto finish;
     }
 
-    completedToCaller = InterlockedExchange(&_CompletedToCaller, 1);
+    completedToCaller = _CompletedToCaller.exchange(1);
     
     if (NT_SUCCESS(Status))
     {
@@ -2361,7 +2257,7 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
 
             }
 
-            _OverlayStream->AddPerfCounterBytesWritten(_DataSize);
+            _OverlayStream->_ApplicationBytesWritten.fetch_add(_DataSize);
 
             _CallerAsync->CompleteRequest(Status);
             _CallerAsync = nullptr;
@@ -2481,7 +2377,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedWriteCompletion(
     
     if (NT_SUCCESS(status))
     {
-        _OverlayStream->AddPerfCounterDedicatedBytesWritten(_DataSize);
+        _OverlayStream->_DedicatedBytesWritten.fetch_add(_DataSize);
         
         //
         // When the dedicated write completes we know we can truncate
@@ -2590,12 +2486,6 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion2(
     __in NTSTATUS Status
     )
 {
-    LONGLONG sharedWriteLatencyTime = KNt::GetPerformanceTime() - _SharedWriteLatencyTimeStart;
-    if (NT_SUCCESS(Status))
-    {
-        _OverlayStream->UpdateSharedWriteLatencyTime(sharedWriteLatencyTime);
-    }
-
     _SharedIoBuffer = nullptr;
     
     _SharedCompletionStatus = Status;
@@ -2631,7 +2521,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletionAfterEven
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     } else {
-        _OverlayStream->AddPerfCounterSharedBytesWritten(_TotalNumberBytesToWrite);
+        _OverlayStream->_SharedBytesWritten.fetch_add(_TotalNumberBytesToWrite);
     }
         
     ProcessWriteCompletion(TRUE, status);
@@ -3330,8 +3220,6 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedTimerWaitCompletion(
     //
     AcquireActivities();
 
-    _SharedWriteLatencyTimeStart = KNt::GetPerformanceTime();
-
     _ContainerOperation.BeginOperation();
     _SharedWrite->StartReservedWrite(FALSE,
                                     0,                 // No reservation
@@ -3540,7 +3428,7 @@ OverlayStream::CreateAsyncDestagingWriteContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -3571,7 +3459,7 @@ NTSTATUS OverlayStream::AsyncDestagingWriteContextOverlay::Create(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -5455,7 +5343,7 @@ OverlayStream::CreateAsyncMultiRecordReadContextOverlay(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -6002,10 +5890,8 @@ OverlayStream::TruncateSharedStreamIfPossible(
             _SharedLogStream->TruncateBelowVersion(truncationAsn,
                                                    Version);
 
-            LONGLONG outstanding = _LogicalLogTailOffset.Get() - truncationAsn.Get();
-            SetSharedWriteBytesOutstanding(outstanding);
-            
 #ifdef UDRIVER
+            LONGLONG outstanding = _LogicalLogTailOffset.Get() - truncationAsn.Get();
             KDbgCheckpointWDataInformational(GetActivityId(), "Shared outstanding", STATUS_SUCCESS,
                                (ULONGLONG)this, truncationAsn.Get(), Version, outstanding);
 #endif
@@ -6171,7 +6057,7 @@ OverlayStream::Truncate(__in RvdLogAsn TruncationPoint, __in RvdLogAsn Preferred
     _DedicatedLogStream->Truncate(TruncationPoint,
                                   PreferredTruncationPoint);    
 
-    TruncateSharedStreamIfPossible(TruncationPoint, MAXULONGLONG);
+    TruncateSharedStreamIfPossible(TruncationPoint, UINT64_MAX);
 }
 
 //
@@ -6381,9 +6267,10 @@ OverlayStream::AsyncWriteMetadataContextOverlay::FSMContinue(
     {
         case Initial:
         {
+            auto path = _OverlayStream->GetPath();
             Status = DedicatedLCMBInfoAccess::Create(_DedMBInfo,
                                                      _OverlayStream->GetDiskId(),
-                                                     _OverlayStream->GetPath(),
+                                                     path ? std::optional(path->AsView()) : std::nullopt,
                                                      _OverlayStream->GetDedicatedContainerId(),
                                                      _OverlayStream->QueryMaxMetadataLength(),
                                                      GetThisAllocator(),
@@ -6570,7 +6457,7 @@ OverlayStream::CreateAsyncWriteMetadataContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -6606,9 +6493,10 @@ OverlayStream::AsyncReadMetadataContextOverlay::FSMContinue(
     {
         case Initial:
         {
+            auto path = _OverlayStream->GetPath();
             Status = DedicatedLCMBInfoAccess::Create(_DedMBInfo,
                                                      _OverlayStream->GetDiskId(),
-                                                     _OverlayStream->GetPath(),
+                                                     path ? std::optional(path->AsView()) : std::nullopt,
                                                      _OverlayStream->GetDedicatedContainerId(),
                                                      _OverlayStream->QueryMaxMetadataLength(),
                                                      GetThisAllocator(),
@@ -6801,7 +6689,7 @@ OverlayStream::CreateAsyncReadMetadataContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -7205,9 +7093,9 @@ OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
                         outStruct = (KLogicalLogInformation::TelemetryStatistics*)outBuffer->GetBuffer();
                         outStruct->DedicatedWriteBytesOutstanding = _OverlayStream->GetDedicatedWriteBytesOutstanding();
                         outStruct->DedicatedWriteBytesOutstandingThreshold = _OverlayStream->_DedicatedWriteBytesOutstandingThreshold;
-                        outStruct->ApplicationBytesWritten = std::atomic_ref(_OverlayStream->_ApplicationBytesWritten).load();
-                        outStruct->SharedBytesWritten = std::atomic_ref(_OverlayStream->_SharedBytesWritten).load();
-                        outStruct->DedicatedBytesWritten = std::atomic_ref(_OverlayStream->_DedicatedBytesWritten).load();
+                        outStruct->ApplicationBytesWritten = _OverlayStream->_ApplicationBytesWritten.load();
+                        outStruct->SharedBytesWritten = _OverlayStream->_SharedBytesWritten.load();
+                        outStruct->DedicatedBytesWritten = _OverlayStream->_DedicatedBytesWritten.load();
 
                         *_OutBuffer = outBuffer;
                     }
@@ -7373,7 +7261,7 @@ OverlayStream::CreateAsyncIoctlContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -7639,8 +7527,8 @@ OverlayStream::AsyncCopySharedToDedicatedContext::AsyncCopySharedToDedicatedCont
         return;
     }
     
-    _SharedRead = Ktl::Move(sharedRead);
-    _DedicatedWrite = Ktl::Move(dedicatedWrite);
+    _SharedRead = std::move(sharedRead);
+    _DedicatedWrite = std::move(dedicatedWrite);
 }
 
 
@@ -7668,7 +7556,7 @@ OverlayStream::CreateAsyncCopySharedToDedicatedContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -7819,7 +7707,7 @@ OverlayStream::AsyncCopySharedToBackupContext::FSMContinue(
                 logSize = (logSize + (minLogSize-1)) & ~(minLogSize-1);
 
                 _State = CreateBackupLog;
-                _CreateLog->StartCreateLog((KStringView)*_Path,
+                _CreateLog->StartCreateLog(_Path->AsView(),
                                            (RvdLogId)((_OverlayStream->GetStreamId()).Get()),
                                            _LogType,
                                            logSize,
@@ -8053,21 +7941,11 @@ OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
     ) : 
     _OverlayStream(&OStream),
     _LogManager(&LogManager),
-    _SharedLogStream(&SharedLogStream),
-    _LogType(GetThisAllocator())
+    _SharedLogStream(&SharedLogStream)
 {
     NTSTATUS status;
     RvdLogStream::AsyncReadContext::SPtr sharedRead;
 
-    _LogType =  L"Winfab Backup Logical Log";
-    
-    status = _LogType.Status();
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-    
     status = _SharedLogStream->CreateAsyncReadContext(sharedRead);
     if (! NT_SUCCESS(status))
     {
@@ -8075,7 +7953,7 @@ OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
         return;
     }
     
-    _SharedRead = Ktl::Move(sharedRead);
+    _SharedRead = std::move(sharedRead);
 }
 
 
@@ -8105,7 +7983,7 @@ OverlayStream::CreateAsyncCopySharedToBackupContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

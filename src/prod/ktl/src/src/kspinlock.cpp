@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KSpinLock object.
+    This file contains the user mode implementation of a KSpinLock object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -23,149 +23,36 @@ Revision History:
 --*/
 
 #include <ktl.h>
-#if defined(PLATFORM_UNIX)
-#include <pthread.h>
-#endif
 
-
-KSpinLock::KSpinLock()
-/*++
-
-Routine Description:
-
-    This routine initializes a spin lock object.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+namespace
 {
-#if KTL_USER_MODE
-    InitializeSRWLock(&_Lock);
-#else
-    KeInitializeSpinLock(&_SpinLock);
-#endif
+    thread_local char ownerToken;
 }
 
-#if defined(PLATFORM_UNIX)
-KSpinLock::~KSpinLock()
+void KSPINLOCK_SAL_ACQUIRE KSpinLock::Acquire()
 {
-    // Need to explicitly destroy the lock on Linux
-    pthread_rwlock_destroy((pthread_rwlock_t*)(&_Lock));
-}
-#endif
-
-VOID
-KSPINLOCK_SAL_ACQUIRE
-KSpinLock::Acquire()
-
-/*++
-
-Routine Description:
-
-    This routine acquires the spin lock.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-#if KTL_USER_MODE
-    AcquireSRWLockExclusive(&_Lock);
-    _ThreadId = GetCurrentThreadId();
-#else
-    KeAcquireSpinLock(&_SpinLock, &_OldIrql);
-    _ThreadId = KeGetCurrentThread();
-#endif
+    _Lock.lock();
+    _Owner.store(&ownerToken, std::memory_order_relaxed);
 }
 
-#if KTL_USER_MODE
-BOOLEAN KSPINLOCK_SAL_ACQUIRE
-KSpinLock::TryAcquire()
+BOOLEAN KSPINLOCK_SAL_ACQUIRE KSpinLock::TryAcquire()
 {
-    return TryAcquireSRWLockExclusive(&_Lock);
+    if (IsOwned() || !_Lock.try_lock()) { return FALSE; }
+    _Owner.store(&ownerToken, std::memory_order_relaxed);
+    return TRUE;
 }
-#endif
-
-VOID
-KSPINLOCK_SAL_RELEASE
-KSpinLock::Release()
 
-/*++
-
-Routine Description:
-
-    This routine releases the spin lock.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+void KSPINLOCK_SAL_RELEASE KSpinLock::Release()
 {
-#if KTL_USER_MODE
-    _ThreadId = 0;
-    ReleaseSRWLockExclusive(&_Lock);
-#else
-    _ThreadId = NULL;
-    KeReleaseSpinLock(&_SpinLock, _OldIrql);
-#endif
+    _Owner.store(nullptr, std::memory_order_relaxed);
+    _Lock.unlock();
 }
-
-BOOLEAN
-KSpinLock::IsOwned()
 
-/*++
-
-Routine Description:
-
-    This routine will return whether or not the calling thread has already acquired the spin lock.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    FALSE   - The spin lock is not owned by this thread.
-
-    TRUE    - The spin lock is owned by this thread.
-
---*/
-
+BOOLEAN KSpinLock::IsOwned()
 {
-    BOOLEAN r;
-
-#if KTL_USER_MODE
-    if (_ThreadId == GetCurrentThreadId()) {
-#else
-    if (_ThreadId == KeGetCurrentThread()) {
-#endif
-        r = TRUE;
-    } else {
-        r = FALSE;
-    }
-
-    return r;
+    return _Owner.load(std::memory_order_relaxed) == &ownerToken;
 }
-
+
 KSTACKSPINLOCK_CTOR_SAL
 KInStackSpinLock::KInStackSpinLock(
     __in KSpinLock& Lock
@@ -217,49 +104,33 @@ KInStackSpinLock::ReleaseLock(
 }
 
 
-#if KTL_USER_MODE
-//** KReaderWriterSpinLock imp
-KReaderWriterSpinLock::KReaderWriterSpinLock() noexcept
-{
-    InitializeSRWLock(&_Lock);
-}
-
-#if defined(PLATFORM_UNIX)
-KReaderWriterSpinLock::~KReaderWriterSpinLock()
-{
-    // Need to explicitly destroy the lock on Linux
-    pthread_rwlock_destroy((pthread_rwlock_t*)(&_Lock));
-}
-#endif
-
 void KReaderWriterSpinLock::AcquireExclusive() noexcept
 {
-    AcquireSRWLockExclusive(&_Lock);
+    _Lock.lock();
 }
 
 void KReaderWriterSpinLock::ReleaseExclusive() noexcept
 {
-    ReleaseSRWLockExclusive(&_Lock);
+    _Lock.unlock();
 }
 
 void KReaderWriterSpinLock::AcquireShared() noexcept
 {
-    AcquireSRWLockShared(&_Lock);
+    _Lock.lock_shared();
 }
 
 void KReaderWriterSpinLock::ReleaseShared() noexcept
 {
-    ReleaseSRWLockShared(&_Lock);
+    _Lock.unlock_shared();
 }
 
 BOOLEAN KReaderWriterSpinLock::TryAcquireExclusive() noexcept
 {
-    return TryAcquireSRWLockExclusive(&_Lock);
+    return _Lock.try_lock();
 }
 
 BOOLEAN KReaderWriterSpinLock::TryAcquireShared() noexcept
 {
-    return TryAcquireSRWLockShared(&_Lock);
+    return _Lock.try_lock_shared();
 }
-#endif
 

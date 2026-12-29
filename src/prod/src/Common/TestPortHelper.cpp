@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/TestPortHelper.h"
-#include <winsock2.h>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <windows.h>
@@ -297,10 +296,10 @@ typedef struct _MIB_TCPTABLE2 {
 } MIB_TCPTABLE2, *PMIB_TCPTABLE2;
 
 typedef struct _MIB_TCP6ROW2 {
-  IN6_ADDR                     LocalAddr;
+  in6_addr                     LocalAddr;
   DWORD                        dwLocalScopeId;
   DWORD                        dwLocalPort;
-  IN6_ADDR                     RemoteAddr;
+  in6_addr                     RemoteAddr;
   DWORD                        dwRemoteScopeId;
   DWORD                        dwRemotePort;
   MIB_TCP_STATE                State;

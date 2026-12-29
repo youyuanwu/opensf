@@ -19,16 +19,7 @@ namespace Data
                __in KAllocator& allocator,
                __out LockHashValue::SPtr& result);
 
-         __declspec(property(get = get_ResourceControlBlock, put = set_ResourceControlBlock)) LockResourceControlBlock::SPtr ResourceControlBlock;
-         LockResourceControlBlock::SPtr get_ResourceControlBlock() const
-         {
-            return lockResourceControlBlock_;
-         }
-
-         void set_ResourceControlBlock(LockResourceControlBlock& value)
-         {
-            lockResourceControlBlock_ = &value;
-         }
+         LockResourceControlBlock ResourceControlBlock;
 
          void EnterWriteLock();
          void ExitWriteLock();
@@ -37,7 +28,6 @@ namespace Data
          void Close();
 
       private:
-         LockResourceControlBlock::SPtr lockResourceControlBlock_;
          KSpinLock lock_;
       };
    }

@@ -1174,7 +1174,7 @@ namespace Store
 
         TimedAsyncOperation::OnStart(thisSPtr);
 
-        ComPointer<ComReplicatedOperationData> comReplicatedOperation = make_com<ComReplicatedOperationData>(Ktl::Move(serializedStreamUPtr));
+        ComPointer<ComReplicatedOperationData> comReplicatedOperation = make_com<ComReplicatedOperationData>(std::move(serializedStreamUPtr));
 
         ReplicatedStoreEventSource::Trace->PrimaryReplicating(
             this->ReplicaActivityId,

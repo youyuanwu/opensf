@@ -8,7 +8,6 @@
 
 #include <windef.h>
 #include <winbase.h>
-#include <winsock2.h>
 
 #include "leaselayerinc.h"
 

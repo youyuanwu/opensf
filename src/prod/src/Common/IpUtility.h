@@ -9,8 +9,10 @@
 #include <string>
 #include <vector>
 #include <windows.h>
+#if defined(PLATFORM_UNIX)
+#include <sys/socket.h>
+#else
 #include <winsock2.h>
-#if !defined(PLATFORM_UNIX)
 #include <ws2def.h>
 #endif
 #include "Common/ErrorCode.h"
@@ -35,7 +37,7 @@ namespace Common
 
         ErrorCode GetIpAddressOnAdapter(
             __in std::wstring adapterName,
-            ADDRESS_FAMILY addressFamily,
+            decltype(sockaddr::sa_family) addressFamily,
             __out std::wstring & ipAddress
         );
 

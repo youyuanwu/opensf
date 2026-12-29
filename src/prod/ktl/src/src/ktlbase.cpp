@@ -42,37 +42,21 @@ public:
 
     VOID Delete(__in ULONG TimeoutInMs = 5000);    
 
-#if KTL_USER_MODE
 	static KGlobalSpinLockStorage      gs_GrandFatheredSingletonLock;
-#endif
     
     BOOLEAN _EnableVNetworking;
 };
 
 KtlSystemImp* GrandFatheredKtlSystemSingleton = nullptr;
 
-#if KTL_USER_MODE
 KGlobalSpinLockStorage KtlSystemImp::gs_GrandFatheredSingletonLock;
-#endif
 
 NTSTATUS
 KtlSystemImp::Create(
     __out KtlSystemImp*& ResultSystem
     )
 {
-    ResultSystem = nullptr;
-    
-    ResultSystem = (KtlSystemImp*)ExAllocatePoolWithTag(
-#if KTL_USER_MODE
-        //
-        // Initial KTLSystem is created in the process heap - all other allocations are made in the
-        // heap associated with KtlSystem. This heap is created in the KtlSystemBase constructor.
-        //
-        GetProcessHeap(),
-#endif
-        NonPagedPool,
-        sizeof(KtlSystemImp),
-        KTL_TAG_BASE);
+    ResultSystem = new (std::nothrow) KtlSystemImp();
 
     NTSTATUS status;
     if (ResultSystem == nullptr)
@@ -81,18 +65,10 @@ KtlSystemImp::Create(
     }
     else
     {
-        ResultSystem->KtlSystemImp::KtlSystemImp();
         status = ResultSystem->Status();
         if (!NT_SUCCESS(status))
         {
-            ResultSystem->KtlSystemImp::~KtlSystemImp();
-#if KTL_USER_MODE
-            ExFreePool(
-                GetProcessHeap(),
-                ResultSystem);
-#else
-            ExFreePool(ResultSystem);
-#endif
+            delete ResultSystem;
             ResultSystem = nullptr;
         }
         else
@@ -119,14 +95,7 @@ KtlSystemImp::Delete(
 {
     ULONG       timeout = this->GetStrictAllocationChecks() ? TimeoutInMs : KtlSystem::InfiniteTime;
     this->Deactivate(timeout);
-    this->KtlSystemImp::~KtlSystemImp();
-#if KTL_USER_MODE
-    ExFreePool(
-        GetProcessHeap(),
-        this);
-#else
-    ExFreePool(this);
-#endif
+    delete this;
 }
 
 NTSTATUS
@@ -146,12 +115,6 @@ KtlSystem::Initialize(
     {
         *OptResultSystem = GrandFatheredKtlSystemSingleton;
     }
-#if !defined(PLATFORM_UNIX)
-    if (EnableVNetworking)
-    {
-        status = VNetwork::Startup(GlobalNonPagedAllocator());
-    }
-#endif    
     GrandFatheredKtlSystemSingleton->_EnableVNetworking = EnableVNetworking;
     
     return status;
@@ -174,12 +137,6 @@ KtlSystem::Shutdown(
 {
     if (GrandFatheredKtlSystemSingleton != nullptr)
     {
-#if !defined(PLATFORM_UNIX)
-        if (GrandFatheredKtlSystemSingleton->_EnableVNetworking)
-        {
-            VNetwork::Shutdown();
-        }
-#endif
         GrandFatheredKtlSystemSingleton->Delete(TimeoutInMs);
         GrandFatheredKtlSystemSingleton = nullptr;
     }

@@ -16,13 +16,15 @@
 
 #pragma once
 
+#include <cstring>
+
 struct KGuid : public GUID
 {
     KGuid(__in BOOLEAN Zero = TRUE)
     {
         if (Zero)
         {
-            RtlZeroMemory(this, sizeof(GUID));
+            SetToNull();
         }
     }
 
@@ -82,12 +84,12 @@ struct KGuid : public GUID
 
     BOOLEAN operator==(__in const GUID& Right) const
     {
-        return (RtlCompareMemory(this, &Right, sizeof(GUID)) == sizeof(GUID)) ? TRUE : FALSE;
+        return std::memcmp(this, &Right, sizeof(GUID)) == 0;
     }
 
     BOOLEAN operator==(__in const KGuid& Right) const
     {
-        return (RtlCompareMemory(this, &Right, sizeof(GUID)) == sizeof(GUID)) ? TRUE : FALSE;
+        return *this == static_cast<GUID const&>(Right);
     }
 
     BOOLEAN operator!=(__in const GUID& Right) const
@@ -102,17 +104,12 @@ struct KGuid : public GUID
 
     BOOLEAN IsNull() const
     {
-        ULONGLONG* Tmp = (ULONGLONG*) this;
-        if (*Tmp++ || *Tmp)
-        {
-           return FALSE;
-        }
-        return TRUE;
+        return *this == GUID{};
     }
 
     VOID SetToNull()
     {
-        RtlZeroMemory(this, sizeof(GUID));
+        static_cast<GUID&>(*this) = {};
     }
 
     VOID Set(__in const GUID& Right)
@@ -123,16 +120,7 @@ struct KGuid : public GUID
         }
     }
 
-    VOID CreateNew()
-    {
-#if KTL_USER_MODE
-        HRESULT r = UuidCreate(this);
-        KFatal(r == RPC_S_OK);
-#else
-        NTSTATUS status = ExUuidCreate(this);
-        KFatal(NT_SUCCESS(status));
-#endif
-    }
+    void CreateNew();
 };
 
 typedef KGuid* PKGuid;

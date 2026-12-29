@@ -1012,7 +1012,7 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
     return ErrorCode(ErrorCodeValue::InvalidConfiguration); 
 }
 
-Common::Win32Long ReplicatorSettings::FromConfig(
+Common::SfResult ReplicatorSettings::FromConfig(
     IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
     wstring const & configurationPackageName,
     wstring const & sectionName,

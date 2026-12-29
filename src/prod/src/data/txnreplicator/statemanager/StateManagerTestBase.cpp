@@ -56,7 +56,7 @@ TestTransactionManager::SPtr StateManagerTestBase::CreateReplica(
     testReplicator->Initialize(*testStateManager);
     txnReplicator->Initialize(*testReplicator, *testStateManager);
 
-    return Ktl::Move(txnReplicator);
+    return std::move(txnReplicator);
 }
 
 StateManager::SPtr StateManagerTestBase::CreateStateManager(
@@ -237,7 +237,7 @@ KArray<LONG64> StateManagerTestBase::PopulateStateProviderIdArray(__in KArray<KU
         VERIFY_IS_TRUE(NT_SUCCESS(status));
     }
 
-    return Ktl::Move(array);
+    return std::move(array);
 }
 
 void StateManagerTestBase::VerifyExist(
@@ -444,7 +444,7 @@ ktl::Awaitable<KSharedArray<OperationContext::CSPtr>::SPtr> StateManagerTestBase
         CODING_ERROR_ASSERT(NT_SUCCESS(status));
     }
 
-    co_return Ktl::Move(operationContextList);
+    co_return std::move(operationContextList);
 }
 
 ktl::Awaitable<KSharedArray<OperationContext::CSPtr>::SPtr> StateManagerTestBase::ApplyRemoveAsync(
@@ -510,7 +510,7 @@ ktl::Awaitable<KSharedArray<OperationContext::CSPtr>::SPtr> StateManagerTestBase
         CODING_ERROR_ASSERT(NT_SUCCESS(status));
     }
 
-    co_return Ktl::Move(operationContextList);
+    co_return std::move(operationContextList);
 }
 
 ktl::Awaitable<KSharedArray<OperationContext::CSPtr>::SPtr> StateManagerTestBase::ApplyMultipleAsync(
@@ -585,7 +585,7 @@ ktl::Awaitable<KSharedArray<OperationContext::CSPtr>::SPtr> StateManagerTestBase
         CODING_ERROR_ASSERT(NT_SUCCESS(status));
     }
 
-    co_return Ktl::Move(operationContextList);
+    co_return std::move(operationContextList);
 }
 
 void StateManagerTestBase::Unlock(

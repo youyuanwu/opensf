@@ -18,8 +18,6 @@ c:\debuggers\cdb -g -G KNetChannelTests.exe
 c:\debuggers\cdb -g -G KNetFaultInjectorTests.exe
 c:\debuggers\cdb -g -G KNetworkEndpointTests.exe
 c:\debuggers\cdb -g -G KNodeTableTests.exe
-c:\debuggers\cdb -g -G KPerfCounterTests.exe
-c:\debuggers\cdb -g -G KRegistryTests.exe
 c:\debuggers\cdb -g -G KRTTTests.exe
 c:\debuggers\cdb -g -G KSerialTests.exe
 c:\debuggers\cdb -g -G KStringViewTests.exe

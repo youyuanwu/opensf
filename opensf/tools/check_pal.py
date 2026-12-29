@@ -62,7 +62,7 @@ def audit(build, snapshot):
     count = 0
     for name, archive in sorted(archives.items()):
         # Inspect individual members even if another member supplies a weak
-        # fallback (notably ktlpal.cpp). A successful final link can hide these.
+        # fallback. A successful final link can hide these.
         refs = exports.intersection(undefined_symbols(archive))
         count += len(refs)
         if snapshot:

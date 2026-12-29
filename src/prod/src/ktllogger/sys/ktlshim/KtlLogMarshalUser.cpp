@@ -74,7 +74,7 @@ RequestMarshallerUser::Create(
     
     requestMarshaller->_AllocationTag = AllocationTag;
     
-    Result = Ktl::Move(requestMarshaller);
+    Result = std::move(requestMarshaller);
     return(status); 
 }
 

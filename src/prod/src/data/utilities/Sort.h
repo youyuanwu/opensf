@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <span>
+
 namespace Data
 {
     namespace Utilities
@@ -79,6 +81,16 @@ namespace Data
                 return ~left;
             }
 
+            static void QuickSort(
+                LONG32 left,
+                LONG32 right,
+                bool isAscending,
+                ComparisonFunctionType comparer,
+                KSharedPtr<KSharedArray<T>> & array)
+            {
+                QuickSort(left, right, isAscending, comparer, std::span<T>(*array));
+            }
+
             // QuickSort used in statemanager.cpp to sort the recoveredMetadataList in place and in descending order
             // QuickSort is a comparison sort, on average, the algorithm takes O(n long n) comparisons to sort n items
             // the worst case takes O(n ^ 2). 
@@ -99,13 +111,13 @@ namespace Data
                 __in LONG32 right,
                 __in bool isAscending,
                 __in ComparisonFunctionType comparer, 
-                __inout KSharedPtr<KSharedArray<T>> & array)
+                std::span<T> array)
             {
                 // if the ordering of the array is different, just change the sign of the comparer
                 LONG32 sign = isAscending ? -1 : 1;
 
                 // If the array less then 2 items, it means array is empty or 1 item, don't need to sort
-                if (array->Count() < 2 && left < right)
+                if (array.size() < 2 && left < right)
                 {
                     return;
                 }
@@ -113,24 +125,24 @@ namespace Data
                 // Check the array count first to avoid count = 0 and the minus 1 operation overflow
                 // left or right cursor can not be out of metadataArray's range
                 ASSERT_IFNOT(
-                    left >= 0 && static_cast<ULONG>(left) <= array->Count() - 1,
-                    "Invalid counts during quick sort, left: {0}, array count: {1}", 
-                    left, (array->Count() - 1));
+                    left >= 0 && static_cast<ULONG>(left) < array.size(),
+                    "Invalid counts during quick sort, left: {0}, array count: {1}",
+                    left, (array.size() - 1));
                 ASSERT_IFNOT(
-                    right >= 0 && static_cast<ULONG>(right) <= array->Count() - 1,
-                    "Invalid counts during quick sort, right: {0}, array count: {1}", 
-                    right, (array->Count() - 1));
+                    right >= 0 && static_cast<ULONG>(right) < array.size(),
+                    "Invalid counts during quick sort, right: {0}, array count: {1}",
+                    right, (array.size() - 1));
 
                 LONG32 i = left, j = right;
-                auto pivot = (*array)[i + (j - i) / 2];
+                auto pivot = array[i + (j - i) / 2];
 
                 while (i <= j)
                 {
-                    while (sign * comparer(pivot, (*array)[i]) < 0)
+                    while (sign * comparer(pivot, array[i]) < 0)
                     {
                         i++;
                     }
-                    while (sign * comparer(pivot, (*array)[j]) > 0)
+                    while (sign * comparer(pivot, array[j]) > 0)
                     {
                         j--;
                     }
@@ -138,7 +150,7 @@ namespace Data
                     if (i <= j)
                     {
                         using std::swap;
-                        swap((*array)[i], (*array)[j]);
+                        swap(array[i], array[j]);
                         i++;
                         j--;
                     }
@@ -160,13 +172,18 @@ namespace Data
                 __in ComparisonFunctionType comparer,
                 __inout KSharedPtr<KSharedArray<T>> & array)
             {
+                QuickSort(isAscending, comparer, std::span<T>(*array));
+            }
+
+            static void QuickSort(bool isAscending, ComparisonFunctionType comparer, std::span<T> array)
+            {
                 // Check the array count here to avoid count = 0 and the minus 1 operation overflow
-                if (array->Count() < 2)
+                if (array.size() < 2)
                 {
                     return;
                 }
 
-                QuickSort(0, static_cast<LONG32>(array->Count() - 1), isAscending, comparer, array);
+                QuickSort(0, static_cast<LONG32>(array.size() - 1), isAscending, comparer, array);
             }
         };
     }

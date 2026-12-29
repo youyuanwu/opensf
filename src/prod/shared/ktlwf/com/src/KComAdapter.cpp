@@ -13,7 +13,7 @@ using namespace Ktl::Com;
 //*** FabricOperationDataKArray Implementation
 Ktl::Com::FabricOperationDataKArray::FabricOperationDataKArray(KArray<KBuffer::SPtr>& BackingBuffers)
     :   _AliasBufferDescs(nullptr),
-        _Buffers(Ktl::Move(BackingBuffers))
+        _Buffers(std::move(BackingBuffers))
 {
     _AliasBufferDescs = (FABRIC_OPERATION_DATA_BUFFER*)new(std::nothrow) FABRIC_OPERATION_DATA_BUFFER[_Buffers.Count()];
     if (_AliasBufferDescs != nullptr)
@@ -188,7 +188,7 @@ Ktl::Com::KFabricOperationDataArray::KFabricOperationDataArray(
             return;
         }
 
-        KInvariant(NT_SUCCESS(Append(Ktl::Move(currBuffer))));
+        KInvariant(NT_SUCCESS(Append(std::move(currBuffer))));
     }
 }
 

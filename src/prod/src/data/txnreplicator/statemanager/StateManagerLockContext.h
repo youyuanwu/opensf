@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Data
 {
     namespace StateManager
@@ -121,8 +123,7 @@ namespace Data
             // Key lock
             Utilities::ReaderWriterAsyncLock::SPtr keyLockSPtr_;
 
-            // NB: Must only be accessed using INTERLOCKED operations.
-            volatile LONG lockWaiterCount_;
+            std::atomic<LONG> lockWaiterCount_{0};
 
             // Number of times the lock was granted.
             LONG grantorCount_;

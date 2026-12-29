@@ -29,7 +29,7 @@ NTSTATUS StateManagerLockContext::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -41,8 +41,8 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireReadLockAsync(
 {
     KCoShared$ApiEntry();
 
-    InterlockedIncrement(&lockWaiterCount_);
-    KFinally([&]() { InterlockedDecrement(&lockWaiterCount_); });
+    ++lockWaiterCount_;
+    KFinally([&]() { --lockWaiterCount_; });
 
     // No exception handling since no need to convert ObjectClosed to ObjectDisposed
     bool lockAcquired = true;
@@ -79,8 +79,8 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireWriteLockAsync(
 {
     KCoShared$ApiEntry();
 
-    InterlockedIncrement(&lockWaiterCount_);
-    KFinally([&]() { InterlockedDecrement(&lockWaiterCount_); });
+    ++lockWaiterCount_;
+    KFinally([&]() { --lockWaiterCount_; });
 
     // No exception handling since no need to convert ObjectClosed to ObjectDisposed
     bool lockAcquired = true;
@@ -142,8 +142,7 @@ NTSTATUS StateManagerLockContext::ReleaseLock(__in LONG64 transactionId) noexcep
             // InvalidTransactionId is used for lock-only (transaction free) operations.
             if (transactionId != Constants::InvalidTransactionId)
             {
-                KHashSet<KUri::CSPtr>::SPtr keyLockCollection = nullptr;
-                metadataManagerSPtr->TryRemoveInflightTransaction(transactionId, keyLockCollection);
+                metadataManagerSPtr->TryRemoveInflightTransaction(transactionId);
             }
         }
     }
@@ -161,8 +160,7 @@ NTSTATUS StateManagerLockContext::ReleaseLock(__in LONG64 transactionId) noexcep
         // InvalidTransactionId is used for lock-only (transaction free) operations.
         if (transactionId != Constants::InvalidTransactionId)
         {
-            KHashSet<KUri::CSPtr>::SPtr keyLockCollection = nullptr;
-            metadataManagerSPtr->TryRemoveInflightTransaction(transactionId, keyLockCollection);
+            metadataManagerSPtr->TryRemoveInflightTransaction(transactionId);
         }
     }
 

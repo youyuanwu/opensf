@@ -13,7 +13,7 @@ using namespace ktl;
 
 NTSTATUS CopyOperationDataStream::Create(
     __in Data::Utilities::PartitionedReplicaId const & traceType, 
-    __in KArray<SerializableMetadata::CSPtr> const & state, 
+    std::span<SerializableMetadata::CSPtr const> state,
     __in FABRIC_REPLICA_ID targetReplicaId,
     __in SerializationMode::Enum serailizationMode,
     __in KAllocator & allocator, 
@@ -28,7 +28,7 @@ NTSTATUS CopyOperationDataStream::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -56,7 +56,7 @@ void CopyOperationDataStream::Dispose()
 
 CopyOperationDataStream::CopyOperationDataStream(
     __in Data::Utilities::PartitionedReplicaId const & traceType,
-    __in KArray<SerializableMetadata::CSPtr> const & state,
+    std::span<SerializableMetadata::CSPtr const> state,
     __in FABRIC_REPLICA_ID targetReplicaId,
     __in SerializationMode::Enum serailizationMode)
     : OperationDataStream()

@@ -1432,7 +1432,7 @@ public:
             return STATUS_INSUFFICIENT_RESOURCES;
         }
 
-        Server = Ktl::Move(server);
+        Server = std::move(server);
         return STATUS_SUCCESS;
     }
 
@@ -2121,7 +2121,7 @@ public:
             return status;
         }
 
-        Transport = Ktl::Move(transport);
+        Transport = std::move(transport);
 
         return STATUS_SUCCESS;
     }
@@ -2378,7 +2378,7 @@ TestKHttpServerWebSocket::Create(
         return webSocket->Status();
     }
 
-    WebSocket = Ktl::Move(webSocket);
+    WebSocket = std::move(webSocket);
 
     return STATUS_SUCCESS;
 }
@@ -2529,10 +2529,10 @@ InMemTestSetup(
         return status;
     }
 
-    Server = Ktl::Move(server);
-    ServerRequest = Ktl::Move(serverRequest);
-    Transport = Ktl::Move(transport);
-    WebSocket = Ktl::Move(serverWebSocket);
+    Server = std::move(server);
+    ServerRequest = std::move(serverRequest);
+    Transport = std::move(transport);
+    WebSocket = std::move(serverWebSocket);
 
     return STATUS_SUCCESS;
 }

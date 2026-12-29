@@ -17,8 +17,10 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
+#include <unordered_map>
 
 #include "../inc/KtlPhysicalLog.h"
+#include "../inc/KtlLogPath.h"
 
 
 // Common global (static) utility functions
@@ -107,13 +109,8 @@ public:
     // Directory and file name strings:
     //      Log file names have the following format: "Log{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}.log"
     //                                                 0123456789012345678901234567890123456789012345
-#if !defined(PLATFORM_UNIX)
-    static __inline wchar_t const&  DirectoryName() {return *(L"\\RvdLog\\");}
-    static __inline wchar_t const&  RawDirectoryName() {return *(L"RvdLog\\");}
-#else
     static __inline wchar_t const&  DirectoryName() {return *(L"/RvdLog/");}
     static __inline wchar_t const&  RawDirectoryName() {return *(L"RvdLog/");}
-#endif
     static __inline wchar_t const&  RawDirectoryNameStr() {return *(L"RvdLog");}
     static __inline wchar_t const&  NamePrefix()    {return *(L"Log");}
     static ULONG const              NamePrefixSize = 3;
@@ -184,7 +181,6 @@ public:
         return *(reinterpret_cast<RvdLogStreamType const*>(&dummyStreamType));
     }
 
-#if defined(PLATFORM_UNIX)
     //
     // RvdOnDiskLog uses the diskId and logId as keys for identifying the logs. As Linux does not have a
     // concept of a diskId, we define a hardcoded disk id used on linux platform.    
@@ -197,7 +193,6 @@ public:
         
         return hardcodedVolumeGuid;
     }
-#endif
 
 private:
     RvdDiskLogConstants();      // Disallow construction
@@ -205,49 +200,13 @@ private:
 public:
     //** Common utility functions
 
-    static NTSTATUS
-    BuildFullyQualifiedLogName(__in const KGuid& DiskId, __in const RvdLogId& LogId, __out KWString& FullyQualifiedLogName)
-    // Build up _FullyQualifiedLogName from DiskId and LogId
+    static NTSTATUS BuildFullyQualifiedLogName(const KGuid&, const RvdLogId& id, std::wstring& path)
     {
-        FullyQualifiedLogName = L"";
-        NTSTATUS status = FullyQualifiedLogName.Status();
-
-        if (NT_SUCCESS(status))
-        {
-#if !defined(PLATFORM_UNIX)    
-            status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-                DiskId,
-                FullyQualifiedLogName);
-#else
-            FullyQualifiedLogName = L"";
-            status = FullyQualifiedLogName.Status();
-#endif
-
-            if (NT_SUCCESS(status))
-            {
-                FullyQualifiedLogName += &DirectoryName();
-                status = FullyQualifiedLogName.Status();
-                if (NT_SUCCESS(status))
-                {
-                    FullyQualifiedLogName += &NamePrefix();
-                    status = FullyQualifiedLogName.Status();
-                    if (NT_SUCCESS(status))
-                    {
-                        FullyQualifiedLogName += LogId.Get();
-                        status = FullyQualifiedLogName.Status();
-                        if (NT_SUCCESS(status))
-                        {
-                            FullyQualifiedLogName += &NameExtension();
-                            status = FullyQualifiedLogName.Status();
-                        }
-                    }
-                }
-            }
-        }
-
-        return status;
+        try { path = ktl::log::default_path(id.Get()); }
+        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        return STATUS_SUCCESS;
     }
-    
+
     static ULONG __inline
     ToNumberOfBlocks(__in ULONG SizeInBytes)
     {
@@ -260,30 +219,8 @@ public:
         return ToNumberOfBlocks(SizeInBytes) * BlockSize;
     }
 
-    static BOOLEAN __inline
-    IsValidLogFileName(__in KStringView& NameInQuestion, __out KGuid& LogFileId)
-    {
-        LogFileId.SetToNull();
-        if ((NameInQuestion.Length() != LogFileNameLength)                                                  ||
-            (NameInQuestion.SubString(0, NamePrefixSize).CompareNoCase(KStringView(&NamePrefix())) != 0)    ||
-            (NameInQuestion.SubString(LogFileNameExtensionOffset, NameExtensionSize)
-                .CompareNoCase(KStringView(&NameExtension())) != 0)                                         ||
-            (!NameInQuestion.SubString(LogFileNameGuidOffset, LogFileNameGuidStrLength).ToGUID(LogFileId)))
-        {
-            return FALSE;
-        }
-
-        return TRUE;
-    }
-
-    static BOOLEAN __inline
-    IsReservedDirectory(__in const KStringView& PathInQuestion)
-    {
-        KStringView             reservedDir((WCHAR*)&RvdDiskLogConstants::DirectoryName());
-        return (reservedDir
-                    .CompareNoCase(PathInQuestion
-                        .LeftString(__min(reservedDir.Length(), (PathInQuestion.Length() / sizeof(WCHAR))))) == 0);
-    }
+    static bool IsValidLogFileName(std::wstring_view name, KGuid& id);
+    static NTSTATUS ValidatePath(std::wstring_view path);
 };
 
 //* Configuration class describing an RVD Log's geometric "constants"
@@ -386,10 +323,10 @@ public:
     __inline BOOLEAN
     SetIfLarger(__in LONGLONG newValue)
     {
-        LONGLONG volatile   oldValue;
-        while (newValue > (oldValue = _Value))
+        auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
+        while (newValue > oldValue)
         {
-            if (InterlockedCompareExchange64(&_Value, newValue, oldValue) == oldValue)
+            if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             {
                 return TRUE;
             }
@@ -644,8 +581,7 @@ struct RvdLogRecordHeader
         if ((this->MajorVersion != RvdDiskLogConstants::MajorFormatVersion)                                     ||
             (this->MinorVersion != RvdDiskLogConstants::MinorFormatVersion)                                     ||
             (this->LogId != LogId1)                                                                              ||
-            (RtlCompareMemory(&this->LogSignature[0], &LogSignature1[0], RvdLogRecordHeader::LogSignatureSize)
-                        !=  RvdLogRecordHeader::LogSignatureSize)                                               ||
+            (std::memcmp(LogSignature, LogSignature1, RvdLogRecordHeader::LogSignatureSize) != 0)               ||
             (RvdLogRecordHeader::ToFileAddress(this->Lsn, LogFileLsnSpace) != CurrentFileOffset)                ||
             (this->PrevLsnInLogStream >= this->Lsn)                                                             ||
             (this->LastCheckPointLsn >= this->Lsn)                                                              ||
@@ -1282,7 +1218,7 @@ struct RvdLogMasterBlock
 
         if (LogSignature1 != nullptr)
         {
-            if (RtlCompareMemory(LogSignature1, &this->LogSignature[0], sizeof(this->LogSignature)) != sizeof(this->LogSignature))
+            if (std::memcmp(LogSignature1, LogSignature, sizeof(LogSignature)) != 0)
             {
                 return K_STATUS_LOG_STRUCTURE_FAULT;
             }
@@ -1307,36 +1243,6 @@ class RvdLogStreamImp;
 class LogStreamDescriptor;
 class AsyncDeleteLogStreamContextImp;
 typedef KSharedPtr<KWeakRef<RvdLogStreamImp>> StreamWRef;
-
-//** Templated Helper for indexing KWeakRefTypes
-template<typename KeyType, class WeakRefType>
-struct KeyedWRef
-{
-    RvdLogId                            Key;
-    KSharedPtr<KWeakRef<WeakRefType>>   WRef;
-
-    KeyedWRef() {}
-    ~KeyedWRef() {}
-
-    KeyedWRef<KeyType, WeakRefType>& operator=(__in KeyedWRef<KeyType, WeakRefType>&& Source)
-    {
-        this->Key = Source.Key;
-        this->WRef = Ktl::Move(Source.WRef);
-        return *this;
-    }
-
-    KeyedWRef<KeyType, WeakRefType>& operator=(__in KeyedWRef<KeyType, WeakRefType>& Source)
-    {
-        this->Key = Source.Key;
-        this->WRef = Source.WRef;
-        return *this;
-    }
-
-private:
-    KeyedWRef(KeyedWRef<KeyType, WeakRefType>& Source);
-    KeyedWRef(KeyedWRef<KeyType, WeakRefType>&& Source);
-};
-
 
 //** RvdLogLsnEntryTracker
 class RvdLogLsnEntryTracker
@@ -2039,7 +1945,7 @@ private:
         __in BOOLEAN const MustCreate,
         __in KGuid& DiskId,
         __in RvdLogId& LogId,
-        __in KWString& OptionalLoggerPath,
+        __in std::wstring_view OptionalLoggerPath,
         __out KSharedPtr<RvdOnDiskLog>& ResultRvdLog);
 
     NTSTATUS                // Returns STATUS_PENDING iif async recovery is taking place
@@ -2060,13 +1966,10 @@ private:
 
     // RvdOnDiskLog weak ref index entry
     typedef KSharedPtr<KWeakRef<RvdOnDiskLog>> DiskLogWRef;
-    typedef KeyedWRef<RvdLogId, RvdOnDiskLog>  KeyedDiskLogWRef;
-
-    struct DiskRecoveryGate
+    struct KeyedDiskLogWRef
     {
-        KGuid                   _DiskId;
-        KAsyncEvent             _Event;         // Starts as an auto-reset but is switched to manual once a disk has
-                                                // been recovered
+        RvdLogId Key;
+        DiskLogWRef WRef;
     };
 
 private:
@@ -2076,13 +1979,16 @@ private:
     // to be incremented by one for the duration of the activity. All RvdLog making reference to an RvdLogManagerImp
     // also are reflected in this count; which is decremented when such and RvdLog instance destructs. At any point
     // when this value is dec'd to zero, Complete() is called.
-    volatile LONG                       _ActivityCount;
-    volatile BOOLEAN                    _IsActive;
+    std::atomic<LONG>                       _ActivityCount;
+    std::atomic<BOOLEAN>                    _IsActive;
 
     KSemaphore                          _Lock;      // Protects:
-        KArray<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
-        KHashTable<GUID, VerificationCallback>  _CallbackArray;
-        KArray<KUniquePtr<DiskRecoveryGate>>    _DiskRecoveryGates;
+        std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
+        struct StreamTypeHash
+        {
+            size_t operator()(GUID const& id) const { return K_DefaultHashFunction(id); }
+        };
+        std::unordered_map<GUID, VerificationCallback, StreamTypeHash> _callbacks;
 };
 
 BOOLEAN __inline
@@ -2095,11 +2001,11 @@ RvdLogManagerImp::TryAcquireActivity()
 //                  will allow TRUE to be returned beyond that point.
 //          TRUE  - _ActivityCount has been incremented safely and zero was not touched
 {
-    LONG value;
-    while (((value = _ActivityCount) > 0) && _IsActive)
+    auto value = _ActivityCount.load();
+    while (value > 0 && _IsActive)
     {
         LONG newValue = value + 1;
-        if (_InterlockedCompareExchange(&_ActivityCount, newValue, value) == value)
+        if (_ActivityCount.compare_exchange_strong(value, newValue))
         {
             // We did a safe interlocked inc of _ActivityCount
             return TRUE;
@@ -2118,7 +2024,7 @@ RvdLogManagerImp::ReleaseActivity()
 //
 {
     KAssert(_ActivityCount > 0);
-    if (_InterlockedDecrement(&_ActivityCount) == 0)
+    if (--_ActivityCount == 0)
     {
         // API is locked and there is no other activity in this instance - complete the
         // operation cycle started with Activate()
@@ -2152,6 +2058,9 @@ public:
                 _LsnIndex(nullptr)
         {}
 
+        StreamDescriptor(const StreamDescriptor&) = delete;
+        StreamDescriptor& operator=(const StreamDescriptor&) = delete;
+
         ~StreamDescriptor()
         {
             // _Info is not deleted because it references _StreamInfos
@@ -2175,7 +2084,7 @@ public:
     RvdLogLsn                   _HighestCheckpointLsn;
 
     ULONG                       _NumberOfStreams;
-    KArray<StreamDescriptor>    _StreamDescs;
+    std::vector<StreamDescriptor>    _StreamDescs;
     WCHAR                       _CreationDirectory[RvdDiskLogConstants::MaxCreationPathSize];
     WCHAR                       _LogType[RvdLogManager::AsyncCreateLog::MaxLogTypeLength];
 };
@@ -2357,7 +2266,7 @@ public:
 
     KSharedPtr<RvdLogStreamImp::AsyncWriteStream> CheckPointRecordWriteOp;      // Each Stream can have 1 outstanding CP write op
 
-    LONG volatile                   StreamTruncateWriteOpsRequested;            // > 0 means StreamTruncateWriteOp is active
+    std::atomic<LONG>                   StreamTruncateWriteOpsRequested;            // > 0 means StreamTruncateWriteOp is active
         KSharedPtr<RvdLogStreamImp::AsyncWriteStream> StreamTruncateWriteOp;    // Each Stream can have 1 outstanding truncate op
 
     // Logical Stream Level Asn and Lsn Cursors - NOTE: Physical Log file stream related limits are carried in Info and are
@@ -2406,8 +2315,8 @@ public:
 
     const WCHAR* LogContainerText = L"LogContainer";
 
-    VOID
-    QueryLogType(__out KWString& LogType);
+    NTSTATUS
+    QueryLogType(std::wstring& LogType);
 
     VOID
     QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId);
@@ -2627,9 +2536,9 @@ public:
         VOID
         StartCreateLog(
             __in RvdLogConfig& Config,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG const LogSize,
-            __in KStringView& OptionalLogFileLocation,
+            __in bool hasCustomPath,
             __in DWORD CreationFlags,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
             __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
@@ -2677,10 +2586,10 @@ public:
 
     private:
         RvdOnDiskLog::SPtr  _Owner;
-        KWString*           _LogType;
+        ktl::log::LogType _LogType;
         LONGLONG            _LogSize;
         RvdLogConfig        _ConfigParams;
-        KStringView*        _OptionalLogFileLocation;
+        bool                _HasCustomPath;
         KIoBuffer::SPtr     _MasterBlkIoBuffer;
         NTSTATUS            _DoCompleteWithDeleteStatus;
         DWORD               _CreationFlags;
@@ -2743,7 +2652,7 @@ public:
         __in RvdLogManagerImp* const LogManager,
         __in KGuid& DiskId,
         __in RvdLogId& LogId,
-        __in KWString& FullyQualifiedLogName);
+        __in std::wstring&& FullyQualifiedLogName);
 
 private:
     friend class RvdLogStreamImp;
@@ -2862,7 +2771,7 @@ private:
     KSharedPtr<RvdLogManagerImp>    _LogManager;
     KGuid                           _DiskId;
     RvdLogId                        _LogId;
-    KWString                        _FullyQualifiedLogName;
+    std::wstring                    _FullyQualifiedLogName;
     DWORD                           _CreationFlags;
     BOOLEAN                         _IsLogFailed;
     RvdLogConfig                    _Config;
@@ -2886,7 +2795,7 @@ private:
         KNodeList<LogStreamDescriptor>  _Streams;       // BUG, richhas, xxxxx, consider a better data structure aimed at
                                                         //                      1000's of streams per log
                                                         // BUG, richhas, xxxxx, consider using KSharedNodeList
-        KArray<RvdLogStreamInformation> _LogStreamInfoArray;
+        std::vector<RvdLogStreamInformation> _LogStreamInfoArray;
         ULONG                           _FreeLogStreamInfoCount;
         ULONG                           _LastUsedLogStreamInfoIx;       // Only valid iif _FreeLogStreamInfoCount < MaxNumberOfStreams
 
@@ -2904,7 +2813,7 @@ private:
         __declspec(align(8)) ULONGLONG      _LogFileReservedSpace;      // Current reserve (against free space) in the LOG
         __declspec(align(8)) RvdLogLsn      _LowestLsn;                 // All physical space mapped below this may be reclaimed
         __declspec(align(8)) RvdLogLsn      _NextLsnToWrite;            // aka HighestLsn; active space = [_LowestLsn, _NextLsnToWrite)
-                             LONG volatile  _IncomingStreamWriteOpQueueRefCount;    // FALSE or > FALSE
+                             std::atomic<LONG>  _IncomingStreamWriteOpQueueRefCount;    // FALSE or > FALSE
 
     KSharedPtr<AsyncWriteStreamQueue::DequeueOperation> _IncomingStreamWriteDequeueOp;
 
@@ -2918,7 +2827,7 @@ private:
 
 public:
     // State supporting debugging
-    LONG volatile                           _CountOfOutstandingWrites;
+    std::atomic<LONG>                           _CountOfOutstandingWrites;
     BOOLEAN                                 _DebugDisableAutoCheckpointing;
     BOOLEAN                                 _DebugDisableTruncateCheckpointing;
     BOOLEAN                                 _DebugDisableAssertOnLogFull;
@@ -3393,8 +3302,8 @@ private:
     // Common per operation working state
     RvdLogLsn                               _AssignedLsn;
     ULONG                                   _SizeToWrite;
-    LONG volatile                           _AsyncActivitiesLeft;
-    LONG volatile                           _WriteOpFailureCount;
+    std::atomic<LONG>                           _AsyncActivitiesLeft;
+    std::atomic<LONG>                           _WriteOpFailureCount;
 
     // UserWriteOp per operation working state
     RvdAsnIndexEntry::SPtr                  _AsnIndexEntry;
@@ -3459,10 +3368,8 @@ public:
 
     VOID
     StartParseFilename(
-        __in KWString& Filename,
+        __in std::wstring_view Filename,
         __out KGuid& DiskId,
-        __out KWString& RootPath,
-        __out KWString& RelativePath,
         __out RvdLogId& LogId,
         __in_opt KAsyncContextBase* const ParentAsyncContext,
         __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
@@ -3471,10 +3378,6 @@ private:
     VOID OnStart() override;
     VOID OnCompleted() override;
 
-    VOID
-    OnQueryStableVolumeId(
-        __in_opt KAsyncContextBase* const Parent,
-        __in KAsyncContextBase& CompletingSubOp);
     VOID
     OnStartContinue();
     
@@ -3491,10 +3394,8 @@ private:
     //
     // Parameters
     //
-    KWString _Filename;
+    std::wstring_view _Filename; // Owned by the parent operation.
     KGuid* _DiskId;
-    KWString* _RelativePath;
-    KWString* _RootPath;
     RvdLogId* _LogId;
     
     //

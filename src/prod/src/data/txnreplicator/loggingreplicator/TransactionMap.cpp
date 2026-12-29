@@ -389,7 +389,7 @@ EndTransactionLogRecord::SPtr TransactionMap::FindUnstableTransaction(__in EndTr
 BeginTransactionOperationLogRecord::SPtr TransactionMap::GetEarliestPendingTransaction()
 {
     bool failedBarrierCheck = false;
-    return GetEarliestPendingTransaction(MAXLONG64, failedBarrierCheck);
+    return GetEarliestPendingTransaction(INT64_MAX, failedBarrierCheck);
 }
 
 BeginTransactionOperationLogRecord::SPtr TransactionMap::GetEarliestPendingTransaction(

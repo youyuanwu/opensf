@@ -1262,7 +1262,7 @@ OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -1322,11 +1322,8 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
     KAsyncContextBase::CompletionCallback periodicFlushCompletion(this,
                                                                   &OverlayStream::CoalesceRecords::PeriodicFlushCompletion);
     
-    ULONG flushInProgress;
-
-    flushInProgress = InterlockedCompareExchange(&_PeriodicFlushInProgress, 1, 0);
-
-    if (flushInProgress == 0)
+    LONG flushInProgress = 0;
+    if (_PeriodicFlushInProgress.compare_exchange_strong(flushInProgress, 1))
     {
         //
         // Only one periodic flush should be in progress at one time
@@ -1347,7 +1344,7 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
             (ULONGLONG)0,
             (ULONGLONG)0);
 
-        InterlockedIncrement(&_PeriodicFlushOnCompletion);
+        ++_PeriodicFlushOnCompletion;
 
         //
         // Release activity taken in StartPeriodicFlush()
@@ -1373,14 +1370,14 @@ OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
         //
         // If this fails then keep going
         //
-        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (ULONGLONG)this, _PeriodicFlushOnCompletion);
+        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (ULONGLONG)this, _PeriodicFlushOnCompletion.load());
     }
     
     KInvariant(_PeriodicFlushInProgress == 1);
     _PeriodicFlushInProgress = 0;
 
     LONG flushOnCompletion;
-    flushOnCompletion = InterlockedExchange(&_PeriodicFlushOnCompletion, 0);
+    flushOnCompletion = _PeriodicFlushOnCompletion.exchange(0);
     if (flushOnCompletion != 0)     
     {
         //
@@ -1949,10 +1946,12 @@ NTSTATUS OverlayStream::CoalesceRecords::Initialize(
 
     ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
 
-    HRESULT hr;
     ULONG result;
-    hr = ULongSub(_MetadataBufferSize, coreLoggerOffset, &result);
-    KInvariant(SUCCEEDED(hr));
+    if (__builtin_sub_overflow(_MetadataBufferSize, coreLoggerOffset, &result))
+    {
+        KInvariant(false);
+        return STATUS_INTEGER_OVERFLOW;
+    }
     status = KBuffer::Create(result, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());
     if (! NT_SUCCESS(status))
     {
@@ -2110,7 +2109,7 @@ OverlayStream::CreateCoalesceRecords(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -2158,8 +2157,6 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
 
             _DedicatedWrite->Reuse();
 
-            _FlushLatencyStart = KNt::GetPerformanceTime();
-            
             _DedicatedWrite->StartReservedWrite(
                 _ReserveToUse,
                 _StreamOffset,
@@ -2179,11 +2176,6 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
             if (! NT_SUCCESS(Status))
             {
                 _CoalesceRecords->AddReserveToUse(_ReserveToUse);
-            } else {
-#if !defined(PLATFORM_UNIX)
-                LONGLONG flushLatencyTime = KNt::GetPerformanceTime() - _FlushLatencyStart;
-                _OverlayStream->UpdateDedicatedWriteLatencyTime(flushLatencyTime);
-#endif
             }
             
             CompleteFlushingAsyncs(Status);
@@ -2333,7 +2325,7 @@ NTSTATUS OverlayStream::CoalesceRecords::CreateAsyncFlushingRecordsContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -2550,8 +2542,8 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
 
             RecordAsn = streamBlockHeader->StreamOffset;
             Version = streamBlockHeader->HighestOperationId;
-            MetaDataBuffer = Ktl::Move(metadataBuffer);
-            IoBuffer = Ktl::Move(ioBuffer);
+            MetaDataBuffer = std::move(metadataBuffer);
+            IoBuffer = std::move(ioBuffer);
             return(STATUS_SUCCESS);             
         }
     }

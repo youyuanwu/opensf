@@ -95,20 +95,20 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnAddedAsync(
     auto txnHandle = reinterpret_cast<TransactionHandle>(txn);
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
-    KUniquePtr<StoreChangeData_Add> addData = _new(1, GetThisAllocator()) StoreChangeData_Add { sequenceNumber, txnHandle, (LPCWSTR) *key, (char *)value->GetBuffer(), value->QuerySize() };
+    KUniquePtr<StoreChangeData_Add> addData(_new(1, GetThisAllocator()) StoreChangeData_Add { sequenceNumber, txnHandle, (LPCWSTR) *key, (char *)value->GetBuffer(), value->QuerySize() });
     if (!addData)
     {
         // @TODO - There is no way to tell client that we can't send the notification - need to log
         return;
     }
 
-    NTSTATUS status = AppendData(txn, { this, StoreChangeKind_Add, addData } );
+    NTSTATUS status = AppendData(txn, { this, StoreChangeKind_Add, addData.get() } );
     if (!NT_SUCCESS(status))
     {
         // @TODO - There is no way to tell client that we can't send the notification - need to log
         return;
     }
-    addData.Detach();
+    addData.release();
 #else
     StoreChangeData_Add addData = { sequenceNumber, txnHandle, (LPCWSTR) *key, (char *)value->GetBuffer(), value->QuerySize() };
 

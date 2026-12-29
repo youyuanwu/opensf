@@ -58,6 +58,7 @@ if(OPENSF_USE_SCCACHE)
 endif()
 
 find_package(PkgConfig REQUIRED)
+pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
 pkg_check_modules(UUID REQUIRED IMPORTED_TARGET uuid)
 set(UUID_LIBRARY PkgConfig::UUID)
 find_package(Threads REQUIRED)

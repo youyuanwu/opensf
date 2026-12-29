@@ -250,7 +250,7 @@ HealthEvaluationBaseSPtr HealthEvaluationBase::CreateSPtr(FABRIC_HEALTH_EVALUATI
     }
 }
 
-Serialization::Status HealthEvaluationBase::GetTypeInformation(
+Common::SfStatus HealthEvaluationBase::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);

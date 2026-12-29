@@ -20,8 +20,6 @@ namespace Data
             // Compare function is used in CheckpointManager Binary insertion sort to find the right position to insert.
             static LONG32 Compare(__in Metadata::CSPtr const & itemOne, __in Metadata::CSPtr const & itemTwo);
 
-            // Equals function is used in the MetadataManager KHashSet creation, in this way, different KUri::CSPtrs point to 
-            // the same KUriView will consider as the same key.
             static BOOLEAN Equals(__in KUri::CSPtr const & keyOne, __in KUri::CSPtr const & keyTwo);
 
             static BOOLEAN Comparer::Equals(__in KString::CSPtr const & keyOne, __in KString::CSPtr const & keyTwo);

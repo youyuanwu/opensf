@@ -1004,17 +1004,15 @@ namespace TransactionalReplicatorTests
 
                 transactionalReplicator_->TryRemoveVersion(testStateProvider.StateProviderId, 1, vsn2 + 1, removeResult);
                 expect(!(removeResult->CanBeRemoved)) << fatal;
-                expect(removeResult->EnumerationSet->Count() == 1) << fatal;
-                expect(removeResult->EnumerationCompletionNotifications->Count() == 1) << fatal;
+                expect(removeResult->EnumerationSet.size() == 1) << fatal;
+                expect(removeResult->EnumerationSet.contains(vsn2));
+                expect(removeResult->EnumerationCompletionNotifications.size() == 1) << fatal;
 
-                checkpointResult = Ktl::Move(transactionalReplicator_->TryRemoveCheckpointAsync(1, vsn2 + 1));
+                checkpointResult = std::move(transactionalReplicator_->TryRemoveCheckpointAsync(1, vsn2 + 1));
                 expect(!(checkpointResult.IsComplete())) << fatal;
             }
 
-            auto enumerator = removeResult->EnumerationCompletionNotifications->GetEnumerator();
-            expect(enumerator->MoveNext()) << fatal;
-
-            SyncAwait(enumerator->Current()->Notification);
+            SyncAwait((*removeResult->EnumerationCompletionNotifications.begin())->Notification);
             SyncAwait(checkpointResult);
 
             Close();

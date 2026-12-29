@@ -25,6 +25,7 @@ module;
 #include "Common/RootedObject.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/AccessToken.h"
+#include "Common/Threadpool.h"
 #include "Common/Timer.h"
 #include "Common/FabricComponent.h"
 #include "Common/AccountHelper.h"
@@ -109,7 +110,6 @@ export using ::KtlSystemBase;
 export using ::PEVENT_TRACE_PROPERTIES;
 export using ::PSID;
 export using ::PSECURITY_DESCRIPTOR;
-export using ::PTP_CALLBACK_ENVIRON;
 export using ::LARGE_INTEGER;
 export using ::TRACEHANDLE;
 export using ::Trace;
@@ -327,6 +327,8 @@ export namespace Common
     using ::Common::StringLiteral;
     using ::Common::StringMap;
     using ::Common::StringResource;
+    using ::Common::SfResult;
+    using ::Common::SfStatus;
     using ::Common::StringUtility;
     using ::Common::StringWriter;
     using ::Common::SynchronizedMap;

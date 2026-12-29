@@ -36,14 +36,9 @@ CopyContext::CopyContext(
     bw.Write(logTailLsn);
     bw.Write(latestRecoveredAtomicRedoOperationLsn);
 
-    KArray<KBuffer::CSPtr> buffers(allocator);
-    THROW_ON_CONSTRUCTOR_FAILURE(buffers);
-
-    KBuffer::SPtr buffer = bw.GetBuffer(0);
-    NTSTATUS status = buffers.Append(buffer.RawPtr());
-    THROW_ON_FAILURE(status);
-
-    copyData_ = OperationData::Create(buffers, allocator);
+    auto data = OperationData::Create(allocator);
+    data->Append(*bw.GetBuffer(0));
+    copyData_ = data.RawPtr();
 }
 
 CopyContext::~CopyContext()

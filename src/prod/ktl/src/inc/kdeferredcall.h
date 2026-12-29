@@ -1,294 +1,89 @@
-    /*++
-
-    (c) 2010 by Microsoft Corp. All Rights Reserved.
-
-    KDeferredCall
-
-      Defines general purpose mechanisms to asynchronously invoke an arbitrary
-      delegates using the work item queue or jumping back into the async apartment
-      from a non-async thread.
-
-
-    Description:
-      Kernel Tempate Library (KTL):
-
-        KDeferredCall           Supports a single deferred call to a work item, tracks return value
-                                Typically used as a member.  The object lives longer than the call-return
-                                sequence.
-
-        KDeferredJump           Supports multiple one way calls (doesn't track the return value),
-                                and may go out of scope before the calls even start.  Usually a local
-                                variable. Return values can be indirectly supported by using
-                                out-parameters or passing in a delegate as a parameter and calling
-                                it with the return value.
-
-    History:
-      raymcc          01-Jun-2012         Initial version
-
---*/
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 #pragma once
 
-template <typename... Ts>
-struct Tuple;
+#include <tuple>
 
-// Create specializations for each of the tuple sizes that are used. This is 
-// because there is a lot of template magic needed to make this work generally. 
-// At some point, this code should switch to use std::tuple, but that type is 
-// not kernel friendly at this point in time.
-template <>
-struct Tuple<>
-{
-    void set()
-    {
-    }
-
-    template <typename Delegate>
-    auto apply(Delegate delegate)
-    {
-        return delegate();
-    }
-};
-
-template <typename P0>
-struct Tuple<P0>
-{
-    P0 _p0;
-
-    Tuple()
-    {
-    }
-    Tuple(const P0& p0) : _p0(p0)
-    {
-    }
-    void set(const P0& p0)
-    {
-        _p0 = p0;
-    }
-    template <typename Delegate>
-    auto apply(Delegate delegate)
-    {
-        return delegate(_p0);
-    }
-};
-
-template <typename P0, typename P1>
-struct Tuple<P0, P1>
-{
-    P0 _p0;
-    P1 _p1;
-
-    Tuple()
-    {
-    }
-    Tuple(const P0& p0, const P1& p1) : _p0(p0), _p1(p1)
-    {
-    }
-    void set(const P0& p0, const P1& p1)
-    {
-        _p0 = p0;
-        _p1 = p1;
-    }
-    template <typename Delegate>
-    auto apply(Delegate delegate)
-    {
-        return delegate(_p0, _p1);
-    }
-};
-
-template <typename P0, typename P1, typename P2>
-struct Tuple<P0, P1, P2>
-{
-    P0 _p0;
-    P1 _p1;
-    P2 _p2;
-
-    Tuple()
-    {
-    }
-    Tuple(const P0& p0, const P1& p1, const P2& p2) : _p0(p0), _p1(p1), _p2(p2)
-    {
-    }
-    void set(const P0& p0, const P1& p1, const P2& p2)
-    {
-        _p0 = p0;
-        _p1 = p1;
-        _p2 = p2;
-    }
-    template <typename Delegate>
-    auto apply(Delegate delegate)
-    {
-        return delegate(_p0, _p1, _p2);
-    }
-};
-
-template <typename>
-struct KCall;
-
-template <class R, typename... Ts>
-struct KCall<R(Ts...)> : public KThreadPool::WorkItem
-{
-    typedef KDelegate<R(Ts...)> _DelegateType;
-    virtual void Execute()
-    {
-        _tuple.apply(_Delegate);
-        _delete(this);
-    }
-    KCall(const _DelegateType& delegate, const Ts&... args) : _Delegate(delegate), _tuple(args...)
-    {
-    }
-    _DelegateType _Delegate;
-    Tuple<Ts...> _tuple;
-};
-
-//
-//  KDeferredJump
-//
-//  Base template
-//
-template <typename>
+template<class Signature>
 class KDeferredJump;
 
-template <class R, typename... Ts>
-class KDeferredJump<R(Ts...)>
+template<class R, class... Args>
+class KDeferredJump<R(Args...)>
 {
-    typedef KDelegate<R(Ts...)> _DelegateType;
+    using Callback = KDelegate<R(Args...)>;
 
-    K_DENY_COPY(KDeferredJump);
+    struct Call final : KThreadPool::WorkItem
+    {
+        Callback callback;
+        std::tuple<std::decay_t<Args>...> arguments;
+
+        Call(Callback const& function, Args const&... args) : callback(function), arguments(args...) {}
+
+        void Execute() override
+        {
+            std::unique_ptr<Call> owner(this);
+            std::apply(callback, arguments);
+        }
+    };
 
 public:
-    KDeferredJump(
-        __in R(*pfn)(Ts...),
-        __in KAllocator& Alloc
-        )
-        : _Allocator(Alloc)
-    {
-        _Delegate = pfn;
-    }
+    KDeferredJump(R (*function)(Args...), KAllocator& allocator)
+        : _callback(function), _allocator(allocator) {}
 
-    template <class OBJ>
-    KDeferredJump(
-        __in OBJ& Obj,
-        __in R(OBJ::*pfn)(Ts...),
-        __in KAllocator& Alloc
-        )
-        : _Allocator(Alloc)
-    {
-        _Delegate.Bind(&Obj, pfn);
-    }
+    template<class Object>
+    KDeferredJump(Object& object, R (Object::*method)(Args...), KAllocator& allocator)
+        : _callback(&object, method), _allocator(allocator) {}
 
-    NTSTATUS operator()(const Ts&... args)
+    NTSTATUS operator()(Args const&... args)
     {
-        auto _Tmp = _new(KTL_TAG_DEFERRED_CALL, _Allocator) KCall<R(Ts...)>(_Delegate, args...);
-        if (!_Tmp)
+        try
         {
-            return STATUS_INSUFFICIENT_RESOURCES;
+            auto call = std::make_unique<Call>(_callback, args...);
+            _allocator.GetKtlSystem().DefaultThreadPool().QueueWorkItem(*call.release());
+            return STATUS_SUCCESS;
         }
-
-        _Allocator.GetKtlSystem().DefaultThreadPool().QueueWorkItem(*_Tmp);
-        return STATUS_SUCCESS;
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     }
 
 private:
-    _DelegateType _Delegate;
-    KAllocator& _Allocator;
+    Callback _callback;
+    KAllocator& _allocator;
 };
 
-
-//
-//  KDeferredCall
-//
-//  Base template
-//
-template <typename>
+template<class Signature>
 class KDeferredCall;
 
-//
-//  Specialization for non-void signature R(...)
-//
-template <class R, typename... Ts>
-class KDeferredCall<R(Ts...)> : public KThreadPool::WorkItem
+template<class R, class... Args>
+class KDeferredCall<R(Args...)> : public KThreadPool::WorkItem
 {
     K_DENY_COPY(KDeferredCall);
 
 public:
-    KDeferredCall(__in KtlSystem& Sys) : _System(Sys) {}
+    explicit KDeferredCall(KtlSystem& system) : _system(system) {}
 
-    void Bind(__in R(*pfn)(Ts...))
+    void Bind(R (*function)(Args...)) { _callback.Bind(function); }
+
+    template<class Object>
+    void Bind(Object& object, R (Object::*method)(Args...)) { _callback.Bind(&object, method); }
+
+    void operator()(Args const&... args)
     {
-        _Delegate = pfn;
+        _arguments = std::make_tuple(args...);
+        _system.DefaultThreadPool().QueueWorkItem(*this);
     }
 
-    template <class OBJ>
-    void Bind(
-        __in OBJ& Obj,
-        __in R(OBJ::*pfn)(Ts...)
-        )
-    {
-        _Delegate.Bind(&Obj, pfn);
-    }
-
-    void operator()(const Ts&... args)
-    {
-        _tuple.set(args...);
-        _System.DefaultThreadPool().QueueWorkItem(*this);
-    }
-
-    R& ReturnValue()
-    {
-        return _R;
-    }
+    auto& ReturnValue() requires (!std::is_void_v<R>) { return _result; }
 
 private:
-    virtual void Execute()
+    void Execute() override
     {
-        _R = _tuple.apply(_Delegate);
+        if constexpr (std::is_void_v<R>) { std::apply(_callback, _arguments); }
+        else { _result = std::apply(_callback, _arguments); }
     }
 
-    KtlSystem& _System;
-    KDelegate<R(Ts...)> _Delegate;
-    Tuple<Ts...> _tuple;
-    R _R;
-};
-
-//
-//  Specialization for signature void(...)
-//
-template <typename... Ts>
-class KDeferredCall<void(Ts...)> : public KThreadPool::WorkItem
-{
-    K_DENY_COPY(KDeferredCall);
-
-public:
-    KDeferredCall(__in KtlSystem& Sys) : _System(Sys) {}
-
-    void Bind( __in void(*pfn)(Ts...))
-    {
-        _Delegate = pfn;
-    }
-
-    template <class OBJ>
-    void Bind(
-        __in OBJ& Obj,
-        __in void(OBJ::*pfn)(Ts...)
-        )
-    {
-        _Delegate.Bind(&Obj, pfn);
-    }
-
-    void operator()(const Ts&... args)
-    {
-        _tuple.set(args...);
-        _System.DefaultThreadPool().QueueWorkItem(*this);
-    }
-
-private:
-    virtual void Execute()
-    {
-        _tuple.apply(_Delegate);
-    }
-
-    KtlSystem& _System;
-    KDelegate<void(Ts...)> _Delegate;
-    Tuple<Ts...> _tuple;
+    KtlSystem& _system;
+    KDelegate<R(Args...)> _callback;
+    std::tuple<std::decay_t<Args>...> _arguments;
+    [[no_unique_address]] std::conditional_t<std::is_void_v<R>, std::tuple<>, R> _result{};
 };

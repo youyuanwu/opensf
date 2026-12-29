@@ -293,42 +293,8 @@ typedef struct _RTL_SRWLOCK
     PVOID Ptr;
     int Padding[64];
 } RTL_SRWLOCK, *PRTL_SRWLOCK;
-typedef DWORD TP_VERSION, *PTP_VERSION;
 typedef struct _TP_CALLBACK_INSTANCE TP_CALLBACK_INSTANCE, *PTP_CALLBACK_INSTANCE;
-typedef VOID (*PTP_SIMPLE_CALLBACK)(PTP_CALLBACK_INSTANCE Instance, PVOID Context);
-typedef struct _TP_POOL TP_POOL, *PTP_POOL;
-typedef enum _TP_CALLBACK_PRIORITY
-{
-    TP_CALLBACK_PRIORITY_HIGH,
-    TP_CALLBACK_PRIORITY_NORMAL,
-    TP_CALLBACK_PRIORITY_LOW,
-    TP_CALLBACK_PRIORITY_INVALID,
-    TP_CALLBACK_PRIORITY_COUNT = TP_CALLBACK_PRIORITY_INVALID
-} TP_CALLBACK_PRIORITY;
-typedef struct _TP_CLEANUP_GROUP TP_CLEANUP_GROUP, *PTP_CLEANUP_GROUP;
-typedef VOID (*PTP_CLEANUP_GROUP_CANCEL_CALLBACK)(PVOID ObjectContext, PVOID CleanupContext);
-typedef struct _TP_CALLBACK_ENVIRON_V3
-{
-    TP_VERSION Version;
-    PTP_POOL Pool;
-    PTP_CLEANUP_GROUP CleanupGroup;
-    PTP_CLEANUP_GROUP_CANCEL_CALLBACK CleanupGroupCancelCallback;
-    PVOID RaceDll;
-    struct _ACTIVATION_CONTEXT *ActivationContext;
-    PTP_SIMPLE_CALLBACK FinalizationCallback;
-    union {
-        DWORD Flags;
-        struct
-        {
-            DWORD LongFunction : 1;
-            DWORD Persistent : 1;
-            DWORD Private : 30;
-        } s;
-    } u;
-    TP_CALLBACK_PRIORITY CallbackPriority;
-    DWORD Size;
-} TP_CALLBACK_ENVIRON_V3;
-typedef TP_CALLBACK_ENVIRON_V3 TP_CALLBACK_ENVIRON, *PTP_CALLBACK_ENVIRON;
+typedef struct _TP_CALLBACK_ENVIRON_V3 *PTP_CALLBACK_ENVIRON;
 typedef struct _TP_WORK TP_WORK, *PTP_WORK;
 typedef VOID (*PTP_WORK_CALLBACK)(PTP_CALLBACK_INSTANCE Instance, PVOID Context, PTP_WORK Work);
 typedef struct _TP_TIMER TP_TIMER, *PTP_TIMER;

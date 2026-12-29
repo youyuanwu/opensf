@@ -2,6 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
+#include <limits>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -81,8 +82,8 @@ KFileStream::BufferState::BufferState(__in ULONG BufferSize, __in KAllocator& Al
         return;
     }
 
-    _IoBuffer = KIoBuffer::SPtr(Ktl::Move(ioBuffer));
-    _IoView = KIoBufferView::SPtr(Ktl::Move(writeView));
+    _IoBuffer = KIoBuffer::SPtr(std::move(ioBuffer));
+    _IoView = KIoBufferView::SPtr(std::move(writeView));
 }
 
 NTSTATUS
@@ -113,7 +114,7 @@ KFileStream::BufferState::Create(
         return status;
     }
        
-    readerWriter = output;
+    readerWriter.reset(output);
     return STATUS_SUCCESS;
 }
 
@@ -212,7 +213,7 @@ Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
 Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(__in LONGLONG potentialEOF)
 {
     ULONGLONG fileSize = _File->QueryFileSize();
-    KAssert(fileSize <= LONGLONG_MAX);
+    KAssert(fileSize <= std::numeric_limits<LONGLONG>::max());
     if (_CachedFileMetadataEOF < potentialEOF || static_cast<LONGLONG>(_File->QueryFileSize()) < potentialEOF)
     {
         // KBlockFile will handle rounding to a block boundary
@@ -224,7 +225,7 @@ Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(__in LONGLONG potentialEOF
         }
 
         fileSize = _File->QueryFileSize();
-        KAssert(fileSize <= LONGLONG_MAX);
+        KAssert(fileSize <= std::numeric_limits<LONGLONG>::max());
         _CachedFileMetadataEOF = static_cast<LONGLONG>(_File->QueryFileSize()); // get the rounded value
     }
 
@@ -342,21 +343,12 @@ Task KFileStream::OpenTask()
     HANDLE fileHandle;
     _File->QueryFileHandle(fileHandle);
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintfInformational(
         "Opening KFileStream. Stream ptr: %llx File ptr: %llx File handle: %llx Filename: %s",
         PtrToActivityId(this),
         PtrToActivityId(_File.RawPtr()),
         PtrToActivityId(fileHandle),
         Utf16To8(_File->GetFileName()).c_str());
-#else
-    KDbgPrintfInformational(
-        "Opening KFileStream. Stream ptr: %llx File ptr: %llx File handle: %llx Filename: %S",
-        PtrToActivityId(this),
-        PtrToActivityId(_File.RawPtr()),
-        PtrToActivityId(fileHandle),
-        _File->GetFileName());
-#endif
 
     LONGLONG eof;
     status = co_await _File->GetEndOfFileAsync(eof);

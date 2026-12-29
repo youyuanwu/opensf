@@ -128,7 +128,7 @@ void TestStateProviderManager::Reuse()
         applyCount_.store(0);
         unlockCount_.store(0);
 
-        LONG64* txId;
+        LONG64 const* txId;
         ExpectedDataValue* val;
 
         while (expectedData_.NextPtr(txId, val) != STATUS_NO_MORE_ENTRIES)

@@ -24,7 +24,7 @@ NTSTATUS OperationDataEnumerator::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -32,12 +32,10 @@ NTSTATUS OperationDataEnumerator::Create(
 
 Utilities::OperationData::CSPtr OperationDataEnumerator::Current()
 {
-    KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-
-    NTSTATUS status = buffers.Append(bufferCollection_[currentIndex_]);
-    KInvariant(NT_SUCCESS(status));
-
-    return Utilities::OperationData::Create(buffers, GetThisAllocator());
+    KInvariant(static_cast<size_t>(currentIndex_) < bufferCollection_.size());
+    auto data = Utilities::OperationData::Create(GetThisAllocator());
+    data->Append(*bufferCollection_[currentIndex_]);
+    return data.RawPtr();
 }
 
 bool OperationDataEnumerator::MoveNext()
@@ -48,7 +46,7 @@ bool OperationDataEnumerator::MoveNext()
         isReadCalled_ = true;
     }
 
-    if (static_cast<ULONG>(currentIndex_ + 1) < bufferCollection_.Count())
+    if (static_cast<size_t>(currentIndex_ + 1) < bufferCollection_.size())
     {
         currentIndex_++;
         return true;
@@ -63,13 +61,12 @@ NTSTATUS OperationDataEnumerator::Add(__in KBuffer const & buffer)
         isReadCalled_ == false,
         "OperationDataEnumerator: Add: Reader should not start at this point. IsReadCalled: {0}",
         isReadCalled_);
-    return bufferCollection_.Append(&buffer);
+    try { bufferCollection_.emplace_back(&buffer); }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    return STATUS_SUCCESS;
 }
 
-OperationDataEnumerator::OperationDataEnumerator()
-    : bufferCollection_(GetThisAllocator())
-{
-}
+OperationDataEnumerator::OperationDataEnumerator() = default;
 
 OperationDataEnumerator::~OperationDataEnumerator()
 {

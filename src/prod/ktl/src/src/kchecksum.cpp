@@ -6,14 +6,14 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations for checksum computations object.  This code comes from
+    This file implements checksum computations.  This code comes from
     the MSN project.  The contibutors to the implementation are mentioned in comments in the code.
 
 Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -22,14 +22,10 @@ Revision History:
 --*/
 
 #include <ktl.h>
-#if !defined(PLATFORM_UNIX)
-#include <intrin.h>
-#else
 inline uint64_t RotateRight64(uint64_t Value, int Shift)
 {
     return (Value >> Shift) | (Value << (64 - Shift));
 }
-#endif
 
 
 
@@ -39,11 +35,6 @@ typedef UCHAR UInt8;
 typedef ULONG UInt32;
 typedef ULONGLONG UInt64;
 typedef ULONG_PTR Size_t;
-
-#if KTL_USER_MODE
-#else
-typedef LONG BOOL;
-#endif
 
 LONG KChecksum::DisableHwCrcAssist = FALSE;
 
@@ -2407,31 +2398,6 @@ main (
 
 #endif
 
-#if defined _WIN64
-
-ULONG
-KChecksumHardwareCrc32(
-    __in_bcount(Size) const VOID* Buffer,
-    __in ULONG Size,
-    __in ULONG InitialCrc
-    )
-{
-    ULONGLONG* p = (ULONGLONG*) Buffer;
-    ULONGLONG crc = InitialCrc^0xFFFFFFFF;
-    ULONG n;
-    ULONG i;
-
-    n = Size/sizeof(ULONGLONG);
-
-#if !defined(PLATFORM_UNIX)  // FIXME: _mm_crc32_u64 replacement
-    for (i = 0; i < n; i++) {
-        crc = _mm_crc32_u64(crc, p[i]);
-    }
-#endif
-    return (ULONG) (crc^0xFFFFFFFF);
-}
-
-#endif
 
 ULONG
 KChecksum::Crc32(
@@ -2461,42 +2427,6 @@ Return Value:
 --*/
 
 {
-#if defined _WIN64 && !defined(PLATFORM_UNIX)
-
-    ULONG crc = 0;
-
-    if (!DisableHwCrcAssist && Size%sizeof(ULONGLONG) == 0 && ((ULONG_PTR) Source)%sizeof(ULONGLONG) == 0) {
-
-        //
-        // In the case where HW assist hasn't been disable, and the size and memory offset of the buffer are aligned
-        // to an 8 byte boundary, use the HW acceleration.
-        //
-
-        _try {
-
-            crc = KChecksumHardwareCrc32(Source, Size, InitialCrc);
-
-        } _except (EXCEPTION_EXECUTE_HANDLER) {
-
-            //
-            // If we get here then this means that the instruction required for this is not available.
-            // Disable the HW crc assist state so that we don't try it again.
-            //
-
-            InterlockedExchange(&DisableHwCrcAssist, TRUE);
-        }
-
-        if (!DisableHwCrcAssist) {
-
-            //
-            // If the HW assist is still enabled, then it must be that we computed the answer.
-            //
-
-            return crc;
-        }
-    }
-
-#endif
 
     //
     // In all other cases just rely on the normal CRC32 computation without HW assist.

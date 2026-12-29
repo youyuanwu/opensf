@@ -35,8 +35,8 @@
 #include "Federation/FederationConfig.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 #include "LeaseAgent/LeaseAgent.h"
-#include "Testability/Testability.Public.h"
 #include "Transport/Throttle.h"
+#include "Testability/Testability.Public.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 #ifndef SF_TCP_ONLY_GATEWAY
@@ -2481,7 +2481,7 @@ void FabricNode::StartTracingTimer()
         TraceTimerTag,
         [this, thisRoot] (TimerSPtr const &) { this->TraceState(); },
         true,
-        Throttle::GetThrottle()->MonitorCallbackEnv());
+        Throttle::MonitorDispatch);
 
     tracingTimer_->Change(stateTraceInterval_, stateTraceInterval_);
 }

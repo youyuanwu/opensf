@@ -142,16 +142,16 @@ namespace StateManagerTests
                 expectedDeletedMetadataCount = metadataCount - expectedActiveMetadataCount;
             }
 
-            KArray<Metadata::CSPtr> activeResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::Active);
-            VERIFY_ARE_EQUAL(activeResult.Count(), expectedActiveMetadataCount);
+            auto activeResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::Active);
+            VERIFY_ARE_EQUAL(activeResult.size(), expectedActiveMetadataCount);
             for (ULONG i = 0; i < expectedActiveMetadataCount; i++)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(activeResult[i]->StateProviderId - 1);
                 TestHelper::VerifyMetadata(activeResult[i].RawPtr(), (*metadataArray)[expectedMetadataIndex].RawPtr());
             }
 
-            KArray<Metadata::CSPtr> deletedResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::DelayDelete);
-            VERIFY_ARE_EQUAL(deletedResult.Count(), expectedDeletedMetadataCount);
+            auto deletedResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::DelayDelete);
+            VERIFY_ARE_EQUAL(deletedResult.size(), expectedDeletedMetadataCount);
             for (ULONG i = 0; i < expectedDeletedMetadataCount; i++)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(deletedResult[i]->StateProviderId - 1);
@@ -284,14 +284,16 @@ namespace StateManagerTests
                 GetAllocator(), 
                 recoverCheckpointManagerSPtr);
             MetadataManager::SPtr recoverMetadataManagerSPtr = TestHelper::CreateMetadataManager(GetAllocator());
-            auto result = SyncAwait(recoverCheckpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, CancellationToken::None));
+            CheckpointManager::RecoveredMetadata result;
+            SyncAwait(recoverCheckpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, result, CancellationToken::None));
 
             // Tests
             VerifyFileExistAndCleanUpFile(*replicaFolderPath, true, false, false, *recoverCheckpointManagerSPtr);
 
             // verify the state of the result of RecoverCheckpointAsync
             VERIFY_ARE_EQUAL(metadataArray->Count(), metadataCount);
-            VERIFY_ARE_EQUAL(result->Count(), metadataCount);
+            VERIFY_IS_TRUE(result.has_value());
+            VERIFY_ARE_EQUAL(result->size(), metadataCount);
             for (ULONG i = 0; i < metadataCount; i++)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>((*result)[i]->StateProviderId - 1);
@@ -311,12 +313,12 @@ namespace StateManagerTests
 
             VERIFY_ARE_EQUAL(count, metadataCount / 2);
 
-            KSharedArray<Metadata::CSPtr>::SPtr softDeletedMetadataArray = nullptr;
+            std::vector<Metadata::CSPtr> softDeletedMetadataArray;
             status = recoverMetadataManagerSPtr->GetDeletedConstMetadataArray(softDeletedMetadataArray);
             VERIFY_IS_TRUE(NT_SUCCESS(status));
 
             count = 0;
-            for (Metadata::CSPtr current : *softDeletedMetadataArray)
+            for (auto const& current : softDeletedMetadataArray)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(current->StateProviderId - 1);
                 TestHelper::VerifyMetadata(current.RawPtr(), (*metadataArray)[expectedMetadataIndex].RawPtr());
@@ -392,7 +394,8 @@ namespace StateManagerTests
 
             try
             {
-                auto result = SyncAwait(recoverCheckpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, CancellationToken::None));
+                CheckpointManager::RecoveredMetadata result;
+                SyncAwait(recoverCheckpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, result, CancellationToken::None));
             }
             catch (Exception & exception)
             {
@@ -499,14 +502,16 @@ namespace StateManagerTests
                 recoverCheckpointManagerSPtr);
 
             MetadataManager::SPtr recoverMetadataManagerSPtr = TestHelper::CreateMetadataManager(GetAllocator());
-            auto result = SyncAwait(recoverCheckpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, CancellationToken::None));
+            CheckpointManager::RecoveredMetadata result;
+            SyncAwait(recoverCheckpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, result, CancellationToken::None));
 
             // Tests
             VerifyFileExistAndCleanUpFile(*replicaFolderPath, true, false, false, *recoverCheckpointManagerSPtr);
 
             // Verify the state of the result of RecoverCheckpointAsync
             VERIFY_ARE_EQUAL(metadataArray->Count(), metadataCount);
-            VERIFY_ARE_EQUAL(result->Count(), metadataCount);
+            VERIFY_IS_TRUE(result.has_value());
+            VERIFY_ARE_EQUAL(result->size(), metadataCount);
             for (ULONG i = 0; i < metadataCount; i++)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>((*result)[i]->StateProviderId - 1);
@@ -526,12 +531,12 @@ namespace StateManagerTests
 
             VERIFY_ARE_EQUAL(count, metadataCount / 2);
 
-            KSharedArray<Metadata::CSPtr>::SPtr softDeletedMetadataArray = nullptr;
+            std::vector<Metadata::CSPtr> softDeletedMetadataArray;
             status = recoverMetadataManagerSPtr->GetDeletedConstMetadataArray(softDeletedMetadataArray);
             VERIFY_IS_TRUE(NT_SUCCESS(status));
 
             count = 0;
-            for (Metadata::CSPtr current : *softDeletedMetadataArray)
+            for (auto const& current : softDeletedMetadataArray)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(current->StateProviderId - 1);
                 TestHelper::VerifyMetadata(current.RawPtr(), (*metadataArray)[expectedMetadataIndex].RawPtr());
@@ -1012,10 +1017,11 @@ namespace StateManagerTests
         VERIFY_IS_TRUE(NT_SUCCESS(status));
 
         MetadataManager::SPtr recoverMetadataManagerSPtr = TestHelper::CreateMetadataManager(GetAllocator());
-        auto result = SyncAwait(checkpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, CancellationToken::None));
+        CheckpointManager::RecoveredMetadata result;
+        SyncAwait(checkpointManagerSPtr->RecoverCheckpointAsync(*recoverMetadataManagerSPtr, result, CancellationToken::None));
 
         // Tests
-        VERIFY_IS_TRUE(result == nullptr);
+        VERIFY_IS_TRUE(!result.has_value());
         VerifyFileExistAndCleanUpFile(*replicaFolderPath, true, false, false, *checkpointManagerSPtr);
         Common::Directory::Delete(static_cast<LPCWSTR>(*workFolderPath), true);
     }
@@ -1116,7 +1122,8 @@ namespace StateManagerTests
         VERIFY_IS_TRUE(NT_SUCCESS(status));
 
         VERIFY_ARE_EQUAL(newCheckpointManagerSPtr->PrepareCheckpointLSN, FABRIC_INVALID_SEQUENCE_NUMBER);
-        SyncAwait(newCheckpointManagerSPtr->RecoverCheckpointAsync(*metadataManagerSPtr, CancellationToken::None));
+        CheckpointManager::RecoveredMetadata result;
+        SyncAwait(newCheckpointManagerSPtr->RecoverCheckpointAsync(*metadataManagerSPtr, result, CancellationToken::None));
         VERIFY_ARE_EQUAL(newCheckpointManagerSPtr->PrepareCheckpointLSN, checkpointLSN);
 
         VerifyFileExistAndCleanUpFile(*replicaFolderPath, true, false, false, *checkpointManagerSPtr);

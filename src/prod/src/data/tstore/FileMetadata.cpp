@@ -69,7 +69,7 @@ NTSTATUS FileMetadata::Create(
    if (!NT_SUCCESS(result->Status()))
    {
       // Null Result while fetching failure status with no extra AddRefs or Releases
-      return (SPtr(Ktl::Move(result)))->Status();
+      return (SPtr(std::move(result)))->Status();
    }
 
    return STATUS_SUCCESS;
@@ -86,7 +86,7 @@ void FileMetadata::Write(__in BinaryWriter& writer)
 {
     // Asert is aligned
     writer.Write(totalNumberOfEntries_);
-    writer.Write(numberOfValidEntries_);
+    writer.Write(numberOfValidEntries_.load());
     writer.Write(numberOfDeletedEntries_);
     writer.Write(logicalTimeStamp_);
 
@@ -146,8 +146,7 @@ FileMetadata::SPtr FileMetadata::Read(
 
 void FileMetadata::DecrementValidEntries()
 {
-   // todo
-    InterlockedDecrement64(&numberOfValidEntries_);
+    --numberOfValidEntries_;
 }
 
 
@@ -158,30 +157,24 @@ ULONG FileMetadata::HashFunction(const FileMetadata::SPtr & key)
 
 bool FileMetadata::TryAddReference()
 {
-    LONG64 refCount = 0;
-
-    // Spin instead of locking since contention is low.
-    do
+    auto refCount = referenceCount_.load();
+    while (refCount != 0)
     {
-        //todo: implement Volatile.
-        //refCount = Volatile.Read(ref this.referenceCount);
-        if (refCount == 0)
-            return false;
-    } while (InterlockedCompareExchange64(&referenceCount_, refCount + 1, refCount) != refCount);
-
-    return true;
+        if (referenceCount_.compare_exchange_weak(refCount, refCount + 1)) { return true; }
+    }
+    return false;
 }
 
 void FileMetadata::AddReference()
 {
-    LONG64 refCount = InterlockedIncrement64(&referenceCount_);
+    LONG64 refCount = ++referenceCount_;
 
     STORE_ASSERT(refCount >= 2, "Unbalanced AddRef-ReleaseRef detected! RefCount: {1}", refCount);
 }
 
 ktl::Awaitable<void> FileMetadata::ReleaseReferenceAsync()
 {
-    LONG64 refCount = InterlockedDecrement64(&referenceCount_);
+    LONG64 refCount = --referenceCount_;
     STORE_ASSERT(refCount >= 0, "Unbalanced AddRef-ReleaseRef detected! {1}", refCount);
 
     if (refCount == 0)

@@ -107,7 +107,6 @@ Throttle::Throttle()
     , memoryThrottleIncrementRatio_(0.0)
     , perMonitorTraceRatio_(CommonConfig::GetConfig().PerfMonitorTraceRatio)
     , perfQueryCount_(0)
-    , monitorThreadpool_(Threadpool::CreateCustomPool(1, 10))
 {
 }
 
@@ -170,7 +169,7 @@ void Throttle::EnableInternal()
         MonitorTimerTag,
         [this](TimerSPtr const&) { this->TimerCallback(); },
         true,
-        monitorThreadpool_->CallbackEnvPtr());
+        MonitorDispatch);
 
     monitorTimer_->Change(TimeSpan::Zero, sampleInterval);
 
@@ -181,11 +180,6 @@ void Throttle::EnableInternal()
     CommonConfig::GetConfig().PerfMonitorTraceRatioEntry.AddHandler([this](EventArgs const&) { ReloadMonitorTraceRatio(); });
 
     throttleEnabled_ = true;
-}
-
-PTP_CALLBACK_ENVIRON Throttle::MonitorCallbackEnv()
-{
-    return monitorThreadpool_->CallbackEnvPtr();
 }
 
 void Throttle::ReloadMonitorTraceRatio()
