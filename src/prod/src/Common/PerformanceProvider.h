@@ -6,7 +6,10 @@
 #pragma once
 
 #include <memory>
-#include <windef.h>
+#if !defined(PLATFORM_UNIX)
+#include <windows.h>
+#include <perflib.h>
+#endif
 #include "Common/Guid.h"
 
 namespace Common
@@ -17,12 +20,12 @@ namespace Common
         PerformanceProvider(Guid const & providerId);
         ~PerformanceProvider(void);
 
-        inline HANDLE Handle() { return providerHandle_; }
+        inline void * Handle() { return providerHandle_; }
 
     private:
 
         Guid providerId_;
-        HANDLE providerHandle_;
+        void * providerHandle_;
     };
 
     typedef std::shared_ptr<PerformanceProvider> PerformanceProviderSPtr;

@@ -12,9 +12,9 @@ namespace TxnReplicator
     typedef std::shared_ptr<TRPerformanceCounters> TRPerformanceCountersSPtr;
 
     static void inline UpdateAverageTime(
-        __in int64 elapsedTicks,
-        __inout Common::TimeSpan & currentAverage,
-        __inout int64 & currentOperationCount)
+        int64 elapsedTicks,
+        Common::TimeSpan & currentAverage,
+        int64 & currentOperationCount)
     {
         currentAverage = Common::TimeSpan::FromTicks(
             currentAverage.Ticks +

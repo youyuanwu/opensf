@@ -9,9 +9,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <perflib.h>
-#include <winerror.h> // IWYU pragma: keep
-#include <winperf.h>
 #include "Common/AssertWF.h"
 #include "Common/Guid.h"
 #include "Common/PerformanceCounter.h"
@@ -45,11 +42,11 @@ void PerformanceCounterSet::AddCounter(PerformanceCounterId counterId, Performan
     counterTypes_[counterId] = counterType;
 }
 
-HRESULT PerformanceCounterSet::CreateCounterSetInstance(std::wstring const & instanceName, bool allocateCounterMemory, bool avoidAssert, PerformanceCounterSetInstance* &counterSetInstance)
+SfResult PerformanceCounterSet::CreateCounterSetInstance(std::wstring const & instanceName, bool allocateCounterMemory, bool avoidAssert, PerformanceCounterSetInstance* &counterSetInstance)
 {
-    HRESULT hresult;
     counterSetInstance = nullptr;
-    if ((hresult = EnsureInitialized(avoidAssert)) == S_OK)
+    auto const hresult = EnsureInitialized(avoidAssert);
+    if (hresult == 0)
     {
         counterSetInstance = new PerformanceCounterSetInstance(shared_from_this(), instanceName, allocateCounterMemory);
     }
@@ -64,7 +61,7 @@ std::shared_ptr<PerformanceCounterSetInstance> PerformanceCounterSet::CreateCoun
     return sp;
 }
 
-HRESULT PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
+SfResult PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
 {
 #if !defined(PLATFORM_UNIX)
     if (!isInitialized_)
@@ -124,5 +121,5 @@ HRESULT PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
         }
     }
 #endif
-    return S_OK;
+    return 0;
 }

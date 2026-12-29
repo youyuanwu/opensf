@@ -8,7 +8,6 @@
 #include <iosfwd>
 #include <map>
 #include <memory>
-#include <windef.h>
 #include "Common/Guid.h"
 #include "Common/macro.h"
 #include "Common/PerformanceCounter.h"
@@ -17,6 +16,10 @@
 #include "Common/PerformanceCounterType.h"
 #include "Common/PerformanceProvider.h"
 #include "Common/RwLock.h"
+#include "Common/Win32Types.h"
+#if !defined(PLATFORM_UNIX)
+#include <winperf.h>
+#endif
 
 namespace Common
 {
@@ -36,13 +39,13 @@ namespace Common
         void AddCounter(PerformanceCounterId counterId, PerformanceCounterType::Enum PerformanceCounterType);
 
         PerformanceCounterSetInstanceSPtr CreateCounterSetInstance(std::wstring const & instanceName);
-        HRESULT CreateCounterSetInstance(std::wstring const & instanceName, bool allocateCounterMemory, bool avoidAssert, PerformanceCounterSetInstance* &counterSetInstance);
+        SfResult CreateCounterSetInstance(std::wstring const & instanceName, bool allocateCounterMemory, bool avoidAssert, PerformanceCounterSetInstance* &counterSetInstance);
 
         __declspec(property(get=get_CounterSetId)) Guid const & CounterSetId;
         inline Guid const & get_CounterSetId() const { return counterSetId_; }
 
-        __declspec(property(get=get_ProviderHandle)) HANDLE ProviderHandle;
-        inline HANDLE get_ProviderHandle() { return provider_->Handle(); }
+        __declspec(property(get=get_ProviderHandle)) void * ProviderHandle;
+        inline void * get_ProviderHandle() { return provider_->Handle(); }
 
         __declspec(property(get=get_CounterTypes)) CounterIdToType const & CounterTypes;
         inline CounterIdToType const & get_CounterTypes() const { return counterTypes_; }
@@ -52,7 +55,7 @@ namespace Common
         long nextCounterInstanceId_;
 
         // initialize the counter set if necessary
-        HRESULT EnsureInitialized(bool);
+        SfResult EnsureInitialized(bool);
 
         // the instance type used to create the counter set info
         PerformanceCounterSetInstanceType::Enum instanceType_;

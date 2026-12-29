@@ -94,6 +94,7 @@ using std::wstring;
 #include <wintrust.h>
 #include <evntprov.h>
 #include <evntrace.h>
+#include <perflib.h>
 #include <lm.h>
 #include <pdh.h>
 #include <pla.h>
@@ -115,7 +116,6 @@ using std::wstring;
 #include <tuple>
 #include <locale>
 
-#include <perflib.h>
 #include "FabricTypes.h"
 #include "resources/Resources.h"
 #include "Common/macro.h"

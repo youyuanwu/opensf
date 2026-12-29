@@ -998,9 +998,15 @@ intrusive lists use caller-owned hooks. Popping a buffer clears its backward
 link but preserves forward traversal for outstanding `BiqueRange` readers.
 Moving the chain into a range detaches both ends from the list sentinel.
 Common threadpool callbacks count active work with a scope guard so an exception
-also releases the count. Performance counters use `std::atomic_ref` over
-the integer registered with perflib. Use `Value` or the counter methods
-for concurrent access, not `RawValue`.
+also releases the count.
+
+Performance counters use `std::atomic_ref` over signed 64-bit storage. Use
+`Value` or the counter methods for concurrent access, not `RawValue`.
+Linux counters are in-process only. Windows registers the same storage
+with perflib. Preserve the numeric counter and instance type codes shared
+with managed initializers, including the `QueueLengthObjectTime` alias.
+Keep SDK declarations in the managed `PerformanceCounterApi` adapter, not
+the native provider or counter definitions.
 
 For a lazy singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
@@ -3090,8 +3096,8 @@ recovery flags and state provider metadata without SDK headers or modules.
 `objects_txnreplicator_common_transactions` uses only public SDK type modules
 for transactions, atomic operations, state transitions and version records.
 Use `StatusConverter` for SF transaction failures, not KTL equivalents.
-`objects_txnreplicator_common` owns the COM callback bridge, configuration
-conversion and counter registration. Monitoring uses public type modules;
+`objects_txnreplicator_common` owns the COM callback bridge and configuration
+conversion. Monitoring and counter registration use public type modules;
 `BackupInfo` uses the internal backup option. The settings getters read the
 live configuration, while the conversion to configuration structs stays
 in the settings implementation.
@@ -3115,9 +3121,9 @@ the ID in separate buffers. `MetadataSnapshots` checks both formats.
 and lock contexts. Only manager implementations need `ManagerTypes.h` and
 the replication interfaces. No state manager object includes SDK headers.
 
-TStore collections, versioned items, checkpoints and copying build in
-`objects_TStoreCore`. The store and queue providers instantiate the recovery
-templates separately. Only counter registration needs SDK headers in TStore.
+TStore collections, versioned items, checkpoints, copying and counter
+registration build in `objects_TStoreCore` without SDK headers. The store
+and queue providers instantiate the recovery templates separately.
 `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
 Reliable Collections keeps the C ABI in `RuntimeApiTypes.h` and the callbacks
 in `RuntimeTypes.h`. Its native providers and UTF-16 metadata codec do not

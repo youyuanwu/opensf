@@ -6,8 +6,6 @@
 #include "Common/PerformanceCounterSetInstance.h"
 
 #include <stddef.h>
-#include <perflib.h>
-#include <winerror.h> // IWYU pragma: keep
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/PerformanceCounter.h"
@@ -21,7 +19,6 @@ using namespace Common;
 
 PerformanceCounterSetInstance::PerformanceCounterSetInstance(PerformanceCounterSetSPtr const & PerformanceCounterSet, std::wstring const & instanceName, bool allocateMemory) :
     counterSet_(PerformanceCounterSet),
-    counterSetInstance_(nullptr),
     allocateCounterMemory_(allocateMemory)
 {
 #if !defined(PLATFORM_UNIX)
@@ -88,10 +85,10 @@ PerformanceCounterData & PerformanceCounterSetInstance::GetCounter(PerformanceCo
     return *(it->second);
 }
 
-HRESULT PerformanceCounterSetInstance::SetCounterRefValue(PerformanceCounterId id, void *addr)
+SfResult PerformanceCounterSetInstance::SetCounterRefValue(PerformanceCounterId id, void *addr)
 {
 #if defined(PLATFORM_UNIX)
-    return S_OK;
+    return 0;
 #else
     return HRESULT_FROM_WIN32(::PerfSetCounterRefValue(counterSet_->ProviderHandle, counterSetInstance_, id, addr));
 #endif

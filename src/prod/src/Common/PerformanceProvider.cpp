@@ -5,9 +5,6 @@
 
 #include "Common/PerformanceProvider.h"
 
-#include <stddef.h>
-#include <perflib.h>
-#include <winerror.h> // IWYU pragma: keep
 #include "Common/AssertWF.h"
 #include "Common/Guid.h"
 
@@ -15,7 +12,7 @@ using namespace Common;
 
 PerformanceProvider::PerformanceProvider(Guid const & providerId) :
     providerId_(providerId),
-    providerHandle_(NULL)
+    providerHandle_(nullptr)
 {
 #if defined(PLATFORM_UNIX)
     // Linux counters are in-process only; callers use this handle for identity.

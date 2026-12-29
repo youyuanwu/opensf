@@ -56,7 +56,7 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(reliableconcurrentqueue/lib)
     add_subdirectory(interop/ReliableCollectionRuntimeImpl/lib)
     foreach(target IN ITEMS data_utilities txnreplicator_common
-                            LoggingReplicator TransactionalReplicator TStore
+                            LoggingReplicator TransactionalReplicator
                             ReliableCollectionRuntimeImpl)
         target_link_libraries(objects_${target} PRIVATE ServiceModel)
     endforeach()

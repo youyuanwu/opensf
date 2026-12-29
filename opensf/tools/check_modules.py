@@ -43,7 +43,7 @@ STORAGE_ADAPTERS = {
     "objects_data_utilities": {"ComOperationData", "ComProxyOperationData", "Partition",
                                "StatusConverter", "StorageFile"},
     "objects_txnreplicator_common": {"IOperationDataStream", "OperationDataStream", "SLInternalSettings",
-                                     "TRInternalSettings", "TRPerformanceCounters"},
+                                     "TRInternalSettings"},
     "objects_LoggingReplicator": {"IStateProvider", "StateProvider"},
     "objects_TransactionalReplicator": {
         "ComOperationDataStream", "ComProxyDataLossHandler", "ComProxyOperation", "ComProxyOperationDataStream",
@@ -51,7 +51,6 @@ STORAGE_ADAPTERS = {
         "ComTransactionalReplicator", "ComTransactionalReplicatorFactory", "ITransactionalReplicatorFactory",
         "RuntimeFolders",
     },
-    "objects_TStore": {"StorePerformanceCounters"},
     "objects_ReliableCollectionRuntimeImpl": {
         "BackupCallbackHandler", "ConfigurationPackageChangeHandler", "DictionaryChangeHandler",
         "StateManagerChangeHandler", "ComStateProviderFactory", "CancellationTokenSourceCExports",
@@ -148,7 +147,8 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
-    "/evntprov.h", "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
+    "/evntprov.h", "/perflib.h", "/winperf.h",
+    "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/compat/sdk/Overlapped.h", "/compat/sdk/GuidComparison.h", "/compat/sdk/ntstatus.h",
@@ -168,9 +168,15 @@ NATIVE_VALUES = (
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
-SDK_HEADER_FREE_TRACING = (
+SDK_HEADER_FREE_OBJECTS = (
     "/common/tracing.cppm.o", "/StructuredTrace.Linux.cpp.o", "/TraceEventContext.cpp.o",
     "/TraceKeywords.cpp.o", "/TraceSinkFilter.cpp.o",
+    "/data/diagnostics.cppm.o", "/PerformanceCounterAverageTimerData.cpp.o",
+    "/PerformanceCounterDefinition.cpp.o", "/PerformanceCounterSet.cpp.o",
+    "/PerformanceCounterSetDefinition.cpp.o", "/PerformanceCounterSetInstance.cpp.o",
+    "/PerformanceCounterSetInstanceType.cpp.o", "/PerformanceCounterType.cpp.o",
+    "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
+    "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
 )
 
 
@@ -229,7 +235,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
-                               or obj.endswith(SDK_HEADER_FREE_TRACING))
+                               or obj.endswith(SDK_HEADER_FREE_OBJECTS))
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:

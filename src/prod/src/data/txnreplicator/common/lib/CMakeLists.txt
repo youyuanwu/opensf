@@ -24,7 +24,6 @@ set(ADAPTER_SOURCES
   ../OperationDataStream.cpp
   ../SLInternalSettings.cpp
   ../TRInternalSettings.cpp
-  ../TRPerformanceCounters.cpp
 )
 
 include_directories("..")
@@ -36,7 +35,7 @@ if(BUILD_SF_NATIVE)
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     add_library(objects_txnreplicator_common_native OBJECT ${NATIVE_SOURCES})
     opensf_storage_objects(objects_txnreplicator_monitoring
-        ../ApiMonitoringWrapper.cpp ../IOMonitor.cpp ../TREventSource.cpp)
+        ../ApiMonitoringWrapper.cpp ../IOMonitor.cpp ../TREventSource.cpp ../TRPerformanceCounters.cpp)
     opensf_storage_policy_objects(objects_txnreplicator_backup ../BackupInfo.cpp)
     add_library(objects_txnreplicator_common_transactions OBJECT ${TRANSACTION_SOURCES})
     set_target_properties(objects_txnreplicator_common_native PROPERTIES
@@ -55,7 +54,7 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/data/versions.cppm")
 else()
     target_sources(objects_txnreplicator_common PRIVATE ${NATIVE_SOURCES} ${TRANSACTION_SOURCES}
-        ../ApiMonitoringWrapper.cpp ../IOMonitor.cpp ../TREventSource.cpp ../BackupInfo.cpp)
+        ../ApiMonitoringWrapper.cpp ../IOMonitor.cpp ../TREventSource.cpp ../TRPerformanceCounters.cpp ../BackupInfo.cpp)
     add_precompiled_header(objects_txnreplicator_common ../stdafx.h)
 endif()
 
