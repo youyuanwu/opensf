@@ -37,7 +37,7 @@ using namespace ktl;
 
 std::int64_t g_BlockFileNumBytesReceived = 0;
 std::int64_t g_BlockFileNumBytesSent = 0;
-std::uint8_t KBlockFile::NoScatterGather = false;
+bool KBlockFile::NoScatterGather = false;
 std::int32_t KBlockFile::DisableDiskIo = false;
 
 class KBlockFileStandard : public KBlockFile {
@@ -49,8 +49,8 @@ class KBlockFileStandard : public KBlockFile {
         std::wstring&& FileName,
         CreateDisposition Disposition,
         CreateOptions Options,
-        std::uint8_t IsWriteThrough,
-        std::uint8_t CreateSparseFile,
+        bool IsWriteThrough,
+        bool CreateSparseFile,
         std::uint32_t QueueDepth,
         std::uint32_t AllocationTag
         );
@@ -63,8 +63,8 @@ class KBlockFileStandard : public KBlockFile {
 
             CreateContext(
                 std::wstring_view FileName,
-                std::uint8_t IsWriteThrough,
-                std::uint8_t CreateSparseFile,
+                bool IsWriteThrough,
+                bool CreateSparseFile,
                 CreateDisposition Disposition,
                 CreateOptions Options,
                 std::uint32_t QueueDepth,
@@ -85,8 +85,8 @@ class KBlockFileStandard : public KBlockFile {
                 ktl::StatusCode
                 Initialize(
                     std::wstring_view FileName,
-                    std::uint8_t IsWriteThrough,
-                    std::uint8_t CreateSparseFile,
+                    bool IsWriteThrough,
+                    bool CreateSparseFile,
                     CreateDisposition Disposition,
                     CreateOptions Options,
                     std::uint32_t QueueDepth,
@@ -106,8 +106,8 @@ class KBlockFileStandard : public KBlockFile {
                 friend KBlockFileStandard;
 
                 std::wstring _FileName;
-                std::uint8_t _IsWriteThrough;
-                std::uint8_t _CreateSparseFile;
+                bool _IsWriteThrough;
+                bool _CreateSparseFile;
                 CreateDisposition _Disposition;
                 CreateOptions _Options;
                 std::uint32_t _QueueDepth;
@@ -319,8 +319,8 @@ class KBlockFileStandard : public KBlockFile {
                 IoPriority _Priority;
                 SystemIoPriorityHint _IoPriorityHint;
                 TransferType _TransferType;
-                std::uint8_t _IsCopy;
-                std::uint8_t _InQueue;
+                bool _IsCopy;
+                bool _InQueue;
                 std::uint64_t _Offset;
                 std::uint64_t _TargetOffset;
                 void* _Buffer;
@@ -497,24 +497,24 @@ class KBlockFileStandard : public KBlockFile {
             void*& Handle
             ) override;
 
-        std::uint8_t
+        bool
         IsWriteThrough(
             ) override;
 
-        std::uint8_t
+        bool
         IsSparseFile(
             ) override;
 
         ktl::StatusCode
         SetSparseFile(
-            std::uint8_t IsSparseFile
+            bool IsSparseFile
             ) override;
         
         static ktl::StatusCode AllocateCreateContext(
             CreateContext*& createContext,
             std::wstring_view FileName,
-            std::uint8_t IsWriteThrough,
-            std::uint8_t IsSparseFile,
+            bool IsWriteThrough,
+            bool IsSparseFile,
             KBlockFile::CreateDisposition Disposition,
             CreateOptions Options,
             std::uint32_t QueueDepth,
@@ -857,7 +857,7 @@ class KBlockFileStandard : public KBlockFile {
             KBlockFileStandard* File;
             IoPriority Priority;
             TransferType Type;
-            std::uint8_t IsCopy;
+            bool IsCopy;
             std::uint64_t Offset;
             std::uint64_t TargetOffset;
             std::uint32_t Length;
@@ -875,7 +875,7 @@ class KBlockFileStandard : public KBlockFile {
             RequestQueue(
                 );
 
-            std::uint8_t
+            bool
             IsEmpty(
                 );
 
@@ -897,8 +897,8 @@ class KBlockFileStandard : public KBlockFile {
         Initialize(
             CreateDisposition Disposition,
             CreateOptions Options,
-            std::uint8_t IsWriteThrough,
-            std::uint8_t CreateSparseFile,
+            bool IsWriteThrough,
+            bool CreateSparseFile,
             std::uint32_t AllocationTag
             );
 
@@ -906,7 +906,7 @@ class KBlockFileStandard : public KBlockFile {
         DispatchIoPackets(
             );
 
-        std::uint8_t
+        bool
         FillIoPacket(
             IoPacket* Packet
             );
@@ -915,7 +915,7 @@ class KBlockFileStandard : public KBlockFile {
         AddToIoPacket(
             IoPacket* Packet,
             TransferType Type,
-            std::uint8_t IsCopy,
+            bool IsCopy,
             std::uint64_t Offset,
             std::uint64_t TargetOffset,
             const void* Buffer,
@@ -944,9 +944,9 @@ class KBlockFileStandard : public KBlockFile {
         ktl::LinuxBlockFile _Backend;
         std::uint32_t _QueueDepth;
         std::wstring _FileName;
-        std::uint8_t _IsWriteThrough;
-        std::uint8_t _IsSparseFile;
-        std::uint8_t _IsReadOnlyFile;
+        bool _IsWriteThrough;
+        bool _IsSparseFile;
+        bool _IsReadOnlyFile;
         std::uint64_t _FileSize;
         std::uint32_t _PageSize;
         RequestQueue _Foreground;
@@ -977,8 +977,8 @@ KBlockFile::KBlockFile(
 ktl::StatusCode KBlockFileStandard::AllocateCreateContext(
     KBlockFileStandard::CreateContext*& createContext,
     std::wstring_view FileName,
-    std::uint8_t IsWriteThrough,
-    std::uint8_t IsSparseFile,
+    bool IsWriteThrough,
+    bool IsSparseFile,
     KBlockFile::CreateDisposition Disposition,
     CreateOptions Options,
     std::uint32_t QueueDepth,
@@ -1018,7 +1018,7 @@ ktl::StatusCode KBlockFileStandard::AllocateCreateContext(
 }
 
 ktl::StatusCode KBlockFile::Create(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
@@ -1027,7 +1027,7 @@ ktl::StatusCode KBlockFile::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
@@ -1036,7 +1036,7 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
 }
 
 ktl::StatusCode KBlockFile::Create(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1046,7 +1046,7 @@ ktl::StatusCode KBlockFile::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1056,7 +1056,7 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
 }
 
 ktl::StatusCode KBlockFile::Create(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1070,7 +1070,7 @@ ktl::StatusCode KBlockFile::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1085,7 +1085,7 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
 }
 
 ktl::StatusCode KBlockFile::CreateSparseFile(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
@@ -1094,7 +1094,7 @@ ktl::StatusCode KBlockFile::CreateSparseFile(
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
@@ -1103,7 +1103,7 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
 }
 
 ktl::StatusCode KBlockFile::CreateSparseFile(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1113,7 +1113,7 @@ ktl::StatusCode KBlockFile::CreateSparseFile(
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1123,7 +1123,7 @@ ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
 }
 
 ktl::StatusCode KBlockFile::CreateSparseFile(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1137,7 +1137,7 @@ ktl::StatusCode KBlockFile::CreateSparseFile(
 }
 
 ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
-    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1228,8 +1228,8 @@ KBlockFileStandard::KBlockFileStandard(
     std::wstring&& FileName,
     CreateDisposition Disposition,
     CreateOptions Options,
-    std::uint8_t IsWriteThrough,
-    std::uint8_t CreateSparseFile,
+    bool IsWriteThrough,
+    bool CreateSparseFile,
     std::uint32_t QueueDepth,
     std::uint32_t AllocationTag
     ) : _IoPacketList(FIELD_OFFSET(IoPacket, ListEntry)),
@@ -1263,7 +1263,7 @@ KBlockFileStandard::QueryFileHandle(
 }
 
 
-std::uint8_t
+bool
 KBlockFileStandard::IsWriteThrough(
     )
 
@@ -1290,7 +1290,7 @@ Return Value:
     return _IsWriteThrough;
 }
 
-std::uint8_t
+bool
 KBlockFileStandard::IsSparseFile(
     )
 
@@ -1318,7 +1318,7 @@ Return Value:
 
 ktl::StatusCode
 KBlockFileStandard::SetSparseFile(
-    std::uint8_t IsSparseFile
+    bool IsSparseFile
     )
 
 /*++
@@ -3280,8 +3280,8 @@ ktl::StatusCode
 KBlockFileStandard::Initialize(
     CreateDisposition Disposition,
     CreateOptions Options,
-    std::uint8_t IsWriteThrough,
-    std::uint8_t CreateSparseFile,
+    bool IsWriteThrough,
+    bool CreateSparseFile,
     std::uint32_t AllocationTag
     )
 
@@ -3368,7 +3368,7 @@ Return Value:
 
 {
     IoPacket* ioPacket;
-    std::uint8_t b;
+    bool b;
 
     //
     // Engage as many IO packets as possible for the remaining IO.
@@ -3403,7 +3403,7 @@ Return Value:
     }
 }
 
-std::uint8_t
+bool
 KBlockFileStandard::FillIoPacket(
     IoPacket* Packet
     )
@@ -3640,7 +3640,7 @@ Return Value:
             KIoBuffer* ioBuffer = transfer->_IoBuffer.RawPtr();
             KIoBufferElement* element;
             std::uint32_t offset = 0;
-            std::uint8_t removed = false;
+            bool removed = false;
 
             for (element = ioBuffer->First(); element; element = ioBuffer->Next(*element)) {
 
@@ -3738,7 +3738,7 @@ void
 KBlockFileStandard::AddToIoPacket(
     IoPacket* Packet,
     TransferType Type,
-    std::uint8_t IsCopy,
+    bool IsCopy,
     std::uint64_t Offset,
     std::uint64_t TargetOffset,
     const void* Buffer,
@@ -4045,7 +4045,7 @@ Return Value:
     // Decrement the ref count on the transfer packets that are depending on this IO.
     //
     while (transferList.Count()) {
-        std::uint8_t b;
+        bool b;
 
         transfer = transferList.RemoveHead();
         auto transferStatus = transfer->_Status.load();
@@ -4084,8 +4084,8 @@ KBlockFileStandard::CreateContext::~CreateContext(
 
 KBlockFileStandard::CreateContext::CreateContext(
     std::wstring_view FileName,
-    std::uint8_t IsWriteThrough,
-    std::uint8_t CreateSparseFile,
+    bool IsWriteThrough,
+    bool CreateSparseFile,
     CreateDisposition Disposition,
     CreateOptions Options,
     std::uint32_t QueueDepth,
@@ -4119,8 +4119,8 @@ KBlockFileStandard::CreateContext::Cleanup(
 ktl::StatusCode
 KBlockFileStandard::CreateContext::Initialize(
     std::wstring_view FileName,
-    std::uint8_t IsWriteThrough,
-    std::uint8_t CreateSparseFile,
+    bool IsWriteThrough,
+    bool CreateSparseFile,
     CreateDisposition Disposition,
     CreateOptions Options,
     std::uint32_t QueueDepth,
@@ -5018,7 +5018,7 @@ KBlockFileStandard::RequestQueue::RequestQueue(
     CurrentRequestOffset = 0;
 }
 
-std::uint8_t
+bool
 KBlockFileStandard::RequestQueue::IsEmpty(
     )
 {

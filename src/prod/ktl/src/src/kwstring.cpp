@@ -290,7 +290,7 @@ KWString::operator wchar_t*(
 std::int32_t
 KWString::CompareTo(
     const KWString& Comparand,
-    std::uint8_t CaseInsensitive
+    bool CaseInsensitive
     ) const
 {
     return CompareTo(Comparand._String, CaseInsensitive);
@@ -309,7 +309,7 @@ static std::int32_t CompareViews(std::wstring_view left, std::wstring_view right
 std::int32_t
 KWString::CompareTo(
     const opensf::utf16::counted_string& Comparand,
-    std::uint8_t CaseInsensitive
+    bool CaseInsensitive
     ) const
 {
     return CompareViews(AsView(), opensf::utf16::as_view(Comparand), CaseInsensitive);
@@ -318,7 +318,7 @@ KWString::CompareTo(
 std::int32_t
 KWString::CompareTo(
     /* null-terminated */ const wchar_t* Comparand,
-    std::uint8_t CaseInsensitive
+    bool CaseInsensitive
     ) const
 {
     return CompareViews(AsView(), Comparand ? Comparand : L"", CaseInsensitive);

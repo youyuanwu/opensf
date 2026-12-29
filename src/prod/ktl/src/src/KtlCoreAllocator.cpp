@@ -84,7 +84,7 @@ KtlCoreAllocator::ClearHeapEmptyEvent()
     }
 }
 
-std::uint8_t
+bool
 KtlCoreAllocator::GetIsLocked()
 {
     return _IsLocked;

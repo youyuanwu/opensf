@@ -61,7 +61,7 @@ private:
     // Per operation state:
     std::wstring                            _FilePath;
     ktl::StatusCode                                _PathStatus = ktl::status::success;
-    std::uint8_t                                 _DoingDeleteByName;
+    bool _DoingDeleteByName;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _OnDiskLog;

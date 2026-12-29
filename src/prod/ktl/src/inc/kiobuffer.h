@@ -61,7 +61,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         QuerySize(
             ) const;
 
-        std::uint8_t
+        bool
         IsReference(
             );
 
@@ -136,7 +136,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
             KIoBufferElement& SourceIoBufferElement,
             std::uint32_t Offset,
             std::uint32_t Size,
-            std::uint8_t IsViewMode
+            bool IsViewMode
             );
 
         void
@@ -160,13 +160,13 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
 
         KIoBufferElement::SPtr _SourceIoBufferElement;
         KIoBufferElement::SPtr _Link;
-        std::uint8_t _InIoBuffer;
+        bool _InIoBuffer;
 
     protected:
         void* _Buffer;
         std::uint32_t _Size;
-        std::uint8_t _FreeBuffer;
-        std::uint8_t _IsReference;
+        bool _FreeBuffer;
+        bool _IsReference;
         bool _PageAccessChanged = false;
 };
 
@@ -207,7 +207,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
             ) = 0;
 
         virtual
-        std::uint8_t
+        bool
         RemoveIoBufferElement(
             KIoBufferElement::SPtr& IoBufferElement
             ) = 0;
@@ -298,7 +298,7 @@ class KIoBufferView : public KIoBuffer {
             KIoBufferElement& IoBufferElement
             );
 
-        std::uint8_t
+        bool
         RemoveIoBufferElement(
             KIoBufferElement::SPtr& IoBufferElement
             );
@@ -384,7 +384,7 @@ public:
     }
 
     //** Associate a KIoBufferStream with a KIoBuffer (and optionally set its cursor - defaulted to 0)
-    std::uint8_t
+    bool
     Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0, std::uint32_t IoBufferLimit = UINT32_MAX);
 
     //** Position the cursor of a KIoBufferStream to a specific offset in the assocated KIoBuffer.
@@ -392,7 +392,7 @@ public:
     //   Returns: FALSE  - If the location is out of range for the KIoBuffer OR there is not an assocated
     //                     KIoBuffer.
     //
-    std::uint8_t
+    bool
     PositionTo(std::uint32_t Offset);
 
     //** Return the current position of a KIoBufferStream
@@ -442,7 +442,7 @@ public:
     //
     //  Returns:    FALSE - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
-    std::uint8_t
+    bool
     Skip(std::uint32_t LengthToSkip);
 
     //** Pull an intance of type-T from the stream; copying it to a given location (Result).
@@ -452,7 +452,7 @@ public:
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
     template<typename T>
-    std::uint8_t
+    bool
     Pull(T& Result)
     {
         return Pull(&Result, sizeof(T));
@@ -467,7 +467,7 @@ public:
     //
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
-    std::uint8_t
+    bool
     Pull(void *const ResultPtr, std::uint32_t ResultSize);
 
     //** Store an intance of type-T into the stream; copying it from a given location (Src).
@@ -477,7 +477,7 @@ public:
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
     template<typename T>
-    std::uint8_t
+    bool
     Put(T& Src)
     {
         return Put(&Src, sizeof(T));
@@ -491,7 +491,7 @@ public:
     //
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
-    std::uint8_t
+    bool
     Put(void const *const SrcPtr, std::uint32_t Size);
 
     //** Get access to the memory in a KIoBufferStream's current position.
@@ -526,7 +526,7 @@ public:
     //      FALSE   - Out of range
     //
     static
-    std::uint8_t
+    bool
     CopyFrom(KIoBuffer const & IoBuffer, std::uint32_t SrcOffset, std::uint32_t Size, /* Size bytes */ void *const ResultPtr);
 
     //** Utility function to copy a block of a given size (Size) to a KIoBuffer (IoBuffer) at
@@ -536,7 +536,7 @@ public:
     //      FALSE   - Out of range
     //
     static
-    std::uint8_t
+    bool
     CopyTo(KIoBuffer& IoBuffer, std::uint32_t DestOffset, std::uint32_t Size, /* Size bytes */ void const *const SrcPtr);
 
 private:
@@ -571,7 +571,7 @@ KIoBufferStream::InternalClear()
     _CurrentElementSize = 0;
 }
 
-std::uint8_t inline
+bool inline
 KIoBufferStream::Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::uint32_t IoBufferLimit)
 {
     if (InitialOffset > IoBufferLimit)

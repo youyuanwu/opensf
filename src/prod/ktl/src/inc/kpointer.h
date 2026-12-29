@@ -197,7 +197,7 @@ public:
     //
     //  Returns: TRUE iif the Reset() resulted in the underlying object being destructed.
     //
-    std::uint8_t Reset();
+    bool Reset();
 
     //  Detach
     //
@@ -222,7 +222,7 @@ public:
     // Tests two pointers for equality.  This tests to see if the address of the underlying object
     // is the same.
     //
-    std::uint8_t operator ==(
+    bool operator ==(
         KSharedPtr const & Comparand
         )  const;
 
@@ -231,7 +231,7 @@ public:
     // Tests this smart pointer against a raw pointer for equality.  This tests to see if the address of
     // the underlying object is the same.
     //
-    std::uint8_t operator ==(
+    bool operator ==(
         T* const Comparand
         ) const;
 
@@ -240,7 +240,7 @@ public:
     // Tests two pointers for inequality.  This tests to see if the address of the underlying object
     // is different.
     //
-    std::uint8_t operator !=(
+    bool operator !=(
         KSharedPtr const & Comparand
         ) const;
 
@@ -249,15 +249,13 @@ public:
     // Tests this smart pointer against a raw pointer for inequality.  This tests to see if the address of
     // the underlying object is different.
     //
-    std::uint8_t operator !=(
+    bool operator !=(
         T* const Comparand
         ) const;
 
-    // Operator BOOLEAN
-    //
     // Used to test for an empty/NULL shared pointer.
     //
-    operator std::uint8_t() const;
+    operator bool() const;
 
     // DownCast
     //
@@ -522,9 +520,9 @@ T* KSharedPtr<T>::Detach()
 }
 
 template <class T> inline
-std::uint8_t KSharedPtr<T>::Reset()
+bool KSharedPtr<T>::Reset()
 {
-    std::uint8_t wasDestructed = false;
+    bool wasDestructed = false;
 
     if (_Proxy)
     {
@@ -535,23 +533,23 @@ std::uint8_t KSharedPtr<T>::Reset()
 }
 
 template <class T> inline
-std::uint8_t KSharedPtr<T>::operator==(
+bool KSharedPtr<T>::operator==(
     KSharedPtr const & Comparand
     ) const
 {
-    return Comparand._Proxy == _Proxy ? true: false;
+    return Comparand._Proxy == _Proxy;
 }
 
 template <class T> inline
-std::uint8_t KSharedPtr<T>::operator==(
+bool KSharedPtr<T>::operator==(
     T* const Comparand
     ) const
 {
-    return Comparand == _Proxy ? true: false;
+    return Comparand == _Proxy;
 }
 
 template <class T> inline
-std::uint8_t KSharedPtr<T>::operator!=(
+bool KSharedPtr<T>::operator!=(
     KSharedPtr const & Comparand
     ) const
 {
@@ -559,7 +557,7 @@ std::uint8_t KSharedPtr<T>::operator!=(
 }
 
 template <class T> inline
-std::uint8_t KSharedPtr<T>::operator!=(
+bool KSharedPtr<T>::operator!=(
     T* const Comparand
     ) const
 {
@@ -567,9 +565,9 @@ std::uint8_t KSharedPtr<T>::operator!=(
 }
 
 template <class T> inline
-KSharedPtr<T>::operator std::uint8_t() const
+KSharedPtr<T>::operator bool() const
 {
-    return _Proxy ? true : false;
+    return _Proxy != nullptr;
 }
 
 template <class T> template <class DerivedType> inline
@@ -710,7 +708,7 @@ public:
         return newValue;
     }
 
-    std::uint8_t IsUnique() const
+    bool IsUnique() const
     {
         return (_RefCount <= 1);
     }
@@ -837,7 +835,7 @@ private:
         class_name& operator = (class_name const&); \
         ~class_name(); \
     public: \
-        const static std::uint8_t KIsSharedClassImp = true;\
+        const static bool KIsSharedClassImp = true;\
         typedef KSharedPtr<class_name> SPtr; \
         typedef KSharedPtr<class_name const> CSPtr; \
     private:
@@ -856,7 +854,7 @@ private:
         class_name& operator = (class_name const&); \
         virtual ~class_name(); \
     public: \
-        const static std::uint8_t KIsSharedClassImp = true;\
+        const static bool KIsSharedClassImp = true;\
         typedef KSharedPtr<class_name> SPtr; \
         typedef KSharedPtr<class_name const> CSPtr; \
     private:
@@ -1143,7 +1141,7 @@ private:
             virtual void if_name##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
             inline void KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfRemoveTrackedSPtr(SptrLinkage);} \
         public: \
-            const static std::uint8_t KIsSharedInterface = true;\
+            const static bool KIsSharedInterface = true;\
             typedef KSharedPtr<if_name> SPtr; \
             typedef KSharedPtr<if_name const> CSPtr; \
         private:
@@ -1163,7 +1161,7 @@ private:
             virtual std::int32_t if_name##_KIfRelease() = 0; \
             inline std::int32_t KIfRelease() {return if_name##_KIfRelease();} \
         public: \
-            const static std::uint8_t KIsSharedInterface = true;\
+            const static bool KIsSharedInterface = true;\
             typedef KSharedPtr<if_name> SPtr; \
             typedef KSharedPtr<if_name const> CSPtr; \
         private:
@@ -1308,7 +1306,7 @@ public:
     // Returns: TRUE    - Target is associated and alive
     //          FALSE   - Target has expired
     //
-    std::uint8_t
+    bool
     IsAlive();
 
     // Attempt to bind a KSharedPtr to an associated target instance of type T
@@ -1339,7 +1337,7 @@ private:
 private:
     std::atomic<std::int32_t>       _TargetIsDestructing;
 public:
-    volatile std::uint8_t    _TargetDestructingRaceDetected;
+    volatile bool _TargetDestructingRaceDetected;
 #endif
 };
 
@@ -1349,7 +1347,7 @@ class KWeakInterfaceRef : public KObject<KWeakInterfaceRef>, public KShared<KWea
     K_FORCE_SHARED_WITH_INHERITANCE(KWeakInterfaceRef);
 
 public:
-    virtual std::uint8_t IsAlive() = 0;
+    virtual bool IsAlive() = 0;
     virtual void* TryGetTarget() = 0;       // returns i/f ptr or nullptr
 };
 
@@ -1371,7 +1369,7 @@ public:
     }
 
 private:
-    std::uint8_t IsAlive() override
+    bool IsAlive() override
     {
         return _WeakRef->IsAlive();
     }
@@ -1427,7 +1425,7 @@ protected:
 private:        // private "API" for KWeakRef<>
     friend class KWeakRef<T>;
 
-    inline std::uint8_t
+    inline bool
     TryTakeRef();
 
     inline void
@@ -1506,7 +1504,7 @@ KWeakRef<T>& KWeakRefType<T>::GetWeakRefInternal()
 }
 
 template <class T> __inline
-std::uint8_t
+bool
 KWeakRefType<T>::TryTakeRef()
 //
 // Returns: FALSE  - instance's refcount == 0 (and latched there)
@@ -1606,7 +1604,7 @@ KWeakRef<T>::~KWeakRef()
 }
 
 template <class T>
-std::uint8_t
+bool
 KWeakRef<T>::IsAlive()
 {
     // Can't use static_assert as instantiation needs to occur but call should not occur.
@@ -1646,7 +1644,7 @@ KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedClassImp<U>::value>*)
 
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
-    std::uint8_t         haveReference = false;
+    bool haveReference = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {

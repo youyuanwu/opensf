@@ -152,7 +152,7 @@ private:        // KIOutoutStream
     Put(KDuration Value) override;
 
     ktl::StatusCode
-    Put(std::uint8_t Value) override;
+    Put(bool Value) override;
 
     KBuffer::SPtr
     GetBuffer() override;
@@ -184,7 +184,7 @@ class DomNodeApi : public KIMutableDomNode, public KWeakRefType<DomNodeApi>
     K_FORCE_SHARED(DomNodeApi);
 
 public:     // KIMutableDomNode and KIDomNode override
-    std::uint8_t
+    bool
     IsMutable() override;
 
     KSharedPtr<KIMutableDomNode>
@@ -196,7 +196,7 @@ public:     // KIMutableDomNode and KIDomNode override
     KVariant&
     GetValue() override;
 
-    std::uint8_t
+    bool
     GetValueKtlType() override;
 
     ktl::StatusCode
@@ -230,7 +230,7 @@ public:     // KIMutableDomNode and KIDomNode override
     SetValue(const KVariant& Value) override;
 
     ktl::StatusCode
-    SetValueKtlType(std::uint8_t IsKtlType) override;
+    SetValueKtlType(bool IsKtlType) override;
 
     ktl::StatusCode
     SetAttribute(const QName& AttributeName, const KVariant& Value) override;
@@ -315,12 +315,12 @@ public:
     class FQN
     {
     public:
-        std::uint8_t IsEqual(FQN const& To) const
+        bool IsEqual(FQN const& To) const
         {
             return *_Namespace == *To._Namespace && *_Name == *To._Name;
         }
 
-        std::uint8_t IsEqual(KIDomNode::QName const& To) const
+        bool IsEqual(KIDomNode::QName const& To) const
         {
             return *_Namespace == (To.Namespace ? To.Namespace : L"") && *_Name == (To.Name ? To.Name : L"");
         }
@@ -405,17 +405,17 @@ class DomNode : public KObject<DomNode>, public KShared<DomNode>, public NamedDo
 protected:
     class ParserHookBase;
 
-    DomNode(std::uint8_t IsMutable);
-    DomNode(std::uint8_t IsMutable, FQN& Fqn, DomNode::SPtr Parent);
+    DomNode(bool IsMutable);
+    DomNode(bool IsMutable, FQN& Fqn, DomNode::SPtr Parent);
     DomNode(DomNode&& From, DomNode& Parent);
 
     ktl::StatusCode
-    static Create(std::uint8_t IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result, KAllocator& Allocator);
+    static Create(bool IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result, KAllocator& Allocator);
 
     ktl::StatusCode
     CreateFromBuffer(KBuffer::SPtr& Source, DomNode::ParserHookBase& ParserHook);
 
-    virtual std::uint8_t
+    virtual bool
     IsDomRoot()
     {
         return false;
@@ -426,7 +426,7 @@ public:
     ToStream(KIOutputStream& Output);
 
     ktl::StatusCode
-    CloneAs(std::uint8_t Mutable, DomNode::SPtr& Result);
+    CloneAs(bool Mutable, DomNode::SPtr& Result);
 
     ktl::StatusCode
     GetApiObject(KIDomNode::SPtr& Result);
@@ -435,7 +435,7 @@ public:
     GetApiObject(KIMutableDomNode::SPtr& Result);
 
     typedef KDelegate<ktl::StatusCode(
-        std::uint8_t,        // IsElementOpenNotClose
+        bool,        // IsElementOpenNotClose
         DomNode&,       // Subject
         std::uint32_t           // Graph depth
     )> GraphWalker;
@@ -444,7 +444,7 @@ public:
     WalkGraph(GraphWalker Walker);
 
 public:     // KIDomNode
-    __inline std::uint8_t
+    __inline bool
     IsMutable()
     {
         return _IsMutable;
@@ -456,7 +456,7 @@ public:     // KIDomNode
     KVariant&
     GetValue();
 
-    std::uint8_t
+    bool
     GetValueKtlType();
 
     ktl::StatusCode
@@ -504,7 +504,7 @@ public:
     SetValue(const KVariant& Value);
 
     ktl::StatusCode
-    SetValueKtlType(std::uint8_t IsKtlType);
+    SetValueKtlType(bool IsKtlType);
 
     ktl::StatusCode
     SetAttribute(const KIDomNode::QName& AttributeName, const KVariant& Value);
@@ -581,12 +581,12 @@ protected:
     CommonAddChild(const KIDomNode::QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index = -1);
 
 private:
-    std::uint8_t const                   _IsMutable;
+    bool const                   _IsMutable;
     DomNode*                        _Parent;
     std::vector<DomNode::SPtr>      _Children;
     KNodeList<DomElementAttribute>  _Attributes;
     KWeakRef<DomNodeApi>::SPtr      _ApiObj;
-    std::uint8_t                         _IsValueDefaulted;
+    bool _IsValueDefaulted;
 
 protected:
     __inline DomNode::SPtr
@@ -616,7 +616,7 @@ class DomRoot : public DomNode
 
 public:
     ktl::StatusCode
-    static Create(std::uint8_t IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
+    static Create(bool IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
 
     ktl::StatusCode
     CreateFromBuffer(KBuffer::SPtr& Source);
@@ -632,7 +632,7 @@ public:
     ktl::StatusCode
     GetOrCreateQName(const KIDomNode::QName& QName, NamedDomValue::FQN& Fqn);
 
-    std::uint8_t
+    bool
     IsDomRoot()
     {
         return true;
@@ -641,7 +641,7 @@ public:
     __inline std::mutex& GetGraphLock() { return _GraphLock; }
 
 private:
-    DomRoot(std::uint8_t IsMutable);
+    DomRoot(bool IsMutable);
 
     ktl::StatusCode
     GetOrCreateQName(
@@ -677,7 +677,7 @@ private:
     DomRoot&                _DomRoot;
     DomNode::SPtr           _CurrentNode;
     KVariant::KVariantType  _CurrentNodeType;
-    std::uint8_t                 _CurrentNodeTypeDefaulted;
+    bool _CurrentNodeTypeDefaulted;
     ElementFactory          _ElementFactory;
 
 private:    // IHook implementation
@@ -691,7 +691,7 @@ private:    // IHook implementation
 
     ktl::StatusCode
     AddAttribute(
-        std::uint8_t HeaderAttributes,    // Set to true if these are the <?xml header attributes
+        bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
         /* AttributeNsLength elements */ wchar_t* AttributeNs,
         std::uint32_t  AttributeNsLength,
         /* AttributeNameLength elements */ wchar_t* AttributeName,
@@ -712,9 +712,9 @@ private:    // IHook implementation
     CloseElement(std::uint32_t ElementSectionLength);
 
     ktl::StatusCode
-    Done(std::uint8_t Error);
+    Done(bool Error);
 
-    std::uint8_t
+    bool
     ElementWhitespacePreserved();
 };
 
@@ -760,7 +760,7 @@ DomElementAttribute::~DomElementAttribute()
 
 
 //*** DomRoot implementation
-DomRoot::DomRoot(std::uint8_t IsMutable)
+DomRoot::DomRoot(bool IsMutable)
     :   DomNode(IsMutable)
 {
 }
@@ -816,7 +816,7 @@ DomRoot::GetOrCreateQName(
 }
 
 ktl::StatusCode
-DomRoot::Create(std::uint8_t IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
+DomRoot::Create(bool IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
 {
     Result = _new(Tag, Allocator) DomRoot(IsMutable);
     if (Result == nullptr)
@@ -879,7 +879,7 @@ DomNode::DomNode()
     KFatal(false);      // Never called
 }
 
-DomNode::DomNode(std::uint8_t IsMutable)
+DomNode::DomNode(bool IsMutable)
     :   NamedDomValue(),
         _IsMutable(IsMutable),
         _Parent(nullptr),
@@ -888,7 +888,7 @@ DomNode::DomNode(std::uint8_t IsMutable)
 {
 }
 
-DomNode::DomNode(std::uint8_t IsMutable, FQN& Fqn, DomNode::SPtr Parent)
+DomNode::DomNode(bool IsMutable, FQN& Fqn, DomNode::SPtr Parent)
     :   NamedDomValue(Fqn, KVariant()),
         _IsMutable(IsMutable),
         _Parent(Parent.RawPtr()),
@@ -947,7 +947,7 @@ DomNode::~DomNode()
 }
 
 ktl::StatusCode
-DomNode::Create(std::uint8_t IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result, KAllocator& Allocator)
+DomNode::Create(bool IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result, KAllocator& Allocator)
 {
     Result = _new(KTL_TAG_DOM, Allocator) DomNode(IsMutable, Fqn, &Parent);
     if (Result == nullptr)
@@ -999,7 +999,7 @@ DomNode::WalkGraph(GraphWalker Walker)
     public:
         DomNode&        _Node;
         std::uint32_t           _ChildIx;
-        std::uint8_t         _IsDomRootNode;
+        bool _IsDomRootNode;
 
     public:
         StackFrame(DomNode& Node)
@@ -1053,8 +1053,8 @@ DomNode::WalkGraph(GraphWalker Walker)
             return status;
         }
 
-        std::uint8_t     hasChildren = csf->_Node._Children.size() > 0;
-        std::uint8_t     hasValue = csf->_Node.NamedDomValue::GetValue().Type() != KVariant::KVariantType::Type_EMPTY;
+        bool hasChildren = csf->_Node._Children.size() > 0;
+        bool hasValue = csf->_Node.NamedDomValue::GetValue().Type() != KVariant::KVariantType::Type_EMPTY;
 
         if (!hasChildren && hasValue)
         {
@@ -1154,11 +1154,11 @@ DomNode::ToStream(KIOutputStream& Output)
 
 
         ktl::StatusCode
-        Walker(std::uint8_t IsOpenElement, DomNode& Node, std::uint32_t GraphDepth)
+        Walker(bool IsOpenElement, DomNode& Node, std::uint32_t GraphDepth)
         {
             ktl::StatusCode        status = ktl::status::success;
-            std::uint8_t         hasChildren = Node._Children.size() > 0;
-            std::uint8_t         hasValue = Node.NamedDomValue::GetValue().Type() != KVariant::KVariantType::Type_EMPTY;
+            bool hasChildren = Node._Children.size() > 0;
+            bool hasValue = Node.NamedDomValue::GetValue().Type() != KVariant::KVariantType::Type_EMPTY;
 
             if (IsOpenElement)
             {
@@ -1238,7 +1238,7 @@ DomNode::ToStream(KIOutputStream& Output)
 
 //* Clone this graph branch as a Mutable or non-Mutable copy
 ktl::StatusCode
-DomNode::CloneAs(std::uint8_t Mutable, DomNode::SPtr& Result)
+DomNode::CloneAs(bool Mutable, DomNode::SPtr& Result)
 {
     // Local helper methods
     class Local
@@ -1258,13 +1258,13 @@ DomNode::CloneAs(std::uint8_t Mutable, DomNode::SPtr& Result)
 
     public:
         KAllocator&         _Allocator;
-        std::uint8_t             _IsMutable;
+        bool _IsMutable;
         DomRoot::SPtr       _Root;
         DomNode::SPtr       _Parent;
         DomNode::SPtr       _LastNode;
         std::uint32_t               _GraphDepth;
 
-        Local(std::uint8_t IsMutable, KAllocator& Allocator)
+        Local(bool IsMutable, KAllocator& Allocator)
             :   _Allocator(Allocator),
                 _GraphDepth(0),
                 _IsMutable(IsMutable)
@@ -1272,7 +1272,7 @@ DomNode::CloneAs(std::uint8_t Mutable, DomNode::SPtr& Result)
         }
 
         ktl::StatusCode
-        Walker(std::uint8_t IsOpenElement, DomNode& Node, std::uint32_t GraphDepth)
+        Walker(bool IsOpenElement, DomNode& Node, std::uint32_t GraphDepth)
         {
             // NOTE: Generally the strings in Node are reused (i.e. no copies) for the clone
             ktl::StatusCode        status = ktl::status::success;
@@ -1481,7 +1481,7 @@ DomNode::GetValue()
     return NamedDomValue::GetValue();
 }
 
-std::uint8_t
+bool
 DomNode::GetValueKtlType()
 {
     return !_IsValueDefaulted;
@@ -1942,7 +1942,7 @@ DomNode::SetValue(const KVariant& Value)
 }
 
 ktl::StatusCode
-DomNode::SetValueKtlType(std::uint8_t IsKtlType)
+DomNode::SetValueKtlType(bool IsKtlType)
 {
     if (!_IsMutable)
     {
@@ -2212,7 +2212,7 @@ DomNode::ParserHookBase::OpenElement(
 
 ktl::StatusCode
 DomNode::ParserHookBase::AddAttribute(
-    std::uint8_t HeaderAttributes,    // Set to true if these are the <?xml header attributes
+    bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
     /* AttributeNsLength elements */ wchar_t* AttributeNs,
     std::uint32_t  AttributeNsLength,
     /* AttributeNameLength elements */ wchar_t* AttributeName,
@@ -2541,13 +2541,13 @@ DomNode::ParserHookBase::CloseElement(std::uint32_t ElementSectionLength)
 }
 
 ktl::StatusCode
-DomNode::ParserHookBase::Done(std::uint8_t Error)
+DomNode::ParserHookBase::Done(bool Error)
 {
     static_cast<void>(Error);
     return ktl::status::success;
 }
 
-std::uint8_t
+bool
 DomNode::ParserHookBase::ElementWhitespacePreserved()
 {
     return false;
@@ -2579,7 +2579,7 @@ DomNodeApi::~DomNodeApi()
 {
 }
 
-std::uint8_t
+bool
 DomNodeApi::IsMutable()
 {
     if (_BackingNode == nullptr)
@@ -2627,7 +2627,7 @@ DomNodeApi::GetValue()
     return _BackingNode->GetValue();
 }
 
-std::uint8_t
+bool
 DomNodeApi::GetValueKtlType()
 {
     if (_BackingNode == nullptr)
@@ -2741,7 +2741,7 @@ DomNodeApi::SetValue(const KVariant& Value)
 }
 
 ktl::StatusCode
-DomNodeApi::SetValueKtlType(std::uint8_t IsKtlType)
+DomNodeApi::SetValueKtlType(bool IsKtlType)
 {
     if (_BackingNode == nullptr)
     {
@@ -3507,11 +3507,11 @@ UnicodeOutputStreamImp::Put(KDuration Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(std::uint8_t Value)
+UnicodeOutputStreamImp::Put(bool Value)
 {
     KVariant v(Value); // Use the string converter in KVariant for this
     KString::SPtr tmp;
-    std::uint8_t b = v.ToString(GetThisAllocator(), tmp);
+    bool b = v.ToString(GetThisAllocator(), tmp);
     if (!b)
     {
         return ktl::status::insufficient_resources;

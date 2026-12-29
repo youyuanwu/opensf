@@ -44,7 +44,7 @@ KAWIpcLIFOList::~KAWIpcLIFOList()
 
 KAWIpcLIFOList::KAWIpcLIFOList(
     KAWIpcSharedMemory& SharedMemory,
-    std::uint8_t Initialize
+    bool Initialize
     )
 {   
     _SharedMemory = &SharedMemory;

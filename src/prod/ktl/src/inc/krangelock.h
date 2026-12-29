@@ -134,7 +134,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
             AcquireContext& Async
             );
 
-        std::uint8_t
+        bool
         AreLocksOutstanding(
             );
 

@@ -1154,9 +1154,9 @@ BasicLogStreamTest(
     RvdLog::AsyncDeleteLogStreamContext::SPtr deleteStreamOp;
     static GUID const streamIdGuid1     = {0x7997d8f7, 0x58f9, 0x4968, {0x89, 0x4a, 0x2a, 0xe4, 0xd2, 0xc1, 0xe9, 0xb9}};
     static GUID const streamTypeIdGuid1  = {0x13aa67d6, 0x21cf, 0x4681, {0xb6, 0x73, 0x8f, 0x07, 0xb5, 0x19, 0xf4, 0x9a}};
-    BOOLEAN streamClosed;
-    BOOLEAN streamOpened;
-    BOOLEAN streamDeleted;
+    bool streamClosed;
+    bool streamOpened;
+    bool streamDeleted;
 
     // Make stream related op contexts
     status = log1->CreateAsyncCreateLogStreamContext(createStreamOp);

@@ -76,7 +76,7 @@ namespace
     }
 
     // Only the legacy BOOL/HANDLE APIs publish an SF error for the caller.
-    int Report(std::error_code error)
+    bool Report(std::error_code error)
     {
         if (!error) { return true; }
         auto code = error.category() == std::generic_category()
@@ -235,8 +235,6 @@ int KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle)
 
 KXMFileHandle::KXMFileHandle()
 {
-    _IsOpen = 0;
-    _UseFileSystemOnly = false;
     _KxmHandle = NULL;
     _CompletionPort = NULL;
     _CompletionKey = 0;
@@ -252,9 +250,9 @@ KXMFileHandle::SPtr KXMFileHandle::Create()
     return _new(KXM_FILEHANDLE_TAG, KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) KXMFileHandle();
 }
 
-int KXMFileHandle::Close()
+bool KXMFileHandle::Close()
 {
-    if (!_IsOpen.exchange(0))
+    if (!_IsOpen.exchange(false))
     {
         return false;
     }

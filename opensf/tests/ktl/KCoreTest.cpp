@@ -56,6 +56,34 @@ static void CheckClocks()
 
 static void CheckVariantStorage(KAllocator& allocator)
 {
+    static_assert(!std::is_constructible_v<KVariant, void*>);
+    for (bool flag : {false, true})
+    {
+        KVariant logical(flag);
+        KInvariant(logical.Type() == KVariant::Type_BOOLEAN && static_cast<bool>(logical) == flag);
+        KVariant legacy(static_cast<std::uint8_t>(flag));
+        KInvariant(legacy.Type() == KVariant::Type_BOOLEAN && static_cast<std::uint8_t>(legacy) == flag);
+        std::int32_t integer = 42;
+        KInvariant(!logical.Convert(integer) && integer == 42);
+        KInvariant(KVariant(static_cast<int>(flag)).Type() == KVariant::Type_LONG);
+
+        KString::SPtr text;
+        KInvariant(logical.ToString(allocator, text) && text->AsView() == (flag ? L"TRUE" : L"FALSE"));
+        auto parsed = KVariant::Create(*text, KVariant::Type_BOOLEAN, allocator);
+        KInvariant(parsed.Type() == KVariant::Type_BOOLEAN && static_cast<bool>(std::as_const(parsed)) == flag);
+    }
+    KVariant identifier(opensf::guid{});
+    opensf::guid* record = identifier;
+    opensf::guid const* readOnly = identifier;
+    record->Data1 = 17;
+    KInvariant(readOnly->Data1 == 17 && static_cast<opensf::guid>(identifier).Data1 == 17);
+    bool parsed = false;
+    KInvariant(KStringViewA("TrUe").ToBOOLEAN(parsed) && parsed);
+    KInvariant(!KStringView(L"false!").ToBOOLEAN(parsed) && parsed);
+    KInvariant(KStringView(L"0").ToBOOLEAN(parsed) && !parsed);
+    KInvariant(KStringViewA("1").ToBOOLEAN(parsed) && parsed);
+    KInvariant(KVariant::Create(KStringView(L"2"), KVariant::Type_BOOLEAN, allocator).Status() == STATUS_INVALID_PARAMETER);
+
     auto number = KVariant::Create(KStringView(L"18446744073709551615"), KVariant::Type_ULONGLONG, allocator);
     KInvariant(number.Type() == KVariant::Type_ULONGLONG && static_cast<ULONGLONG>(number) == UINT64_MAX);
     auto invalid = KVariant::Create(KStringView(L"18446744073709551616"), KVariant::Type_ULONGLONG, allocator);
@@ -72,6 +100,18 @@ static void CheckVariantStorage(KAllocator& allocator)
     KInvariant(std::memcmp(copy->GetBuffer(), source, sizeof(source)) == 0);
     value = KString::SPtr{};
     KInvariant(value.CloneTo(clone, allocator) && clone.IsNull() && clone.IsSPtr() && !clone.IsEmpty());
+}
+
+static void CheckBitmapRuns()
+{
+    std::uint64_t storage[2]{};
+    KBitmap bitmap(storage, sizeof(storage), 128);
+    KInvariant(ktl::status::succeeded(bitmap.Status()));
+    bitmap.SetBits(62, 5);
+    bool set = false;
+    KInvariant(bitmap.QueryRunLength(62, set) == 5 && set);
+    KInvariant(bitmap.QueryRunLength(67, set) == 61 && !set);
+    KInvariant(bitmap.QueryPrecedingRunLength(67, set) == 5 && set);
 }
 
 static void CheckHashTable(KAllocator& allocator)
@@ -379,6 +419,13 @@ static void CheckMetadata(KAllocator& allocator)
     KIMutableDomNode::SPtr root, first, second;
     KInvariant(ktl::status::succeeded(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST)));
     KInvariant(ktl::status::succeeded(root->SetName(L"root")));
+    KInvariant(ktl::status::succeeded(root->SetValue(KVariant(false))));
+    KString::SPtr xml;
+    KInvariant(ktl::status::succeeded(KDom::ToString(root, allocator, xml)));
+    KInvariant(xml->AsView().contains(L"ktl:BOOLEAN") && xml->AsView().contains(L"FALSE"));
+    KIDomNode::SPtr decoded;
+    KInvariant(ktl::status::succeeded(KDom::FromString(*xml, allocator, decoded)));
+    KInvariant(decoded->GetValue().Type() == KVariant::Type_BOOLEAN && !static_cast<bool>(decoded->GetValue()));
     WCHAR name[] = L"item";
     KInvariant(ktl::status::succeeded(root->AddChild({L"ns", name}, first)));
     name[0] = L'X';
@@ -627,6 +674,7 @@ int main()
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckClocks();
     CheckVariantStorage(system.NonPagedAllocator());
+    CheckBitmapRuns();
     CheckHashTable(system.NonPagedAllocator());
     CheckCallbacks(system.NonPagedAllocator());
     CheckGuidStrings(system.NonPagedAllocator());

@@ -202,7 +202,7 @@ KUriView::Get(
 //
 //  Tests for presence of the various URI elements.
 //
-std::uint8_t
+bool
 KUriView::Has(
    std::uint32_t Fields
    ) const
@@ -267,7 +267,7 @@ KUriView::Has(
 }
 
 
-std::uint8_t
+bool
 KUriView::HostIsWildcard() const
 {
     if (_Host.Compare(KStringView(L"*")) == 0 ||
@@ -283,7 +283,7 @@ KUriView::HostIsWildcard() const
 //
 // KUriView::Compare
 //
-std::uint8_t
+bool
 KUriView::Compare(
    std::uint32_t FieldsToCompare,
    KUriView const & Comparand
@@ -402,14 +402,14 @@ ktl::StatusCode KDynUri::Set(KStringView source)
     }
 }
 
-std::uint8_t KDynUri::GetSegment(std::uint32_t index, KStringView& segment) const
+bool KDynUri::GetSegment(std::uint32_t index, KStringView& segment) const
 {
     if (index >= _Segments.size()) { return false; }
     segment = field(_Segments[index]);
     return true;
 }
 
-std::uint8_t KDynUri::GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const
+bool KDynUri::GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const
 {
     if (index >= _QueryStrParams.size()) { return false; }
     name = field(_QueryStrParams[index].first);
@@ -417,7 +417,7 @@ std::uint8_t KDynUri::GetQueryStringParam(std::uint32_t index, KStringView& name
     return true;
 }
 
-std::uint8_t KDynUri::IsPrefixFor(KDynUri& candidate)
+bool KDynUri::IsPrefixFor(KDynUri& candidate)
 {
     return Compare(eScheme | eAuthority, candidate) && std::ranges::starts_with(candidate._Segments, _Segments);
 }

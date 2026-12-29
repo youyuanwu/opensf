@@ -65,7 +65,7 @@ private:
     void
     ClearHeapEmptyEvent();
 
-    std::uint8_t
+    bool
     GetIsLocked();
 
     virtual void

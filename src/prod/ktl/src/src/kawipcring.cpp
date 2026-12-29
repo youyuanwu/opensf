@@ -49,7 +49,7 @@ KAWIpcRing::KAWIpcRing(
     std::int32_t OwnerId,
     KAWIpcSharedMemory& RingSharedMemory,
     KAWIpcSharedMemory& MessageSharedMemory,
-    std::uint8_t Initialize
+    bool Initialize
     )
 {
     _OwnerId = OwnerId;
@@ -132,7 +132,7 @@ ktl::StatusCode KAWIpcRing::Create(
 
 ktl::StatusCode KAWIpcRing::Enqueue(
     KAWIpcMessage* Message,
-    std::uint8_t& WasEmpty
+    bool& WasEmpty
     )
 {
     ktl::StatusCode status;

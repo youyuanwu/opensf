@@ -60,7 +60,7 @@ public:
     typedef const char* (KRTT::*TypeAddr)();
     const char* _TypeInquiry_(){ return __FUNCTION__; }
 
-    virtual std::uint8_t
+    virtual bool
     IsType(
       TypeAddr Candidate
       )
@@ -78,7 +78,7 @@ public:
 #define K_RUNTIME_TYPED(Class) \
     public:\
     const char* _TypeInquiry_(){ return __FUNCTION__; }\
-    std::uint8_t \
+    bool \
     IsType( \
       KRTT::TypeAddr Candidate\
       ) override \
@@ -91,7 +91,7 @@ public:
 // Cast operator to check the type using a raw ptr
 //
 template <class T>
-std::uint8_t is_type(KRTT* Candidate)
+bool is_type(KRTT* Candidate)
 {
     KRTT::TypeAddr TRequired = (KRTT::TypeAddr) &T::_TypeInquiry_;
     return Candidate->IsType(TRequired);
@@ -102,7 +102,7 @@ std::uint8_t is_type(KRTT* Candidate)
 // Cast operator to check the type of an SPtr
 //
 template <class T, class T2>
-std::uint8_t is_type(KSharedPtr<T2>& SCandidate)
+bool is_type(KSharedPtr<T2>& SCandidate)
 {
     KRTT* Candidate = SCandidate.RawPtr();
     KRTT::TypeAddr TRequired = (KRTT::TypeAddr) &T::_TypeInquiry_;

@@ -61,7 +61,7 @@ namespace Ktl
             NTSTATUS
             SetSize(
                 __in ULONG NewSize,
-                __in BOOLEAN PreserveOldContents = FALSE,
+                __in bool PreserveOldContents = false,
                 __in ULONG AllocationTag = KTL_TAG_BUFFER) override;
 
             VOID const *
@@ -93,10 +93,10 @@ namespace Ktl
             VOID
             Move(__in ULONG TargetOffset, __in ULONG SourceOffset, __in ULONG Length) override;
 
-            BOOLEAN 
+            bool
             operator==(__in KBuffer const& Right) override;
         
-            BOOLEAN 
+            bool
             operator!=(__in KBuffer const& Right) override;
 
         private:
@@ -278,7 +278,7 @@ template <typename ComType>
 NTSTATUS
 Ktl::Com::KComBuffer<ComType>::SetSize(
     __in ULONG NewSize,
-    __in BOOLEAN PreserveOldContents,
+    __in bool PreserveOldContents,
     __in ULONG AllocationTag)
 {
     UNREFERENCED_PARAMETER(NewSize);
@@ -360,7 +360,7 @@ Ktl::Com::KComBuffer<ComType>::Move(
 }
 
 template <typename ComType>
-BOOLEAN
+bool
 Ktl::Com::KComBuffer<ComType>::operator==(__in KBuffer const& Right)
 {
     if (QuerySize() != Right.QuerySize())
@@ -378,7 +378,7 @@ Ktl::Com::KComBuffer<ComType>::operator==(__in KBuffer const& Right)
 }
 
 template <typename ComType>
-BOOLEAN
+bool
 Ktl::Com::KComBuffer<ComType>::operator!=(__in KBuffer const& Right)
 {
     return !(*this == Right);

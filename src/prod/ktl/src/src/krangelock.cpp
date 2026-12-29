@@ -241,7 +241,7 @@ Return Value:
     Async.ReleaseRange();
 }
 
-std::uint8_t
+bool
 KRangeLock::AreLocksOutstanding(
     )
 
@@ -264,7 +264,7 @@ Return Value:
 --*/
 
 {
-    std::uint8_t r;
+    bool r;
 
     _SpinLock.lock();
     r = _LocksTable.Count() ? true : false;
@@ -482,7 +482,7 @@ Return Value:
 {
     std::uint64_t end = _Offset + _LengthDesired;
     AcquireContext::SPtr context;
-    std::uint8_t b;
+    bool b;
 
     //
     // Do an 'AddRef' here to keep the context alive until 'Release'.

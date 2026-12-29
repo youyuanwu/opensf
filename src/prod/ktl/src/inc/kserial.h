@@ -765,7 +765,7 @@ public:
     //    If TRUE, the serialized object contains deferred blocks.
     //    If FALSE, the object has no deferred blocks.
     //
-    std::uint8_t
+    bool
     HasDeferredBlocks();
 
 
@@ -1122,7 +1122,7 @@ public:
     //    If TRUE, the caller must call NextDeferredBlock one or more times.
     //    If FALSE, the object should be considered fully deserialized.
     //
-    std::uint8_t
+    bool
     HasDeferredBlocks();
 
     // NextDeferredBlock
@@ -1581,7 +1581,7 @@ public:
     Put(
         opensf::guid& MessageTypeId,
         void* UserContext,
-        std::uint8_t ForceUpdate = true
+        bool ForceUpdate = true
         )
     {
         ktl::StatusCode status = ktl::status::success;
@@ -1604,7 +1604,7 @@ public:
     PutSharedType(
         opensf::guid& MessageTypeId,
         void* UserContext,
-        std::uint8_t ForceUpdate = true
+        bool ForceUpdate = true
         )
     {
         ktl::StatusCode status = ktl::status::success;

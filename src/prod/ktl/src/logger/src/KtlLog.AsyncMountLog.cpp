@@ -346,12 +346,12 @@ private:
 
     void
     ReportSearchLowChunck(
-        std::uint8_t IsContinuedSplitRead,
+        bool IsContinuedSplitRead,
         std::uint64_t LowSearchChunkNumber,
         std::uint32_t CurrentChunkOffset,
         std::uint32_t ChunkSizeRead,
-        std::uint8_t FoundValidRecord,
-        std::uint8_t FoundHole)
+        bool FoundValidRecord,
+        bool FoundHole)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -397,7 +397,7 @@ private:
     }
 
     void
-    ReportSearchingForFinalHighLsn(std::uint64_t FileOffset, std::uint32_t RegionSize, std::uint8_t IsWrappedSpace)
+    ReportSearchingForFinalHighLsn(std::uint64_t FileOffset, std::uint32_t RegionSize, bool IsWrappedSpace)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -772,7 +772,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
         _Owner->_CreationFlags = masterBlk->CreationFlags;
     }
     
-    std::uint8_t useSparseFile = ((_Owner->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
+    bool useSparseFile = ((_Owner->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
     if (useSparseFile)
     {
         std::uint32_t createOptions = static_cast<std::uint32_t>(KBlockFile::eNoIntermediateBuffering) |

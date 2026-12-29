@@ -305,7 +305,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // 
         // This is for testing purposes only
         //
-        __inline void SetOwnSection(std::uint8_t OwnSection) { _OwnSection = OwnSection; };
+        __inline void SetOwnSection(bool OwnSection) { _OwnSection = OwnSection; };
         
         __inline SHAREDMEMORYID GetId() { return(_Id); };
         __inline std::uint32_t GetSize() { return(_Size); };
@@ -350,7 +350,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
     private:
         SHAREDMEMORYID _Id;
         std::uint32_t _Size;
-        std::uint8_t _OwnSection;
+        bool _OwnSection;
 
         // This is the offset from the begining of the ServerBase to
         // this section in the Server memory map.
@@ -457,7 +457,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
 
     private:
         EVENTHANDLEFD _EventHandleFd;
-        std::uint8_t _Cancel;
+        bool _Cancel;
         static const std::uint32_t _PollIntervalInMs = 2000;
         int _LastError;
 };
@@ -723,7 +723,7 @@ class KAWIpcPipe : public KAsyncServiceBase
         //     BytesSent returns the number of bytes sent to the peer.
         //
         ktl::Awaitable<ktl::StatusCode> SendDataAsync(
-            std::uint8_t IsFdData,
+            bool IsFdData,
             KBuffer& Data,
             std::uint32_t& BytesSent,
             KAsyncContextBase* const ParentAsyncContext = nullptr
@@ -764,8 +764,8 @@ class KAWIpcPipe : public KAsyncServiceBase
                 KAWIpcPipe::SPtr _Pipe;
                 KBuffer::SPtr _Data;
                 std::uint32_t* _BytesSent;
-                std::uint8_t _Cancelled;
-				std::uint8_t _SendFd;
+                bool _Cancelled;
+				bool _SendFd;
         };
         
         ktl::StatusCode CreateAsyncSendData(
@@ -789,7 +789,7 @@ class KAWIpcPipe : public KAsyncServiceBase
         //     BytesReceived returns the number of bytes received from the peer.
         //
         ktl::Awaitable<ktl::StatusCode> ReceiveDataAsync(
-            std::uint8_t IsFdData,
+            bool IsFdData,
             KBuffer& Data,
             std::uint32_t& BytesReceived,
             KAsyncContextBase* const ParentAsyncContext = nullptr
@@ -838,8 +838,8 @@ class KAWIpcPipe : public KAsyncServiceBase
                 KAWIpcPipe::SPtr _Pipe;
                 KBuffer::SPtr _Data;
                 std::uint32_t* _BytesReceived;
-                std::uint8_t _Cancelled;
-				std::uint8_t _ReceiveFd;
+                bool _Cancelled;
+				bool _ReceiveFd;
         };
         
         ktl::StatusCode CreateAsyncReceiveData(
@@ -991,7 +991,7 @@ class KAWIpcClientPipe : public KAWIpcPipe
                 std::uint64_t _SocketAddress;
                 SOCKETHANDLEFD* _SocketHandleFd;
                 KAWIpcClientPipe::SPtr _Pipe;
-                std::uint8_t _Cancelled;
+                bool _Cancelled;
         };
         
         ktl::StatusCode CreateAsyncConnectToServer(
@@ -1270,7 +1270,7 @@ class KAWIpcClient : public KAsyncServiceBase
 
         ktl::Awaitable<ktl::StatusCode> DisconnectPipeInternal(
             KAWIpcClientServerConnection& Connection,
-            std::uint8_t RemoveFromList,
+            bool RemoveFromList,
             KAsyncContextBase* const ParentAsync = nullptr
             );
         
@@ -1452,7 +1452,7 @@ class KAWIpcKIoBufferElement : public KIoBufferElement
     private:
         KAWIpcPageAlignedHeap::SPtr _Heap;
         KListLink _FreeListEntry;
-        std::uint8_t _ReleaseActivity;
+        bool _ReleaseActivity;
 };
 
 
@@ -1496,7 +1496,7 @@ class KAWIpcLIFOList : public KObject<KAWIpcLIFOList>, public KShared<KAWIpcLIFO
 
     KAWIpcLIFOList(
         KAWIpcSharedMemory& SharedMemory,
-        std::uint8_t Initialize
+        bool Initialize
     );
     
     //
@@ -1569,7 +1569,7 @@ class KAWIpcLIFOList : public KObject<KAWIpcLIFOList>, public KShared<KAWIpcLIFO
         } ListHeads;
         
     private:
-        std::uint8_t _IsCreator;
+        bool _IsCreator;
         KAWIpcSharedMemory::SPtr _SharedMemory;
         std::uint32_t* _ListHead64;
         std::uint32_t* _ListHead1024;
@@ -1621,7 +1621,7 @@ class KAWIpcMessageAllocator : public KAsyncServiceBase
 
     private:
         KAWIpcLIFOList::SPtr _Lifo;
-        std::uint8_t _IsCancelled;
+        bool _IsCancelled;
 };
 
 //
@@ -1635,7 +1635,7 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
         std::int32_t OwnerId,
         KAWIpcSharedMemory& RingSharedMemory,
         KAWIpcSharedMemory& MessageSharedMemory,
-        std::uint8_t Initialize
+        bool Initialize
         );
     
     public:
@@ -1659,14 +1659,14 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
 
         ktl::StatusCode Enqueue(
             KAWIpcMessage* Message,
-            std::uint8_t& WasEmpty
+            bool& WasEmpty
             );
 
         ktl::StatusCode Dequeue(
             KAWIpcMessage*& Message
             );
 
-        std::uint8_t IsEmpty() { return(IsEmpty(_Ring->PC)); };
+        bool IsEmpty() { return(IsEmpty(_Ring->PC)); };
             
         void BreakOwner(
             std::int32_t OwnerId
@@ -1682,7 +1682,7 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
 
         inline ktl::StatusCode Lock() { ktl::StatusCode status = LockInternal(_OwnerId); return(status); };
         ktl::StatusCode LockForClose();
-        inline std::uint8_t IsLockedForClose() { return std::atomic_ref(_Ring->LockedForClose).load() != 0; }
+        inline bool IsLockedForClose() { return std::atomic_ref(_Ring->LockedForClose).load() != 0; }
 
         inline void Unlock(
             )
@@ -1729,7 +1729,7 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
         
     private:
         
-        inline std::uint8_t IsEmpty(
+        inline bool IsEmpty(
             PANDC& PC
             )
         {
@@ -1749,7 +1749,7 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
         };
 
     private:
-        std::uint8_t _IsCreator;
+        bool _IsCreator;
         KAWIpcSharedMemory::SPtr _RingSharedMemory;
         KAWIpcSharedMemory::SPtr _MessageSharedMemory;
         RingHead* _Ring;
@@ -1794,8 +1794,8 @@ class KAWIpcRingConsumer : public KAsyncServiceBase
             );
 
         ktl::StatusCode LockForClose() { return(_Ring->LockForClose()); };
-        std::uint8_t IsLockedForClose() { return(_Ring->IsLockedForClose()); };
-        std::uint8_t IsEmpty() { return(_Ring->IsEmpty()); };
+        bool IsLockedForClose() { return(_Ring->IsLockedForClose()); };
+        bool IsEmpty() { return(_Ring->IsEmpty()); };
         
     protected:          
         void OnServiceOpen() override ;
@@ -1854,7 +1854,7 @@ class KAWIpcRingProducer : public KAsyncServiceBase
         EVENTHANDLEFD _EventHandleFd;
         KAWIpcEventKicker::SPtr _EventKicker;
         KTimer::SPtr _ThrottleTimer;
-        std::uint8_t _IsCancelled;
+        bool _IsCancelled;
 };
 
 #define PtrToActivityId(x) ((KActivityId)((std::uint64_t)(x)))

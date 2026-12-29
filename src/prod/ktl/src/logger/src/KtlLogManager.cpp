@@ -121,7 +121,7 @@ RvdLogManagerImp::DiskLogDestructed()
 
 ktl::StatusCode
 RvdLogManagerImp::FindOrCreateLog(
-    std::uint8_t const MustCreate,
+    bool const MustCreate,
     KGuid& DiskId,
     RvdLogId& LogId,
     std::wstring_view OptionalLoggerPath,

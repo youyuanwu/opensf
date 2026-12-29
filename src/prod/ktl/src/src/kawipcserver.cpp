@@ -64,7 +64,7 @@ void KAWIpcServer::OnServiceOpen()
 Task KAWIpcServer::OpenTask()
 {
     ktl::StatusCode status = ktl::status::success;
-    std::uint8_t isPipeStarted = false;
+    bool isPipeStarted = false;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole

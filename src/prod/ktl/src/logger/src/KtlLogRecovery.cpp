@@ -430,7 +430,7 @@ RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, K
     }
 }
 
-std::uint8_t RvdLogRecovery::HasValidRecordHeader(
+bool RvdLogRecovery::HasValidRecordHeader(
     std::uint64_t ChunckNumber,
     KIoBuffer& Chunck
     )
@@ -476,7 +476,7 @@ RvdLogRecovery::LastChunckReadComplete(KAsyncContextBase* const Parent, KAsyncCo
         return;
     }
 
-    std::uint8_t hasValidRecordHeader;
+    bool hasValidRecordHeader;
     hasValidRecordHeader = HasValidRecordHeader(lastChunckNumber, *_IoBuffer0);
 
     if (! hasValidRecordHeader)
@@ -538,7 +538,7 @@ RvdLogRecovery::FirstChunckReadComplete(KAsyncContextBase* const Parent, KAsyncC
         return;
     }
 
-    std::uint8_t hasValidRecordHeader;
+    bool hasValidRecordHeader;
     hasValidRecordHeader = HasValidRecordHeader(0, *_IoBuffer0);
 
     if (! hasValidRecordHeader)
@@ -789,7 +789,7 @@ RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContex
         return;
     }
 
-    std::uint8_t hasValidRecordHeader = HasValidRecordHeader(_CurrentChunckIndex, *_IoBuffer0);
+    bool hasValidRecordHeader = HasValidRecordHeader(_CurrentChunckIndex, *_IoBuffer0);
 
     //KDbgCheckpointWData(0, "Recovery Read ok", STATUS_SUCCESS, isAllZero ? 0 : 1, _ReadLength, _AllocatedRangeIndex, _ChunckIndexInRange);
 
@@ -1022,7 +1022,7 @@ RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncC
 
     currentRecord = (RvdLogRecordHeader*)_SplitReadBuffer->GetBuffer();
 
-    std::uint8_t                 readWasWrapped = (_IoBuffer1 != nullptr);
+    bool readWasWrapped = (_IoBuffer1 != nullptr);
     std::uint32_t                   additionalSizeRead = readWasWrapped ? (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize())
                                                                 : _IoBuffer0->QuerySize();
     KAssert(additionalSizeRead < currentRecord->ThisHeaderSize);
@@ -1071,7 +1071,7 @@ ktl::StatusCode RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
     // contiguous or if contiguous, return a pointer into the KIoBuffer
     //
     ktl::StatusCode status;
-    std::uint8_t b;
+    bool b;
     std::uint32_t sizeNeeded;
     std::uint32_t sizeLeftInIoBuffer;
     RvdLogRecordHeader* recordHeader;
@@ -1140,7 +1140,7 @@ RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
 }
 
 void
-RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
+RvdLogRecovery::SearchLowChunckRead(bool IsContinuedSplitRead)
 // Continued from ReadLowChunck or SplitRecordReadComplete()
 {
     //** Scan current chunk just read for its highest Lsn record
@@ -1148,8 +1148,8 @@ RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
     KBuffer::SPtr           currentRecordHeaderBuffer;
     std::uint32_t                   currentRecordHeaderBufferSize;
    
-    std::uint8_t                 foundValidRecord = false;
-    std::uint8_t                 foundHole = false;
+    bool foundValidRecord = false;
+    bool foundHole = false;
     std::uint32_t                   chunkSizeRead = _IoBuffer0->QuerySize();
     ktl::StatusCode                status;
     std::uint64_t               currentChunkFileOffset = 0;
@@ -1629,8 +1629,8 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, 
     RvdLogLsn               nextExpectedLsn(_MultipartReadLsn);
     RvdLogRecordHeader*     currentRecord = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
     std::uint64_t               currentOffset = 0;
-    std::uint8_t                 foundValidRecord = false;
-    std::uint8_t                 foundHole = false;
+    bool foundValidRecord = false;
+    bool foundHole = false;
     RvdLogLsn               nextLsnToWrite;
     RvdLogLsn               highestLsn;
     RvdLogLsn               highestCompletedLsn;
@@ -2110,7 +2110,7 @@ RvdLogRecovery::ReadLastCheckpointComplete(KAsyncContextBase* const Parent, KAsy
     // Capture lowest and nextToWrite (cpStream->NextLsn)
     _LowestLsn = lowestLsn;
 
-    std::uint8_t     lastRecordIsCheckpoint = (_HighestCompletedLsn == cpStream->HighestLsn);
+    bool lastRecordIsCheckpoint = (_HighestCompletedLsn == cpStream->HighestLsn);
     if (lastRecordIsCheckpoint)
     {
         // Special case: the last record in the log is the highest CP record
@@ -2300,7 +2300,7 @@ RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead
         SizeToRead,
         firstSegSize);
 
-    std::uint8_t     lastLsnSpaceChunkWrapsLog = (SizeToRead != firstSegSize);
+    bool lastLsnSpaceChunkWrapsLog = (SizeToRead != firstSegSize);
     _ReadOpCount = lastLsnSpaceChunkWrapsLog ? 2 : 1;
     _FileOffset = firstOffset;
     _FileOffset1 = 0;
@@ -2360,7 +2360,7 @@ RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead
     }
 }
 
-std::uint8_t
+bool
 RvdLogRecovery::RecordHeaderAppearsValid(
     RvdLogRecordHeader* const RecordHeader,
     std::uint64_t const CurrentFileOffset,
@@ -2832,7 +2832,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
     void
     LogValidator::MergeValidScannedRegions()
     {
-        std::uint8_t changesMade = true;
+        bool changesMade = true;
         while (changesMade)
         {
             changesMade = false;
@@ -2861,7 +2861,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         }
 
         // delete any regions that have been merged into another region
-        std::uint8_t deletionMade = true;
+        bool deletionMade = true;
         while (deletionMade)
         {
             deletionMade = false;
@@ -2915,7 +2915,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             }
 
             // Scan and delete any zero lgt invalid regions
-            std::uint8_t     deletionMade = true;
+            bool deletionMade = true;
             while (deletionMade)
             {
                 deletionMade = false;
@@ -3193,7 +3193,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         _LastValidLsnSizeScanned = recordSize;
         _CountOfValidRecordsScanned++;
 
-        std::uint8_t                         isCpRecord = recordHeader->LogStreamId == RvdDiskLogConstants::CheckpointStreamId();
+        bool isCpRecord = recordHeader->LogStreamId == RvdDiskLogConstants::CheckpointStreamId();
         RvdLogPhysicalCheckpointRecord* physicalCpRecord = isCpRecord ? (RvdLogPhysicalCheckpointRecord*)recordHeader : nullptr;
         RvdLogUserStreamRecordHeader*   userStreamRecord = isCpRecord ? nullptr :  (RvdLogUserStreamRecordHeader*)recordHeader;
         RvdLogUserRecordHeader*         userRecord = (!isCpRecord && (userStreamRecord->RecordType == RvdLogUserStreamRecordHeader::Type::UserRecord))
@@ -3224,7 +3224,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         if (userRecord != nullptr)
         {
             // Finish validating user record
-            std::uint8_t isValid = ValidateUserRecord(
+            bool isValid = ValidateUserRecord(
                 userRecord->Asn,
                 userRecord->AsnVersion,
                 &userRecord->UserMetaData[0],

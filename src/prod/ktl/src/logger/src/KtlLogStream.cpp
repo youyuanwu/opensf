@@ -308,7 +308,7 @@ RvdLogStreamImp::TruncateBelowVersion(
     // First check if the truncation is going to truncate any records at that LSN or
     // below that have a higher Version
     //
-    std::uint8_t b;
+    bool b;
     std::uint64_t higherVersion;
 
     b = _LogStreamDescriptor.AsnIndex.CheckForRecordsWithHigherVersion(NewTruncationPoint, Version, higherVersion);

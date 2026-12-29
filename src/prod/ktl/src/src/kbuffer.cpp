@@ -44,7 +44,7 @@ private:
     ktl::StatusCode
     SetSize(
         std::uint32_t NewSize,
-        std::uint8_t PreserveOldContents = false,
+        bool PreserveOldContents = false,
         std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) override;
 
@@ -87,12 +87,12 @@ private:
         std::uint32_t Length
         ) override;
 
-    std::uint8_t
+    bool
     operator==(
         KBuffer const & Right
         ) override;
         
-    std::uint8_t
+    bool
     operator!=(
         KBuffer const & Right
         ) override;
@@ -101,7 +101,7 @@ private:
     ktl::StatusCode
     Initialize(
         std::uint32_t Size,
-        std::uint8_t PreserveOldContents,
+        bool PreserveOldContents,
         std::uint32_t AllocationTag
         );
 
@@ -378,7 +378,7 @@ Return Value:
 ktl::StatusCode
 KBufferStandard::SetSize(
     std::uint32_t NewSize,
-    std::uint8_t PreserveOldContents,
+    bool PreserveOldContents,
     std::uint32_t AllocationTag
     )
 {
@@ -479,7 +479,7 @@ KBufferStandard::Move(
 ktl::StatusCode
 KBufferStandard::Initialize(
     std::uint32_t Size,
-    std::uint8_t PreserveOldContents,
+    bool PreserveOldContents,
     std::uint32_t AllocationTag
     )
 
@@ -520,7 +520,7 @@ Return Value:
     return ktl::status::success;
 }
 
-std::uint8_t
+bool
 KBufferStandard::operator==(
     KBuffer const & Right
     )
@@ -533,7 +533,7 @@ KBufferStandard::operator==(
     return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;
 }
 
-std::uint8_t
+bool
 KBufferStandard::operator!=(
     KBuffer const & Right
     )

@@ -21,7 +21,7 @@ History:
 #include <format>
 #include <ktlevents.um.linux.h>
 
-extern volatile std::uint8_t KDbgMirrorToDebugger;
+extern volatile bool KDbgMirrorToDebugger;
 
 
 //
@@ -51,7 +51,7 @@ extern void RegisterKtlTraceCallback(
 extern KtlTraceCallback g_KtlTraceCallback;
 
 
-inline std::uint8_t IsKtlTraceCallbackEnabled()
+inline bool IsKtlTraceCallbackEnabled()
 {
     return(g_KtlTraceCallback != nullptr);
 }
@@ -584,9 +584,9 @@ inline void __KDbgErrorWStatus(
 //
 
 #if DBG
-__declspec(selectany) volatile std::uint8_t KDbgMirrorToDebugger = true;
+__declspec(selectany) volatile bool KDbgMirrorToDebugger = true;
 #else
-__declspec(selectany) volatile std::uint8_t KDbgMirrorToDebugger = false;
+__declspec(selectany) volatile bool KDbgMirrorToDebugger = false;
 #endif
 
 #if DBG
@@ -730,8 +730,8 @@ __KTraceFailedAsyncRequest(
 inline void
 __KTraceCancelCalled(
     KAsyncContextBase *AsyncContext,
-    std::uint8_t Cancelable,
-    std::uint8_t Completed,
+    bool Cancelable,
+    bool Completed,
     std::uint64_t D1,
     const char* Function,
     int Line,

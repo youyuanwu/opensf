@@ -55,7 +55,7 @@ KLocalTaskManager::RegisterTaskFactory(
         return ktl::status::invalid_parameter;
     }
 
-    std::uint8_t BRes = Find(TaskTypeId, Existing);
+    bool BRes = Find(TaskTypeId, Existing);
     if (BRes)
     {
         return ktl::status::object_name_exists;
@@ -85,7 +85,7 @@ KLocalTaskManager::NewTask(
     )
 {
     KITaskFactory::SPtr Factory;
-    std::uint8_t BRes = Find(TaskTypeId, Factory);
+    bool BRes = Find(TaskTypeId, Factory);
     if (!BRes)
     {
         return ktl::status::object_name_not_found;
@@ -129,7 +129,7 @@ KLocalTaskManager::GetTaskDb(
 //
 // KLocalTaskManager::Find
 //
-std::uint8_t
+bool
 KLocalTaskManager::Find(
      KUri& TaskUri,
     KITaskFactory::SPtr& _Factory
@@ -383,7 +383,7 @@ KInMemoryDb::Table::Insert(
         return ktl::status::insufficient_resources;
     }
 
-    std::uint8_t bRes = NewRow->_Key.Resize(Key.Length() + 1);
+    bool bRes = NewRow->_Key.Resize(Key.Length() + 1);
     if (!bRes)
     {
         return ktl::status::insufficient_resources;

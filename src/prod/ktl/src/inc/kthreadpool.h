@@ -130,7 +130,7 @@ public:
     //
     virtual
     void
-    QueueWorkItem(WorkItem& WorkItem, std::uint8_t UseCurrentThreadQueue = false) = 0;
+    QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue = false) = 0;
 
     // Drain and disable the current ThreadPool - automatically done during dtor
     virtual
@@ -162,11 +162,11 @@ public:
 
     // Detect if current thread belongs is a KTL-dedicated thread pool (non-system thread pool) thread.
     virtual
-    std::uint8_t
+    bool
     IsCurrentThreadOwned()              { return false; }
 
     virtual
-    std::uint8_t
+    bool
     IsCurrentThreadOwnedSupported()     { return false; }
 
 
@@ -175,11 +175,11 @@ public:
         //  Returns: TRUE  - Thread is/was detached
         //           FALSE - Detachment is not supported on this thread or type of thread pool
         virtual
-        std::uint8_t
+        bool
         DetachCurrentThread()               { return false; }
 
     virtual
-    std::uint8_t
+    bool
     SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) = 0;
 
     virtual

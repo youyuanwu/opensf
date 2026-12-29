@@ -251,13 +251,13 @@ public:
     virtual void*
     GetUserData() = 0;
 
-    virtual std::uint8_t
+    virtual bool
     Ok() = 0;
 
     virtual void*
     GetSocketId() = 0;
 
-    virtual std::uint8_t
+    virtual bool
     Lock() = 0;
 
     virtual void
@@ -401,7 +401,7 @@ public:
     virtual void
     SetAcceptTerminated() = 0;
 
-    virtual std::uint8_t
+    virtual bool
     AcceptTerminated() = 0;
 };
 

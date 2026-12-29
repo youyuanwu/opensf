@@ -344,12 +344,12 @@ protected:
 
     virtual void
     ReportSearchLowChunck(
-        std::uint8_t IsContinuedSplitRead,
+        bool IsContinuedSplitRead,
         std::uint64_t LowSearchChunkNumber,
         std::uint32_t CurrentChunkOffset,
         std::uint32_t ChunkSizeRead,
-        std::uint8_t FoundValidRecord,
-        std::uint8_t FoundHole)
+        bool FoundValidRecord,
+        bool FoundHole)
     {
         static_cast<void>(FoundHole);
         static_cast<void>(FoundValidRecord);
@@ -418,7 +418,7 @@ protected:
     }
 
     virtual void
-    ReportSearchingForFinalHighLsn(std::uint64_t FileOffset, std::uint32_t RegionSize, std::uint8_t IsWrappedSpace)
+    ReportSearchingForFinalHighLsn(std::uint64_t FileOffset, std::uint32_t RegionSize, bool IsWrappedSpace)
     {
         static_cast<void>(IsWrappedSpace);
         static_cast<void>(RegionSize);
@@ -539,7 +539,7 @@ private:
     void
     SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    std::uint8_t HasValidRecordHeader(
+    bool HasValidRecordHeader(
         std::uint64_t ChunckNumber,
         KIoBuffer& Chunck);
     
@@ -573,7 +573,7 @@ private:
     SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
     void
-    SearchLowChunckRead(std::uint8_t IsContinuedSplitRead);
+    SearchLowChunckRead(bool IsContinuedSplitRead);
 
     ktl::StatusCode GetCurrentChunkRecordAndMetadata(
         KIoBuffer& ChunkIoBuffer,
@@ -627,7 +627,7 @@ private:
     void
     StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead, KAsyncContextBase::CompletionCallback Callback);
 
-    std::uint8_t
+    bool
     RecordHeaderAppearsValid(
         RvdLogRecordHeader* const RecordHeader,
         std::uint64_t const CurrentFileOffset,
@@ -644,7 +644,7 @@ private:
 
 private:
     KBlockDevice::DeviceAttributes      _DevAttrs;
-    std::uint8_t                             _FirstMasterBlockIsValid;
+    bool _FirstMasterBlockIsValid;
     std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
     std::atomic<ktl::StatusCode>                   _ValidationProcessStatus;
@@ -655,9 +655,9 @@ private:
     std::uint64_t                           _FileOffset;
     std::uint64_t                           _FileOffset1;
     std::uint32_t                               _MultipartReadSize;
-    std::uint8_t                             _DidMultipartRead;
+    bool _DidMultipartRead;
     RvdLogLsn                           _MultipartReadLsn;
-	std::uint8_t                             _IsSparseFile;
+	bool _IsSparseFile;
 
     // State used to scan log head [_HighestCompletedLsn, _HighestLsn]
     RvdLogLsn                           _LowestHeadLsn;
@@ -665,8 +665,8 @@ private:
 
     // State used to save and continue SearchLowChunckRead() after a split read completes
     std::uint32_t                               _SavedCurrentChunkOffset;
-    std::uint8_t                             _SavedFoundValidRecord;
-    std::uint8_t                             _SavedFoundHole;
+    bool _SavedFoundValidRecord;
+    bool _SavedFoundHole;
     std::uint64_t                           _LogFileNumberOfChuncks;
     std::uint64_t                           _LowSearchChunkNumber;
     std::uint64_t                           _MaxNumberOfSearchChunks;
@@ -945,7 +945,7 @@ private:
     KAsyncContextBase::SPtr _ReadOp0;
     KAsyncContextBase::SPtr _ReadOp1;
 
-    std::uint8_t                 _IsDoingLsnRead;
+    bool _IsDoingLsnRead;
     std::uint64_t               _FileOffet;
     RvdLogLsn               _Lsn;
     KIoBuffer::SPtr*        _ResultingIoBuffer;

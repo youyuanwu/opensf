@@ -64,7 +64,7 @@ public:
 
         // Called for every attribute on a discovered element
         virtual ktl::StatusCode AddAttribute(
-            std::uint8_t HeaderAttributes,    // Set to true if these are the <?xml header attributes
+            bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
             /* AttributeNsLength elements */ wchar_t* AttributeNs,
             std::uint32_t  AttributeNsLength,
             /* AttributeNameLength elements */ wchar_t* AttributeName,
@@ -87,10 +87,10 @@ public:
         virtual ktl::StatusCode CloseElement(std::uint32_t ElementSectionLength) = 0;
 
         // Called when the Parse() has completed
-        virtual ktl::StatusCode Done(std::uint8_t Error) = 0;
+        virtual ktl::StatusCode Done(bool Error) = 0;
 
         // Called for the current element to discovery the whitespace preservation rule for that element
-        virtual std::uint8_t ElementWhitespacePreserved() = 0;
+        virtual bool ElementWhitespacePreserved() = 0;
     };
     
     //** Public interface
@@ -120,13 +120,13 @@ private:
     ktl::StatusCode RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen);
     ktl::StatusCode RecognizeElement();
     ktl::StatusCode RecognizeXmlHeader();
-    ktl::StatusCode RecognizeAttributes(std::uint8_t HeaderAttributes);
+    ktl::StatusCode RecognizeAttributes(bool HeaderAttributes);
     ktl::StatusCode RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len);
     ktl::StatusCode RecognizeContent();
-    ktl::StatusCode RecognizeCDATA(std::uint8_t& Result);
+    ktl::StatusCode RecognizeCDATA(bool& Result);
     ktl::StatusCode StripComments();
 
-    inline std::uint8_t IsSpace(wchar_t Char)
+    inline bool IsSpace(wchar_t Char)
     {
         return ((Char == 0x0009) ||     // HT  
                 (Char == 0x000A) ||     // LF
@@ -153,7 +153,7 @@ private:
         return ktl::status::success;
     }
 
-    inline std::uint8_t
+    inline bool
     PeekMultiple(ktl::StatusCode& Status, /* LengthToPeek elements */ wchar_t const * const TestChars, std::uint32_t LengthToPeek)
     {
         Status = ktl::status::success;
@@ -237,7 +237,7 @@ private:
     }
 
     inline ktl::StatusCode
-    StripComment(std::uint8_t& Result)
+    StripComment(bool& Result)
     {
         ktl::StatusCode    status = ktl::status::success;
         wchar_t       c;
@@ -302,7 +302,7 @@ private:
         Also ":" is not allowed as the first char since we treat it as
         namespace prefix separator
     */
-    inline std::uint8_t
+    inline bool
     LegalIdent_FirstChar(wchar_t Char)
     {
         if (Char >= L'a' && Char <= 'z') return true;
@@ -322,7 +322,7 @@ private:
         return false;
     }
 
-    inline std::uint8_t
+    inline bool
     LegalIdent_Char(wchar_t Char)
     {
         if (LegalIdent_FirstChar(Char))  return true;

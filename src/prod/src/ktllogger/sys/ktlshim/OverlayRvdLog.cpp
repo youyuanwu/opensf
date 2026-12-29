@@ -1546,25 +1546,25 @@ OverlayLog::SetCacheSize(LONGLONG CacheSizeLimit)
 
 
 //** Test support API
-BOOLEAN
+bool
 OverlayLog::IsStreamIdValid(RvdLogStreamId StreamId)
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->IsStreamIdValid(StreamId));
 }
 
-BOOLEAN
+bool
 OverlayLog::GetStreamState(
     RvdLogStreamId StreamId,
-    BOOLEAN * const IsOpen,
-    BOOLEAN * const IsClosed,
-    BOOLEAN * const IsDeleted)
+    bool * const IsOpen,
+    bool * const IsClosed,
+    bool * const IsDeleted)
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->GetStreamState(StreamId, IsOpen, IsClosed, IsDeleted));
 }
 
-BOOLEAN
+bool
 OverlayLog::IsLogFlushed()
 {
     // TODO: De-Staging ?

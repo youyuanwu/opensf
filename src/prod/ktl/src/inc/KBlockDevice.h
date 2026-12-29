@@ -42,8 +42,8 @@ public:
     CreateDiskBlockDevice(
         const KGuid& DeviceId,
         std::uint64_t DeviceSize,
-        std::uint8_t IsWriteThrough,
-        std::uint8_t CreateNew,
+        bool IsWriteThrough,
+        bool CreateNew,
         std::wstring_view FullyQualifiedDiskFileName,
         KBlockDevice::SPtr& DeviceObject,
         KAsyncContextBase::CompletionCallback Completion,
@@ -51,8 +51,8 @@ public:
         KAllocator& Allocator,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE,
         KReadCache* ReadCache = NULL,
-        std::uint8_t NoCachingOnWrite = false,
-        std::uint8_t UseSparseFile = false,
+        bool NoCachingOnWrite = false,
+        bool UseSparseFile = false,
         std::uint32_t ReadAheadSize = 0,
         KBlockFile::CreateOptions = KBlockFile::CreateOptions::eNoIntermediateBuffering
         );
@@ -87,23 +87,23 @@ public:
         //
         // Boolean flag to indicate if writes to this device are write-through.
         //
-        std::uint8_t IsWriteThrough;
+        bool IsWriteThrough;
 
         //
         // Boolean flag to indicate if this device has a persistent storage.
         // If this flag is FALSE, data written to this device will be lost after crash or reboot.
         //
-        std::uint8_t IsPersistent;
+        bool IsPersistent;
 
         //
         // Boolean flag to indicate if this device has a read cache enabled.
         //
-        std::uint8_t IsReadCacheEnabled;
+        bool IsReadCacheEnabled;
 
         //
         // Boolean flag to indicate if this device will cache writes into the read cache.
         //
-        std::uint8_t NoCachingOnWrite;
+        bool NoCachingOnWrite;
     };
 
     virtual
@@ -172,7 +172,7 @@ public:
     Read(
         std::uint64_t Offset,
         std::uint32_t Length,
-        std::uint8_t ContiguousIoBuffer,
+        bool ContiguousIoBuffer,
         KIoBuffer::SPtr& IoBuffer,
         KAsyncContextBase::CompletionCallback Completion,
         KAsyncContextBase* const ParentAsync = nullptr,
@@ -266,7 +266,7 @@ public:
 	virtual
 	ktl::StatusCode
 	SetSparseFile(
-		std::uint8_t IsSparseFile
+		bool IsSparseFile
 		) = 0;
 
     virtual

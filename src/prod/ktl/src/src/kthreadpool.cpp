@@ -271,7 +271,7 @@ class KThreadPoolStandard : public KThreadPool
 
 public:
     void
-    QueueWorkItem(WorkItem& WorkItem, std::uint8_t UseCurrentThreadQueue) override;
+    QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue) override;
 
     void
     Wait() override;
@@ -287,13 +287,13 @@ public:
         void
         UnregisterIoCompletionCallback(void* RegistrationContext) override;
 
-    std::uint8_t
+    bool
     IsCurrentThreadOwnedSupported() override    { return true; }
 
-    std::uint8_t
+    bool
     IsCurrentThreadOwned() override;
 
-    std::uint8_t
+    bool
     SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) override;
 
     std::int64_t
@@ -518,7 +518,7 @@ Return Value:
 }
 
 void
-KThreadPoolStandard::QueueWorkItem(KThreadPool::WorkItem& WorkItem, std::uint8_t UseCurrentThreadQueue)
+KThreadPoolStandard::QueueWorkItem(KThreadPool::WorkItem& WorkItem, bool UseCurrentThreadQueue)
 
 {
     WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
@@ -697,13 +697,13 @@ void KThreadPoolStandard::Worker(WorkerThreadStartupInfo& startup)
     currentWorker = nullptr;
 }
  
-std::uint8_t
+bool
 KThreadPoolStandard::IsCurrentThreadOwned()
 {
     return currentWorker && currentWorker->ThreadPool == this;
 }
 
-std::uint8_t
+bool
 KThreadPoolStandard::SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds)
 {
     // The bound can only be set once at the beginning, synchronization is not a concern
@@ -728,12 +728,12 @@ class KSystemThreadPoolStandard : public KThreadPool
     public:
 
         void
-        QueueWorkItem(WorkItem& WorkItem, std::uint8_t UseCurrentThreadQueue) override;
+        QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue) override;
 
         void
         Wait() override;
 
-        std::uint8_t
+        bool
         SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) override
         {
             static_cast<void>(BoundInMilliSeconds);
@@ -746,13 +746,13 @@ class KSystemThreadPoolStandard : public KThreadPool
             return 0;
         }
 
-            std::uint8_t
+            bool
             DetachCurrentThread() override;
 
-            std::uint8_t
+            bool
             IsCurrentThreadOwnedSupported() override { return true; }
 
-            std::uint8_t
+            bool
             IsCurrentThreadOwned() override;
 
         std::uint32_t
@@ -812,7 +812,7 @@ class KSystemThreadPoolStandard : public KThreadPool
         std::mutex _SpinLock;
         WorkQueue _Queue;
         std::uint32_t _RefCount;
-        std::uint8_t _Draining;
+        bool _Draining;
         KEvent _Drained;
         KNodeList<PreAllocatedWorkItem> _PreAllocatedWorkItems;
 
@@ -991,7 +991,7 @@ Return Value:
     }
 }
 
-std::uint8_t
+bool
 KSystemThreadPoolStandard::IsCurrentThreadOwned()
 {
     return currentThread && !currentThread->_IsDetached;
@@ -1000,7 +1000,7 @@ KSystemThreadPoolStandard::IsCurrentThreadOwned()
 #pragma warning(push)
 #pragma warning( disable : 4996 )
 void
-KSystemThreadPoolStandard::QueueWorkItem(WorkItem& WorkItem, std::uint8_t UseCurrentThreadQueue)
+KSystemThreadPoolStandard::QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue)
 
 /*++
 
@@ -1096,7 +1096,7 @@ void KSystemThreadPoolStandard::Worker(void* Context)
     PreAllocatedWorkItem*       preAllocatedWorkItem = (PreAllocatedWorkItem*) Context;
     KSystemThreadPoolStandard*  threadPool = preAllocatedWorkItem->ThreadPool;
     WorkItem*                   workItem = preAllocatedWorkItem->WorkItem;
-    std::uint8_t                     signalDrained = false;
+    bool signalDrained = false;
 
     // Take the work - item
     KInvariant(workItem);
@@ -1148,7 +1148,7 @@ void KSystemThreadPoolStandard::Worker(void* Context)
     }
 }
 
-std::uint8_t
+bool
 KSystemThreadPoolStandard::DetachCurrentThread()
 {
     if (IsCurrentThreadOwned())

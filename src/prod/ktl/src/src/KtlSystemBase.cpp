@@ -322,7 +322,7 @@ KtlSystemBase::RegisterGlobalObject(
 {
     ObjectEntry* objectEntry;
     ktl::StatusCode status;
-    std::uint8_t b = false;
+    bool b = false;
 
     objectEntry = _new(KTL_TAG_BASE, NonPagedAllocator()) ObjectEntry(NonPagedAllocator());
 
@@ -411,24 +411,24 @@ KtlSystemBase::GetGlobalObjectSharedBase(
 }
 
 void
-KtlSystemBase::SetStrictAllocationChecks(std::uint8_t AllocationChecksOn)
+KtlSystemBase::SetStrictAllocationChecks(bool AllocationChecksOn)
 {
     _AllocationChecksOn = AllocationChecksOn;
 }
 
-std::uint8_t
+bool
 KtlSystemBase::GetStrictAllocationChecks()
 {
     return _AllocationChecksOn;
 }
 
 void
-KtlSystemBase::SetDefaultSystemThreadPoolUsage(std::uint8_t OnOrOff)
+KtlSystemBase::SetDefaultSystemThreadPoolUsage(bool OnOrOff)
 {
     _IsSystemThreadPoolDefault = OnOrOff;
 }
 
-std::uint8_t
+bool
 KtlSystemBase::GetDefaultSystemThreadPoolUsage()
 {
     return _IsSystemThreadPoolDefault;
@@ -443,7 +443,7 @@ KtlSystemBase::DumpDebugInfo()
     struct Boolean
     {
         static std::uint8_t
-        ToUCHAR(std::uint8_t Value)
+        ToUCHAR(bool Value)
         {
             return Value ? 'T' : 'F';
         }
@@ -582,7 +582,7 @@ KtlSystemBase::UnsafeGetKtlSystemBases()
 {
     KAssert(gs_GlobalLock.owned_by_current_thread());
 
-    static std::uint8_t volatile     isInitialized = false;
+    static bool volatile     isInitialized = false;
 
     KNodeList<KtlSystemBase>*   result = (KNodeList<KtlSystemBase>*)&KtlSystemListStorage[0];
 
@@ -677,7 +677,7 @@ KtlSystem::GlobalPagedAllocator()
     return GetDefaultKtlSystem().PagedAllocator();
 }
 
-std::uint8_t
+bool
 KtlSystem::IsCurrentThreadOwned()
 {
 	K_LOCK_BLOCK(KtlSystemBase::gs_GlobalLock)

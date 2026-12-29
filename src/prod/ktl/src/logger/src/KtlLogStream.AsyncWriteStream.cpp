@@ -503,7 +503,7 @@ RvdLogStreamImp::AsyncWriteStream::DoCommonComplete(ktl::StatusCode Status)
     }
     
     _DedicatedForcedCheckpointWriteOp.Reset();
-    std::uint8_t doingComplete = Complete(Status);
+    bool doingComplete = Complete(Status);
     KInvariant(doingComplete);
 }
 
@@ -986,7 +986,7 @@ RvdLogStreamImp::AsyncWriteStream::StartWrite(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartWrite(
-    std::uint8_t LowPriorityIO,
+    bool LowPriorityIO,
     RvdLogAsn RecordAsn,
     std::uint64_t Version,
     const KBuffer::SPtr& MetaDataBuffer,
@@ -1082,7 +1082,7 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
-    std::uint8_t LowPriorityIO,
+    bool LowPriorityIO,
     std::uint64_t ReserveToUse,
     RvdLogAsn RecordAsn,
     std::uint64_t Version,
@@ -1676,7 +1676,7 @@ RvdLogStreamImp::AsyncWriteStream::OnContinueUserRecordWrite()
     // NOTE: streamCheckpointRecordSize may be > streamCheckpointQuanta
     std::uint64_t   totalQuantaNeeded = sizeToWrite + overallPhysicalCheckpointRecordSize + streamCheckpointQuanta;
     std::uint64_t   reservationToUse = 0;
-    std::uint8_t     reservationOveruse = false;
+    bool reservationOveruse = false;
 
     // Cause LOG-FULL when _LogFileFreeSpace becomes less than _LogFileMinFreeSpace; allowing for write reservations
     if (_ReserveToUse > 0)
@@ -1951,7 +1951,7 @@ RvdLogStreamImp::AsyncWriteStream::OnContinueUserRecordWrite()
     if (checkPointRecordWriteOp)
     {
         // We have a checkpoint record to write on this stream - schedule it
-        std::uint8_t     doingMultiSegmentCPWrite =
+        bool doingMultiSegmentCPWrite =
             (streamCheckpointRecordSize > RvdLogUserStreamCheckPointRecordHeader::GetMaxSinglePartRecordSize(log->_Config));
 
         _WroteMultiSegmentStreamCheckpoint = doingMultiSegmentCPWrite;  // For test support
@@ -2114,7 +2114,7 @@ RvdLogStreamImp::AsyncWriteStream::ForcedCheckpointWriteCompletion(
 
 void
 RvdLogStreamImp::AsyncWriteStream::StartTruncation(
-    std::uint8_t ForceTruncation,
+    bool ForceTruncation,
     RvdLogLsn LsnTruncationPointForStream,
     RvdLogManagerImp::RvdOnDiskLog::SPtr& Log,             // This is passed because TruncateWriteOps don't keep
     KAsyncContextBase* const ParentAsyncContext,       // ia sptr ref to its Log while its not an active operation.
@@ -2166,7 +2166,7 @@ RvdLogStreamImp::AsyncWriteStream::OnStartTruncation()
 
     std::uint64_t quantaToAcquire;
 
-    std::uint8_t useSparseFile = ((_Log->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
+    bool useSparseFile = ((_Log->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
     if (useSparseFile)
     {
         //
@@ -2304,7 +2304,7 @@ RvdLogStreamImp::AsyncWriteStream::OnContinueTruncation()
         {
             ktl::StatusCode status;
 
-            std::uint8_t useSparseFile = ((_Log->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) ==
+            bool useSparseFile = ((_Log->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) ==
                                      RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
 
             // Prep for the CP record write and start the IO continuation fork

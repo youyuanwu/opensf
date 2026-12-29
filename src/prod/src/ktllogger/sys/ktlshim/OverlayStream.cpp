@@ -1913,7 +1913,7 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartWrite(
-    BOOLEAN,
+    bool,
     RvdLogAsn RecordAsn,
     ULONGLONG Version,
     const KBuffer::SPtr& MetaDataBuffer,
@@ -1995,7 +1995,7 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    BOOLEAN,
+    bool,
     ULONGLONG ReserveToUse,
     RvdLogAsn RecordAsn,
     ULONGLONG Version,

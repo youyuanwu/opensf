@@ -721,7 +721,7 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
         std::uint32_t toRead = __min(_BufferState->_IoBuffer->QuerySize() - actualBufferOffset, Count - bytesRead);
         KInvariant(toRead > 0);
 
-        int res = KIoBufferStream::CopyFrom(*_BufferState->_IoBuffer, actualBufferOffset, toRead, outPtr + bytesRead);
+        bool res = KIoBufferStream::CopyFrom(*_BufferState->_IoBuffer, actualBufferOffset, toRead, outPtr + bytesRead);
 
         if (!res)
         {
@@ -912,7 +912,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
         std::uint32_t toWrite = __min(_BufferState->_IoBuffer->QuerySize() - myBufferOffset, Count - bytesWritten);
         KInvariant(toWrite > 0);
 
-        int res = KIoBufferStream::CopyTo(*_BufferState->_IoBuffer, myBufferOffset, toWrite, inPtr + bytesWritten);
+        bool res = KIoBufferStream::CopyTo(*_BufferState->_IoBuffer, myBufferOffset, toWrite, inPtr + bytesWritten);
 
         if (!res)
         {

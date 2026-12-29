@@ -195,7 +195,7 @@ public:
     virtual ktl::StatusCode
     SetSize(
         std::uint32_t NewSize,
-        std::uint8_t PreserveOldContents = false,
+        bool PreserveOldContents = false,
         std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) = 0;
 
@@ -238,12 +238,12 @@ public:
         std::uint32_t Length
         ) = 0;
 
-    virtual std::uint8_t
+    virtual bool
     operator==(
         KBuffer const& Right
         ) = 0;
         
-    virtual std::uint8_t
+    virtual bool
     operator!=(
         KBuffer const & Right
         ) = 0;

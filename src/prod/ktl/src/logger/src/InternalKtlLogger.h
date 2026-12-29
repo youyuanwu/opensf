@@ -246,12 +246,12 @@ public:
     __inline std::uint32_t GetMaxNumberOfStreams();
     __inline std::uint32_t GetMaxRecordSize();
     __inline std::uint32_t GetMaxQueuedWriteDepth();
-    __inline std::uint8_t Is4KBoundary(std::uint32_t ValueInQuestion);
+    __inline bool Is4KBoundary(std::uint32_t ValueInQuestion);
     __inline std::uint64_t GetMinFileSize();
     __inline std::uint64_t GetCheckpointInterval();
     __inline std::uint64_t GetStreamCheckpointInterval();
-    __inline std::uint8_t IsValidConfig();
-    __inline std::uint8_t IsValidConfig(std::uint64_t FileSize);
+    __inline bool IsValidConfig();
+    __inline bool IsValidConfig(std::uint64_t FileSize);
     __inline std::uint32_t GetMaxMetadataSize();
     __inline std::uint32_t GetMaxIoBufferSize();
     __inline std::uint32_t GetMaxUserMetadataSize();
@@ -315,13 +315,13 @@ public:
         return maxLsn;
     }
 
-    std::uint8_t
+    bool
     IsNull()
     {
         return (*this) == Null();
     }
 
-    __inline std::uint8_t
+    __inline bool
     SetIfLarger(std::int64_t newValue)
     {
         auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
@@ -353,7 +353,7 @@ public:
         return RvdLogLsn(_Value + Right);
     }
 
-    __inline std::uint8_t
+    __inline bool
     SetIfLarger(RvdLogLsn& NewSuggestedLsn)
     {
         return SetIfLarger(NewSuggestedLsn.Get());
@@ -376,7 +376,7 @@ struct RvdLogStreamInformation
     RvdLogLsn           HighestLsn;     // Higher closed bound of the log stream LSN
     RvdLogLsn           NextLsn;        // LSN immediately after the latest record
 
-    std::uint8_t
+    bool
     IsEmptyStream()
     {
         return HighestLsn == NextLsn;
@@ -570,7 +570,7 @@ struct RvdLogRecordHeader
         return lsnSpaceOffset + RvdDiskLogConstants::BlockSize; // Allow for log header
     }
 
-    std::uint8_t
+    bool
     IsBasicallyValid(
         RvdLogConfig& Config,
         std::uint64_t const CurrentFileOffset,
@@ -616,7 +616,7 @@ struct RvdLogRecordHeader
             sizeToCheckSum - sizeof(this->LsnChksumBlock));
         this->ThisBlockChecksum = savedChksum;
 
-        std::uint8_t b;
+        bool b;
         b = (KChecksum::Crc64(this, sizeof(this->LsnChksumBlock), partialChksum) == savedChksum);
         return (b ? ktl::status::success : ktl::status::crc_error);
     }
@@ -979,13 +979,13 @@ RvdLogOnDiskConfig::RvdLogOnDiskConfig(RvdLogOnDiskConfig& Other)
     Set(Other);
 }
 
-__inline std::uint8_t
+__inline bool
 RvdLogOnDiskConfig::Is4KBoundary(std::uint32_t ValueInQuestion)
 {
     return (ValueInQuestion & 0xFFF) == 0;
 }
 
-__inline std::uint8_t
+__inline bool
 RvdLogOnDiskConfig::IsValidConfig()
 {
     // MaxQueuedWriteDepth guarentees that no more than that amount of stream data outstanding in write queues is pending
@@ -1008,7 +1008,7 @@ RvdLogOnDiskConfig::IsValidConfig()
         (RvdLogPhysicalCheckpointRecord::ComputeMaxSizeOnDisk(this) <= _MaxQueuedWriteDepth);
 }
 
-__inline std::uint8_t
+__inline bool
 RvdLogOnDiskConfig::IsValidConfig(std::uint64_t FileSize)
 {
     return IsValidConfig() && (FileSize >= GetMinFileSize());
@@ -1227,7 +1227,7 @@ struct RvdLogMasterBlock
 
         std::uint64_t savedChksum = this->ThisBlockChecksum;
         this->ThisBlockChecksum = 0;
-        std::uint8_t checksumWorked = (KChecksum::Crc64(this, RvdDiskLogConstants::MasterBlockSize, 0) == savedChksum);
+        bool checksumWorked = (KChecksum::Crc64(this, RvdDiskLogConstants::MasterBlockSize, 0) == savedChksum);
         this->ThisBlockChecksum = savedChksum;
 
         return (checksumWorked) ? ktl::status::success : K_STATUS_LOG_STRUCTURE_FAULT;
@@ -1484,7 +1484,7 @@ public:
                                 GetDisposition()    { return _Disposition; }
     __inline std::uint32_t              GetIoBufferSizeHint()
                                                     { return _MappingEntry.IoBufferSizeHint; }
-    __inline std::uint8_t            IsIndexedByAsn()    { return _AsnIndexEntryLinks.IsInserted(); }
+    __inline bool IsIndexedByAsn()    { return _AsnIndexEntryLinks.IsInserted(); }
     __inline void               SetLowestLsnOfHigherASNs(RvdLogLsn Value)   { _LowestLsnOfHigherASNs = Value; }
     __inline RvdLogLsn          GetLowestLsnOfHigherASNs()                  { return _LowestLsnOfHigherASNs; }
 
@@ -1580,7 +1580,7 @@ public:
         RvdAsnIndexEntry::SPtr& IndexEntry,
         RvdAsnIndexEntry::SPtr& ResultIndexEntry,
         RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-        std::uint8_t& PreviousIndexEntryWasStored,
+        bool& PreviousIndexEntryWasStored,
         std::uint64_t& DuplicateRecordAsnVersion);
 
     //  Restore an RvdAsnIndexEntry to the supplied previous state
@@ -1624,7 +1624,7 @@ public:
     //*
     //  Returns:    TRUE iif the RvdAsnIndexEntry is for the supplied version - ForVersion. If TRUE, the Disposition
     //              has been updated to NewDisposition.
-    std::uint8_t
+    bool
     UpdateDisposition(
         RvdAsnIndexEntry::SPtr& IndexEntry,
         std::uint64_t ForVersion,
@@ -1633,7 +1633,7 @@ public:
     //*
     //  Returns:    TRUE iif the RvdAsnIndexEntry is for the supplied version - ForVersion. If TRUE, the Disposition and
     //              Lsn have been updated to NewDisposition and NewLsn.
-    std::uint8_t
+    bool
     UpdateLsnAndDisposition(
         RvdAsnIndexEntry::SPtr& IndexEntry,
         std::uint64_t ForVersion,
@@ -1764,7 +1764,7 @@ public:
         RvdLogLsn&                        CurrentLsn,
         std::uint32_t&                            IoBufferSizeHint);
 
-    std::uint8_t
+    bool
     CheckForRecordsWithHigherVersion(
         RvdLogAsn Asn,
         std::uint64_t Version,
@@ -1791,7 +1791,7 @@ public:
     ktl::StatusCode
     Load( RvdAsnIndex& Src);
 
-    std::uint8_t
+    bool
     Validate();
 
 private:
@@ -1811,7 +1811,7 @@ private:
         RvdAsnIndexEntry::SPtr& IndexEntry,
         RvdAsnIndexEntry::SPtr& ResultIndexEntry,
         RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-        std::uint8_t& PreviousIndexEntryWasStored,
+        bool& PreviousIndexEntryWasStored,
         std::uint64_t& DuplicateRecordAsnVersion);
 
     _inline void
@@ -1844,7 +1844,7 @@ private:
                  _CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPersisted]) == _Table.Count());
     }
 
-    static _inline std::uint8_t
+    static _inline bool
     UnsafeIsAllocatedLsnDisposition(RvdLogStream::RecordDisposition Disposition)
     {
         return (Disposition == RvdLogStream::RecordDisposition::eDispositionPending) ||
@@ -1935,7 +1935,7 @@ private:
     void
     OnCancel();
 
-    std::uint8_t __inline
+    bool __inline
     TryAcquireActivity();
 
     void __inline
@@ -1943,7 +1943,7 @@ private:
 
     ktl::StatusCode
     FindOrCreateLog(
-        std::uint8_t const MustCreate,
+        bool const MustCreate,
         KGuid& DiskId,
         RvdLogId& LogId,
         std::wstring_view OptionalLoggerPath,
@@ -1981,7 +1981,7 @@ private:
     // also are reflected in this count; which is decremented when such and RvdLog instance destructs. At any point
     // when this value is dec'd to zero, Complete() is called.
     std::atomic<std::int32_t>                       _ActivityCount;
-    std::atomic<std::uint8_t>                    _IsActive;
+    std::atomic<bool>                    _IsActive;
 
     std::mutex                          _Lock;      // Protects:
         std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
@@ -1992,7 +1992,7 @@ private:
         std::unordered_map<GUID, VerificationCallback, StreamTypeHash> _callbacks;
 };
 
-std::uint8_t __inline
+bool __inline
 RvdLogManagerImp::TryAcquireActivity()
 //
 // Try and acquire the right to use this instance. Once _ActivityCount reaches zero, no
@@ -2289,7 +2289,7 @@ public:
         RvdLogConfig& Config,
         std::uint32_t& SizeWrittenInRecordBuffer);
 
-    std::uint8_t
+    bool
     Truncate(RvdLogAsn UpToAsn);    // returns TRUE if UpToAsn caused LsnTruncationPointForStream to advance
 
     void
@@ -2386,17 +2386,17 @@ public:
     PopulateLogState(LogState::SPtr& State);
 
     //** Test support API
-    std::uint8_t
+    bool
     IsStreamIdValid(RvdLogStreamId StreamId);
 
-    std::uint8_t
+    bool
     GetStreamState(
         RvdLogStreamId StreamId,
-        std::uint8_t * const IsOpen = nullptr,
-        std::uint8_t * const IsClosed = nullptr,
-        std::uint8_t * const IsDeleted = nullptr);
+        bool * const IsOpen = nullptr,
+        bool * const IsClosed = nullptr,
+        bool * const IsDeleted = nullptr);
 
-    std::uint8_t
+    bool
     IsLogFlushed();
 
     void
@@ -2668,7 +2668,7 @@ private:
 
     ktl::StatusCode
     FindOrCreateStream(
-        std::uint8_t const MustCreate,
+        bool const MustCreate,
         const RvdLogStreamId& LogStreamId,
         const RvdLogStreamType& LogStreamType,
         KSharedPtr<RvdLogStreamImp>& ResultStream,
@@ -2729,7 +2729,7 @@ private:
     ktl::StatusCode
     EnqueueCompletedStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
 
-    std::uint8_t
+    bool
     IsIncomingStreamWriteOpQueueDispatched()
     {
         return _IncomingStreamWriteOpQueueRefCount > 0;
@@ -2774,13 +2774,13 @@ private:
     RvdLogId                        _LogId;
     std::wstring                    _FullyQualifiedLogName;
     std::uint32_t                           _CreationFlags;
-    std::uint8_t                         _IsLogFailed;
+    bool _IsLogFailed;
     RvdLogConfig                    _Config;
     KAsyncEvent*                    _ShutdownEvent;
     wchar_t                           _LogType[RvdLogManager::AsyncCreateLog::MaxLogTypeLength];
 
     KAsyncLock                      _CreateOpenDeleteGate;      // Used to serialize all log open/close/del ops
-    std::uint8_t                         _IsOpen;
+    bool _IsOpen;
         KBlockDevice::SPtr                  _BlockDevice;               // must be !nullptr if _IsOpen
         std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
         __declspec(align(8)) std::uint64_t      _LogFileSize;
@@ -2821,7 +2821,7 @@ private:
     KSharedPtr<AsyncWriteStreamGate>        _CompletingStreamWriteLsnOrderedGate;
         // The following is protected by _CompletingStreamWriteLsnOrderedGate:
         __declspec(align(8)) RvdLogLsn      _HighestCompletedLsn;       // _HighestCompletedLsn < _NextLsnToWrite
-        std::uint8_t                             _CompletingStreamWriteLsnOrderedGateDispatched;
+        bool _CompletingStreamWriteLsnOrderedGateDispatched;
 
     KAsyncContextBase::CompletionCallback   _CompletingStreamWriteLsnOrderedGateCallback;
     KAsyncContextBase::CompletionCallback   _IncomingStreamWriteDequeueCallback;
@@ -2829,10 +2829,10 @@ private:
 public:
     // State supporting debugging
     std::atomic<std::int32_t>                           _CountOfOutstandingWrites;
-    std::uint8_t                                 _DebugDisableAutoCheckpointing;
-    std::uint8_t                                 _DebugDisableTruncateCheckpointing;
-    std::uint8_t                                 _DebugDisableAssertOnLogFull;
-    std::uint8_t                                 _DebugDisableHighestCompletedLsnUpdates;
+    bool _DebugDisableAutoCheckpointing;
+    bool _DebugDisableTruncateCheckpointing;
+    bool _DebugDisableAssertOnLogFull;
+    bool _DebugDisableHighestCompletedLsnUpdates;
 };
 
 
@@ -2864,7 +2864,7 @@ public:
 
     void
     StartWrite(
-        std::uint8_t LowPriorityIO,
+        bool LowPriorityIO,
         RvdLogAsn RecordAsn,
         std::uint64_t Version,
         const KBuffer::SPtr& MetaDataBuffer,
@@ -2896,7 +2896,7 @@ public:
 
     void
         StartReservedWrite(
-        std::uint8_t LowPriorityIO,
+        bool LowPriorityIO,
         std::uint64_t ReserveToUse,
         RvdLogAsn RecordAsn,
         std::uint64_t Version,
@@ -2914,7 +2914,7 @@ public:
     //** TruncateWriteOp specific API
     void
     StartTruncation(
-        std::uint8_t ForceTruncation,
+        bool ForceTruncation,
         RvdLogLsn LsnTruncationPointForStream,
         RvdLogManagerImp::RvdOnDiskLog::SPtr& Log,             // This is passed because TruncateWriteOps don't keep
         KAsyncContextBase *const ParentAsyncContext,       // a sptr ref to its Log while its ts not an active operation.
@@ -2935,7 +2935,7 @@ public:
     GetNextAsyncOrderedGateKey();
 
     //** Test support methods
-    std::uint8_t
+    bool
     IoWrappedEOF()
     {
         return _WriteWrappedEOF;
@@ -3238,7 +3238,7 @@ private:
     KIoBuffer::SPtr                         _CombinedUserRecordIoBuffer;
     CompletionCallback                      _SubCheckpointWriteCompletion;
     CompletionCallback                      _ForcedCheckpointWriteCompletion;
-    std::uint8_t                                 _WriteWrappedEOF;
+    bool _WriteWrappedEOF;
 
     // Common "const" state for PhysicalCheckPointWriteOp and LogicalCheckPointWriteOp:
     KIoBuffer::SPtr                         _CommonCheckpointRecordIoBuffer;
@@ -3250,7 +3250,7 @@ private:
     // LogicalCheckPointWriteOp specific "const" state:
     AsyncWriteStream::SPtr                  _CheckpointSegmentWriteOp0;
     AsyncWriteStream::SPtr                  _CheckpointSegmentWriteOp1;
-    std::uint8_t                                 _IsInputOpQueueSuspended;
+    bool _IsInputOpQueueSuspended;
     CompletionCallback                      _OnCheckpointSegmentWriteCompletion;
 
 
@@ -3268,7 +3268,7 @@ private:
     std::int64_t                                _ReservationDelta;
 
     // Per operation parameters - UserWriteOp:
-    std::uint8_t                                 _ForcedCheckpointWrite;
+    bool _ForcedCheckpointWrite;
         AsyncWriteStream::SPtr              _DedicatedForcedCheckpointWriteOp;
 
     RvdLogAsn                               _RecordAsn;
@@ -3276,14 +3276,14 @@ private:
     KBuffer::SPtr                           _MetaDataBuffer;
     KIoBuffer::SPtr                         _IoBuffer;
     std::uint64_t                               _ReserveToUse;
-    std::uint8_t                                 _LowPriorityIO;
+    bool _LowPriorityIO;
     std::uint32_t                                   _WriteSize;
     std::uint64_t*                              _CurrentLogSize;
     std::uint64_t*                              _CurrentLogSpaceRemaining;
 
     // Per operation parameters - TruncateWriteOp:
     RvdLogLsn                               _LsnTruncationPointForStream;
-    std::uint8_t                                 _ForceTruncation;
+    bool _ForceTruncation;
 
     std::uint64_t                               _TrimFrom1;
     std::uint64_t                               _TrimTo1;
@@ -3309,8 +3309,8 @@ private:
     // UserWriteOp per operation working state
     RvdAsnIndexEntry::SPtr                  _AsnIndexEntry;
     RvdAsnIndexEntry::SavedState            _SavedAsnIndexEntry;
-    std::uint8_t                                 _IsSavedAsnIndexEntryValid;
-    std::uint8_t                                 _TryDeleteAsnIndexEntryOnCompletion;
+    bool _IsSavedAsnIndexEntryValid;
+    bool _TryDeleteAsnIndexEntryOnCompletion;
 
     // LogicalCheckPointWriteOp per operation working state
     std::uint32_t                                   _SegmentsToWrite;
@@ -3319,9 +3319,9 @@ private:
 
 public:
     // Test support
-    std::uint8_t                                 _WroteMultiSegmentStreamCheckpoint;
+    bool _WroteMultiSegmentStreamCheckpoint;
 
-    std::uint8_t                                 _ForceStreamCheckpoint;
+    bool _ForceStreamCheckpoint;
 
     // TEMP
     std::uint64_t                               _DebugFileWriteOffset0;

@@ -40,7 +40,7 @@ public:
 
     // Implementation must be able to compare two addresses for being 'the same'.
     //
-    virtual std::uint8_t
+    virtual bool
     IsEqual(
         KNetworkEndpoint::SPtr Comparand
         ) = 0;
@@ -69,7 +69,7 @@ public:
         return _Url;
     }
 
-    std::uint8_t
+    bool
     IsEqual(
         KNetworkEndpoint::SPtr Comparand
         )
@@ -122,7 +122,7 @@ public:
         return (std::uint16_t) _Uri->GetPort();
     }
 
-    std::uint8_t
+    bool
     IsEqual(
         KNetworkEndpoint::SPtr Comparand
         )

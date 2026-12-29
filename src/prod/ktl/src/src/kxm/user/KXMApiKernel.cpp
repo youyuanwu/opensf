@@ -134,7 +134,7 @@ std::error_code CloseIoCompletionPortK(HANDLE device, HANDLE port)
 }
 
 std::expected<HANDLE, std::error_code> KXMCreateFileK(
-    HANDLE device, const char* name, unsigned long* cacheEntries, std::uint8_t eventFile,
+    HANDLE device, const char* name, unsigned long* cacheEntries, bool eventFile,
     FileMode mode, pid_t remotePid, std::uint32_t)
 {
     if (!name || strnlen(name, MAX_FILE_NAME_LEN) >= MAX_FILE_NAME_LEN ||

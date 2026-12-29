@@ -69,7 +69,7 @@ public:
     //
     //  Returns TRUE is the KIMutableDomNode is supported - see ToMutatableForm()
     //
-    virtual std::uint8_t
+    virtual bool
     IsMutable() = 0;
 
     //* Gain access to the KIMutableDomNode interface if it is supported
@@ -88,7 +88,7 @@ public:
     GetValue() = 0;
 
     //* Indicate if the value for element is a well-known KTL type
-    virtual std::uint8_t
+    virtual bool
     GetValueKtlType() = 0;
 
     //* Return the value of a specific DOM node attribute's value
@@ -208,7 +208,7 @@ public:
 
     //* Modify element as a well-known KTL type
     ktl::StatusCode
-    virtual SetValueKtlType(std::uint8_t IsKtlType) = 0;
+    virtual SetValueKtlType(bool IsKtlType) = 0;
 
     //* Add an unique Attribute on a DOM graph node.
     //

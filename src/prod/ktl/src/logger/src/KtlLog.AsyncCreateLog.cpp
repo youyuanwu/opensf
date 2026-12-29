@@ -229,7 +229,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
         return;
     }
 
-    std::uint8_t useSparseFile = ((_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
+    bool useSparseFile = ((_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
     std::uint32_t createOptions = (useSparseFile ? static_cast<std::uint32_t>(KBlockFile::eNoIntermediateBuffering) : 0) |
                                            static_cast<std::uint32_t>(KBlockFile::CreateOptions::eShareRead);
     

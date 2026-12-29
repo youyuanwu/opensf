@@ -30,16 +30,16 @@ class KXMFileHandle final : public KRTT, public KShared<KXMFileHandle>, public K
 public:
     static KXMFileHandle::SPtr Create();
 
-    int Close();
+    bool Close();
 
     inline void SetOpen()
     {
-        _IsOpen = 1;
+        _IsOpen = true;
     }
     
-    inline std::uint8_t IsOpen()
+    inline bool IsOpen() const
     {
-        return(_IsOpen == 1);
+        return _IsOpen.load();
     }
     
     inline void SetKxmHandle(HANDLE KxmHandle)
@@ -57,12 +57,12 @@ public:
         _UseFileSystemOnly = true;
     }
     
-    inline std::uint8_t UseFileSystemOnly()
+    inline bool UseFileSystemOnly() const
     {
-        return(_UseFileSystemOnly);
+        return _UseFileSystemOnly;
     }
 
-    inline std::uint8_t SetCompletionPort(HANDLE CompletionPortHandle)
+    inline bool SetCompletionPort(HANDLE CompletionPortHandle)
     {
         if (_CompletionPort != NULL)
         {
@@ -99,8 +99,8 @@ public:
     }
     
 private:
-    std::atomic<std::int32_t> _IsOpen;
-    std::uint8_t _UseFileSystemOnly;
+    std::atomic<bool> _IsOpen{false};
+    bool _UseFileSystemOnly = false;
     HANDLE _KxmHandle;
     HANDLE _CompletionPort;
     std::uintptr_t _CompletionKey;

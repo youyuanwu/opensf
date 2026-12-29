@@ -149,7 +149,7 @@ ktl::StatusCode KAWIpcPipe::CreateAsyncSendData(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPipe::SendDataAsync(
-	std::uint8_t IsFdData,
+	bool IsFdData,
     KBuffer& Data,
     std::uint32_t& BytesSent,
     KAsyncContextBase* const ParentAsyncContext
@@ -389,7 +389,7 @@ ktl::StatusCode KAWIpcPipe::CreateAsyncReceiveData(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcPipe::ReceiveDataAsync(
-	std::uint8_t IsFdData,
+	bool IsFdData,
     KBuffer& Data,
     std::uint32_t& BytesReceived,
     KAsyncContextBase* const ParentAsyncContext

@@ -33,7 +33,7 @@ public:
     std::uint32_t Count() const { return static_cast<std::uint32_t>(_items.size()); }
     void Clear() { _items.clear(); }
 
-    std::uint8_t RemoveById(std::uint32_t id)
+    bool RemoveById(std::uint32_t id)
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
         if (item == _items.end()) { return false; }
@@ -61,7 +61,7 @@ public:
         return ktl::status::success;
     }
 
-    std::uint8_t GetAt(std::uint32_t index, std::uint32_t& id, KVariant& data) const
+    bool GetAt(std::uint32_t index, std::uint32_t& id, KVariant& data) const
     {
         if (index >= _items.size()) { return false; }
         id = _items[index].id;

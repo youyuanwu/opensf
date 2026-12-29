@@ -521,7 +521,7 @@ private:
 
     KLocalTaskManager() = default;
 
-    std::uint8_t
+    bool
     Find(
         KUri& TaskUri,
         KITaskFactory::SPtr& _Factory

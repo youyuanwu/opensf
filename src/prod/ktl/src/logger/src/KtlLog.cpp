@@ -439,7 +439,7 @@ RvdLogManagerImp::RvdOnDiskLog::SnapSafeCopyOfStreamsTable(RvdLogStreamInformati
 
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
-    std::uint8_t const MustCreate,
+    bool const MustCreate,
     const RvdLogStreamId& LogStreamId,
     const RvdLogStreamType& LogStreamType,
     KSharedPtr<RvdLogStreamImp>& ResultStream,
@@ -472,7 +472,7 @@ RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
     RvdLogStreamImp::SPtr   streamObject;
     ktl::StatusCode                status = ktl::status::success;
     LogStreamDescriptor*    streamPtr = nullptr;
-    std::uint8_t                 streamDescWasCreated = false;
+    bool streamDescWasCreated = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1134,7 +1134,7 @@ RvdLogManagerImp::RvdOnDiskLog::SetShutdownEvent(KAsyncEvent* const EventToSigna
 
 
 //** Test support methods
-std::uint8_t
+bool
 RvdLogManagerImp::RvdOnDiskLog::IsStreamIdValid(RvdLogStreamId StreamId)
 {
     K_LOCK_BLOCK(_ThisLock)
@@ -1155,12 +1155,12 @@ RvdLogManagerImp::RvdOnDiskLog::IsStreamIdValid(RvdLogStreamId StreamId)
     return false;
 }
 
-std::uint8_t
+bool
 RvdLogManagerImp::RvdOnDiskLog::GetStreamState(
     RvdLogStreamId StreamId,
-    std::uint8_t* const IsOpen,
-    std::uint8_t* const IsClosed,
-    std::uint8_t* const IsDeleted)
+    bool* const IsOpen,
+    bool* const IsClosed,
+    bool* const IsDeleted)
 {
     if (IsOpen != nullptr)
     {
@@ -1216,7 +1216,7 @@ RvdLogManagerImp::RvdOnDiskLog::GetStreamState(
     return false;
 }
 
-std::uint8_t
+bool
 RvdLogManagerImp::RvdOnDiskLog::IsLogFlushed()
 {
     return _CountOfOutstandingWrites == 0;
@@ -1313,7 +1313,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
 
             LogState::StreamDescriptor& dDesc = result->_StreamDescs[ix];
             LogStreamDescriptor&        sDesc = *currentSDesc;
-            std::uint8_t                     isCheckpointStream = false;
+            bool isCheckpointStream = false;
 
             dDesc._Info = sDesc.Info;
             dDesc._TruncationPoint = sDesc.TruncationPoint;
@@ -1348,7 +1348,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
 
                     RvdAsnIndexEntry::SPtr          resultEntry;
                     RvdAsnIndexEntry::SavedState    entryState;
-                    std::uint8_t                         previousIndexEntryWasStored;
+                    bool previousIndexEntryWasStored;
                     RvdAsnIndexEntry::SPtr          newEntry = _new(AllocationTag, Allocator) RvdAsnIndexEntry(
                         asnEntry->GetAsn(),
                         asnEntry->GetVersion(),

@@ -93,7 +93,7 @@ private:
         RvdLogUserRecordHeader*         _UserRecordHeader;
     KIoBuffer::SPtr                     _WorkingIoBuffer1;
     RvdLogLsn                           _RecordLsn;
-    std::uint8_t                             _DoingSplitRead;
+    bool _DoingSplitRead;
     std::uint32_t                               _NumberOfReads;
     std::uint32_t                               _NumberOfReadFailures;
     ktl::StatusCode                            _FirstReadFailure;
@@ -404,7 +404,7 @@ public:
         _CurrentElementRemainingSize = _CurrentElementSize;
     }
 
-    std::uint8_t
+    bool
     SeekForward(std::uint32_t By)
     {
         while ((By > 0) && (_CurrentElement != nullptr))

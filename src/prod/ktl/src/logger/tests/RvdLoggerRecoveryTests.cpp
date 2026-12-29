@@ -1143,7 +1143,7 @@ BasicLogRecoveryTests(WCHAR OnDrive, KAllocator& Allocator)
                 return STATUS_UNSUCCESSFUL;
             }
 
-            BOOLEAN     isOpen;
+            bool     isOpen;
             if (!log->GetStreamState(testStreamId, &isOpen))
             {
                 KDbgPrintf("BasicLogRecoveryTests: GetStreamState failed - stream missing: Line: %i\n", __LINE__);
@@ -1522,7 +1522,7 @@ BasicLogRecoveryTests(WCHAR OnDrive, KAllocator& Allocator)
                     return STATUS_UNSUCCESSFUL;
                 }
 
-                BOOLEAN     isOpen;
+                bool     isOpen;
                 if (!log->GetStreamState(ids[ix], &isOpen))
                 {
                     KDbgPrintf("BasicLogRecoveryTests: GetStreamState failed - stream missing: Line: %i\n", __LINE__);
@@ -1699,7 +1699,7 @@ BasicLogRecoveryTests(WCHAR OnDrive, KAllocator& Allocator)
                     return STATUS_UNSUCCESSFUL;
                 }
 
-                BOOLEAN     isOpen;
+                bool     isOpen;
                 if (!log->GetStreamState(ids[ix], &isOpen))
                 {
                     KDbgPrintf("BasicLogRecoveryTests: GetStreamState failed - stream missing: Line: %i\n", __LINE__);
@@ -1844,7 +1844,7 @@ BasicLogRecoveryTests(WCHAR OnDrive, KAllocator& Allocator)
                             return STATUS_UNSUCCESSFUL;
                         }
 
-                        BOOLEAN     isOpen;
+                        bool     isOpen;
                         if (!log->GetStreamState(ids[ix], &isOpen))
                         {
                             KDbgPrintf("BasicLogRecoveryTests: GetStreamState failed - stream missing: Line: %i\n", __LINE__);
@@ -2232,7 +2232,7 @@ LogFullRecoveryTests(WCHAR OnDrive, KAllocator& Allocator)
                         return STATUS_UNSUCCESSFUL;
                     }
 
-                    BOOLEAN     isOpen;
+                    bool     isOpen;
                     if (!log->GetStreamState(ids[ix], &isOpen))
                     {
                         KDbgPrintf("LogFullRecoveryTests: GetStreamState failed - stream missing: Line: %i\n", __LINE__);
@@ -3183,7 +3183,7 @@ ExtendedRecoveryTests(
                     return STATUS_UNSUCCESSFUL;
                 }
 
-                BOOLEAN     isOpen;
+                bool     isOpen;
                 if (!log->GetStreamState(ids[ix], &isOpen))
                 {
                     KDbgPrintf("ExtendedRecoveryTests: GetStreamState failed - stream missing: Line: %i\n", __LINE__);

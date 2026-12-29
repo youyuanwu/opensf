@@ -43,7 +43,7 @@ public:
     void Delete(std::uint32_t TimeoutInMs = 5000);
 
     
-    std::uint8_t _EnableVNetworking;
+    bool _EnableVNetworking;
 };
 
 KtlSystemImp* GrandFatheredKtlSystemSingleton = nullptr;
@@ -98,7 +98,7 @@ KtlSystemImp::Delete(
 
 ktl::StatusCode
 KtlSystem::Initialize(
-    std::uint8_t EnableVNetworking,
+    bool EnableVNetworking,
     KtlSystem* *const OptResultSystem
     )
 {

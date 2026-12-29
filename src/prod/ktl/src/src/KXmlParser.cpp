@@ -89,7 +89,7 @@ KXmlParser::RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32
 {
     ktl::StatusCode    status = ktl::status::success;
     wchar_t       c;
-    std::uint8_t     nsfound = false;
+    bool nsfound = false;
 
     Ident = 0;
     NsPrefix = 0;
@@ -239,7 +239,7 @@ KXmlParser::RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t&
 //  Recognizes all the attributes for a given element
 //
 ktl::StatusCode
-KXmlParser::RecognizeAttributes(std::uint8_t HeaderAttributes)
+KXmlParser::RecognizeAttributes(bool HeaderAttributes)
 {
     ktl::StatusCode        status = ktl::status::success;
 
@@ -348,7 +348,7 @@ KXmlParser::RecognizeElement()
         std::uint32_t           elnstokLength;
         std::uint32_t           endeltokLength;
         std::uint32_t           endelnstokLength;
-        std::uint8_t         namespaceSeen;
+        bool namespaceSeen;
 
         wchar_t const*    startElement;
         wchar_t const*    endElement;
@@ -649,7 +649,7 @@ KXmlParser::StripComments()
         return status;
     }
 
-    std::uint8_t         commentStripped;
+    bool commentStripped;
     while (ktl::status::succeeded(status = StripComment(commentStripped)) && commentStripped)
     {
         status = StripWs();
@@ -751,7 +751,7 @@ KXmlParser::RecognizeXmlHeader()
         return status;
     }
 
-    std::uint8_t     commentStripped;
+    bool commentStripped;
     while (ktl::status::succeeded(status = StripComment(commentStripped)) && commentStripped)
     {
         status = StripWs();
@@ -768,7 +768,7 @@ const wchar_t* KXmlParser::CDATA_BEGIN_TAG = L"<![CDATA[";
 const wchar_t* KXmlParser::CDATA_END_TAG = L"]]>";
 
 ktl::StatusCode
-KXmlParser::RecognizeCDATA(std::uint8_t& Result)
+KXmlParser::RecognizeCDATA(bool& Result)
 {
     Result = false;
 
@@ -837,7 +837,7 @@ KXmlParser::RecognizeContent()
     wchar_t       c;
     std::uint64_t   len = 0;
     wchar_t*      beginPos = (wchar_t*)_CurrentPos;
-    std::uint8_t     preserveWhitespace = _Hook->ElementWhitespacePreserved();
+    bool preserveWhitespace = _Hook->ElementWhitespacePreserved();
 
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
     while(true)
@@ -891,7 +891,7 @@ KXmlParser::RecognizeContent()
             }
             beginPos = (wchar_t*)_CurrentPos;
 
-            std::uint8_t         haveCDATA;
+            bool haveCDATA;
             if (ktl::status::succeeded(status = RecognizeCDATA(haveCDATA)) && haveCDATA)
             {
                 //
@@ -914,7 +914,7 @@ KXmlParser::RecognizeContent()
                 return status;
             }
 
-            std::uint8_t         strippedComment;
+            bool strippedComment;
             if (ktl::status::succeeded(status = StripComment(strippedComment)) && strippedComment)
             {
                 //

@@ -289,10 +289,10 @@ public:
     //      FALSE if there was insufficient buffers space in the current string to receive the buffer,
     //      set the null, or the source string was empty.
     //
-    std::uint8_t
+    bool
     CopyFrom(
         K$KStringView const & Src,
-        std::uint8_t SetNull = false
+        bool SetNull = false
         )
     {
         if (IsNull() || Src.IsNull() || (Src._LenInChars > _BufLenInChars))
@@ -329,7 +329,7 @@ public:
     //  TRUE on success, FALSE if the current KStringView does not have sufficient buffer space
     //  to receive the string.
     //
-    std::uint8_t
+    bool
     CopyFromAnsi(
         /* optional, CharsToCopy elements */ char const * Source,
         std::uint32_t CharsToCopy
@@ -370,7 +370,7 @@ public:
     //  TRUE on success, FALSE if the current KStringView does not have sufficient buffer space
     //  to receive the string.
     //
-    std::uint8_t
+    bool
     CopyToAnsi(
         /* optional, CharsToCopy elements */ char* Dest,
         std::uint32_t CharsToCopy
@@ -466,7 +466,7 @@ public:
     // Return value:
     //      Return TRUE if a BOM was detected and skipped, FALSE if not.
     //
-    std::uint8_t
+    bool
     SkipBOM()
     {
         if (IsNull() || _LenInChars == 0)
@@ -484,7 +484,7 @@ public:
     //
     // Returns TRUE if the current KStringView begins with a BOM.
     //
-    std::uint8_t
+    bool
     HasBOM() const
     {
         if (IsNull() || _LenInChars == 0)
@@ -509,7 +509,7 @@ public:
     //   TRUE if a BOM is verified as being present before returning.
     //   FALSE if there was insufficient room to add a BOM.
     //
-    std::uint8_t
+    bool
     EnsureBOM()
     {
         if (HasBOM())
@@ -537,7 +537,7 @@ public:
     //      TRUE    If there is room and the null terminator was set.
     //      FALSE   If the buffer was too small or null.
     //
-    std::uint8_t
+    bool
     SetNullTerminator()
     {
         if (IsNull() || FreeSpace() == 0)
@@ -554,7 +554,7 @@ public:
     // Returns TRUE if the string is null terminated (there is a null char within the buffer
     // after the end of the string), FALSE if not.
     //
-    std::uint8_t
+    bool
     IsNullTerminated() const
     {
         if (IsNull() || _BufLenInChars == 0 || _BufLenInChars == _LenInChars || _Buffer[_LenInChars] != 0)
@@ -575,7 +575,7 @@ public:
     //  Returns TRUE on success, FALSE if there was insufficient space to append the character.
     //
     //
-    std::uint8_t
+    bool
     AppendChar(
         K$CHAR Char
         )
@@ -600,7 +600,7 @@ public:
     //
     // Returns TRUE on success, FALSE if there was insufficient buffer space.
     //
-    std::uint8_t
+    bool
     PrependChar(
         K$CHAR Char
         )
@@ -620,7 +620,7 @@ public:
     //
     // Prepends the specified string to the current string
     //
-    std::uint8_t
+    bool
     Prepend(
         K$KStringView const & Src
         )
@@ -680,7 +680,7 @@ public:
 
 
 #if !defined(K$AnsiStringTarget)
-    std::uint8_t
+    bool
     IsUNICODE_STRINGCompatible() const
     {
         return _LenInChars <= opensf::utf16::max_counted_units &&
@@ -702,7 +702,7 @@ public:
     // Returns TRUE if there is no internal buffer mapped.
     //
     //
-    std::uint8_t
+    bool
     IsNull() const
     {
         return _Buffer == nullptr;
@@ -713,7 +713,7 @@ public:
     // Returns null if there is no internal buffer or
     // if there is a buffer but the string length is zero.
     //
-    std::uint8_t
+    bool
     IsEmpty() const
     {
         if (_Buffer == nullptr || _LenInChars == 0)
@@ -770,7 +770,7 @@ public:
     //      FALSE           If the character was not found.
     //
     //
-    std::uint8_t
+    bool
     Find(
         K$CHAR  Target,
         std::uint32_t& Pos
@@ -796,7 +796,7 @@ public:
     //      FALSE           If the character was not found.
     //
     //
-    std::uint8_t
+    bool
     RFind(
         K$CHAR  Target,
         std::uint32_t& Pos
@@ -821,7 +821,7 @@ public:
     // Return value:
     //      TRUE if the string was found.
     //
-    std::uint8_t
+    bool
     Search(
         K$KStringView const & Target,
         std::uint32_t& Pos,
@@ -840,7 +840,7 @@ public:
     // Return value:
     //      TRUE if the string was found.
     //
-    std::uint8_t
+    bool
     RSearch(
         K$KStringView const& Target,
         std::uint32_t& Pos,
@@ -876,12 +876,12 @@ public:
     //        Not all replacements may have been made, but no fragmented subset
     //        replacements will occur which might garble the buffer.
     //
-    std::uint8_t
+    bool
     Replace(
          K$KStringView const & Target,
          K$KStringView const & Replacement,
         std::uint32_t& ReplacementCount,
-         std::uint8_t ReplaceAll = true
+         bool ReplaceAll = true
         );
 
 
@@ -898,7 +898,7 @@ public:
     // Return value:
     //      TRUE on success, FALSE on offset error.
     //
-    std::uint8_t
+    bool
     ReplaceChar(
         std::uint32_t Index,
         K$CHAR Char
@@ -929,7 +929,7 @@ public:
     //          KStringView x = ...;
     //          x.Concat(KStringView(L"Suffix"));
     //
-    std::uint8_t
+    bool
     Concat(
         K$KStringView const & Src
         )
@@ -953,7 +953,7 @@ public:
     // considered 'successful' concatenation of nothing. Returns FALSE
     // only on insufficient buffer space to receive the string.
     //
-    std::uint8_t
+    bool
     Concat(
         const K$CHAR* Str
         )
@@ -999,7 +999,7 @@ public:
     //      TRUE    In all other cases, including if the Src is empty.
     //
     //
-    std::uint8_t
+    bool
     ConcatAnsi(
         /* optional, CharsToConcat elements */ char const * Source,
         std::uint32_t CharsToConcat
@@ -1031,7 +1031,7 @@ public:
     // Concat (overload)
     //
     //
-    std::uint8_t
+    bool
     Concat(
         K$CHAR c
         )
@@ -1097,7 +1097,7 @@ public:
     // Truncates the string by one character, if possible.  Returns TRUE
     // if a character was truncated, FALSE if the string was already zero length or null.
     //
-    std::uint8_t
+    bool
     TruncateLast()
     {
         if (_LenInChars == 0)
@@ -1118,7 +1118,7 @@ public:
     // Returns TRUE if successful, including consuming the last character, or
     // FALSE if the string is already empty/null.
     //
-    std::uint8_t
+    bool
     ConsumeChar()
     {
         if (IsEmpty())
@@ -1136,7 +1136,7 @@ public:
     //
     // Consumes the specified number of characters.
     //
-    std::uint8_t
+    bool
     ConsumeChars(
         std::uint32_t Total
         )
@@ -1165,7 +1165,7 @@ public:
     //      TRUE if a non-zero match occurred
     //      FALSE if no match occurred.
     //
-    std::uint8_t
+    bool
     MatchUntil(
          K$KStringView const & TerminatorSet,
         K$KStringView& ResultString
@@ -1187,7 +1187,7 @@ public:
     //      FALSE if no match occurred.
     //
     //
-    std::uint8_t
+    bool
     MatchWhile(
          K$KStringView const & AcceptorSet,
         K$KStringView& ResultString
@@ -1289,7 +1289,7 @@ public:
     //      TRUE if the insertion succeeded and the string was modified.
     //      FALSE in all other cases, i.e., where the string is left unmodified.
     //
-    std::uint8_t
+    bool
     Insert(
         std::uint32_t Offset,
         K$KStringView const & ToBeInserted
@@ -1336,7 +1336,7 @@ public:
     //      TRUE if the insertion succeeded and the string was modified.
     //      FALSE in all other cases, i.e., where the string is left unmodified.
     //
-    std::uint8_t
+    bool
     InsertChar(
         std::uint32_t Offset,
         K$CHAR ToBeInserted,
@@ -1404,7 +1404,7 @@ public:
     //      TRUE on success.
     //      FALSE if the string was not removed due to *this being null, a zero or invalid count or invalid offset
     //
-    std::uint8_t
+    bool
     Remove(
         std::uint32_t Offset,
         std::uint32_t Count
@@ -1437,13 +1437,13 @@ public:
         return (result > 0) - (result < 0);
     }
 
-    std::uint8_t
+    bool
     operator== (K$KStringView const & Other) const
     {
         return Compare(Other) == 0 ? true : false;
     }
 
-    std::uint8_t
+    bool
     operator!= (K$KStringView const & Other) const
     {
         return Compare(Other) == 0 ? false : true;
@@ -1543,7 +1543,7 @@ public:
     //
     // Note that this is a convenience function and doesn't reference any members.
     //
-    inline static std::uint8_t
+    inline static bool
     HexDigitToULONG(
          K$CHAR c,
         std::uint32_t& Dest
@@ -1664,8 +1664,8 @@ public:
     //
     K$KStringView&
     StripWs(
-        std::uint8_t StripLeadingWs,
-        std::uint8_t StripTrailingWs
+        bool StripLeadingWs,
+        bool StripTrailingWs
         )
     {
          if (IsNull())
@@ -1702,7 +1702,7 @@ public:
     //      TRUE on successful conversion
     //      FALSE if the buffer is too small or the time value is invalid.
     //
-    std::uint8_t
+    bool
     ToTimeFromDuration(
         std::int64_t& Time
         ) const;
@@ -1719,7 +1719,7 @@ public:
     //      TRUE on successful conversion
     //      FALSE if the buffer is too small or the time value is invalid.
     //
-    std::uint8_t
+    bool
     ToDurationFromTime(
         std::int64_t Time
         );
@@ -1727,7 +1727,7 @@ public:
 
     // ToBOOLEAN
     //
-    // Convers the current string to a boolean value.
+    // Converts the current string to a boolean value.
     //
     // The string value is parsed using XML rules, i.e., a string of "TRUE" "FALSE" "0" "1"
     // The string values are treated in a case-insenstive manner.
@@ -1738,10 +1738,23 @@ public:
     // Returns TRUE on a successful conversion, FALSE if the string is
     // not a boolean representation
     //
-    std::uint8_t
+    bool
     ToBOOLEAN(
-        std::uint8_t& Dest
-        ) const;
+        bool& Dest
+        ) const
+    {
+        if (AsView() == K$STRING("1") || CompareNoCase(K$KStringView(K$STRING("TRUE"))) == 0)
+        {
+            Dest = true;
+            return true;
+        }
+        if (AsView() == K$STRING("0") || CompareNoCase(K$KStringView(K$STRING("FALSE"))) == 0)
+        {
+            Dest = false;
+            return true;
+        }
+        return false;
+    }
 
     // ToULONG
     //
@@ -1757,7 +1770,7 @@ public:
     //
     //  TRUE on successful conversion, FALSE if the current string is not a valid numeric/hex representation or is too long.
     //
-    std::uint8_t
+    bool
     ToULONG(
         std::uint32_t& Destination
         ) const
@@ -1790,11 +1803,11 @@ public:
     //      FALSE if there is insufficient buffer space.
     //
     //
-    std::uint8_t
+    bool
     FromULONGLONG(
         std::uint64_t Src,
-        std::uint8_t EncodeAsHex = false,
-        std::uint8_t DoAppend = false
+        bool EncodeAsHex = false,
+        bool DoAppend = false
         );
 
 
@@ -1809,7 +1822,7 @@ public:
     //      Returns TRUE on success, FALSE if no conversion took place,
     //      typically because of an empty string or non-numeric content.
     //
-    std::uint8_t
+    bool
     ToLONGLONG(
         std::int64_t& Destination
         ) const;
@@ -1828,10 +1841,10 @@ public:
     //   FALSE if there was insufficient room for the conversion.
     //   TRUE on success
     //
-    std::uint8_t
+    bool
     FromLONGLONG(
         std::int64_t Src,
-        std::uint8_t DoAppend = false
+        bool DoAppend = false
         );
 
     //
@@ -1847,7 +1860,7 @@ public:
     //      TRUE if a successful conversion took place.
     //      FALSE if the current string is empty or non-numeric or too long.
     //
-    std::uint8_t
+    bool
     ToULONGLONG(
         std::uint64_t& Destination
         ) const;
@@ -1869,11 +1882,11 @@ public:
     //      FALSE if there is insufficient buffer space.
     //
     //
-    std::uint8_t
+    bool
     FromULONG(
         std::uint32_t Src,
-        std::uint8_t EncodeAsHex = false,
-        std::uint8_t DoAppend = false
+        bool EncodeAsHex = false,
+        bool DoAppend = false
         )
     {
         return FromULONGLONG(Src, EncodeAsHex, DoAppend);
@@ -1893,7 +1906,7 @@ public:
     //      FALSE if the current string is empty, too long, or not numeric.
     //
     //
-    std::uint8_t
+    bool
     ToLONG(
         std::int32_t& Destination
         ) const
@@ -1962,7 +1975,7 @@ public:
     //
     // NOT YET IMPLEMENTED
     //
-    std::uint8_t
+    bool
     EncodeEscapeChars();
 
 
@@ -2010,10 +2023,10 @@ public:
     //
     //      yyyy-mm-ddThh:mm:ssZ
     //
-    std::uint8_t
+    bool
     FromSystemTimeToIso8601(
         std::int64_t Time,
-        std::uint8_t DoAppend = false
+        bool DoAppend = false
         );
 
     // FromULONG
@@ -2029,10 +2042,10 @@ public:
     // Returns TRUE on success, FALSE if insufficient buffer to receive the string.
     //
     //
-    std::uint8_t
+    bool
     FromLONG(
         std::int32_t Src,
-        std::uint8_t DoAppend = false
+        bool DoAppend = false
         )
     {
         return FromLONGLONG(Src, DoAppend);
@@ -2053,7 +2066,7 @@ public:
     //     TRUE if conversion was successful.
     //     FALSE if the current string is NULL or otherwise not a GUID.
     //
-    std::uint8_t
+    bool
     ToGUID(
         opensf::guid& Dest
         ) const;
@@ -2074,10 +2087,10 @@ public:
     //      TRUE on succesful conversion
     //      FALSE only if there is insufficient string space to receive the GUID representation.
     //
-    std::uint8_t
+    bool
     FromGUID(
         const opensf::guid& Src,
-        std::uint8_t DoAppend = false
+        bool DoAppend = false
         );
 
     // BufferSize
@@ -2107,7 +2120,7 @@ public:
     //      TRUE if a null was detected
     //      FALSE if this string is empty
     //
-    std::uint8_t
+    bool
     MeasureThis()
     {
         if (IsNull())
@@ -2159,7 +2172,7 @@ public:
     // Adjusts the origin of the string to a new offset.
     //
     //
-    std::uint8_t
+    bool
     ResetOrigin(
         std::uint32_t Offset
         )
@@ -2253,16 +2266,16 @@ private:
     // is needed, just make a new KStringView of this object
     // and use the below functions on that.
 
-    std::uint8_t
+    bool
     ConsumeChars(
         std::uint32_t Total
         );
 
-    std::uint8_t
+    bool
     ConsumeChar();
 
 #if !defined(K$AnsiStringTarget)
-    std::uint8_t
+    bool
     SkipBOM();
 #endif
 
@@ -2271,7 +2284,7 @@ private:
         K$CHAR* NewAddr
         );
 
-    std::uint8_t
+    bool
     ResetOrigin(
         std::uint32_t Offset
         );
@@ -2297,9 +2310,9 @@ public:
     explicit K$KDynString(KAllocator&) {}
     K$KDynString(KAllocator&, std::uint32_t count) { Resize(count); }
 
-    operator std::uint8_t() const { return _Buffer != nullptr; }
+    operator bool() const { return _Buffer != nullptr; }
 
-    std::uint8_t Resize(std::uint32_t size)
+    bool Resize(std::uint32_t size)
     {
         if (size <= _BufLenInChars) { return true; }
         if (size > MaxLength) { return false; }
@@ -2310,18 +2323,18 @@ public:
         return true;
     }
 
-    std::uint8_t CopyFrom(const K$KStringView& source, std::uint8_t terminate = true)
+    bool CopyFrom(const K$KStringView& source, bool terminate = true)
     {
         if (source.IsNull()) { return false; }
         return Write(0, source.AsView(), terminate);
     }
 
-    std::uint8_t Concat(const K$KStringView& source, std::uint8_t terminate = true)
+    bool Concat(const K$KStringView& source, bool terminate = true)
     {
         return source.IsEmpty() || Write(_LenInChars, source.AsView(), terminate);
     }
 
-    std::uint8_t Prepend(const K$KStringView& source, std::uint8_t terminate = true)
+    bool Prepend(const K$KStringView& source, bool terminate = true)
     {
         if (source.IsEmpty()) { return true; }
         auto length = _LenInChars;
@@ -2330,17 +2343,17 @@ public:
         return true;
     }
 
-    std::uint8_t SetNullTerminator()
+    bool SetNullTerminator()
     {
         return Resize(_LenInChars + 1) && K$KStringView::SetNullTerminator();
     }
 
-    std::uint8_t AppendChar(K$CHAR c)
+    bool AppendChar(K$CHAR c)
     {
         return Resize(_LenInChars + 1) && K$KStringView::AppendChar(c);
     }
 
-    std::uint8_t PrependChar(K$CHAR c)
+    bool PrependChar(K$CHAR c)
     {
         return Resize(_LenInChars + 1) && K$KStringView::PrependChar(c);
     }
@@ -2351,16 +2364,16 @@ public:
         if (_Buffer) { _Buffer[0] = 0; }
     }
 
-    std::uint8_t
+    bool
     Replace(
          const K$KStringView& Target,
          const K$KStringView& Replacement,
         std::uint32_t& ReplacementCount,
-         std::uint8_t ReplaceAll = true
+         bool ReplaceAll = true
         )
     {
         ReplacementCount = 0;
-        std::uint8_t Result = false;
+        bool Result = false;
         std::uint32_t TmpReplacementCount;
         while (!Result)
         {
@@ -2380,7 +2393,7 @@ public:
 
     // Overload for situations where you don't care about the replacement count.
     //
-    std::uint8_t
+    bool
     Replace(
          K$KStringView& Target,
          K$KStringView& Replacement
@@ -2431,16 +2444,16 @@ private:
     // is needed, just make a new KStringView of this object
     // and use the below functions on that.
 
-    std::uint8_t
+    bool
     ConsumeChars(
         std::uint32_t Total
         );
 
-    std::uint8_t
+    bool
     ConsumeChar();
 
 #if !defined(K$AnsiStringTarget)
-    std::uint8_t
+    bool
     SkipBOM();
 #endif
 
@@ -2449,7 +2462,7 @@ private:
         K$CHAR* NewAddr
         );
 
-    std::uint8_t
+    bool
     ResetOrigin(
         std::uint32_t Offset
         );
@@ -2494,7 +2507,7 @@ public:
         K$KString::SPtr& String,
         KAllocator& Alloc,
         K$KStringView const & ToCopy,
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         );
 
     //
@@ -2505,7 +2518,7 @@ public:
         K$KString::SPtr& String,
         KAllocator& Alloc,
         const K$CHAR* ToCopy,
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         );
 
     //
@@ -2532,7 +2545,7 @@ public:
     Create(
         const K$CHAR* Str,
         KAllocator& Alloc,
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         );
 
     //
@@ -2542,7 +2555,7 @@ public:
     Create(
         const K$KStringView& Src,
         KAllocator& Alloc,
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         );
 
 #if !defined(K$AnsiStringTarget)
@@ -2555,7 +2568,7 @@ public:
         KString::SPtr& String,
         KAllocator& Alloc,
         opensf::utf16::counted_string const & ToCopy,
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         );
 
     //
@@ -2565,7 +2578,7 @@ public:
     Create(
         opensf::utf16::counted_string& Src,
         KAllocator& Alloc,
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         );
 #endif
 
@@ -2578,7 +2591,7 @@ public:
     //
     K$KString::SPtr
     Clone(
-        std::uint8_t IncludeNullTerminator = true
+        bool IncludeNullTerminator = true
         ) const;
 
 private:

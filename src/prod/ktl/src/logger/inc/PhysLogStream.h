@@ -63,7 +63,7 @@ public:
         //
         virtual void
         StartWrite(
-            std::uint8_t LowPriorityIO,
+            bool LowPriorityIO,
             RvdLogAsn RecordAsn,
             std::uint64_t Version,
             const KBuffer::SPtr& MetaDataBuffer,
@@ -146,7 +146,7 @@ public:
         
         virtual void
         StartReservedWrite(
-            std::uint8_t LowPriorityIO,
+            bool LowPriorityIO,
             std::uint64_t ReserveToUse,
             RvdLogAsn RecordAsn,
             std::uint64_t Version,

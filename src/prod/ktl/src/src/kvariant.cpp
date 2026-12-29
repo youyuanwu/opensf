@@ -59,7 +59,7 @@ KVariant::operator opensf::utf16::counted_string() const
     return result;
 }
 
-std::uint8_t KVariant::CloneTo(KVariant& dest, KAllocator& allocator) const
+bool KVariant::CloneTo(KVariant& dest, KAllocator& allocator) const
 {
     if (!IsSPtr() || IsNull()) { dest = *this; return true; }
     auto copy = std::visit([&]<class T>(T const& source) -> KVariant {
@@ -132,9 +132,11 @@ KVariant KVariant::Create(KStringView text, KVariantType type, KAllocator& alloc
         return buffer;
     }
     case Type_BOOLEAN:
-        if (!text.CompareNoCase(KStringView(L"TRUE")) || text.AsView() == L"1") { return std::uint8_t(true); }
-        if (!text.CompareNoCase(KStringView(L"FALSE")) || text.AsView() == L"0") { return std::uint8_t(false); }
+    {
+        bool value;
+        if (text.ToBOOLEAN(value)) { return value; }
         return Failure(ktl::status::invalid_parameter);
+    }
     case Type_KDuration: { KDuration v; if (v.FromString(text)) { return v; } break; }
     case Type_LONGLONG: { std::int64_t v; if (text.ToLONGLONG(v)) { return v; } break; }
     case Type_ULONGLONG: { std::uint64_t v; if (text.ToULONGLONG(v)) { return v; } break; }
@@ -146,14 +148,14 @@ KVariant KVariant::Create(KStringView text, KVariantType type, KAllocator& alloc
     return Failure(ktl::status::object_type_mismatch);
 }
 
-std::uint8_t KVariant::ToString(KAllocator& allocator, KString::SPtr& result) const
+bool KVariant::ToString(KAllocator& allocator, KString::SPtr& result) const
 {
     if (IsSPtr() && IsNull()) { return false; }
     switch (Type())
     {
     case Type_ERROR: result = KString::Create(L"!ERROR!", allocator, true); break;
     case Type_EMPTY: return ktl::status::succeeded(KString::Create(result, allocator, L""));
-    case Type_BOOLEAN: result = KString::Create(Get<std::uint8_t>() ? L"TRUE" : L"FALSE", allocator, true); break;
+    case Type_BOOLEAN: result = KString::Create(Get<bool>() ? L"TRUE" : L"FALSE", allocator, true); break;
     case Type_KString_SPtr: result = Get<KString::SPtr>()->Clone(); break;
     case Type_KUri_SPtr: result = KString::Create(operator KStringView&(), allocator, true); break;
     case Type_KDateTime: return ktl::status::succeeded(Get<KDateTime>().ToString(allocator, result));
@@ -182,10 +184,10 @@ std::uint8_t KVariant::ToString(KAllocator& allocator, KString::SPtr& result) co
 }
 
 template<class T>
-std::uint8_t KVariant::ConvertNumber(T& result) const
+bool KVariant::ConvertNumber(T& result) const
 {
-    return std::visit([&]<class U>(U const& value) -> std::uint8_t {
-        if constexpr (std::is_integral_v<U> && !std::is_same_v<U, std::uint8_t>)
+    return std::visit([&]<class U>(U const& value) -> bool {
+        if constexpr (std::is_integral_v<U> && !std::is_same_v<U, bool>)
         {
             result = static_cast<T>(value);
             return true;
@@ -207,19 +209,19 @@ std::uint8_t KVariant::ConvertNumber(T& result) const
     }, _value);
 }
 
-std::uint8_t KVariant::Convert(std::int32_t& value) const { return ConvertNumber(value); }
-std::uint8_t KVariant::Convert(std::uint32_t& value) const { return ConvertNumber(value); }
-std::uint8_t KVariant::Convert(std::int64_t& value) const { return ConvertNumber(value); }
-std::uint8_t KVariant::Convert(std::uint64_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::int32_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::uint32_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::int64_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::uint64_t& value) const { return ConvertNumber(value); }
 
-std::uint8_t KVariant::Convert(opensf::guid& value) const
+bool KVariant::Convert(opensf::guid& value) const
 {
     if (auto guid = std::get_if<opensf::guid>(&_value)) { value = *guid; return true; }
     auto text = std::get_if<KString::SPtr>(&_value);
     return text && *text && (*text)->ToGUID(value);
 }
 
-std::uint8_t KVariant::Convert(KDateTime& value) const
+bool KVariant::Convert(KDateTime& value) const
 {
     std::int64_t ticks;
     if (!Convert(ticks)) { return false; }
@@ -227,7 +229,7 @@ std::uint8_t KVariant::Convert(KDateTime& value) const
     return true;
 }
 
-std::uint8_t KVariant::Convert(KDuration& value) const
+bool KVariant::Convert(KDuration& value) const
 {
     if (auto text = std::get_if<KString::SPtr>(&_value)) { return *text && value.FromString(**text); }
     std::int64_t ticks;
@@ -236,13 +238,13 @@ std::uint8_t KVariant::Convert(KDuration& value) const
     return true;
 }
 
-std::uint8_t KVariant::Convert(KAllocator& allocator, KUri::SPtr& uri) const
+bool KVariant::Convert(KAllocator& allocator, KUri::SPtr& uri) const
 {
     auto text = std::get_if<KString::SPtr>(&_value);
     return text && *text && ktl::status::succeeded(KUri::Create(**text, allocator, uri));
 }
 
-std::uint8_t KVariant::Convert(KAllocator& allocator, KBuffer::SPtr& buffer, std::uint8_t includeNull) const
+bool KVariant::Convert(KAllocator& allocator, KBuffer::SPtr& buffer, bool includeNull) const
 {
     auto text = std::get_if<KString::SPtr>(&_value);
     return text && *text && ktl::status::succeeded(CopyText(**text, allocator, buffer, includeNull));

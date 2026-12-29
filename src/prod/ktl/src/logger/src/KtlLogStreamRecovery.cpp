@@ -508,7 +508,7 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
 
     RvdAsnIndexEntry::SPtr          resultIndexEntry;
     RvdAsnIndexEntry::SavedState    previousIndexEntryValue;
-    std::uint8_t                         previousIndexEntryWasStored;
+    bool previousIndexEntryWasStored;
     std::uint64_t                       duplicateRecordAsnVersion;
     
     ktl::StatusCode status = _AsnIndex->AddOrUpdate(

@@ -448,7 +448,7 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
     //
 
     ktl::StatusCode status;
-    std::uint8_t b = true;
+    bool b = true;
     void* startAddress;
     void* baseAddress;
     KIoBuffer::SPtr ioBuffer;
@@ -650,7 +650,7 @@ ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
 )
 {
     ktl::StatusCode status;
-    std::uint8_t b = true;
+    bool b = true;
     void* startAddress;
     void* baseAddress;
     KIoBufferElement::SPtr ioBufferElement;

@@ -79,7 +79,7 @@ class KBitmap : public KObject<KBitmap> {
             std::uint32_t NumberOfBits
             );
 
-        std::uint8_t
+        bool
         CheckBit(
             std::uint32_t BitNumber
             );
@@ -96,13 +96,13 @@ class KBitmap : public KObject<KBitmap> {
         QueryNumberOfSetBits(
             );
 
-        std::uint8_t
+        bool
         AreBitsClear(
             std::uint32_t StartingBit,
             std::uint32_t NumberOfBits
             );
 
-        std::uint8_t
+        bool
         AreBitsSet(
             std::uint32_t StartingBit,
             std::uint32_t NumberOfBits
@@ -111,14 +111,14 @@ class KBitmap : public KObject<KBitmap> {
         std::uint32_t
         QueryRunLength(
             std::uint32_t StartingBit,
-            std::uint8_t& BitValue,
+            bool& BitValue,
             std::uint32_t MaxRunLength = 0
             );
 
         std::uint32_t
         QueryPrecedingRunLength(
             std::uint32_t StartingBit,
-            std::uint8_t& IsAllocated,
+            bool& IsAllocated,
             std::uint32_t MaxRunLength = 0
             );
 
@@ -174,7 +174,7 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
         QueryNumberOfBits(
             );
 
-        std::uint8_t
+        bool
         Allocate(
             std::uint32_t NumberOfBits,
             std::uint32_t& StartBit
@@ -198,13 +198,13 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
             std::uint32_t NumberOfBits
             );
 
-        std::uint8_t
+        bool
         CheckIfFree(
             std::uint32_t StartBit,
             std::uint32_t NumberOfBits
             );
 
-        std::uint8_t
+        bool
         CheckIfAllocated(
             std::uint32_t StartBit,
             std::uint32_t NumberOfBits
@@ -217,18 +217,18 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
         std::uint32_t
         QueryRunLength(
             std::uint32_t StartingBit,
-            std::uint8_t& IsAllocated,
+            bool& IsAllocated,
             std::uint32_t MaxRunLength = 0
             );
 
         std::uint32_t
         QueryPrecedingRunLength(
             std::uint32_t StartingBit,
-            std::uint8_t& IsAllocated,
+            bool& IsAllocated,
             std::uint32_t MaxRunLength = 0
             );
 
-        std::uint8_t
+        bool
         Verify(
             );
 
@@ -283,7 +283,7 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
         FreeWorker(
             std::uint32_t StartBit,
             std::uint32_t NumberOfBits,
-            std::uint8_t BitsMayNotBeAllocated
+            bool BitsMayNotBeAllocated
             );
 
         void

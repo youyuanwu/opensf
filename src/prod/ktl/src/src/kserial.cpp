@@ -721,7 +721,7 @@ KSerializer::Reset(
 //  KSerializer::HasDeferredBlocks
 //
 //
-std::uint8_t
+bool
 KSerializer::HasDeferredBlocks()
 {
     return !_OutChannel._DeferredBlocks.empty();
@@ -859,7 +859,7 @@ KDeserializer::LoadBlock(
 //  KDeserializer::HasDeferredBlocks
 //
 //
-std::uint8_t
+bool
 KDeserializer::HasDeferredBlocks()
 {
     _InChannel._DeferredCursor = 0;

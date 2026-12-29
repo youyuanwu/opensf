@@ -38,7 +38,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         // Global tweaks to KBlockFile behavior.  These can be ignore by any implementation.
         //
 
-        static std::uint8_t NoScatterGather;
+        static bool NoScatterGather;
         static std::int32_t DisableDiskIo;
 
         //
@@ -112,69 +112,69 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         };
 
         static ktl::StatusCode Create(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateAsync(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             KBlockFile::SPtr& File,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode Create(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options,
             KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateAsync(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options,
             KBlockFile::SPtr& File,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode Create(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options, std::uint32_t QueueDepth,
             KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateAsync(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options, std::uint32_t QueueDepth,
             KBlockFile::SPtr& File,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode CreateSparseFile(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateSparseFileAsync(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             KBlockFile::SPtr& File,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode CreateSparseFile(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options,
             KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateSparseFileAsync(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options,
             KBlockFile::SPtr& File,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode CreateSparseFile(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options, std::uint32_t QueueDepth,
             KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateSparseFileAsync(
-            std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
             CreateOptions Options, std::uint32_t QueueDepth,
             KBlockFile::SPtr& File,
             KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
@@ -196,19 +196,19 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             ) = 0;
 
         virtual
-        std::uint8_t
+        bool
         IsWriteThrough(
             ) = 0;
 
         virtual
-        std::uint8_t
+        bool
         IsSparseFile(
             ) = 0;
 
         virtual
         ktl::StatusCode
         SetSparseFile(
-            std::uint8_t IsSparseFile
+            bool IsSparseFile
             ) = 0;
 
         virtual

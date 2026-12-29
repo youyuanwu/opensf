@@ -2876,7 +2876,7 @@ class OverlayStream : public OverlayStreamBase
 
                 VOID
                 StartWrite(
-                    BOOLEAN LowPriorityIO,
+                    bool LowPriorityIO,
                     RvdLogAsn RecordAsn,
                     ULONGLONG Version,
                     const KBuffer::SPtr& MetaDataBuffer,
@@ -2917,7 +2917,7 @@ class OverlayStream : public OverlayStreamBase
 
                 VOID
                 StartReservedWrite(
-                    BOOLEAN LowPriorityIO,
+                    bool LowPriorityIO,
                     ULONGLONG ReserveToUse,
                     RvdLogAsn RecordAsn,
                     ULONGLONG Version,
@@ -4884,17 +4884,17 @@ class OverlayLog : public OverlayLogBase
         CreateAsyncEnumerateStreamsContext(AsyncEnumerateStreamsContextOverlay::SPtr& Context);
 
         //** Test support API
-        BOOLEAN
+        bool
         IsStreamIdValid(RvdLogStreamId StreamId) override ;
 
-        BOOLEAN
+        bool
         GetStreamState(
             RvdLogStreamId StreamId,
-            BOOLEAN * const IsOpen = nullptr,
-            BOOLEAN * const IsClosed = nullptr,
-            BOOLEAN * const IsDeleted = nullptr) override ;
+            bool * const IsOpen = nullptr,
+            bool * const IsClosed = nullptr,
+            bool * const IsDeleted = nullptr) override ;
 
-        BOOLEAN
+        bool
         IsLogFlushed() override ;
 
         ULONG

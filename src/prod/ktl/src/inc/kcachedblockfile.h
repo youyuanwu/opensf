@@ -31,7 +31,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         const opensf::guid& FileId,
         KBlockFile& File,
         KReadCache& ReadCache,
-        std::uint8_t NoCachingOnWrite,
+        bool NoCachingOnWrite,
         std::uint32_t AllocationTag
         );
 
@@ -254,9 +254,9 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
                 KRangeLock::AcquireContext::SPtr _RangeLockContext;
                 KRangeLock::AcquireContext::SPtr _SecondRangeLockContext;
 
-                std::uint8_t _IsCopy;
-                std::uint8_t _IsWrite;
-                std::uint8_t _WasCopy;
+                bool _IsCopy;
+                bool _IsWrite;
+                bool _WasCopy;
 
                 KCachedBlockFile::SPtr _CachedFile;
                 KBlockFile::IoPriority _IoPriority;
@@ -279,7 +279,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             KCachedBlockFile::SPtr& CachedFile,
             KAllocator& Allocator,
             std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE,
-            std::uint8_t NoCachingOnWrite = false
+            bool NoCachingOnWrite = false
             );
 
         const wchar_t*
@@ -290,7 +290,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         QueryFileSize(
             );
 
-        std::uint8_t
+        bool
         IsWriteThrough(
             );
 
@@ -435,7 +435,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             const opensf::guid& FileId,
             KBlockFile& File,
             KReadCache& ReadCache,
-            std::uint8_t NoCachingOnWrite,
+            bool NoCachingOnWrite,
             std::uint32_t AllocationTag
             );
 
@@ -443,6 +443,6 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         KBlockFile::SPtr _File;
         KReadCache::SPtr _ReadCache;
         KRangeLock::SPtr _RangeLock;
-        std::uint8_t _NoCachingOnWrite;
+        bool _NoCachingOnWrite;
 
 };

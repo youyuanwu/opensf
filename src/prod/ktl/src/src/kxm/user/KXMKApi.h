@@ -49,7 +49,7 @@ std::error_code CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle);
 
 // Kernel
 std::expected<HANDLE, std::error_code> KXMCreateFileK(HANDLE DevFD, const char *FileName,
-                            unsigned long *NumCacheEntries, std::uint8_t IsEventFile, FileMode Mode,
+                            unsigned long *NumCacheEntries, bool IsEventFile, FileMode Mode,
                             pid_t RemotePID, std::uint32_t Flags);
 
 ktl::StatusCode KXMReadFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,

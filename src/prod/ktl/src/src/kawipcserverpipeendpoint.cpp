@@ -76,14 +76,14 @@ Task KAWIpcServerPipeEndpoint::ProcessIncomingConnection(
     //
     KAWIpcServerPipeEndpoint::SPtr thisPtr = this;
 
-    std::uint8_t b = TryAcquireServiceActivity();
+    bool b = TryAcquireServiceActivity();
     if (!b) co_return;
     KFinally([&] { ReleaseServiceActivity(); });
     
     ktl::StatusCode status;
     KAWIpcServerPipe::SPtr pipe;
     KAWIpcServerClientConnection::SPtr connection;
-    std::uint8_t pipeStarted, connectionStarted;
+    bool pipeStarted, connectionStarted;
 
     pipeStarted = false;
     connectionStarted = false;

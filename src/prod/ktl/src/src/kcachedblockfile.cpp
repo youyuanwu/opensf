@@ -30,7 +30,7 @@ KCachedBlockFile::KCachedBlockFile(
    const opensf::guid& FileId,
     KBlockFile& File,
     KReadCache& ReadCache,
-    std::uint8_t NoCachingOnWrite,
+    bool NoCachingOnWrite,
     std::uint32_t AllocationTag
     )
 {
@@ -45,7 +45,7 @@ KCachedBlockFile::Create(
     KCachedBlockFile::SPtr& CachedFile,
     KAllocator& Allocator,
     std::uint32_t AllocationTag,
-    std::uint8_t NoCachingOnWrite
+    bool NoCachingOnWrite
     )
 
 /*++
@@ -112,7 +112,7 @@ KCachedBlockFile::QueryFileSize(
     return _File->QueryFileSize();
 }
 
-std::uint8_t
+bool
 KCachedBlockFile::IsWriteThrough(
     )
 {
@@ -875,7 +875,7 @@ KCachedBlockFile::Initialize(
     const opensf::guid& FileId,
     KBlockFile& File,
     KReadCache& ReadCache,
-    std::uint8_t NoCachingOnWrite,
+    bool NoCachingOnWrite,
     std::uint32_t AllocationTag
     )
 {
@@ -1207,7 +1207,7 @@ Return Value:
     KAsyncContextBase::CompletionCallback completion(this, &ReadContext::ReadCompletion);
     std::uint64_t offset = _Offset;
     std::uint64_t end = offset + _Length;
-    std::uint8_t b;
+    bool b;
     std::uint64_t actualOffset;
     KIoBufferElement::SPtr ioBufferElement;
     std::uint32_t remaining;
@@ -1367,7 +1367,7 @@ Return Value:
     ktl::StatusCode status = Async.Status();
     std::uint64_t offset;
     KIoBufferElement* elem;
-    std::uint8_t b;
+    bool b;
     std::uint64_t actualOffset;
 
     static_cast<void>(ParentAsync);
@@ -1776,7 +1776,7 @@ Return Value:
 {
     ktl::StatusCode status = Async.Status();
     KAsyncContextBase::CompletionCallback completion(this, &TransferContext::TransferCompletion);
-    std::uint8_t b;
+    bool b;
     std::uint64_t fileOffset;
     KIoBufferElement::SPtr ioBufferElement;
     KIoBufferElement::SPtr ioBufferElementReference;

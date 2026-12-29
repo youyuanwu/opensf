@@ -123,13 +123,13 @@ public:
         return maxAsn;
     }
 
-    std::uint8_t
+    bool
     IsNull()
     {
         return (*this) == Null();
     }
 
-    __inline std::uint8_t
+    __inline bool
     SetIfLarger(std::uint64_t newValue)
     {
         auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
@@ -144,7 +144,7 @@ public:
         return false;
     }
 
-    __inline std::uint8_t
+    __inline bool
     SetIfLarger(RvdLogAsn& NewSuggestedAsn)
     {
         return SetIfLarger(NewSuggestedAsn.Get());

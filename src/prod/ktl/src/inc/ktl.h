@@ -301,7 +301,7 @@ public:
     Initialize(KtlSystem* *const OptResultSystem = nullptr);
 
     static ktl::StatusCode
-    Initialize(std::uint8_t EnableVNetworking,
+    Initialize(bool EnableVNetworking,
                KtlSystem* *const OptResultSystem = nullptr);
 
     static void
@@ -377,20 +377,20 @@ public:
     }
 
     virtual void
-    SetStrictAllocationChecks(std::uint8_t AllocationChecksOn) = 0;
+    SetStrictAllocationChecks(bool AllocationChecksOn) = 0;
 
-    virtual std::uint8_t
+    virtual bool
     GetStrictAllocationChecks() = 0;
 
     // KAsyncContextBase uses the system thread pool by default.
     virtual void
-    SetDefaultSystemThreadPoolUsage(std::uint8_t OnOrOff) = 0;
+    SetDefaultSystemThreadPoolUsage(bool OnOrOff) = 0;
 
-    virtual std::uint8_t
+    virtual bool
     GetDefaultSystemThreadPoolUsage() = 0;
 
     // Returns TRUE for dedicated KTL threads associated with any active KtlSystem.
-    static std::uint8_t IsCurrentThreadOwned();
+    static bool IsCurrentThreadOwned();
 
     // Global allocation support for Test applications
     static KAllocator&

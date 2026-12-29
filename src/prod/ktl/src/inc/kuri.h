@@ -119,7 +119,7 @@ public:
     //
     //      if (MyUri.IsValid() && MyUri.Has(eScheme)) ...  // ensure a scheme is present
     //
-    std::uint8_t
+    bool
     IsValid() const
     {
         return _IsValid;
@@ -129,7 +129,7 @@ public:
     //
     // Returns TRUE if the URI is empty.
     //
-    std::uint8_t
+    bool
     IsEmpty() const
     {
         return _Raw.IsEmpty();
@@ -141,7 +141,7 @@ public:
     // Returns TRUE if the authority is a 'wildcard', i.e., * or +
     // This type of authority logically matches any other authority when comparing URIs.
     //
-    std::uint8_t
+    bool
     HostIsWildcard() const;
 
     // Has
@@ -156,7 +156,7 @@ public:
     //  TRUE if all of the fields in the mask are present
     //  FALSE if any one of the specified fields is missing.
     //
-    std::uint8_t
+    bool
     Has(
         std::uint32_t Fields
         ) const;
@@ -166,7 +166,7 @@ public:
     // Retursn TRUE if the URI is a path-only/'relative' URI
     // FALSE if not.
     //
-    std::uint8_t
+    bool
     IsRelative() const
     {
         if (_Scheme.IsEmpty() && _Authority.IsEmpty() && _Host.IsEmpty() && _PortVal == 0)
@@ -187,7 +187,7 @@ public:
     //
     // Returns TRUE if all fields are identical, FALSE if not.
     //
-    std::uint8_t
+    bool
     Compare(
         KUriView const & Comparand
         ) const
@@ -206,7 +206,7 @@ public:
     //
     // Returns TRUE if the specified fields are the same, FALSE if not.
     //
-    std::uint8_t
+    bool
     Compare(
         std::uint32_t FieldsToCompare,     // UriFieldType mask
         KUriView const & Comparand
@@ -216,7 +216,7 @@ public:
     //
     // Tests two URIs for precise identity. All fields are checked, including
     // query string, port, etc.
-    std::uint8_t operator==(
+    bool operator==(
         KUriView const & Other
         ) const
     {
@@ -227,7 +227,7 @@ public:
     //
     // Tests two URIs for precise identity. All fields are checked, including
     // query string, port, etc.
-    std::uint8_t operator!=(
+    bool operator!=(
         KUriView const & Other
         ) const
     {
@@ -334,7 +334,7 @@ public:
     // Returns TRUE if the query string is one of the standardized name/value pairs, FALSE if it is an ad-hoc
     // query string.
     //
-    std::uint8_t
+    bool
     HasStandardQueryString() const
     {
         return _StandardQueryString;
@@ -358,8 +358,8 @@ protected:
     KStringView _QueryString;
     KStringView _Fragment;
     KStringView _Raw;
-    std::uint8_t     _IsValid;
-    std::uint8_t     _StandardQueryString;
+    bool _IsValid;
+    bool _StandardQueryString;
 };
 
 // class KDynUri
@@ -379,13 +379,13 @@ public:
     void Clear();
     ktl::StatusCode Set(KStringView source);
     void Parse(KStringView source) { Set(source); }
-    std::uint8_t IsPrefixFor(KDynUri& candidate);
+    bool IsPrefixFor(KDynUri& candidate);
     ktl::StatusCode GetSuffix(KDynUri& candidate, KDynUri& suffix);
     ktl::StatusCode Clone(KDynUri& copy) { return copy.Set(_Raw); }
     std::uint32_t GetSegmentCount() const { return static_cast<std::uint32_t>(_Segments.size()); }
-    std::uint8_t GetSegment(std::uint32_t index, KStringView& segment) const;
+    bool GetSegment(std::uint32_t index, KStringView& segment) const;
     std::uint32_t GetQueryStringParamCount() const { return static_cast<std::uint32_t>(_QueryStrParams.size()); }
-    std::uint8_t GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const;
+    bool GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const;
 
 private:
     // All parsed fields borrow slices of this single, stable owner.
@@ -467,9 +467,9 @@ public:
         KUri::SPtr& NewCopy
         );
 
-    friend std::uint8_t operator< (const KUri& lhs, const KUri& rhs);
-    friend std::uint8_t operator> (const KUri& lhs, const KUri& rhs);
-    friend std::uint8_t operator== (const KUri& lhs, const KUri& rhs);
+    friend bool operator< (const KUri& lhs, const KUri& rhs);
+    friend bool operator> (const KUri& lhs, const KUri& rhs);
+    friend bool operator== (const KUri& lhs, const KUri& rhs);
 
 private:
     KUri(KAllocator&);
@@ -478,37 +478,37 @@ private:
 };
 
 inline
-std::uint8_t operator< (const KUri& lhs, const KUri& rhs)
+bool operator< (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) < 0;
 }
 
 inline
-std::uint8_t operator>= (const KUri& lhs, const KUri& rhs)
+bool operator>= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs < rhs);
 }
 
 inline
-std::uint8_t operator> (const KUri& lhs, const KUri& rhs)
+bool operator> (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) > 0;
 }
 
 inline
-std::uint8_t operator<= (const KUri& lhs, const KUri& rhs)
+bool operator<= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs > rhs);
 }
 
 inline
-std::uint8_t operator== (const KUri& lhs, const KUri& rhs)
+bool operator== (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) == 0;
 }
 
 inline
-std::uint8_t operator!= (const KUri& lhs, const KUri& rhs)
+bool operator!= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs == rhs);
 }

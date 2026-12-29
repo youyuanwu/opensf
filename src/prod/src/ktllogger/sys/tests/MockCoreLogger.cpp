@@ -67,7 +67,7 @@ public:
     public:
         VOID
         StartWrite(
-            __in BOOLEAN LowPriorityIO,
+            __in bool LowPriorityIO,
             __in RvdLogAsn RecordAsn,
             __in ULONGLONG Version,
             __in const KBuffer::SPtr& MetaDataBuffer,
@@ -96,7 +96,7 @@ public:
         
         VOID
         StartReservedWrite(
-            __in BOOLEAN LowPriorityIO,
+            __in bool LowPriorityIO,
             __in ULONGLONG ReserveToUse,
             __in RvdLogAsn RecordAsn,
             __in ULONGLONG Version,
@@ -277,17 +277,17 @@ public:
     NTSTATUS
     CreateAsyncOpenLogStreamContext(__out AsyncOpenLogStreamContext::SPtr& Context) override ;
 
-    BOOLEAN
+    bool
     IsStreamIdValid(__in RvdLogStreamId StreamId) override ;
 
-    BOOLEAN
+    bool
     GetStreamState(
         __in RvdLogStreamId StreamId,
-        __out_opt BOOLEAN * const IsOpen = nullptr,
-        __out_opt BOOLEAN * const IsClosed = nullptr,
-        __out_opt BOOLEAN * const IsDeleted = nullptr) override ;
+        __out_opt bool * const IsOpen = nullptr,
+        __out_opt bool * const IsClosed = nullptr,
+        __out_opt bool * const IsDeleted = nullptr) override ;
 
-    BOOLEAN
+    bool
     IsLogFlushed() override ;
 
     ULONG
@@ -911,17 +911,17 @@ CreateAsyncDeleteLogStreamContext(__out AsyncDeleteLogStreamContext::SPtr& Conte
 NTSTATUS
 CreateAsyncOpenLogStreamContext(__out AsyncOpenLogStreamContext::SPtr& Context) override ;
 
-BOOLEAN
+bool
 IsStreamIdValid(__in RvdLogStreamId StreamId) override ;
 
-BOOLEAN
+bool
 GetStreamState(
 	__in RvdLogStreamId StreamId,
-	__out_opt BOOLEAN * const IsOpen = nullptr,
-	__out_opt BOOLEAN * const IsClosed = nullptr,
-	__out_opt BOOLEAN * const IsDeleted = nullptr) override ;
+	__out_opt bool * const IsOpen = nullptr,
+	__out_opt bool * const IsClosed = nullptr,
+	__out_opt bool * const IsDeleted = nullptr) override ;
 
-BOOLEAN
+bool
 IsLogFlushed() override ;
 
 ULONG

@@ -161,17 +161,17 @@ public:
     CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context) = 0;
 
     //** Test support API
-    virtual std::uint8_t
+    virtual bool
     IsStreamIdValid(RvdLogStreamId StreamId) = 0;
 
-    virtual std::uint8_t
+    virtual bool
     GetStreamState(
         RvdLogStreamId StreamId,
-        std::uint8_t * const IsOpen = nullptr,
-        std::uint8_t * const IsClosed = nullptr,
-        std::uint8_t * const IsDeleted = nullptr) = 0;
+        bool * const IsOpen = nullptr,
+        bool * const IsClosed = nullptr,
+        bool * const IsDeleted = nullptr) = 0;
 
-    virtual std::uint8_t
+    virtual bool
     IsLogFlushed() = 0;
 
     virtual std::uint32_t

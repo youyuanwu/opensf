@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <concepts>
+#include <type_traits>
 #include <variant>
 
 class KIMutableDomNode;
@@ -11,7 +13,7 @@ class KVariant
 {
     struct Error { ktl::StatusCode status; };
     using Dom = KSharedPtr<KIMutableDomNode>;
-    using Value = std::variant<std::monostate, Error, std::uint8_t, std::int32_t, std::uint32_t, std::int64_t, std::uint64_t,
+    using Value = std::variant<std::monostate, Error, bool, std::int32_t, std::uint32_t, std::int64_t, std::uint64_t,
                                opensf::guid, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
     Value _value;
 
@@ -27,7 +29,10 @@ public:
     };
 
     KVariant() = default;
-    KVariant(std::uint8_t value) : _value(value) {}
+    // Accept bool without also accepting arbitrary pointers as true.
+    template<std::same_as<bool> T>
+    KVariant(T value) : _value(value) {}
+    KVariant(std::uint8_t value) : _value(value != 0) {}
     KVariant(std::int32_t value) : _value(value) {}
     KVariant(std::uint32_t value) : _value(value) {}
     KVariant(std::int64_t value) : _value(value) {}
@@ -79,28 +84,31 @@ public:
     }
     static KVariant Create(KStringView text, KVariantType type, KAllocator& allocator);
 
-    std::uint8_t ToString(KAllocator& allocator, KString::SPtr& result) const;
+    bool ToString(KAllocator& allocator, KString::SPtr& result) const;
     ktl::StatusCode ToStream(KIOutputStream& stream);
-    std::uint8_t CloneTo(KVariant& dest, KAllocator& allocator) const;
-    std::uint8_t CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
+    bool CloneTo(KVariant& dest, KAllocator& allocator) const;
+    bool CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
 
-    std::uint8_t Convert(std::int64_t& value) const;
-    std::uint8_t Convert(std::uint64_t& value) const;
-    std::uint8_t Convert(std::int32_t& value) const;
-    std::uint8_t Convert(std::uint32_t& value) const;
-    std::uint8_t Convert(opensf::guid& value) const;
-    std::uint8_t Convert(KDateTime& value) const;
-    std::uint8_t Convert(KDuration& value) const;
-    std::uint8_t Convert(KAllocator& allocator, KUri::SPtr& uri) const;
-    std::uint8_t Convert(KAllocator& allocator, KBuffer::SPtr& buffer, std::uint8_t includeNull = true) const;
+    bool Convert(std::int64_t& value) const;
+    bool Convert(std::uint64_t& value) const;
+    bool Convert(std::int32_t& value) const;
+    bool Convert(std::uint32_t& value) const;
+    bool Convert(opensf::guid& value) const;
+    bool Convert(KDateTime& value) const;
+    bool Convert(KDuration& value) const;
+    bool Convert(KAllocator& allocator, KUri::SPtr& uri) const;
+    bool Convert(KAllocator& allocator, KBuffer::SPtr& buffer, bool includeNull = true) const;
 
-    operator std::uint8_t() const { return Get<std::uint8_t>(); }
+    operator bool() const { return Get<bool>(); }
+    operator std::uint8_t() const { return Get<bool>(); }
     operator std::int32_t() const { return Get<std::int32_t>(); }
     operator std::uint32_t() const { return Get<std::uint32_t>(); }
     operator std::int64_t() const;
     operator std::uint64_t() const { return Get<std::uint64_t>(); }
     operator opensf::guid() const { return Get<opensf::guid>(); }
-    operator opensf::guid*() { return &std::get<opensf::guid>(_value); }
+    // A non-const pointer conversion would otherwise win over operator bool() const.
+    template<class T> requires std::same_as<std::remove_cv_t<T>, opensf::guid>
+    operator T*() { return &std::get<opensf::guid>(_value); }
     operator KMemRef() const { return Get<KMemRef>(); }
     operator wchar_t*() const;
     operator const wchar_t*() const { return operator wchar_t*(); }
@@ -126,5 +134,5 @@ private:
         return result;
     }
 
-    template<class T> std::uint8_t ConvertNumber(T& result) const;
+    template<class T> bool ConvertNumber(T& result) const;
 };

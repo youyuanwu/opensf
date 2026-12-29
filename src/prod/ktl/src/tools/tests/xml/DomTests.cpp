@@ -171,7 +171,7 @@ public:
         return Put(Tmp);
     }
 
-    NTSTATUS Put(__in BOOLEAN Value) override
+    NTSTATUS Put(__in bool Value) override
     {
         if (Value == TRUE)
         {

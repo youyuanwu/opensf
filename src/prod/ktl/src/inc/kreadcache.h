@@ -122,7 +122,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
             KIoBufferElement& IoBufferElement
             );
 
-        std::uint8_t
+        bool
         Query(
             const opensf::guid& FileId,
             std::uint64_t FileOffset,
@@ -130,7 +130,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
             KIoBufferElement::SPtr& IoBufferElement
             );
 
-        std::uint8_t
+        bool
         QueryEqualOrNext(
             const opensf::guid& FileId,
             std::uint64_t FileOffset,
@@ -194,7 +194,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
                 void
                 UpdateHistory(
-                    std::uint8_t BypassCorrelatedReferenceCheck = false
+                    bool BypassCorrelatedReferenceCheck = false
                     );
 
                 void
@@ -254,7 +254,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 std::chrono::steady_clock::time_point _LastTouch{};
                 std::uint64_t _TouchHistory[LruKValue];
                 std::uint32_t _NextTouchIndex;
-                std::uint8_t _InLru;
+                bool _InLru;
                 KNodeList<RegisterForEvictionContext> _EvictionNotificationList;
 
         };

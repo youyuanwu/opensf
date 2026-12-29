@@ -123,8 +123,8 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcClient::ConnectPipe(
     KCoService$ApiEntry(true);
     
     ktl::StatusCode status = ktl::status::success;
-    std::uint8_t pipeConnected = false;
-    std::uint8_t connectionStarted = false;
+    bool pipeConnected = false;
+    bool connectionStarted = false;
     KAWIpcClientPipe::SPtr pipe = nullptr;
     KAWIpcClientServerConnection::SPtr connection = &Connection;
     
@@ -202,7 +202,7 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcClient::DisconnectPipe(
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClient::DisconnectPipeInternal(
     KAWIpcClientServerConnection& Connection,
-    std::uint8_t RemoveFromList,
+    bool RemoveFromList,
     KAsyncContextBase* const ParentAsync
     )
 {

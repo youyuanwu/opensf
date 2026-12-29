@@ -1385,6 +1385,10 @@ single owner. `KUniquePtr` is a `std::unique_ptr` alias with a KTL deleter
 for `_new` allocations. Use ordinary standard owners for new allocations.
 
 `KVariant` stores typed alternatives, including reference-counted pointers.
+Native `bool` values and legacy `BOOLEAN` bytes select `Type_BOOLEAN`;
+integer literals `0` and `1` still select `Type_LONG`. Use `IsValid()` for
+status and `static_cast<bool>` to extract a Boolean value. `ToBOOLEAN`
+accepts `0`, `1`, `true` and `false` (ASCII case-insensitive).
 Copies share pointees; `CloneTo` makes a deep copy. The network serializer
 writes the explicit `KVariantType` tag, not the `std::variant` index.
 Callbacks bind typed member functions without casting their representation.

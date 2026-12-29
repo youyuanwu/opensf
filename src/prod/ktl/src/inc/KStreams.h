@@ -56,7 +56,7 @@ public:
     ktl::StatusCode Put(KDuration Value) = 0;
 
     virtual
-    ktl::StatusCode Put(std::uint8_t Value) = 0;
+    ktl::StatusCode Put(bool Value) = 0;
 };
 
 

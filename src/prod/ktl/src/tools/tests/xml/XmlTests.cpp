@@ -377,7 +377,7 @@ private:    // IHook implementation
     }
 
     NTSTATUS AddAttribute(
-        BOOLEAN HeaderAttributes,    // Set to true if these are the <?xml header attributes
+        bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
         WCHAR* AttributeNs,
         ULONG  AttributeNsLength,
         WCHAR* AttributeName,
@@ -451,14 +451,14 @@ private:    // IHook implementation
     }
 
     NTSTATUS
-    Done(BOOLEAN Error)
+    Done(bool Error)
     {
         UNREFERENCED_PARAMETER(Error);
 
         return STATUS_SUCCESS;
     }
 
-    BOOLEAN
+    bool
     ElementWhitespacePreserved()
     {
         // BUG: richhas; xxxxxx; consider adding tests for non-ignore whitespace option

@@ -154,19 +154,19 @@ class KWString : public KObject<KWString> {
         std::int32_t
         CompareTo(
             const KWString& Comparand,
-            std::uint8_t CaseInsensitive = false
+            bool CaseInsensitive = false
             ) const;
 
         std::int32_t
         CompareTo(
             const opensf::utf16::counted_string& Comparand,
-            std::uint8_t CaseInsensitive = false
+            bool CaseInsensitive = false
             ) const;
 
         std::int32_t
         CompareTo(
             /* null-terminated */ const wchar_t* Comparand,
-            std::uint8_t CaseInsensitive = false
+            bool CaseInsensitive = false
             ) const;
 
 
@@ -197,13 +197,13 @@ class KWString : public KObject<KWString> {
             return Compare(Comparand._String);
         }
 
-        std::uint8_t
+        bool
         operator == (const KWString& Other) const
         {
             return Compare(Other) == 0 ? true : false;
         }
 
-        std::uint8_t
+        bool
         operator != (KWString& Other) const
         {
             return Compare(Other) == 0 ? false : true;

@@ -93,16 +93,16 @@ public:
     GetGlobalObjectSharedBase(/* null-terminated */ const wchar_t* ObjectName) override;
 
     void
-    SetStrictAllocationChecks(std::uint8_t AllocationChecksOn) override;
+    SetStrictAllocationChecks(bool AllocationChecksOn) override;
 
-    std::uint8_t
+    bool
     GetStrictAllocationChecks() override;
 
     // Individual async contexts can override the system thread pool default.
     void
-    SetDefaultSystemThreadPoolUsage(std::uint8_t OnOrOff) override;
+    SetDefaultSystemThreadPoolUsage(bool OnOrOff) override;
 
-    std::uint8_t
+    bool
     GetDefaultSystemThreadPoolUsage() override;
 
     void SetEnableAllocationCounters(bool ToEnabled) override;
@@ -234,11 +234,11 @@ private:
 
     std::mutex                       _ThisLock;
     KListEntry                      _KtlSystemsListEntry;
-    std::uint8_t volatile                _IsActive;
+    bool volatile                _IsActive;
     const opensf::guid                      _InstanceId;
-    std::uint8_t                         _IsSystemThreadPoolDefault;
+    bool _IsSystemThreadPoolDefault;
 
-    std::uint8_t                         _AllocationChecksOn;
+    bool _AllocationChecksOn;
 
     KtlSysBaseNonPageAlignedAllocator  _SystemHeap{this};
     KtlSysBaseNonPageAlignedAllocator* _NonPagedThreadPoolAllocator = nullptr;

@@ -194,7 +194,7 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcRingProducer::ProduceAsync(
     std::uint32_t throttleDelayInMs = startThrottleDelayInMs;
     ktl::StatusCode status = ktl::status::success;
     ktl::StatusCode statusDontCare;
-    std::uint8_t wasEmpty;
+    bool wasEmpty;
 
     do
     {

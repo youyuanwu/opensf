@@ -300,7 +300,7 @@ Return Value:
     return ktl::status::success;
 }
 
-std::uint8_t
+bool
 KReadCache::Query(
     const opensf::guid& FileId,
     std::uint64_t FileOffset,
@@ -374,7 +374,7 @@ Return Value:
     return true;
 }
 
-std::uint8_t
+bool
 KReadCache::QueryEqualOrNext(
     const opensf::guid& FileId,
     std::uint64_t FileOffset,
@@ -632,7 +632,7 @@ Notes:
 
 {
     CacheItem* item;
-    std::uint8_t b;
+    bool b;
 
     //
     // Get rid of stuff until we are under the limit.
@@ -887,7 +887,7 @@ void
 KReadCache::RegisterForEvictionContext::OnCancel(
     )
 {
-    std::uint8_t b;
+    bool b;
 
     _ReadCache->_SpinLock.lock();
 
@@ -948,7 +948,7 @@ KReadCache::CacheItem::CacheItem(
 
 void
 KReadCache::CacheItem::UpdateHistory(
-    std::uint8_t BypassCorrelatedReferenceCheck
+    bool BypassCorrelatedReferenceCheck
     )
 
 /*++
@@ -1012,7 +1012,7 @@ Return Value:
 --*/
 
 {
-    std::uint8_t b;
+    bool b;
 
     //
     // Mark a touch, remembering the current sequence number for this access.

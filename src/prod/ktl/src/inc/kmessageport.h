@@ -159,7 +159,7 @@ class KMessageEndpointAddress : public KObject<KMessageEndpointAddress>, public 
             );
 
         virtual
-        std::uint8_t
+        bool
         IsType(
             AddressType Type
             ) = 0;
@@ -293,7 +293,7 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         ktl::StatusCode
         Create(
             /* null-terminated */ const wchar_t* LocalUri,
-            std::uint8_t EnableInboundConnections,
+            bool EnableInboundConnections,
             KMessagePort::SPtr& MessagePort,
             KAllocator& Allocator,
             std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT

@@ -179,7 +179,7 @@ RvdLogLsnEntryTracker::AddHigherLsnRecord(
     K_LOCK_BLOCK(_ThisLock)
     {
         KAssert(Lsn > _HighestLsn);
-        std::uint8_t wasEmpty  = _Blocks.IsEmpty();
+        bool wasEmpty  = _Blocks.IsEmpty();
 
         if ((wasEmpty) || 
             (_TailBlockLastEntryIx == (RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock - 1)))
@@ -291,7 +291,7 @@ RvdLogLsnEntryTracker::AddLowerLsnRecord(
     K_LOCK_BLOCK(_ThisLock)
     {
         KAssert((_NumberOfEntires == 0) || (Lsn < _LowestLsn));
-        std::uint8_t wasEmpty  = _Blocks.IsEmpty();
+        bool wasEmpty  = _Blocks.IsEmpty();
 
         if ((wasEmpty) || (_HeadBlockFirstEntryIx == 0))
         {
@@ -830,7 +830,7 @@ RvdAsnIndex::Load( RvdAsnIndex& Src)
 
                 RvdAsnIndexEntry::SPtr          resultIndexEntry;
                 RvdAsnIndexEntry::SavedState    previousIndexEntryValue;
-                std::uint8_t                         previousIndexEntryWasStored;
+                bool previousIndexEntryWasStored;
 
                 std::uint64_t dontCare = 0;
                 ktl::StatusCode status = UnsafeAddOrUpdate(
@@ -866,7 +866,7 @@ RvdAsnIndex::AddOrUpdate(
     RvdAsnIndexEntry::SPtr& IndexEntry,
     RvdAsnIndexEntry::SPtr& ResultIndexEntry,
     RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-    std::uint8_t& PreviousIndexEntryWasStored,
+    bool& PreviousIndexEntryWasStored,
     std::uint64_t& DuplicateRecordAsnVersion)
 {
     ktl::StatusCode        status = ktl::status::success;
@@ -884,7 +884,7 @@ RvdAsnIndex::UnsafeAddOrUpdate(
     RvdAsnIndexEntry::SPtr& IndexEntry,
     RvdAsnIndexEntry::SPtr& ResultIndexEntry,
     RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-    std::uint8_t& PreviousIndexEntryWasStored,
+    bool& PreviousIndexEntryWasStored,
     std::uint64_t& DuplicateRecordAsnVersion)
 {
     KAssert(!IndexEntry->IsIndexedByAsn());
@@ -1039,7 +1039,7 @@ RvdAsnIndex::TryRemove(
     RvdAsnIndexEntry::SPtr& IndexEntry,
     std::uint64_t ForVersion)
 {
-    std::uint8_t     wasRemoved = false;
+    bool wasRemoved = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1073,7 +1073,7 @@ RvdAsnIndex::Restore(
     std::uint64_t ForVersion,
     RvdAsnIndexEntry::SavedState& EntryStateToRestore)
 {
-    std::uint8_t                         wasRestored = false;
+    bool wasRestored = false;
     RvdAsnIndexEntry::SavedState    entryBeforeRestore;
 
     K_LOCK_BLOCK(_ThisLock)
@@ -1113,7 +1113,7 @@ RvdAsnIndex::Restore(
     }
 }
 
-std::uint8_t
+bool
 RvdAsnIndex::UpdateDisposition(
     RvdAsnIndexEntry::SPtr& IndexEntry,
     std::uint64_t ForVersion,
@@ -1140,7 +1140,7 @@ RvdAsnIndex::UpdateDisposition(
     return false;
 }
 
-std::uint8_t
+bool
 RvdAsnIndex::UpdateLsnAndDisposition(
     RvdAsnIndexEntry::SPtr& IndexEntry,
     std::uint64_t ForVersion,
@@ -1239,7 +1239,7 @@ RvdAsnIndex::UnsafeUpdateLowestLsnOfHigherASNs(RvdAsnIndexEntry& IndexEntry)
 //
 // For test usage.
 //
-std::uint8_t
+bool
 RvdAsnIndex::Validate()
 {
     RvdLogLsn       currentLsnOfHigherASNs(RvdLogLsn::Max());
@@ -1806,7 +1806,7 @@ RvdAsnIndex::GetContainingAsnInformation(
     IoBufferSizeHint = 0;
 }
 
-std::uint8_t
+bool
 RvdAsnIndex::CheckForRecordsWithHigherVersion(
     RvdLogAsn Asn,
     std::uint64_t Version,
@@ -1899,9 +1899,9 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
     std::uint32_t       segmentSize = 0;
     std::uint32_t       maxAsnEntriesPerSegment = 0;
     std::uint32_t       maxSpaceAvailableInSegment = 0;
-    std::uint8_t     doingMultiSegment = false;
+    bool doingMultiSegment = false;
     ktl::StatusCode    status = ktl::status::success;
-    std::uint8_t     sharedAsnAndLsnSegment = true;
+    bool sharedAsnAndLsnSegment = true;
     
     SizeWrittenInRecordBuffer = 0;
 
@@ -2040,7 +2040,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
     return ktl::status::success;
 }
 
-std::uint8_t
+bool
 LogStreamDescriptor::Truncate(RvdLogAsn UpToAsn)
 {
     TruncationPoint.SetIfLarger(UpToAsn);

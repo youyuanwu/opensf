@@ -47,7 +47,7 @@ public:
         KAsyncContextBase* const ParentAsync
         );
 
-    std::uint8_t
+    bool
     EndOfFile() const
     {
         return _Remaining.empty();

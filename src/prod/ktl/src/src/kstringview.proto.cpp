@@ -51,7 +51,7 @@ const std::uint32_t K$KStringView::MaxLength;
 //  KStringView::ToGUID
 //
 //
-std::uint8_t
+bool
 K$KStringView::ToGUID(
     opensf::guid& Dest
     ) const
@@ -124,10 +124,10 @@ K$KStringView::UnencodeEscapeChars()
 //  KStringView::FromGUID
 //
 //
-std::uint8_t
+bool
 K$KStringView::FromGUID(
     const opensf::guid& Src,
-    std::uint8_t DoAppend
+    bool DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
@@ -142,7 +142,7 @@ K$KStringView::FromGUID(
 //
 //  KStringView::ToULONGLONG
 //
-std::uint8_t
+bool
 K$KStringView::ToULONGLONG(
     std::uint64_t& Destination
     ) const
@@ -154,10 +154,10 @@ K$KStringView::ToULONGLONG(
 //
 //  KStringView::FromLONGLONG
 //
-std::uint8_t
+bool
 K$KStringView::FromLONGLONG(
     std::int64_t Src,
-    std::uint8_t DoAppend
+    bool DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
@@ -171,7 +171,7 @@ K$KStringView::FromLONGLONG(
 //
 //  KStringView::ToLONGLONG
 //
-std::uint8_t
+bool
 K$KStringView::ToLONGLONG(
     std::int64_t& Destination
     ) const
@@ -183,11 +183,11 @@ K$KStringView::ToLONGLONG(
 //
 //  KStringView::FromULONGLONG
 //
-std::uint8_t
+bool
 K$KStringView::FromULONGLONG(
     std::uint64_t Src,
-    std::uint8_t EncodeAsHex,
-    std::uint8_t DoAppend
+    bool EncodeAsHex,
+    bool DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
@@ -316,7 +316,7 @@ KStringView::CompareNoCaseAnsi(
 
 
 
-std::uint8_t K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& result) const
+bool K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& result) const
 {
     if (delimiters.IsNull() || IsEmpty()) { result.Zero(); return false; }
     auto text = AsView();
@@ -326,7 +326,7 @@ std::uint8_t K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStrin
     return true;
 }
 
-std::uint8_t K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringView& result) const
+bool K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringView& result) const
 {
     if (accepted.IsNull() || IsEmpty()) { result.Zero(); return false; }
     auto text = AsView();
@@ -336,7 +336,7 @@ std::uint8_t K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringV
     return true;
 }
 
-std::uint8_t K$KStringView::FromSystemTimeToIso8601(std::int64_t time, std::uint8_t append)
+bool K$KStringView::FromSystemTimeToIso8601(std::int64_t time, bool append)
 try
 {
     if (IsNull()) { return false; }
@@ -348,7 +348,7 @@ try
 }
 catch (const std::bad_alloc&) { return false; }
 
-std::uint8_t K$KStringView::ToDurationFromTime(std::int64_t time)
+bool K$KStringView::ToDurationFromTime(std::int64_t time)
 try
 {
     if (IsNull()) { return false; }
@@ -360,12 +360,12 @@ try
 }
 catch (const std::bad_alloc&) { return false; }
 
-std::uint8_t K$KStringView::ToTimeFromDuration(std::int64_t& time) const
+bool K$KStringView::ToTimeFromDuration(std::int64_t& time) const
 {
     return parse_duration(AsView(), time);
 }
 
-std::uint8_t
+bool
 K$KStringView::Search(
     K$KStringView const & Target,
     std::uint32_t& Pos,
@@ -379,7 +379,7 @@ K$KStringView::Search(
     return true;
 }
 
-std::uint8_t
+bool
 K$KStringView::RSearch(
     K$KStringView const& Target,
     std::uint32_t& Pos,
@@ -396,12 +396,12 @@ K$KStringView::RSearch(
 }
 
 
-std::uint8_t
+bool
 K$KStringView::Replace(
      K$KStringView const & Target,
      K$KStringView const & Replacement,
     std::uint32_t& ReplacementCount,
-     std::uint8_t ReplaceAll
+     bool ReplaceAll
     )
 {
     ReplacementCount = 0;
@@ -415,7 +415,7 @@ K$KStringView::Replace(
     for (;;)
     {
         std::uint32_t Locus;
-        std::uint8_t Res = Search(Target, Locus, StartPos);
+        bool Res = Search(Target, Locus, StartPos);
         if (!Res)
         {
             // We're done.  The target wasn't present.
@@ -471,7 +471,7 @@ ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator
 }
 
 ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
-                          const K$KStringView& source, std::uint8_t terminate)
+                          const K$KStringView& source, bool terminate)
 {
     auto copy = Create(allocator);
     if (!copy || (!source.IsNull() && !copy->CopyFrom(source, terminate)))
@@ -484,7 +484,7 @@ ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator
     return ktl::status::success;
 }
 
-ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, const K$CHAR* text, std::uint8_t terminate)
+ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, const K$CHAR* text, bool terminate)
 {
     return Create(result, allocator, K$KStringView(text), terminate);
 }
@@ -501,18 +501,18 @@ K$KString::SPtr K$KString::Create(KAllocator& allocator, std::uint32_t capacity)
     return result;
 }
 
-K$KString::SPtr K$KString::Clone(std::uint8_t terminate) const
+K$KString::SPtr K$KString::Clone(bool terminate) const
 {
     return Create(*this, GetThisAllocator(), terminate);
 }
 
-K$KString::SPtr K$KString::Create(const K$CHAR* text, KAllocator& allocator, std::uint8_t terminate)
+K$KString::SPtr K$KString::Create(const K$CHAR* text, KAllocator& allocator, bool terminate)
 {
     if (!text || !*text) { return nullptr; }
     return Create(K$KStringView(text), allocator, terminate);
 }
 
-K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& allocator, std::uint8_t terminate)
+K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& allocator, bool terminate)
 {
     if (source.IsNull()) { return nullptr; }
     K$KString::SPtr result;
@@ -521,12 +521,12 @@ K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& alloc
 }
 
 #if !defined(K$AnsiStringTarget)
-ktl::StatusCode KString::Create(KString::SPtr& result, KAllocator& allocator, const opensf::utf16::counted_string& source, std::uint8_t terminate)
+ktl::StatusCode KString::Create(KString::SPtr& result, KAllocator& allocator, const opensf::utf16::counted_string& source, bool terminate)
 {
     return Create(result, allocator, KStringView(source), terminate);
 }
 
-KString::SPtr KString::Create(opensf::utf16::counted_string& source, KAllocator& allocator, std::uint8_t terminate)
+KString::SPtr KString::Create(opensf::utf16::counted_string& source, KAllocator& allocator, bool terminate)
 {
     if (!source.Length) { return nullptr; }
     return Create(KStringView(source), allocator, terminate);

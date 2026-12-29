@@ -38,9 +38,9 @@ namespace ktl
                     KAllocator& Allocator,
                     std::uint32_t AllocationTag);
 
-                int _IsInitialized; // False until buffer has been filled with data from disk for the first time.
-                int _IsValid; // True iff InvalidateForWrite has been called with a write intersecting the current buffer.  Set to FALSE once the buffer is re-read from disk.
-                int _IsFlushNeeded; // True iff unflushed writes are present in _IoBuffer.  Set to FALSE by a successful flush.
+                bool _IsInitialized; // False until buffer has been filled with data from disk for the first time.
+                bool _IsValid; // True iff InvalidateForWrite has been called with a write intersecting the current buffer.  Set to FALSE once the buffer is re-read from disk.
+                bool _IsFlushNeeded; // True iff unflushed writes are present in _IoBuffer.  Set to FALSE by a successful flush.
                 KIoBuffer::SPtr _IoBuffer; // Buffer used to accumulate unaligned writes prior to flush, and to read from the file
                 KIoBufferView::SPtr _IoView; // View used to only write a portion of the buffer to the file (only the modified span)
                 std::int64_t _FilePositionBase; // The position in the file that buffer offset 0 corresponds to.  Will always be block-aligned and positive.
@@ -251,7 +251,7 @@ namespace ktl
             //
             Awaitable<ktl::StatusCode> ExtendFileSizeAndEOF(std::int64_t potentialEOF);
 
-            std::uint8_t _IsFaulted; // If the filestream is in a faulted state (e.g. a flush failed), this will be set to TRUE and will guard against future API calls.
+            bool _IsFaulted; // If the filestream is in a faulted state (e.g. a flush failed), this will be set to TRUE and will guard against future API calls.
             std::int64_t _CachedEOF; // The known end of file, including unflushed writes.  May be increased by calls to WriteAsync and/or InvalidateForWrite.
             std::int64_t _CachedFileMetadataEOF; // The last known value written to the file metadata via SetEndOfFile.  May be less than CachedEOF if there are any unflushed writes
             std::int64_t _Position; // Stream position into the file.  always positive

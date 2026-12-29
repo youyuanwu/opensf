@@ -45,11 +45,11 @@ public:
     KDiskBlockDevice(
         const KGuid& DeviceId,
         std::uint64_t DeviceSize,
-        std::uint8_t IsWriteThrough,
+        bool IsWriteThrough,
         std::wstring_view FullyQualifiedDiskFileName,
         KReadCache* const ReadCache,
-        std::uint8_t NoCachingOnWrite,
-        std::uint8_t UseSparseFile,
+        bool NoCachingOnWrite,
+        bool UseSparseFile,
         std::uint32_t ReadAheadSize,
         KBlockFile::CreateOptions Options,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
@@ -57,7 +57,7 @@ public:
 
     ktl::StatusCode
     Mount(
-        std::uint8_t CreateNew,
+        bool CreateNew,
         KReadCache* ReadCache,
         KAsyncContextBase::CompletionCallback Completion,
         KAsyncContextBase* const ParentAsync = nullptr
@@ -119,7 +119,7 @@ public:
     Read(
         std::uint64_t Offset,
         std::uint32_t Length,
-        std::uint8_t ContiguousIoBuffer,
+        bool ContiguousIoBuffer,
         KIoBuffer::SPtr& IoBuffer,
         KAsyncContextBase::CompletionCallback Completion,
         KAsyncContextBase* const ParentAsync = nullptr,
@@ -204,7 +204,7 @@ public:
 
     ktl::StatusCode
     SetSparseFile(
-        std::uint8_t IsSparseFile
+        bool IsSparseFile
         ) override ;
     
     void
@@ -231,13 +231,13 @@ private:
         KSharedPtr<KDiskBlockDevice::KReadAheadContextOp>& Context
     );
 
-    __inline std::uint8_t
+    __inline bool
     IsReadAheadEnabled()
     {
         return(_ReadAheadContext);
     }
 
-    __inline std::uint8_t
+    __inline bool
     IsReadAheadEligible(
         std::uint64_t Offset,
         std::uint32_t Length
@@ -289,7 +289,7 @@ private:
             KIoBuffer::SPtr& IoBuffer
         );
 
-        std::uint8_t
+        bool
         InvalidateReadAheadIfNeeded(
             std::uint64_t Offset,
             std::uint32_t Length
@@ -442,7 +442,7 @@ private:
     DeviceAttributes _Attributes;
     KBlockFile::SPtr _File;
     std::wstring _FileName;
-    std::uint8_t _UseSparseFile;
+    bool _UseSparseFile;
     KBlockFile::CreateOptions _Options;
 
     const std::uint32_t _AllocationTag;
@@ -467,7 +467,7 @@ public:
 
     void
     StartMount(
-        std::uint8_t CreateNew,
+        bool CreateNew,
         KReadCache* ReadCache,
         KAsyncContextBase::CompletionCallback Completion,
         KAsyncContextBase* const ParentAsync = nullptr
@@ -503,7 +503,7 @@ private:
 
     KDiskBlockDevice::SPtr _BlockDevice;
     KBlockFile::SPtr _File;
-    std::uint8_t _CreateNew;
+    bool _CreateNew;
     ktl::StatusCode _CreationFailureStatus;
 
     KReadCache::SPtr _ReadCache;
@@ -537,7 +537,7 @@ class KDiskBlockDevice::CachedReadContext : public KAsyncContextBase {
             KDiskBlockDevice& BlockDevice,
             std::uint64_t Offset,
             std::uint32_t Length,
-            std::uint8_t ContiguousIoBuffer,
+            bool ContiguousIoBuffer,
             KIoBuffer::SPtr& IoBuffer
             );
 
@@ -571,7 +571,7 @@ class KDiskBlockDevice::CachedReadContext : public KAsyncContextBase {
         KDiskBlockDevice::SPtr _BlockDevice;
         std::uint64_t _Offset;
         std::uint32_t _Length;
-        std::uint8_t _ContiguousIoBuffer;
+        bool _ContiguousIoBuffer;
         KIoBuffer::SPtr* _IoBuffer;
 
         std::uint32_t _Phase;
@@ -649,11 +649,11 @@ class KDiskBlockDevice::NonContiguousReadContext : public KAsyncContextBase {
 KDiskBlockDevice::KDiskBlockDevice(
     const KGuid& DeviceId,
     std::uint64_t DeviceSize,
-    std::uint8_t IsWriteThrough,
+    bool IsWriteThrough,
     std::wstring_view FullyQualifiedDiskFileName,
     KReadCache* const ReadCache,
-    std::uint8_t NoCachingOnWrite,
-    std::uint8_t UseSparseFile,
+    bool NoCachingOnWrite,
+    bool UseSparseFile,
     std::uint32_t ReadAheadSize,
     KBlockFile::CreateOptions Options,
     std::uint32_t AllocationTag
@@ -750,7 +750,7 @@ Return Value:
 
 ktl::StatusCode
 KDiskBlockDevice::Mount(
-    std::uint8_t CreateNew,
+    bool CreateNew,
     KReadCache* ReadCache,
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync
@@ -873,7 +873,7 @@ Return Value:
 
 void
 KDiskBlockDevice::MountContext::StartMount(
-    std::uint8_t CreateNew,
+    bool CreateNew,
     KReadCache* ReadCache,
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync
@@ -1191,7 +1191,7 @@ KDiskBlockDevice::CachedReadContext::InitializeForRead(
     KDiskBlockDevice& BlockDevice,
     std::uint64_t Offset,
     std::uint32_t Length,
-    std::uint8_t ContiguousIoBuffer,
+    bool ContiguousIoBuffer,
     KIoBuffer::SPtr& IoBuffer
     )
 {
@@ -2002,7 +2002,7 @@ Return Value:
 
 ktl::StatusCode
 KDiskBlockDevice::SetSparseFile(
-    std::uint8_t IsSparseFile
+    bool IsSparseFile
     )
 {
     return(_File->SetSparseFile(IsSparseFile));
@@ -2018,8 +2018,8 @@ ktl::StatusCode
 KBlockDevice::CreateDiskBlockDevice(
     const KGuid& DeviceId,
     std::uint64_t DeviceSize,
-    std::uint8_t IsWriteThrough,
-    std::uint8_t CreateNew,
+    bool IsWriteThrough,
+    bool CreateNew,
     std::wstring_view FullyQualifiedDiskFileName,
     KBlockDevice::SPtr& DeviceObject,
     KAsyncContextBase::CompletionCallback Completion,
@@ -2027,8 +2027,8 @@ KBlockDevice::CreateDiskBlockDevice(
     KAllocator& Allocator,
     std::uint32_t AllocationTag,
     KReadCache* ReadCache,
-    std::uint8_t NoCachingOnWrite,
-    std::uint8_t UseSparseFile,
+    bool NoCachingOnWrite,
+    bool UseSparseFile,
     std::uint32_t ReadAheadSize,
     KBlockFile::CreateOptions Options
     )
@@ -2252,14 +2252,14 @@ KDiskBlockDevice::KReadAheadContextImp::TryGetFromReadAheadBuffer(
     return(status);
 }
 
-std::uint8_t
+bool
 KDiskBlockDevice::KReadAheadContextImp::InvalidateReadAheadIfNeeded(
     std::uint64_t Offset,
     std::uint32_t Length
 )
 {
     std::uint64_t topReadOffset = Offset + Length;
-    std::uint8_t isInBuffer = false;
+    bool isInBuffer = false;
 
     K_LOCK_BLOCK(_Lock)
     {
@@ -2431,7 +2431,7 @@ ktl::StatusCode
 KDiskBlockDevice::Read(
     std::uint64_t Offset,
     std::uint32_t Length,
-    std::uint8_t ContiguousIoBuffer,
+    bool ContiguousIoBuffer,
     KIoBuffer::SPtr& IoBuffer,
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync,
@@ -3251,7 +3251,7 @@ void KDiskBlockDevice::KWriteAheadContextOp::WriteCompleted(
         // See if we need to invalidate the current readahead context
         //
         KDiskBlockDevice::KReadAheadContextImp::SPtr readAheadContext = _BlockDevice->_ReadAheadContext;
-        std::uint8_t invalidateReadAhead;
+        bool invalidateReadAhead;
 
         invalidateReadAhead = readAheadContext->InvalidateReadAheadIfNeeded(_Offset, _Length);
     }
