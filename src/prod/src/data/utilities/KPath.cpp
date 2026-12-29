@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "FileTypes.h"
+#include "UtilityBase.h"
+#include "KPath.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::Utilities;
 
@@ -16,61 +16,61 @@ const KStringView KPath::GlobalDosDevicesNamespace(L"\\??\\");
 #endif
 
 KString::SPtr KPath::Combine(
-    __in KStringView const & path1,
-    __in KStringView const & path2,
-    __in KAllocator & allocator)
+    KStringView const & path1,
+    KStringView const & path2,
+    KAllocator & allocator)
 {
     ASSERT_IF(path1.IsNull(), "Path::Combine: Path1 must not be null");
     ASSERT_IF(path2.IsNull(), "Path::Combine: Path2 must not be null");
 
     KString::SPtr newPath;
-    NTSTATUS status = KString::Create(newPath, allocator, path1);
+    ktl::StatusCode status = KString::Create(newPath, allocator, path1);
     THROW_ON_FAILURE(status);
 
-    if (path2.IsEmpty() == TRUE)
+    if (path2.IsEmpty())
     {
         return newPath;
     }
 
-    if (path1.IsEmpty() == FALSE && path1[path1.Length() - 1] != KVolumeNamespace::PathSeparatorChar)
+    if (!path1.IsEmpty() && path1[path1.Length() - 1] != KVolumeNamespace::PathSeparatorChar)
     {
-        BOOLEAN boolStatus = newPath->Concat(KVolumeNamespace::PathSeparator);
-        ASSERT_IFNOT(boolStatus == TRUE, "Path::Combine concat failed.");
+        bool boolStatus = newPath->Concat(KVolumeNamespace::PathSeparator);
+        ASSERT_IFNOT(boolStatus, "Path::Combine concat failed.");
     }
 
-    BOOLEAN boolStatus = newPath->Concat(path2);
-    ASSERT_IFNOT(boolStatus == TRUE, "Path::Combine concat failed.");
+    bool boolStatus = newPath->Concat(path2);
+    ASSERT_IFNOT(boolStatus, "Path::Combine concat failed.");
     
     return std::move(newPath);
 }
 
 void KPath::CombineInPlace(
-    __inout KString & path1,
-    __in KStringView const & path2)
+    KString & path1,
+    KStringView const & path2)
 {
     ASSERT_IF(path1.IsNull(), "Path::Combine: Path1 must not be null");
     ASSERT_IF(path2.IsNull(), "Path::Combine: Path2 must not be null");
 
-    if (path2.IsEmpty() == TRUE)
+    if (path2.IsEmpty())
     {
         return;
     }
 
-    if (path1.IsEmpty() == FALSE && path1[path1.Length() - 1] != KVolumeNamespace::PathSeparatorChar)
+    if (!path1.IsEmpty() && path1[path1.Length() - 1] != KVolumeNamespace::PathSeparatorChar)
     {
-        BOOLEAN boolStatus = path1.Concat(KVolumeNamespace::PathSeparator);
-        ASSERT_IFNOT(boolStatus == TRUE, "Path::Combine concat failed.");
+        bool boolStatus = path1.Concat(KVolumeNamespace::PathSeparator);
+        ASSERT_IFNOT(boolStatus, "Path::Combine concat failed.");
     }
 
-    BOOLEAN boolStatus = path1.Concat(path2);
-    ASSERT_IFNOT(boolStatus == TRUE, "Path::Combine concat failed.");
+    bool boolStatus = path1.Concat(path2);
+    ASSERT_IFNOT(boolStatus, "Path::Combine concat failed.");
 
     return;
 }
 
 KString::SPtr KPath::CreatePath(
-    __in KStringView const & path,
-    __in KAllocator & allocator)
+    KStringView const & path,
+    KAllocator & allocator)
 {
     ASSERT_IF(path.IsNull() || path.IsEmpty(), "Path must not be null");
 
@@ -83,11 +83,11 @@ KString::SPtr KPath::CreatePath(
     }
     else 
     {
-        NTSTATUS status = KString::Create(result, allocator, path);
+        ktl::StatusCode status = KString::Create(result, allocator, path);
         THROW_ON_FAILURE(status);
     }
 #else
-    NTSTATUS status = KString::Create(result, allocator, path);
+    ktl::StatusCode status = KString::Create(result, allocator, path);
     THROW_ON_FAILURE(status);
 #endif
 
@@ -96,7 +96,7 @@ KString::SPtr KPath::CreatePath(
 
 #if !defined(PLATFORM_UNIX)
 bool KPath::StartsWithGlobalDosDevicesNamespace(
-    __in KStringView const & path) 
+    KStringView const & path)
 {
     ASSERT_IF(path.IsNull(), "Path must not be null");
 
@@ -108,20 +108,20 @@ bool KPath::StartsWithGlobalDosDevicesNamespace(
     return path[0] == KVolumeNamespace::PathSeparatorChar &&  path[1] == L'?'  &&  path[2] == L'?'  &&  path[3] == KVolumeNamespace::PathSeparatorChar;
 }
 
-NTSTATUS KPath::RemoveGlobalDosDevicesNamespaceIfExist(
-    __in KString const & directoryPath,
-    __in KAllocator & allocator,
-    __out KString::CSPtr & result) noexcept
+ktl::StatusCode KPath::RemoveGlobalDosDevicesNamespaceIfExist(
+    KString const & directoryPath,
+    KAllocator & allocator,
+    KString::CSPtr & result) noexcept
 {
-    ULONG pos = 0;
-    BOOLEAN exist = directoryPath.Search(GlobalDosDevicesNamespace, pos);
-    if (pos == 0 && exist == TRUE)
+    std::uint32_t pos = 0;
+    bool exist = directoryPath.Search(GlobalDosDevicesNamespace, pos);
+    if (pos == 0 && exist)
     {
-        ULONG prefixLength = GlobalDosDevicesNamespace.Length();
-        ULONG dirLength = directoryPath.Length();
+        std::uint32_t prefixLength = GlobalDosDevicesNamespace.Length();
+        std::uint32_t dirLength = directoryPath.Length();
 
         KString::SPtr newPath = nullptr;
-        NTSTATUS status = KString::Create(
+        ktl::StatusCode status = KString::Create(
             newPath,
             allocator,
             directoryPath.SubString(prefixLength, dirLength - prefixLength));

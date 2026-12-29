@@ -3,10 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "CollectionTypes.h"
+#include "RandomGenerator.h"
 
-import std;
-import opensf.common.tracing;
-
-ULONG RandomGenerator::globalSeedRandom_;
+std::uint32_t RandomGenerator::globalSeedRandom_;

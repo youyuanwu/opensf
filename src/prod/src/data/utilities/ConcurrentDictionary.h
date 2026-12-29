@@ -16,7 +16,7 @@ namespace Data
         // TODO: Const correctness.
         template<typename TKey,
                  typename TValue,
-                 typename Hash = KDelegate<ULONG(const TKey&)>,
+                 typename Hash = KDelegate<std::uint32_t(const TKey&)>,
                  typename KeyComparer = KSharedPtr<IComparer<TKey>>>
         class ConcurrentDictionary sealed : public IDictionary<TKey, TValue>
         {
@@ -28,10 +28,10 @@ namespace Data
                 K_FORCE_SHARED(Enumerator)
 
             public:
-                static NTSTATUS Create(
-                    __in KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & enumerator,
-                    __in KAllocator & allocator,
-                    __out KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
+                static ktl::StatusCode Create(
+                    KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & enumerator,
+                    KAllocator & allocator,
+                    KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
                 {
                     if (enumerator == nullptr)
                     {
@@ -48,7 +48,7 @@ namespace Data
                 }
 
             private:
-                Enumerator(__in KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & enumerator)
+                Enumerator(KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & enumerator)
                     : enumerator_(enumerator)
                 {
                 }
@@ -69,11 +69,11 @@ namespace Data
             };
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 KSharedPtr<IComparer<TKey>> keyComparer;
                 status = DefaultKeyComparer::Create(allocator, keyComparer);
                 if (!ktl::status::succeeded(status))
@@ -89,10 +89,10 @@ namespace Data
                               result);
             }
 
-            static NTSTATUS Create(
-                __in KeyComparer const & keyComparer,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KeyComparer const & keyComparer,
+                KAllocator & allocator,
+                SPtr & result)
             {
                 return Create(DefaultConcurrencyLevel,
                               DefaultInitialCapacity,
@@ -102,13 +102,13 @@ namespace Data
                               result);
             }
 
-            static NTSTATUS Create(
-                __in int concurrencyLevel,
-                __in int capacity,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                int concurrencyLevel,
+                int capacity,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 KSharedPtr<IComparer<TKey>> keyComparer;
                 status = DefaultKeyComparer::Create(allocator, keyComparer);
                 if (!ktl::status::succeeded(status))
@@ -124,12 +124,12 @@ namespace Data
                               result);
             }
 
-            static NTSTATUS Create(
-                __in int concurrencyLevel,
-                __in int capacity,
-                __in KeyComparer const & keyComparer,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                int concurrencyLevel,
+                int capacity,
+                KeyComparer const & keyComparer,
+                KAllocator & allocator,
+                SPtr & result)
             {
                 return Create(concurrencyLevel,
                               capacity,
@@ -139,15 +139,15 @@ namespace Data
                               result);
             }
 
-            static NTSTATUS Create(
-                __in int concurrencyLevel,
-                __in int capacity,
-                __in Hash const & hashFunc,
-                __in KeyComparer const & keyComparerFunc,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                int concurrencyLevel,
+                int capacity,
+                Hash const & hashFunc,
+                KeyComparer const & keyComparerFunc,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(CONCURRENTDICTIONARY_TAG, allocator) ConcurrentDictionary(concurrencyLevel,
                                                                                              capacity,
                                                                                              hashFunc,
@@ -170,20 +170,20 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            __declspec(property(get = get_Count)) ULONG Count;
-            ULONG get_Count() const override
+            __declspec(property(get = get_Count)) std::uint32_t Count;
+            std::uint32_t get_Count() const override
             {
                 return skipList_->Count;
             }
 
-            bool ContainsKey(__in TKey const & key) const override
+            bool ContainsKey(TKey const & key) const override
             {
                 return skipList_->ContainsKey(key);
             }
 
             void Add(
-                __in TKey const & key,
-                __in TValue const & value) override
+                TKey const & key,
+                TValue const & value) override
             {
                 bool succeeded = TryAdd(key, value);
                 ASSERT_IFNOT(succeeded, "Failed to add key and value. Key already exists.");
@@ -196,7 +196,7 @@ namespace Data
 
             KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> GetEnumerator() const override
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> skiplistEnumerator;
                 status = ConcurrentSkipList<TKey, TValue>::Enumerator::Create(skipList_, skiplistEnumerator);
                 if (!ktl::status::succeeded(status))
@@ -214,15 +214,15 @@ namespace Data
                 return output;
             }
 
-            bool Remove(__in TKey const & key) override
+            bool Remove(TKey const & key) override
             {
                 TValue value;
                 return TryRemove(key, value);
             }
 
             bool TryGetValue(
-                __in TKey const & key,
-                __out TValue & value) const override
+                TKey const & key,
+                TValue & value) const override
             {
                 return skipList_->TryGetValue(key, value);
             }
@@ -234,32 +234,32 @@ namespace Data
             }
 
             bool TryAdd(
-                __in TKey const & key,
-                __in TValue const & value)
+                TKey const & key,
+                TValue const & value)
             {
                 return skipList_->TryAdd(key, value);
             }
 
             TValue AddOrUpdate(
-                __in TKey const & key,
-                __in TValue const & value,
-                __in KDelegate<TValue(TKey const &, TValue const &)> updateValueFactory)
+                TKey const & key,
+                TValue const & value,
+                KDelegate<TValue(TKey const &, TValue const &)> updateValueFactory)
             {
                 return skipList_->AddOrUpdate(key, value, updateValueFactory);
             }
 
             TValue GetOrAdd(
-                __in TKey const & key,
-                __in TValue const & value)
+                TKey const & key,
+                TValue const & value)
             {
                 return skipList_->GetOrAdd(key, value);
             }
 
             TValue GetOrAdd(
-                __in TKey const & key,
-                __in KDelegate<TValue(TKey const &)> valueFactory)
+                TKey const & key,
+                KDelegate<TValue(TKey const &)> valueFactory)
             {
-                auto factory = [&] (__in TKey const &)
+                auto factory = [&] (TKey const &)
                 {
                     return valueFactory(key);
                 };
@@ -267,20 +267,20 @@ namespace Data
             }
 
             bool TryRemove(
-                __in TKey const & key,
-                __out TValue & value)
+                TKey const & key,
+                TValue & value)
             {
                 return skipList_->TryRemove(key, value);
             }
 
             bool TryUpdate(
-                __in TKey const & key,
-                __in TValue const & newValue,
-                __in TValue const & comparisonValue)
+                TKey const & key,
+                TValue const & newValue,
+                TValue const & comparisonValue)
             {
                 auto valueEqualFunc = [&] (
-                    __in TValue const & lhs,
-                    __in TValue const & rhs)
+                    TValue const & lhs,
+                    TValue const & rhs)
                 {
                     return lhs == rhs;
                 };
@@ -292,29 +292,29 @@ namespace Data
 
         private:
             template <typename KeyType>
-            static ULONG DefaultHash(__in KeyType const & key)
+            static std::uint32_t DefaultHash(KeyType const & key)
             {
                 return K_DefaultHashFunction(key);
             }
 
             template <>
-            static ULONG DefaultHash(__in int const & key)
+            static std::uint32_t DefaultHash(int const & key)
             {
-                return K_DefaultHashFunction(LONGLONG(key));
+                return K_DefaultHashFunction(std::int64_t(key));
             }
 
             template <typename KeyType>
             static int DefaultComparer(
-                __in KeyType const & lhs,
-                __in KeyType const & rhs)
+                KeyType const & lhs,
+                KeyType const & rhs)
             {
                 return lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
             }
 
             template <>
             static int DefaultComparer(
-                __in KUriView const & lhs,
-                __in KUriView const & rhs)
+                KUriView const & lhs,
+                KUriView const & rhs)
             {
                 const KStringView& v1 = lhs.Get(KUriView::eRaw);
                 const KStringView& v2 = rhs.Get(KUriView::eRaw);
@@ -323,40 +323,40 @@ namespace Data
 
             template <>
             static int DefaultComparer(
-                __in KUri::SPtr const & lhs,
-                __in KUri::SPtr const & rhs)
+                KUri::SPtr const & lhs,
+                KUri::SPtr const & rhs)
             {
                 return *lhs < *rhs ? -1 : *lhs > *rhs ? 1 : 0;
             }
 
             template <>
             static int DefaultComparer(
-                __in KUri::CSPtr const & lhs,
-                __in KUri::CSPtr const & rhs)
+                KUri::CSPtr const & lhs,
+                KUri::CSPtr const & rhs)
             {
                 return *lhs < *rhs ? -1 : *lhs > *rhs ? 1 : 0;
             }
 
             template <>
             static int DefaultComparer(
-                __in KString::SPtr const & lhs,
-                __in KString::SPtr const & rhs)
+                KString::SPtr const & lhs,
+                KString::SPtr const & rhs)
             {
                 return lhs->Compare(*rhs);
             }
 
             template <>
             static int DefaultComparer(
-                __in KString::CSPtr const & lhs,
-                __in KString::CSPtr const & rhs)
+                KString::CSPtr const & lhs,
+                KString::CSPtr const & rhs)
             {
                 return lhs->Compare(*rhs);
             }
 
             template <>
             static int DefaultComparer(
-                __in KStringView const & lhs,
-                __in KStringView const & rhs)
+                KStringView const & lhs,
+                KStringView const & rhs)
             {
                 return lhs.Compare(rhs);
             }
@@ -370,9 +370,9 @@ namespace Data
                 K_SHARED_INTERFACE_IMP(IComparer)
 
             public:
-                static NTSTATUS Create(
-                    __in KAllocator & allocator,
-                    __out KSharedPtr<IComparer<TKey>> & result)
+                static ktl::StatusCode Create(
+                    KAllocator & allocator,
+                    KSharedPtr<IComparer<TKey>> & result)
                 {
                     result = _new(CONCURRENTDICTIONARY_TAG, allocator) DefaultKeyComparer();
                     if (!result)
@@ -384,8 +384,8 @@ namespace Data
                 }
 
                 int Compare(
-                    __in TKey const & lhs,
-                    __in TKey const & rhs) const override
+                    TKey const & lhs,
+                    TKey const & rhs) const override
                 {
                     return DefaultComparer(lhs, rhs);
                 }
@@ -393,15 +393,15 @@ namespace Data
 
         private:
             FAILABLE ConcurrentDictionary(
-                __in ULONG concurrencyLevel,
-                __in ULONG capacity,
-                __in Hash const & hashFunc,
-                __in KeyComparer const & keyComparerFunc,
-                __in KAllocator & allocator);
+                std::uint32_t concurrencyLevel,
+                std::uint32_t capacity,
+                Hash const & hashFunc,
+                KeyComparer const & keyComparerFunc,
+                KAllocator & allocator);
 
         public:
-            static const ULONG DefaultConcurrencyLevel = 16;
-            static const ULONG DefaultInitialCapacity = 16;
+            static const std::uint32_t DefaultConcurrencyLevel = 16;
+            static const std::uint32_t DefaultInitialCapacity = 16;
 
         private:
             mutable Hash hashFunc_;
@@ -412,7 +412,7 @@ namespace Data
         class Comparer
         {
         public:
-            static BOOLEAN Compare(__in KUri::CSPtr const & itemOne, __in KUri::CSPtr const & itemTwo)
+            static bool Compare(KUri::CSPtr const & itemOne, KUri::CSPtr const & itemTwo)
             {
                 return itemOne->Compare(*itemTwo);
             }
@@ -447,18 +447,18 @@ namespace Data
                  typename Hash,
                  typename KeyComparer>
         ConcurrentDictionary<TKey, TValue, Hash, KeyComparer>::ConcurrentDictionary(
-            __in ULONG concurrencyLevel,
-            __in ULONG capacity,
-            __in Hash const & hashFunc,
-            __in KeyComparer const & keyComparerFunc,
-            __in KAllocator & allocator)
+            std::uint32_t concurrencyLevel,
+            std::uint32_t capacity,
+            Hash const & hashFunc,
+            KeyComparer const & keyComparerFunc,
+            KAllocator & allocator)
             : hashFunc_(hashFunc),
               keyComparerFunc_(keyComparerFunc)
         {
-            UNREFERENCED_PARAMETER(concurrencyLevel);
-            UNREFERENCED_PARAMETER(capacity);
+            static_cast<void>(concurrencyLevel);
+            static_cast<void>(capacity);
 
-            NTSTATUS status;
+            ktl::StatusCode status;
             status = ConcurrentSkipList<TKey, TValue>::Create(keyComparerFunc, allocator, skipList_);
             this->SetConstructorStatus(status);
         }

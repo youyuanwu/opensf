@@ -20,15 +20,15 @@ namespace Data
 
         public:
 
-            static NTSTATUS Create(
-                __in KAllocator& allocator,
-                __in ULONG tag,
-                __out AsyncLock::SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KAllocator& allocator,
+                std::uint32_t tag,
+                AsyncLock::SPtr & result) noexcept;
 
             //
             // Returns true if the lock was acquired within the timeout
             //
-            ktl::Awaitable<bool> AcquireAsync(__in Common::TimeSpan const & timeout) noexcept; 
+            ktl::Awaitable<bool> AcquireAsync(Common::TimeSpan const & timeout) noexcept;
             
             //
             // Releases the lock

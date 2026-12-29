@@ -9,7 +9,6 @@
 #include "LongComparer.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data;
 using namespace Data::Utilities;
@@ -22,9 +21,9 @@ LongComparer::~LongComparer()
 {
 }
 
-NTSTATUS LongComparer::Create(
-    __in KAllocator & allocator,
-    __out LongComparer::SPtr & result)
+ktl::StatusCode LongComparer::Create(
+    KAllocator & allocator,
+    LongComparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) LongComparer();
 
@@ -36,7 +35,7 @@ NTSTATUS LongComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int LongComparer::Compare(__in const LONG64& x, __in const LONG64& y) const
+int LongComparer::Compare(const std::int64_t& x, const std::int64_t& y) const
 {
     if (x < y)
     {

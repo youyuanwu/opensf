@@ -7,16 +7,15 @@
 #include "BinaryTypes.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::Utilities;
 
-LONG32 VarInt::GetSerializedSize(__in LONG32 value)
+std::int32_t VarInt::GetSerializedSize(std::int32_t value)
 {
-    return GetSerializedSize(static_cast<ULONG32>(value));
+    return GetSerializedSize(static_cast<std::uint32_t>(value));
 }
 
-LONG32 VarInt::GetSerializedSize(__in ULONG32 value)
+std::int32_t VarInt::GetSerializedSize(std::uint32_t value)
 {
     if (value < MinTwoByteValue_)
     {
@@ -38,31 +37,31 @@ LONG32 VarInt::GetSerializedSize(__in ULONG32 value)
     return 5;
 }
 
-LONG32 VarInt::ReadInt32(__in BinaryReader & reader)
+std::int32_t VarInt::ReadInt32(BinaryReader & reader)
 {
-    ULONG32 result = ReadUInt32(reader);
-    return static_cast<LONG32>(result);
+    std::uint32_t result = ReadUInt32(reader);
+    return static_cast<std::int32_t>(result);
 }
 
-ULONG32 VarInt::ReadUInt32(__in BinaryReader & reader)
+std::uint32_t VarInt::ReadUInt32(BinaryReader & reader)
 {
-    ULONG32 value = 0;
+    std::uint32_t value = 0;
 
-    for (LONG32 c = 0; c < Chunks; c++)
+    for (std::int32_t c = 0; c < Chunks; c++)
     {
         // Read one byte.
-        byte b;
+        std::uint8_t b;
         reader.Read(b);
 
         // The bytes are serialized from the low-order bits to high-order bits in 7-bit chunks.
-        LONG32 temp = (b & ByteMask_) << (7 * c);
-        ULONG32 chunk;
+        std::int32_t temp = (b & ByteMask_) << (7 * c);
+        std::uint32_t chunk;
 
         if (temp < 0) {
             chunk = UINT_MAX + temp + 1;
         }
         else {
-            chunk = static_cast<ULONG32>(temp);
+            chunk = static_cast<std::uint32_t>(temp);
         }
 
         // Add in the new 7-bit chunk in the correct final place.
@@ -78,19 +77,19 @@ ULONG32 VarInt::ReadUInt32(__in BinaryReader & reader)
     return value;
 }
 
-void VarInt::Write(__in BinaryWriter & writer, __in LONG32 value)
+void VarInt::Write(BinaryWriter & writer, std::int32_t value)
 {
-    Write(writer, static_cast<ULONG32>(value));
+    Write(writer, static_cast<std::uint32_t>(value));
 }
 
-void VarInt::Write(__in BinaryWriter & writer, __in ULONG32 value)
+void VarInt::Write(BinaryWriter & writer, std::uint32_t value)
 {
-    ULONG32 bytes = value;
+    std::uint32_t bytes = value;
 
-    for (LONG32 c = 0; c < Chunks; c++)
+    for (std::int32_t c = 0; c < Chunks; c++)
     {
         // Serialize in 7-bit chunks from the low-order bits to the high-order bits.
-        byte b = static_cast<byte>(bytes & ByteMask_);
+        std::uint8_t b = static_cast<std::uint8_t>(bytes & ByteMask_);
 
         // Check if there are more byte chunks to serialize.
         if (bytes < MoreBytesMask_)
@@ -101,7 +100,7 @@ void VarInt::Write(__in BinaryWriter & writer, __in ULONG32 value)
         else
         {
             // Write the 7-bit chunk with the MSB 1-bit set to indicate more bytes will be written.
-            writer.Write(static_cast<byte>(MoreBytesMask_ | b));
+            writer.Write(static_cast<std::uint8_t>(MoreBytesMask_ | b));
 
             // Shift the value down by 7-bits to prepare for writing the next 7-bit chunk.
             bytes >>= 7;

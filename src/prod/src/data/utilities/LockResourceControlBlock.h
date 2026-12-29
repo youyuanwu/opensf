@@ -17,10 +17,10 @@ namespace Data
          std::vector<LockControlBlock::SPtr> GrantedList;
          std::vector<LockControlBlock::SPtr> WaitingQueue;
 
-         NTSTATUS AddGranted(LockControlBlock::SPtr const& request);
-         NTSTATUS Enqueue(LockControlBlock::SPtr const& request);
-         LockControlBlock::SPtr FindGranted(LONG64 owner) const;
-         bool IsSingleLockOwnerGranted(LONG64 owner) const;
+         ktl::StatusCode AddGranted(LockControlBlock::SPtr const& request);
+         ktl::StatusCode Enqueue(LockControlBlock::SPtr const& request);
+         LockControlBlock::SPtr FindGranted(std::int64_t owner) const;
+         bool IsSingleLockOwnerGranted(std::int64_t owner) const;
          bool HasClients() const { return !GrantedList.empty() || !WaitingQueue.empty(); }
       };
    }

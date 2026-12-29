@@ -12,7 +12,7 @@ namespace Data
     namespace Utilities
     {
         class ULONG32Comparer 
-        : public IComparer<ULONG32>
+        : public IComparer<std::uint32_t>
         , public KObject<ULONG32Comparer>
         , public KShared<ULONG32Comparer>
         {
@@ -20,13 +20,13 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out ULONG32Comparer::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                ULONG32Comparer::SPtr & result);
 
-            int Compare(__in const ULONG32& x, __in const ULONG32& y) const override;
+            int Compare(const std::uint32_t& x, const std::uint32_t& y) const override;
 
-            static ULONG HashFunction(__in const ULONG32& key);
+            static std::uint32_t HashFunction(const std::uint32_t& key);
         };
     }
 }

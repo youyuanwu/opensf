@@ -8,29 +8,28 @@
 
 import std;
 import opensf.common.strings;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::Utilities;
 
 BinaryReader::BinaryReader(
-    __in KBuffer const & readBuffer,
-    __in KAllocator & allocator)
+    KBuffer const & readBuffer,
+    KAllocator & allocator)
     : KObject()
     , memChannel_(allocator)
     , allocator_(allocator)
 {
-    memChannel_.SetReadFullRequired(TRUE); // Ensures partial reads fails the call
+    memChannel_.SetReadFullRequired(true); // Ensures partial reads fails the call
 
     // Write the content into the channel and reset the cursor
-    NTSTATUS status = memChannel_.Write(readBuffer.QuerySize(), readBuffer.GetBuffer());
+    ktl::StatusCode status = memChannel_.Write(readBuffer.QuerySize(), readBuffer.GetBuffer());
     THROW_ON_FAILURE(status);
 
     status = memChannel_.ResetCursor();
     THROW_ON_FAILURE(status);
 }
 
-ULONG32 BinaryReader::ReadStringLength(ULONG bytesPerCharacter)
+std::uint32_t BinaryReader::ReadStringLength(std::uint32_t bytesPerCharacter)
 {
     auto length = VarInt::ReadUInt32(*this);
     if (length > memChannel_.Remaining() / bytesPerCharacter)
@@ -38,10 +37,10 @@ ULONG32 BinaryReader::ReadStringLength(ULONG bytesPerCharacter)
     return length;
 }
 
-void BinaryReader::Read(__out std::wstring & value)
+void BinaryReader::Read(std::wstring & value)
 {
     ASSERT_IFNOT(value.empty(), "BinaryReader: Read string must be empty. It is {0}", value);
-    auto length = ReadStringLength(sizeof(CHAR));
+    auto length = ReadStringLength(sizeof(char));
     if (length == 0) return;
 
     std::string utf8;
@@ -62,9 +61,9 @@ void BinaryReader::Read(__out std::wstring & value)
     Common::StringUtility::Utf8ToUtf16(utf8, value);
 }
 
-void BinaryReader::Read(__out KBuffer::SPtr & value)
+void BinaryReader::Read(KBuffer::SPtr & value)
 {
-    LONG32 length;
+    std::int32_t length;
     Read(length);
 
     ASSERT_IFNOT(length >= NULL_KBUFFER_SERIALIZATION_CODE, "Invalid read length in binary reader");
@@ -75,7 +74,7 @@ void BinaryReader::Read(__out KBuffer::SPtr & value)
         return;
     }
 
-    NTSTATUS status = KBuffer::Create(length, value, allocator_);
+    ktl::StatusCode status = KBuffer::Create(length, value, allocator_);
     THROW_ON_FAILURE(status);
 
     status = memChannel_.Read(length, value->GetBuffer());

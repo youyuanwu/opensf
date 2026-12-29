@@ -7,7 +7,6 @@
 #include "FileTypes.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::Utilities;
 
@@ -21,19 +20,19 @@ FileProperties::~FileProperties()
 {
 }
 
-void FileProperties::Write(__in BinaryWriter & binaryWriter)
+void FileProperties::Write(BinaryWriter & binaryWriter)
 {
-    UNREFERENCED_PARAMETER(binaryWriter);
+    static_cast<void>(binaryWriter);
 
     // Base class has no properties to write
 }
 
 void FileProperties::ReadProperty(
-    __in BinaryReader & reader, 
-    __in KStringView const & property, 
-    __in ULONG32 valueSize)
+    BinaryReader & reader,
+    KStringView const & property,
+    std::uint32_t valueSize)
 {
-    UNREFERENCED_PARAMETER(property);
+    static_cast<void>(property);
 
-    reader.Position = reader.get_Position() + static_cast<ULONG>(valueSize);
+    reader.Position = reader.get_Position() + static_cast<std::uint32_t>(valueSize);
 }

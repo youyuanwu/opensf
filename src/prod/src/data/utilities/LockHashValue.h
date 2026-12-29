@@ -15,10 +15,10 @@ namespace Data
          K_FORCE_SHARED(LockHashValue)
 
       public:
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in KAllocator& allocator,
-               __out LockHashValue::SPtr& result);
+               KAllocator& allocator,
+               LockHashValue::SPtr& result);
 
          LockResourceControlBlock ResourceControlBlock;
 

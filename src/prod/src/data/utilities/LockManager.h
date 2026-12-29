@@ -7,54 +7,45 @@
 
 #include <array>
 #include <atomic>
+#include "ReaderWriterAsyncLock.h"
 
 namespace Data
 {
     namespace Utilities
     {
-#define LockManagerApiEntry() \
-        if (!this->TryAcquireServiceActivity()) \
-        { \
-        throw ktl:: Exception(SF_STATUS_OBJECT_CLOSED); \
-        } \
-        KFinally([&] \
-        { \
-        this->ReleaseServiceActivity(); \
-        })
-
         class ILock;
         class LockManager : public KAsyncServiceBase
         {
             K_FORCE_SHARED(LockManager);
 
         public:
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KAllocator& allocator,
-                    __out LockManager::SPtr& result);
+                    KAllocator& allocator,
+                    LockManager::SPtr& result);
 
             ktl::Awaitable<void> OpenAsync() noexcept;
             ktl::Awaitable<void> CloseAsync() noexcept;
 
             ktl::Awaitable<void> AcquirePrimeLockAsync(
-                __in LockMode::Enum lockMode,
-                __in Common::TimeSpan timeout
+                LockMode::Enum lockMode,
+                Common::TimeSpan timeout
             /*, ktl::CancellationToken*/);
 
             void ReleasePrimeLock(
-                __in LockMode::Enum lockMode);
+                LockMode::Enum lockMode);
 
             ktl::Awaitable<KSharedPtr<LockControlBlock>> AcquireLockAsync(
-                __in LONG64 owner,
-                __in ULONG64 resourceNameHash,
-                __in LockMode::Enum mode,
-                __in Common::TimeSpan timeout);
+                std::int64_t owner,
+                std::uint64_t resourceNameHash,
+                LockMode::Enum mode,
+                Common::TimeSpan timeout);
 
-            UnlockStatus::Enum ReleaseLock(__in LockControlBlock& acquiredLock);
+            UnlockStatus::Enum ReleaseLock(LockControlBlock& acquiredLock);
 
-            bool ExpireLock(__in LockControlBlock& lockControlBlockSPtr);
+            bool ExpireLock(LockControlBlock& lockControlBlockSPtr);
 
-            bool IsShared(__in LockMode::Enum mode);
+            bool IsShared(LockMode::Enum mode);
 
         protected:
             void OnServiceOpen() override;
@@ -75,26 +66,26 @@ namespace Data
             void Close();
 
             bool IsCompatible(
-                __in LockMode::Enum modeRequested,
-                __in LockMode::Enum modeGranted);
+                LockMode::Enum modeRequested,
+                LockMode::Enum modeGranted);
 
             LockMode::Enum ConvertToMaxLockMode(
-                __in LockMode::Enum modeRequested,
-                __in LockMode::Enum modeGranted);
+                LockMode::Enum modeRequested,
+                LockMode::Enum modeGranted);
 
             void RecomputeLockGrantees(
-                __in LockHashValue& lockHashValue,
-                __in LockControlBlock & releasedLockControlBlock,
-                __in bool isExpired);
+                LockHashValue& lockHashValue,
+                LockControlBlock & releasedLockControlBlock,
+                bool isExpired);
 
-            void ClearLocks(__in ULONG32 lockHashTableIndex);
-            ktl::Task ClearLocksInBackground(__in ULONG32 lockHashTableIndex);
+            void ClearLocks(std::uint32_t lockHashTableIndex);
+            ktl::Task ClearLocksInBackground(std::uint32_t lockHashTableIndex);
 
             void ValidateLockResourceControlBlock(
-                __in LockResourceControlBlock & lockResourceControlBlock,
-                __in LockControlBlock & releasedLock);
+                LockResourceControlBlock & lockResourceControlBlock,
+                LockControlBlock & releasedLock);
 
-            static constexpr ULONG32 lockHashTableCount_ = 12;
+            static constexpr std::uint32_t lockHashTableCount_ = 12;
             ReaderWriterAsyncLock::SPtr tableLockSPtr_;
             std::array<std::atomic<bool>, lockHashTableCount_> lockReleasedCleanupInProgress_{};
             std::array<LockHashTable::SPtr, lockHashTableCount_> lockHashTables_;
@@ -102,7 +93,7 @@ namespace Data
             //
             // Minimum numbers of entries in the hash table whose locks can be cleared.
             //
-            static constexpr ULONG32 clearLocksThreshold_ = 128;
+            static constexpr std::uint32_t clearLocksThreshold_ = 128;
         };
     }
 }

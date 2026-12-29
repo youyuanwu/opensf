@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <bit>
 #include <limits>
 #include <string>
 
@@ -29,122 +30,84 @@ namespace Data
             // The readbuffer is copied into the binary reader's underlying memory buffer
             //
             BinaryReader(
-                __in KBuffer const & readBuffer,
-                __in KAllocator & allocator);
+                KBuffer const & readBuffer,
+                KAllocator & allocator);
 
             //
             // Gets/Sets the underlying cursor
             //
-            __declspec(property(get = get_Position, put = set_Position)) ULONG Position;
-            ULONG get_Position() const
+            __declspec(property(get = get_Position, put = set_Position)) std::uint32_t Position;
+            std::uint32_t get_Position() const
             {
                 return memChannel_.GetCursor();
             }
 
-            void set_Position(ULONG value)
+            void set_Position(std::uint32_t value)
             {
-                NTSTATUS status = memChannel_.SetCursor(value, KMemChannel::eFromBegin);
+                ktl::StatusCode status = memChannel_.SetCursor(value, KMemChannel::eFromBegin);
                 THROW_ON_FAILURE(status);
             }
 
-            __declspec(property(get = get_Length)) ULONG Length;
-            ULONG get_Length() const
+            __declspec(property(get = get_Length)) std::uint32_t Length;
+            std::uint32_t get_Length() const
             {
                 return memChannel_.Size();
             }
 
 #pragma region POD BASED TYPES
-            void Read(__out bool & value)
+            void Read(bool & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out byte & value)
+            void Read(std::uint8_t & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out ULONG32 & value)
+            void Read(std::uint32_t & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out LONG32 & value)
+            void Read(std::int32_t & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out ULONG64 & value)
+            void Read(std::uint64_t & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out LONG64 & value)
+            void Read(std::int64_t & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out KGuid & value)
+            void Read(KGuid & value)
             {
-                NTSTATUS status = memChannel_.Read(sizeof(value), &value);
+                ktl::StatusCode status = memChannel_.Read(sizeof(value), &value);
                 THROW_ON_FAILURE(status);
             }
-#pragma endregion
-
-#pragma BitConverter
-            // Note: The ReadByBytes method converts the sizeof(LONG32) bytes to an LONG32 value
-            // Only consider the little Endian now.
-            NTSTATUS ReadByBytes(__out LONG32 & value) noexcept
-            {
-                byte numArray[sizeof(LONG32)];
-                NTSTATUS status = memChannel_.Read(sizeof(LONG32), numArray);
-                if (!ktl::status::succeeded(status))
-                {
-                    return status;
-                }
-
-                value = static_cast<LONG32>(*numArray) |
-                    static_cast<LONG32>(numArray[1]) << 8 |
-                    static_cast<LONG32>(numArray[2]) << 16 |
-                    static_cast<LONG32>(numArray[3]) << 24;
-                return STATUS_SUCCESS;
-            }
-
-            NTSTATUS ReadByBytes(__out LONG64 & value) noexcept
-            {
-                byte numArray[sizeof(LONG64)];
-                NTSTATUS status = memChannel_.Read(sizeof(LONG64), numArray);
-                if (!ktl::status::succeeded(status))
-                {
-                    return status;
-                }
-
-                value = static_cast<LONG64>(static_cast<ULONG32>((static_cast<LONG32>(*numArray) |
-                    static_cast<LONG32>(numArray[1]) << 8 |
-                    static_cast<LONG32>(numArray[2]) << 16 |
-                    static_cast<LONG32>(numArray[3]) << 24))) |
-                    static_cast<LONG64>((static_cast<LONG32>(numArray[4]) |
-                        static_cast<LONG32>(numArray[5]) << 8 |
-                        static_cast<LONG32>(numArray[6]) << 16 |
-                        static_cast<LONG32>(numArray[7]) << 24)) << 32;
-                return STATUS_SUCCESS;
-            }
+            ktl::StatusCode ReadByBytes(std::int32_t& value) noexcept { return ReadLittleEndian(value); }
+            ktl::StatusCode ReadByBytes(std::int64_t& value) noexcept { return ReadLittleEndian(value); }
 #pragma endregion
 
 #pragma region STRING TYPES
-            void Read(__out std::wstring & value);
+            void Read(std::wstring & value);
 
             void Read(
-                __out KString::SPtr & value, 
-                __in_opt Encoding encoding = Encoding::UTF8)
+                KString::SPtr & value,
+                Encoding encoding = Encoding::UTF8)
             {
-                NTSTATUS status = STATUS_UNSUCCESSFUL;
+                ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
                 if (encoding == Encoding::UTF8)
                 {
@@ -155,15 +118,15 @@ namespace Data
                     // Copy 3: Converting the buffer with string (null terminated char*)
                     status = KString::Create(value, allocator_, utf16string.c_str());
                     THROW_ON_FAILURE(status);
-                    ASSERT_IFNOT(value->IsNullTerminated() == TRUE, "BinaryReader: Read value is not null terminated");
+                    ASSERT_IFNOT(value->IsNullTerminated(), "BinaryReader: Read value is not null terminated");
                     return;
                 }
-                ReadText<WCHAR, KString>(value);
+                ReadText<opensf::utf16::code_unit, KString>(value);
             }
 
-            void Read(__out KUri::SPtr & value)
+            void Read(KUri::SPtr & value)
             {
-                NTSTATUS status = STATUS_UNSUCCESSFUL;
+                ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
                 // This operation does two copies.
                 std::wstring utf16string;
@@ -174,22 +137,22 @@ namespace Data
                 THROW_ON_FAILURE(status);
             }
 
-            void Read(__out KStringA::SPtr & value)
+            void Read(KStringA::SPtr & value)
             {
-                ReadText<CHAR, KStringA>(value);
+                ReadText<char, KStringA>(value);
             }
 #pragma endregion
 
 #pragma region BUFFER TYPES
-            void Read(__out KBuffer::SPtr & value);
+            void Read(KBuffer::SPtr & value);
 
             void Read(
-                __in ULONG sizeToRead, 
-                __out KBuffer::SPtr & value)
+                std::uint32_t sizeToRead,
+                KBuffer::SPtr & value)
             {
                 ASSERT_IFNOT(sizeToRead > 0, "Invalid read size: {0} in binary reader", sizeToRead);
 
-                NTSTATUS status = memChannel_.Read(sizeToRead, value->GetBuffer());
+                ktl::StatusCode status = memChannel_.Read(sizeToRead, value->GetBuffer());
                 THROW_ON_FAILURE(status);
             }
 #pragma endregion
@@ -197,7 +160,19 @@ namespace Data
         private:
 
             BinaryReader();
-            ULONG32 ReadStringLength(ULONG bytesPerCharacter);
+
+            template<class T>
+            ktl::StatusCode ReadLittleEndian(T& value) noexcept
+            {
+                T encoded;
+                auto status = memChannel_.Read(sizeof(encoded), &encoded);
+                if (!ktl::status::succeeded(status)) { return status; }
+                if constexpr (std::endian::native == std::endian::big) { encoded = std::byteswap(encoded); }
+                value = encoded;
+                return ktl::status::success;
+            }
+
+            std::uint32_t ReadStringLength(std::uint32_t bytesPerCharacter);
 
             template<class Char, class String>
             void ReadText(typename String::SPtr& value)

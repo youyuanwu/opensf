@@ -3051,16 +3051,28 @@ cover status conversion (`opensf.data.status`), logical log modes and flags
 (`opensf.data.log`), epochs and backup versions (`opensf.data.versions`),
 and TStore indices and constants (`opensf.data.tstore`).
 
-Use `data/utilities/BinaryTypes.h`, `FileTypes.h`, `OperationTypes.h` or
-`LockTypes.h` for the corresponding KTL utilities. For transaction interfaces,
+Use `data/utilities/BinaryTypes.h`, `CollectionTypes.h`, `FileTypes.h` or
+`LockTypes.h` for the corresponding KTL utilities. Use `BinaryTypes.h` and
+`OperationData.h` for native operation buffers. `OperationTypes.h` also
+brings in the COM adapters and partition interfaces. For transaction interfaces,
 start with `data/txnreplicator/common/TransactionTypes.h`; `ReplicationTypes.h`
 adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
 
+`data.utilities` combines three object targets. `objects_data_utilities_native`
+uses no SDK headers or modules. `objects_data_utilities_formatting` allows
+public type modules for Common diagnostics but no SDK headers. Only
+`objects_data_utilities` builds the COM operation buffers, partition adapter
+and HRESULT conversion implementation with SDK headers. Keep the lock
+exceptions `StatusConverter::ObjectClosed` and `StatusConverter::Timeout`
+in the SF status domain; KTL timeout and closed statuses are not equivalent.
+
 `BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
 conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
-for UTF-16. Neither includes the terminator. The `BufferOperations` cases in
+for UTF-16. Neither includes the terminator. `ReadByBytes` and `WriteInBytes`
+encode the managed copy version and state-provider ID as little-endian
+32-bit and 64-bit integers respectively. The `BufferOperations` cases in
 `tstore.test` check the wire bytes, short reads, hash table reuse after a
 clear and overlapping moves in aliased COM buffers.
 

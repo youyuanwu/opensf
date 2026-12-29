@@ -21,38 +21,38 @@ namespace Data
 
         public:
 
-            static NTSTATUS Create(
-                __in ULONG64 Offset,
-                __in ULONG64 Size,
-                __in KAllocator & allocator,
-                __out BlockHandle::SPtr& result) noexcept;
+            static ktl::StatusCode Create(
+                std::uint64_t Offset,
+                std::uint64_t Size,
+                KAllocator & allocator,
+                BlockHandle::SPtr& result) noexcept;
 
-            static ULONG32 SerializedSize();
+            static std::uint32_t SerializedSize();
 
             static BlockHandle::SPtr Read(
-                __in BinaryReader & binaryReader,
-                __in KAllocator & allocator);
+                BinaryReader & binaryReader,
+                KAllocator & allocator);
 
             BlockHandle(
-                __in ULONG64 Offset,
-                __in ULONG64 Size);
+                std::uint64_t Offset,
+                std::uint64_t Size);
 
-            __declspec(property(get = get_Offset)) ULONG64 Offset;
-            ULONG64 get_Offset() const { return Offset_; }
+            __declspec(property(get = get_Offset)) std::uint64_t Offset;
+            std::uint64_t get_Offset() const { return Offset_; }
 
-            __declspec(property(get = get_Size)) ULONG64 Size;
-            ULONG64 get_Size() const { return Size_; }
+            __declspec(property(get = get_Size)) std::uint64_t Size;
+            std::uint64_t get_Size() const { return Size_; }
 
-            ULONG64 EndOffset() const;
+            std::uint64_t EndOffset() const;
 
-            void Write(__in BinaryWriter & binaryWriter);
+            void Write(BinaryWriter & binaryWriter);
 
         private:
             // Gets the offset of this block within the stream.
-            ULONG64 const Offset_;
+            std::uint64_t const Offset_;
 
             // Gets the size of this block within the stream.
-            ULONG64 const Size_;
+            std::uint64_t const Size_;
         };
     }
 }

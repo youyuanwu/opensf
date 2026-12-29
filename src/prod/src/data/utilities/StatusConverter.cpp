@@ -12,6 +12,9 @@ import opensf.data.status;
 
 using namespace Data::Utilities;
 
+constinit const ktl::StatusCode StatusConverter::ObjectClosed = SF_STATUS_OBJECT_CLOSED;
+constinit const ktl::StatusCode StatusConverter::Timeout = SF_STATUS_TIMEOUT;
+
 // Wrap HRESULT in NTSTATUS by setting the FACILITY_NT_BIT
 #define NT_FROM_HRESULT(x) ((NTSTATUS) ((x) | FACILITY_NT_BIT))
 // Get the HRESULT in NTSTATUS by unsetting the FACILITY_NT_BIT

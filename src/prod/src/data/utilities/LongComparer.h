@@ -14,17 +14,17 @@ namespace Data
         class LongComparer 
         : public KObject<LongComparer>
         , public KShared<LongComparer>
-        , public IComparer<LONG64>
+        , public IComparer<std::int64_t>
         {
             K_FORCE_SHARED(LongComparer)
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out LongComparer::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                LongComparer::SPtr & result);
 
-            int Compare(__in const LONG64& x, __in const LONG64& y) const override;
+            int Compare(const std::int64_t& x, const std::int64_t& y) const override;
         };
     }
 }

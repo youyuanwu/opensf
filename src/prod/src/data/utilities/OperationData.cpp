@@ -4,20 +4,20 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "OperationTypes.h"
+#include "BinaryTypes.h"
+#include "OperationData.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::Utilities;
 
-ULONG32 NULL_OPERATION_DATA_COUNT = UINT32_MAX;
+std::uint32_t NULL_OPERATION_DATA_COUNT = UINT32_MAX;
 
 OperationData::OperationData() = default;
 OperationData::~OperationData() = default;
 
-OperationData::SPtr OperationData::Create(__in KAllocator & allocator)
+OperationData::SPtr OperationData::Create(KAllocator & allocator)
 {
     OperationData* pointer = _new(OPERATIONDATA_TAG, allocator) OperationData();
 
@@ -31,7 +31,7 @@ OperationData::SPtr OperationData::Create(__in KAllocator & allocator)
 
 OperationData::CSPtr OperationData::Create(
     std::span<KBuffer::CSPtr const> buffers,
-    __in KAllocator & allocator)
+    KAllocator & allocator)
 {
     KInvariant(buffers.size() < NULL_OPERATION_DATA_COUNT);
     auto result = Create(allocator);
@@ -41,8 +41,8 @@ OperationData::CSPtr OperationData::Create(
 }
 
 OperationData::CSPtr OperationData::Create(
-    __in OperationData const& operationData, 
-    __in KAllocator& allocator)
+    OperationData const& operationData,
+    KAllocator& allocator)
 {
     return Create(
         operationData, 
@@ -52,10 +52,10 @@ OperationData::CSPtr OperationData::Create(
 }
 
 OperationData::CSPtr OperationData::Create(
-    __in OperationData const& operationData, 
-    __in ULONG32 startingIndex, 
-    __in ULONG32 count, 
-    __in KAllocator& allocator)
+    OperationData const& operationData,
+    std::uint32_t startingIndex,
+    std::uint32_t count,
+    KAllocator& allocator)
 {
     ASSERT_IFNOT(
         startingIndex <= operationData.BufferCount && count <= operationData.BufferCount - startingIndex,
@@ -66,19 +66,19 @@ OperationData::CSPtr OperationData::Create(
 }
 
 KBuffer::CSPtr OperationData::IncrementIndexAndGetBuffer(
-    __in OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     index += 1;
     return operationData[index];
 }
 
 void OperationData::Serialize(
-    __inout BinaryWriter & binaryWriter,
-    __in_opt OperationData const * const toSerialize,
-    __inout OperationData & serializedOutput)
+    BinaryWriter & binaryWriter,
+    OperationData const * const toSerialize,
+    OperationData & serializedOutput)
 {
-    ULONG startPos = binaryWriter.Position;
+    std::uint32_t startPos = binaryWriter.Position;
 
     if (!toSerialize)
     {
@@ -96,9 +96,9 @@ void OperationData::Serialize(
     KBuffer::SPtr buffer = binaryWriter.GetBuffer(startPos);
     serializedOutput.Append(*buffer);
 
-    for (ULONG i = 0; i < toSerialize->BufferCount; i++)
+    for (std::uint32_t i = 0; i < toSerialize->BufferCount; i++)
     {
-        ULONG32 size = (*toSerialize)[i]->QuerySize();
+        std::uint32_t size = (*toSerialize)[i]->QuerySize();
 
         startPos = binaryWriter.Position;
         binaryWriter.Write(size);
@@ -114,14 +114,14 @@ void OperationData::Serialize(
 }
 
 OperationData::CSPtr OperationData::DeSerialize(
-    __in OperationData const & inputData,
-    __inout INT & index,
-    __in KAllocator & allocator)
+    OperationData const & inputData,
+    int & index,
+    KAllocator & allocator)
 {
     auto buffer = IncrementIndexAndGetBuffer(inputData, index);
     BinaryReader reader(*buffer, allocator);
 
-    ULONG32 bufferCount = 0;
+    std::uint32_t bufferCount = 0;
     reader.Read(bufferCount);
 
     if (bufferCount == NULL_OPERATION_DATA_COUNT)
@@ -130,7 +130,7 @@ OperationData::CSPtr OperationData::DeSerialize(
     }
 
     auto result = Create(allocator);
-    for (ULONG i = 0; i < bufferCount; i++)
+    for (std::uint32_t i = 0; i < bufferCount; i++)
     {
         result->Append(*DeSerializeBytes(inputData, index, allocator));
     }
@@ -138,10 +138,10 @@ OperationData::CSPtr OperationData::DeSerialize(
 }
 
 OperationData::CSPtr OperationData::DeSerialize(
-    __in BinaryReader & binaryReader,
-    __in KAllocator & allocator)
+    BinaryReader & binaryReader,
+    KAllocator & allocator)
 {
-    ULONG32 bufferCount = 0;
+    std::uint32_t bufferCount = 0;
 
     binaryReader.Read(bufferCount);
 
@@ -151,7 +151,7 @@ OperationData::CSPtr OperationData::DeSerialize(
     }
 
     auto result = Create(allocator);
-    for (ULONG i = 0; i < bufferCount; i++)
+    for (std::uint32_t i = 0; i < bufferCount; i++)
     {
         result->Append(*DeSerializeBytes(binaryReader, allocator));
     }
@@ -159,14 +159,14 @@ OperationData::CSPtr OperationData::DeSerialize(
 }
 
 KBuffer::CSPtr OperationData::DeSerializeBytes(
-    __in OperationData const & inputData,
-    __inout INT & index,
-    __in KAllocator & allocator)
+    OperationData const & inputData,
+    int & index,
+    KAllocator & allocator)
 {
     auto buffer = IncrementIndexAndGetBuffer(inputData, index);
     BinaryReader reader(*buffer, allocator);
 
-    ULONG32 count = 0;
+    std::uint32_t count = 0;
     reader.Read(count);
 
     if (count == 0)
@@ -174,7 +174,7 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
         KBuffer::CSPtr returnBuffer;
         KBuffer::SPtr emptyBuffer;
 
-        NTSTATUS status = KBuffer::Create(0, emptyBuffer, allocator);
+        ktl::StatusCode status = KBuffer::Create(0, emptyBuffer, allocator);
         if (!ktl::status::succeeded(status))
         {
             throw Exception(status);
@@ -189,15 +189,15 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
 }
 
 KBuffer::CSPtr OperationData::DeSerializeBytes(
-    __in BinaryReader & binaryReader,
-    __in KAllocator & allocator)
+    BinaryReader & binaryReader,
+    KAllocator & allocator)
 {
-    ULONG32 size;
+    std::uint32_t size;
     binaryReader.Read(size);
     
     KBuffer::SPtr buffer = nullptr;
 
-    NTSTATUS status = KBuffer::Create(
+    ktl::StatusCode status = KBuffer::Create(
         size,
         buffer,
         allocator,
@@ -216,11 +216,11 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
     return KBuffer::CSPtr(buffer.RawPtr());
 }
 
-LONG64 OperationData::GetOperationSize(
-    __in OperationData const & operation)
+std::int64_t OperationData::GetOperationSize(
+    OperationData const & operation)
 {
-    LONG64 size = 0;
-    for (ULONG32 i = 0; i < operation.BufferCount; i++)
+    std::int64_t size = 0;
+    for (std::uint32_t i = 0; i < operation.BufferCount; i++)
     {
         size += operation[i]->QuerySize();
     }
@@ -228,7 +228,7 @@ LONG64 OperationData::GetOperationSize(
     return size;
 }
 
-void OperationData::Append(__in KBuffer const & buffer)
+void OperationData::Append(KBuffer const & buffer)
 {
     ASSERT_IFNOT(BufferCount + 1 < UINT32_MAX, "Invalid buffer count: {0}", BufferCount);
 
@@ -236,7 +236,7 @@ void OperationData::Append(__in KBuffer const & buffer)
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
-void OperationData::Append(__in OperationData const & operationData)
+void OperationData::Append(OperationData const & operationData)
 {
     ASSERT_IFNOT(
         operationData.BufferCount < UINT32_MAX - BufferCount,
@@ -247,12 +247,12 @@ void OperationData::Append(__in OperationData const & operationData)
     try
     {
         // Keep geometric growth for batches. Re-index the original prefix on self-append.
-        for (ULONG32 i = 0; i < count; ++i) { buffers_.push_back(operationData[i]); }
+        for (std::uint32_t i = 0; i < count; ++i) { buffers_.push_back(operationData[i]); }
     }
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
-void OperationData::InsertAt0(__in KBuffer const & buffer)
+void OperationData::InsertAt0(KBuffer const & buffer)
 {
     ASSERT_IFNOT(BufferCount + 1 < UINT32_MAX, "Invalid buffer count: {0}", BufferCount);
 
@@ -260,16 +260,16 @@ void OperationData::InsertAt0(__in KBuffer const & buffer)
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
-bool OperationData::Test_Equals(__in OperationData const & other) const
+bool OperationData::Test_Equals(OperationData const & other) const
 {
     if (buffers_.size() != other.buffers_.size())
     {
         return false;
     }
 
-    ULONG bufferSize;
+    std::uint32_t bufferSize;
 
-    for (ULONG i = 0; i < buffers_.size(); i++)
+    for (std::uint32_t i = 0; i < buffers_.size(); i++)
     {
         bufferSize = buffers_[i]->QuerySize();
         if(bufferSize != other.buffers_[i]->QuerySize())

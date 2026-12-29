@@ -9,14 +9,14 @@ import std;
 
 using namespace Data::Utilities;
 
-NTSTATUS LockResourceControlBlock::AddGranted(LockControlBlock::SPtr const& request)
+ktl::StatusCode LockResourceControlBlock::AddGranted(LockControlBlock::SPtr const& request)
 {
    try { GrantedList.push_back(request); }
    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
    return STATUS_SUCCESS;
 }
 
-NTSTATUS LockResourceControlBlock::Enqueue(LockControlBlock::SPtr const& request)
+ktl::StatusCode LockResourceControlBlock::Enqueue(LockControlBlock::SPtr const& request)
 {
    // Upgrades precede ordinary waiters, with FIFO order within each group.
    auto position = WaitingQueue.end();
@@ -30,7 +30,7 @@ NTSTATUS LockResourceControlBlock::Enqueue(LockControlBlock::SPtr const& request
    return STATUS_SUCCESS;
 }
 
-LockControlBlock::SPtr LockResourceControlBlock::FindGranted(LONG64 owner) const
+LockControlBlock::SPtr LockResourceControlBlock::FindGranted(std::int64_t owner) const
 {
    for (auto const& request : GrantedList)
    {
@@ -39,7 +39,7 @@ LockControlBlock::SPtr LockResourceControlBlock::FindGranted(LONG64 owner) const
    return nullptr;
 }
 
-bool LockResourceControlBlock::IsSingleLockOwnerGranted(LONG64 owner) const
+bool LockResourceControlBlock::IsSingleLockOwnerGranted(std::int64_t owner) const
 {
    if (owner < 0)
    {

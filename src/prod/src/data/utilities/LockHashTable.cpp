@@ -7,7 +7,7 @@
 #include "LockTypes.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.formatting;
 #define LOCKHASHTABLE_TAG 'ltHL'
 
 using namespace Data::Utilities;
@@ -18,9 +18,9 @@ LockHashTable::~LockHashTable()
 {
 }
 
-NTSTATUS LockHashTable::Create(
-   __in KAllocator& allocator,
-   __out LockHashTable::SPtr& result)
+ktl::StatusCode LockHashTable::Create(
+   KAllocator& allocator,
+   LockHashTable::SPtr& result)
 {
    result = _new(LOCKHASHTABLE_TAG, allocator) LockHashTable();
 

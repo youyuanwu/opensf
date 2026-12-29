@@ -5,8 +5,10 @@
 
 #pragma once
 
+#include <cstdint>
+#include <cstdlib>
+
 #if defined(PLATFORM_UNIX)
-extern int rand_r(unsigned int *seedp);
 #define RandomFunction(p) rand_r(p)
 #define RANDOM_MAX RAND_MAX
 #else
@@ -20,7 +22,7 @@ extern int rand_r(unsigned int *seedp);
 class RandomGenerator
 {
 public:
-    RandomGenerator() : localSeedRandom_(RANDOM_MAX + 1)
+    RandomGenerator() : localSeedRandom_(RANDOM_MAX + 1u)
     {
     }
 
@@ -45,8 +47,8 @@ public:
     }
 
 private:
-    ULONG localSeedRandom_;
+    std::uint32_t localSeedRandom_;
 
 private:
-    static ULONG globalSeedRandom_;
+    static std::uint32_t globalSeedRandom_;
 };

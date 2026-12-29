@@ -14,25 +14,25 @@ namespace Data
       {
          K_FORCE_SHARED(LockControlBlock)
       public:
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in LockManager& lockManager,
-               __in LONG64 owner,
-               __in ULONG64 resourceNameHash,
-               __in LockMode::Enum mode,
-               __in Common::TimeSpan timeout,
-               __in LockStatus::Enum status,
-               __in bool isUpgraded,
-               __in KAllocator& Allocator,
-               __out LockControlBlock::SPtr& Result);
+               LockManager& lockManager,
+               std::int64_t owner,
+               std::uint64_t resourceNameHash,
+               LockMode::Enum mode,
+               Common::TimeSpan timeout,
+               LockStatus::Enum status,
+               bool isUpgraded,
+               KAllocator& Allocator,
+               LockControlBlock::SPtr& Result);
 
-         __declspec(property(get = get_LockCount, put = set_LockCount)) ULONG32 LockCount;
-         ULONG32 get_LockCount() const
+         __declspec(property(get = get_LockCount, put = set_LockCount)) std::uint32_t LockCount;
+         std::uint32_t get_LockCount() const
          {
             return count_;
          }
 
-         void set_LockCount(__in ULONG32 value)
+         void set_LockCount(std::uint32_t value)
          {
             count_ = value;
          }
@@ -43,33 +43,33 @@ namespace Data
             return waiterSPtr_;
          }
 
-         void set_Waiter(__in ktl::AwaitableCompletionSource<KSharedPtr<LockControlBlock>>& value)
+         void set_Waiter(ktl::AwaitableCompletionSource<KSharedPtr<LockControlBlock>>& value)
          {
             waiterSPtr_ = &value;
          }
 
-         __declspec(property(get = get_LockResourceNameHash, put = set_LockResourceNameHash)) ULONG64 LockResourceNameHash;
-         ULONG64 get_LockResourceNameHash() const
+         __declspec(property(get = get_LockResourceNameHash, put = set_LockResourceNameHash)) std::uint64_t LockResourceNameHash;
+         std::uint64_t get_LockResourceNameHash() const
          {
             return lockResourceNameHash_;
          }
 
-         void set_LockResourceNameHash(__in ULONG64 value)
+         void set_LockResourceNameHash(std::uint64_t value)
          {
             lockResourceNameHash_ = value;
          }
 
-         LONG64 GetOwner() const /*override*/;
+         std::int64_t GetOwner() const /*override*/;
          LockMode::Enum GetLockMode() const /*override*/;
          Common::TimeSpan GetTimeOut() const /*override*/;
          LockStatus::Enum GetStatus() const /*override*/;
-         LONG64 GetGrantedTime() const /*override*/;
-         ULONG32 GetCount() const /*override*/;
+         std::int64_t GetGrantedTime() const /*override*/;
+         std::uint32_t GetCount() const /*override*/;
          bool IsUgraded() const /*override*/;
          KSharedPtr<LockManager> GetLockManager() const /*override*/;
 
-         void SetGrantedTime(__in LONG64 value);
-         void SetStatus(__in LockStatus::Enum lockStatus);
+         void SetGrantedTime(std::int64_t value);
+         void SetStatus(LockStatus::Enum lockStatus);
 
          void StartExpire();
          bool StopExpire();
@@ -77,29 +77,29 @@ namespace Data
 
       private:
          LockControlBlock(
-            __in LockManager& lockManager,
-            __in LONG64 owner,
-            __in ULONG64 resourceNameHash,
-            __in LockMode::Enum mode,
-            __in Common::TimeSpan timeout,
-            __in LockStatus::Enum status,
-            __in bool isUpgraded);
+            LockManager& lockManager,
+            std::int64_t owner,
+            std::uint64_t resourceNameHash,
+            LockMode::Enum mode,
+            Common::TimeSpan timeout,
+            LockStatus::Enum status,
+            bool isUpgraded);
 
          void Expire(
-            __in KAsyncContextBase* const,
-            __in KAsyncContextBase&);
+            KAsyncContextBase* const,
+            KAsyncContextBase&);
 
          KSharedPtr<LockManager> lockManagerSPtr_;
-         LONG64 lockOwner_;
-         ULONG64 lockResourceNameHash_;
+         std::int64_t lockOwner_;
+         std::uint64_t lockResourceNameHash_;
          LockMode::Enum lockMode_;
          Common::TimeSpan timeOut_;
          LockStatus::Enum lockStatus_;
-         ULONG32 lockCount_;
-         ULONG64 grantTime_;
+         std::uint32_t lockCount_;
+         std::uint64_t grantTime_;
          KSharedPtr<ktl::AwaitableCompletionSource<KSharedPtr<LockControlBlock>>> waiterSPtr_;
          bool isUpgradedLock_;
-         ULONG32 count_;
+         std::uint32_t count_;
          KTimer::SPtr timerSPtr_;
       };
    }

@@ -7,17 +7,16 @@
 #include "FileTypes.h"
 
 import std;
-import opensf.common.tracing;
 
 #define BLOCKHANDLE_TAG 'hbFF'
 
 using namespace Data::Utilities;
 
-NTSTATUS BlockHandle::Create(
-    __in ULONG64 Offset,
-    __in ULONG64 Size,
-    __in KAllocator & allocator,
-    __out BlockHandle::SPtr& result) noexcept
+ktl::StatusCode BlockHandle::Create(
+    std::uint64_t Offset,
+    std::uint64_t Size,
+    KAllocator & allocator,
+    BlockHandle::SPtr& result) noexcept
 {
     result = _new(BLOCKHANDLE_TAG, allocator) BlockHandle(Offset, Size);
     if (result == nullptr)
@@ -35,8 +34,8 @@ NTSTATUS BlockHandle::Create(
 }
 
 BlockHandle::BlockHandle(
-    __in ULONG64 Offset,
-    __in ULONG64 Size)
+    std::uint64_t Offset,
+    std::uint64_t Size)
     : Offset_(Offset)
     , Size_(Size)
 {
@@ -46,33 +45,33 @@ BlockHandle::~BlockHandle()
 {
 }
 
-ULONG32 BlockHandle::SerializedSize()
+std::uint32_t BlockHandle::SerializedSize()
 {
-    return sizeof(ULONG64) + sizeof(ULONG64);
+    return sizeof(std::uint64_t) + sizeof(std::uint64_t);
 }
 
-ULONG64 BlockHandle::EndOffset() const
+std::uint64_t BlockHandle::EndOffset() const
 {
     return Offset_ + Size_;
 }
 
 BlockHandle::SPtr BlockHandle::Read(
-    __in BinaryReader & binaryReader,
-    __in KAllocator & allocator)
+    BinaryReader & binaryReader,
+    KAllocator & allocator)
 {
-    ULONG64 offset;
-    ULONG64 size;
+    std::uint64_t offset;
+    std::uint64_t size;
     binaryReader.Read(offset);
     binaryReader.Read(size);
 
     BlockHandle::SPtr result;
-    NTSTATUS status = BlockHandle::Create(offset, size, allocator, result);
+    ktl::StatusCode status = BlockHandle::Create(offset, size, allocator, result);
     THROW_ON_FAILURE(status);
 
     return result;
 }
 
-void BlockHandle::Write(__in BinaryWriter & binaryWriter)
+void BlockHandle::Write(BinaryWriter & binaryWriter)
 {
     binaryWriter.Write(Offset_);
     binaryWriter.Write(Size_);

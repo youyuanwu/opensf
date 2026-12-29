@@ -18,39 +18,39 @@ namespace Data
             K_SHARED_INTERFACE_IMP(KStream);
 
         public: // public static.
-            static NTSTATUS Create(
-                __in KBuffer const & buffer,
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KBuffer const & buffer,
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
         public: // KStream APIS.
-            ktl::Awaitable<NTSTATUS> CloseAsync() override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __in KBuffer & Buffer,
-                __out ULONG& BytesRead,
-                __in ULONG OffsetIntoBuffer = 0,
-                __in ULONG Count = 0) override;
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                KBuffer & Buffer,
+                std::uint32_t& BytesRead,
+                std::uint32_t OffsetIntoBuffer = 0,
+                std::uint32_t Count = 0) override;
 
-            ktl::Awaitable<NTSTATUS> WriteAsync(
-                __in KBuffer const & Buffer,
-                __in ULONG OffsetIntoBuffer = 0,
-                __in ULONG Count = 0) override;
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(
+                KBuffer const & Buffer,
+                std::uint32_t OffsetIntoBuffer = 0,
+                std::uint32_t Count = 0) override;
 
-            ktl::Awaitable<NTSTATUS> FlushAsync() override;
+            ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
-            LONGLONG GetPosition() const override;
+            std::int64_t GetPosition() const override;
 
-            void SetPosition(__in LONGLONG Position) override;
+            void SetPosition(std::int64_t Position) override;
 
-            LONGLONG GetLength() const override;
+            std::int64_t GetLength() const override;
 
         private:
-            NOFAIL MemoryStream(__in KBuffer const & buffer) noexcept;
+            NOFAIL MemoryStream(KBuffer const & buffer) noexcept;
 
         private: // Initialize in the initializer list.
             const KBuffer::CSPtr buffer_;
-            LONGLONG position_;
+            std::int64_t position_;
         };
     }
 }

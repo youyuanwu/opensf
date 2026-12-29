@@ -7,17 +7,16 @@
 #include "FileTypes.h"
 
 import std;
-import opensf.common.tracing;
 
 #define FILEFOOTER_TAG 'ffFF'
 
 using namespace Data::Utilities;
 
-NTSTATUS FileFooter::Create(
-    __in BlockHandle & propertiesHandle,
-    __in ULONG32 version,
-    __in KAllocator & allocator,
-    __out FileFooter::SPtr & result) noexcept
+ktl::StatusCode FileFooter::Create(
+    BlockHandle & propertiesHandle,
+    std::uint32_t version,
+    KAllocator & allocator,
+    FileFooter::SPtr & result) noexcept
 {
     result = _new(FILEFOOTER_TAG, allocator) FileFooter(propertiesHandle, version);
     if (result == nullptr)
@@ -34,38 +33,38 @@ NTSTATUS FileFooter::Create(
     return STATUS_SUCCESS;
 }
 
-ULONG32 FileFooter::SerializedSize()
+std::uint32_t FileFooter::SerializedSize()
 {
-    return BlockHandle::SerializedSize() + sizeof(ULONG32);
+    return BlockHandle::SerializedSize() + sizeof(std::uint32_t);
 }
 
 FileFooter::SPtr FileFooter::Read(
-    __in BinaryReader & binaryReader,
-    __in BlockHandle const & handle,
-    __in KAllocator & allocator)
+    BinaryReader & binaryReader,
+    BlockHandle const & handle,
+    KAllocator & allocator)
 {
-    UNREFERENCED_PARAMETER(handle);
+    static_cast<void>(handle);
 
     BlockHandle::SPtr propertiesHandle = BlockHandle::Read(binaryReader, allocator);
-    ULONG32 version;
+    std::uint32_t version;
     binaryReader.Read(version);
 
     FileFooter::SPtr result;
-    NTSTATUS status = FileFooter::Create(*propertiesHandle, version, allocator, result);
+    ktl::StatusCode status = FileFooter::Create(*propertiesHandle, version, allocator, result);
     THROW_ON_FAILURE(status);
 
     return result;
 }
 
-void FileFooter::Write(__in BinaryWriter & binaryWriter)
+void FileFooter::Write(BinaryWriter & binaryWriter)
 {
     PropertiesHandle_->Write(binaryWriter);
     binaryWriter.Write(Version_);
 }
 
 FileFooter::FileFooter(
-    __in BlockHandle & propertiesHandle,
-    __in ULONG32 version)
+    BlockHandle & propertiesHandle,
+    std::uint32_t version)
     : PropertiesHandle_(&propertiesHandle)
     , Version_(version)
 {

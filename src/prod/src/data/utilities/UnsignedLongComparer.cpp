@@ -9,7 +9,6 @@
 #include "UnsignedLongComparer.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data;
 using namespace Data::Utilities;
@@ -22,9 +21,9 @@ UnsignedLongComparer::~UnsignedLongComparer()
 {
 }
 
-NTSTATUS UnsignedLongComparer::Create(
-    __in KAllocator & allocator,
-    __out UnsignedLongComparer::SPtr & result)
+ktl::StatusCode UnsignedLongComparer::Create(
+    KAllocator & allocator,
+    UnsignedLongComparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) UnsignedLongComparer();
 
@@ -36,7 +35,7 @@ NTSTATUS UnsignedLongComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int UnsignedLongComparer::Compare(__in const ULONG64& x, __in const ULONG64& y) const
+int UnsignedLongComparer::Compare(const std::uint64_t& x, const std::uint64_t& y) const
 {
     if (x < y)
     {

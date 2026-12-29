@@ -1,6 +1,7 @@
 #pragma once
 
-#include "BinaryTypes.h"
+#include "UtilityBase.h"
+#include "Common/VariableArgument.h"
 #include "KAsyncEventHelper.h"
 #include "ThreadSafeSPtrCache.h"
 #include "RandomGenerator.h"

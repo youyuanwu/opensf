@@ -13,7 +13,7 @@ namespace Data
    {
       namespace LockMode
       {
-         enum Enum : ULONG32
+         enum Enum : std::uint32_t
          {
             Free,
             Shared,

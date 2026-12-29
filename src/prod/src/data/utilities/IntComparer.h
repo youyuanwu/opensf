@@ -20,11 +20,11 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out IntComparer::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                IntComparer::SPtr & result);
 
-            int Compare(__in const int& x, __in const int& y) const override;
+            int Compare(const int& x, const int& y) const override;
         };
     }
 }

@@ -112,6 +112,33 @@ namespace
             expect(queue->IsEmpty());
         };
 
+        "StoreConcurrency/PrimeLockPreservesSfFailureCodes"_test = []
+        {
+            using namespace Data::Utilities;
+            KtlSystem* system = nullptr;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            LockManager::SPtr manager;
+            expect(ktl::status::succeeded(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
+            ktl::SyncAwait(manager->OpenAsync());
+            auto expectFailure = [&](ktl::StatusCode expected) {
+                try
+                {
+                    ktl::SyncAwait(manager->AcquirePrimeLockAsync(LockMode::Exclusive, Common::TimeSpan::Zero));
+                    expect(false) << "Unexpected prime lock grant";
+                }
+                catch (ktl::Exception const& error)
+                {
+                    expect(error.GetStatus() == expected);
+                }
+            };
+            ktl::SyncAwait(manager->AcquirePrimeLockAsync(LockMode::Shared, Common::TimeSpan::Zero));
+            expectFailure(SF_STATUS_TIMEOUT);
+            manager->ReleasePrimeLock(LockMode::Shared);
+            ktl::SyncAwait(manager->CloseAsync());
+            expectFailure(SF_STATUS_OBJECT_CLOSED);
+        };
+
         "StoreConcurrency/UpdateLocksAreDirectionalAndRecomputeOnRelease"_test = []
         {
             using namespace Data::Utilities;

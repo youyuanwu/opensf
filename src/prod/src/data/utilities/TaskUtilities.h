@@ -48,10 +48,10 @@ namespace Data
                 co_return;
             }
 
-            static ktl::Awaitable<NTSTATUS> WhenAll_NoException(std::span<ktl::Awaitable<NTSTATUS>> awaitables)
+            static ktl::Awaitable<ktl::StatusCode> WhenAll_NoException(std::span<ktl::Awaitable<ktl::StatusCode>> awaitables)
             {
                 // Wait for all operations to drain.
-                NTSTATUS firstError = STATUS_SUCCESS;
+                ktl::StatusCode firstError = STATUS_SUCCESS;
 
                 for (auto& task : awaitables)
                 {

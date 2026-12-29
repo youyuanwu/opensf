@@ -1,4 +1,5 @@
 #include "data/utilities/OperationTypes.h"
+#include "data/utilities/FileTypes.h"
 
 import std;
 import boost.ut;
@@ -18,6 +19,67 @@ namespace
 
     const suite<"BufferOperations"> tests = []
     {
+        "BufferOperations/ManagedCopyIntegersAreLittleEndian"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                constexpr std::int32_t version = -2;
+                constexpr std::int64_t provider = INT64_MIN + 0x89abcdef;
+                BinaryWriter writer(allocator);
+                expect(writer.WriteInBytes(version) == STATUS_SUCCESS) << fatal;
+                expect(writer.WriteInBytes(provider) == STATUS_SUCCESS) << fatal;
+                constexpr std::uint8_t expected[] = {
+                    0xfe, 0xff, 0xff, 0xff, 0xef, 0xcd, 0xab, 0x89, 0, 0, 0, 0x80};
+                auto buffer = writer.GetBuffer(0);
+                expect(buffer->QuerySize() == sizeof(expected)) << fatal;
+                expect(std::memcmp(buffer->GetBuffer(), expected, sizeof(expected)) == 0);
+
+                BinaryReader reader(*buffer, allocator);
+                std::int32_t decodedVersion = 0;
+                std::int64_t decodedProvider = 0;
+                expect(reader.ReadByBytes(decodedVersion) == STATUS_SUCCESS && decodedVersion == version);
+                expect(reader.ReadByBytes(decodedProvider) == STATUS_SUCCESS && decodedProvider == provider);
+                reader.Position = sizeof(version) + 1;
+                expect(!ktl::status::succeeded(reader.ReadByBytes(decodedProvider)));
+                expect(decodedProvider == provider);
+            });
+        };
+
+        "BufferOperations/UnalignedFileChecksum"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                constexpr std::uint8_t payload[]{1, 2, 3};
+                BinaryWriter writer(allocator);
+                for (auto value : payload) { writer.Write(value); }
+                writer.Write(CRC64::ToCRC64(payload, 0, sizeof(payload)));
+                auto bytes = writer.GetBuffer(0);
+                MemoryStream::SPtr stream;
+                BlockHandle::SPtr handle;
+                expect(MemoryStream::Create(*bytes, allocator, stream) == STATUS_SUCCESS) << fatal;
+                expect(BlockHandle::Create(0, sizeof(payload), allocator, handle) == STATUS_SUCCESS) << fatal;
+
+                using Block = FileBlock<std::uint8_t>;
+                Block::DeserializerFunc read(+[](BinaryReader& reader, BlockHandle const&, KAllocator&) {
+                    std::uint8_t first;
+                    reader.Read(first);
+                    return first;
+                });
+                auto load = [&] {
+                    return ktl::SyncAwait(Block::ReadBlockAsync(*stream, *handle, read, allocator, ktl::CancellationToken::None));
+                };
+                expect(load() == payload[0]);
+                static_cast<std::uint8_t*>(bytes->GetBuffer())[sizeof(payload)] ^= 1;
+                try
+                {
+                    load();
+                    expect(false) << "Expected a checksum mismatch";
+                }
+                catch (ktl::Exception const& error)
+                {
+                    expect(error.GetStatus() == STATUS_INTERNAL_DB_CORRUPTION);
+                }
+            });
+        };
+
         "BufferOperations/StringLengthsAndTerminators"_test = []
         {
             WithAllocator([](KAllocator & allocator) {

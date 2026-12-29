@@ -4,19 +4,20 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "FileTypes.h"
+#include "UtilityBase.h"
+#include <kstream.h>
+#include "MemoryStream.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::Utilities;
 
 #define MEMORY_STREAM_TAG 'tsMM'
 
-NTSTATUS MemoryStream::Create(
-    __in KBuffer const& buffer, 
-    __in KAllocator& allocator, 
-    __out SPtr& result) noexcept
+ktl::StatusCode MemoryStream::Create(
+    KBuffer const& buffer,
+    KAllocator& allocator,
+    SPtr& result) noexcept
 {
     result = _new(MEMORY_STREAM_TAG, allocator) MemoryStream(buffer);
 
@@ -33,21 +34,21 @@ NTSTATUS MemoryStream::Create(
     return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryStream::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> MemoryStream::CloseAsync()
 {
     co_await suspend_never();
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryStream::ReadAsync(
-    __in KBuffer& buffer, 
-    __out ULONG& bytesRead,
-    __in ULONG offsetIntoBuffer, 
-    __in ULONG count)
+ktl::Awaitable<ktl::StatusCode> MemoryStream::ReadAsync(
+    KBuffer& buffer,
+    std::uint32_t& bytesRead,
+    std::uint32_t offsetIntoBuffer,
+    std::uint32_t count)
 {
     KShared$ApiEntry();
 
-    ULONG currentPosition = static_cast<ULONG>(position_);
+    std::uint32_t currentPosition = static_cast<std::uint32_t>(position_);
     if (currentPosition + count > buffer_->QuerySize())
     {
         throw ktl::Exception(K_STATUS_OUT_OF_BOUNDS);
@@ -62,40 +63,40 @@ ktl::Awaitable<NTSTATUS> MemoryStream::ReadAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryStream::WriteAsync(
-    __in KBuffer const& Buffer, 
-    __in ULONG OffsetIntoBuffer,
-    __in ULONG Count)
+ktl::Awaitable<ktl::StatusCode> MemoryStream::WriteAsync(
+    KBuffer const& Buffer,
+    std::uint32_t OffsetIntoBuffer,
+    std::uint32_t Count)
 {
-    UNREFERENCED_PARAMETER(Buffer);
-    UNREFERENCED_PARAMETER(OffsetIntoBuffer);
-    UNREFERENCED_PARAMETER(Count);
+    static_cast<void>(Buffer);
+    static_cast<void>(OffsetIntoBuffer);
+    static_cast<void>(Count);
 
     throw ktl::Exception(STATUS_NOT_IMPLEMENTED);
 }
 
-ktl::Awaitable<NTSTATUS> MemoryStream::FlushAsync()
+ktl::Awaitable<ktl::StatusCode> MemoryStream::FlushAsync()
 {
     throw ktl::Exception(STATUS_NOT_IMPLEMENTED);
 }
 
-LONGLONG MemoryStream::GetPosition() const
+std::int64_t MemoryStream::GetPosition() const
 {
     return position_;
 }
 
 void MemoryStream::SetPosition(
-    __in LONGLONG Position)
+    std::int64_t Position)
 {
     position_ = Position;
 }
 
-LONGLONG MemoryStream::GetLength() const
+std::int64_t MemoryStream::GetLength() const
 {
-    return static_cast<LONGLONG>(buffer_->QuerySize());
+    return static_cast<std::int64_t>(buffer_->QuerySize());
 }
 
-MemoryStream::MemoryStream(__in KBuffer const& buffer) noexcept
+MemoryStream::MemoryStream(KBuffer const& buffer) noexcept
     : KObject<MemoryStream>()
     , KShared<MemoryStream>()
     , buffer_(&buffer)

@@ -12,8 +12,8 @@ namespace Data
     {
     public:
         KeyValuePair<TKey, TValue>();
-        KeyValuePair<TKey, TValue>(__in KeyValuePair<TKey, TValue> const & rhs);
-        KeyValuePair<TKey, TValue>(__in TKey const & key, __in TValue const & value);
+        KeyValuePair<TKey, TValue>(KeyValuePair<TKey, TValue> const & rhs);
+        KeyValuePair<TKey, TValue>(TKey const & key, TValue const & value);
         ~KeyValuePair<TKey, TValue>();
 
         __declspec(property(get = get_Key, put = set_Key)) TKey Key;
@@ -22,7 +22,7 @@ namespace Data
             return key_;
         }
 
-        void set_Key(__in TKey const & key)
+        void set_Key(TKey const & key)
         {
             key_ = key;
         }
@@ -33,7 +33,7 @@ namespace Data
             return value_;
         }
 
-        void set_Value(__in TValue const & value)
+        void set_Value(TValue const & value)
         {
             value_ = value;
         }
@@ -45,8 +45,8 @@ namespace Data
 
     template<typename TKey, typename TValue>
     KeyValuePair<TKey, TValue>::KeyValuePair(
-        __in TKey const & key,
-        __in TValue const & value)
+        TKey const & key,
+        TValue const & value)
         : key_(key),
           value_(value)
     {
@@ -58,7 +58,7 @@ namespace Data
     }
 
     template<typename TKey, typename TValue>
-    KeyValuePair<TKey, TValue>::KeyValuePair(__in KeyValuePair<TKey, TValue> const & rhs)
+    KeyValuePair<TKey, TValue>::KeyValuePair(KeyValuePair<TKey, TValue> const & rhs)
     {
         key_ = rhs.key_;
         value_ = rhs.value_;

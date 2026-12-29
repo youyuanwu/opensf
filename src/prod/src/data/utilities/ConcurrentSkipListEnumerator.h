@@ -15,9 +15,9 @@ namespace Data
             K_FORCE_SHARED(Enumerator)
 
         public:
-            static NTSTATUS Create(
-                __in typename ConcurrentSkipList::SPtr const & skipList,
-                __out typename IEnumerator<KeyValuePair<TKey, TValue>>::SPtr & result)
+            static ktl::StatusCode Create(
+                typename ConcurrentSkipList::SPtr const & skipList,
+                typename IEnumerator<KeyValuePair<TKey, TValue>>::SPtr & result)
             {
                 if (skipList == nullptr)
                 {

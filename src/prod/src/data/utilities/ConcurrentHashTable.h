@@ -35,21 +35,21 @@ namespace Data
             friend class Enumerator;
 
         public:
-            typedef KDelegate<ULONG(const TKey& Key)> HashFunctionType;
-            typedef KDelegate<BOOLEAN(__in const TKey& KeyOne, __in const TKey& KeyTwo)> EqualityComparisonFunctionType;
+            typedef KDelegate<std::uint32_t(const TKey& Key)> HashFunctionType;
+            typedef KDelegate<bool(const TKey& KeyOne, const TKey& KeyTwo)> EqualityComparisonFunctionType;
 
         public:
-            __declspec(property(get = get_Count)) ULONG Count;
-            ULONG get_Count() const override
+            __declspec(property(get = get_Count)) std::uint32_t Count;
+            std::uint32_t get_Count() const override
             {
-                return static_cast<ULONG>(count_);
+                return static_cast<std::uint32_t>(count_);
             }
 
-            static NTSTATUS Create(
-                __in HashFunctionType hashFunction,
-                __in ULONG concurrencyLevel,
-                __in KAllocator& allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                HashFunctionType hashFunction,
+                std::uint32_t concurrencyLevel,
+                KAllocator& allocator,
+                SPtr & result)
             {
                 if (!concurrencyLevel) { return STATUS_INVALID_PARAMETER; }
                 SPtr output = _new(CONCURRENTHASHTABLE_TAG, allocator) ConcurrentHashTable(hashFunction, concurrencyLevel);
@@ -65,13 +65,13 @@ namespace Data
             }
 
             bool TryGetValue(
-                __in const TKey& key, 
-                __out TValue & data) const override
+                const TKey& key,
+                TValue & data) const override
             {
                 while (true)
                 {
                     auto buckets = numBuckets_.load();
-                    ULONG locus = hashFunction_(key) % buckets;
+                    std::uint32_t locus = hashFunction_(key) % buckets;
 
                     std::shared_mutex & lock = locks_[locus % numLocks_];
                     std::shared_lock guard(lock);
@@ -96,14 +96,14 @@ namespace Data
                 }
             }
 
-            bool ContainsKey(__in const TKey& key) const override
+            bool ContainsKey(const TKey& key) const override
             {
                 TValue value;
                 bool exists = TryGetValue(key, value);
                 return exists;
             }
 
-            void Add(__in const TKey& key, __in const TValue& value) override
+            void Add(const TKey& key, const TValue& value) override
             {
                 bool added = TryAdd(key, value);
                 if (!added)
@@ -112,7 +112,7 @@ namespace Data
                 }
             }
 
-            bool Remove(__in const TKey& key) override
+            bool Remove(const TKey& key) override
             {
                 TValue value;
                 return TryRemove(key, value);
@@ -127,7 +127,7 @@ namespace Data
                 }
 
                 // Acquire all locks
-                for (ULONG32 i = 0; i < numLocks_; i++)
+                for (std::uint32_t i = 0; i < numLocks_; i++)
                 {
                     locks_[i].lock();
                 }
@@ -140,7 +140,7 @@ namespace Data
                 count_ = 0;
 
                 // Release all locks
-                for (ULONG32 i = 0; i < numLocks_; i++)
+                for (std::uint32_t i = 0; i < numLocks_; i++)
                 {
                     locks_[i].unlock();
                 }
@@ -155,7 +155,7 @@ namespace Data
             {
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> result;
                 KSharedPtr<ConcurrentHashTable<TKey, TValue>> hashTable = const_cast<ConcurrentHashTable<TKey, TValue> *>(this);
-                NTSTATUS status = Enumerator::Create(*hashTable, this->GetThisAllocator(), result);
+                ktl::StatusCode status = Enumerator::Create(*hashTable, this->GetThisAllocator(), result);
 
                 if (!ktl::status::succeeded(status))
                 {
@@ -166,19 +166,19 @@ namespace Data
             }
 
         public:
-            bool TryAdd(__in const TKey& key, __in const TValue& value)
+            bool TryAdd(const TKey& key, const TValue& value)
             {
                 bool added;
                 AddOrUpdateInternal(key, value, /* forceUpdate: */ false, added);
                 return added;
             }
 
-            void AddOrUpdate(__in const TKey& key, __in const TValue& value, __out bool & added)
+            void AddOrUpdate(const TKey& key, const TValue& value, bool & added)
             {
                 AddOrUpdateInternal(key, value, /* forceUpdate: */ true, added);
             }
 
-            bool TryRemove(__in const TKey& key, __out TValue& value)
+            bool TryRemove(const TKey& key, TValue& value)
             {
                 bool removed = false;
                 bool resizeNeeded = false;
@@ -186,7 +186,7 @@ namespace Data
                 while (true)
                 {
                     auto buckets = numBuckets_.load();
-                    ULONG locus = hashFunction_(key) % buckets;
+                    std::uint32_t locus = hashFunction_(key) % buckets;
                     std::shared_mutex & lock = locks_[locus % numLocks_];
 
                     {
@@ -217,7 +217,7 @@ namespace Data
                                 value = node->Data;
 
                                 _delete(node);
-                                LONG64 newCount = --count_;
+                                std::int64_t newCount = --count_;
                                 resizeNeeded = IsUnderSaturated(newCount);
 
                                 removed = true;
@@ -239,18 +239,18 @@ namespace Data
 
         private:
             void AddOrUpdateInternal(
-                __in const TKey& key, 
-                __in const TValue& value,
-                __in bool forceUpdate,
-                __out bool & keyAdded)
+                const TKey& key,
+                const TValue& value,
+                bool forceUpdate,
+                bool & keyAdded)
             {
                 bool resizeNeeded = false;
 
                 while (true)
                 {
                     auto buckets = numBuckets_.load();
-                    ULONG hashValue = hashFunction_(key);
-                    ULONG locus = hashValue % buckets;
+                    std::uint32_t hashValue = hashFunction_(key);
+                    std::uint32_t locus = hashValue % buckets;
 
                     std::shared_mutex & lock = locks_[locus % numLocks_];
 
@@ -297,7 +297,7 @@ namespace Data
                             table_[locus] = newNode;
                         }
 
-                        LONG64 newCount = ++count_;
+                        std::int64_t newCount = ++count_;
                         resizeNeeded = IsOverSaturated(newCount);
                     }
                     
@@ -313,15 +313,15 @@ namespace Data
                 }
             }
 
-            static Buckets AllocateBuckets(ULONG count)
+            static Buckets AllocateBuckets(std::uint32_t count)
             {
                 return Buckets(new (std::nothrow) HashElement*[count]{});
             }
 
-            static void FreeNodes(Buckets const& buckets, ULONG count)
+            static void FreeNodes(Buckets const& buckets, std::uint32_t count)
             {
                 if (!buckets) { return; }
-                for (ULONG i = 0; i < count; ++i)
+                for (std::uint32_t i = 0; i < count; ++i)
                 {
                     auto node = buckets[i];
                     while (node)
@@ -335,7 +335,7 @@ namespace Data
 
             // Resize should be called sparingly
             // Since Resize takes all the locks, there can potentially be a pause in the system while all threads wait for the resize to complete
-            void Resize(ULONG bucketCount, bool grow)
+            void Resize(std::uint32_t bucketCount, bool grow)
             {
 
                 // First thread to get first lock gets to do the resizing
@@ -348,13 +348,13 @@ namespace Data
                 }
 
                 // Get rest of locks
-                for (ULONG32 i = 1; i < numLocks_; i++)
+                for (std::uint32_t i = 1; i < numLocks_; i++)
                 {
                     locks_[i].lock();
                 }
 
                 KFinally([&] {
-                    for (ULONG32 i = 1; i < numLocks_; i++)
+                    for (std::uint32_t i = 1; i < numLocks_; i++)
                     {
                         locks_[i].unlock();
                     }
@@ -367,7 +367,7 @@ namespace Data
 
                 auto nextIndex = currentPrimeIndex_ + (grow ? 1 : -1);
                 if (nextIndex < 0 || nextIndex >= PrimesSize) { return; }
-                ULONG newSize = Primes[nextIndex];
+                std::uint32_t newSize = Primes[nextIndex];
 
                 // Create the new hash bucket table
                 auto tempTable = AllocateBuckets(newSize);
@@ -380,7 +380,7 @@ namespace Data
                 // TODO: Grow locks array?
 
                 // Redistribute all elements to the new hash bucket table
-                for (ULONG32 bucket = 0; bucket < numBuckets_; bucket++)
+                for (std::uint32_t bucket = 0; bucket < numBuckets_; bucket++)
                 {
                     HashElement* nextNode = table_[bucket];
                     while (nextNode != nullptr)
@@ -388,7 +388,7 @@ namespace Data
                         HashElement* currentNode = nextNode;
                         nextNode = currentNode->Next;
 
-                        ULONG newLocus = currentNode->HashValue % newSize;
+                        std::uint32_t newLocus = currentNode->HashValue % newSize;
                         currentNode->Next = tempTable[newLocus];
                         tempTable[newLocus] = currentNode;
                     }
@@ -399,22 +399,22 @@ namespace Data
                 numBuckets_ = newSize;
             }
 
-            __forceinline bool IsUnderSaturated(__in LONG64 count)
+            inline bool IsUnderSaturated(std::int64_t count)
             {
                 // The undersaturation percentage is really low because we only want to shrink the table when there is a great benefit
                 // Since Resize takes all the locks, there can potentially be a pause in the system while all threads wait for the resize to complete
 
-                LONG64 saturationPercentage = (count * 100) / static_cast<LONG64>(numBuckets_);
+                std::int64_t saturationPercentage = (count * 100) / static_cast<std::int64_t>(numBuckets_);
                 return saturationPercentage < 10; 
             }
 
-            __forceinline bool IsOverSaturated(__in LONG64 count)
+            inline bool IsOverSaturated(std::int64_t count)
             {
-                LONG64 saturationPercentage = (count * 100) / static_cast<LONG64>(numBuckets_);
+                std::int64_t saturationPercentage = (count * 100) / static_cast<std::int64_t>(numBuckets_);
                 return saturationPercentage > 60;
             }
 
-            __forceinline bool AreEqual(__in TKey const & keyOne, __in TKey const & keyTwo) const
+            inline bool AreEqual(TKey const & keyOne, TKey const & keyTwo) const
             {
                 if (!equalityFunctionSet_)
                 {
@@ -425,8 +425,8 @@ namespace Data
             }
 
             ConcurrentHashTable(
-                __in HashFunctionType hashFunction,
-                __in ULONG concurrencyLevel)
+                HashFunctionType hashFunction,
+                std::uint32_t concurrencyLevel)
                 : hashFunction_(hashFunction)
                 , numLocks_(concurrencyLevel)
                 , currentPrimeIndex_(0)
@@ -454,9 +454,9 @@ namespace Data
                 const TKey    Key;
                 TValue        Data;
                 HashElement*  Next = nullptr;
-                const ULONG   HashValue;
+                const std::uint32_t   HashValue;
 
-                HashElement(const TKey&  key, const TValue& value, ULONG hashValue) :
+                HashElement(const TKey&  key, const TValue& value, std::uint32_t hashValue) :
                     Key(key),
                     Data(value),
                     HashValue(hashValue)
@@ -467,21 +467,21 @@ namespace Data
         private:
             Buckets table_;
             // Readers select a stripe before locking, then recheck its modulus under the lock.
-            std::atomic<ULONG> numBuckets_;
+            std::atomic<std::uint32_t> numBuckets_;
 
             HashFunctionType hashFunction_;
 
             std::unique_ptr<std::shared_mutex[]> locks_;
-            ULONG numLocks_;
+            std::uint32_t numLocks_;
 
             EqualityComparisonFunctionType equalityFunction_;
             bool equalityFunctionSet_ = false;
 
-            std::atomic<LONG64> count_ = 0;
+            std::atomic<std::int64_t> count_ = 0;
 
-            LONG currentPrimeIndex_;
-            static ULONG const      Primes[];
-            static const LONG      PrimesSize;
+            std::int32_t currentPrimeIndex_;
+            static std::uint32_t const      Primes[];
+            static const std::int32_t      PrimesSize;
         };
 
         template<typename TKey, typename TValue>
@@ -491,7 +491,7 @@ namespace Data
         }
 
         template <typename TKey, typename TValue>
-        ULONG const ConcurrentHashTable<TKey, TValue>::Primes[] =
+        std::uint32_t const ConcurrentHashTable<TKey, TValue>::Primes[] =
         {
             1,          3,          7,          17,         37,         79,         163,        331,        673,        
             1361,       2729,       5471,       10949,      21911,      43853,      87719,      175447,     350899,     
@@ -500,6 +500,6 @@ namespace Data
         };
 
         template <typename TKey, typename TValue>
-        const LONG ConcurrentHashTable<TKey, TValue>::PrimesSize = sizeof(Primes) / sizeof(ULONG);
+        const std::int32_t ConcurrentHashTable<TKey, TValue>::PrimesSize = sizeof(Primes) / sizeof(std::uint32_t);
     }
 }

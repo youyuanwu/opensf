@@ -7,7 +7,6 @@
 #include "LockTypes.h"
 
 import std;
-import opensf.common.tracing;
 #define LOCKHASHVALUE_TAG 'lvHL'
 
 using namespace Data::Utilities;
@@ -31,9 +30,9 @@ LockHashValue::~LockHashValue()
 {
 }
 
-NTSTATUS LockHashValue::Create(
-   __in KAllocator& allocator,
-   __out LockHashValue::SPtr& result)
+ktl::StatusCode LockHashValue::Create(
+   KAllocator& allocator,
+   LockHashValue::SPtr& result)
 {
    result = _new(LOCKHASHVALUE_TAG, allocator) LockHashValue();
 

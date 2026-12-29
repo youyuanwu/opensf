@@ -20,10 +20,10 @@ namespace Data
             K_FORCE_SHARED(Enumerator)
 
         public:
-            static NTSTATUS Create(
-                __in ConcurrentHashTable<TKey, TValue> & hashTable,
-                __in KAllocator & allocator,
-                __out KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
+            static ktl::StatusCode Create(
+                ConcurrentHashTable<TKey, TValue> & hashTable,
+                KAllocator & allocator,
+                KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
             {
                 result = _new(CONCURRENTHASHTABLE_TAG, allocator) Enumerator(hashTable);
                 if (!result)
@@ -71,7 +71,7 @@ namespace Data
 
         private:
             Enumerator(
-                __in ConcurrentHashTable<TKey, TValue> & hashTable)
+                ConcurrentHashTable<TKey, TValue> & hashTable)
                 : hashTableSPtr_(&hashTable)
                 , currentBucketNumber_(-1)
                 , currentNode_(nullptr)
@@ -81,7 +81,7 @@ namespace Data
             KSharedPtr<ConcurrentHashTable<TKey, TValue>> hashTableSPtr_ = nullptr;
             std::shared_lock<std::shared_mutex> stripe_;
 
-            LONG64 currentBucketNumber_;
+            std::int64_t currentBucketNumber_;
             HashElement* currentNode_;
         };
 

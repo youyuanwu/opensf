@@ -18,27 +18,27 @@ namespace Data
         public:
             template<typename TProperties>
             static KSharedPtr<TProperties> Read(
-                __in BinaryReader & reader,
-                __in BlockHandle const & handle,
-                __in KAllocator & allocator);
+                BinaryReader & reader,
+                BlockHandle const & handle,
+                KAllocator & allocator);
 
         public:
-            virtual void Write(__in BinaryWriter & binaryWriter) = 0;
+            virtual void Write(BinaryWriter & binaryWriter) = 0;
 
             virtual void ReadProperty(
-                __in BinaryReader & reader, 
-                __in KStringView const & property, 
-                __in ULONG32 valueSize);
+                BinaryReader & reader,
+                KStringView const & property,
+                std::uint32_t valueSize);
         };
 
         template<typename TProperties>
         KSharedPtr<TProperties> FileProperties::Read(
-            __in BinaryReader & reader,
-            __in BlockHandle const & handle,
-            __in KAllocator & allocator)
+            BinaryReader & reader,
+            BlockHandle const & handle,
+            KAllocator & allocator)
         {
             KSharedPtr<TProperties> properties;
-            NTSTATUS status = TProperties::Create(allocator, properties);
+            ktl::StatusCode status = TProperties::Create(allocator, properties);
             THROW_ON_FAILURE(status);
 
             if (handle.Size == 0)
@@ -47,9 +47,9 @@ namespace Data
             }
 
             // The FileProperties start at the given 'offset' within the stream, and contains properties up to 'offset' + 'size'.
-            reader.Position = static_cast<ULONG>(handle.Offset);
+            reader.Position = static_cast<std::uint32_t>(handle.Offset);
 
-            while (reader.get_Position() < static_cast<ULONG>(handle.EndOffset()))
+            while (reader.get_Position() < static_cast<std::uint32_t>(handle.EndOffset()))
             {
                 // Read the property name.
 
@@ -57,7 +57,7 @@ namespace Data
                 reader.Read(readString);
 
                 // Read the size in bytes of the property's value.
-                ULONG valueSize = VarInt::ReadInt32(reader);
+                std::uint32_t valueSize = VarInt::ReadInt32(reader);
 
                 // Read the property's value.
                 KStringView propertyName = static_cast<KStringView>(*readString);

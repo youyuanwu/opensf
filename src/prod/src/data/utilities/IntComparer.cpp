@@ -8,7 +8,6 @@
 #include "IntComparer.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data;
 using namespace Data::Utilities;
@@ -21,9 +20,9 @@ IntComparer::~IntComparer()
 {
 }
 
-NTSTATUS IntComparer::Create(
-    __in KAllocator & allocator,
-    __out IntComparer::SPtr & result)
+ktl::StatusCode IntComparer::Create(
+    KAllocator & allocator,
+    IntComparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) IntComparer();
 
@@ -35,7 +34,7 @@ NTSTATUS IntComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int IntComparer::Compare(__in const int& x, __in const int& y) const
+int IntComparer::Compare(const int& x, const int& y) const
 {
     if (x < y)
     {

@@ -10,7 +10,7 @@ namespace Data
     namespace Utilities
     {
         template<typename T>
-        interface IAsyncEnumeratorNoExcept : public IDisposable
+        struct IAsyncEnumeratorNoExcept : public IDisposable
         {
             K_SHARED_INTERFACE(IAsyncEnumeratorNoExcept)
 
@@ -22,15 +22,15 @@ namespace Data
             // Returns STATUS_SUCCESS if the enumerator successfully advanced to the next element and return it.
             // Returns STATUS_NOT_FOUND if the enumerator passed the end of the collection
             //
-            virtual ktl::Awaitable<NTSTATUS> GetNextAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out T & result) noexcept = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+                ktl::CancellationToken const & cancellationToken,
+                T & result) noexcept = 0;
             
             //
             // Sets the enumerator to its initial position, which is before the first element
             // in the collection.
             //
-            virtual NTSTATUS Reset() noexcept = 0;
+            virtual ktl::StatusCode Reset() noexcept = 0;
         };
     }
 }

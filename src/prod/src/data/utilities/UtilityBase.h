@@ -2,17 +2,7 @@
 
 #include <ktl.h>
 #include <KTpl.h>
-#include <kstream.h>
-#include <kfilestream.h>
-#include <FabricRuntime_.h>
-#include <SfStatus.h>
 #include "Common/AssertWF.h"
-#include "Common/ComPointer.h"
-#include "Common/ErrorCode.h"
-#include "Common/Guid.h"
-#include "Common/TextTraceComponent.h"
-#include "Common/TimeSpan.h"
-#include "Common/TraceEventWriter.h"
 #include "data/data.public.h"
 
 namespace Data

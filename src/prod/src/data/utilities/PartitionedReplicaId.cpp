@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "BinaryTypes.h"
+#include <ktl.h>
+#include "PartitionedReplicaId.h"
+#include "Common/AssertWF.h"
 
 import std;
 import opensf.common.tracing;
