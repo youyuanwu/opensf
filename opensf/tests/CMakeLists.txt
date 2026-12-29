@@ -29,6 +29,7 @@ function(add_opensf_test name timeout)
     target_link_libraries(${target} PRIVATE OpenSFTestModules ${ARGN})
     set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${target})
     add_test(NAME ${target} COMMAND ${target})
     set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
 endfunction()
@@ -58,6 +59,7 @@ set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS SerializationRoundTrip)
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
 foreach(shim IN ITEMS KtlLoggerShimUnify KtlLoggerShimUDriver)
@@ -67,6 +69,7 @@ foreach(shim IN ITEMS KtlLoggerShimUnify KtlLoggerShimUDriver)
         INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_${shim},INCLUDE_DIRECTORIES>"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
     target_link_libraries(${shim}Test PRIVATE ${shim})
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${shim}Test)
     add_test(NAME ${shim} COMMAND ${shim}Test)
     set_tests_properties(${shim} PROPERTIES TIMEOUT 30)
 endforeach()
@@ -126,14 +129,16 @@ set_tests_properties(OpenSF.TcpLoopback.Test OpenSF.ComTransaction.Test
 
 add_subdirectory(cluster)
 
-# Tests in this directory use their executable target names as CTest names.
-get_property(local_tests DIRECTORY PROPERTY TESTS)
+# CTest names can refer to other targets, e.g. the logger shim libraries.
 get_property(test_targets GLOBAL PROPERTY SF_TEST_TARGETS)
-list(APPEND test_targets ${local_tests})
 list(REMOVE_DUPLICATES test_targets)
 get_property(test_programs GLOBAL PROPERTY SF_TEST_PROGRAMS)
 get_property(test_files GLOBAL PROPERTY SF_TEST_FILES)
 foreach(target IN LISTS test_targets)
+    get_target_property(type ${target} TYPE)
+    if(NOT type STREQUAL "EXECUTABLE")
+        message(FATAL_ERROR "Expected a test executable in SF_TEST_TARGETS, got ${target} (${type})")
+    endif()
     list(APPEND test_programs "$<TARGET_FILE:${target}>")
 endforeach()
 add_custom_target(package-tests
