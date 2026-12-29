@@ -367,6 +367,8 @@ namespace Common
 
             const_iterator & operator += ( size_t count )
             {
+                if (count == 0) return *this;
+
                 for ( ;; )
                 {
                     size_t available = fragment_size();
