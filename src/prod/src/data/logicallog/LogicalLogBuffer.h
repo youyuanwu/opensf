@@ -20,79 +20,79 @@ namespace Data
 
         public:
 
-            VOID Dispose() override;
+            void Dispose() override;
 
-            NTSTATUS Intersects(
-                __out BOOLEAN& intersects,
-                __in LONGLONG streamOffset,
-                __in LONG size = 1) const;
+            ktl::StatusCode Intersects(
+                bool& intersects,
+                std::int64_t streamOffset,
+                std::int32_t size = 1) const;
 
-            NTSTATUS SetPosition(__in LONGLONG bufferOffset);
+            ktl::StatusCode SetPosition(std::int64_t bufferOffset);
 
-            NTSTATUS Put(
-                __out ULONG& bytesWritten,
-                __in BYTE const * toWrite,
-                __in ULONG size);
+            ktl::StatusCode Put(
+                std::uint32_t& bytesWritten,
+                std::uint8_t const * toWrite,
+                std::uint32_t size);
 
-            NTSTATUS Put(
-                __out ULONG& bytesWritten,
-                __in BYTE const * buffer,
-                __in LONG offset,
-                __in ULONG count);
+            ktl::StatusCode Put(
+                std::uint32_t& bytesWritten,
+                std::uint8_t const * buffer,
+                std::int32_t offset,
+                std::uint32_t count);
 
-            NTSTATUS Get(
-                __out PBYTE dest,
-                __out ULONG& bytesRead,
-                __in ULONG size);
+            ktl::StatusCode Get(
+                std::uint8_t* dest,
+                std::uint32_t& bytesRead,
+                std::uint32_t size);
 
-            NTSTATUS Get(
-                __out PBYTE buffer,
-                __out ULONG& bytesRead,
-                __in LONG offset,
-                __in ULONG size);
+            ktl::StatusCode Get(
+                std::uint8_t* buffer,
+                std::uint32_t& bytesRead,
+                std::int32_t offset,
+                std::uint32_t size);
 
-            NTSTATUS SealForWrite(
-                __in LONGLONG currentHeadTruncationPoint,
-                __in BOOLEAN isBarrier,
-                __out KIoBuffer::SPtr& metadataBuffer,
-                __out ULONG& metadataSize,
-                __out KIoBuffer::SPtr& pageAlignedBuffer,
-                __out LONGLONG& userSizeOfStreamData,
-                __out LONGLONG& asnOfRecord,
-                __out LONGLONG& opOfRecord);
+            ktl::StatusCode SealForWrite(
+                std::int64_t currentHeadTruncationPoint,
+                bool isBarrier,
+                KIoBuffer::SPtr& metadataBuffer,
+                std::uint32_t& metadataSize,
+                KIoBuffer::SPtr& pageAlignedBuffer,
+                std::int64_t& userSizeOfStreamData,
+                std::int64_t& asnOfRecord,
+                std::int64_t& opOfRecord);
 
-            static NTSTATUS CreateReadBuffer(
-                __in ULONG allocationTag,
-                __in KAllocator& allocator,
-                __in ULONG blockMetadataSize,
-                __in LONGLONG startingStreamPosition,
-                __in KIoBuffer& metadataBuffer,
-                __in KIoBuffer& pageAlignedKIoBuffer,
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __out LogicalLogBuffer::SPtr& readBuffer);
+            static ktl::StatusCode CreateReadBuffer(
+                std::uint32_t allocationTag,
+                KAllocator& allocator,
+                std::uint32_t blockMetadataSize,
+                std::int64_t startingStreamPosition,
+                KIoBuffer& metadataBuffer,
+                KIoBuffer& pageAlignedKIoBuffer,
+                Data::Utilities::PartitionedReplicaId const & prId,
+                LogicalLogBuffer::SPtr& readBuffer);
 
-            static NTSTATUS CreateWriteBuffer(
-                __in ULONG allocationTag,
-                __in KAllocator& allocator,
-                __in ULONG blockMetadataSize,
-                __in ULONG maxBlockSize,
-                __in LONGLONG streamLocation,
-                __in LONGLONG opNumber,
-                __in KGuid streamId,
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __out LogicalLogBuffer::SPtr& writeBuffer);
+            static ktl::StatusCode CreateWriteBuffer(
+                std::uint32_t allocationTag,
+                KAllocator& allocator,
+                std::uint32_t blockMetadataSize,
+                std::uint32_t maxBlockSize,
+                std::int64_t streamLocation,
+                std::int64_t opNumber,
+                KGuid streamId,
+                Data::Utilities::PartitionedReplicaId const & prId,
+                LogicalLogBuffer::SPtr& writeBuffer);
 
-            __declspec(property(get = get_IsSealed)) BOOLEAN IsSealed;
-            BOOLEAN get_IsSealed() const { return streamBlockHeader_->HeaderCRC64 != 0; }
+            __declspec(property(get = get_IsSealed)) bool IsSealed;
+            bool get_IsSealed() const { return streamBlockHeader_->HeaderCRC64 != 0; }
 
-            __declspec(property(get = get_BasePosition)) LONGLONG BasePosition;
-            LONGLONG get_BasePosition() const { return streamBlockHeader_->StreamOffset - 1; }
+            __declspec(property(get = get_BasePosition)) std::int64_t BasePosition;
+            std::int64_t get_BasePosition() const { return streamBlockHeader_->StreamOffset - 1; }
 
-            __declspec(property(get = get_SizeWritten)) LONGLONG SizeWritten;
-            LONGLONG get_SizeWritten() const { return combinedBufferStream_.GetPosition() - offsetToData_; }
+            __declspec(property(get = get_SizeWritten)) std::int64_t SizeWritten;
+            std::int64_t get_SizeWritten() const { return combinedBufferStream_.GetPosition() - offsetToData_; }
 
-            __declspec(property(get = get_SizeLeftToRead)) ULONG SizeLeftToRead;
-            ULONG get_SizeLeftToRead() const { return combinedBufferStream_.Length - combinedBufferStream_.GetPosition(); }
+            __declspec(property(get = get_SizeLeftToRead)) std::uint32_t SizeLeftToRead;
+            std::uint32_t get_SizeLeftToRead() const { return combinedBufferStream_.Length - combinedBufferStream_.GetPosition(); }
 
             __declspec(property(get = get_MetadataBuffer)) KIoBuffer& MetadataBufffer;
             KIoBuffer& get_MetadataBuffer() const { return *metadataKIoBuffer_; }
@@ -100,41 +100,41 @@ namespace Data
             __declspec(property(get = get_pageAlignedBuffer)) KIoBuffer& PageAlignedBufffer;
             KIoBuffer& get_PageAlignedBuffer() const { return *pageAlignedKIoBuffer_; }
 
-            __declspec(property(get = get_NumberOfBytes)) ULONG NumberOfBytes;
-            ULONG get_NumberOfBytes() const { return combinedBufferStream_.Length; }
+            __declspec(property(get = get_NumberOfBytes)) std::uint32_t NumberOfBytes;
+            std::uint32_t get_NumberOfBytes() const { return combinedBufferStream_.Length; }
 
         private:
 
-            VOID Dispose(__in BOOLEAN isDisposing);
+            void Dispose(bool isDisposing);
 
             FAILABLE
             LogicalLogBuffer(
-                __in ULONG blockMetadataSize,
-                __in LONGLONG startingStreamPosition,
-                __in KIoBuffer& metadataBuffer,
-                __in KIoBuffer& pageAlignedKIoBuffer,
-                __in Data::Utilities::PartitionedReplicaId const & prId);
+                std::uint32_t blockMetadataSize,
+                std::int64_t startingStreamPosition,
+                KIoBuffer& metadataBuffer,
+                KIoBuffer& pageAlignedKIoBuffer,
+                Data::Utilities::PartitionedReplicaId const & prId);
 
             FAILABLE
             LogicalLogBuffer(
-                __in ULONG blockMetadataSize,
-                __in ULONG maxBlockSize,
-                __in LONGLONG streamLocation,
-                __in LONGLONG opNumber,
-                __in KGuid streamId,
-                __in Data::Utilities::PartitionedReplicaId const & prId);
+                std::uint32_t blockMetadataSize,
+                std::uint32_t maxBlockSize,
+                std::int64_t streamLocation,
+                std::int64_t opNumber,
+                KGuid streamId,
+                Data::Utilities::PartitionedReplicaId const & prId);
 
-            NTSTATUS OpenForRead(__in LONGLONG streamPosition);
+            ktl::StatusCode OpenForRead(std::int64_t streamPosition);
 
-            const ULONG MetadataBlockSize = 4096;
+            const std::uint32_t MetadataBlockSize = 4096;
 
             KIoBuffer::SPtr metadataKIoBuffer_;
             KIoBuffer::SPtr pageAlignedKIoBuffer_;
             KIoBuffer::SPtr pageAlignedKIoBufferView_;
             KIoBuffer::SPtr combinedKIoBuffer_;
-            ULONG const metadataSize_;
+            std::uint32_t const metadataSize_;
             LogicalLogKIoBufferStream combinedBufferStream_;
-            ULONG offsetToData_;
+            std::uint32_t offsetToData_;
             KLogicalLogInformation::StreamBlockHeader* streamBlockHeader_;
             KLogicalLogInformation::MetadataBlockHeader* metadataBlockHeader_;
             KIoBufferView::SPtr combinedView_;

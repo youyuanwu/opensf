@@ -5,7 +5,7 @@
 
 #pragma once
 
-#pragma once
+#include <ktl.h>
 
 namespace Data
 {
@@ -19,16 +19,16 @@ namespace Data
 
             LogicalLogKIoBufferStream();
 
-            LogicalLogKIoBufferStream(__in KIoBuffer& underlyingIoBuffer, __in ULONG initialOffset);
+            LogicalLogKIoBufferStream(KIoBuffer& underlyingIoBuffer, std::uint32_t initialOffset);
 
-            BOOLEAN
-            Reuse(KIoBuffer& IoBuffer, ULONG InitialOffset);
+            bool
+            Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset);
 
-            __declspec(property(get = get_Length)) ULONG Length;
-            ULONG get_Length() const { return underlyingIoBuffer_->QuerySize(); }
+            __declspec(property(get = get_Length)) std::uint32_t Length;
+            std::uint32_t get_Length() const { return underlyingIoBuffer_->QuerySize(); }
 
-            __declspec(property(get = GetPosition)) ULONG Position;
-            ULONG get_Position() const { return GetPosition(); }
+            __declspec(property(get = GetPosition)) std::uint32_t Position;
+            std::uint32_t get_Position() const { return GetPosition(); }
 
         private:
 

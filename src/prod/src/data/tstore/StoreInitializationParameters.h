@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include "data/utilities/FileTypes.h"
+
 #define STOREINITPARAM_TAG 'tpIS'
 
 namespace Data

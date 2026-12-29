@@ -4,6 +4,7 @@ set( LINUX_SOURCES
     ../Constants.cpp
     ../KtlLoggerConfig.cpp
     ../KtlLoggerNode.cpp
+    ../SharedLogSettings.cpp
     ../ktlloggerktl.cpp
 )
 

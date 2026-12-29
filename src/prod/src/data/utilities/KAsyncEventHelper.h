@@ -5,16 +5,18 @@
 
 #pragma once
 
+#include <ktl.h>
+
 namespace Data
 {
     namespace Utilities
     {
-        ktl::Awaitable<NTSTATUS>
-        AcquireLock(__in ULONG allocationTag, __in KAllocator& allocator, __in KAsyncEvent& lock);
+        ktl::Awaitable<ktl::StatusCode>
+        AcquireLock(std::uint32_t allocationTag, KAllocator& allocator, KAsyncEvent& lock);
     }
 }
 
 #define AsyncLockBlock(lock) \
-    NTSTATUS __lockStatus = co_await Data::Utilities::AcquireLock(GetThisAllocationTag(), GetThisAllocator(), lock); \
+    auto __lockStatus = co_await Data::Utilities::AcquireLock(GetThisAllocationTag(), GetThisAllocator(), lock); \
     if (!ktl::status::succeeded(__lockStatus)) { co_return __lockStatus; } \
     KFinally([&] { lock.SetEvent(); });

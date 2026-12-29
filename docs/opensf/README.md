@@ -3105,6 +3105,20 @@ flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.
 
+`LogicalLog` builds without SDK headers. `objects_LogicalLogNative` contains
+the file-backed log, stream and read helpers, fake handles and log enums.
+It uses `OPENSF_SDK_FREE` and imports no SDK modules. The manager and
+replica-tracing code in `objects_LogicalLog` uses `OPENSF_SDK_MODULES_ONLY`:
+Common's error and GUID declarations need `opensf.fabrictypes` and
+`opensf.win32types`, but not the internal SDK or COM. `check_modules.py`
+checks the include paths, Ninja dependencies and module maps for both targets.
+
+Use [SharedLogSettings.h](../../src/prod/src/ktllogger/SharedLogSettings.h)
+for the serializable record. Conversion from Service Model and trace
+formatting live in `KtlLoggerNode`, outside the native log interfaces.
+`OpenSF.LogicalLog.Test` checks the full 512-unit UTF-16 path, GUIDs and
+size fields, plus an append, flush and read through the file-backed log.
+
 ```sh
 cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test
 ctest --preset linux-release -R '^(KNodeTable|txnreplicator\.test|tstore\.test)$'

@@ -72,7 +72,7 @@ namespace Data
             ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken) override;
 
             void Abort() override;
-            BOOLEAN GetIsFunctional() override;
+            bool GetIsFunctional() override;
             LONGLONG GetLength() const override;
             LONGLONG GetWritePosition() const override;
             LONGLONG GetReadPosition() const override;

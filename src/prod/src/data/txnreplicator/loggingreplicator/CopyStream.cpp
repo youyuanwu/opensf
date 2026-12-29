@@ -251,7 +251,7 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
             targetMessage,
             sourceMessage);
 
-        bool lockAcquired = co_await checkpointManager_->AcquireBackupAndCopyConsistencyLockAsync(L"Copy", KDuration(MAXLONGLONG), CancellationToken::None);
+        bool lockAcquired = co_await checkpointManager_->AcquireBackupAndCopyConsistencyLockAsync(L"Copy", KDuration(INT64_MAX), CancellationToken::None);
 
         ASSERT_IFNOT(
             lockAcquired,

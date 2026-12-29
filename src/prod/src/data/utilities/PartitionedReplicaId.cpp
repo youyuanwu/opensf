@@ -16,8 +16,8 @@ using namespace Data::Utilities;
 #define MAX_TRACEID_LENGTH 128
 
 PartitionedReplicaId::PartitionedReplicaId(
-    __in KGuid const & partitionId, 
-    __in ::FABRIC_REPLICA_ID replicaId)
+    KGuid const & partitionId,
+    std::int64_t replicaId)
     : traceId_() 
     , partitionId_(partitionId)
     , replicaId_(replicaId)
@@ -27,21 +27,21 @@ PartitionedReplicaId::PartitionedReplicaId(
 
     ASSERT_IF(traceId_ == nullptr, "OOM While allocating Trace String in PartitionedReplicaId");
 
-    BOOLEAN result = traceId_->FromGUID(partitionId_);
-    ASSERT_IFNOT(result == TRUE, "PartitionedReplicaId: Failed to convert from partitionId to string");
+    bool result = traceId_->FromGUID(partitionId_);
+    ASSERT_IFNOT(result, "PartitionedReplicaId: Failed to convert from partitionId to string");
 
     KStringA::SPtr replicaIdString = KStringA::Create(GetThisAllocator(), MAX_TRACEID_LENGTH);
     result = replicaIdString->FromLONGLONG(replicaId);
-    ASSERT_IFNOT(result == TRUE, "PartitionedReplicaId: Failed to convert from replicaId {0} to string", replicaId);
+    ASSERT_IFNOT(result, "PartitionedReplicaId: Failed to convert from replicaId {0} to string", replicaId);
 
     result = traceId_->Concat(":");
-    ASSERT_IFNOT(result == TRUE, "PartitionedReplicaId: Failed to concat1 to string");
+    ASSERT_IFNOT(result, "PartitionedReplicaId: Failed to concat1 to string");
 
     result = traceId_->Concat(*replicaIdString);
-    ASSERT_IFNOT(result == TRUE, "PartitionedReplicaId: Failed to concat2 to string");
+    ASSERT_IFNOT(result, "PartitionedReplicaId: Failed to concat2 to string");
 
     result = traceId_->SetNullTerminator();
-    ASSERT_IFNOT(result == TRUE, "PartitionedReplicaId: Failed to set null terminator");
+    ASSERT_IFNOT(result, "PartitionedReplicaId: Failed to set null terminator");
 }
 
 PartitionedReplicaId::~PartitionedReplicaId()
@@ -49,9 +49,9 @@ PartitionedReplicaId::~PartitionedReplicaId()
 }
 
 PartitionedReplicaId::SPtr PartitionedReplicaId::Create(
-    __in KGuid const & partitionId,
-    __in ::FABRIC_REPLICA_ID replicaId,
-    __in KAllocator & allocator)
+    KGuid const & partitionId,
+    std::int64_t replicaId,
+    KAllocator & allocator)
 {
     PartitionedReplicaId * pointer = _new(PARTITIONED_REPLICAID_TAG, allocator)PartitionedReplicaId(partitionId, replicaId);
     ASSERT_IF(pointer == nullptr, "PartitionedReplicaId: OOM while allocating");

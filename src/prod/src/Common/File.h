@@ -9,6 +9,7 @@
 #include <string>
 #include <winbase.h>
 #include "Common/IntegerTypes.h"
+#include "Common/SeekOrigin.h"
 #include "Common/macro.h"
 #include "Common/Throw.h"
 #include "Common/TimeSpan.h"
@@ -44,16 +45,6 @@ namespace Common
     class DateTime;
     class ErrorCode;
     struct NOTHROW;
-
-    namespace SeekOrigin
-    {
-        enum Enum
-        {
-            Begin = 0,
-            Current = 1,
-            End = 2,
-        };
-    };
 
     namespace FileMode {
         enum Enum {

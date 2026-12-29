@@ -1,7 +1,5 @@
 module;
 
-#include <windows.h>
-#include "Common/TextWriter.h"
 #include "data/logicallog/KtlLoggerMode.h"
 #include "data/logicallog/LogCreationFlags.h"
 

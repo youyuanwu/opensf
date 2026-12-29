@@ -14,11 +14,11 @@ using namespace Data::Log;
 Common::StringLiteral const TraceComponent("LogManagerStream");
 
 LogicalLogStream::LogicalLogStream(
-    __in LogicalLog& parent,
-    __in USHORT interfaceVersion,
-    __in LONG sequentialAccessReadSize,
-    __in ULONG streamArrayIndex,
-    __in Data::Utilities::PartitionedReplicaId const & prId)
+    LogicalLog& parent,
+    std::uint16_t interfaceVersion,
+    std::int32_t sequentialAccessReadSize,
+    std::uint32_t streamArrayIndex,
+    Data::Utilities::PartitionedReplicaId const & prId)
     : KObject()
     , KShared()
     , KWeakRefType<LogicalLogStream>()
@@ -28,7 +28,7 @@ LogicalLogStream::LogicalLogStream(
     , sequentialAccessReadSize_(interfaceVersion >= 1 ? sequentialAccessReadSize : 0)
     , interfaceVersion_(interfaceVersion)
     , streamArrayIndex_(streamArrayIndex)
-    , addedToStreamArray_(FALSE)
+    , addedToStreamArray_(false)
 {
 }
 
@@ -37,12 +37,12 @@ LogicalLogStream::~LogicalLogStream()
     Cleanup();
 }
 
-VOID LogicalLogStream::Dispose()
+void LogicalLogStream::Dispose()
 {
     Cleanup();
 }
 
-VOID
+void
 LogicalLogStream::Cleanup()
 {
     if (parent_ != nullptr)
@@ -50,7 +50,7 @@ LogicalLogStream::Cleanup()
         if (addedToStreamArray_)
         {
             parent_->RemoveLogicalLogStream(*this);
-            addedToStreamArray_ = FALSE;
+            addedToStreamArray_ = false;
         }
         
         parent_ = nullptr;
@@ -63,17 +63,17 @@ LogicalLogStream::Cleanup()
     }
 }
 
-NTSTATUS LogicalLogStream::Create(
-    __in ULONG allocationTag,
-    __in KAllocator& allocator,
-    __in LogicalLog& parent,
-    __in USHORT interfaceVersion,
-    __in LONG sequentialAccessReadSize,
-    __in ULONG streamArrayIndex,
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __out LogicalLogStream::SPtr& stream)
+ktl::StatusCode LogicalLogStream::Create(
+    std::uint32_t allocationTag,
+    KAllocator& allocator,
+    LogicalLog& parent,
+    std::uint16_t interfaceVersion,
+    std::int32_t sequentialAccessReadSize,
+    std::uint32_t streamArrayIndex,
+    Data::Utilities::PartitionedReplicaId const & prId,
+    LogicalLogStream::SPtr& stream)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     stream = _new(allocationTag, allocator) LogicalLogStream(parent, interfaceVersion, sequentialAccessReadSize, streamArrayIndex, prId);
     if (!stream)
@@ -104,14 +104,14 @@ NTSTATUS LogicalLogStream::Create(
     return STATUS_SUCCESS;
 }
 
-VOID LogicalLogStream::InvalidateReadAhead()
+void LogicalLogStream::InvalidateReadAhead()
 {
     KShared$ApiEntry();
 
     readContext_.ReadBuffer = nullptr;
 }
 
-VOID LogicalLogStream::SetSequentialAccessReadSize(__in LONG sequentialAccessReadSize)
+void LogicalLogStream::SetSequentialAccessReadSize(std::int32_t sequentialAccessReadSize)
 {
     KShared$ApiEntry();
 
@@ -132,9 +132,9 @@ VOID LogicalLogStream::SetSequentialAccessReadSize(__in LONG sequentialAccessRea
     }
 }
 
-LONGLONG LogicalLogStream::GetLength() const { return parent_->WritePosition; }
+std::int64_t LogicalLogStream::GetLength() const { return parent_->WritePosition; }
 
-Awaitable<NTSTATUS> LogicalLogStream::CloseAsync()
+Awaitable<ktl::StatusCode> LogicalLogStream::CloseAsync()
 {
     KShared$ApiEntry();
 
@@ -143,7 +143,7 @@ Awaitable<NTSTATUS> LogicalLogStream::CloseAsync()
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LogicalLogStream::FlushAsync()
+Awaitable<ktl::StatusCode> LogicalLogStream::FlushAsync()
 {
     KShared$ApiEntry();
 
@@ -152,17 +152,17 @@ Awaitable<NTSTATUS> LogicalLogStream::FlushAsync()
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LogicalLogStream::ReadAsync(
-    __in KBuffer& buffer,
-    __out ULONG& bytesRead,
-    __in ULONG offsetIntoBuffer,
-    __in ULONG count)
+Awaitable<ktl::StatusCode> LogicalLogStream::ReadAsync(
+    KBuffer& buffer,
+    std::uint32_t& bytesRead,
+    std::uint32_t offsetIntoBuffer,
+    std::uint32_t count)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    LONG bytesToRead = sequentialAccessReadSize_;
+    std::int32_t bytesToRead = sequentialAccessReadSize_;
     ReadAsyncResults results;
 
     status = co_await parent_->InternalReadAsync(
@@ -192,23 +192,23 @@ Awaitable<NTSTATUS> LogicalLogStream::ReadAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LogicalLogStream::WriteAsync(
-    __in KBuffer const &,
-    __in ULONG,
-    __in ULONG)
+Awaitable<ktl::StatusCode> LogicalLogStream::WriteAsync(
+    KBuffer const &,
+    std::uint32_t,
+    std::uint32_t)
 {
     KShared$ApiEntry();
 
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-LONGLONG LogicalLogStream::Seek(
-    __in LONGLONG offset,
-    __in Common::SeekOrigin::Enum seekOrigin)
+std::int64_t LogicalLogStream::Seek(
+    std::int64_t offset,
+    Common::SeekOrigin::Enum seekOrigin)
 {
     KShared$ApiEntry();
 
-    LONGLONG newReadLocation = -1;
+    std::int64_t newReadLocation = -1;
 
     switch(seekOrigin)
     {
@@ -224,7 +224,7 @@ LONGLONG LogicalLogStream::Seek(
         newReadLocation = readContext_.ReadLocation + offset;
         break;
     default: 
-        KInvariant(FALSE);
+        KInvariant(false);
         break;
     }
 

@@ -8,9 +8,9 @@ namespace Data
 {
     namespace Utilities
     {
-        __inline KActivityId PtrToActivityId(VOID* ptr)
+        inline KActivityId PtrToActivityId(void* ptr)
         {
-            return static_cast<KActivityId>(reinterpret_cast<ULONGLONG>(ptr));
+            return static_cast<KActivityId>(reinterpret_cast<std::uintptr_t>(ptr));
         }
     }
 }

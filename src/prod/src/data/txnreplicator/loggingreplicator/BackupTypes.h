@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RecoveryTypes.h"
+#include "data/utilities/FileTypes.h"
 
 #include "ReplicatorBackup.h"
 #include "BackupMetadataFileProperties.h"

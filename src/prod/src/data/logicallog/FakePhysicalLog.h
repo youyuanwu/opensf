@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "IPhysicalLogHandle.h"
+
 namespace Data
 {
     namespace Log
@@ -22,95 +24,95 @@ namespace Data
 
             KDeclareDefaultCreate(FakePhysicalLog, fakePhysicalLog, KTL_TAG_TEST);
 
-            VOID Dispose() override
+            void Dispose() override
             {
 
             }
 
-            VOID Abort() override
+            void Abort() override
             {
 
             }
 
-            ktl::Awaitable<NTSTATUS> CloseAsync(ktl::CancellationToken const & cancellationToken) override
-            {
-                co_return STATUS_SUCCESS;
-            }
-
-            ktl::Awaitable<NTSTATUS> CreateAndOpenLogicalLogAsync(
-                __in KGuid const & logicalLogId,
-                __in_opt KString::CSPtr & optionalLogStreamAlias,
-                __in KString const & path,
-                __in_opt KBuffer::SPtr securityDescriptor,
-                __in LONGLONG maximumSize,
-                __in ULONG maximumBlockSize,
-                __in LogCreationFlags creationFlags,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out ILogicalLog::SPtr& logicalLog) override
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> OpenLogicalLogAsync(
-                __in KGuid const & logicalLogId,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out ILogicalLog::SPtr& logicalLog) override
+            ktl::Awaitable<ktl::StatusCode> CreateAndOpenLogicalLogAsync(
+                KGuid const & logicalLogId,
+                KString::CSPtr & optionalLogStreamAlias,
+                KString const & path,
+                KBuffer::SPtr securityDescriptor,
+                std::int64_t maximumSize,
+                std::uint32_t maximumBlockSize,
+                LogCreationFlags creationFlags,
+                ktl::CancellationToken const & cancellationToken,
+                ILogicalLog::SPtr& logicalLog) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> DeleteLogicalLogAsync(
-                __in KGuid const & logicalLogId,
-                __in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<ktl::StatusCode> OpenLogicalLogAsync(
+                KGuid const & logicalLogId,
+                ktl::CancellationToken const & cancellationToken,
+                ILogicalLog::SPtr& logicalLog) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> DeleteLogicalLogOnlyAsync(
-                __in KGuid const & logicalLogId,
-                __in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogAsync(
+                KGuid const & logicalLogId,
+                ktl::CancellationToken const & cancellationToken) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> AssignAliasAsync(
-                __in KGuid const & logicalLogId,
-                __in KString const & alias,
-                __in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogOnlyAsync(
+                KGuid const & logicalLogId,
+                ktl::CancellationToken const & cancellationToken) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> ResolveAliasAsync(
-                __in KString const & alias,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out KGuid& logicalLogId) override
+            ktl::Awaitable<ktl::StatusCode> AssignAliasAsync(
+                KGuid const & logicalLogId,
+                KString const & alias,
+                ktl::CancellationToken const & cancellationToken) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> RemoveAliasAsync(
-                __in KString const & alias,
-                __in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<ktl::StatusCode> ResolveAliasAsync(
+                KString const & alias,
+                ktl::CancellationToken const & cancellationToken,
+                KGuid& logicalLogId) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> ReplaceAliasLogsAsync(
-                __in KString const & sourceLogAliasName,
-                __in KString const & logAliasName,
-                __in KString const & backupLogAliasName,
-                __in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<ktl::StatusCode> RemoveAliasAsync(
+                KString const & alias,
+                ktl::CancellationToken const & cancellationToken) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> RecoverAliasLogsAsync(
-                __in KString const & sourceLogAliasName,
-                __in KString const & logAliasName,
-                __in KString const & backupLogAliasName,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out KGuid& logicalLogId) override
+            ktl::Awaitable<ktl::StatusCode> ReplaceAliasLogsAsync(
+                KString const & sourceLogAliasName,
+                KString const & logAliasName,
+                KString const & backupLogAliasName,
+                ktl::CancellationToken const & cancellationToken) override
+            {
+                co_return STATUS_SUCCESS;
+            }
+
+            ktl::Awaitable<ktl::StatusCode> RecoverAliasLogsAsync(
+                KString const & sourceLogAliasName,
+                KString const & logAliasName,
+                KString const & backupLogAliasName,
+                ktl::CancellationToken const & cancellationToken,
+                KGuid& logicalLogId) override
             {
                 co_return STATUS_SUCCESS;
             }

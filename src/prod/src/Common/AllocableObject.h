@@ -7,7 +7,6 @@
 
 #include <ktl.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/macro.h"
 
 namespace Common

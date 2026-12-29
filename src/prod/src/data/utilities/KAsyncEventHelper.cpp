@@ -3,19 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "CollectionTypes.h"
+#include "KAsyncEventHelper.h"
 
-import std;
-import opensf.common.tracing;
-
-ktl::Awaitable<NTSTATUS>
-Data::Utilities::AcquireLock(__in ULONG allocationTag, __in KAllocator& allocator, __in KAsyncEvent& lock)
+ktl::Awaitable<ktl::StatusCode>
+Data::Utilities::AcquireLock(std::uint32_t allocationTag, KAllocator& allocator, KAsyncEvent& lock)
 {
-    NTSTATUS status;
     KAsyncEvent::WaitContext::SPtr lockWaitContext;
 
-    status = lock.CreateWaitContext(allocationTag, allocator, lockWaitContext);
+    auto status = lock.CreateWaitContext(allocationTag, allocator, lockWaitContext);
     if (!ktl::status::succeeded(status))
     {
         co_return status;

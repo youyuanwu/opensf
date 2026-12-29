@@ -70,6 +70,14 @@ endforeach()
 target_compile_definitions(KtlLoggerShimUnifyTest PRIVATE UPASSTHROUGH)
 target_compile_definitions(KtlLoggerShimUDriverTest PRIVATE UDRIVER)
 
+add_sf_test(OpenSF.LogicalLog.Test CUSTOM_MAIN ktl/LogicalLog.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg" RESCAN LogicalLog KtlLoggerNode data.utilities)
+set_target_properties(OpenSF.LogicalLog.Test PROPERTIES
+    OPENSF_SDK_FREE TRUE
+    INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_LogicalLogNative,INCLUDE_DIRECTORIES>")
+target_include_directories(OpenSF.LogicalLog.Test PRIVATE
+    "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc")
+
 add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN common/CommonPrimitives.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 add_sf_test(OpenSF.DnsWire.Test CUSTOM_MAIN dns/Wire.Test.cpp

@@ -16,17 +16,20 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser",
                     "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
                     "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
+                    "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_ktlfile", "objects_ktllttng", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
+SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog"}
+SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS
 
 
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     "objects_KmUnitUser",
-    *SDK_FREE_TARGETS,
+    *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -43,7 +46,7 @@ REQUIRED_TARGETS = {
     "objects_ClientServerTransport", "objects_Client", "Client.Test",
     "objects_Query", "objects_HealthManager", "objects_ClusterManager",
     "objects_kcomadapter", "objects_KtlLoggerNode", "objects_data_utilities",
-    "objects_LogicalLog", "objects_txnreplicator_common", "objects_statemanager",
+    "objects_txnreplicator_common", "objects_statemanager",
     "objects_LogRecordLib", "objects_LoggingReplicator", "objects_TransactionalReplicator",
     "objects_TStore", "objects_ReliableCollectionRuntimeImpl", "objects_data_testcommon",
     "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
@@ -140,8 +143,9 @@ def check_map(build, obj, sdk_imports, target):
     mapping = map_path.read_text().splitlines()
     files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
                  for line in mapping if line.startswith("-fmodule-file="))
-    if target in SDK_FREE_TARGETS:
-        for name in files.keys() & (SDK_IMPORTS.keys() | {"opensf.com"}):
+    if target in SDK_HEADER_FREE_TARGETS:
+        allowed = {"opensf.fabrictypes", "opensf.win32types"} if target in SDK_MODULES_ONLY_TARGETS else set()
+        for name in files.keys() & ((SDK_IMPORTS.keys() | {"opensf.com"}) - allowed):
             yield f"{obj}: unexpected SDK module dependency on {name}"
     for rule in scan["rules"]:
         for requirement in rule.get("requires", []):
@@ -187,7 +191,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if (obj in native_values or target in SDK_FREE_TARGETS) and path.lstrip().startswith(abi_prefixes):
+                if (obj in native_values or target in SDK_HEADER_FREE_TARGETS) and path.lstrip().startswith(abi_prefixes):
                     yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
                 if not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True
@@ -230,7 +234,7 @@ def main():
             continue
         target = match[1]
         seen.add(target)
-        if target in SDK_FREE_TARGETS and any(path in command for path in (
+        if target in SDK_HEADER_FREE_TARGETS and any(path in command for path in (
                 "compat/sdk", "/sdk-imports", "/prebuilt/sdk", "/prebuilt/internal")):
             errors.append(f"{obj}: SDK include directory in native compiler command")
         if target == "objects_TestHooks":
@@ -248,6 +252,8 @@ def main():
         if target == "objects_KmUnitUser":
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h",
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
+        if target == "objects_LogicalLog":
+            forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)

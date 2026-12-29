@@ -6,7 +6,6 @@
 #pragma once
 
 #include <ktl.h>
-#include <windows.h>
 #include "Common/AllocableAsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/Win32Types.h"

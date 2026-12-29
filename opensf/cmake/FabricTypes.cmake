@@ -59,9 +59,14 @@ function(opensf_prepare_sdk_imports)
 endfunction()
 
 function(opensf_import_fabric_types target)
-    target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module opensf::win32types_module)
-    target_include_directories(${target} BEFORE PRIVATE
-        "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_BINARY_DIR}/opensf/sdk-imports>")
+    get_target_property(modules_only ${target} OPENSF_SDK_MODULES_ONLY)
+    if(modules_only)
+        target_link_libraries(${target} PRIVATE opensf::fabrictypes_module opensf::win32types_module)
+    else()
+        target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module opensf::win32types_module)
+        target_include_directories(${target} BEFORE PRIVATE
+            "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_BINARY_DIR}/opensf/sdk-imports>")
+    endif()
     target_compile_definitions(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:OPENSF_IMPORT_FABRIC_TYPES>")
     set_property(TARGET ${target} PROPERTY CXX_SCAN_FOR_MODULES ON)
 endfunction()

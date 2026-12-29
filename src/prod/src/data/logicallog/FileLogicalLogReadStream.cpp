@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
-
-import std;
-import opensf.common.tracing;
+#include "FileLogicalLogReadStream.h"
+#include "FileLogicalLog.h"
+#include "Common/AssertWF.h"
+#include "data/utilities/TraceUtilities.h"
+#include <ktrace.h>
 
 using namespace ktl;
 using namespace Data::Log;
@@ -21,10 +22,10 @@ FileLogicalLogReadStream::FileLogicalLogReadStream()
 
 FileLogicalLogReadStream::~FileLogicalLogReadStream()
 {
-    CODING_ERROR_ASSERT(initialized_ == FALSE);
+    CODING_ERROR_ASSERT(initialized_ == false);
 }
 
-VOID FileLogicalLogReadStream::Dispose()
+void FileLogicalLogReadStream::Dispose()
 {
     DisposeTask();
 }
@@ -35,15 +36,15 @@ Task FileLogicalLogReadStream::DisposeTask()
     co_await CloseAsync();
 }
 
-NTSTATUS FileLogicalLogReadStream::Create(
-    __out FileLogicalLogReadStream::SPtr& readStream,
-    __in KBlockFile& logFile,
-    __in FileLogicalLog& fileLogicalLog,
-    __in ktl::io::KFileStream& underlyingStream,
-    __in KAllocator& allocator,
-    __in ULONG allocationTag)
+ktl::StatusCode FileLogicalLogReadStream::Create(
+    FileLogicalLogReadStream::SPtr& readStream,
+    KBlockFile& logFile,
+    FileLogicalLog& fileLogicalLog,
+    ktl::io::KFileStream& underlyingStream,
+    KAllocator& allocator,
+    std::uint32_t allocationTag)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     FileLogicalLogReadStream::SPtr context;
 
     context = _new(allocationTag, allocator) FileLogicalLogReadStream(logFile, fileLogicalLog, underlyingStream);
@@ -67,11 +68,11 @@ NTSTATUS FileLogicalLogReadStream::Create(
 
 FAILABLE
 FileLogicalLogReadStream::FileLogicalLogReadStream(
-    __in KBlockFile& logFile,
-    __in FileLogicalLog& fileLogicalLog,
-    __in ktl::io::KFileStream& underlyingStream)
+    KBlockFile& logFile,
+    FileLogicalLog& fileLogicalLog,
+    ktl::io::KFileStream& underlyingStream)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     ReaderWriterAsyncLock::SPtr lock;
     
     status = ReaderWriterAsyncLock::Create(GetThisAllocator(), GetThisAllocationTag(), lock);
@@ -86,16 +87,16 @@ FileLogicalLogReadStream::FileLogicalLogReadStream(
     logFile_ = &logFile;
     fileLogicalLog_ = &fileLogicalLog;
     underlyingStream_ = &underlyingStream;
-    initialized_ = FALSE;
+    initialized_ = false;
 }
 
-NTSTATUS FileLogicalLogReadStream::InvalidateForWrite(
-    __in LONGLONG StreamOffset,
-    __in LONGLONG Length)
+ktl::StatusCode FileLogicalLogReadStream::InvalidateForWrite(
+    std::int64_t StreamOffset,
+    std::int64_t Length)
 {
     CODING_ERROR_ASSERT(apiLock_->IsActiveWriter);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     status = underlyingStream_->InvalidateForWrite(StreamOffset, Length);
     if (! ktl::status::succeeded(status))
@@ -107,11 +108,11 @@ NTSTATUS FileLogicalLogReadStream::InvalidateForWrite(
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> FileLogicalLogReadStream::InvalidateForWriteAsync(
-    __in LONGLONG StreamOffset,
-    __in LONGLONG Length)
+Awaitable<ktl::StatusCode> FileLogicalLogReadStream::InvalidateForWriteAsync(
+    std::int64_t StreamOffset,
+    std::int64_t Length)
 {
-    BOOL acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
+    bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
     CODING_ERROR_ASSERT(acquired);
 
@@ -123,11 +124,11 @@ Awaitable<NTSTATUS> FileLogicalLogReadStream::InvalidateForWriteAsync(
     co_return InvalidateForWrite(StreamOffset, Length);
 }
 
-NTSTATUS FileLogicalLogReadStream::InvalidateForTruncate(__in LONGLONG StreamOffset)
+ktl::StatusCode FileLogicalLogReadStream::InvalidateForTruncate(std::int64_t StreamOffset)
 {
     CODING_ERROR_ASSERT(apiLock_->IsActiveWriter);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = underlyingStream_->InvalidateForTruncate(StreamOffset);
     if (!ktl::status::succeeded(status))
@@ -139,9 +140,9 @@ NTSTATUS FileLogicalLogReadStream::InvalidateForTruncate(__in LONGLONG StreamOff
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> FileLogicalLogReadStream::InvalidateForTruncateAsync(__in LONGLONG StreamOffset)
+Awaitable<ktl::StatusCode> FileLogicalLogReadStream::InvalidateForTruncateAsync(std::int64_t StreamOffset)
 {
-    BOOL acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
+    bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
     CODING_ERROR_ASSERT(acquired);
 
@@ -153,9 +154,9 @@ Awaitable<NTSTATUS> FileLogicalLogReadStream::InvalidateForTruncateAsync(__in LO
     co_return InvalidateForTruncate(StreamOffset);
 }
 
-ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::Initialize()
+ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::Initialize()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     if (!initialized_)
     {
@@ -166,7 +167,7 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::Initialize()
             co_return status;
         }     
 
-        initialized_ = TRUE;
+        initialized_ = true;
     }
     
     co_return STATUS_SUCCESS;
@@ -175,11 +176,11 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::Initialize()
 //
 // KStream interface
 //
-ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
-    BOOL acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
+    bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
     CODING_ERROR_ASSERT(acquired);
 
@@ -188,7 +189,7 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::CloseAsync()
         apiLock_->ReleaseWriteLock();
     });
 
-    if (initialized_ == FALSE)
+    if (initialized_ == false)
     {
         co_return K_STATUS_API_CLOSED;
     }
@@ -206,26 +207,26 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::CloseAsync()
             co_return status;
         }
 
-        initialized_ = FALSE;
+        initialized_ = false;
     }
 
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::ReadAsync(
-    __in KBuffer& Buffer,
-    __out ULONG& BytesRead,
-    __in ULONG Offset,
-    __in ULONG Count
+ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::ReadAsync(
+    KBuffer& Buffer,
+    std::uint32_t& BytesRead,
+    std::uint32_t Offset,
+    std::uint32_t Count
 )
 {
-    BOOL acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
+    bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
     CODING_ERROR_ASSERT(acquired);
 
     KFinally([&] {apiLock_->ReleaseWriteLock(); });
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = co_await Initialize();
     if (! ktl::status::succeeded(status))
@@ -244,19 +245,19 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::ReadAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::WriteAsync(
-    __in KBuffer const & Buffer,
-    __in ULONG Offset,
-    __in ULONG Count
+ktl::Awaitable<ktl::StatusCode> FileLogicalLogReadStream::WriteAsync(
+    KBuffer const & Buffer,
+    std::uint32_t Offset,
+    std::uint32_t Count
 )
 {
-    BOOL acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
+    bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
     CODING_ERROR_ASSERT(acquired);
 
     KFinally([&] {apiLock_->ReleaseWriteLock(); });
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = co_await Initialize();
     if (! ktl::status::succeeded(status))
@@ -275,15 +276,15 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::WriteAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> FileLogicalLogReadStream::FlushAsync()
+Awaitable<ktl::StatusCode> FileLogicalLogReadStream::FlushAsync()
 {
-    BOOL acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
+    bool acquired = co_await apiLock_->AcquireWriteLockAsync(defaultLockTimeoutMs_);
 
     CODING_ERROR_ASSERT(acquired);
 
     KFinally([&] {apiLock_->ReleaseWriteLock(); });
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = co_await Initialize();
     if (! ktl::status::succeeded(status))
@@ -302,17 +303,17 @@ Awaitable<NTSTATUS> FileLogicalLogReadStream::FlushAsync()
     co_return status;
 }
 
-LONGLONG FileLogicalLogReadStream::GetLength() const
+std::int64_t FileLogicalLogReadStream::GetLength() const
 {
     return fileLogicalLog_->GetLength();
 }
 
-LONGLONG FileLogicalLogReadStream::GetPosition() const
+std::int64_t FileLogicalLogReadStream::GetPosition() const
 {
     return underlyingStream_->GetPosition();
 }
 
-void FileLogicalLogReadStream::SetPosition(__in LONGLONG Position)
+void FileLogicalLogReadStream::SetPosition(std::int64_t Position)
 {
     // Must not be racing with anything.  Can't acquire the lock sync without deadlock.
     CODING_ERROR_ASSERT(!apiLock_->IsActiveWriter);

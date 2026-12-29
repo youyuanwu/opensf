@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "LogicalLogOperationResults.h"
+#include <KTpl.h>
+
 namespace Data
 {
     namespace Log
@@ -17,44 +20,44 @@ namespace Data
 
         public:
 
-            static NTSTATUS Create(
-                __in ULONG allocationTag,
-                __in KAllocator& allocator,
-                __in KtlLogStream& underlyingStream,
-                __out LogicalLogReadTask::SPtr& readTask);
+            static ktl::StatusCode Create(
+                std::uint32_t allocationTag,
+                KAllocator& allocator,
+                KtlLogStream& underlyingStream,
+                LogicalLogReadTask::SPtr& readTask);
 
-            BOOLEAN IsInRange(__in LONGLONG offset) const;
+            bool IsInRange(std::int64_t offset) const;
 
-            __declspec(property(get = GetOffset)) LONGLONG Offset;
-            LONGLONG GetOffset() const;
+            __declspec(property(get = GetOffset)) std::int64_t Offset;
+            std::int64_t GetOffset() const;
 
-            __declspec(property(get = GetLength)) LONG Length;
-            LONG GetLength() const;
+            __declspec(property(get = GetLength)) std::int32_t Length;
+            std::int32_t GetLength() const;
 
-            BOOLEAN IsValid() const;
+            bool IsValid() const;
 
-            VOID InvalidateRead();
+            void InvalidateRead();
 
-            BOOLEAN HandleWriteThrough(__in LONGLONG writeOffset, __in LONG writeLength);
+            bool HandleWriteThrough(std::int64_t writeOffset, std::int32_t writeLength);
 
-            VOID StartRead(__in LONGLONG offset, __in LONG length);
+            void StartRead(std::int64_t offset, std::int32_t length);
 
-            ktl::Awaitable<NTSTATUS> GetReadResults(__out PhysicalLogStreamReadResults& results);
+            ktl::Awaitable<ktl::StatusCode> GetReadResults(PhysicalLogStreamReadResults& results);
 
         private:
 
             ktl::Task StartReadInternal();
 
-            LogicalLogReadTask(__in KtlLogStream& underlyingStream);
+            LogicalLogReadTask(KtlLogStream& underlyingStream);
 
             KtlLogStream::SPtr const underlyingStream_;
 
-            ktl::AwaitableCompletionSource<NTSTATUS>::SPtr readTcs_;
+            ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr readTcs_;
 
-            BOOLEAN isValid_;
-            LONGLONG endOffset_;
-            LONGLONG offset_;
-            LONG length_;
+            bool isValid_;
+            std::int64_t endOffset_;
+            std::int64_t offset_;
+            std::int32_t length_;
 
             PhysicalLogStreamReadResults results_;
         };

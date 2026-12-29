@@ -17,10 +17,10 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("PhysicalLogHandle");
 
 PhysicalLogHandle::PhysicalLogHandle(
-    __in LogManager& manager,
-    __in PhysicalLog& owner,
-    __in LONGLONG id,
-    __in Data::Utilities::PartitionedReplicaId const & prId)
+    LogManager& manager,
+    PhysicalLog& owner,
+    std::int64_t id,
+    Data::Utilities::PartitionedReplicaId const & prId)
     : KAsyncServiceBase()
     , KWeakRefType<PhysicalLogHandle>()
     , PartitionedReplicaTraceComponent(prId)
@@ -34,16 +34,16 @@ PhysicalLogHandle::~PhysicalLogHandle()
 {
 }
 
-NTSTATUS PhysicalLogHandle::Create(
-    __in ULONG allocationTag,
-    __in KAllocator& allocator,
-    __in LogManager& manager,
-    __in PhysicalLog& owner,
-    __in LONGLONG id,
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __out PhysicalLogHandle::SPtr& handle)
+ktl::StatusCode PhysicalLogHandle::Create(
+    std::uint32_t allocationTag,
+    KAllocator& allocator,
+    LogManager& manager,
+    PhysicalLog& owner,
+    std::int64_t id,
+    Data::Utilities::PartitionedReplicaId const & prId,
+    PhysicalLogHandle::SPtr& handle)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     handle = _new(allocationTag, allocator) PhysicalLogHandle(manager, owner, id, prId);
     if (!handle)
@@ -74,9 +74,9 @@ NTSTATUS PhysicalLogHandle::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::OpenAsync(__in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::OpenAsync(CancellationToken const & cancellationToken)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -102,7 +102,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::OpenAsync(__in CancellationToken const & 
     co_return status;
 }
 
-VOID PhysicalLogHandle::OnServiceOpen()
+void PhysicalLogHandle::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     CompleteOpen(STATUS_SUCCESS);
@@ -124,7 +124,7 @@ Task PhysicalLogHandle::AbortTask()
 
     if (IsOpen())
     {
-        NTSTATUS status = co_await CloseAsync(CancellationToken::None);
+        ktl::StatusCode status = co_await CloseAsync(CancellationToken::None);
         if (!ktl::status::succeeded(status))
         {
             if (status == STATUS_UNSUCCESSFUL && !IsOpen())
@@ -148,9 +148,9 @@ Task PhysicalLogHandle::AbortTask()
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::CloseAsync(__in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::CloseAsync(CancellationToken const & cancellationToken)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -176,7 +176,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::CloseAsync(__in CancellationToken const &
     co_return status;
 }
 
-VOID PhysicalLogHandle::OnServiceClose()
+void PhysicalLogHandle::OnServiceClose()
 {
     CloseTask();
 }
@@ -185,7 +185,7 @@ Task PhysicalLogHandle::CloseTask()
 {
     KCoShared$ApiEntry(); // explicitly keep this alive
 
-    NTSTATUS status = co_await manager_->OnPhysicalLogHandleClose(
+    ktl::StatusCode status = co_await manager_->OnPhysicalLogHandleClose(
         *PartitionedReplicaIdentifier,
         *this,
         CancellationToken::None);
@@ -205,18 +205,18 @@ Task PhysicalLogHandle::CloseTask()
     CompleteClose(status);
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::CreateAndOpenLogicalLogAsync(
-    __in KGuid const & logicalLogId,
-    __in_opt KString::CSPtr & optionalLogStreamAlias,
-    __in KString const & path,
-    __in KBuffer::SPtr securityDescriptor,
-    __in LONGLONG maximumSize,
-    __in ULONG maximumBlockSize,
-    __in LogCreationFlags creationFlags,
-    __in CancellationToken const& cancellationToken,
-    __out ILogicalLog::SPtr& logicalLog)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::CreateAndOpenLogicalLogAsync(
+    KGuid const & logicalLogId,
+    KString::CSPtr & optionalLogStreamAlias,
+    KString const & path,
+    KBuffer::SPtr securityDescriptor,
+    std::int64_t maximumSize,
+    std::uint32_t maximumBlockSize,
+    LogCreationFlags creationFlags,
+    CancellationToken const& cancellationToken,
+    ILogicalLog::SPtr& logicalLog)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     // todo: remove temp vars when oom  bug is fixed
     auto& tmpLogicalLogId = logicalLogId;
@@ -240,12 +240,12 @@ Awaitable<NTSTATUS> PhysicalLogHandle::CreateAndOpenLogicalLogAsync(
         logicalLog);
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::OpenLogicalLogAsync(
-    __in KGuid const & logicalLogId,
-    __in CancellationToken const & cancellationToken,
-    __out ILogicalLog::SPtr& logicalLog)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::OpenLogicalLogAsync(
+    KGuid const & logicalLogId,
+    CancellationToken const & cancellationToken,
+    ILogicalLog::SPtr& logicalLog)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     co_return co_await owner_->OnOpenLogicalLogAsync(
         *PartitionedReplicaIdentifier,
@@ -255,13 +255,13 @@ Awaitable<NTSTATUS> PhysicalLogHandle::OpenLogicalLogAsync(
         logicalLog);
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::DeleteLogicalLogAsync(
-    __in KGuid const & logicalLogId,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::DeleteLogicalLogAsync(
+    KGuid const & logicalLogId,
+    CancellationToken const & cancellationToken)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     switch (manager_->ktlLoggerMode_)
     {
@@ -285,20 +285,20 @@ Awaitable<NTSTATUS> PhysicalLogHandle::DeleteLogicalLogAsync(
         }
 
         default:
-            KInvariant(FALSE);
+            KInvariant(false);
             co_return STATUS_UNSUCCESSFUL;
     }
 
     co_return status;
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
-    __in KGuid const & logicalLogId,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
+    KGuid const & logicalLogId,
+    CancellationToken const & cancellationToken)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogContainer::AsyncDeleteLogStreamContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncDeleteLogStreamContext(context);
@@ -327,14 +327,14 @@ Awaitable<NTSTATUS> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::AssignAliasAsync(
-    __in KGuid const & logicalLogId,
-    __in KString const & alias,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::AssignAliasAsync(
+    KGuid const & logicalLogId,
+    KString const & alias,
+    CancellationToken const & cancellationToken)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogContainer::AsyncAssignAliasContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncAssignAliasContext(context);
@@ -365,14 +365,14 @@ Awaitable<NTSTATUS> PhysicalLogHandle::AssignAliasAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::ResolveAliasAsync(
-    __in KString const & alias,
-    __in CancellationToken const & cancellationToken,
-    __out KGuid& logicalLogId)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::ResolveAliasAsync(
+    KString const & alias,
+    CancellationToken const & cancellationToken,
+    KGuid& logicalLogId)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogContainer::AsyncResolveAliasContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncResolveAliasContext(context);
@@ -406,13 +406,13 @@ Awaitable<NTSTATUS> PhysicalLogHandle::ResolveAliasAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::RemoveAliasAsync(
-    __in KString const & alias,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::RemoveAliasAsync(
+    KString const & alias,
+    CancellationToken const & cancellationToken)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLogContainer::AsyncRemoveAliasContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncRemoveAliasContext(context);
@@ -442,13 +442,13 @@ Awaitable<NTSTATUS> PhysicalLogHandle::RemoveAliasAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::ReplaceAliasLogsAsync(
-    __in KString const & sourceLogAliasName,
-    __in KString const & logAliasName,
-    __in KString const & backupLogAliasName,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::ReplaceAliasLogsAsync(
+    KString const & sourceLogAliasName,
+    KString const & logAliasName,
+    KString const & backupLogAliasName,
+    CancellationToken const & cancellationToken)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     co_return co_await owner_->OnReplaceAliasLogsAsync(
         *PartitionedReplicaIdentifier,
@@ -458,14 +458,14 @@ Awaitable<NTSTATUS> PhysicalLogHandle::ReplaceAliasLogsAsync(
         cancellationToken);
 }
 
-Awaitable<NTSTATUS> PhysicalLogHandle::RecoverAliasLogsAsync(
-    __in KString const & sourceLogAliasName,
-    __in KString const & logAliasName,
-    __in KString const & backupLogAliasName,
-    __in CancellationToken const & cancellationToken,
-    __out KGuid& logicalLogId)
+Awaitable<ktl::StatusCode> PhysicalLogHandle::RecoverAliasLogsAsync(
+    KString const & sourceLogAliasName,
+    KString const & logAliasName,
+    KString const & backupLogAliasName,
+    CancellationToken const & cancellationToken,
+    KGuid& logicalLogId)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     co_return co_await owner_->OnRecoverAliasLogsAsync(
         *PartitionedReplicaIdentifier,

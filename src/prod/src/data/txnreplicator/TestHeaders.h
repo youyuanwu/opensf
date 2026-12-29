@@ -14,6 +14,7 @@
         KFinally([&]() { Trace.WriteWarning(TraceComponent, "Finishing Test Case {0}", testName); KtlSystem::Shutdown(); }); \
 
 // Test headers
+#include "Common/CommonConfig.h"
 #include "../testcommon/TestPartitionTypes.h"
 #include "testcommon/ProviderTestTypes.h"
 #include "TestHealthClient.h"

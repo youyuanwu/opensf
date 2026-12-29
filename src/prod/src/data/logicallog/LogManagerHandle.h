@@ -24,79 +24,79 @@ namespace Data
 
         public:
 
-            static NTSTATUS Create(
-                __in KAllocator& allocator,
-                __in long id,
-                __in LogManager& owner,
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in LPCWSTR workDirectory,
-                __out LogManagerHandle::SPtr& handle);
+            static ktl::StatusCode Create(
+                KAllocator& allocator,
+                long id,
+                LogManager& owner,
+                Data::Utilities::PartitionedReplicaId const & prId,
+                const opensf::utf16::code_unit* workDirectory,
+                LogManagerHandle::SPtr& handle);
 
             __declspec(property(get = get_Id)) long Id;
             long get_Id() const { return id_; }
 
             KtlLoggerMode get_Mode() const override { return owner_->ktlLoggerMode_; }
 
-            ktl::Awaitable<NTSTATUS> OpenAsync(__in ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> OpenAsync(ktl::CancellationToken const & cancellationToken);
 
-            ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) override;
 
-            VOID Abort() override;
+            void Abort() override;
 
-            VOID Dispose() override;
+            void Dispose() override;
 
-            ktl::Awaitable<NTSTATUS> CreateAndOpenPhysicalLogAsync(
-                __in KString const & pathToCommonContainer,
-                __in KGuid const & physicalLogId,
-                __in LONGLONG containerSize,
-                __in ULONG maximumNumberStreams,
-                __in ULONG maximumLogicalLogBlockSize,
-                __in LogCreationFlags creationFlags,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog) override;
+            ktl::Awaitable<ktl::StatusCode> CreateAndOpenPhysicalLogAsync(
+                KString const & pathToCommonContainer,
+                KGuid const & physicalLogId,
+                std::int64_t containerSize,
+                std::uint32_t maximumNumberStreams,
+                std::uint32_t maximumLogicalLogBlockSize,
+                LogCreationFlags creationFlags,
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog) override;
 
-            ktl::Awaitable<NTSTATUS> CreateAndOpenPhysicalLogAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog) override;
+            ktl::Awaitable<ktl::StatusCode> CreateAndOpenPhysicalLogAsync(
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog) override;
 
-            ktl::Awaitable<NTSTATUS> OpenPhysicalLogAsync(
-                __in KString const & pathToCommonContainer,
-                __in KGuid const & physicalLogId,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog) override;
+            ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogAsync(
+                KString const & pathToCommonContainer,
+                KGuid const & physicalLogId,
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog) override;
 
-            ktl::Awaitable<NTSTATUS> OpenPhysicalLogAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog) override;
+            ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogAsync(
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog) override;
 
-            ktl::Awaitable<NTSTATUS> DeletePhysicalLogAsync(
-                __in KString const & pathToCommonPhysicalLog,
-                __in KGuid const & physicalLogId,
-                __in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(
+                KString const & pathToCommonPhysicalLog,
+                KGuid const & physicalLogId,
+                ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<NTSTATUS> DeletePhysicalLogAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(ktl::CancellationToken const & cancellationToken) override;
 
         private:
 
             FAILABLE
             LogManagerHandle(
-                __in long id,
-                __in LogManager& owner,
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in LPCWSTR workDirectory);
+                long id,
+                LogManager& owner,
+                Data::Utilities::PartitionedReplicaId const & prId,
+                const opensf::utf16::code_unit* workDirectory);
 
-            VOID OnServiceOpen() override;
-            VOID OnServiceClose() override;
+            void OnServiceOpen() override;
+            void OnServiceClose() override;
 
-            ktl::Awaitable<NTSTATUS> CreateAndOpenStagingLogAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog);
+            ktl::Awaitable<ktl::StatusCode> CreateAndOpenStagingLogAsync(
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog);
 
-            ktl::Awaitable<NTSTATUS> OpenStagingLogAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog);
+            ktl::Awaitable<ktl::StatusCode> OpenStagingLogAsync(
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog);
 
-            ktl::Awaitable<NTSTATUS> DeleteStagingLogAsync(__in ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> DeleteStagingLogAsync(ktl::CancellationToken const & cancellationToken);
 
             ktl::Task CloseTask();
             ktl::Task AbortTask();

@@ -3,11 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
+#include <string_view>
 #include "Common/TextWriter.h"
 
-import std;
-import opensf.common.formatting;
 import opensf.data.log;
 
 namespace Data
@@ -18,10 +16,12 @@ namespace Data
         {
             switch (e)
             {
-            case LogCreationFlags::UseNonSparseFile: w << "UseNonSparseFile"; return;
-            case LogCreationFlags::UseSparseFile: w << "UseSparseFile"; return;
+            case LogCreationFlags::UseNonSparseFile: w.WriteBuffer(std::string_view("UseNonSparseFile")); return;
+            case LogCreationFlags::UseSparseFile: w.WriteBuffer(std::string_view("UseSparseFile")); return;
             }
-            w << "LogCreationFlags(" << static_cast<ULONG>(e) << ')';
+            w.WriteBuffer(std::string_view("LogCreationFlags("));
+            w.WriteNumber(static_cast<std::uint32_t>(e), Common::null_format, false);
+            w.WriteChar(')');
         }
     }
 }

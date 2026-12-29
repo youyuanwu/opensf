@@ -221,7 +221,7 @@ Awaitable<bool> CheckpointManager::AcquireBackupAndCopyConsistencyLockAsync(__in
 {
     bool acquired = co_await AcquireBackupAndCopyConsistencyLockAsync(
         locker,
-        KDuration(MAXLONGLONG),
+        KDuration(INT64_MAX),
         CancellationToken());
 
     co_return acquired;

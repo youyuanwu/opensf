@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LogTypes.h"
+#include "data/utilities/KPath.h"
 #include "Common/Environment.h"
 
 import std;

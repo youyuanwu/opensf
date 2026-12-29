@@ -225,7 +225,7 @@ void FileLog::Dispose()
     Abort();
 }
 
-BOOLEAN FileLog::GetIsFunctional()
+bool FileLog::GetIsFunctional()
 {
     return logFile_.IsValid();
 }

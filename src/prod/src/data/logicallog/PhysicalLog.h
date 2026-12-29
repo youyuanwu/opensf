@@ -28,22 +28,22 @@ namespace Data
 
         public:
 
-            static NTSTATUS Create(
-                __in ULONG allocationTag,
-                __in KAllocator& allocator,
-                __in LogManager& manager,
-                __in KGuid const & id,
-                __in KString const & path,
-                __in KtlLogContainer& underlyingContainer,
-                __out PhysicalLog::SPtr& physicalLog);
+            static ktl::StatusCode Create(
+                std::uint32_t allocationTag,
+                KAllocator& allocator,
+                LogManager& manager,
+                KGuid const & id,
+                KString const & path,
+                KtlLogContainer& underlyingContainer,
+                PhysicalLog::SPtr& physicalLog);
 
-            ktl::Awaitable<NTSTATUS> OpenAsync(__in ktl::CancellationToken const & cancellationToken);
-            ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> OpenAsync(ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken);
 
-            ktl::Awaitable<NTSTATUS> GetHandle(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out IPhysicalLogHandle::SPtr& physicalLog);
+            ktl::Awaitable<ktl::StatusCode> GetHandle(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                ktl::CancellationToken const & cancellationToken,
+                IPhysicalLogHandle::SPtr& physicalLog);
 
             __declspec(property(get = get_Id)) KGuid Id;
             KGuid get_Id() const { return id_; }
@@ -51,79 +51,79 @@ namespace Data
         private:
 
             // Test Support
-            __declspec(property(get = get_HandlesCount)) LONG HandlesCount;
-            LONG get_HandlesCount() { return static_cast<LONG>(handles_.size()); }
+            __declspec(property(get = get_HandlesCount)) std::int32_t HandlesCount;
+            std::int32_t get_HandlesCount() { return static_cast<std::int32_t>(handles_.size()); }
 
-            __declspec(property(get = get_LogsCount)) LONG LogsCount;
-            LONG get_LogsCount() { return static_cast<LONG>(logicalLogs_.size()); }
+            __declspec(property(get = get_LogsCount)) std::int32_t LogsCount;
+            std::int32_t get_LogsCount() { return static_cast<std::int32_t>(logicalLogs_.size()); }
 
             //__declspec(property(get = get_IsFunctional)) BOOLEAN IsFunctional;
             //BOOLEAN get_IsFunctional() { return underlyingContainer_->IsFunctional(); }
 
-            VOID OnServiceOpen() override;
+            void OnServiceOpen() override;
 
-            PhysicalLog(__in LogManager& manager, __in KGuid id, __in KString const & path, __in KtlLogContainer& underlyingContainer);
+            PhysicalLog(LogManager& manager, KGuid id, KString const & path, KtlLogContainer& underlyingContainer);
 
-            ktl::Awaitable<NTSTATUS> OnCloseHandle(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in PhysicalLogHandle& toClose,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out BOOLEAN& lastHandleClosed);
+            ktl::Awaitable<ktl::StatusCode> OnCloseHandle(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                PhysicalLogHandle& toClose,
+                ktl::CancellationToken const & cancellationToken,
+                bool& lastHandleClosed);
 
-            ktl::Awaitable<NTSTATUS> OnCloseLogicalLog(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in LogicalLog& toClose,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out BOOLEAN& lastHandleClosed);
+            ktl::Awaitable<ktl::StatusCode> OnCloseLogicalLog(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                LogicalLog& toClose,
+                ktl::CancellationToken const & cancellationToken,
+                bool& lastHandleClosed);
 
-            ktl::Awaitable<NTSTATUS> OnCreateAndOpenLogicalLogAsync(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in PhysicalLogHandle& owningHandle,
-                __in KGuid const & logicalLogId,
-                __in_opt KString::CSPtr & optionalLogStreamAlias,
-                __in KString const & path,
-                __in_opt KBuffer::SPtr securityDescriptor,
-                __in LONGLONG maximumSize,
-                __in ULONG maximumBlockSize,
-                __in LogCreationFlags creationFlags,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out ILogicalLog::SPtr& logicalLog);
+            ktl::Awaitable<ktl::StatusCode> OnCreateAndOpenLogicalLogAsync(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                PhysicalLogHandle& owningHandle,
+                KGuid const & logicalLogId,
+                KString::CSPtr & optionalLogStreamAlias,
+                KString const & path,
+                KBuffer::SPtr securityDescriptor,
+                std::int64_t maximumSize,
+                std::uint32_t maximumBlockSize,
+                LogCreationFlags creationFlags,
+                ktl::CancellationToken const & cancellationToken,
+                ILogicalLog::SPtr& logicalLog);
 
-            ktl::Awaitable<NTSTATUS> OnOpenLogicalLogAsync(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in PhysicalLogHandle& owningHandle,
-                __in KGuid const & logicalLogId,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out ILogicalLog::SPtr& logicalLog);
+            ktl::Awaitable<ktl::StatusCode> OnOpenLogicalLogAsync(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                PhysicalLogHandle& owningHandle,
+                KGuid const & logicalLogId,
+                ktl::CancellationToken const & cancellationToken,
+                ILogicalLog::SPtr& logicalLog);
 
-            ktl::Awaitable<NTSTATUS> OnRemoveAliasAsync(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in KString const & alias,
-                __in ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> OnRemoveAliasAsync(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                KString const & alias,
+                ktl::CancellationToken const & cancellationToken);
 
-            ktl::Awaitable<NTSTATUS> OnReplaceAliasLogsAsync(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in KString const & sourceLogAliasName,
-                __in KString const & logAliasName,
-                __in KString const & backupLogAliasName,
-                __in ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> OnReplaceAliasLogsAsync(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                KString const & sourceLogAliasName,
+                KString const & logAliasName,
+                KString const & backupLogAliasName,
+                ktl::CancellationToken const & cancellationToken);
 
-            ktl::Awaitable<NTSTATUS> OnRecoverAliasLogsAsync(
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __in KString const & sourceLogAliasName,
-                __in KString const & logAliasName,
-                __in KString const & backupLogAliasName,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out KGuid& logicalLogId);
+            ktl::Awaitable<ktl::StatusCode> OnRecoverAliasLogsAsync(
+                Data::Utilities::PartitionedReplicaId const & prId,
+                KString const & sourceLogAliasName,
+                KString const & logAliasName,
+                KString const & backupLogAliasName,
+                ktl::CancellationToken const & cancellationToken,
+                KGuid& logicalLogId);
 
             KSharedPtr<LogManager> const manager_;
-            LONGLONG nextHandleId_;
+            std::int64_t nextHandleId_;
             KAsyncEvent lock_;
             KGuid const id_;
             KString::CSPtr path_;
             KtlLogContainer::SPtr const underlyingContainer_;
             std::unordered_map<KGuid, LogicalLogInfo, LogIdHash> logicalLogs_;
-            std::unordered_set<LONGLONG> handles_;
+            std::unordered_set<std::int64_t> handles_;
         };
     }
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "StoreTypes.h"
+#include "Common/CommonConfig.h"
 #include "data/testcommon/TestPartitionTypes.h"
 #include "../txnreplicator/loggingreplicator/VersionManager.Public.h"
 

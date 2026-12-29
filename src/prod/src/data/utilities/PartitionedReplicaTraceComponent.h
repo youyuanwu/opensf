@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/TextTraceComponent.h"
+#include "PartitionedReplicaId.h"
+
 namespace Data
 {
     namespace Utilities
@@ -18,17 +21,17 @@ namespace Data
         {
 
         public:
-            PartitionedReplicaTraceComponent(__in PartitionedReplicaTraceComponent const & other)
+            PartitionedReplicaTraceComponent(PartitionedReplicaTraceComponent const & other)
                 : partitionedReplicaId_(other.partitionedReplicaId_)
             {
             }
 
-            PartitionedReplicaTraceComponent(__in PartitionedReplicaTraceComponent && other)
+            PartitionedReplicaTraceComponent(PartitionedReplicaTraceComponent && other)
                 : partitionedReplicaId_(std::move(other.partitionedReplicaId_))
             {
             }
 
-            PartitionedReplicaTraceComponent(__in PartitionedReplicaId const & partitionedReplicaId) 
+            PartitionedReplicaTraceComponent(PartitionedReplicaId const & partitionedReplicaId)
                 : partitionedReplicaId_(&partitionedReplicaId)
             {
             }
@@ -51,8 +54,8 @@ namespace Data
                 return partitionedReplicaId_->TracePartitionId; 
             }
 
-            __declspec(property(get=get_ReplicaId)) ::FABRIC_REPLICA_ID const & ReplicaId;
-            ::FABRIC_REPLICA_ID const & get_ReplicaId() const 
+            __declspec(property(get=get_ReplicaId)) std::int64_t const & ReplicaId;
+            std::int64_t const & get_ReplicaId() const
             { 
                 return partitionedReplicaId_->ReplicaId; 
             }

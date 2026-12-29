@@ -87,7 +87,7 @@ void MemoryLog::Abort()
     Dispose();
 }
 
-BOOLEAN MemoryLog::GetIsFunctional()
+bool MemoryLog::GetIsFunctional()
 {
     return chunksSPtr_ != nullptr;
 }

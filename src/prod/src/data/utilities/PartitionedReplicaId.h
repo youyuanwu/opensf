@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/Guid.h"
+
+namespace Common { class TraceEvent; class TraceEventContext; }
+
 namespace Data
 {
     namespace Utilities
@@ -71,9 +75,9 @@ namespace Data
         public:
 
             static PartitionedReplicaId::SPtr Create(
-                __in KGuid const & partitionId,
-                __in ::FABRIC_REPLICA_ID replicaId,
-                __in KAllocator & allocator);
+                KGuid const & partitionId,
+                std::int64_t replicaId,
+                KAllocator & allocator);
 
             __declspec(property(get = get_TraceId)) Common::StringLiteral TraceId;
             Common::StringLiteral get_TraceId() const 
@@ -93,8 +97,8 @@ namespace Data
                 return tracePartitionId_; 
             }
 
-            __declspec(property(get = get_ReplicaId)) ::FABRIC_REPLICA_ID const & ReplicaId;
-            ::FABRIC_REPLICA_ID const & get_ReplicaId() const 
+            __declspec(property(get = get_ReplicaId)) std::int64_t const & ReplicaId;
+            std::int64_t const & get_ReplicaId() const
             { 
                 return replicaId_; 
             }
@@ -106,12 +110,12 @@ namespace Data
         private:
 
             PartitionedReplicaId(
-                __in KGuid const & partitionId,
-                __in::FABRIC_REPLICA_ID replicaId);
+                KGuid const & partitionId,
+                std::int64_t replicaId);
 
             KStringA::SPtr traceId_;
             KGuid partitionId_;
-            ::FABRIC_REPLICA_ID replicaId_;
+            std::int64_t replicaId_;
             Common::Guid tracePartitionId_;
         };
     }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "VersionTypes.h"
+#include "Common/File.h"
 
 #include "FileCountMergeConfiguration.h"
 #include "PropertyId.h"

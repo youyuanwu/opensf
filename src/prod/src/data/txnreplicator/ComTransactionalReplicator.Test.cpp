@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ComReplicatorTypes.h"
+#include "ktllogger/SharedLogSettings.h"
 #include "TestHeaders.h"
 
 import boost.ut;

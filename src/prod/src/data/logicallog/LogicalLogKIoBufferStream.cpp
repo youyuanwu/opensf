@@ -3,27 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogBufferTypes.h"
-
-import std;
-import opensf.common.tracing;
+#include "LogicalLogKIoBufferStream.h"
 
 using namespace Data::Log;
 
 LogicalLogKIoBufferStream::LogicalLogKIoBufferStream() {}
 
 LogicalLogKIoBufferStream::LogicalLogKIoBufferStream(
-    __in KIoBuffer& underlyingIoBuffer,
-    __in ULONG initialOffset) :
+    KIoBuffer& underlyingIoBuffer,
+    std::uint32_t initialOffset) :
     KIoBufferStream(underlyingIoBuffer, initialOffset),
     underlyingIoBuffer_(&underlyingIoBuffer)
 {
 }
 
-BOOLEAN
+bool
 LogicalLogKIoBufferStream::Reuse(
-    __in KIoBuffer& underlyingIoBuffer,
-    __in ULONG initialOffset)
+    KIoBuffer& underlyingIoBuffer,
+    std::uint32_t initialOffset)
 {
     underlyingIoBuffer_ = &underlyingIoBuffer;
     return KIoBufferStream::Reuse(underlyingIoBuffer, initialOffset);
