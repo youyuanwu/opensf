@@ -1327,7 +1327,11 @@ Its `O_DIRECT` descriptor stays open across renames. Sizing, preallocation,
 hole punching and batched FIEMAP queries run on KTL workers, without NT
 events. KXM handles asynchronous vectored transfers and flushes, using
 filesystem offsets or mapped physical extents. The thread pool registers
-the KXM file on its existing completion port. `QueryFileHandle` returns a
+the KXM file on its existing completion port. User-space reads and writes,
+including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.
+It starts with 4 workers and can grow to 16 when progress stalls. The limit
+applies to concurrent blocking calls, not queued requests. Completions still
+run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.
 

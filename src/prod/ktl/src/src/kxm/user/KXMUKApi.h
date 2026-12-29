@@ -61,65 +61,6 @@ BOOL CloseIoCompletionPortU(HANDLE CompHandle);
 //////////////////////////////////////
 //////////////////////////////////////
 
-template<class T> class SystemThreadWorker
-{
-    public:
-        
-    NTSTATUS StartThread()
-    {
-        NTSTATUS status = STATUS_SUCCESS;
-        int error;
-        pthread_t thread;
-        pthread_attr_t attr;
-        int stack_size = 64 * 1024;
-
-        error = pthread_attr_init(&attr);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)error);
-            return(status);
-        }
-		KFinally([&]() {
-			pthread_attr_destroy(&attr);
-		});
-
-        error = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)error);
-            return(status);
-        }
-
-	    error = pthread_attr_setstacksize(&attr, stack_size);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)error);
-            return(status);
-        }
-        
-        error = pthread_create(&thread, &attr, T::ThreadProcA, (T*)this);
-        if (error != 0)
-        {
-            status = LinuxError::LinuxErrorToNTStatus(error);           
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)error);
-            return(status);
-        }
-
-        return(status);
-    }
-    
-    protected:
-    static void* ThreadProcA(void* context)
-    {
-        ((T*)context)->Execute();
-        return(nullptr);
-    }
-};
-
-
 #define KXM_FILEHANDLE_TAG 'KXFH'
 class KXMFileHandle : public IHandleObject
 {

@@ -95,7 +95,7 @@ if(NOT BUILD_SF_NATIVE)
 endif()
 set_source_files_properties(../kstringview.cpp ../kwstring.cpp ../kinstrumentop.cpp ../kawipcsharedmemory.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
-set_source_files_properties(../kthreadpool.cpp PROPERTIES
+set_source_files_properties(../kthreadpool.cpp ../kxm/user/KXMApiUser.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool;${CMAKE_SOURCE_DIR}/src/prod/src")
 
 include_directories("../../inc")

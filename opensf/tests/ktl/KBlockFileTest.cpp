@@ -1,12 +1,73 @@
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <filesystem>
+#include <mutex>
+#include <set>
+#include <sys/uio.h>
+#include <unistd.h>
 #include <ktl.h>
 
 namespace fs = std::filesystem;
 using File = KBlockFile;
 using ktl::SyncAwait;
 constexpr ULONG block = File::BlockSize;
+
+static std::mutex writerLock;
+static std::set<pid_t> writers;
+
+extern "C" ssize_t __real_pwritev(int, const iovec*, int, off_t);
+extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
+{
+    {
+        std::lock_guard lock(writerLock);
+        writers.insert(gettid());
+    }
+    return __real_pwritev(fd, buffers, count, offset);
+}
+
+static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& directory)
+{
+    constexpr ULONG count = 48;
+    std::array<File::SPtr, 2> files;
+    for (size_t i = 0; i < files.size(); ++i)
+    {
+        auto name = Utf8To16((directory / std::to_string(i)).native());
+        KInvariant(SyncAwait(File::CreateAsync(name, FALSE, File::eCreateNew, File::eAlwaysUseFileSystem,
+            files[i], nullptr, allocator)) == STATUS_SUCCESS);
+        KInvariant(SyncAwait(files[i]->SetFileSizeAsync(count * block)) == STATUS_SUCCESS);
+    }
+
+    KIoBuffer::SPtr storage;
+    void* data;
+    KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(count * block, storage, data, allocator)));
+    auto bytes = static_cast<unsigned char*>(data);
+    std::array<KSynchronizer, count> done;
+    for (ULONG i = 0; i < count; ++i)
+    {
+        // Leave gaps in each file so the block layer cannot merge adjacent requests.
+        std::memset(bytes + i * block, i + 1, block);
+        KInvariant(files[i % 2]->Transfer(File::eForeground, File::eWrite, i * block,
+            bytes + i * block, block, done[i]) == STATUS_PENDING);
+    }
+    for (auto& completion : done) { KInvariant(completion.WaitForCompletion() == STATUS_SUCCESS); }
+    {
+        std::lock_guard lock(writerLock);
+        KInvariant(!writers.empty() && writers.size() <= 16);
+    }
+    std::memset(bytes, 0, count * block);
+    for (ULONG i = 0; i < count; ++i)
+    {
+        KInvariant(files[i % 2]->Transfer(File::eForeground, File::eRead, i * block,
+            bytes + i * block, block, done[i]) == STATUS_PENDING);
+    }
+    for (ULONG i = 0; i < count; ++i)
+    {
+        KInvariant(done[i].WaitForCompletion() == STATUS_SUCCESS);
+        KInvariant(std::all_of(bytes + i * block, bytes + (i + 1) * block,
+            [i](auto byte) { return byte == i + 1; }));
+    }
+}
 
 static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
 {
@@ -133,6 +194,7 @@ int main()
     KInvariant(mkdtemp(directory));
     KFinally([&] { fs::remove_all(directory); });
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    CheckSharedFileWorkers(allocator, directory);
     CheckOpenAndResize(allocator, directory);
     CheckFragmentedFile(allocator, directory);
     CheckSparseTransfers(allocator, directory);

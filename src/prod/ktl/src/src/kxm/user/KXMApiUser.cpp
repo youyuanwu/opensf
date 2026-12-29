@@ -12,6 +12,9 @@ Abstract:
 
 --*/
 
+#include "WorkerPool.h"
+#include "Common/Global.h"
+#include <system_error>
 #include <stdio.h>
 #include <condition_variable>
 #include <deque>
@@ -388,15 +391,14 @@ HANDLE KXMCreateFileUDW(const char *FileName, BOOLEAN IsEventFile, FileMode Mode
     return(handle);
 }
 
-class KXMFileOperation : public KShared<KXMFileOperation>, public SystemThreadWorker<KXMFileOperation>
+class KXMFileOperation : public KShared<KXMFileOperation>
 {
     K_FORCE_SHARED(KXMFileOperation);
 
     public:
-        static KXMFileOperation::SPtr KXMFileOperation::Create();
-        VOID Execute();
+        static SPtr Create();
+        static NTSTATUS Submit(SPtr operation);
 
-    public:
         enum { WriteFileAsync, ReadFileAsync, ReadFileScatterAsync, WriteFileGatherAsync } _Operation;
 
         HANDLE _DevFD;
@@ -407,6 +409,9 @@ class KXMFileOperation : public KShared<KXMFileOperation>, public SystemThreadWo
         int _NumEntries;
         struct iovec _Iov[KXM_MAX_FILE_SG];
         KXMFileOffset _Frags[KXM_MAX_FILE_SG];
+
+    private:
+        VOID Execute();
 };
 
 KXMFileOperation::KXMFileOperation()
@@ -424,10 +429,33 @@ KXMFileOperation::SPtr KXMFileOperation::Create()
             KXMFileOperation();
 }
 
+NTSTATUS KXMFileOperation::Submit(SPtr operation)
+{
+    try
+    {
+        // Blocking file calls must not compete with the KTL workers that deliver completions.
+        constexpr unsigned maxWorkers = 16;
+        constexpr unsigned initialWorkers = 4;
+        static auto pool = Common::make_global<opensf::worker_pool>(maxWorkers, initialWorkers);
+        pool->post([operation = std::move(operation)] { operation->Execute(); });
+        return STATUS_PENDING;
+    }
+    catch (std::bad_alloc const&)
+    {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+    catch (std::system_error const& error)
+    {
+        return LinuxError::LinuxErrorToNTStatus(error.code().value());
+    }
+}
+
 VOID KXMFileOperation::Execute()
 {
     NTSTATUS status;
-    ssize_t bytes;
+    ssize_t bytes = 0;
+    // A zero-byte transfer must not inherit errno from a previous request.
+    errno = 0;
     int fd;
     ULONGLONG offset = (((unsigned long long)_Overlapped->OffsetHigh) << 32) |
                         ((unsigned long long)_Overlapped->Offset & 0xffffffffU);
@@ -655,20 +683,12 @@ VOID KXMFileOperation::Execute()
         KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)_FileHandle.RawPtr());
         KInvariant(bl);
     }
-    
-    //
-    // Remove ref taken when thread started
-    //
-    Release();
 }
 
 NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                            int NumPages, LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -683,40 +703,13 @@ NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAd
     operation->_NumPages = NumPages;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-    
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -731,42 +724,14 @@ NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserA
     operation->_NumPages = NumPages;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-    
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-        
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
                         LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    ULONG fragSize;
-
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -775,49 +740,20 @@ NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
 
     operation->_Operation = KXMFileOperation::ReadFileScatterAsync;
 
-    fragSize = NumEntries * sizeof(KXMFileOffset);
-    memcpy(operation->_Frags, Frag, fragSize);
+    memcpy(operation->_Frags, Frag, NumEntries * sizeof(KXMFileOffset));
     operation->_DevFD = DevFD;
     operation->_FileHandle = &FileHandle;
     operation->_NumEntries = NumEntries;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-    
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-    
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
                         LPOVERLAPPED Overlapped)
 {
-    NTSTATUS status;
-    KXMFileOperation::SPtr operation;
-    ULONG fragSize;
-
-    operation = KXMFileOperation::Create();
+    auto operation = KXMFileOperation::Create();
     if (! operation)
     {
         KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
@@ -826,38 +762,13 @@ NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
 
     operation->_Operation = KXMFileOperation::WriteFileGatherAsync;
 
-    fragSize = NumEntries * sizeof(KXMFileOffset);
-    memcpy(operation->_Frags, Frag, fragSize);  
+    memcpy(operation->_Frags, Frag, NumEntries * sizeof(KXMFileOffset));
     operation->_DevFD = DevFD;
     operation->_FileHandle = &FileHandle;
     operation->_NumEntries = NumEntries;
     operation->_Overlapped = Overlapped;
 
-    //
-    // Since we are on a KTL thread, we cannot do a blocking operation
-    // on this thread. So kick the work off to a new thread.
-    // TODO: Use a more linux oriented approach such as epoll and IoSubmit.
-    //
-    
-    //
-    // Take refcount on the operation to keep it alive; Will be
-    // released when thread completes
-    //
-    operation->AddRef();
-    
-    status = operation->StartThread();
-    if (NT_SUCCESS(status))
-    {
-        status = STATUS_PENDING;
-    } else {
-        //
-        // If thread didn't start then release the refcount taken above
-        //
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
-        operation->Release();
-    }
-    
-    return(status);
+    return KXMFileOperation::Submit(std::move(operation));
 }
 
 NTSTATUS KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle)

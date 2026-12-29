@@ -49,6 +49,7 @@ if (BUILD_SF_NATIVE)
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
     set_target_properties(KTextTest PROPERTIES CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
+    target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev")
     target_include_directories(KLogPathTest PRIVATE ../logger/inc)
     target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
