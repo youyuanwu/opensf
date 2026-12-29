@@ -44,7 +44,7 @@ namespace ServiceModel
             void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
 
             Common::ErrorCode FromPublicApi(FABRIC_GATEWAY_RESOURCE_TCP_CONFIG const & publicTcpConfig);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_GATEWAY_RESOURCE_TCP_CONFIG &) const;
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap &, FABRIC_GATEWAY_RESOURCE_TCP_CONFIG &) const;
 
             std::wstring name_;
             uint listenPort_;

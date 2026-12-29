@@ -20,7 +20,7 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
             uint32 totalCount,
-            BYTE maxPercentUnhealthyApplications);
+            unsigned char maxPercentUnhealthyApplications);
 
         ApplicationTypeApplicationsHealthEvaluation(ApplicationTypeApplicationsHealthEvaluation && other) = default;
         ApplicationTypeApplicationsHealthEvaluation & operator = (ApplicationTypeApplicationsHealthEvaluation && other) = default;
@@ -30,8 +30,8 @@ namespace ServiceModel
         __declspec(property(get=get_ApplicationTypeName)) std::wstring const & ApplicationTypeName;
         std::wstring const & get_ApplicationTypeName() const { return applicationTypeName_; }
 
-        __declspec(property(get = get_MaxPercentUnhealthyApplications)) BYTE MaxPercentUnhealthyApplications;
-        BYTE get_MaxPercentUnhealthyApplications() const { return maxPercentUnhealthyApplications_; }
+        __declspec(property(get = get_MaxPercentUnhealthyApplications)) unsigned char MaxPercentUnhealthyApplications;
+        unsigned char get_MaxPercentUnhealthyApplications() const { return maxPercentUnhealthyApplications_; }
         
         __declspec(property(get=get_TotalCount)) uint32 TotalCount;
         uint32 get_TotalCount() const { return totalCount_; }
@@ -63,7 +63,7 @@ namespace ServiceModel
 
     private:
         std::wstring applicationTypeName_;
-        BYTE maxPercentUnhealthyApplications_;
+        unsigned char maxPercentUnhealthyApplications_;
         uint32 totalCount_;
     };
 

@@ -9,7 +9,7 @@
 #include "Common/NtStatusInterop.h"
 #include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
+#include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/SizeEstimationMacros.h"
@@ -22,73 +22,41 @@ const SfStatus K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
 
     struct FabricSerializer
     {
-        static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes);
+        static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, ByteBuffer & bytes);
 
         static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, KBuffer::SPtr & bytes);
 
         static SfStatus Serialize(Serialization::IFabricSerializable const * serializable, KBuffer & bytes);
 
         // This serializer method is used by the replicated store to serialize atomic replication operations to avoid an extra memory copy
-        static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy = 0);
+        static ErrorCode Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, Win32ULong maxGrowBy = 0);
 
-        static ErrorCode Deserialize(Serialization::IFabricSerializable & serializable, std::vector<byte> & bytes);
+        static ErrorCode Deserialize(Serialization::IFabricSerializable & serializable, ByteBuffer & bytes);
 
-        static ErrorCode Deserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer);
+        static ErrorCode Deserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, void * buffer);
 
         // This de-serializer method is used by the replicated store to deserialize atomic replication operations to avoid an extra memory copy
-        static ErrorCode Deserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers);
+        static ErrorCode Deserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, std::vector<Serialization::FabricIOBuffer> const & buffers);
 
-        static ErrorCode GetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize);
+        static ErrorCode GetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, Win32ULong & totalSize);
 
-        template <class T>
-        static ErrorCode EstimateSize(T const & object, __inout size_t & size);
+        static ErrorCode EstimateSize(Serialization::IFabricSerializable const & object, size_t & size);
 
         static Serialization::IFabricSerializableStreamUPtr CreateSerializableStream();
 
         static SfStatus CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KBuffer::SPtr& mergeBuffer);
 
     private:
-        static SfStatus InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize);
+        static SfStatus InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, Win32ULong & totalSize);
 
         // This serializer method is used by the replicated store to serialize atomic replication operations to avoid a memory copy
-        static SfStatus InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy = 0);
+        static SfStatus InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, Win32ULong maxGrowBy = 0);
 
-        static SfStatus InnerSerialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes);
+        static SfStatus InnerSerialize(Serialization::IFabricSerializable const * serializable, ByteBuffer & bytes);
 
-        static SfStatus InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer);
+        static SfStatus InnerDeserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, void * buffer);
 
-        static SfStatus InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers);
+        static SfStatus InnerDeserialize(Serialization::IFabricSerializable & serializable, Win32ULong size, std::vector<Serialization::FabricIOBuffer> const & buffers);
     };
 
-    template <class T>
-    ErrorCode FabricSerializer::EstimateSize(
-        T const & entry,
-        __inout size_t & size)
-    {
-        Serialization::IFabricSerializableStreamUPtr streamUPtr;
-        auto error = Common::FabricSerializer::Serialize(&entry, streamUPtr);
-        if (error.IsSuccess())
-        {
-            size = 0;
-            Serialization::FabricIOBuffer buffer;
-            bool isExtensionBuffer;
-            SfStatus status;
-            while (ktl::status::succeeded(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
-            {
-                if (isExtensionBuffer)
-                {
-                    return Common::NtStatusInterop::ToErrorCode(Common::K_STATUS_OTHER_SERIALIZATION_ERRORS);
-                }
-
-                size += buffer.length;
-            }
-
-            if (status != (SfStatus)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
-            {
-                return Common::NtStatusInterop::ToErrorCode(status);
-            }
-        }
-
-        return error;
-    }
 }

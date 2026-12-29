@@ -34,7 +34,7 @@ namespace Management
             std::vector<ChaosScheduleJob> const & get_Jobs() const { return jobs_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE const &);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_SCHEDULE &) const;
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE &) const;
 
             FABRIC_FIELDS_04(
                 startDate_,

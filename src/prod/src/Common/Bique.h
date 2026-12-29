@@ -14,7 +14,7 @@
 #include <ranges>
 #include <utility>
 #include <stddef.h>
-#include <winnt.h>
+#include "Common/IntegerTypes.h"
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
@@ -44,13 +44,13 @@ namespace Common
 
             void AddRef() const
             {
-                [[maybe_unused]] LONG const previous = refCount_.fetch_add(1);
+                [[maybe_unused]] int32 const previous = refCount_.fetch_add(1);
                 coding_error_assert(previous > 0);
             }
 
             void Release()
             {
-                LONG const previous = refCount_.fetch_sub(1);
+                int32 const previous = refCount_.fetch_sub(1);
                 coding_error_assert(previous > 0);
                 if (previous == 1)
                 {
@@ -61,7 +61,7 @@ namespace Common
             bool ReleaseIfShared()
             {
                 // Keep the queue's last reference for reuse if the other owners leave first.
-                LONG count = refCount_.load();
+                int32 count = refCount_.load();
                 while (count > 1)
                 {
                     if (refCount_.compare_exchange_weak(count, count - 1))
@@ -80,7 +80,7 @@ namespace Common
             virtual void OnDestroy() = 0;
 
         private:
-            mutable std::atomic<LONG> refCount_{1};
+            mutable std::atomic<int32> refCount_{1};
         };
 
         template <class T> class BufferListEntry : public BufferData

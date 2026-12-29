@@ -37,12 +37,12 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_PAGED_DEPLOYED_APPLICATION_QUERY_DESCRIPTION const & deployedApplicationQueryDescription);
 
-        void GetQueryArgumentMap(__out QueryArgumentMap & argMap) const;
+        void GetQueryArgumentMap(QueryArgumentMap & argMap) const;
         Common::ErrorCode GetDescriptionFromQueryArgumentMap(QueryArgumentMap const & argMap);
 
         bool IsExclusiveFilterHelper(bool const isValid, bool & hasFilterSet);
 
-        void TakePagingDescription(__out QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
+        void TakePagingDescription(QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
 
         std::wstring GetApplicationNameString() const;
 

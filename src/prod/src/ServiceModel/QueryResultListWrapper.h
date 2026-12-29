@@ -28,9 +28,9 @@ namespace ServiceModel
             serviceModelTypeList_.push_back(queryResultItem);
         }
 
-        virtual void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_QUERY_RESULT_LIST & list)
+        virtual void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT_LIST & list)
         {
-            UNREFERENCED_PARAMETER(heap);
+            (void)heap;
             list.Count = 0;
             list.Items = NULL;
             list.Kind = FABRIC_QUERY_RESULT_ITEM_KIND_INVALID;                                    

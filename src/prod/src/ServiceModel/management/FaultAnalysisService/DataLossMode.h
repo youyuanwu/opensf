@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "ServiceModel/PublicFabricTypes.h"
 
 namespace Common
@@ -29,7 +28,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-            Common::ErrorCode FromPublicApi(FABRIC_DATA_LOSS_MODE const & publicVal, __out Enum & val);
+            Common::ErrorCode FromPublicApi(FABRIC_DATA_LOSS_MODE const & publicVal, Enum & val);
             FABRIC_DATA_LOSS_MODE ToPublicApi(Enum const & val);
         };
     }

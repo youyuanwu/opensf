@@ -221,6 +221,10 @@ Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
 Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
 Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
+`FabricSerializer::EstimateSize` takes `IFabricSerializable` and counts stream
+buffers in `FabricSerializer.cpp`. It does not require a template instantiation
+per record. Keep the serializer and `Common/Serialization.h` byte streams
+independent of Windows and RPC headers.
 Value headers that define `FABRIC_FIELDS_*` should include
 [`Common/FabricSerialization.h`](../../src/prod/src/Common/FabricSerialization.h).
 It defaults to the header implementation. For implementations that do not

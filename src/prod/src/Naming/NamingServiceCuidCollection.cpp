@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerializer.h"
+#include "Common/IntegerTypes.h"
 #include "Common/Global.h"
 #include "Common/NamingUri.h"
 #include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
@@ -21,10 +21,8 @@ namespace Naming
 
     NamingServiceCuidCollection::NamingServiceCuidCollection(size_t partitionCount)
     {     
-        ULONG count = static_cast<ULONG>(partitionCount);
-
         auto const & namingIdRange = *ConsistencyUnitId::NamingIdRange;
-        ULONG reservedCount = namingIdRange.Count;
+        auto const reservedCount = namingIdRange.Count;
         if (partitionCount > reservedCount)
         {
             Trace.WriteWarning(
@@ -32,10 +30,10 @@ namespace Naming
                 "Truncated naming store service partition count to maximum allowable: {0}.  Specified count was {1}.",
                 reservedCount,
                 partitionCount);
-            count = namingIdRange.Count;
+            partitionCount = reservedCount;
         }
 
-        for (ULONG i = 0; i < count; ++i)
+        for (uint32 i = 0; i < partitionCount; ++i)
         {
             namingServiceCuids_.push_back(ConsistencyUnitId::CreateReserved(namingIdRange, i));
         }

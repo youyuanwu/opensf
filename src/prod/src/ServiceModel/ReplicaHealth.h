@@ -36,8 +36,8 @@ namespace ServiceModel
         FABRIC_REPLICA_ID get_ReplicaId() const { return replicaId_; }
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_REPLICA_HEALTH & publicReplicaHealth) const;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICA_HEALTH & publicReplicaHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_REPLICA_HEALTH const & publicReplicaHealth);

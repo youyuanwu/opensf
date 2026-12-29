@@ -24,8 +24,8 @@ ServiceModel::ClusterHealthPolicy ManagementConfig::GetClusterHealthPolicy() con
 {
     auto clusterHealthPolicy = ServiceModel::ClusterHealthPolicy(
         this->ConsiderWarningAsError,
-        static_cast<BYTE>(this->MaxPercentUnhealthyNodes),
-        static_cast<BYTE>(this->MaxPercentUnhealthyApplications));
+        static_cast<unsigned char>(this->MaxPercentUnhealthyNodes),
+        static_cast<unsigned char>(this->MaxPercentUnhealthyApplications));
 
     // Check if there are any per app type entries defined
     StringMap clusterHealthPolicyEntries;
@@ -44,7 +44,7 @@ ServiceModel::ClusterHealthPolicy ManagementConfig::GetClusterHealthPolicy() con
                 Assert::CodingError("Cluster manifest validation error: {0}: Error parsing app type MaxPercentUnhealthyApplication {1} as int", it->first, it->second);
             }
 
-            auto error = clusterHealthPolicy.AddApplicationTypeHealthPolicy(move(appTypeName), static_cast<BYTE>(value));
+            auto error = clusterHealthPolicy.AddApplicationTypeHealthPolicy(move(appTypeName), static_cast<unsigned char>(value));
             ASSERT_IFNOT(error.IsSuccess(), "Cluster manifest validation error: {0}: Error parsing app type MaxPercentUnhealthyApplication {1}", it->first, it->second);
         }
     }
@@ -55,8 +55,8 @@ ServiceModel::ClusterHealthPolicy ManagementConfig::GetClusterHealthPolicy() con
 ServiceModel::ClusterUpgradeHealthPolicy ManagementConfig::GetClusterUpgradeHealthPolicy() const
 {
     return ServiceModel::ClusterUpgradeHealthPolicy(
-        static_cast<BYTE>(this->MaxPercentDeltaUnhealthyNodes),
-        static_cast<BYTE>(this->MaxPercentUpgradeDomainDeltaUnhealthyNodes));
+        static_cast<unsigned char>(this->MaxPercentDeltaUnhealthyNodes),
+        static_cast<unsigned char>(this->MaxPercentUpgradeDomainDeltaUnhealthyNodes));
 }
 
 void ManagementConfig::GetSections(StringCollection & sectionNames) const

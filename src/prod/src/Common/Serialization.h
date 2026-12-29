@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <rpcndr.h>
+#include "Common/ByteBufferTypes.h"
 #include <algorithm>
 #include <map>
 #include <span>
@@ -21,8 +21,6 @@
 
 namespace Common
 {
-    using ::byte;
-
     struct StreamBase {};
 
     template < class T > struct is_serializing_stream : public std::integral_constant< bool, 

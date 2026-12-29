@@ -19,15 +19,15 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
             uint32 totalCount,
-            BYTE maxPercentUnhealthyDeployedApplicationsPerService);
+            unsigned char maxPercentUnhealthyDeployedApplicationsPerService);
 
         DeployedApplicationsHealthEvaluation(DeployedApplicationsHealthEvaluation && other) = default;
         DeployedApplicationsHealthEvaluation & operator = (DeployedApplicationsHealthEvaluation && other) = default;
 
         virtual ~DeployedApplicationsHealthEvaluation();
 
-        __declspec(property(get=get_MaxPercentUnhealthyDeployedApplications)) BYTE MaxPercentUnhealthyDeployedApplications;
-        BYTE get_MaxPercentUnhealthyDeployedApplications() const { return maxPercentUnhealthyDeployedApplications_; }
+        __declspec(property(get=get_MaxPercentUnhealthyDeployedApplications)) unsigned char MaxPercentUnhealthyDeployedApplications;
+        unsigned char get_MaxPercentUnhealthyDeployedApplications() const { return maxPercentUnhealthyDeployedApplications_; }
 
         __declspec(property(get=get_TotalCount)) uint32 TotalCount;
         uint32 get_TotalCount() const { return totalCount_; }
@@ -56,7 +56,7 @@ namespace ServiceModel
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        BYTE maxPercentUnhealthyDeployedApplications_;
+        unsigned char maxPercentUnhealthyDeployedApplications_;
         uint32 totalCount_;
     };
 

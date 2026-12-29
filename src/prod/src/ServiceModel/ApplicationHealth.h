@@ -38,13 +38,13 @@ namespace ServiceModel
         std::vector<DeployedApplicationAggregatedHealthState> const & get_DeployedApplicationsAggregatedHealthStates() const { return deployedApplicationsAggregatedHealthStates_; }
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_APPLICATION_HEALTH & publicApplicationHealth) const;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_HEALTH & publicApplicationHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_APPLICATION_HEALTH const & publicApplicationHealth);
         
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const override;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
         void WriteToEtw(uint16 contextSequenceId) const override;
                 
         FABRIC_FIELDS_07(applicationName_, events_, aggregatedHealthState_, servicesAggregatedHealthStates_, deployedApplicationsAggregatedHealthStates_, unhealthyEvaluations_, healthStats_);

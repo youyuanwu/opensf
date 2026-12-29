@@ -56,18 +56,18 @@ namespace ServiceModel
             return objectString;
         }
 
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout HealthStateFilterList<TServiceModelEntry, TPublicApi, TPublicApiList> & filter)
+        static Common::ErrorCode FromJsonString(std::wstring const & str, HealthStateFilterList<TServiceModelEntry, TPublicApi, TPublicApiList> & filter)
         {
             return Common::JsonHelper::Deserialize(filter, str);
         }
 
-        Common::ErrorCode FromPublicApi(__in TPublicApiList const * publicList)
+        Common::ErrorCode FromPublicApi(TPublicApiList const * publicList)
         {
             return PublicApiHelper::FromPublicApiList<TServiceModelEntry, TPublicApiList>(publicList, items_);
         }
 
         // Used by FabricTest
-        Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __inout TPublicApiList & publicList) const
+        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, TPublicApiList & publicList) const
         {
             return PublicApiHelper::ToPublicApiList<TServiceModelEntry, TPublicApi, TPublicApiList>(heap, items_, publicList);
         }

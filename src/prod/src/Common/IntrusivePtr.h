@@ -8,7 +8,7 @@
 #include <type_traits>
 #include <utility>
 #include <stddef.h>
-#include <windows.h>
+#include "Common/IntegerTypes.h"
 #include "Common/Throw.h"
 #include <atomic>
 
@@ -187,13 +187,13 @@ namespace Common
 
             debug_assert(p);
             debug_assert(p->ref_count_.load() == 1);
-            p->ref_count_.fetch_add(static_cast<LONG>(increment));
+            p->ref_count_.fetch_add(static_cast<int32>(increment));
         }
 
         friend void intrusive_ptr_add_ref( basic_ref_counted const * p )
         {
             debug_assert(p);
-            [[maybe_unused]] LONG const previous = p->ref_count_.fetch_add(1);
+            [[maybe_unused]] int32 const previous = p->ref_count_.fetch_add(1);
             debug_assert(previous > 0);
         }
 
@@ -201,7 +201,7 @@ namespace Common
         {
             debug_assert(p);
 
-            LONG const previous = p->ref_count_.fetch_sub(1);
+            int32 const previous = p->ref_count_.fetch_sub(1);
             debug_assert(previous > 0);
             if (previous == 1)
             {
@@ -209,7 +209,7 @@ namespace Common
             }
         }
     private:
-        mutable std::atomic<LONG> ref_count_{1};
+        mutable std::atomic<int32> ref_count_{1};
     };
     typedef basic_ref_counted intrusive_ptr_base;
 

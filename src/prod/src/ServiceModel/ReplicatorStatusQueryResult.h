@@ -21,11 +21,11 @@ namespace ServiceModel
         ReplicatorStatusQueryResult const & operator = (ReplicatorStatusQueryResult && other);
         
         virtual Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const;
         
         virtual Common::ErrorCode FromPublicApi(
-            __in FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult);
+            FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult);
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         virtual std::wstring ToString() const;
@@ -35,7 +35,7 @@ namespace ServiceModel
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            __out Serialization::FabricTypeInformation & typeInformation) const;
+            Serialization::FabricTypeInformation & typeInformation) const;
 
         static ReplicatorStatusQueryResult * CreateNew(FABRIC_REPLICA_ROLE role);
 

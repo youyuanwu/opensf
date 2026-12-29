@@ -24,9 +24,9 @@ namespace ServiceModel
         void set_NodeName(std::wstring && nodeName) { nodeNameFilter_ = std::move(nodeName); }
         void set_NodeName(std::wstring const & nodeName) { nodeNameFilter_ = nodeName; }
 
-        __declspec(property(get = get_NodeStatus, put = set_NodeStatus)) DWORD const & NodeStatusFilter;
-        DWORD const & get_NodeStatus() const { return nodeStatusFilter_; }
-        void set_NodeStatus(DWORD & nodeStatus) { nodeStatusFilter_ = nodeStatus; }
+        __declspec(property(get = get_NodeStatus, put = set_NodeStatus)) Common::Win32ULong const & NodeStatusFilter;
+        Common::Win32ULong const & get_NodeStatus() const { return nodeStatusFilter_; }
+        void set_NodeStatus(Common::Win32ULong & nodeStatus) { nodeStatusFilter_ = nodeStatus; }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) QueryPagingDescriptionUPtr const & PagingDescription;
         QueryPagingDescriptionUPtr const & get_QueryPagingDescription() const { return queryPagingDescription_; }
@@ -34,13 +34,13 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_NODE_QUERY_DESCRIPTION const & deployedApplicationQueryDescription);
 
-        void GetQueryArgumentMap(__out QueryArgumentMap & argMap) const;
+        void GetQueryArgumentMap(QueryArgumentMap & argMap) const;
 
-        void TakePagingDescription(__out QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
+        void TakePagingDescription(QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
 
     private:
         std::wstring nodeNameFilter_;
-        DWORD nodeStatusFilter_;
+        Common::Win32ULong nodeStatusFilter_;
         QueryPagingDescriptionUPtr queryPagingDescription_;
     };
 }

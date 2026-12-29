@@ -84,13 +84,13 @@ namespace ServiceModel
         Common::ErrorCode TryAccept(bool disallowSystemReport);
 
         Common::ErrorCode ToCommonPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_HEALTH_INFORMATION & healthInformation) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_INFORMATION & healthInformation) const;
         
         Common::ErrorCode FromCommonPublicApi(
             FABRIC_HEALTH_INFORMATION const & healthInformation);
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::SourceId, sourceId_)

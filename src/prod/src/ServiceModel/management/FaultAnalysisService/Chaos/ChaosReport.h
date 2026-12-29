@@ -33,7 +33,7 @@ namespace Management
             std::vector<ChaosEvent> const & get_History() const { return history_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_REPORT const &);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_REPORT &) const;
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_REPORT &) const;
 
             FABRIC_FIELDS_04(
                 chaosParametersUPtr_,

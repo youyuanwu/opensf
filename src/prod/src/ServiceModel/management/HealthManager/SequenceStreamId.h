@@ -35,7 +35,7 @@ namespace Management
             __declspec (property(get=get_SourceId)) std::wstring const & SourceId;
             std::wstring const & get_SourceId() const { return sourceId_; }
 
-            void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
             void WriteToEtw(uint16 contextSequenceId) const;
             std::wstring ToString() const;
 

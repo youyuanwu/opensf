@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -30,7 +29,7 @@ namespace ServiceModel
 
             FABRIC_DIAGNOSTICS_SINKS_KIND ToPublicApi(Enum const &);
 
-            Enum FromPublicApi(__in FABRIC_DIAGNOSTICS_SINKS_KIND const & publicKind);
+            Enum FromPublicApi(FABRIC_DIAGNOSTICS_SINKS_KIND const & publicKind);
 
             std::wstring ToString(Enum const & val);
 
