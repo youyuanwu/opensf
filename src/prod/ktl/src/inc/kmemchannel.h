@@ -10,54 +10,54 @@
 class KMemChannel : public KObject<KMemChannel>
 {
     K_DENY_COPY(KMemChannel);
-    static constexpr ULONG DefaultBlockSize = 0x1000 - KAllocatorSupport::MaxAllocationBlockOverhead;
+    static constexpr std::uint32_t DefaultBlockSize = 0x1000 - KAllocatorSupport::MaxAllocationBlockOverhead;
 
 public:
     using UPtr = KUniquePtr<KMemChannel>;
     enum { eFromBegin = 1, eBeforeEnd, eAfterCurrent, eBeforeCurrent };
 
-    explicit KMemChannel(KAllocator& allocator, ULONG firstBlockSize = DefaultBlockSize,
-                         ULONG minGrowBy = DefaultBlockSize, ULONG maxGrowBy = DefaultBlockSize)
+    explicit KMemChannel(KAllocator& allocator, std::uint32_t firstBlockSize = DefaultBlockSize,
+                         std::uint32_t minGrowBy = DefaultBlockSize, std::uint32_t maxGrowBy = DefaultBlockSize)
         : _allocator(allocator), _firstBlockSize(firstBlockSize), _minGrowBy(minGrowBy), _maxGrowBy(maxGrowBy) {}
 
     // The allocator is for decoded KTL objects, not channel storage.
     KAllocator& Allocator() { return _allocator; }
-    void Log(NTSTATUS) const {}
-    void SetReadFullRequired(BOOLEAN required) { _requireFull = required; }
+    void Log(ktl::StatusCode) const {}
+    void SetReadFullRequired(bool required) { _requireFull = required; }
     void Reset();
-    void Reset(ULONG firstBlockSize, ULONG minGrowBy, ULONG maxGrowBy);
-    ULONG Size() const { return _size; }
-    ULONG GetCursor() const { return _cursor; }
-    ULONG Remaining() const { return _size - _cursor; }
-    BOOLEAN Eof() const { return _cursor == _size; }
-    NTSTATUS SetCursor(ULONG distance, ULONG origin);
-    NTSTATUS ResetCursor() { return SetCursor(0, eFromBegin); }
-    NTSTATUS Write(ULONG count, void const* source);
-    NTSTATUS Read(ULONG count, void* destination, ULONG* actuallyRead = nullptr);
+    void Reset(std::uint32_t firstBlockSize, std::uint32_t minGrowBy, std::uint32_t maxGrowBy);
+    std::uint32_t Size() const { return _size; }
+    std::uint32_t GetCursor() const { return _cursor; }
+    std::uint32_t Remaining() const { return _size - _cursor; }
+    bool Eof() const { return _cursor == _size; }
+    ktl::StatusCode SetCursor(std::uint32_t distance, std::uint32_t origin);
+    ktl::StatusCode ResetCursor() { return SetCursor(0, eFromBegin); }
+    ktl::StatusCode Write(std::uint32_t count, void const* source);
+    ktl::StatusCode Read(std::uint32_t count, void* destination, std::uint32_t* actuallyRead = nullptr);
 
-    ULONG GetBlockCount() const { return static_cast<ULONG>(_blocks.size()); }
-    NTSTATUS GetBlock(ULONG index, KMemRef& block) const;
+    std::uint32_t GetBlockCount() const { return static_cast<std::uint32_t>(_blocks.size()); }
+    ktl::StatusCode GetBlock(std::uint32_t index, KMemRef& block) const;
     // Append a filled segment without copying. Its owner must keep it alive until reset.
-    NTSTATUS CaptureBorrowed(std::span<UCHAR> bytes);
-    NTSTATUS TakeBlocks(KMemChannel& source);
+    ktl::StatusCode CaptureBorrowed(std::span<std::uint8_t> bytes);
+    ktl::StatusCode TakeBlocks(KMemChannel& source);
 
 private:
     struct Block
     {
-        std::unique_ptr<UCHAR[]> owner;
-        std::span<UCHAR> bytes;
-        ULONG offset;
+        std::unique_ptr<std::uint8_t[]> owner;
+        std::span<std::uint8_t> bytes;
+        std::uint32_t offset;
     };
 
-    NTSTATUS Fail(NTSTATUS status) { SetStatus(status); return status; }
-    NTSTATUS Grow(ULONG hint);
+    ktl::StatusCode Fail(ktl::StatusCode status) { SetStatus(status); return status; }
+    ktl::StatusCode Grow(std::uint32_t hint);
     KAllocator& _allocator;
-    ULONG _firstBlockSize;
-    ULONG _minGrowBy;
-    ULONG _maxGrowBy;
+    std::uint32_t _firstBlockSize;
+    std::uint32_t _minGrowBy;
+    std::uint32_t _maxGrowBy;
     std::vector<Block> _blocks;
     size_t _index = 0;
-    ULONG _cursor = 0;
-    ULONG _size = 0;
+    std::uint32_t _cursor = 0;
+    std::uint32_t _size = 0;
     bool _requireFull = false;
 };

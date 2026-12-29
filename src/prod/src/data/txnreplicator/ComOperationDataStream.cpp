@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ComReplicatorTypes.h"
+#include "common/OperationDataStreamContext.h"
 
 import std;
 import opensf.common.tracing;
@@ -123,7 +124,7 @@ HRESULT ComOperationDataStream::EndGetNext(
                 GetThisAllocator(),
                 comPointer);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }

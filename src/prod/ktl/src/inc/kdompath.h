@@ -25,7 +25,7 @@ class KDomPath
     K_DENY_COPY(KDomPath);
 
 public:
-    static const ULONG MaxIndices = 3;
+    static const std::uint32_t MaxIndices = 3;
 
     // KDomPath constructor
     //
@@ -45,7 +45,7 @@ public:
     //      (b) Namespace prefixes are tested literally as tokens and do not do real-time namespace lookup/matching.
     //
     //
-    KDomPath(__in LPCWSTR RawPath, LONG Index1 = -1, LONG Index2 = -1, LONG Index3 = -1)
+    KDomPath(const wchar_t* RawPath, std::int32_t Index1 = -1, std::int32_t Index2 = -1, std::int32_t Index3 = -1)
     {
         _RawPath = RawPath;
         _Indices[0] = Index1;
@@ -64,15 +64,15 @@ public:
     {
         std::wstring _Ident;
         std::wstring _NsPrefix;
-        ULONG _IdentType = eElement;
-        LONG _LiteralIndex = -1;
+        std::uint32_t _IdentType = eElement;
+        std::int32_t _LiteralIndex = -1;
     };
 
 
-    NTSTATUS Parse(std::vector<PToken>& output) const;
+    ktl::StatusCode Parse(std::vector<PToken>& output) const;
 
-    LPCWSTR _RawPath;
-    LONG    _Indices[MaxIndices];
+    const wchar_t* _RawPath;
+    std::int32_t    _Indices[MaxIndices];
 
 private:
     KDomPath(){} // No access

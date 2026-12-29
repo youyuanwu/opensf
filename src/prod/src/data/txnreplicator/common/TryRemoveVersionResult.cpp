@@ -2,18 +2,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 #include "AllocationTags.h"
-#include "TransactionTypes.h"
+#include <ktl.h>
+#include <KTpl.h>
+import opensf.fabrictypes;
+#include "EnumerationCompletionResult.h"
+#include "TryRemoveVersionResult.h"
 
 import std;
 
 using namespace TxnReplicator;
 
-NTSTATUS TryRemoveVersionResult::Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept
+ktl::StatusCode TryRemoveVersionResult::Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept
 {
     return Create(canBeRemoved, {}, {}, allocator, result);
 }
 
-NTSTATUS TryRemoveVersionResult::Create(bool canBeRemoved, Versions versions, Notifications notifications,
+ktl::StatusCode TryRemoveVersionResult::Create(bool canBeRemoved, Versions versions, Notifications notifications,
                                        KAllocator& allocator, SPtr& result) noexcept
 {
     result = _new(TRY_REMOVE_VERSION_RESULT_TAG, allocator) TryRemoveVersionResult(

@@ -557,9 +557,9 @@ VOID DumpCoreContainerInfo(
             BOOLEAN isValid;
             isValid = logContainer->IsStreamIdValid(streamIds[i]);
 
-            BOOLEAN isOpen;
-            BOOLEAN isClosed;
-            BOOLEAN isDeleted;
+            bool isOpen;
+            bool isClosed;
+            bool isDeleted;
             BOOLEAN result;
             result = logContainer->GetStreamState(streamIds[i], &isOpen, &isClosed, &isDeleted);
             if (result)

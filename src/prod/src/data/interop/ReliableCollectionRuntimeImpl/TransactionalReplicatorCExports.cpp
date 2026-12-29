@@ -24,7 +24,7 @@ extern "C" HRESULT TxnReplicator_CreateTransaction(
     Transaction::SPtr txnSPtr;
 
     status = ((ITransactionalReplicator*)txnReplicator)->CreateTransaction(txnSPtr);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
         *txn = txnSPtr.Detach();
 
     return StatusConverter::ToHResult(status);
@@ -545,7 +545,7 @@ extern "C" HRESULT TxnReplicator_GetStateProvider(
     IStateProvider2::SPtr stateProvider = nullptr;
 
     status = ((ITransactionalReplicator*)txnReplicator)->Get(stateProviderName, stateProvider);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         // Is this compat reliable dictionary state provider
         if (dynamic_cast<CompatRDStateProvider*>(stateProvider.RawPtr()) != nullptr)
@@ -804,7 +804,7 @@ extern "C" HRESULT TxnReplicator_SetNotifyStateManagerChangeCallback(
 
     StateManagerChangeHandler::SPtr stateManagerChangeHandler;
     NTSTATUS status = StateManagerChangeHandler::Create(replicator->StatefulPartition->GetThisAllocator(), replicator, callback, cleanupCallback, ctx, stateManagerChangeHandler);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     status = replicator->RegisterStateManagerChangeHandler(*stateManagerChangeHandler);
@@ -828,7 +828,7 @@ extern "C" HRESULT TxnReplicator_SetNotifyTransactionChangeCallback(
 
     TransactionChangeHandler::SPtr transactionChangeHandler;
     NTSTATUS status = TransactionChangeHandler::Create(replicator->StatefulPartition->GetThisAllocator(), replicator, callback, cleanupCallback, ctx, transactionChangeHandler);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     status = replicator->RegisterTransactionChangeHandler(*transactionChangeHandler);

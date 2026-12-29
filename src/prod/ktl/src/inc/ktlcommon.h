@@ -16,6 +16,7 @@
 #pragma once
 
 #include <atomic>
+#include <mutex>
 
 //
 // Use /W3 for Windows headers to avoid noisy build error under /W4. 
@@ -51,6 +52,11 @@ extern "C" {
 #define K_UNIQUE_NAME_1(x,y) K_UNIQUE_NAME_2(x,y)
 #define K_MAKE_UNIQUE_NAME(x) K_UNIQUE_NAME_1(x,__COUNTER__)
 
+// Preserve the single-iteration scope: break and continue both leave the lock block.
+#define K_LOCK_BLOCK_IMPL(lock, guard) \
+    for (std::unique_lock guard{lock}; guard.owns_lock(); guard.unlock())
+#define K_LOCK_BLOCK(lock) K_LOCK_BLOCK_IMPL(lock, K_MAKE_UNIQUE_NAME(_localHiddenLock))
+
 //
 // Code annotation tags.
 //
@@ -75,7 +81,7 @@ extern "C" {
 
 // A debug target KTL Assert() that will failfast the runtime environment
 #if DBG
-#define KAssert(expr) ((expr) ? TRUE : (__builtin_debugtrap(), FALSE))
+#define KAssert(expr) ((expr) ? true : (__builtin_debugtrap(), false))
 #else
 #define KAssert(expr) ((void)0)
 #endif
@@ -111,10 +117,10 @@ extern "C" {
 //    FALSE if the execution should continue. This should almost NEVER be the case.
 //
 //
-typedef BOOLEAN (*KInvariantCalloutType)(
-    __in LPCSTR Condition,
-    __in LPCSTR File,
-    __in ULONG Line
+typedef std::uint8_t (*KInvariantCalloutType)(
+    const char* Condition,
+    const char* File,
+    std::uint32_t Line
     );
 
 
@@ -134,13 +140,13 @@ typedef BOOLEAN (*KInvariantCalloutType)(
 //
 //
 KInvariantCalloutType SetKInvariantCallout(
-    __in KInvariantCalloutType Callout
+    KInvariantCalloutType Callout
 );
 
 extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 
 #define KFatal(_exp) ((!(_exp) && KInvariantCallout.load()(#_exp, __FILE__, __LINE__)) ? \
-                      (__builtin_debugtrap(), FALSE) : TRUE)
+                      (__builtin_debugtrap(), false) : true)
 
 // Invariant assert for both debug and release build
 #define KInvariant(_exp) KFatal(_exp)
@@ -161,8 +167,8 @@ extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 #pragma intrinsic(memcpy)
 #define KMemCpySafe(destPtr, destSize, srcPtr, srcSize) \
 {\
-    KAssert((reinterpret_cast<uintptr_t>((PVOID)(destPtr)) >= reinterpret_cast<uintptr_t>((PVOID)(srcPtr)) + srcSize) \
-        ||  (reinterpret_cast<uintptr_t>((PVOID)(destPtr)) + srcSize <= reinterpret_cast<uintptr_t>((PVOID)(srcPtr)))); \
+    KAssert((reinterpret_cast<uintptr_t>((void*)(destPtr)) >= reinterpret_cast<uintptr_t>((void*)(srcPtr)) + srcSize) \
+        ||  (reinterpret_cast<uintptr_t>((void*)(destPtr)) + srcSize <= reinterpret_cast<uintptr_t>((void*)(srcPtr)))); \
     KAssert((destSize) >= (srcSize)); \
     (destSize); \
     memcpy((destPtr), (srcPtr), (srcSize)); \

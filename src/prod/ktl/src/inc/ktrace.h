@@ -19,9 +19,10 @@ History:
 #include <stdarg.h>
 #include <cstdio>
 #include <format>
+#include <KtlStatus.h>
 #include <ktlevents.um.linux.h>
 
-extern volatile BOOLEAN KDbgMirrorToDebugger;
+extern volatile bool KDbgMirrorToDebugger;
 
 
 //
@@ -38,28 +39,28 @@ extern volatile BOOLEAN KDbgMirrorToDebugger;
 //
 // Function prototype for the trace callback into the trace provider
 //
-typedef VOID (*KtlTraceCallback)(
-    __in LPCWSTR TypeText,
-    __in USHORT Level,
-    __in LPCSTR Text
+typedef void (*KtlTraceCallback)(
+    const wchar_t* TypeText,
+    std::uint16_t Level,
+    const char* Text
    );
 
-extern VOID RegisterKtlTraceCallback(
-    __in KtlTraceCallback Callback
+extern void RegisterKtlTraceCallback(
+    KtlTraceCallback Callback
 );  
 
 extern KtlTraceCallback g_KtlTraceCallback;
 
 
-inline BOOLEAN IsKtlTraceCallbackEnabled()
+inline bool IsKtlTraceCallbackEnabled()
 {
     return(g_KtlTraceCallback != nullptr);
 }
 
-inline VOID InvokeKtlTraceCallback(
-    __in LPCWSTR TypeText,
-    __in USHORT Level,
-    __in LPCSTR Text
+inline void InvokeKtlTraceCallback(
+    const wchar_t* TypeText,
+    std::uint16_t Level,
+    const char* Text
     )
 {
     (*g_KtlTraceCallback)(TypeText, Level, Text);
@@ -88,7 +89,7 @@ inline VOID InvokeKtlTraceCallback(
 
 class __KDbgFuncTracker
 {
-    NTSTATUS    _ExitCode;
+    ktl::StatusCode    _ExitCode;
     const char *_FuncName;
     const char *_Message;
 public:
@@ -100,7 +101,7 @@ public:
          _Message = "";
      }
 
-     void SetStatus(NTSTATUS Code, LPCSTR Message)
+     void SetStatus(ktl::StatusCode Code, const char* Message)
      {
           _ExitCode = Code;
           _Message = Message;
@@ -132,21 +133,23 @@ namespace ktl::detail
     }
 
     template<size_t N>
-    NTSTATUS vformat_trace(char (&buffer)[N], char const* format, va_list args)
+    ktl::StatusCode vformat_trace(char (&buffer)[N], char const* format, va_list args)
     {
         auto length = std::vsnprintf(buffer, N, format, args);
         if (length < 0) { buffer[0] = '\0'; }
-        return length < 0 || static_cast<size_t>(length) >= N ? HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER) : S_OK;
+        // Trace callers expect HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER), not STATUS_BUFFER_TOO_SMALL.
+        constexpr auto truncated = static_cast<ktl::StatusCode>(0x8007007au);
+        return length < 0 || static_cast<size_t>(length) >= N ? truncated : ktl::status::success;
     }
 }
 
-inline NTSTATUS __KDbgPrintf(const char *Fmt, ...)
+inline ktl::StatusCode __KDbgPrintf(const char *Fmt, ...)
 {
     char Dest[512];
     va_list args;
     va_start(args, Fmt);
 
-    NTSTATUS Res = ktl::detail::vformat_trace(Dest, Fmt, args);
+    ktl::StatusCode Res = ktl::detail::vformat_trace(Dest, Fmt, args);
     va_end(args);
     TRACE_EID_DBG_PRINTF(Dest);
 
@@ -163,11 +166,11 @@ inline NTSTATUS __KDbgPrintf(const char *Fmt, ...)
     return Res;
 }
 
-inline NTSTATUS __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
+inline ktl::StatusCode __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
 {
     char Dest[512];
 
-    NTSTATUS Res = ktl::detail::vformat_trace(Dest, Fmt, Args);
+    ktl::StatusCode Res = ktl::detail::vformat_trace(Dest, Fmt, Args);
     TRACE_EID_DBG_PRINTF(Dest);
     
     if (IsKtlTraceCallbackEnabled())
@@ -183,13 +186,13 @@ inline NTSTATUS __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
     return Res;
 }
 
-inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
+inline ktl::StatusCode __KDbgPrintfInformational(const char *Fmt, ...)
 {
     char Dest[512];
     va_list args;
     va_start(args, Fmt);
 
-    NTSTATUS Res = ktl::detail::vformat_trace(Dest, Fmt, args);
+    ktl::StatusCode Res = ktl::detail::vformat_trace(Dest, Fmt, args);
     va_end(args);
     TRACE_EID_DBG_PRINTF_INFORMATIONAL(Dest);
     
@@ -207,7 +210,7 @@ inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
 }
 
 
-inline void __KDbgCheckpoint(ULONG Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
+inline void __KDbgCheckpoint(std::uint32_t Id, const char* Message, const char* Func, int Line, const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT(Id, Message, Func, Line, File);
 
@@ -230,7 +233,7 @@ inline void __KDbgCheckpoint(ULONG Id, LPCSTR Message, LPCSTR Func, int Line, LP
     }
 }
 
-inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
+inline void __KDbgCheckpoint(KActivityId Id, const char* Message, const char* Func, int Line, const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_AI(Id.Get(), Message, Func, Line, File);
 
@@ -254,7 +257,7 @@ inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Li
     }
 }
 
-inline void __KDbgCheckpointInformational(KActivityId Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
+inline void __KDbgCheckpointInformational(KActivityId Id, const char* Message, const char* Func, int Line, const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_INFORMATIONAL(Id.Get(), Message, Func, Line, File);
 
@@ -279,16 +282,16 @@ inline void __KDbgCheckpointInformational(KActivityId Id, LPCSTR Message, LPCSTR
 }
 
 inline void __KDbgCheckpointWData(
-                    ULONG Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    ULONGLONG D1,
-                    ULONGLONG D2,
-                    ULONGLONG D3,
-                    ULONGLONG D4,
-                    LPCSTR Func,
+                    std::uint32_t Id,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    std::uint64_t D1,
+                    std::uint64_t D2,
+                    std::uint64_t D3,
+                    std::uint64_t D4,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WDATA(Id, Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -297,7 +300,7 @@ inline void __KDbgCheckpointWData(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Checkpoint Id: {} Message: {} Status: {:8X}\n  D1: {:16X}  D2: {:16X}  D3: {:16X}  D4: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                static_cast<int>(Id), Message ? Message : "(null)", static_cast<ULONG>(Status), D1, D2, D3, D4, Func, Line, File);
+                static_cast<int>(Id), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), D1, D2, D3, D4, Func, Line, File);
         InvokeKtlTraceCallback(typeWDATA, levelNoise, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -319,15 +322,15 @@ inline void __KDbgCheckpointWData(
 
 inline void __KDbgCheckpointWData(
                     KActivityId Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    ULONGLONG D1,
-                    ULONGLONG D2,
-                    ULONGLONG D3,
-                    ULONGLONG D4,
-                    LPCSTR Func,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    std::uint64_t D1,
+                    std::uint64_t D2,
+                    std::uint64_t D3,
+                    std::uint64_t D4,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WDATA_AI(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -336,7 +339,7 @@ inline void __KDbgCheckpointWData(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Checkpoint Activity Id: {:x} Message: {} Status: {:8X}\n  D1: {:16X}  D2: {:16X}  D3: {:16X}  D4: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                Id.Get(), Message ? Message : "(null)", static_cast<ULONG>(Status), D1, D2, D3, D4, Func, Line, File);
+                Id.Get(), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), D1, D2, D3, D4, Func, Line, File);
         InvokeKtlTraceCallback(typeWDATA, levelNoise, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -358,15 +361,15 @@ inline void __KDbgCheckpointWData(
 
 inline void __KDbgCheckpointWDataInformational(
                     KActivityId Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    ULONGLONG D1,
-                    ULONGLONG D2,
-                    ULONGLONG D3,
-                    ULONGLONG D4,
-                    LPCSTR Func,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    std::uint64_t D1,
+                    std::uint64_t D2,
+                    std::uint64_t D3,
+                    std::uint64_t D4,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WDATA_INFORMATIONAL(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -375,7 +378,7 @@ inline void __KDbgCheckpointWDataInformational(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Checkpoint Activity Id: {:x} Message: {} Status: {:8X}\n  D1: {:16X}  D2: {:16X}  D3: {:16X}  D4: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                Id.Get(), Message ? Message : "(null)", static_cast<ULONG>(Status), D1, D2, D3, D4, Func, Line, File);
+                Id.Get(), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), D1, D2, D3, D4, Func, Line, File);
         InvokeKtlTraceCallback(typeINFORMATIONAL, levelInfo, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -396,12 +399,12 @@ inline void __KDbgCheckpointWDataInformational(
 }
 
 inline void __KDbgCheckpointWStatus(
-                    ULONG Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    LPCSTR Func,
+                    std::uint32_t Id,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WSTATUS(Id, Message, Status, Func, Line, File);
 
@@ -410,7 +413,7 @@ inline void __KDbgCheckpointWStatus(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Checkpoint Id: {} Message: {} Status: {:8X}\n  Function: {} Line: {}\n  File: {}\n",
-                static_cast<int>(Id), Message ? Message : "(null)", static_cast<ULONG>(Status), Func, Line, File);
+                static_cast<int>(Id), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), Func, Line, File);
         InvokeKtlTraceCallback(typeWSTATUS, levelNoise, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -428,11 +431,11 @@ inline void __KDbgCheckpointWStatus(
 
 inline void __KDbgCheckpointWStatus(
                     KActivityId Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WSTATUS_AI(Id.Get(), Message, Status, Func, Line, File);
 
@@ -441,7 +444,7 @@ inline void __KDbgCheckpointWStatus(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Checkpoint Activity Id: {:x} Message: {} Status: {:8X}\n  Function: {} Line: {}\n  File: {}\n",
-                Id.Get(), Message ? Message : "(null)", static_cast<ULONG>(Status), Func, Line, File);
+                Id.Get(), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), Func, Line, File);
         InvokeKtlTraceCallback(typeWSTATUS, levelNoise, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -459,11 +462,11 @@ inline void __KDbgCheckpointWStatus(
 
 inline void __KDbgCheckpointWStatusInformational(
                     KActivityId Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL(Id.Get(), Message, Status, Func, Line, File);
 
@@ -472,7 +475,7 @@ inline void __KDbgCheckpointWStatusInformational(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Checkpoint Activity Id: {:x} Message: {} Status: {:8X}\n  Function: {} Line: {}\n  File: {}\n",
-                Id.Get(), Message ? Message : "(null)", static_cast<ULONG>(Status), Func, Line, File);
+                Id.Get(), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), Func, Line, File);
         InvokeKtlTraceCallback(typeINFORMATIONAL, levelInfo, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -491,15 +494,15 @@ inline void __KDbgCheckpointWStatusInformational(
 
 inline void __KDbgErrorWData(
                     KActivityId Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    ULONGLONG D1,
-                    ULONGLONG D2,
-                    ULONGLONG D3,
-                    ULONGLONG D4,
-                    LPCSTR Func,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    std::uint64_t D1,
+                    std::uint64_t D2,
+                    std::uint64_t D3,
+                    std::uint64_t D4,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_ERROR_WDATA(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -508,7 +511,7 @@ inline void __KDbgErrorWData(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Error Activity Id: {:16X} Message: {} Status: {:8X}\n  D1: {:16X}  D2: {:16X}  D3: {:16X}  D4: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                Id.Get(), Message ? Message : "(null)", static_cast<ULONG>(Status), D1, D2, D3, D4, Func, Line, File);
+                Id.Get(), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), D1, D2, D3, D4, Func, Line, File);
         InvokeKtlTraceCallback(typeERROR, levelError, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -530,11 +533,11 @@ inline void __KDbgErrorWData(
 
 inline void __KDbgErrorWStatus(
                     KActivityId Id,
-                    LPCSTR Message,
-                    NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Message,
+                    ktl::StatusCode Status,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_ERROR_WSTATUS(Id.Get(), Message, Status, 0, 0, 0, 0, Func, Line, File);
 
@@ -543,7 +546,7 @@ inline void __KDbgErrorWStatus(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Error Activity Id: {:16X} Message: {} Status: {:8X}\n  Function: {} Line: {}\n  File: {}\n",
-                Id.Get(), Message ? Message : "(null)", static_cast<ULONG>(Status), Func, Line, File);
+                Id.Get(), Message ? Message : "(null)", static_cast<std::uint32_t>(Status), Func, Line, File);
         InvokeKtlTraceCallback(typeERROR, levelError, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -584,9 +587,9 @@ inline void __KDbgErrorWStatus(
 //
 
 #if DBG
-__declspec(selectany) volatile BOOLEAN KDbgMirrorToDebugger = TRUE;
+__declspec(selectany) volatile bool KDbgMirrorToDebugger = true;
 #else
-__declspec(selectany) volatile BOOLEAN KDbgMirrorToDebugger = FALSE;
+__declspec(selectany) volatile bool KDbgMirrorToDebugger = false;
 #endif
 
 #if DBG
@@ -607,13 +610,13 @@ __declspec(selectany) volatile BOOLEAN KDbgMirrorToDebugger = FALSE;
 inline void
 __KTraceOutOfMemory(
     KActivityId ActivityId,
-    NTSTATUS Status,
-    PVOID ContextPointer,
-    ULONGLONG D1,
-    ULONGLONG D2,
-    LPCSTR Function,
+    ktl::StatusCode Status,
+    void* ContextPointer,
+    std::uint64_t D1,
+    std::uint64_t D2,
+    const char* Function,
     int Line,
-    LPCSTR File
+    const char* File
 )
 {
     TRACE_EID_ERR_OUT_OF_MEMORY(ActivityId.Get(), Status, ContextPointer, D1, D2, Function, Line, File);
@@ -623,7 +626,7 @@ __KTraceOutOfMemory(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Out of memory. Activity Id: {:16X} Status: {:8X}\n  Context: {:16X} D1: {:16X} D2: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                ActivityId.Get(), static_cast<ULONG>(Status), (ULONGLONG)ContextPointer, D1, D2, Function, Line, File);
+                ActivityId.Get(), static_cast<std::uint32_t>(Status), (std::uint64_t)ContextPointer, D1, D2, Function, Line, File);
         InvokeKtlTraceCallback(typeERROR, levelError, Dest);
     }
 
@@ -632,7 +635,7 @@ __KTraceOutOfMemory(
         std::printf("Out of memory. Activity Id: %16.1lX Status: %8.1X\n\tContext: %16.1lX D1: %16.1lX D2: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     ActivityId.Get(),
                     Status,
-                    (ULONGLONG)ContextPointer,
+                    (std::uint64_t)ContextPointer,
                     D1,
                     D2,
                     Function,
@@ -670,16 +673,16 @@ __KTraceOutOfMemory(
 
 inline void
 __KTraceFailedAsyncRequest(
-    NTSTATUS Status,
+    ktl::StatusCode Status,
     KAsyncContextBase *AsyncContext,
-    ULONGLONG D1,
-    ULONGLONG D2,
-    LPCSTR Function,
+    std::uint64_t D1,
+    std::uint64_t D2,
+    const char* Function,
     int Line,
-    LPCSTR File
+    const char* File
 )
 {
-    ULONGLONG ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
+    std::uint64_t ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
 
     TRACE_EID_FAILED_ASYNC_REQUEST(ActivityId, Status, AsyncContext, D1, D2, Function, Line, File);
 
@@ -688,7 +691,7 @@ __KTraceFailedAsyncRequest(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "An Async request was failed. Activity Id: {:16X} Status: {:8X}\n  AsyncContext: {:16X} D1: {:16X} D2: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                ActivityId, static_cast<ULONG>(Status), (ULONGLONG)AsyncContext, D1, D2, Function, Line, File);
+                ActivityId, static_cast<std::uint32_t>(Status), (std::uint64_t)AsyncContext, D1, D2, Function, Line, File);
         InvokeKtlTraceCallback(typeREQUEST, levelWarning, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -696,7 +699,7 @@ __KTraceFailedAsyncRequest(
         std::printf("An Async request was failed. Activity Id: %16.1lX Status: %8.1X\n\tAsyncContext: %16.1lX D1: %16.1lX D2: %16.1lX\n\tFunction: %s Line: %d\n\tFile: %s\n",
                     ActivityId,
                     Status,
-                    (ULONGLONG)AsyncContext,
+                    (std::uint64_t)AsyncContext,
                     D1,
                     D2,
                     Function,
@@ -730,15 +733,15 @@ __KTraceFailedAsyncRequest(
 inline void
 __KTraceCancelCalled(
     KAsyncContextBase *AsyncContext,
-    BOOLEAN Cancelable,
-    BOOLEAN Completed,
-    ULONGLONG D1,
-    LPCSTR Function,
+    bool Cancelable,
+    bool Completed,
+    std::uint64_t D1,
+    const char* Function,
     int Line,
-    LPCSTR File
+    const char* File
 )
 {
-    ULONGLONG ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
+    std::uint64_t ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
     TRACE_EID_TRACE_CANCEL_CALLED(ActivityId, AsyncContext, Cancelable, Completed, D1, Function, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -746,7 +749,7 @@ __KTraceCancelCalled(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Cancel Called. Activity Id: {:16X} Cancelable: {} Completed: {}\n  AsyncContext: {:16X} D1: {:16X}\n  Function: {} Line: {}\n  File: {}\n",
-                ActivityId, Cancelable, Completed, (ULONGLONG)AsyncContext, D1, Function, Line, File);
+                ActivityId, Cancelable, Completed, (std::uint64_t)AsyncContext, D1, Function, Line, File);
         InvokeKtlTraceCallback(typeCALLED, levelNoise, Dest);
     }
     if (ktl::detail::mirror_to_console())
@@ -755,7 +758,7 @@ __KTraceCancelCalled(
                     ActivityId,
                     Cancelable,
                     Completed,
-                    (ULONGLONG)AsyncContext,
+                    (std::uint64_t)AsyncContext,
                     D1,
                     Function,
                     Line,
@@ -790,11 +793,11 @@ __KTraceCancelCalled(
 
 inline void
 KTraceConfigurationChange(
-    __in LPCSTR ClassName,
-    __in PVOID Context,
-    __in LPCSTR ParameterName,
-    __in ULONGLONG OldValue,
-    __in ULONGLONG NewValue
+    const char* ClassName,
+    void* Context,
+    const char* ParameterName,
+    std::uint64_t OldValue,
+    std::uint64_t NewValue
     )
 /*++
  *
@@ -828,7 +831,7 @@ KTraceConfigurationChange(
         char Dest[512];
         ktl::detail::format_trace(Dest,
                 "Configuration parameter changed in class:= {} (Context:={:p}) (Parameter:= {}) (OldValue:={}) (NewValue:={})\n",
-                ClassName, Context, ParameterName, static_cast<LONGLONG>(OldValue), static_cast<LONGLONG>(NewValue));
+                ClassName, Context, ParameterName, static_cast<std::int64_t>(OldValue), static_cast<std::int64_t>(NewValue));
         InvokeKtlTraceCallback(typeCONFIG, levelInfo, Dest);
     }
 }

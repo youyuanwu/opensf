@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 namespace DNS
 {
@@ -15,14 +16,14 @@ namespace DNS
         K_FORCE_SHARED(PublicNameEntry);
     public:
         static void Create(
-            __out PublicNameEntry::SPtr& spNode,
-            __in KAllocator& allocator,
-            __in KString& name
+            PublicNameEntry::SPtr& spNode,
+            KAllocator& allocator,
+            KString& name
         );
 
     private:
         PublicNameEntry(
-            __in KString& name
+            KString& name
         );
 
     public:
@@ -41,16 +42,16 @@ namespace DNS
 
     public:
         PublicNameCache(
-            __in KAllocator& allocator,
-            __in ULONG maxSize
+            KAllocator& allocator,
+            ULONG maxSize
         );
 
         ~PublicNameCache();
 
     public:
-        bool Contains(__in KString& name);
-        void Add(__in KString& name);
-        void Remove(__in KString& name);
+        bool Contains(KString& name);
+        void Add(KString& name);
+        void Remove(KString& name);
 
     private:
         KAllocator& _allocator;
@@ -68,61 +69,61 @@ namespace DNS
 
     public:
         static void Create(
-            __out DnsCache::SPtr& spCache,
-            __in KAllocator& allocator,
-            __in ULONG maxSize
+            DnsCache::SPtr& spCache,
+            KAllocator& allocator,
+            ULONG maxSize
         );
 
     private:
         DnsCache(
-            __in ULONG maxSize
+            ULONG maxSize
         );
 
     public:
         virtual DnsNameType Read(
-            __in KString& dnsName,
-            __out KString::SPtr& serviceName
+            KString& dnsName,
+            KString::SPtr& serviceName
         ) override;
 
         virtual void MarkNameAsPublic(
-            __in KString& serviceName
+            KString& serviceName
         ) override;
 
         virtual void Put(
-            __in KString& dnsName,
-            __in KString& serviceName
+            KString& dnsName,
+            KString& serviceName
         ) override;
 
         virtual void Remove(
-            __in KString& serviceName
+            KString& serviceName
         ) override;
 
         virtual bool IsServiceKnown(
-            __in KString& serviceName
+            KString& serviceName
         ) override;
 
         virtual bool IsDnsNameKnown(
-            __in KString& dnsName
+            KString& dnsName
         ) override;
 
         virtual void RegisterNotification(
-            __in IDnsCacheNotification& notification
+            IDnsCacheNotification& notification
         ) override;
 
         virtual void UnregisterNotification(
-            __in IDnsCacheNotification& notification
+            IDnsCacheNotification& notification
         ) override;
 
     private:
         void EnsureSize();
 
     private:
-        KReaderWriterSpinLock _lock;
+        std::shared_mutex _lock;
         PublicNameCache _publicCache;
         KHashTable<KString::SPtr, KString::SPtr> _htDnsToFabric;
         KHashTable<KString::SPtr, KString::SPtr> _htFabricToDns;
 
-        KReaderWriterSpinLock _lockNotifications;
+        std::shared_mutex _lockNotifications;
         KArray<IDnsCacheNotification::SPtr> _arrNotifications;
     };
 }

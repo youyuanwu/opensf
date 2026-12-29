@@ -14,10 +14,10 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-ULONG const ProgressVectorEntry::SerializedByteCount = 40;
+std::uint32_t const ProgressVectorEntry::SerializedByteCount = 40;
 ProgressVectorEntry const ProgressVectorEntry::ZeroProgressVectorEntry_ = ProgressVectorEntry(Epoch::ZeroEpoch(), Constants::ZeroLsn, Constants::InvalidReplicaId, Common::DateTime::Now());
 
-LONG64 ProgressVectorEntry::SizeOfStringInBytes_ = -1;
+std::int64_t ProgressVectorEntry::SizeOfStringInBytes_ = -1;
 
 ProgressVectorEntry::ProgressVectorEntry()
     : KObject()
@@ -28,7 +28,7 @@ ProgressVectorEntry::ProgressVectorEntry()
 {
 }
 
-ProgressVectorEntry::ProgressVectorEntry(__in ProgressVectorEntry const & other)
+ProgressVectorEntry::ProgressVectorEntry(ProgressVectorEntry const & other)
     : epoch_(other.epoch_)
     , lsn_(other.lsn_)
     , primaryReplicaId_(other.primaryReplicaId_)
@@ -36,16 +36,16 @@ ProgressVectorEntry::ProgressVectorEntry(__in ProgressVectorEntry const & other)
 {
 }
 
-ProgressVectorEntry::ProgressVectorEntry(__in UpdateEpochLogRecord const & record)
+ProgressVectorEntry::ProgressVectorEntry(UpdateEpochLogRecord const & record)
     : ProgressVectorEntry(record.EpochValue, record.Lsn, record.PrimaryReplicaId, record.TimeStamp)
 {
 }
 
 ProgressVectorEntry::ProgressVectorEntry(
-    __in Epoch const & epoch,
-    __in LONG64 lsn,
-    __in LONG64 primaryReplicaId,
-    __in Common::DateTime timeStamp)
+    Epoch const & epoch,
+    std::int64_t lsn,
+    std::int64_t primaryReplicaId,
+    Common::DateTime timeStamp)
     : KObject()
     , epoch_(epoch)
     , lsn_(lsn)
@@ -59,7 +59,7 @@ ProgressVectorEntry const & ProgressVectorEntry::ZeroProgressVectorEntry()
     return ZeroProgressVectorEntry_;
 }
 
-LONG64 const ProgressVectorEntry::SizeOfStringInBytes()
+std::int64_t const ProgressVectorEntry::SizeOfStringInBytes()
 {
     if(SizeOfStringInBytes_ == -1)
     {
@@ -69,7 +69,7 @@ LONG64 const ProgressVectorEntry::SizeOfStringInBytes()
     return SizeOfStringInBytes_;
 }
 
-bool ProgressVectorEntry::operator==(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::operator==(ProgressVectorEntry const & other) const
 {
     if(epoch_ == other.epoch_)
     {
@@ -82,7 +82,7 @@ bool ProgressVectorEntry::operator==(__in ProgressVectorEntry const & other) con
     return false;
 }
 
-bool ProgressVectorEntry::operator>(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::operator>(ProgressVectorEntry const & other) const
 {
     if (epoch_.DataLossVersion > other.epoch_.DataLossVersion)
     {
@@ -107,17 +107,17 @@ bool ProgressVectorEntry::operator>(__in ProgressVectorEntry const & other) cons
     return lsn_ > other.lsn_;
 }
 
-bool ProgressVectorEntry::operator>=(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::operator>=(ProgressVectorEntry const & other) const
 {
     return (*this < other) == false;
 }
 
-bool ProgressVectorEntry::operator!=(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::operator!=(ProgressVectorEntry const & other) const
 {
     return (*this == other) == false;
 }
 
-bool ProgressVectorEntry::operator<(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::operator<(ProgressVectorEntry const & other) const
 {
     if (epoch_.DataLossVersion < other.epoch_.DataLossVersion)
     {
@@ -142,33 +142,33 @@ bool ProgressVectorEntry::operator<(__in ProgressVectorEntry const & other) cons
     return lsn_ < other.lsn_;
 }
 
-bool ProgressVectorEntry::operator<=(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::operator<=(ProgressVectorEntry const & other) const
 {
     return (*this > other) == false;
 }
 
 void ProgressVectorEntry::Read(
-    __in BinaryReader & binaryReader, 
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
-    UNREFERENCED_PARAMETER(isPhysicalRead);
+    static_cast<void>(isPhysicalRead);
 
-    LONG64 dataLossNumber;
-    LONG64 configurationNumber;
+    std::int64_t dataLossNumber;
+    std::int64_t configurationNumber;
     binaryReader.Read(dataLossNumber);
     binaryReader.Read(configurationNumber);
     epoch_ = Epoch(dataLossNumber, configurationNumber);
     binaryReader.Read(lsn_);
     binaryReader.Read(primaryReplicaId_);
     
-    LONG64 ticks;
+    std::int64_t ticks;
     binaryReader.Read(ticks);
     timeStamp_ = Common::DateTime(ticks);
 }
 
-void ProgressVectorEntry::Write(__in BinaryWriter& binaryWriter)
+void ProgressVectorEntry::Write(BinaryWriter& binaryWriter)
 {
-    ULONG startingPos = binaryWriter.Position;
+    std::uint32_t startingPos = binaryWriter.Position;
 
     binaryWriter.Write(epoch_.DataLossVersion);
     binaryWriter.Write(epoch_.ConfigurationVersion);
@@ -183,7 +183,7 @@ void ProgressVectorEntry::Write(__in BinaryWriter& binaryWriter)
         SerializedByteCount);
 }
 
-bool ProgressVectorEntry::IsDataLossBetween(__in ProgressVectorEntry const & other) const
+bool ProgressVectorEntry::IsDataLossBetween(ProgressVectorEntry const & other) const
 {
     return epoch_.DataLossVersion != other.CurrentEpoch.DataLossVersion;
 }

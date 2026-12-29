@@ -20,26 +20,26 @@ namespace Data
 
         public:
             static LogTruncationManager::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in ReplicatedLogManager const & replicatedLogManager,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                ReplicatedLogManager const & replicatedLogManager,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                KAllocator & allocator);
 
-            ktl::Awaitable<void> BlockSecondaryPumpIfNeeded(__in LONG64 lastStableLsn) override;
+            ktl::Awaitable<void> BlockSecondaryPumpIfNeeded(std::int64_t lastStableLsn) override;
 
-            KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> GetOldTransactions(__in TransactionMap & transactionMap) override;
+            KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> GetOldTransactions(TransactionMap & transactionMap) override;
 
-            bool IsGoodLogHeadCandidate(__in LogRecordLib::IndexingLogRecord & proposedLogHead);
+            bool IsGoodLogHeadCandidate(LogRecordLib::IndexingLogRecord & proposedLogHead);
 
             ReplicatedLogManager::IsGoodLogHeadCandidateCalculator GetGoodLogHeadCandidateCalculator() override;
 
             bool ShouldBlockOperationsOnPrimary() override;
 
             bool ShouldCheckpointOnPrimary(
-                __in TransactionMap & transactionMap,
-                __out KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList) override;
+                TransactionMap & transactionMap,
+                KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList) override;
 
-            bool ShouldCheckpointOnSecondary(__in TransactionMap & transactionMap) override;
+            bool ShouldCheckpointOnSecondary(TransactionMap & transactionMap) override;
 
             bool ShouldIndex() override;
 
@@ -48,9 +48,9 @@ namespace Data
             void ForceCheckpoint();
 
             void OnCheckpointCompleted(
-                __in NTSTATUS status,
-                __in Data::LogRecordLib::CheckpointState::Enum checkpointState,
-                __in bool isRecoveredCheckpoint) override;
+                ktl::StatusCode status,
+                Data::LogRecordLib::CheckpointState::Enum checkpointState,
+                bool isRecoveredCheckpoint) override;
 
             void OnTruncationCompleted() override;
 
@@ -63,51 +63,51 @@ namespace Data
             }
 
             void Recover(
-                __in LONG64 recoveredCheckpointTime,
-                __in LONG64 recoveredTruncationTime) override;
+                std::int64_t recoveredCheckpointTime,
+                std::int64_t recoveredTruncationTime) override;
 
         private:
             
-            static const ULONG ThrottleAfterPendingCheckpointCount;
+            static const std::uint32_t ThrottleAfterPendingCheckpointCount;
 
             // If an old transaction blocks checkpoint, it gets aborted.
             // The transaction record offset must be older by this factor of the current log usage
-            static const ULONG AbortOldTxFactor;
-            static const ULONG MBtoBytesMultiplier;
+            static const std::uint32_t AbortOldTxFactor;
+            static const std::uint32_t MBtoBytesMultiplier;
 
             // Factor used for deciding whether it is worth truncating.
-            static const ULONG MinTruncationFactor;
-            static const ULONG NumberOfIndexRecordsPerCheckpoint;
+            static const std::uint32_t MinTruncationFactor;
+            static const std::uint32_t NumberOfIndexRecordsPerCheckpoint;
 
             // Interval at which to update the configuration values
             static const Common::TimeSpan ConfigUpdateIntervalInSeconds;
 
             LogTruncationManager(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in ReplicatedLogManager const & replicatedLogManager,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                Utilities::PartitionedReplicaId const & traceId,
+                ReplicatedLogManager const & replicatedLogManager,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
-            ULONG64 GetBytesUsed(__in LogRecordLib::LogRecord const & startingRecord);
+            std::uint64_t GetBytesUsed(LogRecordLib::LogRecord const & startingRecord);
 
-            ULONG64 GetCurrentTailPosition();
+            std::uint64_t GetCurrentTailPosition();
 
             //
             // Gets the min truncation amount threshold in bytes.
             //
-            ULONG64 GetMinTruncationAmountInBytes(__in ULONG64 checkpointThresholdInBytes);
+            std::uint64_t GetMinTruncationAmountInBytes(std::uint64_t checkpointThresholdInBytes);
 
             //
             // Gets the throttle threshold in bytes.
             // 0 MinLogSizeInMB indicates that CheckpointThresholdInMB / DefaultMinLogDivider needs to be used.
             //
-            ULONG64 GetThrottleThresholdInBytes(
-                __in int64 throttleThresholdFactor,
-                __in ULONG64 checkpointThresholdInBytes,
-                __in ULONG64 minLogSizeInBytes);
+            std::uint64_t GetThrottleThresholdInBytes(
+                int64 throttleThresholdFactor,
+                std::uint64_t checkpointThresholdInBytes,
+                std::uint64_t minLogSizeInBytes);
 
             bool ShouldCheckpoint(
-                __in TransactionMap & transactionMap,
-                __out KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList);
+                TransactionMap & transactionMap,
+                KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList);
 
             // Updates the configuration values if the set duration has passed
             void RefreshConfigurationValues(bool forceRefresh = false);
@@ -125,25 +125,25 @@ namespace Data
             Common::Stopwatch configUpdateStopWatch_;
 
             // We try to checkpoint after this size of non-checkpointed data
-            ULONG64 checkpointIntervalBytes_;
+            std::uint64_t checkpointIntervalBytes_;
 
             // Minimum size of the log we would like to keep.
-            ULONG64 minLogSizeInBytes_;
+            std::uint64_t minLogSizeInBytes_;
 
             // We try to truncate the log when it reaches this usage
-            ULONG64 truncationThresholdInBytes_;
+            std::uint64_t truncationThresholdInBytes_;
 
             // Size of the log at which throttling will be initiated.
-            ULONG64 throttleAtLogUsageBytes_;
+            std::uint64_t throttleAtLogUsageBytes_;
 
             // Minimum size of the log we would like to keep.
-            ULONG64 minTruncationAmountInBytes_;
+            std::uint64_t minTruncationAmountInBytes_;
 
             // We try to insert an indexing log record after this size of log since the last index log record.
-            ULONG64 indexIntervalBytes_;
+            std::uint64_t indexIntervalBytes_;
 
             // Threshold above which in-flight transactions will start getting aborted.
-            ULONG64 txnAbortThresholdInBytes_;
+            std::uint64_t txnAbortThresholdInBytes_;
 
             ReplicatedLogManager::CSPtr replicatedLogManager_;
 

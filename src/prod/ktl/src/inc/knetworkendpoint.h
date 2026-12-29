@@ -40,9 +40,9 @@ public:
 
     // Implementation must be able to compare two addresses for being 'the same'.
     //
-    virtual BOOLEAN
+    virtual bool
     IsEqual(
-        __in KNetworkEndpoint::SPtr Comparand
+        KNetworkEndpoint::SPtr Comparand
         ) = 0;
 };
 
@@ -55,11 +55,11 @@ class KHttpNetworkEndpoint : public KNetworkEndpoint
 
 public:
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
-        __in  KUriView&   HttpUri,
-        __in  KAllocator& Allocator,
-        __out KNetworkEndpoint::SPtr& NewEp
+         KUriView&   HttpUri,
+         KAllocator& Allocator,
+        KNetworkEndpoint::SPtr& NewEp
         );
 
 
@@ -69,18 +69,18 @@ public:
         return _Url;
     }
 
-    BOOLEAN
+    bool
     IsEqual(
-        __in KNetworkEndpoint::SPtr Comparand
+        KNetworkEndpoint::SPtr Comparand
         )
     {
         if (!Comparand)
         {
-            return FALSE;
+            return false;
         }
         if (!is_type<KHttpNetworkEndpoint>(Comparand))
         {
-            return FALSE;
+            return false;
         }
         KHttpNetworkEndpoint::SPtr Other = down_cast<KHttpNetworkEndpoint, KNetworkEndpoint>(Comparand);
         return _Url->Compare(*Other->_Url);
@@ -103,11 +103,11 @@ public:
     //  Parameters:
     //      ProposedUri         The full URI including the scheme & port number
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
-        __in  KUriView&   ProposedUri,
-        __in  KAllocator& Allocator,
-        __out KNetworkEndpoint::SPtr& NewEp
+         KUriView&   ProposedUri,
+         KAllocator& Allocator,
+        KNetworkEndpoint::SPtr& NewEp
         );
 
     KUri::SPtr
@@ -116,24 +116,24 @@ public:
         return _Uri;
     }
 
-    USHORT
+    std::uint16_t
     GetPort()
     {
-        return (USHORT) _Uri->GetPort();
+        return (std::uint16_t) _Uri->GetPort();
     }
 
-    BOOLEAN
+    bool
     IsEqual(
-        __in KNetworkEndpoint::SPtr Comparand
+        KNetworkEndpoint::SPtr Comparand
         )
     {
         if (!Comparand)
         {
-            return FALSE;
+            return false;
         }
         if (!is_type<KRvdTcpNetworkEndpoint>(Comparand))
         {
-            return FALSE;
+            return false;
         }
         KRvdTcpNetworkEndpoint::SPtr Other = down_cast<KRvdTcpNetworkEndpoint, KNetworkEndpoint>(Comparand);
         return _Uri->Compare(*Other->_Uri);

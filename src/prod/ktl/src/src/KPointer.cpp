@@ -12,14 +12,14 @@
 #include <algorithm>
 #include "ktl.h"
 
-void KSPtrBrokerBase::Store(KSharedBase* object, LONG blockSize, bool transfer)
+void KSPtrBrokerBase::Store(KSharedBase* object, std::int32_t blockSize, bool transfer)
 {
     static_assert(std::atomic<Batch>::is_always_lock_free);
     Batch next{};
     if (object)
     {
         // A moved pointer contributes one reference to the published batch.
-        ULONG const count = std::max<LONG>(blockSize, 2);
+        std::uint32_t const count = std::max<std::int32_t>(blockSize, 2);
         object->AddRefs(count - (transfer ? 1 : 0));
         next = {count, object};
     }
@@ -27,11 +27,11 @@ void KSPtrBrokerBase::Store(KSharedBase* object, LONG blockSize, bool transfer)
     auto previous = _Current.exchange(next);
     if (previous.object)
     {
-        previous.object->ReleaseRefs(static_cast<ULONG>(previous.ownedRefs));
+        previous.object->ReleaseRefs(static_cast<std::uint32_t>(previous.ownedRefs));
     }
 }
 
-KSharedBase* KSPtrBrokerBase::Take(LONG blockSize)
+KSharedBase* KSPtrBrokerBase::Take(std::int32_t blockSize)
 {
     auto current = _Current.load();
     while (current.object)
@@ -50,7 +50,7 @@ KSharedBase* KSPtrBrokerBase::Take(LONG blockSize)
         // Only now does this reader own a reference and may dereference it.
         if (remaining.ownedRefs == 1)
         {
-            ULONG const count = std::max<LONG>(blockSize, 2);
+            std::uint32_t const count = std::max<std::int32_t>(blockSize, 2);
             current.object->AddRefs(count);
             Batch refreshed{remaining.ownedRefs + count, current.object};
             if (!_Current.compare_exchange_strong(remaining, refreshed))

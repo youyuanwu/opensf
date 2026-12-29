@@ -17,7 +17,7 @@ namespace TStoreTests
         CheckpointFileComprehensiveTest()
         {
             NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             ktlSystem_->SetStrictAllocationChecks(TRUE);
         }
 
@@ -52,7 +52,7 @@ namespace TStoreTests
 #else
             NTSTATUS status = KString::Create(fileName, allocator, L"");
 #endif
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
             CODING_ERROR_ASSERT(concatSuccess == TRUE);
@@ -70,7 +70,7 @@ namespace TStoreTests
         {
             KBufferSerializer::SPtr valueSerializerSPtr;
             auto status = KBufferSerializer::Create(GetAllocator(), valueSerializerSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return valueSerializerSPtr;
         }
@@ -84,7 +84,7 @@ namespace TStoreTests
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
             NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
         }
@@ -197,7 +197,7 @@ namespace TStoreTests
         {
            KSharedPtr<ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>> arrayEnumeratorSPtr = nullptr;
            NTSTATUS status = ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            KSharedPtr<IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>> enumeratorSPtr = 
               static_cast<IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>> *>(arrayEnumeratorSPtr.RawPtr());

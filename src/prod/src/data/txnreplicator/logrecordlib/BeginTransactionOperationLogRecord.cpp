@@ -16,7 +16,7 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG BeginTransactionOperationLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(bool);
+const std::uint32_t BeginTransactionOperationLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(bool);
 
 BeginTransactionOperationLogRecord::BeginTransactionOperationLogRecord()
     : TransactionLogRecord()
@@ -31,11 +31,11 @@ BeginTransactionOperationLogRecord::BeginTransactionOperationLogRecord()
 }
 
 BeginTransactionOperationLogRecord::BeginTransactionOperationLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidTransactionLog)
     , isSingleOperationTransaction_(false)
     , metaData_(nullptr)
@@ -51,14 +51,14 @@ BeginTransactionOperationLogRecord::BeginTransactionOperationLogRecord(
 }
 
 BeginTransactionOperationLogRecord::BeginTransactionOperationLogRecord(
-    __in TransactionBase & transactionBase,
-    __in bool isSingleOperationTransaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in_opt OperationContext const * const operationContext,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog)
+    TransactionBase & transactionBase,
+    bool isSingleOperationTransaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    OperationContext const * const operationContext,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(LogRecordType::Enum::BeginTransaction, transactionBase, invalidPhysicalLogRecord, invalidTransactionLog, nullptr)
     , isSingleOperationTransaction_(isSingleOperationTransaction)
     , metaData_(metaData)
@@ -76,12 +76,12 @@ BeginTransactionOperationLogRecord::~BeginTransactionOperationLogRecord()
 }
 
 BeginTransactionOperationLogRecord::SPtr BeginTransactionOperationLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog,
+    KAllocator & allocator)
 {
     BeginTransactionOperationLogRecord* pointer = _new(BEGINTXLOGRECORD_TAG, allocator) BeginTransactionOperationLogRecord(
         recordType, 
@@ -95,15 +95,15 @@ BeginTransactionOperationLogRecord::SPtr BeginTransactionOperationLogRecord::Cre
 }
 
 BeginTransactionOperationLogRecord::SPtr BeginTransactionOperationLogRecord::Create(
-    __in TransactionBase & transactionBase,
-    __in bool isSingleOperationTransaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in_opt OperationContext const * const operationContext,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog,
-    __in KAllocator & allocator)
+    TransactionBase & transactionBase,
+    bool isSingleOperationTransaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    OperationContext const * const operationContext,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog,
+    KAllocator & allocator)
 {
     BeginTransactionOperationLogRecord* pointer = _new(BEGINTXLOGRECORD_TAG, allocator) BeginTransactionOperationLogRecord(
         transactionBase,
@@ -152,19 +152,19 @@ OperationContext::CSPtr BeginTransactionOperationLogRecord::ResetOperationContex
 }
 
 void BeginTransactionOperationLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
-    UNREFERENCED_PARAMETER(isPhysicalRead);
+    static_cast<void>(isPhysicalRead);
 
     // IF THIS METHOD CHANGES, READLOGICAL MUST CHANGE ACCORDINGLY AS WE ARE ADDING MULTIPLE ARRAYSEGMENTS HERE
     __super::Read(binaryReader, isPhysicalRead);
 
     // Metadata section.
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
     // Read single operation optimization flag.
     binaryReader.Read(isSingleOperationTransaction_);
@@ -185,8 +185,8 @@ void BeginTransactionOperationLogRecord::Read(
 }
 
 void BeginTransactionOperationLogRecord::ReadLogical(
-    __in OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     __super::ReadLogical(operationData, index);
 
@@ -194,10 +194,10 @@ void BeginTransactionOperationLogRecord::ReadLogical(
     BinaryReader reader(*buffer, GetThisAllocator());
 
     // Metadata section.
-    ULONG32 startingPosition = reader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = reader.Position;
+    std::uint32_t sizeOfSection = 0;
     reader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
     // Read metadata fields
     reader.Read(isSingleOperationTransaction_);
@@ -218,24 +218,24 @@ void BeginTransactionOperationLogRecord::ReadLogical(
 }
 
 void BeginTransactionOperationLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
     if(replicatedData_ == nullptr)
     {
         replicatedData_ = OperationData::Create(GetThisAllocator());
-        ULONG32 startingPosition = binaryWriter.Position;
+        std::uint32_t startingPosition = binaryWriter.Position;
         
-        binaryWriter.Position += sizeof(ULONG32);
+        binaryWriter.Position += sizeof(std::uint32_t);
         
         binaryWriter.Write(isSingleOperationTransaction_);
         
-        ULONG32 endPosition = binaryWriter.Position;
-        ULONG32 sizeOfSection = endPosition - startingPosition;
+        std::uint32_t endPosition = binaryWriter.Position;
+        std::uint32_t sizeOfSection = endPosition - startingPosition;
 
         binaryWriter.Position = startingPosition;
         binaryWriter.Write(sizeOfSection);
@@ -266,18 +266,18 @@ void BeginTransactionOperationLogRecord::Write(
     operationData.Append(*replicatedData_);
 }
 
-ULONG BeginTransactionOperationLogRecord::GetSizeOnWire() const
+std::uint32_t BeginTransactionOperationLogRecord::GetSizeOnWire() const
 {
     return
         __super::GetSizeOnWire() +
-        sizeof(LONG32) +
+        sizeof(std::int32_t) +
         __super::CalculateWireSize(metaData_.RawPtr()) +
         __super::CalculateWireSize(redo_.RawPtr()) +
         __super::CalculateWireSize(undo_.RawPtr()) +
         sizeof(bool);
 }
 
-bool BeginTransactionOperationLogRecord::Test_Equals(__in LogRecord const & other) const
+bool BeginTransactionOperationLogRecord::Test_Equals(LogRecord const & other) const
 {
     BeginTransactionOperationLogRecord const & otherBeginTxLogRecord = dynamic_cast<BeginTransactionOperationLogRecord const &>(other);
 

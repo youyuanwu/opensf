@@ -7,28 +7,28 @@
 
 namespace TxnReplicator
 {
-    interface IBackupRestoreProvider
+    struct IBackupRestoreProvider
     {
         K_SHARED_INTERFACE(IBackupRestoreProvider);
         K_WEAKREF_INTERFACE(IBackupRestoreProvider);
 
     public:
-        virtual ktl::Awaitable<NTSTATUS> CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> OpenAsync(
-            __in_opt IBackupFolderInfo const * const backupFolderInfoPtr,
-            __out RecoveryInformation & recoveryInformation) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
+            IBackupFolderInfo const * const backupFolderInfoPtr,
+            RecoveryInformation & recoveryInformation) noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> PerformRecoveryAsync(__in TxnReplicator::RecoveryInformation const & recoveryInfo) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> PerformRecoveryAsync(TxnReplicator::RecoveryInformation const & recoveryInfo) noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> BecomePrimaryAsync(__in bool isForRestore) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> BecomePrimaryAsync(bool isForRestore) noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> CloseAsync() noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> CloseAsync() noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> PrepareForRestoreAsync() noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> PrepareForRestoreAsync() noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> PerformUpdateEpochAsync(
-            __in TxnReplicator::Epoch const & epoch,
-            __in FABRIC_SEQUENCE_NUMBER previousEpochLastLsn) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> PerformUpdateEpochAsync(
+            TxnReplicator::Epoch const & epoch,
+            FABRIC_SEQUENCE_NUMBER previousEpochLastLsn) noexcept = 0;
     };
 }

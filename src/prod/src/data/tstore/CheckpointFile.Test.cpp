@@ -32,7 +32,7 @@ namespace TStoreTests
         CheckpointFileTest()
         {
             NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             ktlSystem_->SetStrictAllocationChecks(TRUE);
         }
 
@@ -57,7 +57,7 @@ namespace TStoreTests
             if (fakeStreamSPtr_ != nullptr)
             {
                 NTSTATUS status = co_await fakeStreamSPtr_->CloseAsync();
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                 fakeStreamSPtr_ = nullptr;
             }
 
@@ -80,7 +80,7 @@ namespace TStoreTests
         {
             KWString filePath(GetAllocator(), path);
             NTSTATUS status = KVolumeNamespace::DeleteFileOrDirectory(filePath, GetAllocator(), nullptr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         }
 
         KString::SPtr CreateFileString(__in KStringView const & name, __in KAllocator & allocator)
@@ -94,7 +94,7 @@ namespace TStoreTests
 #else
             NTSTATUS status = KString::Create(fileName, allocator, L"");
 #endif
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
             CODING_ERROR_ASSERT(concatSuccess == TRUE);
@@ -117,16 +117,16 @@ namespace TStoreTests
             if (overwriteExisting)
             {
                 NTSTATUS status = co_await FileFormatTestHelper::ForceCreateNewBlockFile(filePath, GetAllocator(), CancellationToken::None, fakeFileSPtr, fakeStreamSPtr_);
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
             }
             else
             {
                 NTSTATUS status = co_await FileFormatTestHelper::CreateBlockFile(filePath, GetAllocator(), CancellationToken::None, fakeFileSPtr, fakeStreamSPtr_);
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
             }
 
             NTSTATUS status = co_await fakeStreamSPtr_->OpenAsync(*fakeFileSPtr);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             currentFilePath_ = fileName;
 
             co_return fileName;
@@ -141,7 +141,7 @@ namespace TStoreTests
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
             NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
         }
@@ -203,7 +203,7 @@ namespace TStoreTests
             InsertedVersionedItem<int>::SPtr valueSPtr = nullptr;
             KeyCheckpointFile::SPtr file (&checkpointFile);
             NTSTATUS status = InsertedVersionedItem<int>::Create(GetAllocator(), valueSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             int key = startVal++;
             valueSPtr->SetVersionSequenceNumber(startVal++);
             valueSPtr->SetValueSize(startVal++);
@@ -242,7 +242,7 @@ namespace TStoreTests
             InsertedVersionedItem<int>::SPtr valueSPtr = nullptr;
             ValueCheckpointFile::SPtr fileSPtr(&checkpointFile);
             NTSTATUS status = InsertedVersionedItem<int>::Create(GetAllocator(), valueSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             valueSPtr->SetValue(value++);
             valueSPtr->SetVersionSequenceNumber(value++);
             KSharedPtr<VersionedItem<int>> item(&(*valueSPtr));
@@ -260,7 +260,7 @@ namespace TStoreTests
             InsertedVersionedItem<int>::SPtr valueSPtr = nullptr;
             ValueCheckpointFile::SPtr fileSPtr(&checkpointFile);
             NTSTATUS status = InsertedVersionedItem<int>::Create(GetAllocator(), valueSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             valueSPtr->SetValue(value++);
             valueSPtr->SetVersionSequenceNumber(value++);
             KSharedPtr<VersionedItem<int>> item(&(*valueSPtr));
@@ -284,7 +284,7 @@ namespace TStoreTests
             {
                 InsertedVersionedItem<KBuffer::SPtr>::SPtr valueSPtr = nullptr;
                 NTSTATUS status = InsertedVersionedItem<KBuffer::SPtr>::Create(GetAllocator(), valueSPtr);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
                 int key = i;
                 int value = i+100;
@@ -354,14 +354,14 @@ namespace TStoreTests
 
             KBufferSerializer::SPtr stateSerializerSPtr = nullptr;
             NTSTATUS status = KBufferSerializer::Create(allocator, stateSerializerSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KSharedArray<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>::SPtr itemsArraySPtr
                 = CheckpointWriteKeyWithInsertedVersionedItem(numOfItems, KeySerializedSize, valSerializedSize);
 
             IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>::SPtr writeEnumerator;
             status = KSharedArrayEnumerator<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::Create(*itemsArraySPtr, GetAllocator(), writeEnumerator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             StorePerformanceCountersSPtr perfCounters = nullptr;
             CheckpointFile::SPtr checkpointFileSPtr = co_await
@@ -379,7 +379,7 @@ namespace TStoreTests
 
             IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>::SPtr readEnumerator;
             status = KSharedArrayEnumerator<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::Create(*itemsArraySPtr, GetAllocator(), readEnumerator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             co_await CheckpointReadAndVerifyKeysWithInsertedVersionedItemAsync(
                 *readEnumerator, *checkpointFileSPtr, *stateSerializerSPtr, *stateSerializerSPtr);
 
@@ -412,7 +412,7 @@ namespace TStoreTests
             {
                 InsertedVersionedItem<int>::SPtr valueSPtr = nullptr;
                 NTSTATUS status = InsertedVersionedItem<int>::Create(GetAllocator(), valueSPtr);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                 KBuffer::SPtr key = MakeCustomSizeBufferWithIntVal(keySerializedSize, startVal++);
                 valueSPtr->SetVersionSequenceNumber(startVal++);
                 valueSPtr->SetValueSize(startVal++);
@@ -462,13 +462,13 @@ namespace TStoreTests
 
             SharedBinaryWriter::SPtr bwSPtr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ktl::io::KFileStream::SPtr streamSPtr = co_await fileSPtr->StreamPoolSPtr->AcquireStreamAsync();
 
             KeyBlockAlignedWriter<KBuffer::SPtr, int>::SPtr keyWriterSPtr = nullptr;
             status = KeyBlockAlignedWriter<KBuffer::SPtr, int>::Create(*streamSPtr, *fileSPtr, *bwSPtr, serializer, 0, *CreateTraceComponent(), allocator, keyWriterSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             int startVal = 99;
             co_await BlockAlignedWriteKeyWithInsertedVersionedItemAsync(*keyWriterSPtr, startVal, numberOfKeys, keySize);
@@ -510,7 +510,7 @@ namespace TStoreTests
                 *CreateTraceComponent(),
                 allocator,
                 keyEnumSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             int count = co_await BlockAlignedReadAndVerifyKeysWithInsertedVersionedItemAsync(*keyEnumSPtr, startVal, keySize);
             CODING_ERROR_ASSERT(count == numberOfKeys);
@@ -612,7 +612,7 @@ namespace TStoreTests
             co_await valBlockAlignedWriterSPtr->FlushAsync();
             co_await fileSPtr->FlushAsync(*streamSPtr, *bwSPtr);
             NTSTATUS status = co_await streamSPtr->CloseAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KBuffer::SPtr resultBufferSPtr = co_await fileSPtr->ReadValueAsync<KSharedPtr<KBuffer>>(*itemSPtr, *stateSerializer);
 
@@ -644,7 +644,7 @@ namespace TStoreTests
                 KBuffer::SPtr valueBufferSPtr = nullptr;
 
                 NTSTATUS status = KBuffer::Create(bufferSize, valueBufferSPtr, GetAllocator());
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
                 byte* valueArray = static_cast<byte*>(valueBufferSPtr->GetBuffer());
                 for (ULONG32 j = 0; j < bufferSize; j++)
@@ -654,7 +654,7 @@ namespace TStoreTests
 
                 KSharedPtr<InsertedVersionedItem<KBuffer::SPtr>> valueSPtr = nullptr;
                 status = InsertedVersionedItem<KBuffer::SPtr>::Create(GetAllocator(), valueSPtr);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                 valueSPtr->SetValue(valueBufferSPtr);
                 valueSPtr->SetValueSize(valueSizeBytes);
                 valueSPtr->SetVersionSequenceNumber(100);
@@ -695,7 +695,7 @@ namespace TStoreTests
 
             co_await fileSPtr->FlushAsync(*streamSPtr, *bwSPtr);
             NTSTATUS status = co_await streamSPtr->CloseAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             for (ULONG32 i = 0; i < itemsArray->Count(); i++)
             {
@@ -775,14 +775,14 @@ namespace TStoreTests
 
             KBufferSerializer::SPtr stateSerializerSPtr = nullptr;
             NTSTATUS status = KBufferSerializer::Create(allocator, stateSerializerSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KSharedArray<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>::SPtr itemsArray
                 = CheckpointWriteKeyWithInsertedVersionedItem(1000, sizeof(int), sizeof(int));
 
             IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>::SPtr itemsEnumerator;
             status = KSharedArrayEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>::Create(*itemsArray, GetAllocator(), itemsEnumerator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             StorePerformanceCountersSPtr perfCounters = nullptr;
             CheckpointFile::SPtr checkpointFileSPtr = co_await 
@@ -801,9 +801,9 @@ namespace TStoreTests
             FileMetadata::SPtr fileMetadataSPtr = nullptr;
             KString::SPtr fileNameSPtr = nullptr;
             status = KString::Create(fileNameSPtr, allocator, L"test");
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadataSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             fileMetadataSPtr->CheckpointFileSPtr = *checkpointFileSPtr;
             fileMetadataSPtr->CanBeDeleted = true;
 
@@ -829,14 +829,14 @@ namespace TStoreTests
 
             KeyCheckpointFileProperties::SPtr prop = nullptr;
             NTSTATUS status = KeyCheckpointFileProperties::Create(allocator, prop);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->KeyCount = 3;
             prop->FileId = 10;
             ULONG64 offset = 0;
             ULONG64 size = 16;
             BlockHandle::SPtr handle = nullptr;
             status = BlockHandle::Create(offset, size, allocator, handle);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->KeysHandle = *handle;
 
             BinaryWriter bw(allocator);
@@ -844,7 +844,7 @@ namespace TStoreTests
 
             BlockHandle::SPtr bh = nullptr;
             status = BlockHandle::Create(0, bw.get_Position(), allocator, bh);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BinaryReader br(*bw.GetBuffer(0), allocator);
 
@@ -866,14 +866,14 @@ namespace TStoreTests
             //create prop and assign value
             KeyCheckpointFileProperties::SPtr prop = nullptr;
             NTSTATUS status = KeyCheckpointFileProperties::Create(allocator, prop);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->KeyCount = 3;
             prop->FileId = 10;
             ULONG64 offset = 0;
             ULONG64 size = 16;
             BlockHandle::SPtr handle = nullptr;
             status = BlockHandle::Create(offset, size, allocator, handle);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->KeysHandle = *handle;
 
             //write using binary writer.
@@ -883,14 +883,14 @@ namespace TStoreTests
             //collect data written block info.
             BlockHandle::SPtr bh = nullptr;
             status = BlockHandle::Create(0, bw.get_Position(), allocator, bh);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             //write to disk.
             ktl::io::KFileStream::SPtr fileStreamSPtr = GetFileStream();
             status = co_await fileStreamSPtr->WriteAsync(*bw.GetBuffer(0));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = co_await fileStreamSPtr->FlushAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             co_await CloseFileStreamAsync(false);
 
             //read from disk.
@@ -904,10 +904,10 @@ namespace TStoreTests
                 bytesToRead,
                 buffer,
                 allocator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = co_await fileStreamSPtr->ReadAsync(*buffer, bytesRead, offsetToRead, bytesToRead);
             CODING_ERROR_ASSERT(bytesRead == bytesToRead);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BinaryReader br(*buffer, allocator);
 
@@ -928,14 +928,14 @@ namespace TStoreTests
 
             ValueCheckpointFileProperties::SPtr prop = nullptr;
             NTSTATUS status = ValueCheckpointFileProperties::Create(allocator, prop);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->ValueCount = 3;
             prop->FileId = 10;
             ULONG64 offset = 0;
             ULONG64 size = 16;
             BlockHandle::SPtr handle = nullptr;
             status = BlockHandle::Create(offset, size, allocator, handle);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->ValuesHandle = *handle;
 
             BinaryWriter bw(allocator);
@@ -943,7 +943,7 @@ namespace TStoreTests
 
             BlockHandle::SPtr bh = nullptr;
             status = BlockHandle::Create(0, bw.get_Position(), allocator, bh);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BinaryReader br(*bw.GetBuffer(0), allocator);
 
@@ -965,14 +965,14 @@ namespace TStoreTests
             //create prop and assign value
             ValueCheckpointFileProperties::SPtr prop = nullptr;
             NTSTATUS status = ValueCheckpointFileProperties::Create(allocator, prop);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->ValueCount = 3;
             prop->FileId = 10;
             ULONG64 offset = 0;
             ULONG64 size = 16;
             BlockHandle::SPtr handle = nullptr;
             status = BlockHandle::Create(offset, size, allocator, handle);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             prop->ValuesHandle = *handle;
 
             //write using binary writer.
@@ -982,14 +982,14 @@ namespace TStoreTests
             //collect data written block info.
             BlockHandle::SPtr bh = nullptr;
             status = BlockHandle::Create(0, bw.get_Position(), allocator, bh);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             //write to disk.
             ktl::io::KFileStream::SPtr fileStreamSPtr = GetFileStream();
             status = co_await fileStreamSPtr->WriteAsync(*bw.GetBuffer(0));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = co_await fileStreamSPtr->FlushAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             co_await CloseFileStreamAsync(false);
 
             //read from disk.
@@ -1003,10 +1003,10 @@ namespace TStoreTests
                 bytesToRead,
                 bufferSPtr,
                 allocator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = co_await fileStreamSPtr->ReadAsync(*bufferSPtr, bytesRead, offsetToRead, bytesToRead);
             CODING_ERROR_ASSERT(bytesRead == bytesToRead);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BinaryReader br(*bufferSPtr, allocator);
 
@@ -1032,7 +1032,7 @@ namespace TStoreTests
 
             TestStateSerializer<int>::SPtr stateSerializer = nullptr;
             NTSTATUS status = TestStateSerializer<int>::Create(allocator, stateSerializer);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             int key = 99;
             WriteKeyWithInsertedVersionedItem(bw, *fileSPtr, key, *stateSerializer);
@@ -1054,7 +1054,7 @@ namespace TStoreTests
             BinaryWriter bw(allocator);
             TestStateSerializer<int>::SPtr stateSerializer = nullptr;
             NTSTATUS status = TestStateSerializer<int>::Create(allocator, stateSerializer);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             for (int i = 0; i < 1000; i++)
             {
@@ -1082,10 +1082,10 @@ namespace TStoreTests
             KeyCheckpointFile::SPtr fileSPtr = co_await KeyCheckpointFile::CreateAsync(*CreateTraceComponent(), *filePathToOpenSPtr, false, fileId, allocator);
             SharedBinaryWriter::SPtr bwSptr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSptr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             TestStateSerializer<int>::SPtr stateSerializer = nullptr;
             status = TestStateSerializer<int>::Create(allocator, stateSerializer);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             int key = 1;
             WriteKeyWithInsertedVersionedItem(*bwSptr, *fileSPtr, key, *stateSerializer);
@@ -1109,7 +1109,7 @@ namespace TStoreTests
                 bytesToRead,
                 bufferSPtr,
                 allocator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             ktl::io::KFileStream::SPtr streamReadSPtr = co_await keyCheckpointFileSPtr->StreamPoolSPtr->AcquireStreamAsync();
             status = co_await streamReadSPtr->ReadAsync(*bufferSPtr, bytesRead, 0, bytesToRead);
             co_await keyCheckpointFileSPtr->StreamPoolSPtr->ReleaseStreamAsync(*streamReadSPtr);
@@ -1135,12 +1135,12 @@ namespace TStoreTests
 
             SharedBinaryWriter::SPtr bwSPtr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ktl::io::KFileStream::SPtr streamSPtr = co_await fileSPtr->StreamPoolSPtr->AcquireStreamAsync();
             TestStateSerializer<int>::SPtr stateSerializer = nullptr;
             status = TestStateSerializer<int>::Create(allocator, stateSerializer);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             int value = 99;
             KSharedPtr<VersionedItem<int>> itemSPtr = AddValuesWithInsertedVersionedItem(*streamSPtr, *bwSPtr, *fileSPtr, value, *stateSerializer);
@@ -1165,7 +1165,7 @@ namespace TStoreTests
             ValueCheckpointFile::SPtr fileSPtr = co_await ValueCheckpointFile::CreateAsync(*CreateTraceComponent(), *filePathToOpenSPtr, 10, allocator);
             SharedBinaryWriter::SPtr bwSPtr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ktl::io::KFileStream::SPtr streamSPtr = co_await fileSPtr->StreamPoolSPtr->AcquireStreamAsync();
 
@@ -1197,12 +1197,12 @@ namespace TStoreTests
             ValueCheckpointFile::SPtr fileSPtr = co_await ValueCheckpointFile::CreateAsync(*CreateTraceComponent(), *filePathToOpenSPtr, fileId, allocator);
             SharedBinaryWriter::SPtr bwSPtr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ktl::io::KFileStream::SPtr streamSPtr = co_await fileSPtr->StreamPoolSPtr->AcquireStreamAsync();
             TestStateSerializer<int>::SPtr stateSerializer = nullptr;
             status = TestStateSerializer<int>::Create(allocator, stateSerializer);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KArray<KSharedPtr<VersionedItem<int>>> itemList(allocator);
             for (int i = 0; i < 1000; i++)
@@ -1244,12 +1244,12 @@ namespace TStoreTests
             ValueCheckpointFile::SPtr fileSPtr = co_await ValueCheckpointFile::CreateAsync(*CreateTraceComponent(), *filePathToOpenSPtr, fileId, allocator);
             SharedBinaryWriter::SPtr bwSPtr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ktl::io::KFileStream::SPtr streamSPtr = co_await fileSPtr->StreamPoolSPtr->AcquireStreamAsync();
             TestStateSerializer<int>::SPtr stateSerializer = nullptr;
             status = TestStateSerializer<int>::Create(allocator, stateSerializer);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KArray<KSharedPtr<VersionedItem<int>>> itemList(allocator);
             for (int i = 0; i < 1000; i++)
@@ -1311,7 +1311,7 @@ namespace TStoreTests
             ValueCheckpointFile::SPtr fileSPtr = co_await ValueCheckpointFile::CreateAsync(*CreateTraceComponent(), *filePathToOpenSPtr, fileId, allocator);
             SharedBinaryWriter::SPtr bwSPtr = nullptr;
             NTSTATUS status = SharedBinaryWriter::Create(allocator, bwSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ktl::io::KFileStream::SPtr streamSPtr = co_await fileSPtr->StreamPoolSPtr->AcquireStreamAsync();
 

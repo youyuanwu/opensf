@@ -3,6 +3,7 @@
 //-----------------------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #define SWEEP_MANAGER_TAG 'swMG'
 
@@ -18,14 +19,14 @@ namespace Data
          K_FORCE_SHARED(SweepManager)
 
       public:
-         static NTSTATUS Create(
-            __in ISweepProvider & sweepProvider,
-            __in ConsolidationManager<TKey, TValue>& consolidationManager,
-            __in StoreTraceComponent & traceComponent,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            ISweepProvider & sweepProvider,
+            ConsolidationManager<TKey, TValue>& consolidationManager,
+            StoreTraceComponent & traceComponent,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(CONSOLIDATIONMANAGER_TAG, allocator) SweepManager(sweepProvider, consolidationManager, traceComponent);
 
             if (!output)
@@ -35,7 +36,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -44,31 +45,31 @@ namespace Data
             return STATUS_SUCCESS;
          }
 
-         __declspec(property(get = get_NumberOfSweepCycles, put = set_NumberOfSweepCycles)) ULONG32 NumberOfSweepCycles;
-         ULONG32 get_NumberOfSweepCycles() const
+         __declspec(property(get = get_NumberOfSweepCycles, put = set_NumberOfSweepCycles)) std::uint32_t NumberOfSweepCycles;
+         std::uint32_t get_NumberOfSweepCycles() const
          {
             return currentSweepCycle_;
          }
 
-         __declspec(property(get = get_MemoryBufferSize, put = set_MemoryBufferSize)) LONG64 MemoryBufferSize;
-         LONG64 get_MemoryBufferSize() const
+         __declspec(property(get = get_MemoryBufferSize, put = set_MemoryBufferSize)) std::int64_t MemoryBufferSize;
+         std::int64_t get_MemoryBufferSize() const
          {
             return memoryBufferSize_;
          }
 
-         void set_MemoryBufferSize(__in LONG64 value)
+         void set_MemoryBufferSize(std::int64_t value)
          {
             memoryBufferSize_ = value;
          }
 
          // Exposed for testability
-         __declspec(property(get = get_TimeoutInMS, put = set_TimeoutInMS)) ULONG TimeoutInMS;
-         ULONG get_TimeoutInMS()
+         __declspec(property(get = get_TimeoutInMS, put = set_TimeoutInMS)) std::uint32_t TimeoutInMS;
+         std::uint32_t get_TimeoutInMS()
          {
              return timeoutInMS_;
          }
 
-         void set_TimeoutInMS(__in ULONG timeout)
+         void set_TimeoutInMS(std::uint32_t timeout)
          {
              timeoutInMS_ = timeout;
          }
@@ -84,7 +85,7 @@ namespace Data
          {
             ktl::AwaitableCompletionSource<bool>::SPtr sweepCompletionSourceSPtr = nullptr;
 
-            NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), sweepCompletionSourceSPtr);
+            ktl::StatusCode status = ktl::AwaitableCompletionSource<bool>::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), sweepCompletionSourceSPtr);
             Diagnostics::Validate(status);
 
             K_LOCK_BLOCK(closeLock_)
@@ -149,8 +150,8 @@ namespace Data
 
          void Sweep()
          {
-            LONG64 storeSize = sweepProviderSPtr_->GetMemorySize();
-            LONG64 consolidatedStateSize = consolidationManagerSPtr_->GetMemorySize(sweepProviderSPtr_->GetEstimatedKeySize());
+            std::int64_t storeSize = sweepProviderSPtr_->GetMemorySize();
+            std::int64_t consolidatedStateSize = consolidationManagerSPtr_->GetMemorySize(sweepProviderSPtr_->GetEstimatedKeySize());
 
             ktl::CancellationToken cancellationToken = sweepTaskCancellationSourceSPtr_->Token;
 
@@ -192,9 +193,9 @@ namespace Data
          }
 
          void SweepUntilMemoryIsBelowThreshold(
-            __in ULONG32 maxSweepCycles,
-            __in ktl::CancellationToken const & cancellationToken,
-            __in_opt LONG64 memorySize = 0)
+            std::uint32_t maxSweepCycles,
+            ktl::CancellationToken const & cancellationToken,
+            std::int64_t memorySize = 0)
          {
             currentSweepCycle_ = 0;
 
@@ -207,13 +208,13 @@ namespace Data
                currentSweepCycle_++;
 
                // Check store size
-               LONG64 startSize = sweepProviderSPtr_->GetMemorySize();
+               std::int64_t startSize = sweepProviderSPtr_->GetMemorySize();
                ASSERT_IFNOT(startSize >= 0, "Start size {0} should not be negative", startSize);
 
-               ULONG32 currentSweepCount = consolidationManagerSPtr_->SweepConsolidatedState(cancellationToken);
+               std::uint32_t currentSweepCount = consolidationManagerSPtr_->SweepConsolidatedState(cancellationToken);
                
                // Check size
-               LONG64 endSize = sweepProviderSPtr_->GetMemorySize();
+               std::int64_t endSize = sweepProviderSPtr_->GetMemorySize();
                ASSERT_IFNOT(endSize >= 0, "End size {0} should not be negative", endSize);
 
 
@@ -228,38 +229,38 @@ namespace Data
          private:
 
             SweepManager(
-               __in ISweepProvider & sweepProvider,
-               __in ConsolidationManager<TKey, TValue> & consolidationManager,
-               __in StoreTraceComponent & traceComponent);
+               ISweepProvider & sweepProvider,
+               ConsolidationManager<TKey, TValue> & consolidationManager,
+               StoreTraceComponent & traceComponent);
 
-            ULONG timeoutInMS_ = 5 * 60 * 1000;
+            std::uint32_t timeoutInMS_ = 5 * 60 * 1000;
 
-            LONG64 memoryBufferSize_ = 600 * 1024 * 1024;
+            std::int64_t memoryBufferSize_ = 600 * 1024 * 1024;
             KSharedPtr<ISweepProvider> sweepProviderSPtr_;
             KSharedPtr<ConsolidationManager<TKey, TValue>> consolidationManagerSPtr_;
 
             StoreTraceComponent::SPtr traceComponent_;
-            ULONG32 currentSweepCycle_ = 0;
+            std::uint32_t currentSweepCycle_ = 0;
             ktl::CancellationTokenSource::SPtr sweepTaskCancellationSourceSPtr_ = nullptr;
 
             ktl::AwaitableCompletionSource<bool>::SPtr sweepCompletionSourceSPtr_ =  nullptr ;
-            LONG64 previousConsolidatedStateSize_ = 0;
+            std::int64_t previousConsolidatedStateSize_ = 0;
             KTimer::SPtr timerSPtr_ = nullptr;
-            KSpinLock closeLock_;
+            std::mutex closeLock_;
             bool isClosed_ = false;
          };
 
          template <typename TKey, typename TValue>
          SweepManager<TKey, TValue>::SweepManager(
-            __in ISweepProvider & sweepProvider,
-            __in ConsolidationManager<TKey, TValue> & consolidationManager,
-            __in StoreTraceComponent & traceComponent) :
+            ISweepProvider & sweepProvider,
+            ConsolidationManager<TKey, TValue> & consolidationManager,
+            StoreTraceComponent & traceComponent) :
             sweepProviderSPtr_(&sweepProvider),
             consolidationManagerSPtr_(&consolidationManager),
             traceComponent_(&traceComponent)
          {
-            NTSTATUS status = ktl::CancellationTokenSource::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), sweepTaskCancellationSourceSPtr_);
-            if (!NT_SUCCESS(status))
+            ktl::StatusCode status = ktl::CancellationTokenSource::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), sweepTaskCancellationSourceSPtr_);
+            if (!ktl::status::succeeded(status))
             {
                this->SetConstructorStatus(status);
                return;

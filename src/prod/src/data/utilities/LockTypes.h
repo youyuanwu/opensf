@@ -1,6 +1,7 @@
 #pragma once
 
-#include "CollectionTypes.h"
+#include "UtilityBase.h"
+#include "Common/TimeSpan.h"
 #include "KStringComparer.h"
 #include "IntComparer.h"
 #include "LongComparer.h"

@@ -90,16 +90,16 @@ AsyncOperationSPtr UpgradeComposeDeploymentAsyncOperation::BeginAcceptRequest(
     auto it = composeFiles[0].begin();
     for (int i = 0; i < body.size(); ++i)
     {
-        auto chunkLength = body[i].len;
+        auto chunkLength = body[i].size();
         if (chunkLength < composeFileLength)
         {
-            composeFiles[0].insert(it, &(body[i].buf[0]), &(body[i].buf[chunkLength]));
+            composeFiles[0].insert(it, body[i].cbegin(), body[i].cend());
             composeFileLength = composeFileLength - chunkLength;
             it = composeFiles[0].end();
         }
         else // chunkLength >= composeFileLength
         {
-            composeFiles[0].insert(it, &(body[i].buf[0]), &(body[i].buf[composeFileLength]));
+            composeFiles[0].insert(it, body[i].cbegin(), body[i].cbegin() + composeFileLength);
             break;
         }
     }

@@ -22,37 +22,37 @@ namespace Data
         public:
 
             static TruncateTailManager::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in TransactionMap & transactionsMap,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in IBackupManager & backupManager,
-                __in LONG64 tailLsn,
-                __in TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
-                __in LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                ReplicatedLogManager & replicatedLogManager,
+                TransactionMap & transactionsMap,
+                TxnReplicator::IStateProviderManager & stateManager,
+                IBackupLog & backupManager,
+                std::int64_t tailLsn,
+                TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
+                LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator);
 
-            ktl::Awaitable<NTSTATUS> TruncateTailAsync(__out LogRecordLib::LogRecord::SPtr & newTail) noexcept;
+            ktl::Awaitable<ktl::StatusCode> TruncateTailAsync(LogRecordLib::LogRecord::SPtr & newTail) noexcept;
 
         private:
 
             TruncateTailManager(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in TransactionMap & transactionsMap,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in IBackupManager & backupManager,
-                __in LONG64 tailLsn,
-                __in TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
-                __in LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                Utilities::PartitionedReplicaId const & traceId,
+                ReplicatedLogManager & replicatedLogManager,
+                TransactionMap & transactionsMap,
+                TxnReplicator::IStateProviderManager & stateManager,
+                IBackupLog & backupManager,
+                std::int64_t tailLsn,
+                TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
+                LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
             ReplicatedLogManager::SPtr const replicatedLogManager_;
             TransactionMap::SPtr const transactionsMap_;
             TxnReplicator::IStateProviderManager::SPtr const stateManager_;
-            IBackupManager::SPtr const backupManager_;
-            LONG64 const tailLsn_;
+            IBackupLog::SPtr const backupManager_;
+            std::int64_t const tailLsn_;
             TxnReplicator::ApplyContext::Enum const falseProgressApplyContext_;
             LogRecordLib::RecoveryPhysicalLogReader::SPtr const recoveryLogsReader_;
             LogRecordLib::InvalidLogRecords::SPtr const invalidRecords_;

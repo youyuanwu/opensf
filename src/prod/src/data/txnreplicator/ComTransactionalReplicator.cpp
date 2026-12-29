@@ -109,7 +109,7 @@ ComTransactionalReplicator::ComTransactionalReplicator(
     catch (Exception e)
     {
         ASSERT_IF(
-            NT_SUCCESS(e.GetStatus()),
+            ktl::status::succeeded(e.GetStatus()),
             "Exception during creation of com xact replicator object for replica id: {1}, status: {1}. status is expected to be non success",
             replicaId, status);
 
@@ -153,7 +153,7 @@ NTSTATUS ComTransactionalReplicator::Create(
     HRESULT hr = partition.GetPartitionInfo(&partitionInfo);
     NTSTATUS status = StatusConverter::Convert(hr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->ExceptionError(
             Common::Guid::Empty(),
@@ -190,7 +190,7 @@ NTSTATUS ComTransactionalReplicator::Create(
         *prId,
         comStateProvider);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->ExceptionError(
             prId->TracePartitionId,
@@ -236,7 +236,7 @@ NTSTATUS ComTransactionalReplicator::Create(
         allocator,
         comProxyStateReplicator);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->ExceptionError(
             prId->TracePartitionId,
@@ -277,7 +277,7 @@ NTSTATUS ComTransactionalReplicator::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(comTransactionalReplicator->Status()))
+    if (!ktl::status::succeeded(comTransactionalReplicator->Status()))
     {
         return comTransactionalReplicator->Status();
     }
@@ -705,7 +705,7 @@ Task ComTransactionalReplicator::ComAsyncOpenContext::OpenTransactionalReplicato
 
     NTSTATUS status = co_await parent_->transactionalReplicator_->OpenAsync();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         // Abort the V1 replicator to ensure it cleans up its resources if open of v2 replicator failed
         parent_->primaryReplicator_->Abort();

@@ -13,31 +13,31 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 
-ULONG MyHashFunction(const UINT& Val)
+std::uint32_t MyHashFunction(const std::uint32_t& Val)
 {
     return ~Val;
 }
 
 MetadataTable::MetadataTable(
-   __in ULONG32 size,
-   __in LONG64 checkpointLSN,
-   __in HashFunctionType func)
+   std::uint32_t size,
+   std::int64_t checkpointLSN,
+   HashFunctionType func)
     :checkpointLSN_(checkpointLSN),
     isClosed_(false),
     referenceCount_(1) // Start with reference count 1 to account for adding ref on creation time.
 {
     ULONG32Comparer::SPtr comparerSPtr;
-    NTSTATUS status = ULONG32Comparer::Create(this->GetThisAllocator(), comparerSPtr);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = ULONG32Comparer::Create(this->GetThisAllocator(), comparerSPtr);
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
-    IComparer<ULONG32>::SPtr keyComparerSPtr = comparerSPtr.DownCast<IComparer<ULONG32>>();
+    IComparer<std::uint32_t>::SPtr keyComparerSPtr = comparerSPtr.DownCast<IComparer<std::uint32_t>>();
     
-    ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr dictionarySPtr = nullptr;
-    status = ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::Create(
-        ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::DefaultConcurrencyLevel,
+    ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr dictionarySPtr = nullptr;
+    status = ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::Create(
+        ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::DefaultConcurrencyLevel,
         size,
         func,
         keyComparerSPtr,
@@ -45,7 +45,7 @@ MetadataTable::MetadataTable(
         dictionarySPtr);
     SetConstructorStatus(status);
 
-    tableSPtr_ = static_cast<IDictionary<ULONG32, FileMetadata::SPtr> *>(dictionarySPtr.RawPtr());
+    tableSPtr_ = static_cast<IDictionary<std::uint32_t, FileMetadata::SPtr> *>(dictionarySPtr.RawPtr());
 }
 
 MetadataTable::~MetadataTable()
@@ -54,13 +54,13 @@ MetadataTable::~MetadataTable()
 
 bool MetadataTable::Test_IsCheckpointLSNExpected = false;
 
-NTSTATUS
+ktl::StatusCode
 MetadataTable::Create(
-    __in KAllocator& allocator,
-    __out MetadataTable::SPtr& result,
-    __in LONG64 checkpointLSN)
+    KAllocator& allocator,
+    MetadataTable::SPtr& result,
+    std::int64_t checkpointLSN)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     SPtr output = _new(METADATATABLE_Tag, allocator) MetadataTable(32, checkpointLSN, MyHashFunction);
 
     if (!output)
@@ -69,7 +69,7 @@ MetadataTable::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -117,10 +117,10 @@ ktl::Awaitable<void> MetadataTable::CloseAsync()
         {
             if (tableSPtr_ != nullptr)
             {
-                KSharedPtr<IEnumerator<KeyValuePair<ULONG32, FileMetadata::SPtr>>> tableEnumerator = tableSPtr_->GetEnumerator();
+                KSharedPtr<IEnumerator<KeyValuePair<std::uint32_t, FileMetadata::SPtr>>> tableEnumerator = tableSPtr_->GetEnumerator();
                 while (tableEnumerator->MoveNext())
                 {
-                    KeyValuePair<ULONG32, FileMetadata::SPtr> entry = tableEnumerator->Current();
+                    KeyValuePair<std::uint32_t, FileMetadata::SPtr> entry = tableEnumerator->Current();
                     auto key = entry.Key;
                     FileMetadata::SPtr fileMetadata;
                     bool result = tableSPtr_->TryGetValue(key, fileMetadata);

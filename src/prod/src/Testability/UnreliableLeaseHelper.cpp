@@ -7,6 +7,7 @@
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
+#include <FabricAbi.h>
 #include "Lease/inc/public/leaselayerinc.h"
 #ifndef PLATFORM_UNIX
 #include "LeaseAgent/LeaseAgent.h"
@@ -38,7 +39,7 @@ UnreliableLeaseHelper::~UnreliableLeaseHelper()
 ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     UNREFERENCED_PARAMETER(activityId);
     UNREFERENCED_PARAMETER(queryResult);
@@ -124,7 +125,7 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
 ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     UNREFERENCED_PARAMETER(activityId);
     UNREFERENCED_PARAMETER(queryResult);

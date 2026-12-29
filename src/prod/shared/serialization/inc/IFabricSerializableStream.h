@@ -11,127 +11,127 @@ namespace Serialization
 {
     __interface IFabricSerializableStream : public IKBase
     {
-        virtual NTSTATUS WriteStartType() = 0;
+        virtual ktl::StatusCode WriteStartType() = 0;
 
-        virtual NTSTATUS ReadStartType() = 0;
+        virtual ktl::StatusCode ReadStartType() = 0;
 
-        virtual ULONG Size() const = 0;
+        virtual std::uint32_t Size() const = 0;
 
-        virtual NTSTATUS WriteEndType(__in_opt FabricCompletionCallback completionCallback = nullptr, __in_opt void * state = nullptr) = 0;
+        virtual ktl::StatusCode WriteEndType(FabricCompletionCallback completionCallback = nullptr, void * state = nullptr) = 0;
 
-        virtual NTSTATUS ReadEndType() = 0;
+        virtual ktl::StatusCode ReadEndType() = 0;
 
-        virtual NTSTATUS WriteSerializable(__in IFabricSerializable * object) = 0;
+        virtual ktl::StatusCode WriteSerializable(IFabricSerializable * object) = 0;
 
-        virtual NTSTATUS ReadSerializable(__in IFabricSerializable * object) = 0;
+        virtual ktl::StatusCode ReadSerializable(IFabricSerializable * object) = 0;
 
-        virtual NTSTATUS ReadSerializableAsPointer(__out IFabricSerializable ** pointer, __in FabricActivatorFunction activator) = 0;
+        virtual ktl::StatusCode ReadSerializableAsPointer(IFabricSerializable ** pointer, FabricActivatorFunction activator) = 0;
 
-        virtual NTSTATUS WriteSerializableArray(__in IFabricSerializable ** field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteSerializableArray(IFabricSerializable ** field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadSerializableArray(__in IFabricSerializable ** field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadSerializableArray(IFabricSerializable ** field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS ReadRawBytes(__in ULONG size, _Out_writes_(size) VOID * destination) = 0;
+        virtual ktl::StatusCode ReadRawBytes(std::uint32_t size, /* size elements */ void * destination) = 0;
 
-        virtual NTSTATUS WriteBool(__in bool field) = 0;
+        virtual ktl::StatusCode WriteBool(bool field) = 0;
 
-        virtual NTSTATUS ReadBool(__out bool & field) = 0;
+        virtual ktl::StatusCode ReadBool(bool & field) = 0;
 
-        virtual NTSTATUS WriteBoolArray(__in bool * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteBoolArray(bool * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadBoolArray(__out bool * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadBoolArray(bool * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteChar(__in CHAR field) = 0;
+        virtual ktl::StatusCode WriteChar(char field) = 0;
 
-        virtual NTSTATUS ReadChar(__out CHAR & field) = 0;
+        virtual ktl::StatusCode ReadChar(char & field) = 0;
 
-        virtual NTSTATUS WriteCharArray(__in CHAR * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteCharArray(char * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadCharArray(__out CHAR * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadCharArray(char * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteUChar(__in UCHAR field) = 0;
+        virtual ktl::StatusCode WriteUChar(std::uint8_t field) = 0;
 
-        virtual NTSTATUS ReadUChar(__out UCHAR & field) = 0;
+        virtual ktl::StatusCode ReadUChar(std::uint8_t & field) = 0;
 
-        virtual NTSTATUS WriteUCharArray(__in UCHAR * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteUCharArray(std::uint8_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadUCharArray(__out UCHAR * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadUCharArray(std::uint8_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteShort(__in SHORT field) = 0;
+        virtual ktl::StatusCode WriteShort(std::int16_t field) = 0;
 
-        virtual NTSTATUS ReadShort(__out SHORT & field) = 0;
+        virtual ktl::StatusCode ReadShort(std::int16_t & field) = 0;
 
-        virtual NTSTATUS WriteShortArray(__in SHORT * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteShortArray(std::int16_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadShortArray(__out SHORT * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadShortArray(std::int16_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteUShort(__in USHORT field) = 0;
+        virtual ktl::StatusCode WriteUShort(std::uint16_t field) = 0;
 
-        virtual NTSTATUS ReadUShort(__out USHORT & field) = 0;
+        virtual ktl::StatusCode ReadUShort(std::uint16_t & field) = 0;
 
-        virtual NTSTATUS WriteUShortArray(__in USHORT * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteUShortArray(std::uint16_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadUShortArray(__out USHORT * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadUShortArray(std::uint16_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteInt32(__in LONG field) = 0;
+        virtual ktl::StatusCode WriteInt32(std::int32_t field) = 0;
 
-        virtual NTSTATUS ReadInt32(__out LONG & field) = 0;
+        virtual ktl::StatusCode ReadInt32(std::int32_t & field) = 0;
 
-        virtual NTSTATUS WriteInt32Array(__in LONG * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteInt32Array(std::int32_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadInt32Array(__out LONG * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadInt32Array(std::int32_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteUInt32(__in ULONG field) = 0;
+        virtual ktl::StatusCode WriteUInt32(std::uint32_t field) = 0;
 
-        virtual NTSTATUS ReadUInt32(__out ULONG & field) = 0;
+        virtual ktl::StatusCode ReadUInt32(std::uint32_t & field) = 0;
 
-        virtual NTSTATUS WriteUInt32Array(__in ULONG * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteUInt32Array(std::uint32_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadUInt32Array(__out ULONG * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadUInt32Array(std::uint32_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteInt64(__in LONG64 field) = 0;
+        virtual ktl::StatusCode WriteInt64(std::int64_t field) = 0;
 
-        virtual NTSTATUS ReadInt64(__out LONG64 & field) = 0;
+        virtual ktl::StatusCode ReadInt64(std::int64_t & field) = 0;
 
-        virtual NTSTATUS WriteInt64Array(__in LONG64 * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteInt64Array(std::int64_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadInt64Array(__out LONG64 * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadInt64Array(std::int64_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteUInt64(__in ULONG64 field) = 0;
+        virtual ktl::StatusCode WriteUInt64(std::uint64_t field) = 0;
 
-        virtual NTSTATUS ReadUInt64(__out ULONG64 & field) = 0;
+        virtual ktl::StatusCode ReadUInt64(std::uint64_t & field) = 0;
 
-        virtual NTSTATUS WriteUInt64Array(__in ULONG64 * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteUInt64Array(std::uint64_t * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadUInt64Array(__out ULONG64 * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadUInt64Array(std::uint64_t * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteGuid(__in GUID field) = 0;
+        virtual ktl::StatusCode WriteGuid(opensf::guid field) = 0;
 
-        virtual NTSTATUS ReadGuid(__out GUID & field) = 0;
+        virtual ktl::StatusCode ReadGuid(opensf::guid & field) = 0;
 
-        virtual NTSTATUS WriteGuidArray(__in GUID * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteGuidArray(opensf::guid * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadGuidArray(__out GUID * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadGuidArray(opensf::guid * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteDouble(__in DOUBLE field) = 0;
+        virtual ktl::StatusCode WriteDouble(double field) = 0;
 
-        virtual NTSTATUS ReadDouble(__out DOUBLE & field) = 0;
+        virtual ktl::StatusCode ReadDouble(double & field) = 0;
 
-        virtual NTSTATUS WriteDoubleArray(__in DOUBLE * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteDoubleArray(double * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadDoubleArray(__out DOUBLE * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadDoubleArray(double * field, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WritePointer(__in IFabricSerializable * field) = 0;
+        virtual ktl::StatusCode WritePointer(IFabricSerializable * field) = 0;
 
-        virtual NTSTATUS ReadPointer(__out IFabricSerializable ** field, __in FabricActivatorFunction activator) = 0;
+        virtual ktl::StatusCode ReadPointer(IFabricSerializable ** field, FabricActivatorFunction activator) = 0;
 
-        virtual NTSTATUS WritePointerArray(__in IFabricSerializable ** field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WritePointerArray(IFabricSerializable ** field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadPointerArray(__out IFabricSerializable ** field, __in FabricActivatorFunction activator, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadPointerArray(IFabricSerializable ** field, FabricActivatorFunction activator, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteString(__in WCHAR * field, __in ULONG count) = 0;
+        virtual ktl::StatusCode WriteString(opensf::utf16::code_unit * field, std::uint32_t count) = 0;
 
-        virtual NTSTATUS ReadString(__out WCHAR * field, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadString(opensf::utf16::code_unit * field, std::uint32_t & count) = 0;
 
         //virtual NTSTATUS WriteStringArray(__in WCHAR * field, __in ULONG count) = 0;
 
@@ -139,25 +139,25 @@ namespace Serialization
 
 
 
-        virtual NTSTATUS WriteByteArrayNoCopy(__in FabricIOBuffer const * buffers, __in ULONG count, __in ULONG flags) = 0;
+        virtual ktl::StatusCode WriteByteArrayNoCopy(FabricIOBuffer const * buffers, std::uint32_t count, std::uint32_t flags) = 0;
 
-        virtual NTSTATUS ReadByteArrayNoCopy(__out FabricIOBuffer * bytes, __inout ULONG & count) = 0;
+        virtual ktl::StatusCode ReadByteArrayNoCopy(FabricIOBuffer * bytes, std::uint32_t & count) = 0;
 
-        virtual NTSTATUS WriteRawBytes(ULONG size, void const* source) = 0;
+        virtual ktl::StatusCode WriteRawBytes(std::uint32_t size, void const* source) = 0;
 
-        virtual NTSTATUS SeekToBegin() = 0;
+        virtual ktl::StatusCode SeekToBegin() = 0;
 
-        virtual NTSTATUS SeekToEnd() = 0;
+        virtual ktl::StatusCode SeekToEnd() = 0;
 
-        virtual NTSTATUS Seek(ULONG offset) = 0;
+        virtual ktl::StatusCode Seek(std::uint32_t offset) = 0;
 
-        virtual ULONG Position() const = 0;
+        virtual std::uint32_t Position() const = 0;
 
-        virtual NTSTATUS GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData) = 0;
+        virtual ktl::StatusCode GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData) = 0;
 
-        virtual NTSTATUS GetAllBuffers(_Out_ FabricIOBuffer* bufferArray, _Inout_ size_t & count) const = 0;
+        virtual ktl::StatusCode GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const = 0;
 
-        virtual NTSTATUS InvokeCallbacks() = 0;
+        virtual ktl::StatusCode InvokeCallbacks() = 0;
     };
 
     typedef KUniquePtr<IFabricSerializableStream, IKBaseDeleter<IFabricSerializableStream>> IFabricSerializableStreamUPtr;

@@ -39,7 +39,7 @@ Revision History:
 
 namespace
 {
-    auto section_name(const GUID& id)
+    auto section_name(const opensf::guid& id)
     {
         constexpr std::string_view prefix = KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi;
         auto guid = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
@@ -53,7 +53,7 @@ namespace
 KAWIpcSharedMemory::KAWIpcSharedMemory()
 {
     // Not used
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcSharedMemory::~KAWIpcSharedMemory()
@@ -76,13 +76,13 @@ KAWIpcSharedMemory::~KAWIpcSharedMemory()
 }
 
 KAWIpcSharedMemory::KAWIpcSharedMemory(
-    __in ULONG Size    
+    std::uint32_t Size
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KGuid guid;
 
-    _OwnSection = FALSE;
+    _OwnSection = false;
     _BaseAddress = nullptr;
     _SectionFd = -1;
     
@@ -98,7 +98,7 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
         SetConstructorStatus(status);
         return;
     }
-    _OwnSection = TRUE;
+    _OwnSection = true;
     
     err = ftruncate(_SectionFd, Size);
     if (err == -1)
@@ -121,15 +121,15 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
 
 
 KAWIpcSharedMemory::KAWIpcSharedMemory(
-    __in SHAREDMEMORYID SharedMemoryId,
-    __in ULONG StartingOffset,
-    __in ULONG Size,
-    __in ULONG ClientBaseOffset
+    SHAREDMEMORYID SharedMemoryId,
+    std::uint32_t StartingOffset,
+    std::uint32_t Size,
+    std::uint32_t ClientBaseOffset
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
-    _OwnSection = FALSE;
+    _OwnSection = false;
     
     auto name = section_name(SharedMemoryId.Get());
     _Size = Size;
@@ -153,11 +153,11 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
     
 }
 
-NTSTATUS KAWIpcSharedMemory::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in ULONG Size,
-    __out KAWIpcSharedMemory::SPtr& Context
+ktl::StatusCode KAWIpcSharedMemory::Create(
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    std::uint32_t Size,
+    KAWIpcSharedMemory::SPtr& Context
 )
 {
     KAWIpcSharedMemory::SPtr context;
@@ -165,70 +165,70 @@ NTSTATUS KAWIpcSharedMemory::Create(
     context = _new(AllocationTag, Allocator) KAWIpcSharedMemory(Size);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcSharedMemory::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in SHAREDMEMORYID SharedMemoryId,
-    __in ULONG StartingOffset,
-    __in ULONG Size,
-    __in ULONG ClientBaseOffset,
-    __out KAWIpcSharedMemory::SPtr& Context
+ktl::StatusCode KAWIpcSharedMemory::Create(
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    SHAREDMEMORYID SharedMemoryId,
+    std::uint32_t StartingOffset,
+    std::uint32_t Size,
+    std::uint32_t ClientBaseOffset,
+    KAWIpcSharedMemory::SPtr& Context
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcSharedMemory::SPtr context;
     
     context = _new(AllocationTag, Allocator) KAWIpcSharedMemory(SharedMemoryId, StartingOffset, Size, ClientBaseOffset);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+ktl::Awaitable<ktl::StatusCode> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
-    ktl::AwaitableCompletionSource<NTSTATUS>::SPtr acs;
-    using MyWorkItemType = KThreadPool::ParameterizedWorkItem<ktl::AwaitableCompletionSource<NTSTATUS>&>;
+    ktl::StatusCode status;
+    ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr acs;
+    using MyWorkItemType = KThreadPool::ParameterizedWorkItem<ktl::AwaitableCompletionSource<ktl::StatusCode>&>;
 
-    status = ktl::AwaitableCompletionSource<NTSTATUS>::Create(Allocator, AllocationTag, acs);
-    if (! NT_SUCCESS(status))
+    status = ktl::AwaitableCompletionSource<ktl::StatusCode>::Create(Allocator, AllocationTag, acs);
+    if (! ktl::status::succeeded(status))
     {
         co_return(status);
     }
 
-    MyWorkItemType::WorkItemProcessor worker = [](ktl::AwaitableCompletionSource<NTSTATUS>& Acs)
+    MyWorkItemType::WorkItemProcessor worker = [](ktl::AwaitableCompletionSource<ktl::StatusCode>& Acs)
     {
         
         // CONSIDER: Encode PID in the filename so that only old files are
         //           deleted.
-        NTSTATUS status = STATUS_SUCCESS;
+        ktl::StatusCode status = ktl::status::success;
         DIR *d;
         struct dirent *dir;
 

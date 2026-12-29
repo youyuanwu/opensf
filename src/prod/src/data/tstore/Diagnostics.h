@@ -16,12 +16,12 @@ namespace Data
         class Diagnostics
         {
         public:
-            static void Validate(NTSTATUS status);
+            static void Validate(ktl::StatusCode status);
             static void GetExceptionStackTrace(
-                __in ktl::Exception const & exception,
-                __out KDynStringA& stackString);
+                ktl::Exception const & exception,
+                KDynStringA& stackString);
 
-            static ULONG64 GetProcessMemoryUsageBytes();
+            static std::uint64_t GetProcessMemoryUsageBytes();
         };
 
     }

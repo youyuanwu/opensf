@@ -21,6 +21,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("FileSender");
 StringLiteral const RetryChunkSendTimerTag("FileSender.RetryChunkTimer");
 StringLiteral const FileChunkBatchSendTimerTag("FileSender.FileChunkBatchSendTimer");
+static constexpr DWORD WaitAbandoned = 0x00000080;
 
 template <class R>
 class FileChunkJobQueue : public Common::CommonJobQueue<R>
@@ -1487,7 +1488,7 @@ private:
 
                     return ErrorCodeValue::Success;
                 }
-                else if (error.IsWin32Error(WAIT_ABANDONED))
+                else if (error.IsWin32Error(WaitAbandoned))
                 {
                     WriteWarning(
                         TraceComponent,

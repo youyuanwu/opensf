@@ -7,12 +7,12 @@
 
 namespace TxnReplicator
 {
-    interface IRuntimeFolders
+    struct IRuntimeFolders
     {
         K_SHARED_INTERFACE(IRuntimeFolders);
         
     public:
 
-        virtual LPCWSTR get_WorkDirectory() const = 0;
+        virtual wchar_t const * get_WorkDirectory() const = 0;
     };
 }

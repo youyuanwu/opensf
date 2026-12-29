@@ -550,7 +550,7 @@ extern "C" HRESULT Store_SetNotifyStoreChangeCallback(
     
     DictionaryChangeHandler::SPtr dictionaryChangeHandlerPtr;
     NTSTATUS status = DictionaryChangeHandler::Create(store->Allocator, stateProvider, callback, cleanupCallback, ctx, dictionaryChangeHandlerPtr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     store->set_DictionaryChangeHandler(dictionaryChangeHandlerPtr.RawPtr());

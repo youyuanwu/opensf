@@ -32,7 +32,7 @@ NTSTATUS ComProxyOperationData::Create(
             if (source.BufferSize && !source.Buffer) { return STATUS_ACCESS_VIOLATION; }
             KBuffer::SPtr buffer;
             auto status = KBuffer::Create(source.BufferSize, buffer, allocator, OPERATIONDATA_TAG);
-            if (!NT_SUCCESS(status)) { return status; }
+            if (!ktl::status::succeeded(status)) { return status; }
             if (source.BufferSize) { std::memcpy(buffer->GetBuffer(), source.Buffer, source.BufferSize); }
             data->Append(*buffer);
         }

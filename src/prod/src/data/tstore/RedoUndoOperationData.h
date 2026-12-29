@@ -17,11 +17,11 @@ namespace Data
             K_FORCE_SHARED(RedoUndoOperationData)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __in_opt OperationData::SPtr valueOperationData,
-                __in_opt OperationData::SPtr newValueOperationData,
-                __out RedoUndoOperationData::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                OperationData::SPtr valueOperationData,
+                OperationData::SPtr newValueOperationData,
+                RedoUndoOperationData::SPtr & result);
 
         public:
             __declspec(property(get = get_ValueOperationData)) OperationData::SPtr ValueOperationData;
@@ -37,19 +37,19 @@ namespace Data
             }
 
             static RedoUndoOperationData::SPtr Deserialize(
-               __in OperationData const & operationData,
-               __in KAllocator& allocator);
+               OperationData const & operationData,
+               KAllocator& allocator);
 
         private:
            void Serialize();
 
            RedoUndoOperationData(
-                __in_opt  OperationData::SPtr valueOperationData,
-                __in_opt  OperationData::SPtr newValueOperationData);
+                OperationData::SPtr valueOperationData,
+                OperationData::SPtr newValueOperationData);
 
-            static const ULONG32 SerializedMetadataSize =
-                sizeof(ULONG32)+
-                sizeof(ULONG32);
+            static const std::uint32_t SerializedMetadataSize =
+                sizeof(std::uint32_t)+
+                sizeof(std::uint32_t);
 
             OperationData::SPtr valueOperationDataSPtr_;
             OperationData::SPtr newValueOperationDataSPtr_;

@@ -11,19 +11,19 @@ using Volume = KVolumeNamespace;
 static void CheckPaths()
 {
     std::wstring directory, filename;
-    KInvariant(NT_SUCCESS(Volume::CreateFullyQualifiedName(L"/", L"file", filename)));
+    KInvariant(ktl::status::succeeded(Volume::CreateFullyQualifiedName(L"/", L"file", filename)));
     KInvariant(filename == L"/file");
-    KInvariant(NT_SUCCESS(Volume::CreateFullyQualifiedName(L"/dir/", L"name", filename)));
+    KInvariant(ktl::status::succeeded(Volume::CreateFullyQualifiedName(L"/dir/", L"name", filename)));
     KInvariant(filename == L"/dir/name");
-    KInvariant(NT_SUCCESS(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename)));
+    KInvariant(ktl::status::succeeded(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename)));
     KInvariant(directory == L"/dir/" && filename == L"name");
-    KInvariant(NT_SUCCESS(Volume::SplitObjectPathInPathAndFilename(L"/", directory, filename)));
+    KInvariant(ktl::status::succeeded(Volume::SplitObjectPathInPathAndFilename(L"/", directory, filename)));
     KInvariant(directory == L"/" && filename.empty());
     KInvariant(Volume::SplitObjectPathInPathAndFilename(std::wstring_view(L"file"), directory, filename)
         == STATUS_INVALID_PARAMETER);
     KInvariant(directory.empty() && filename.empty());
     std::wstring path = L"/dir/file";
-    KInvariant(NT_SUCCESS(Volume::SplitAndNormalizeObjectPath(path, directory, filename)));
+    KInvariant(ktl::status::succeeded(Volume::SplitAndNormalizeObjectPath(path, directory, filename)));
     KInvariant(directory.empty() && filename == path);
 }
 
@@ -103,7 +103,7 @@ static void CheckFiles(KAllocator& allocator)
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     CheckPaths();
     CheckFiles(allocator);

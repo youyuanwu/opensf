@@ -1634,7 +1634,7 @@ namespace Transport
             auto message = make_unique<Message>(buffers,
                 [&count](vector<const_buffer> const & buffers, void * state)
                 {
-                    auto * myBody = reinterpret_cast<wchar_t*>(buffers[0].buf);
+                    auto * myBody = reinterpret_cast<wchar_t const*>(buffers[0].data());
                     auto * stringState = static_cast<wstring*>(state);
                     expect(*stringState == L"STATE") << fatal;
 
@@ -1656,8 +1656,8 @@ namespace Transport
 
         expect(newBuffers.size() == 1) << fatal;
         auto newBuffer = newBuffers[0];
-        expect(buffer.buf == newBuffer.buf) << fatal;
-        expect(buffer.len == newBuffer.len) << fatal;
+        expect(buffer.data() == newBuffer.data()) << fatal;
+        expect(buffer.size() == newBuffer.size()) << fatal;
         expect(!(&buffer == &newBuffer)) << fatal;
 
         clone = nullptr;
@@ -2053,7 +2053,7 @@ namespace Transport
         {
             Common::const_buffer buffer = *chunk;
 
-            headersWriteStream.WriteBytes(buffer.buf, buffer.len);
+            headersWriteStream.WriteBytes(buffer.data(), buffer.size());
         }
 
         bique<::byte> bodyBique(1024);
@@ -2063,7 +2063,7 @@ namespace Transport
         {
             Common::const_buffer buffer = *chunk;
 
-            bodyWriteStream.WriteBytes(buffer.buf, buffer.len);
+            bodyWriteStream.WriteBytes(buffer.data(), buffer.size());
         }
 
         ByteBiqueRange headersRange(headersBique.begin(), headersBique.end(), false);
@@ -2346,6 +2346,18 @@ namespace Transport
             expect(NtStatusInterop::Matches(message.GetStatusError(), opensf::abi::InvalidParameter));
             message.Headers.Fault(FabricSerializationStatus::InsufficientResources);
             expect(NtStatusInterop::Matches(message.GetStatusError(), FabricSerializationStatus::InsufficientResources));
+        };
+
+        "MessageTests/NativeBufferSizeOverflow"_test = []
+        {
+            Assert::DisableTestAssertInThisScope disableTestAssert;
+            constexpr auto limit = std::numeric_limits<uint32>::max();
+            auto const oversized = static_cast<size_t>(limit) + 1;
+            vector<const_buffer> buffers{const_buffer(nullptr, oversized)};
+            expect(buffers.front().size() == oversized) << fatal;
+            Message message(buffers, [](auto const &, void *) {}, nullptr);
+            expect(message.SerializedBodySize() == limit);
+            expect(message.GetStatus() == opensf::abi::BufferOverflow);
         };
 
         "MessageTests/SerializedSizeOverflow"_test = []

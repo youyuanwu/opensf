@@ -17,17 +17,17 @@ namespace Data
         public:
             FlushedRecordInfo(FlushedRecordInfo && other);
             FlushedRecordInfo(
-                __in LogRecordLib::LogRecordType::Enum const & recordType,
-                __in FABRIC_SEQUENCE_NUMBER LSN,
-                __in FABRIC_SEQUENCE_NUMBER PSN,
-                __in ULONG64 recordPosition);
+                LogRecordLib::LogRecordType::Enum const & recordType,
+                FABRIC_SEQUENCE_NUMBER LSN,
+                FABRIC_SEQUENCE_NUMBER PSN,
+                std::uint64_t recordPosition);
 
             // Update the element value
             void Update(
-                __in LogRecordLib::LogRecordType::Enum const & recordType,
-                __in FABRIC_SEQUENCE_NUMBER LSN,
-                __in FABRIC_SEQUENCE_NUMBER PSN,
-                __in ULONG64 recordPosition);
+                LogRecordLib::LogRecordType::Enum const & recordType,
+                FABRIC_SEQUENCE_NUMBER LSN,
+                FABRIC_SEQUENCE_NUMBER PSN,
+                std::uint64_t recordPosition);
 
             // Reset the element value
             void Reset();
@@ -39,7 +39,7 @@ namespace Data
             LogRecordLib::LogRecordType::Enum recordType_;
             FABRIC_SEQUENCE_NUMBER lsn_;
             FABRIC_SEQUENCE_NUMBER psn_;
-            ULONG64 recordPosition_;
+            std::uint64_t recordPosition_;
         };
     } // end namespace LoggingReplicator
 } // end namespace Data

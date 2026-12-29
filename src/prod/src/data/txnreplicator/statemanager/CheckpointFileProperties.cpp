@@ -11,14 +11,14 @@ import opensf.common.tracing;
 using namespace Data::StateManager;
 using namespace Data::Utilities;
 
-NTSTATUS CheckpointFileProperties::Create(
-    __in KAllocator & allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode CheckpointFileProperties::Create(
+    KAllocator & allocator,
+    SPtr & result) noexcept
 {
     result = _new(CHECKPOINTFILEPROPERTIES_TAG, allocator) CheckpointFileProperties(
         nullptr,                            // BlocksHandle
         nullptr,                            // MetadataHandle
-        KGuid(TRUE),                        // PartitionId
+        KGuid(true),                        // PartitionId
         0,                                  // ReplicaId
         0,                                  // RootStateProviderCount
         0,                                  // StateProviderCount
@@ -29,7 +29,7 @@ NTSTATUS CheckpointFileProperties::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -37,17 +37,17 @@ NTSTATUS CheckpointFileProperties::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS CheckpointFileProperties::Create(
-    __in BlockHandle * const blocksHandle,
-    __in BlockHandle * const metadataHandle,
-    __in KGuid const & partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in ULONG32 rootStateProviderCount,
-    __in ULONG32 stateProviderCount,
-    __in bool doNotWritePrepareCheckpointLSN,
-    __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
-    __in KAllocator & allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode CheckpointFileProperties::Create(
+    BlockHandle * const blocksHandle,
+    BlockHandle * const metadataHandle,
+    KGuid const & partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    std::uint32_t rootStateProviderCount,
+    std::uint32_t stateProviderCount,
+    bool doNotWritePrepareCheckpointLSN,
+    FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN,
+    KAllocator & allocator,
+    SPtr & result) noexcept
 {
     result = _new(CHECKPOINTFILEPROPERTIES_TAG, allocator) CheckpointFileProperties(
         blocksHandle,
@@ -63,7 +63,7 @@ NTSTATUS CheckpointFileProperties::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -71,7 +71,7 @@ NTSTATUS CheckpointFileProperties::Create(
     return STATUS_SUCCESS;
 }
 
-void CheckpointFileProperties::Write(__in BinaryWriter & writer)
+void CheckpointFileProperties::Write(BinaryWriter & writer)
 {
     // Allow the base class to write first.    
     FileProperties::Write(writer);
@@ -88,39 +88,39 @@ void CheckpointFileProperties::Write(__in BinaryWriter & writer)
 
     // 'count' - ULONG32
     writer.Write(StateProviderCountPropertyName_);
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG32)));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint32_t)));
     writer.Write(StateProviderCount);
 
     // 'roots' - ULONG32
     writer.Write(RootStateProviderCountPropertyName_);
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG32)));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint32_t)));
     writer.Write(RootStateProviderCount);
 
     // 'partitionid' - KGuid
     writer.Write(PartitionIdPropertyName_);
     // Guid 16 bytes
-    ULONG32 length = 16;
+    std::uint32_t length = 16;
     VarInt::Write(writer, length);
     writer.Write(PartitionId);
 
     // 'replicaid' - ULONG64
     writer.Write(ReplicaIdPropertyName_);
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG64)));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint64_t)));
     writer.Write(ReplicaId);
 
     if (doNotWritePrepareCheckpointLSN_ == false && test_Ignore_ == false)
     {
         // 'checkpointlsn' - FABRIC_SEQUENCE_NUMBER
         writer.Write(PrepareCheckpointLSNPropertyName_);
-        VarInt::Write(writer, static_cast<ULONG32>(sizeof(FABRIC_SEQUENCE_NUMBER)));
+        VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(FABRIC_SEQUENCE_NUMBER)));
         writer.Write(PrepareCheckpointLSN);
     }
 }
 
 void CheckpointFileProperties::ReadProperty(
-    __in BinaryReader & reader, 
-    __in KStringView const & property, 
-    __in ULONG32 valueSize)
+    BinaryReader & reader,
+    KStringView const & property,
+    std::uint32_t valueSize)
 {
     // Properties are key-value pairs, so read in corresponding properties
     if (property.Compare(MetadataHandlePropertyName_) == 0)
@@ -177,23 +177,23 @@ KGuid CheckpointFileProperties::get_PartitionId() const { return partitionId_; }
 
 FABRIC_REPLICA_ID CheckpointFileProperties::get_ReplicaId() const { return replicaId_; }
 
-ULONG32 CheckpointFileProperties::get_RootStateProviderCount() const { return rootStateProviderCount_; }
+std::uint32_t CheckpointFileProperties::get_RootStateProviderCount() const { return rootStateProviderCount_; }
 
-ULONG32 CheckpointFileProperties::get_StateProviderCount() const { return stateProviderCount_; }
+std::uint32_t CheckpointFileProperties::get_StateProviderCount() const { return stateProviderCount_; }
 
 FABRIC_SEQUENCE_NUMBER CheckpointFileProperties::get_PrepareCheckpointLSN() const { return prepareCheckpointLSN_; }
 
-void CheckpointFileProperties::put_Test_Ignore(__in bool test_Ignore) { test_Ignore_ = test_Ignore; };
+void CheckpointFileProperties::put_Test_Ignore(bool test_Ignore) { test_Ignore_ = test_Ignore; };
 
 CheckpointFileProperties::CheckpointFileProperties(
-    __in BlockHandle * const blocksHandle,
-    __in BlockHandle * const metadataHandle,
-    __in KGuid const & partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in ULONG32 rootStateProviderCount,
-    __in ULONG32 stateProviderCount,
-    __in bool doNotWritePrepareCheckpointLSN,
-    __in FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN)
+    BlockHandle * const blocksHandle,
+    BlockHandle * const metadataHandle,
+    KGuid const & partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    std::uint32_t rootStateProviderCount,
+    std::uint32_t stateProviderCount,
+    bool doNotWritePrepareCheckpointLSN,
+    FABRIC_SEQUENCE_NUMBER prepareCheckpointLSN)
     : FileProperties()
     , blocksHandle_(blocksHandle)
     , metadataHandle_(metadataHandle)

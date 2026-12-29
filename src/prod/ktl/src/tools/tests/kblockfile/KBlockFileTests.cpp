@@ -118,7 +118,7 @@ RandomAllocator::Allocate(
     )
 {
     ULONGLONG formerRandomNumber;
-    BOOLEAN bit;
+    bool bit;
 
     static ULONGLONG randomNumber = 0;
 

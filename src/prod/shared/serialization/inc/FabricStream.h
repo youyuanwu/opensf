@@ -14,61 +14,61 @@ namespace Serialization
     public:
         typedef KUniquePtr<IFabricStream, IKBaseDeleter<IFabricStream>> UPtr;
 
-        static NTSTATUS Create(__out IFabricStream ** outPtr, ULONG maxGrowBy = 0);
+        static ktl::StatusCode Create(IFabricStream ** outPtr, std::uint32_t maxGrowBy = 0);
 
-        static NTSTATUS Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers = {});
+        static ktl::StatusCode Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers = {});
 
-        virtual NTSTATUS QueryInterface(
-            __in  GUID&  InterfaceId,
-            __out VOID **Interface
+        virtual ktl::StatusCode QueryInterface(
+             opensf::guid&  InterfaceId,
+            void **Interface
             );
 
-        virtual LONG AddRef();
+        virtual std::int32_t AddRef();
 
-        virtual LONG Release();
+        virtual std::int32_t Release();
 
-        virtual NTSTATUS WriteBytes(__in ULONG size, __in VOID const * source);
+        virtual ktl::StatusCode WriteBytes(std::uint32_t size, void const * source);
 
-        virtual NTSTATUS WriteBytesNoCopy(__in ULONG size, __in VOID const * source);
+        virtual ktl::StatusCode WriteBytesNoCopy(std::uint32_t size, void const * source);
 
-        virtual NTSTATUS ReadBytes(__in ULONG size, __out VOID * destination);
+        virtual ktl::StatusCode ReadBytes(std::uint32_t size, void * destination);
 
-        virtual NTSTATUS ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & buffer);
+        virtual ktl::StatusCode ReadBytesNoCopy(std::uint32_t index, FabricIOBuffer & buffer);
 
-        NTSTATUS GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData) override;
+        ktl::StatusCode GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData) override;
 
-        NTSTATUS GetAllBuffers(_Out_ FabricIOBuffer* bufferArray, _Inout_ size_t & count) const override;
+        ktl::StatusCode GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const override;
 
-        virtual NTSTATUS Seek(__in ULONG position);
+        virtual ktl::StatusCode Seek(std::uint32_t position);
 
-        virtual NTSTATUS SeekToEnd();
+        virtual ktl::StatusCode SeekToEnd();
 
-        virtual ULONG get_Position() const;
+        virtual std::uint32_t get_Position() const;
 
-        ULONG Size() const override;
+        std::uint32_t Size() const override;
 
-        virtual NTSTATUS AddCompletionCallback(__in FabricCompletionCallback completionCallback, __in VOID * state);
+        virtual ktl::StatusCode AddCompletionCallback(FabricCompletionCallback completionCallback, void * state);
 
-        virtual NTSTATUS InvokeCompletionCallbacks();
+        virtual ktl::StatusCode InvokeCompletionCallbacks();
 
         ~FabricStream();
 
     private:
 
-        FAILABLE FabricStream(ULONG maxGrowBy = 0);
+        FAILABLE FabricStream(std::uint32_t maxGrowBy = 0);
 
         FAILABLE FabricStream(KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> && extensionBuffers);
 
         KMemChannel::UPtr byteStream_;
-        ULONG regularDataCursor_;
-        ULONG extensionDataCursor_;
-        std::atomic<LONG> RefCount_;
+        std::uint32_t regularDataCursor_;
+        std::uint32_t extensionDataCursor_;
+        std::atomic<std::int32_t> RefCount_;
         bool cursorOnExtensionData_;
 
         struct _CallbackInfo
         {
             FabricCompletionCallback callback_;
-            VOID * state_;
+            void * state_;
 
             void Invoke()
             {

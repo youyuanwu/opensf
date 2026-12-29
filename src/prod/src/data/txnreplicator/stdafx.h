@@ -18,7 +18,7 @@
 #include "./loggingreplicator/LoggingReplicator.Internal.h"
 
 #include "RuntimeFolders.h"
-#include "TransactionalReplicator.h"
+#include "TransactionalReplicatorContexts.h"
 #include "ComProxyDataLossHandler.h"
 #include "ComOperationDataStream.h"
 #include "ComProxyOperation.h"

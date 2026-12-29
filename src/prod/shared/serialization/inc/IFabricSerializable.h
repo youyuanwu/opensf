@@ -9,15 +9,15 @@ namespace Serialization
 {
     __interface IFabricSerializable
     {
-        NTSTATUS Write(__in IFabricSerializableStream * stream);
+        ktl::StatusCode Write(IFabricSerializableStream * stream);
 
-        NTSTATUS Read(__in IFabricSerializableStream * stream);
+        ktl::StatusCode Read(IFabricSerializableStream * stream);
 
-        NTSTATUS GetTypeInformation(__out FabricTypeInformation & typeInformation) const;
+        ktl::StatusCode GetTypeInformation(FabricTypeInformation & typeInformation) const;
 
-        NTSTATUS SetUnknownData(__in ULONG scope, __in FabricIOBuffer buffer);
+        ktl::StatusCode SetUnknownData(std::uint32_t scope, FabricIOBuffer buffer);
 
-        NTSTATUS GetUnknownData(__in ULONG scope, __out FabricIOBuffer & data);
+        ktl::StatusCode GetUnknownData(std::uint32_t scope, FabricIOBuffer & data);
 
         void ClearUnknownData();
     };

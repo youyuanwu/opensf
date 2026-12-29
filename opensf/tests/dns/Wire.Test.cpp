@@ -11,15 +11,15 @@ int main()
     using namespace DNS;
 
     KtlSystem * system = nullptr;
-    expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+    expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
     KFinally([&] { system->Shutdown(); });
     auto & allocator = system->NonPagedAllocator();
 
     "DnsWire/UnalignedFieldsAndExactCapacity"_test = [&]
     {
         KBuffer::SPtr buffer, output;
-        expect(NT_SUCCESS(KBuffer::Create(9, buffer, allocator))) << fatal;
-        expect(NT_SUCCESS(KBuffer::Create(2, output, allocator))) << fatal;
+        expect(ktl::status::succeeded(KBuffer::Create(9, buffer, allocator))) << fatal;
+        expect(ktl::status::succeeded(KBuffer::Create(2, output, allocator))) << fatal;
         DNS::BinaryWriter writer(*buffer);
         expect(writer.WriteByte('a'));
         expect(writer.WriteUInt16(0x1234));
@@ -69,7 +69,7 @@ int main()
     "DnsWire/Utf8AndIdnQuestions"_test = [&]
     {
         KBuffer::SPtr buffer;
-        expect(NT_SUCCESS(KBuffer::Create(512, buffer, allocator))) << fatal;
+        expect(ktl::status::succeeded(KBuffer::Create(512, buffer, allocator))) << fatal;
         auto name = KString::Create(L"B\u00dcCHER.Example", allocator);
         for (auto encoding : {DnsTextEncodingTypeUTF8, DnsTextEncodingTypeIDN})
         {
@@ -97,7 +97,7 @@ int main()
         DnsQuestionRecord::SPtr question;
         DnsQuestionRecord::Create(question, allocator, DnsRecordTypeTxt, *name, DnsTextEncodingTypeUTF8);
         KBuffer::SPtr buffer;
-        expect(NT_SUCCESS(KBuffer::Create(1024, buffer, allocator))) << fatal;
+        expect(ktl::status::succeeded(KBuffer::Create(1024, buffer, allocator))) << fatal;
         for (auto length : {255, 256, 510})
         {
             std::wstring text(length - 4, L'a');
@@ -133,8 +133,8 @@ int main()
         auto name = KString::Create(L"example", allocator);
         auto message = parser->CreateQuestionMessage(0xabcd, *name, DnsRecordTypeA);
         auto & question = *message->Questions()[0];
-        expect(NT_SUCCESS(message->Answers().Append(parser->CreateRecordA(question, 0xc0000201)))) << fatal;
-        expect(NT_SUCCESS(message->Answers().Append(parser->CreateRecordSrv(question, *name, 8080)))) << fatal;
+        expect(ktl::status::succeeded(message->Answers().Append(parser->CreateRecordA(question, 0xc0000201)))) << fatal;
+        expect(ktl::status::succeeded(message->Answers().Append(parser->CreateRecordSrv(question, *name, 8080)))) << fatal;
         auto text = message->ToString();
         std::wstring_view result(static_cast<LPCWSTR>(*text), text->Length());
         expect(result.starts_with(L"ID( 0xabcd ) RC( 0 ) Flags ( 100 ) Duration ( "));

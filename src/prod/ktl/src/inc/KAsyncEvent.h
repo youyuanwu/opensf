@@ -13,6 +13,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 //** KAsyncEvent class
 //
@@ -37,7 +38,7 @@ class KAsyncEvent sealed
     K_DENY_COPY(KAsyncEvent);
 
 public:
-    NOFAIL KAsyncEvent(__in BOOLEAN IsManualReset = FALSE, __in BOOLEAN InitialState = FALSE);
+    NOFAIL KAsyncEvent(bool IsManualReset = false, bool InitialState = false);
     ~KAsyncEvent();
 
     // Signal an event.
@@ -47,23 +48,23 @@ public:
     // event is left in a signaled state. In manual-reset mode any pending and future waiters will
     // be released and the event left in a signaled state until ResetEvent() is called.
     //
-    VOID
+    void
     SetEvent();
 
     // Clear the state of the event to not-signaled.
-    VOID
+    void
     ResetEvent();
 
-    VOID
-    ChangeMode(BOOLEAN IsManualReset);
+    void
+    ChangeMode(bool IsManualReset);
 
-    BOOLEAN
+    bool
     IsSignaled() const;
 
-    BOOLEAN
+    bool
     IsManualResetMode();
 
-    ULONG
+    std::uint32_t
     CountOfWaiters();
 
     // Class representing an (one) async wait operation on a KAsyncEvent instance
@@ -79,17 +80,17 @@ public:
         // Cancel() is called, a value of STATUS_CANCELLED will be returned from
         // Status() to indicate the completion is a result of that cancel. Otherwise
         // STATUS_SUCCESS is always returned.
-        VOID
+        void
         StartWaitUntilSet(
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr);
 
 #if defined(K_UseResumable)
 
-        ktl::Awaitable<NTSTATUS> StartWaitUntilSetAsync(__in_opt KAsyncContextBase* const ParentAsyncContext) noexcept
+        ktl::Awaitable<ktl::StatusCode> StartWaitUntilSetAsync(KAsyncContextBase* const ParentAsyncContext) noexcept
         {
             // DEBUG: Trap promise corruption
-            auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
+            auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
             auto myState = myPromise.GetState();
             KInvariant(myState.IsUnusedBitsValid());
             KInvariant(!myState.IsReady());
@@ -99,7 +100,7 @@ public:
 
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
-            NTSTATUS status = ktl::kasync::StartAwaiter::Create(
+            ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
                 GetThisAllocator(),
                 GetThisAllocationTag(),
                 *this,
@@ -107,7 +108,7 @@ public:
                 ParentAsyncContext,
                 nullptr);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return status;
             }
@@ -128,7 +129,7 @@ public:
             co_return status;
         }
 #endif
-        __inline BOOLEAN
+        __inline bool
         IsOwner(KAsyncEvent& WouldBeOwner)	{ return &WouldBeOwner == _OwningAsyncEvent; }
 
     protected:
@@ -137,13 +138,13 @@ public:
     private:
         friend class KAsyncEvent;
 
-        VOID
+        void
         OnStart() override;
 
-        VOID
+        void
         OnCancel() override;
 
-        VOID
+        void
         OnReuse() override;
 
     private:
@@ -151,23 +152,23 @@ public:
         KAsyncEvent* const  _OwningAsyncEvent;
     };
 
-    NTSTATUS
+    ktl::StatusCode
     CreateWaitContext(
-        __in ULONG AllocationTag,
-        __in KAllocator& Allocator,
-        __out WaitContext::SPtr& Context);
+        std::uint32_t AllocationTag,
+        KAllocator& Allocator,
+        WaitContext::SPtr& Context);
 
 private:
-    VOID
+    void
     Wait(WaitContext* const NewWaiter);
 
-    VOID
+    void
     CancelWait(WaitContext* const Waiter);
 
 private:
-    KSpinLock                   _ThisLock;
-    BOOLEAN                     _IsSignaled;
-    BOOLEAN                     _IsManualReset;
+    std::mutex                   _ThisLock;
+    bool                        _IsSignaled;
+    bool                        _IsManualReset;
     KNodeList<WaitContext>      _Waiters;
 };
 

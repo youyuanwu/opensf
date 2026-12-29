@@ -29,9 +29,9 @@ class KBitmap : public KObject<KBitmap> {
     public:
 
         static
-        ULONG
+        std::uint32_t
         QueryRequiredBufferSize(
-            __in ULONG NumberOfBits
+            std::uint32_t NumberOfBits
             );
 
         ~KBitmap(
@@ -43,92 +43,92 @@ class KBitmap : public KObject<KBitmap> {
 
         FAILABLE
         KBitmap(
-            __inout_bcount(BitmapBufferSize) VOID* BitmapBuffer,
-            __in ULONG BitmapBufferSize,
-            __in ULONG NumberOfBits
+            /* BitmapBufferSize bytes */ void* BitmapBuffer,
+            std::uint32_t BitmapBufferSize,
+            std::uint32_t NumberOfBits
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Reuse(
-            __inout_bcount(BitmapBufferSize) VOID* BitmapBuffer,
-            __in ULONG BitmapBufferSize,
-            __in ULONG NumberOfBits
+            /* BitmapBufferSize bytes */ void* BitmapBuffer,
+            std::uint32_t BitmapBufferSize,
+            std::uint32_t NumberOfBits
             );
 
-        VOID*
+        void*
         GetBuffer(
             );
 
-        ULONG
+        std::uint32_t
         QueryBufferSize(
             );
 
-        ULONG
+        std::uint32_t
         QueryNumberOfBits(
             );
 
-        VOID
+        void
         ClearBits(
-            __in ULONG StartingBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartingBit,
+            std::uint32_t NumberOfBits
             );
 
-        VOID
+        void
         SetBits(
-            __in ULONG StartingBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartingBit,
+            std::uint32_t NumberOfBits
             );
 
-        BOOLEAN
+        bool
         CheckBit(
-            __in ULONG BitNumber
+            std::uint32_t BitNumber
             );
 
-        VOID
+        void
         ClearAllBits(
             );
 
-        VOID
+        void
         SetAllBits(
             );
 
-        ULONG
+        std::uint32_t
         QueryNumberOfSetBits(
             );
 
-        BOOLEAN
+        bool
         AreBitsClear(
-            __in ULONG StartingBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartingBit,
+            std::uint32_t NumberOfBits
             );
 
-        BOOLEAN
+        bool
         AreBitsSet(
-            __in ULONG StartingBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartingBit,
+            std::uint32_t NumberOfBits
             );
 
-        ULONG
+        std::uint32_t
         QueryRunLength(
-            __in ULONG StartingBit,
-            __out BOOLEAN& BitValue,
-            __in_opt ULONG MaxRunLength = 0
+            std::uint32_t StartingBit,
+            bool& BitValue,
+            std::uint32_t MaxRunLength = 0
             );
 
-        ULONG
+        std::uint32_t
         QueryPrecedingRunLength(
-            __in ULONG StartingBit,
-            __out BOOLEAN& IsAllocated,
-            __in_opt ULONG MaxRunLength = 0
+            std::uint32_t StartingBit,
+            bool& IsAllocated,
+            std::uint32_t MaxRunLength = 0
             );
 
     private:
 
         K_DENY_COPY(KBitmap);
 
-        PUCHAR _Buffer;
-        ULONG _BufferSize;
-        ULONG _Bits;
+        std::uint8_t* _Buffer;
+        std::uint32_t _BufferSize;
+        std::uint32_t _Bits;
 
 };
 
@@ -138,97 +138,97 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
 
     FAILABLE
     KAllocationBitmap(
-        __in ULONG NumberOfBits,
-        __in ULONG AllocationTag
+        std::uint32_t NumberOfBits,
+        std::uint32_t AllocationTag
         );
 
     FAILABLE
     KAllocationBitmap(
-        __in ULONG NumberOfBits,
-        __inout KIoBufferElement& IoBufferElement,
-        __in ULONG AllocationTag
+        std::uint32_t NumberOfBits,
+        KIoBufferElement& IoBufferElement,
+        std::uint32_t AllocationTag
         );
 
     public:
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
-            __in ULONG NumberOfBits,
-            __out KAllocationBitmap::SPtr& AllocatorBitmap,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_BITMAP
+            std::uint32_t NumberOfBits,
+            KAllocationBitmap::SPtr& AllocatorBitmap,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_BITMAP
             );
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateFromIoBufferElement(
-            __in ULONG NumberOfBits,
-            __inout KIoBufferElement& IoBufferElement,
-            __out KAllocationBitmap::SPtr& AllocatorBitmap,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_BITMAP
+            std::uint32_t NumberOfBits,
+            KIoBufferElement& IoBufferElement,
+            KAllocationBitmap::SPtr& AllocatorBitmap,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_BITMAP
             );
 
-        ULONG
+        std::uint32_t
         QueryNumberOfBits(
             );
 
-        BOOLEAN
+        bool
         Allocate(
-            __in ULONG NumberOfBits,
-            __out ULONG& StartBit
+            std::uint32_t NumberOfBits,
+            std::uint32_t& StartBit
             );
 
-        VOID
+        void
         Free(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits
             );
 
-        VOID
+        void
         SetAsAllocated(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits
             );
 
-        VOID
+        void
         SetAsFree(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits
             );
 
-        BOOLEAN
+        bool
         CheckIfFree(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits
             );
 
-        BOOLEAN
+        bool
         CheckIfAllocated(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits
             );
 
-        ULONG
+        std::uint32_t
         QueryNumFreeBits(
             );
 
-        ULONG
+        std::uint32_t
         QueryRunLength(
-            __in ULONG StartingBit,
-            __out BOOLEAN& IsAllocated,
-            __in_opt ULONG MaxRunLength = 0
+            std::uint32_t StartingBit,
+            bool& IsAllocated,
+            std::uint32_t MaxRunLength = 0
             );
 
-        ULONG
+        std::uint32_t
         QueryPrecedingRunLength(
-            __in ULONG StartingBit,
-            __out BOOLEAN& IsAllocated,
-            __in_opt ULONG MaxRunLength = 0
+            std::uint32_t StartingBit,
+            bool& IsAllocated,
+            std::uint32_t MaxRunLength = 0
             );
 
-        BOOLEAN
+        bool
         Verify(
             );
 
@@ -238,97 +238,97 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
             KListEntry ListEntry;
             KTableEntry StartSort;
             KTableEntry LengthSort;
-            ULONG Start;
-            ULONG Length;
-            ULONG LargestGapLength;
+            std::uint32_t Start;
+            std::uint32_t Length;
+            std::uint32_t LargestGapLength;
         };
 
         typedef KNodeList<BitmapRun> BitmapRunList;
 
         typedef KNodeTable<BitmapRun> BitmapRunTable;
 
-        VOID
+        void
         Zero(
             );
 
-        VOID
+        void
         Cleanup(
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
-            __in ULONG NumberOfBits,
-            __in ULONG AllocationTag
+            std::uint32_t NumberOfBits,
+            std::uint32_t AllocationTag
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
-            __in ULONG NumberOfBits,
-            __inout KIoBufferElement& IoBufferElement,
-            __in ULONG AllocationTag
+            std::uint32_t NumberOfBits,
+            KIoBufferElement& IoBufferElement,
+            std::uint32_t AllocationTag
             );
 
-        NTSTATUS
+        ktl::StatusCode
         CreateFreeList(
             );
 
-        VOID
+        void
         SetupRunsList(
-            __in_opt BitmapRun* ScanStartRun,
-            __in ULONG ScanStart,
-            __in ULONG KnownLargestRun
+            BitmapRun* ScanStartRun,
+            std::uint32_t ScanStart,
+            std::uint32_t KnownLargestRun
             );
 
-        VOID
+        void
         FreeWorker(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits,
-            __in BOOLEAN BitsMayNotBeAllocated
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits,
+            bool BitsMayNotBeAllocated
             );
 
-        VOID
+        void
         SetAllocatedAsFree(
-            __in ULONG StartBit,
-            __in ULONG NumberOfBits
+            std::uint32_t StartBit,
+            std::uint32_t NumberOfBits
             );
 
-        ULONG
+        std::uint32_t
         LongestRun(
-            __in ULONG Start,
-            __in ULONG End,
-            __in ULONG UpperBoundForLargestRun
+            std::uint32_t Start,
+            std::uint32_t End,
+            std::uint32_t UpperBoundForLargestRun
             );
 
-        VOID
+        void
         SetFreeAsAllocated(
-            __in ULONG  StartBit,
-            __in ULONG  NumberOfBits
+            std::uint32_t  StartBit,
+            std::uint32_t  NumberOfBits
             );
 
         static
-        LONG
+        std::int32_t
         StartCompare(
-            __in BitmapRun& First,
-            __in BitmapRun& Second
+            BitmapRun& First,
+            BitmapRun& Second
             );
 
         static
-        LONG
+        std::int32_t
         LengthCompare(
-            __in BitmapRun& First,
-            __in BitmapRun& Second
+            BitmapRun& First,
+            BitmapRun& Second
             );
 
         KBuffer::SPtr _Buffer;
         KIoBufferElement::SPtr _IoBufferElement;
         KBitmap _Bitmap;
-        ULONG _NumberOfFreeListBitmapRuns;
+        std::uint32_t _NumberOfFreeListBitmapRuns;
         std::unique_ptr<BitmapRun[]> _FreeListBitmapRuns;
         BitmapRunList _FreeList;
         BitmapRunTable::CompareFunction _StartCompare;
         BitmapRunTable::CompareFunction _LengthCompare;
         BitmapRunTable _StartSorted;
         BitmapRunTable _LengthSorted;
-        ULONG _FreeBits;
+        std::uint32_t _FreeBits;
 
 };

@@ -20,7 +20,7 @@ namespace Data
             K_FORCE_SHARED(CopyStageBuffers)
 
         public:
-            static CopyStageBuffers::SPtr Create(__in KAllocator & allocator);
+            static CopyStageBuffers::SPtr Create(KAllocator & allocator);
 
             __declspec(property(get = get_CopyFalseProgressOperation)) KBuffer::SPtr CopyFalseProgressOperation;
             KBuffer::SPtr get_CopyFalseProgressOperation() const
@@ -46,7 +46,7 @@ namespace Data
                 return copyStateOperation_;
             }
         private:
-            CopyStageBuffers(__in KAllocator & allocator);
+            CopyStageBuffers(KAllocator & allocator);
 
             KBuffer::SPtr copyFalseProgressOperation_;
             KBuffer::SPtr copyLogOperation_;

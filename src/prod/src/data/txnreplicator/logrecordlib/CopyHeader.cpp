@@ -15,9 +15,9 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyHeader::CopyHeader(
-    __in ULONG32 version,
-    __in CopyStage::Enum copyStage,
-    __in LONG64 primaryReplicaId)
+    std::uint32_t version,
+    CopyStage::Enum copyStage,
+    std::int64_t primaryReplicaId)
     : version_(version)
     , copyStage_(copyStage)
     , primaryReplicaId_(primaryReplicaId)
@@ -29,10 +29,10 @@ CopyHeader::~CopyHeader()
 }
 
 CopyHeader::SPtr CopyHeader::Create(
-    __in ULONG32 version,
-    __in CopyStage::Enum copyStage,
-    __in LONG64 primaryReplicaId,
-    __in KAllocator & allocator)
+    std::uint32_t version,
+    CopyStage::Enum copyStage,
+    std::int64_t primaryReplicaId,
+    KAllocator & allocator)
 {
     CopyHeader* pointer = _new(COPYHEADER_TAG, allocator)CopyHeader(
         version, 
@@ -44,15 +44,15 @@ CopyHeader::SPtr CopyHeader::Create(
 }
 
 CopyHeader::SPtr CopyHeader::Deserialize(
-    __in OperationData const & operationData,
-    __in KAllocator & allocator)
+    OperationData const & operationData,
+    KAllocator & allocator)
 {
     KBuffer::CSPtr buffer = operationData[0];
     BinaryReader br(*buffer, allocator);
 
-    ULONG32 copyMetadataVersion;
-    LONG32 copyStageLong;
-    LONG64 copyPrimaryReplicaId;
+    std::uint32_t copyMetadataVersion;
+    std::int32_t copyStageLong;
+    std::int64_t copyPrimaryReplicaId;
     CopyStage::Enum copyStage;
 
     br.Read(copyMetadataVersion);
@@ -71,8 +71,8 @@ CopyHeader::SPtr CopyHeader::Deserialize(
 }
 
 KBuffer::SPtr CopyHeader::Serialize(
-    __in CopyHeader const & copyHeader,
-    __in KAllocator & allocator)
+    CopyHeader const & copyHeader,
+    KAllocator & allocator)
 {
     BinaryWriter bw(allocator);
 
@@ -81,7 +81,7 @@ KBuffer::SPtr CopyHeader::Serialize(
     bw.Write(copyHeader.primaryReplicaId_);
 
     KBuffer::SPtr buffer;
-    NTSTATUS status = KBuffer::Create(bw.Position, buffer, allocator);
+    ktl::StatusCode status = KBuffer::Create(bw.Position, buffer, allocator);
 
     ASSERT_IFNOT(
         status == STATUS_SUCCESS,

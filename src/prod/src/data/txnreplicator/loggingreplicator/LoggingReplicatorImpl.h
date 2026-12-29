@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -40,92 +41,92 @@ namespace Data
         public:
 
             static LoggingReplicatorImpl::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::IRuntimeFolders const & runtimeFolders,
-                __in Data::Utilities::IStatefulPartition & partition,
-                __in IStateReplicator & stateReplicator,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in KString const & logDirectory,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-                __in Data::Log::LogManager & dataLogManager,
-                __in TxnReplicator::IDataLossHandler & dataLossHandler,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                __in bool hasPersistedState,
-                __in KAllocator& allocator,
-                __out IStateProvider::SPtr & stateProvider);
+                Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::IRuntimeFolders const & runtimeFolders,
+                Data::Utilities::IStatefulPartition & partition,
+                IStateReplicator & stateReplicator,
+                TxnReplicator::IStateProviderManager & stateManager,
+                KString const & logDirectory,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+                Data::Log::LogManager & dataLogManager,
+                TxnReplicator::IDataLossHandler & dataLossHandler,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                bool hasPersistedState,
+                KAllocator& allocator,
+                IStateProvider::SPtr & stateProvider);
 
             bool get_HasPersistedState() const override;
 
-            ktl::Awaitable<NTSTATUS> OpenAsync(
-                __out TxnReplicator::RecoveryInformation & recoveryInformation) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> OpenAsync(
+                TxnReplicator::RecoveryInformation & recoveryInformation) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> OpenAsync(
-                __in_opt TxnReplicator::IBackupFolderInfo const * const backupFolderInfo,
-                __out TxnReplicator::RecoveryInformation & recoveryInformation) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> OpenAsync(
+                TxnReplicator::IBackupFolderInfo const * const backupFolderInfo,
+                TxnReplicator::RecoveryInformation & recoveryInformation) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> PerformRecoveryAsync(__in TxnReplicator::RecoveryInformation const & recoveryInfo) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> PerformRecoveryAsync(TxnReplicator::RecoveryInformation const & recoveryInfo) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BecomeActiveSecondaryAsync(__in StateManagerBecomeSecondaryDelegate stateManagerBecomeSecondaryDelegate) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BecomeActiveSecondaryAsync(StateManagerBecomeSecondaryDelegate stateManagerBecomeSecondaryDelegate) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BecomeIdleSecondaryAsync() noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BecomeIdleSecondaryAsync() noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BecomeNoneAsync() noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BecomeNoneAsync() noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BecomePrimaryAsync(bool isForRestore) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BecomePrimaryAsync(bool isForRestore) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> DeleteLogAsync() noexcept override;
+            ktl::Awaitable<ktl::StatusCode> DeleteLogAsync() noexcept override;
 
-            NTSTATUS GetSafeLsnToRemoveStateProvider(__out LONG64 & lsn) noexcept override;
+            ktl::StatusCode GetSafeLsnToRemoveStateProvider(std::int64_t & lsn) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> CloseAsync() noexcept override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync() noexcept override;
 
-            ktl::Awaitable<NTSTATUS> PrepareForRestoreAsync() noexcept override;
+            ktl::Awaitable<ktl::StatusCode> PrepareForRestoreAsync() noexcept override;
 
             void Dispose() override;
              
             bool IsReadable() noexcept override;
 
-            NTSTATUS GetLastStableSequenceNumber(__out LONG64 & lsn) noexcept override;
+            ktl::StatusCode GetLastStableSequenceNumber(std::int64_t & lsn) noexcept override;
 
-            NTSTATUS GetLastCommittedSequenceNumber(__out LONG64 & lsn) noexcept override;
+            ktl::StatusCode GetLastCommittedSequenceNumber(std::int64_t & lsn) noexcept override;
 
-            NTSTATUS GetCurrentEpoch(__out FABRIC_EPOCH & epoch) noexcept override;
+            ktl::StatusCode GetCurrentEpoch(FABRIC_EPOCH & epoch) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BackupAsync(
-                __in TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-                __out TxnReplicator::BackupInfo & backupInfo) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BackupAsync(
+                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+                TxnReplicator::BackupInfo & backupInfo) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BackupAsync(
-                __in TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-                __in FABRIC_BACKUP_OPTION backupOption,
-                __in Common::TimeSpan const & timeout,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out TxnReplicator::BackupInfo & backupInfo) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BackupAsync(
+                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+                FABRIC_BACKUP_OPTION backupOption,
+                Common::TimeSpan const & timeout,
+                ktl::CancellationToken const & cancellationToken,
+                TxnReplicator::BackupInfo & backupInfo) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> RestoreAsync(
-                __in KString const & backupFolder) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> RestoreAsync(
+                KString const & backupFolder) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> RestoreAsync(
-                __in KString const & backupFolder,
-                __in FABRIC_RESTORE_POLICY restorePolicy,
-                __in Common::TimeSpan const & timeout,
-                __in ktl::CancellationToken const & cancellationToken) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> RestoreAsync(
+                KString const & backupFolder,
+                FABRIC_RESTORE_POLICY restorePolicy,
+                Common::TimeSpan const & timeout,
+                ktl::CancellationToken const & cancellationToken) noexcept override;
 
-            NTSTATUS GetVersion(__out LONG64 & version) const noexcept override;
+            ktl::StatusCode GetVersion(std::int64_t & version) const noexcept override;
             
 #pragma region IVersionManager: used to forward calls in to Version Manager from TransactionalReplicator
-            ktl::Awaitable<NTSTATUS> TryRemoveCheckpointAsync(
-                __in LONG64 checkpointLsnToBeRemoved,
-                __in LONG64 nextCheckpointLsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> TryRemoveCheckpointAsync(
+                std::int64_t checkpointLsnToBeRemoved,
+                std::int64_t nextCheckpointLsn) noexcept override;
 
-            NTSTATUS TryRemoveVersion(
-                __in LONG64 stateProviderId,
-                __in LONG64 commitLsn,
-                __in LONG64 nextCommitLsn,
-                __out TxnReplicator::TryRemoveVersionResult::SPtr & result) noexcept override;
+            ktl::StatusCode TryRemoveVersion(
+                std::int64_t stateProviderId,
+                std::int64_t commitLsn,
+                std::int64_t nextCommitLsn,
+                TxnReplicator::TryRemoveVersionResult::SPtr & result) noexcept override;
 #pragma endregion 
 
             __declspec(property(get = get_Role)) FABRIC_REPLICA_ROLE Role;
@@ -134,7 +135,7 @@ namespace Data
                 return roleContextDrainState_->ReplicaRole;
             }
 
-            NTSTATUS CreateTransaction(__out KSharedPtr<TxnReplicator::Transaction> & transaction) noexcept override
+            ktl::StatusCode CreateTransaction(KSharedPtr<TxnReplicator::Transaction> & transaction) noexcept override
             {
                 transaction = nullptr;
 
@@ -146,7 +147,7 @@ namespace Data
                 return STATUS_NOT_IMPLEMENTED;
             }
 
-            NTSTATUS CreateAtomicOperation(__out KSharedPtr<TxnReplicator::AtomicOperation> & atomicOperation) noexcept override
+            ktl::StatusCode CreateAtomicOperation(KSharedPtr<TxnReplicator::AtomicOperation> & atomicOperation) noexcept override
             {
                 atomicOperation = nullptr;
 
@@ -158,7 +159,7 @@ namespace Data
                 return STATUS_NOT_IMPLEMENTED;
             }
 
-            NTSTATUS CreateAtomicRedoOperation(KSharedPtr<TxnReplicator::AtomicRedoOperation> & atomicRedoOperation) noexcept override
+            ktl::StatusCode CreateAtomicRedoOperation(KSharedPtr<TxnReplicator::AtomicRedoOperation> & atomicRedoOperation) noexcept override
             {
                 atomicRedoOperation = nullptr;
 
@@ -170,12 +171,12 @@ namespace Data
                 return STATUS_NOT_IMPLEMENTED;
             }
 
-            NTSTATUS SingleOperationTransactionAbortUnlock(
-                __in LONG64 stateProviderId,
-                __in TxnReplicator::OperationContext const & operationContext) noexcept override
+            ktl::StatusCode SingleOperationTransactionAbortUnlock(
+                std::int64_t stateProviderId,
+                TxnReplicator::OperationContext const & operationContext) noexcept override
             {
-                UNREFERENCED_PARAMETER(stateProviderId);
-                UNREFERENCED_PARAMETER(operationContext);
+                static_cast<void>(stateProviderId);
+                static_cast<void>(operationContext);
 
                 ASSERT_IFNOT(
                     false,
@@ -185,12 +186,12 @@ namespace Data
                 return STATUS_NOT_IMPLEMENTED;
             }
 
-            NTSTATUS ErrorIfStateProviderIsNotRegistered(
-                __in LONG64 stateProviderId,
-                __in LONG64 transactionId) noexcept override
+            ktl::StatusCode ErrorIfStateProviderIsNotRegistered(
+                std::int64_t stateProviderId,
+                std::int64_t transactionId) noexcept override
             {
-                UNREFERENCED_PARAMETER(stateProviderId);
-                UNREFERENCED_PARAMETER(transactionId);
+                static_cast<void>(stateProviderId);
+                static_cast<void>(transactionId);
                 ASSERT_IFNOT(
                     false,
                     "{0}: LoggingReplicatorImpl::ErrorIfStateProviderIsNotRegistered() should never be called",
@@ -200,90 +201,90 @@ namespace Data
             }
 
             // Transaction operations
-            NTSTATUS BeginTransaction(
-                __in TxnReplicator::Transaction & transaction,
-                __in_opt Data::Utilities::OperationData const * const metaData,
-                __in_opt Data::Utilities::OperationData const * const undo,
-                __in_opt Data::Utilities::OperationData const * const redo,
-                __in LONG64 stateProviderId,
-                __in_opt TxnReplicator::OperationContext const * const operationContext) noexcept override;
+            ktl::StatusCode BeginTransaction(
+                TxnReplicator::Transaction & transaction,
+                Data::Utilities::OperationData const * const metaData,
+                Data::Utilities::OperationData const * const undo,
+                Data::Utilities::OperationData const * const redo,
+                std::int64_t stateProviderId,
+                TxnReplicator::OperationContext const * const operationContext) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> BeginTransactionAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __in_opt Data::Utilities::OperationData const * const metaData,
-                __in_opt Data::Utilities::OperationData const * const undo,
-                __in_opt Data::Utilities::OperationData const * const redo,
-                __in LONG64 stateProviderId,
-                __in_opt TxnReplicator::OperationContext const * const operationContext,
-                __out LONG64 & lsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> BeginTransactionAsync(
+                TxnReplicator::Transaction & transaction,
+                Data::Utilities::OperationData const * const metaData,
+                Data::Utilities::OperationData const * const undo,
+                Data::Utilities::OperationData const * const redo,
+                std::int64_t stateProviderId,
+                TxnReplicator::OperationContext const * const operationContext,
+                std::int64_t & lsn) noexcept override;
 
-            NTSTATUS AddOperation(
-                __in TxnReplicator::Transaction & transaction,
-                __in_opt Data::Utilities::OperationData const * const metaData,
-                __in_opt Data::Utilities::OperationData const * const undo,
-                __in_opt Data::Utilities::OperationData const * const redo,
-                __in LONG64 stateProviderId,
-                __in_opt TxnReplicator::OperationContext const * const operationContext) noexcept override;
+            ktl::StatusCode AddOperation(
+                TxnReplicator::Transaction & transaction,
+                Data::Utilities::OperationData const * const metaData,
+                Data::Utilities::OperationData const * const undo,
+                Data::Utilities::OperationData const * const redo,
+                std::int64_t stateProviderId,
+                TxnReplicator::OperationContext const * const operationContext) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> AddOperationAsync(
-                __in TxnReplicator::AtomicOperation & atomicOperation,
-                __in_opt Data::Utilities::OperationData const * const metaData,
-                __in_opt Data::Utilities::OperationData const * const undo,
-                __in_opt Data::Utilities::OperationData const * const redo,
-                __in LONG64 stateProviderId,
-                __in_opt TxnReplicator::OperationContext const * const operationContext,
-                __out LONG64 & lsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
+                TxnReplicator::AtomicOperation & atomicOperation,
+                Data::Utilities::OperationData const * const metaData,
+                Data::Utilities::OperationData const * const undo,
+                Data::Utilities::OperationData const * const redo,
+                std::int64_t stateProviderId,
+                TxnReplicator::OperationContext const * const operationContext,
+                std::int64_t & lsn) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> AddOperationAsync(
-                __in TxnReplicator::AtomicRedoOperation & atomicRedoOperation,
-                __in_opt Data::Utilities::OperationData const * const metaData,
-                __in_opt Data::Utilities::OperationData const * const redo,
-                __in LONG64 stateProviderId,
-                __in_opt TxnReplicator::OperationContext const * const operationContext,
-                __out LONG64 & lsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
+                TxnReplicator::AtomicRedoOperation & atomicRedoOperation,
+                Data::Utilities::OperationData const * const metaData,
+                Data::Utilities::OperationData const * const redo,
+                std::int64_t stateProviderId,
+                TxnReplicator::OperationContext const * const operationContext,
+                std::int64_t & lsn) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> CommitTransactionAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __out LONG64 & commitLsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> CommitTransactionAsync(
+                TxnReplicator::Transaction & transaction,
+                std::int64_t & commitLsn) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> AbortTransactionAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __out LONG64 & abortLsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> AbortTransactionAsync(
+                TxnReplicator::Transaction & transaction,
+                std::int64_t & abortLsn) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> RegisterAsync(__out LONG64 & lsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> RegisterAsync(std::int64_t & lsn) noexcept override;
 
-            NTSTATUS UnRegister(LONG64 visibilityVersionNumber) noexcept override;
+            ktl::StatusCode UnRegister(std::int64_t visibilityVersionNumber) noexcept override;
 
             void Reuse();
 
-            ktl::Awaitable<NTSTATUS> OnDataLossAsync(__out bool & wasDataLost) noexcept;
+            ktl::Awaitable<ktl::StatusCode> OnDataLossAsync(bool & wasDataLost) noexcept;
 
-            ktl::Awaitable<NTSTATUS> UpdateEpochAsync(
-                __in TxnReplicator::Epoch const & epoch,
-                __in LONG64 lastLsnInPreviousEpoch) noexcept;
+            ktl::Awaitable<ktl::StatusCode> UpdateEpochAsync(
+                TxnReplicator::Epoch const & epoch,
+                std::int64_t lastLsnInPreviousEpoch) noexcept;
 
-            NTSTATUS GetCopyContext(__out TxnReplicator::IOperationDataStream::SPtr & result) noexcept;
+            ktl::StatusCode GetCopyContext(TxnReplicator::IOperationDataStream::SPtr & result) noexcept;
 
-            NTSTATUS GetCopyState(
-                __in LONG64 uptoLsn,
-                __in TxnReplicator::OperationDataStream & copyContext,
-                __out TxnReplicator::IOperationDataStream::SPtr & result) noexcept;
+            ktl::StatusCode GetCopyState(
+                std::int64_t uptoLsn,
+                TxnReplicator::OperationDataStream & copyContext,
+                TxnReplicator::IOperationDataStream::SPtr & result) noexcept;
 
             void Test_SetTestHookContext(TestHooks::TestHookContext const &);
 
-            NTSTATUS Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
-                __out LONG64 & lastPeriodicCheckpointTimeTicks,
-                __out LONG64 & lastPeriodicTruncationTimeTicks) noexcept override;
+            ktl::StatusCode Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
+                std::int64_t & lastPeriodicCheckpointTimeTicks,
+                std::int64_t & lastPeriodicTruncationTimeTicks) noexcept override;
 
         public: // Notification APIs
-            NTSTATUS RegisterTransactionChangeHandler(
-                __in TxnReplicator::ITransactionChangeHandler & transactionChangeHandler) noexcept override;
+            ktl::StatusCode RegisterTransactionChangeHandler(
+                TxnReplicator::ITransactionChangeHandler & transactionChangeHandler) noexcept override;
 
-            NTSTATUS UnRegisterTransactionChangeHandler() noexcept override;
+            ktl::StatusCode UnRegisterTransactionChangeHandler() noexcept override;
 
         public: // Test Support
 
-            NTSTATUS Test_RequestCheckpointAfterNextTransaction() noexcept override;
+            ktl::StatusCode Test_RequestCheckpointAfterNextTransaction() noexcept override;
 
         private: 
 
@@ -321,66 +322,66 @@ namespace Data
             }PrimaryElectionStatus;
 
             LoggingReplicatorImpl(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::IRuntimeFolders const & runtimeFolders,
-                __in Data::Utilities::IStatefulPartition & partition,
-                __in IStateReplicator & stateReplicator,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords_,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in KString const & logDirectory,
-                __in LogManager & logManager,
-                __in RoleContextDrainState & roleContextDrainState,
-                __in RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in TxnReplicator::IInternalVersionManager & versionManager,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-                __in TxnReplicator::IDataLossHandler & dataLossHandler,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                __in bool hasPersistedState,
-                __out IStateProvider::SPtr & stateProvider);
+                Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::IRuntimeFolders const & runtimeFolders,
+                Data::Utilities::IStatefulPartition & partition,
+                IStateReplicator & stateReplicator,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords_,
+                TxnReplicator::IStateProviderManager & stateManager,
+                KString const & logDirectory,
+                LogManager & logManager,
+                RoleContextDrainState & roleContextDrainState,
+                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                ReplicatedLogManager & replicatedLogManager,
+                TxnReplicator::IInternalVersionManager & versionManager,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+                TxnReplicator::IDataLossHandler & dataLossHandler,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                bool hasPersistedState,
+                IStateProvider::SPtr & stateProvider);
             
-            NTSTATUS ErrorIfNoWriteStatus() const noexcept;
+            ktl::StatusCode ErrorIfNoWriteStatus() const noexcept;
 
             //
             // This method ensures that the first ever replicated record on a new primary is a barrier
             //
-            ktl::Awaitable<NTSTATUS> ReplicateBarrierIfPrimaryStatusIsBelowEstablishedAsync() noexcept;
+            ktl::Awaitable<ktl::StatusCode> ReplicateBarrierIfPrimaryStatusIsBelowEstablishedAsync() noexcept;
 
-            NTSTATUS ReplicateBarrierIfPrimaryStatusIsBelowEstablished() noexcept;
+            ktl::StatusCode ReplicateBarrierIfPrimaryStatusIsBelowEstablished() noexcept;
 
             ktl::Awaitable<void> AwaitProcessingBarrierRecord(LogRecordLib::BarrierLogRecord & barrierLogRecord) noexcept;
 
-            ktl::Awaitable<FABRIC_REPLICA_ROLE> PrepareForReplicaRoleTransitionAsync(__in FABRIC_REPLICA_ROLE newRole) noexcept;
+            ktl::Awaitable<FABRIC_REPLICA_ROLE> PrepareForReplicaRoleTransitionAsync(FABRIC_REPLICA_ROLE newRole) noexcept;
 
             ktl::Awaitable<void> QuiesceReplicaActivityAsync() noexcept;
 
             ktl::Task AbortPendingTransactionsOrAddBarrierOnBecomingPrimary(
-                __in KSharedArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr>::SPtr abortingTransactions,
-                __in Utilities::ThreadSafeSPtrCache<ktl::AwaitableCompletionSource<void>> & completingSource,
-                __in Utilities::ThreadSafeSPtrCache<ktl::CancellationTokenSource> & cts) noexcept;
+                KSharedArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr>::SPtr abortingTransactions,
+                Utilities::ThreadSafeSPtrCache<ktl::AwaitableCompletionSource<void>> & completingSource,
+                Utilities::ThreadSafeSPtrCache<ktl::CancellationTokenSource> & cts) noexcept;
 
-            ktl::Awaitable<NTSTATUS> CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept override;
+            ktl::Awaitable<ktl::StatusCode> CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept override;
 
-            void ProcessFlushedRecordsCallback(__in LoggedRecords const & loggedRecords) noexcept override;
+            void ProcessFlushedRecordsCallback(LoggedRecords const & loggedRecords) noexcept override;
 
-            void ProcessedLogicalRecord(__in LogRecordLib::LogicalLogRecord & logicalRecord) noexcept override;
+            void ProcessedLogicalRecord(LogRecordLib::LogicalLogRecord & logicalRecord) noexcept override;
 
-            void ProcessedPhysicalRecord(__in LogRecordLib::PhysicalLogRecord & physicalRecord) noexcept override;
+            void ProcessedPhysicalRecord(LogRecordLib::PhysicalLogRecord & physicalRecord) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> PerformUpdateEpochAsync(
-                __in TxnReplicator::Epoch const & epoch,
-                __in FABRIC_SEQUENCE_NUMBER previousEpochLastLsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> PerformUpdateEpochAsync(
+                TxnReplicator::Epoch const & epoch,
+                FABRIC_SEQUENCE_NUMBER previousEpochLastLsn) noexcept override;
 
-            void PrepareToTransitionOutOfPrimary(__in bool isSwapping) noexcept;
+            void PrepareToTransitionOutOfPrimary(bool isSwapping) noexcept;
 
-            ktl::Awaitable<NTSTATUS> WaitForLogFlushUptoLsn(__in LONG64 uptoLsn) noexcept;
+            ktl::Awaitable<ktl::StatusCode> WaitForLogFlushUptoLsn(std::int64_t uptoLsn) noexcept;
 
             void WakeupWaitingStreams(
-                __in LogRecordLib::LogRecord & mostRecentFlushedRecord,
-                __in NTSTATUS flushError) noexcept;
+                LogRecordLib::LogRecord & mostRecentFlushedRecord,
+                ktl::StatusCode flushError) noexcept;
 
             void CreateAllManagers();
 
@@ -423,9 +424,9 @@ namespace Data
             // This is because we check its value outside the lock in the hot path and acquire the lock only if needed
             volatile PrimaryElectionStatus primaryStatus_; 
 
-            KSpinLock flushWaitLock_;
-            KSpinLock primaryStatusLock_;
-            KSpinLock changeHandlerLock_;
+            std::mutex flushWaitLock_;
+            std::mutex primaryStatusLock_;
+            std::mutex changeHandlerLock_;
 
             Utilities::ThreadSafeSPtrCache<ktl::AwaitableCompletionSource<void>> primaryTransactionsAbortingTask_;
             Utilities::ThreadSafeSPtrCache<ktl::CancellationTokenSource> primaryTransactionsAbortingCts_;
@@ -433,8 +434,8 @@ namespace Data
 
             typedef struct WaitingFlushStreamsContext
             {
-                ktl::AwaitableCompletionSource<NTSTATUS>::SPtr Tcs;
-                LONG64 Lsn;
+                ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr Tcs;
+                std::int64_t Lsn;
             }WaitingFlushStreamsContext;
 
             KArray<WaitingFlushStreamsContext> waitingStreams_;

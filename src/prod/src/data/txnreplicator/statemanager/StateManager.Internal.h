@@ -14,10 +14,10 @@
 // Structs
 #include "StateManagerFactory.h"
 
-inline bool NEXT_EXIST(__in NTSTATUS status) noexcept
+inline bool NEXT_EXIST(ktl::StatusCode status) noexcept
 {
     ASSERT_IFNOT(
-        NT_SUCCESS(status) || status == STATUS_NO_MORE_ENTRIES,
+        ktl::status::succeeded(status) || status == STATUS_NO_MORE_ENTRIES,
         "StateManager: NEXT_EXIST should be either success or no more entries. Status: {0}",
         status);
 

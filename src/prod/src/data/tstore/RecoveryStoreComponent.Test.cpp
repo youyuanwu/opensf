@@ -23,7 +23,7 @@ namespace TStoreTests
         RecoveryStoreComponentTest()
         {
             NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             ktlSystem_->SetStrictAllocationChecks(TRUE);
         }
 
@@ -46,7 +46,7 @@ namespace TStoreTests
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
             NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
         }
@@ -60,7 +60,7 @@ namespace TStoreTests
 #else
             NTSTATUS status = KString::Create(workingDirectorySPtr, GetAllocator(), L"");
 #endif
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
@@ -88,7 +88,7 @@ namespace TStoreTests
         {
            KSharedPtr<ArrayKeyVersionedItemEnumerator<int, ULONG32>> arrayEnumeratorSPtr = nullptr;
            NTSTATUS status = ArrayKeyVersionedItemEnumerator<int, ULONG32>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            KSharedPtr<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> enumeratorSPtr =
               static_cast<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>> *>(arrayEnumeratorSPtr.RawPtr());
@@ -119,7 +119,7 @@ namespace TStoreTests
                 FALSE,
                 GetAllocator(),
                 result);
-            Diagnostics::Validate(NT_SUCCESS(status));
+            Diagnostics::Validate(ktl::status::succeeded(status));
         }
 
         KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> GenerateCheckpointData(
@@ -137,7 +137,7 @@ namespace TStoreTests
 
                 InsertedVersionedItem<ULONG32>::SPtr valueSPtr = nullptr;
                 NTSTATUS status = InsertedVersionedItem<ULONG32>::Create(GetAllocator(), valueSPtr);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
                 valueSPtr->SetValue(static_cast<ULONG32>(sequenceNumber));
                 valueSPtr->SetValueSize(sizeof(ULONG32));
@@ -351,7 +351,7 @@ namespace TStoreTests
             auto enumeratorSPtr = recoveryStoreComponentSPtr->GetEnumerable();
             TestStateSerializer<ULONG32>::SPtr serializer;
             auto status = TestStateSerializer<ULONG32>::Create(GetAllocator(), serializer);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
 
             ULONG32 count = 0;
             while (enumeratorSPtr->MoveNext())

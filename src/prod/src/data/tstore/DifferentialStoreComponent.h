@@ -19,18 +19,18 @@ namespace Data
          K_FORCE_SHARED(DifferentialStoreComponent)
 
       public:
-         typedef KDelegate<ULONG(const TKey & Key)> HashFunctionType;
-         static NTSTATUS Create(
-            __in HashFunctionType func,
-            __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-            __in SnapshotContainer<TKey, TValue> & snapshotContainer,
-            __in LONG64 stateProviderId,
-            __in IComparer<TKey> & keyComparer,
-            __in StoreTraceComponent & traceComponent,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         typedef KDelegate<std::uint32_t(const TKey & Key)> HashFunctionType;
+         static ktl::StatusCode Create(
+            HashFunctionType func,
+            TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+            SnapshotContainer<TKey, TValue> & snapshotContainer,
+            std::int64_t stateProviderId,
+            IComparer<TKey> & keyComparer,
+            StoreTraceComponent & traceComponent,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTORECOMPONENT_TAG, allocator) DifferentialStoreComponent(func, transactionalReplicator, snapshotContainer, stateProviderId, keyComparer, traceComponent);
 
             if (!output)
@@ -40,7 +40,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -58,13 +58,13 @@ namespace Data
          }
 
          // Best effort estimate of the size in memory for the component
-         __declspec(property(get = get_Size)) LONG64 Size;
-         LONG64 get_Size() const
+         __declspec(property(get = get_Size)) std::int64_t Size;
+         std::int64_t get_Size() const
          {
              return size_.load();
          }
 
-         void DecrementSize(__in LONG64 size)
+         void DecrementSize(std::int64_t size)
          {
             // Decrement value size on sweep.
             size_ -= size;
@@ -94,11 +94,11 @@ namespace Data
          }
 
          void Add(
-            __in TKey& key,
-            __in VersionedItem<TValue>& value,
-            __in IReadableStoreComponent<TKey, TValue>& consolidationManager)
+            TKey& key,
+            VersionedItem<TValue>& value,
+            IReadableStoreComponent<TKey, TValue>& consolidationManager)
          {
-             UNREFERENCED_PARAMETER(consolidationManager);
+             static_cast<void>(consolidationManager);
             STORE_ASSERT(isReadOnly_ == false, "isReadOnly_ == false");
 
             auto dictionarySPtr = componentSPtr_.Get();
@@ -119,7 +119,7 @@ namespace Data
 
             if (keyExists == false)
             {
-               NTSTATUS status = DifferentialStateVersions<TValue>::Create(this->GetThisAllocator(), differentialStateVersionsSPtr);
+               ktl::StatusCode status = DifferentialStateVersions<TValue>::Create(this->GetThisAllocator(), differentialStateVersionsSPtr);
                Diagnostics::Validate(status);
 
                bool added = fastSkipListSPtr->TryAdd(key, differentialStateVersionsSPtr);
@@ -134,8 +134,8 @@ namespace Data
             }
             else
             {
-               LONG64 currentVersionSequenceNumber = differentialStateVersionsSPtr->CurrentVersionSPtr->GetVersionSequenceNumber();
-               LONG64 nextVersionSequenceNumber = value.GetVersionSequenceNumber();
+               std::int64_t currentVersionSequenceNumber = differentialStateVersionsSPtr->CurrentVersionSPtr->GetVersionSequenceNumber();
+               std::int64_t nextVersionSequenceNumber = value.GetVersionSequenceNumber();
                STORE_ASSERT(currentVersionSequenceNumber <= nextVersionSequenceNumber, "Expected current={1} <= next={2}", currentVersionSequenceNumber, nextVersionSequenceNumber);
 
                if (currentVersionSequenceNumber == nextVersionSequenceNumber)
@@ -165,7 +165,7 @@ namespace Data
                {
                   // Move to snapshot container, if needed
                    TxnReplicator::TryRemoveVersionResult::SPtr removeVersionResult;
-                   NTSTATUS status = transactionalRepliactorSPtr_->TryRemoveVersion(
+                   ktl::StatusCode status = transactionalRepliactorSPtr_->TryRemoveVersion(
                        stateProviderId_,
                        differentialStateVersionsSPtr->PreviousVersionSPtr->GetVersionSequenceNumber(),
                        differentialStateVersionsSPtr->CurrentVersionSPtr->GetVersionSequenceNumber(),
@@ -218,7 +218,7 @@ namespace Data
 
          }
 
-         bool UndoFalseProgress(__in TKey & key, __in LONG64 sequenceNumber, __in StoreModificationType::Enum storeModificationType)
+         bool UndoFalseProgress(TKey & key, std::int64_t sequenceNumber, StoreModificationType::Enum storeModificationType)
          {
             STORE_ASSERT(isReadOnly_ == false, "Write operation cannot come after the differential has become readonly.");
 
@@ -294,15 +294,15 @@ namespace Data
             return true;
          }
 
-         ktl::Task RemoveFromContainer(__in TxnReplicator::EnumerationCompletionResult & completionResult)
+         ktl::Task RemoveFromContainer(TxnReplicator::EnumerationCompletionResult & completionResult)
          {
             KShared$ApiEntry();
             TxnReplicator::EnumerationCompletionResult::SPtr completionSPtr = &completionResult;
 
             try
             {
-                ktl::Awaitable<LONG64> notification = completionSPtr->Notification;
-                LONG64 visibilitySequenceNumber = co_await notification;
+                ktl::Awaitable<std::int64_t> notification = completionSPtr->Notification;
+                std::int64_t visibilitySequenceNumber = co_await notification;
                 co_await snapshotContainerSPtr_->RemoveAsync(visibilitySequenceNumber);
 
                 co_return;
@@ -313,7 +313,7 @@ namespace Data
             }
          }
 
-         KSharedPtr<DifferentialStateVersions<TValue>> ReadVersions(__in TKey& key) const
+         KSharedPtr<DifferentialStateVersions<TValue>> ReadVersions(TKey& key) const
          {
             KSharedPtr<DifferentialStateVersions<TValue>> differentialStateVersionSPtr;
 
@@ -324,7 +324,7 @@ namespace Data
             return differentialStateVersionSPtr;
          }
 
-         KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key) const
+         KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const
          {
             KSharedPtr<DifferentialStateVersions<TValue>> differentialStateVersionsPtr;
             auto cachedComponentSPtr = componentSPtr_.Get();
@@ -340,7 +340,7 @@ namespace Data
             return nullptr;
          }
 
-         KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key, __in LONG64 visibilityLsn) const
+         KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visibilityLsn) const
          {
             KSharedPtr<VersionedItem<TValue>> versionedItem = nullptr;
             KSharedPtr<VersionedItem<TValue>> potentialVersionedItem = nullptr;
@@ -369,7 +369,7 @@ namespace Data
             return versionedItem;
          }
 
-         bool ContainsKey(__in TKey& key) const
+         bool ContainsKey(TKey& key) const
          {
             auto cachedComponentSPtr = componentSPtr_.Get();
             STORE_ASSERT(cachedComponentSPtr != nullptr, "cachedComponentSPtr != nullptr");
@@ -377,7 +377,7 @@ namespace Data
             return cachedComponentSPtr->ContainsKey(key);
          }
 
-         void RemoveKey(__in TKey& key)
+         void RemoveKey(TKey& key)
          {
             STORE_ASSERT(isReadOnly_ == false, "isReadOnly_ == false");
 
@@ -400,7 +400,7 @@ namespace Data
             STORE_ASSERT(cachedComponentSPtr != nullptr, "cachedComponentSPtr != nullptr");
 
             KSharedPtr<DifferentialKeysEnumerator<TKey, TValue>> differentialStateEnumeratorSPtr = nullptr;
-            NTSTATUS status = DifferentialKeysEnumerator<TKey, TValue>::Create(*cachedComponentSPtr, this->GetThisAllocator(), differentialStateEnumeratorSPtr);
+            ktl::StatusCode status = DifferentialKeysEnumerator<TKey, TValue>::Create(*cachedComponentSPtr, this->GetThisAllocator(), differentialStateEnumeratorSPtr);
             Diagnostics::Validate(status);
             return differentialStateEnumeratorSPtr;
          }
@@ -411,7 +411,7 @@ namespace Data
             STORE_ASSERT(cachedComponentSPtr != nullptr, "cachedComponentSPtr != nullptr");
 
             KSharedPtr<DifferentialKeyValueEnumerator<TKey, TValue>> differentialKeyValueEnumeratorSPtr = nullptr;
-            NTSTATUS status = DifferentialKeyValueEnumerator<TKey, TValue>::Create(*cachedComponentSPtr, this->GetThisAllocator(), differentialKeyValueEnumeratorSPtr);
+            ktl::StatusCode status = DifferentialKeyValueEnumerator<TKey, TValue>::Create(*cachedComponentSPtr, this->GetThisAllocator(), differentialKeyValueEnumeratorSPtr);
             Diagnostics::Validate(status);
             return differentialKeyValueEnumeratorSPtr;
          }
@@ -452,15 +452,15 @@ namespace Data
             transactionalRepliactorSPtr_ = nullptr;
          }
 
-         LONG64 Count()
+         std::int64_t Count()
          {
             auto componentSPtr = componentSPtr_.Get();
             STORE_ASSERT(componentSPtr != nullptr, "componentSPtr != nullptr");
 
-            return static_cast<LONG64>(componentSPtr->Count);
+            return static_cast<std::int64_t>(componentSPtr->Count);
          }
 
-         void TraceException(__in KStringView const & methodName, __in ktl::Exception const & exception)
+         void TraceException(KStringView const & methodName, ktl::Exception const & exception)
          {
              KDynStringA stackString(this->GetThisAllocator());
              Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -472,7 +472,7 @@ namespace Data
                  exception.GetStatus());
          }
 
-         void AssertException(__in KStringView const & methodName, __in ktl::Exception const & exception)
+         void AssertException(KStringView const & methodName, ktl::Exception const & exception)
          {
              KDynStringA stackString(this->GetThisAllocator());
              Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -487,12 +487,12 @@ namespace Data
 
       private:
          DifferentialStoreComponent(
-            __in HashFunctionType func,
-            __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-            __in SnapshotContainer<TKey, TValue> & snapshotContainer,
-            __in LONG64 stateProviderId,
-            __in IComparer<TKey> & keyComparer,
-            __in StoreTraceComponent & traceComponent);
+            HashFunctionType func,
+            TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+            SnapshotContainer<TKey, TValue> & snapshotContainer,
+            std::int64_t stateProviderId,
+            IComparer<TKey> & keyComparer,
+            StoreTraceComponent & traceComponent);
 
          TxnReplicator::ITransactionalReplicator::SPtr transactionalRepliactorSPtr_;
          KSharedPtr<SnapshotContainer<TKey, TValue>> snapshotContainerSPtr_;
@@ -501,9 +501,9 @@ namespace Data
 
          KSharedPtr<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>> sortedItemDataSPtr_;
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
-         LONG64 stateProviderId_;
+         std::int64_t stateProviderId_;
         
-         std::atomic<LONG64> size_;
+         std::atomic<std::int64_t> size_;
 
          // todo: hard-coded for now
          bool isValueAReferenceType_ = false;
@@ -513,12 +513,12 @@ namespace Data
 
       template <typename TKey, typename TValue>
       DifferentialStoreComponent<TKey, TValue>::DifferentialStoreComponent(
-         __in HashFunctionType func,
-         __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-         __in SnapshotContainer<TKey, TValue> & snapshotContainer,
-         __in LONG64 stateProviderId,
-         __in IComparer<TKey> & keyComparer,
-         __in StoreTraceComponent & traceComponent)
+         HashFunctionType func,
+         TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+         SnapshotContainer<TKey, TValue> & snapshotContainer,
+         std::int64_t stateProviderId,
+         IComparer<TKey> & keyComparer,
+         StoreTraceComponent & traceComponent)
          :transactionalRepliactorSPtr_(&transactionalReplicator),
          snapshotContainerSPtr_(&snapshotContainer),
          isReadOnly_(false),
@@ -528,14 +528,14 @@ namespace Data
          size_(0),
          traceComponent_(&traceComponent)
       {
-         UNREFERENCED_PARAMETER(func);
+         static_cast<void>(func);
          KSharedPtr<FastSkipList<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>> fastSkipListSPtr = nullptr;
-         NTSTATUS status = FastSkipList<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>::Create(
+         ktl::StatusCode status = FastSkipList<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>::Create(
             keyComparerSPtr_,
             this->GetThisAllocator(),
             fastSkipListSPtr);
 
-         if (!NT_SUCCESS(status))
+         if (!ktl::status::succeeded(status))
          {
             this->SetConstructorStatus(status);
             return;

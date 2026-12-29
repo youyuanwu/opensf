@@ -17,12 +17,12 @@ namespace Data
             K_FORCE_SHARED(RecoveryStoreEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(RECOVERYSTOREENUM_TAG, allocator) RecoveryStoreEnumerator(recoveryStoreComponent);
 
                 if (!output)
@@ -32,7 +32,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -52,18 +52,18 @@ namespace Data
             {
                 currentIndex_++;
                 ASSERT_IFNOT(currentIndex_ >= 0, "current index must be non-negative");
-                auto index = static_cast<ULONG>(currentIndex_);
+                auto index = static_cast<std::uint32_t>(currentIndex_);
                 return index < componentSPtr_->Count();
             }
 
         private:
-            LONG32 currentIndex_;
+            std::int32_t currentIndex_;
             KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> componentSPtr_;
-            NOFAIL RecoveryStoreEnumerator(__in KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent);
+            NOFAIL RecoveryStoreEnumerator(KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent);
         };
 
         template <typename TKey, typename TValue>
-        RecoveryStoreEnumerator<TKey, TValue>::RecoveryStoreEnumerator(__in KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent)
+        RecoveryStoreEnumerator<TKey, TValue>::RecoveryStoreEnumerator(KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> & recoveryStoreComponent)
             : componentSPtr_(recoveryStoreComponent)
         {
             currentIndex_ = -1;

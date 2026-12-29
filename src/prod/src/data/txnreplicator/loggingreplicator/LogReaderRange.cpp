@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/PartitionedReplicaId.h"
+#include "Common/VariableArgument.h"
+#include "../logrecordlib/Constants.h"
+#include "../logrecordlib/LogReaderType.h"
+#include "LogReaderRange.h"
 
 import std;
 import opensf.common.tracing;
@@ -11,7 +16,6 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::LoggingReplicator;
 using namespace Data::LogRecordLib;
-using namespace TxnReplicator;
 
 LogReaderRange const LogReaderRange::DefaultLogReaderRangeValue = LogReaderRange(INT64_MAX, UINT64_MAX, L"Default", LogReaderType::Enum::Default);
 
@@ -23,17 +27,17 @@ LogReaderRange::LogReaderRange()
     , startingRecordPosition_(UINT64_MAX)
     , readerName_()
 {
-    BOOLEAN result = readerName_.Concat(L"Default");
+    bool const result = readerName_.Concat(L"Default");
     ASSERT_IFNOT(
-        result == TRUE,
+        result,
         "LogReaderRange : Failed to concatenate 'Default'"); // otherwise reader is too long
 }
 
 LogReaderRange::LogReaderRange(
-    __in LONG64 fullcopyStartingLsn,
-    __in ULONG64 startingRecordPosition,
-    __in KStringView const & readerName,
-    __in LogReaderType::Enum logReaderType)
+    std::int64_t fullcopyStartingLsn,
+    std::uint64_t startingRecordPosition,
+    KStringView const & readerName,
+    LogReaderType::Enum logReaderType)
     : KObject()
     , fullcopyStartingLsn_(fullcopyStartingLsn)
     , referenceCount_(1)
@@ -41,15 +45,15 @@ LogReaderRange::LogReaderRange(
     , startingRecordPosition_(startingRecordPosition)
     , readerName_()
 {
-    BOOLEAN result = readerName_.Concat(readerName);
+    bool const result = readerName_.Concat(readerName);
 
     ASSERT_IFNOT(
-        result == TRUE,
+        result,
         "LogReaderRange : Failed to concatenate {0}",
         Data::Utilities::ToStringLiteral(readerName)); // otherwise reader is too long
 }
 
-LogReaderRange::LogReaderRange(__in LogReaderRange && other)
+LogReaderRange::LogReaderRange(LogReaderRange && other)
     : fullcopyStartingLsn_(other.fullcopyStartingLsn_)
     , referenceCount_(other.referenceCount_)
     , logReaderType_(other.logReaderType_)
@@ -58,7 +62,7 @@ LogReaderRange::LogReaderRange(__in LogReaderRange && other)
 {
 }
 
-LogReaderRange::LogReaderRange(__in LogReaderRange const & other)
+LogReaderRange::LogReaderRange(LogReaderRange const & other)
     : fullcopyStartingLsn_(other.fullcopyStartingLsn_)
     , referenceCount_(other.referenceCount_)
     , logReaderType_(other.logReaderType_)

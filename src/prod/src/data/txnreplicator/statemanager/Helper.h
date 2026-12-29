@@ -23,88 +23,88 @@ namespace Data
 
             // Helper function used to cast stateProviderId from LONG64 to KString::SPtr
             static KString::SPtr StateProviderIDToKStringSPtr(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in Component component,
-                __in KAllocator& allocator);
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                std::int64_t stateProviderId,
+                Component component,
+                KAllocator& allocator);
 
-            static NTSTATUS CreateFolder(__in KStringView const & folderPath);
-            static NTSTATUS CreateFolder(
-                __in KStringView const & folderPath, 
-                __in Common::Guid partitionId, 
-                __in FABRIC_REPLICA_ID replicaId) noexcept;
+            static ktl::StatusCode CreateFolder(KStringView const & folderPath);
+            static ktl::StatusCode CreateFolder(
+                KStringView const & folderPath,
+                Common::Guid partitionId,
+                FABRIC_REPLICA_ID replicaId) noexcept;
 
-            static NTSTATUS DeleteFolder(__in KStringView const & folderPath);
-
-            static void ThrowIfNecessary(
-                __in NTSTATUS status,
-                __in Common::Guid partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in std::wstring message,
-                __in Component component);
+            static ktl::StatusCode DeleteFolder(KStringView const & folderPath);
 
             static void ThrowIfNecessary(
-                __in Common::ErrorCode errorCode,
-                __in Common::Guid partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in std::wstring message,
-                __in Component component);
+                ktl::StatusCode status,
+                Common::Guid partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                std::wstring message,
+                Component component);
+
+            static void ThrowIfNecessary(
+                Common::ErrorCode errorCode,
+                Common::Guid partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                std::wstring message,
+                Component component);
 
             static void TraceErrors(
-                __in NTSTATUS status,
-                __in Common::Guid partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in Component component,
-                __in std::wstring message);
+                ktl::StatusCode status,
+                Common::Guid partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                Component component,
+                std::wstring message);
 
             static void TraceErrors(
-                __in Common::ErrorCode errorCode,
-                __in Common::Guid partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in Component component,
-                __in std::wstring message);
+                Common::ErrorCode errorCode,
+                Common::Guid partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                Component component,
+                std::wstring message);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format);
+                Common::StringLiteral format);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format,
-                __in Common::VariableArgument const & arg0);
+                Common::StringLiteral format,
+                Common::VariableArgument const & arg0);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format,
-                __in Common::VariableArgument const & arg0,
-                __in Common::VariableArgument const & arg1);
+                Common::StringLiteral format,
+                Common::VariableArgument const & arg0,
+                Common::VariableArgument const & arg1);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format,
-                __in Common::VariableArgument const & arg0,
-                __in Common::VariableArgument const & arg1,
-                __in Common::VariableArgument const & arg2);
+                Common::StringLiteral format,
+                Common::VariableArgument const & arg0,
+                Common::VariableArgument const & arg1,
+                Common::VariableArgument const & arg2);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format,
-                __in Common::VariableArgument const & arg0,
-                __in Common::VariableArgument const & arg1,
-                __in Common::VariableArgument const & arg2,
-                __in Common::VariableArgument const & arg3);
+                Common::StringLiteral format,
+                Common::VariableArgument const & arg0,
+                Common::VariableArgument const & arg1,
+                Common::VariableArgument const & arg2,
+                Common::VariableArgument const & arg3);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format,
-                __in Common::VariableArgument const & arg0,
-                __in Common::VariableArgument const & arg1,
-                __in Common::VariableArgument const & arg2,
-                __in Common::VariableArgument const & arg3,
-                __in Common::VariableArgument const & arg4);
+                Common::StringLiteral format,
+                Common::VariableArgument const & arg0,
+                Common::VariableArgument const & arg1,
+                Common::VariableArgument const & arg2,
+                Common::VariableArgument const & arg3,
+                Common::VariableArgument const & arg4);
 
             static std::wstring StringFormat(
-                __in Common::StringLiteral format,
-                __in Common::VariableArgument const & arg0,
-                __in Common::VariableArgument const & arg1,
-                __in Common::VariableArgument const & arg2,
-                __in Common::VariableArgument const & arg3,
-                __in Common::VariableArgument const & arg4,
-                __in Common::VariableArgument const & arg5);
+                Common::StringLiteral format,
+                Common::VariableArgument const & arg0,
+                Common::VariableArgument const & arg1,
+                Common::VariableArgument const & arg2,
+                Common::VariableArgument const & arg3,
+                Common::VariableArgument const & arg4,
+                Common::VariableArgument const & arg5);
         };
     }
 }

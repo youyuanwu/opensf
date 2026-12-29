@@ -23,10 +23,10 @@ namespace Data
         public:
 
             static SharedException::CSPtr Create(
-                __in ktl::Exception const & exception, 
-                __in KAllocator & allocator);
+                ktl::Exception const & exception,
+                KAllocator & allocator);
 
-            static SharedException::CSPtr Create(__in KAllocator & allocator);
+            static SharedException::CSPtr Create(KAllocator & allocator);
 
             __declspec(property(get = get_Info)) ktl::Exception Info;
             ktl::Exception get_Info() const
@@ -37,12 +37,13 @@ namespace Data
             __declspec(property(get = get_StackTrace)) Common::StringLiteral StackTrace;
             Common::StringLiteral get_StackTrace() const
             {
-                return ToStringLiteral(stackTrace_);
+                auto text = static_cast<char const*>(stackTrace_);
+                return Common::StringLiteral(text, text + stackTrace_.Length());
             }
         
         private:
 
-            SharedException(__in ktl::Exception const & exception);
+            SharedException(ktl::Exception const & exception);
 
             ktl::Exception exception_;
             KDynStringA stackTrace_;

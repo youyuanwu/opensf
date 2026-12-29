@@ -17,7 +17,9 @@ Abstract:
     this file or any other file.
 
 --*/
+#include <chrono>
 #include <cstring>
+#include <thread>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
@@ -107,15 +109,15 @@ NTSTATUS BasicNumericTests()
     }
 
 
-    KVariant b1(BOOLEAN(TRUE));
-    b1 = BOOLEAN(FALSE);
+    KVariant b1(BOOLEAN(true));
+    b1 = BOOLEAN(false);
 
-    BOOLEAN x = TRUE;
+    BOOLEAN x = true;
     KVariant b2(x);
 
     b2 = b1;
 
-    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != FALSE)
+    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -127,7 +129,7 @@ NTSTATUS BasicNumericTests()
     KVariant b3(test);
     b2 = b3;
 
-    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != FALSE)
+    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -229,7 +231,7 @@ NTSTATUS
 DateTimeTests()
 {
     KDateTime dtStart(KDateTime::Now());
-    KNt::Sleep(500);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
     KDateTime dtStop(KDateTime::Now());
 
     KDuration Elapsed = dtStop - dtStart;
@@ -406,7 +408,7 @@ BasicStringTests()
       return STATUS_UNSUCCESSFUL;
    }
 
-   const UNICODE_STRING& Ustr = (UNICODE_STRING) s1;
+   const opensf::utf16::counted_string& Ustr = (opensf::utf16::counted_string) s1;
    KWString x(KtlSystem::GlobalNonPagedAllocator(), Ustr);
 
    if (x.Compare(KWString(KtlSystem::GlobalNonPagedAllocator(), L"ABCD")) != 0)
@@ -611,7 +613,7 @@ KBufferTests()
     KBuffer::SPtr Tmp;
     NTSTATUS Res = KBuffer::Create(1024, Tmp, *g_Allocator);
 
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -642,7 +644,7 @@ UriTests()
 
     NTSTATUS Res = KUri::Create(v, *g_Allocator, Tmp);
 
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -744,7 +746,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-    KVariant v7(BOOLEAN(TRUE));
+    KVariant v7(BOOLEAN(true));
     if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -753,7 +755,7 @@ ToStringTests()
     {
         return STATUS_UNSUCCESSFUL;
     }
-    v7 = BOOLEAN(FALSE);
+    v7 = BOOLEAN(false);
     if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -813,7 +815,7 @@ NTSTATUS Test2(KAllocator& Alloc)
         return STATUS_UNSUCCESSFUL;
     }
 
-    UNICODE_STRING pu = v3;
+    opensf::utf16::counted_string pu = v3;
 
     if (wcscmp(pu.Buffer, Test) != 0)
     {
@@ -848,7 +850,7 @@ NTSTATUS ExecuteSubtests(KAllocator& Alloc)
     NTSTATUS Result;
 
     Result = Test2(Alloc);
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         return Result;
     }
@@ -856,7 +858,7 @@ NTSTATUS ExecuteSubtests(KAllocator& Alloc)
     KTestPrintf("KVariant tests completed\n");
 
     Result = ExecuteMetadataSubtests(Alloc);
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         return Result;
     }
@@ -877,7 +879,7 @@ NTSTATUS MetadataTest1(KAllocator& Alloc)
 {
     KDatagramMetadata::SPtr Md;
     NTSTATUS status = KDatagramMetadata::Create(Alloc, Md);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -929,7 +931,7 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
     KDatagramMetadata::SPtr Md;
 
     NTSTATUS status = KDatagramMetadata::Create(Alloc, Md);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -984,7 +986,7 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
 
     KTestPrintf("Looping through %I32d items\n", Count);
     //
-    BOOLEAN bRes = TRUE;
+    BOOLEAN bRes = true;
     ULONG Index = 0;
 
     for (;;)
@@ -1018,14 +1020,14 @@ NTSTATUS
 ExecuteMetadataSubtests(KAllocator& Alloc)
 {
     NTSTATUS Result = MetadataTest1(Alloc);
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("MetadataTest1 failure");
         return Result;
     }
 
     Result = MetadataTest2(Alloc);
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("MetadataTest2 failure");
         return Result;
@@ -1041,58 +1043,58 @@ TestSequence()
 {
     NTSTATUS Res;
     Res = BasicNumericTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     Res = BasicCopyConstructTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     Res = BasicStringTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     Res = ToStringTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
 
     Res = DateTimeTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
 
     Res = KBufferTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
 
     Res = UriTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     Res = ConvertTests();
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     Res = ExecuteMetadataSubtests(*g_Allocator);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -1106,11 +1108,11 @@ KVariantTest(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -1120,7 +1122,7 @@ KVariantTest(
 
     NTSTATUS Result;
     Result = KtlSystem::Initialize();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("KtlSystem::Initializer() failure\n");
         return Result;
@@ -1132,7 +1134,7 @@ KVariantTest(
 
     Result = TestSequence();
 
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("Test failure\n");
     }
@@ -1159,7 +1161,7 @@ KVariantTest(
 #if CONSOLE_TEST
 int main()
 {
-    return NT_SUCCESS(KVariantTest(0, nullptr)) ? 0 : 1;
+    return ktl::status::succeeded(KVariantTest(0, nullptr)) ? 0 : 1;
 }
 #endif
 

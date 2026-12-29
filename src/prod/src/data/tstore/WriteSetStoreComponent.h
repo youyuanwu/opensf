@@ -19,10 +19,10 @@ namespace Data::TStore
         K_FORCE_SHARED(WriteSetStoreComponent);
 
     public:
-        using HashFunctionType = KDelegate<ULONG(TKey const&)>;
+        using HashFunctionType = KDelegate<std::uint32_t(TKey const&)>;
         using Item = VersionedItem<TValue>;
 
-        static NTSTATUS Create(HashFunctionType hash, IComparer<TKey>& comparer, KAllocator& allocator, SPtr& result)
+        static ktl::StatusCode Create(HashFunctionType hash, IComparer<TKey>& comparer, KAllocator& allocator, SPtr& result)
         {
             auto output = _new(WRITESETSTORECOMPONENT_TAG, allocator) WriteSetStoreComponent();
             if (!output) { return STATUS_INSUFFICIENT_RESOURCES; }

@@ -15,48 +15,48 @@ namespace Data
             K_FORCE_SHARED(FileCountMergeConfiguration)
 
         public:
-            static constexpr ULONG32 FileTypeCount = 5;
+            static constexpr std::uint32_t FileTypeCount = 5;
             // 
             // File size threshold for a file to be considered very small: 1 MB
             // 
-            static const ULONG64 DefaultVerySmallFileSizeThreshold = 1024 * 1024;
+            static const std::uint64_t DefaultVerySmallFileSizeThreshold = 1024 * 1024;
 
             //
             // File size threshold for a file to be considered small: 16 MB
             //
-            static const ULONG64 DefaultSmallFileSizeThreshold = DefaultVerySmallFileSizeThreshold * 16;
+            static const std::uint64_t DefaultSmallFileSizeThreshold = DefaultVerySmallFileSizeThreshold * 16;
 
             //
             // File size threshold for a file to be considered medium: 256 MB
             //
-            static const ULONG64 DefaultMediumFileSizeThreshold = DefaultSmallFileSizeThreshold * 16;
+            static const std::uint64_t DefaultMediumFileSizeThreshold = DefaultSmallFileSizeThreshold * 16;
 
             //
             // File size threshold for a file to be considered large: 4 GB
             //
-            static const ULONG64 DefaultLargeFileSizeThreshold = DefaultMediumFileSizeThreshold * 16;
+            static const std::uint64_t DefaultLargeFileSizeThreshold = DefaultMediumFileSizeThreshold * 16;
 
-            static NTSTATUS Create(__in ULONG32 mergeThreshold, __in KAllocator& allocator, __out SPtr& result);
-            static NTSTATUS Create(__in KAllocator& allocator, __out SPtr& result);
+            static ktl::StatusCode Create(std::uint32_t mergeThreshold, KAllocator& allocator, SPtr& result);
+            static ktl::StatusCode Create(KAllocator& allocator, SPtr& result);
 
-            __declspec (property(get = get_fileCountMergeThreshold, put = set_fileCountMergeThreshold)) ULONG32 FileCountMergeThreshold;
-            ULONG32 get_fileCountMergeThreshold() const
+            __declspec (property(get = get_fileCountMergeThreshold, put = set_fileCountMergeThreshold)) std::uint32_t FileCountMergeThreshold;
+            std::uint32_t get_fileCountMergeThreshold() const
             {
                 return fileCountMergeThreshold_;
             }
 
-            void set_fileCountMergeThreshold(__in ULONG32 count)
+            void set_fileCountMergeThreshold(std::uint32_t count)
             {
                 fileCountMergeThreshold_ = count;
             }
 
-            ULONG32 GetFileType(__in ULONG64 fileSize);
+            std::uint32_t GetFileType(std::uint64_t fileSize);
 
-            FileCountMergeConfiguration(__in ULONG32 mergeThreshold);
+            FileCountMergeConfiguration(std::uint32_t mergeThreshold);
 
         private:
-            static const ULONG32 DefaultMergeThreshold = 16;
-            ULONG32 fileCountMergeThreshold_;
+            static const std::uint32_t DefaultMergeThreshold = 16;
+            std::uint32_t fileCountMergeThreshold_;
 
         };
 

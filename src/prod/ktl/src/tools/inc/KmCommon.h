@@ -1,5 +1,6 @@
 #pragma once
 #include <ktl.h>
+#include <winerror.h>
 
 void KTestPrintf(const char *Fmt, ...);
 
@@ -44,12 +45,12 @@ namespace ktl
             public:
 
                 static NTSTATUS
-                Create(__out TestContext::SPtr& Context);
+                Create(TestContext::SPtr& Context);
 
                 VOID
                 Completion(
-                    __in KAsyncContextBase* const ParentAsync,
-                    __in KAsyncContextBase& Async);
+                    KAsyncContextBase* const ParentAsync,
+                    KAsyncContextBase& Async);
 
                 NTSTATUS
                 Wait();
@@ -62,15 +63,15 @@ namespace ktl
 
             NTSTATUS
             CreateTestFile(
-                __in BOOLEAN SparseFile,
-                __in BOOLEAN IsWriteThrough,
-                __in BOOLEAN UseFileSystemOnly,
-                __in ULONGLONG FileSize,
-                __in ULONG QueueDepth,
-                __out KWString& TestDirName,
-                __out KWString& TestFileName,
-                __out KBlockFile::SPtr& File,
-                __in_opt LPCWSTR partialFileName = nullptr);
+                BOOLEAN SparseFile,
+                BOOLEAN IsWriteThrough,
+                BOOLEAN UseFileSystemOnly,
+                ULONGLONG FileSize,
+                ULONG QueueDepth,
+                KWString& TestDirName,
+                KWString& TestFileName,
+                KBlockFile::SPtr& File,
+                LPCWSTR partialFileName = nullptr);
         }
     }
 }

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "DispatchTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -17,9 +17,9 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("ParallelLogRecordsDispatcher");
 
 ParallelLogRecordsDispatcher::ParallelLogRecordsDispatcher(
-    __in PartitionedReplicaId const & traceId,
-    __in IOperationProcessor & processor,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    PartitionedReplicaId const & traceId,
+    IOperationProcessor & processor,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogRecordsDispatcher(
         traceId,
         processor,
@@ -46,10 +46,10 @@ ParallelLogRecordsDispatcher::~ParallelLogRecordsDispatcher()
 }
 
 LogRecordsDispatcher::SPtr ParallelLogRecordsDispatcher::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IOperationProcessor & processor,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    IOperationProcessor & processor,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    KAllocator & allocator)
 {
     ParallelLogRecordsDispatcher * pointer = _new(LOGRECORDS_DISPATCHER_TAG, allocator)ParallelLogRecordsDispatcher(
         traceId, 
@@ -60,14 +60,14 @@ LogRecordsDispatcher::SPtr ParallelLogRecordsDispatcher::Create(
     return LogRecordsDispatcher::SPtr(pointer);
 }
 
-Awaitable<void> ParallelLogRecordsDispatcher::ProcessAtomicOperation(__in LogRecord & atomicOperation)
+Awaitable<void> ParallelLogRecordsDispatcher::ProcessAtomicOperation(LogRecord & atomicOperation)
 {
     LogRecord::SPtr localAtomicOperation = &atomicOperation;
     co_await recordsProcessor_->ProcessLoggedRecordAsync(*localAtomicOperation);
     co_return;
 }
 
-void ParallelLogRecordsDispatcher::ProcessConcurrentTransactions(__in std::unordered_map<LONG64, TransactionChainSPtr> & concurrentTransactions)
+void ParallelLogRecordsDispatcher::ProcessConcurrentTransactions(std::unordered_map<std::int64_t, TransactionChainSPtr> & concurrentTransactions)
 {
     for (auto & pair : concurrentTransactions)
     {
@@ -75,7 +75,7 @@ void ParallelLogRecordsDispatcher::ProcessConcurrentTransactions(__in std::unord
     }
 }
 
-void ParallelLogRecordsDispatcher::ProcessConcurrentAtomicOperations(__in KArray<LogRecord::SPtr> & atomicOperations)
+void ParallelLogRecordsDispatcher::ProcessConcurrentAtomicOperations(KArray<LogRecord::SPtr> & atomicOperations)
 {
     for (auto & atomicOperation : atomicOperations)
     {
@@ -106,7 +106,7 @@ void ParallelLogRecordsDispatcher::ProcessedSpawnedTransaction()
 
 Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     while (processingRecords_->Count() > 0)
     {
@@ -121,7 +121,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
 
             LoggedRecords::CSPtr loggedRecords = (*processingRecords_)[0];
 
-            if (NT_SUCCESS(loggedRecords->LogError))
+            if (ktl::status::succeeded(loggedRecords->LogError))
             {
                 // Copy from processingRecords_ to concurrent records until barrier
 
@@ -176,7 +176,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
 
             if (processingIndex_ == loggedRecords->Count)
             {
-                BOOLEAN result = processingRecords_->Remove(0);
+                bool result = processingRecords_->Remove(0);
                 ASSERT_IFNOT(
                     result,
                     "{0}:ProcessLoggedRecords | Failed to remove record",
@@ -195,7 +195,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
 
         if (!isBarrierRecord)
         {
-            ULONG count = concurrentRecords_.Count();
+            std::uint32_t count = concurrentRecords_.Count();
 
             if (count > 0)
             {
@@ -210,7 +210,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
             break;
         }
 
-        for (ULONG i = 0; i < concurrentRecords_.Count(); i++)
+        for (std::uint32_t i = 0; i < concurrentRecords_.Count(); i++)
         {
             LogRecord::SPtr record = concurrentRecords_[i];
             RecordProcessingMode::Enum processingMode = recordsProcessor_->IdentifyProcessingModeForRecord(*record);
@@ -240,7 +240,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
         }
         else
         {
-            LONG numberOfTransactions = co_await SeparateTransactions();
+            std::int32_t numberOfTransactions = co_await SeparateTransactions();
 
             if (numberOfTransactions > 1)
             {
@@ -254,7 +254,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
     co_return true;
 }
 
-Task ParallelLogRecordsDispatcher::ProcessSpawnedTransaction(__in TransactionChainSPtr & transaction)
+Task ParallelLogRecordsDispatcher::ProcessSpawnedTransaction(TransactionChainSPtr & transaction)
 {
     KCoShared$ApiEntry();
 
@@ -265,7 +265,7 @@ Task ParallelLogRecordsDispatcher::ProcessSpawnedTransaction(__in TransactionCha
     co_return;
 }
 
-Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(__in LogRecord & logRecord)
+Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(LogRecord & logRecord)
 {
     KCoShared$ApiEntry();
 
@@ -276,10 +276,10 @@ Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(__in LogRecord 
     co_return;
 }
 
-Awaitable<void> ParallelLogRecordsDispatcher::ProcessTransaction(__in TransactionChainSPtr & transaction)
+Awaitable<void> ParallelLogRecordsDispatcher::ProcessTransaction(TransactionChainSPtr & transaction)
 {
     TransactionChainSPtr localTransaction = std::move(transaction);
-    for (ULONG i = 0; i < localTransaction->Count(); i++)
+    for (std::uint32_t i = 0; i < localTransaction->Count(); i++)
     {
         co_await recordsProcessor_->ProcessLoggedRecordAsync(*(*localTransaction)[i]);
     }
@@ -287,7 +287,7 @@ Awaitable<void> ParallelLogRecordsDispatcher::ProcessTransaction(__in Transactio
     co_return;
 }
 
-Awaitable<LONG> ParallelLogRecordsDispatcher::SeparateTransactions()
+Awaitable<std::int32_t> ParallelLogRecordsDispatcher::SeparateTransactions()
 {
     ASSERT_IFNOT(
         concurrentRecords_.Count() > 0,
@@ -295,15 +295,15 @@ Awaitable<LONG> ParallelLogRecordsDispatcher::SeparateTransactions()
         TraceId,
         concurrentRecords_.Count());
 
-    LONG numberOfTransactions = 0;
+    std::int32_t numberOfTransactions = 0;
 
     KArray<LogRecord::SPtr> atomicOperations(GetThisAllocator());
     THROW_ON_CONSTRUCTOR_FAILURE(atomicOperations);
 
-    std::unordered_map<LONG64, KSharedArray<TransactionLogRecord::SPtr>::SPtr> concurrentTransactions;
-    NTSTATUS status = STATUS_SUCCESS;
+    std::unordered_map<std::int64_t, KSharedArray<TransactionLogRecord::SPtr>::SPtr> concurrentTransactions;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    for (ULONG i = 0; i < concurrentRecords_.Count(); i++)
+    for (std::uint32_t i = 0; i < concurrentRecords_.Count(); i++)
     {
         LogRecord::SPtr & record = concurrentRecords_[i];
 
@@ -322,7 +322,7 @@ Awaitable<LONG> ParallelLogRecordsDispatcher::SeparateTransactions()
         else
         {
             // This is a transaction
-            LONG64 txId = transactionLogRecord->BaseTransaction.TransactionId;
+            std::int64_t txId = transactionLogRecord->BaseTransaction.TransactionId;
             KSharedArray<TransactionLogRecord::SPtr>::SPtr transaction = nullptr;
 
             if (concurrentTransactions.count(txId) > 0)

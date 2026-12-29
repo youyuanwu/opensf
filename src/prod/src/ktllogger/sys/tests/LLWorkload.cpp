@@ -407,7 +407,7 @@ NTSTATUS StartLLWorkload(
             //
             // First check if any head truncation is needed
             //
-            BOOLEAN isCompleted;
+            bool isCompleted;
             status = completionSignal.WaitForCompletion(0, &isCompleted);
 
             VERIFY_IS_TRUE((NT_SUCCESS(status) || (status == STATUS_PENDING) || (status == STATUS_IO_TIMEOUT)) ? true : false);

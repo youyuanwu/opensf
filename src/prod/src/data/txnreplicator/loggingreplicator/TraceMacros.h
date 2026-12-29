@@ -1,5 +1,7 @@
 #pragma once
 
+#include "data/utilities/StatusConverter.h"
+
 #define LR_TRACE_EXCEPTIONINFORECORD(text, rec, status) \
     EventSource::Events->ExceptionInfo( \
         TracePartitionId, \
@@ -31,7 +33,7 @@
         status); \
 
 #define LR_TRACE_EXCEPTION(text, status) \
-    if (status == SF_STATUS_OBJECT_CLOSED) \
+    if (status == Data::Utilities::StatusConverter::ObjectClosed) \
     { \
         LR_TRACE_EXCEPTIONINFO(text, status) \
     } \
@@ -48,7 +50,7 @@
     } \
 
 #define LR_TRACE_EXCEPTIONRECORD(text, rec, status) \
-    if (status == SF_STATUS_OBJECT_CLOSED) \
+    if (status == Data::Utilities::StatusConverter::ObjectClosed) \
     { \
         LR_TRACE_EXCEPTIONINFORECORD(text, rec, status) \
     } \
@@ -94,19 +96,19 @@
         rec.Psn, \
         status); \
 
-#define FIRST_NTSTATUS_ERROR(status1, status2) NT_SUCCESS(status1) ? status2 : status1
+#define FIRST_NTSTATUS_ERROR(status1, status2) ktl::status::succeeded(status1) ? status2 : status1
 
-#define BM_TRACE_AND_CO_RETURN_ON_FAILURE(text, id, status) \
-    if (!NT_SUCCESS(status)) \
+#define BM_TRACE_AND_CO_RETURN_ON_FAILURE(text, id, statusValue) \
+    if (!ktl::status::succeeded(statusValue)) \
     { \
         EventSource::Events->IBM_BackupAsyncFinishError( \
             TracePartitionId, \
             ReplicaId, \
             id, \
             L"status", \
-            status, \
+            statusValue, \
             text); \
-        co_return status; \
+        co_return statusValue; \
     } \
 
 #define BM_TRACE_AND_CO_RETURN(text, id, status) \

@@ -92,8 +92,8 @@ NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, __in TRANSPORT_MESS
         auto ptr = buf;
         for(auto const & buffer : buffers)
         {
-            memcpy(ptr, buffer.buf, buffer.len);
-            ptr += buffer.len;
+            memcpy(ptr, buffer.data(), buffer.size());
+            ptr += buffer.size();
         }
 
         callback(NULL, sender, buf, totalBytes, state);//jc
@@ -230,7 +230,7 @@ NTSTATUS TransportSendBufferNotification(__in PTRANSPORT_SENDTARGET const & Targ
 
     auto error = Target->SendOneWay(move(msg), TimeSpan::MaxValue);
     NTSTATUS status = error.ToHResult();
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //LINUXTODO consider support sending callback in IDatagramTransport
         if (messageSendingCallback)

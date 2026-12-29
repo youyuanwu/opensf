@@ -715,7 +715,7 @@ Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
     ASSERT_IFNOT(
-        NT_SUCCESS(status), 
+        ktl::status::succeeded(status),
         "{0}:{1}:{2} CreateCheckpointFileAsync: FileStream CloseAsync failed. Status: {3}", 
         TracePartitionId,
         ReplicaId,
@@ -883,7 +883,7 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
     ASSERT_IFNOT(
-        NT_SUCCESS(status), 
+        ktl::status::succeeded(status),
         "{0}:{1}:{2} OpenCheckpointFileAsync: FileStream CloseAsync failed. Status: {3}", 
         TracePartitionId,
         ReplicaId,
@@ -969,7 +969,7 @@ void TestStateProvider::TraceAndThrowOnFailure(
     __in NTSTATUS status,
     __in wstring const & traceInfo) const
 {
-    if (!NT_SUCCESS(status)) 
+    if (!ktl::status::succeeded(status))
     { 
         Trace.WriteError(
             TraceComponent,

@@ -18,7 +18,7 @@ ComPointer<IFabricStateProvider2Factory> TestComStateProvider2Factory::Create(
 {
     TestComStateProvider2Factory * pointer = _new(TEST_COM_STATE_PROVIDER_FACTORY_TAG, allocator) TestComStateProvider2Factory(factory);
     ASSERT_IF(pointer == nullptr, "OOM while allocating TestComStateProvider2Factory");
-    ASSERT_IFNOT(NT_SUCCESS(pointer->Status()), "Unsuccessful initialization while allocating TestComStateProvider2Factory {0}", pointer->Status());
+    ASSERT_IFNOT(ktl::status::succeeded(pointer->Status()), "Unsuccessful initialization while allocating TestComStateProvider2Factory {0}", pointer->Status());
 
     ComPointer<IFabricStateProvider2Factory> result;
     result.SetAndAddRef(pointer);
@@ -35,7 +35,7 @@ HRESULT TestComStateProvider2Factory::Create(
     KString::SPtr typeStringSPtr = KString::Create(typeString, GetThisAllocator());
     KUri::CSPtr nameUriCSPtr;
     NTSTATUS status = KUri::Create(nameUri, GetThisAllocator(), nameUriCSPtr);
-    if (NT_ERROR(status)) { return HRESULT_FROM_NT(status); }
+    if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
 
     KGuid partitionId(factoryArguments->partitionId);
     LONG64 replicaId = factoryArguments->replicaId;
@@ -54,7 +54,7 @@ HRESULT TestComStateProvider2Factory::Create(
 
             KBuffer::SPtr buffer;
             status = KBuffer::Create(bufferSize, buffer, GetThisAllocator());
-            if (NT_ERROR(status)) { return HRESULT_FROM_NT(status); }
+            if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
 
             BYTE * pointer = static_cast<BYTE *>(buffer->GetBuffer());
             KMemCpySafe(pointer, bufferSize, bufferContext, bufferSize);
@@ -67,7 +67,7 @@ HRESULT TestComStateProvider2Factory::Create(
     Data::StateManager::FactoryArguments factoryArg(*nameUriCSPtr, factoryArguments->stateProviderId, *typeStringSPtr, partitionId, replicaId, initializationParameters.RawPtr());
 
     status = innerFactory_->Create(factoryArg, outStateProvider);
-    if (NT_ERROR(status)) { return HRESULT_FROM_NT(status); }
+    if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
 
     *stateProvider = outStateProvider.Detach();
     return S_OK;

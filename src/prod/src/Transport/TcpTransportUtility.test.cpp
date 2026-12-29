@@ -5,7 +5,6 @@
 
 #include "Transport/ComponentImports.h"
 #include "TestCommon.h"
-#include <iostream>
 
 import boost.ut;
 import opensf.common.tracing;

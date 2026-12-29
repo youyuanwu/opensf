@@ -32,7 +32,7 @@ NTSTATUS TestStateProvider::UndoOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (TestStateProvider::UndoOperationData::CSPtr(std::move(result)))->Status();
@@ -64,7 +64,7 @@ NTSTATUS TestStateProvider::UndoOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (TestStateProvider::UndoOperationData::CSPtr(std::move(result)))->Status();

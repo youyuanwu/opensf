@@ -15,11 +15,11 @@ namespace Data
             K_FORCE_SHARED(ActiveStateProviderEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-                __in StateProviderFilterMode::FilterMode mode,
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+                StateProviderFilterMode::FilterMode mode,
+                KAllocator & allocator,
+                SPtr & result);
 
             KeyValuePair<KUri::CSPtr, Metadata::SPtr> Current() override;
 
@@ -27,8 +27,8 @@ namespace Data
 
         private:
             NOFAIL ActiveStateProviderEnumerator(
-                __in IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-                __in StateProviderFilterMode::FilterMode mode);
+                IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+                StateProviderFilterMode::FilterMode mode);
 
         private:
             KSharedPtr<IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>>> enumerator_;

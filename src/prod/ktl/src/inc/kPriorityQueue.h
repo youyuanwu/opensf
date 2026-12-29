@@ -31,14 +31,14 @@ public:
         return true;
     }
 
-    NTSTATUS Push(T const& value)
+    ktl::StatusCode Push(T const& value)
     {
         try
         {
             _items.push(value);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
 private:

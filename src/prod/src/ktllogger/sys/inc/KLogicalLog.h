@@ -11,18 +11,18 @@
 class KLoggerUtilities
 {
     public:
-    static inline ULONG RoundUpTo4K(__in ULONG size)
+    static inline std::uint32_t RoundUpTo4K(std::uint32_t size)
     {
         return(((size) + 0xFFF) &(~0xFFF));
     }
     
 
-    static BOOLEAN IsOn4KBoundary(__in ULONG x)
+    static bool IsOn4KBoundary(std::uint32_t x)
     {
         return(  (RoundUpTo4K(x)) == (x) );
     }
 
-    template<typename T> static KActivityId ActivityIdFromStreamId(__in T s)
+    template<typename T> static KActivityId ActivityIdFromStreamId(T s)
     {
         return((KActivityId)(s.Get().Data1));
     }   
@@ -36,7 +36,7 @@ class KLogicalLogInformation
     // This is the fixed size of the metadata buffer used for any
     // writes
     //
-    static const ULONG FixedMetadataSize = 0x1000;
+    static const std::uint32_t FixedMetadataSize = 0x1000;
     
     //
     // This method returns the LogStreamType that is associated
@@ -45,7 +45,7 @@ class KLogicalLogInformation
     static RvdLogStreamType const&    GetLogicalLogStreamType()
     {
         // {99847EB8-B2CA-47c5-8919-62D16F3694A8}
-        static GUID logicalLogLogStreamTypeGuid = 
+        static opensf::guid logicalLogLogStreamTypeGuid =
                  { 0x99847eb8, 0xb2ca, 0x47c5, { 0x89, 0x19, 0x62, 0xd1, 0x6f, 0x36, 0x94, 0xa8 } };
         return *(reinterpret_cast<RvdLogStreamType const*>(&logicalLogLogStreamTypeGuid));
     }        
@@ -59,22 +59,22 @@ class KLogicalLogInformation
     //
     struct StreamBlockHeader
     {
-        static const ULONGLONG Sig = 0xabcdef0000fedcba;
+        static const std::uint64_t Sig = 0xabcdef0000fedcba;
         
-        ULONGLONG Signature;
+        std::uint64_t Signature;
         
         KtlLogStreamId StreamId;
 
         //
         // This is the stream offset to which the block is written
         //
-        ULONGLONG StreamOffset;
+        std::uint64_t StreamOffset;
         
         //
         // This is a CRC64 for the stream block header only. In
         // computing this the HeaderCRC64 field is 0.
         //
-        ULONGLONG HeaderCRC64;
+        std::uint64_t HeaderCRC64;
 
         //
         // This is a CRC64 for the data portion of the record. It is
@@ -82,18 +82,18 @@ class KLogicalLogInformation
         // immediately follows the stream block header for DataSize
         // bytes.
         //
-        ULONGLONG DataCRC64;
+        std::uint64_t DataCRC64;
 
         //
         // This is the highest operation id or version associated with
         // this record block
         //
-        ULONGLONG HighestOperationId;
+        std::uint64_t HighestOperationId;
 
         // 
         // Value of the HeadTruncation Point when block was written
         //
-        ULONGLONG HeadTruncationPoint;      // NOTE: Transparent to KTL Logger
+        std::uint64_t HeadTruncationPoint;      // NOTE: Transparent to KTL Logger
 
         //
         // This is the number of bytes of data for this record block.
@@ -102,35 +102,35 @@ class KLogicalLogInformation
         // zero in which case it means that there is no data at this
         // stream offset.
         //
-        ULONG DataSize;
+        std::uint32_t DataSize;
 
         //
         // Reserved, pad to 8 bytes
         //
-        ULONG Reserved;
+        std::uint32_t Reserved;
     };
 
     //
     // This computes a CRC for the stream block header. It should be
     // called after the DataCRC64 is computed.
     //
-    static ULONGLONG ComputeStreamBlockHeaderCRC(
-        __in KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr
+    static std::uint64_t ComputeStreamBlockHeaderCRC(
+        KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr
         )
     {
         StreamBlockHdr->HeaderCRC64 = 0;
-        ULONGLONG crc64 = KChecksum::Crc64(StreamBlockHdr, sizeof(KLogicalLogInformation::StreamBlockHeader), 0);
+        std::uint64_t crc64 = KChecksum::Crc64(StreamBlockHdr, sizeof(KLogicalLogInformation::StreamBlockHeader), 0);
         return(crc64);
     }
 
-    static ULONGLONG ComputeDataBlockCRC(
-        __in KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr,
-        __in KIoBuffer& IoData,
-        __in ULONG IoDataOffset
+    static std::uint64_t ComputeDataBlockCRC(
+        KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr,
+        KIoBuffer& IoData,
+        std::uint32_t IoDataOffset
         )
     {
-        ULONG totalDataSize = StreamBlockHdr->DataSize;
-        ULONGLONG crc64 = 0;
+        std::uint32_t totalDataSize = StreamBlockHdr->DataSize;
+        std::uint64_t crc64 = 0;
 
         if ((IoDataOffset < KLogicalLogInformation::FixedMetadataSize) &&
             (IoDataOffset + totalDataSize) <= KLogicalLogInformation::FixedMetadataSize)
@@ -143,8 +143,8 @@ class KLogicalLogInformation
         }
 
         
-        PUCHAR dataPtr;
-        ULONG dataSize;
+        std::uint8_t* dataPtr;
+        std::uint32_t dataSize;
 
         if (IoDataOffset < KLogicalLogInformation::FixedMetadataSize)
         {
@@ -152,7 +152,7 @@ class KLogicalLogInformation
             // First block to calculate is part of the metadata
             // block
             //
-            dataPtr = (PUCHAR)StreamBlockHdr + sizeof(KLogicalLogInformation::StreamBlockHeader);
+            dataPtr = (std::uint8_t*)StreamBlockHdr + sizeof(KLogicalLogInformation::StreamBlockHeader);
             dataSize = FixedMetadataSize - IoDataOffset;
 
             if (dataSize > totalDataSize)
@@ -175,7 +175,7 @@ class KLogicalLogInformation
              ioBufferElement = IoData.Next(*ioBufferElement))
         {
             IoDataOffset = IoDataOffset - KLogicalLogInformation::FixedMetadataSize;
-            dataPtr = (PUCHAR)ioBufferElement->GetBuffer() + IoDataOffset;
+            dataPtr = (std::uint8_t*)ioBufferElement->GetBuffer() + IoDataOffset;
             dataSize = ioBufferElement->QuerySize() - IoDataOffset;
 
             if (dataSize > totalDataSize)
@@ -206,7 +206,7 @@ class KLogicalLogInformation
         // FixedMetadataSize then the stream header is in the IoData
         // block
         //
-        ULONG OffsetToStreamHeader;
+        std::uint32_t OffsetToStreamHeader;
 
         //
         // These are a set of flags that describe the physical record written
@@ -215,7 +215,7 @@ class KLogicalLogInformation
         //
         // Indicates that the record written is the last record of a logical log record
         //
-        static const ULONG IsEndOfLogicalRecord = 0x00000001;
+        static const std::uint32_t IsEndOfLogicalRecord = 0x00000001;
 
         //
         // Flags are used when the logical log writes from user mode
@@ -228,13 +228,13 @@ class KLogicalLogInformation
         //
         union
         {
-            ULONG Flags;
+            std::uint32_t Flags;
 
             //
             // If this is the last record of a logical log then this is the offset into the
             // record that indicates the marked location.
             //
-            ULONG RecordMarkerOffsetPlusOne;
+            std::uint32_t RecordMarkerOffsetPlusOne;
         };
     };
 
@@ -267,19 +267,19 @@ class KLogicalLogInformation
     //     is in the io buffer. Note that data may cross from metadata
     //     buffer into data buffer.
     //
-    static NTSTATUS FindLogicalLogHeaders(
-        __in PUCHAR MetadataBuffer,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+    static ktl::StatusCode FindLogicalLogHeaders(
+        std::uint8_t* MetadataBuffer,
+        KIoBuffer& IoBuffer,
+        std::uint32_t ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        std::uint32_t& DataSize,
+        std::uint32_t& DataOffset
     )
     {
-        NTSTATUS status = STATUS_SUCCESS;       
-        PUCHAR p = MetadataBuffer;
-        ULONG totalDataSpace;
+        ktl::StatusCode status = STATUS_SUCCESS;
+        std::uint8_t* p = MetadataBuffer;
+        std::uint32_t totalDataSpace;
 
         StreamBlockHeader = NULL;
         
@@ -313,7 +313,7 @@ class KLogicalLogInformation
                 return(STATUS_INVALID_PARAMETER);
             }
 
-            p = (PUCHAR)IoBuffer.First()->GetBuffer();     
+            p = (std::uint8_t*)IoBuffer.First()->GetBuffer();
             StreamBlockHeader = (KLogicalLogInformation::StreamBlockHeader*)(p +
                                                     (MetadataHeader->OffsetToStreamHeader - KLogicalLogInformation::FixedMetadataSize));
         }
@@ -341,19 +341,19 @@ class KLogicalLogInformation
         return(status);
     }
 
-    static NTSTATUS FindLogicalLogHeaders(
-        __in KBuffer::SPtr MetadataBuffer,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+    static ktl::StatusCode FindLogicalLogHeaders(
+        KBuffer::SPtr MetadataBuffer,
+        KIoBuffer& IoBuffer,
+        std::uint32_t ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        std::uint32_t& DataSize,
+        std::uint32_t& DataOffset
     )
     {
-        NTSTATUS status;
+        ktl::StatusCode status;
         
-        status = FindLogicalLogHeaders((PUCHAR)MetadataBuffer->GetBuffer(),
+        status = FindLogicalLogHeaders((std::uint8_t*)MetadataBuffer->GetBuffer(),
                               IoBuffer,
                               ReservedMetadataSize,
                               MetadataHeader,
@@ -364,20 +364,20 @@ class KLogicalLogInformation
         return(status);
     }
 
-    static NTSTATUS FindLogicalLogHeadersWithCoreLoggerOffset(
-        __in KBuffer::SPtr MetadataBuffer,
-        __in ULONG CoreLoggerOffset,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+    static ktl::StatusCode FindLogicalLogHeadersWithCoreLoggerOffset(
+        KBuffer::SPtr MetadataBuffer,
+        std::uint32_t CoreLoggerOffset,
+        KIoBuffer& IoBuffer,
+        std::uint32_t ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        std::uint32_t& DataSize,
+        std::uint32_t& DataOffset
     )
     {
-        NTSTATUS status;
+        ktl::StatusCode status;
         
-        status = FindLogicalLogHeaders((PUCHAR)(MetadataBuffer->GetBuffer()) - CoreLoggerOffset,
+        status = FindLogicalLogHeaders((std::uint8_t*)(MetadataBuffer->GetBuffer()) - CoreLoggerOffset,
                               IoBuffer,
                               ReservedMetadataSize + CoreLoggerOffset,
                               MetadataHeader,
@@ -389,18 +389,18 @@ class KLogicalLogInformation
     }
 
 
-    static NTSTATUS FindLogicalLogHeadersWithCoreLoggerOffset(
-        __in PUCHAR MetadataBuffer,
-        __in ULONG CoreLoggerOffset,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+    static ktl::StatusCode FindLogicalLogHeadersWithCoreLoggerOffset(
+        std::uint8_t* MetadataBuffer,
+        std::uint32_t CoreLoggerOffset,
+        KIoBuffer& IoBuffer,
+        std::uint32_t ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        std::uint32_t& DataSize,
+        std::uint32_t& DataOffset
     )
     {
-        NTSTATUS status;
+        ktl::StatusCode status;
         
         status = FindLogicalLogHeaders(MetadataBuffer - CoreLoggerOffset,
                               IoBuffer,
@@ -521,30 +521,33 @@ class KLogicalLogInformation
 
     struct TelemetryStatistics
     {
-        LONGLONG DedicatedWriteBytesOutstanding;
-        LONGLONG DedicatedWriteBytesOutstandingThreshold;
-        LONGLONG ApplicationBytesWritten;
-        LONGLONG SharedBytesWritten;
-        LONGLONG DedicatedBytesWritten;
+        std::int64_t DedicatedWriteBytesOutstanding;
+        std::int64_t DedicatedWriteBytesOutstandingThreshold;
+        std::int64_t ApplicationBytesWritten;
+        std::int64_t SharedBytesWritten;
+        std::int64_t DedicatedBytesWritten;
     };
     
     struct LogicalLogTailAsnAndHighestOperation
     {
-        ULONGLONG HighestOperationCount;
-        ULONGLONG TailAsn;
-        ULONG     MaximumBlockSize;
+        std::uint64_t HighestOperationCount;
+        std::uint64_t TailAsn;
+        std::uint32_t     MaximumBlockSize;
         KLogicalLogInformation::StreamBlockHeader RecoveredLogicalLogHeader;
     };
     
     struct CurrentWriteInformation
     {
-        ULONGLONG MaxAsnWrittenToBothLogs;
+        std::uint64_t MaxAsnWrittenToBothLogs;
     };
 
     struct CurrentBuildInformation
     {
-        ULONG BuildNumber;
-        BOOLEAN IsFreeBuild;
+        // The stream query and the logical log must report the same SF build.
+        static constexpr std::uint32_t ProductBuild = 10011;
+
+        std::uint32_t BuildNumber;
+        std::uint8_t IsFreeBuild;
     };
 
     struct WriteThrottleThreshold
@@ -553,14 +556,14 @@ class KLogicalLogInformation
         // This is the maximum number of bytes that can be outstanding before
         // throttling occurs. 
         //
-        LONGLONG MaximumOutstandingBytes;
+        std::int64_t MaximumOutstandingBytes;
     };
-    static const LONGLONG WriteThrottleThresholdMinimum = 16 * (1024 * 1024);
-    static const LONGLONG WriteThrottleThresholdNoLimit = -1;
+    static const std::int64_t WriteThrottleThresholdMinimum = 16 * (1024 * 1024);
+    static const std::int64_t WriteThrottleThresholdNoLimit = -1;
 
     struct CurrentLogUsageInformation
     {
-        ULONG PercentageLogUsage;
+        std::uint32_t PercentageLogUsage;
     };
 
     struct SharedTruncationAsnStruct
@@ -573,18 +576,18 @@ class KLogicalLogInformation
 
     struct LogicalLogReadInformation
     {
-        ULONG     MaximumReadRecordSize;
+        std::uint32_t     MaximumReadRecordSize;
     };
     
     struct LogSizeAndSpaceRemaining
     {
-        ULONGLONG LogSize;
-        ULONGLONG SpaceRemaining;
+        std::uint64_t LogSize;
+        std::uint64_t SpaceRemaining;
     };
 
     struct AcceleratedFlushMode
     {
-        BOOLEAN IsAccelerateInActiveMode;
+        std::uint8_t IsAccelerateInActiveMode;
     };
         
 };
@@ -597,125 +600,125 @@ class LLRecordObject : public KObject<LLRecordObject>
         LLRecordObject();
         ~LLRecordObject();
 
-        VOID Clear();
+        void Clear();
 
-        NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in PVOID MetadataBuffer,
-            __in ULONG MetadataBufferSize,
-            __in_opt KIoBuffer* IoBuffer
+        ktl::StatusCode Initialize(
+            std::uint32_t HeaderSkipOffset,
+            std::uint32_t CoreLoggerOverhead,
+            void* MetadataBuffer,
+            std::uint32_t MetadataBufferSize,
+            KIoBuffer* IoBuffer
         );
 
-        NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in KBuffer& MetadataBuffer,
-            __in_opt KIoBuffer* IoBuffer
+        ktl::StatusCode Initialize(
+            std::uint32_t HeaderSkipOffset,
+            std::uint32_t CoreLoggerOverhead,
+            KBuffer& MetadataBuffer,
+            KIoBuffer* IoBuffer
             );
         
-        NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in KIoBuffer& IoBuffer
+        ktl::StatusCode Initialize(
+            std::uint32_t HeaderSkipOffset,
+            std::uint32_t CoreLoggerOverhead,
+            KIoBuffer& IoBuffer
             );
 
-        NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in KIoBuffer& MetadataIoBuffer,
-            __in KIoBuffer& IoBuffer
+        ktl::StatusCode Initialize(
+            std::uint32_t HeaderSkipOffset,
+            std::uint32_t CoreLoggerOverhead,
+            KIoBuffer& MetadataIoBuffer,
+            KIoBuffer& IoBuffer
             );
 
-        NTSTATUS InitializeExisting(
-            __in BOOLEAN IgnoreDataSize
+        ktl::StatusCode InitializeExisting(
+            bool IgnoreDataSize
         );
         
-        VOID InitializeSourceForCopy();
-        VOID InitializeDestinationForCopy();
+        void InitializeSourceForCopy();
+        void InitializeDestinationForCopy();
         
-        NTSTATUS ValidateRecord();
+        ktl::StatusCode ValidateRecord();
 
-        VOID UpdateValidationInformation();
+        void UpdateValidationInformation();
 
-        VOID UpdateHeaderInformation(
-            __in ULONGLONG StreamOffset,
-            __in ULONGLONG Version,
-            __in ULONG DataSize,
-            __in ULONGLONG HeadTruncationPoint,
-            __in ULONG Flags
+        void UpdateHeaderInformation(
+            std::uint64_t StreamOffset,
+            std::uint64_t Version,
+            std::uint32_t DataSize,
+            std::uint64_t HeadTruncationPoint,
+            std::uint32_t Flags
             );
 
-        VOID UpdateHeaderInformation(
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint,
-            __in ULONG Flags
+        void UpdateHeaderInformation(
+            std::uint64_t Version,
+            std::uint64_t HeadTruncationPoint,
+            std::uint32_t Flags
             );
 
-        VOID UpdateHeaderInformation(
-            __in ULONGLONG StreamOffset,
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint
+        void UpdateHeaderInformation(
+            std::uint64_t StreamOffset,
+            std::uint64_t Version,
+            std::uint64_t HeadTruncationPoint
             );
 
-        BOOLEAN CopyFrom(
-            __inout LLRecordObject& Source
+        bool CopyFrom(
+            LLRecordObject& Source
             );
 
-        BOOLEAN CopyFrom(
-            __in PUCHAR& Source,
-            __in ULONG& SourceOffset,
-            __in ULONG& NumberOfBytes
+        bool CopyFrom(
+            std::uint8_t*& Source,
+            std::uint32_t& SourceOffset,
+            std::uint32_t& NumberOfBytes
             );
 
-        BOOLEAN CopyFrom(
-            __in KIoBuffer& Source,
-            __in ULONG& SourceOffset,
-            __in ULONG& NumberOfBytes
+        bool CopyFrom(
+            KIoBuffer& Source,
+            std::uint32_t& SourceOffset,
+            std::uint32_t& NumberOfBytes
             );
 
-        VOID InitializeHeadersForNewRecord(
-            __in KtlLogStreamId StreamId,
-            __in ULONGLONG StreamOffset,
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint = 0,
-            __in ULONG Flags = 0
+        void InitializeHeadersForNewRecord(
+            KtlLogStreamId StreamId,
+            std::uint64_t StreamOffset,
+            std::uint64_t Version,
+            std::uint64_t HeadTruncationPoint = 0,
+            std::uint32_t Flags = 0
             );
 
-        VOID TrimEndOfRecord(
-            __in ULONG NewDataSize,
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint = 0,
-            __in ULONG Flags = 0
+        void TrimEndOfRecord(
+            std::uint32_t NewDataSize,
+            std::uint64_t Version,
+            std::uint64_t HeadTruncationPoint = 0,
+            std::uint32_t Flags = 0
             );
 
-        NTSTATUS ExtendIoBuffer(
-            __in KIoBuffer& IoBuffer,
-            __in ULONG IoBufferOffset,
-            __in ULONG SizeToExtend
+        ktl::StatusCode ExtendIoBuffer(
+            KIoBuffer& IoBuffer,
+            std::uint32_t IoBufferOffset,
+            std::uint32_t SizeToExtend
         );
 
-        NTSTATUS TrimIoBufferToSizeNeeded();
+        ktl::StatusCode TrimIoBufferToSizeNeeded();
         
         //
         // Source or Destination Accessors
         //
-        BOOLEAN IsInitialized()
+        bool IsInitialized()
         {
             return(_MetadataBuffer != NULL);
         }
         
-        ULONG GetRecordMarkerPlusOne()
+        std::uint32_t GetRecordMarkerPlusOne()
         {
             return(_MetadataHeader->RecordMarkerOffsetPlusOne);
         }
 
-        ULONGLONG GetStreamOffset()
+        std::uint64_t GetStreamOffset()
         {
             return(_StreamBlockHeader->StreamOffset);
         }
 
-        ULONGLONG GetVersion()
+        std::uint64_t GetVersion()
         {
             return(_StreamBlockHeader->HighestOperationId);
         }
@@ -725,36 +728,36 @@ class LLRecordObject : public KObject<LLRecordObject>
             return(_IoBuffer.RawPtr());
         }
 
-        PUCHAR GetMetadataBuffer()
+        std::uint8_t* GetMetadataBuffer()
         {
             return(_MetadataBuffer);
         }
 
-        ULONG GetMetadataBufferSize()
+        std::uint32_t GetMetadataBufferSize()
         {
             return(_MetadataBufferSize);
         }
 
-        VOID SetRecordMarkerPlusOne(
-            __in ULONG RecordMarkerPlusOne
+        void SetRecordMarkerPlusOne(
+            std::uint32_t RecordMarkerPlusOne
         )
         {
             _MetadataHeader->RecordMarkerOffsetPlusOne = RecordMarkerPlusOne;
         }
         
-        ULONG GetDataSize(
+        std::uint32_t GetDataSize(
             )
         {
             return(_DataSize);
         }
 
-        void SetDataSize(__in ULONG DataSize)
+        void SetDataSize(std::uint32_t DataSize)
         {
             _DataSize = DataSize;
             _StreamBlockHeader->DataSize = _DataSize;           
         }
 
-        ULONG GetDataOffset(
+        std::uint32_t GetDataOffset(
             )
         {
             return(_DataOffset);
@@ -772,22 +775,22 @@ class LLRecordObject : public KObject<LLRecordObject>
             return(_MetadataHeader);
         }
 
-        ULONG GetTrimmedIoBufferSize()
+        std::uint32_t GetTrimmedIoBufferSize()
         {
             return(KLoggerUtilities::RoundUpTo4K(_IoBuffer->QuerySize() - _IoBufferSizeLeft));
         }
 
-        ULONG GetCoreLoggerOverhead()
+        std::uint32_t GetCoreLoggerOverhead()
         {
             return(_CoreLoggerOverhead);
         }
 
-        void SetCoreLoggerOverhead(__in ULONG CoreLoggerOverhead)
+        void SetCoreLoggerOverhead(std::uint32_t CoreLoggerOverhead)
         {
             _CoreLoggerOverhead = CoreLoggerOverhead;
         }
 
-        ULONG GetHeaderSkipOffset()
+        std::uint32_t GetHeaderSkipOffset()
         {
             return(_HeaderSkipOffset);
         }
@@ -795,12 +798,12 @@ class LLRecordObject : public KObject<LLRecordObject>
         //
         // Source accessors
         //
-        ULONG GetDataConsumed()
+        std::uint32_t GetDataConsumed()
         {
             return(_DataConsumed);
         }
         
-        ULONG GetDataLeftInSource()
+        std::uint32_t GetDataLeftInSource()
         {
             return(_DataSizeInRecordMetadata + _DataSizeInRecordIoBuffer);
         }
@@ -808,57 +811,57 @@ class LLRecordObject : public KObject<LLRecordObject>
         //
         // Destination Accessors
         //
-        ULONG GetSpaceLeftInDestination()
+        std::uint32_t GetSpaceLeftInDestination()
         {
             return(_MetadataBufferSizeLeft + _IoBufferSizeLeft);
         }
 
-        ULONG GetIoBufferSpaceLeftInDestination()
+        std::uint32_t GetIoBufferSpaceLeftInDestination()
         {
             return(_IoBufferSizeLeft);
         }
         
-        ULONG GetMetadataSpaceLeftInDestination()
+        std::uint32_t GetMetadataSpaceLeftInDestination()
         {
             return(_MetadataBufferSizeLeft);
         }
 
-        ULONG GetIoBufferOffsetInDestination()
+        std::uint32_t GetIoBufferOffsetInDestination()
         {
             return(_IoBufferOffset);
         }       
         
 
     private:
-        ULONG _HeaderSkipOffset;
-        ULONG _CoreLoggerOverhead;
-        ULONG _TotalOverhead;
-        PUCHAR _MetadataBuffer;
-        ULONG _MetadataBufferSize;
+        std::uint32_t _HeaderSkipOffset;
+        std::uint32_t _CoreLoggerOverhead;
+        std::uint32_t _TotalOverhead;
+        std::uint8_t* _MetadataBuffer;
+        std::uint32_t _MetadataBufferSize;
         KIoBuffer::SPtr _IoBuffer;
 
         KLogicalLogInformation::MetadataBlockHeader* _MetadataHeader;
         KLogicalLogInformation::StreamBlockHeader* _StreamBlockHeader;
-        ULONG _DataSize;
-        ULONG _DataOffset;
+        std::uint32_t _DataSize;
+        std::uint32_t _DataOffset;
 
         //
         // Used for destination of copy
         //
-        PUCHAR _MetadataBufferPtr;
-        ULONG _MetadataBufferSizeLeft;
-        ULONG _IoBufferOffset;
-        ULONG _IoBufferSizeLeft;
+        std::uint8_t* _MetadataBufferPtr;
+        std::uint32_t _MetadataBufferSizeLeft;
+        std::uint32_t _IoBufferOffset;
+        std::uint32_t _IoBufferSizeLeft;
         
         //
         // Used for source of copy
         //
-        ULONG _DataSizeInRecordMetadata;
-        ULONG _DataOffsetInRecordMetadata;
-        ULONG _DataSizeInRecordIoBuffer;
-        ULONG _DataOffsetInRecordIoBuffer;
+        std::uint32_t _DataSizeInRecordMetadata;
+        std::uint32_t _DataOffsetInRecordMetadata;
+        std::uint32_t _DataSizeInRecordIoBuffer;
+        std::uint32_t _DataOffsetInRecordIoBuffer;
         
-        ULONG _DataConsumed;
+        std::uint32_t _DataConsumed;
 };
 
             
@@ -870,43 +873,43 @@ class KtlLogVerify
         //
         // Record verification support
         //
-        static const ULONGLONG VerificationDataSignature = 0xabbadaba;
+        static const std::uint64_t VerificationDataSignature = 0xabbadaba;
 
         struct KtlVerificationData
         {
-            ULONGLONG Signature;
-            ULONGLONG DataCrc64;
+            std::uint64_t Signature;
+            std::uint64_t DataCrc64;
         };
 
         struct KtlMetadataHeader
         {
             KtlVerificationData VerificationData;
-            ULONG ActualMetadataSize;
+            std::uint32_t ActualMetadataSize;
         };
 
     public:
-        static VOID
+        static void
         ComputeCrc64ForIoBuffer(
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __in ULONG NumberBytesToChecksum,
-            __inout ULONGLONG& Crc64
+            const KIoBuffer::SPtr& IoBuffer,
+            std::uint32_t NumberBytesToChecksum,
+            std::uint64_t& Crc64
             );
 
-        static VOID
+        static void
         ComputeRecordVerification(
-            __out KtlLogVerify::KtlVerificationData& VerificationData,
-            __in KtlLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in ULONG MetaDataLength,
-            __in const KIoBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer
+            KtlLogVerify::KtlVerificationData& VerificationData,
+            KtlLogAsn RecordAsn,
+            std::uint64_t Version,
+            std::uint32_t MetaDataLength,
+            const KIoBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer
             );
         
-        static NTSTATUS
+        static ktl::StatusCode
         VerifyRecordCallback(
-            __in_bcount(MetaDataBufferSize) UCHAR const *const MetaDataBuffer,
-            __in ULONG MetaDataBufferSize,
-            __in const KIoBuffer::SPtr& IoBuffer
+            /* MetaDataBufferSize bytes */ std::uint8_t const *const MetaDataBuffer,
+            std::uint32_t MetaDataBufferSize,
+            const KIoBuffer::SPtr& IoBuffer
             );                      
 };
 

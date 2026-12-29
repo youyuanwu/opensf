@@ -32,75 +32,75 @@ namespace Data
         {
         public:
             // MetadataManager
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_LockForRead, Common::Guid, LONG64, Common::WStringLiteral, LONG64, LONG64, Common::TimeSpan);
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_LockForWrite, Common::Guid, LONG64, Common::WStringLiteral, LONG64, LONG64, Common::TimeSpan);
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_MoveToDeleted, Common::Guid, LONG64, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_RemoveAbort, Common::Guid, LONG64, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_RemoveCommit, Common::Guid, LONG64, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_RemoveLock, Common::Guid, LONG64, Common::WStringLiteral, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_Error, Common::Guid, LONG64, std::wstring, LONG64);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_LockForRead, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t, Common::TimeSpan);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_LockForWrite, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t, Common::TimeSpan);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_MoveToDeleted, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_RemoveAbort, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_RemoveCommit, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_RemoveLock, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(MetadataManager_Error, Common::Guid, std::int64_t, std::wstring, std::int64_t);
 
             // NamedOperationDataStream
-            DECLARE_SM_STRUCTURED_TRACE(NamedOperationDataStreamError, Common::Guid, LONG64, std::wstring, LONG64);
+            DECLARE_SM_STRUCTURED_TRACE(NamedOperationDataStreamError, Common::Guid, std::int64_t, std::wstring, std::int64_t);
 
             // CheckpointManager
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerPerformCheckpoint, Common::Guid, LONG64, ULONGLONG, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerCompleteCheckpointStart, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerCompleteCheckpointNotRename, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerCompleteCheckpointFinished, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRecover, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRecoverSummary, Common::Guid, LONG64, ULONGLONG, ULONGLONG, ULONGLONG);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerNullState, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerNotNullState, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerGetStateSummary, Common::Guid, LONG64, int64, int64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRestoreCheckpointStart, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRestoreCheckpointEnd, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerError, Common::Guid, LONG64, std::wstring, LONG64);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerPerformCheckpoint, Common::Guid, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerCompleteCheckpointStart, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerCompleteCheckpointNotRename, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerCompleteCheckpointFinished, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRecover, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRecoverSummary, Common::Guid, std::int64_t, std::uint64_t, std::uint64_t, std::uint64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerNullState, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerNotNullState, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerGetStateSummary, Common::Guid, std::int64_t, int64, int64);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRestoreCheckpointStart, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerRestoreCheckpointEnd, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointManagerError, Common::Guid, std::int64_t, std::wstring, std::int64_t);
 
             // CheckpointFile
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointFileError, Common::Guid, LONG64, std::wstring, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CheckpointFileWriteComplete, Common::Guid, LONG64, int);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointFileError, Common::Guid, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CheckpointFileWriteComplete, Common::Guid, std::int64_t, int);
             DECLARE_SM_STRUCTURED_TRACE(
                 CheckpointFile_GetCurrentStateStart,
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_REPLICA_ID,
                 SerializationMode::Trace,
-                ULONG32,                            // Copy Protocol Version
-                ULONG32);                           // SizeInBytes
+                std::uint32_t,                            // Copy Protocol Version
+                std::uint32_t);                           // SizeInBytes
             DECLARE_SM_STRUCTURED_TRACE(
                 CheckpointFile_GetCurrentState, 
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_REPLICA_ID,
                 SerializationMode::Trace,
                 int,                                // OperationData index
-                ULONG32,                            // SizeInBytes
+                std::uint32_t,                            // SizeInBytes
                 std::wstring);                      // State providers and their mode.
 
             // StateManager
-            DECLARE_SM_STRUCTURED_TRACE(OpenAsync, Common::Guid, LONG64, bool, bool);
-            DECLARE_SM_STRUCTURED_TRACE(ChangeRoleAsync, Common::Guid, LONG64, int, int);
-            DECLARE_SM_STRUCTURED_TRACE(CloseAsync, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(GetOrAddUpdateId, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(AddUpdateId, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(PrepareCheckpointStart, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(PrepareCheckpointCompleted, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(PerformCheckpointStart, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(PerformCheckpointCompleted, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CompleteCheckpointStart, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CompleteCheckpointCompleted, Common::Guid, LONG64, LONG64);
+            DECLARE_SM_STRUCTURED_TRACE(OpenAsync, Common::Guid, std::int64_t, bool, bool);
+            DECLARE_SM_STRUCTURED_TRACE(ChangeRoleAsync, Common::Guid, std::int64_t, int, int);
+            DECLARE_SM_STRUCTURED_TRACE(CloseAsync, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(GetOrAddUpdateId, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(AddUpdateId, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(PrepareCheckpointStart, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(PrepareCheckpointCompleted, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(PerformCheckpointStart, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(PerformCheckpointCompleted, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CompleteCheckpointStart, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CompleteCheckpointCompleted, Common::Guid, std::int64_t, std::int64_t);
 
             DECLARE_SM_STRUCTURED_TRACE(
             ApplyAsyncStart, 
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_SEQUENCE_NUMBER, 
                 int,                        // ApplyContext
-                LONG64,                     // Transaction Id
+                std::int64_t,                     // Transaction Id
                 FABRIC_SEQUENCE_NUMBER);    // CommitSequenceNumber
 
             DECLARE_SM_STRUCTURED_TRACE(
             ApplyAsyncFinish, 
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_SEQUENCE_NUMBER, 
                 int,                        // ApplyContext
-                LONG64,                     // Transaction Id
+                std::int64_t,                     // Transaction Id
                 FABRIC_SEQUENCE_NUMBER,     // CommitSequenceNumber
-                FABRIC_STATE_PROVIDER_ID,   // StateProviderId
+                std::int64_t,   // StateProviderId
                 Common::WStringLiteral,     // StateProviderName
                 Common::WStringLiteral);    // OperationType: Insert/Delete
 
@@ -108,140 +108,140 @@ namespace Data
             ApplyAsyncNoop, 
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_SEQUENCE_NUMBER,
                 int,                        // ApplyContext
-                LONG64,                     // Transaction Id
+                std::int64_t,                     // Transaction Id
                 FABRIC_SEQUENCE_NUMBER,     // CommitSequenceNumber
-                FABRIC_STATE_PROVIDER_ID,   // StateProviderId
+                std::int64_t,   // StateProviderId
                 Common::WStringLiteral,     // OperationType: Insert/Delete
                 bool);                      // IsStateProviderDeleted
 
-            DECLARE_SM_STRUCTURED_TRACE(UnlockOnLocalState, Common::Guid, LONG64, LONG64);
+            DECLARE_SM_STRUCTURED_TRACE(UnlockOnLocalState, Common::Guid, std::int64_t, std::int64_t);
 
             DECLARE_SM_STRUCTURED_TRACE(
             ApplyOnStaleStateProvider, 
                 Common::Guid, FABRIC_REPLICA_ID, FABRIC_SEQUENCE_NUMBER, 
-                LONG64,                     // Transaction Id
-                FABRIC_STATE_PROVIDER_ID);  // StateProviderId
+                std::int64_t,                     // Transaction Id
+                std::int64_t);  // StateProviderId
 
-            DECLARE_SM_STRUCTURED_TRACE(ServiceOpen, Common::Guid, LONG64, bool, bool);
-            DECLARE_SM_STRUCTURED_TRACE(ServiceOpenCompleted, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(ServiceCloseStarted, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(ServiceCloseCompleted, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(OpenSP, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(ChangeRoleSP, Common::Guid, LONG64, int);
-            DECLARE_SM_STRUCTURED_TRACE(ChangeRoleToNone, Common::Guid, LONG64, int);
-            DECLARE_SM_STRUCTURED_TRACE(RecoverSPStart, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RecoverSP, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveSP, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpointEmpty, Common::Guid, LONG64, int64);
-            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpoint, Common::Guid, LONG64, int64, int64);
-            DECLARE_SM_STRUCTURED_TRACE(BeginSetState, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(SetCurrentState, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(CopyState, Common::Guid, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(GetChildren, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(AddSingle, Common::Guid, LONG64, LONG64, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(AddSingleErr, Common::Guid, LONG64, LONG64, LONG64, Common::WStringLiteral, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveSingleErr, Common::Guid, LONG64, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveSingle, Common::Guid, LONG64, LONG64, Common::WStringLiteral, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveSingleNotExist, Common::Guid, LONG64, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveSingleInvariant, Common::Guid, LONG64, LONG64, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(AddOperation, Common::Guid, LONG64, ULONG32, LONG64, ULONG32);
-            DECLARE_SM_STRUCTURED_TRACE(NotRegistered, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(NotRegisteredDeleting, Common::Guid, LONG64, Common::WStringLiteral, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(PerformCheckpointSP, Common::Guid, LONG64, ULONGLONG);
-            DECLARE_SM_STRUCTURED_TRACE(DeleteSPWorkDirectory, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(Cleanup, Common::Guid, LONG64, int);
-            DECLARE_SM_STRUCTURED_TRACE(CleanupDelete, Common::Guid, LONG64, LONG64, int);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSP, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPMark, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPDelete, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPDeleteErr, Common::Guid, LONG64, Common::WStringLiteral, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPTooLong, Common::Guid, LONG64, int64);
-            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPCompleted, Common::Guid, LONG64, Common::WStringLiteral, int64);
+            DECLARE_SM_STRUCTURED_TRACE(ServiceOpen, Common::Guid, std::int64_t, bool, bool);
+            DECLARE_SM_STRUCTURED_TRACE(ServiceOpenCompleted, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(ServiceCloseStarted, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(ServiceCloseCompleted, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(OpenSP, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(ChangeRoleSP, Common::Guid, std::int64_t, int);
+            DECLARE_SM_STRUCTURED_TRACE(ChangeRoleToNone, Common::Guid, std::int64_t, int);
+            DECLARE_SM_STRUCTURED_TRACE(RecoverSPStart, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RecoverSP, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveSP, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpointEmpty, Common::Guid, std::int64_t, int64);
+            DECLARE_SM_STRUCTURED_TRACE(RecoverSMCheckpoint, Common::Guid, std::int64_t, int64, int64);
+            DECLARE_SM_STRUCTURED_TRACE(BeginSetState, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(SetCurrentState, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(CopyState, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(GetChildren, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(AddSingle, Common::Guid, std::int64_t, std::int64_t, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(AddSingleErr, Common::Guid, std::int64_t, std::int64_t, std::int64_t, Common::WStringLiteral, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveSingleErr, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveSingle, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveSingleNotExist, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveSingleInvariant, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(AddOperation, Common::Guid, std::int64_t, std::uint32_t, std::int64_t, std::uint32_t);
+            DECLARE_SM_STRUCTURED_TRACE(NotRegistered, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(NotRegisteredDeleting, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(PerformCheckpointSP, Common::Guid, std::int64_t, std::uint64_t);
+            DECLARE_SM_STRUCTURED_TRACE(DeleteSPWorkDirectory, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(Cleanup, Common::Guid, std::int64_t, int);
+            DECLARE_SM_STRUCTURED_TRACE(CleanupDelete, Common::Guid, std::int64_t, std::int64_t, int);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSP, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPMark, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPDelete, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPDeleteErr, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPTooLong, Common::Guid, std::int64_t, int64);
+            DECLARE_SM_STRUCTURED_TRACE(RemoveUnreferencedSPCompleted, Common::Guid, std::int64_t, Common::WStringLiteral, int64);
             DECLARE_SM_STRUCTURED_TRACE(GetCurrentState, Common::Guid, FABRIC_REPLICA_ID, FABRIC_REPLICA_ID);
-            DECLARE_SM_STRUCTURED_TRACE(EndSettingCurrentState, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(Ctor, Common::Guid, LONG64, Common::WStringLiteral, int);
-            DECLARE_SM_STRUCTURED_TRACE(Dtor, Common::Guid, LONG64, Common::WStringLiteral, int);
-            DECLARE_SM_STRUCTURED_TRACE(BackupStart, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(BackupEnd, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RestoreStart, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RestoreEnd, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RestoreStateProviderStart, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(RestoreStateProviderEnd, Common::Guid, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(Error, Common::Guid, LONG64, std::wstring, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(Warning, Common::Guid, LONG64, std::wstring);
-            DECLARE_SM_STRUCTURED_TRACE(ReplicationError, Common::Guid, LONG64, LONG64, LONG64, LONG64);
-            DECLARE_SM_STRUCTURED_TRACE(ReadStatusNotGranted, Common::Guid, LONG64, Common::WStringLiteral, int, bool, int);
+            DECLARE_SM_STRUCTURED_TRACE(EndSettingCurrentState, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, Common::WStringLiteral, int);
+            DECLARE_SM_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, Common::WStringLiteral, int);
+            DECLARE_SM_STRUCTURED_TRACE(BackupStart, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(BackupEnd, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RestoreStart, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RestoreEnd, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RestoreStateProviderStart, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(RestoreStateProviderEnd, Common::Guid, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(Error, Common::Guid, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(Warning, Common::Guid, std::int64_t, std::wstring);
+            DECLARE_SM_STRUCTURED_TRACE(ReplicationError, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_SM_STRUCTURED_TRACE(ReadStatusNotGranted, Common::Guid, std::int64_t, Common::WStringLiteral, int, bool, int);
 
             // Dispatching the state providers from SM'
             DECLARE_SM_STRUCTURED_TRACE(
             Dispatch_CloseAsync,
                 Common::Guid, FABRIC_REPLICA_ID,
-                LONG64,                     // Number of active state providers
-                LONG64,                     // Number of deleted state providers
-                LONG64,                     // Time in ms
-                LONG64);                    // status
+                std::int64_t,                     // Number of active state providers
+                std::int64_t,                     // Number of deleted state providers
+                std::int64_t,                     // Time in ms
+                std::int64_t);                    // status
 
             DECLARE_SM_STRUCTURED_TRACE(
             Dispatch_Abort,
                 Common::Guid, FABRIC_REPLICA_ID,
-                LONG64,                     // Number of active state providers
-                LONG64,                     // Number of deleted state providers
-                LONG64);                    // Time in ms
+                std::int64_t,                     // Number of active state providers
+                std::int64_t,                     // Number of deleted state providers
+                std::int64_t);                    // Time in ms
 
             //  8. ApiDispatcher [151, 160]
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::WStringLiteral,     // Function name
-                LONG64);                    // Error code (0 is not valid)
+                std::int64_t);                    // Error code (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_Factory_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::WStringLiteral,     // State Provider Name
                 Common::WStringLiteral,     // Type Name
-                LONG64);                    // Error Code. (0 is not valid)
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_Initialize_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::WStringLiteral,     // Work Folder
-                ULONG32,                    // Number of children  
-                LONG64);                    // Error Code. (0 is not valid)
+                std::uint32_t,                    // Number of children
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_ChangeRoleAsync_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
-                LONG32,                     // Role
-                LONG64);                    // Error Code. (0 is not valid)
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
+                std::int32_t,                     // Role
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_SetCurrentStateAsync_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
-                LONG64,                     // State Record Number
-                ULONG32,                    // OperationData Array Segment count
-                LONG64);                    // Error Code. (0 is not valid)
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
+                std::int64_t,                     // State Record Number
+                std::uint32_t,                    // OperationData Array Segment count
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_PrepareCheckpoint_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 FABRIC_SEQUENCE_NUMBER,     // Checkpoint LSN
-                LONG64);                    // Error Code. (0 is not valid)
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             DECLARE_SM_STRUCTURED_TRACE(
             ISP2_PrepareForRemoveAsync_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
-                LONG64,                     // Transaction Id
-                LONG64);                    // Error Code. (0 is not valid)
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
+                std::int64_t,                     // Transaction Id
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             // ISPM API
             DECLARE_SM_STRUCTURED_TRACE(
             ISPM_ApiError,
-                Common::Guid, FABRIC_REPLICA_ID, FABRIC_STATE_PROVIDER_ID,
+                Common::Guid, FABRIC_REPLICA_ID, std::int64_t,
                 Common::StringLiteral,      // API Name
                 Common::WStringLiteral,     // State provider name
-                LONG64,                     // Transaction Id
-                LONG64);                    // Error Code. (0 is not valid)
+                std::int64_t,                     // Transaction Id
+                std::int64_t);                    // Error Code. (0 is not valid)
 
             StateManagerEventSource() :
                 // Structured trace reserved areas.

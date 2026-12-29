@@ -164,7 +164,7 @@ void DnsResolveFqdnOp::OnStateEnter_SendQuery()
 
     DnsRemoteQueryOp::Create(/*out*/_spQuery, GetThisAllocator(), _tracer, _netIoManager, _dnsParser, _networkParams, _params);
 
-    ULONG bufferSizeInBytes = __min(MAXUSHORT - 1, _params.MaxMessageSizeInKB * 1024);
+    ULONG bufferSizeInBytes = __min(UINT16_MAX - 1, _params.MaxMessageSizeInKB * 1024);
     KBuffer::SPtr spBuffer;
     if (STATUS_SUCCESS != KBuffer::Create(bufferSizeInBytes, /*out*/spBuffer, GetThisAllocator()))
     {
@@ -177,7 +177,7 @@ void DnsResolveFqdnOp::OnStateEnter_SendQuery()
     ChangeStateAsync(true);
 
     thread_local std::random_device entropy;
-    auto id = std::uniform_int_distribution<USHORT>(0, MAXUSHORT - 1)(entropy);
+    auto id = std::uniform_int_distribution<USHORT>(0, UINT16_MAX - 1)(entropy);
     IDnsMessage::SPtr spMessage = _dnsParser.CreateQuestionMessage(id, *_spModifiedQuestionStr, DnsRecordTypeA);
 
     _spQuery->StartRemoteQuery(this/*parent*/, _activityId, *spBuffer, *spMessage, callback);

@@ -43,6 +43,11 @@ StateProvider::~StateProvider()
         reinterpret_cast<uintptr_t>(this));
 }
 
+IStateProvider::SPtr IStateProvider::Create(LoggingReplicatorImpl & replicator, KAllocator & allocator)
+{
+    return StateProvider::Create(replicator, allocator);
+}
+
 IStateProvider::SPtr StateProvider::Create(
     __in LoggingReplicatorImpl & loggingReplicator,
     __in KAllocator & allocator)
@@ -137,7 +142,7 @@ HRESULT StateProvider::CreateAsyncOnDataLossContext(__out AsyncOnDataLossContext
     }
 
     NTSTATUS status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return StatusConverter::ToHResult(status);
     }
@@ -167,7 +172,7 @@ HRESULT StateProvider::CreateAsyncUpdateEpochContext(__out AsyncUpdateEpochConte
     }
 
     NTSTATUS status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return StatusConverter::ToHResult(status);
     }
@@ -228,7 +233,7 @@ Task StateProvider::AsyncOnDataLossContextImpl::DoWork()
     bool result = false;
     status = co_await parent_->OnDataLossAsync(result);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         isStateChanged_ =
             result ?

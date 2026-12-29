@@ -26,19 +26,19 @@ protected:
     // Initialize common state
     //
     // Returns: STATUS_SUCCESS if ok; else error state is traced thru failure notification interface
-    NTSTATUS
+    ktl::StatusCode
     Init();
 
-    VOID
-    DoComplete(__in NTSTATUS Status);
+    void
+    DoComplete(ktl::StatusCode Status);
 
     // Derivation interface
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     ValidateUserRecord(
         RvdLogAsn UserRecordAsn,
-        ULONGLONG UserRecordAsnVersion,
+        std::uint64_t UserRecordAsnVersion,
         void* UserMetadata,
-        ULONG UserMetadataSize,
+        std::uint32_t UserMetadataSize,
         RvdLogStreamType& LogStreamType,
         KIoBuffer::SPtr& UserIoBuffer) = 0;
 
@@ -46,78 +46,78 @@ protected:
     class RecordReader;
 
     //** Recovery/Validate failure notification interface
-    virtual VOID
-    MemoryAllocationFailed(ULONG LineNumber)
+    virtual void
+    MemoryAllocationFailed(std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
-    AllocateTransferContextFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, ULONG LineNumber)
+    virtual void
+    AllocateTransferContextFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(BlockDevice);
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(Status);
+        static_cast<void>(BlockDevice);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
+    virtual void
     PhysicalStartReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
-        ULONGLONG FileOffset, 
-        ULONG ReadSize, 
-        ULONG LineNumber)
+        std::uint64_t FileOffset,
+        std::uint32_t ReadSize,
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(ReadSize);
-        UNREFERENCED_PARAMETER(FileOffset);
-        UNREFERENCED_PARAMETER(BlockDevice);
-        UNREFERENCED_PARAMETER(Status);
+        static_cast<void>(LineNumber);
+        static_cast<void>(ReadSize);
+        static_cast<void>(FileOffset);
+        static_cast<void>(BlockDevice);
+        static_cast<void>(Status);
     }
 
-    virtual VOID
+    virtual void
     PhysicalReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
-        ULONGLONG FileOffset, 
-        ULONG ReadSize, 
-        ULONG LineNumber)
+        std::uint64_t FileOffset,
+        std::uint32_t ReadSize,
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(ReadSize);
-        UNREFERENCED_PARAMETER(FileOffset);
-        UNREFERENCED_PARAMETER(BlockDevice);
-        UNREFERENCED_PARAMETER(Status);
+        static_cast<void>(LineNumber);
+        static_cast<void>(ReadSize);
+        static_cast<void>(FileOffset);
+        static_cast<void>(BlockDevice);
+        static_cast<void>(Status);
     }
 
-    virtual VOID
-    LogRecordReaderCreationFailed(NTSTATUS Status, ULONG Line)
+    virtual void
+    LogRecordReaderCreationFailed(ktl::StatusCode Status, std::uint32_t Line)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(Line);
+        static_cast<void>(Status);
+        static_cast<void>(Line);
     }
 
-    virtual VOID
-    RecordReaderFailed(NTSTATUS Status, RvdLogLsn ReadAt, ULONG LineNumber)
+    virtual void
+    RecordReaderFailed(ktl::StatusCode Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(ReadAt);
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(Status);
+        static_cast<void>(ReadAt);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
-    RecordReaderFailed(NTSTATUS Status, ULONGLONG ReadAtOffset, ULONG LineNumber)
+    virtual void
+    RecordReaderFailed(ktl::StatusCode Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(ReadAtOffset);
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(Status);
+        static_cast<void>(ReadAtOffset);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
-    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, ULONG LineNumber)
+    virtual void
+    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(UserStreamRecordHeader);
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(UserStreamRecordHeader);
+        static_cast<void>(LineNumber);
     }
 
 protected:
@@ -147,11 +147,11 @@ class RvdLogRecovery : public RvdLogRecoveryBase
     K_FORCE_SHARED_WITH_INHERITANCE(RvdLogRecovery);
 
 public:
-    static const ULONG _MaxNonContiguousReadBuffers = 64;
-    static const ULONG _MinNonContiguousReadBufferLength = 256 * 1024;
+    static const std::uint32_t _MaxNonContiguousReadBuffers = 64;
+    static const std::uint32_t _MinNonContiguousReadBufferLength = 256 * 1024;
     
     
-    VOID
+    void
     //* Start the physical log recovery.
     //
     // Parameters:
@@ -159,549 +159,549 @@ public:
     //      LogId               -   Unique ID of the log that is to be recovered.
     //      
     StartRecovery(
-        __in KBlockDevice::SPtr BlockDevice,
-        __in RvdLogId& LogId,
-        __in DWORD CreationFlags,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        KBlockDevice::SPtr BlockDevice,
+        RvdLogId& LogId,
+        std::uint32_t CreationFlags,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
-    NTSTATUS
+    ktl::StatusCode
     //* Return the recovered LogState from the latest StartRecovery() operation.
     //
     //  Returns:    !NT_SUCCESS     - LogState creation failure - see LogState::Create()
     //              Result          - The recovered state of the physical log file.
     //
-    SnapLogState(__out LogState::SPtr& Result);
+    SnapLogState(LogState::SPtr& Result);
 
 protected:
     // Derivation interface
 
     //** Recovery/Validate failure notification interface
-    virtual VOID
-    AllocatedFileTooSmall(ULONGLONG FileSize, ULONGLONG MinFileSizeAllowed)
+    virtual void
+    AllocatedFileTooSmall(std::uint64_t FileSize, std::uint64_t MinFileSizeAllowed)
     {
-        UNREFERENCED_PARAMETER(FileSize);
-        UNREFERENCED_PARAMETER(MinFileSizeAllowed);
+        static_cast<void>(FileSize);
+        static_cast<void>(MinFileSizeAllowed);
     }
 
-    virtual VOID
-    AllocatedFileLengthWrong(ULONGLONG FileSize, ULONGLONG ChunkSize)
+    virtual void
+    AllocatedFileLengthWrong(std::uint64_t FileSize, std::uint64_t ChunkSize)
     {
-        UNREFERENCED_PARAMETER(FileSize);
-        UNREFERENCED_PARAMETER(ChunkSize);
+        static_cast<void>(FileSize);
+        static_cast<void>(ChunkSize);
     }
 
-    virtual VOID
-    FirstMasterBlockValidationFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
+    virtual void
+    FirstMasterBlockValidationFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(BlockDevice);
-        UNREFERENCED_PARAMETER(MasterBlk);
+        static_cast<void>(Status);
+        static_cast<void>(BlockDevice);
+        static_cast<void>(MasterBlk);
     }
 
-    virtual VOID
-    SecondMasterBlockValidationFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
+    virtual void
+    SecondMasterBlockValidationFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(BlockDevice);
-        UNREFERENCED_PARAMETER(MasterBlk);
+        static_cast<void>(Status);
+        static_cast<void>(BlockDevice);
+        static_cast<void>(MasterBlk);
     }
 
-    virtual VOID
-    SplitReadFailed(NTSTATUS Status)
+    virtual void
+    SplitReadFailed(ktl::StatusCode Status)
     {
-        UNREFERENCED_PARAMETER(Status);
+        static_cast<void>(Status);
     }
 
-    virtual VOID
-    KIoBufferElementCreationFailed(NTSTATUS Status, ULONG LineNumber)
+    virtual void
+    KIoBufferElementCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(Status);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
-    MultipartReadFailed(NTSTATUS Status, ULONG LineNumber)
+    virtual void
+    MultipartReadFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(Status);
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(Status);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
+    virtual void
     LsnOrderingFailed(
-        ULONGLONG RecordFileOffset, 
+        std::uint64_t RecordFileOffset,
         RvdLogLsn RecordLsn, 
         RvdLogLsn RecordNextLsn, 
         RvdLogLsn ExpectedNextLsn, 
-        ULONG LineNumber)
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(ExpectedNextLsn);
-        UNREFERENCED_PARAMETER(RecordNextLsn);
-        UNREFERENCED_PARAMETER(RecordLsn);
-        UNREFERENCED_PARAMETER(RecordFileOffset);
+        static_cast<void>(LineNumber);
+        static_cast<void>(ExpectedNextLsn);
+        static_cast<void>(RecordNextLsn);
+        static_cast<void>(RecordLsn);
+        static_cast<void>(RecordFileOffset);
     }
 
-    virtual VOID
+    virtual void
     HighestCompletedLsnNotCoherentWithHighestLsn(RvdLogLsn HighestCompletedLsn, RvdLogLsn HighestLsn)
     {
-        UNREFERENCED_PARAMETER(HighestLsn);
-        UNREFERENCED_PARAMETER(HighestCompletedLsn);
+        static_cast<void>(HighestLsn);
+        static_cast<void>(HighestCompletedLsn);
     }
 
-    virtual VOID
-    PhysicalCheckpointRecordIoBufferSizeNotZero(RvdLogLsn ReadAt, ULONG LineNumber)
+    virtual void
+    PhysicalCheckpointRecordIoBufferSizeNotZero(RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(ReadAt);
+        static_cast<void>(LineNumber);
+        static_cast<void>(ReadAt);
     }
 
-    virtual VOID
-    ValidateUserRecordFailed(RvdLogRecordHeader& RecordHeader, ULONG LineNumber)
+    virtual void
+    ValidateUserRecordFailed(RvdLogRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordHeader);
     }
 
-    virtual VOID
+    virtual void
     HighestCheckpointLsnNotFound()
     {
     }
 
-    virtual VOID
-    PhysicalCheckpointRecordFault(RvdLogPhysicalCheckpointRecord& Record, ULONG LineNumber)
+    virtual void
+    PhysicalCheckpointRecordFault(RvdLogPhysicalCheckpointRecord& Record, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(Record);
+        static_cast<void>(LineNumber);
+        static_cast<void>(Record);
     }
 
-    virtual VOID
+    virtual void
     InconsistentStreamInfoFound(RvdLogStreamInformation& CurrentInfo, RvdLogPhysicalCheckpointRecord& CpRecord)
     {
-        UNREFERENCED_PARAMETER(CpRecord);
-        UNREFERENCED_PARAMETER(CurrentInfo);
+        static_cast<void>(CpRecord);
+        static_cast<void>(CurrentInfo);
     }
 
-    virtual VOID
+    virtual void
     CheckpointStreamInfoMissingFromCheckpointRecord(RvdLogPhysicalCheckpointRecord& CpRecord)
     {
-        UNREFERENCED_PARAMETER(CpRecord);
+        static_cast<void>(CpRecord);
     }
 
-    virtual VOID
+    virtual void
     LowestLogLsnNotEstablishedInCheckpointRecord(RvdLogPhysicalCheckpointRecord& CpRecord)
     {
-        UNREFERENCED_PARAMETER(CpRecord);
+        static_cast<void>(CpRecord);
     }
 
-    virtual VOID
+    virtual void
     StreamMissingInValidRecord(RvdLogRecordHeader& RecordHeader)
     {
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(RecordHeader);
     }
 
-    virtual VOID
+    virtual void
     InvalidStreamTypeInValidRecord(RvdLogRecordHeader& RecordHeader)
     {
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(RecordHeader);
     }
 
-    virtual VOID
+    virtual void
     InvalidStreamLimitsInValidRecord(RvdLogRecordHeader& RecordHeader, RvdLogStreamInformation& StreamInfo)
     {
-        UNREFERENCED_PARAMETER(StreamInfo);
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(StreamInfo);
+        static_cast<void>(RecordHeader);
     }
 
 
     //** Recovery/Validate progress notification interface
-    virtual VOID
+    virtual void
     ReportFileSizeLayout(
         KBlockDevice& BlockDevice,
-        ULONGLONG FileSize,
-        ULONG ChunkSize,
-        ULONGLONG MaxFreeSpace,
-        ULONGLONG MaxCheckPointLogRecordSize)
+        std::uint64_t FileSize,
+        std::uint32_t ChunkSize,
+        std::uint64_t MaxFreeSpace,
+        std::uint64_t MaxCheckPointLogRecordSize)
     {
-        UNREFERENCED_PARAMETER(MaxCheckPointLogRecordSize);
-        UNREFERENCED_PARAMETER(MaxFreeSpace);
-        UNREFERENCED_PARAMETER(ChunkSize);
-        UNREFERENCED_PARAMETER(FileSize);
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(MaxCheckPointLogRecordSize);
+        static_cast<void>(MaxFreeSpace);
+        static_cast<void>(ChunkSize);
+        static_cast<void>(FileSize);
+        static_cast<void>(BlockDevice);
     }
 
-    virtual VOID
+    virtual void
     ReportFirstMasterBlockCorrect(RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(MasterBlk);
+        static_cast<void>(MasterBlk);
     }
 
-    virtual VOID
+    virtual void
     ReportSecondMasterBlockCorrect(RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(MasterBlk);
+        static_cast<void>(MasterBlk);
     }
 
-    virtual VOID
+    virtual void
     ReportSearchLowChunck(
-        BOOLEAN IsContinuedSplitRead,
-        ULONGLONG LowSearchChunkNumber,
-        ULONG CurrentChunkOffset,
-        ULONG ChunkSizeRead,
-        BOOLEAN FoundValidRecord,
-        BOOLEAN FoundHole)
+        bool IsContinuedSplitRead,
+        std::uint64_t LowSearchChunkNumber,
+        std::uint32_t CurrentChunkOffset,
+        std::uint32_t ChunkSizeRead,
+        bool FoundValidRecord,
+        bool FoundHole)
     {
-        UNREFERENCED_PARAMETER(FoundHole);
-        UNREFERENCED_PARAMETER(FoundValidRecord);
-        UNREFERENCED_PARAMETER(ChunkSizeRead);
-        UNREFERENCED_PARAMETER(CurrentChunkOffset);
-        UNREFERENCED_PARAMETER(LowSearchChunkNumber);
-        UNREFERENCED_PARAMETER(IsContinuedSplitRead);
+        static_cast<void>(FoundHole);
+        static_cast<void>(FoundValidRecord);
+        static_cast<void>(ChunkSizeRead);
+        static_cast<void>(CurrentChunkOffset);
+        static_cast<void>(LowSearchChunkNumber);
+        static_cast<void>(IsContinuedSplitRead);
     }
 
-    virtual VOID
-    ReportPhysicallyCorrectRecordHeader(ULONGLONG CurrentFileOffset, RvdLogRecordHeader& RecordHeader, ULONG LineNumber)
+    virtual void
+    ReportPhysicallyCorrectRecordHeader(std::uint64_t CurrentFileOffset, RvdLogRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordHeader);
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordHeader);
+        static_cast<void>(CurrentFileOffset);
     }
 
-    virtual VOID
+    virtual void
     ReportPhysicallyCorrectAndPlacedRecordHeader(
-        ULONGLONG CurrentFileOffset,
+        std::uint64_t CurrentFileOffset,
         RvdLogRecordHeader& RecordHeader,
-        ULONG LineNumber,
+        std::uint32_t LineNumber,
         RvdLogLsn HighestCheckpointLsn)
     {
-        UNREFERENCED_PARAMETER(HighestCheckpointLsn);
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordHeader);
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
+        static_cast<void>(HighestCheckpointLsn);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordHeader);
+        static_cast<void>(CurrentFileOffset);
     }
 
-    virtual VOID
-    ReportOldRecordHeader(ULONGLONG CurrentFileOffset, RvdLogRecordHeader& RecordHeader, ULONG LineNumber)
+    virtual void
+    ReportOldRecordHeader(std::uint64_t CurrentFileOffset, RvdLogRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordHeader);
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordHeader);
+        static_cast<void>(CurrentFileOffset);
     }
 
-    virtual VOID
-    ReportHoleFoundInChunk(ULONGLONG CurrentFileOffset, ULONGLONG LowSearchChunkNumber, ULONG LineNumber)
+    virtual void
+    ReportHoleFoundInChunk(std::uint64_t CurrentFileOffset, std::uint64_t LowSearchChunkNumber, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(LowSearchChunkNumber);
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
+        static_cast<void>(LineNumber);
+        static_cast<void>(LowSearchChunkNumber);
+        static_cast<void>(CurrentFileOffset);
     }
 
-    virtual VOID
-    ReportEmptyLogFound(ULONG LineNumber)
+    virtual void
+    ReportEmptyLogFound(std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
+        static_cast<void>(LineNumber);
     }
 
-    virtual VOID
+    virtual void
     ReportHighestLsnRecordHeaderChunkFound(
-        ULONGLONG Chunk,
-        ULONGLONG FileOffset,
+        std::uint64_t Chunk,
+        std::uint64_t FileOffset,
         RvdLogLsn HighestLsn,
-        ULONGLONG HighLsnRecordSize,
-        LONGLONG SizeOfSpacePreceedingHighLsn)
+        std::uint64_t HighLsnRecordSize,
+        std::int64_t SizeOfSpacePreceedingHighLsn)
     {
-        UNREFERENCED_PARAMETER(SizeOfSpacePreceedingHighLsn);
-        UNREFERENCED_PARAMETER(HighLsnRecordSize);
-        UNREFERENCED_PARAMETER(HighestLsn);
-        UNREFERENCED_PARAMETER(FileOffset);
-        UNREFERENCED_PARAMETER(Chunk);
+        static_cast<void>(SizeOfSpacePreceedingHighLsn);
+        static_cast<void>(HighLsnRecordSize);
+        static_cast<void>(HighestLsn);
+        static_cast<void>(FileOffset);
+        static_cast<void>(Chunk);
     }
 
-    virtual VOID
-    ReportSearchingForFinalHighLsn(ULONGLONG FileOffset, ULONG RegionSize, BOOLEAN IsWrappedSpace)
+    virtual void
+    ReportSearchingForFinalHighLsn(std::uint64_t FileOffset, std::uint32_t RegionSize, bool IsWrappedSpace)
     {
-        UNREFERENCED_PARAMETER(IsWrappedSpace);
-        UNREFERENCED_PARAMETER(RegionSize);
-        UNREFERENCED_PARAMETER(FileOffset);
+        static_cast<void>(IsWrappedSpace);
+        static_cast<void>(RegionSize);
+        static_cast<void>(FileOffset);
     }
 
-    virtual VOID
-    ReportHoleFoundSearchingForFinalHighLsn(ULONGLONG CurrentFileOffset, ULONG LineNumber)
+    virtual void
+    ReportHoleFoundSearchingForFinalHighLsn(std::uint64_t CurrentFileOffset, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
+        static_cast<void>(LineNumber);
+        static_cast<void>(CurrentFileOffset);
     }
 
-    virtual VOID
+    virtual void
     ReportLogHeadRegion(
         RvdLogLsn NextLsnToWrite,
         RvdLogLsn HighestLsn,
         RvdLogLsn HighestCompletedLsn,
         RvdLogLsn HighestCheckpointLsn)
     {
-        UNREFERENCED_PARAMETER(HighestCheckpointLsn);
-        UNREFERENCED_PARAMETER(HighestCompletedLsn);
-        UNREFERENCED_PARAMETER(HighestLsn);
-        UNREFERENCED_PARAMETER(NextLsnToWrite);
+        static_cast<void>(HighestCheckpointLsn);
+        static_cast<void>(HighestCompletedLsn);
+        static_cast<void>(HighestLsn);
+        static_cast<void>(NextLsnToWrite);
     }
 
-    virtual VOID
+    virtual void
     ReportLowestHeadLsnCrcError(RvdLogLsn LowestHeadLsn)
     {
-        UNREFERENCED_PARAMETER(LowestHeadLsn);
+        static_cast<void>(LowestHeadLsn);
     }
 
-    virtual VOID
-    ReportPhysicalCheckpointRecordFound(RvdLogLsn ReadAt, ULONG LineNumber)
+    virtual void
+    ReportPhysicalCheckpointRecordFound(RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(ReadAt);
+        static_cast<void>(LineNumber);
+        static_cast<void>(ReadAt);
     }
 
-    virtual VOID
+    virtual void
     ReportHighestLsnsEstablished(RvdLogLsn NextLsnToWrite, RvdLogLsn HighestCompletedLsn, RvdLogLsn HighestCheckpointLsn)
     {
-        UNREFERENCED_PARAMETER(HighestCheckpointLsn);
-        UNREFERENCED_PARAMETER(HighestCompletedLsn);
-        UNREFERENCED_PARAMETER(NextLsnToWrite);
+        static_cast<void>(HighestCheckpointLsn);
+        static_cast<void>(HighestCompletedLsn);
+        static_cast<void>(NextLsnToWrite);
     }
 
-    virtual VOID
+    virtual void
     ReportHighestPhysicalCheckpoint(RvdLogPhysicalCheckpointRecord& Record)
     {
-        UNREFERENCED_PARAMETER(Record);
+        static_cast<void>(Record);
     }
 
-    virtual VOID
-    ReportRecoveredStreamInfoInCheckpointRecord(ULONG StreamIx, RvdLogStreamInformation& CurrentInfo)
+    virtual void
+    ReportRecoveredStreamInfoInCheckpointRecord(std::uint32_t StreamIx, RvdLogStreamInformation& CurrentInfo)
     {
-        UNREFERENCED_PARAMETER(CurrentInfo);
-        UNREFERENCED_PARAMETER(StreamIx);
+        static_cast<void>(CurrentInfo);
+        static_cast<void>(StreamIx);
     }
 
-    virtual VOID
+    virtual void
     ReportPhysicalCheckpointStreamLimits(RvdLogLsn LowestLsn, RvdLogLsn HighestLsn, RvdLogLsn NextLsn)
     {
-        UNREFERENCED_PARAMETER(NextLsn);
-        UNREFERENCED_PARAMETER(HighestLsn);
-        UNREFERENCED_PARAMETER(LowestLsn);
+        static_cast<void>(NextLsn);
+        static_cast<void>(HighestLsn);
+        static_cast<void>(LowestLsn);
     }
 
-    virtual VOID
+    virtual void
     ReportLowestLogLsnFound(RvdLogLsn LowestLsn)
     {
-        UNREFERENCED_PARAMETER(LowestLsn);
+        static_cast<void>(LowestLsn);
     }
 
-    virtual VOID
-    ReportAllStreamLimitsRecovered(ULONG NumberOfStreams, RvdLogStreamInformation& StreamInfoArray)
+    virtual void
+    ReportAllStreamLimitsRecovered(std::uint32_t NumberOfStreams, RvdLogStreamInformation& StreamInfoArray)
     {
-        UNREFERENCED_PARAMETER(StreamInfoArray);
-        UNREFERENCED_PARAMETER(NumberOfStreams);
+        static_cast<void>(StreamInfoArray);
+        static_cast<void>(NumberOfStreams);
     }
 
-    virtual VOID
+    virtual void
     ReportPhysicalLogRecovered(
-        ULONGLONG Freespace,
+        std::uint64_t Freespace,
         RvdLogLsn LowestLsn,
         RvdLogLsn NextLsnToWrite,
         RvdLogLsn HighestCompletedLsn,
         RvdLogLsn HighestCheckpointLsn)
     {
-        UNREFERENCED_PARAMETER(HighestCheckpointLsn);
-        UNREFERENCED_PARAMETER(HighestCompletedLsn);
-        UNREFERENCED_PARAMETER(NextLsnToWrite);
-        UNREFERENCED_PARAMETER(LowestLsn);
-        UNREFERENCED_PARAMETER(Freespace);
+        static_cast<void>(HighestCheckpointLsn);
+        static_cast<void>(HighestCompletedLsn);
+        static_cast<void>(NextLsnToWrite);
+        static_cast<void>(LowestLsn);
+        static_cast<void>(Freespace);
     }
 
-    virtual VOID
-    ReportRecordHeaderApprearsValid(RvdLogRecordHeader& RecordHeader, ULONGLONG CurrentFileOffset)
+    virtual void
+    ReportRecordHeaderApprearsValid(RvdLogRecordHeader& RecordHeader, std::uint64_t CurrentFileOffset)
     {
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(CurrentFileOffset);
+        static_cast<void>(RecordHeader);
     }
 
-    virtual VOID
-    ReportRecordHeaderIsInvalid(RvdLogRecordHeader& RecordHeader, ULONGLONG CurrentFileOffset)
+    virtual void
+    ReportRecordHeaderIsInvalid(RvdLogRecordHeader& RecordHeader, std::uint64_t CurrentFileOffset)
     {
-        UNREFERENCED_PARAMETER(CurrentFileOffset);
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(CurrentFileOffset);
+        static_cast<void>(RecordHeader);
     }
 
 private:
-    VOID
+    void
     OnStart();
 
-    VOID
-    FirstMasterBlockReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    FirstMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    SecondMasterBlockReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    BOOLEAN HasValidRecordHeader(
-        __in ULONGLONG ChunckNumber,
-        __in KIoBuffer& Chunck);
+    bool HasValidRecordHeader(
+        std::uint64_t ChunckNumber,
+        KIoBuffer& Chunck);
     
-    VOID
-    FirstChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    FirstChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    LastChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    LastChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    GetAllocatedRangesComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    NTSTATUS
+    ktl::StatusCode
     StartNextChunckRead();
 
-    VOID
+    void
     DetermineChuncksComplete(
-        __in ULONGLONG LowSearchChunckNumber,
-        __in ULONGLONG LogFileNumberOfChuncks);
+        std::uint64_t LowSearchChunckNumber,
+        std::uint64_t LogFileNumberOfChuncks);
 
-    VOID
+    void
     ReadLowChunck();
 
-    VOID
-    ReadLowChunckComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    ReadLowChunckComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    SplitRecordReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead);
+    void
+    SearchLowChunckRead(bool IsContinuedSplitRead);
 
-    NTSTATUS GetCurrentChunkRecordAndMetadata(
-        __in KIoBuffer& ChunkIoBuffer,
-        __in KIoBufferElement& ChunkIoBufferElementHint,
-        __in ULONG ChunkIoBufferPositionHint,
-        __in ULONG ChunkOffset,
-        __inout RvdLogRecordHeader*& RecordHeaderCopy,
-        __out KBuffer::SPtr& ChunkRecordHeaderAndMetadataBuffer,
-        __out ULONG& ChunkRecordHeaderAndMetadataBufferSize
+    ktl::StatusCode GetCurrentChunkRecordAndMetadata(
+        KIoBuffer& ChunkIoBuffer,
+        KIoBufferElement& ChunkIoBufferElementHint,
+        std::uint32_t ChunkIoBufferPositionHint,
+        std::uint32_t ChunkOffset,
+        RvdLogRecordHeader*& RecordHeaderCopy,
+        KBuffer::SPtr& ChunkRecordHeaderAndMetadataBuffer,
+        std::uint32_t& ChunkRecordHeaderAndMetadataBufferSize
         );
 
     RvdLogRecordHeader* GetCurrentChunkRecordHeader(
-        __in KIoBuffer& ChunkIoBuffer,
-        __in ULONG ChunkOffset,
-        __in ULONG SkipOffset,
-        __inout KIoBufferElement::SPtr& ChunkIoBufferElementHint,
-        __inout ULONG& ChunkIoBufferPositionHint,
-        __inout ULONG& ChunkIoBufferSize,
-        __inout ULONG& InElementOffset,
-        __inout PUCHAR& InElementPointer
+        KIoBuffer& ChunkIoBuffer,
+        std::uint32_t ChunkOffset,
+        std::uint32_t SkipOffset,
+        KIoBufferElement::SPtr& ChunkIoBufferElementHint,
+        std::uint32_t& ChunkIoBufferPositionHint,
+        std::uint32_t& ChunkIoBufferSize,
+        std::uint32_t& InElementOffset,
+        std::uint8_t*& InElementPointer
         );
         
-    VOID
-    SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
+    void
     ValidateLogHeadRecords();
 
-    VOID
+    void
     StartLowestHeadRecordRead();
 
-    VOID
-    LowestHeadRecordReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    LowestHeadRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
+    void
     ReadLastCheckpoint();
 
-    VOID
-    ReadLastCheckpointComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    ReadLastCheckpointComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
+    void
     ReadNextCompletedLsn();
 
-    VOID
-    ReadNextCompletedLsnCallback(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    ReadNextCompletedLsnCallback(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
+    void
     AllStreamLimitsRecovered();
 
     //** Support functions
-    VOID
-    StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRead, __in KAsyncContextBase::CompletionCallback Callback);
+    void
+    StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead, KAsyncContextBase::CompletionCallback Callback);
 
-    BOOLEAN
+    bool
     RecordHeaderAppearsValid(
-        __in RvdLogRecordHeader* const RecordHeader,
-        __in ULONGLONG const CurrentFileOffset,
-        __in_opt RvdLogLsn* const LsnToValidate = nullptr);
+        RvdLogRecordHeader* const RecordHeader,
+        std::uint64_t const CurrentFileOffset,
+        RvdLogLsn* const LsnToValidate = nullptr);
 
-    VOID
+    void
     CompleteWithEmptyLogIndication();
 
-    ULONGLONG __inline
-    ToFileOffsetFromChunk(ULONGLONG ChunkNumber)
+    std::uint64_t __inline
+    ToFileOffsetFromChunk(std::uint64_t ChunkNumber)
     {
         return (ChunkNumber * _Config.GetMaxQueuedWriteDepth()) + RvdDiskLogConstants::BlockSize;
     }
 
 private:
     KBlockDevice::DeviceAttributes      _DevAttrs;
-    BOOLEAN                             _FirstMasterBlockIsValid;
-    ULONG                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
+    bool _FirstMasterBlockIsValid;
+    std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
-    std::atomic<NTSTATUS>                   _ValidationProcessStatus;
+    std::atomic<ktl::StatusCode>                   _ValidationProcessStatus;
     KIoBuffer::SPtr                     _IoBuffer0;
     KIoBuffer::SPtr                     _IoBuffer1;
     KIoBufferElement::SPtr              _SplitReadBuffer;
-    std::atomic<LONG>                       _ReadOpCount;
-    ULONGLONG                           _FileOffset;
-    ULONGLONG                           _FileOffset1;
-    ULONG                               _MultipartReadSize;
-    BOOLEAN                             _DidMultipartRead;
+    std::atomic<std::int32_t>                       _ReadOpCount;
+    std::uint64_t                           _FileOffset;
+    std::uint64_t                           _FileOffset1;
+    std::uint32_t                               _MultipartReadSize;
+    bool _DidMultipartRead;
     RvdLogLsn                           _MultipartReadLsn;
-	BOOLEAN                             _IsSparseFile;
+	bool _IsSparseFile;
 
     // State used to scan log head [_HighestCompletedLsn, _HighestLsn]
     RvdLogLsn                           _LowestHeadLsn;
     RvdLogLsn                           _HighestHeadLsn;
 
     // State used to save and continue SearchLowChunckRead() after a split read completes
-    ULONG                               _SavedCurrentChunkOffset;
-    BOOLEAN                             _SavedFoundValidRecord;
-    BOOLEAN                             _SavedFoundHole;
-    ULONGLONG                           _LogFileNumberOfChuncks;
-    ULONGLONG                           _LowSearchChunkNumber;
-    ULONGLONG                           _MaxNumberOfSearchChunks;
-    ULONGLONG                           _SearchSpaceStep;
-    ULONGLONG                           _HighestLsnChunkNumber;
+    std::uint32_t                               _SavedCurrentChunkOffset;
+    bool _SavedFoundValidRecord;
+    bool _SavedFoundHole;
+    std::uint64_t                           _LogFileNumberOfChuncks;
+    std::uint64_t                           _LowSearchChunkNumber;
+    std::uint64_t                           _MaxNumberOfSearchChunks;
+    std::uint64_t                           _SearchSpaceStep;
+    std::uint64_t                           _HighestLsnChunkNumber;
 
     // Recovered Log File State
-    ULONGLONG                           _LogFileSize;
-    ULONGLONG                           _LogFileLsnSpace;           // total available LSN-space within _LogFileSize
-    ULONGLONG                           _MaxCheckPointLogRecordSize;
-    ULONGLONG                           _LogFileFreeSpace;
+    std::uint64_t                           _LogFileSize;
+    std::uint64_t                           _LogFileLsnSpace;           // total available LSN-space within _LogFileSize
+    std::uint64_t                           _MaxCheckPointLogRecordSize;
+    std::uint64_t                           _LogFileFreeSpace;
     RvdLogLsn                           _LowestLsn;
     RvdLogLsn                           _HighestLsn;
     RvdLogLsn                           _NextLsnToWrite;
     RvdLogLsn                           _HighestCompletedLsn;
     RvdLogLsn                           _HighestCheckpointLsn;
-    ULONG                               _NumberOfStreams;
+    std::uint32_t                               _NumberOfStreams;
     RvdLogConfig                        _Config;
     std::vector<RvdLogStreamInformation>     _StreamInfos;
-    WCHAR                               _CreationDirectory[RvdDiskLogConstants::MaxCreationPathSize];
-    WCHAR                               _LogType[RvdLogManager::AsyncCreateLog::MaxLogTypeLength];
+    wchar_t                               _CreationDirectory[RvdDiskLogConstants::MaxCreationPathSize];
+    wchar_t                               _LogType[RvdLogManager::AsyncCreateLog::MaxLogTypeLength];
 
     //
     // Sparse file recovery
     //
-    DWORD                               _CreationFlags;
+    std::uint32_t                               _CreationFlags;
     std::vector<KBlockFile::AllocatedRange>  _AllocatedRanges;
-    ULONG                               _AllocatedRangeIndex;
-    ULONG                               _ChunckIndexInRange;
-    ULONG                               _CurrentChunckIndex;
+    std::uint32_t                               _AllocatedRangeIndex;
+    std::uint32_t                               _ChunckIndexInRange;
+    std::uint32_t                               _CurrentChunckIndex;
 
-    ULONG                               _LowChunkIndex;
-    ULONG                               _HighChunkIndex;
+    std::uint32_t                               _LowChunkIndex;
+    std::uint32_t                               _HighChunkIndex;
 
-    ULONG                               _ReadLength;
+    std::uint32_t                               _ReadLength;
     enum { DetermineLowChunck, DetermineHighChunck }   _DetermineChunckState;
 
 };
@@ -721,7 +721,7 @@ class RvdLogStreamRecovery : public RvdLogRecoveryBase
     K_FORCE_SHARED_WITH_INHERITANCE(RvdLogStreamRecovery);
 
 public:
-    VOID
+    void
     //* Start the physical log recovery.
     //
     // Parameters:
@@ -736,119 +736,119 @@ public:
     //                              a previously opened stream in a running system.
     //      
     StartRecovery(
-        __in KBlockDevice::SPtr BlockDevice,
-        __in RvdLogConfig& Config,
-        __in RvdLogId& LogId,
-        __in ULONGLONG LogFileLsnSpace,
-        __in RvdLogLsn LogLowestLsn,
-        __in RvdLogLsn LogNextLsnToWrite,
-        __in_ecount(NUMBER_SIGNATURE_ULONGS) ULONG LogSignature[RvdDiskLogConstants::SignatureULongs],
-        __in RvdLogStreamInformation& ForStream,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        KBlockDevice::SPtr BlockDevice,
+        RvdLogConfig& Config,
+        RvdLogId& LogId,
+        std::uint64_t LogFileLsnSpace,
+        RvdLogLsn LogLowestLsn,
+        RvdLogLsn LogNextLsnToWrite,
+        /* NUMBER_SIGNATURE_ULONGS elements */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
+        RvdLogStreamInformation& ForStream,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
-    VOID
+    void
     //* Return recovered stream state
     //
     GetRecoveredStreamInformation(
-        __out RvdLogStreamInformation&  StreamInfo,
-        __out RvdAsnIndex*& AsnIndex,
-        __out RvdLogLsnEntryTracker*& LsnIndex,
-        __out RvdLogAsn& TruncationPoint,
-        __out RvdLogLsn& HighestCheckPointLsn);
+        RvdLogStreamInformation&  StreamInfo,
+        RvdAsnIndex*& AsnIndex,
+        RvdLogLsnEntryTracker*& LsnIndex,
+        RvdLogAsn& TruncationPoint,
+        RvdLogLsn& HighestCheckPointLsn);
 
 protected:
     // Derivation interface
     //** Recovery/Validate failure notification interface
-    virtual VOID
-    InvalidMultiSegmentStreamCheckpointRecord(RvdLogUserStreamRecordHeader& RecordHeader, ULONG LineNumber)
+    virtual void
+    InvalidMultiSegmentStreamCheckpointRecord(RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordHeader);
     }
 
-    virtual VOID
+    virtual void
     InvalidStreamIdInValidRecord(RvdLogUserStreamRecordHeader& RecordHeader)
     {
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(RecordHeader);
     }
 
-    virtual VOID
-    AddLowerLsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogUserStreamRecordHeader& RecordHeader, ULONG LineNumber)
+    virtual void
+    AddLowerLsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordHeader);
-        UNREFERENCED_PARAMETER(Status);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordHeader);
+        static_cast<void>(Status);
     }
 
-    virtual VOID
-    AddAsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogAsn RecordAsn, ULONGLONG RecordVersion, ULONG LineNumber)
+    virtual void
+    AddAsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(LineNumber);
-        UNREFERENCED_PARAMETER(RecordVersion);
-        UNREFERENCED_PARAMETER(RecordAsn);
-        UNREFERENCED_PARAMETER(Status);
+        static_cast<void>(LineNumber);
+        static_cast<void>(RecordVersion);
+        static_cast<void>(RecordAsn);
+        static_cast<void>(Status);
     }
 
-    virtual VOID
-    LsnIndexQueryRecordFailed(NTSTATUS Status)
+    virtual void
+    LsnIndexQueryRecordFailed(ktl::StatusCode Status)
     {
-        UNREFERENCED_PARAMETER(Status);
+        static_cast<void>(Status);
     }
 
-    virtual VOID
+    virtual void
     LsnIndexRecordMissing(RvdLogLsn Lsn)
     {
-        UNREFERENCED_PARAMETER(Lsn);
+        static_cast<void>(Lsn);
     }
 
-    virtual VOID
+    virtual void
     ReportLogStreamRecovered(
         RvdLogStreamId& StreamId, 
         RvdLogStreamType& StreamType, 
-        ULONG LsnCount, 
+        std::uint32_t LsnCount,
         RvdLogLsn LowestLsn, 
         RvdLogLsn HighestLsn, 
         RvdLogLsn NextLsn, 
         RvdLogLsn HighestStreamCheckPoint, 
-        ULONG AsnCount, 
+        std::uint32_t AsnCount,
         RvdLogAsn LowestAsn, 
         RvdLogAsn HighestAsn, 
         RvdLogAsn TruncationAsn, 
         RvdLogLsn TruncationLsn)
     {
-        UNREFERENCED_PARAMETER(TruncationLsn);
-        UNREFERENCED_PARAMETER(TruncationAsn);
-        UNREFERENCED_PARAMETER(HighestAsn);
-        UNREFERENCED_PARAMETER(LowestAsn);
-        UNREFERENCED_PARAMETER(AsnCount);
-        UNREFERENCED_PARAMETER(HighestStreamCheckPoint);
-        UNREFERENCED_PARAMETER(NextLsn);
-        UNREFERENCED_PARAMETER(HighestLsn);
-        UNREFERENCED_PARAMETER(LowestLsn);
-        UNREFERENCED_PARAMETER(LsnCount);
-        UNREFERENCED_PARAMETER(StreamType);
-        UNREFERENCED_PARAMETER(StreamId);
+        static_cast<void>(TruncationLsn);
+        static_cast<void>(TruncationAsn);
+        static_cast<void>(HighestAsn);
+        static_cast<void>(LowestAsn);
+        static_cast<void>(AsnCount);
+        static_cast<void>(HighestStreamCheckPoint);
+        static_cast<void>(NextLsn);
+        static_cast<void>(HighestLsn);
+        static_cast<void>(LowestLsn);
+        static_cast<void>(LsnCount);
+        static_cast<void>(StreamType);
+        static_cast<void>(StreamId);
     }
 
 private:
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     ContinueRecoveryOfStream();
     
-    VOID
+    void
     ReadStreamRecordComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
+    void
     StreamRecoveryDone();
 
-    NTSTATUS
+    ktl::StatusCode
     AddOrUpdateRvdAsnIndexEntry(
         RvdLogAsn Asn,
-        ULONGLONG AsnVersion,
-        ULONG IoBufferSize,
+        std::uint64_t AsnVersion,
+        std::uint32_t IoBufferSize,
         RvdLogLsn Lsn);
 
 protected:
@@ -859,20 +859,20 @@ protected:
 
 private:
     RvdLogConfig*                       _Config;
-    ULONGLONG                           _LogFileLsnSpace;
+    std::uint64_t                           _LogFileLsnSpace;
     RvdLogLsn                           _LogLowestLsn;
     RvdLogLsn                           _LogNextLsnToWrite;
     RvdLogStreamInformation             _StreamInfo;
     RvdLogLsn                           _StreamHighestCheckPointLsn;
-    ULONG                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
+    std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
     RvdAsnIndex*                        _AsnIndex;
     RvdLogLsnEntryTracker*              _LsnIndex;
     RvdLogAsn                           _TruncationPoint;
     RvdLogLsn                           _NextStreamLsn;
     KIoBuffer::SPtr                     _IoBuffer0;
-    ULONG                               _NumberOfCheckpointSegments;    // MAXULONG means 1st cp not read yet
-    ULONG                               _NextExpectedCheckpointSegment;
+    std::uint32_t                               _NumberOfCheckpointSegments;    // UINT32_MAX means 1st cp not read yet
+    std::uint32_t                               _NextExpectedCheckpointSegment;
 };
 
 //** Support types for log file recovery
@@ -888,72 +888,72 @@ class RvdLogRecoveryBase::RecordReader : public KAsyncContextBase
     K_FORCE_SHARED(RecordReader);
 
 public:
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
-        __in KBlockDevice::SPtr FromBlockDevice,
-        __in RvdLogConfig& Config,
-        __in ULONGLONG const LogSpace,
-        __in RvdLogId& LogId,
-        __in ULONG (&LogSignature)[RvdDiskLogConstants::SignatureULongs],
-        __out RecordReader::SPtr& Result,
-        __in ULONG const AllocationTag,
-        __in KAllocator& Allocator);
+        KBlockDevice::SPtr FromBlockDevice,
+        RvdLogConfig& Config,
+        std::uint64_t const LogSpace,
+        RvdLogId& LogId,
+        std::uint32_t (&LogSignature)[RvdDiskLogConstants::SignatureULongs],
+        RecordReader::SPtr& Result,
+        std::uint32_t const AllocationTag,
+        KAllocator& Allocator);
 
-    VOID
+    void
     StartRead(
-        __in RvdLogLsn& AtLsn,
-        __out KIoBuffer::SPtr& IoBuffer,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        RvdLogLsn& AtLsn,
+        KIoBuffer::SPtr& IoBuffer,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
-    VOID
+    void
     StartPhysicalRead(
-        __in ULONGLONG AtOffset,
-        __out KIoBuffer::SPtr& IoBuffer,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        std::uint64_t AtOffset,
+        KIoBuffer::SPtr& IoBuffer,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
 private:
     RecordReader(
-        __in KBlockDevice::SPtr FromBlockDevice,
-        __in RvdLogConfig&      Config,
-        __in ULONGLONG const    LogSpace,
-        __in RvdLogId&          LogId,
-        __in ULONG(&            LogSignature)[RvdDiskLogConstants::SignatureULongs]);
+        KBlockDevice::SPtr FromBlockDevice,
+        RvdLogConfig&      Config,
+        std::uint64_t const    LogSpace,
+        RvdLogId&          LogId,
+        std::uint32_t(&            LogSignature)[RvdDiskLogConstants::SignatureULongs]);
 
-    VOID
-    DoComplete(NTSTATUS Status);
+    void
+    DoComplete(ktl::StatusCode Status);
 
-    VOID
+    void
     OnStart();
 
-    VOID
-    HeaderReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    HeaderReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
-    RecordReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext);
+    void
+    RecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    VOID
+    void
     FinishRecordRead();
 
 private:
     RvdLogConfig&           _Config;
     KBlockDevice::SPtr      _BlockDevice;
-    ULONGLONG const         _LogSpace;
+    std::uint64_t const         _LogSpace;
     RvdLogId&               _LogId;
-    ULONG(&                 _LogSignature)[RvdDiskLogConstants::SignatureULongs];
+    std::uint32_t(&                 _LogSignature)[RvdDiskLogConstants::SignatureULongs];
     KAsyncContextBase::SPtr _ReadOp0;
     KAsyncContextBase::SPtr _ReadOp1;
 
-    BOOLEAN                 _IsDoingLsnRead;
-    ULONGLONG               _FileOffet;
+    bool _IsDoingLsnRead;
+    std::uint64_t               _FileOffet;
     RvdLogLsn               _Lsn;
     KIoBuffer::SPtr*        _ResultingIoBuffer;
 
-    ULONG                   _NumberOfReadsLeft;
-    NTSTATUS                _StatusOfOtherOp;
+    std::uint32_t                   _NumberOfReadsLeft;
+    ktl::StatusCode                _StatusOfOtherOp;
     KIoBuffer::SPtr         _IoBuffer0;
     KIoBuffer::SPtr         _IoBuffer1;
     KIoBuffer::SPtr         _IoBuffer2;
-    ULONG                   _TotalSizeToRead;
+    std::uint32_t                   _TotalSizeToRead;
 };

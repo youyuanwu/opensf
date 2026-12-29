@@ -34,31 +34,31 @@ bool FabricSerializable::operator==(FabricSerializable const& other) const
     return *unknownScopeData_ == *other.unknownScopeData_;
 }
 
-NTSTATUS FabricSerializable::GetTypeInformation(FabricTypeInformation& typeInformation) const
+ktl::StatusCode FabricSerializable::GetTypeInformation(FabricTypeInformation& typeInformation) const
 {
     typeInformation.Clear();
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializable::Write(IFabricSerializableStream*) { return STATUS_SUCCESS; }
-NTSTATUS FabricSerializable::Read(IFabricSerializableStream*) { return STATUS_SUCCESS; }
+ktl::StatusCode FabricSerializable::Write(IFabricSerializableStream*) { return STATUS_SUCCESS; }
+ktl::StatusCode FabricSerializable::Read(IFabricSerializableStream*) { return STATUS_SUCCESS; }
 
-NTSTATUS FabricSerializable::GetUnknownData(ULONG scope, FabricIOBuffer& data)
+ktl::StatusCode FabricSerializable::GetUnknownData(std::uint32_t scope, FabricIOBuffer& data)
 {
     data.Clear();
     if (!unknownScopeData_ || scope >= unknownScopeData_->size()) { return K_STATUS_NO_MORE_UNKNOWN_BUFFERS; }
     auto& bytes = (*unknownScopeData_)[scope];
     data.buffer = bytes.data();
-    data.length = static_cast<ULONG>(bytes.size());
+    data.length = static_cast<std::uint32_t>(bytes.size());
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializable::SetUnknownData(ULONG scope, FabricIOBuffer buffer)
+ktl::StatusCode FabricSerializable::SetUnknownData(std::uint32_t scope, FabricIOBuffer buffer)
 {
     if (!buffer.buffer || !buffer.length) { return STATUS_INVALID_PARAMETER; }
     try
     {
-        std::vector<UCHAR> bytes(buffer.buffer, buffer.buffer + buffer.length);
+        std::vector<std::uint8_t> bytes(buffer.buffer, buffer.buffer + buffer.length);
         if (!unknownScopeData_) { unknownScopeData_ = std::make_unique<Scopes>(); }
         if (scope >= unknownScopeData_->size()) { unknownScopeData_->resize(size_t(scope) + 1); }
         (*unknownScopeData_)[scope] = std::move(bytes);

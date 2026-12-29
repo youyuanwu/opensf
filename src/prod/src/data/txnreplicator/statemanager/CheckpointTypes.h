@@ -1,6 +1,10 @@
 #pragma once
 
 #include "MetadataTypes.h"
+#include "data/utilities/FileTypes.h"
+#include "data/utilities/IAsyncEnumeratorNoExcept.h"
+#include "data/utilities/ThreadSafeSPtrCache.h"
+#include "StateManagerCopyOperation.h"
 
 #include "CheckpointFileProperties.h"
 #include "CheckpointFileBlocks.h"

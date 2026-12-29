@@ -13,7 +13,7 @@ namespace Data
         class SnapshotContainer;
 
         template<typename TKey, typename TValue>
-        interface IConsolidationProvider
+        struct IConsolidationProvider
         {
             K_SHARED_INTERFACE(IConsolidationProvider)
 
@@ -46,8 +46,8 @@ namespace Data
             __declspec(property(get = get_CurrentMetadataTable)) KSharedPtr<MetadataTable> CurrentMetadataTableSPtr;
             virtual KSharedPtr<MetadataTable> get_CurrentMetadataTable() const = 0;
 
-            __declspec(property(get = get_StateProviderId)) LONG64 StateProviderId;
-            virtual LONG64 get_StateProviderId() const = 0;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            virtual std::int64_t get_StateProviderId() const = 0;
 
             __declspec(property(get = get_SnapshotContainer)) KSharedPtr<SnapshotContainer<TKey, TValue>> SnapshotContainerSPtr;
             virtual KSharedPtr<SnapshotContainer<TKey, TValue>> get_SnapshotContainer() const = 0;
@@ -70,9 +70,9 @@ namespace Data
             __declspec(property(get = get_TestDelayOnConsolidation)) ktl::AwaitableCompletionSource<bool>::SPtr TestDelayOnConsolidationSPtr;
             virtual ktl::AwaitableCompletionSource<bool>::SPtr get_TestDelayOnConsolidation() const = 0;
             
-            virtual ULONG32 IncrementFileId() = 0;
-            virtual ULONG64 IncrementFileStamp() = 0;
-            virtual LONG64 CreateTransactionId() = 0;
+            virtual std::uint32_t IncrementFileId() = 0;
+            virtual std::uint64_t IncrementFileStamp() = 0;
+            virtual std::int64_t CreateTransactionId() = 0;
         };
     }
 }

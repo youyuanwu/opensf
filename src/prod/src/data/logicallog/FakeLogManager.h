@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ILogManagerHandle.h"
+
 namespace Data
 {
     namespace Log
@@ -24,65 +26,65 @@ namespace Data
 
             KtlLoggerMode get_Mode() const override { return KtlLoggerMode::InProc; }
 
-            ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            VOID Abort() override
+            void Abort() override
             {
             }
 
-            VOID Dispose() override
+            void Dispose() override
             {
                 Abort();
             }
 
-            ktl::Awaitable<NTSTATUS> CreateAndOpenPhysicalLogAsync(
-                __in KString const &,
-                __in KGuid const &,
-                __in LONGLONG,
-                __in ULONG,
-                __in ULONG,
-                __in LogCreationFlags,
-                __in ktl::CancellationToken const &,
-                __out IPhysicalLogHandle::SPtr&) override
+            ktl::Awaitable<ktl::StatusCode> CreateAndOpenPhysicalLogAsync(
+                KString const &,
+                KGuid const &,
+                std::int64_t,
+                std::uint32_t,
+                std::uint32_t,
+                LogCreationFlags,
+                ktl::CancellationToken const &,
+                IPhysicalLogHandle::SPtr&) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> CreateAndOpenPhysicalLogAsync(
-                __in ktl::CancellationToken const &,
-                __out IPhysicalLogHandle::SPtr&) override
+            ktl::Awaitable<ktl::StatusCode> CreateAndOpenPhysicalLogAsync(
+                ktl::CancellationToken const &,
+                IPhysicalLogHandle::SPtr&) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> OpenPhysicalLogAsync(
-                __in KString const &,
-                __in KGuid const &,
-                __in ktl::CancellationToken const &,
-                __out IPhysicalLogHandle::SPtr&) override
+            ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogAsync(
+                KString const &,
+                KGuid const &,
+                ktl::CancellationToken const &,
+                IPhysicalLogHandle::SPtr&) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> OpenPhysicalLogAsync(
-                __in ktl::CancellationToken const &,
-                __out IPhysicalLogHandle::SPtr&) override
+            ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogAsync(
+                ktl::CancellationToken const &,
+                IPhysicalLogHandle::SPtr&) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> DeletePhysicalLogAsync(
-                __in KString const &,
-                __in KGuid const &,
-                __in ktl::CancellationToken const &) override
+            ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(
+                KString const &,
+                KGuid const &,
+                ktl::CancellationToken const &) override
             {
                 co_return STATUS_SUCCESS;
             }
 
-            ktl::Awaitable<NTSTATUS> DeletePhysicalLogAsync(__in ktl::CancellationToken const &) override
+            ktl::Awaitable<ktl::StatusCode> DeletePhysicalLogAsync(ktl::CancellationToken const &) override
             {
                 co_return STATUS_SUCCESS;
             }

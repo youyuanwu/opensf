@@ -15,6 +15,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 //** KAsyncServiceBase class
 //
@@ -75,16 +76,16 @@ class KAsyncServiceBase : public KAsyncContextBase
     K_FORCE_SHARED_WITH_INHERITANCE(KAsyncServiceBase);
 
 public:     // Public API:
-    typedef KDelegate<VOID(
+    typedef KDelegate<void(
         KAsyncContextBase* const,           // Parent; can be nullptr
         KAsyncServiceBase&,                 // BeginOpen()'s Service instance
-        NTSTATUS                            // Completion status of the Open
+        ktl::StatusCode                            // Completion status of the Open
         )> OpenCompletionCallback;
 
-    typedef KDelegate<VOID(
+    typedef KDelegate<void(
         KAsyncContextBase* const,           // Parent; can be nullptr
         KAsyncServiceBase&,                 // BeginClose()'s Service instance
-        NTSTATUS                            // Completion status of the Close
+        ktl::StatusCode                            // Completion status of the Close
         )> CloseCompletionCallback;
 
 
@@ -97,11 +98,11 @@ public:     // Public API:
     //        NT_SUCCESS            - The instance has been opened successfully
     //        !NT_SUCCESS           - The instance failed to open for the reason returned
     //
-    NTSTATUS
+    ktl::StatusCode
     GetOpenStatus();
 
     //* Determine if the state of the service instance is opened
-    BOOLEAN 
+    bool
     IsOpen();
 
 protected:  // Derivation Support API:
@@ -129,11 +130,11 @@ protected:  // Derivation Support API:
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //      <!NT_SUCCESS>                   - Open failed - KasyncContextBase instance is not active
     //
-    NTSTATUS
+    ktl::StatusCode
     StartOpen(      
-        __in_opt KAsyncContextBase* const ParentAsync, 
-        __in_opt OpenCompletionCallback OpenCallbackPtr,
-        __in_opt KAsyncGlobalContext* const GlobalContextOverride = nullptr);
+        KAsyncContextBase* const ParentAsync,
+        OpenCompletionCallback OpenCallbackPtr,
+        KAsyncGlobalContext* const GlobalContextOverride = nullptr);
 
     //* Close a Service Instance.
     //
@@ -153,10 +154,10 @@ protected:  // Derivation Support API:
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //      <!NT_SUCCESS>                   - Open failed - KAsyncContextBase instance is not active
     //
-    NTSTATUS
+    ktl::StatusCode
     StartClose(
-        __in_opt KAsyncContextBase* const ParentAsync, 
-        __in_opt CloseCompletionCallback CloseCallbackPtr);
+        KAsyncContextBase* const ParentAsync,
+        CloseCompletionCallback CloseCallbackPtr);
 
     //* Complete the open process started by an OnServiceOpen() call.
     //
@@ -175,8 +176,8 @@ protected:  // Derivation Support API:
     //  Returns:
     //      TRUE                  - Completion accepted; else an earlier call was made
     //
-    BOOLEAN
-    CompleteOpen(NTSTATUS OpenStatus, void* OpenCompleteCtx = nullptr);
+    bool
+    CompleteOpen(ktl::StatusCode OpenStatus, void* OpenCompleteCtx = nullptr);
 
     //* Complete the close process started by an OnServiceClose() call.
     //
@@ -192,8 +193,8 @@ protected:  // Derivation Support API:
     //  Returns:
     //      TRUE                  - Completion accepted; else an earlier call was made
     //
-    BOOLEAN
-    CompleteClose(NTSTATUS CloseStatus, void* CloseCompleteCtx = nullptr);
+    bool
+    CompleteClose(ktl::StatusCode CloseStatus, void* CloseCompleteCtx = nullptr);
 
     //* Deferred Service Closure API:
     //
@@ -258,7 +259,7 @@ protected:  // Derivation Support API:
     //          SetDeferredCloseBehavior();
     //      }
     //
-    VOID
+    void
     SetDeferredCloseBehavior();
 
     //* Try and acquire a service activity count
@@ -267,7 +268,7 @@ protected:  // Derivation Support API:
     //
     //  NOTE: Will FailFast if SetDeferredCloseBehavior() was not called.
     //
-    BOOLEAN
+    bool
     TryAcquireServiceActivity();
 
     //* Release service activity count acquired via TryAcquireServiceActivity()
@@ -276,7 +277,7 @@ protected:  // Derivation Support API:
     //
     //  NOTE: Will FailFast if SetDeferredCloseBehavior() was not called.
     //
-    BOOLEAN
+    bool
     ReleaseServiceActivity();
 
 protected:  // Derivation extension API:
@@ -284,30 +285,30 @@ protected:  // Derivation extension API:
     //
     //  StartOpen() was called and accepted; default: calls CompleteOpen(STATUS_SUCCESS)
     //
-    virtual VOID OnServiceOpen();
+    virtual void OnServiceOpen();
 
     //
     //  StartClose() was called on a service instance marked as DeferredClose. This allows such a service to trigger
     //  its internal close process. The default is to do nothing. An overriding method is always called within the
     //  service's appartment.
     //
-    virtual VOID OnDeferredClosing();
+    virtual void OnDeferredClosing();
 
     //
     //  StartClose() was called and accepted; default: calls CompleteClose(STATUS_SUCCESS).  If deferred closure is not
     //  being employed, will always execute in the service's apartment.  If deferred closure is being employed, may
     //  or may not execute in the service's apartment (see: Deferred Close API)
     //
-    virtual VOID OnServiceClose();
+    virtual void OnServiceClose();
 
     //
     //  Reuse() was called; default: nothing 
     //
-    virtual VOID OnServiceReuse();
+    virtual void OnServiceReuse();
 
     // These derivation extention methods will be called when the corrsponding CompleteOpen/Close is called
-    virtual VOID OnUnsafeOpenCompleteCalled(void* OpenedCompleteCtx)    { UNREFERENCED_PARAMETER(OpenedCompleteCtx); }
-    virtual VOID OnUnsafeCloseCompleteCalled(void* ClosedCompleteCtx)   { UNREFERENCED_PARAMETER(ClosedCompleteCtx); }
+    virtual void OnUnsafeOpenCompleteCalled(void* OpenedCompleteCtx)    { static_cast<void>(OpenedCompleteCtx); }
+    virtual void OnUnsafeCloseCompleteCalled(void* ClosedCompleteCtx)   { static_cast<void>(ClosedCompleteCtx); }
 
 private:
     // Disallow (hide) access to normal KAsyncContextBase API subset
@@ -316,26 +317,26 @@ private:
     using KAsyncContextBase::Complete;
 
     // Private imp
-    virtual VOID OnStart() override;
-    virtual VOID OnCancel() override;
-    virtual VOID OnReuse() override;
+    virtual void OnStart() override;
+    virtual void OnCancel() override;
+    virtual void OnReuse() override;
 
-    VOID
+    void
     OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContextBase& OpenContext);
     
-    VOID
-    OnOpenContinuation(NTSTATUS ApiStatus);
+    void
+    OnOpenContinuation(ktl::StatusCode ApiStatus);
 
-    VOID
+    void
     OnCloseCallback(KAsyncContextBase* const Parent, KAsyncContextBase& CloseContext);
 
-    VOID
+    void
     OnInternalCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& This);
 
-    VOID
+    void
     OnCloseContinuation(KAsyncContextBase* const Parent, KAsyncContextBase& This);
 
-    VOID
+    void
     ScheduleOnServiceClose();
 
 private:
@@ -348,15 +349,15 @@ private:
         unsigned _IsDeferredCloseEnabled : 1;
         unsigned _IsClosePending : 1;
     };
-    static_assert(sizeof(DeferredCloseState) == sizeof(LONG));
+    static_assert(sizeof(DeferredCloseState) == sizeof(std::int32_t));
 
     std::atomic<DeferredCloseState> _DeferredCloseState{};
-    KSpinLock                       _ThisLock;
-        BOOLEAN                     _IsOpen;
-        BOOLEAN                     _OpenCompleted;
+    std::mutex                       _ThisLock;
+    bool                            _IsOpen;
+    bool                            _OpenCompleted;
 
     KAsyncEvent                     _IsOpenedGate;
-        NTSTATUS volatile           _OpenStatus;
+        ktl::StatusCode volatile           _OpenStatus;
 
     KSharedPtr<OpenCloseContext>    _OpenContext;
     OpenCompletionCallback          _OpenCallback;
@@ -365,9 +366,9 @@ private:
     KAsyncContextBase*              _CloseParent;
 
     #if DBG
-        static LONG volatile        Test_TryAcquireServiceActivitySpinCount;
-        static LONG volatile        Test_ScheduleOnServiceCloseSpinCount;
-        static LONG volatile        Test_ReleaseServiceActivitySpinCount;
+        static std::int32_t volatile        Test_TryAcquireServiceActivitySpinCount;
+        static std::int32_t volatile        Test_ScheduleOnServiceCloseSpinCount;
+        static std::int32_t volatile        Test_ReleaseServiceActivitySpinCount;
     #endif
 };
 
@@ -407,19 +408,19 @@ class KServiceSynchronizer : public KObject<KServiceSynchronizer>
 public:
 
     FAILABLE
-    KServiceSynchronizer(__in BOOLEAN IsManualReset = FALSE);
+    KServiceSynchronizer(bool IsManualReset = false);
 
     virtual ~KServiceSynchronizer();
 
     KAsyncServiceBase::OpenCompletionCallback   OpenCompletionCallback();
     KAsyncServiceBase::CloseCompletionCallback  CloseCompletionCallback();
 
-    NTSTATUS
+    ktl::StatusCode
     WaitForCompletion(
-        __in_opt ULONG TimeoutInMilliseconds = KEvent::Infinite,
-        __out_opt PBOOLEAN IsCompleted = nullptr);
+        std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
+        bool* IsCompleted = nullptr);
 
-    VOID
+    void
     Reset();
 
     //
@@ -427,20 +428,20 @@ public:
     // It gets invoked when the async operation completes.
     //
 
-    virtual VOID
+    virtual void
     OnCompletion(
-        __in_opt KAsyncContextBase* const Parent,
-        __in KAsyncServiceBase& CompletingOperationService);
+        KAsyncContextBase* const Parent,
+        KAsyncServiceBase& CompletingOperationService);
 
 protected:
-    VOID
+    void
     AsyncCompletion(
-        __in_opt KAsyncContextBase* const Parent,
-        __in KAsyncServiceBase& Service,
-        __in NTSTATUS Status);
+        KAsyncContextBase* const Parent,
+        KAsyncServiceBase& Service,
+        ktl::StatusCode Status);
 
     KEvent                                      _Event;
-    NTSTATUS                                    _CompletionStatus;
+    ktl::StatusCode                                    _CompletionStatus;
     KAsyncServiceBase::OpenCompletionCallback   _Callback;
 };
 
@@ -463,47 +464,47 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            NTSTATUS Create(__in KAllocator& Allocator,
-                            __in ULONG Tag,
-                            __in KAsyncServiceBase& Service,
-                            __out OpenAwaiter::SPtr& Result,
-                            __in_opt KAsyncContextBase* const Parent = nullptr,
-                            __in_opt KAsyncGlobalContext* const GlobalContext = nullptr)
+            ktl::StatusCode Create(KAllocator& Allocator,
+                            std::uint32_t Tag,
+                            KAsyncServiceBase& Service,
+                            OpenAwaiter::SPtr& Result,
+                            KAsyncContextBase* const Parent = nullptr,
+                            KAsyncGlobalContext* const GlobalContext = nullptr)
             {
                 Result = _new(Tag, Allocator) OpenAwaiter(Service, Parent, GlobalContext);
                 if (!Result)
                 {
-                    return STATUS_INSUFFICIENT_RESOURCES;
+                    return ktl::status::insufficient_resources;
                 }
 
-                if (!NT_SUCCESS(Result->Status()))
+                if (!ktl::status::succeeded(Result->Status()))
                 {
                     return (std::move(Result))->Status();
                 }
 
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
 
             void Reuse(
-                __in KAsyncServiceBase& Service, 
-                __in_opt KAsyncContextBase* const Parent, 
-                __in_opt KAsyncGlobalContext* const GlobalContext)
+                KAsyncServiceBase& Service,
+                KAsyncContextBase* const Parent,
+                KAsyncGlobalContext* const GlobalContext)
             {
                 KInvariant(!_awaiterHandle);
                 _service = &Service;
                 _parentAsync = Parent;
                 _globalContext = GlobalContext;
-                _status = STATUS_SUCCESS;
+                _status = ktl::status::success;
             }
 
             bool await_ready() { return false; }
 
-            NTSTATUS await_resume()
+            ktl::StatusCode await_resume()
             {
                 return _status;
             }
 
-            __declspec(noinline) bool await_suspend(__in coroutine_handle<> CrHandle)
+            __declspec(noinline) bool await_suspend(coroutine_handle<> CrHandle)
             {
                 K_LOCK_BLOCK(_awaiterHandleLock)
                 {
@@ -520,8 +521,8 @@ namespace ktl
                 KAsyncServiceBase::OpenCompletionCallback callback;
                 callback.Bind(this, &OpenAwaiter::OnCompletionCallback);
 
-                NTSTATUS status = ((PrivateAsyncDef&)(*_service)).StartOpen(_parentAsync, callback, _globalContext);
-                if (!NT_SUCCESS(status))
+                ktl::StatusCode status = ((PrivateAsyncDef&)(*_service)).StartOpen(_parentAsync, callback, _globalContext);
+                if (!ktl::status::succeeded(status))
                 {
                     // Failed open - no callback will occur - complete sync
                     _status = status;
@@ -534,17 +535,17 @@ namespace ktl
 
         private:
             OpenAwaiter(
-                __in KAsyncServiceBase& Service, 
-                __in_opt KAsyncContextBase* const Parent, 
-                __in_opt KAsyncGlobalContext* const GlobalContext)
+                KAsyncServiceBase& Service,
+                KAsyncContextBase* const Parent,
+                KAsyncGlobalContext* const GlobalContext)
             {
                 Reuse(Service, Parent, GlobalContext);
             }
 
             void OnCompletionCallback(
-                __in_opt KAsyncContextBase* const,          // Parent; can be nullptr
-                __in KAsyncServiceBase&,                    // BeginOpen()'s Service instance
-                __in NTSTATUS Status)                       // Completion status of the Open
+                KAsyncContextBase* const,          // Parent; can be nullptr
+                KAsyncServiceBase&,                    // BeginOpen()'s Service instance
+                ktl::StatusCode Status)                       // Completion status of the Open
             {
                 _status = Status;
                 KInvariant(!_awaiterHandle.done());
@@ -564,9 +565,9 @@ namespace ktl
             KAsyncServiceBase*      _service;
             KAsyncContextBase*      _parentAsync;
             KAsyncGlobalContext*    _globalContext;
-            KSpinLock               _awaiterHandleLock;
+            std::mutex               _awaiterHandleLock;
             coroutine_handle<>      _awaiterHandle = nullptr;
-            NTSTATUS                _status;
+            ktl::StatusCode                _status;
         };
 
         //* Service open Awaiter
@@ -577,47 +578,47 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            NTSTATUS Create(__in KAllocator& Allocator,
-                            __in ULONG Tag,
-                            __in KAsyncServiceBase& Service,
-                            __out CloseAwaiter::SPtr& Result,
-                            __in_opt KAsyncContextBase* const Parent = nullptr,
-                            __in_opt KAsyncGlobalContext* const GlobalContext = nullptr)
+            ktl::StatusCode Create(KAllocator& Allocator,
+                            std::uint32_t Tag,
+                            KAsyncServiceBase& Service,
+                            CloseAwaiter::SPtr& Result,
+                            KAsyncContextBase* const Parent = nullptr,
+                            KAsyncGlobalContext* const GlobalContext = nullptr)
             {
                 Result = _new(Tag, Allocator) CloseAwaiter(Service, Parent, GlobalContext);
                 if (!Result)
                 {
-                    return STATUS_INSUFFICIENT_RESOURCES;
+                    return ktl::status::insufficient_resources;
                 }
 
-                if (!NT_SUCCESS(Result->Status()))
+                if (!ktl::status::succeeded(Result->Status()))
                 {
                     return (std::move(Result))->Status();
                 }
 
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
 
             void Reuse(
-                __in KAsyncServiceBase& Service, 
-                __in_opt KAsyncContextBase* const Parent, 
-                __in_opt KAsyncGlobalContext* const GlobalContext)
+                KAsyncServiceBase& Service,
+                KAsyncContextBase* const Parent,
+                KAsyncGlobalContext* const GlobalContext)
             {
                 KInvariant(!_awaiterHandle);
                 _service = &Service;
                 _parentAsync = Parent;
                 _globalContext = GlobalContext;
-                _status = STATUS_SUCCESS;
+                _status = ktl::status::success;
             }
 
             bool await_ready() { return false; }
 
-            NTSTATUS await_resume()
+            ktl::StatusCode await_resume()
             {
                 return _status;
             }
 
-            __declspec(noinline) bool await_suspend(__in coroutine_handle<> CrHandle)
+            __declspec(noinline) bool await_suspend(coroutine_handle<> CrHandle)
             {
                 K_LOCK_BLOCK(_awaiterHandleLock)
                 {
@@ -634,8 +635,8 @@ namespace ktl
                 KAsyncServiceBase::CloseCompletionCallback callback;
                 callback.Bind(this, &CloseAwaiter::OnCompletionCallback);
 
-                NTSTATUS status = ((PrivateAsyncDef&)(*_service)).StartClose(_parentAsync, callback);
-                if (!NT_SUCCESS(status))
+                ktl::StatusCode status = ((PrivateAsyncDef&)(*_service)).StartClose(_parentAsync, callback);
+                if (!ktl::status::succeeded(status))
                 {
                     // Failed open - no callback will occur - complete sync
                     _status = status;
@@ -653,9 +654,9 @@ namespace ktl
             }
 
             void OnCompletionCallback(
-                __in_opt KAsyncContextBase* const,          // Parent; can be nullptr
-                __in KAsyncServiceBase&,                    // BeginOpen()'s Service instance
-                __in NTSTATUS Status)                       // Completion status of the Open
+                KAsyncContextBase* const,          // Parent; can be nullptr
+                KAsyncServiceBase&,                    // BeginOpen()'s Service instance
+                ktl::StatusCode Status)                       // Completion status of the Open
             {
                 _status = Status;
                 KInvariant(!_awaiterHandle.done());
@@ -675,9 +676,9 @@ namespace ktl
             KAsyncServiceBase*      _service;
             KAsyncContextBase*      _parentAsync;
             KAsyncGlobalContext*    _globalContext;
-            KSpinLock               _awaiterHandleLock;
+            std::mutex               _awaiterHandleLock;
             coroutine_handle<>      _awaiterHandle = nullptr;
-            NTSTATUS                _status;
+            ktl::StatusCode                _status;
         };
     }
 }
@@ -696,7 +697,7 @@ namespace ktl
 
 // The only code difference between coroutine and non-coroutine versions of this macro is the return expression, so share the code
 #define __KService$ApiEntry(ClosedRetExp, KService$HasDeferredClose) \
-    BOOLEAN  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
+    bool  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
 	if (KService$EntryHasDeferredCloseBehavior) \
 	{ \
 		if (!this->TryAcquireServiceActivity()) \
@@ -715,7 +716,7 @@ namespace ktl
 
 // No code differences between coroutine and non-coroutine versions of this macro, so share the code
 #define __KService$VoidEntry(KService$HasDeferredClose) \
-	BOOLEAN  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
+	bool  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
 	if (KService$EntryHasDeferredCloseBehavior) \
 	{ \
 		KInvariant(this->TryAcquireServiceActivity()); \
@@ -733,5 +734,5 @@ namespace ktl
 // Coroutine versions
 #if defined(K_UseResumable)
 #define KCoService$TaskEntry(KCoService$HasDeferredClose) __KService$VoidEntry(KCoService$HasDeferredClose);
-#define KCoService$ApiEntry(KCoService$HasDeferredClose) __KService$ApiEntry(co_return {(NTSTATUS)K_STATUS_API_CLOSED}, KCoService$HasDeferredClose);
+#define KCoService$ApiEntry(KCoService$HasDeferredClose) __KService$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED}, KCoService$HasDeferredClose);
 #endif

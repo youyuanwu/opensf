@@ -14,31 +14,31 @@ namespace TxnReplicator
         K_FORCE_SHARED(EnumerationCompletionResult)
 
     public:
-        static NTSTATUS Create(
-            __in FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-            __in ktl::AwaitableCompletionSource<LONG64> & notificationAcs,
-            __in KAllocator & allocator,
-            __out SPtr & result) noexcept;
+        static ktl::StatusCode Create(
+            FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+            ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs,
+            KAllocator & allocator,
+            SPtr & result) noexcept;
 
         __declspec(property(get = get_VisibilitySequenceNumber)) FABRIC_SEQUENCE_NUMBER VisibilitySequenceNumber;
         FABRIC_SEQUENCE_NUMBER get_VisibilitySequenceNumber() const;
 
-        __declspec(property(get = get_Notification)) ktl::Awaitable<LONG64> Notification;
-        ktl::Awaitable<LONG64> get_Notification() const;
+        __declspec(property(get = get_Notification)) ktl::Awaitable<std::int64_t> Notification;
+        ktl::Awaitable<std::int64_t> get_Notification() const;
 
         __declspec(property(get = get_IsNotificationCompleted)) bool IsNotificationCompleted;
         bool get_IsNotificationCompleted() const;
 
-        ULONG GetHashCode() noexcept;
+        std::uint32_t GetHashCode() noexcept;
 
         bool operator==(EnumerationCompletionResult &) const;
 
     private:
         NOFAIL EnumerationCompletionResult(
-            __in FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-            __in ktl::AwaitableCompletionSource<LONG64> & notificationAcs) noexcept;
+            FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+            ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs) noexcept;
 
         FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber_;
-        ktl::AwaitableCompletionSource<LONG64>::SPtr notificationAcsSPtr_;
+        ktl::AwaitableCompletionSource<std::int64_t>::SPtr notificationAcsSPtr_;
     };
 }

@@ -35,8 +35,8 @@ KBufferTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     const ULONG testSize = 100;
     NTSTATUS status = STATUS_SUCCESS;
@@ -58,7 +58,7 @@ KBufferTestX(
     
     KBuffer::SPtr           rawBlockBuffer;
     status = KBuffer::Create(rawBlock, rawBlockBuffer, KtlSystem::GlobalNonPagedAllocator());
-    KFatal(NT_SUCCESS(status));
+    KFatal(ktl::status::succeeded(status));
     KFatal(rawBlockBuffer->QuerySize() == 151);
     KFatal(rawBlockBuffer->GetBuffer() == rawBlockPtr);
     KFatal(!rawBlock);
@@ -73,7 +73,7 @@ KBufferTestX(
 
     status = KBuffer::Create(testSize, buffer1, KtlSystem::GlobalNonPagedAllocator());
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Create buffer1 failed with %x\n", status);
         goto Finish;
     }
@@ -88,7 +88,7 @@ KBufferTestX(
 
     status = KBuffer::Create(testSize, buffer2, KtlSystem::GlobalNonPagedAllocator());
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Create buffer2 failed with %x\n", status);
         goto Finish;
     }
@@ -262,7 +262,7 @@ KBufferTest(
 
 #if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -273,7 +273,7 @@ KBufferTest(
 	
     status = KtlSystem::Initialize();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = KBufferTestX(argc, args);
         KtlSystem::Shutdown();
@@ -293,8 +293,8 @@ KBufferTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KBufferTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

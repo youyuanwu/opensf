@@ -19,9 +19,9 @@ FileMetaDataComparer::~FileMetaDataComparer()
 {
 }
 
-NTSTATUS FileMetaDataComparer::Create(
-    __in KAllocator & allocator,
-    __out FileMetaDataComparer::SPtr & result)
+ktl::StatusCode FileMetaDataComparer::Create(
+    KAllocator & allocator,
+    FileMetaDataComparer::SPtr & result)
 {
     result = _new(FILEMETA_COMPARER_TAG, allocator) FileMetaDataComparer();
 
@@ -33,7 +33,7 @@ NTSTATUS FileMetaDataComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int FileMetaDataComparer::Compare(__in const FileMetadata::SPtr & keyOne, __in const FileMetadata::SPtr & keyTwo) const
+int FileMetaDataComparer::Compare(const FileMetadata::SPtr & keyOne, const FileMetadata::SPtr & keyTwo) const
 {
     KInvariant(keyOne != nullptr);
     KInvariant(keyTwo != nullptr);

@@ -23,20 +23,20 @@ namespace Data
             // Used during recovery
             //
             static EndTransactionLogRecord::SPtr Create(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in TransactionLogRecord & invalidTransactionLog,
-                __in KAllocator & allocator);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                TransactionLogRecord & invalidTransactionLog,
+                KAllocator & allocator);
 
             static EndTransactionLogRecord::SPtr Create(
-                __in TxnReplicator::TransactionBase & transaction,
-                __in bool isCommitted,
-                __in bool isThisReplicaTransaction,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in TransactionLogRecord & invalidTransactionLog,
-                __in KAllocator & allocator);
+                TxnReplicator::TransactionBase & transaction,
+                bool isCommitted,
+                bool isThisReplicaTransaction,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                TransactionLogRecord & invalidTransactionLog,
+                KAllocator & allocator);
 
             virtual bool get_IsLatencySensitiveRecord() const override
             {
@@ -57,47 +57,47 @@ namespace Data
                 return isThisReplicaTransaction_;
             }
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         private:
-            static const ULONG DiskSpaceUsed;
-            static const ULONG SizeOnWireIncrement;
+            static const std::uint32_t DiskSpaceUsed;
+            static const std::uint32_t SizeOnWireIncrement;
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             void ReadLogical(
-                __in Utilities::OperationData const & operationData,
-                __inout INT & index) override;
+                Utilities::OperationData const & operationData,
+                int & index) override;
 
             void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
-            ULONG GetSizeOnWire() const override;
-
-            EndTransactionLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in TransactionLogRecord & invalidTransactionLog);
+            std::uint32_t GetSizeOnWire() const override;
 
             EndTransactionLogRecord(
-                __in TxnReplicator::TransactionBase & transaction,
-                __in bool isCommitted,
-                __in bool isThisReplicaTransaction,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in TransactionLogRecord & invalidTransactionLog);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                TransactionLogRecord & invalidTransactionLog);
+
+            EndTransactionLogRecord(
+                TxnReplicator::TransactionBase & transaction,
+                bool isCommitted,
+                bool isThisReplicaTransaction,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                TransactionLogRecord & invalidTransactionLog);
 
             void UpdateApproximateDiskSize();
 
             void ReadPrivate(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead);
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead);
 
             bool const isThisReplicaTransaction_;
             bool isCommitted_;

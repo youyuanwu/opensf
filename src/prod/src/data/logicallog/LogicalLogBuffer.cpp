@@ -13,11 +13,11 @@ using namespace Data::Log;
 Common::StringLiteral const TraceComponent("LogicalLogBuffer");
 
 LogicalLogBuffer::LogicalLogBuffer(
-    __in ULONG blockMetadataSize,
-    __in LONGLONG startingStreamPosition,
-    __in KIoBuffer& metadataBuffer,
-    __in KIoBuffer& pageAlignedKIoBuffer,
-    __in Data::Utilities::PartitionedReplicaId const & prId)
+    std::uint32_t blockMetadataSize,
+    std::int64_t startingStreamPosition,
+    KIoBuffer& metadataBuffer,
+    KIoBuffer& pageAlignedKIoBuffer,
+    Data::Utilities::PartitionedReplicaId const & prId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(prId)
@@ -28,20 +28,20 @@ LogicalLogBuffer::LogicalLogBuffer(
     , pageAlignedKIoBufferView_(nullptr)
     , offsetToData_(UINT32_MAX)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     KIoBuffer::SPtr combined;
     KIoBufferView::SPtr view;
     
     status = KIoBuffer::CreateEmpty(combined, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = KIoBufferView::Create(view, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -51,7 +51,7 @@ LogicalLogBuffer::LogicalLogBuffer(
     combinedView_ = std::move(view);
 
     status = OpenForRead(startingStreamPosition);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         combinedView_ = nullptr;
         combinedKIoBuffer_ = nullptr;
@@ -62,33 +62,33 @@ LogicalLogBuffer::LogicalLogBuffer(
 }
 
 LogicalLogBuffer::LogicalLogBuffer(
-    __in ULONG blockMetadataSize,
-    __in ULONG maxBlockSize,
-    __in LONGLONG streamLocation,
-    __in LONGLONG opNumber,
-    __in KGuid streamId,
-    __in Data::Utilities::PartitionedReplicaId const & prId)
+    std::uint32_t blockMetadataSize,
+    std::uint32_t maxBlockSize,
+    std::int64_t streamLocation,
+    std::int64_t opNumber,
+    KGuid streamId,
+    Data::Utilities::PartitionedReplicaId const & prId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(prId)
     , metadataSize_(blockMetadataSize)
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    BOOLEAN res = TRUE;
+    ktl::StatusCode status = STATUS_SUCCESS;
+    bool res = true;
 
     KIoBuffer::SPtr metadata;
     KIoBuffer::SPtr pageAligned;
     KIoBuffer::SPtr combined;
     KIoBuffer::SPtr pageAlignedView;
 
-    VOID* b;
+    void* b;
     status = KIoBuffer::CreateSimple(
         KLogicalLogInformation::FixedMetadataSize,
         metadata,
         b,
         GetThisAllocator(),
         GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -107,21 +107,21 @@ LogicalLogBuffer::LogicalLogBuffer(
         b,
         GetThisAllocator(),
         GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = KIoBuffer::CreateEmpty(combined, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = combined->AddIoBufferReference(*metadata, 0, KLogicalLogInformation::FixedMetadataSize);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -131,14 +131,14 @@ LogicalLogBuffer::LogicalLogBuffer(
         *pageAligned,
         0,
         maxBlockSize - KLogicalLogInformation::FixedMetadataSize);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = KIoBuffer::CreateEmpty(pageAlignedView, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -180,18 +180,18 @@ LogicalLogBuffer::~LogicalLogBuffer()
 {
 }
 
-NTSTATUS LogicalLogBuffer::CreateWriteBuffer(
-    __in ULONG allocationTag,
-    __in KAllocator& allocator,
-    __in ULONG blockMetadataSize,
-    __in ULONG maxBlockSize,
-    __in LONGLONG streamLocation,
-    __in LONGLONG opNumber,
-    __in KGuid streamId,
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __out LogicalLogBuffer::SPtr& writeBuffer)
+ktl::StatusCode LogicalLogBuffer::CreateWriteBuffer(
+    std::uint32_t allocationTag,
+    KAllocator& allocator,
+    std::uint32_t blockMetadataSize,
+    std::uint32_t maxBlockSize,
+    std::int64_t streamLocation,
+    std::int64_t opNumber,
+    KGuid streamId,
+    Data::Utilities::PartitionedReplicaId const & prId,
+    LogicalLogBuffer::SPtr& writeBuffer)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     writeBuffer = _new(allocationTag, allocator) LogicalLogBuffer(
         blockMetadataSize,
@@ -209,7 +209,7 @@ NTSTATUS LogicalLogBuffer::CreateWriteBuffer(
     }
 
     status = writeBuffer->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return std::move(writeBuffer)->Status();
     }
@@ -217,17 +217,17 @@ NTSTATUS LogicalLogBuffer::CreateWriteBuffer(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LogicalLogBuffer::CreateReadBuffer(
-    __in ULONG allocationTag,
-    __in KAllocator& allocator,
-    __in ULONG blockMetadataSize,
-    __in LONGLONG startingStreamPosition,
-    __in KIoBuffer& metadataBuffer,
-    __in KIoBuffer& pageAlignedKIoBuffer,
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __out LogicalLogBuffer::SPtr& readBuffer)
+ktl::StatusCode LogicalLogBuffer::CreateReadBuffer(
+    std::uint32_t allocationTag,
+    KAllocator& allocator,
+    std::uint32_t blockMetadataSize,
+    std::int64_t startingStreamPosition,
+    KIoBuffer& metadataBuffer,
+    KIoBuffer& pageAlignedKIoBuffer,
+    Data::Utilities::PartitionedReplicaId const & prId,
+    LogicalLogBuffer::SPtr& readBuffer)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     readBuffer = _new(allocationTag, allocator) LogicalLogBuffer(
         blockMetadataSize,
@@ -244,7 +244,7 @@ NTSTATUS LogicalLogBuffer::CreateReadBuffer(
     }
 
     status = readBuffer->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return std::move(readBuffer)->Status();
     }
@@ -252,17 +252,17 @@ NTSTATUS LogicalLogBuffer::CreateReadBuffer(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LogicalLogBuffer::OpenForRead(__in LONGLONG streamPosition)
+ktl::StatusCode LogicalLogBuffer::OpenForRead(std::int64_t streamPosition)
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    BOOLEAN res = TRUE;
+    ktl::StatusCode status = STATUS_SUCCESS;
+    bool res = true;
 
     combinedKIoBuffer_->Clear();
     status = combinedKIoBuffer_->AddIoBufferReference(
         *metadataKIoBuffer_,
         0,
         metadataKIoBuffer_->QuerySize());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -278,7 +278,7 @@ NTSTATUS LogicalLogBuffer::OpenForRead(__in LONGLONG streamPosition)
         *pageAlignedKIoBuffer_,
         0,
         pageAlignedKIoBuffer_->QuerySize());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -312,7 +312,7 @@ NTSTATUS LogicalLogBuffer::OpenForRead(__in LONGLONG streamPosition)
 
     // Compute position and limits of the KIoBufferStream
     KInvariant(streamBlockHeader_->StreamOffset > 0);
-    LONGLONG recordOffsetToDesiredPosition = streamPosition - (streamBlockHeader_->StreamOffset - 1);
+    std::int64_t recordOffsetToDesiredPosition = streamPosition - (streamBlockHeader_->StreamOffset - 1);
 
     if ((recordOffsetToDesiredPosition < 0) || (recordOffsetToDesiredPosition >= streamBlockHeader_->DataSize))
     {
@@ -331,21 +331,21 @@ NTSTATUS LogicalLogBuffer::OpenForRead(__in LONGLONG streamPosition)
     // Rather than building a "size" into the stream, supply the stream with a properly-sized KIoBufferView
     combinedView_->SetView(*combinedKIoBuffer_, 0, offsetToData_ + streamBlockHeader_->DataSize);
 
-    LONGLONG initialOffset = recordOffsetToDesiredPosition + offsetToData_;
+    std::int64_t initialOffset = recordOffsetToDesiredPosition + offsetToData_;
     KAssert(initialOffset >= 0);
     KAssert(initialOffset <= UINT32_MAX);
-    res = combinedBufferStream_.Reuse(*combinedView_, static_cast<ULONG>(initialOffset));
+    res = combinedBufferStream_.Reuse(*combinedView_, static_cast<std::uint32_t>(initialOffset));
     KInvariant(res);
 
     return STATUS_SUCCESS;
 }
 
-VOID LogicalLogBuffer::Dispose()
+void LogicalLogBuffer::Dispose()
 {
-    Dispose(TRUE);
+    Dispose(true);
 }
 
-VOID LogicalLogBuffer::Dispose(__in BOOLEAN isDisposing)
+void LogicalLogBuffer::Dispose(bool isDisposing)
 {
     if (isDisposing)
     {
@@ -376,10 +376,10 @@ VOID LogicalLogBuffer::Dispose(__in BOOLEAN isDisposing)
     }
 }
 
-NTSTATUS LogicalLogBuffer::Intersects(
-    __out BOOLEAN& intersects,
-    __in LONGLONG streamOffset,
-    __in LONG size) const
+ktl::StatusCode LogicalLogBuffer::Intersects(
+    bool& intersects,
+    std::int64_t streamOffset,
+    std::int32_t size) const
 {
     if (size <= 0)
     {
@@ -394,21 +394,21 @@ NTSTATUS LogicalLogBuffer::Intersects(
 
     if (!IsSealed)
     {
-        LONGLONG sizeOfUserDataInBuffer = combinedBufferStream_.GetPosition() - offsetToData_;
-        LONGLONG bufferBaseStreamOffset = streamBlockHeader_->StreamOffset - 1;
+        std::int64_t sizeOfUserDataInBuffer = combinedBufferStream_.GetPosition() - offsetToData_;
+        std::int64_t bufferBaseStreamOffset = streamBlockHeader_->StreamOffset - 1;
 
         intersects = !((streamOffset >= (bufferBaseStreamOffset + sizeOfUserDataInBuffer) ||
             ((streamOffset + size) <= bufferBaseStreamOffset)));
     }
     else
     {
-        intersects = FALSE;
+        intersects = false;
     }
 
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LogicalLogBuffer::SetPosition(__in LONGLONG bufferOffset)
+ktl::StatusCode LogicalLogBuffer::SetPosition(std::int64_t bufferOffset)
 {
     if ((bufferOffset > UINT32_MAX) || (bufferOffset < 0))
     {
@@ -422,7 +422,7 @@ NTSTATUS LogicalLogBuffer::SetPosition(__in LONGLONG bufferOffset)
         return K_STATUS_OUT_OF_BOUNDS;
     }
 
-    ULONG requestedOffset = static_cast<ULONG>(bufferOffset);
+    std::uint32_t requestedOffset = static_cast<std::uint32_t>(bufferOffset);
     if (requestedOffset >= (combinedBufferStream_.Length - offsetToData_))
     {
         WriteWarning(
@@ -436,25 +436,25 @@ NTSTATUS LogicalLogBuffer::SetPosition(__in LONGLONG bufferOffset)
         return K_STATUS_OUT_OF_BOUNDS;
     }
 
-    BOOLEAN res = combinedBufferStream_.PositionTo(offsetToData_ + requestedOffset);
+    bool res = combinedBufferStream_.PositionTo(offsetToData_ + requestedOffset);
     KInvariant(res);  // Internal size or offset inconsistency
 
     return STATUS_SUCCESS;
 }
 
 
-NTSTATUS LogicalLogBuffer::Put(
-    __out ULONG& bytesWritten,
-    __in BYTE const * toWrite,
-    __in ULONG size)
+ktl::StatusCode LogicalLogBuffer::Put(
+    std::uint32_t& bytesWritten,
+    std::uint8_t const * toWrite,
+    std::uint32_t size)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    ULONG todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.Position);
+    std::uint32_t todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.Position);
     if (todo > 0)
     {
         status = combinedBufferStream_.Put(toWrite, todo);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -474,19 +474,19 @@ NTSTATUS LogicalLogBuffer::Put(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LogicalLogBuffer::Put(
-    __out ULONG& bytesWritten,
-    __in BYTE const * buffer,
-    __in LONG offset,
-    __in ULONG count)
+ktl::StatusCode LogicalLogBuffer::Put(
+    std::uint32_t& bytesWritten,
+    std::uint8_t const * buffer,
+    std::int32_t offset,
+    std::uint32_t count)
 {
     KAssert(offset >= 0);
-    NTSTATUS status = STATUS_SUCCESS;
-    ULONG done;
-    BYTE const * inPtr = &buffer[offset];
+    ktl::StatusCode status = STATUS_SUCCESS;
+    std::uint32_t done;
+    std::uint8_t const * inPtr = &buffer[offset];
 
     status = Put(done, inPtr, count);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteWarning(
             TraceComponent,
@@ -503,15 +503,15 @@ NTSTATUS LogicalLogBuffer::Put(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LogicalLogBuffer::Get(
-    __out PBYTE dest,
-    __out ULONG& bytesRead,
-    __in ULONG size)
+ktl::StatusCode LogicalLogBuffer::Get(
+    std::uint8_t* dest,
+    std::uint32_t& bytesRead,
+    std::uint32_t size)
 {
-    ULONG todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.GetPosition());
+    std::uint32_t todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.GetPosition());
     if (todo > 0)
     {
-        BOOLEAN res = combinedBufferStream_.Pull(dest, todo);
+        bool res = combinedBufferStream_.Pull(dest, todo);
         if (!res)
         {
             WriteWarning(
@@ -531,19 +531,19 @@ NTSTATUS LogicalLogBuffer::Get(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LogicalLogBuffer::Get(
-    __out PBYTE buffer,
-    __out ULONG& bytesRead,
-    __in LONG offset,
-    __in ULONG size)
+ktl::StatusCode LogicalLogBuffer::Get(
+    std::uint8_t* buffer,
+    std::uint32_t& bytesRead,
+    std::int32_t offset,
+    std::uint32_t size)
 {
     KAssert(offset >= 0);
-    NTSTATUS status = STATUS_SUCCESS;
-    ULONG done;
-    PBYTE outPtr = &buffer[offset];
+    ktl::StatusCode status = STATUS_SUCCESS;
+    std::uint32_t done;
+    std::uint8_t* outPtr = &buffer[offset];
 
     status = Get(outPtr, done, size);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteWarning(
             TraceComponent,
@@ -566,37 +566,37 @@ public:
 
     CrcIterator() : dataCrc_(0) {}
 
-    NTSTATUS
+    ktl::StatusCode
     HashFunc(
-        __in PVOID ioBufferFragment,
-        __inout ULONG& fragmentSize)
+        void* ioBufferFragment,
+        std::uint32_t& fragmentSize)
     {
         dataCrc_ = KChecksum::Crc64(ioBufferFragment, fragmentSize, dataCrc_);
         return STATUS_SUCCESS;
     }
 
-    __declspec(property(get = get_DataCrc)) ULONGLONG DataCrc;
-    ULONGLONG get_DataCrc() const { return dataCrc_; }
+    __declspec(property(get = get_DataCrc)) std::uint64_t DataCrc;
+    std::uint64_t get_DataCrc() const { return dataCrc_; }
 
 private:
 
-    ULONGLONG dataCrc_;
+    std::uint64_t dataCrc_;
 };
 
-NTSTATUS LogicalLogBuffer::SealForWrite(
-    __in LONGLONG currentHeadTruncationPoint,
-    __in BOOLEAN isBarrier,
-    __out KIoBuffer::SPtr& metadataBuffer,
-    __out ULONG& metadataSize,
-    __out KIoBuffer::SPtr& pageAlignedBuffer,
-    __out LONGLONG& userSizeOfStreamData,
-    __out LONGLONG& asnOfRecord,
-    __out LONGLONG& opOfRecord)
+ktl::StatusCode LogicalLogBuffer::SealForWrite(
+    std::int64_t currentHeadTruncationPoint,
+    bool isBarrier,
+    KIoBuffer::SPtr& metadataBuffer,
+    std::uint32_t& metadataSize,
+    KIoBuffer::SPtr& pageAlignedBuffer,
+    std::int64_t& userSizeOfStreamData,
+    std::int64_t& asnOfRecord,
+    std::int64_t& opOfRecord)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    ULONG trimSize = 0;
-    ULONG dataResidingOutsideMetadata = 0;
+    std::uint32_t trimSize = 0;
+    std::uint32_t dataResidingOutsideMetadata = 0;
     CrcIterator crcIterator;
 
     metadataBlockHeader_->Flags = isBarrier ? KLogicalLogInformation::MetadataBlockHeader::IsEndOfLogicalRecord : 0;
@@ -619,13 +619,13 @@ NTSTATUS LogicalLogBuffer::SealForWrite(
         // space reserved by the physical logger
         //
         metadataSize = KLogicalLogInformation::FixedMetadataSize - metadataSize_;
-        BOOLEAN res = combinedBufferStream_.PositionTo(offsetToData_);
+        bool res = combinedBufferStream_.PositionTo(offsetToData_);
         KInvariant(res);
 
         // todo: fix this typo in KIoBufferStream...
         KIoBufferStream::InterationCallback localHashFunc(&crcIterator, &CrcIterator::HashFunc);
         status = combinedBufferStream_.Iterate(localHashFunc, streamBlockHeader_->DataSize);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
 
         //
         // Compute the number of data blocks that are needed to hold the data that is within the payload 
@@ -638,7 +638,7 @@ NTSTATUS LogicalLogBuffer::SealForWrite(
             *pageAlignedKIoBuffer_,
             0,
             trimSize);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteError(
                 TraceComponent,

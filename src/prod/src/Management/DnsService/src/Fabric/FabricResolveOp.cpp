@@ -644,13 +644,13 @@ void FabricResolveOp::ExtractPartition(
     }
 
     KStringView strPartition = strLabel.SubString((prefixPos + ppl), (suffixPos - prefixPos - ppl));
-    if (!NT_SUCCESS(KString::Create(/*out*/spStrPartition, allocator, strPartition)))
+    if (!ktl::status::succeeded(KString::Create(/*out*/spStrPartition, allocator, strPartition)))
     {
         KInvariant(false);
     }
 
     KStringView strDnsName = strLabelMinusSuffix.LeftString(prefixPos);
-    if (!NT_SUCCESS(KString::Create(/*out*/spStrDnsName, allocator, strDnsName)))
+    if (!ktl::status::succeeded(KString::Create(/*out*/spStrDnsName, allocator, strDnsName)))
     {
         KInvariant(false);
     }

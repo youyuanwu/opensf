@@ -25,7 +25,7 @@ NTSTATUS ComProxyStateProvider2Factory::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(tmpPtr->Status()))
+    if (!ktl::status::succeeded(tmpPtr->Status()))
     {
         return tmpPtr->Status();
     }

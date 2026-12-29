@@ -26,20 +26,20 @@ namespace Data
             K_FORCE_SHARED(FaultyFileLog);
 
         public:
-            static NTSTATUS Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in KAllocator& allocator,
-                __out FaultyFileLog::SPtr& fileLogicalLog);
+            static ktl::StatusCode Create(
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                KAllocator& allocator,
+                FaultyFileLog::SPtr& fileLogicalLog);
 
             //
             // Milliseconds to delay when appending to appending to the logical log
             //
-            __declspec(property(get = get_AppendAsyncDelay, put = set_AppendAsyncDelay)) ULONG AppendAsyncDelayInMs;
-            ULONG get_AppendAsyncDelay() const
+            __declspec(property(get = get_AppendAsyncDelay, put = set_AppendAsyncDelay)) std::uint32_t AppendAsyncDelayInMs;
+            std::uint32_t get_AppendAsyncDelay() const
             {
                 return appendAsyncDelayInMs_;
             };
-            void set_AppendAsyncDelay(ULONG value)
+            void set_AppendAsyncDelay(std::uint32_t value)
             {
                 appendAsyncDelayInMs_ = value;
             }
@@ -47,12 +47,12 @@ namespace Data
             //
             // Milliseconds to delay when flushing with a marker
             //
-            __declspec(property(get = get_FlushWithMarkerAsyncDelay, put = set_FlushWithMarkerAsyncDelay)) ULONG FlushWithMarkerAsyncDelayInMs;
-            ULONG get_FlushWithMarkerAsyncDelay() const
+            __declspec(property(get = get_FlushWithMarkerAsyncDelay, put = set_FlushWithMarkerAsyncDelay)) std::uint32_t FlushWithMarkerAsyncDelayInMs;
+            std::uint32_t get_FlushWithMarkerAsyncDelay() const
             {
                 return flushWithMarkerAsyncDelayInMs_;
             };
-            void set_FlushWithMarkerAsyncDelay(ULONG value)
+            void set_FlushWithMarkerAsyncDelay(std::uint32_t value)
             {
                 flushWithMarkerAsyncDelayInMs_ = value;
             }
@@ -88,39 +88,39 @@ namespace Data
             //
             // The exception status code to return from ILogicalLog APIs
             //
-            __declspec(property(get = get_ExceptionStatusCode, put = set_ExceptionStatusCode)) NTSTATUS ReturnedExceptionStatusCode;
-            NTSTATUS get_ExceptionStatusCode() const
+            __declspec(property(get = get_ExceptionStatusCode, put = set_ExceptionStatusCode)) ktl::StatusCode ReturnedExceptionStatusCode;
+            ktl::StatusCode get_ExceptionStatusCode() const
             {
                 return testExceptionStatusCode_;
             };
-            void set_ExceptionStatusCode(NTSTATUS value)
+            void set_ExceptionStatusCode(ktl::StatusCode value)
             {
                 testExceptionStatusCode_ = value;
             }
 
-            ktl::Awaitable<NTSTATUS> AppendAsync(
-                __in KBuffer const& buffer,
-                __in LONG offsetIntoBuffer,
-                __in ULONG count,
-                __in ktl::CancellationToken const& cancellationToken
+            ktl::Awaitable<ktl::StatusCode> AppendAsync(
+                KBuffer const& buffer,
+                std::int32_t offsetIntoBuffer,
+                std::uint32_t count,
+                ktl::CancellationToken const& cancellationToken
             ) override;
 
-            ktl::Awaitable<NTSTATUS> FlushWithMarkerAsync(__in ktl::CancellationToken const& cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(ktl::CancellationToken const& cancellationToken) override;
 
-            ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override
             {
                 co_return co_await __super::CloseAsync(cancellationToken);
             }
         protected:
 
             FaultyFileLog(
-                __in Data::Utilities::PartitionedReplicaId const & traceId);
+                Data::Utilities::PartitionedReplicaId const & traceId);
 
-            ULONG appendAsyncDelayInMs_;
-            ULONG flushWithMarkerAsyncDelayInMs_;
+            std::uint32_t appendAsyncDelayInMs_;
+            std::uint32_t flushWithMarkerAsyncDelayInMs_;
             bool throwExceptionInAppendAsync_;
             bool throwExceptionInFlushWithMarkerAsync_;
-            NTSTATUS testExceptionStatusCode_;
+            ktl::StatusCode testExceptionStatusCode_;
         };
     }
 };

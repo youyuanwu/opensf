@@ -12,7 +12,7 @@
 
 #include "servicewrapper.h"
 
-const ULONG ServiceWrapper::Operation::ListEntryOffset = FIELD_OFFSET(Operation, _ListEntry);
+const std::uint32_t ServiceWrapper::Operation::ListEntryOffset = FIELD_OFFSET(Operation, _ListEntry);
 
 WrappedServiceBase::~WrappedServiceBase()
 {
@@ -24,11 +24,11 @@ WrappedServiceBase::WrappedServiceBase()
 
 ServiceWrapper::ServiceWrapper()
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 ServiceWrapper::ServiceWrapper(
-    __in CreateServiceFactory CreateUnderlyingService
+    CreateServiceFactory CreateUnderlyingService
     ) : _CreateUnderlyingService(CreateUnderlyingService),
         _ObjectState(Closed),
         _UnderlyingService(nullptr),
@@ -36,13 +36,13 @@ ServiceWrapper::ServiceWrapper(
         _WaitForDeactivate(nullptr),
         _DequeueItem(nullptr)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = KAsyncQueue<Operation>::Create(GetThisAllocationTag(),
                                             GetThisAllocator(),
                                             Operation::ListEntryOffset,
                                             _OperationQueue);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -61,7 +61,7 @@ ServiceWrapper::~ServiceWrapper()
 }
 
 ServiceWrapper::WaitForQueueToDeactiveContext::WaitForQueueToDeactiveContext(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
     _Service = &Service;
@@ -71,27 +71,27 @@ ServiceWrapper::WaitForQueueToDeactiveContext::~WaitForQueueToDeactiveContext()
 {
 }
 
-VOID
+void
 ServiceWrapper::DroppedItemCallback(
-    __in KAsyncQueue<Operation>& DeactivatingQueue,
-    __in Operation& DroppedItem
+    KAsyncQueue<Operation>& DeactivatingQueue,
+    Operation& DroppedItem
     )
 {
-    UNREFERENCED_PARAMETER(DeactivatingQueue);
+    static_cast<void>(DeactivatingQueue);
 
-    NTSTATUS status = K_STATUS_SHUTDOWN_PENDING;
+    ktl::StatusCode status = K_STATUS_SHUTDOWN_PENDING;
     KTraceFailedAsyncRequest(status, &DroppedItem, DroppedItem.GetOperationType(), 0);
     DroppedItem.Complete(status);
 }
 
-VOID
+void
 ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(Async);
+    static_cast<void>(ParentAsync);
     
     if (_DeactivateQueueCallback)
     {
@@ -105,9 +105,9 @@ ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
     Complete(STATUS_SUCCESS);
 }
 
-VOID
+void
 ServiceWrapper::DeactivateQueue(
-    __in_opt DeactivateQueueCallback Callback                        
+    DeactivateQueueCallback Callback
     )
 {
     _WaitForDeactivate->_DeactivateQueueCallback = Callback;
@@ -117,11 +117,11 @@ ServiceWrapper::DeactivateQueue(
     _OperationQueue->Deactivate(droppedItemCallback);
 }
 
-NTSTATUS
+ktl::StatusCode
 ServiceWrapper::ActivateQueue(
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     _WaitForDeactivate = nullptr;
     _WaitForDeactivate = _new(GetThisAllocationTag(), GetThisAllocator()) WaitForQueueToDeactiveContext(*this);
@@ -141,7 +141,7 @@ ServiceWrapper::ActivateQueue(
     //
     KInvariant(_DequeueItem == nullptr);
     status = _OperationQueue->CreateDequeueOperation(_DequeueItem);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -153,7 +153,7 @@ ServiceWrapper::ActivateQueue(
 
     _OperationQueue->Reuse();
     status = _OperationQueue->Activate(_WaitForDeactivate.RawPtr(), deactivateCompletion);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WaitForDeactivate = nullptr;
         return(status);
@@ -165,7 +165,7 @@ ServiceWrapper::ActivateQueue(
 }
 
 
-VOID
+void
 ServiceWrapper::StartDequeueNextOperation(
     )
 {
@@ -175,19 +175,19 @@ ServiceWrapper::StartDequeueNextOperation(
     _DequeueItem->StartDequeue(_WaitForDeactivate.RawPtr(), dequeueCompletion);
 }
 
-VOID
+void
 ServiceWrapper::DequeueCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAsyncQueue<Operation>::DequeueOperation::SPtr dequeueItem;
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KInvariant(status == K_STATUS_SHUTDOWN_PENDING);
 
@@ -202,10 +202,10 @@ ServiceWrapper::DequeueCompletion(
         operation.GetActivityId(),
         "ServiceWrapper::DequeueCompletion",
         status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&operation);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&operation);
 
     switch (operation.GetOperationType())
     {
@@ -247,20 +247,20 @@ ServiceWrapper::DequeueCompletion(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
 }
 
-VOID
+void
 ServiceWrapper::OpenCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    ktl::StatusCode Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
 
     KInvariant(ParentAsync != NULL);
     Operation* op = (Operation*)ParentAsync;    
@@ -272,7 +272,7 @@ ServiceWrapper::OpenCompletion(
     KInvariant(_ObjectState == Opening);
     KInvariant(_UsageCount == 0);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Since the open succeeded we need to assign a usage count for
@@ -281,7 +281,7 @@ ServiceWrapper::OpenCompletion(
         _UsageCount++;
         _ObjectState = Opened;
     } else {
-        KTraceFailedAsyncRequest(Status, nullptr, (ULONGLONG)this, (ULONGLONG)op);
+        KTraceFailedAsyncRequest(Status, nullptr, (std::uint64_t)this, (std::uint64_t)op);
 
         //
         // Opening the service failed so propagate this back to the
@@ -296,29 +296,29 @@ ServiceWrapper::OpenCompletion(
         op->GetActivityId(),
         "ServiceWrapper::OperationOpenWorker Completion",
         Status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)op);
     
     op->CompleteOpAndStartNext(Status);
 }
 
-NTSTATUS ServiceWrapper::OperationOpenWorker(
-    __in Operation& Op,
-    __in KAsyncServiceBase::OpenCompletionCallback OpenCompletion
+ktl::StatusCode ServiceWrapper::OperationOpenWorker(
+    Operation& Op,
+    KAsyncServiceBase::OpenCompletionCallback OpenCompletion
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
         "ServiceWrapper::OperationOpenWorker",
         STATUS_SUCCESS,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&Op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&Op);
 
     if (_UsageCount == 0)
     {        
@@ -332,9 +332,9 @@ NTSTATUS ServiceWrapper::OperationOpenWorker(
         _ObjectState = Opening;
         
         status = _CreateUnderlyingService(_UnderlyingService, *this, Op, GetThisAllocator(), GetThisAllocationTag());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)&Op);
+            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)&Op);
 
             //
             // Open failed, report it back
@@ -345,9 +345,9 @@ NTSTATUS ServiceWrapper::OperationOpenWorker(
 
         status = _UnderlyingService->StartServiceOpen(&Op,
                                                       OpenCompletion);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)&Op);
+            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)&Op);
 
             //
             // Open failed, report it back
@@ -370,11 +370,11 @@ NTSTATUS ServiceWrapper::OperationOpenWorker(
     return(status);
 }
 
-VOID ServiceWrapper::OnOperationOpen(
-    __in Operation& Op
+void ServiceWrapper::OnOperationOpen(
+    Operation& Op
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAsyncServiceBase::OpenCompletionCallback openCompletion(this,
                                 &ServiceWrapper::OpenCompletion);
         
@@ -386,14 +386,14 @@ VOID ServiceWrapper::OnOperationOpen(
     } 
 }
 
-VOID
+void
 ServiceWrapper::CloseCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    ktl::StatusCode Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
 
     ServiceWrapper::Operation* op = (ServiceWrapper::Operation*)ParentAsync;
     
@@ -406,7 +406,7 @@ ServiceWrapper::CloseCompletion(
     KInvariant(_ObjectState == Closing);
     KInvariant(_UsageCount == 1);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Since the close succeeded we need to clean up
@@ -415,7 +415,7 @@ ServiceWrapper::CloseCompletion(
         _ObjectState = Closed;
         _UnderlyingService = nullptr;
     } else {
-        KTraceFailedAsyncRequest(Status, nullptr, (ULONGLONG)this, (ULONGLONG)op);
+        KTraceFailedAsyncRequest(Status, nullptr, (std::uint64_t)this, (std::uint64_t)op);
 
         //
         // Closing the service failed so propagate this back to the
@@ -429,29 +429,29 @@ ServiceWrapper::CloseCompletion(
         op->GetActivityId(),
         "ServiceWrapper::CloseCompletion",
         Status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)op);
     
     op->CompleteOpAndStartNext(Status);     
 }
 
-NTSTATUS ServiceWrapper::OpenToCloseTransitionWorker(
-    __in NTSTATUS Status,
-    __in Operation& Op,
-    __in KAsyncServiceBase::CloseCompletionCallback CloseCompletion                                           
+ktl::StatusCode ServiceWrapper::OpenToCloseTransitionWorker(
+    ktl::StatusCode Status,
+    Operation& Op,
+    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         Status = _UnderlyingService->StartServiceClose(&Op,
                                                        CloseCompletion);
     }
     
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
-        KTraceFailedAsyncRequest(Status, nullptr, (ULONGLONG)this, (ULONGLONG)&Op);
+        KTraceFailedAsyncRequest(Status, nullptr, (std::uint64_t)this, (std::uint64_t)&Op);
 
         _ObjectState = Opened;
     }
@@ -460,20 +460,20 @@ NTSTATUS ServiceWrapper::OpenToCloseTransitionWorker(
         Op.GetActivityId(),
         "ServiceWrapper::OpenToCloseTransitionWorker",
         Status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&Op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&Op);
     
     return(Status);
 }
 
-NTSTATUS ServiceWrapper::OperationCloseWorker(
-    __in Operation& Op,
-    __in KAsyncServiceBase::CloseCompletionCallback CloseCompletion                                           
+ktl::StatusCode ServiceWrapper::OperationCloseWorker(
+    Operation& Op,
+    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     KInvariant(_ObjectState == Opened);
     
@@ -481,10 +481,10 @@ NTSTATUS ServiceWrapper::OperationCloseWorker(
         Op.GetActivityId(),
         "ServiceWrapper::OperationCloseWorker",
         STATUS_SUCCESS,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&Op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&Op);
 
     if (_UsageCount > 1)
     {
@@ -504,20 +504,20 @@ NTSTATUS ServiceWrapper::OperationCloseWorker(
     return(status);
 }
 
-VOID ServiceWrapper::OnOperationClose(
-    __in Operation& Op
+void ServiceWrapper::OnOperationClose(
+    Operation& Op
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
        "ServiceWrapper::OnOperationClose",
         STATUS_SUCCESS,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&Op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&Op);
     
     if (Op._ClosingService != _UnderlyingService.RawPtr())
     {
@@ -527,7 +527,7 @@ VOID ServiceWrapper::OnOperationClose(
         // current instance.
         //
         status = STATUS_OBJECT_NO_LONGER_EXISTS;
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, (ULONGLONG)&Op);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, (std::uint64_t)&Op);
         Op.CompleteOpAndStartNext(status);
         return;
     }
@@ -541,10 +541,10 @@ VOID ServiceWrapper::OnOperationClose(
         Op.GetActivityId(),
         "ServiceWrapper::OperationCloseWorker Done",
         status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&Op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&Op);
     
     if (status != STATUS_PENDING)
     {
@@ -552,14 +552,14 @@ VOID ServiceWrapper::OnOperationClose(
     } 
 }
 
-VOID
+void
 ServiceWrapper::ForceCloseCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    ktl::StatusCode Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KInvariant(ParentAsync != NULL);
 
@@ -569,12 +569,12 @@ ServiceWrapper::ForceCloseCompletion(
         op.GetActivityId(),
         "ServiceWrapper::ForceCloseCompletion",
         Status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&op);
         
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Since the close succeeded we need to clean up
@@ -583,7 +583,7 @@ ServiceWrapper::ForceCloseCompletion(
         _ObjectState = Closed;
         _UnderlyingService = nullptr;
     } else {
-        KTraceFailedAsyncRequest(Status, NULL, (ULONGLONG)this, (ULONGLONG)&op);
+        KTraceFailedAsyncRequest(Status, NULL, (std::uint64_t)this, (std::uint64_t)&op);
 
         //
         // Closing the service failed so propagate this back to the
@@ -610,20 +610,20 @@ ServiceWrapper::ForceCloseCompletion(
     }
 }
 
-VOID ServiceWrapper::OnOperationDeleteOrShutdown(
-    __in Operation& Op
+void ServiceWrapper::OnOperationDeleteOrShutdown(
+    Operation& Op
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KDbgCheckpointWDataInformational(
         Op.GetActivityId(),
         "ServiceWrapper::OnOperationDeleteOrShutdown",
         STATUS_SUCCESS,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)&Op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)&Op);
 
     if (_UnderlyingService)
     {
@@ -637,9 +637,9 @@ VOID ServiceWrapper::OnOperationDeleteOrShutdown(
         
         status = OpenToCloseTransitionWorker(STATUS_SUCCESS, Op, forceCloseCompletion);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, (ULONGLONG)&Op);
+            KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, (std::uint64_t)&Op);
 
             //
             // Close failed, report it back
@@ -662,8 +662,8 @@ VOID ServiceWrapper::OnOperationDeleteOrShutdown(
     }
 }
 
-VOID ServiceWrapper::OnOperationCreate(
-    __in Operation& Op
+void ServiceWrapper::OnOperationCreate(
+    Operation& Op
     )
 {
     //
@@ -672,8 +672,8 @@ VOID ServiceWrapper::OnOperationCreate(
     Op.CompleteOpAndStartNext(STATUS_SUCCESS);
 }
 
-VOID ServiceWrapper::OnOperationDelete(
-    __in Operation& Op
+void ServiceWrapper::OnOperationDelete(
+    Operation& Op
     )
 {
     //
@@ -682,14 +682,14 @@ VOID ServiceWrapper::OnOperationDelete(
     Op.CompleteOpAndStartNext(STATUS_SUCCESS);
 }
 
-VOID
+void
 ServiceWrapper::RecoveryOpenCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    ktl::StatusCode Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
 
     KInvariant(ParentAsync != NULL);
     Operation* op = (Operation*)ParentAsync;
@@ -698,12 +698,12 @@ ServiceWrapper::RecoveryOpenCompletion(
         op->GetActivityId(),
         "ServiceWrapper::RecoveryOpenCompletion",
         Status,
-        (ULONGLONG)_ObjectState,
-        (ULONGLONG)this,
-        (ULONGLONG)_UsageCount,
-        (ULONGLONG)op);
+        (std::uint64_t)_ObjectState,
+        (std::uint64_t)this,
+        (std::uint64_t)_UsageCount,
+        (std::uint64_t)op);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         _UsageCount++;
         _ObjectState = Opened;
@@ -718,7 +718,7 @@ ServiceWrapper::RecoveryOpenCompletion(
             return;
         } 
     } else {
-        KTraceFailedAsyncRequest(Status, nullptr, (ULONGLONG)this, (ULONGLONG)op);
+        KTraceFailedAsyncRequest(Status, nullptr, (std::uint64_t)this, (std::uint64_t)op);
 
         _ObjectState = Closed;
         _UnderlyingService = nullptr;
@@ -727,11 +727,11 @@ ServiceWrapper::RecoveryOpenCompletion(
     op->CompleteOpAndStartNext(Status);
 }
 
-VOID ServiceWrapper::OuterOperationRecover(
-    __in Operation& Op
+void ServiceWrapper::OuterOperationRecover(
+    Operation& Op
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAsyncServiceBase::OpenCompletionCallback openCompletion(this,
                                 &ServiceWrapper::RecoveryOpenCompletion);
     
@@ -739,7 +739,7 @@ VOID ServiceWrapper::OuterOperationRecover(
     if (status == STATUS_PENDING)
     {
         return;
-    } else if (NT_SUCCESS(status)) {        
+    } else if (ktl::status::succeeded(status)) {
         KAsyncServiceBase::CloseCompletionCallback closeCompletion(this,
                                                                    &ServiceWrapper::CloseCompletion);
 
@@ -758,7 +758,7 @@ VOID ServiceWrapper::OuterOperationRecover(
 // Operation sub-op
 //
 ServiceWrapper::GlobalContext::GlobalContext(
-    __in KActivityId ActivityId
+    KActivityId ActivityId
     ) :
     KAsyncGlobalContext(ActivityId)
 {
@@ -772,11 +772,11 @@ ServiceWrapper::GlobalContext::~GlobalContext()
 {
 }
 
-NTSTATUS ServiceWrapper::GlobalContext::Create(
-    __in KGuid Id,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out ServiceWrapper::GlobalContext::SPtr& GlobalContext
+ktl::StatusCode ServiceWrapper::GlobalContext::Create(
+    KGuid Id,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    ServiceWrapper::GlobalContext::SPtr& GlobalContext
     )
 {
     KActivityId activityId = (KActivityId)Id.Data1;
@@ -789,7 +789,7 @@ NTSTATUS ServiceWrapper::GlobalContext::Create(
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
 
-    if (!NT_SUCCESS(globalContext->Status()))
+    if (!ktl::status::succeeded(globalContext->Status()))
     {
         return(globalContext->Status());
     }
@@ -804,19 +804,19 @@ ServiceWrapper::Operation::~Operation()
 }
 
 ServiceWrapper::Operation::Operation(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     ) : _Service(&Service)
 {
 }
 
-NTSTATUS ServiceWrapper::Operation::Create(
-    __out Operation::SPtr& Context,
-    __in ServiceWrapper& Service,    
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+ktl::StatusCode ServiceWrapper::Operation::Create(
+    Operation::SPtr& Context,
+    ServiceWrapper& Service,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     Operation::SPtr context;
 
     context = _new(AllocationTag, Allocator) Operation(Service);
@@ -828,7 +828,7 @@ NTSTATUS ServiceWrapper::Operation::Create(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -838,52 +838,52 @@ NTSTATUS ServiceWrapper::Operation::Create(
     return(STATUS_SUCCESS);     
 }
 
-VOID
+void
 ServiceWrapper::Operation::OnStart()
 {
 }
 
-VOID
+void
 ServiceWrapper::Operation::StartAndQueueOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KDbgCheckpointWDataInformational(
         GetActivityId(),
         "ServiceWrapper::Operation::StartAndQueueOperation",
         STATUS_SUCCESS,
-        (ULONGLONG)this,
-        (ULONGLONG)_Service.RawPtr(),
-        (ULONGLONG)_ClosingService,
+        (std::uint64_t)this,
+        (std::uint64_t)_Service.RawPtr(),
+        (std::uint64_t)_ClosingService,
         _Type);
     
     Start(ParentAsyncContext, CallbackPtr);
     status = _Service->_OperationQueue->Enqueue(*this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)ParentAsyncContext, 0);
+        KTraceFailedAsyncRequest(status, this, (std::uint64_t)ParentAsyncContext, 0);
         Complete(status);
     }
 }
    
-VOID
+void
 ServiceWrapper::Operation::StartOpenOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Open;
     StartAndQueueOperation(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 ServiceWrapper::Operation::StartCloseOperation(
-    __in VOID* ClosingService,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    void* ClosingService,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Close;
@@ -891,58 +891,58 @@ ServiceWrapper::Operation::StartCloseOperation(
     StartAndQueueOperation(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 ServiceWrapper::Operation::StartCreateOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Creation;
     StartAndQueueOperation(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 ServiceWrapper::Operation::StartShutdownOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Shutdown;
     StartAndQueueOperation(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 ServiceWrapper::Operation::StartRecoverOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Recover;
     StartAndQueueOperation(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 ServiceWrapper::Operation::StartDeleteOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Delete;
     StartAndQueueOperation(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 ServiceWrapper::Operation::CompleteOpAndStartNext(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KDbgCheckpointWDataInformational(
         GetActivityId(),
         "ServiceWrapper::Operation::CompleteOpAndStartNext",
         Status,
-        (ULONGLONG)this,
-        (ULONGLONG)_Service.RawPtr(),
-        (ULONGLONG)_ClosingService,
+        (std::uint64_t)this,
+        (std::uint64_t)_Service.RawPtr(),
+        (std::uint64_t)_ClosingService,
         _Type);
 
     Complete(Status);

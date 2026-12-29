@@ -25,20 +25,20 @@ Abstract:
 //////////////////////////////////////
 
 // Kernel
-std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(HANDLE DevFD, HANDLE FileHandle,
-                        HANDLE CompHandle, ULONG_PTR CompletionKey, 
-                        DWORD MaxConcurrentThreads);
+std::expected<KXMHandle, std::error_code> CreateIoCompletionPortK(KXMHandle DevFD, KXMHandle FileHandle,
+                        KXMHandle CompHandle, std::uintptr_t CompletionKey,
+                        std::uint32_t MaxConcurrentThreads);
 
 std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
-    HANDLE DevFD, HANDLE CompHandle, DWORD MilliSecondsTimeout);
+    KXMHandle DevFD, KXMHandle CompHandle, std::uint32_t MilliSecondsTimeout);
 
-std::error_code PostQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle,
-                        DWORD DataXfred, ULONG_PTR CompletionKey, 
-                        LPOVERLAPPED Overlapped);
+std::error_code PostQueuedCompletionStatusK(KXMHandle DevFD, KXMHandle CompHandle,
+                        std::uint32_t DataXfred, std::uintptr_t CompletionKey,
+                        OVERLAPPED* Overlapped);
 
-std::error_code SetCompletionThreadK(HANDLE DevFD, HANDLE CompHandle, CPortExecuteCommand Command);
+std::error_code SetCompletionThreadK(KXMHandle DevFD, KXMHandle CompHandle, CPortExecuteCommand Command);
 
-std::error_code CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle);
+std::error_code CloseIoCompletionPortK(KXMHandle DevFD, KXMHandle CompHandle);
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -48,24 +48,24 @@ std::error_code CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle);
 
 
 // Kernel
-std::expected<HANDLE, std::error_code> KXMCreateFileK(HANDLE DevFD, const char *FileName,
-                            unsigned long *NumCacheEntries, BOOLEAN IsEventFile, FileMode Mode,
-                            pid_t RemotePID, ULONG Flags);
+std::expected<KXMHandle, std::error_code> KXMCreateFileK(KXMHandle DevFD, const char *FileName,
+                            unsigned long *NumCacheEntries, bool IsEventFile, FileMode Mode,
+                            pid_t RemotePID, std::uint32_t Flags);
 
-NTSTATUS KXMReadFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+ktl::StatusCode KXMReadFileAsyncK(KXMHandle DevFD, KXMHandle FileHandle, void *UserAddress,
+                        int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+ktl::StatusCode KXMWriteFileAsyncK(KXMHandle DevFD, KXMHandle FileHandle, void *UserAddress,
+                        int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMReadFileScatterAsyncK(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsyncK(KXMHandle DevFD, KXMHandle FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileGatherAsyncK(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsyncK(KXMHandle DevFD, KXMHandle FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
-NTSTATUS KXMCloseFileK(HANDLE DevFD, HANDLE FileHandle);
+ktl::StatusCode KXMCloseFileK(KXMHandle DevFD, KXMHandle FileHandle);
 
-NTSTATUS KXMFlushBuffersFileK(HANDLE DevFD, HANDLE FileHandle);
+ktl::StatusCode KXMFlushBuffersFileK(KXMHandle DevFD, KXMHandle FileHandle);

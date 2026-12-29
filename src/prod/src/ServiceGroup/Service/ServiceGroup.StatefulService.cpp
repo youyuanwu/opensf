@@ -7,7 +7,7 @@
 #include "Common/ServiceInfoUtility.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/JsonReaderHelper.h"
-#include <intsafe.h>
+#include <winerror.h>
 #include "Common/JsonWriter.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
@@ -6735,22 +6735,20 @@ STDMETHODIMP CAtomicGroupStateOperationData::GetData(__out ULONG* count, __out c
 //
 STDMETHODIMP CAtomicGroupStateOperationData::FinalConstruct(__in const AtomicGroupCopyState& atomicGroupCopyState)
 {
-    ULONG length = 0;
     Common::ErrorCode error = Common::FabricSerializer::Serialize(&atomicGroupCopyState, buffer_);
     if (!error.IsSuccess())
     {
         return error.ToHResult();
     }
 
-    HRESULT hr = ::SizeTToULong(buffer_.size(), &length);
-    if (FAILED(hr))
+    if (!std::in_range<ULONG>(buffer_.size()))
     {
-        return hr;
+        return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
     }
 
-    ASSERT_IF(0 == length, "Unexpected length");
+    ASSERT_IF(buffer_.empty(), "Unexpected length");
 
-    replicaBuffer_.BufferSize = length;
+    replicaBuffer_.BufferSize = static_cast<ULONG>(buffer_.size());
     replicaBuffer_.Buffer = buffer_.data();
     return S_OK;
 }

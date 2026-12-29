@@ -27,13 +27,13 @@ Revision History:
 #include <ktl.h>
     
 KSynchronizer::KSynchronizer(
-    __in BOOLEAN IsManualReset
+    bool IsManualReset
     ) : 
     _Event(
         IsManualReset,      // IsManualReset
-        FALSE               // InitialState
+        false               // InitialState
         ),
-    _CompletionStatus(STATUS_SUCCESS)
+    _CompletionStatus(ktl::status::success)
 {
     _Callback.Bind(this, &KSynchronizer::AsyncCompletion);
     SetConstructorStatus(_Event.Status());
@@ -54,53 +54,37 @@ KSynchronizer::operator KAsyncContextBase::CompletionCallback()
     return _Callback;
 }    
 
-NTSTATUS
+ktl::StatusCode
 KSynchronizer::WaitForCompletion(
-    __in_opt ULONG TimeoutInMilliseconds,
-    __out_opt PBOOLEAN IsCompleted
+    std::uint32_t TimeoutInMilliseconds,
+    bool* IsCompleted
     )
 {
-    BOOLEAN b = _Event.WaitUntilSet(TimeoutInMilliseconds);
-    if (!b)
-    {
-        if (IsCompleted)
-        {
-            *IsCompleted = FALSE;
-        }
-        
-        return STATUS_IO_TIMEOUT;
-    }
-    else
-    {        
-        if (IsCompleted)
-        {
-            *IsCompleted = TRUE;
-        }
-        
-        return _CompletionStatus;
-    }
+    bool const completed = _Event.WaitUntilSet(TimeoutInMilliseconds);
+    if (IsCompleted) { *IsCompleted = completed; }
+    return completed ? _CompletionStatus : ktl::status::io_timeout;
 }
 
-VOID KSynchronizer::Reset()
+void KSynchronizer::Reset()
 {
     _Event.ResetEvent();
-    _CompletionStatus = STATUS_SUCCESS;
+    _CompletionStatus = ktl::status::success;
 }
 
-VOID
+void
 KSynchronizer::OnCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingOperation
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingOperation
     )
 {
-    UNREFERENCED_PARAMETER(Parent);
-    UNREFERENCED_PARAMETER(CompletingOperation);    
+    static_cast<void>(Parent);
+    static_cast<void>(CompletingOperation);
 }
 
-VOID
+void
 KSynchronizer::AsyncCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingOperation
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingOperation
     )
 {
     _CompletionStatus = CompletingOperation.Status();

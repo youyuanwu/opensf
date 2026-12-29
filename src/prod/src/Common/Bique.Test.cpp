@@ -383,6 +383,15 @@ namespace Common
         using boost::ut::operator""_test;
         using boost::ut::operator/;
         "TestBiqueSuite/SerializedMapInIteratorRange"_test = [] { Cases().SerializedMapInIteratorRange(); };
+        "TestBiqueSuite/EmptyRangeAppend"_test = []
+        {
+            bique<char> source, destination;
+            destination.append(source.cbegin(), source.size());
+            expect(destination.empty() && destination.begin().at_end()) << fatal;
+            destination.push_back('x');
+            expect(destination.front() == 'x') << fatal;
+            expect(destination.uninitialized_end() + 0 == destination.uninitialized_end()) << fatal;
+        };
         "TestBiqueSuite/BoundedFragmentRead"_test = []
         {
             bique<byte> bytes(3);

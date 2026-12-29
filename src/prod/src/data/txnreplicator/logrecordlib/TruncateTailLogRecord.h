@@ -16,48 +16,48 @@ namespace Data
 
         public:
             static TruncateTailLogRecord::SPtr Create(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
             static TruncateTailLogRecord::SPtr Create(
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & linkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                std::int64_t lsn,
+                PhysicalLogRecord & linkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
             virtual std::wstring ToString() const override;
 
         protected:
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
         private:
 
             TruncateTailLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             TruncateTailLogRecord(
-                __in LONG64 LSN,
-                __in PhysicalLogRecord & lastLinkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                std::int64_t LSN,
+                PhysicalLogRecord & lastLinkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             void UpdateApproximateDiskSize();
         };

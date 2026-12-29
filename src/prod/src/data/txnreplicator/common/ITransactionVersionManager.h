@@ -7,13 +7,13 @@
 
 namespace TxnReplicator
 {
-    interface ITransactionVersionManager
+    struct ITransactionVersionManager
     {
         K_SHARED_INTERFACE(ITransactionVersionManager)
 
     public:
-        virtual ktl::Awaitable<NTSTATUS> RegisterAsync(__out LONG64 & versionNumber) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> RegisterAsync(std::int64_t & versionNumber) noexcept = 0;
 
-        virtual NTSTATUS UnRegister(LONG64 visibilityVersionNumber) noexcept = 0;
+        virtual ktl::StatusCode UnRegister(std::int64_t visibilityVersionNumber) noexcept = 0;
     };
 }

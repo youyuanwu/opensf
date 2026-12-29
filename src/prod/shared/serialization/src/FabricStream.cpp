@@ -9,7 +9,7 @@
 using namespace Serialization;
 
 
-NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, ULONG maxGrowBy)
+ktl::StatusCode FabricStream::Create(IFabricStream ** outPtr, std::uint32_t maxGrowBy)
 {
     FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(maxGrowBy);
     *outPtr = nullptr;
@@ -19,9 +19,9 @@ NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, ULONG maxGrowBy)
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    NTSTATUS status = ptr->Status();
+    ktl::StatusCode status = ptr->Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *outPtr = ptr;
     }
@@ -34,7 +34,7 @@ NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, ULONG maxGrowBy)
     return status;
 }
 
-NTSTATUS FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers)
+ktl::StatusCode FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers)
 {
     *outPtr = nullptr;
     if (byteStream && !byteStream->Size() && extensionBuffers.empty()) { return STATUS_INTERNAL_ERROR; }
@@ -45,9 +45,9 @@ NTSTATUS FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byte
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    NTSTATUS status = ptr->Status();
+    ktl::StatusCode status = ptr->Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *outPtr = ptr;
     }
@@ -60,7 +60,7 @@ NTSTATUS FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byte
     return status;
 }
 
-FabricStream::FabricStream(ULONG maxGrowBy)
+FabricStream::FabricStream(std::uint32_t maxGrowBy)
     : byteStream_()
     , regularDataCursor_(0)
     , extensionDataCursor_(0)
@@ -89,9 +89,9 @@ FabricStream::~FabricStream()
 {
 }
 
-NTSTATUS FabricStream::QueryInterface(
-    __in  GUID &,
-    __out VOID **Interface
+ktl::StatusCode FabricStream::QueryInterface(
+     opensf::guid &,
+    void **Interface
     )
 {
     *Interface = nullptr;
@@ -99,14 +99,14 @@ NTSTATUS FabricStream::QueryInterface(
     return STATUS_SUCCESS;
 }
 
-LONG FabricStream::AddRef()
+std::int32_t FabricStream::AddRef()
 {
     return ++RefCount_;
 }
 
-LONG FabricStream::Release()
+std::int32_t FabricStream::Release()
 {
-    LONG result = --RefCount_;
+    std::int32_t result = --RefCount_;
 
     assert(result >= 0);
 
@@ -118,26 +118,26 @@ LONG FabricStream::Release()
     return result;
 }
 
-NTSTATUS FabricStream::WriteBytes(__in ULONG size, __in VOID const * source)
+ktl::StatusCode FabricStream::WriteBytes(std::uint32_t size, void const * source)
 {       
-    NTSTATUS status = this->byteStream_->Write(size, source);
+    ktl::StatusCode status = this->byteStream_->Write(size, source);
 
     // TODO: if status failed, return converted error
 
     return status;
 }
 
-NTSTATUS FabricStream::WriteBytesNoCopy(__in ULONG size, __in VOID const * source)
+ktl::StatusCode FabricStream::WriteBytesNoCopy(std::uint32_t size, void const * source)
 {
-    try { extensionBuffers_.emplace_back(static_cast<UCHAR*>(const_cast<VOID*>(source)), size); }
+    try { extensionBuffers_.emplace_back(static_cast<std::uint8_t*>(const_cast<void*>(source)), size); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricStream::ReadBytes(__in ULONG size, __out VOID * destination)
+ktl::StatusCode FabricStream::ReadBytes(std::uint32_t size, void * destination)
 {
-    ULONG actuallyRead;
-    NTSTATUS status = this->byteStream_->Read(size, destination, &actuallyRead);
+    std::uint32_t actuallyRead;
+    ktl::StatusCode status = this->byteStream_->Read(size, destination, &actuallyRead);
 
     // TODO: if status failed, return converted error
 
@@ -150,7 +150,7 @@ NTSTATUS FabricStream::ReadBytes(__in ULONG size, __out VOID * destination)
     return status;
 }
 
-NTSTATUS FabricStream::ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & buffer)
+ktl::StatusCode FabricStream::ReadBytesNoCopy(std::uint32_t index, FabricIOBuffer & buffer)
 {
     if (index < extensionBuffers_.size())
     {
@@ -162,8 +162,7 @@ NTSTATUS FabricStream::ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & 
     return K_STATUS_NO_MORE_EXTENSION_BUFFERS;
 }
 
-_Use_decl_annotations_
-NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count) const
+ktl::StatusCode FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count) const
 {
     auto required = byteStream_->GetBlockCount() + extensionBuffers_.size();
     if (count < required)
@@ -173,13 +172,13 @@ NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count)
     }
 
     size_t outputIdx = 0;
-    for (ULONG i = 0; i < byteStream_->GetBlockCount(); ++i)
+    for (std::uint32_t i = 0; i < byteStream_->GetBlockCount(); ++i)
     {
         KMemRef memRef;
-        NTSTATUS status = byteStream_->GetBlock(i, memRef);
-        if (!NT_SUCCESS(status)) return status;
+        ktl::StatusCode status = byteStream_->GetBlock(i, memRef);
+        if (!ktl::status::succeeded(status)) return status;
 
-        bufferArray[outputIdx].buffer = (UCHAR*)(memRef._Address);
+        bufferArray[outputIdx].buffer = (std::uint8_t*)(memRef._Address);
         bufferArray[outputIdx].length = memRef._Param;
         ++outputIdx;
     }
@@ -193,7 +192,7 @@ NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count)
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData)
+ktl::StatusCode FabricStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
 {
     buffer.Clear();
 
@@ -203,13 +202,13 @@ NTSTATUS FabricStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool &
 
         if (this->regularDataCursor_ < this->byteStream_->GetBlockCount())
         {
-            NTSTATUS status = this->byteStream_->GetBlock(this->regularDataCursor_, memoryReference);
+            ktl::StatusCode status = this->byteStream_->GetBlock(this->regularDataCursor_, memoryReference);
 
             ++this->regularDataCursor_;
 
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
-                buffer.buffer = static_cast<UCHAR*>(memoryReference._Address);
+                buffer.buffer = static_cast<std::uint8_t*>(memoryReference._Address);
                 buffer.length = memoryReference._Param;
 
                 isExtensionData = false;
@@ -238,34 +237,34 @@ NTSTATUS FabricStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool &
     return K_STATUS_NO_MORE_EXTENSION_BUFFERS;
 }
 
-NTSTATUS FabricStream::Seek(__in ULONG position)
+ktl::StatusCode FabricStream::Seek(std::uint32_t position)
 {
-    NTSTATUS status = this->byteStream_->SetCursor(position, KMemChannel::eFromBegin);
+    ktl::StatusCode status = this->byteStream_->SetCursor(position, KMemChannel::eFromBegin);
 
     // TODO: check and filter error
 
     return status;
 }
 
-NTSTATUS FabricStream::SeekToEnd()
+ktl::StatusCode FabricStream::SeekToEnd()
 {
-    NTSTATUS status = this->byteStream_->SetCursor(0, KMemChannel::eBeforeEnd);
+    ktl::StatusCode status = this->byteStream_->SetCursor(0, KMemChannel::eBeforeEnd);
     // TODO: remove this, don't think it is needed
 
     return status;
 }
 
-ULONG FabricStream::get_Position() const
+std::uint32_t FabricStream::get_Position() const
 {
     return this->byteStream_->GetCursor();
 }
 
-ULONG FabricStream::Size() const
+std::uint32_t FabricStream::Size() const
 {
     return this->byteStream_->Size();
 }
 
-NTSTATUS FabricStream::AddCompletionCallback(__in FabricCompletionCallback completionCallback, __in VOID * state)
+ktl::StatusCode FabricStream::AddCompletionCallback(FabricCompletionCallback completionCallback, void * state)
 {
     try { completionCallbacks_.push_back({completionCallback, state}); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -274,7 +273,7 @@ NTSTATUS FabricStream::AddCompletionCallback(__in FabricCompletionCallback compl
 
 //NTSTATUS FabricStream::AddCompletionCallback(IFabricCompletionCallback const & completionCallback, void * state) const;
 
-NTSTATUS FabricStream::InvokeCompletionCallbacks()
+ktl::StatusCode FabricStream::InvokeCompletionCallbacks()
 {
     // A callback can register another callback for the next invocation.
     auto const callbackCount = completionCallbacks_.size();

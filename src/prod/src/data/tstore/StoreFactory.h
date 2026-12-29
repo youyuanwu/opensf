@@ -12,16 +12,16 @@ namespace Data
         class Factory
         {
         public:
-            static NTSTATUS Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in Data::IComparer<KString::SPtr>& keyComparer,
-                __in KDelegate<ULONG(const KString::SPtr& Key)> func,
-                __in KAllocator& allocator,
-                __in KUriView& name,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in Data::StateManager::IStateSerializer<KString::SPtr>& keySerializer,
-                __in Data::StateManager::IStateSerializer<KBuffer::SPtr>& valueSerializer,
-                __out IStore<KString::SPtr, KBuffer::SPtr>::SPtr& result);
+            static ktl::StatusCode Create(
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                Data::IComparer<KString::SPtr>& keyComparer,
+                KDelegate<std::uint32_t(const KString::SPtr& Key)> func,
+                KAllocator& allocator,
+                KUriView& name,
+                std::int64_t stateProviderId,
+                Data::StateManager::IStateSerializer<KString::SPtr>& keySerializer,
+                Data::StateManager::IStateSerializer<KBuffer::SPtr>& valueSerializer,
+                IStore<KString::SPtr, KBuffer::SPtr>::SPtr& result);
         };
     }
 }

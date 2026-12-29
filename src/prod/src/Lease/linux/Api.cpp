@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include <strsafe.h>
+#include "Common/BoundedString.h"
 
 import std;
 import opensf.os.error;
@@ -756,7 +756,7 @@ Return Value:
         &BytesReturned);
 
     // The Linux driver returns STATUS_PENDING directly, which NT_SUCCESS accepts.
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
         return FALSE;
     }
 
@@ -801,7 +801,6 @@ Return Value:
 
 {
     DWORD BytesReturned = 0;
-    HRESULT WcharStringResult = E_FAIL;
 
     CREATE_LEASE_AGENT_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
@@ -853,7 +852,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
 
         //
         // check the returned version number
@@ -942,7 +941,7 @@ Return Value:
     // Create a device IOCTL and send it to the device.
     //
     if (CleanUpImmideately) {
-        return NT_SUCCESS(DeviceIoControl(
+        return ktl::status::succeeded(DeviceIoControl(
             IOCTL_LEASING_CLOSE_LEASE_AGENT,
             &DeviceIoctlInputBuffer,
             sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL),
@@ -951,7 +950,7 @@ Return Value:
             &BytesReturned))? TRUE : FALSE;
     }
     else {
-        return NT_SUCCESS(DeviceIoControl(
+        return ktl::status::succeeded(DeviceIoControl(
             IOCTL_LEASING_BLOCK_LEASE_AGENT,
             &DeviceIoctlInputBuffer,
             sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL),
@@ -1132,8 +1131,6 @@ Return Value:
 --*/
 
 {
-    HRESULT WcharStringResult = E_FAIL;
-    size_t WcharLength = 0;
     BOOL RefCountRegistered = FALSE;
     DWORD BytesReturned = 0;
     HANDLE LeaseAgent = NULL;
@@ -1181,11 +1178,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplicationIdentifier ||
         NULL == LeasingApplicationExpired ||
         NULL == RemoteLeasingApplicationExpired ||
-        S_OK != StringCchLengthW(
-            LeasingApplicationIdentifier,
-            MAX_PATH + 1,
-            &WcharLength
-            ))
+        !CopyToFixedBuffer(DeviceIoctlCreateInputBuffer.LeasingApplicationIdentifier, LeasingApplicationIdentifier))
     {
         opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return NULL;
@@ -1215,12 +1208,6 @@ Return Value:
     // Populate device IOCTL input buffer.
     //
     DeviceIoctlCreateInputBuffer.LeaseAgentHandle = LeaseAgent;
-    WcharStringResult = StringCchCopyW(
-        DeviceIoctlCreateInputBuffer.LeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        LeasingApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "RegisterLeasingApplication StringCchCopy failed ");
     DeviceIoctlCreateInputBuffer.IsArbitrationEnabled = (NULL != LeasingApplicationArbitrate);
     DeviceIoctlCreateInputBuffer.LeasingAppExpiryTimeoutMilliseconds = LeasingAppExpiryTimeoutMilliseconds;
 
@@ -1250,7 +1237,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
 
         //
         // The output buffer should be untouched.
@@ -1399,7 +1386,7 @@ Return Value:
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(DeviceIoControlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoControlReturn)? TRUE : FALSE;
 }
 
 __success(return != NULL)
@@ -1435,9 +1422,7 @@ Return Value:
 --*/
 
 {
-    HRESULT WcharStringResult = E_FAIL;
     DWORD BytesReturned = 0;
-    size_t WcharLength = 0;
 
     ESTABLISH_LEASE_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlEstablishInputBuffer{};
 
@@ -1459,11 +1444,7 @@ Return Value:
         NULL == RemoteSocketAddress ||
         INVALID_HANDLE_VALUE == LeasingApplication ||
         NULL == RemoteApplicationIdentifier ||
-        S_OK != StringCchLengthW(
-            RemoteApplicationIdentifier,
-            MAX_PATH + 1,
-            &WcharLength
-            )
+        !CopyToFixedBuffer(DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier, RemoteApplicationIdentifier)
         ) {
 
         opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
@@ -1477,14 +1458,6 @@ Return Value:
     
     DeviceIoctlEstablishInputBuffer.LeasingApplicationHandle = LeasingApplication;
     DeviceIoctlEstablishInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
-
-    WcharStringResult = StringCchCopyW(
-        DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        RemoteApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "EstablishLease StringCchCopy failed ");
-    
     DeviceIoctlEstablishInputBuffer.RemoteLeaseAgentInstance = RemoteLeaseAgentInstance;
     DeviceIoctlEstablishInputBuffer.LeaseDurationType = LeaseDurationType;
 
@@ -1502,7 +1475,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
 
         //
         // The output buffer should be untouched.
@@ -1550,9 +1523,6 @@ Return Value:
 
 {
     DWORD BytesReturned = 0;
-    HRESULT WcharStringResult = E_FAIL;
-    size_t WcharLength = 0;
-
     TERMINATE_LEASE_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
     //
@@ -1569,10 +1539,7 @@ Return Value:
     //
     if (NULL == Lease ||
         INVALID_HANDLE_VALUE == Lease ||
-        S_OK != StringCchLengthW(
-            RemoteApplicationIdentifier,
-            MAX_PATH + 1,
-            &WcharLength)
+        !CopyToFixedBuffer(DeviceIoctlInputBuffer.RemoteLeasingApplicationIdentifier, RemoteApplicationIdentifier)
         )
     {
         opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
@@ -1586,17 +1553,10 @@ Return Value:
     
     DeviceIoctlInputBuffer.LeaseHandle = Lease;
 
-    WcharStringResult = StringCchCopyW(
-        DeviceIoctlInputBuffer.RemoteLeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        RemoteApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "TerminateLease StringCchCopy failed ");
-
     //
     // Create a device IOCTL and send it to the device.
     //
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_TERMINATE_LEASE,
         &DeviceIoctlInputBuffer,
         sizeof(TERMINATE_LEASE_BUFFER_DEVICE_IOCTL),
@@ -1703,7 +1663,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (NT_SUCCESS(DeviceIoctlReturn)) {
+    if (ktl::status::succeeded(DeviceIoctlReturn)) {
         //
         // We are expecting non-empty output buffer.
         //
@@ -1786,7 +1746,7 @@ Return Value:
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(DeviceIoctlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
 }
 
 BOOL WINAPI
@@ -1797,7 +1757,6 @@ GetRemoteLeaseExpirationTime(
     __out PLONG SubjectExpireTTL
     )
 {
-    HRESULT WcharStringResult = E_FAIL;
     DWORD BytesReturned = 0;
 
     REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeInputBuffer{};
@@ -1805,12 +1764,10 @@ GetRemoteLeaseExpirationTime(
     REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeOutputBuffer{};
 
     DeviceIoctlGetRemoteExpirationTimeInputBuffer.LeasingApplicationHandle = LeasingApplication;
-    WcharStringResult = StringCchCopyW(
+    auto copied = CopyToFixedBuffer(
         DeviceIoctlGetRemoteExpirationTimeInputBuffer.RemoteLeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        RemoteApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "GetRemoteLeaseExpirationTime StringCchCopy failed ");
+        RemoteApplicationIdentifier);
+    ASSERT_IFNOT(copied, "GetRemoteLeaseExpirationTime invalid remote application identifier");
 
     auto DeviceIoctlReturn = DeviceIoControl(
         IOCTL_GET_REMOTE_LEASE_EXPIRATION_TIME,
@@ -1823,14 +1780,14 @@ GetRemoteLeaseExpirationTime(
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
         return DeviceIoctlReturn;
     }
 
     *MonitorExpireTTL = DeviceIoctlGetRemoteExpirationTimeOutputBuffer.MonitorExpireTTL;
     *SubjectExpireTTL = DeviceIoctlGetRemoteExpirationTimeOutputBuffer.SubjectExpireTTL;
 
-    return NT_SUCCESS(DeviceIoctlReturn) ? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn) ? TRUE : FALSE;
 }
 
 BOOL WINAPI
@@ -1911,7 +1868,7 @@ Return Value:
     //
     // Create a device IOCTL and send it to the device.
     //
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_ARBITRATION_RESULT,
         &DeviceIoctlInputBuffer,
         sizeof(ARBITRATION_RESULT_INPUT_BUFFER),
@@ -1985,7 +1942,7 @@ Return Value:
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(status)? TRUE : FALSE;
+    return ktl::status::succeeded(status)? TRUE : FALSE;
 }
 
 BOOL WINAPI 
@@ -1994,7 +1951,6 @@ UpdateSecuritySettings(
     Transport::SecuritySettings const* securitySettings)
 {
     DWORD BytesReturned = 0;
-    HRESULT WcharStringResult = E_FAIL;
 
     UPDATE_SECURITY_SETTINGS_INPUT_BUFFER updateSecuritySettingsInputBuffer{};
 
@@ -2033,7 +1989,7 @@ UpdateSecuritySettings(
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(DeviceIoctlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
 }
 
 _Use_decl_annotations_
@@ -2178,7 +2134,7 @@ Return Value:
         BOOLEAN(IsBlocking)
         );
 
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_BLOCK_LEASE_CONNECTION,
         &DeviceIoctlInputBuffer,
         sizeof(BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL),
@@ -2233,7 +2189,7 @@ Return Value:
 
     DWORD BytesReturned = 0;
 
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_UPDATE_LEASE_DURATION,
         &DeviceIoctlUpdateLeaseDurationInputBuffer,
         sizeof(UPDATE_LEASE_DURATION_INPUT_BUFFER),
@@ -2280,7 +2236,7 @@ Routine Description: Retrieve the existing lease relationship duration from driv
         sizeof(GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER),
         &BytesReturned);
 
-    if (NT_SUCCESS(DeviceIoctlReturn))
+    if (ktl::status::succeeded(DeviceIoctlReturn))
     {
         LeaseLayerEvents.QueryLeaseDuration(
             LocalSocketAddress->Address,

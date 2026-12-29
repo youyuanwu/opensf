@@ -7,19 +7,19 @@
 namespace DNS{
  
 int IdnToUnicode(
-    __in unsigned long dwFlags,
-    __in LPCWSTR lpASCIICharStr,
-    __in int cchASCIIChar,
-    __out LPWSTR lpUnicodeCharStr,
-    __in int cchUnicodeChar 
+    unsigned long dwFlags,
+    LPCWSTR lpASCIICharStr,
+    int cchASCIIChar,
+    LPWSTR lpUnicodeCharStr,
+    int cchUnicodeChar
 );
 
 int IdnToAscii(
-    __in unsigned long dwFlags,
-    __in LPCWSTR unicodestr,
-    __in int unicodelength,
-    __out LPWSTR asciistr,
-    __in int asciisize
+    unsigned long dwFlags,
+    LPCWSTR unicodestr,
+    int unicodelength,
+    LPWSTR asciistr,
+    int asciisize
 );
 
  

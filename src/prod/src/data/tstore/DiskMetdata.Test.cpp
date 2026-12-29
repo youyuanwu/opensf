@@ -26,7 +26,7 @@ namespace TStoreTests
       DiskMetadatTest()
       {
          NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
-         CODING_ERROR_ASSERT(NT_SUCCESS(status));
+         CODING_ERROR_ASSERT(ktl::status::succeeded(status));
          ktlSystem_->SetStrictAllocationChecks(TRUE);
       }
 
@@ -49,7 +49,7 @@ namespace TStoreTests
 
           StoreTraceComponent::SPtr traceComponent = nullptr;
           NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           return traceComponent;
       }
@@ -83,10 +83,10 @@ namespace TStoreTests
              CancellationToken::None,
              fakeFileSPtr,
              fakeStreamSPtr_);
-         expect(NT_SUCCESS(status)) << fatal;
+         expect(ktl::status::succeeded(status)) << fatal;
 
          status = co_await fakeStreamSPtr_->OpenAsync(*fakeFileSPtr);
-         expect(NT_SUCCESS(status)) << fatal;
+         expect(ktl::status::succeeded(status)) << fatal;
 
          co_return;
       }
@@ -132,11 +132,11 @@ namespace TStoreTests
 
           KBuffer::SPtr originalDataSPtr;
           NTSTATUS status = KBuffer::Create(1, originalDataSPtr, GetAllocator());
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           ULONG byteLen = 1;
           ULONG byteRead = 0;
           status = co_await filestream.ReadAsync(*originalDataSPtr, byteRead, 0, byteLen);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           CODING_ERROR_ASSERT(byteRead == byteLen);
           BinaryReader br(*originalDataSPtr, GetAllocator());
           br.Read(orginalByte);
@@ -152,7 +152,7 @@ namespace TStoreTests
           // Verify we catch the corruption when reading the file.
           MetadataTable::SPtr metadataTableSPtr = nullptr;
           status = MetadataTable::Create(GetAllocator(), metadataTableSPtr);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           filestream.Position = 0;
           try
@@ -213,34 +213,34 @@ namespace TStoreTests
           FileMetadata::SPtr fileMetadata1 = nullptr;
           KString::SPtr fileName1SPtr = nullptr;
           NTSTATUS status = KString::Create(fileName1SPtr, allocator, L"test1");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(2, *fileName1SPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           FileMetadata::SPtr fileMetadata2 = nullptr;
           KString::SPtr fileName2SPtr = nullptr;
           status = KString::Create(fileName2SPtr, allocator, L"test2");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(3, *fileName2SPtr, 3, 3, 3, 3, false, allocator, *CreateTraceComponent(), fileMetadata2);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           FileMetadata::SPtr fileMetadata3 = nullptr;
           KString::SPtr fileName3SPtr = nullptr;
           status = KString::Create(fileName3SPtr, allocator, L"test3");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(4, *fileName3SPtr, 4, 4, 4, 4, false, allocator, *CreateTraceComponent(), fileMetadata3);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           FileMetadata::SPtr fileMetadata4 = nullptr;
           KString::SPtr fileName4SPtr = nullptr;
           status = KString::Create(fileName4SPtr, allocator, L"test4");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(5, *fileName4SPtr, 5, 5, 5, 5, false, allocator, *CreateTraceComponent(), fileMetadata4);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           MetadataTable::SPtr metadataTable1SPtr = nullptr;
           status = MetadataTable::Create(allocator, metadataTable1SPtr, 10);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata1->FileId, *fileMetadata1);
           MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata2->FileId, *fileMetadata2);
@@ -274,34 +274,34 @@ namespace TStoreTests
           FileMetadata::SPtr fileMetadata1 = nullptr;
           KString::SPtr fileName1SPtr = nullptr;
           NTSTATUS status = KString::Create(fileName1SPtr, allocator, L"test1");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(2, *fileName1SPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           FileMetadata::SPtr fileMetadata2 = nullptr;
           KString::SPtr fileName2SPtr = nullptr;
           status = KString::Create(fileName2SPtr, allocator, L"test2");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(3, *fileName2SPtr, 3, 3, 3, 3, false, allocator, *CreateTraceComponent(), fileMetadata2);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           FileMetadata::SPtr fileMetadata3 = nullptr;
           KString::SPtr fileName3SPtr = nullptr;
           status = KString::Create(fileName3SPtr, allocator, L"test3");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(4, *fileName3SPtr, 4, 4, 4, 4, false, allocator, *CreateTraceComponent(), fileMetadata3);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           FileMetadata::SPtr fileMetadata4 = nullptr;
           KString::SPtr fileName4SPtr = nullptr;
           status = KString::Create(fileName4SPtr, allocator, L"test4");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(5, *fileName4SPtr, 5, 5, 5, 5, false, allocator, *CreateTraceComponent(), fileMetadata4);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           MetadataTable::SPtr metadataTable1SPtr = nullptr;
           status = MetadataTable::Create(allocator, metadataTable1SPtr, 10);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata1->FileId, *fileMetadata1);
           MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata2->FileId, *fileMetadata2);
@@ -339,13 +339,13 @@ namespace TStoreTests
           FileMetadata::SPtr fileMetadata1 = nullptr;
           KString::SPtr fileNameSPtr = nullptr;
           NTSTATUS status = KString::Create(fileNameSPtr, allocator, L"test");
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
           status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           MetadataTable::SPtr metadataTable1SPtr = nullptr;
           status = MetadataTable::Create(allocator, metadataTable1SPtr);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata1->FileId, *fileMetadata1);
 
@@ -376,7 +376,7 @@ namespace TStoreTests
           co_await CreateFileStreamAsync(fileStreamName);
           MetadataTable::SPtr metadataTable1SPtr = nullptr;
           NTSTATUS status = MetadataTable::Create(allocator, metadataTable1SPtr);
-          CODING_ERROR_ASSERT(NT_SUCCESS(status));
+          CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
           ktl::io::KFileStream::SPtr fileStreamSPtr = GetFileStream();
           co_await MetadataManager::WriteAsync(*metadataTable1SPtr, *fileStreamSPtr, allocator);
@@ -403,20 +403,20 @@ namespace TStoreTests
            KAllocator& allocator = GetAllocator();
            KString::SPtr filenameSPtr;
            auto status = KString::Create(filenameSPtr, GetAllocator(), L"WriteReadByFilename_OneEntry_ShouldSucceed.txt");
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            KString::SPtr filepathSPtr = CreateFileName(*filenameSPtr);
 
            FileMetadata::SPtr fileMetadata1 = nullptr;
            KString::SPtr fileNameSPtr = nullptr;
            status = KString::Create(fileNameSPtr, allocator, L"test");
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
            status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataTable::SPtr metadataTable1SPtr = nullptr;
            status = MetadataTable::Create(allocator, metadataTable1SPtr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata1->FileId, *fileMetadata1);
 
@@ -443,20 +443,20 @@ namespace TStoreTests
            KAllocator& allocator = GetAllocator();
            KString::SPtr filenameSPtr;
            auto status = KString::Create(filenameSPtr, GetAllocator(), L"MetadataFile_WriteAndValid_ShouldSucceed.txt");
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            KString::SPtr filepathSPtr = CreateFileName(*filenameSPtr);
 
            FileMetadata::SPtr fileMetadata1 = nullptr;
            KString::SPtr fileNameSPtr = nullptr;
            status = KString::Create(fileNameSPtr, allocator, L"test");
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
            status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataTable::SPtr metadataTable1SPtr = nullptr;
            status = MetadataTable::Create(allocator, metadataTable1SPtr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata1->FileId, *fileMetadata1);
 
@@ -479,13 +479,13 @@ namespace TStoreTests
            FileMetadata::SPtr fileMetadata1 = nullptr;
            KString::SPtr fileNameSPtr = nullptr;
            NTSTATUS status = KString::Create(fileNameSPtr, allocator, L"test");
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
            status = FileMetadata::Create(2, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMetadata1);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataTable::SPtr metadataTable1SPtr = nullptr;
            status = MetadataTable::Create(allocator, metadataTable1SPtr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataManager::AddFile(*(metadataTable1SPtr->Table), fileMetadata1->FileId, *fileMetadata1);
 

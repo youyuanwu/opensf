@@ -24,13 +24,13 @@
 
 #include "ValidateLinuxLog.h"
 
-NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
-	__out AsyncValidateLinuxLogForDDContext::SPtr& Context,
-	__in KAllocator& Allocator,
-	__in ULONG AllocationTag
+ktl::StatusCode AsyncValidateLinuxLogForDDContext::Create(
+	AsyncValidateLinuxLogForDDContext::SPtr& Context,
+	KAllocator& Allocator,
+	std::uint32_t AllocationTag
 	)
 {
-	NTSTATUS status;
+	ktl::StatusCode status;
 	AsyncValidateLinuxLogForDDContext::SPtr context;
 
 	Context = nullptr;
@@ -46,7 +46,7 @@ NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
 	}
 
 	status = context->Status();
-	if (! NT_SUCCESS(status))
+	if (! ktl::status::succeeded(status))
 	{
 		return(status);
 	}
@@ -56,39 +56,39 @@ NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
 	return(STATUS_SUCCESS);             
 }
 
-VOID
+void
 AsyncValidateLinuxLogForDDContext::StartValidate(
-	__in LPCWSTR LogFile,
-	__in_opt KAsyncContextBase* const ParentAsyncContext,
-	__in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+	const wchar_t* LogFile,
+	KAsyncContextBase* const ParentAsyncContext,
+	KAsyncContextBase::CompletionCallback CallbackPtr)
 {
 	_LogFile = LogFile;
 	Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 AsyncValidateLinuxLogForDDContext::OnStart(
 	)
 {
 	GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 AsyncValidateLinuxLogForDDContext::Execute()
 {
-	NTSTATUS status = STATUS_SUCCESS;
+	ktl::StatusCode status = STATUS_SUCCESS;
 
 #if defined(PLATFORM_UNIX)
 	int ret;
 	int fd;
 	std::string pathToFile(Utf16To8(_LogFile));
-	ULONGLONG fileSize;
+	std::uint64_t fileSize;
 	size_t fiemap_size;
 	struct fiemap query;
 	struct fiemap* fiemap;
 	struct fiemap_extent *extents = nullptr;
 	struct stat fileStat;
-	ULONGLONG numExtents;
+	std::uint64_t numExtents;
 	KBuffer::SPtr fiemapKBuffer;
 
 	fd = open(pathToFile.c_str(), O_RDWR);
@@ -137,7 +137,7 @@ AsyncValidateLinuxLogForDDContext::Execute()
 	fiemap_size = sizeof(struct fiemap) + (sizeof(struct fiemap_extent) * numExtents);
 
 	status = KBuffer::Create(fiemap_size, fiemapKBuffer, GetThisAllocator());
-	if (! NT_SUCCESS(status))
+	if (! ktl::status::succeeded(status))
 	{
 		KTraceFailedAsyncRequest(status, NULL, fd, fiemap_size);
 		Complete(status);
@@ -166,7 +166,7 @@ AsyncValidateLinuxLogForDDContext::Execute()
 
 	extents = fiemap->fm_extents;
 
-	for (ULONG i = 0; i < fiemap->fm_extent_count; i++)
+	for (std::uint32_t i = 0; i < fiemap->fm_extent_count; i++)
 	{
 		if ((extents[i].fe_flags & FIEMAP_EXTENT_UNWRITTEN) != 0)
 		{

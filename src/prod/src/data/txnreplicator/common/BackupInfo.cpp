@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "TransactionTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/KPath.h"
+#include "Common/Guid.h"
+import opensf.fabrictypes.internal;
+#include "BackupVersion.h"
+#include "BackupInfo.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::Utilities;
 using namespace TxnReplicator;
@@ -24,13 +27,13 @@ BackupInfo::BackupInfo() noexcept
 }
 
 BackupInfo::BackupInfo(
-    __in KString const & directoryPath,
-    __in FABRIC_BACKUP_OPTION option,
-    __in BackupVersion version,
-    __in BackupVersion startVersion,
-    __in Common::Guid const & backupId,
-    __in Common::Guid const & parentBackupId,
-    __in KAllocator & allocator) noexcept
+    KString const & directoryPath,
+    FABRIC_BACKUP_OPTION option,
+    BackupVersion version,
+    BackupVersion startVersion,
+    Common::Guid const & backupId,
+    Common::Guid const & parentBackupId,
+    KAllocator & allocator) noexcept
     : KObject()
     , backupId_(backupId)
     , parentBackupId_(parentBackupId)
@@ -39,7 +42,7 @@ BackupInfo::BackupInfo(
     , startVersion_(startVersion)
 {
 #if !defined(PLATFORM_UNIX)
-    NTSTATUS status = KPath::RemoveGlobalDosDevicesNamespaceIfExist(directoryPath, allocator, directoryPath_);
+    ktl::StatusCode status = KPath::RemoveGlobalDosDevicesNamespaceIfExist(directoryPath, allocator, directoryPath_);
     SetConstructorStatus(status);
 #else
     directoryPath_ = &directoryPath;
@@ -47,7 +50,7 @@ BackupInfo::BackupInfo(
 }
 
 BackupInfo::BackupInfo(
-    __in BackupInfo const & other) noexcept
+    BackupInfo const & other) noexcept
 {
     if (this != &other)
     {
@@ -61,7 +64,7 @@ BackupInfo::BackupInfo(
 }
 
 BackupInfo & BackupInfo::operator=(
-    __in BackupInfo const & other) noexcept
+    BackupInfo const & other) noexcept
 {
     if (&other == this)
     {

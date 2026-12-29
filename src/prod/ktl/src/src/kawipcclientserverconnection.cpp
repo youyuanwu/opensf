@@ -28,12 +28,12 @@ Revision History:
 #include <kawipc.h>
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcClientServerConnection::OpenAsync(
-    __in KAWIpcClientPipe& ClientPipe,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+ktl::Awaitable<ktl::StatusCode> KAWIpcClientServerConnection::OpenAsync(
+    KAWIpcClientPipe& ClientPipe,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcClientPipe::SPtr clientPipe = &ClientPipe;
     
     OpenAwaiter::SPtr awaiter;
@@ -45,7 +45,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientServerConnection::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -56,7 +56,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientServerConnection::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcClientServerConnection::OnServiceOpen()
+void KAWIpcClientServerConnection::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -64,7 +64,7 @@ VOID KAWIpcClientServerConnection::OnServiceOpen()
 
 Task KAWIpcClientServerConnection::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -73,19 +73,19 @@ Task KAWIpcClientServerConnection::OpenTask()
     KAWIpcClientServerConnection::SPtr thisPtr = this;
     
     KDbgCheckpointWDataInformational(0, "KAWIpcClientServerConnection::OpenTask",
-                                     STATUS_SUCCESS,
-                                     (ULONGLONG)this,
-                                     (ULONGLONG)_ClientPipe->GetSocketHandleFd().Get(),
-                                     (ULONGLONG)GetClientPipe(),
-                                     (ULONGLONG)this);
+                                     ktl::status::success,
+                                     (std::uint64_t)this,
+                                     (std::uint64_t)_ClientPipe->GetSocketHandleFd().Get(),
+                                     (std::uint64_t)GetClientPipe(),
+                                     (std::uint64_t)this);
 
     CompleteOpen(status);
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcClientServerConnection::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcClientServerConnection::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -96,7 +96,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientServerConnection::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -105,7 +105,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientServerConnection::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcClientServerConnection::OnServiceClose()
+void KAWIpcClientServerConnection::OnServiceClose()
 {
     CloseTask();
 }
@@ -119,13 +119,13 @@ Task KAWIpcClientServerConnection::CloseTask()
     KAWIpcClientServerConnection::SPtr thisPtr = this;
     
     KDbgCheckpointWDataInformational(0, "KAWIpcClientServerConnection::CloseTask",
-                                     STATUS_SUCCESS,
-                                     (ULONGLONG)this,
-                                     (ULONGLONG)_ClientPipe->GetSocketHandleFd().Get(),
-                                     (ULONGLONG)GetClientPipe(),
-                                     (ULONGLONG)this);
+                                     ktl::status::success,
+                                     (std::uint64_t)this,
+                                     (std::uint64_t)_ClientPipe->GetSocketHandleFd().Get(),
+                                     (std::uint64_t)GetClientPipe(),
+                                     (std::uint64_t)this);
 
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
     co_return;
 }
 

@@ -16,11 +16,11 @@ namespace Data
         {
             K_FORCE_SHARED(ComparableSortedSequenceEnumerator)
         public:
-            static NTSTATUS Create(
-                __in IEnumerator<T> & keyEnumerable,
-                __in IComparer<T> & keyComparer,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                IEnumerator<T> & keyEnumerable,
+                IComparer<T> & keyComparer,
+                KAllocator & allocator,
+                SPtr & result)
             {
                 result = _new(COMPARABLE_SORTED_ENUM_TAG, allocator) ComparableSortedSequenceEnumerator(keyEnumerable, keyComparer);
                 if (!result)
@@ -41,15 +41,15 @@ namespace Data
                 return keyEnumeratorSPtr_->MoveNext();
             }
 
-            int CompareTo(__in ComparableSortedSequenceEnumerator<T> & other)
+            int CompareTo(ComparableSortedSequenceEnumerator<T> & other)
             {
                 return keyComparerSPtr_->Compare(Current(), other.Current());
             }
 
         private:
             ComparableSortedSequenceEnumerator(
-                __in IEnumerator<T> & keyEnumerable,
-                __in IComparer<T> & keyComparer) :
+                IEnumerator<T> & keyEnumerable,
+                IComparer<T> & keyComparer) :
                 keyComparerSPtr_(&keyComparer),
                 keyEnumeratorSPtr_(&keyEnumerable)
             {

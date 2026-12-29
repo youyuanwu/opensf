@@ -40,64 +40,64 @@ KResourceLock::KResourceLock(
     _Waiters(FIELD_OFFSET(AcquireContext, ListEntry))
 {
     _SharedRefCount = 1;
-    _ExclusiveAcquireInProgress = FALSE;
+    _ExclusiveAcquireInProgress = false;
     _ExclusiveWaiter = NULL;
 }
 
-NTSTATUS
+ktl::StatusCode
 KResourceLock::Create(
-    __out KResourceLock::SPtr& ResourceLock,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KResourceLock::SPtr& ResourceLock,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     ResourceLock = _new(AllocationTag, Allocator) KResourceLock;
 
     if (!ResourceLock) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = ResourceLock->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         ResourceLock = NULL;
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KResourceLock::AllocateAcquire(
-    __out AcquireContext::SPtr& Async,
-    __in ULONG AllocationTag
+    AcquireContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Async = _new(AllocationTag, GetThisAllocator()) AcquireContext;
 
     if (!Async) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Async->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         Async = NULL;
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KResourceLock::AcquireShared(
-    __in AcquireContext& Async,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync
+    AcquireContext& Async,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync
     )
 
 /*++
@@ -125,12 +125,12 @@ Return Value:
         Async.Reuse();
     }
 
-    Async.InitializeForAcquire(*this, FALSE);
+    Async.InitializeForAcquire(*this, false);
 
     Async.Start(ParentAsync, Completion);
 }
 
-BOOLEAN
+bool
 KResourceLock::TryAcquireShared(
     )
 
@@ -157,33 +157,33 @@ Return Value:
 
     if (_ExclusiveAcquireInProgress) {
         ReleaseShared();
-        return FALSE;
+        return false;
     }
 
-    return TRUE;
+    return true;
 }
 
-VOID
+void
 KResourceLock::AcquireExclusive(
-    __in AcquireContext& Async,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync
+    AcquireContext& Async,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync
     )
 {
     if (Async.Status() != K_STATUS_NOT_STARTED) {
         Async.Reuse();
     }
 
-    Async.InitializeForAcquire(*this, TRUE);
+    Async.InitializeForAcquire(*this, true);
 
     Async.Start(ParentAsync, Completion);
 }
 
-VOID
+void
 KResourceLock::ReleaseShared(
     )
 {
-    LONG r;
+    std::int32_t r;
 
     r = --_SharedRefCount;
     KFatal(r >= 0);
@@ -199,17 +199,17 @@ KResourceLock::ReleaseShared(
     K_LOCK_BLOCK(_SpinLock)
     {
         if (_ExclusiveWaiter) {
-            _ExclusiveWaiter->DoComplete(STATUS_SUCCESS);
+            _ExclusiveWaiter->DoComplete(ktl::status::success);
             _ExclusiveWaiter = NULL;
         }
     }
 }
 
-VOID
+void
 KResourceLock::ReleaseExclusive(
     )
 {
-    BOOLEAN exclusiveWaiterSet = FALSE;
+    bool exclusiveWaiterSet = false;
     AcquireContext* context;
 
     //
@@ -244,7 +244,7 @@ KResourceLock::ReleaseExclusive(
             // If the next waiter is exclusive, then keep the lock in the exclusive wait state and complete the next waiter.
             //
 
-            context->DoComplete(STATUS_SUCCESS);
+            context->DoComplete(ktl::status::success);
 
             return;
         }
@@ -259,7 +259,7 @@ KResourceLock::ReleaseExclusive(
 
             ++_SharedRefCount;
 
-            context->DoComplete(STATUS_SUCCESS);
+            context->DoComplete(ktl::status::success);
 
             context = _Waiters.RemoveHead();
 
@@ -281,7 +281,7 @@ KResourceLock::ReleaseExclusive(
                 //
 
                 _ExclusiveWaiter = context;
-                exclusiveWaiterSet = TRUE;
+                exclusiveWaiterSet = true;
 
                 break;
             }
@@ -309,17 +309,17 @@ KResourceLock::AcquireContext::AcquireContext(
     // Nothing.
 }
 
-VOID
+void
 KResourceLock::AcquireContext::InitializeForAcquire(
-    __inout KResourceLock& ResourceLock,
-    __in BOOLEAN IsExclusiveAcquire
+    KResourceLock& ResourceLock,
+    bool IsExclusiveAcquire
     )
 {
     _ResourceLock = &ResourceLock;
     _IsExclusiveAcquire = IsExclusiveAcquire;
 }
 
-VOID
+void
 KResourceLock::AcquireContext::OnStart(
     )
 {
@@ -389,19 +389,19 @@ KResourceLock::AcquireContext::OnStart(
 
         ++_ResourceLock->_SharedRefCount;
 
-        DoComplete(STATUS_SUCCESS);
+        DoComplete(ktl::status::success);
     }
 }
 
-VOID
+void
 KResourceLock::AcquireContext::OnCancel(
     )
 {
-    BOOLEAN b;
+    bool b;
 
     K_LOCK_BLOCK(_ResourceLock->_SpinLock)
     {
-        b = DoComplete(STATUS_CANCELLED);
+        b = DoComplete(ktl::status::cancelled);
 
         if (!b) {
 
@@ -409,11 +409,11 @@ KResourceLock::AcquireContext::OnCancel(
             // The request has already been completed.
             //
 
-            KTraceCancelCalled(this, FALSE, FALSE, 0);
+            KTraceCancelCalled(this, false, false, 0);
             return;
         }
 
-        KTraceCancelCalled(this, TRUE, TRUE, 0);
+        KTraceCancelCalled(this, true, true, 0);
 
         //
         // Figure out what was just queued to complete, and dequeue it from the internal data structures.
@@ -444,16 +444,16 @@ KResourceLock::AcquireContext::OnCancel(
     _ResourceLock->ReleaseExclusive();
 }
 
-VOID
+void
 KResourceLock::AcquireContext::OnReuse(
     )
 {
     _ResourceLock = NULL;
 }
 
-BOOLEAN
+bool
 KResourceLock::AcquireContext::DoComplete(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     return Complete(Status);

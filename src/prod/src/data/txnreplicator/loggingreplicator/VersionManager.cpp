@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "AllocationTags.h"
+#include "VersionManager.h"
 
 import std;
 import opensf.common.tracing;
@@ -21,23 +22,23 @@ VersionManager::VersionManager()
     , lastDispatchingBarrier_(nullptr)
 {
     NotificationKeyComparer::SPtr comparerSPtr(nullptr);
-    NTSTATUS status = NotificationKeyComparer::Create(GetThisAllocator(), comparerSPtr);
-    if (NT_SUCCESS(status) == false)
+    ktl::StatusCode status = NotificationKeyComparer::Create(GetThisAllocator(), comparerSPtr);
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
     }
     
-    ULONG consistencyLevel = ConcurrentDictionary<NotificationKey::SPtr, byte>::DefaultConcurrencyLevel;
-    ULONG intialCapacity = ConcurrentDictionary<NotificationKey::SPtr, byte>::DefaultInitialCapacity;
-    status = ConcurrentDictionary<NotificationKey::SPtr, byte>::Create(
+    std::uint32_t consistencyLevel = ConcurrentDictionary<NotificationKey::SPtr, std::uint8_t>::DefaultConcurrencyLevel;
+    std::uint32_t intialCapacity = ConcurrentDictionary<NotificationKey::SPtr, std::uint8_t>::DefaultInitialCapacity;
+    status = ConcurrentDictionary<NotificationKey::SPtr, std::uint8_t>::Create(
         consistencyLevel, 
         intialCapacity, 
         NotificationKey::GetHashCode, 
         comparerSPtr.RawPtr(),
         GetThisAllocator(), 
         registeredNotifications_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
@@ -50,7 +51,7 @@ VersionManager::~VersionManager()
 {
 }
 
-VersionManager::SPtr VersionManager::Create(__in KAllocator & allocator)
+VersionManager::SPtr VersionManager::Create(KAllocator & allocator)
 {
     VersionManager * pointer = _new(VERSION_MANAGER_TAG, allocator) VersionManager();
    
@@ -59,17 +60,16 @@ VersionManager::SPtr VersionManager::Create(__in KAllocator & allocator)
     return SPtr(pointer);
 }
 
-void VersionManager::Initialize(__in IVersionProvider & versionProvider)
+void VersionManager::Initialize(IVersionProvider & versionProvider)
 {
-    NTSTATUS status = versionProvider.GetWeakIfRef(versionProviderSPtr_);
+    ktl::StatusCode status = versionProvider.GetWeakIfRef(versionProviderSPtr_);
     THROW_ON_FAILURE(status);
 }
 
 void VersionManager::Reuse()
 {
-    versionListLock_.AcquireExclusive();
     {
-        KFinally([&] {versionListLock_.ReleaseExclusive(); });
+        std::lock_guard guard(versionListLock_);
 
         versions_.clear();
     }
@@ -78,14 +78,14 @@ void VersionManager::Reuse()
     lastDispatchingBarrier_.Put(nullptr);
 }
 
-void VersionManager::UpdateDispatchingBarrierTask(__in CompletionTask & barrierTask)
+void VersionManager::UpdateDispatchingBarrierTask(CompletionTask & barrierTask)
 {
     lastDispatchingBarrier_.Put(&barrierTask);
 }
 
-Awaitable<NTSTATUS> VersionManager::TryRemoveCheckpointAsync(
-    __in LONG64 checkpointLSNToBeRemoved,
-    __in LONG64 nextCheckpointLSN) noexcept
+Awaitable<ktl::StatusCode> VersionManager::TryRemoveCheckpointAsync(
+    std::int64_t checkpointLSNToBeRemoved,
+    std::int64_t nextCheckpointLSN) noexcept
 {
     KShared$ApiEntry();
 
@@ -95,11 +95,10 @@ Awaitable<NTSTATUS> VersionManager::TryRemoveCheckpointAsync(
         checkpointLSNToBeRemoved, 
         nextCheckpointLSN);
 
-    std::vector<Awaitable<LONG64>> taskList;
+    std::vector<Awaitable<std::int64_t>> taskList;
 
-    versionListLock_.AcquireShared();
     {
-        KFinally([&] {versionListLock_.ReleaseShared(); });
+        std::shared_lock guard(versionListLock_);
 
         auto first = FirstBlockingReader(checkpointLSNToBeRemoved, nextCheckpointLSN);
         if (first == versions_.end())
@@ -120,26 +119,25 @@ Awaitable<NTSTATUS> VersionManager::TryRemoveCheckpointAsync(
     co_return STATUS_SUCCESS;
 }
 
-NTSTATUS VersionManager::TryRemoveVersion(
-    __in LONG64 stateProviderId,
-    __in LONG64 commitLSN,
-    __in LONG64 nextCommitLSN,
-    __out TryRemoveVersionResult::SPtr & result) noexcept
+ktl::StatusCode VersionManager::TryRemoveVersion(
+    std::int64_t stateProviderId,
+    std::int64_t commitLSN,
+    std::int64_t nextCommitLSN,
+    TryRemoveVersionResult::SPtr & result) noexcept
 {
     result = nullptr;
 
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     ASSERT_IFNOT(nextCommitLSN > commitLSN, "Next Commit LSN {0} > Commit LSN {1}", nextCommitLSN, commitLSN);
 
     TryRemoveVersionResult::Versions versionsKeepingItemAlive;
     TryRemoveVersionResult::Notifications notifications;
 
-    versionListLock_.AcquireShared();
     {
-        KFinally([&] {versionListLock_.ReleaseShared(); });
+        std::shared_lock guard(versionListLock_);
 
         auto first = FirstBlockingReader(commitLSN, nextCommitLSN);
         if (first == versions_.end())
@@ -153,7 +151,7 @@ NTSTATUS VersionManager::TryRemoveVersion(
         auto last = versions_.upper_bound(nextCommitLSN);
         for (auto it = first; it != last; ++it)
         {
-            LONG64 visibility = it->first;
+            std::int64_t visibility = it->first;
             try { versionsKeepingItemAlive.insert(visibility); }
             catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
             NotificationKey::SPtr notificationKeySPtr;
@@ -195,12 +193,12 @@ NTSTATUS VersionManager::TryRemoveVersion(
     return status;
 }
 
-Awaitable<NTSTATUS> VersionManager::RegisterAsync(__out FABRIC_SEQUENCE_NUMBER & vsn) noexcept
+Awaitable<ktl::StatusCode> VersionManager::RegisterAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept
 {
     KShared$ApiEntry();
 
     vsn = FABRIC_INVALID_SEQUENCE_NUMBER;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     CompletionTask::SPtr snapLastDispatchingBarrier = lastDispatchingBarrier_.Get();
 
     if (snapLastDispatchingBarrier != nullptr)
@@ -211,9 +209,8 @@ Awaitable<NTSTATUS> VersionManager::RegisterAsync(__out FABRIC_SEQUENCE_NUMBER &
     IVersionProvider::SPtr loggingReplicator = this->versionProviderSPtr_->TryGetTarget();
     ASSERT_IFNOT(loggingReplicator != nullptr, "LoggingReplicator could not have closed.");
 
-    versionListLock_.AcquireExclusive();
     {
-        KFinally([&] {versionListLock_.ReleaseExclusive(); });
+        std::lock_guard guard(versionListLock_);
 
         status = loggingReplicator->GetVersion(vsn);
 
@@ -229,8 +226,8 @@ Awaitable<NTSTATUS> VersionManager::RegisterAsync(__out FABRIC_SEQUENCE_NUMBER &
         }
         else
         {
-            AwaitableCompletionSource<LONG64>::SPtr acs;
-            status = AwaitableCompletionSource<LONG64>::Create(GetThisAllocator(), VERSION_MANAGER_TAG, acs);
+            AwaitableCompletionSource<std::int64_t>::SPtr acs;
+            status = AwaitableCompletionSource<std::int64_t>::Create(GetThisAllocator(), VERSION_MANAGER_TAG, acs);
 
             CO_RETURN_ON_FAILURE(status);
 
@@ -242,13 +239,12 @@ Awaitable<NTSTATUS> VersionManager::RegisterAsync(__out FABRIC_SEQUENCE_NUMBER &
     co_return status;
 }
 
-NTSTATUS VersionManager::UnRegister(__in FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept
+ktl::StatusCode VersionManager::UnRegister(FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept
 {
-    AwaitableCompletionSource<LONG64>::SPtr notification = nullptr;
+    AwaitableCompletionSource<std::int64_t>::SPtr notification = nullptr;
 
-    versionListLock_.AcquireExclusive();
     {
-        KFinally([&] {versionListLock_.ReleaseExclusive(); });
+        std::lock_guard guard(versionListLock_);
 
         auto it = versions_.find(visibilityVersionNumber);
         ASSERT_IFNOT(it != versions_.end(), "An item that is not registered cannot be unregistered");
@@ -269,37 +265,36 @@ NTSTATUS VersionManager::UnRegister(__in FABRIC_SEQUENCE_NUMBER visibilityVersio
 }
 
 bool VersionManager::Test_VerifyState(
-    __in LONG32 versionCount,
-    __in LONG32 notificationCount,
-    __in LONG32 registeredNotificationsCount)
+    std::int32_t versionCount,
+    std::int32_t notificationCount,
+    std::int32_t registeredNotificationsCount)
 {
-    versionListLock_.AcquireShared();
-    KFinally([&] { versionListLock_.ReleaseShared(); });
+    std::shared_lock guard(versionListLock_);
     size_t count = 0;
     for (auto const& [_, readers] : versions_) { count += readers.count; }
     return std::cmp_equal(count, versionCount) && std::cmp_equal(versions_.size(), notificationCount) &&
            std::cmp_equal(registeredNotifications_->Count, registeredNotificationsCount);
 }
 
-VersionManager::Versions::const_iterator VersionManager::FirstBlockingReader(LONG64 version, LONG64 nextVersion) const
+VersionManager::Versions::const_iterator VersionManager::FirstBlockingReader(std::int64_t version, std::int64_t nextVersion) const
 {
     auto it = versions_.lower_bound(version);
     return it != versions_.end() && it->first < nextVersion ? it : versions_.end();
 }
 
 Task VersionManager::ProcessNotificationTask(
-    __in AwaitableCompletionSource<LONG64> & acs,
-    __in NotificationKey & key)
+    AwaitableCompletionSource<std::int64_t> & acs,
+    NotificationKey & key)
 {
     KShared$ApiEntry();
 
     // Snap the inputs before we await the snapshot release since we need to keep them alive.
     NotificationKey::SPtr tmpKey(&key);
-    AwaitableCompletionSource<LONG64>::SPtr tmpACS(&acs);
+    AwaitableCompletionSource<std::int64_t>::SPtr tmpACS(&acs);
 
     co_await tmpACS->GetAwaitable();
 
-    byte outputByte;
+    std::uint8_t outputByte;
     bool isRemoved = registeredNotifications_->TryRemove(tmpKey, outputByte);
     ASSERT_IFNOT(
         isRemoved,

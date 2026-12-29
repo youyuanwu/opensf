@@ -13,7 +13,7 @@ using namespace Data::TStore;
 
 namespace
 {
-    void AppendFileId(std::vector<ULONG32>& ids, ULONG32 id)
+    void AppendFileId(std::vector<std::uint32_t>& ids, std::uint32_t id)
     {
         try { ids.push_back(id); }
         catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
@@ -23,7 +23,7 @@ namespace
 MergeHelper::MergeHelper()
     : mergePolicy_(MergePolicy::All)
 {
-    NTSTATUS status = FileCountMergeConfiguration::Create(this->GetThisAllocator(), fileCountMergeConfigurationSPtr_);
+    ktl::StatusCode status = FileCountMergeConfiguration::Create(this->GetThisAllocator(), fileCountMergeConfigurationSPtr_);
     Diagnostics::Validate(status);
     
     mergeFilesCountThreshold_ = DefaultMergeFilesCountThreshold;
@@ -41,12 +41,12 @@ MergeHelper::~MergeHelper()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 MergeHelper::Create(
-    __in KAllocator& allocator,
-    __out MergeHelper::SPtr& result)
+    KAllocator& allocator,
+    MergeHelper::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(MERGEHELPER_TAG, allocator) MergeHelper();
 
@@ -56,7 +56,7 @@ MergeHelper::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -66,8 +66,8 @@ MergeHelper::Create(
 }
 
 ktl::Awaitable<bool> MergeHelper::ShouldMerge(
-    __in MetadataTable& mergeTable, 
-    __out std::vector<ULONG32>& mergeList)
+    MetadataTable& mergeTable,
+    std::vector<std::uint32_t>& mergeList)
 {
     mergeList.clear();
     if (mergeTable.Table->Count < MergeFilesCountThreshold)
@@ -114,9 +114,9 @@ ktl::Awaitable<bool> MergeHelper::ShouldMerge(
     co_return false;
 }
 
-std::vector<ULONG32> MergeHelper::GetMergeList(__in MetadataTable& mergeTable)
+std::vector<std::uint32_t> MergeHelper::GetMergeList(MetadataTable& mergeTable)
 {
-    std::vector<ULONG32> mergeFileIds;
+    std::vector<std::uint32_t> mergeFileIds;
 
     bool invalidEntriesEnabled = IsMergePolicyEnabled(MergePolicy::InvalidEntries);
     bool deletedEntriesEnabled = IsMergePolicyEnabled(MergePolicy::DeletedEntries);
@@ -135,18 +135,18 @@ std::vector<ULONG32> MergeHelper::GetMergeList(__in MetadataTable& mergeTable)
     return mergeFileIds;
 }
 
-bool MergeHelper::IsFileQualifiedForInvalidEntriesMergePolicy(__in Data::KeyValuePair<ULONG32, FileMetadata::SPtr> item)
+bool MergeHelper::IsFileQualifiedForInvalidEntriesMergePolicy(Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item)
 {
     FileMetadata::SPtr fileMetadata = item.Value;
 
     // TODO: Fix the workaround below until item 5861402 is fixed.
-    LONG64 numValidEntries = fileMetadata->NumberOfValidEntries;
+    std::int64_t numValidEntries = fileMetadata->NumberOfValidEntries;
     if (numValidEntries < 0)
     {
         numValidEntries = 0;
     }
 
-    LONG64 numInvalidEntries = fileMetadata->TotalNumberOfEntries - numValidEntries;
+    std::int64_t numInvalidEntries = fileMetadata->TotalNumberOfEntries - numValidEntries;
 
     if (NumberOfInvalidEntries > 0)
     {
@@ -158,7 +158,7 @@ bool MergeHelper::IsFileQualifiedForInvalidEntriesMergePolicy(__in Data::KeyValu
     else
     {
         // Calculate percentage of invalid entries
-        auto percentageOfInvalidEntries = static_cast<ULONG32>((numInvalidEntries * 100.0f) / fileMetadata->TotalNumberOfEntries);
+        auto percentageOfInvalidEntries = static_cast<std::uint32_t>((numInvalidEntries * 100.0f) / fileMetadata->TotalNumberOfEntries);
 
         if (percentageOfInvalidEntries > percentageOfInvalidEntriesPerFile_)
         {
@@ -169,14 +169,14 @@ bool MergeHelper::IsFileQualifiedForInvalidEntriesMergePolicy(__in Data::KeyValu
     return false;
 }
 
-bool MergeHelper::IsFileQualifiedForDeletedEntriesMergePolicy(__in Data::KeyValuePair<ULONG32, FileMetadata::SPtr> item)
+bool MergeHelper::IsFileQualifiedForDeletedEntriesMergePolicy(Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item)
 {
     FileMetadata::SPtr fileMetadata = item.Value;
-    LONG64 numDeletedEntries = fileMetadata->NumberOfDeletedEntries;
+    std::int64_t numDeletedEntries = fileMetadata->NumberOfDeletedEntries;
 
     if (numDeletedEntries > 0)
     {
-        auto percentageOfDeletedEntries = static_cast<ULONG32>((numDeletedEntries * 100.0f) / fileMetadata->TotalNumberOfEntries);
+        auto percentageOfDeletedEntries = static_cast<std::uint32_t>((numDeletedEntries * 100.0f) / fileMetadata->TotalNumberOfEntries);
 
         if (percentageOfDeletedEntries > percentageOfDeletedEntriesPerFile_)
         {
@@ -189,8 +189,8 @@ bool MergeHelper::IsFileQualifiedForDeletedEntriesMergePolicy(__in Data::KeyValu
 
 
 ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
-    __in MetadataTable& mergeTable, 
-    __out std::vector<ULONG32>& filesToBeMerged)
+    MetadataTable& mergeTable,
+    std::vector<std::uint32_t>& filesToBeMerged)
 {
     auto count = mergeTable.Table->Count;
     auto threshold = fileCountMergeConfigurationSPtr_->FileCountMergeThreshold;
@@ -200,18 +200,18 @@ ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
         co_return false;
     }
 
-    std::array<std::vector<ULONG32>, FileCountMergeConfiguration::FileTypeCount> groups;
+    std::array<std::vector<std::uint32_t>, FileCountMergeConfiguration::FileTypeCount> groups;
 
     auto enumeratorSPtr = mergeTable.Table->GetEnumerator();
     while(enumeratorSPtr->MoveNext())
     {
         auto currentItem = enumeratorSPtr->Current();
-        ULONG32 fileId = currentItem.Key;
+        std::uint32_t fileId = currentItem.Key;
         FileMetadata::SPtr fileMetadataSPtr = currentItem.Value;
 
-        ULONG64 fileSize = co_await fileMetadataSPtr->GetFileSizeAsync();
+        std::uint64_t fileSize = co_await fileMetadataSPtr->GetFileSizeAsync();
 
-        ULONG32 fileType = fileCountMergeConfigurationSPtr_->GetFileType(fileSize);
+        std::uint32_t fileType = fileCountMergeConfigurationSPtr_->GetFileType(fileSize);
         KInvariant(fileType < groups.size());
         auto& fileIds = groups[fileType];
         AppendFileId(fileIds, fileId);
@@ -225,15 +225,15 @@ ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
     co_return false;
 }
 
-ktl::Awaitable<bool> MergeHelper::ShouldMergeForSizeOnDiskPolicy(__in MetadataTable& mergeTable)
+ktl::Awaitable<bool> MergeHelper::ShouldMergeForSizeOnDiskPolicy(MetadataTable& mergeTable)
 {
-    ULONG numberOfDeltaDifferentialStates = 3;
+    std::uint32_t numberOfDeltaDifferentialStates = 3;
     if (mergeTable.Table->Count < numberOfDeltaDifferentialStates)
     {
         co_return false;
     }
 
-    ULONG64 totalSize = 0;
+    std::uint64_t totalSize = 0;
     bool hasInvalidOrDeletedEntry = false;
 
     auto mergeTableEnumerator = mergeTable.Table->GetEnumerator();
@@ -249,8 +249,8 @@ ktl::Awaitable<bool> MergeHelper::ShouldMergeForSizeOnDiskPolicy(__in MetadataTa
     co_return (totalSize >= SizeOnDiskThreshold) && hasInvalidOrDeletedEntry;
 }
 
-bool MergeHelper::IsMergePolicyEnabled(__in MergePolicy mergePolicy)
+bool MergeHelper::IsMergePolicyEnabled(MergePolicy mergePolicy)
 {
-    ULONG32 tmpMergePolicy = static_cast<ULONG32>(mergePolicy);
-    return (static_cast<ULONG32>(CurrentMergePolicy) & tmpMergePolicy) == tmpMergePolicy;
+    std::uint32_t tmpMergePolicy = static_cast<std::uint32_t>(mergePolicy);
+    return (static_cast<std::uint32_t>(CurrentMergePolicy) & tmpMergePolicy) == tmpMergePolicy;
 }

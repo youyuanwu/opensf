@@ -572,7 +572,7 @@ KAsyncQueuePauseResumeDequeueTest()
     //
     // Verify that we did not dequeue a single item
     //
-    BOOLEAN isCompleted = FALSE;
+    bool isCompleted = false;
     syncDequeueOp.WaitForCompletion(500, &isCompleted);
     if (isCompleted)
     {

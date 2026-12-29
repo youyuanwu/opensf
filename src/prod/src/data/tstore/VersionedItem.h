@@ -21,12 +21,12 @@ namespace Data
 
       public:
 
-         virtual ULONG GetFileId() const
+         virtual std::uint32_t GetFileId() const
          {
             return fileId_;
          }
 
-         virtual void SetFileId(__in ULONG value)
+         virtual void SetFileId(std::uint32_t value)
          {
             fileId_ = value;
          }
@@ -36,38 +36,38 @@ namespace Data
             return (valueOffset_ & VersionedItem<TValue>::IsInMemoryFlag) == VersionedItem<TValue>::IsInMemoryFlag;
          }
 
-         virtual void SetIsInMemory(__in bool value)
+         virtual void SetIsInMemory(bool value)
          {
             if (value) { valueOffset_.fetch_or(IsInMemoryFlag); }
             else { valueOffset_.fetch_and(~IsInMemoryFlag); }
          }
 
-         LONG64 GetVersionSequenceNumber() const
+         std::int64_t GetVersionSequenceNumber() const
          {
             return versionSequenceNumber_;
          }
 
-         void SetVersionSequenceNumber(__in LONG64 value)
+         void SetVersionSequenceNumber(std::int64_t value)
          {
             versionSequenceNumber_ = value;
          }
 
-         virtual LONG32 GetValueSize() const
+         virtual std::int32_t GetValueSize() const
          {
             return valueSize_;
          }
 
-         virtual void SetValueSize(__in LONG32 valueSize)
+         virtual void SetValueSize(std::int32_t valueSize)
          {
             valueSize_ = valueSize;
          }
 
-         virtual ULONG64 GetValueChecksum() const
+         virtual std::uint64_t GetValueChecksum() const
          {
             return valueChecksum_;
          }
 
-         virtual void SetValueChecksum(__in ULONG64 checksum)
+         virtual void SetValueChecksum(std::uint64_t checksum)
          {
             valueChecksum_ = checksum;
          }
@@ -77,7 +77,7 @@ namespace Data
             return (valueOffset_ & VersionedItem<TValue>::InUseFlag) == VersionedItem<TValue>::InUseFlag;
          }
 
-         virtual void SetInUse(__in bool value)
+         virtual void SetInUse(bool value)
          {
             if (value) { valueOffset_.fetch_or(InUseFlag); }
             else { valueOffset_.fetch_and(~InUseFlag); }
@@ -88,7 +88,7 @@ namespace Data
             return (valueOffset_ & VersionedItem<TValue>::LockFlag) == VersionedItem<TValue>::LockFlag;
          }
 
-         virtual void SetLockBit(__in bool value)
+         virtual void SetLockBit(bool value)
          {
             if (!value)
             {
@@ -102,12 +102,12 @@ namespace Data
             } while (!valueOffset_.compare_exchange_weak(offset, offset | LockFlag));
          }
 
-         virtual LONG64 GetOffset() const
+         virtual std::int64_t GetOffset() const
          {
             return (valueOffset_ & (~VersionedItem<TValue>::MetadataMask));
          }
 
-         virtual void SetOffset(__in LONG64 value, __in StoreTraceComponent & traceComponent)
+         virtual void SetOffset(std::int64_t value, StoreTraceComponent & traceComponent)
          {
             ASSERT_IFNOT((value & MetadataMask) == 0, "{0}: Offset exceeds 61 bits", traceComponent.AssertTag);
 
@@ -132,13 +132,13 @@ namespace Data
          }
 
          virtual ktl::Awaitable<TValue> GetValueAsync(
-            __in MetadataTable& metadataTable,
-            __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            __in ReadMode readMode,
-            __in StoreTraceComponent & traceComponent,
-            __in ktl::CancellationToken const & cancellationToken)
+            MetadataTable& metadataTable,
+            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            ReadMode readMode,
+            StoreTraceComponent & traceComponent,
+            ktl::CancellationToken const & cancellationToken)
          {
-            UNREFERENCED_PARAMETER(cancellationToken);
+            static_cast<void>(cancellationToken);
             MetadataTable::SPtr metadataTableSPtr = &metadataTable;
             bool loadValueFromDisk = false;
 
@@ -200,13 +200,13 @@ namespace Data
          }
 
          virtual ktl::Awaitable<TValue> GetValueAsync(
-            __in FileMetadata& fileMetadata,
-            __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            __in ReadMode readMode,
-            __in StoreTraceComponent & traceComponent,
-            __in ktl::CancellationToken const & cancellationToken)
+            FileMetadata& fileMetadata,
+            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            ReadMode readMode,
+            StoreTraceComponent & traceComponent,
+            ktl::CancellationToken const & cancellationToken)
          {
-            UNREFERENCED_PARAMETER(cancellationToken);
+            static_cast<void>(cancellationToken);
             FileMetadata::SPtr fileMetadataSPtr = &fileMetadata;
             bool loadValueFromDisk = false;
 
@@ -266,22 +266,22 @@ namespace Data
 
          virtual RecordKind GetRecordKind() const = 0;
          virtual TValue GetValue() const = 0;
-         virtual void SetValue(__in const TValue& value) = 0;
+         virtual void SetValue(const TValue& value) = 0;
          virtual void UnSetValue() = 0;
 
       protected:
-         std::atomic<LONG64> valueOffset_ = 0;
-         LONG64          versionSequenceNumber_ = 0;
+         std::atomic<std::int64_t> valueOffset_ = 0;
+         std::int64_t          versionSequenceNumber_ = 0;
 
-         ULONG32     fileId_ = 0;
-         LONG32      valueSize_ = -1;
-         ULONG64    valueChecksum_ = 0;
+         std::uint32_t     fileId_ = 0;
+         std::int32_t      valueSize_ = -1;
+         std::uint64_t    valueChecksum_ = 0;
 
       private:
-         static const LONG64 IsInMemoryFlag = 1LL << 63;  // Most significant bit
-         static const LONG64 InUseFlag = 1LL << 62;     // Most significant second bit
-         static const LONG64 LockFlag = 1LL << 61; // Most significant third bit
-         static const LONG64 MetadataMask = VersionedItem<TValue>::IsInMemoryFlag | VersionedItem<TValue>::InUseFlag | VersionedItem<TValue>::LockFlag;
+         static const std::int64_t IsInMemoryFlag = 1LL << 63;  // Most significant bit
+         static const std::int64_t InUseFlag = 1LL << 62;     // Most significant second bit
+         static const std::int64_t LockFlag = 1LL << 61; // Most significant third bit
+         static const std::int64_t MetadataMask = VersionedItem<TValue>::IsInMemoryFlag | VersionedItem<TValue>::InUseFlag | VersionedItem<TValue>::LockFlag;
       };
 
       template <typename TValue>

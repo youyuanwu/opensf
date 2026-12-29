@@ -20,7 +20,7 @@ class KAsyncServiceBase::OpenCloseContext : public KAsyncContextBase
 {
     K_FORCE_SHARED(OpenCloseContext);
     
-    VOID
+    void
     OnStart() override
     {
         // Override the automatic completion
@@ -37,11 +37,11 @@ KAsyncServiceBase::OpenCloseContext::~OpenCloseContext() {}
 
 //*** KAsyncServiceBase imp
 KAsyncServiceBase::KAsyncServiceBase()
-    :   _IsOpen(FALSE),
-        _OpenStatus(STATUS_SUCCESS),
+    :   _IsOpen(false),
+        _OpenStatus(ktl::status::success),
         _CloseParent(nullptr),
-        _IsOpenedGate(TRUE, FALSE),
-        _OpenCompleted(FALSE)
+        _IsOpenedGate(true, false),
+        _OpenCompleted(false)
 {
 }
 
@@ -51,33 +51,33 @@ KAsyncServiceBase::~KAsyncServiceBase()
 }
 
 //** Service Open logic
-NTSTATUS
+ktl::StatusCode
 KAsyncServiceBase::StartOpen(      
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt OpenCompletionCallback CallbackPtr,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    KAsyncContextBase* const ParentAsyncContext,
+    OpenCompletionCallback CallbackPtr,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     // Allocate all resources needed to succeed both an Open and Close - or fail the StartOpen
     OpenCloseContext::SPtr  closeContext;
     OpenCloseContext::SPtr  openContext = _new(KTL_TAG_ASYNC_SERVICE, GetThisAllocator()) OpenCloseContext();
     if (openContext == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS                status = openContext->Status();
-    if (NT_SUCCESS(status))
+    ktl::StatusCode                status = openContext->Status();
+    if (ktl::status::succeeded(status))
     {
         closeContext = _new(KTL_TAG_ASYNC_SERVICE, GetThisAllocator()) OpenCloseContext();
         if (closeContext == nullptr)
         {
-            return STATUS_INSUFFICIENT_RESOURCES;
+            return ktl::status::insufficient_resources;
         }
 
         status = closeContext->Status();
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -86,9 +86,9 @@ KAsyncServiceBase::StartOpen(
     {
         if (_IsOpen)
         {
-            return STATUS_SHARING_VIOLATION;
+            return ktl::status::sharing_violation;
         }
-        _IsOpen = TRUE;
+        _IsOpen = true;
     }
         
     KAssert(_OpenContext == nullptr);
@@ -109,10 +109,10 @@ KAsyncServiceBase::StartOpen(
         KAsyncContextBase::CompletionCallback(this, &KAsyncServiceBase::OnInternalCompletion), 
         GlobalContextOverride);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-VOID
+void
 KAsyncServiceBase::OnStart()
 {
     AcquireActivities(2);       // #1 hold actual completion until CompleteClose() is called or open fails
@@ -123,31 +123,31 @@ KAsyncServiceBase::OnStart()
     // Continues at CompleteOpen()
 }
 
-VOID 
+void
 KAsyncServiceBase::OnServiceOpen()
 {
     //* Default Imp
-    CompleteOpen(STATUS_SUCCESS);
+    CompleteOpen(ktl::status::success);
 }
 
-BOOLEAN
-KAsyncServiceBase::CompleteOpen(NTSTATUS OpenStatus, void* OpenCompleteCtx)
+bool
+KAsyncServiceBase::CompleteOpen(ktl::StatusCode OpenStatus, void* OpenCompleteCtx)
 {
     // May be called multiple times - first wins
-    BOOLEAN     result = FALSE;
+    bool result = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
         if (_OpenCompleted)
         {
-            return FALSE;
+            return false;
         }
 
-        _OpenCompleted = TRUE;
+        _OpenCompleted = true;
     }
 
     // Can be called from any thread
-    if (!NT_SUCCESS(OpenStatus))
+    if (!ktl::status::succeeded(OpenStatus))
     {
         // Open failed - trigger completion of this service - prop status to OnInternalCompletion()
 
@@ -175,10 +175,10 @@ KAsyncServiceBase::CompleteOpen(NTSTATUS OpenStatus, void* OpenCompleteCtx)
     KInvariant(result);             // Complete()s must succeed; API is locked
 
     ReleaseActivities();        // Reverse #2 in OnStart() - allow actual completion of this instance
-    return TRUE;
+    return true;
 }
 
-VOID
+void
 KAsyncServiceBase::OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContextBase& OpenContext)
 {
     // Continued from CompleteOpen() or OnInternalCompletion() because open failed
@@ -187,9 +187,9 @@ KAsyncServiceBase::OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContext
 
     // Open the API gate, set open status state, and call optional callback in StartOpen()'s Parent apt
     _OpenStatus = OpenContext.Status();
-    if (NT_SUCCESS(_OpenStatus))
+    if (ktl::status::succeeded(_OpenStatus))
     {
-        _OpenStatus = STATUS_SUCCESS;
+        _OpenStatus = ktl::status::success;
     }
 
     KInvariant(!_IsOpenedGate.IsSignaled());
@@ -208,30 +208,30 @@ KAsyncServiceBase::OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContext
 
 
 //** Service Close logic
-NTSTATUS
+ktl::StatusCode
 KAsyncServiceBase::StartClose(      
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt CloseCompletionCallback CallbackPtr)
+    KAsyncContextBase* const ParentAsyncContext,
+    CloseCompletionCallback CallbackPtr)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         if(!_IsOpen)
         {
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
-        _IsOpen = FALSE;
+        _IsOpen = false;
     }
 
     AddRef();           // #4 Hold dtor'ing until OnCloseCallback() is completed - or an error (below)
     _CloseCallback = CallbackPtr;
     _CloseParent = ParentAsyncContext;
 
-    if (GetOpenStatus() == STATUS_PENDING)
+    if (GetOpenStatus() == ktl::status::pending)
     {
         // Open still active - delay the Close logic until open completes
         KAsyncEvent::WaitContext::SPtr      waitCtx;
-        NTSTATUS        status = _IsOpenedGate.CreateWaitContext(KTL_TAG_ASYNC_SERVICE, GetThisAllocator(), waitCtx);
-        if (NT_SUCCESS(status))
+        ktl::StatusCode        status = _IsOpenedGate.CreateWaitContext(KTL_TAG_ASYNC_SERVICE, GetThisAllocator(), waitCtx);
+        if (ktl::status::succeeded(status))
         {
             waitCtx->StartWaitUntilSet(nullptr, KAsyncContextBase::CompletionCallback(this, &KAsyncServiceBase::OnCloseContinuation));
         }
@@ -241,32 +241,32 @@ KAsyncServiceBase::StartClose(
             return status;
         }
 
-        return STATUS_PENDING;
+        return ktl::status::pending;
         // Continued @ OnCloseContinuation()
     }
 
     if (!KAsyncContextBase::Cancel())
     {
         // Open must have (or is in the process of being) failed
-        NTSTATUS        status = GetOpenStatus();
-        KInvariant(!NT_SUCCESS(status));
+        ktl::StatusCode        status = GetOpenStatus();
+        KInvariant(!ktl::status::succeeded(status));
         
         Release();      // reverse #4 - above
         return status;
     }
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-VOID
+void
 KAsyncServiceBase::OnCloseContinuation(KAsyncContextBase* const, KAsyncContextBase&)
 {
     // Continued from StartClose()
     if (!KAsyncContextBase::Cancel())
     {
         // Open must have failed
-        NTSTATUS        status = GetOpenStatus();
-        KInvariant(!NT_SUCCESS(status));
+        ktl::StatusCode        status = GetOpenStatus();
+        KInvariant(!ktl::status::succeeded(status));
 
         // Cause open failure status to prop to the close callback
         _CloseContext->Start(_CloseParent, KAsyncContextBase::CompletionCallback(this, &KAsyncServiceBase::OnCloseCallback));
@@ -281,7 +281,7 @@ KAsyncServiceBase::OnCloseContinuation(KAsyncContextBase* const, KAsyncContextBa
     // Continued @ OnCancel()
 }
 
-VOID
+void
 KAsyncServiceBase::OnCancel()
 {
     // Continued from StartClose() or OnCloseContinuation()
@@ -298,28 +298,28 @@ KAsyncServiceBase::OnCancel()
     // Continued @ CompleteClose()
 }
 
-VOID KAsyncServiceBase::OnDeferredClosing()     // default
+void KAsyncServiceBase::OnDeferredClosing()     // default
 {
 }
 
-VOID
+void
 KAsyncServiceBase::OnServiceClose()             // default
 {
     // Default Imp...
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
 }
 
-BOOLEAN
-KAsyncServiceBase::CompleteClose(NTSTATUS CloseStatus, void* CloseCompleteCtx)
+bool
+KAsyncServiceBase::CompleteClose(ktl::StatusCode CloseStatus, void* CloseCompleteCtx)
 {
     // Continued from OnCancel() or OnCloseContinuation()
     
     auto state = _DeferredCloseState.load();
-    KInvariant((_CloseContext->Status() == STATUS_PENDING) &&
+    KInvariant((_CloseContext->Status() == ktl::status::pending) &&
                (!state._IsDeferredCloseEnabled || state._IsClosePending));
 
     // Can be called from any thread; also allows for multiple calls - first wins
-    BOOLEAN     result = KAsyncContextBase::Complete(
+    bool result = KAsyncContextBase::Complete(
         CompletingCallback(this, &KAsyncServiceBase::OnUnsafeCloseCompleteCalled), 
         CloseCompleteCtx, 
         CloseStatus);
@@ -332,7 +332,7 @@ KAsyncServiceBase::CompleteClose(NTSTATUS CloseStatus, void* CloseCompleteCtx)
     return result;
 }
 
-VOID
+void
 KAsyncServiceBase::OnCloseCallback(KAsyncContextBase* const Parent, KAsyncContextBase& CloseContext)
 {
     // Continued from OnInternalCompletion() or OnCloseContinuation()
@@ -350,22 +350,22 @@ KAsyncServiceBase::OnCloseCallback(KAsyncContextBase* const Parent, KAsyncContex
 
 
 //** Common completion logic for the service instance
-VOID
+void
 KAsyncServiceBase::OnInternalCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& This)
 {
-    UNREFERENCED_PARAMETER(Parent);        
+    static_cast<void>(Parent);
     
     // Continued from CompleteClose() or CompleteOpen() because of a failed open
     KAssert(_OpenCompleted);
     KAssert(&This == this);
 #if !DBG
-    UNREFERENCED_PARAMETER(This);
+    static_cast<void>(This);
 #endif        
 
     // This logic guarentees (plus OnCloseCallback() and OnOpenCallback()) that this KAsyncServiceBase 
     // instance will be completed before the supplied Open/Close passed callback is called
 
-    if (GetOpenStatus() == STATUS_PENDING)
+    if (GetOpenStatus() == ktl::status::pending)
     {
         // Open is failing - complete the open context with status of failed service open
         KInvariant(_OpenContext->Complete(Status()));
@@ -385,46 +385,46 @@ KAsyncServiceBase::OnInternalCompletion(KAsyncContextBase* const Parent, KAsyncC
 }
 
 //** Service Reuse() imp
-VOID
+void
 KAsyncServiceBase::OnReuse()
 {
     _IsOpenedGate.ResetEvent();
     _CloseContext = nullptr;
     _OpenContext = nullptr;
-    _IsOpen = FALSE;
-    _OpenCompleted = FALSE;
+    _IsOpen = false;
+    _OpenCompleted = false;
     KInvariant(_DeferredCloseState.load()._PendingActivities == 0);
     _DeferredCloseState.store({});
     OnServiceReuse();
 }
 
-VOID
+void
 KAsyncServiceBase::OnServiceReuse()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KAsyncServiceBase::GetOpenStatus()
 {
-    return (!_IsOpenedGate.IsSignaled()) ? STATUS_PENDING : _OpenStatus;
+    return (!_IsOpenedGate.IsSignaled()) ? ktl::status::pending : _OpenStatus;
 }
 
-BOOLEAN 
+bool
 KAsyncServiceBase::IsOpen()
 {
-    BOOLEAN     result = FALSE;
+    bool result = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
-        NTSTATUS    openStatus = GetOpenStatus();
+        ktl::StatusCode    openStatus = GetOpenStatus();
 
-        result = (openStatus != STATUS_PENDING) && NT_SUCCESS(openStatus) && _IsOpen;
+        result = (openStatus != ktl::status::pending) && ktl::status::succeeded(openStatus) && _IsOpen;
     }
 
     return result;
 }
 
-VOID
+void
 KAsyncServiceBase::SetDeferredCloseBehavior()
 {
     DeferredCloseState expected{};
@@ -435,13 +435,13 @@ KAsyncServiceBase::SetDeferredCloseBehavior()
 
 // Test (DEBUG) only 
 #if DBG
-    LONG volatile KAsyncServiceBase::Test_TryAcquireServiceActivitySpinCount = 0;
-    LONG volatile KAsyncServiceBase::Test_ScheduleOnServiceCloseSpinCount = 0;
-    LONG volatile KAsyncServiceBase::Test_ReleaseServiceActivitySpinCount = 0;
+    std::int32_t volatile KAsyncServiceBase::Test_TryAcquireServiceActivitySpinCount = 0;
+    std::int32_t volatile KAsyncServiceBase::Test_ScheduleOnServiceCloseSpinCount = 0;
+    std::int32_t volatile KAsyncServiceBase::Test_ReleaseServiceActivitySpinCount = 0;
 #endif
 
 
-BOOLEAN
+bool
 KAsyncServiceBase::TryAcquireServiceActivity()
 {
     KInvariant(_DeferredCloseState.load()._IsDeferredCloseEnabled);
@@ -451,7 +451,7 @@ KAsyncServiceBase::TryAcquireServiceActivity()
         if (!IsOpen())
         {
             ReleaseActivities();
-            return FALSE;
+            return false;
         }
 
         // Try acquire ServiceActivity by incrementing _PendingActivities
@@ -462,24 +462,24 @@ KAsyncServiceBase::TryAcquireServiceActivity()
             {
                 // Close is occuring
                 ReleaseActivities();
-                return FALSE;
+                return false;
             }
 
             DeferredCloseState  newValue(currentValue);
             newValue._PendingActivities++;
             KAssert(newValue._PendingActivities > 0);
 
-            if (_DeferredCloseState.compare_exchange_strong(currentValue, newValue)) { return TRUE; }
+            if (_DeferredCloseState.compare_exchange_strong(currentValue, newValue)) { return true; }
 #if DBG
             ++std::atomic_ref(Test_TryAcquireServiceActivitySpinCount);
 #endif
         }
     }
 
-    return FALSE;
+    return false;
 }
 
-BOOLEAN
+bool
 KAsyncServiceBase::ReleaseServiceActivity()
 {
     auto currentValue = _DeferredCloseState.load();
@@ -510,7 +510,7 @@ KAsyncServiceBase::ReleaseServiceActivity()
     return (currentValue._PendingActivities == 1);
 }
 
-VOID
+void
 KAsyncServiceBase::ScheduleOnServiceClose()
 {
     auto currentValue = _DeferredCloseState.load();
@@ -543,9 +543,9 @@ KAsyncServiceBase::ScheduleOnServiceClose()
 //
 // Service open/close synchronization implementation
 //
-KServiceSynchronizer::KServiceSynchronizer(__in BOOLEAN IsManualReset) 
-    :   _Event(IsManualReset, FALSE),
-        _CompletionStatus(STATUS_SUCCESS)
+KServiceSynchronizer::KServiceSynchronizer(bool IsManualReset)
+    :   _Event(IsManualReset, false),
+        _CompletionStatus(ktl::status::success)
 {
     _Callback.Bind(this, &KServiceSynchronizer::AsyncCompletion);
     SetConstructorStatus(_Event.Status());
@@ -567,55 +567,38 @@ KServiceSynchronizer::CloseCompletionCallback()
     return _Callback;
 }    
 
-NTSTATUS
+ktl::StatusCode
 KServiceSynchronizer::WaitForCompletion(
-    __in_opt ULONG TimeoutInMilliseconds,
-    __out_opt PBOOLEAN IsCompleted
+    std::uint32_t TimeoutInMilliseconds,
+    bool* IsCompleted
     )
 {
-    BOOLEAN b = _Event.WaitUntilSet(TimeoutInMilliseconds);
-    
-    if (!b)
-    {
-        if (IsCompleted)
-        {
-            *IsCompleted = FALSE;
-        }
-        
-        return STATUS_IO_TIMEOUT;
-    }
-    else
-    {        
-        if (IsCompleted)
-        {
-            *IsCompleted = TRUE;
-        }
-        
-        return _CompletionStatus;
-    }
+    bool const completed = _Event.WaitUntilSet(TimeoutInMilliseconds);
+    if (IsCompleted) { *IsCompleted = completed; }
+    return completed ? _CompletionStatus : ktl::status::io_timeout;
 }
 
-VOID
+void
 KServiceSynchronizer::Reset()
 {
     _Event.ResetEvent();
-    _CompletionStatus = STATUS_SUCCESS;
+    _CompletionStatus = ktl::status::success;
 }
 
-VOID
+void
 KServiceSynchronizer::OnCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncServiceBase& CompletingOperationService)
+    KAsyncContextBase* const Parent,
+    KAsyncServiceBase& CompletingOperationService)
 {
-    UNREFERENCED_PARAMETER(Parent);
-    UNREFERENCED_PARAMETER(CompletingOperationService);    
+    static_cast<void>(Parent);
+    static_cast<void>(CompletingOperationService);
 }
 
-VOID
+void
 KServiceSynchronizer::AsyncCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncServiceBase& Service,
-    __in NTSTATUS Status)
+    KAsyncContextBase* const Parent,
+    KAsyncServiceBase& Service,
+    ktl::StatusCode Status)
 {
     _CompletionStatus = Status;
     OnCompletion(Parent, Service);

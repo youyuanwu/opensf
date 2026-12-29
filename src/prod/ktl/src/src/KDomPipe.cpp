@@ -40,19 +40,19 @@ KDomPipe::~KDomPipe()
 {
 }
 
-NTSTATUS
-KDomPipe::Create(__out KDomPipe::SPtr& Result, __in KAllocator& Allocator, __in ULONG AllocationTag)
+ktl::StatusCode
+KDomPipe::Create(KDomPipe::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
-    NTSTATUS        status;
+    ktl::StatusCode        status;
 
     Result = _new(AllocationTag, Allocator) KDomPipe();
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Result->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Result = nullptr;
     }
@@ -60,45 +60,45 @@ KDomPipe::Create(__out KDomPipe::SPtr& Result, __in KAllocator& Allocator, __in 
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDomPipe::StartWrite(
-    __in KIDomNode& Dom,         
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt CompletionCallback CallbackPtr)
+    KIDomNode& Dom,
+    KAsyncContextBase* const ParentAsyncContext,
+    CompletionCallback CallbackPtr)
 {
-    NTSTATUS        status;
+    ktl::StatusCode        status;
     KDomPipeQueuedWriteOp::SPtr op = _new(KTL_TAG_DOM, GetThisAllocator()) KDomPipeQueuedWriteOp();
     if (op == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     op->_Dom = &Dom;
     op->Start(ParentAsyncContext, CallbackPtr);
     status = __super::Enqueue(*op);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         op->_Dom = nullptr;
         op->Complete(status);
     }
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 //*** KDomPipe::DequeueOperation implementation
-NTSTATUS
-KDomPipe::CreateDequeueOperation(__out KDomPipe::DequeueOperation::SPtr& Result)
+ktl::StatusCode
+KDomPipe::CreateDequeueOperation(KDomPipe::DequeueOperation::SPtr& Result)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     Result = _new(_AllocationTag, GetThisAllocator()) KDomPipe::DequeueOperation(*this, _ThisVersion);
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Result->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -106,7 +106,7 @@ KDomPipe::CreateDequeueOperation(__out KDomPipe::DequeueOperation::SPtr& Result)
     return status;
 }
 
-KDomPipe::DequeueOperation::DequeueOperation(KDomPipe& Owner, ULONG const OwnerVersion)
+KDomPipe::DequeueOperation::DequeueOperation(KDomPipe& Owner, std::uint32_t const OwnerVersion)
     :   KAsyncQueue<KDomPipeQueuedWriteOp>::DequeueOperation(Owner, OwnerVersion)
 {
 }
@@ -119,7 +119,7 @@ void    /* override */
 KDomPipe::DequeueOperation::CompleteDequeue(KDomPipeQueuedWriteOp& ItemDequeued)
 {
     _Dom = std::move(ItemDequeued._Dom);
-    KFatal(ItemDequeued.Complete(STATUS_SUCCESS));
+    KFatal(ItemDequeued.Complete(ktl::status::success));
     __super::CompleteDequeue(ItemDequeued);
 }
 

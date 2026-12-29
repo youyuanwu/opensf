@@ -19,15 +19,15 @@ namespace Data
          K_FORCE_SHARED(AggregatedStoreComponent)
 
       public:
-         typedef KDelegate<ULONG(const TKey & Key)> HashFunctionType;
+         typedef KDelegate<std::uint32_t(const TKey & Key)> HashFunctionType;
 
-         static NTSTATUS Create(
-            __in IComparer<TKey>& keyComparer,
-            __in StoreTraceComponent& traceComponent,
-            __in KAllocator& allocator,
-            __out SPtr& result)
+         static ktl::StatusCode Create(
+            IComparer<TKey>& keyComparer,
+            StoreTraceComponent& traceComponent,
+            KAllocator& allocator,
+            SPtr& result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(AGGREGATEDSTATE_TAG, allocator) AggregatedStoreComponent(keyComparer, traceComponent);
 
             if (!output)
@@ -37,7 +37,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -46,14 +46,14 @@ namespace Data
             return STATUS_SUCCESS;
          }
 
-         static NTSTATUS Create(
-            __in ConsolidatedStoreComponent<TKey, TValue>& consolidatedStoreComponent,
-            __in IComparer<TKey> & keyComparer,
-            __in StoreTraceComponent& traceComponent,
-            __in KAllocator& allocator,
-            __out SPtr& result)
+         static ktl::StatusCode Create(
+            ConsolidatedStoreComponent<TKey, TValue>& consolidatedStoreComponent,
+            IComparer<TKey> & keyComparer,
+            StoreTraceComponent& traceComponent,
+            KAllocator& allocator,
+            SPtr& result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(AGGREGATEDSTATE_TAG, allocator) AggregatedStoreComponent(consolidatedStoreComponent, keyComparer, traceComponent);
 
             if (!output)
@@ -63,7 +63,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -72,14 +72,14 @@ namespace Data
             return STATUS_SUCCESS;
          }
 
-         __declspec(property(get = get_Index)) ULONG32 Index;
-         ULONG32 get_Index() const
+         __declspec(property(get = get_Index)) std::uint32_t Index;
+         std::uint32_t get_Index() const
          {
             return index_;
          }
 
-         __declspec(property(get = get_DeltaDifferentialStateList)) KSharedPtr<ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> DeltaDifferentialStateList;
-         KSharedPtr<ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> get_DeltaDifferentialStateList() const
+         __declspec(property(get = get_DeltaDifferentialStateList)) KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> DeltaDifferentialStateList;
+         KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> get_DeltaDifferentialStateList() const
          {
             return deltaDifferentialStateListSPtr_;
          }
@@ -89,12 +89,12 @@ namespace Data
             return consolidatedStoreComponentSPtr_;
          }
 
-         KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key) const
+         KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const
          {
             KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
 
             KSharedPtr<DeltaEnumerator<TKey, TValue>> deltaEnumerator = nullptr;
-            NTSTATUS status = DeltaEnumerator<TKey, TValue>::Create(*DeltaDifferentialStateList, index_, this->GetThisAllocator(), deltaEnumerator);
+            ktl::StatusCode status = DeltaEnumerator<TKey, TValue>::Create(*DeltaDifferentialStateList, index_, this->GetThisAllocator(), deltaEnumerator);
             Diagnostics::Validate(status);
 
             while (deltaEnumerator->MoveNext())
@@ -114,12 +114,12 @@ namespace Data
             return versionedItemSPtr;
          }
 
-         KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key, __in LONG64 visbilityLsn) const
+         KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visbilityLsn) const
          {
             KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
 
             KSharedPtr<DeltaEnumerator<TKey, TValue>> deltaEnumerator = nullptr;
-            NTSTATUS status = DeltaEnumerator<TKey, TValue>::Create(*DeltaDifferentialStateList, index_, this->GetThisAllocator(), deltaEnumerator);
+            ktl::StatusCode status = DeltaEnumerator<TKey, TValue>::Create(*DeltaDifferentialStateList, index_, this->GetThisAllocator(), deltaEnumerator);
             Diagnostics::Validate(status);
 
             while (deltaEnumerator->MoveNext())
@@ -140,10 +140,10 @@ namespace Data
             return versionedItemSPtr;
          }
 
-         bool ContainsKey(__in TKey& key) const
+         bool ContainsKey(TKey& key) const
          {
             KSharedPtr<DeltaEnumerator<TKey, TValue>> deltaEnumerator = nullptr;
-            NTSTATUS status = DeltaEnumerator<TKey, TValue>::Create(*DeltaDifferentialStateList, index_, this->GetThisAllocator(), deltaEnumerator);
+            ktl::StatusCode status = DeltaEnumerator<TKey, TValue>::Create(*DeltaDifferentialStateList, index_, this->GetThisAllocator(), deltaEnumerator);
             Diagnostics::Validate(status);
 
             while (deltaEnumerator->MoveNext())
@@ -160,9 +160,9 @@ namespace Data
             return consolidatedStoreComponentSPtr_->ContainsKey(key);
          }
 
-         LONG64 Count() const
+         std::int64_t Count() const
          {
-            LONG64 count = 0;
+            std::int64_t count = 0;
             auto deltaDifferentialStateListEnumerator = deltaDifferentialStateListSPtr_->GetEnumerator();
 
             while (deltaDifferentialStateListEnumerator->MoveNext())
@@ -175,9 +175,9 @@ namespace Data
             return count + consolidatedStoreComponentSPtr_->Count();
          }
 
-         LONG64 GetMemorySize(__in LONG64 estimatedKeySize) const
+         std::int64_t GetMemorySize(std::int64_t estimatedKeySize) const
          {
-            LONG64 size = 0;
+            std::int64_t size = 0;
             auto deltaDifferentialStateListEnumerator = deltaDifferentialStateListSPtr_->GetEnumerator();
 
             while (deltaDifferentialStateListEnumerator->MoveNext())
@@ -191,24 +191,24 @@ namespace Data
             return size + consolidatedStoreComponentSPtr_->Size + (estimatedKeySize + Constants::ValueMetadataSizeBytes) * consolidatedStoreComponentSPtr_->Count();
          }
 
-         void AddToMemorySize(__in LONG64 size)
+         void AddToMemorySize(std::int64_t size)
          {
             // Preethas : These elements could be present in one of the delta states but the size of consolidated state is incremented
             // It is okay to be approximate here.
             consolidatedStoreComponentSPtr_->AddToMemorySize(size);
          }
 
-         void AppendDeltaDifferentialState(__in DifferentialStoreComponent<TKey, TValue>& deltaState)
+         void AppendDeltaDifferentialState(DifferentialStoreComponent<TKey, TValue>& deltaState)
          {
             // Avoid incrementing index before insertion.
-            ULONG32 localIndex = index_;
+            std::uint32_t localIndex = index_;
             auto deltaStateSPtr = &deltaState;
             bool add = deltaDifferentialStateListSPtr_->TryAdd(++localIndex, deltaStateSPtr);
             ASSERT_IFNOT(add, "Failed to add index {0} to differential list", localIndex);
             index_ = localIndex;
          }
 
-         KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(__in bool useFirstKey, __in TKey & firstKey, __in bool useLastKey, __in TKey & lastKey)
+         KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(bool useFirstKey, TKey & firstKey, bool useLastKey, TKey & lastKey)
          {
              std::vector<KSharedPtr<IEnumerator<TKey>>> enumerators;
              
@@ -240,7 +240,7 @@ namespace Data
              enumerators.push_back(std::move(enumerator));
 
              KSharedPtr<IEnumerator<TKey>> resultSPtr;
-             NTSTATUS status = SortedSequenceMergeEnumerator<TKey>::Create(enumerators, *keyComparerSPtr_, useFirstKey, firstKey, useLastKey, lastKey, this->GetThisAllocator(), resultSPtr);
+             ktl::StatusCode status = SortedSequenceMergeEnumerator<TKey>::Create(enumerators, *keyComparerSPtr_, useFirstKey, firstKey, useLastKey, lastKey, this->GetThisAllocator(), resultSPtr);
              Diagnostics::Validate(status);
              ASSERT_IFNOT(resultSPtr != nullptr, "result enumerator should not be null");
              return resultSPtr;
@@ -273,7 +273,7 @@ namespace Data
 
              KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> defaultKV;
              KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> resultSPtr;
-             NTSTATUS status = SortedSequenceMergeEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>::Create(
+             ktl::StatusCode status = SortedSequenceMergeEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>::Create(
                  enumerators,
                  *comparerSPtr, 
                  false, 
@@ -295,51 +295,51 @@ namespace Data
          //}
 
       private:
-         AggregatedStoreComponent(__in IComparer<TKey>& keyComparer, __in StoreTraceComponent& traceComponent);
+         AggregatedStoreComponent(IComparer<TKey>& keyComparer, StoreTraceComponent& traceComponent);
          AggregatedStoreComponent(
-             __in ConsolidatedStoreComponent<TKey, TValue>& consolidatedStoreComponent,
-             __in IComparer<TKey> & keyComparer,
-             __in StoreTraceComponent & traceComponent);
+             ConsolidatedStoreComponent<TKey, TValue>& consolidatedStoreComponent,
+             IComparer<TKey> & keyComparer,
+             StoreTraceComponent & traceComponent);
 
          KSharedPtr<ConsolidatedStoreComponent<TKey, TValue>> consolidatedStoreComponentSPtr_;
-         KSharedPtr<ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> deltaDifferentialStateListSPtr_;
+         KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> deltaDifferentialStateListSPtr_;
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
 
          StoreTraceComponent::SPtr traceComponent_;
 
          // Index starts with 1, zero is not a valid index.
-         ULONG32 index_ = 0;
+         std::uint32_t index_ = 0;
       };
 
       template <typename TKey, typename TValue>
       AggregatedStoreComponent<TKey, TValue>::AggregatedStoreComponent(
-         __in IComparer<TKey>& keyComparer,
-          __in StoreTraceComponent & traceComponent):
+         IComparer<TKey>& keyComparer,
+          StoreTraceComponent & traceComponent):
           consolidatedStoreComponentSPtr_(nullptr),
           keyComparerSPtr_(&keyComparer),
           traceComponent_(&traceComponent)
       {
-         NTSTATUS status = ConsolidatedStoreComponent<TKey, TValue>::Create(keyComparer, this->GetThisAllocator(), consolidatedStoreComponentSPtr_);
-         if (!NT_SUCCESS(status))
+         ktl::StatusCode status = ConsolidatedStoreComponent<TKey, TValue>::Create(keyComparer, this->GetThisAllocator(), consolidatedStoreComponentSPtr_);
+         if (!ktl::status::succeeded(status))
          {
             this->SetConstructorStatus(status);
             return;
          }
 
-         status = ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>::Create(this->GetThisAllocator(), deltaDifferentialStateListSPtr_);
+         status = ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>::Create(this->GetThisAllocator(), deltaDifferentialStateListSPtr_);
          this->SetConstructorStatus(status);
       }
 
       template <typename TKey, typename TValue>
       AggregatedStoreComponent<TKey, TValue>::AggregatedStoreComponent(
-          __in ConsolidatedStoreComponent<TKey, TValue>& consolidatedStoreComponent,
-          __in IComparer<TKey> & keyComparer,
-          __in StoreTraceComponent & traceComponent):
+          ConsolidatedStoreComponent<TKey, TValue>& consolidatedStoreComponent,
+          IComparer<TKey> & keyComparer,
+          StoreTraceComponent & traceComponent):
           consolidatedStoreComponentSPtr_(&consolidatedStoreComponent),
           keyComparerSPtr_(&keyComparer),
           traceComponent_(&traceComponent)
       {
-         NTSTATUS status = ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>::Create(this->GetThisAllocator(), deltaDifferentialStateListSPtr_);
+         ktl::StatusCode status = ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>::Create(this->GetThisAllocator(), deltaDifferentialStateListSPtr_);
          this->SetConstructorStatus(status);
       }
 

@@ -7,7 +7,8 @@
 #include "Common/NtStatusInterop.h"
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/Threadpool.h"
-#include <strsafe.h>
+#include "Common/BoundedString.h"
+#include <winerror.h>
 
 import std;
 import opensf.common.tracing;
@@ -106,7 +107,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     {
         owner_.ktlSystem_->Activate(static_cast<ULONG>(timeoutHelper_.GetRemainingTime().TotalPositiveMilliseconds()));
         status = owner_.ktlSystem_->Status();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             WriteError("KtlLoggerNode", "Line: {0}, Status {1}", __LINE__, status);
             TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
@@ -123,7 +124,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     // For UDRIVER, need to perform work done in PNP Device Add
     //
     status = FileObjectTable::CreateAndRegisterOverlayManager(owner_.GetAllocator(), KTL_TAG_TEST);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
 
@@ -142,7 +143,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         &owner_,
         ktlLoggerInitContext);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
 
@@ -200,21 +201,17 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
     if (sharedLogId != L"")
     {
-        HRESULT hr;
-        LPCWSTR wstr = sharedLogId.c_str();
-        size_t len;
-        hr = StringCchLengthW(wstr, MAX_PATH, &len);
-        if (SUCCEEDED(hr))
+        if (sharedLogId.size() < MAX_PATH)
         {
             //
             // get rid of { and } if present
             //
-            if (wstr[len - 1] == L'}')
+            if (sharedLogId.back() == L'}')
             {
-                sharedLogId.erase(len - 1, 1);
+                sharedLogId.pop_back();
             }
 
-            if (wstr[0] == L'{')
+            if (!sharedLogId.empty() && sharedLogId.front() == L'{')
             {
                 sharedLogId.erase(0, 1);
             }
@@ -269,7 +266,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     }
 #endif
 
-    StringCchCopyW(applicationSharedLogSettings_->Path, (sizeof(applicationSharedLogSettings_->Path) / 2), sharedLogPath.c_str());
+    CopyToFixedBuffer(applicationSharedLogSettings_->Path, sharedLogPath.c_str());
 
     ::GUID const& gg = g.AsGUID();
     KGuid kg = gg;
@@ -317,7 +314,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
             }
 #endif
 
-            StringCchCopyW(systemServicesSharedLogSettings_->Path, (sizeof(systemServicesSharedLogSettings_->Path) / 2), systemServicesSharedLogPath.c_str());
+            CopyToFixedBuffer(systemServicesSharedLogSettings_->Path, systemServicesSharedLogPath.c_str());
         }
 
         // pick a default log container id
@@ -683,7 +680,7 @@ NTSTATUS KtlLoggerNode::TryDeactivateKtlSystem(TimeSpan const timeout)
         
         ktlSystem_->Deactivate(static_cast<ULONG>(timeout.TotalPositiveMilliseconds()));
         status = ktlSystem_->Status();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             // TODO: Use fabric tracing ???
             KTraceFailedAsyncRequest(status, NULL, 0, 0);          
@@ -728,4 +725,15 @@ void KtlLoggerNode::WriteTraceInfo(ULONG A, ULONG B, ULONG C)
 void KtlLoggerNode::WriteTraceError(ULONG A, ULONG B, NTSTATUS Status)
 {
     WriteError("KtlLoggerNode", "Ktl: {0}, {1}, Status {2}", A, B, Status);
+}
+
+void KtlLoggerInitializationContext::TraceError(std::uint32_t line, ktl::StatusCode status) const
+{
+    _KtlLoggerNode->WriteTraceError(line, _State, status);
+}
+
+void KtlLoggerInitializationContext::TraceDirectoryError(std::uint32_t line, bool missing) const
+{
+    static_assert(WorkDirectoryCapacity == MAX_PATH);
+    TraceError(line, missing ? E_INVALIDARG : HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER));
 }

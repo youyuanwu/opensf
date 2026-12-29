@@ -28,7 +28,7 @@ namespace TStoreTests
         {
             NTSTATUS status;
             status = KtlSystem::Initialize(FALSE, &ktlSystem_);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             ktlSystem_->SetStrictAllocationChecks(TRUE);
         }
 
@@ -51,7 +51,7 @@ namespace TStoreTests
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
             NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
         }
@@ -67,11 +67,11 @@ namespace TStoreTests
 
            BlockHandle::SPtr blockHandle = nullptr;
            NTSTATUS status = BlockHandle::Create(0, 0, allocator, blockHandle);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            MetadataManagerFileProperties::SPtr metadataManagerFilePropertiesSPtr = nullptr;
            status = MetadataManagerFileProperties::Create(allocator, metadataManagerFilePropertiesSPtr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            metadataManagerFilePropertiesSPtr->MetadataHandleSPtr = *blockHandle;
        
@@ -81,20 +81,20 @@ namespace TStoreTests
            auto directory = Common::Directory::GetCurrentDirectory();
            auto path = KPath::Combine(directory.c_str(), L"WriteBlockAsyncTest.txt", allocator);
            KWString fileName(allocator, *KPath::CreatePath(*path, allocator));
-           expect(NT_SUCCESS(fileName.Status())) << fatal;
+           expect(ktl::status::succeeded(fileName.Status())) << fatal;
 
            status = co_await FileFormatTestHelper::CreateBlockFile(fileName, allocator, CancellationToken::None, fakeFileSPtr, fakeStream);
-           expect(NT_SUCCESS(status)) << fatal;
+           expect(ktl::status::succeeded(status)) << fatal;
 
            status = co_await fakeStream->OpenAsync(*fakeFileSPtr);
-           expect(NT_SUCCESS(status)) << fatal;
+           expect(ktl::status::succeeded(status)) << fatal;
 
            BlockHandle::SPtr writeHandle = nullptr;
 
            FileBlock<MetadataManagerFileProperties::SPtr>::SerializerFunc serializerFunction(metadataManagerFilePropertiesSPtr.RawPtr(), &MetadataManagerFileProperties::Write);
            status = co_await FileBlock<MetadataManagerFileProperties::SPtr>::WriteBlockAsync(*fakeStream, serializerFunction, allocator, ktl::CancellationToken::None, writeHandle);
 
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
            CODING_ERROR_ASSERT(writeHandle->Offset == 0);
            CODING_ERROR_ASSERT(writeHandle->Size == 43);
 
@@ -110,12 +110,12 @@ namespace TStoreTests
            CODING_ERROR_ASSERT(readHandle->MetadataHandleSPtr->Size == 0); 
 
            status = co_await fakeStream->CloseAsync();
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            fakeFileSPtr->Close();
 
            status = KVolumeNamespace::DeleteFileOrDirectory(fileName, GetAllocator(), nullptr);
-           CODING_ERROR_ASSERT(NT_SUCCESS(status));
+           CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             co_return;
         }
 
@@ -126,9 +126,9 @@ namespace TStoreTests
             FileMetadata::SPtr fileMeta = nullptr;
             KString::SPtr fileNameSPtr = nullptr;
             NTSTATUS status = KString::Create(fileNameSPtr, allocator, L"test1");
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             status = FileMetadata::Create(1, *fileNameSPtr, 2, 2, 2, 2, false, allocator, *CreateTraceComponent(), fileMeta);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BinaryWriter writer(allocator);
 

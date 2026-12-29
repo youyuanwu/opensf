@@ -17,12 +17,12 @@ namespace Data
             K_FORCE_SHARED(PartitionedListEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in KSharedArray<KSharedPtr<Partition<TKey, TValue>>> & partitionList,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KSharedArray<KSharedPtr<Partition<TKey, TValue>>> & partitionList,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(PENUM_TAG, allocator) PartitionedListEnumerator(partitionList);
 
                 if (!output)
@@ -32,7 +32,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -94,12 +94,12 @@ namespace Data
             int partitionIndex_;
             const int DefaultMaxSubListSize = 1024;
             KSharedPtr<KSharedArray<KSharedPtr<Partition<TKey, TValue>>>> partitionListSPtr_;
-            NOFAIL PartitionedListEnumerator(__in KSharedArray<KSharedPtr<Partition<TKey, TValue>>>& partitionList);
+            NOFAIL PartitionedListEnumerator(KSharedArray<KSharedPtr<Partition<TKey, TValue>>>& partitionList);
         };
 
         template <typename TKey, typename TValue>
         // todo: initialize here.
-        PartitionedListEnumerator<TKey, TValue>::PartitionedListEnumerator(__in KSharedArray<KSharedPtr<Partition<TKey, TValue>>> & partitionList)
+        PartitionedListEnumerator<TKey, TValue>::PartitionedListEnumerator(KSharedArray<KSharedPtr<Partition<TKey, TValue>>> & partitionList)
             : index_(-1),
             partitionIndex_(0),
             partitionListSPtr_(&partitionList)

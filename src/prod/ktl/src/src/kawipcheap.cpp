@@ -29,12 +29,12 @@ Revision History:
 
 
 
-ULONG KAWIpcKIoBufferElement::GetSharedMemoryOffset()
+std::uint32_t KAWIpcKIoBufferElement::GetSharedMemoryOffset()
 {
-    PVOID myPointer;
-    ULONG offset;
+    void* myPointer;
+    std::uint32_t offset;
 
-    myPointer = (PVOID)GetBuffer();
+    myPointer = (void*)GetBuffer();
     offset = _Heap->GetSharedMemory()->PtrToOffset(myPointer);
     return(offset);
 }
@@ -42,12 +42,12 @@ ULONG KAWIpcKIoBufferElement::GetSharedMemoryOffset()
 KAWIpcKIoBufferElement::KAWIpcKIoBufferElement()
 {
     // Not used
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcKIoBufferElement::~KAWIpcKIoBufferElement()
 {
-    LONG allocations;
+    std::int32_t allocations;
     
     _Heap->Free(_Size, _Buffer);
     _Buffer = nullptr;
@@ -68,7 +68,7 @@ KAWIpcKIoBufferElement::~KAWIpcKIoBufferElement()
     _Size = 0;
 }
 
-VOID KAWIpcKIoBufferElement::OnDelete()
+void KAWIpcKIoBufferElement::OnDelete()
 {
     KAWIpcPageAlignedHeap::SPtr heap = _Heap;
     
@@ -84,12 +84,12 @@ VOID KAWIpcKIoBufferElement::OnDelete()
 }
 
 KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
-    __in KAWIpcPageAlignedHeap& Heap,
-    __in PVOID Buffer,
-    __in ULONG Size
+    KAWIpcPageAlignedHeap& Heap,
+    void* Buffer,
+    std::uint32_t Size
     )
 {    
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     
     _Heap = &Heap;
 
@@ -98,11 +98,11 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     //
     // KIoBufferElement fields
     //
-    _FreeBuffer = FALSE;
-    _IsReference = FALSE;
+    _FreeBuffer = false;
+    _IsReference = false;
     _Buffer = Buffer;
     _Size = Size;
-    _PageAccessChanged = FALSE;
+    _PageAccessChanged = false;
     
     //
     // Acquire a service activity on the parent heap which will be
@@ -121,14 +121,14 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     SetConstructorStatus(status); 
 }
 
-NTSTATUS KAWIpcKIoBufferElement::Create(
-    __in KAWIpcPageAlignedHeap& Heap,
-    __in PVOID Buffer,
-    __in ULONG Size,
-    __out KIoBufferElement::SPtr& Context
+ktl::StatusCode KAWIpcKIoBufferElement::Create(
+    KAWIpcPageAlignedHeap& Heap,
+    void* Buffer,
+    std::uint32_t Size,
+    KIoBufferElement::SPtr& Context
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcKIoBufferElement* context = nullptr;
     KAWIpcPageAlignedHeap::SPtr heap = &Heap;
 
@@ -139,21 +139,21 @@ NTSTATUS KAWIpcKIoBufferElement::Create(
     
     if (! context)
     {
-        status = STATUS_NO_MORE_ENTRIES;
+        status = ktl::status::no_more_entries;
         KTraceFailedAsyncRequest(status, nullptr, Size, 0);
 
         //
         // There should always be enough preallocated for this to never
         // fail
         //
-        KInvariant(FALSE);
+        KInvariant(false);
         return(status);
     }
 
-    context = new((PUCHAR)(context)) KAWIpcKIoBufferElement(Heap, Buffer, Size);
+    context = new((std::uint8_t*)(context)) KAWIpcKIoBufferElement(Heap, Buffer, Size);
     status = context->Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         context->~KAWIpcKIoBufferElement();
         K_LOCK_BLOCK(heap->_Lock)
@@ -174,13 +174,13 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap()
     : _FreeIoBufferElements(FIELD_OFFSET(KAWIpcKIoBufferElement, _FreeListEntry))
 {
     // Not used
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcPageAlignedHeap::~KAWIpcPageAlignedHeap()
 {
     KAWIpcKIoBufferElement* element;
-    PVOID ptr;
+    void* ptr;
 
     KInvariant(_FreeIoBufferElements.Count() == _NumberFreeElements);
 
@@ -192,17 +192,17 @@ KAWIpcPageAlignedHeap::~KAWIpcPageAlignedHeap()
         element = _FreeIoBufferElements.RemoveHead();
         if (element != nullptr)
         {
-            ptr = (PVOID)element;
+            ptr = (void*)element;
             _delete(ptr);
         }       
     } while (element != nullptr);
 }
 
 KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
-    __in KAWIpcSharedMemory& SharedMemory
+    KAWIpcSharedMemory& SharedMemory
     ) : _FreeIoBufferElements(FIELD_OFFSET(KAWIpcKIoBufferElement, _FreeListEntry))
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _SharedMemory = &SharedMemory;
 
@@ -210,7 +210,7 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
     // Create the quota gate
     //
     status = KCoQuotaGate::Create(GetThisAllocationTag(), GetThisAllocator(), _QuotaGate);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -219,9 +219,9 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
     //
     // Create an allocation bitmap for the allocator to use
     //
-    ULONG number4KBlocks = _SharedMemory->GetSize() / KAWIpcPageAlignedHeap::FourKB;
+    std::uint32_t number4KBlocks = _SharedMemory->GetSize() / KAWIpcPageAlignedHeap::FourKB;
     status = KAllocationBitmap::Create(number4KBlocks, _Bitmap, GetThisAllocator(), GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -236,14 +236,14 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
     //
     _NumberFreeElements = number4KBlocks;
     
-    PVOID ptr;
+    void* ptr;
     KAWIpcKIoBufferElement* element;
-    for (ULONG i = 0; i < number4KBlocks; i++)
+    for (std::uint32_t i = 0; i < number4KBlocks; i++)
     {
-        ptr = (PVOID)_newArray<UCHAR>(GetThisAllocationTag(), GetThisAllocator(), sizeof(KAWIpcKIoBufferElement));
+        ptr = (void*)_newArray<std::uint8_t>(GetThisAllocationTag(), GetThisAllocator(), sizeof(KAWIpcKIoBufferElement));
         if (ptr == nullptr)
         {
-            SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+            SetConstructorStatus(ktl::status::insufficient_resources);
             return;
         }
         
@@ -253,11 +253,11 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
     }
 }
 
-NTSTATUS KAWIpcPageAlignedHeap::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in KAWIpcSharedMemory& SharedMemory,
-    __out KAWIpcPageAlignedHeap::SPtr& Context
+ktl::StatusCode KAWIpcPageAlignedHeap::Create(
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    KAWIpcSharedMemory& SharedMemory,
+    KAWIpcPageAlignedHeap::SPtr& Context
 )
 {
     KAWIpcPageAlignedHeap::SPtr context;
@@ -265,24 +265,24 @@ NTSTATUS KAWIpcPageAlignedHeap::Create(
     context = _new(AllocationTag, Allocator) KAWIpcPageAlignedHeap(SharedMemory);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::OpenAsync(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::OpenAsync(
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -293,7 +293,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -302,7 +302,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcPageAlignedHeap::OnServiceOpen()
+void KAWIpcPageAlignedHeap::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -310,7 +310,7 @@ VOID KAWIpcPageAlignedHeap::OnServiceOpen()
 
 Task KAWIpcPageAlignedHeap::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -324,9 +324,9 @@ Task KAWIpcPageAlignedHeap::OpenTask()
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcPageAlignedHeap::OpenTask", status,
-                        (ULONGLONG)this,
+                        (std::uint64_t)this,
                         0,
-                        (ULONGLONG)0,
+                        (std::uint64_t)0,
                         0); 
 
     CompleteOpen(status);
@@ -338,9 +338,9 @@ Task KAWIpcPageAlignedHeap::ShutdownQuotaGate()
     co_await _QuotaGate->DeactivateAsync();
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -351,7 +351,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -360,19 +360,19 @@ ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcPageAlignedHeap::OnDeferredClosing()
+void KAWIpcPageAlignedHeap::OnDeferredClosing()
 {
     ShutdownQuotaGate();
 }
 
-VOID KAWIpcPageAlignedHeap::OnServiceClose()
+void KAWIpcPageAlignedHeap::OnServiceClose()
 {
     CloseTask();
 }
 
 Task KAWIpcPageAlignedHeap::CloseTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -382,7 +382,7 @@ Task KAWIpcPageAlignedHeap::CloseTask()
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcPageAlignedHeap::CloseTask", status,
-                        (ULONGLONG)this,
+                        (std::uint64_t)this,
                         0,
                         0,
                         0);
@@ -393,31 +393,31 @@ Task KAWIpcPageAlignedHeap::CloseTask()
 }
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::AllocateAsync(
-    __in ULONG Size,
-    __out KIoBuffer::SPtr& IoBuffer
+ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::AllocateAsync(
+    std::uint32_t Size,
+    KIoBuffer::SPtr& IoBuffer
 )
 {
-    KCoService$ApiEntry(TRUE);  
+    KCoService$ApiEntry(true);
     
-    NTSTATUS status;
-    ULONG remainingQuanta;
+    ktl::StatusCode status;
+    std::uint32_t remainingQuanta;
 
     if (((Size % KAWIpcPageAlignedHeap::FourKB) != 0) ||
         ((Size > GetMaximumAllocationPossible()) ||
          (Size == 0)))
     {
-        status = STATUS_INVALID_BUFFER_SIZE;
+        status = ktl::status::invalid_buffer_size;
         KTraceFailedAsyncRequest(status, this, Size, GetMaximumAllocationPossible());
         co_return status; 
     }           
 
     status = co_await _QuotaGate->StartAcquireAsync(Size, nullptr);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = Allocate(Size, IoBuffer, remainingQuanta);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             //
             // QuotaGate thinks we have enough space but Allocate
@@ -434,10 +434,10 @@ ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::AllocateAsync(
     co_return status;       
 }
 
-NTSTATUS KAWIpcPageAlignedHeap::Allocate(
-    __in ULONG Size,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __out ULONG& RemainingQuanta
+ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
+    std::uint32_t Size,
+    KIoBuffer::SPtr& IoBuffer,
+    std::uint32_t& RemainingQuanta
 )
 {
     //
@@ -447,14 +447,14 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
     // Each allocation will be broken up into multiple 64K or 4K chunks
     //
 
-    NTSTATUS status;
-    BOOLEAN b = TRUE;
-    PVOID startAddress;
-    PVOID baseAddress;
+    ktl::StatusCode status;
+    bool b = true;
+    void* startAddress;
+    void* baseAddress;
     KIoBuffer::SPtr ioBuffer;
     KIoBufferElement::SPtr ioBufferElement;
-    ULONG number64K, number4K;
-    ULONG startBit = 0;
+    std::uint32_t number64K, number4K;
+    std::uint32_t startBit = 0;
 
     KInvariant((Size % KAWIpcPageAlignedHeap::FourKB) == 0);
     
@@ -462,7 +462,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
     
     if (Size > GetFreeAllocation())
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory(0, status, nullptr, 0, 0);        
         return(status);
     }
@@ -472,14 +472,14 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
     KInvariant( ((number64K * KAWIpcPageAlignedHeap::SixtyFourKB) + (number4K * KAWIpcPageAlignedHeap::FourKB)) == Size );
 
     status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(0, status, nullptr, 0, 0);        
         return(status);
     }
 
     baseAddress = _SharedMemory->GetBaseAddress();
-    for (ULONG i = 0; i < number64K; i++)
+    for (std::uint32_t i = 0; i < number64K; i++)
     {
         K_LOCK_BLOCK(_Lock)
         {
@@ -495,14 +495,14 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
             // freeing the KIoBuffer here.
             //
             ioBuffer = nullptr;
-            status = STATUS_INSUFFICIENT_RESOURCES;
+            status = ktl::status::insufficient_resources;
             KTraceFailedAsyncRequest(status, this, Size, KAWIpcPageAlignedHeap::SixtyFourKBInBits);
 
             //
             // Next Try to allocate all in 4K elements in case of fragmentation.
             //
             status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceOutOfMemory(0, status, nullptr, 0, 0);        
                 return(status);
@@ -512,14 +512,14 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
             break;
         }
 
-        startAddress = (PUCHAR)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+        startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
         status = KAWIpcKIoBufferElement::Create(*this,
                                                 startAddress,
                                                 KAWIpcPageAlignedHeap::SixtyFourKB,
                                                 ioBufferElement);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
-            if (status == STATUS_NO_MORE_ENTRIES)
+            if (status == ktl::status::no_more_entries)
             {
                 //
                 // Return bits back to bitmap only if memory allocation
@@ -545,7 +545,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         ioBuffer->AddIoBufferElement(*ioBufferElement);
     }
 
-    for (ULONG i = 0; i < number4K; i++)
+    for (std::uint32_t i = 0; i < number4K; i++)
     {
         K_LOCK_BLOCK(_Lock)
         {
@@ -559,19 +559,19 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
             // previously allocated will be freed as the
             // KAWIpcKIoBufferElement destructors run
             //
-            status = STATUS_INSUFFICIENT_RESOURCES;
+            status = ktl::status::insufficient_resources;
             KTraceFailedAsyncRequest(status, this, Size, KAWIpcPageAlignedHeap::FourKBInBits);
             return(status);
         }
 
-        startAddress = (PUCHAR)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+        startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
         status = KAWIpcKIoBufferElement::Create(*this,
                                                 startAddress,
                                                 KAWIpcPageAlignedHeap::FourKB,
                                                 ioBufferElement);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
-            if (status == STATUS_NO_MORE_ENTRIES)
+            if (status == ktl::status::no_more_entries)
             {
                 //
                 // Return bits back to bitmap only if memory allocation
@@ -598,35 +598,35 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
     }
     
     IoBuffer = std::move(ioBuffer);
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::AllocateAsync(
-    __in ULONG Size,
-    __out KIoBufferElement::SPtr& IoBufferElement
+ktl::Awaitable<ktl::StatusCode> KAWIpcPageAlignedHeap::AllocateAsync(
+    std::uint32_t Size,
+    KIoBufferElement::SPtr& IoBufferElement
 )
 {
-    KCoService$ApiEntry(TRUE);  
+    KCoService$ApiEntry(true);
     
-    NTSTATUS status;
-    ULONG remainingQuanta;
+    ktl::StatusCode status;
+    std::uint32_t remainingQuanta;
 
     if ( ((Size % KAWIpcPageAlignedHeap::FourKB) != 0) ||
          (Size > GetMaximumAllocationPossible()) ||
          (Size == 0))
     {
-        status = STATUS_INVALID_BUFFER_SIZE;
+        status = ktl::status::invalid_buffer_size;
         KTraceFailedAsyncRequest(status, this, Size, GetMaximumAllocationPossible());
         co_return status; 
     }           
 
     status = co_await _QuotaGate->StartAcquireAsync(Size, nullptr);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = Allocate(Size, IoBufferElement, remainingQuanta);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             //
             // QuotaGate thinks we have enough space but Allocate
@@ -643,19 +643,19 @@ ktl::Awaitable<NTSTATUS> KAWIpcPageAlignedHeap::AllocateAsync(
     co_return status;       
 }
 
-NTSTATUS KAWIpcPageAlignedHeap::Allocate(
-    __in ULONG Size,
-    __out KIoBufferElement::SPtr& IoBufferElement,
-    __out ULONG& RemainingQuanta
+ktl::StatusCode KAWIpcPageAlignedHeap::Allocate(
+    std::uint32_t Size,
+    KIoBufferElement::SPtr& IoBufferElement,
+    std::uint32_t& RemainingQuanta
 )
 {
-    NTSTATUS status;
-    BOOLEAN b = TRUE;
-    PVOID startAddress;
-    PVOID baseAddress;
+    ktl::StatusCode status;
+    bool b = true;
+    void* startAddress;
+    void* baseAddress;
     KIoBufferElement::SPtr ioBufferElement;
-    ULONG startBit = 0;
-    ULONG number4K = Size / KAWIpcPageAlignedHeap::FourKB;
+    std::uint32_t startBit = 0;
+    std::uint32_t number4K = Size / KAWIpcPageAlignedHeap::FourKB;
 
     KInvariant((Size % KAWIpcPageAlignedHeap::FourKB) == 0);
     
@@ -663,7 +663,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
     
     if (Size > GetFreeAllocation())
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory(0, status, nullptr, 0, 0);        
         return(status);
     }
@@ -682,19 +682,19 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         //
         // TODO: Can this occur when the heap is too fragmented ?
         //
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceFailedAsyncRequest(status, this, Size, number4K);
         return(status);
     }
 
-    startAddress = (PUCHAR)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+    startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
     status = KAWIpcKIoBufferElement::Create(*this,
                                             startAddress,
                                             Size,
                                             ioBufferElement);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
-        if (status == STATUS_NO_MORE_ENTRIES)
+        if (status == ktl::status::no_more_entries)
         {
             //
             // Return bits back to bitmap only if memory allocation
@@ -718,24 +718,24 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
     }
     
     IoBufferElement = std::move(ioBufferElement);
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 
-VOID KAWIpcPageAlignedHeap::Free(
-    __in ULONG Size,
-    __in PVOID AllocationPtr
+void KAWIpcPageAlignedHeap::Free(
+    std::uint32_t Size,
+    void* AllocationPtr
   )
 {
-    ULONG offset;
-    PVOID baseAddress = _SharedMemory->GetBaseAddress();
+    std::uint32_t offset;
+    void* baseAddress = _SharedMemory->GetBaseAddress();
 
-    KInvariant((ULONG_PTR)(AllocationPtr) >= (ULONG_PTR)(baseAddress));
+    KInvariant((std::uintptr_t)(AllocationPtr) >= (std::uintptr_t)(baseAddress));
 
     //
     // Return bits back to the bitmap to indicate free memory
     //
-    offset = (ULONG)((ULONG_PTR)AllocationPtr - (ULONG_PTR)baseAddress);
+    offset = (std::uint32_t)((std::uintptr_t)AllocationPtr - (std::uintptr_t)baseAddress);
     K_LOCK_BLOCK(_Lock)
     {
         _Bitmap->Free(offset / KAWIpcPageAlignedHeap::FourKB,
@@ -745,9 +745,9 @@ VOID KAWIpcPageAlignedHeap::Free(
     _QuotaGate->ReleaseQuanta(Size);
 }           
 
-ULONG KAWIpcPageAlignedHeap::GetFreeAllocation()
+std::uint32_t KAWIpcPageAlignedHeap::GetFreeAllocation()
 {
-    ULONG freeAllocation = 0;
+    std::uint32_t freeAllocation = 0;
     
     K_LOCK_BLOCK(_Lock)
     {

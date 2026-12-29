@@ -73,26 +73,11 @@ uint SendBuffer::FirstBufferToSend() const
 
 bool SendBuffer::ConsumePreparedBuffers(ssize_t sent)
 {
-    for(uint i = firstBufferToSend_; i < preparedBuffers_.size(); ++i)
-    {
-        if (sent == preparedBuffers_[i].size()) 
-        {
-            if ((i+1) == preparedBuffers_.size()) return true; // all prepared buffers have been sent
-
-            firstBufferToSend_ = i+1;
-            return false;
-        }
-        else if (sent < preparedBuffers_[i].size())
-        {
-            preparedBuffers_[i] += sent;
-            firstBufferToSend_ = i;
-            return false;
-        }
-
-        sent -= preparedBuffers_[i].size();
-    }
-
-    return false;
+    Invariant(sent > 0);
+    auto pending = std::span(preparedBuffers_).subspan(firstBufferToSend_);
+    auto remaining = ConsumeSentBytes(pending, static_cast<size_t>(sent));
+    firstBufferToSend_ += static_cast<uint>(pending.size() - remaining.size());
+    return remaining.empty();
 }
 
 #endif

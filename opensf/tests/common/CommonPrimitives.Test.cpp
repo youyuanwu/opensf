@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <winbase.h>
-#include <intsafe.h>
 #include "Common/Bique.h"
+#include "Common/BoundedString.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComponentConfig.h"
 #include "Common/DateTime.h"
@@ -32,22 +32,20 @@ int main()
     using namespace Common;
     using namespace std::chrono_literals;
 
-    "CheckedLengthsRespectTheSdkWidthOnLP64"_test = []
+    "FixedUtf16BuffersReserveTheTerminator"_test = []
     {
-        constexpr auto overflow = HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
-        ULONG length = 0;
-        expect(SizeTToULong(UINT32_MAX, &length) == S_OK);
-        expect(eq(length, UINT32_MAX));
-        expect(ULongAdd(length, 1, &length) == overflow);
-        expect(eq(length, UINT32_MAX));
-        expect(ULongMult(65536, 65536, &length) == overflow);
-        expect(eq(length, UINT32_MAX));
+        wchar_t text[4]{};
+        expect(CopyToFixedBuffer(text, L"A\U0001f30d"));
+        expect(BoundedString(text, 4) == std::wstring_view(L"A\U0001f30d", 3));
+        expect(!BoundedString(text, 3).has_value());
 
-        size_t allocation = 0;
-        expect(SizeTAdd(UINT32_MAX, 1, &allocation) == S_OK);
-        expect(SizeTToULong(allocation, &length) == overflow);
-        expect(SizeTAdd(SIZE_MAX, 1, &allocation) == overflow);
-        expect(eq(allocation, SIZE_MAX));
+        wchar_t const unterminated[] = {L'a', L'b', L'c', L'd'};
+        expect(!CopyToFixedBuffer(text, unterminated));
+        expect(BoundedString(text, 4) == std::wstring_view(L"abc", 3));
+        expect(!CopyToFixedBuffer(text, nullptr));
+        expect(text[0] == L'a');
+        expect(CopyToFixedBuffer(text, L""));
+        expect(text[0] == L'\0');
     };
 
     "BlockedWorkerCanWaitForAQueuedCompletion"_test = []

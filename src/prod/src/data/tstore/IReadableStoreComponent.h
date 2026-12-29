@@ -10,13 +10,13 @@ namespace Data
    namespace TStore
    {
       template<typename TKey, typename TValue>
-      interface IReadableStoreComponent
+      struct IReadableStoreComponent
       {
          K_SHARED_INTERFACE(IReadableStoreComponent)
 
       public:
-         virtual bool ContainsKey(__in TKey& key) const = 0;
-         virtual KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key) const = 0;
+         virtual bool ContainsKey(TKey& key) const = 0;
+         virtual KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const = 0;
       };
    }
 }

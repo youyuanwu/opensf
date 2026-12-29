@@ -201,13 +201,13 @@ K$TestFunction(LeftRightSub)()
     }
 
     left = v.LeftString(5);
-    if (left.IsNull() == FALSE || left.Length() != 0)
+    if (left.IsNull() == false || left.Length() != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     left = v.LeftString(0);
-    if (left.IsNull() == FALSE || left.Length() != 0)
+    if (left.IsNull() == false || left.Length() != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -225,13 +225,13 @@ K$TestFunction(LeftRightSub)()
     }
 
     right = v.RightString(5);
-    if (right.IsNull() == FALSE || right.Length() != 0)
+    if (right.IsNull() == false || right.Length() != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     right = v.RightString(0);
-    if (right.IsNull() == FALSE || right.Length() != 0)
+    if (right.IsNull() == false || right.Length() != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -259,7 +259,7 @@ K$TestFunction(LeftRightSub)()
     }
 
     sub = v.SubString(3, 2);
-    if (sub.IsNull() == FALSE)
+    if (sub.IsNull() == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -271,7 +271,7 @@ K$TestFunction(LeftRightSub)()
     }
 
     sub = v.SubString(4, 0);
-    if (sub.IsNull() == FALSE)
+    if (sub.IsNull() == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -564,7 +564,7 @@ K$TestFunction(Conversions)()
             v.Concat(K$STRING("Test Preamble "));
             int  sizeOfPreamble = v.Length();
 
-            v.FromULONG(UStart, FALSE, TRUE);
+            v.FromULONG(UStart, false, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONG(URes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -579,7 +579,7 @@ K$TestFunction(Conversions)()
         for (ULONG ix = 0; ix < Count; ix++)
         {
             UStart = Vals[ix];
-            v.FromULONG(UStart, TRUE);
+            v.FromULONG(UStart, true);
             if (!v.ToULONG(URes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -594,7 +594,7 @@ K$TestFunction(Conversions)()
             v.Concat(K$STRING("Test Preamble "));
             int  sizeOfPreamble = v.Length();
 
-            v.FromULONG(UStart, TRUE, TRUE);
+            v.FromULONG(UStart, true, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONG(URes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -625,7 +625,7 @@ K$TestFunction(Conversions)()
             v.Concat(K$STRING("Test Preamble "));
             int  sizeOfPreamble = v.Length();
 
-            v.FromLONG(LStart, TRUE);
+            v.FromLONG(LStart, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToLONG(LRes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -666,7 +666,7 @@ K$TestFunction(Conversions)()
             v.Concat(K$STRING("Test Preamble "));
             int  sizeOfPreamble = v.Length();
 
-            v.FromULONGLONG(UStart, FALSE, TRUE);
+            v.FromULONGLONG(UStart, false, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONGLONG(URes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -681,7 +681,7 @@ K$TestFunction(Conversions)()
         for (ULONG ix = 0; ix < Count; ix++)
         {
             LStart = Vals[ix];
-            v.FromULONGLONG(UStart, TRUE);
+            v.FromULONGLONG(UStart, true);
             if (!v.ToULONGLONG(URes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -696,7 +696,7 @@ K$TestFunction(Conversions)()
             v.Concat(K$STRING("Test Preamble "));
             int  sizeOfPreamble = v.Length();
 
-            v.FromULONGLONG(UStart, TRUE, TRUE);
+            v.FromULONGLONG(UStart, true, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToULONGLONG(URes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -727,7 +727,7 @@ K$TestFunction(Conversions)()
             v.Concat(K$STRING("Test Preamble "));
             int  sizeOfPreamble = v.Length();
 
-            v.FromLONGLONG(LStart, TRUE);
+            v.FromLONGLONG(LStart, true);
             if (!v.RightString(v.Length() - sizeOfPreamble).ToLONGLONG(LRes))
             {
                 return STATUS_UNSUCCESSFUL;
@@ -762,7 +762,7 @@ K$TestFunction(Conversions2)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        buf.FromULONG(ULONG(i), TRUE);
+        buf.FromULONG(ULONG(i), true);
         ULONG i3 = 0;
         buf.ToULONG(i3);
         if (i3 != ULONG(i))
@@ -770,7 +770,7 @@ K$TestFunction(Conversions2)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        buf.FromULONG(ULONG(i), FALSE);
+        buf.FromULONG(ULONG(i), false);
         ULONG i4 = 0;
         buf.ToULONG(i4);
         if (i4 != ULONG(i))
@@ -905,7 +905,7 @@ K$TestFunction(GuidConvert)()
 
        ULONG    sizeOfPreamble = v.Length();
 
-       v.FromGUID(TestGUID, TRUE);
+       v.FromGUID(TestGUID, true);
 
        GUID New;
        v.RightString(v.Length() - sizeOfPreamble).ToGUID(New);
@@ -1080,7 +1080,7 @@ K$TestFunction(KStringTests)()
         NTSTATUS status;
 
         status = K$KString::Create(str, *g_Allocator);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc) failed.");
             return status;
@@ -1101,7 +1101,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = K$KString::Create(str, *g_Allocator, compString.Length());
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, BufferLengthInChars) failed.");
             return status;
@@ -1117,8 +1117,8 @@ K$TestFunction(KStringTests)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        status = K$KString::Create(str, *g_Allocator, compString, TRUE);
-        if (! NT_SUCCESS(status) || !str)
+        status = K$KString::Create(str, *g_Allocator, compString, true);
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for KStringView.");
             return status;
@@ -1134,8 +1134,8 @@ K$TestFunction(KStringTests)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        status = K$KString::Create(str, *g_Allocator, compString, FALSE);
-        if (! NT_SUCCESS(status) || !str)
+        status = K$KString::Create(str, *g_Allocator, compString, false);
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for KStringView.");
             return status;
@@ -1146,8 +1146,8 @@ K$TestFunction(KStringTests)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        status = K$KString::Create(str, *g_Allocator, constStr, TRUE);
-        if (! NT_SUCCESS(status) || !str)
+        status = K$KString::Create(str, *g_Allocator, constStr, true);
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for constant string.");
             return status;
@@ -1163,8 +1163,8 @@ K$TestFunction(KStringTests)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        status = K$KString::Create(str, *g_Allocator, constStr, FALSE);
-        if (! NT_SUCCESS(status) || !str)
+        status = K$KString::Create(str, *g_Allocator, constStr, false);
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for constant string.");
             return status;
@@ -1177,13 +1177,13 @@ K$TestFunction(KStringTests)()
 
 #if !defined(K$AnsiStringTarget)
         LPCWSTR constWideString = L"Another test string";
-        UNICODE_STRING unicodeString;
+        opensf::utf16::counted_string unicodeString;
         unicodeString.Length = static_cast<USHORT>(std::wstring_view(constWideString).size() * sizeof(WCHAR));
         unicodeString.MaximumLength = unicodeString.Length;
         unicodeString.Buffer = const_cast<PWCHAR>(constWideString);
 
-        status = KString::Create(str, *g_Allocator, unicodeString, TRUE);
-        if (! NT_SUCCESS(status) || !str)
+        status = KString::Create(str, *g_Allocator, unicodeString, true);
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for unicode string.");
             return status;
@@ -1199,8 +1199,8 @@ K$TestFunction(KStringTests)()
             return STATUS_UNSUCCESSFUL;
         }
 
-        status = KString::Create(str, *g_Allocator, unicodeString, FALSE);
-        if (! NT_SUCCESS(status) || !str)
+        status = KString::Create(str, *g_Allocator, unicodeString, false);
+        if (! ktl::status::succeeded(status) || !str)
         {
             return status;
         }
@@ -1234,7 +1234,7 @@ K$TestFunction(KBufferStringTests)()
         sizeof(buffer) - sizeof(K$CHAR),
         *g_Allocator
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to allocate KBuffer::SPtr: %x", status);
         return status;
@@ -1246,7 +1246,7 @@ K$TestFunction(KBufferStringTests)()
         *g_Allocator,
         KTL_TAG_TEST
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to allocate KSharedBufferString::SPtr: %x", status);
         return status;
@@ -1257,7 +1257,7 @@ K$TestFunction(KBufferStringTests)()
         static_cast<ULONG>(K$STRLEN(buffer)),
         0 // Entire string
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to map sharedString: %x", status);
         return status;
@@ -1313,7 +1313,7 @@ K$TestFunction(KBufferStringTests)()
         static_cast<ULONG>(K$STRLEN(K$STRING("...")) * sizeof(K$CHAR)),  // Offset
         ULONG_MAX  // Can be expanded
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to map firstString: %x", status);
         return status;
@@ -1331,7 +1331,7 @@ K$TestFunction(KBufferStringTests)()
         static_cast<ULONG>((firstString.Length() + 3) * sizeof(K$CHAR)),
         static_cast<ULONG>(K$STRLEN(K$STRING("Second.string"))) // do not allow expansion
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to map secondString: %x", status);
         return status;
@@ -1376,7 +1376,7 @@ K$TestFunction(KBufferStringTests)()
         0,      //  offset
         1       //  max length < string length
         );
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KTestPrintf("MapBackingBuffer succeeded with too-small max length: %x", status);
         return STATUS_UNSUCCESSFUL;
@@ -1389,7 +1389,7 @@ K$TestFunction(KBufferStringTests)()
         1,
         kBuffer->QuerySize() + 1,
         2);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KTestPrintf("MapBackingBuffer succeeded with offset larger than kbuffer length: %x", status);
         return STATUS_UNSUCCESSFUL;
@@ -1404,7 +1404,7 @@ K$TestFunction(KBufferStringTests)()
         );
 
     status = fromCopy.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Copy constructor for KBufferString failed: %x", status);
         return status;
@@ -1447,7 +1447,7 @@ K$TestFunction(DateConversions)()
 
         ULONG       sizeOfPreamble = Str.Length();
 
-        if (!Str.FromSystemTimeToIso8601(Now, TRUE))
+        if (!Str.FromSystemTimeToIso8601(Now, true))
         {
             return STATUS_UNSUCCESSFUL;
         }
@@ -1493,11 +1493,11 @@ NTSTATUS
 UnicodeStringTest()
 {
     WCHAR text[] = L"TEST";
-    UNICODE_STRING Str1{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
+    opensf::utf16::counted_string Str1{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
 
     K$KStringView V(Str1);
 
-    if (V.IsNullTerminated() == FALSE)
+    if (V.IsNullTerminated() == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -1634,7 +1634,7 @@ K$TestFunction(DynReplace)()
     }
 
     ULONG ReplacementCount = 0;
-    if (!Str.Replace(K$KStringView(K$STRING("a")), K$KStringView(K$STRING("xx")), ReplacementCount, TRUE))
+    if (!Str.Replace(K$KStringView(K$STRING("a")), K$KStringView(K$STRING("xx")), ReplacementCount, true))
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
@@ -1644,7 +1644,7 @@ K$TestFunction(DynReplace)()
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (!Str.Replace(K$KStringView(K$STRING("b")), K$KStringView(K$STRING("ZZ")), ReplacementCount, TRUE))
+    if (!Str.Replace(K$KStringView(K$STRING("b")), K$KStringView(K$STRING("ZZ")), ReplacementCount, true))
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
@@ -1665,28 +1665,28 @@ K$TestFunction(StripWhitespace)()
     K$KStringView copy;
 
     copy = test;
-    copy.StripWs(TRUE, FALSE);
+    copy.StripWs(true, false);
     if (copy.Compare(K$STRING("test; ;\n\r \n")) != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     copy = test;
-    copy.StripWs(FALSE, TRUE);
+    copy.StripWs(false, true);
     if (copy.Compare(K$STRING("\r\n\t test; ;")) != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     copy = test;
-    copy.StripWs(TRUE, TRUE);
+    copy.StripWs(true, true);
     if (copy.Compare(K$STRING("test; ;")) != 0)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     copy = test;
-    copy.StripWs(FALSE, FALSE);
+    copy.StripWs(false, false);
     if (copy.Compare(test) != 0)
     {
         return STATUS_UNSUCCESSFUL;

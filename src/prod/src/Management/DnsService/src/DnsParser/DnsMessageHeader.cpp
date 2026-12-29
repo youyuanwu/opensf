@@ -12,13 +12,13 @@ import opensf.dns.wire;
 using namespace DNS;
 
 bool DnsMessageHeader::Deserialize(
-    __out USHORT& id,
-    __out USHORT& flags,
-    __out USHORT& qdCount,
-    __out USHORT& anCount,
-    __out USHORT& nsCount,
-    __out USHORT& adCount,
-    __in BinaryReader& reader
+    std::uint16_t& id,
+    std::uint16_t& flags,
+    std::uint16_t& qdCount,
+    std::uint16_t& anCount,
+    std::uint16_t& nsCount,
+    std::uint16_t& adCount,
+    BinaryReader& reader
 )
 {
     if (!reader.ReadUInt16(/*out*/id))
@@ -55,13 +55,13 @@ bool DnsMessageHeader::Deserialize(
 }
 
 bool DnsMessageHeader::Serialize(
-    __in BinaryWriter& writer,
-    __in USHORT id,
-    __in USHORT flags,
-    __in USHORT qdCount,
-    __in USHORT anCount,
-    __in USHORT nsCount,
-    __in USHORT adCount
+    BinaryWriter& writer,
+    std::uint16_t id,
+    std::uint16_t flags,
+    std::uint16_t qdCount,
+    std::uint16_t anCount,
+    std::uint16_t nsCount,
+    std::uint16_t adCount
 )
 {
     if (!writer.WriteUInt16(id))

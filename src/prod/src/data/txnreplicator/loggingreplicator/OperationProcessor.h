@@ -27,17 +27,17 @@ namespace Data
         public:
 
             static OperationProcessor::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                __in RoleContextDrainState & roleContextDrainState,
-                __in TxnReplicator::ILoggingReplicatorToVersionManager & versionManager,
-                __in ICheckpointManager & checkpointManager,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in IBackupManager & backupManager,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                RoleContextDrainState & roleContextDrainState,
+                TxnReplicator::ILoggingReplicatorToVersionManager & versionManager,
+                ICheckpointManager & checkpointManager,
+                TxnReplicator::IStateProviderManager & stateManager,
+                IBackupLog & backupManager,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                KAllocator & allocator);
 
             __declspec(property(get = get_LastAppliedBarrierRecord)) LogRecordLib::LogRecord::CSPtr LastAppliedBarrierRecord;
             LogRecordLib::LogRecord::CSPtr get_LastAppliedBarrierRecord() const
@@ -45,14 +45,14 @@ namespace Data
                 return lastAppliedBarrierRecord_.Get();
             }
 
-            __declspec(property(get = get_ServiceError)) NTSTATUS ServiceError;
-            NTSTATUS get_ServiceError() const
+            __declspec(property(get = get_ServiceError)) ktl::StatusCode ServiceError;
+            ktl::StatusCode get_ServiceError() const
             {
                 return serviceError_.load();
             }
 
-            __declspec(property(get = get_LogError)) NTSTATUS LogError;
-            NTSTATUS get_LogError() const
+            __declspec(property(get = get_LogError)) ktl::StatusCode LogError;
+            ktl::StatusCode get_LogError() const
             {
                 return logError_.load();
             }
@@ -65,32 +65,32 @@ namespace Data
 
             void Reuse();
             
-            void TruncateTail(__in LogRecordLib::LogRecord & currentRecord);
+            void TruncateTail(LogRecordLib::LogRecord & currentRecord);
 
-            RecordProcessingMode::Enum IdentifyProcessingModeForRecord(__in LogRecordLib::LogRecord const & record) override;
+            RecordProcessingMode::Enum IdentifyProcessingModeForRecord(LogRecordLib::LogRecord const & record) override;
 
             ktl::Awaitable<void> ImmediatelyProcessRecordAsync(
-                __in LogRecordLib::LogRecord & logRecord,
-                __in NTSTATUS flushErrorCode,
-                __in RecordProcessingMode::Enum processingMode) override;
+                LogRecordLib::LogRecord & logRecord,
+                ktl::StatusCode flushErrorCode,
+                RecordProcessingMode::Enum processingMode) override;
 
             void PrepareToProcessLogicalRecord() override;
 
             void PrepareToProcessPhysicalRecord() override;
 
-            ktl::Awaitable<void> ProcessLoggedRecordAsync(__in LogRecordLib::LogRecord & logRecord) override;
+            ktl::Awaitable<void> ProcessLoggedRecordAsync(LogRecordLib::LogRecord & logRecord) override;
 
-            void UpdateDispatchingBarrierTask(__in TxnReplicator::CompletionTask & barrierTask) override;
+            void UpdateDispatchingBarrierTask(TxnReplicator::CompletionTask & barrierTask) override;
 
             //
             // Callback for logical log record processing completion
             //
-            void ProcessedLogicalRecord(__in LogRecordLib::LogicalLogRecord & logicalRecord);
+            void ProcessedLogicalRecord(LogRecordLib::LogicalLogRecord & logicalRecord);
 
             //
             // Callback for physical log record processing completion
             //
-            void ProcessedPhysicalRecord(__in LogRecordLib::PhysicalLogRecord & physicalRecord);
+            void ProcessedPhysicalRecord(LogRecordLib::PhysicalLogRecord & physicalRecord);
 
             //
             // Should NOT be invoked along with WaitForAllRecordsProcessingAsync
@@ -114,45 +114,45 @@ namespace Data
             ktl::Awaitable<void> WaitForAllRecordsProcessingAsync();
 
             void ProcessLogError(
-                __in KStringView const & component,
-                __in LogRecordLib::LogRecord const & record,
-                __in NTSTATUS error);
+                KStringView const & component,
+                LogRecordLib::LogRecord const & record,
+                ktl::StatusCode error);
 
-            NTSTATUS ProcessServiceError(
-                __in KStringView const & component,
-                __in LogRecordLib::LogRecord const & record,
-                __in NTSTATUS error);
+            ktl::StatusCode ProcessServiceError(
+                KStringView const & component,
+                LogRecordLib::LogRecord const & record,
+                ktl::StatusCode error);
 
-            void Unlock(__in LogRecordLib::LogicalLogRecord & record) override;
+            void Unlock(LogRecordLib::LogicalLogRecord & record) override;
 
             // Notification APIs
-            NTSTATUS RegisterTransactionChangeHandler(
-                __in TxnReplicator::ITransactionChangeHandler & transactionChangeHandler) noexcept override;
+            ktl::StatusCode RegisterTransactionChangeHandler(
+                TxnReplicator::ITransactionChangeHandler & transactionChangeHandler) noexcept override;
 
-            NTSTATUS UnRegisterTransactionChangeHandler() noexcept override;
+            ktl::StatusCode UnRegisterTransactionChangeHandler() noexcept override;
 
         private:
 
             OperationProcessor(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                __in RoleContextDrainState & roleContextDrainState,
-                __in TxnReplicator::ILoggingReplicatorToVersionManager & versionManager,
-                __in ICheckpointManager & checkpointManager,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in IBackupManager & backupManager,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator);
+                Utilities::PartitionedReplicaId const & traceId,
+                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                RoleContextDrainState & roleContextDrainState,
+                TxnReplicator::ILoggingReplicatorToVersionManager & versionManager,
+                ICheckpointManager & checkpointManager,
+                TxnReplicator::IStateProviderManager & stateManager,
+                IBackupLog & backupManager,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator);
 
-            ktl::Awaitable<void> ApplyCallback(__in LogRecordLib::LogRecord & record) noexcept;
+            ktl::Awaitable<void> ApplyCallback(LogRecordLib::LogRecord & record) noexcept;
 
-            void FireCommitNotification(__in TxnReplicator::TransactionBase const & transaction);
+            void FireCommitNotification(TxnReplicator::TransactionBase const & transaction);
 
             bool ProcessError(
-                __in KStringView const & component,
-                __in LogRecordLib::LogRecord const & record,
-                __in NTSTATUS errorCode);
+                KStringView const & component,
+                LogRecordLib::LogRecord const & record,
+                ktl::StatusCode errorCode);
 
             LogRecordLib::InvalidLogRecords::SPtr const invalidLogRecords_;
             ICheckpointManager::SPtr const checkpointManager_;
@@ -160,7 +160,7 @@ namespace Data
             RoleContextDrainState::SPtr const roleContextDrainState_;
             RecoveredOrCopiedCheckpointState::SPtr const recoveredOrCopiedCheckpointState_;
             KWeakRef<TxnReplicator::IStateProviderManager>::SPtr stateManager_;
-            IBackupManager::SPtr const backupManager_;
+            IBackupLog::SPtr const backupManager_;
 
             Common::atomic_long numberOfLogicalRecordsBeingProcessed_;
             Common::atomic_long numberOfPhysicalRecordsBeingProcessed_;

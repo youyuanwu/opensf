@@ -9,7 +9,7 @@ namespace Data
 {
     namespace LoggingReplicator
     {
-        interface ILogManager
+        struct ILogManager
             : public LogRecordLib::ILogManagerReadOnly
         {
             K_SHARED_INTERFACE(ILogManager);
@@ -17,7 +17,7 @@ namespace Data
         public:
 
             virtual ktl::Awaitable<void> FlushAsync(
-                __in KStringView const & initiator) = 0;
+                KStringView const & initiator) = 0;
 
         };
     }

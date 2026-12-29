@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "Common/AssertWF.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/TextWriter.h"
+#include "TransactionState.h"
 
 import std;
 import opensf.common.tracing;
-
-using namespace ktl;
 
 namespace TxnReplicator
 {

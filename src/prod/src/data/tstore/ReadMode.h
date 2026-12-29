@@ -9,7 +9,7 @@ namespace Data
 {
     namespace TStore
     {
-        enum ReadMode : byte
+        enum ReadMode : unsigned char
         {
             Off = 0,
 

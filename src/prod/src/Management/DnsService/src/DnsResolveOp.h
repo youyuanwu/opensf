@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #include "DnsResolveFqdnOp.h"
 
 namespace DNS
@@ -116,13 +117,13 @@ namespace DNS
     private:
         // Fabric Ops and answers, has to cleaned up on Reuse
         KArray<IFabricResolveOp::SPtr> _arrFabricOps;
-        KSpinLock _lockFabricResolveOps;
+        std::mutex _lockFabricResolveOps;
         ULONG _pendingFabricResolveOps;
 
     private:
         // FQDN Ops, has to be cleaned up on Reuse
         KArray<DnsResolveFqdnOp::SPtr> _arrFqdnOps;
-        KSpinLock _lockFqdnOps;
+        std::mutex _lockFqdnOps;
         ULONG _pendingFqdnOps;
 
     private:

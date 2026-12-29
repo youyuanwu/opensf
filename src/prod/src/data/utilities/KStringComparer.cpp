@@ -8,7 +8,6 @@
 #include "KStringComparer.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data;
 using namespace Data::Utilities;
@@ -21,9 +20,9 @@ KStringComparer::~KStringComparer()
 {
 }
 
-NTSTATUS KStringComparer::Create(
-    __in KAllocator & allocator,
-    __out KStringComparer::SPtr & result)
+ktl::StatusCode KStringComparer::Create(
+    KAllocator & allocator,
+    KStringComparer::SPtr & result)
 {
     result = _new(SHARED_STRING_COMPARER_TAG, allocator) KStringComparer();
 
@@ -35,7 +34,7 @@ NTSTATUS KStringComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int KStringComparer::Compare(__in const KString::SPtr& x, __in const KString::SPtr& y) const
+int KStringComparer::Compare(const KString::SPtr& x, const KString::SPtr& y) const
 {
     if (x == nullptr)
     {

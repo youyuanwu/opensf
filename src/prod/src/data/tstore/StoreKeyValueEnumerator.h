@@ -15,21 +15,21 @@ namespace Data
         class StoreKeyValueEnumerator
             : public KObject<StoreKeyValueEnumerator<TKey, TValue>>
             , public KShared<StoreKeyValueEnumerator<TKey, TValue>>
-            , public IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>
+            , public IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>
         {
             K_FORCE_SHARED(StoreKeyValueEnumerator)
             K_SHARED_INTERFACE_IMP(IDisposable)
             K_SHARED_INTERFACE_IMP(IAsyncEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in IStore<TKey, TValue> & store,
-                __in IComparer<TKey> & keyComparer,
-                __in IEnumerator<TKey> & keys,
-                __in IStoreTransaction<TKey, TValue> & storeTransaction,
-                __in ReadMode readMode,
-                __in KAllocator & allocator,
-                __out KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>> & result)
+            static ktl::StatusCode Create(
+                IStore<TKey, TValue> & store,
+                IComparer<TKey> & keyComparer,
+                IEnumerator<TKey> & keys,
+                IStoreTransaction<TKey, TValue> & storeTransaction,
+                ReadMode readMode,
+                KAllocator & allocator,
+                KSharedPtr<IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>> & result)
             {
                 result = _new(COMPONENTKEYENUMERATOR_TAG, allocator) StoreKeyValueEnumerator(store, keyComparer, keys, storeTransaction, readMode);
                 if (!result)
@@ -40,17 +40,17 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> GetCurrent() override
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> GetCurrent() override
             {
                 if (isDone_)
                 {
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                 return current_;
             }
 
-            ktl::Awaitable<bool> MoveNextAsync(__in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override
             {
                 if (isDone_)
                 {
@@ -71,7 +71,7 @@ namespace Data
 
                     KSharedPtr<Store<TKey, TValue>> storeSPtr = static_cast<Store<TKey, TValue> *>(storeSPtr_.RawPtr());
 
-                    KeyValuePair<LONG64, TValue> kvpair;
+                    KeyValuePair<std::int64_t, TValue> kvpair;
                     bool exists = co_await storeSPtr->TryGetValueAsync(
                         *storeTransactionSPtr_, 
                         key, 
@@ -82,7 +82,7 @@ namespace Data
 
                     if (exists)
                     {
-                        current_ = KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>(key, kvpair);
+                        current_ = KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>(key, kvpair);
                         co_return true;
                     }
                     
@@ -113,11 +113,11 @@ namespace Data
 
         private:
             StoreKeyValueEnumerator(
-                __in IStore<TKey, TValue> & store,
-                __in IComparer<TKey> & keyComparer,
-                __in IEnumerator<TKey> & keys,
-                __in IStoreTransaction<TKey, TValue> & storeTransaction,
-                __in ReadMode readMode) :
+                IStore<TKey, TValue> & store,
+                IComparer<TKey> & keyComparer,
+                IEnumerator<TKey> & keys,
+                IStoreTransaction<TKey, TValue> & storeTransaction,
+                ReadMode readMode) :
                 keysEnumeratorSPtr_(&keys),
                 storeTransactionSPtr_(&storeTransaction),
                 storeSPtr_(&store),
@@ -133,7 +133,7 @@ namespace Data
             ReadMode readMode_;
 
             bool isDone_ = false;
-            KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> current_;
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> current_;
             
             bool isPreviousSet_ = false;
             TKey previousKey_;

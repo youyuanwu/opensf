@@ -2,12 +2,12 @@
 
 #define OPENSF_KTL_ABI
 
-#include <ntdef.h>
-#include <rpc.h>
-#include <ntstatus.h>
-#include <winbase.h>
-#include <windef.h>
-#include <IntrusiveLinks.h>
+#include <cstddef>
+#include <cstdint>
+#include <opensf/guid.h>
+#include <opensf/utf16_types.h>
+#include "KtlStatus.h"
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>

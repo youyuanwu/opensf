@@ -13,10 +13,10 @@ Abstract:
 --*/
 
 #pragma once
+#include <cstdint>
 #include <sys/ioctl.h>
 #include <sys/types.h>
-#include <ntdef.h>
-#include <ntstatus.h>
+#include <KtlStatus.h>
 #include <KUShared.h>
 
 #define KXM_DEVICE_FILE	"/dev/sfkxm"
@@ -25,7 +25,9 @@ Abstract:
 ///////////KXM Device API////////////
 /////////////////////////////////////
 
-#define KXM_USER_EMULATION_FD  (HANDLE)(-2)
+using KXMHandle = void*;
+#define KXM_INVALID_HANDLE_VALUE reinterpret_cast<KXMHandle>(std::intptr_t{-1})
+#define KXM_USER_EMULATION_FD reinterpret_cast<KXMHandle>(std::intptr_t{-2})
 
 //Opens KXM device and returns a file descriptor, non-negative integer,
 //for use in subsequent calls to access completionport, blockfile and syncfile.
@@ -33,7 +35,7 @@ Abstract:
 //  On Success, updates FD with +ve integer representing file descriptor and
 //  returns STATUS_SUCCESS.
 //  On Failure, returns appropriate NTSTATUS error code..
-HANDLE KXMOpenDev(void);
+KXMHandle KXMOpenDev(void);
 
 //Closes previously opened device file. Any completionport, blockfile or
 //syncfile descriptors associated with this device descriptor will be closed
@@ -41,7 +43,7 @@ HANDLE KXMOpenDev(void);
 //Return:
 //  On Success, 0
 //  On Failure, returns -1.
-NTSTATUS KXMCloseDev(HANDLE DeviceFD);
+ktl::StatusCode KXMCloseDev(KXMHandle DeviceFD);
 
 
 
@@ -55,7 +57,7 @@ NTSTATUS KXMCloseDev(HANDLE DeviceFD);
 //FileHandle, allowing association at a later time. Associating an instance of
 //an opened file handle with an I/O completion port allows a process to receive
 //notification of the completion of async IO operation involving that 
-//FileHandle. If INVALID_HANDLE_VALUE is specified for FileHandle, the function
+//FileHandle. If KXM_INVALID_HANDLE_VALUE is specified for FileHandle, the function
 //creates an I/O completion port without associating it with a file handle. In
 //this case, the ExistingCompHandle parameter must be NULL and the
 //CompletionKey paramter is ignored.
@@ -66,26 +68,26 @@ NTSTATUS KXMCloseDev(HANDLE DeviceFD);
 //    If the ExistingCompHandle was valid IO comp handle, return value is that
 //    same handle.
 // On Failure, returns NULL.
-HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle, 
-                        HANDLE ExistingCompHandle, ULONG_PTR CompletionKey,
-                        DWORD NumberOfConcurrentThreads);
+KXMHandle KXMCreateIoCompletionPort(KXMHandle DevFD, KXMHandle FileHandle,
+                        KXMHandle ExistingCompHandle, std::uintptr_t CompletionKey,
+                        std::uint32_t NumberOfConcurrentThreads);
 
 
 //Attempts to dequeue an I/O completion packet from the specified CompHandle.
 //If there is no completion packet queued, the function waits for the pending
 //IO operation associated with the completion port to complete for the
-//specified timeout. If MilliSecondsTimeout is set to INFINITE, call blocks
+//specified timeout. If MilliSecondsTimeout is set to UINT32_MAX, call blocks
 //until atleast one event gets completed. 
 //Return:
 // On Success, returns true and CompletionKey, NumberOfBytes and 
 //             Overlappaed are updated based on the event completed. 
 // On failure, returns false and publishes the SF error via opensf::os::last_error().
 // A non-null request indicates that the I/O failed, not the wait.
-BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
-                        LPDWORD NumberOfBytes,
-                        PULONG_PTR CompletionKey, 
-                        LPOVERLAPPED *Overlapped,
-                        DWORD MilliSecondsTimeout);
+int KXMGetQueuedCompletionStatus(KXMHandle DevFD, KXMHandle CompHandle,
+                        std::uint32_t* NumberOfBytes,
+                        std::uintptr_t* CompletionKey,
+                        OVERLAPPED** Overlapped,
+                        std::uint32_t MilliSecondsTimeout);
 
 
 //Blocking call to post the completion event on IOCompletionPort specified by
@@ -94,9 +96,9 @@ BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 //Return:
 // On Success, returns true.
 // On failure, returns false and publishes the SF error via opensf::os::last_error().
-BOOL KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
-                        DWORD NumberOfBytesXfred, ULONG_PTR CompletionKey, 
-                        LPOVERLAPPED Overlapped);
+int KXMPostQueuedCompletionStatus(KXMHandle DevFD, KXMHandle CompHandle,
+                        std::uint32_t NumberOfBytesXfred, std::uintptr_t CompletionKey,
+                        OVERLAPPED* Overlapped);
 
 //Closes completion port specified by CompHandle. This call would fail if there
 //are BlockFiles/EventFiles descriptors using this completion port open. User
@@ -105,15 +107,15 @@ BOOL KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 //Return:
 // On Success, returns STATUS_SUCCESS.
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle);
+ktl::StatusCode KXMCloseIoCompletionPort(KXMHandle DevFD, KXMHandle CompHandle);
 
 
 //All threads calling GetQueuedCompletionStatus must call this API to enable
 //thread monitoring. 
-BOOL KXMRegisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
+int KXMRegisterCompletionThread(KXMHandle DevFD, KXMHandle CompHandle);
 
 //Unregisters thread from monitoring.
-BOOL KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
+int KXMUnregisterCompletionThread(KXMHandle DevFD, KXMHandle CompHandle);
 
 /////////////////////////////////////
 /////////BLOCK FILE APIs/////////////
@@ -162,7 +164,7 @@ BOOL KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
 // Flags:               See KXMFLAG_ below
 //Return:
 // On Success, returns the Handle representing File.
-// On Failure, returns INVALID_HANDLE_VALUE.
+// On Failure, returns KXM_INVALID_HANDLE_VALUE.
 
 
 //
@@ -176,15 +178,15 @@ BOOL KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
 #define KXMFLAG_USE_FILESYSTEM_ONLY           0x00000001
 #define KXMFLAG_AVOID_FILESYSTEM              0x00000002
 
-HANDLE KXMCreateFile(
-    HANDLE DevFD,
+KXMHandle KXMCreateFile(
+    KXMHandle DevFD,
     int FileFD,
 	const char *FileName,
 	unsigned long *NumCacheEntries,
-    BOOLEAN IsEventFile,
+    std::uint8_t IsEventFile,
 	FileMode Mode,
     pid_t RemotePID,
-    ULONG& Flags
+    std::uint32_t& Flags
 	);
 
 
@@ -198,10 +200,10 @@ HANDLE KXMCreateFile(
 //  CompletionKey           Returns completion key associated with FileHandle
 //  MaxConcurrentThreads    Returns max concurent threads handle associated with FileHandle
 void KXMGetCompletionPortInfo(
-	HANDLE FileHandle,
-	HANDLE& CompletionPort,
-	ULONG_PTR& CompletionKey,
-	ULONG& MaxConcurrentThreads
+	KXMHandle FileHandle,
+	KXMHandle& CompletionPort,
+	std::uintptr_t& CompletionKey,
+	std::uint32_t& MaxConcurrentThreads
 	);
 
 //
@@ -210,9 +212,9 @@ void KXMGetCompletionPortInfo(
 //Parameters:
 //  DevFD:              Device File descriptor returned in KXMOpenDev()
 //  FileHandle:         Block/Event file handle returned in CreateKXMFile()
-NTSTATUS KXMFlushBuffersFile(
-    HANDLE DevFD, 							 
-	HANDLE FileHandle
+ktl::StatusCode KXMFlushBuffersFile(
+    KXMHandle DevFD,
+	KXMHandle FileHandle
 );
 
 //For BlockFile, this function is used to asynchronously read certain number 
@@ -244,8 +246,8 @@ NTSTATUS KXMFlushBuffersFile(
 //Return:
 // On Success, returns STATUS_SUCCESS
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+ktl::StatusCode KXMReadFileAsync(KXMHandle DevFD, KXMHandle FileHandle, void *UserAddress,
+                        int NumPages, OVERLAPPED* Overlapped);
 
 //For BlockFile, 
 //This function is used to asynchronously write certain number 
@@ -279,8 +281,8 @@ NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 //Return:
 // On Success, returns STATUS_SUCCESS
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+ktl::StatusCode KXMWriteFileAsync(KXMHandle DevFD, KXMHandle FileHandle, void *UserAddress,
+                        int NumPages, OVERLAPPED* Overlapped);
 
 //Closes file opend using CreateBlockFile. This function blocks until all
 //in-flight read/write requests are completed.
@@ -291,7 +293,7 @@ NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 //Return:
 // On Success, returns STATUS_SUCCESS 
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle);
+ktl::StatusCode KXMCloseFile(KXMHandle DevFD, KXMHandle FileHandle);
 
 //For BlockFile, 
 //This API takes multiple fragements of user space address and reads data from
@@ -301,9 +303,9 @@ NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle);
 //  2. Invalid DevFD is passed. 
 //  3. UserAddress of any fragment is invalid or not page size aligned.
 //  4. Kernel couldn't allocate memory to submit the request.
-NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsync(KXMHandle DevFD, KXMHandle FileHandle,
                         KXMFileOffset Frags[], int NumEntries,
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 //For BlockFile, 
 //This API takes multiple fragements of user space address and writes data at
@@ -313,9 +315,9 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
 //  2. Invalid DevFD is passed. 
 //  3. UserAddress of any fragment is invalid or not page size aligned.
 //  4. Kernel couldn't allocate memory to submit the request.
-NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsync(KXMHandle DevFD, KXMHandle FileHandle,
                         KXMFileOffset Frags[], int NumEntries,
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 /////////////////////////////////////
 /////////////////////////////////////

@@ -9,7 +9,7 @@ namespace Data
 {
     namespace TStore
     {
-        enum RecordKind : byte
+        enum RecordKind : unsigned char
         {
             /// <summary>
             /// Indicates that the record type is an inserted version item.

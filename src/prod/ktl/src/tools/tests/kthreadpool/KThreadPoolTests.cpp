@@ -17,6 +17,10 @@ Abstract:
     this file or any other file.
 
 --*/
+#include <chrono>
+#include <semaphore>
+#include <thread>
+#include <unistd.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -98,7 +102,7 @@ TestWorkItem::Execute(
             break;
 
         default:
-            KFatal(FALSE);
+            KFatal(false);
             break;
 
     }
@@ -118,8 +122,8 @@ KThreadPoolTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = STATUS_SUCCESS;
     TestWorkItem testWorkItem;
@@ -158,7 +162,7 @@ class NestedWorkItem : public KThreadPool::WorkItem, public KShared<NestedWorkIt
     KEvent&             _CompEvent;
     ULONG               _DepthToDo;
     ULONG               _DepthDone;
-    static KThread::Id      g_ThreadId;
+    static std::thread::id      g_ThreadId;
     static UCHAR*           g_TestAddr;
 
 public:
@@ -183,14 +187,14 @@ public:
         // Level 1 is note one of our thread pool threads - it's the test main thread.
         if (_DepthDone == 2)
         {
-            g_ThreadId = KThread::GetCurrentThreadId();
+            g_ThreadId = std::this_thread::get_id();
             g_TestAddr = &testAddr;
         }
 
         if (_DepthDone > 2)
         {
             // Prove we are still executing on the same thread and at the same stack depth
-            KInvariant(KThread::GetCurrentThreadId() == g_ThreadId);
+            KInvariant(std::this_thread::get_id() == g_ThreadId);
             KInvariant(&testAddr == g_TestAddr);
         }
 
@@ -205,7 +209,7 @@ public:
                 NestedWorkItem(_ThreadPool, _DepthToDo, _DepthDone + 1, _CompEvent);
 
             // Keep ref on child for itself
-            _ThreadPool.QueueWorkItem((NestedWorkItem&)*child.Detach(), TRUE);
+            _ThreadPool.QueueWorkItem((NestedWorkItem&)*child.Detach(), true);
         }
         else
         {
@@ -216,7 +220,7 @@ public:
     }
 };
 
-KThread::Id     NestedWorkItem::g_ThreadId;
+std::thread::id     NestedWorkItem::g_ThreadId;
 LONG volatile   NestedWorkItem::g_NumberDone;
 UCHAR*          NestedWorkItem::g_TestAddr;
 
@@ -231,13 +235,13 @@ TestNestedWorkItems()
     {
         KTestPrintf("Starting: %s\n", TestName);
         LONG const          depthToTest = 1024;
-        KEvent              childrenPending(FALSE);   
+        KEvent              childrenPending(false);
 
         NestedWorkItem::g_NumberDone = 0;
 
         NestedWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, (ULONG)depthToTest, 1, childrenPending);
 
-        ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), TRUE);
+        ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), true);
         childrenPending.WaitUntilSet();
         KInvariant(NestedWorkItem::g_NumberDone == depthToTest);
     };
@@ -251,14 +255,14 @@ TestNestedWorkItems()
 class DetachingWorkItem : public KThreadPool::WorkItem, public KShared<DetachingWorkItem>
 {
     KThreadPool&        _ThreadPool;
-    KSemaphore&         _CompEvent;
+    std::binary_semaphore& _CompEvent;
     KEvent&             _LastDoneEvent;
 
 public:
     static LONG volatile    g_NumberDone;
     static LONG volatile    g_NumberToDo;
 
-    DetachingWorkItem(KThreadPool& ThreadPool, KSemaphore& CompEvent, KEvent& LastDoneEvent)
+    DetachingWorkItem(KThreadPool& ThreadPool, std::binary_semaphore& CompEvent, KEvent& LastDoneEvent)
         :   _ThreadPool(ThreadPool),
             _CompEvent(CompEvent),
             _LastDoneEvent(LastDoneEvent)
@@ -273,8 +277,7 @@ public:
         // child WIs do not detach and do not wait on their child. This pattern exercises all of the
         // logic paths in the ThreadPool wrt detaching threads in and in combination with the per-
         // thread queue logic in UM.
-        KSemaphore  mySema4;
-        KInvariant(NT_SUCCESS(mySema4.Status()));
+        std::binary_semaphore childDone{0};
 
         LONG        myOrder = ++std::atomic_ref(g_NumberDone) - 1;
 
@@ -289,23 +292,23 @@ public:
         DetachingWorkItem::SPtr  child;
 
         child = _new(KTL_TAG_TEST, _ThreadPool.GetThisKtlSystem().GlobalPagedAllocator()) 
-            DetachingWorkItem(_ThreadPool, mySema4, _LastDoneEvent);
+            DetachingWorkItem(_ThreadPool, childDone, _LastDoneEvent);
 
         // Keep ref on child for itself
-        _ThreadPool.QueueWorkItem((DetachingWorkItem&)*child.Detach(), TRUE);
+        _ThreadPool.QueueWorkItem((DetachingWorkItem&)*child.Detach(), true);
 
         if ((myOrder & 0x01) == 0)
         {
             KInvariant(_ThreadPool.IsCurrentThreadOwned());
             _ThreadPool.DetachCurrentThread();      // Let the children go
             KInvariant(!_ThreadPool.IsCurrentThreadOwned());
-            mySema4.Subtract();
+            childDone.acquire();
 
             if (myOrder == 0)
             {
                 // Wait for the last one to finish
                 _LastDoneEvent.WaitUntilSet();
-                _CompEvent.Add();       // Signal parent
+                _CompEvent.release();       // Signal parent
             }
             Release();
             return;
@@ -313,7 +316,7 @@ public:
 
         if ((myOrder & 0x01) == 1)
         {
-            _CompEvent.Add();       // Signal parent
+            _CompEvent.release();       // Signal parent
             Release();
             return;
         }
@@ -331,7 +334,7 @@ TestDetachThread()
     KThreadPool&        threadPool = allocator.GetKtlSystem().DefaultSystemThreadPool();
 
     KTestPrintf("Starting: KThreadPoolTest: TestDetachThread\n");
-    KSemaphore          childrenPending;   
+    std::binary_semaphore childrenPending{0};
 
     DetachingWorkItem::g_NumberDone = 0;
     DetachingWorkItem::g_NumberToDo = 128;
@@ -340,8 +343,8 @@ TestDetachThread()
 
     DetachingWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) DetachingWorkItem(threadPool, childrenPending, lastDone);
 
-    threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), TRUE);
-    childrenPending.Subtract();
+    threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), true);
+    childrenPending.acquire();
     KInvariant(DetachingWorkItem::g_NumberDone ==  DetachingWorkItem::g_NumberToDo);
 
 }
@@ -358,21 +361,21 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
     KAsyncEvent                     workItemProcessed;
     KAsyncEvent::WaitContext::SPtr  waitContext;
 
-    KInvariant(NT_SUCCESS(workItemProcessed.CreateWaitContext(KTL_TAG_TEST, allocator, waitContext)));
+    KInvariant(ktl::status::succeeded(workItemProcessed.CreateWaitContext(KTL_TAG_TEST, allocator, waitContext)));
 
     MyWorkItemType::WorkItemProcessor worker = [](KAsyncEvent& CompletionEvent)
     {
-        KNt::Sleep(20);
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
         CompletionEvent.SetEvent();
     };
 
     MyWorkItemType      workItem(workItemProcessed, worker);
-    ULONGLONG           minEndTimeExpected = KNt::GetTickCount64() + 20;
+    auto const minEndTimeExpected = std::chrono::steady_clock::now() + std::chrono::milliseconds(20);
 
     threadPool.QueueWorkItem(workItem);
     NTSTATUS status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
-    KInvariant(NT_SUCCESS(status));
-    KInvariant(KNt::GetTickCount64() >= minEndTimeExpected);
+    KInvariant(ktl::status::succeeded(status));
+    KInvariant(std::chrono::steady_clock::now() >= minEndTimeExpected);
 
     co_return;
 }
@@ -388,17 +391,17 @@ void TestParameterizedWorkItem()
     KAutoResetEvent     workItemProcessed;
     MyWorkItemType::WorkItemProcessor worker = [](KAutoResetEvent& CompletionEvent)
     {
-        KNt::Sleep(20);
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
         CompletionEvent.SetEvent();
     };
 
     MyWorkItemType      workItem(workItemProcessed, worker);
-    ULONGLONG           minEndTimeExpected = KNt::GetTickCount64() + 20;
+    auto const minEndTimeExpected = std::chrono::steady_clock::now() + std::chrono::milliseconds(20);
 
     threadPool.QueueWorkItem(workItem);
     workItemProcessed.WaitUntilSet();
 
-    KInvariant(KNt::GetTickCount64() >= minEndTimeExpected);
+    KInvariant(std::chrono::steady_clock::now() >= minEndTimeExpected);
 
     #if defined(K_UseResumable)
     ktl::SyncAwait(TestParameterizedWorkItemAsync(allocator.GetKtlSystem()));
@@ -425,19 +428,19 @@ void TestCoreLoading()
         {
             if (tls_TestCoreLoadingCount == 0)
             {
-                KTestPrintf("TestCoreLoading: Thread Start: %llu\n", KThread::GetCurrentThreadId());
+                KTestPrintf("TestCoreLoading: Thread Start: %d\n", gettid());
             }
             tls_TestCoreLoadingCount++;
             ++std::atomic_ref(TotalTestCoreLoadingThreadCount);
 
             if (TestCoreLoadingDone)
             {
-                KTestPrintf("TestCoreLoading: Thread Stop: %llu; Count: %i\n", KThread::GetCurrentThreadId(), tls_TestCoreLoadingCount);
+                KTestPrintf("TestCoreLoading: Thread Stop: %d; Count: %i\n", gettid(), tls_TestCoreLoadingCount);
             }
             else
             {
                 // Not stopping - reprime workitem
-                TestCoreLoadingThreadPool->QueueWorkItem(*this, FALSE);
+                TestCoreLoadingThreadPool->QueueWorkItem(*this, false);
             }
         }
     };
@@ -447,14 +450,14 @@ void TestCoreLoading()
     // Prime 1 WI / Core
     for (int ix = 0; ix < TestCoreLoadingThreadCount; ix++)
     {
-        TestCoreLoadingThreadPool->QueueWorkItem(workItems[ix], FALSE);
+        TestCoreLoadingThreadPool->QueueWorkItem(workItems[ix], false);
     }
 
-    KNt::Sleep(1000);               // let all threads display their entre'
+    std::this_thread::sleep_for(std::chrono::seconds(1));               // let all threads display their entre'
     KTestPrintf("TestCoreLoading: Observe CPU loading for next 3mins - all cores should be 100%% loaded\n");
-    KNt::Sleep(3 * 60 * 1000);
+    std::this_thread::sleep_for(std::chrono::minutes(3));
     TestCoreLoadingDone = true;
-    KNt::Sleep(1000);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
 
     _deleteArray<MyWorkItemType>(workItems);
 
@@ -471,14 +474,14 @@ KThreadPoolTest(
     KTestPrintf("KThreadPoolTest: START\n");
     
     status = KtlSystem::Initialize();
-    if (!NT_SUCCESS(status)) 
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     TestParameterizedWorkItem();
     status = KThreadPoolTestX(argc, args);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         {
             TestDetachThread();
@@ -497,8 +500,8 @@ KThreadPoolTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KThreadPoolTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

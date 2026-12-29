@@ -9,7 +9,7 @@ namespace Data
 {
     namespace Utilities
     {
-        interface IDisposable
+        struct IDisposable
         {
             K_SHARED_INTERFACE(IDisposable)
 

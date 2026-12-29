@@ -245,11 +245,6 @@ namespace Common
                 auto bufferSize = buffer->size();
                 auto frontSequence = buffer->sequence();
 
-                // Blink points at the list head now.  In case it is still in use, make sure we
-                // do not accidentally traverse backwards across invalid pointer.  Setting null
-                // ensures we failfast rather than corrupting data.
-                buffer->link_.Blink = nullptr;
-
                 if (capacity_ > desired_capacity_)
                 {
                     buffer->Release();
@@ -278,27 +273,8 @@ namespace Common
         private:
             friend void UnsafeClearForMove(BufferList && bl )
             {
-                if( !bl.q_.empty() )
-                {
-                    PLIST_ENTRY thisHeadPtr = bl.front().link_.Blink;
-                    PLIST_ENTRY frontPtr = thisHeadPtr->Flink;
-                    PLIST_ENTRY backPtr = thisHeadPtr->Blink;
-
-                    // unlink "front"
-                    thisHeadPtr->Flink = thisHeadPtr;
-                    frontPtr->Blink = nullptr;
-
-                    // unlink "back"
-                    thisHeadPtr->Blink = thisHeadPtr;
-                    backPtr->Flink = nullptr;
-                    
-                    // It is not required to set frontPtr->Blink and backPtr->Flink to nullptr above, because the buffer is being moved
-                    // to BiqueRange and we should never go out of range with BiqueRange. The only reason we are setting these pointers
-                    // null is, if "going out of range" ever happens, null pointers will crash the application immediately. Otherwise,
-                    // we will be at the mercy of random runtime behavior.
-
-                    bl.capacity_ = 0;
-                } 
+                bl.q_.detach_chain();
+                bl.capacity_ = 0;
             }
 
             mutable storage q_;
@@ -391,6 +367,8 @@ namespace Common
 
             const_iterator & operator += ( size_t count )
             {
+                if (count == 0) return *this;
+
                 for ( ;; )
                 {
                     size_t available = fragment_size();

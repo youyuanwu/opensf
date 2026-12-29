@@ -9,7 +9,7 @@ namespace Data
 {
    namespace TStore
    {
-      enum StoreBehavior : byte
+      enum StoreBehavior : unsigned char
       {
           //
           // Single version store.

@@ -22,7 +22,7 @@ extern "C" HRESULT StateProviderEnumerator_MoveNext(
     NTSTATUS status = STATUS_SUCCESS;
     IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>* enumerator = (IEnumerator<KeyValuePair<KUri::CSPtr, KSharedPtr<TxnReplicator::IStateProvider2>>>*)enumeratorHandle;
     EXCEPTION_TO_STATUS(*advanced = enumerator->MoveNext(), status);
-    if (!NT_SUCCESS(status) || !(*advanced))
+    if (!ktl::status::succeeded(status) || !(*advanced))
     {
         return StatusConverter::ToHResult(status);
     }

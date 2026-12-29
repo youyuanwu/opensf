@@ -18,9 +18,9 @@ namespace Data
         {
             K_FORCE_SHARED(ConsolidationTask)
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result);
 
             __declspec(property(get = get_Awaitable, put = set_Awaitable)) ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> & Awaitable;
             ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> & get_Awaitable()
@@ -28,7 +28,7 @@ namespace Data
                 return awaitable_;
             }
 
-            void set_Awaitable(__in ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> && value)
+            void set_Awaitable(ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> && value)
             {
                 awaitable_ = std::move(value);
             }

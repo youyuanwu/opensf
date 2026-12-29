@@ -695,7 +695,7 @@ namespace Communication
             byte * replyheaderByteBlock = new byte[5];
             TcpServiceMessageHeader replyheaders{ replyheaderByteBlock, 5 };
             const_buffer bodyBuffer1(replybodyByteBlock1, 11);
-            replyMsgSize = bodyBuffer1.len;
+            replyMsgSize = bodyBuffer1.size();
             vector<Common::const_buffer> replybuffers;
             replybuffers.push_back(bodyBuffer1);
             auto replymsg = std::make_unique<Message>(

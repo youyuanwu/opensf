@@ -14,7 +14,7 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG PhysicalLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(ULONG64);
+const std::uint32_t PhysicalLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(std::uint64_t);
 
 PhysicalLogRecord::PhysicalLogRecord()
     : LogRecord()
@@ -26,10 +26,10 @@ PhysicalLogRecord::PhysicalLogRecord()
 }
 
 PhysicalLogRecord::PhysicalLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , KWeakRefType()
     , linkedPhysicalRecordOffset_(Constants::InvalidPhysicalRecordOffset)
@@ -42,10 +42,10 @@ PhysicalLogRecord::PhysicalLogRecord(
 }
 
 PhysicalLogRecord::PhysicalLogRecord(
-    __in LogRecordType::Enum recordType, 
-    __in LONG64 lsn, 
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogRecord(recordType, invalidPhysicalLogRecord)
     , KWeakRefType()
     , linkedPhysicalRecordOffset_(0)
@@ -84,15 +84,15 @@ void PhysicalLogRecord::UpdateApproximateDiskSize()
 }
 
 void PhysicalLogRecord::Read(
-    __in BinaryReader & binaryReader, 
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection;
     binaryReader.Read(sizeOfSection);
 
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
     binaryReader.Read(linkedPhysicalRecordOffset_);
 
     // Jump to the end of the section ignoring fields that are not understood.
@@ -106,14 +106,14 @@ void PhysicalLogRecord::Read(
 }
 
 void PhysicalLogRecord::Write(
-    __in BinaryWriter & binaryWriter, 
-    __in OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 startingPosition = binaryWriter.Position;
-    binaryWriter.Position += sizeof(ULONG32);
+    std::uint32_t startingPosition = binaryWriter.Position;
+    binaryWriter.Position += sizeof(std::uint32_t);
 
     if(linkedPhysicalRecordOffset_ == Constants::InvalidPhysicalRecordOffset || forceRecomputeOffsets == true)
     {
@@ -142,8 +142,8 @@ void PhysicalLogRecord::Write(
     }
 
     binaryWriter.Write(linkedPhysicalRecordOffset_);
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
 
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
@@ -159,8 +159,8 @@ std::wstring PhysicalLogRecord::ToString() const
 }
 
 bool PhysicalLogRecord::FreePreviousLinksLowerThanPsn(
-    __in LONG64 logHeadPsn,
-    __in InvalidLogRecords & invalidLogRecords)
+    std::int64_t logHeadPsn,
+    InvalidLogRecords & invalidLogRecords)
 {
     bool ret = __super::FreePreviousLinksLowerThanPsn(
         logHeadPsn, 
@@ -210,7 +210,7 @@ void PhysicalLogRecord::FreePhysicalLinkChainProactively()
     }
 }
 
-bool PhysicalLogRecord::Test_Equals(__in LogRecord const & other) const
+bool PhysicalLogRecord::Test_Equals(LogRecord const & other) const
 {
     PhysicalLogRecord const & otherPhysicalRecord = dynamic_cast<PhysicalLogRecord const &>(other);
 

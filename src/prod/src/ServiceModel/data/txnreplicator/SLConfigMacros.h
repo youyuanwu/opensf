@@ -42,6 +42,9 @@ namespace TxnReplicator
 
 #define DEFINE_GET_SL_CONFIG_METHOD() \
     void GetTransactionalReplicatorSharedLogSettingsStructValues(TxnReplicator::SLConfigValues & config) const \
+    GET_SL_CONFIG_METHOD_BODY()
+
+#define GET_SL_CONFIG_METHOD_BODY() \
     { \
         config.ContainerPath = this->ContainerPath; \
         config.ContainerId = this->ContainerId; \

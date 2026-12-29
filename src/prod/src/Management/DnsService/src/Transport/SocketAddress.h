@@ -20,8 +20,8 @@ namespace DNS
 
     public:
         static void Create(
-            __out SocketAddress::SPtr& spAddress,
-            __in KAllocator& allocator
+            SocketAddress::SPtr& spAddress,
+            KAllocator& allocator
         );
 
     public:
@@ -32,8 +32,8 @@ namespace DNS
 
     public:
         void Set(
-            __in ULONG address,
-            __in USHORT port
+            ULONG address,
+            USHORT port
         );
 
     private:

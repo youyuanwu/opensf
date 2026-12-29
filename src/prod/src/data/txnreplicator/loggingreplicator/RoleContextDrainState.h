@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 namespace Data
 {
@@ -21,8 +22,8 @@ namespace Data
         public:
 
             static RoleContextDrainState::SPtr Create(
-                __in Data::Utilities::IStatefulPartition & partition,
-                __in KAllocator & allocator);
+                Data::Utilities::IStatefulPartition & partition,
+                KAllocator & allocator);
 
             __declspec(property(get = get_ApplyRedoContext)) TxnReplicator::ApplyContext::Enum ApplyRedoContext;
             TxnReplicator::ApplyContext::Enum get_ApplyRedoContext() const
@@ -30,9 +31,8 @@ namespace Data
                 TxnReplicator::ApplyContext::Enum result;
 
                 {
-                    lock_.AcquireShared();
+                    std::shared_lock guard(lock_);
                     result = applyRedoContext_;
-                    lock_.ReleaseShared();
                 }
 
                 return result;
@@ -44,9 +44,8 @@ namespace Data
                 DrainingStream::Enum result;
 
                 {
-                    lock_.AcquireShared();
+                    std::shared_lock guard(lock_);
                     result = drainingStream_;
-                    lock_.ReleaseShared();
                 }
 
                 return result;
@@ -64,9 +63,8 @@ namespace Data
                 FABRIC_REPLICA_ROLE result;
 
                 {
-                    lock_.AcquireShared();
+                    std::shared_lock guard(lock_);
                     result = role_;
-                    lock_.ReleaseShared();
                 }
 
                 return result;
@@ -88,17 +86,17 @@ namespace Data
 
             void OnDrainReplication();
 
-            void ChangeRole(__in FABRIC_REPLICA_ROLE newRole);
+            void ChangeRole(FABRIC_REPLICA_ROLE newRole);
 
         private:
 
-            RoleContextDrainState(__in Data::Utilities::IStatefulPartition & partition);
+            RoleContextDrainState(Data::Utilities::IStatefulPartition & partition);
 
             void BecomePrimaryCallerholdsLock();
 
             void BecomeActiveSecondaryCallerholdsLock();
 
-            mutable KReaderWriterSpinLock lock_;
+            mutable std::shared_mutex lock_;
             Data::Utilities::IStatefulPartition::SPtr partition_;
             FABRIC_REPLICA_ROLE role_;
             DrainingStream::Enum drainingStream_;

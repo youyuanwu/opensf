@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <FabricAbi.h>
+
 namespace DNS
 {
     #define WSTR(value__) KMemRef(1, (PVOID) ((((LPCWSTR)value__) != nullptr) ? ((LPCWSTR)value__) : L""))
@@ -19,34 +21,34 @@ namespace DNS
         DnsTraceLevel_Error
     };
 
-    interface IDnsTracer
+    struct IDnsTracer
     {
         K_SHARED_INTERFACE(IDnsTracer);
 
     public:
         virtual void Trace(
-            __in DnsTraceLevel level,
-            __in LPCSTR szFormat,
-            __in KVariant arg1 = KVariant(),
-            __in KVariant arg2 = KVariant(),
-            __in KVariant arg3 = KVariant(),
-            __in KVariant arg4 = KVariant()
+            DnsTraceLevel level,
+            LPCSTR szFormat,
+            KVariant arg1 = KVariant(),
+            KVariant arg2 = KVariant(),
+            KVariant arg3 = KVariant(),
+            KVariant arg4 = KVariant()
         ) = 0;
 
         virtual void TracesDnsServiceStartingOpen(
-            __in ULONG port
+            ULONG port
         ) = 0;
 
         virtual void TraceDnsExchangeOpRemoteResolve(
-            __in ULONG count
+            ULONG count
         ) = 0;
 
         virtual void TraceDnsExchangeOpReadQuestion(
-            __in ULONG count
+            ULONG count
         ) = 0;
 
         virtual void TraceDnsExchangeOpFabricResolve(
-            __in ULONG count
+            ULONG count
         ) = 0;
     };
 }

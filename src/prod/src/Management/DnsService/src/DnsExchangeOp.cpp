@@ -329,7 +329,7 @@ void DnsExchangeOp::StartExchange(
     _activityId.FromGUID(aid);
     _activityId.SetNullTerminator();
 
-    ULONG bufferSizeInBytes = __min(MAXUSHORT - 1, _params.MaxMessageSizeInKB * 1024);
+    ULONG bufferSizeInBytes = __min(UINT16_MAX - 1, _params.MaxMessageSizeInKB * 1024);
     if (STATUS_SUCCESS != KBuffer::Create(bufferSizeInBytes, /*out*/_spBuffer, GetThisAllocator()))
     {
         _tracer.Trace(DnsTraceLevel_Error, "Failed to allocate buffer");

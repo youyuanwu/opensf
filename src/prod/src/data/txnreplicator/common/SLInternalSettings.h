@@ -5,8 +5,14 @@
 
 #pragma once
 
+#include "Common/RwLock.h"
+#include "ServiceModel/data/txnreplicator/SLConfigPointers.h"
+#include "ServiceModel/data/txnreplicator/SLConfigBase.h"
+#include "ServiceModel/data/txnreplicator/SLConfigMacros.h"
+
 namespace TxnReplicator
 {
+    using KtlLoggerSharedLogSettingsUPtr = std::unique_ptr<KtlLoggerSharedLogSettings>;
     // Internal representation of Transactional Replicator Settings
     class SLInternalSettings;
     typedef std::shared_ptr<SLInternalSettings> SLInternalSettingsSPtr;
@@ -27,11 +33,11 @@ namespace TxnReplicator
         // Define global config properties
         DEFINE_SL_GLOBAL_CONFIG_PROPERTIES();
 
-        DEFINE_GET_SL_CONFIG_METHOD();
+        void GetTransactionalReplicatorSharedLogSettingsStructValues(SLConfigValues & config) const override;
 
         std::wstring ToString() const;
 
-        int WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        int WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
     private:
 
         SLInternalSettings(
@@ -42,9 +48,9 @@ namespace TxnReplicator
         
         template<class T>
         void TraceConfigUpdate(
-            __in std::wstring configName,
-            __in T previousConfig,
-            __in T newConfig);
+            std::wstring configName,
+            T previousConfig,
+            T newConfig);
 
         MUTABLE_RWLOCK(SLInternalSettings, lock_);
 

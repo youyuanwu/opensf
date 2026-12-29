@@ -6,4 +6,4 @@
 #include "statemanager/StateManager.Internal.h"
 #include "loggingreplicator/LoggingReplicator.Internal.h"
 #include "RuntimeFolders.h"
-#include "TransactionalReplicator.h"
+#include "TransactionalReplicatorContexts.h"

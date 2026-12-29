@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace DNS
 {
@@ -72,7 +73,7 @@ namespace DNS
 
     private:
         bool _fActive;
-        KSpinLock _lock;
+        std::mutex _lock;
         KString::SPtr _spServiceName;
         IDnsTracer::SPtr _spTracer;
         IFabricData::SPtr _spData;

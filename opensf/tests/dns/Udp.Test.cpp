@@ -45,7 +45,7 @@ namespace
         CreateSocketAddress(destination, allocator, htonl(loopback.to_uint()), htons(peer.local_endpoint().port()));
         CreateSocketAddress(sender, allocator);
         KBuffer::SPtr buffer;
-        expect(NT_SUCCESS(KBuffer::Create(32, buffer, allocator))) << fatal;
+        expect(ktl::status::succeeded(KBuffer::Create(32, buffer, allocator))) << fatal;
         std::memcpy(buffer->GetBuffer(), "ping", 4);
         listener->WriteAsync(*buffer, 4, *destination, UdpWriteOpCompletedCallback(
             [&](NTSTATUS status, ULONG size) {
@@ -88,7 +88,7 @@ namespace
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     KFinally([] { KtlSystem::Shutdown(); });
     "DnsUdp/LoopbackTimeoutAndRebind"_test = [] { CheckListener(KtlSystem::GlobalNonPagedAllocator()); };
 }

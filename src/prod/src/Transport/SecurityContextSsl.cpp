@@ -819,7 +819,7 @@ SecurityStatus SecurityContextSsl::DecodeMessage(MessageUPtr & message)
         if (!foundSecurityHeader)
         {
             WriteError(TraceType, id_, "failed to get security header, message status = 0x{0:x}", (DWORD)(message->Status));
-            return NT_SUCCESS(message->Status) ? E_FAIL : message->Status;
+            return ktl::status::succeeded(message->Status) ? E_FAIL : message->Status;
         }
 
         if ((securityHeader.MessageHeaderProtectionLevel != transportSecurity_->MessageHeaderProtectionLevel) ||

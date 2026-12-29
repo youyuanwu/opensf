@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "DnsServiceTypes.h"
+#include "DnsNetworkTypes.h"
 #include "NetIoManager.h"
-#include "UdpOverlap.h"
 #include "UdpListener.h"
 
 import std;
@@ -13,10 +12,10 @@ import std;
 using namespace DNS;
 
 void DNS::CreateNetIoManager(
-    __out INetIoManager::SPtr& spManager,
-    __in KAllocator& allocator,
-    __in const IDnsTracer::SPtr& spTracer,
-    __in ULONG numberOfConcurrentQueries
+    INetIoManager::SPtr& spManager,
+    KAllocator& allocator,
+    const IDnsTracer::SPtr& spTracer,
+    ULONG numberOfConcurrentQueries
 )
 {
     NetIoManager::SPtr sp;
@@ -27,10 +26,10 @@ void DNS::CreateNetIoManager(
 
 /*static*/
 void NetIoManager::Create(
-    __out NetIoManager::SPtr& spManager,
-    __in KAllocator& allocator,
-    __in const IDnsTracer::SPtr& spTracer,
-    __in ULONG numberOfConcurrentQueries
+    NetIoManager::SPtr& spManager,
+    KAllocator& allocator,
+    const IDnsTracer::SPtr& spTracer,
+    ULONG numberOfConcurrentQueries
 )
 {
     spManager = _new(TAG, allocator) NetIoManager(spTracer, numberOfConcurrentQueries);
@@ -38,8 +37,8 @@ void NetIoManager::Create(
 }
 
 NetIoManager::NetIoManager(
-    __in const IDnsTracer::SPtr& spTracer,
-    __in ULONG numberOfConcurrentQueries
+    const IDnsTracer::SPtr& spTracer,
+    ULONG numberOfConcurrentQueries
 ) : _efd(-1),
 _spTracer(spTracer),
 _htSockets(numberOfConcurrentQueries, K_DefaultHashFunction, GetThisAllocator())
@@ -83,7 +82,7 @@ NetIoManager::~NetIoManager()
             static_cast<LONG>(error));
     }
 #else
-    if (_spEpollThread) { _spEpollThread->Wait(); }
+    if (_epollThread.joinable()) { _epollThread.join(); }
     if (_efd >= 0) { ::close(_efd); }
 #endif
 }
@@ -98,8 +97,9 @@ void NetIoManager::OnStart()
     Tracer().Trace(DnsTraceLevel_Info, "DNS NetIoManager started");
 
 #if defined(PLATFORM_UNIX)
-    NTSTATUS status = KThread::Create(NetIoManager::MainLoop, this, _spEpollThread, GetThisAllocator());
-    KInvariant(status == STATUS_SUCCESS);
+    try { _epollThread = std::jthread(&NetIoManager::HandleEpollEvents, this); }
+    catch (std::system_error const&) { KInvariant(false); }
+    catch (std::bad_alloc const&) { KInvariant(false); }
 #endif
 }
 
@@ -150,7 +150,7 @@ void NetIoManager::OnCompleted()
 //***************************************
 
 void NetIoManager::StartManager(
-    __in_opt KAsyncContextBase* const parent
+    KAsyncContextBase* const parent
 )
 {
     Start(parent, nullptr);
@@ -163,8 +163,8 @@ void NetIoManager::CloseAsync()
 }
 
 void NetIoManager::CreateUdpListener(
-    __out IUdpListener::SPtr& spListener,
-    __in bool fEnableSocketAddressReuse
+    IUdpListener::SPtr& spListener,
+    bool fEnableSocketAddressReuse
 )
 {
     UdpListener::SPtr spInternal;
@@ -175,7 +175,7 @@ void NetIoManager::CreateUdpListener(
 
 #if defined(PLATFORM_UNIX)
 bool NetIoManager::RegisterSocket(
-    __in int socket
+    int socket
 )
 {
     K_LOCK_BLOCK(_lockSockets)
@@ -206,7 +206,7 @@ bool NetIoManager::RegisterSocket(
 }
 
 void NetIoManager::UnregisterSocket(
-    __in int socket
+    int socket
 )
 {
     K_LOCK_BLOCK(_lockSockets)
@@ -248,9 +248,9 @@ void NetIoManager::UnregisterSocket(
 }
 
 int NetIoManager::ReadInternal(
-    __in int socket,
-    __in IUdpAsyncOp& overlapOp,
-    __out ULONG& bytesRead
+    int socket,
+    IUdpAsyncOp& overlapOp,
+    ULONG& bytesRead
 )
 {
     bytesRead = 0;
@@ -275,9 +275,9 @@ int NetIoManager::ReadInternal(
 }
 
 int NetIoManager::ReadAsync(
-    __in int socket,
-    __in IUdpAsyncOp& overlapOp,
-    __out ULONG& bytesRead
+    int socket,
+    IUdpAsyncOp& overlapOp,
+    ULONG& bytesRead
 )
 {
     int result = ReadInternal(socket, overlapOp, bytesRead);
@@ -324,11 +324,11 @@ int NetIoManager::ReadAsync(
 }
 
 int NetIoManager::WriteInternal(
-    __in int socket,
-    __in KBuffer& buffer,
-    __in ULONG count,
-    __in ISocketAddress& address,
-    __out ULONG& bytesWritten
+    int socket,
+    KBuffer& buffer,
+    ULONG count,
+    ISocketAddress& address,
+    ULONG& bytesWritten
 )
 {
     auto sent = sendto(socket, buffer.GetBuffer(), count, 0/*flags*/,
@@ -343,12 +343,12 @@ int NetIoManager::WriteInternal(
 }
 
 int NetIoManager::WriteAsync(
-    __in int socket,
-    __in KBuffer& buffer,
-    __in ULONG count,
-    __in ISocketAddress& address,
-    __in IUdpAsyncOp& overlapOp,
-    __out ULONG& bytesWritten
+    int socket,
+    KBuffer& buffer,
+    ULONG count,
+    ISocketAddress& address,
+    IUdpAsyncOp& overlapOp,
+    ULONG& bytesWritten
 )
 {
     bytesWritten = 0;
@@ -544,14 +544,4 @@ void NetIoManager::HandleEpollEvents()
     Tracer().Trace(DnsTraceLevel_Info, "NetIoManager MainLoop finished.");
 }
 
-/*static*/
-void NetIoManager::MainLoop(
-    __inout_opt void* parameter
-)
-{
-    NetIoManager* pThis = static_cast<NetIoManager*>(parameter);
-    KInvariant(pThis != nullptr);
-
-    pThis->HandleEpollEvents();
-}
 #endif

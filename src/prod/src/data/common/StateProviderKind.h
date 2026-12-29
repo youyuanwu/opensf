@@ -7,7 +7,7 @@
 
 namespace Data
 {
-    enum StateProviderKind : ULONG32
+    enum StateProviderKind : std::uint32_t
     {
        Store = 1,
        ConcurrentQueue,

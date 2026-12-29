@@ -11,7 +11,7 @@ install(
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(
-    FILES ../../linuxinc/kstatus.h
+    FILES ../../linuxinc/kstatus.h ../../linuxinc/KtlStatus.h ../../linuxinc/KtlStatus.def
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(

@@ -30,23 +30,23 @@ public:
 
     virtual sockaddr* Get() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     GetFormat() = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Data
+        void* Data
         ) = 0;
 
     virtual size_t
     Size() = 0;
 
-    virtual NTSTATUS ToStringW(__out_ecount(len) PWSTR buf, __inout ULONG & len) const = 0;
+    virtual ktl::StatusCode ToStringW(/* len elements */ wchar_t* buf, std::uint32_t & len) const = 0;
 
-    virtual NTSTATUS ToStringA(__out_ecount(len) PSTR buf, __inout ULONG & len) const = 0;
+    virtual ktl::StatusCode ToStringA(/* len elements */ char* buf, std::uint32_t & len) const = 0;
 
     virtual ~INetAddress(){}
 };
@@ -59,17 +59,17 @@ public:
     KIoTimestamps();
     void Reset();
 
-    ULONGLONG IoStartTime() const;
+    std::uint64_t IoStartTime() const;
     void RecordIoStart();
 
-    ULONGLONG IoCompleteTime() const;
+    std::uint64_t IoCompleteTime() const;
     void RecordIoComplete();
 
-    static void RecordCurrentTime(_Out_ ULONGLONG & timestamp);
+    static void RecordCurrentTime(std::uint64_t & timestamp);
 
 private:
-    ULONGLONG _ioStartTime;
-    ULONGLONG _ioCompleteTime;
+    std::uint64_t _ioStartTime;
+    std::uint64_t _ioCompleteTime;
 };
 
 class KSspiTimestamps
@@ -80,25 +80,25 @@ public:
     void Reset();
     
     // encryption here means encryption or decryption
-    ULONGLONG EncryptStartTime() const;
+    std::uint64_t EncryptStartTime() const;
     void RecordEncryptStart();
 
-    ULONGLONG EncryptCompleteTime() const;
+    std::uint64_t EncryptCompleteTime() const;
     void RecordEncryptComplete();
 
-    ULONGLONG NegotiateStartTime() const;
+    std::uint64_t NegotiateStartTime() const;
     void RecordNegotiateStart();
 
-    ULONGLONG NegotiateCompleteTime() const;
+    std::uint64_t NegotiateCompleteTime() const;
     void RecordNegotiateComplete();
 
 private:
     // Only the first send leads to negotiate operations, _negotiateStartTime and _negotiateCompleteTime are set to zero after the first send.
-    ULONGLONG _negotiateStartTime;
-    ULONGLONG _negotiateCompleteTime;
+    std::uint64_t _negotiateStartTime;
+    std::uint64_t _negotiateCompleteTime;
 
-    ULONGLONG _encryptStartTime;
-    ULONGLONG _encryptCompleteTime;
+    std::uint64_t _encryptStartTime;
+    std::uint64_t _encryptCompleteTime;
 };
 
 #endif
@@ -116,34 +116,34 @@ public:
 
     enum { ePriorityNormal = 2, ePriorityHigh = 1, ePriorityLow = 3 };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartWrite(
-        __in       ULONG BufferCount,
-        __in       KMemRef* Buffers,
-        __in       ULONG Priority,
-        __in_opt   KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt   KAsyncContextBase* const ParentContext = nullptr
+              std::uint32_t BufferCount,
+              KMemRef* Buffers,
+              std::uint32_t Priority,
+          KAsyncContextBase::CompletionCallback Callback = 0,
+          KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesToTransfer() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesTransferred() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
 #if KTL_IO_TIMESTAMP
@@ -165,33 +165,33 @@ public:
 
     virtual ~ISocketReadOp(){}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartRead(
-        __in       ULONG BufferCount,
-        __in       KMemRef* Buffers,
-        __in       ULONG Flags,
-        __in_opt   KAsyncContextBase::CompletionCallback Callback,
-        __in_opt   KAsyncContextBase* const ParentContext = nullptr
+              std::uint32_t BufferCount,
+              KMemRef* Buffers,
+              std::uint32_t Flags,
+          KAsyncContextBase::CompletionCallback Callback,
+          KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesToTransfer() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesTransferred() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
 #if KTL_IO_TIMESTAMP
@@ -214,53 +214,53 @@ public:
 
     virtual ~ISocket(){}
 
-    virtual VOID
+    virtual void
     Close() = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateReadOp(
-        __out ISocketReadOp::SPtr& NewOp
+        ISocketReadOp::SPtr& NewOp
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateWriteOp(
-        __out ISocketWriteOp::SPtr& NewOp
+        ISocketWriteOp::SPtr& NewOp
         ) = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     GetMaxMessageSize() = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetLocalAddress(
-        __out INetAddress::SPtr& Addr
+        INetAddress::SPtr& Addr
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetRemoteAddress(
-        __out INetAddress::SPtr& Addr
+        INetAddress::SPtr& Addr
         ) = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     PendingOps() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
-    virtual BOOLEAN
+    virtual bool
     Ok() = 0;
 
-    virtual PVOID
+    virtual void*
     GetSocketId() = 0;
 
-    virtual BOOLEAN
+    virtual bool
     Lock() = 0;
 
-    virtual VOID
+    virtual void
     Unlock() = 0;
 };
 
@@ -275,26 +275,26 @@ public:
 
     virtual ~ISocketConnectOp(){}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartConnect(
-        __in      INetAddress::SPtr& ConnectFrom,
-        __in      INetAddress::SPtr& ConnectTo,
-        __in_opt  KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt  KAsyncContextBase* const ParentContext = nullptr
+             INetAddress::SPtr& ConnectFrom,
+             INetAddress::SPtr& ConnectTo,
+         KAsyncContextBase::CompletionCallback Callback = 0,
+         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 };
 
@@ -311,24 +311,24 @@ public:
     typedef KSharedPtr<ISocketAcceptOp> SPtr;
     virtual ~ISocketAcceptOp() {}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartAccept(
-        __in_opt  KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt  KAsyncContextBase* const ParentContext = nullptr
+         KAsyncContextBase::CompletionCallback Callback = 0,
+         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 };
 
@@ -345,21 +345,21 @@ public:
     typedef KSharedPtr<ISocketListenOp> SPtr;
     virtual ~ISocketListenOp() {}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartListen(
-        __in_opt  KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt  KAsyncContextBase* const ParentContext = nullptr
+         KAsyncContextBase::CompletionCallback Callback = 0,
+         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 };
 
@@ -377,31 +377,31 @@ public:
     typedef KSharedPtr<ISocketListener> SPtr;
     virtual ~ISocketListener(){}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAcceptOp(
-        __out ISocketAcceptOp::SPtr& Accept
+        ISocketAcceptOp::SPtr& Accept
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateListenOp(
-        __out ISocketListenOp::SPtr& Accept
+        ISocketListenOp::SPtr& Accept
         ) = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
-    virtual VOID
+    virtual void
     Shutdown() = 0;
 
-    virtual VOID
+    virtual void
     SetAcceptTerminated() = 0;
 
-    virtual BOOLEAN
+    virtual bool
     AcceptTerminated() = 0;
 };
 
@@ -415,39 +415,39 @@ public:
     typedef KSharedPtr<IBindAddressOp> SPtr;
     virtual ~IBindAddressOp(){ }
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartBind(
-        __in PWSTR  StringAddress,
-        __in USHORT Port,
-        __in_opt    KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt    KAsyncContextBase* const ParentContext = nullptr
+        wchar_t*  StringAddress,
+        std::uint16_t Port,
+           KAsyncContextBase::CompletionCallback Callback = 0,
+           KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartBind(
-        __in PWSTR  StringAddress,
-        __in sa_family_t addressFamily,
-        __in USHORT Port,
-        __in_opt    KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt    KAsyncContextBase* const ParentContext = nullptr
-        ) = 0;
-
-    virtual NTSTATUS
-    StartBind(
-        _In_ PWSTR  StringAddress,
+        wchar_t*  StringAddress,
         sa_family_t addressFamily,
-        USHORT Port,
-        PCWSTR sspiTarget,
-        _In_opt_ KAsyncContextBase::CompletionCallback Callback = 0,
-        _In_opt_ KAsyncContextBase* const ParentContext = nullptr
+        std::uint16_t Port,
+           KAsyncContextBase::CompletionCallback Callback = 0,
+           KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual ktl::StatusCode
+    StartBind(
+        wchar_t*  StringAddress,
+        sa_family_t addressFamily,
+        std::uint16_t Port,
+        const wchar_t* sspiTarget,
+        KAsyncContextBase::CompletionCallback Callback = 0,
+        KAsyncContextBase* const ParentContext = nullptr
+        ) = 0;
+
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
     virtual INetAddress::SPtr const & GetAddress() = 0;
@@ -465,37 +465,37 @@ public:
 
     virtual ~ITransport(){}
 
-    virtual NTSTATUS CreateNetAddress(
+    virtual ktl::StatusCode CreateNetAddress(
         sockaddr_storage const * address,
-        __out INetAddress::SPtr & netAddress) = 0;
+        INetAddress::SPtr & netAddress) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateBindAddressOp(
-        __out IBindAddressOp::SPtr& Bind
+        IBindAddressOp::SPtr& Bind
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateConnectOp(
-        __out ISocketConnectOp::SPtr& Connect
+        ISocketConnectOp::SPtr& Connect
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateListener(
-        __in  INetAddress::SPtr& Address,
-        __out ISocketListener::SPtr& Listener
+         INetAddress::SPtr& Address,
+        ISocketListener::SPtr& Listener
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SpawnDefaultClientAddress(
-        __out INetAddress::SPtr& Address
+        INetAddress::SPtr& Address
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SpawnDefaultListenerAddresses(
-        __inout KArray<INetAddress::SPtr>& Addresses
+        KArray<INetAddress::SPtr>& Addresses
         ) = 0;
 
-    virtual VOID
+    virtual void
     Shutdown() = 0;
 };
 

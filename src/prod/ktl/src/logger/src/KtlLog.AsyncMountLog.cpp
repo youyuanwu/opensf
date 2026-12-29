@@ -30,17 +30,17 @@ public:
 
 private:
     // Derivation interface overrides - all forward to _Parent
-    NTSTATUS
+    ktl::StatusCode
     ValidateUserRecord(
         RvdLogAsn UserRecordAsn,
-        ULONGLONG UserRecordAsnVersion,
+        std::uint64_t UserRecordAsnVersion,
         void* UserMetadata,
-        ULONG UserMetadataSize,
+        std::uint32_t UserMetadataSize,
         RvdLogStreamType& LogStreamType,
         KIoBuffer::SPtr& UserIoBuffer)
     {
-        UNREFERENCED_PARAMETER(UserRecordAsn);
-        UNREFERENCED_PARAMETER(UserRecordAsnVersion);
+        static_cast<void>(UserRecordAsn);
+        static_cast<void>(UserRecordAsnVersion);
         
         if (!_LastVerificationCallback)
         {
@@ -51,80 +51,80 @@ private:
 
         if (_LastVerificationCallback && (_LastLogStreamType == LogStreamType))
         {
-            return _LastVerificationCallback((UCHAR*)UserMetadata, UserMetadataSize, UserIoBuffer);
+            return _LastVerificationCallback((std::uint8_t*)UserMetadata, UserMetadataSize, UserIoBuffer);
         }
 
-        KDbgErrorWStatus(GetActivityId(), "Registered RvdLogManager::VerificationCallback Missing: ", STATUS_NOT_FOUND);
-        return STATUS_NOT_FOUND;
+        KDbgErrorWStatus(GetActivityId(), "Registered RvdLogManager::VerificationCallback Missing: ", ktl::status::not_found);
+        return ktl::status::not_found;
     }
 
     //** Recovery/Validate failure notification interface
-    VOID
-    MemoryAllocationFailed(ULONG LineNumber) 
+    void
+    MemoryAllocationFailed(std::uint32_t LineNumber)
     {
-        KTraceOutOfMemory(GetActivityId(), STATUS_INSUFFICIENT_RESOURCES, this, LineNumber, 0);
+        KTraceOutOfMemory(GetActivityId(), ktl::status::insufficient_resources, this, LineNumber, 0);
     }
 
-    VOID
-    AllocateTransferContextFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, ULONG LineNumber)
+    void
+    AllocateTransferContextFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, 0, 0, 0);
     }
 
-    VOID
+    void
     PhysicalStartReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
-        ULONGLONG FileOffset, 
-        ULONG ReadSize, 
-        ULONG LineNumber)
+        std::uint64_t FileOffset,
+        std::uint32_t ReadSize,
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, FileOffset, ReadSize, 0);
     }
 
-    VOID
+    void
     PhysicalReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
-        ULONGLONG FileOffset, 
-        ULONG ReadSize, 
-        ULONG LineNumber)
+        std::uint64_t FileOffset,
+        std::uint32_t ReadSize,
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
         
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, FileOffset, ReadSize, 0);
     }
 
-    VOID
-    LogRecordReaderCreationFailed(NTSTATUS Status, ULONG LineNumber)
+    void
+    LogRecordReaderCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, 0, 0, 0);
     }
 
-    VOID
-    RecordReaderFailed(NTSTATUS Status, RvdLogLsn ReadAt, ULONG LineNumber)
+    void
+    RecordReaderFailed(ktl::StatusCode Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, ReadAt.Get(), 0, 0);
     }
 
-    VOID
-    RecordReaderFailed(NTSTATUS Status, ULONGLONG ReadAtOffset, ULONG LineNumber)
+    void
+    RecordReaderFailed(ktl::StatusCode Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, ReadAtOffset, 0, 0);
     }
 
-    VOID
-    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, ULONG LineNumber)
+    void
+    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(
@@ -135,70 +135,70 @@ private:
             UserStreamRecordHeader.Lsn.Get(), 0, 0);
     }
 
-    VOID
-    AllocatedFileTooSmall(ULONGLONG FileSize, ULONGLONG MinFileSizeAllowed)
+    void
+    AllocatedFileTooSmall(std::uint64_t FileSize, std::uint64_t MinFileSizeAllowed)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, FileSize, MinFileSizeAllowed, 0);
     }
 
-    VOID
-    AllocatedFileLengthWrong(ULONGLONG FileSize, ULONGLONG ChunkSize)
+    void
+    AllocatedFileLengthWrong(std::uint64_t FileSize, std::uint64_t ChunkSize)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, FileSize, ChunkSize, 0);
     }
 
-    VOID
-    FirstMasterBlockValidationFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
+    void
+    FirstMasterBlockValidationFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(MasterBlk);
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(MasterBlk);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWStatus(GetActivityId(), logId.Get(), Status);
     }
 
-    VOID
-    SecondMasterBlockValidationFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
+    void
+    SecondMasterBlockValidationFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(MasterBlk);
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(MasterBlk);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWStatus(GetActivityId(), logId.Get(), Status);
     }
 
-    VOID
-    SplitReadFailed(NTSTATUS Status)
+    void
+    SplitReadFailed(ktl::StatusCode Status)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWStatus(GetActivityId(), logId.Get(), Status);
     }
 
-    VOID
-    KIoBufferElementCreationFailed(NTSTATUS Status, ULONG LineNumber)
+    void
+    KIoBufferElementCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, 0, 0, 0);
     }
 
-    VOID
-    MultipartReadFailed(NTSTATUS Status, ULONG LineNumber)
+    void
+    MultipartReadFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), Status, LineNumber, 0, 0, 0);
     }
 
-    VOID
+    void
     LsnOrderingFailed(
-        ULONGLONG RecordFileOffset, 
+        std::uint64_t RecordFileOffset,
         RvdLogLsn RecordLsn, 
         RvdLogLsn RecordNextLsn, 
         RvdLogLsn ExpectedNextLsn, 
-        ULONG LineNumber)
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(RecordLsn);
+        static_cast<void>(RecordLsn);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(
@@ -211,7 +211,7 @@ private:
             ExpectedNextLsn.Get());
     }
 
-    VOID
+    void
     HighestCompletedLsnNotCoherentWithHighestLsn(RvdLogLsn HighestCompletedLsn, RvdLogLsn HighestLsn)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -225,73 +225,73 @@ private:
             0);
     }
 
-    VOID
-    PhysicalCheckpointRecordIoBufferSizeNotZero(RvdLogLsn ReadAt, ULONG LineNumber)
+    void
+    PhysicalCheckpointRecordIoBufferSizeNotZero(RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, LineNumber, ReadAt.Get(), 0, 0);
     }
 
-    VOID
-    ValidateUserRecordFailed(RvdLogRecordHeader& RecordHeader, ULONG LineNumber)
+    void
+    ValidateUserRecordFailed(RvdLogRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, LineNumber, RecordHeader.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     HighestCheckpointLsnNotFound()
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWStatus(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT);
     }
 
-    VOID
-    PhysicalCheckpointRecordFault(RvdLogPhysicalCheckpointRecord& Record, ULONG LineNumber)
+    void
+    PhysicalCheckpointRecordFault(RvdLogPhysicalCheckpointRecord& Record, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, LineNumber, Record.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     InconsistentStreamInfoFound(RvdLogStreamInformation& CurrentInfo, RvdLogPhysicalCheckpointRecord& CpRecord)
     {
         RvdLogUtility::AsciiTwinGuid    logAndStreamId(_LogId.Get(), CurrentInfo.LogStreamId.Get());
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, CpRecord.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     CheckpointStreamInfoMissingFromCheckpointRecord(RvdLogPhysicalCheckpointRecord& CpRecord)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, CpRecord.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     LowestLogLsnNotEstablishedInCheckpointRecord(RvdLogPhysicalCheckpointRecord& CpRecord)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, CpRecord.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     StreamMissingInValidRecord(RvdLogRecordHeader& RecordHeader)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, RecordHeader.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     InvalidStreamTypeInValidRecord(RvdLogRecordHeader& RecordHeader)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgErrorWData(GetActivityId(), logId.Get(), K_STATUS_LOG_STRUCTURE_FAULT, 0, RecordHeader.Lsn.Get(), 0, 0);
     }
 
-    VOID
+    void
     InvalidStreamLimitsInValidRecord(RvdLogRecordHeader& RecordHeader, RvdLogStreamInformation& StreamInfo)
     {
-        UNREFERENCED_PARAMETER(RecordHeader);
+        static_cast<void>(RecordHeader);
 
         RvdLogUtility::AsciiTwinGuid    logAndStreamId(_LogId.Get(), StreamInfo.LogStreamId.Get());
         KDbgErrorWData(
@@ -305,15 +305,15 @@ private:
 
 
     //** Recovery/Validate progress notification interface
-    VOID
+    void
     ReportFileSizeLayout(
         KBlockDevice& BlockDevice,
-        ULONGLONG FileSize,
-        ULONG ChunkSize,
-        ULONGLONG MaxFreeSpace,
-        ULONGLONG MaxCheckPointLogRecordSize)
+        std::uint64_t FileSize,
+        std::uint32_t ChunkSize,
+        std::uint64_t MaxFreeSpace,
+        std::uint64_t MaxCheckPointLogRecordSize)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -326,32 +326,32 @@ private:
             MaxCheckPointLogRecordSize);
     }
 
-    VOID
+    void
     ReportFirstMasterBlockCorrect(RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(MasterBlk);
+        static_cast<void>(MasterBlk);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf("AsyncMountLog::ReportFirstMasterBlockCorrect: %s", logId.Get());
     }
 
-    VOID
+    void
     ReportSecondMasterBlockCorrect(RvdLogMasterBlock& MasterBlk)
     {
-        UNREFERENCED_PARAMETER(MasterBlk);
+        static_cast<void>(MasterBlk);
 
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf("AsyncMountLog::ReportSecondMasterBlockCorrect: %s", logId.Get());
     }
 
-    VOID
+    void
     ReportSearchLowChunck(
-        BOOLEAN IsContinuedSplitRead,
-        ULONGLONG LowSearchChunkNumber,
-        ULONG CurrentChunkOffset,
-        ULONG ChunkSizeRead,
-        BOOLEAN FoundValidRecord,
-        BOOLEAN FoundHole)
+        bool IsContinuedSplitRead,
+        std::uint64_t LowSearchChunkNumber,
+        std::uint32_t CurrentChunkOffset,
+        std::uint32_t ChunkSizeRead,
+        bool FoundValidRecord,
+        bool FoundHole)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -366,8 +366,8 @@ private:
             FoundHole);
     }
 
-    VOID
-    ReportEmptyLogFound(ULONG LineNumber)
+    void
+    ReportEmptyLogFound(std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -376,13 +376,13 @@ private:
             LineNumber);
     }
 
-    VOID
+    void
     ReportHighestLsnRecordHeaderChunkFound(
-        ULONGLONG Chunk,
-        ULONGLONG FileOffset,
+        std::uint64_t Chunk,
+        std::uint64_t FileOffset,
         RvdLogLsn HighestLsn,
-        ULONGLONG HighLsnRecordSize,
-        LONGLONG SizeOfSpacePreceedingHighLsn)
+        std::uint64_t HighLsnRecordSize,
+        std::int64_t SizeOfSpacePreceedingHighLsn)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -396,8 +396,8 @@ private:
             SizeOfSpacePreceedingHighLsn);
     }
 
-    VOID
-    ReportSearchingForFinalHighLsn(ULONGLONG FileOffset, ULONG RegionSize, BOOLEAN IsWrappedSpace)
+    void
+    ReportSearchingForFinalHighLsn(std::uint64_t FileOffset, std::uint32_t RegionSize, bool IsWrappedSpace)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -408,8 +408,8 @@ private:
             IsWrappedSpace);
     }
 
-    VOID
-    ReportHoleFoundSearchingForFinalHighLsn(ULONGLONG CurrentFileOffset, ULONG LineNumber)
+    void
+    ReportHoleFoundSearchingForFinalHighLsn(std::uint64_t CurrentFileOffset, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -419,7 +419,7 @@ private:
             CurrentFileOffset);
     }
 
-    VOID
+    void
     ReportLogHeadRegion(
         RvdLogLsn NextLsnToWrite,
         RvdLogLsn HighestLsn,
@@ -437,7 +437,7 @@ private:
             HighestCheckpointLsn.Get());
     }
 
-    VOID
+    void
     ReportLowestHeadLsnCrcError(RvdLogLsn LowestHeadLsn)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -447,8 +447,8 @@ private:
             LowestHeadLsn.Get());
     }
 
-    VOID
-    ReportPhysicalCheckpointRecordFound(RvdLogLsn ReadAt, ULONG LineNumber)
+    void
+    ReportPhysicalCheckpointRecordFound(RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
         KDbgPrintf(
@@ -458,7 +458,7 @@ private:
             ReadAt.Get());
     }
 
-    VOID
+    void
     ReportHighestLsnsEstablished(RvdLogLsn NextLsnToWrite, RvdLogLsn HighestCompletedLsn, RvdLogLsn HighestCheckpointLsn)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -471,7 +471,7 @@ private:
             HighestCheckpointLsn.Get());
     }
 
-    VOID
+    void
     ReportHighestPhysicalCheckpoint(RvdLogPhysicalCheckpointRecord& Record)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -482,10 +482,10 @@ private:
             Record.NumberOfLogStreams);
     }
 
-    VOID
-    ReportRecoveredStreamInfoInCheckpointRecord(ULONG StreamIx, RvdLogStreamInformation& CurrentInfo)
+    void
+    ReportRecoveredStreamInfoInCheckpointRecord(std::uint32_t StreamIx, RvdLogStreamInformation& CurrentInfo)
     {
-        UNREFERENCED_PARAMETER(StreamIx);
+        static_cast<void>(StreamIx);
         
         RvdLogUtility::AsciiGuid    streamId(CurrentInfo.LogStreamId.Get());
         RvdLogUtility::AsciiGuid    streamType(CurrentInfo.LogStreamType.Get());
@@ -503,7 +503,7 @@ private:
             CurrentInfo.NextLsn.Get());
     }
 
-    VOID
+    void
     ReportPhysicalCheckpointStreamLimits(RvdLogLsn LowestLsn, RvdLogLsn HighestLsn, RvdLogLsn NextLsn)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -515,7 +515,7 @@ private:
             NextLsn.Get());
     }
 
-    VOID
+    void
     ReportLowestLogLsnFound(RvdLogLsn LowestLsn)
     {
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -525,8 +525,8 @@ private:
             LowestLsn.Get());
     }
 
-    VOID
-    ReportAllStreamLimitsRecovered(ULONG NumberOfStreams, RvdLogStreamInformation& StreamInfoArray)
+    void
+    ReportAllStreamLimitsRecovered(std::uint32_t NumberOfStreams, RvdLogStreamInformation& StreamInfoArray)
     {
         RvdLogStreamInformation* StreamInfos = &StreamInfoArray;
         RvdLogUtility::AsciiGuid    logId(_LogId.Get());
@@ -536,7 +536,7 @@ private:
             logId.Get(),
             NumberOfStreams);
 
-        for(ULONG ix = 0; ix < NumberOfStreams; ix++)
+        for(std::uint32_t ix = 0; ix < NumberOfStreams; ix++)
         {
             RvdLogStreamInformation& streamInfo = StreamInfos[ix];
             RvdLogUtility::AsciiGuid    streamId(streamInfo.LogStreamId.Get());
@@ -551,9 +551,9 @@ private:
         }
     }
 
-    VOID
+    void
     ReportPhysicalLogRecovered(
-        ULONGLONG Freespace,
+        std::uint64_t Freespace,
         RvdLogLsn LowestLsn,
         RvdLogLsn NextLsnToWrite,
         RvdLogLsn HighestCompletedLsn,
@@ -584,24 +584,24 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::Recovery::~Recovery()
 
 
 //** Mount Implementation
-NTSTATUS
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncMountLog(__out AsyncMountLog::SPtr& Context)
+ktl::StatusCode
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncMountLog(AsyncMountLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncMountLog(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
     return status;    
 }
 
-RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::AsyncMountLog(__in RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
+RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::AsyncMountLog(RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
     :   _Owner(std::move(Owner))
 {
 }
@@ -610,16 +610,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::~AsyncMountLog()
 {
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::StartMount(
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
-RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::DoComplete(__in NTSTATUS Status)
+void
+RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::DoComplete(ktl::StatusCode Status)
 {
     if (!_Owner->_IsOpen)
     {
@@ -632,7 +632,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::DoComplete(__in NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::OnStart()
 //
 // Continued from StartMount()
@@ -643,16 +643,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::OnStart()
     // Continued @GateAcquireComplete
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
-    __in BOOLEAN IsAcquired,
-    __in KAsyncLock& LockAttempted)
+    std::uint8_t IsAcquired,
+    KAsyncLock& LockAttempted)
 //
 // Continues from OnStart()
 {
-    UNREFERENCED_PARAMETER(LockAttempted);
+    static_cast<void>(LockAttempted);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (!IsAcquired)
     {
@@ -669,7 +669,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
     if (_Owner->_IsOpen)
     {
         // Underlying RvdLogOnDisk has been opened already - just succeed
-        DoComplete(STATUS_SUCCESS);
+        DoComplete(ktl::status::success);
         return;
     }
 
@@ -683,8 +683,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
     status = KBlockDevice::CreateDiskBlockDevice(
         _Owner->_DiskId,
         0,
-        TRUE,
-        FALSE,                              // ~CreateNew
+        true,
+        false,                              // ~CreateNew
         _Owner->_FullyQualifiedLogName,
         _Owner->_BlockDevice,
         CompletionCallback(this, &RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags),
@@ -692,8 +692,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
         GetThisAllocator(),
         KTL_TAG_LOGGER,
         NULL,
-        FALSE,
-        FALSE,
+        false,
+        false,
         RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
         KBlockFile::CreateOptions::eShareRead);
 
@@ -705,16 +705,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::GateAcquireComplete(
     // Continued @LogFileCheckCreationFlags
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     KAssert(!_Owner->_IsOpen);
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // CreateDiskBlockDevice() failed
         DoComplete(status);
@@ -727,7 +727,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
     status = _Owner->_BlockDevice->Read(
         0,
         RvdDiskLogConstants::MasterBlockSize,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer,
         KAsyncContextBase::CompletionCallback(this, &RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock),
         nullptr,
@@ -735,7 +735,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
 
     if (!K_ASYNC_SUCCESS(status))
     {
-        KDbgCheckpointWData(0, "Failed Masterblock read", status, (ULONGLONG)this, 0, RvdDiskLogConstants::MasterBlockSize, 0);
+        KDbgCheckpointWData(0, "Failed Masterblock read", status, (std::uint64_t)this, 0, RvdDiskLogConstants::MasterBlockSize, 0);
         DoComplete(status);
         return;
     }
@@ -743,16 +743,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileCheckCreationFlags(
     // Continued @ LogFileReadMasterBlock
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     KAssert(!_Owner->_IsOpen);
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // CreateDiskBlockDevice() failed
         DoComplete(status);
@@ -772,11 +772,11 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
         _Owner->_CreationFlags = masterBlk->CreationFlags;
     }
     
-    BOOLEAN useSparseFile = ((_Owner->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? TRUE : FALSE;
+    bool useSparseFile = ((_Owner->_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
     if (useSparseFile)
     {
-        ULONG createOptions = static_cast<ULONG>(KBlockFile::eNoIntermediateBuffering) |
-                              static_cast<ULONG>(KBlockFile::CreateOptions::eShareRead);
+        std::uint32_t createOptions = static_cast<std::uint32_t>(KBlockFile::eNoIntermediateBuffering) |
+                              static_cast<std::uint32_t>(KBlockFile::CreateOptions::eShareRead);
         
         //
         // File is sparse, reopen this as sparse
@@ -785,8 +785,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
         status = KBlockDevice::CreateDiskBlockDevice(
             _Owner->_DiskId,
             0,
-            TRUE,
-            FALSE,                              // ~CreateNew
+            true,
+            false,                              // ~CreateNew
             _Owner->_FullyQualifiedLogName,
             _Owner->_BlockDevice,
             CompletionCallback(this, &AsyncMountLog::LogFileOpenComplete),
@@ -794,8 +794,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
             GetThisAllocator(),
             KTL_TAG_LOGGER,
             NULL,
-            FALSE,
-            TRUE,
+            false,
+            true,
             RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
             static_cast<KBlockFile::CreateOptions>(createOptions));            
 
@@ -814,18 +814,18 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileReadMasterBlock(
     }
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquiredComplete()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     KAssert(!_Owner->_IsOpen);
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // CreateDiskBlockDevice() failed
         DoComplete(status);
@@ -837,12 +837,12 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
     _RecoveryState = _new(KTL_TAG_LOGGER, GetThisAllocator()) Recovery(_Owner);
     if (_RecoveryState == nullptr)
     {
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
     status = _RecoveryState->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         _RecoveryState.Reset();
         DoComplete(status);
@@ -859,16 +859,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::LogFileOpenComplete(
     // Continued @LogFileOpenComplete
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::RecoveryComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 // Continues from LogFileOpenComplete()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
-    if (!NT_SUCCESS(CompletingSubOp.Status()))
+    if (!ktl::status::succeeded(CompletingSubOp.Status()))
     {
         // Recovery failed
         DoComplete(CompletingSubOp.Status());
@@ -877,15 +877,15 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::RecoveryComplete(
 
     // Recovered the log - get the recovered state and populate _Owner (log desc)
     LogState::SPtr      recoveredFileState;
-    NTSTATUS            status = _RecoveryState->SnapLogState(recoveredFileState);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode            status = _RecoveryState->SnapLogState(recoveredFileState);
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
     }
 
     status = _Owner->PopulateLogState(recoveredFileState);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -897,13 +897,13 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::RecoveryComplete(
         *(_Owner.RawPtr()),
         _Owner->_PhysicalCheckPointWriteOp);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
     }
     
-    _Owner->_IsOpen = TRUE;
-    DoComplete(STATUS_SUCCESS);
+    _Owner->_IsOpen = true;
+    DoComplete(ktl::status::success);
 }
 

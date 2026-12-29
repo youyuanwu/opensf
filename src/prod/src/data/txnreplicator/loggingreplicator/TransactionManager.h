@@ -22,16 +22,16 @@ namespace Data
         public:
  
             static TransactionManager::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
-                __in TransactionMap & transactionMap,
-                __in CheckpointManager & checkpointManager,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in OperationProcessor & operationProcessor,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
+                TransactionMap & transactionMap,
+                CheckpointManager & checkpointManager,
+                ReplicatedLogManager & replicatedLogManager,
+                OperationProcessor & operationProcessor,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                KAllocator & allocator);
 
             __declspec(property(get = get_TransactionMap)) TransactionMap::SPtr TransactionMapObject;
             TransactionMap::SPtr get_TransactionMap() const
@@ -41,59 +41,59 @@ namespace Data
             }
 
             void CreateTransactionState(
-                __in TxnReplicator::Epoch const & tailEpoch,
-                __in LogRecordLib::TransactionLogRecord & record) noexcept;
+                TxnReplicator::Epoch const & tailEpoch,
+                LogRecordLib::TransactionLogRecord & record) noexcept;
 
-            ktl::Awaitable<NTSTATUS> AbortTransactionAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __out LONG64 & abortLsn) noexcept;
+            ktl::Awaitable<ktl::StatusCode> AbortTransactionAsync(
+                TxnReplicator::Transaction & transaction,
+                std::int64_t & abortLsn) noexcept;
 
-            NTSTATUS AddOperation(
-                __in TxnReplicator::Transaction & transaction,
-                __in_opt Utilities::OperationData const * const metaData,
-                __in_opt Utilities::OperationData const * const undo,
-                __in_opt Utilities::OperationData const * const redo,
-                __in_opt TxnReplicator::OperationContext const * const operationContext) noexcept;
+            ktl::StatusCode AddOperation(
+                TxnReplicator::Transaction & transaction,
+                Utilities::OperationData const * const metaData,
+                Utilities::OperationData const * const undo,
+                Utilities::OperationData const * const redo,
+                TxnReplicator::OperationContext const * const operationContext) noexcept;
 
-            ktl::Awaitable<NTSTATUS> AddOperationAsync(
-                __in TxnReplicator::AtomicOperation & atomicOperation,
-                __in_opt Utilities::OperationData const * const metaData,
-                __in_opt Utilities::OperationData const * const undo,
-                __in_opt Utilities::OperationData const * const redo,
-                __in_opt TxnReplicator::OperationContext const * const operationContext,
-                __out LONG64 & commitLsn) noexcept;
+            ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
+                TxnReplicator::AtomicOperation & atomicOperation,
+                Utilities::OperationData const * const metaData,
+                Utilities::OperationData const * const undo,
+                Utilities::OperationData const * const redo,
+                TxnReplicator::OperationContext const * const operationContext,
+                std::int64_t & commitLsn) noexcept;
 
-            ktl::Awaitable<NTSTATUS> AddOperationAsync(
-                __in TxnReplicator::AtomicRedoOperation & atomicRedoOperation,
-                __in_opt Utilities::OperationData const * const metaData,
-                __in_opt Utilities::OperationData const * const redo,
-                __in_opt TxnReplicator::OperationContext const * const operationContext,
-                __out LONG64 & commitLsn) noexcept;
+            ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
+                TxnReplicator::AtomicRedoOperation & atomicRedoOperation,
+                Utilities::OperationData const * const metaData,
+                Utilities::OperationData const * const redo,
+                TxnReplicator::OperationContext const * const operationContext,
+                std::int64_t & commitLsn) noexcept;
 
-            NTSTATUS BeginTransaction(
-                __in TxnReplicator::Transaction & transaction,
-                __in_opt Utilities::OperationData const * const metaData,
-                __in_opt Utilities::OperationData const * const undo,
-                __in_opt Utilities::OperationData const * const redo,
-                __in_opt TxnReplicator::OperationContext const * const operationContext) noexcept;
+            ktl::StatusCode BeginTransaction(
+                TxnReplicator::Transaction & transaction,
+                Utilities::OperationData const * const metaData,
+                Utilities::OperationData const * const undo,
+                Utilities::OperationData const * const redo,
+                TxnReplicator::OperationContext const * const operationContext) noexcept;
 
-            ktl::Awaitable<NTSTATUS> BeginTransactionAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __in_opt Utilities::OperationData const * const metaData,
-                __in_opt Utilities::OperationData const * const undo,
-                __in_opt Utilities::OperationData const * const redo,
-                __in_opt TxnReplicator::OperationContext const * const operationContext,
-                __out LONG64 & commitLsn) noexcept;
+            ktl::Awaitable<ktl::StatusCode> BeginTransactionAsync(
+                TxnReplicator::Transaction & transaction,
+                Utilities::OperationData const * const metaData,
+                Utilities::OperationData const * const undo,
+                Utilities::OperationData const * const redo,
+                TxnReplicator::OperationContext const * const operationContext,
+                std::int64_t & commitLsn) noexcept;
 
-            ktl::Awaitable<NTSTATUS> CommitTransactionAsync(
-                __in TxnReplicator::Transaction & transaction,
-                __out LONG64 & commitLsn) noexcept;
+            ktl::Awaitable<ktl::StatusCode> CommitTransactionAsync(
+                TxnReplicator::Transaction & transaction,
+                std::int64_t & commitLsn) noexcept;
 
-            ktl::Awaitable<NTSTATUS> EndTransactionAsync(
-                __in TxnReplicator::TransactionBase & transaction,
-                __in bool isCommitted,
-                __in bool isThisReplicaTransaction,
-                __out LogRecordLib::EndTransactionLogRecord::SPtr & result) noexcept;
+            ktl::Awaitable<ktl::StatusCode> EndTransactionAsync(
+                TxnReplicator::TransactionBase & transaction,
+                bool isCommitted,
+                bool isThisReplicaTransaction,
+                LogRecordLib::EndTransactionLogRecord::SPtr & result) noexcept;
 
         private:
 
@@ -101,25 +101,25 @@ namespace Data
             static const Common::TimeSpan ConfigUpdateIntervalInSeconds;
 
             TransactionManager(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
-                __in TransactionMap & transactionMap,
-                __in CheckpointManager & checkpointManager,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in OperationProcessor & operationProcessor,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters);
+                Utilities::PartitionedReplicaId const & traceId,
+                RecoveredOrCopiedCheckpointState const & recoveredOrCopiedCheckpointLsn,
+                TransactionMap & transactionMap,
+                CheckpointManager & checkpointManager,
+                ReplicatedLogManager & replicatedLogManager,
+                OperationProcessor & operationProcessor,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters);
 
-            NTSTATUS InitiateLogicalRecordProcessingOnPrimary(__in LogRecordLib::LogicalLogRecord & record) noexcept;
+            ktl::StatusCode InitiateLogicalRecordProcessingOnPrimary(LogRecordLib::LogicalLogRecord & record) noexcept;
 
-            ktl::Task ProcessLogicalRecordOnPrimary(__in LogRecordLib::TransactionLogRecord & record);
+            ktl::Task ProcessLogicalRecordOnPrimary(LogRecordLib::TransactionLogRecord & record);
 
-            ktl::Awaitable<NTSTATUS> ProcessLogicalRecordOnPrimaryAsync(__in LogRecordLib::TransactionLogRecord & record) noexcept;
+            ktl::Awaitable<ktl::StatusCode> ProcessLogicalRecordOnPrimaryAsync(LogRecordLib::TransactionLogRecord & record) noexcept;
 
-            NTSTATUS ReplicateAndLogLogicalRecord(__in LogRecordLib::TransactionLogRecord & record) noexcept;
+            ktl::StatusCode ReplicateAndLogLogicalRecord(LogRecordLib::TransactionLogRecord & record) noexcept;
 
-            void InvokeUnlockCallback(__in LogRecordLib::TransactionLogRecord & record) noexcept;
+            void InvokeUnlockCallback(LogRecordLib::TransactionLogRecord & record) noexcept;
 
             // Pointer to a config object shared throughout this replicator instance
             TxnReplicator::TRInternalSettingsSPtr const transactionalReplicatorConfig_;

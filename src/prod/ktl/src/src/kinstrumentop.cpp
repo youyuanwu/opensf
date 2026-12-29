@@ -48,36 +48,36 @@ KInstrumentedOperation::KInstrumentedOperation()
 }
 
 KInstrumentedOperation::KInstrumentedOperation(
-    __in KInstrumentedComponent& InstrumentedComponent
+    KInstrumentedComponent& InstrumentedComponent
     )
 {
     _InstrumentedComponent = &InstrumentedComponent; 
 }
 
 
-NTSTATUS KInstrumentedComponent::Create(
-    __out KInstrumentedComponent::SPtr& IC,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+ktl::StatusCode KInstrumentedComponent::Create(
+    KInstrumentedComponent::SPtr& IC,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KInstrumentedComponent::SPtr ic;
 
     ic = _new(AllocationTag, Allocator) KInstrumentedComponent();
     if (ic == nullptr)
     {
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        return(ktl::status::insufficient_resources);
     }
 
     status = ic->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     IC = std::move(ic);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 
@@ -98,35 +98,35 @@ KInstrumentedComponent::KInstrumentedComponent(
 namespace
 {
     template<class... Ids>
-    NTSTATUS component_name(std::string& result, std::wstring_view prefix, Ids... ids)
+    ktl::StatusCode component_name(std::string& result, std::wstring_view prefix, Ids... ids)
     {
         try
         {
             auto name = Utf16To8(prefix);
-            for (auto id : std::array<GUID, sizeof...(Ids)>{ids...})
+            for (auto id : std::array<opensf::guid, sizeof...(Ids)>{ids...})
             {
                 auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
                 std::format_to(std::back_inserter(name), ":{}", std::string_view(text.data(), text.size()));
             }
             result = std::move(name);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-        catch (const std::range_error&) { return STATUS_INVALID_PARAMETER; }
+        catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
+        catch (const std::range_error&) { return ktl::status::invalid_parameter; }
     }
 }
 
-NTSTATUS KInstrumentedComponent::SetComponentName(std::wstring_view component)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view component)
 {
     return component_name(_ComponentName, component);
 }
 
-NTSTATUS KInstrumentedComponent::SetComponentName(std::wstring_view prefix, GUID id)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, opensf::guid id)
 {
     return component_name(_ComponentName, prefix, id);
 }
 
-NTSTATUS KInstrumentedComponent::SetComponentName(std::wstring_view prefix, GUID first, GUID second)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, opensf::guid first, opensf::guid second)
 {
     return component_name(_ComponentName, prefix, first, second);
 }

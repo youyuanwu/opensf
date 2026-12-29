@@ -9,6 +9,9 @@
 #include <string>
 #include <vector>
 #include <windows.h>
+#if defined(PLATFORM_UNIX)
+#include <FileRecords.h>
+#endif
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"

@@ -18,12 +18,12 @@ namespace Data
          K_FORCE_SHARED(ArrayKeyVersionedItemEnumerator)
 
       public:
-         static NTSTATUS Create(
-            __in KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & items,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & items,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(ARRAYENUM_TAG, allocator) ArrayKeyVersionedItemEnumerator(items);
 
             if (!output)
@@ -33,7 +33,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -52,7 +52,7 @@ namespace Data
 
          bool MoveNext()
          {
-            if (sortedItemSPtr_->Count() > static_cast<ULONG>(index_ + 1))
+            if (sortedItemSPtr_->Count() > static_cast<std::uint32_t>(index_ + 1))
             {
                ++index_;
                return true;
@@ -63,10 +63,10 @@ namespace Data
 
       private:
 
-         ArrayKeyVersionedItemEnumerator(__in KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem);
+         ArrayKeyVersionedItemEnumerator(KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem);
 
          KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const> sortedItemSPtr_;
-         LONG32 index_;
+         std::int32_t index_;
 
          // Note: TKey should have default constructor.
          TKey currentKey_;
@@ -74,7 +74,7 @@ namespace Data
       };
 
       template <typename TKey, typename TValue>
-      ArrayKeyVersionedItemEnumerator<TKey, TValue>::ArrayKeyVersionedItemEnumerator(__in KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem)
+      ArrayKeyVersionedItemEnumerator<TKey, TValue>::ArrayKeyVersionedItemEnumerator(KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem)
          : sortedItemSPtr_(&sortedItem),
          index_(-1)
       {

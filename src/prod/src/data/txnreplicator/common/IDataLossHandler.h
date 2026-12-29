@@ -7,11 +7,11 @@
 
 namespace TxnReplicator
 {
-    interface IDataLossHandler
+    struct IDataLossHandler
     {
         K_SHARED_INTERFACE(IDataLossHandler)
 
     public:
-        virtual  ktl::Awaitable<bool> DataLossAsync(__in ktl::CancellationToken const & cancellationToken) = 0;
+        virtual  ktl::Awaitable<bool> DataLossAsync(ktl::CancellationToken const & cancellationToken) = 0;
     };
 }

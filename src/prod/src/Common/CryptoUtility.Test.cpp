@@ -10,7 +10,7 @@
 #include <ktl.h>
 #include <pwd.h>
 #include <stddef.h>
-#include <strsafe.h>
+#include <winerror.h>
 #include <unistd.h>
 #include <wincrypt.h>
 #include <windows.h>
@@ -351,7 +351,7 @@ namespace Common
             nullptr,
             encryptedResult3.InitializationAddress());
 
-        expect(hr == STRSAFE_E_INVALID_PARAMETER) << fatal;
+        expect(hr == E_INVALIDARG) << fatal;
     }
 
     void Cases::LoadCertificateByAltSubjectName()

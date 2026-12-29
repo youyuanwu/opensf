@@ -1,6 +1,7 @@
 #pragma once
 
 #include "VersionTypes.h"
+#include "DiagnosticTypes.h"
 
 #include "FileCountMergeConfiguration.h"
 #include "PropertyId.h"
@@ -22,6 +23,5 @@
 #include "FileMetadata.h"
 #include "FileMetaDataComparer.h"
 #include "MetadataTable.h"
-#include "PropertyChunkMetadata.h"
 #include "MetadataManager.h"
 #include "MemoryBuffer.h"

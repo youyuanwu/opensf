@@ -4,17 +4,23 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "Common/EnumTrace.h"
+#include "Common/VariableArgument.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/StatusConverter.h"
+#include "AbortReason.h"
+#include "TransactionState.h"
+#include "TransactionStateMachine.h"
 
 import std;
 import opensf.common.tracing;
 
-using namespace ktl;
+using Data::Utilities::StatusConverter;
 using namespace TxnReplicator;
 
 TransactionStateMachine::SPtr TransactionStateMachine::Create(
-    __in LONG64 transactionId,
-    __in KAllocator & allocator)
+    std::int64_t transactionId,
+    KAllocator & allocator)
 {
     TransactionStateMachine * pointer = _new(TRANSACTION_TAG, allocator) TransactionStateMachine(transactionId);
 
@@ -23,7 +29,7 @@ TransactionStateMachine::SPtr TransactionStateMachine::Create(
     return TransactionStateMachine::SPtr(pointer);
 }
 
-TransactionStateMachine::TransactionStateMachine(__in LONG64 transactionId)
+TransactionStateMachine::TransactionStateMachine(std::int64_t transactionId)
     : KObject()
     , KShared()
     , txId_(transactionId)
@@ -37,15 +43,15 @@ TransactionStateMachine::~TransactionStateMachine()
 {
 }
 
-NTSTATUS TransactionStateMachine::OnBeginAtomicOperationAddAsync() noexcept
+ktl::StatusCode TransactionStateMachine::OnBeginAtomicOperationAddAsync() noexcept
 {
     K_LOCK_BLOCK(stateLock_)
     {
         if (state_ != TransactionState::Enum::Active)
         {
-            NTSTATUS status = ValidateStateCallerHoldsLock();
+            ktl::StatusCode status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -99,15 +105,15 @@ void TransactionStateMachine::OnAtomicOperationRetry() noexcept
     }
 }
 
-NTSTATUS TransactionStateMachine::OnBeginRead() noexcept
+ktl::StatusCode TransactionStateMachine::OnBeginRead() noexcept
 {
     K_LOCK_BLOCK(stateLock_)
     {
         if (state_ != TransactionState::Enum::Active)
         {
-            NTSTATUS status = ValidateStateCallerHoldsLock();
+            ktl::StatusCode status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -133,15 +139,15 @@ void TransactionStateMachine::OnEndRead() noexcept
     }
 }
 
-NTSTATUS TransactionStateMachine::OnBeginCommit() noexcept
+ktl::StatusCode TransactionStateMachine::OnBeginCommit() noexcept
 {
     K_LOCK_BLOCK(stateLock_)
     {
         if (state_ != TransactionState::Enum::Active)
         {
-            NTSTATUS status = ValidateStateCallerHoldsLock();
+            ktl::StatusCode status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -195,15 +201,15 @@ void TransactionStateMachine::OnCommitSuccessful() noexcept
     }
 }
 
-NTSTATUS TransactionStateMachine::OnUserBeginAbort() noexcept
+ktl::StatusCode TransactionStateMachine::OnUserBeginAbort() noexcept
 {
     K_LOCK_BLOCK(stateLock_)
     {
         if (state_ != TransactionState::Enum::Active)
         {
-            NTSTATUS status = ValidateStateCallerHoldsLock();
+            ktl::StatusCode status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -216,15 +222,15 @@ NTSTATUS TransactionStateMachine::OnUserBeginAbort() noexcept
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TransactionStateMachine::OnSystemInternallyAbort() noexcept
+ktl::StatusCode TransactionStateMachine::OnSystemInternallyAbort() noexcept
 {
     K_LOCK_BLOCK(stateLock_)
     {
         if (state_ != TransactionState::Enum::Active)
         {
-            NTSTATUS status = ValidateStateCallerHoldsLock();
+            ktl::StatusCode status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -265,7 +271,7 @@ void TransactionStateMachine::OnAbortSuccessful() noexcept
     }
 }
 
-NTSTATUS TransactionStateMachine::ValidateStateCallerHoldsLock() noexcept
+ktl::StatusCode TransactionStateMachine::ValidateStateCallerHoldsLock() noexcept
 {
     switch (state_)
     {
@@ -273,10 +279,10 @@ NTSTATUS TransactionStateMachine::ValidateStateCallerHoldsLock() noexcept
         ASSERT_IFNOT(false, "Transaction is active. Cannot throw exception");
         break;
     case TransactionState::Enum::Reading:
-        return SF_STATUS_MULTITHREADED_TRANSACTIONS_NOT_ALLOWED;
+        return StatusConverter::MultithreadedTransactionsNotAllowed;
     case TransactionState::Enum::Committing:
     case TransactionState::Enum::Committed:
-        return SF_STATUS_TRANSACTION_NOT_ACTIVE;
+        return StatusConverter::TransactionNotActive;
     case TransactionState::Enum::Aborting:
     case TransactionState::Enum::Aborted:
     case TransactionState::Enum::Faulted:
@@ -285,9 +291,9 @@ NTSTATUS TransactionStateMachine::ValidateStateCallerHoldsLock() noexcept
         case AbortReason::Enum::Invalid:
         case AbortReason::Enum::UserAborted:
         case AbortReason::Enum::UserDisposed:
-            return SF_STATUS_TRANSACTION_NOT_ACTIVE;
+            return StatusConverter::TransactionNotActive;
         case AbortReason::Enum::SystemAborted:
-            return SF_STATUS_TRANSACTION_ABORTED; 
+            return StatusConverter::TransactionAborted;
         }
         ASSERT_IFNOT(false, "Unreachable codepath was reached.");
         break;

@@ -59,17 +59,17 @@ void Exception::CaptureStack() noexcept
 {
     void* buffer[_maxStackItems + 2];
     auto frames = opensf::os::capture_stack(buffer, 1);
-    SaveStackTrace(frames.data(), static_cast<USHORT>(frames.size()));
+    SaveStackTrace(frames.data(), static_cast<std::uint16_t>(frames.size()));
 }
 
-void Exception::SaveStackTrace(void* const* frames, USHORT count) noexcept
+void Exception::SaveStackTrace(void* const* frames, std::uint16_t count) noexcept
 {
     _stack.reset(count ? new (std::nothrow) void*[count] : nullptr);
     _stackSize = _stack ? count : 0;
     if (_stack) std::copy_n(frames, count, _stack.get());
 }
 
-bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) noexcept
+bool Exception::ToString(KDynStringA& Result, /* null-terminated */ const char* EolDelimator) noexcept
 {
     Result.Clear();
     std::unique_lock lock(providerLock);
@@ -100,7 +100,7 @@ bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) 
         {
             names.reset(::backtrace_symbols(current->_stack.get(), current->_stackSize));
         }
-        for (USHORT i = 0; i < current->_stackSize; ++i)
+        for (std::uint16_t i = 0; i < current->_stackSize; ++i)
         {
             ExceptionDebugInfoProvider::Frame frame;
             if (provider) { frame = provider->Resolve(current->_stack[i]); }
@@ -141,27 +141,27 @@ bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) 
 CancellationToken CancellationToken::None = {};
 
 //* CancellationTokenSource implementation
-NTSTATUS CancellationTokenSource::Create(__in KAllocator& Allocator, __in ULONG Tag, __out CancellationTokenSource::SPtr& Result) noexcept
+ktl::StatusCode CancellationTokenSource::Create(KAllocator& Allocator, std::uint32_t Tag, CancellationTokenSource::SPtr& Result) noexcept
 {
     Result = _new(Tag, Allocator) CancellationTokenSource();
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    if (!NT_SUCCESS(Result->Status()))
+    if (!ktl::status::succeeded(Result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CancellationTokenSource::SPtr(std::move(Result)))->Status();
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 CancellationTokenSource::CancellationTokenSource() {}
 CancellationTokenSource::~CancellationTokenSource() {}
 
-void CancellationTokenSource::Cancel(NTSTATUS Reason) noexcept
+void CancellationTokenSource::Cancel(ktl::StatusCode Reason) noexcept
 {
     if (!_cancelWasSet)
     {
@@ -189,7 +189,7 @@ void CancellationTokenSource::ThrowIfCancellationRequested() const
     }
 }
 
-NTSTATUS AwaitableCompletionSource<void>::Create(__in KAllocator& Allocator, __in ULONG Tag, __out KSharedPtr<AwaitableCompletionSource<void>>& Result) noexcept
+ktl::StatusCode AwaitableCompletionSource<void>::Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<void>>& Result) noexcept
 {
     return AwaitableCompletionSourceBase::Create<void>(Allocator, Tag, Result);
 }

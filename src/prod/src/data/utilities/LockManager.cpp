@@ -5,12 +5,17 @@
 
 #include "AllocationTags.h"
 #include "LockTypes.h"
+#include "StatusConverter.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.formatting;
 
 using namespace ktl;
 using namespace Data::Utilities;
+
+#define LockManagerApiEntry() \
+    if (!TryAcquireServiceActivity()) { throw ktl::Exception(StatusConverter::ObjectClosed); } \
+    KFinally([&] { ReleaseServiceActivity(); })
 
 #define LOCKMANAGER_TAG 'rgML'
 
@@ -20,12 +25,12 @@ LockManager::~LockManager()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 LockManager::Create(
-    __in KAllocator& allocator, 
-    __out LockManager::SPtr& result)
+    KAllocator& allocator,
+    LockManager::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     LockManager::SPtr output = _new(LOCKMANAGER_TAG, allocator) LockManager();
 
     if (!output)
@@ -34,7 +39,7 @@ LockManager::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -46,10 +51,10 @@ LockManager::Create(
 ktl::Awaitable<void> LockManager::OpenAsync() noexcept
 {
     ktl::kservice::OpenAwaiter::SPtr openAwaiter;
-    NTSTATUS status = ktl::kservice::OpenAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, openAwaiter);
+    ktl::StatusCode status = ktl::kservice::OpenAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, openAwaiter);
     THROW_ON_FAILURE(status);
     status = co_await *openAwaiter;
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unsucessful open. Status: {1}", status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unsucessful open. Status: {1}", status);
 }
 
 ktl::Awaitable<void> LockManager::CloseAsync() noexcept
@@ -61,33 +66,33 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     // Close the table lock to force all outstanding prime lock requests to finish (i.e. prime lock acquires with infinite timeouts)
     tableLockSPtr_->Close();
     ktl::kservice::CloseAwaiter::SPtr closeAwaiter;
-    NTSTATUS status = ktl::kservice::CloseAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, closeAwaiter);
+    ktl::StatusCode status = ktl::kservice::CloseAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, closeAwaiter);
     THROW_ON_FAILURE(status);
     status = co_await *closeAwaiter;
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unsuccessful close. Status: {0}", status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unsuccessful close. Status: {0}", status);
 }
 
  ktl::Awaitable<void> LockManager::AcquirePrimeLockAsync(
-     __in LockMode::Enum lockMode, 
-     __in Common::TimeSpan timeout/*, CancellationToekn*/)
+     LockMode::Enum lockMode,
+     Common::TimeSpan timeout/*, CancellationToekn*/)
 {
     LockManagerApiEntry();
     ASSERT_IFNOT(timeout >= Common::TimeSpan::Zero, "Invalid timeout={0}", timeout.TotalMilliseconds());
 
     if (lockMode == LockMode::Shared)
     {
-        bool lockAcquired = co_await tableLockSPtr_->AcquireReadLockAsync(static_cast<ULONG32>(timeout.TotalMilliseconds()));
+        bool lockAcquired = co_await tableLockSPtr_->AcquireReadLockAsync(static_cast<std::uint32_t>(timeout.TotalMilliseconds()));
         if (lockAcquired == false)
         {
-            throw ktl::Exception(SF_STATUS_TIMEOUT);
+            throw ktl::Exception(StatusConverter::Timeout);
         }
     }
     else if(lockMode == LockMode::Enum::Exclusive)
     {
-        bool lockAcquired = co_await tableLockSPtr_->AcquireWriteLockAsync(static_cast<ULONG32>(timeout.TotalMilliseconds()));
+        bool lockAcquired = co_await tableLockSPtr_->AcquireWriteLockAsync(static_cast<std::uint32_t>(timeout.TotalMilliseconds()));
         if (lockAcquired == false)
         {
-            throw ktl::Exception(SF_STATUS_TIMEOUT);
+            throw ktl::Exception(StatusConverter::Timeout);
         }
     }
     else
@@ -96,7 +101,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     }
 }
 
- void LockManager::ReleasePrimeLock(__in LockMode::Enum lockMode)
+ void LockManager::ReleasePrimeLock(LockMode::Enum lockMode)
  {
     LockManagerApiEntry();
 
@@ -112,10 +117,10 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  ktl::Awaitable<KSharedPtr<LockControlBlock>> LockManager::AcquireLockAsync(
-    __in LONG64 owner,
-    __in ULONG64 resourceNameHash,
-    __in LockMode::Enum mode,
-    __in Common::TimeSpan timeout)
+    std::int64_t owner,
+    std::uint64_t resourceNameHash,
+    LockMode::Enum mode,
+    Common::TimeSpan timeout)
  {
     LockManagerApiEntry();
 
@@ -130,10 +135,10 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     }
 
     AwaitableCompletionSource<KSharedPtr<LockControlBlock>>::SPtr waiterTcs = nullptr;
-    NTSTATUS status = AwaitableCompletionSource<KSharedPtr<LockControlBlock>>::Create(GetThisAllocator(), 0, waiterTcs);
+    ktl::StatusCode status = AwaitableCompletionSource<KSharedPtr<LockControlBlock>>::Create(GetThisAllocator(), 0, waiterTcs);
     THROW_ON_FAILURE(status);
     LockHashValue::SPtr lockHashValueSPtr = nullptr;
-    ULONG32 lockHashTableIndex = static_cast<ULONG32>(resourceNameHash % lockHashTableCount_);
+    std::uint32_t lockHashTableIndex = static_cast<std::uint32_t>(resourceNameHash % lockHashTableCount_);
     auto lockHashTableSPtr = lockHashTables_[lockHashTableIndex];
     auto isGranted = false;
     auto isPending = false;
@@ -293,7 +298,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
                  lockHashTableSPtr->DecrementEmptyLocksCount();
              }
 
-             ASSERT_IFNOT(NT_SUCCESS(status), "Failed to append to granted list. status={0}", status);
+             ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to append to granted list. status={0}", status);
 
              //
              // Set the lock resource granted lock status.
@@ -347,7 +352,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           status = LockControlBlock::Create(*this, owner, resourceNameHash, mode, timeout, LockStatus::Pending, isUpgrade, GetThisAllocator(), lockControlBlockSPtr);
           THROW_ON_FAILURE(status);
           status = resource.Enqueue(lockControlBlockSPtr);
-          ASSERT_IFNOT(NT_SUCCESS(status), "Failed to enqueue lock request. status={0}", status);
+          ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to enqueue lock request. status={0}", status);
 
           //
           // Set the waiting completion task source on the lock control block.
@@ -399,11 +404,11 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     }
  }
 
- UnlockStatus::Enum LockManager::ReleaseLock(__in LockControlBlock& acquiredLock)
+ UnlockStatus::Enum LockManager::ReleaseLock(LockControlBlock& acquiredLock)
  {
     LockManagerApiEntry();
     LockHashValue::SPtr lockHashValueSPtr = nullptr;
-    ULONG32 lockHashTableIndex = static_cast<ULONG32>(acquiredLock.LockResourceNameHash % lockHashTableCount_);
+    std::uint32_t lockHashTableIndex = static_cast<std::uint32_t>(acquiredLock.LockResourceNameHash % lockHashTableCount_);
     auto lockHashTableSPtr = lockHashTables_[lockHashTableIndex];
 
     //
@@ -505,14 +510,14 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  void LockManager::RecomputeLockGrantees(
-    __in LockHashValue & lockHashValue,
-    __in LockControlBlock & releasedLockControlBlock,
-    __in bool isExpired)
+    LockHashValue & lockHashValue,
+    LockControlBlock & releasedLockControlBlock,
+    bool isExpired)
  {
     auto& resource = lockHashValue.ResourceControlBlock;
     auto& waiting = resource.WaitingQueue;
     auto resourceNameHash = releasedLockControlBlock.LockResourceNameHash;
-    ULONG32 lockHashTableIndex = static_cast<ULONG32>(resourceNameHash % lockHashTableCount_);
+    std::uint32_t lockHashTableIndex = static_cast<std::uint32_t>(resourceNameHash % lockHashTableCount_);
 
     //
     // Check if there is only one lock owner in the granted list.
@@ -606,8 +611,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           //
           // This waiter has successfully waited for the lock.
           //
-          NTSTATUS status = resource.AddGranted(lockControlBlockSPtr);
-          KInvariant(NT_SUCCESS(status));
+          ktl::StatusCode status = resource.AddGranted(lockControlBlockSPtr);
+          KInvariant(ktl::status::succeeded(status));
 
           // Since there was a waiter that has moved to granted, the total number of lock clients remains unchanged
 
@@ -652,8 +657,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  void LockManager::ValidateLockResourceControlBlock(
-     __in LockResourceControlBlock & lockResourceControlBlock,
-     __in LockControlBlock & releasedLock)
+     LockResourceControlBlock & lockResourceControlBlock,
+     LockControlBlock & releasedLock)
  {
      auto currentGrantedMode = lockResourceControlBlock.LockModeGranted;
      auto releaseMode = releasedLock.GetLockMode();
@@ -673,7 +678,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      else if (releaseMode == LockMode::Enum::Shared && currentGrantedMode == LockMode::Enum::Update)
      {
          // Granted list should be many readers and same owner updaters
-         LONG64 updatesOwner = -1;
+         std::int64_t updatesOwner = -1;
          for (auto const& grantee : lockResourceControlBlock.GrantedList)
          {
              if (grantee->GetLockMode() == LockMode::Enum::Update)
@@ -714,7 +719,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      else if (releaseMode == LockMode::Enum::Update && currentGrantedMode == LockMode::Enum::Update)
      {
          // Must be readers and updaters, all updaters from the same owner
-         LONG64 updatesOwner = -1;
+         std::int64_t updatesOwner = -1;
          for (auto const& grantee : lockResourceControlBlock.GrantedList)
          {
              if (grantee->GetLockMode() == LockMode::Enum::Update)
@@ -732,13 +737,13 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      }
  }
 
- bool LockManager::ExpireLock(__in LockControlBlock& lockControlBlock)
+ bool LockManager::ExpireLock(LockControlBlock& lockControlBlock)
  {
     LockManagerApiEntry();
 
     LockControlBlock::SPtr lockControlBlockSPtr = &lockControlBlock;
     LockHashValue::SPtr lockHashValueSPtr = nullptr;
-    ULONG32 lockHashTableIndex = static_cast<ULONG32>(lockControlBlockSPtr->LockResourceNameHash % lockHashTableCount_);
+    std::uint32_t lockHashTableIndex = static_cast<std::uint32_t>(lockControlBlockSPtr->LockResourceNameHash % lockHashTableCount_);
     auto lockHashTableSPtr = lockHashTables_[lockHashTableIndex];
 
     //
@@ -836,7 +841,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     return false;
  }
 
- ktl::Task LockManager::ClearLocksInBackground(__in ULONG32 lockHashTableIndex)
+ ktl::Task LockManager::ClearLocksInBackground(std::uint32_t lockHashTableIndex)
  {
      co_await CorHelper::ThreadPoolThread(this->GetThisKtlSystem().DefaultThreadPool());
 
@@ -848,7 +853,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      }
  }
 
- void LockManager::ClearLocks(__in ULONG32 lockHashTableIndex)
+ void LockManager::ClearLocks(std::uint32_t lockHashTableIndex)
  {
     auto lockHashTableSPtr = lockHashTables_[lockHashTableIndex];
     std::vector<LockHashValue::SPtr> cleared;
@@ -918,8 +923,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
 
 
  bool LockManager::IsCompatible(
-    __in LockMode::Enum modeRequested,
-    __in LockMode::Enum modeGranted)
+    LockMode::Enum modeRequested,
+    LockMode::Enum modeGranted)
  {
     // Rows: granted; columns: requested (Free, Shared, Exclusive, Update).
     using namespace LockMode;
@@ -934,8 +939,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
  }
 
  LockMode::Enum LockManager::ConvertToMaxLockMode(
-    __in LockMode::Enum modeRequested,
-    __in LockMode::Enum modeGranted)
+    LockMode::Enum modeRequested,
+    LockMode::Enum modeGranted)
  {
     // Rows: granted; columns: requested (Free, Shared, Exclusive, Update).
     using namespace LockMode;
@@ -949,7 +954,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     return table[modeGranted][modeRequested];
  }  
 
- bool LockManager::IsShared(__in LockMode::Enum mode)
+ bool LockManager::IsShared(LockMode::Enum mode)
  {
     // todo for now there is only one shared mode.
     return mode == LockMode::Enum::Shared;
@@ -1002,17 +1007,17 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      //
      // Create lock hash tables and drain tasks.
      //
-     for (ULONG32 index = 0; index < lockHashTableCount_; index++)
+     for (std::uint32_t index = 0; index < lockHashTableCount_; index++)
      {
          LockHashTable::SPtr lockHashTableSPtr = nullptr;
-         NTSTATUS status = LockHashTable::Create(GetThisAllocator(), lockHashTableSPtr);
-         KInvariant(NT_SUCCESS(status));
+         ktl::StatusCode status = LockHashTable::Create(GetThisAllocator(), lockHashTableSPtr);
+         KInvariant(ktl::status::succeeded(status));
 
          lockHashTables_[index] = std::move(lockHashTableSPtr);
      }
 
-     NTSTATUS status = ReaderWriterAsyncLock::Create(GetThisAllocator(), KTL_TAG_TEST, tableLockSPtr_);
-     KInvariant(NT_SUCCESS(status));
+     ktl::StatusCode status = ReaderWriterAsyncLock::Create(GetThisAllocator(), KTL_TAG_TEST, tableLockSPtr_);
+     KInvariant(ktl::status::succeeded(status));
 
      //
      // Set the status of this lock manager to be open for business.
@@ -1022,9 +1027,9 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
 
  void LockManager::Close()
  {
-     for (ULONG32 index = 0; index < lockHashTableCount_; index++)
+     for (std::uint32_t index = 0; index < lockHashTableCount_; index++)
      {
-         ClearLocks(static_cast<ULONG32>(index));
+         ClearLocks(static_cast<std::uint32_t>(index));
      }
 
      for (auto const& lockHashTableSPtr : lockHashTables_)

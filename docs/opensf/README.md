@@ -555,8 +555,9 @@ The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
 and `Transport/BufferTypes.h` only in its transport implementation. Its
 public API reports Win32 error values in `errno`, not POSIX error numbers.
 Capture failures immediately with `opensf::os::last_error()` in shared
-code. Internal registration checks the returned `NTSTATUS` directly:
-`STATUS_PENDING` is successful.
+code. Internal registration uses `ktl::status::succeeded` so pending counts
+as success. A remote agent's `Common::ManualResetEvent` stays signaled after
+its last reference is released. Cleanup either polls it or waits for it.
 
 Native `Federation`, `SfFederationRanges`, `Federation.Test` and
 `FederationLoopback.Test` have zero PAL-header limits. Both test targets
@@ -992,8 +993,11 @@ Resource registrations that need only `IDS_*` constants should include
 `inc/resourceids.h`, not the `LoadStringResource` declaration in
 `resources/Resources.h`.
 Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
-The queue keeps its last Bique reference when recycling a buffer. Common
-threadpool callbacks count active work with a scope guard so an exception
+The queue keeps its last Bique reference when recycling a buffer. Common's
+intrusive lists use caller-owned hooks. Popping a buffer clears its backward
+link but preserves forward traversal for outstanding `BiqueRange` readers.
+Moving the chain into a range detaches both ends from the list sentinel.
+Common threadpool callbacks count active work with a scope guard so an exception
 also releases the count. Performance counters use `std::atomic_ref` over
 the integer registered with perflib. Use `Value` or the counter methods
 for concurrent access, not `RawValue`.
@@ -1119,8 +1123,14 @@ providers and tests. There are no per-target allowances. The diagnostic
 
 The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
-consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
-type identities and layouts. These headers do not provide an OS runtime.
+consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
+types, including `GUID`, `IID` and `CLSID` aliases for the native
+[GUID record](../../opensf/include/opensf/guid.h). These headers do not
+provide an OS runtime.
+Keep `windows.h` independent of file and process records. Only Common's
+`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`
+and `Common::SeekOrigin` for file operations and `KIoBufferElement::PageAccess`
+for buffer protection instead of global flag macros.
 The [logger](../../src/prod/src/ktllogger/sys/ktlshim/KtlLogMarshal.h) and
 [test driver](../../src/prod/ktl/src/tools/inc/KmUnitDefs.h) define their
 fixed 32-bit IOCTL values in the interfaces shared with their callers.
@@ -1133,10 +1143,13 @@ IP utility and socket implementations. `Common::Endpoint` uses Asio for IP
 parsing and formatting but retains `sockaddr_storage` for SF's native APIs.
 IPv6 scope IDs are separate from the address text. `Common::Socket` owns
 the Linux descriptor used by SF's epoll transport; `GetHandle()` borrows
-it and `DetachHandle()` transfers ownership. Keep
-[socket compatibility records](../../opensf/compat/sdk/SocketRecords.h)
-at SDK boundaries: `WSABUF` and `SOCKET_ADDRESS` contain process-local
-pointers, not wire data. Lease encodes its UTF-16 endpoint address followed
+it and `DetachHandle()` transfers ownership. Common's native I/O views
+use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
+descriptors for `readv` and `writev` without copying payloads. A partial
+write advances only the unsent descriptors. `WSABUF` is Windows-only.
+The SDK [socket address record](../../opensf/compat/sdk/SocketRecords.h)
+contains a borrowed pointer, not wire data. Keep it at the endpoint
+boundary. Lease encodes its UTF-16 endpoint address followed
 by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
@@ -1206,9 +1219,8 @@ wire format and the SDK's COM types and calling conventions intact.
 ### KTL Windows API cleanup
 
 **Complete for native Linux.** KTL no longer emulates the Windows API at
-runtime. The remaining SDK types, status conversions and driver records
-preserve SF and KXM contracts. Further modernization of those types and
-Common's buffer adapters is separate from this milestone.
+runtime or includes SDK headers. Native types, status conversions and
+driver records preserve SF and KXM contracts.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
@@ -1217,15 +1229,52 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-directly. Use standard fixed-width limits instead of adding Windows limit
-macros there. KTL core, full and logger objects must not depend on `winsock2.h`,
-`strsafe.h` or `intsafe.h`. Use native socket types and checked arithmetic
-at the destination width. SF callers that need the SDK helpers' HRESULT
-and truncation semantics include their headers directly.
+for status codes, counted UTF-16 and `opensf::guid`. The native GUID
+retains the `_GUID` tag, 16-byte layout and comparison overloads, so
+`KGuid` and SDK callers share the same base record without conversion.
+Use C++ references and pointers instead of SAL annotations. Document
+non-obvious buffer sizes in bytes or elements. Use `bool` for native predicates,
+flags and completion outputs. `WaitForCompletion` sets its optional `bool*`
+to true when the operation completes, even if the operation itself returns
+`STATUS_IO_TIMEOUT`. Keep `std::uint8_t` for bytes, packed fields and
+byte-based callback or wire contracts. `KGuid.cpp` still provides
+the weak `IID_IUnknown` symbol.
+`KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
+symbol without relying on the SDK's Unicode macro.
+Use standard fixed-width limits instead of adding Windows limit macros.
+Use `void*` for opaque context pointers, typed pointers for buffers and
+`std::uintptr_t` for pointer-sized completion keys. Preserve the layout of
+the shared KXM records and the ioctl numbers when updating user-side APIs.
 
-Keep the KXM driver interface
-independent of KTL: the user-space side of `KUShared.h` uses the SDK's
-`FileRecords.h` for `OVERLAPPED` and the shared scalar types.
+Use [KtlStatus.h](../../src/prod/ktl/src/linuxinc/KtlStatus.h) for KTL
+completion results. `ktl::StatusCode` is a signed 32-bit value with the
+same ABI as `Common::SfStatus`. `ktl::status::succeeded` includes pending
+and informational results. `ktl::status::is_error` checks the two severity
+bits: a warning such as `ktl::status::buffer_overflow` satisfies neither
+predicate. Do not substitute a Boolean `std::error_code` check for either.
+
+The [status table](../../src/prod/ktl/src/linuxinc/KtlStatus.def) supplies
+native names and the unqualified C++ constants used by existing SF callers
+through `kstatus.h`. The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
+checks the original SF encodings, severity classifications and counted-string
+layout independently. Neither production nor test code needs an OpenSF
+`ntstatus.h` or `ntdef.h` shim.
+The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
+arithmetic at the destination width and use `std::in_range` before narrowing
+SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
+deduces the array capacity, keeps a terminated prefix on truncation and
+returns `false`. Map failures to the caller's error domain at the boundary.
+
+Keep `KXMApi.h` and `KUShared.h` inside the KXM adapter and its driver
+tests. `KXMHandle` retains the `void*` ABI. The invalid handle and user
+emulation tokens remain `-1` and `-2`, respectively. `KThreadPool` uses
+`ktl::CompletionQueue` for work, stop messages and I/O. Its callback takes
+an opaque `ktl::IoRequest*`
+with the original C++ type identity. The SDK-free
+[request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
+is embedded at the start of each block-file packet, so completion returns
+the original packet without another allocation. Only the driver interface
+needs the `OVERLAPPED` typedef.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
@@ -1239,18 +1288,37 @@ reference count in one lock-free 16-byte `std::atomic`. On x86-64 only
 KXM uses `std::expected` and `std::error_code` for driver and completion
 results. A failed syscall returns `opensf::os::errno_code()`; a failed driver
 command uses the SF `windows_error` category. A failed I/O still delivers
-an event with its request and `NTSTATUS`. Only the legacy KXM handle and
+an event with its request and `ktl::StatusCode`. Only the legacy KXM handle and
 Boolean APIs publish translated errors via `opensf::os::set_last_error()`.
 Read those with `opensf::os::last_error()`, not as POSIX errors.
 
 KTL sends Linux events directly to LTTng using the original event groups.
-The registered trace callback is independent of that filter. Console
+The registered trace callback is independent of that filter. Truncated
+printf traces deliver the terminated prefix and return the original
+insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
-KTL's [clock conversions](../../src/prod/ktl/src/inc/KtlTime.h) use 100 ns
-ticks. `KNt::GetSystemTime()` counts from 1601 UTC for persisted timestamps.
-`GetPerformanceTime()` uses `steady_clock` for elapsed time, as does the
-millisecond `GetTickCount64()`. Do not compare monotonic and UTC values.
+`check_modules.py` rejects SDK include paths, headers and module mappings
+in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, both SF logger
+shims and their tests, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
+guards the standalone UTF-16, timer awaitable, threading, volume namespace,
+block file and log path tests. Only the legacy KTL test harness and SDK
+interop tests use `KtlSdkHeaders`.
+
+The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
+and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)
+also compile with `KTL_CORE_LIB` and no SDK include path. Keep their
+interfaces in terms of `ktl::StatusCode`, fixed-width integers,
+`opensf::guid` and `opensf::utf16::code_unit`. The stream writes the
+object representation of GUIDs and UTF-16 arrays directly.
+
+Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
+drains during shutdown share a single deadline. `KDateTime::Now()` uses
+`system_clock` and converts to [100 ns ticks](../../src/prod/ktl/src/inc/KtlTime.h)
+from 1601 UTC for SF timestamps and transaction IDs. Do not compare these
+with monotonic values. Use `std::this_thread::yield()` for contention and
+`sleep_for` for delays. Use `std::mutex` with a scoped lock for exclusion
+and `std::binary_semaphore` for single-permit handoffs.
 
 Paged and nonpaged allocators share the same C++ implementation but track
 their allocations separately. Each KTL system owns its bootstrap allocator;
@@ -1317,6 +1385,10 @@ single owner. `KUniquePtr` is a `std::unique_ptr` alias with a KTL deleter
 for `_new` allocations. Use ordinary standard owners for new allocations.
 
 `KVariant` stores typed alternatives, including reference-counted pointers.
+Native `bool` values and legacy `BOOLEAN` bytes select `Type_BOOLEAN`;
+integer literals `0` and `1` still select `Type_LONG`. Use `IsValid()` for
+status and `static_cast<bool>` to extract a Boolean value. `ToBOOLEAN`
+accepts `0`, `1`, `true` and `false` (ASCII case-insensitive).
 Copies share pointees; `CloneTo` makes a deep copy. The network serializer
 writes the explicit `KVariantType` tag, not the `std::variant` index.
 Callbacks bind typed member functions without casting their representation.
@@ -1338,14 +1410,28 @@ and durations use `std::format_to` on bounded ASCII storage.
 `KString` and `KStringA` retain shared KTL lifetimes but use `std::basic_string`
 for writable storage. The writable extent can be larger than the logical
 text; borrow the latter with `AsView()`. `KWString` remains for code that
-adopts KTL buffers or exposes mutable, byte-counted `UNICODE_STRING`
-descriptors. It owns ordinary buffers with `delete[]`; `Acquire` takes
+adopts KTL buffers or exposes mutable, byte-counted
+[`opensf::utf16::counted_string`](../../opensf/include/opensf/utf16_types.h)
+descriptors. Both length and capacity must fit in 16-bit **byte** counts:
+at most 32,767 UTF-16 units, including any space reserved for a terminator.
+Use `opensf::utf16::as_view` to borrow the logical text, not the capacity.
+`KWString` owns ordinary buffers with `delete[]`; `Acquire` takes
 ownership of a KTL array and retains its `_deleteArray` deleter across moves.
 Its `AsView()` also counts characters, including embedded nulls.
 
-KTL's [UTF converters](../../src/prod/ktl/src/src/KtlUtf.cpp) use ICU on
-16-bit code units. The string-view overloads preserve embedded nulls and
-throw `std::range_error` for malformed input. `KTextFile` reads a binary
+Link `opensf::utf16` and include [opensf/utf16.h](../../opensf/include/opensf/utf16.h)
+for SDK-free SF text. `opensf::utf16::code_unit`, `string` and `view` retain
+the 16-bit `wchar_t` ABI. `from_utf8` and `to_utf8` preserve embedded nulls
+and return `std::expected` with `std::errc::illegal_byte_sequence` for
+malformed input. Bounded `decode` reports `std::errc::no_buffer_space`
+without writing half a surrogate pair. The [KTL adapters](../../src/prod/ktl/src/src/KtlUtf.cpp)
+retain their throwing string conversions.
+
+[Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
+`std::error_code` for filesystem failures and `std::expected` for fallible
+values. Translate to `ktl::StatusCode` at the KTL interface, not in the native
+helpers. Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
+failures. `KTextFile` reads a binary
 file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
 Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
@@ -1376,15 +1462,29 @@ filesystem offsets or mapped physical extents. The thread pool binds each
 KXM file to its completion queue. User-space reads and writes,
 including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.
 It starts with 4 workers and can grow to 16 when progress stalls. The limit
-applies to concurrent blocking calls, not queued requests. Completions still
+applies to concurrent blocking calls, not queued requests.
+The [native transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp)
+operates on an owned array of `iovec` descriptors without KTL or SDK headers.
+It retries interruptions at the same offset and advances partial transfers
+by bytes, not whole buffers. The KXM adapter maps errors to `ktl::StatusCode` and
+posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
-borrowed KXM token, not a POSIX descriptor. Use a filesystem supporting
+borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)
+owns that token and binds a replacement to the same port and key before
+releasing the old token. `LinuxBlockFile` owns the POSIX descriptor across
+the switch to filesystem I/O. Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable
 path adapters delegate to `opensf.os.environment` and `opensf.os.system`.
 Run `KText` for conversion, file, trace, argument and buffer-size regressions.
+
+KTL lists do not depend on SDK list records or `IntrusiveLinks.h`. Use
+`KListEntry` for embedded links; both pointers must be null on destruction.
+`KNodeList` borrows its nodes and `KNodeListShared` holds one reference per
+node until removal or reset. Appending another list transfers all its links
+without allocating or changing reference counts.
 
 Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
@@ -1462,13 +1562,18 @@ thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
 The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
 be read or a worker cannot be pinned.
 
-`KThread` joins its `std::thread` on `Wait()` or destruction. Its thread ID
-comes from `opensf::os::thread_id()` so dispatch checks and traces use the
-same native ID. `KThreadingTest` builds as a consumer without `KTL_BUILD`
-to catch PAL macros that rename public thread and event methods. KTL locks use
-`std::mutex` and `std::shared_mutex`; events and bounded semaphores use
-condition variables. The native pool suite exercises nested work, ownership,
-detachment and coroutine dispatch without the CPU saturation benchmark.
+The dedicated pool owns `std::jthread` workers. Only successfully registered
+workers receive stop messages. `Wait()` posts all stops before joining and
+uses `std::call_once` so concurrent callers wait for the same shutdown.
+The IPC and DNS event loops join before releasing their descriptors.
+Block-file creation already runs on the blocking system pool and needs no
+extra thread. Dispatch ownership uses `std::thread::id`, not a numeric OS ID.
+
+Use `std::mutex` or `std::shared_mutex` with scoped guards. Only code that
+asserts ownership needs the SDK-free [TrackedMutex](../../src/prod/ktl/src/inc/KtlTrackedMutex.h).
+Existing `K_LOCK_BLOCK` scopes use `std::unique_lock` and retain their
+single-iteration semantics for `break` and `continue`. `KThreadingTest`
+exercises ownership, queue draining, IPC shutdown and coroutine handoff.
 
 ```sh
 cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KCompletionQueueTest
@@ -2940,31 +3045,80 @@ context interfaces. `KComAdapter.h` no longer pulls in `Common.h`, but
 also declares the buffer and operation data adapters. Do not include
 `data/tstore/stdafx.h` or `TransactionalReplicator.Public.h` in Store importers.
 
-The native storage stack builds 276 production sources and 37 test and
-fixture sources without PCHs. The [data modules](../../opensf/modules/data)
+The native storage stack and its tests build without PCHs. The
+[data modules](../../opensf/modules/data)
 cover status conversion (`opensf.data.status`), logical log modes and flags
 (`opensf.data.log`), epochs and backup versions (`opensf.data.versions`),
-and TStore indices and constants (`opensf.data.tstore`).
+TStore indices and constants (`opensf.data.tstore`), and the Common
+diagnostics, API monitoring and path operations used by storage.
 
-Use `data/utilities/BinaryTypes.h`, `FileTypes.h`, `OperationTypes.h` or
-`LockTypes.h` for the corresponding KTL utilities. For transaction interfaces,
-start with `data/txnreplicator/common/TransactionTypes.h`; `ReplicationTypes.h`
+`opensf_storage_objects` excludes SDK include directories and permits only
+public SDK type modules. `opensf_storage_policy_objects` additionally permits
+`opensf.fabrictypes.internal` for interfaces using `FABRIC_BACKUP_OPTION` and
+`FABRIC_RESTORE_POLICY`. Neither permits COM modules or SDK headers.
+`check_modules.py` checks compiler commands, module maps and Ninja dependencies
+and lists the sources allowed in the SDK adapter targets. Keep new native
+sources in a protected target rather than extending that list.
+
+Use `data/utilities/BinaryTypes.h`, `CollectionTypes.h`, `FileTypes.h` or
+`LockTypes.h` for the corresponding KTL utilities. Use `BinaryTypes.h` and
+`OperationData.h` for native operation buffers. `OperationTypes.h` also
+brings in the COM adapters and partition interfaces. For transactions, start
+with `data/txnreplicator/common/TransactionCore.h`. `ProviderTypes.h` adds
+state providers, streams and backup policies. `TransactionTypes.h` adds
+COM buffers and test hooks; `ReplicationTypes.h`
 adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
 
+`data.utilities` combines three object targets. `objects_data_utilities_native`
+uses no SDK headers or modules. `objects_data_utilities_formatting` allows
+public type modules for Common diagnostics but no SDK headers. Only
+`objects_data_utilities` builds the COM operation buffers, partition adapter,
+Common file adapter and HRESULT conversion implementation with SDK headers.
+`StorageFile::Delete` returns an error; `DeleteOrThrow` retains the throwing
+behavior of `Common::File::Delete`. Keep the lock
+exceptions `StatusConverter::ObjectClosed` and `StatusConverter::Timeout`
+in the SF status domain; KTL timeout and closed statuses are not equivalent.
+
+`txnreplicator.common` builds completion tasks, lock and operation contexts,
+recovery flags and state provider metadata without SDK headers or modules.
+`objects_txnreplicator_common_transactions` uses only public SDK type modules
+for transactions, atomic operations, state transitions and version records.
+Use `StatusConverter` for SF transaction failures, not KTL equivalents.
+`objects_txnreplicator_common` owns the COM callback bridge, configuration
+conversion and counter registration. Monitoring uses public type modules;
+`BackupInfo` uses the internal backup option. The settings getters read the
+live configuration, while the conversion to configuration structs stays
+in the settings implementation.
+
 `BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
 conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
-for UTF-16. Neither includes the terminator. The `BufferOperations` cases in
+for UTF-16. Neither includes the terminator. `ReadByBytes` and `WriteInBytes`
+encode the managed copy version and state-provider ID as little-endian
+32-bit and 64-bit integers respectively. The `BufferOperations` cases in
 `tstore.test` check the wire bytes, short reads, hash table reuse after a
 clear and overlapping moves in aliased COM buffers.
 
-The state manager separates metadata, checkpoints and manager implementations.
-TStore separates collections, versioned items, checkpoints, copying and
-recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
-Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
-for the callback and provider implementations, without the integration test
-replica. The module guard checks these targets and both test executables.
+The state manager builds `FactoryArguments` and `NamedOperationContext` in
+`objects_statemanager_native` without SDK headers or modules. `MetadataTypes.h`
+and `CheckpointTypes.h` use public type modules only. They cover metadata,
+operation buffers, copy streams, checkpoint records and the async reader.
+State provider IDs are signed 64-bit values. Native copy headers combine the
+32-bit count and ID in one buffer; managed copy sends a 32-bit version and
+the ID in separate buffers. `MetadataSnapshots` checks both formats.
+`DispatchTypes.h` contains the state provider dispatcher, metadata manager
+and lock contexts. Only manager implementations need `ManagerTypes.h` and
+the replication interfaces. No state manager object includes SDK headers.
+
+TStore collections, versioned items, checkpoints and copying build in
+`objects_TStoreCore`. The store and queue providers instantiate the recovery
+templates separately. Only counter registration needs SDK headers in TStore.
+`StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
+Reliable Collections keeps the C ABI in `RuntimeApiTypes.h` and the callbacks
+in `RuntimeTypes.h`. Its native providers and UTF-16 metadata codec do not
+include either. `ProviderMetadata` in `tstore.test` checks compact metadata,
+managed type names and conversion to and from the C ABI.
 
 `OperationData` owns a vector of shared buffer references. Creating it from
 a span or slice copies the references, not the payload. The replication
@@ -2993,6 +3147,48 @@ The native build includes `KtlLoggerUser`, both Linux logger shims,
 uses KTL's user-space I/O path when `/dev/sfkxm` is absent. Run the tests as a
 regular user on a filesystem that supports direct I/O and sparse files (tested
 on ext4). The tests use their own CTest working directories under the build tree.
+
+`KtlLoggerShimUnify` and `KtlLoggerShimUDriver` exercise the same manager
+query through the direct and marshaled paths. Use `bool` for internal
+flags, but keep the build, flush-mode and memory-pressure flags in query
+records as `std::uint8_t`. The logical log and the overlay share the
+product build in `KLogicalLogInformation::CurrentBuildInformation`.
+`objects_KtlLoggerInit` runs the logger initialization state machine without
+SDK headers or modules. The node adapter checks the work directory capacity
+against `MAX_PATH` and translates path errors to HRESULTs for tracing.
+
+`LogicalLog` builds without SDK headers. `objects_LogicalLogNative` contains
+the file-backed log, stream and read helpers, fake handles and log enums.
+It uses `OPENSF_SDK_FREE` and imports no SDK modules. The manager and
+replica-tracing code in `objects_LogicalLog` uses `OPENSF_SDK_MODULES_ONLY`:
+Common's error and GUID declarations need `opensf.fabrictypes` and
+`opensf.win32types`, but not the internal SDK or COM. `check_modules.py`
+checks the include paths, Ninja dependencies and module maps for both targets.
+
+Use [SharedLogSettings.h](../../src/prod/src/ktllogger/SharedLogSettings.h)
+for the serializable record. Conversion from Service Model and trace
+formatting live in `KtlLoggerNode`, outside the native log interfaces.
+`OpenSF.LogicalLog.Test` checks the full 512-unit UTF-16 path, GUIDs and
+size fields, plus an append, flush and read through the file-backed log.
+
+`LogRecordLib` also uses `OPENSF_SDK_MODULES_ONLY`. Include `RecordTypes.h`
+for log records, `ReaderTypes.h` for physical readers or `CopyTypes.h` for
+copy streams. Do not pull the replicator configuration or COM headers into
+these entry points. `IOMonitor` checks the current slow I/O threshold.
+Only the async adapters need the complete callback context in
+[OperationDataStreamContext.h](../../src/prod/src/data/txnreplicator/common/OperationDataStreamContext.h).
+
+In `loggingreplicator`, use `LogTypes.h` for record batches and transaction
+maps, `MemoryLog.h` for the in-memory log and `VersionManager.h` for version
+tracking. These build with public SDK type modules only. `LogObjectTrace.h`
+keeps map lifetime events in the structured tracing adapter. Notification
+keys, recovered checkpoint state and the file-log test wrapper build without
+SDK headers or modules. `WriterTypes.h`, `DispatchTypes.h`, `RecoveryTypes.h`
+and `BackupRecordTypes.h` use only public SDK type modules. `IBackupLog`
+exposes the three backup-record operations needed during recovery without
+the backup policy interface. `BackupTypes.h` and `ReplicatorCore.h` add
+the internal policy types. Leave `LogManagerTypes.h`, `StateProviderContexts.h`
+and `TransactionalReplicatorContexts.h` at the COM boundary.
 
 ```sh
 cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test

@@ -13,6 +13,8 @@
 --*/
 
 #pragma once
+#include <mutex>
+#include <KtlTrackedMutex.h>
 
 #if DBG
 #ifndef TRACK_ALLOCATIONS
@@ -51,17 +53,17 @@ class KtlSystemBase : public KtlSystem
 public:
     // BUG, richhas, xxxxx, allow the various heaps to be limited in size; default to unlimited
     // BUG, richhas, xxxxx, allow the various thread pool threads to be limited; default to thread pool limits
-    FAILABLE KtlSystemBase(__in const GUID& InstanceId, ULONG ThreadPoolThreadLimit = 0);
+    FAILABLE KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
 
     ~KtlSystemBase();
 
-    VOID
-    Activate(__in ULONG MaxActiveDurationInMsecs) override; // keeps thread until error or safe to start using the environment
+    void
+    Activate(std::uint32_t MaxActiveDurationInMsecs) override; // keeps thread until error or safe to start using the environment
 
-    VOID
-    Deactivate(__in ULONG MaxDeactiveDurationInMsecs) override;
+    void
+    Deactivate(std::uint32_t MaxDeactiveDurationInMsecs) override;
 
-    GUID
+    opensf::guid
     GetInstanceId() override;
 
     KAllocator&
@@ -79,28 +81,28 @@ public:
     KThreadPool&
     DefaultSystemThreadPool() override;
 
-    NTSTATUS
+    ktl::StatusCode
     RegisterGlobalObject(
-        __in_z const WCHAR* ObjectName,
-        __inout KSharedBase& Object) override;
-
-    VOID
-    UnregisterGlobalObject(__in_z const WCHAR* ObjectName) override;
-
-    KSharedBase::SPtr
-    GetGlobalObjectSharedBase(__in_z const WCHAR* ObjectName) override;
+        /* null-terminated */ const wchar_t* ObjectName,
+        KSharedBase& Object) override;
 
     void
-    SetStrictAllocationChecks(BOOLEAN AllocationChecksOn) override;
+    UnregisterGlobalObject(/* null-terminated */ const wchar_t* ObjectName) override;
 
-    BOOLEAN
+    KSharedBase::SPtr
+    GetGlobalObjectSharedBase(/* null-terminated */ const wchar_t* ObjectName) override;
+
+    void
+    SetStrictAllocationChecks(bool AllocationChecksOn) override;
+
+    bool
     GetStrictAllocationChecks() override;
 
     // Individual async contexts can override the system thread pool default.
     void
-    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) override;
+    SetDefaultSystemThreadPoolUsage(bool OnOrOff) override;
 
-    BOOLEAN
+    bool
     GetDefaultSystemThreadPoolUsage() override;
 
     void SetEnableAllocationCounters(bool ToEnabled) override;
@@ -109,12 +111,12 @@ public:
     GetKtlSystemBases();
 
     // Returns nullptr if not found. NOTE: If non-nullptr returned, it is up to the application to keep that pointer valid
-    static KtlSystemBase* TryFindKtlSystem(__in GUID& ForId);
+    static KtlSystemBase* TryFindKtlSystem(opensf::guid& ForId);
 
-    static VOID
+    static void
     DebugOutputKtlSystemBases();
 
-    static std::atomic<LONG> CountOfSystemInstances;
+    static std::atomic<std::int32_t> CountOfSystemInstances;
 
 protected:
     //* Derivation override API
@@ -134,8 +136,8 @@ protected:
     //
     //  Default behavior: Returns STATUS_SUCCESS
     //
-    virtual NTSTATUS
-    StartSystemInstance(__in ULONG MaxActiveDurationInMsecs);
+    virtual ktl::StatusCode
+    StartSystemInstance(std::uint32_t MaxActiveDurationInMsecs);
 
     //  Inform the derivation that it should trigger a complete shutdown of its resources.
     //
@@ -165,7 +167,7 @@ protected:
     //  Default Behavior:
     //      Returns STATUS_SUCCESS.
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartSystemInstanceShutdown();
 
     //  Allow the derivation to handle a timeout situation during the deactivation process.
@@ -179,11 +181,11 @@ protected:
     //  Default Behavior:   FAIL-FASTS
     //
     virtual
-    VOID
+    void
     TimeoutDuringDeactivation();
 
     virtual
-    VOID
+    void
     DumpSystemInstanceDebugInfo();
 
 private:
@@ -191,35 +193,32 @@ private:
 
     KtlSystemBase();
 
-    BOOLEAN                             // Returns FALSE on timeout
-    WaitUntil(KEvent& Event, ULONGLONG UntilTimeOfDayInMsecs);
-
-    VOID
+    void
     DumpDebugInfo();
 
-    VOID
-    DumpDebugInstanceId(UCHAR* Result);     // Result must point to UCHAR[SizeOfAsciiGUIDStr];
+    void
+    DumpDebugInstanceId(std::uint8_t* Result);     // Result must point to UCHAR[SizeOfAsciiGUIDStr];
 
     static KNodeList<KtlSystemBase>*
     UnsafeGetKtlSystemBases();
 
 private:
-    static KGlobalSpinLockStorage     gs_GlobalLock;
-    static ULONG const                SizeOfAsciiGUIDStr = 32 + 7;
+    static ktl::TrackedMutex     gs_GlobalLock;
+    static std::uint32_t const                SizeOfAsciiGUIDStr = 32 + 7;
 
 private:
 
     struct ObjectEntryKey {
 
         static
-        LONG
+        std::int32_t
         Compare(
-            __in ObjectEntryKey& First,
-            __in ObjectEntryKey& Second
+            ObjectEntryKey& First,
+            ObjectEntryKey& Second
             );
 
         KTableEntry TableEntry;
-        const WCHAR* String;
+        const wchar_t* String;
 
     };
 
@@ -233,13 +232,13 @@ private:
 
     typedef KNodeTable<ObjectEntry, ObjectEntryKey>          ObjectTable;
 
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
     KListEntry                      _KtlSystemsListEntry;
-    BOOLEAN volatile                _IsActive;
-    const GUID                      _InstanceId;
-    BOOLEAN                         _IsSystemThreadPoolDefault;
+    bool volatile                _IsActive;
+    const opensf::guid                      _InstanceId;
+    bool _IsSystemThreadPoolDefault;
 
-    BOOLEAN                         _AllocationChecksOn;
+    bool _AllocationChecksOn;
 
     KtlSysBaseNonPageAlignedAllocator  _SystemHeap{this};
     KtlSysBaseNonPageAlignedAllocator* _NonPagedThreadPoolAllocator = nullptr;
@@ -275,18 +274,18 @@ class KtlSystemChildCleanup : public KThreadPool::WorkItem
 public:
 
     KtlSystemChildCleanup(
-        __in KtlSystem& ParentKtlSystem
+        KtlSystem& ParentKtlSystem
         );
 
-    VOID
+    void
     RunCleanup(
-        __in KtlSystemChild& ChildKtlSystem,
-        __in ULONG MaxDeactiveDurationInMsecs
+        KtlSystemChild& ChildKtlSystem,
+        std::uint32_t MaxDeactiveDurationInMsecs
         );
 
 protected:
 
-    friend VOID _delete<KtlSystemChildCleanup>(KtlSystemChildCleanup* HeapObj);
+    friend void _delete<KtlSystemChildCleanup>(KtlSystemChildCleanup* HeapObj);
     friend class KThreadPool;
 
     //
@@ -299,7 +298,7 @@ protected:
     //
     // KThreadPool::WorkItem method
     //
-    VOID Execute();
+    void Execute();
 
     //
     // Notify the derived class that the child KTL system has been deactivated and is going to be deleted.
@@ -308,7 +307,7 @@ protected:
 
     KtlSystem&          _ParentKtlSystem;
     KtlSystemChild*     _ChildKtlSystem;
-    ULONG               _ChildDeactivateTimeInMsecs;
+    std::uint32_t               _ChildDeactivateTimeInMsecs;
 };
 
 //
@@ -330,15 +329,15 @@ class KtlSystemChild : public KtlSystemBase
 {
 public:
 
-    typedef KDelegate<VOID(
-        __in KtlSystemChild& ChildKtlSystem,
-        __in ULONG MaxDeactiveDurationInMsecs
+    typedef KDelegate<void(
+        KtlSystemChild& ChildKtlSystem,
+        std::uint32_t MaxDeactiveDurationInMsecs
         )> ShutdownCallback;
 
     FAILABLE
     KtlSystemChild(
-        __in GUID& InstanceId,
-        __in ShutdownCallback Callback
+        opensf::guid& InstanceId,
+        ShutdownCallback Callback
         ) : KtlSystemBase(InstanceId), _ShutdownCallback(Callback)
     {
         SetTypeTag(ThisTypeTag);
@@ -346,9 +345,9 @@ public:
 
     virtual ~KtlSystemChild() {}
 
-    VOID
+    void
     Shutdown(
-        __in ULONG MaxDeactiveDurationInMsecs = 5000
+        std::uint32_t MaxDeactiveDurationInMsecs = 5000
         )
     {
         //

@@ -27,25 +27,25 @@ Revision History:
 KCachedBlockFile::~KCachedBlockFile() = default;
 
 KCachedBlockFile::KCachedBlockFile(
-   __in const GUID& FileId,
-    __inout KBlockFile& File,
-    __inout KReadCache& ReadCache,
-    __in BOOLEAN NoCachingOnWrite,
-    __in ULONG AllocationTag
+   const opensf::guid& FileId,
+    KBlockFile& File,
+    KReadCache& ReadCache,
+    bool NoCachingOnWrite,
+    std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(Initialize(FileId, File, ReadCache, NoCachingOnWrite, AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Create(
-    __in const GUID& FileId,
-    __inout KBlockFile& File,
-    __inout KReadCache& ReadCache,
-    __out KCachedBlockFile::SPtr& CachedFile,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in BOOLEAN NoCachingOnWrite
+    const opensf::guid& FileId,
+    KBlockFile& File,
+    KReadCache& ReadCache,
+    KCachedBlockFile::SPtr& CachedFile,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    bool NoCachingOnWrite
     )
 
 /*++
@@ -78,59 +78,59 @@ Return Value:
 
 {
     KCachedBlockFile* cachedFile;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     cachedFile = _new(AllocationTag, Allocator) KCachedBlockFile(FileId, File, ReadCache, NoCachingOnWrite, AllocationTag);
 
     if (!cachedFile) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = cachedFile->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(cachedFile);
         return status;
     }
 
     CachedFile = cachedFile;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-const WCHAR*
+const wchar_t*
 KCachedBlockFile::GetFileName(
     )
 {
     return _File->GetFileName();
 }
 
-ULONGLONG
+std::uint64_t
 KCachedBlockFile::QueryFileSize(
     )
 {
     return _File->QueryFileSize();
 }
 
-BOOLEAN
+bool
 KCachedBlockFile::IsWriteThrough(
     )
 {
     return _File->IsWriteThrough();
 }
 
-VOID
+void
 KCachedBlockFile::QueryFileId(
-    __out GUID& FileId
+    opensf::guid& FileId
     )
 {
     FileId = _FileId;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::AllocateSetFileSize(
-    __out SetFileSizeContext::SPtr& Async,
-    __in ULONG AllocationTag
+    SetFileSizeContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -155,32 +155,32 @@ Return Value:
 
 {
     SetFileSizeContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     context = _new(AllocationTag, GetThisAllocator()) SetFileSizeContext(*this, AllocationTag);
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::SetFileSize(
-    __in ULONGLONG FileSize,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt SetFileSizeContext* Async
+    std::uint64_t FileSize,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    SetFileSizeContext* Async
     )
 
 /*++
@@ -209,7 +209,7 @@ Return Value:
 --*/
 {
     SetFileSizeContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = Async;
@@ -221,12 +221,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -237,13 +237,13 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::AllocateRead(
-    __out ReadContext::SPtr& Async,
-    __in ULONG AllocationTag
+    ReadContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -268,35 +268,35 @@ Return Value:
 
 {
     ReadContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     context = _new(AllocationTag, GetThisAllocator()) ReadContext(*this, AllocationTag);
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Read(
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __in ULONG Length,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt ReadContext* Async
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    std::uint32_t Length,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    ReadContext* Async
     )
 
 /*++
@@ -331,7 +331,7 @@ Return Value:
 
 {
     ReadContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = Async;
@@ -343,12 +343,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -359,13 +359,13 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::AllocateTransfer(
-    __out TransferContext::SPtr& Async,
-    __in ULONG AllocationTag
+    TransferContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -390,34 +390,34 @@ Return Value:
 
 {
     TransferContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     context = _new(AllocationTag, GetThisAllocator()) TransferContext(*this, AllocationTag);
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::ReadSingle(
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __inout KIoBufferElement::SPtr& IoBufferElement,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    KIoBufferElement::SPtr& IoBufferElement,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -452,7 +452,7 @@ Return Value:
 
 {
     TransferContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = Async;
@@ -464,12 +464,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -480,17 +480,17 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Write(
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __in KIoBufferElement& IoBufferElement,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    KIoBufferElement& IoBufferElement,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -523,7 +523,7 @@ Return Value:
 
 {
     TransferContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = Async;
@@ -535,12 +535,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -551,17 +551,17 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Write(
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __in KIoBuffer& IoBuffer,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -594,7 +594,7 @@ Return Value:
 
 {
     TransferContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = Async;
@@ -606,12 +606,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -622,18 +622,18 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Copy(
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in KIoBufferElement& IoBufferElement,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    KBlockFile::IoPriority Priority,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    KIoBufferElement& IoBufferElement,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -667,9 +667,9 @@ Return Value:
 --*/
 
 {
-    ULONG length;
+    std::uint32_t length;
     TransferContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // It is a programming error to issue overlapping ranges.
@@ -693,12 +693,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -709,54 +709,54 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::AllocateFlush(
-    __out KBlockFile::FlushContext::SPtr& Async,
-    __in ULONG AllocationTag
+    KBlockFile::FlushContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 {
     return _File->AllocateFlush(Async, AllocationTag);
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Flush(
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KBlockFile::FlushContext* Async
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    KBlockFile::FlushContext* Async
     )
 {
     return _File->Flush(Completion, ParentAsync, Async);
 }
 
-VOID
+void
 KCachedBlockFile::CancelAll(
     )
 {
     return _File->CancelAll();
 }
 
-VOID
+void
 KCachedBlockFile::Close(
     )
 {
     _File->Close();
 }
 
-VOID
+void
 KCachedBlockFile::SetBackgroundQueueLength(
-    __in ULONG BackgroundQueueLength
+    std::uint32_t BackgroundQueueLength
     )
 {
     _File->SetBackgroundQueueLength(BackgroundQueueLength);
 }
 
-VOID
+void
 KCachedBlockFile::PurgeCache(
-    ULONGLONG Offset,
-    ULONGLONG Length
+    std::uint64_t Offset,
+    std::uint64_t Length
     )
 
 /*++
@@ -781,10 +781,10 @@ Return Value:
     _ReadCache->RemoveRange(_FileId, Offset, Length);
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::AllocateRegisterForEviction(
-    __out KReadCache::RegisterForEvictionContext::SPtr& Async,
-    __in ULONG AllocationTag
+    KReadCache::RegisterForEvictionContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -811,12 +811,12 @@ Return Value:
     return _ReadCache->AllocateRegisterForEviction(Async, AllocationTag);
 }
 
-VOID
+void
 KCachedBlockFile::RegisterForEviction(
-    __inout KReadCache::RegisterForEvictionContext& Async,
-    __in ULONGLONG FileOffset,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync
+    KReadCache::RegisterForEvictionContext& Async,
+    std::uint64_t FileOffset,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync
     )
 
 /*++
@@ -845,9 +845,9 @@ Return Value:
     _ReadCache->RegisterForEviction(Async, _FileId, FileOffset, Completion, ParentAsync);
 }
 
-VOID
+void
 KCachedBlockFile::Touch(
-    __in KReadCache::RegisterForEvictionContext& Async
+    KReadCache::RegisterForEvictionContext& Async
     )
 
 /*++
@@ -870,13 +870,13 @@ Return Value:
     _ReadCache->Touch(Async);
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::Initialize(
-    __in const GUID& FileId,
-    __inout KBlockFile& File,
-    __inout KReadCache& ReadCache,
-    __in BOOLEAN NoCachingOnWrite,
-    __in ULONG AllocationTag
+    const opensf::guid& FileId,
+    KBlockFile& File,
+    KReadCache& ReadCache,
+    bool NoCachingOnWrite,
+    std::uint32_t AllocationTag
     )
 {
     _FileId = FileId;
@@ -894,43 +894,43 @@ KCachedBlockFile::SetFileSizeContext::~SetFileSizeContext(
 }
 
 KCachedBlockFile::SetFileSizeContext::SetFileSizeContext(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONG AllocationTag
+    KCachedBlockFile& CachedFile,
+    std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(Initialize(CachedFile, AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::SetFileSizeContext::Initialize(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONG AllocationTag
+    KCachedBlockFile& CachedFile,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CachedFile._RangeLock->AllocateAcquire(_RangeLockContext, AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
     _FileSize = 0;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KCachedBlockFile::SetFileSizeContext::InitializeForSetFileSize(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONGLONG FileSize
+    KCachedBlockFile& CachedFile,
+    std::uint64_t FileSize
     )
 {
     _CachedFile = &CachedFile;
     _FileSize = FileSize;
 }
 
-VOID
+void
 KCachedBlockFile::SetFileSizeContext::OnStart(
     )
 
@@ -960,14 +960,14 @@ Return Value:
     _CachedFile->_RangeLock->AcquireRange(*_RangeLockContext, _FileSize, UINT64_MAX - _FileSize, completion, this);
 }
 
-VOID
+void
 KCachedBlockFile::SetFileSizeContext::OnCancel(
     )
 {
     _RangeLockContext->Cancel();
 }
 
-VOID
+void
 KCachedBlockFile::SetFileSizeContext::OnReuse(
     )
 {
@@ -975,10 +975,10 @@ KCachedBlockFile::SetFileSizeContext::OnReuse(
     _CachedFile = NULL;
 }
 
-VOID
+void
 KCachedBlockFile::SetFileSizeContext::RangeLockCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1000,16 +1000,16 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     KAsyncContextBase::CompletionCallback completion(this, &SetFileSizeContext::SetFileSizeCompletion);
 
-    UNREFERENCED_PARAMETER(ParentAsync);            
+    static_cast<void>(ParentAsync);
 
     //
     // If the range lock acquire was not successful (cancelled, in other words), just fail here.
     //
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
         return;
@@ -1021,7 +1021,7 @@ Return Value:
 
     status = _CachedFile->_File->SetFileSize(_FileSize, completion, this);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
 
         //
         // Release the range lock.
@@ -1035,13 +1035,13 @@ Return Value:
         return;
     }
 
-    KFatal(status == STATUS_PENDING);
+    KFatal(status == ktl::status::pending);
 }
 
-VOID
+void
 KCachedBlockFile::SetFileSizeContext::SetFileSizeCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1063,9 +1063,9 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
-    UNREFERENCED_PARAMETER(ParentAsync);    
+    static_cast<void>(ParentAsync);
 
     //
     // The set-file-size action is complete.  Release the range lock.
@@ -1077,7 +1077,7 @@ Return Value:
     // Complete the status of this request as the status of the underlying set-file-size action.
     //
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
 
@@ -1091,26 +1091,26 @@ KCachedBlockFile::ReadContext::~ReadContext(
 }
 
 KCachedBlockFile::ReadContext::ReadContext(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONG AllocationTag
+    KCachedBlockFile& CachedFile,
+    std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(Initialize(CachedFile, AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::ReadContext::Initialize(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONG AllocationTag
+    KCachedBlockFile& CachedFile,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _AllocationTag = AllocationTag;
 
     status = CachedFile._RangeLock->AllocateAcquire(_RangeLockContext, AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -1119,18 +1119,18 @@ KCachedBlockFile::ReadContext::Initialize(
     _Length = 0;
     _IoBuffer = NULL;
     _RefCount = 0;
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KCachedBlockFile::ReadContext::InitializeForRead(
-    __in KCachedBlockFile& CachedFile,
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __in ULONG Length,
-    __out KIoBuffer::SPtr& IoBuffer
+    KCachedBlockFile& CachedFile,
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    std::uint32_t Length,
+    KIoBuffer::SPtr& IoBuffer
     )
 {
     _CachedFile = &CachedFile;
@@ -1139,11 +1139,11 @@ KCachedBlockFile::ReadContext::InitializeForRead(
     _Length = Length;
     _IoBuffer = &IoBuffer;
     KFatal(!_RefCount);
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
     _TransferContextArray.clear();
 }
 
-VOID
+void
 KCachedBlockFile::ReadContext::OnStart(
     )
 {
@@ -1156,11 +1156,11 @@ KCachedBlockFile::ReadContext::OnStart(
     _CachedFile->_RangeLock->AcquireRange(*_RangeLockContext, _Offset, _Length, completion, this);
 }
 
-VOID
+void
 KCachedBlockFile::ReadContext::OnCancel(
     )
 {
-    ULONG i;
+    std::uint32_t i;
 
     _RangeLockContext->Cancel();
 
@@ -1169,7 +1169,7 @@ KCachedBlockFile::ReadContext::OnCancel(
     }
 }
 
-VOID
+void
 KCachedBlockFile::ReadContext::OnReuse(
     )
 {
@@ -1178,10 +1178,10 @@ KCachedBlockFile::ReadContext::OnReuse(
     _TransferContextArray.clear();
 }
 
-VOID
+void
 KCachedBlockFile::ReadContext::RangeLockCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1203,26 +1203,26 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     KAsyncContextBase::CompletionCallback completion(this, &ReadContext::ReadCompletion);
-    ULONGLONG offset = _Offset;
-    ULONGLONG end = offset + _Length;
-    BOOLEAN b;
-    ULONGLONG actualOffset;
+    std::uint64_t offset = _Offset;
+    std::uint64_t end = offset + _Length;
+    bool b;
+    std::uint64_t actualOffset;
     KIoBufferElement::SPtr ioBufferElement;
-    ULONG remaining;
-    ULONG length;
-    ULONG delta;
-    VOID* buffer;
+    std::uint32_t remaining;
+    std::uint32_t length;
+    std::uint32_t delta;
+    void* buffer;
     KBlockFile::TransferContext::SPtr transferContext;
 
-    UNREFERENCED_PARAMETER(ParentAsync);    
+    static_cast<void>(ParentAsync);
 
     //
     // If the range lock was not acquired, i.e. cancelled, then complete the request.
     //
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
         return;
@@ -1234,7 +1234,7 @@ Return Value:
 
     status = KIoBuffer::CreateEmpty(*_IoBuffer, GetThisAllocator(), _AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _CachedFile->_RangeLock->ReleaseRange(*_RangeLockContext);
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1245,7 +1245,7 @@ Return Value:
 
     while (offset < end) {
 
-        remaining = (ULONG) (end - offset);
+        remaining = (std::uint32_t) (end - offset);
 
         //
         // Check the cache.
@@ -1261,7 +1261,7 @@ Return Value:
 
             KFatal(offset >= actualOffset);
 
-            delta = (ULONG) (offset - actualOffset);
+            delta = (std::uint32_t) (offset - actualOffset);
             length = remaining;
 
             if (length > ioBufferElement->QuerySize() - delta) {
@@ -1270,7 +1270,7 @@ Return Value:
 
             status = (*_IoBuffer)->AddIoBufferElementReference(*ioBufferElement, delta, length, _AllocationTag);
 
-            if (!NT_SUCCESS(status)) {
+            if (!ktl::status::succeeded(status)) {
                 _Status = status;
                 break;
             }
@@ -1289,11 +1289,11 @@ Return Value:
             actualOffset = end;
         }
 
-        length = (ULONG) (actualOffset - offset);
+        length = (std::uint32_t) (actualOffset - offset);
 
         status = KIoBufferElement::CreateNew(length, ioBufferElement, buffer, GetThisAllocator(), _AllocationTag);
 
-        if (!NT_SUCCESS(status)) {
+        if (!ktl::status::succeeded(status)) {
             _Status = status;
             break;
         }
@@ -1302,7 +1302,7 @@ Return Value:
 
         status = _CachedFile->_File->AllocateTransfer(transferContext, _AllocationTag);
 
-        if (!NT_SUCCESS(status)) {
+        if (!ktl::status::succeeded(status)) {
             _Status = status;
             break;
         }
@@ -1310,7 +1310,7 @@ Return Value:
         try { _TransferContextArray.push_back(transferContext); }
         catch (const std::bad_alloc&)
         {
-            _Status = STATUS_INSUFFICIENT_RESOURCES;
+            _Status = ktl::status::insufficient_resources;
             break;
         }
 
@@ -1319,7 +1319,7 @@ Return Value:
         status = _CachedFile->_File->Transfer(_IoPriority, KBlockFile::eRead, offset, buffer, length, completion, this,
                 transferContext.RawPtr());
 
-        KFatal(status == STATUS_PENDING);
+        KFatal(status == ktl::status::pending);
 
         offset += length;
     }
@@ -1329,7 +1329,7 @@ Return Value:
     if (!_RefCount) {
         _CachedFile->_RangeLock->ReleaseRange(*_RangeLockContext);
 
-        if (NT_SUCCESS(_Status)) {
+        if (ktl::status::succeeded(_Status)) {
             KFatal((*_IoBuffer)->QuerySize() == _Length);
         } else {
             KTraceFailedAsyncRequest(_Status, this, 0, 0);
@@ -1339,10 +1339,10 @@ Return Value:
     }
 }
 
-VOID
+void
 KCachedBlockFile::ReadContext::ReadCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1364,15 +1364,15 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
-    ULONGLONG offset;
+    ktl::StatusCode status = Async.Status();
+    std::uint64_t offset;
     KIoBufferElement* elem;
-    BOOLEAN b;
-    ULONGLONG actualOffset;
+    bool b;
+    std::uint64_t actualOffset;
 
-    UNREFERENCED_PARAMETER(ParentAsync);            
+    static_cast<void>(ParentAsync);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _Status = status;
     }
 
@@ -1401,7 +1401,7 @@ Return Value:
             //
 
             status = _CachedFile->_ReadCache->Add(_CachedFile->_FileId, offset, *elem);
-            KAssert(NT_SUCCESS(status));
+            KAssert(ktl::status::succeeded(status));
         }
 
         offset += elem->QuerySize();
@@ -1409,7 +1409,7 @@ Return Value:
 
     _CachedFile->_RangeLock->ReleaseRange(*_RangeLockContext);
 
-    if (NT_SUCCESS(_Status)) {
+    if (ktl::status::succeeded(_Status)) {
         KFatal((*_IoBuffer)->QuerySize() == _Length);
     } else {
         KTraceFailedAsyncRequest(_Status, this, 0, 0);
@@ -1425,57 +1425,57 @@ KCachedBlockFile::TransferContext::~TransferContext(
 }
 
 KCachedBlockFile::TransferContext::TransferContext(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONG AllocationTag
+    KCachedBlockFile& CachedFile,
+    std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(Initialize(CachedFile, AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KCachedBlockFile::TransferContext::Initialize(
-    __in KCachedBlockFile& CachedFile,
-    __in ULONG AllocationTag
+    KCachedBlockFile& CachedFile,
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CachedFile._File->AllocateTransfer(_LowerTransferContext, AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
     status = KRangeLock::AllocateAcquireStatic(_RangeLockContext, GetThisAllocator(), AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
     status = KRangeLock::AllocateAcquireStatic(_SecondRangeLockContext, GetThisAllocator(), AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
-    _IsCopy = FALSE;
-    _IsWrite = FALSE;
-    _WasCopy = FALSE;
+    _IsCopy = false;
+    _IsWrite = false;
+    _WasCopy = false;
     _IoPriority = KBlockFile::eBackground;
     _Offset = 0;
     _Length = 0;
     _ReadIoBufferElement = NULL;
     _TargetOffset = 0;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::InitializeForReadSingle(
-    __inout KCachedBlockFile& CachedFile,
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __inout KIoBufferElement::SPtr& IoBufferElement
+    KCachedBlockFile& CachedFile,
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    KIoBufferElement::SPtr& IoBufferElement
     )
 
 /*++
@@ -1503,9 +1503,9 @@ Return Value:
 --*/
 
 {
-    _IsCopy = FALSE;
-    _IsWrite = FALSE;
-    _WasCopy = FALSE;
+    _IsCopy = false;
+    _IsWrite = false;
+    _WasCopy = false;
     _CachedFile = &CachedFile;
     _IoPriority = Priority;
     _Offset = Offset;
@@ -1516,12 +1516,12 @@ Return Value:
     _TargetOffset = 0;
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::InitializeForWrite(
-    __inout KCachedBlockFile& CachedFile,
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __in KIoBufferElement& IoBufferElement
+    KCachedBlockFile& CachedFile,
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    KIoBufferElement& IoBufferElement
     )
 
 /*++
@@ -1547,9 +1547,9 @@ Return Value:
 --*/
 
 {
-    _IsCopy = FALSE;
-    _IsWrite = TRUE;
-    _WasCopy = FALSE;
+    _IsCopy = false;
+    _IsWrite = true;
+    _WasCopy = false;
     _CachedFile = &CachedFile;
     _IoPriority = Priority;
     _Offset = Offset;
@@ -1560,17 +1560,17 @@ Return Value:
     _TargetOffset = 0;
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::InitializeForWriteIoBuffer(
-    __inout KCachedBlockFile& CachedFile,
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG Offset,
-    __in KIoBuffer& IoBuffer
+    KCachedBlockFile& CachedFile,
+    KBlockFile::IoPriority Priority,
+    std::uint64_t Offset,
+    KIoBuffer& IoBuffer
     )
 {
-    _IsCopy = FALSE;
-    _IsWrite = TRUE;
-    _WasCopy = FALSE;
+    _IsCopy = false;
+    _IsWrite = true;
+    _WasCopy = false;
     _CachedFile = &CachedFile;
     _IoPriority = Priority;
     _Offset = Offset;
@@ -1581,13 +1581,13 @@ KCachedBlockFile::TransferContext::InitializeForWriteIoBuffer(
     _TargetOffset = 0;
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::InitializeForCopy(
-    __inout KCachedBlockFile& CachedFile,
-    __in KBlockFile::IoPriority Priority,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in KIoBufferElement& IoBufferElement
+    KCachedBlockFile& CachedFile,
+    KBlockFile::IoPriority Priority,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    KIoBufferElement& IoBufferElement
     )
 
 /*++
@@ -1615,9 +1615,9 @@ Return Value:
 --*/
 
 {
-    _IsCopy = TRUE;
-    _IsWrite = FALSE;
-    _WasCopy = TRUE;
+    _IsCopy = true;
+    _IsWrite = false;
+    _WasCopy = true;
     _CachedFile = &CachedFile;
     _IoPriority = Priority;
     _Offset = SourceOffset;
@@ -1628,7 +1628,7 @@ Return Value:
     _TargetOffset = TargetOffset;
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::OnStart(
     )
 
@@ -1650,7 +1650,7 @@ Return Value:
 
 {
     KAsyncContextBase::CompletionCallback completion(this, &TransferContext::RangeLockCompletion);
-    ULONGLONG offset = _Offset;
+    std::uint64_t offset = _Offset;
 
     //
     // As a first step, acquire the range.  In the case of a copy, acquire the leftmost range first to avoid a deadlock.
@@ -1663,7 +1663,7 @@ Return Value:
     _CachedFile->_RangeLock->AcquireRange(*_RangeLockContext, offset, _Length, completion, this);
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::OnCancel(
     )
 {
@@ -1672,7 +1672,7 @@ KCachedBlockFile::TransferContext::OnCancel(
     _SecondRangeLockContext->Cancel();
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::OnReuse(
     )
 {
@@ -1684,10 +1684,10 @@ KCachedBlockFile::TransferContext::OnReuse(
     _IoBuffer = NULL;
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::RangeLockCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1709,17 +1709,17 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     KAsyncContextBase::CompletionCallback completion(this, &TransferContext::SecondRangeLockCompletion);
-    ULONGLONG offset;
+    std::uint64_t offset;
 
-    UNREFERENCED_PARAMETER(ParentAsync);    
+    static_cast<void>(ParentAsync);
 
     //
     // If this lock acquire failed, i.e. was cancelled, then just complete the request.
     //
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
         return;
@@ -1749,10 +1749,10 @@ Return Value:
     SecondRangeLockCompletion(ParentAsync, Async);
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::SecondRangeLockCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1774,22 +1774,22 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     KAsyncContextBase::CompletionCallback completion(this, &TransferContext::TransferCompletion);
-    BOOLEAN b;
-    ULONGLONG fileOffset;
+    bool b;
+    std::uint64_t fileOffset;
     KIoBufferElement::SPtr ioBufferElement;
     KIoBufferElement::SPtr ioBufferElementReference;
-    ULONG length;
-    ULONG delta;
+    std::uint32_t length;
+    std::uint32_t delta;
 
-    UNREFERENCED_PARAMETER(ParentAsync);                
+    static_cast<void>(ParentAsync);
 
     //
     // If this range lock failed, i.e. was cancelled, then complete the request.
     //
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _CachedFile->_RangeLock->ReleaseRange(*_RangeLockContext);
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1812,7 +1812,7 @@ Return Value:
 
             KFatal(fileOffset <= _Offset);
 
-            delta = (ULONG) (_Offset - fileOffset);
+            delta = (std::uint32_t) (_Offset - fileOffset);
 
             length = ioBufferElement->QuerySize();
 
@@ -1826,7 +1826,7 @@ Return Value:
                 // We didn't get everything that we wanted.  So, just proceed with the full IO.
                 //
 
-                b = FALSE;
+                b = false;
 
             } else {
 
@@ -1847,7 +1847,7 @@ Return Value:
                     status = KIoBufferElement::CreateReference(*ioBufferElement, delta, _Length, ioBufferElementReference,
                             GetThisAllocator(), KTL_TAG_CACHED_BLOCK_FILE);
 
-                    if (NT_SUCCESS(status)) {
+                    if (ktl::status::succeeded(status)) {
 
                         //
                         // Take this new IO buffer element reference as our IO buffer.
@@ -1862,9 +1862,9 @@ Return Value:
                         //
 
                         KMemCpySafe(
-                            (VOID*)_IoBufferElement->GetBuffer(), 
+                            (void*)_IoBufferElement->GetBuffer(),
                             _IoBufferElement->QuerySize(), 
-                            (UCHAR*)ioBufferElement->GetBuffer() + delta,
+                            (std::uint8_t*)ioBufferElement->GetBuffer() + delta,
                             _Length);
                     }
                 }
@@ -1886,7 +1886,7 @@ Return Value:
 
                     _CachedFile->_RangeLock->ReleaseRange(*_RangeLockContext);
 
-                    Complete(STATUS_SUCCESS);
+                    Complete(ktl::status::success);
                     return;
                 }
 
@@ -1894,8 +1894,8 @@ Return Value:
                 // Convert this copy into a write.
                 //
 
-                _IsCopy = FALSE;
-                _IsWrite = TRUE;
+                _IsCopy = false;
+                _IsWrite = true;
                 _Offset = _TargetOffset;
 
             }
@@ -1908,15 +1908,15 @@ Return Value:
             //
 
             if (_IsCopy) {
-                status = _CachedFile->_File->Copy(_IoPriority, _Offset, _TargetOffset, (VOID*) _IoBufferElement->GetBuffer(),
+                status = _CachedFile->_File->Copy(_IoPriority, _Offset, _TargetOffset, (void*) _IoBufferElement->GetBuffer(),
                         _IoBufferElement->QuerySize(), completion, this, _LowerTransferContext.RawPtr());
             } else {
                 status = _CachedFile->_File->Transfer(_IoPriority, KBlockFile::eRead, _Offset,
-                        (VOID*) _IoBufferElement->GetBuffer(), _IoBufferElement->QuerySize(), completion, this,
+                        (void*) _IoBufferElement->GetBuffer(), _IoBufferElement->QuerySize(), completion, this,
                         _LowerTransferContext.RawPtr());
             }
 
-            KFatal(status == STATUS_PENDING);
+            KFatal(status == ktl::status::pending);
 
             return;
         }
@@ -1927,20 +1927,20 @@ Return Value:
     //
 
     if (_IoBufferElement) {
-        status = _CachedFile->_File->Transfer(_IoPriority, KBlockFile::eWrite, _Offset, (VOID*) _IoBufferElement->GetBuffer(),
+        status = _CachedFile->_File->Transfer(_IoPriority, KBlockFile::eWrite, _Offset, (void*) _IoBufferElement->GetBuffer(),
                 _IoBufferElement->QuerySize(), completion, this, _LowerTransferContext.RawPtr());
     } else {
         status = _CachedFile->_File->Transfer(_IoPriority, KBlockFile::eWrite, _Offset, *_IoBuffer, completion, this,
                 _LowerTransferContext.RawPtr());
     }
 
-    KFatal(status == STATUS_PENDING);
+    KFatal(status == ktl::status::pending);
 }
 
-VOID
+void
 KCachedBlockFile::TransferContext::TransferCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 
 /*++
@@ -1962,13 +1962,13 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     KIoBufferElement* ioBufferElement;
-    ULONGLONG offset;
+    std::uint64_t offset;
 
-    UNREFERENCED_PARAMETER(ParentAsync);    
+    static_cast<void>(ParentAsync);
 
-    if (NT_SUCCESS(status) && !_WasCopy) {
+    if (ktl::status::succeeded(status) && !_WasCopy) {
 
         //
         // This is a successful request, so, update the cache.
@@ -1979,7 +1979,7 @@ Return Value:
         } else {
             if (_IoBufferElement) {
                 status = _CachedFile->_ReadCache->Add(_CachedFile->_FileId, _Offset, *_IoBufferElement);
-                KAssert(NT_SUCCESS(status));
+                KAssert(ktl::status::succeeded(status));
             } else {
 
                 offset = _Offset;
@@ -1988,7 +1988,7 @@ Return Value:
                         ioBufferElement = _IoBuffer->Next(*ioBufferElement)) {
 
                     status = _CachedFile->_ReadCache->Add(_CachedFile->_FileId, offset, *ioBufferElement);
-                    KAssert(NT_SUCCESS(status));
+                    KAssert(ktl::status::succeeded(status));
 
                     offset += ioBufferElement->QuerySize();
                 }
@@ -2002,7 +2002,7 @@ Return Value:
         _CachedFile->_RangeLock->ReleaseRange(*_SecondRangeLockContext);
     }
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
 

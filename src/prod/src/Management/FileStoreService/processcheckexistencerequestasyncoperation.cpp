@@ -6,8 +6,6 @@
 #include "RequestManagerTypes.h"
 #include "client/ClientServerTransport/ImageStoreContentExistsReplyMessageBody.h"
 #include "processcheckexistencerequestasyncoperation.h"
-#include <iostream>
-#include <fstream>
 
 import std;
 import opensf.common.tracing;

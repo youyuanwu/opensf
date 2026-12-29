@@ -17,10 +17,10 @@ namespace Data
         public:
 
             CopyContextParameters(
-                __in ProgressVector & pv,
-                __in TxnReplicator::Epoch const & logHeadEpoch,
-                __in LONG64 logHeadLsn,
-                __in LONG64 logTailLsn)
+                ProgressVector & pv,
+                TxnReplicator::Epoch const & logHeadEpoch,
+                std::int64_t logHeadLsn,
+                std::int64_t logTailLsn)
                 : KObject()
                 , progressVector_(&pv)
                 , logHeadEpoch_(logHeadEpoch)
@@ -41,14 +41,14 @@ namespace Data
                 return logHeadEpoch_;
             }
 
-            __declspec(property(get = get_LogHeadLsn)) LONG64 LogHeadLsn;
-            LONG64 get_LogHeadLsn() const
+            __declspec(property(get = get_LogHeadLsn)) std::int64_t LogHeadLsn;
+            std::int64_t get_LogHeadLsn() const
             {
                 return logHeadLsn_;
             }
 
-            __declspec(property(get = get_LogTailLsn)) LONG64 LogTailLsn;
-            LONG64 get_LogTailLsn() const
+            __declspec(property(get = get_LogTailLsn)) std::int64_t LogTailLsn;
+            std::int64_t get_LogTailLsn() const
             {
                 return logTailLsn_;
             }
@@ -57,8 +57,8 @@ namespace Data
             
             ProgressVector::SPtr progressVector_;
             TxnReplicator::Epoch logHeadEpoch_;
-            LONG64 logHeadLsn_;
-            LONG64 logTailLsn_;
+            std::int64_t logHeadLsn_;
+            std::int64_t logTailLsn_;
         };
     }
 }

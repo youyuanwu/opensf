@@ -16,16 +16,16 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-NTSTATUS
-KXmlParser::Create(__out KXmlParser::SPtr& Result, __in KAllocator& Allocator, __in ULONG AllocationTag)
+ktl::StatusCode
+KXmlParser::Create(KXmlParser::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     Result = _new(AllocationTag, Allocator) KXmlParser();
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
     
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 KXmlParser::KXmlParser()
@@ -36,8 +36,8 @@ KXmlParser::~KXmlParser()
 {
 }
 
-NTSTATUS 
-KXmlParser::Parse(__in_ecount(Size) WCHAR* Src, __in ULONG Size, __in IHook& HookToUse)
+ktl::StatusCode
+KXmlParser::Parse(/* Size elements */ wchar_t* Src, std::uint32_t Size, IHook& HookToUse)
 {
     Reset();
     _Hook = &HookToUse;
@@ -45,19 +45,19 @@ KXmlParser::Parse(__in_ecount(Size) WCHAR* Src, __in ULONG Size, __in IHook& Hoo
     _CurrentPos = _Start;
     _LastValid = _Start + Size;
 
-    NTSTATUS    status = RecognizeXmlHeader();       // Won't fail if not present
-    if (NT_SUCCESS(status))
+    ktl::StatusCode    status = RecognizeXmlHeader();       // Won't fail if not present
+    if (ktl::status::succeeded(status))
     {
         status = RecognizeElement();
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
-            status = _Hook->Done(FALSE);
+            status = _Hook->Done(false);
         }
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
-        KFatal(NT_SUCCESS(_Hook->Done(TRUE)));
+        KFatal(ktl::status::succeeded(_Hook->Done(true)));
     }
 
     return status;
@@ -72,24 +72,24 @@ void KXmlParser::Reset()
     _CharPos = 1;
 }
 
-ULONG
+std::uint32_t
 KXmlParser::GetFailedLine()
 {
     return _LineNumber;
 }
 
-ULONG
+std::uint32_t
 KXmlParser::GetFailedCharaterPosition()
 {
     return _CharPos;
 }
 
-NTSTATUS 
-KXmlParser::RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out_ ULONG& IdentLen, _Outref_result_buffer_maybenull_(NsPrefixLen) WCHAR*& NsPrefix, _Out_ ULONG& NsPrefixLen)
+ktl::StatusCode
+KXmlParser::RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen)
 {
-    NTSTATUS    status = STATUS_SUCCESS;
-    WCHAR       c;
-    BOOLEAN     nsfound = FALSE;
+    ktl::StatusCode    status = ktl::status::success;
+    wchar_t       c;
+    bool nsfound = false;
 
     Ident = 0;
     NsPrefix = 0;
@@ -102,7 +102,7 @@ KXmlParser::RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out
     // check that first character and see if it's true W3C.
     //
     status = Peek(c);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -112,11 +112,11 @@ KXmlParser::RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out
         return K_STATUS_XML_INVALID_NAME;
     }
 
-    Ident = (WCHAR*)_CurrentPos;
+    Ident = (wchar_t*)_CurrentPos;
     IdentLen++;
 
     status = Next();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -125,10 +125,10 @@ KXmlParser::RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out
     //  Well, let's try to go for the whole name.
     //
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while(TRUE)
+    while(true)
     {
         status = Peek(c);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -143,18 +143,18 @@ KXmlParser::RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out
             // If here, we have been recognizing a namespace prefix instead
             // of an element without knowing it.  Such deception deserves a brain transplant.
             // We'll do an identity switch.
-            nsfound = TRUE;
+            nsfound = true;
             NsPrefix = Ident;
             NsPrefixLen = IdentLen;
             IdentLen = 0;
 
             status = Next();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
 
-            Ident = (WCHAR*) _CurrentPos;
+            Ident = (wchar_t*) _CurrentPos;
             continue;
         }
 
@@ -168,27 +168,27 @@ KXmlParser::RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out
         }
 
         status = Next();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
     }
 
-    return (nsfound && (IdentLen == 0)) ? K_STATUS_XML_SYNTAX_ERROR : STATUS_SUCCESS;
+    return (nsfound && (IdentLen == 0)) ? K_STATUS_XML_SYNTAX_ERROR : ktl::status::success;
 }
 
-NTSTATUS 
+ktl::StatusCode
                 
-KXmlParser::RecognizeQString(_Outref_result_buffer_(Len) WCHAR*& Target, _Out_ ULONG& Len)
+KXmlParser::RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len)
 {
-    NTSTATUS    status = STATUS_SUCCESS;
-    WCHAR       chStart;
+    ktl::StatusCode    status = ktl::status::success;
+    wchar_t       chStart;
 
     Target = 0;
     Len = 0;
 
     status = Peek(chStart);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -199,26 +199,26 @@ KXmlParser::RecognizeQString(_Outref_result_buffer_(Len) WCHAR*& Target, _Out_ U
     }
 
     status = Next();     // Skip open quote
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
-    Target = (WCHAR*)_CurrentPos;
+    Target = (wchar_t*)_CurrentPos;
     
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while (TRUE)
+    while (true)
     {
-        WCHAR       c;
+        wchar_t       c;
 
         status = Peek(c);       // Next char
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
         status = Next();        // Move forward
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -231,49 +231,49 @@ KXmlParser::RecognizeQString(_Outref_result_buffer_(Len) WCHAR*& Target, _Out_ U
         Len++;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
 //
 //  Recognizes all the attributes for a given element
 //
-NTSTATUS 
-KXmlParser::RecognizeAttributes(__in BOOLEAN HeaderAttributes)
+ktl::StatusCode
+KXmlParser::RecognizeAttributes(bool HeaderAttributes)
 {
-    NTSTATUS        status = STATUS_SUCCESS;
+    ktl::StatusCode        status = ktl::status::success;
 
-    WCHAR*          name = 0;
-    WCHAR*          nsPrefix = 0;
-    WCHAR*          textValue = 0;
-    ULONG           nameLength;
-    ULONG           nsPrefixLength;
-    ULONG           textValueLength;
-    WCHAR           c;
+    wchar_t*          name = 0;
+    wchar_t*          nsPrefix = 0;
+    wchar_t*          textValue = 0;
+    std::uint32_t           nameLength;
+    std::uint32_t           nsPrefixLength;
+    std::uint32_t           textValueLength;
+    wchar_t           c;
 
     status = StripWs();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
-    while (NT_SUCCESS(status = Peek(c)) && (c != L'>') && (c != L'?') && (c != L'/'))
+    while (ktl::status::succeeded(status = Peek(c)) && (c != L'>') && (c != L'?') && (c != L'/'))
     {
         status = RecognizeIdent2(name, nameLength, nsPrefix, nsPrefixLength);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
         status = StripWs();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
-        WCHAR c1;
+        wchar_t c1;
         status = Peek(c1);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -284,36 +284,36 @@ KXmlParser::RecognizeAttributes(__in BOOLEAN HeaderAttributes)
         }
 
         status = Next();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
         status = StripWs();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
         status = RecognizeQString(textValue, textValueLength);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
         status = StripWs();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
 
         status = _Hook->AddAttribute(HeaderAttributes, nsPrefix, nsPrefixLength, name, nameLength, textValue, textValueLength);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
     }
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -328,7 +328,7 @@ KXmlParser::RecognizeAttributes(__in BOOLEAN HeaderAttributes)
 //  be ensured by the prior caller.  This code strips trailing comments or comments
 //  within the content so that each new recursive call meets this precondition.
 //
-NTSTATUS 
+ktl::StatusCode
 KXmlParser::RecognizeElement()
 {
     //* Local stack frame for this function. This is used to implement a look aside stack
@@ -338,28 +338,28 @@ KXmlParser::RecognizeElement()
     class StackFrame
     {
     public:
-        NTSTATUS        status;
-        WCHAR*          eltok;
-        WCHAR*          elnstok;
-        WCHAR*          endeltok;
-        WCHAR*          endelnstok;
+        ktl::StatusCode        status;
+        wchar_t*          eltok;
+        wchar_t*          elnstok;
+        wchar_t*          endeltok;
+        wchar_t*          endelnstok;
 
-        ULONG           eltokLength;
-        ULONG           elnstokLength;
-        ULONG           endeltokLength;
-        ULONG           endelnstokLength;
-        BOOLEAN         namespaceSeen;
+        std::uint32_t           eltokLength;
+        std::uint32_t           elnstokLength;
+        std::uint32_t           endeltokLength;
+        std::uint32_t           endelnstokLength;
+        bool namespaceSeen;
 
-        WCHAR const*    startElement;
-        WCHAR const*    endElement;
-        WCHAR           c;
-        WCHAR           c1;
+        wchar_t const*    startElement;
+        wchar_t const*    endElement;
+        wchar_t           c;
+        wchar_t           c1;
 
     public:
-        StackFrame(WCHAR const* StartElement)
+        StackFrame(wchar_t const* StartElement)
         {
-            status = STATUS_SUCCESS;
-            namespaceSeen = FALSE;
+            status = ktl::status::success;
+            namespaceSeen = false;
             startElement = StartElement;
             endElement = nullptr;
         }
@@ -371,20 +371,19 @@ KXmlParser::RecognizeElement()
     // Allocate local stack
     constexpr auto size = sizeof(StackFrame) * MaxNestedElements;
     static_assert(size <= UINT32_MAX);
-    StackFrame *const stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) UCHAR[size];
+    StackFrame *const stack = (StackFrame *)_new(KTL_TAG_XMLPARSER, GetThisAllocator()) std::uint8_t[size];
     KFinally([stack]() { _delete(stack); });
 
     if (stack == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     StackFrame*         csf = stack + MaxNestedElements;        // current stack frame pointer
-    NTSTATUS            result = STATUS_SUCCESS;
+    ktl::StatusCode            result = ktl::status::success;
 
     // Local redirect macros
     #define $return(s)  result = s; goto PopStack;
-    #define status csf->status
     #define eltok csf->eltok
     #define elnstok csf->elnstok
     #define endeltok csf->endeltok
@@ -421,10 +420,10 @@ PushStack:
         // on the '<' and a legal ident by the previous code.
         // Relying on friends in previous code is risky but we'll do it in this case.
         //
-        status = Peek(c);
-        if (!NT_SUCCESS(status))
+        csf->status = Peek(c);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
         if (c != L'<')
@@ -432,97 +431,97 @@ PushStack:
             $return(K_STATUS_XML_SYNTAX_ERROR);
         }
 
-        status = Next();
-        if (!NT_SUCCESS(status))
+        csf->status = Next();
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
-        status = RecognizeIdent2(eltok, eltokLength, elnstok, elnstokLength);
-        if (!NT_SUCCESS(status))
+        csf->status = RecognizeIdent2(eltok, eltokLength, elnstok, elnstokLength);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
-        status = _Hook->OpenElement(elnstok, elnstokLength, eltok, eltokLength, startElement);
-        if (!NT_SUCCESS(status))
+        csf->status = _Hook->OpenElement(elnstok, elnstokLength, eltok, eltokLength, startElement);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
-        status = RecognizeAttributes(FALSE);
-        if (!NT_SUCCESS(status))
+        csf->status = RecognizeAttributes(false);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
         //
         // Check for wimpy element with no content.
         //
-        if (PeekMultiple(status, L"/>", 2) && NT_SUCCESS(status))
+        if (PeekMultiple(csf->status, L"/>", 2) && ktl::status::succeeded(csf->status))
         {
-            status = SkipNext(2);       // strip "/>"
-            if (!NT_SUCCESS(status))
+            csf->status = SkipNext(2);       // strip "/>"
+            if (!ktl::status::succeeded(csf->status))
             {
-                $return(status);
+                $return(csf->status);
             }
 
             endElement = _CurrentPos;
-            status = StripComments();
-            if (!NT_SUCCESS(status))
+            csf->status = StripComments();
+            if (!ktl::status::succeeded(csf->status))
             {
-                $return(status);
+                $return(csf->status);
             }
 
-            ULONGLONG       eleSize = endElement - startElement;
-            KFatal(eleSize <= MAXULONG);
+            std::uint64_t       eleSize = endElement - startElement;
+            KFatal(eleSize <= UINT32_MAX);
 
-            status = _Hook->CloseElement((ULONG)eleSize);
-            if (!NT_SUCCESS(status))
+            csf->status = _Hook->CloseElement((std::uint32_t)eleSize);
+            if (!ktl::status::succeeded(csf->status))
             {
-                $return(status);
+                $return(csf->status);
             }
 
-            $return(STATUS_SUCCESS);
+            $return(ktl::status::success);
         }
-        else if (!NT_SUCCESS(status))
+        else if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
         //
         // If here, we have a standard element with content.
         //
-        status = Peek(c);
-        if (!NT_SUCCESS(status))
+        csf->status = Peek(c);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
         if (c != L'>')
         {
             $return(K_STATUS_XML_SYNTAX_ERROR);
         }
 
-        status = Next();
-        if (!NT_SUCCESS(status))
+        csf->status = Next();
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
         // Content for this element can be interlaced with child elements.
         #pragma warning(disable:4127)   // C4127: conditional expression is constant
-        while(TRUE)
+        while(true)
         {
-            status = Peek(c);
-            if (!NT_SUCCESS(status))
+            csf->status = Peek(c);
+            if (!ktl::status::succeeded(csf->status))
             {
-                $return(status);
+                $return(csf->status);
             }
 
-            status = Peek(c1, 1);
-            if (!NT_SUCCESS(status))
+            csf->status = Peek(c1, 1);
+            if (!ktl::status::succeeded(csf->status))
             {
-                $return(status);
+                $return(csf->status);
             }
 
             if (c == L'<' && LegalIdent_FirstChar(c1))
@@ -532,13 +531,13 @@ PushStack:
                 // a child element.
 
                 RecognizeElement();
-                status = result;
-                if (!NT_SUCCESS(status))
+                csf->status = result;
+                if (!ktl::status::succeeded(csf->status))
                 {
-                    $return(status);
+                    $return(csf->status);
                 }
             }
-            else if (PeekMultiple(status, L"</", 2) && NT_SUCCESS(status))
+            else if (PeekMultiple(csf->status, L"</", 2) && ktl::status::succeeded(csf->status))
             {
                 //we are at the end of this element
                 break;
@@ -546,29 +545,29 @@ PushStack:
             else
             {
                 // Recognize  content for this element
-                status = RecognizeContent();
-                if (!NT_SUCCESS(status))
+                csf->status = RecognizeContent();
+                if (!ktl::status::succeeded(csf->status))
                 {
-                    $return(status);
+                    $return(csf->status);
                 }
             }
         }
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
     
         //we are at the end of this element
-        status = SkipNext(2);       // Strip "</"
-        if (!NT_SUCCESS(status))
+        csf->status = SkipNext(2);       // Strip "</"
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
-        status = RecognizeIdent2(endeltok, endeltokLength, endelnstok, endelnstokLength);
-        if (!NT_SUCCESS(status))
+        csf->status = RecognizeIdent2(endeltok, endeltokLength, endelnstok, endelnstokLength);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
         if ((endeltokLength != eltokLength) ||
@@ -579,42 +578,41 @@ PushStack:
             $return(K_STATUS_XML_MISMATCHED_ELEMENT);
         }
 
-        status = Peek(c);
+        csf->status = Peek(c);
         if (c != L'>')
         {
             $return(K_STATUS_XML_SYNTAX_ERROR);
         }
 
-        status = Next();
-        if (!NT_SUCCESS(status))
+        csf->status = Next();
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
         endElement = _CurrentPos;
 
         // Strip trailing ws and comments.... may hit end-of-file in the process!  That's OK!
-        status = StripComments();
-        if (!NT_SUCCESS(status))
+        csf->status = StripComments();
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
-        ULONGLONG   eleSize = endElement - startElement;
-        KFatal(eleSize <= MAXULONG);
-        status = _Hook->CloseElement((ULONG)eleSize);
-        if (!NT_SUCCESS(status))
+        std::uint64_t   eleSize = endElement - startElement;
+        KFatal(eleSize <= UINT32_MAX);
+        csf->status = _Hook->CloseElement((std::uint32_t)eleSize);
+        if (!ktl::status::succeeded(csf->status))
         {
-            $return(status);
+            $return(csf->status);
         }
 
-        $return(STATUS_SUCCESS);
+        $return(ktl::status::success);
     }
 
 PopStack:
     #undef $return
     #undef return
-    #undef status
     #undef eltok
     #undef elnstok
     #undef endeltok
@@ -641,21 +639,21 @@ PopStack:
     goto ReturnFromNestedCall;
 }
 
-NTSTATUS 
+ktl::StatusCode
 KXmlParser::StripComments()
 {
-    NTSTATUS status = StripWs();
+    ktl::StatusCode status = StripWs();
 
-    if (!NT_SUCCESS(status) && (status != K_STATUS_XML_END_OF_INPUT))
+    if (!ktl::status::succeeded(status) && (status != K_STATUS_XML_END_OF_INPUT))
     {
         return status;
     }
 
-    BOOLEAN         commentStripped;
-    while (NT_SUCCESS(status = StripComment(commentStripped)) && commentStripped)
+    bool commentStripped;
+    while (ktl::status::succeeded(status = StripComment(commentStripped)) && commentStripped)
     {
         status = StripWs();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             if (status != K_STATUS_XML_END_OF_INPUT)
             {
@@ -665,41 +663,41 @@ KXmlParser::StripComments()
             break;
         }
     }
-    if (!NT_SUCCESS(status) && (status != K_STATUS_XML_END_OF_INPUT))
+    if (!ktl::status::succeeded(status) && (status != K_STATUS_XML_END_OF_INPUT))
     {
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS 
+ktl::StatusCode
 KXmlParser::RecognizeXmlHeader()
 {
-    NTSTATUS        status = STATUS_SUCCESS;
-    WCHAR           c;
+    ktl::StatusCode        status = ktl::status::success;
+    wchar_t           c;
 
     StripWs();
 
     // Assume < is the current position
-    if (!NT_SUCCESS((status = Peek(c, 1))) || (c != L'?'))
+    if (!ktl::status::succeeded((status = Peek(c, 1))) || (c != L'?'))
     {
         return status;
     }
 
     status = SkipNext(2);           // Strip "<?"
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
-    WCHAR*      xmlIdent = NULL;
-    ULONG       xmlIdentLen = 0;
-    WCHAR*      ns = NULL;
-    ULONG       nsLen = 0;
+    wchar_t*      xmlIdent = NULL;
+    std::uint32_t       xmlIdentLen = 0;
+    wchar_t*      ns = NULL;
+    std::uint32_t       nsLen = 0;
 
     status = RecognizeIdent2(xmlIdent, xmlIdentLen, ns, nsLen);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -709,14 +707,14 @@ KXmlParser::RecognizeXmlHeader()
         return K_STATUS_XML_HEADER_ERROR;
     }
 
-    status = RecognizeAttributes(TRUE);
-    if (!NT_SUCCESS(status))
+    status = RecognizeAttributes(true);
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     status = Peek(c);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -726,13 +724,13 @@ KXmlParser::RecognizeXmlHeader()
     }
 
     status = Next();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     status = Peek(c);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -742,22 +740,22 @@ KXmlParser::RecognizeXmlHeader()
     }
 
     status = Next();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     status = StripWs();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
-    BOOLEAN     commentStripped;
-    while (NT_SUCCESS(status = StripComment(commentStripped)) && commentStripped)
+    bool commentStripped;
+    while (ktl::status::succeeded(status = StripComment(commentStripped)) && commentStripped)
     {
         status = StripWs();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -766,17 +764,17 @@ KXmlParser::RecognizeXmlHeader()
     return status;
 }
 
-const WCHAR* KXmlParser::CDATA_BEGIN_TAG = L"<![CDATA[";
-const WCHAR* KXmlParser::CDATA_END_TAG = L"]]>";
+const wchar_t* KXmlParser::CDATA_BEGIN_TAG = L"<![CDATA[";
+const wchar_t* KXmlParser::CDATA_END_TAG = L"]]>";
 
-NTSTATUS 
-KXmlParser::RecognizeCDATA(__out BOOLEAN& Result)
+ktl::StatusCode
+KXmlParser::RecognizeCDATA(bool& Result)
 {
-    Result = FALSE;
+    Result = false;
 
     if (_CurrentPos + 8 >= _LastValid)
     {
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     if (_CurrentPos[0] == L'<' &&
@@ -799,7 +797,7 @@ KXmlParser::RecognizeCDATA(__out BOOLEAN& Result)
         _CharPos += 9;
 
         #pragma warning(disable:4127)   // C4127: conditional expression is constant
-        while (TRUE)
+        while (true)
         {
             if (_CurrentPos+3 >= _LastValid)
             {
@@ -813,8 +811,8 @@ KXmlParser::RecognizeCDATA(__out BOOLEAN& Result)
                 {
                     _CurrentPos += 3;
                     _CharPos += 3;
-                    Result = TRUE;
-                    return STATUS_SUCCESS;
+                    Result = true;
+                    return ktl::status::success;
                 }
                 else
                 {
@@ -829,23 +827,23 @@ KXmlParser::RecognizeCDATA(__out BOOLEAN& Result)
             }
         }
     }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS 
+ktl::StatusCode
 KXmlParser::RecognizeContent()
 {
-    NTSTATUS    status = STATUS_SUCCESS;
-    WCHAR       c;
-    ULONGLONG   len = 0;
-    WCHAR*      beginPos = (WCHAR*)_CurrentPos;
-    BOOLEAN     preserveWhitespace = _Hook->ElementWhitespacePreserved();
+    ktl::StatusCode    status = ktl::status::success;
+    wchar_t       c;
+    std::uint64_t   len = 0;
+    wchar_t*      beginPos = (wchar_t*)_CurrentPos;
+    bool preserveWhitespace = _Hook->ElementWhitespacePreserved();
 
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while(TRUE)
+    while(true)
     {
         status = Peek(c);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -883,61 +881,61 @@ KXmlParser::RecognizeContent()
 
                 if (len > 0)
                 {
-                    KFatal(len <= MAXULONG);
-                    status = _Hook->AddContent(1, XSDTYPE_string, beginPos, (ULONG)len);
-                    if (!NT_SUCCESS(status))
+                    KFatal(len <= UINT32_MAX);
+                    status = _Hook->AddContent(1, XSDTYPE_string, beginPos, (std::uint32_t)len);
+                    if (!ktl::status::succeeded(status))
                     {
                         return status;
                     }
                 }
             }
-            beginPos = (WCHAR*)_CurrentPos;
+            beginPos = (wchar_t*)_CurrentPos;
 
-            BOOLEAN         haveCDATA;
-            if (NT_SUCCESS(status = RecognizeCDATA(haveCDATA)) && haveCDATA)
+            bool haveCDATA;
+            if (ktl::status::succeeded(status = RecognizeCDATA(haveCDATA)) && haveCDATA)
             {
                 //
                 // Adding CDATA as part of the content
                 //
                 len = _CurrentPos - beginPos - CDATA_START_LENGTH - CDATA_END_LENGTH;
 
-                KFatal(len <= MAXULONG);
-                status = _Hook->AddContent(1, XSDTYPE_CDATA, beginPos + CDATA_START_LENGTH, (ULONG)len);
-                if (!NT_SUCCESS(status))
+                KFatal(len <= UINT32_MAX);
+                status = _Hook->AddContent(1, XSDTYPE_CDATA, beginPos + CDATA_START_LENGTH, (std::uint32_t)len);
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
 
-                beginPos = (WCHAR*)_CurrentPos;
+                beginPos = (wchar_t*)_CurrentPos;
                 continue;
             }
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
 
-            BOOLEAN         strippedComment;
-            if (NT_SUCCESS(status = StripComment(strippedComment)) && strippedComment)
+            bool strippedComment;
+            if (ktl::status::succeeded(status = StripComment(strippedComment)) && strippedComment)
             {
                 //
                 // Add comment as part of the content
                 //
-                beginPos = (WCHAR*)_CurrentPos;
+                beginPos = (wchar_t*)_CurrentPos;
                 continue;
             }
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
 
-            WCHAR       c1;
+            wchar_t       c1;
             status = Peek(c);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
             status = Peek(c1, 1);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -961,13 +959,13 @@ KXmlParser::RecognizeContent()
         }
 
         status = Next();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 

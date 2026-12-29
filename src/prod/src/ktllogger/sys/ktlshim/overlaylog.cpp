@@ -13,13 +13,13 @@ OverlayLog::~OverlayLog()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CommonConstructor()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KFinally([&] {
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogInstrumentedComponent = nullptr;
             _OpenLogContext = nullptr;
@@ -31,7 +31,7 @@ OverlayLog::CommonConstructor()
     _ObjectState = Closed;
 
     status = KInstrumentedComponent::Create(_LogInstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }    
@@ -40,7 +40,7 @@ OverlayLog::CommonConstructor()
     // Gather up resources needed such as the OpenLog context
     //
     status = _BaseLogManager->CreateAsyncOpenLogContext(_OpenLogContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -53,13 +53,13 @@ OverlayLog::CommonConstructor()
     status = _BaseLogShutdownEvent.CreateWaitContext(GetThisAllocationTag(),
                                                      GetThisAllocator(),
                                                      _BaseLogShutdownWait);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = KTimer::Create(_AccelerateFlushTimer, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -68,12 +68,12 @@ OverlayLog::CommonConstructor()
 }
 
 OverlayLog::OverlayLog(
-    __in OverlayManager& OM,
-    __in RvdLogManager& BaseLogManager,
-    __in const KGuid& DiskId,
-    __in KString const * const Path,
-    __in const KtlLogContainerId& ContainerId,
-    __in ThrottledKIoBufferAllocator& ThrottledAllocator
+    OverlayManager& OM,
+    RvdLogManager& BaseLogManager,
+    const KGuid& DiskId,
+    KString const * const Path,
+    const KtlLogContainerId& ContainerId,
+    ThrottledKIoBufferAllocator& ThrottledAllocator
     ) : _OverlayManager(&OM),
         _StreamsTable(GetThisAllocator(),
                       GetThisAllocationTag()),
@@ -90,10 +90,10 @@ OverlayLog::OverlayLog(
         _ThrottledAllocator(&ThrottledAllocator),
         _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     status = CommonConstructor();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -101,11 +101,11 @@ OverlayLog::OverlayLog(
 }
 
 OverlayLog::OverlayLog(
-    __in RvdLogManager& BaseLogManager,
-    __in KGuid& DiskId,
-    __in KString const * const Path,
-    __in KtlLogContainerId& ContainerId,
-    __in ThrottledKIoBufferAllocator& ThrottledAllocator
+    RvdLogManager& BaseLogManager,
+    KGuid& DiskId,
+    KString const * const Path,
+    KtlLogContainerId& ContainerId,
+    ThrottledKIoBufferAllocator& ThrottledAllocator
     ) : _OverlayManager(NULL),
         _StreamsTable(GetThisAllocator(),
                       GetThisAllocationTag()),
@@ -122,28 +122,28 @@ OverlayLog::OverlayLog(
         _ThrottledAllocator(&ThrottledAllocator),
         _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CommonConstructor();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }       
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CreateUnderlyingService(
-    __out WrappedServiceBase::SPtr& Context,    
-    __in ServiceWrapper& FreeService,
-    __in ServiceWrapper::Operation& OperationOpen,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    WrappedServiceBase::SPtr& Context,
+    ServiceWrapper& FreeService,
+    ServiceWrapper::Operation& OperationOpen,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
 )
 {
-    UNREFERENCED_PARAMETER(OperationOpen);
+    static_cast<void>(OperationOpen);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLogFreeService::OperationOpen* op;
     OverlayLogFreeService* oc;
     OverlayLog::SPtr context;
@@ -166,7 +166,7 @@ OverlayLog::CreateUnderlyingService(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -179,14 +179,14 @@ OverlayLog::CreateUnderlyingService(
 //
 // Open Service
 //
-VOID
+void
 OverlayLog::StreamRecoveryCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
     SharedLCMBInfoAccess::LCEntryEnumAsync* enumAsync;
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     //
     // This is the completion when the stream recovery succeeds and the stream is not deleted
@@ -194,7 +194,7 @@ OverlayLog::StreamRecoveryCompletion(
     enumAsync = (SharedLCMBInfoAccess::LCEntryEnumAsync*)ParentAsync;
     SharedLCMBInfoAccess::SharedLCEntry& entry = enumAsync->GetEntry();
     
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // Process aliases and create entries for each stream
@@ -213,14 +213,14 @@ OverlayLog::StreamRecoveryCompletion(
             }
         }   
     } else {
-        NTSTATUS statusDontCare;
-        BOOLEAN freed;
+        ktl::StatusCode statusDontCare;
+        bool freed;
         OverlayStreamFreeService::SPtr overlayStreamFS;
 
         statusDontCare = _StreamsTable.FindOverlayStream(entry.LogStreamId, overlayStreamFS);
-        KInvariant(NT_SUCCESS(statusDontCare));
+        KInvariant(ktl::status::succeeded(statusDontCare));
 
-        if (NT_SUCCESS(statusDontCare))
+        if (ktl::status::succeeded(statusDontCare))
         {
             KDbgPrintf("Failed to open stream Status %x. Possible Data Loss !! LogId %08x-%04x-%04x-%02x%02x%02x%02x%02x%02x%02x%02x \n", 
                 status,
@@ -259,10 +259,10 @@ OverlayLog::StreamRecoveryCompletion(
             //
             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(entry.LogStreamId),
                                 "OverlayStreamFS Missing stream file", STATUS_SUCCESS,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)0,
+                            (std::uint64_t)0,
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
 
             OverlayStreamFreeService::OperationDelete::SPtr operationDelete;
 
@@ -280,7 +280,7 @@ OverlayLog::StreamRecoveryCompletion(
             }
 
             status = operationDelete->Status();            
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 enumAsync->CompleteIt(status);
@@ -293,7 +293,7 @@ OverlayLog::StreamRecoveryCompletion(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 enumAsync->CompleteIt(status);
@@ -317,14 +317,14 @@ OverlayLog::StreamRecoveryCompletion(
     enumAsync->CompleteIt(status);
 }
 
-VOID
+void
 OverlayLog::StreamFailedRecoveryCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
     SharedLCMBInfoAccess::LCEntryEnumAsync* enumAsync;
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     //
     // This is the completion when the stream recovery fails and the stream is deleted
@@ -332,7 +332,7 @@ OverlayLog::StreamFailedRecoveryCompletion(
 
     enumAsync = (SharedLCMBInfoAccess::LCEntryEnumAsync*)ParentAsync;
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -340,14 +340,14 @@ OverlayLog::StreamFailedRecoveryCompletion(
     //
     // Remove usage count on the OverlayStreamFreeService
     //
-    BOOLEAN freed;
+    bool freed;
     OverlayStreamFreeService::SPtr overlayStreamFS;
     SharedLCMBInfoAccess::SharedLCEntry& entry = enumAsync->GetEntry();
 
     status = _StreamsTable.FindOverlayStream(entry.LogStreamId, overlayStreamFS);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // Deactivate the queue that is part of the OverlayStreamFreeService
@@ -371,25 +371,25 @@ OverlayLog::StreamFailedRecoveryCompletion(
     enumAsync->CompleteIt(status);
 }
 
-VOID
+void
 OverlayLog::StreamFailedRecoveryQueueDeactivated(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
 
     // Nothing to do....
 }
 
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::LCEntryCallback(
-    __in SharedLCMBInfoAccess::LCEntryEnumAsync& Async
+    SharedLCMBInfoAccess::LCEntryEnumAsync& Async
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStreamFreeService::SPtr overlayStreamFS;
-    BOOLEAN created;
+    bool created;
     SharedLCMBInfoAccess::SharedLCEntry& entry = Async.GetEntry();
     KString::SPtr path;
 
@@ -407,7 +407,7 @@ OverlayLog::LCEntryCallback(
         }
     }
     
-    status = _StreamsTable.CreateOrGetOverlayStream(FALSE,    // Read Only
+    status = _StreamsTable.CreateOrGetOverlayStream(false,    // Read Only
                                                     entry.LogStreamId,
                                                     _DiskId,
                                                     path.RawPtr(),
@@ -417,16 +417,16 @@ OverlayLog::LCEntryCallback(
                                                     overlayStreamFS,
                                                     created);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         if (! created)
         {
             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(entry.LogStreamId),
                                 "OverlayLog::LCEntryCallback, expect unique StreamId", status,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);
+                                (std::uint64_t)0,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
             
             _StreamsTable.ReleaseOverlayStream(*overlayStreamFS);
 
@@ -447,10 +447,10 @@ OverlayLog::LCEntryCallback(
 #ifdef VERBOSE
             KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(entry.LogStreamId),
                                 "OverlayStreamFS Recovery", STATUS_SUCCESS,
-                                (ULONGLONG)entry.Index,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0,
-                                (ULONGLONG)0);                                
+                                (std::uint64_t)entry.Index,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0,
+                                (std::uint64_t)0);
 #endif                        
             OverlayStreamFreeService::OperationOpen::SPtr operationOpen;
 
@@ -468,7 +468,7 @@ OverlayLog::LCEntryCallback(
             }
 
             status = operationOpen->Status();            
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 return(status);
@@ -487,10 +487,10 @@ OverlayLog::LCEntryCallback(
             
             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(entry.LogStreamId),
                                 "OverlayStreamFS Delete Stream Recovery", STATUS_SUCCESS,
-                            (ULONGLONG)entry.Index,
-                            (ULONGLONG)entry.Flags,
-                            (ULONGLONG)0,
-                            (ULONGLONG)0);
+                            (std::uint64_t)entry.Index,
+                            (std::uint64_t)entry.Flags,
+                            (std::uint64_t)0,
+                            (std::uint64_t)0);
 
             OverlayStreamFreeService::OperationDelete::SPtr operationDelete;
 
@@ -507,7 +507,7 @@ OverlayLog::LCEntryCallback(
             }
 
             status = operationDelete->Status();            
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 return(status);
@@ -519,7 +519,7 @@ OverlayLog::LCEntryCallback(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 return(status);
@@ -537,20 +537,20 @@ OverlayLog::LCEntryCallback(
     return(STATUS_SUCCESS);
 }
 
-VOID
+void
 OverlayLog::OpenServiceFSM(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::OpenServiceCompletion);
 
     KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_ContainerId), "OpenServiceFSM", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);                                
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
             
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         if ((_State != OpenBaseContainer) || (Status != STATUS_OBJECT_NAME_NOT_FOUND))
         {
@@ -611,7 +611,7 @@ OverlayLog::OpenServiceFSM(
             SetDeferredCloseBehavior();
             
             Status = _LogInstrumentedComponent->SetComponentName(L"SharedLogWrite", _ContainerId.Get());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 CompleteOpen(Status);
@@ -656,8 +656,8 @@ OverlayLog::OpenServiceFSM(
             // happen.
             //
 
-            ULONG sharedLogThrottleLimit;
-            ULONGLONG totalSpace = 0, freeSpace = 0;
+            std::uint32_t sharedLogThrottleLimit;
+            std::uint64_t totalSpace = 0, freeSpace = 0;
             OverlayManager::SPtr overlayManager = GetOverlayManager();
             if (overlayManager)
             {
@@ -686,10 +686,10 @@ OverlayLog::OpenServiceFSM(
             }
 
             KDbgCheckpointWDataInformational(GetActivityId(), "SharedLogThrottlingLimix", STATUS_SUCCESS,
-                (ULONGLONG)_ThrottleThreshold,
-                (ULONGLONG)totalSpace,
-                (ULONGLONG)sharedLogThrottleLimit,
-                (ULONGLONG)0);              
+                (std::uint64_t)_ThrottleThreshold,
+                (std::uint64_t)totalSpace,
+                (std::uint64_t)sharedLogThrottleLimit,
+                (std::uint64_t)0);
             
             //
             // Open up the shared metadata to process each stream
@@ -701,7 +701,7 @@ OverlayLog::OpenServiceFSM(
                                                   _BaseLogContainer->QueryMaxAllowedStreams(),
                                                   GetThisAllocator(),
                                                   GetThisAllocationTag());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _BaseLogContainer = nullptr;
@@ -721,7 +721,7 @@ OverlayLog::OpenServiceFSM(
         {           
             _LogInstrumentedComponent->SetReportFrequency(KInstrumentedComponent::DefaultReportFrequency);
 
-            ULONGLONG freeSpace, totalSpace, onePercentSpace;
+            std::uint64_t freeSpace, totalSpace, onePercentSpace;
             _BaseLogContainer->QuerySpaceInformation(&totalSpace,
                                                      &freeSpace);
 
@@ -740,7 +740,7 @@ OverlayLog::OpenServiceFSM(
                 _AccelerateFlushPassivePercent = KtlLogManager::AcceleratedFlushLimits::DefaultAccelerateFlushPassivePercent;
             }
                     
-            _IsAccelerateInActiveMode = FALSE;
+            _IsAccelerateInActiveMode = false;
             _AccelerateFlushTimerInMs = _AccelerateFlushPassiveTimerInMs;
                                        
             onePercentSpace = totalSpace / 100;
@@ -749,10 +749,10 @@ OverlayLog::OpenServiceFSM(
             _ActiveFlushCount = 0;
 
             KDbgCheckpointWDataInformational(GetActivityId(), "AcceleratedFlushLimits", STATUS_SUCCESS,
-                (ULONGLONG)_AccelerateFlushActiveTimerInMs,
-                (ULONGLONG)_AccelerateFlushPassiveTimerInMs,
-                (ULONGLONG)_AcceleratedFlushActiveThreshold,
-                (ULONGLONG)_AcceleratedFlushPassiveThreshold);              
+                (std::uint64_t)_AccelerateFlushActiveTimerInMs,
+                (std::uint64_t)_AccelerateFlushPassiveTimerInMs,
+                (std::uint64_t)_AcceleratedFlushActiveThreshold,
+                (std::uint64_t)_AcceleratedFlushPassiveThreshold);
             
             _AcceleratedFlushInProgress = nullptr;
             KAsyncContextBase::CompletionCallback accelerateFlushTimerCompletion(this,
@@ -781,7 +781,7 @@ OverlayLog::OpenServiceFSM(
             //
             if (_LastOverlayStreamFS)
             {
-                BOOLEAN freed = _StreamsTable.ReleaseOverlayStream(*_LastOverlayStreamFS);
+                bool freed = _StreamsTable.ReleaseOverlayStream(*_LastOverlayStreamFS);
                 KInvariant(freed);
                 _LastOverlayStreamFS = nullptr;
             }
@@ -790,11 +790,11 @@ OverlayLog::OpenServiceFSM(
             // Clean up next entries on the global streams table
             //
             KtlLogStreamId key;
-            PVOID index;
+            void* index;
 
             Status = _StreamsTable.GetFirstObject(_LastOverlayStreamFS, key, index);
 
-            if (NT_SUCCESS(Status))
+            if (ktl::status::succeeded(Status))
             {
                 //
                 // Stream should not be opened at this point
@@ -822,7 +822,7 @@ OverlayLog::OpenServiceFSM(
             // destructor.
             //
             Status = _BaseLogContainer->SetShutdownEvent(&_BaseLogShutdownEvent);
-            KInvariant(NT_SUCCESS(Status));
+            KInvariant(ktl::status::succeeded(Status));
             
             _BaseLogContainer = nullptr;
             _BaseLogShutdownWait->StartWaitUntilSet(this,
@@ -838,34 +838,34 @@ OverlayLog::OpenServiceFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 }
 
-VOID
+void
 OverlayLog::OpenServiceCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     
     OpenServiceFSM(status);
 }
 
-VOID
+void
 OverlayLog::StreamQueueDeactivatedOnCleanup(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
     OpenServiceFSM(STATUS_SUCCESS); 
 }
 
-VOID
+void
 OverlayLog::OnServiceOpen(
     )
 {
@@ -873,11 +873,11 @@ OverlayLog::OnServiceOpen(
     OpenServiceFSM(STATUS_SUCCESS);
 }
 
-VOID
+void
 OverlayLog::OnServiceReuse(
     )
 {
-    KInvariant(FALSE);
+    KInvariant(false);
     
     _LCMBInfo->Reuse();
     _OpenLogContext->Reuse();
@@ -886,20 +886,20 @@ OverlayLog::OnServiceReuse(
 //
 // Close Service
 //
-VOID
+void
 OverlayLog::CloseServiceFSM(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::CloseServiceCompletion);
 
     KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_ContainerId), "CloseServiceFSM", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);                                
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
                 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         _CloseFSOperation = nullptr;
@@ -909,7 +909,7 @@ OverlayLog::CloseServiceFSM(
     }
     
 #pragma warning(disable:4127)   // C4127: conditional expression is constant    
-    while (TRUE)
+    while (true)
     {
         switch (_State)
         {
@@ -932,7 +932,7 @@ OverlayLog::CloseServiceFSM(
                 //
                 if (_LastOverlayStreamFS)
                 {
-                    BOOLEAN freed = _StreamsTable.ReleaseOverlayStream(*_LastOverlayStreamFS);
+                    bool freed = _StreamsTable.ReleaseOverlayStream(*_LastOverlayStreamFS);
                     KInvariant(freed);
                     _LastOverlayStreamFS = nullptr;
                 }
@@ -941,11 +941,11 @@ OverlayLog::CloseServiceFSM(
                 // Clean up next entries on the global streams table
                 //
                 KtlLogStreamId key;
-                PVOID index;
+                void* index;
                 
                 Status = _StreamsTable.GetFirstObject(_LastOverlayStreamFS, key, index);
 
-                if (NT_SUCCESS(Status))
+                if (ktl::status::succeeded(Status))
                 {
                     //
                     // Force close the stream
@@ -959,7 +959,7 @@ OverlayLog::CloseServiceFSM(
                                                                  GetThisAllocator(),
                                                                  GetThisAllocationTag());
 
-                        if (! NT_SUCCESS(Status))
+                        if (! ktl::status::succeeded(Status))
                         {
                             _CloseFSOperation = nullptr;
                             _LastOverlayStreamFS = nullptr;
@@ -974,7 +974,7 @@ OverlayLog::CloseServiceFSM(
                                                                        GetThisAllocationTag(),
                                                                        globalContext);
 
-                        if (! NT_SUCCESS(Status))
+                        if (! ktl::status::succeeded(Status))
                         {
                             _CloseFSOperation = nullptr;
                             _LastOverlayStreamFS = nullptr;
@@ -989,10 +989,10 @@ OverlayLog::CloseServiceFSM(
 
                         KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(overlayStream->GetStreamId()),
                                             "Container closing stream", Status,
-                                            (ULONGLONG)overlayStream.RawPtr(),
-                                            (ULONGLONG)this,
-                                            (ULONGLONG)0,
-                                            (ULONGLONG)0);
+                                            (std::uint64_t)overlayStream.RawPtr(),
+                                            (std::uint64_t)this,
+                                            (std::uint64_t)0,
+                                            (std::uint64_t)0);
 
                         _CloseFSOperation->StartCloseOperation(overlayStream.RawPtr(),
                                                                this,
@@ -1045,7 +1045,7 @@ OverlayLog::CloseServiceFSM(
                 // destructor.
                 //
                 Status = _BaseLogContainer->SetShutdownEvent(&_BaseLogShutdownEvent);
-                KInvariant(NT_SUCCESS(Status));
+                KInvariant(ktl::status::succeeded(Status));
                 
                 _BaseLogContainer = nullptr;
                 _BaseLogShutdownWait->StartWaitUntilSet(this,
@@ -1063,36 +1063,36 @@ OverlayLog::CloseServiceFSM(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
     }
 }
 
-VOID
+void
 OverlayLog::CloseServiceCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
 
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     
     CloseServiceFSM(status);
 }
 
-VOID
+void
 OverlayLog::StreamQueueDeactivated(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
     CloseServiceFSM(STATUS_SUCCESS); 
 }
 
 
-VOID
+void
 OverlayLog::OnServiceClose(
     )
 {
@@ -1100,11 +1100,11 @@ OverlayLog::OnServiceClose(
     CloseServiceFSM(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::TryAcquireRequestRef()
 {
-    NTSTATUS status;
-    BOOLEAN acquired;
+    ktl::StatusCode status;
+    bool acquired;
 
     acquired = TryAcquireServiceActivity();
     if (acquired)
@@ -1117,67 +1117,67 @@ OverlayLog::TryAcquireRequestRef()
     return(status);
 }
 
-VOID
+void
 OverlayLog::ReleaseRequestRef()
 {
     ReleaseServiceActivity();
 }
 
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::StartServiceOpen(
-    __in_opt KAsyncContextBase* const ParentAsync, 
-    __in_opt OpenCompletionCallback OpenCallbackPtr,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride
+    KAsyncContextBase* const ParentAsync,
+    OpenCompletionCallback OpenCallbackPtr,
+    KAsyncGlobalContext* const GlobalContextOverride
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = StartOpen(ParentAsync, OpenCallbackPtr, GlobalContextOverride);
 
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::StartServiceClose(
-    __in_opt KAsyncContextBase* const ParentAsync, 
-    __in_opt CloseCompletionCallback CloseCallbackPtr
+    KAsyncContextBase* const ParentAsync,
+    CloseCompletionCallback CloseCallbackPtr
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = StartClose(ParentAsync, CloseCallbackPtr);
 
     return(status);
 }
 
-VOID
+void
 OverlayLog::AccountForStreamOpen(
-    __in OverlayStream& Os
+    OverlayStream& Os
     )
 {
     OverlayStream::SPtr os = &Os;
 
     _TotalDedicatedSpace += os->GetStreamSize();
-    RecomputeStreamQuotas(FALSE, _TotalDedicatedSpace);
+    RecomputeStreamQuotas(false, _TotalDedicatedSpace);
     os->SetThrottledAllocatorBytes(0);
 }
 
-VOID
+void
 OverlayLog::AccountForStreamClosed(
-    __in OverlayStream& Os
+    OverlayStream& Os
     )
 {
     OverlayStream::SPtr os = &Os;
 
     _TotalDedicatedSpace -= os->GetStreamSize();
-    RecomputeStreamQuotas(FALSE, _TotalDedicatedSpace);
+    RecomputeStreamQuotas(false, _TotalDedicatedSpace);
 }
 
-BOOLEAN
+bool
 OverlayLog::IsUnderThrottleLimit(
-    __out ULONGLONG& TotalSpace,
-    __out ULONGLONG& FreeSpace
+    std::uint64_t& TotalSpace,
+    std::uint64_t& FreeSpace
     )
 {
     _BaseLogContainer->QuerySpaceInformation(&TotalSpace,
@@ -1185,16 +1185,16 @@ OverlayLog::IsUnderThrottleLimit(
     return(FreeSpace >= _ThrottleThreshold);
 }
 
-VOID
+void
 OverlayLog::AccelerateFlushTimerCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase&
+    KAsyncContextBase* const,
+    KAsyncContextBase&
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // OverlayLog must be shutting down, just go away
@@ -1223,7 +1223,7 @@ OverlayLog::AccelerateFlushTimerCompletion(
     //           to allow the timeout to happen right away to induce extra
     //           race conditions.
     //
-    ULONG nextTimerPeriod = _AccelerateFlushTimerInMs;
+    std::uint32_t nextTimerPeriod = _AccelerateFlushTimerInMs;
     KAsyncEvent::WaitContext::SPtr acceleratedFlushInProgress = _AcceleratedFlushInProgress;    
     if (acceleratedFlushInProgress)
     {
@@ -1233,15 +1233,16 @@ OverlayLog::AccelerateFlushTimerCompletion(
         // codepath can be exercised more often since the race
         // condition is relatively rare.
         //
-        ULONG timeRunning = (ULONG)_AccelerateFlushTimerInMs;
+        std::uint32_t timeRunning = (std::uint32_t)_AccelerateFlushTimerInMs;
 #else
-        ULONG timeRunning = (ULONG)(KNt::GetTickCount64() - _AcceleratedFlushInProgressTimestamp);
+        using namespace std::chrono;
+        auto const timeRunning = duration_cast<milliseconds>(steady_clock::now() - _AcceleratedFlushInProgressTimestamp).count();
 #endif
         if (timeRunning >= _AccelerateFlushTimerInMs)
         {
             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_AcceleratedFlushInProgressStreamId),
                                              "IsTimeToAccelerateFlush Cancel", STATUS_SUCCESS,
-                                             (ULONGLONG)acceleratedFlushInProgress.RawPtr(), 0,
+                                             (std::uint64_t)acceleratedFlushInProgress.RawPtr(), 0,
                                              0, 0);
 
             acceleratedFlushInProgress->Cancel();
@@ -1259,21 +1260,21 @@ OverlayLog::AccelerateFlushTimerCompletion(
 }
 
 
-VOID
+void
 OverlayLog::AccelerateFlushesIfNeeded(
     )
 {    
-    ULONGLONG freeSpace, totalSpace, usedSpace;
-    LONGLONG lowestLsn, highestLsn;
+    std::uint64_t freeSpace, totalSpace, usedSpace;
+    std::int64_t lowestLsn, highestLsn;
     RvdLogStreamId lowestLsnStreamId;
-    BOOLEAN isTimeToAccelerateFlush;
-    BOOLEAN freeActiveFlushCount = TRUE;
+    bool isTimeToAccelerateFlush;
+    bool freeActiveFlushCount = true;
 
     //
     // Only allow a single thread to be actively flushing or starting a
     // flush
     //
-    LONG activeFlushCount = 0;
+    std::int32_t activeFlushCount = 0;
     if (_ActiveFlushCount.compare_exchange_strong(activeFlushCount, 1))
     {
         //
@@ -1305,16 +1306,16 @@ OverlayLog::AccelerateFlushesIfNeeded(
                                                  _AcceleratedFlushPassiveThreshold, freeSpace);
             }
             
-            _IsAccelerateInActiveMode = TRUE;       
+            _IsAccelerateInActiveMode = true;
             _AccelerateFlushTimerInMs = _AccelerateFlushActiveTimerInMs;
 
             _BaseLogContainer->QueryLsnRangeInformation(lowestLsn, highestLsn, lowestLsnStreamId);
-            NTSTATUS status2;
+            ktl::StatusCode status2;
             OverlayStreamFreeService::SPtr overlayStreamFS;
             OverlayStream::SPtr overlayStream;
 
             status2 = _StreamsTable.FindOverlayStream(lowestLsnStreamId, overlayStreamFS);
-            if (NT_SUCCESS(status2))
+            if (ktl::status::succeeded(status2))
             {               
                 overlayStream = overlayStreamFS->GetOverlayStream();
                 _StreamsTable.ReleaseOverlayStream(*overlayStreamFS);
@@ -1326,19 +1327,19 @@ OverlayLog::AccelerateFlushesIfNeeded(
                     {
                         status2 = overlayStream->CreateTruncateCompletedWaiter(_AcceleratedFlushInProgress);
 
-                        if (NT_SUCCESS(status2))
+                        if (ktl::status::succeeded(status2))
                         {
-                            freeActiveFlushCount = FALSE;
+                            freeActiveFlushCount = false;
                             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(lowestLsnStreamId),
                                                              "IsTimeToAccelerateFlush", STATUS_SUCCESS,
-                                                             lowestLsn, (ULONGLONG)_AcceleratedFlushInProgress.RawPtr(),
+                                                             lowestLsn, (std::uint64_t)_AcceleratedFlushInProgress.RawPtr(),
                                                              usedSpace, freeSpace);
 
                             _AcceleratedFlushInProgressStreamId = lowestLsnStreamId;
                             overlayStream->ResetTruncateCompletedEvent();                       
                             KAsyncContextBase::CompletionCallback truncateCompletedCompletion(this,
                                                                        &OverlayLog::TruncateCompletedCompletion);
-                            _AcceleratedFlushInProgressTimestamp = KNt::GetTickCount64();
+                            _AcceleratedFlushInProgressTimestamp = std::chrono::steady_clock::now();
                             _AcceleratedFlushInProgress->StartWaitUntilSet(this,
                                                                            truncateCompletedCompletion);
                         } else {
@@ -1369,7 +1370,7 @@ OverlayLog::AccelerateFlushesIfNeeded(
                                                  _AcceleratedFlushPassiveThreshold, freeSpace);
             }
             
-            _IsAccelerateInActiveMode = FALSE;      
+            _IsAccelerateInActiveMode = false;
             _AccelerateFlushTimerInMs = _AccelerateFlushPassiveTimerInMs;
         }
 
@@ -1385,26 +1386,26 @@ OverlayLog::AccelerateFlushesIfNeeded(
     } else {
         KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_AcceleratedFlushInProgressStreamId),
                                          "IsTimeToAccelerateFlush Busy", STATUS_SUCCESS,
-                                         (ULONGLONG)_AcceleratedFlushInProgress.RawPtr(), _ActiveFlushCount.load(),
+                                         (std::uint64_t)_AcceleratedFlushInProgress.RawPtr(), _ActiveFlushCount.load(),
                                          0, 0);
     }
 }
 
-VOID
+void
 OverlayLog::TruncateCompletedCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
 )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAsyncEvent::WaitContext::SPtr waitContext = (KAsyncEvent::WaitContext*)(&Async);
 
     KInvariant(_AcceleratedFlushInProgress == waitContext);
     
     status = TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // OverlayLog must be shutting down, just go away
@@ -1415,30 +1416,30 @@ OverlayLog::TruncateCompletedCompletion(
 
     KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_AcceleratedFlushInProgressStreamId),
                                      "IsTimeToAccelerateFlush TruncationCompletion", STATUS_SUCCESS,
-                                     (ULONGLONG)waitContext.RawPtr(), 0,
+                                     (std::uint64_t)waitContext.RawPtr(), 0,
                                      0, 0);
     
     _ActiveFlushCount = 0;
     AccelerateFlushesIfNeeded();
 }
 
-BOOLEAN
+bool
 OverlayLog::ShouldThrottleSharedLog(
-    __in OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext,
-    __out ULONGLONG& TotalSpace,
-    __out ULONGLONG& FreeSpace,
-    __out LONGLONG& LowestLsn,
-    __out LONGLONG& HighestLsn,
-    __out RvdLogStreamId& LowestLsnStreamId
+    OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext,
+    std::uint64_t& TotalSpace,
+    std::uint64_t& FreeSpace,
+    std::int64_t& LowestLsn,
+    std::int64_t& HighestLsn,
+    RvdLogStreamId& LowestLsnStreamId
 )
 {
 
     if (_ThrottleThreshold == 0)
     {
-        return(FALSE);
+        return(false);
     }
 
-    BOOLEAN b = IsUnderThrottleLimit(TotalSpace, FreeSpace);
+    bool b = IsUnderThrottleLimit(TotalSpace, FreeSpace);
 
     // TODO: Consider if these really need to be returned
     _BaseLogContainer->QueryLsnRangeInformation(LowestLsn, HighestLsn, LowestLsnStreamId);
@@ -1451,20 +1452,20 @@ OverlayLog::ShouldThrottleSharedLog(
             _ThrottledWritesList.AppendTail(&DestagingWriteContext);
         }
         
-        return(TRUE);
+        return(true);
     }
 
-    return(FALSE);
+    return(false);
 }
 
-VOID
+void
 OverlayLog::ShouldUnthrottleSharedLog(
-    __in BOOLEAN ReleaseOne
+    bool ReleaseOne
 )
 {    
-    BOOLEAN continueUnthrottling = TRUE;
+    bool continueUnthrottling = true;
     OverlayStream::AsyncDestagingWriteContextOverlay* throttledWrite = NULL;
-    ULONGLONG freeSpace = 0, totalSpace = 0;
+    std::uint64_t freeSpace = 0, totalSpace = 0;
 
     while (continueUnthrottling)
     {
@@ -1489,30 +1490,30 @@ OverlayLog::ShouldUnthrottleSharedLog(
             } else {
                 // TODO: Remove when stabilized
                 KDbgCheckpointWDataInformational(throttledWrite->GetActivityId(), "Didnt Unthrottled write", STATUS_SUCCESS,
-                                    (ULONGLONG)throttledWrite, totalSpace,
+                                    (std::uint64_t)throttledWrite, totalSpace,
                                     throttledWrite->GetRecordAsn().Get(), freeSpace);
                 return;
             }
             
-            ReleaseOne = FALSE;
+            ReleaseOne = false;
         }
 
         // TODO: Remove when stabilized
         KDbgCheckpointWDataInformational(throttledWrite->GetActivityId(), "Unthrottled write", STATUS_SUCCESS,
-                            (ULONGLONG)throttledWrite, totalSpace,
+                            (std::uint64_t)throttledWrite, totalSpace,
                             throttledWrite->GetRecordAsn().Get(), freeSpace);
         throttledWrite->OnStartAllocateBuffer();
     }
 }
 
-VOID
+void
 OverlayLog::RecomputeStreamQuotas(
-    __in BOOLEAN IncludeClosedStreams,
-    __in ULONGLONG TotalDedicatedSpace
+    bool IncludeClosedStreams,
+    std::uint64_t TotalDedicatedSpace
     )
 {
-    ULONGLONG totalSharedSpace;
-    ULONGLONG freeSharedSpace;
+    std::uint64_t totalSharedSpace;
+    std::uint64_t freeSharedSpace;
     float scale;
 
     //
@@ -1538,15 +1539,15 @@ OverlayLog::RecomputeStreamQuotas(
     //
     K_LOCK_BLOCK(_StreamsTable.GetLock())
     {
-        NTSTATUS status;
-        PVOID index;
+        ktl::StatusCode status;
+        void* index;
         KtlLogStreamId key;
         OverlayStreamFreeService::SPtr osfs;
     
         status = _StreamsTable.GetFirstObjectNoLock(osfs,
                                                     key,
                                                     index);
-        while (NT_SUCCESS(status))
+        while (ktl::status::succeeded(status))
         {
             OverlayStream::SPtr os = down_cast<OverlayStream>(osfs->GetUnderlyingService());
 
@@ -1554,10 +1555,10 @@ OverlayLog::RecomputeStreamQuotas(
                                          (osfs->GetObjectState() == ServiceWrapper::Opening)))
             {
                 float fquota;
-                LONGLONG quota;
+                std::int64_t quota;
 
                 fquota = scale * (float)osfs->GetStreamSize();
-                quota = (ULONGLONG)fquota;
+                quota = (std::uint64_t)fquota;
                 if (quota > osfs->GetStreamSize())
                 {
                     quota = osfs->GetStreamSize();
@@ -1579,18 +1580,18 @@ OverlayLog::RecomputeStreamQuotas(
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::GetStreamQuota(
-    __in KtlLogStreamId StreamId,
-    __out ULONGLONG& Quota
+    KtlLogStreamId StreamId,
+    std::uint64_t& Quota
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStreamFreeService::SPtr osfs;
 
     status = _StreamsTable.LookupObject(osfs,
                                         StreamId);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         Quota = osfs->GetSharedQuota();
     }

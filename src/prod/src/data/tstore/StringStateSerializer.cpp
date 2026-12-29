@@ -18,10 +18,10 @@ using namespace Data::TStore;
         {
         }
 
-        NTSTATUS StringStateSerializer::Create(
-            __in KAllocator & allocator,
-            __out StringStateSerializer::SPtr & result,
-            __in_opt Data::Utilities::Encoding encoding)
+        ktl::StatusCode StringStateSerializer::Create(
+            KAllocator & allocator,
+            StringStateSerializer::SPtr & result,
+            Data::Utilities::Encoding encoding)
         {
             result = _new(STRING_SERIALIZER_TAG, allocator) StringStateSerializer(encoding);
 
@@ -34,13 +34,13 @@ using namespace Data::TStore;
         }
 
         void StringStateSerializer::Write(
-            __in KString::SPtr value,
-            __in BinaryWriter& binaryWriter)
+            KString::SPtr value,
+            BinaryWriter& binaryWriter)
         {
             binaryWriter.Write(*value, encoding_);
         }
 
-        KString::SPtr StringStateSerializer::Read(__in BinaryReader& binaryReader)
+        KString::SPtr StringStateSerializer::Read(BinaryReader& binaryReader)
         {
             KString::SPtr value;
             binaryReader.Read(value, encoding_);

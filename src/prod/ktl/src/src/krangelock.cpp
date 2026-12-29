@@ -32,17 +32,17 @@ KRangeLock::~KRangeLock(
 }
 
 KRangeLock::KRangeLock(
-    __in ULONG AllocationTag
+    std::uint32_t AllocationTag
     ) : _Compare(AcquireContext::Compare), _LocksTable(FIELD_OFFSET(AcquireContext, TableEntry), _Compare)
 {
     SetConstructorStatus(Initialize(AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::Create(
-    __out KRangeLock::SPtr& RangeLock,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KRangeLock::SPtr& RangeLock,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -69,30 +69,30 @@ Return Value:
 
 {
     KRangeLock* rangeLock;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     rangeLock = _new(AllocationTag, Allocator) KRangeLock(AllocationTag);
 
     if (!rangeLock) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = rangeLock->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(rangeLock);
         return status;
     }
 
     RangeLock = rangeLock;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::AllocateAcquire(
-    __out AcquireContext::SPtr& Async,
-    __in ULONG AllocationTag
+    AcquireContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -117,11 +117,11 @@ Return Value:
     return AllocateAcquireStatic(Async, GetThisAllocator(), AllocationTag);
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::AllocateAcquireStatic(
-    __out AcquireContext::SPtr& Async,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    AcquireContext::SPtr& Async,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -148,34 +148,34 @@ Return Value:
 
 {
     AcquireContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     context = _new(AllocationTag, Allocator) AcquireContext;
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KRangeLock::AcquireRange(
-    __inout AcquireContext& Async,
-    __in ULONGLONG Offset,
-    __in ULONGLONG Length,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt const GUID* Id
+    AcquireContext& Async,
+    std::uint64_t Offset,
+    std::uint64_t Length,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    const opensf::guid* Id
     )
 
 /*++
@@ -214,9 +214,9 @@ Return Value:
     Async.Start(ParentAsync, Completion);
 }
 
-VOID
+void
 KRangeLock::ReleaseRange(
-    __inout AcquireContext& Async
+    AcquireContext& Async
     )
 
 /*++
@@ -241,7 +241,7 @@ Return Value:
     Async.ReleaseRange();
 }
 
-BOOLEAN
+bool
 KRangeLock::AreLocksOutstanding(
     )
 
@@ -264,21 +264,21 @@ Return Value:
 --*/
 
 {
-    BOOLEAN r;
+    bool r;
 
-    _SpinLock.Acquire();
-    r = _LocksTable.Count() ? TRUE : FALSE;
-    _SpinLock.Release();
+    _SpinLock.lock();
+    r = _LocksTable.Count() ? true : false;
+    _SpinLock.unlock();
 
     return r;
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::Initialize(
-    __in ULONG AllocationTag
+    std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = AllocateAcquire(_SearchKey, AllocationTag);
 
@@ -298,30 +298,30 @@ KRangeLock::AcquireContext::AcquireContext(
     Initialize();
 }
 
-VOID
+void
 KRangeLock::AcquireContext::Initialize(
     )
 {
     _RangeLock = NULL;
-    std::memset(&_Id, 0, sizeof(GUID));
+    std::memset(&_Id, 0, sizeof(opensf::guid));
     _Offset = 0;
     _LengthDesired = 0;
     _LengthAcquired = 0;
 }
 
-VOID
+void
 KRangeLock::AcquireContext::InitializeForAcquire(
-    __inout KRangeLock& RangeLock,
-    __in_opt const GUID* Id,
-    __in ULONGLONG Offset,
-    __in ULONGLONG Length
+    KRangeLock& RangeLock,
+    const opensf::guid* Id,
+    std::uint64_t Offset,
+    std::uint64_t Length
     )
 {
     _RangeLock = &RangeLock;
     if (Id) {
         _Id = *Id;
     } else {
-        std::memset(&_Id, 0, sizeof(GUID));
+        std::memset(&_Id, 0, sizeof(opensf::guid));
     }
     _Offset = Offset;
     _LengthDesired = Length;
@@ -330,7 +330,7 @@ KRangeLock::AcquireContext::InitializeForAcquire(
     KFatal(!_InWaitList);
 }
 
-VOID
+void
 KRangeLock::AcquireContext::OnStart(
     )
 
@@ -354,7 +354,7 @@ Return Value:
     AcquireRange();
 }
 
-VOID
+void
 KRangeLock::AcquireContext::OnCancel(
     )
 
@@ -377,10 +377,10 @@ Return Value:
 {
     AcquireContext::SPtr context;
 
-    _RangeLock->_SpinLock.Acquire();
+    _RangeLock->_SpinLock.lock();
 
     if (!_InWaitList) {
-        _RangeLock->_SpinLock.Release();
+        _RangeLock->_SpinLock.unlock();
         return;
     }
 
@@ -391,7 +391,7 @@ Return Value:
         _RangeLock->_LocksTable.Remove(*this);
     }
 
-    _RangeLock->_SpinLock.Release();
+    _RangeLock->_SpinLock.unlock();
 
     while (_Waiters.Count()) {
         context = _Waiters.RemoveHead();
@@ -399,10 +399,10 @@ Return Value:
         context->AcquireRange();
     }
 
-    Complete(STATUS_CANCELLED);
+    Complete(ktl::status::cancelled);
 }
 
-VOID
+void
 KRangeLock::AcquireContext::OnReuse(
     )
 {
@@ -411,10 +411,10 @@ KRangeLock::AcquireContext::OnReuse(
     _InWaitList = NULL;
 }
 
-LONG
+std::int32_t
 KRangeLock::AcquireContext::Compare(
-    __in AcquireContext& First,
-    __in AcquireContext& Second
+    AcquireContext& First,
+    AcquireContext& Second
     )
 
 /*++
@@ -440,9 +440,9 @@ Return Value:
 --*/
 
 {
-    LONG r;
+    std::int32_t r;
 
-    r = memcmp(&First._Id, &Second._Id, sizeof(GUID));
+    r = memcmp(&First._Id, &Second._Id, sizeof(opensf::guid));
 
     if (r) {
         return r;
@@ -459,7 +459,7 @@ Return Value:
     return 0;
 }
 
-VOID
+void
 KRangeLock::AcquireContext::AcquireRange(
     )
 
@@ -480,15 +480,15 @@ Return Value:
 --*/
 
 {
-    ULONGLONG end = _Offset + _LengthDesired;
+    std::uint64_t end = _Offset + _LengthDesired;
     AcquireContext::SPtr context;
-    BOOLEAN b;
+    bool b;
 
     //
     // Do an 'AddRef' here to keep the context alive until 'Release'.
     //
 
-    _RangeLock->_SpinLock.Acquire();
+    _RangeLock->_SpinLock.lock();
 
     _RangeLock->_SearchKey->_Id = _Id;
     _RangeLock->_SearchKey->_Offset = _Offset + _LengthAcquired;
@@ -526,9 +526,9 @@ Return Value:
             KFatal(b);
         }
 
-        _RangeLock->_SpinLock.Release();
+        _RangeLock->_SpinLock.unlock();
 
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
 
         return;
     }
@@ -568,10 +568,10 @@ Return Value:
     _InWaitList = context;
     context->_Waiters.AppendTail(this);
 
-    _RangeLock->_SpinLock.Release();
+    _RangeLock->_SpinLock.unlock();
 }
 
-VOID
+void
 KRangeLock::AcquireContext::ReleaseRange(
     )
 
@@ -594,7 +594,7 @@ Return Value:
 {
     AcquireContext::SPtr context;
 
-    _RangeLock->_SpinLock.Acquire();
+    _RangeLock->_SpinLock.lock();
 
     KFatal(_LengthAcquired == _LengthDesired);
     KFatal(!_InWaitList);
@@ -605,7 +605,7 @@ Return Value:
 
     _RangeLock->_LocksTable.Remove(*this);
 
-    _RangeLock->_SpinLock.Release();
+    _RangeLock->_SpinLock.unlock();
 
     //
     // Anything in the 'waiters' list can be retried.

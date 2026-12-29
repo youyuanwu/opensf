@@ -22,23 +22,26 @@ Revision History:
 
 --*/
 
+#include <mutex>
+#include <chrono>
+
 class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
     K_FORCE_SHARED(KReadCache);
 
     NOFAIL
     KReadCache(
-        __in ULONGLONG TotalCacheSize,
-        __in ULONGLONG TargetBurstCacheSize,
-        __in ULONG CorrelatedReferenceTimeoutInSeconds,
-        __in ULONG AllocationTag
+        std::uint64_t TotalCacheSize,
+        std::uint64_t TargetBurstCacheSize,
+        std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+        std::uint32_t AllocationTag
         );
 
     class CacheItem;
 
     public:
 
-        static const ULONG DefaultCorrelatedReferenceTimeoutInSeconds = 0;
+        static const std::uint32_t DefaultCorrelatedReferenceTimeoutInSeconds = 0;
 
         class RegisterForEvictionContext : public KAsyncContextBase {
 
@@ -50,26 +53,26 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
             private:
 
-                VOID
+                void
                 Initialize(
                     );
 
-                VOID
+                void
                 InitializeForRegister(
-                    __inout KReadCache& ReadCache,
-                    __in const GUID& FileId,
-                    __in ULONGLONG FileOffset
+                    KReadCache& ReadCache,
+                    const opensf::guid& FileId,
+                    std::uint64_t FileOffset
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnCancel(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
@@ -77,88 +80,88 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 friend class CacheItem;
 
                 KReadCache* _ReadCache;
-                GUID _FileId;
-                ULONGLONG _FileOffset;
+                opensf::guid _FileId;
+                std::uint64_t _FileOffset;
                 CacheItem* _Item;
 
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
-            __in ULONGLONG TotalCacheSize,
-            __in ULONGLONG TargetBurstCacheSize,
-            __out KReadCache::SPtr& ReadCache,
-            __in ULONG CorrelatedReferenceTimeoutInSeconds,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_READ_CACHE
+            std::uint64_t TotalCacheSize,
+            std::uint64_t TargetBurstCacheSize,
+            KReadCache::SPtr& ReadCache,
+            std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_READ_CACHE
             );
 
-        VOID
+        void
         SetCacheSize(
-            __in ULONGLONG TotalCacheSize,
-            __in ULONGLONG TargetBurstCacheSize
+            std::uint64_t TotalCacheSize,
+            std::uint64_t TargetBurstCacheSize
             );
 
-        VOID
+        void
         QueryCacheSize(
-            __out ULONGLONG& TotalCacheSize,
-            __out ULONGLONG& TargetBurstCacheSize
+            std::uint64_t& TotalCacheSize,
+            std::uint64_t& TargetBurstCacheSize
             );
 
-        VOID
+        void
         QueryCacheUsage(
-            __out ULONGLONG& TotalCacheUsage,
-            __out ULONGLONG& BurstCacheUsage
+            std::uint64_t& TotalCacheUsage,
+            std::uint64_t& BurstCacheUsage
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Add(
-            __in const GUID& FileId,
-            __in ULONGLONG FileOffset,
-            __inout KIoBufferElement& IoBufferElement
+            const opensf::guid& FileId,
+            std::uint64_t FileOffset,
+            KIoBufferElement& IoBufferElement
             );
 
-        BOOLEAN
+        bool
         Query(
-            __in const GUID& FileId,
-            __in ULONGLONG FileOffset,
-            __out ULONGLONG& ActualFileOffset,
-            __out KIoBufferElement::SPtr& IoBufferElement
+            const opensf::guid& FileId,
+            std::uint64_t FileOffset,
+            std::uint64_t& ActualFileOffset,
+            KIoBufferElement::SPtr& IoBufferElement
             );
 
-        BOOLEAN
+        bool
         QueryEqualOrNext(
-            __in const GUID& FileId,
-            __in ULONGLONG FileOffset,
-            __out ULONGLONG& CacheItemFileOffset
+            const opensf::guid& FileId,
+            std::uint64_t FileOffset,
+            std::uint64_t& CacheItemFileOffset
             );
 
-        VOID
+        void
         RemoveRange(
-            __in const GUID& FileId,
-            __in ULONGLONG FileOffset,
-            __in ULONGLONG Length
+            const opensf::guid& FileId,
+            std::uint64_t FileOffset,
+            std::uint64_t Length
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateRegisterForEviction(
-            __out RegisterForEvictionContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_READ_CACHE
+            RegisterForEvictionContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_READ_CACHE
             );
 
-        VOID
+        void
         RegisterForEviction(
-            __inout RegisterForEvictionContext& Async,
-            __in const GUID& FileId,
-            __in ULONGLONG FileOffset,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL
+            RegisterForEvictionContext& Async,
+            const opensf::guid& FileId,
+            std::uint64_t FileOffset,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL
             );
 
-        VOID
+        void
         Touch(
-            __in RegisterForEvictionContext& Async
+            RegisterForEvictionContext& Async
             );
 
     private:
@@ -176,48 +179,48 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
                 NOFAIL
                 CacheItem(
-                    __in KReadCache& ReadCache,
-                    __in const GUID& FileId,
-                    __in ULONGLONG FileOffset,
-                    __in KIoBufferElement& IoBufferElement
+                    KReadCache& ReadCache,
+                    const opensf::guid& FileId,
+                    std::uint64_t FileOffset,
+                    KIoBufferElement& IoBufferElement
                     );
 
                 NOFAIL
                 CacheItem(
-                    __in const GUID& FileId,
-                    __in ULONGLONG FileOffset,
-                    __in ULONGLONG Length
+                    const opensf::guid& FileId,
+                    std::uint64_t FileOffset,
+                    std::uint64_t Length
                     );
 
-                VOID
+                void
                 UpdateHistory(
-                    __in BOOLEAN BypassCorrelatedReferenceCheck = FALSE
+                    bool BypassCorrelatedReferenceCheck = false
                     );
 
-                VOID
+                void
                 Insert(
                     );
 
-                VOID
+                void
                 Remove(
                     );
 
-                VOID
+                void
                 Touch(
                     );
 
                 static
-                LONG
+                std::int32_t
                 RangeCompare(
-                    __in CacheItem& First,
-                    __in CacheItem& Second
+                    CacheItem& First,
+                    CacheItem& Second
                     );
 
                 static
-                LONG
+                std::int32_t
                 LruKCompare(
-                    __in CacheItem& First,
-                    __in CacheItem& Second
+                    CacheItem& First,
+                    CacheItem& Second
                     );
 
                 KTableEntry RangeTableEntry;
@@ -226,32 +229,32 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
             private:
 
-                VOID
+                void
                 Initialize(
-                    __in KReadCache& ReadCache,
-                    __in const GUID& FileId,
-                    __in ULONGLONG FileOffset,
-                    __in KIoBufferElement& IoBufferElement
+                    KReadCache& ReadCache,
+                    const opensf::guid& FileId,
+                    std::uint64_t FileOffset,
+                    KIoBufferElement& IoBufferElement
                     );
 
-                VOID
+                void
                 Initialize(
-                    __in const GUID& FileId,
-                    __in ULONGLONG FileOffset,
-                    __in ULONGLONG Length
+                    const opensf::guid& FileId,
+                    std::uint64_t FileOffset,
+                    std::uint64_t Length
                     );
 
                 friend KReadCache;
 
                 KReadCache* _ReadCache;
-                GUID _FileId;
-                ULONGLONG _FileOffset;
-                ULONGLONG _Length;
+                opensf::guid _FileId;
+                std::uint64_t _FileOffset;
+                std::uint64_t _Length;
                 KIoBufferElement::SPtr _IoBufferElement;
-                ULONGLONG _LastTouchTickCount;
-                ULONGLONG _TouchHistory[LruKValue];
-                ULONG _NextTouchIndex;
-                BOOLEAN _InLru;
+                std::chrono::steady_clock::time_point _LastTouch{};
+                std::uint64_t _TouchHistory[LruKValue];
+                std::uint32_t _NextTouchIndex;
+                bool _InLru;
                 KNodeList<RegisterForEvictionContext> _EvictionNotificationList;
 
         };
@@ -260,42 +263,42 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
         typedef KNodeTable<CacheItem> CacheItemTable;
 
-        VOID
+        void
         Initialize(
-            __in ULONGLONG TotalCacheSize,
-            __in ULONGLONG TargetBurstCacheSize,
-            __in ULONG CorrelatedReferenceTimeoutInSeconds,
-            __in ULONG AllocationTag
+            std::uint64_t TotalCacheSize,
+            std::uint64_t TargetBurstCacheSize,
+            std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+            std::uint32_t AllocationTag
             );
 
-        VOID
+        void
         AdjustCacheUsage(
-            __inout CacheItemList& DeleteList
+            CacheItemList& DeleteList
             );
 
-        VOID
+        void
         DeleteCacheItems(
-            __inout CacheItemList& DeleteList
+            CacheItemList& DeleteList
             );
 
-        VOID
+        void
         RemoveRangeHelper(
-            __in const GUID& FileId,
-            __in ULONGLONG FileOffset,
-            __in ULONGLONG Length,
-            __inout CacheItemList& DeleteList
+            const opensf::guid& FileId,
+            std::uint64_t FileOffset,
+            std::uint64_t Length,
+            CacheItemList& DeleteList
             );
 
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
 
-        ULONGLONG _TotalCacheSize;
-        ULONGLONG _TargetBurstCacheSize;
-        ULONG _CorrelatedReferenceTimeoutInTicks;
-        ULONG _AllocationTag;
+        std::uint64_t _TotalCacheSize;
+        std::uint64_t _TargetBurstCacheSize;
+        std::chrono::seconds _CorrelatedReferenceTimeout;
+        std::uint32_t _AllocationTag;
 
-        ULONGLONG _CurrentCacheSize;
-        ULONGLONG _CurrentBurstCacheSize;
-        ULONGLONG _CurrentSequenceNumber;
+        std::uint64_t _CurrentCacheSize;
+        std::uint64_t _CurrentBurstCacheSize;
+        std::uint64_t _CurrentSequenceNumber;
 
         CacheItemTable::CompareFunction _RangeCompare;
         CacheItemTable::CompareFunction _LruKCompare;

@@ -17,8 +17,16 @@ Abstract:
     this file or any other file.
 
 --*/
+#include <chrono>
+#include <thread>
 #include <ktl.h>
 #include "KAsyncQueueTests.h"
+
+static std::uint64_t ElapsedMilliseconds(std::chrono::steady_clock::time_point start)
+{
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now() - start).count();
+}
 
 // Get the allowed timer delay overhead based on the timer delay.
 // This overhead accounts for allowable expected delays due to CPU contention during test execution.
@@ -64,7 +72,7 @@ TestTimer::Create(TestTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
     }
 
     NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -73,9 +81,9 @@ TestTimer::Create(TestTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
 
 TestTimer::TestTimer()
 {
-    TestOnStartWasCalled = FALSE;
-    TestOnCancelWasCalled = FALSE;
-    TestUnsafeOnTimerFiringWasCalled = FALSE;
+    TestOnStartWasCalled = false;
+    TestOnCancelWasCalled = false;
+    TestUnsafeOnTimerFiringWasCalled = false;
 }
 
 TestTimer::~TestTimer()
@@ -86,29 +94,29 @@ VOID
 TestTimer::OnReuse()
 {
     KTimer::OnReuse();
-    TestOnStartWasCalled = FALSE;
-    TestOnCancelWasCalled = FALSE;
-    TestUnsafeOnTimerFiringWasCalled = FALSE;
+    TestOnStartWasCalled = false;
+    TestOnCancelWasCalled = false;
+    TestUnsafeOnTimerFiringWasCalled = false;
 }
 
 VOID
 TestTimer::OnStart()
 {
-    TestOnStartWasCalled = TRUE;
+    TestOnStartWasCalled = true;
     ScheduleTimer();
 }
 
 VOID
 TestTimer::OnCancel()
 {
-    TestOnCancelWasCalled = TRUE;
+    TestOnCancelWasCalled = true;
     CancelTimerAndComplete(STATUS_CANCELLED);
 }
 
 VOID
 TestTimer::UnsafeOnTimerFiring()
 {
-    TestUnsafeOnTimerFiringWasCalled = TRUE;
+    TestUnsafeOnTimerFiringWasCalled = true;
     Complete(STATUS_SUCCESS);
 }
 
@@ -126,40 +134,40 @@ BasicKTimerTest()
     {
         KTimer::SPtr                                testKTimer;
         status = KTimer::Create(testKTimer, allocator, KTL_TAG_TEST);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: KTimer::Create Failed: %i\n", __LINE__);
             return status;
         }
 
         //* Prove basic delay functionality
-        ULONGLONG sTime = KNt::GetTickCount64();
+        auto start = std::chrono::steady_clock::now();
         testKTimer->StartTimer(timerDelay, nullptr, completionCallback);
         completion.WaitForCompletion();
-        ULONGLONG eTime = KNt::GetTickCount64();
+        auto elapsed = ElapsedMilliseconds(start);
         status = testKTimer->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: Timer Failed: %i\n", __LINE__);
             return status;
         }
 
-        if ((eTime - sTime) < (timerDelay - timerResolution))
+        if (elapsed < (timerDelay - timerResolution))
         {
-            KTestPrintf("BasicKTimerTest: Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
-        if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
+        if (elapsed > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
         {
-            KTestPrintf("BasicKTimerTest: Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
         //* Prove cancel behavior
         testKTimer->Reuse();
         testKTimer->StartTimer(timerDelay, nullptr, completionCallback);
-        KNt::Sleep(timerDelay / 2);
+        std::this_thread::sleep_for(std::chrono::milliseconds(timerDelay / 2));
         status = testKTimer->Status();
         if (status != STATUS_PENDING)
         {
@@ -178,13 +186,13 @@ BasicKTimerTest()
 
         //* Prove reset behavior
         testKTimer->Reuse();
-        sTime = KNt::GetTickCount64();
+        start = std::chrono::steady_clock::now();
         testKTimer->StartTimer(timerDelay, nullptr, completionCallback);
 
         const ULONG resetCount = 2;
         for (ULONG r = 0; r < resetCount; r++)
         {
-            KNt::Sleep(timerDelay / 2);
+            std::this_thread::sleep_for(std::chrono::milliseconds(timerDelay / 2));
 
             status = testKTimer->Status();
             if (status != STATUS_PENDING)
@@ -193,7 +201,7 @@ BasicKTimerTest()
                 return STATUS_UNSUCCESSFUL;
             }
 
-            if (testKTimer->ResetTimer(timerDelay) != TRUE)
+            if (testKTimer->ResetTimer(timerDelay) != true)
             {
                 KTestPrintf("BasicKTimerTest: Timer failed to reset: %i\n", __LINE__);
                 return STATUS_UNSUCCESSFUL;
@@ -201,23 +209,23 @@ BasicKTimerTest()
         }
 
         completion.WaitForCompletion();
-        eTime = KNt::GetTickCount64();
+        elapsed = ElapsedMilliseconds(start);
         status = testKTimer->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: Unexpected Status() - 0x%08X: %i\n", status, __LINE__);
             return status;
         }
 
         const ULONGLONG expectedDelay = (timerDelay / 2) * resetCount + timerDelay;
-        if ((eTime - sTime) < expectedDelay)
+        if (elapsed < expectedDelay)
         {
-            KTestPrintf("BasicKTimerTest: Timer was not properly reset and completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: Timer was not properly reset and completed too quickly (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
         //* Reset after the timer fires should not succeed
-        if (testKTimer->ResetTimer(timerDelay) != FALSE)
+        if (testKTimer->ResetTimer(timerDelay) != false)
         {
             KTestPrintf("BasicKTimerTest: Timer reset succeeded when it was supposed to fail (timer has completed): %i\n", __LINE__);
             return STATUS_UNSUCCESSFUL;
@@ -227,10 +235,10 @@ BasicKTimerTest()
         for (int j = 0; j < 2; j++)
         {
             testKTimer->Reuse();
-            sTime = KNt::GetTickCount64();
+            start = std::chrono::steady_clock::now();
             testKTimer->StartTimer(timerDelay, nullptr, completionCallback);
 
-            KNt::Sleep(timerDelay / 2);
+            std::this_thread::sleep_for(std::chrono::milliseconds(timerDelay / 2));
 
             if (j == 0)
             {
@@ -244,7 +252,7 @@ BasicKTimerTest()
             }
 
             completion.WaitForCompletion();
-            eTime = KNt::GetTickCount64();
+            elapsed = ElapsedMilliseconds(start);
             status = testKTimer->Status();
             if (status != STATUS_CANCELLED)
             {
@@ -252,9 +260,9 @@ BasicKTimerTest()
                 return STATUS_UNSUCCESSFUL;
             }
 
-            if ((eTime - sTime) > timerDelay)
+            if (elapsed > timerDelay)
             {
-                KTestPrintf("BasicKTimerTest: Timer cancelled too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+                KTestPrintf("BasicKTimerTest: Timer cancelled too late (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
                 return STATUS_UNSUCCESSFUL;
             }
         }
@@ -265,33 +273,33 @@ BasicKTimerTest()
         TestTimer::SPtr                         testTimer;
 
         status = TestTimer::Create(testTimer, allocator, KTL_TAG_TEST);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: TestTimer::Create Failed: %i\n", __LINE__);
             return status;
         }
 
         //* Prove basic delay functionality
-        ULONGLONG sTime = KNt::GetTickCount64();
+        auto start = std::chrono::steady_clock::now();
         testTimer->StartTimer(timerDelay, nullptr, completionCallback);
         completion.WaitForCompletion();
-        ULONGLONG eTime = KNt::GetTickCount64();
+        auto elapsed = ElapsedMilliseconds(start);
         status = testTimer->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: TestTimer Failed: %i\n", __LINE__);
             return status;
         }
 
-        if ((eTime - sTime) < (timerDelay - timerResolution))
+        if (elapsed < (timerDelay - timerResolution))
         {
-            KTestPrintf("BasicKTimerTest: TestTimer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: TestTimer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
-        if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
+        if (elapsed > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
         {
-            KTestPrintf("BasicKTimerTest: TestTimer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("BasicKTimerTest: TestTimer completed too late (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
@@ -316,7 +324,7 @@ BasicKTimerTest()
         //* Prove cancel behavior
         testTimer->Reuse();
         testTimer->StartTimer(timerDelay, nullptr, completionCallback);
-        KNt::Sleep(timerDelay / 2);
+        std::this_thread::sleep_for(std::chrono::milliseconds(timerDelay / 2));
         status = testTimer->Status();
         if (status != STATUS_PENDING)
         {
@@ -390,7 +398,7 @@ AdaptiveTimerTest()
         KTL_TAG_TEST
         );
 
-    if (!NT_SUCCESS(status ))
+    if (!ktl::status::succeeded(status ))
     {
         KTestPrintf("AdaptiveTimerTest: Allocate root timer failed. Status = 0x%08X: %i\n", status, __LINE__);
         return(status);
@@ -404,36 +412,36 @@ AdaptiveTimerTest()
 
     status = rootTimer->AllocateTimerInstance( testKTimer );
 
-    if (!NT_SUCCESS(status ))
+    if (!ktl::status::succeeded(status ))
     {
         KTestPrintf("AdaptiveTimerTest: Allocate instanse timer failed. Status = 0x%08X: %i\n", status, __LINE__);
         return(status);
     }
 
     timerDelay = rootTimer->GetCurrentTimeInterval() * 4;
-    ULONGLONG sTime = KNt::GetTickCount64();
+    auto start = std::chrono::steady_clock::now();
     testKTimer->StartTimer(nullptr, completionCallback);
     completion.WaitForCompletion();
-    ULONGLONG eTime = KNt::GetTickCount64();
+    auto elapsed = ElapsedMilliseconds(start);
     status = testKTimer->Status();
     testKTimer->StopTimer();
     testKTimer->Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTestPrintf("AdaptiveTimerTest:  Timer Failed: %i\n", __LINE__);
         return status;
     }
 
-    if ((eTime - sTime) < (timerDelay - timerResolution))
+    if (elapsed < (timerDelay - timerResolution))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
-    if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
+    if (elapsed > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
@@ -470,29 +478,29 @@ AdaptiveTimerTest()
     }
 
     timerDelay = rootTimer->GetCurrentTimeInterval() * 4;
-    sTime = KNt::GetTickCount64();
+    start = std::chrono::steady_clock::now();
     testKTimer->StartTimer(nullptr, completionCallback);
     completion.WaitForCompletion();
-    eTime = KNt::GetTickCount64();
+    elapsed = ElapsedMilliseconds(start);
     status = testKTimer->Status();
     testKTimer->StopTimer();
     testKTimer->Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTestPrintf("AdaptiveTimerTest:  Timer Failed: %i\n", __LINE__);
         return status;
     }
 
-    if ((eTime - sTime) < (timerDelay - timerResolution))
+    if (elapsed < (timerDelay - timerResolution))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
-    if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
+    if (elapsed > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
     {
-        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+        KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
         return STATUS_UNSUCCESSFUL;
     }
 
@@ -505,30 +513,30 @@ AdaptiveTimerTest()
     int cappedRetries = 0;
     for (i = 0; i < 16; i++)
     {
-        sTime = KNt::GetTickCount64();
+        start = std::chrono::steady_clock::now();
         testKTimer->StartTimer(nullptr, completionCallback);
         completion.WaitForCompletion();
-        eTime = KNt::GetTickCount64();
+        elapsed = ElapsedMilliseconds(start);
         status = testKTimer->Status();
         testKTimer->Reuse();
 
         // No StopTimer.
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("AdaptiveTimerTest:  Timer Failed: %i\n", __LINE__);
             return status;
         }
 
-        if ((eTime - sTime) < (timerDelay - timerResolution))
+        if (elapsed < (timerDelay - timerResolution))
         {
-            KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("AdaptiveTimerTest:  Timer completed too quickly (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
-        if ((eTime - sTime) > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
+        if (elapsed > (timerDelay + timerResolution + AllowedTimerOverhead(timerDelay)))
         {
-            KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(eTime - sTime), __LINE__);
+            KTestPrintf("AdaptiveTimerTest:  Timer completed too late (%llu): %i\n", static_cast<unsigned long long>(elapsed), __LINE__);
             return STATUS_UNSUCCESSFUL;
         }
 
@@ -551,11 +559,11 @@ AdaptiveTimerTest()
 NTSTATUS
 KTimerTest(int argc, WCHAR* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = KtlSystem::Initialize();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTestPrintf("KtlSystem::Initialize failed: 0x%08X\n", status);
         return status;

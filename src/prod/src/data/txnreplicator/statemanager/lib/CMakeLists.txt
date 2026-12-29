@@ -1,22 +1,20 @@
-set( LINUX_SOURCES
+set(NATIVE_SOURCES
+  ../FactoryArguments.cpp
+  ../NamedOperationContext.cpp
+)
+
+set(METADATA_SOURCES
   ../ActiveStateProviderEnumerator.cpp
-  ../ApiDispatcher.cpp
   ../ApplyType.cpp
-  ../CheckpointFile.cpp
   ../CheckpointFileAsyncEnumerator.cpp
   ../CheckpointFileBlocks.cpp
   ../CheckpointFileProperties.cpp
-  ../CheckpointManager.cpp
   ../Comparer.cpp
   ../CopyNamedOperationData.cpp
   ../CopyOperationDataStream.cpp
-  ../FactoryArguments.cpp
-  ../Helper.cpp
   ../Metadata.cpp
-  ../MetadataManager.cpp
   ../MetadataMode.cpp
   ../MetadataOperationData.cpp
-  ../NamedOperationContext.cpp
   ../NamedOperationData.cpp
   ../NamedOperationDataStream.cpp
   ../OperationDataEnumerator.cpp
@@ -25,24 +23,54 @@ set( LINUX_SOURCES
   ../SerializableMetadata.cpp
   ../SerializableMetadataEnumerator.cpp
   ../SerializationMode.cpp
-  ../StateManager.cpp
+  ../StateProviderInfoInternal.cpp
+)
+
+set(DISPATCH_SOURCES
+  ../ApiDispatcher.cpp
+  ../CheckpointFile.cpp
+  ../CheckpointManager.cpp
+  ../Helper.cpp
+  ../MetadataManager.cpp
   ../StateManagerEventSource.cpp
-  ../StateManagerFactory.cpp
   ../StateManagerLockContext.cpp
   ../StateManagerTransactionContext.cpp
-  ../StateProviderInfoInternal.cpp
+)
+
+set(MANAGER_SOURCES
+  ../StateManager.cpp
+  ../StateManagerFactory.cpp
 )
 
 include_directories("..")
 
-add_library(objects_statemanager OBJECT ${LINUX_SOURCES})
-
 if(BUILD_SF_NATIVE)
-    set_target_properties(objects_statemanager PROPERTIES
-        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    opensf_storage_policy_objects(objects_statemanager ${MANAGER_SOURCES})
+    add_library(objects_statemanager_native OBJECT ${NATIVE_SOURCES})
+    add_library(objects_statemanager_metadata OBJECT ${METADATA_SOURCES})
+    opensf_storage_objects(objects_statemanager_dispatch ${DISPATCH_SOURCES})
+    set_target_properties(objects_statemanager_native PROPERTIES
+        OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
+    set_target_properties(objects_statemanager_metadata PROPERTIES
+        OPENSF_SDK_MODULES_ONLY TRUE CXX_SCAN_FOR_MODULES ON)
+    set_property(TARGET objects_statemanager_native objects_statemanager_metadata
+        PROPERTY INCLUDE_DIRECTORIES
+        "${CMAKE_SOURCE_DIR}/opensf/include"
+        "${PROJECT_SOURCE_DIR}/src"
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
+        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+    target_link_libraries(objects_statemanager_metadata PRIVATE SfFormatting)
+else()
+    add_library(objects_statemanager OBJECT ${MANAGER_SOURCES} ${NATIVE_SOURCES} ${METADATA_SOURCES} ${DISPATCH_SOURCES})
 endif()
 
 add_library(${lib_statemanager} STATIC $<TARGET_OBJECTS:objects_statemanager>)
+if(BUILD_SF_NATIVE)
+    target_sources(${lib_statemanager} PRIVATE
+        $<TARGET_OBJECTS:objects_statemanager_native>
+        $<TARGET_OBJECTS:objects_statemanager_dispatch>
+        $<TARGET_OBJECTS:objects_statemanager_metadata>)
+endif()
 target_link_libraries(${lib_statemanager}
     ${lib_txnreplicator_common}
     ${Ktlfull}

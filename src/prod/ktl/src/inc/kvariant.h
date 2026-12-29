@@ -3,21 +3,23 @@
 
 #pragma once
 
+#include <concepts>
+#include <type_traits>
 #include <variant>
 
 class KIMutableDomNode;
 
 class KVariant
 {
-    struct Error { NTSTATUS status; };
+    struct Error { ktl::StatusCode status; };
     using Dom = KSharedPtr<KIMutableDomNode>;
-    using Value = std::variant<std::monostate, Error, BOOLEAN, LONG, ULONG, LONGLONG, ULONGLONG,
-                               GUID, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
+    using Value = std::variant<std::monostate, Error, bool, std::int32_t, std::uint32_t, std::int64_t, std::uint64_t,
+                               opensf::guid, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
     Value _value;
 
 public:
     // The network serializer writes these tags, never the variant's index.
-    enum KVariantType : ULONG
+    enum KVariantType : std::uint32_t
     {
         Type_ERROR = 0, Type_EMPTY = 1, Type_BOOLEAN = 2, Type_LONG = 3, Type_ULONG = 4,
         Type_LONGLONG = 5, Type_ULONGLONG = 6, Type_GUID = 7, Type_KMemRef = 8,
@@ -27,12 +29,15 @@ public:
     };
 
     KVariant() = default;
-    KVariant(BOOLEAN value) : _value(value) {}
-    KVariant(LONG value) : _value(value) {}
-    KVariant(ULONG value) : _value(value) {}
-    KVariant(LONGLONG value) : _value(value) {}
-    KVariant(ULONGLONG value) : _value(value) {}
-    KVariant(GUID value) : _value(value) {}
+    // Accept bool without also accepting arbitrary pointers as true.
+    template<std::same_as<bool> T>
+    KVariant(T value) : _value(value) {}
+    KVariant(std::uint8_t value) : _value(value != 0) {}
+    KVariant(std::int32_t value) : _value(value) {}
+    KVariant(std::uint32_t value) : _value(value) {}
+    KVariant(std::int64_t value) : _value(value) {}
+    KVariant(std::uint64_t value) : _value(value) {}
+    KVariant(opensf::guid value) : _value(value) {}
     KVariant(KMemRef value) : _value(value) {}
     KVariant(KDateTime value) : _value(value) {}
     KVariant(KDuration value) : _value(value) {}
@@ -40,7 +45,7 @@ public:
     KVariant(KString::SPtr value) : _value(std::move(value)) {}
     KVariant(KUri::SPtr value) : _value(std::move(value)) {}
     KVariant(Dom value) : _value(std::move(value)) {}
-    KVariant(LPCWSTR) = delete;
+    KVariant(const wchar_t*) = delete;
 
     KVariantType Type() const
     {
@@ -59,17 +64,17 @@ public:
     bool IsEmpty() const { return std::holds_alternative<std::monostate>(_value); }
     bool IsSPtr() const { return (Type() & Type_SPtr) != 0; }
     bool IsNull() const;
-    NTSTATUS Status() const
+    ktl::StatusCode Status() const
     {
         if (auto error = std::get_if<Error>(&_value)) { return error->status; }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    static KVariant Create(LPCWSTR text, KAllocator& allocator)
+    static KVariant Create(const wchar_t* text, KAllocator& allocator)
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
-    static KVariant Create(UNICODE_STRING& text, KAllocator& allocator)
+    static KVariant Create(opensf::utf16::counted_string& text, KAllocator& allocator)
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
@@ -79,38 +84,41 @@ public:
     }
     static KVariant Create(KStringView text, KVariantType type, KAllocator& allocator);
 
-    BOOLEAN ToString(KAllocator& allocator, KString::SPtr& result) const;
-    NTSTATUS ToStream(KIOutputStream& stream);
-    BOOLEAN CloneTo(KVariant& dest, KAllocator& allocator) const;
-    BOOLEAN CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
+    bool ToString(KAllocator& allocator, KString::SPtr& result) const;
+    ktl::StatusCode ToStream(KIOutputStream& stream);
+    bool CloneTo(KVariant& dest, KAllocator& allocator) const;
+    bool CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
 
-    BOOLEAN Convert(LONGLONG& value) const;
-    BOOLEAN Convert(ULONGLONG& value) const;
-    BOOLEAN Convert(LONG& value) const;
-    BOOLEAN Convert(ULONG& value) const;
-    BOOLEAN Convert(GUID& value) const;
-    BOOLEAN Convert(KDateTime& value) const;
-    BOOLEAN Convert(KDuration& value) const;
-    BOOLEAN Convert(KAllocator& allocator, KUri::SPtr& uri) const;
-    BOOLEAN Convert(KAllocator& allocator, KBuffer::SPtr& buffer, BOOLEAN includeNull = TRUE) const;
+    bool Convert(std::int64_t& value) const;
+    bool Convert(std::uint64_t& value) const;
+    bool Convert(std::int32_t& value) const;
+    bool Convert(std::uint32_t& value) const;
+    bool Convert(opensf::guid& value) const;
+    bool Convert(KDateTime& value) const;
+    bool Convert(KDuration& value) const;
+    bool Convert(KAllocator& allocator, KUri::SPtr& uri) const;
+    bool Convert(KAllocator& allocator, KBuffer::SPtr& buffer, bool includeNull = true) const;
 
-    operator BOOLEAN() const { return Get<BOOLEAN>(); }
-    operator LONG() const { return Get<LONG>(); }
-    operator ULONG() const { return Get<ULONG>(); }
-    operator LONGLONG() const;
-    operator ULONGLONG() const { return Get<ULONGLONG>(); }
-    operator GUID() const { return Get<GUID>(); }
-    operator GUID*() { return &std::get<GUID>(_value); }
+    operator bool() const { return Get<bool>(); }
+    operator std::uint8_t() const { return Get<bool>(); }
+    operator std::int32_t() const { return Get<std::int32_t>(); }
+    operator std::uint32_t() const { return Get<std::uint32_t>(); }
+    operator std::int64_t() const;
+    operator std::uint64_t() const { return Get<std::uint64_t>(); }
+    operator opensf::guid() const { return Get<opensf::guid>(); }
+    // A non-const pointer conversion would otherwise win over operator bool() const.
+    template<class T> requires std::same_as<std::remove_cv_t<T>, opensf::guid>
+    operator T*() { return &std::get<opensf::guid>(_value); }
     operator KMemRef() const { return Get<KMemRef>(); }
-    operator PWSTR() const;
-    operator LPCWSTR() const { return operator PWSTR(); }
+    operator wchar_t*() const;
+    operator const wchar_t*() const { return operator wchar_t*(); }
     operator KUriView() const { return *Get<KUri::SPtr>(); }
     operator KStringView&() const;
     operator KString::SPtr() const { return Get<KString::SPtr>(); }
     operator KUri::SPtr() const { return Get<KUri::SPtr>(); }
     operator KBuffer::SPtr() const { return Get<KBuffer::SPtr>(); }
     operator Dom() const { return Get<Dom>(); }
-    operator UNICODE_STRING() const;
+    operator opensf::utf16::counted_string() const;
 
 private:
     template<class T> T const& Get() const
@@ -119,12 +127,12 @@ private:
         return std::get<T>(_value);
     }
 
-    static KVariant Failure(NTSTATUS status)
+    static KVariant Failure(ktl::StatusCode status)
     {
         KVariant result;
         result._value = Error{status};
         return result;
     }
 
-    template<class T> BOOLEAN ConvertNumber(T& result) const;
+    template<class T> bool ConvertNumber(T& result) const;
 };

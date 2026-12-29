@@ -2,6 +2,8 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
+import opensf.os.error;
+
 namespace fs = std::filesystem;
 
 namespace
@@ -10,29 +12,10 @@ namespace
     using Completion = KVolumeNamespace::Completion;
     using FileMetadata = KVolumeNamespace::FileMetadata;
 
-    NTSTATUS list(const fs::path& path, fs::file_type type, Names& names)
-    {
-        std::error_code error;
-        fs::directory_iterator entry(path, error);
-        if (error) { return LinuxError::LinuxErrorToNTStatus(error.value()); }
-        names.clear();
-        for (; entry != fs::directory_iterator{}; entry.increment(error))
-        {
-            if (error) { break; }
-            auto status = entry->symlink_status(error);
-            if (error == std::errc::no_such_file_or_directory) { continue; }
-            if (error) { break; }
-            if (status.type() != type) { continue; }
-
-            names.push_back(Utf8To16(entry->path().filename().native()));
-        }
-        return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_SUCCESS;
-    }
-
-    NTSTATUS attributes(const fs::path& path, FileMetadata& result)
+    std::error_code attributes(const fs::path& path, FileMetadata& result)
     {
         struct stat info;
-        if (stat(path.c_str(), &info) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
+        if (stat(path.c_str(), &info) != 0) { return opensf::os::errno_code(); }
         auto timestamp = [](timespec time)
         {
             using namespace std::chrono;
@@ -46,7 +29,7 @@ namespace
             .sizeBytes = static_cast<std::uint64_t>(info.st_size),
             .isDirectory = S_ISDIR(info.st_mode),
         };
-        return STATUS_SUCCESS;
+        return {};
     }
 
     enum class Action { CreateDirectory, Remove, Files, Directories, Attributes, Rename };
@@ -65,7 +48,7 @@ namespace
         FileOperation(std::wstring_view path, Action action, Names* names = nullptr)
             : action_(action), names_(names)
         {
-            SetConstructorStatus(ktl::file::native_path(path, path_));
+            SetConstructorStatus(ktl::file::path_status(path, path_));
         }
 
         FileOperation(std::wstring_view path, FileMetadata& result)
@@ -77,7 +60,7 @@ namespace
         FileOperation(std::wstring_view from, std::wstring_view to, bool overwrite)
             : FileOperation(from, Action::Rename)
         {
-            if (NT_SUCCESS(Status())) { SetConstructorStatus(ktl::file::native_path(to, destination_)); }
+            if (ktl::status::succeeded(Status())) { SetConstructorStatus(ktl::file::path_status(to, destination_)); }
             overwrite_ = overwrite;
         }
 
@@ -86,41 +69,45 @@ namespace
             GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
         }
 
-        NTSTATUS run()
+        std::error_code run()
         {
             std::error_code error;
             switch (action_)
             {
             case Action::CreateDirectory:
                 // Preserve 0775 before umask, without a create-then-chmod race.
-                if (mkdir(path_.c_str(), 0775) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
-                return STATUS_SUCCESS;
+                if (mkdir(path_.c_str(), 0775) != 0) { return opensf::os::errno_code(); }
+                return {};
             case Action::Remove:
-                if (fs::remove(path_, error)) { return STATUS_SUCCESS; }
-                return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_OBJECT_NAME_NOT_FOUND;
+                if (fs::remove(path_, error)) { return {}; }
+                return error ? error : std::make_error_code(std::errc::no_such_file_or_directory);
             case Action::Files:
-                return list(path_, fs::file_type::regular, *names_);
+                return ktl::file::list(path_, fs::file_type::regular, *names_);
             case Action::Directories:
-                return list(path_, fs::file_type::directory, *names_);
+                return ktl::file::list(path_, fs::file_type::directory, *names_);
             case Action::Attributes:
                 return attributes(path_, *attributes_);
             case Action::Rename:
                 if (renameat2(AT_FDCWD, path_.c_str(), AT_FDCWD, destination_.c_str(),
                               overwrite_ ? 0 : RENAME_NOREPLACE) != 0)
                 {
-                    return LinuxError::LinuxErrorToNTStatus(errno);
+                    return opensf::os::errno_code();
                 }
-                return STATUS_SUCCESS;
+                return {};
             }
-            return STATUS_INVALID_PARAMETER;
+            return std::make_error_code(std::errc::invalid_argument);
         }
 
         void Execute() override
         {
-            NTSTATUS status;
-            try { status = run(); }
-            catch (const std::bad_alloc&) { status = STATUS_INSUFFICIENT_RESOURCES; }
-            catch (const std::range_error&) { status = STATUS_OBJECT_NAME_INVALID; }
+            ktl::StatusCode status = ktl::status::success;
+            try
+            {
+                auto error = run();
+                if (error == std::errc::illegal_byte_sequence) { status = ktl::status::object_name_invalid; }
+                else if (error) { status = LinuxError::LinuxErrorToNTStatus(error.value()); }
+            }
+            catch (const std::bad_alloc&) { status = ktl::status::insufficient_resources; }
             Complete(status);
         }
 
@@ -131,18 +118,18 @@ namespace
             return _new(KTL_TAG_NAMESPACE, allocator) FileOperation(std::forward<Args>(args)...);
         }
 
-        static NTSTATUS start(SPtr op, Completion completion, KAsyncContextBase* parent)
+        static ktl::StatusCode start(SPtr op, Completion completion, KAsyncContextBase* parent)
         {
-            if (!op) { return STATUS_INSUFFICIENT_RESOURCES; }
-            if (!NT_SUCCESS(op->Status())) { return op->Status(); }
+            if (!op) { return ktl::status::insufficient_resources; }
+            if (!ktl::status::succeeded(op->Status())) { return op->Status(); }
             op->Start(parent, completion);
-            return STATUS_PENDING;
+            return ktl::status::pending;
         }
 
-        static ktl::Awaitable<NTSTATUS> await(SPtr op, KAsyncContextBase* parent)
+        static ktl::Awaitable<ktl::StatusCode> await(SPtr op, KAsyncContextBase* parent)
         {
-            if (!op) { co_return STATUS_INSUFFICIENT_RESOURCES; }
-            if (!NT_SUCCESS(op->Status())) { co_return op->Status(); }
+            if (!op) { co_return ktl::status::insufficient_resources; }
+            if (!ktl::status::succeeded(op->Status())) { co_return op->Status(); }
             ktl::kasync::InplaceStartAwaiter awaiter(*op, parent, nullptr);
             co_return co_await awaiter;
         }
@@ -151,7 +138,7 @@ namespace
     FileOperation::~FileOperation() = default;
 }
 
-NTSTATUS KVolumeNamespace::CreateFullyQualifiedName(
+ktl::StatusCode KVolumeNamespace::CreateFullyQualifiedName(
     std::wstring_view directory, std::wstring_view name, std::wstring& result)
 {
     try
@@ -160,12 +147,12 @@ NTSTATUS KVolumeNamespace::CreateFullyQualifiedName(
         if (!path.ends_with(L'/')) { path += L'/'; }
         path += name;
         result = std::move(path);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 }
 
-NTSTATUS KVolumeNamespace::SplitAndNormalizeObjectPath(
+ktl::StatusCode KVolumeNamespace::SplitAndNormalizeObjectPath(
     std::wstring_view path, std::wstring& root, std::wstring& relativePath)
 try
 {
@@ -174,17 +161,17 @@ try
     {
         root.clear();
         relativePath.clear();
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
     std::wstring prefix;
     if (separator) { prefix.append(L"/").append(path.substr(0, separator)); }
     relativePath = path.substr(separator);
     root = std::move(prefix);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
-catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
-NTSTATUS KVolumeNamespace::SplitObjectPathInPathAndFilename(
+ktl::StatusCode KVolumeNamespace::SplitObjectPathInPathAndFilename(
     std::wstring_view path, std::wstring& directory, std::wstring& filename)
 try
 {
@@ -193,83 +180,83 @@ try
     {
         directory.clear();
         filename.clear();
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
     // Either output may own the input view.
     std::wstring parent(path.substr(0, separator + 1));
     filename = path.substr(separator + 1);
     directory = std::move(parent);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
-catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
-NTSTATUS KVolumeNamespace::CreateDirectory(std::wstring_view path, KAllocator& allocator,
+ktl::StatusCode KVolumeNamespace::CreateDirectoryW(std::wstring_view path, KAllocator& allocator,
     Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::CreateDirectory), completion, parent);
 }
 
-ktl::Awaitable<NTSTATUS> KVolumeNamespace::CreateDirectoryAsync(
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::CreateDirectoryAsync(
     std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::CreateDirectory), parent);
 }
 
-NTSTATUS KVolumeNamespace::DeleteFileOrDirectory(std::wstring_view path, KAllocator& allocator,
+ktl::StatusCode KVolumeNamespace::DeleteFileOrDirectory(std::wstring_view path, KAllocator& allocator,
     Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::Remove), completion, parent);
 }
 
-ktl::Awaitable<NTSTATUS> KVolumeNamespace::DeleteFileOrDirectoryAsync(
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::DeleteFileOrDirectoryAsync(
     std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::Remove), parent);
 }
 
-NTSTATUS KVolumeNamespace::QueryDirectories(std::wstring_view path, NameArray& names,
+ktl::StatusCode KVolumeNamespace::QueryDirectories(std::wstring_view path, NameArray& names,
     KAllocator& allocator, Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::Directories, &names), completion, parent);
 }
 
-ktl::Awaitable<NTSTATUS> KVolumeNamespace::QueryDirectoriesAsync(
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryDirectoriesAsync(
     std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::Directories, &names), parent);
 }
 
-NTSTATUS KVolumeNamespace::QueryFiles(std::wstring_view path, NameArray& names,
+ktl::StatusCode KVolumeNamespace::QueryFiles(std::wstring_view path, NameArray& names,
     KAllocator& allocator, Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::Files, &names), completion, parent);
 }
 
-ktl::Awaitable<NTSTATUS> KVolumeNamespace::QueryFilesAsync(
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryFilesAsync(
     std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::Files, &names), parent);
 }
 
-NTSTATUS KVolumeNamespace::QueryFullFileAttributes(std::wstring_view path, KAllocator& allocator,
+ktl::StatusCode KVolumeNamespace::QueryFullFileAttributes(std::wstring_view path, KAllocator& allocator,
     FileMetadata& result, Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, result), completion, parent);
 }
 
-ktl::Awaitable<NTSTATUS> KVolumeNamespace::QueryFullFileAttributesAsync(std::wstring_view path,
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryFullFileAttributesAsync(std::wstring_view path,
     KAllocator& allocator, FileMetadata& result, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, result), parent);
 }
 
-NTSTATUS KVolumeNamespace::RenameFile(std::wstring_view from, std::wstring_view to, bool overwrite,
+ktl::StatusCode KVolumeNamespace::RenameFile(std::wstring_view from, std::wstring_view to, bool overwrite,
     KAllocator& allocator, Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, from, to, overwrite), completion, parent);
 }
 
-ktl::Awaitable<NTSTATUS> KVolumeNamespace::RenameFileAsync(std::wstring_view from, std::wstring_view to,
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::RenameFileAsync(std::wstring_view from, std::wstring_view to,
     bool overwrite, KAllocator& allocator, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, from, to, overwrite), parent);

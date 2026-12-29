@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
+#include <unistd.h>
 #include <ktl.h>
 
 //** KtlCoreAllocator implementation
@@ -26,15 +27,14 @@ KtlCoreAllocator::KtlCoreAllocator(KtlSystemBase* const System)
 KtlCoreAllocator::~KtlCoreAllocator()
 {
     // Hold dtor until HeapWentEmptyNotification() is not in interlocked section
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         KAssert(_HeapEmptyEvent == nullptr);
     }
-    _ThisLock.Release();
 }
 
-PVOID
-KtlCoreAllocator::Alloc(__in size_t Size)
+void*
+KtlCoreAllocator::Alloc(size_t Size)
 {
     return AllocWithTag(Size, KTL_TAG_BASE);
 }
@@ -46,54 +46,51 @@ KtlCoreAllocator::GetKtlSystem()
     return *_System;
 }
 
-VOID
+void
 KtlCoreAllocator::SignalWhenEmpty(KEvent& HeapEmptyEvent)
 {
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         KAssert(_HeapEmptyEvent == nullptr);
         _HeapEmptyEvent = &HeapEmptyEvent;
     }
-    _ThisLock.Release();
 
     HeapWentEmptyNotification();
 }
 
-VOID
+void
 KtlCoreAllocator::HeapWentEmptyNotification()
 {
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         if (_HeapEmptyEvent && GetAllocsRemaining() == 0)
         {
             // Heap is empty and notification and locking is being requested - signal empty
             // and lock the allocator
-            _IsLocked = TRUE;
+            _IsLocked = true;
             _HeapEmptyEvent->SetEvent();
             _HeapEmptyEvent = nullptr;
         }
     }
-    _ThisLock.Release();
 }
 
-VOID
+void
 KtlCoreAllocator::ClearHeapEmptyEvent()
 {
-    _ThisLock.Acquire();
     {
+        std::lock_guard guard(_ThisLock);
         _HeapEmptyEvent = nullptr;
         // NOTE: Leaves _IsLocked set
     }
-    _ThisLock.Release();
 }
 
-BOOLEAN
+bool
 KtlCoreAllocator::GetIsLocked()
 {
     return _IsLocked;
 }
 
-void* KtlCoreNonPageAlignedAllocator::AllocWithTag(size_t size, ULONG)
+void* KtlCoreNonPageAlignedAllocator::AllocWithTag(size_t size, std::uint32_t)
 {
 #if defined(TRACK_ALLOCATIONS)
     if (size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
@@ -145,12 +142,12 @@ void KtlCoreNonPageAlignedAllocator::Free(void* block)
     if (maybeEmpty) { HeapWentEmptyNotification(); }
 }
 
-ULONGLONG KtlCoreNonPageAlignedAllocator::GetAllocsRemaining()
+std::uint64_t KtlCoreNonPageAlignedAllocator::GetAllocsRemaining()
 {
 #if defined(TRACK_ALLOCATIONS)
     return _TrackedCount.load();
 #else
-    ULONGLONG count = 0;
+    std::uint64_t count = 0;
     for (auto const& bucket : _AllocationCounts) { count += bucket.load(); }
     return count;
 #endif
@@ -166,10 +163,10 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 {
 }
 
-PVOID
-KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG)
+void*
+KtlCorePageAlignedAllocator::AllocWithTag(size_t Size, std::uint32_t)
 {
-    auto result = ::operator new(Size, std::align_val_t{KNt::GetPageSize()}, std::nothrow);
+    auto result = ::operator new(Size, static_cast<std::align_val_t>(::getpagesize()), std::nothrow);
     if (!result) { return nullptr; }
     ++_AllocationCount;
     if (_IsLocked)
@@ -184,13 +181,13 @@ KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG)
     return result;
 }
 
-VOID
-KtlCorePageAlignedAllocator::Free(__in PVOID Mem)
+void
+KtlCorePageAlignedAllocator::Free(void* Mem)
 {
     if (Mem != nullptr)
     {
         KInvariant(_AllocationCount > 0);
-        ::operator delete(Mem, std::align_val_t{KNt::GetPageSize()});
+        ::operator delete(Mem, static_cast<std::align_val_t>(::getpagesize()));
         if (--_AllocationCount == 0)
         {
             // Report possible empty heap
@@ -199,13 +196,13 @@ KtlCorePageAlignedAllocator::Free(__in PVOID Mem)
     }
 }
 
-ULONGLONG
+std::uint64_t
 KtlCorePageAlignedAllocator::GetAllocsRemaining()
 {
     return _AllocationCount.load();
 }
 
-VOID
+void
 KtlCorePageAlignedAllocator::DebugDump()
 {
 }
@@ -213,26 +210,26 @@ KtlCorePageAlignedAllocator::DebugDump()
 //
 // KInvariant hook support
 //
-BOOLEAN DefaultKInvariantCallout(
-    __in LPCSTR Condition,
-    __in LPCSTR File,
-    __in ULONG Line
+std::uint8_t DefaultKInvariantCallout(
+    const char* Condition,
+    const char* File,
+    std::uint32_t Line
     )
 {
-    UNREFERENCED_PARAMETER(Condition);
-    UNREFERENCED_PARAMETER(File);
-    UNREFERENCED_PARAMETER(Line);
+    static_cast<void>(Condition);
+    static_cast<void>(File);
+    static_cast<void>(Line);
 
     //
     // Default behavior is to assert or crash system
     //
-    return(TRUE);
+    return(true);
 }
 
 std::atomic<KInvariantCalloutType> KInvariantCallout{DefaultKInvariantCallout};
 
 KInvariantCalloutType SetKInvariantCallout(
-    __in KInvariantCalloutType Callout
+    KInvariantCalloutType Callout
 )
 {
     return KInvariantCallout.exchange(Callout);

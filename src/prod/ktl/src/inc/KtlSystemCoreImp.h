@@ -10,6 +10,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 #include <ktl.h>
 
@@ -41,10 +42,10 @@ protected:
     KtlCoreNonPageAlignedAllocator* _PagedAllocator = nullptr;
     KtlCorePageAlignedAllocator*    _RawPageAlignedAllocator = nullptr;
 
-    static KSpinLock             gs_SingletonLock;
+    static std::mutex             gs_SingletonLock;
 
-    static NTSTATUS
-    Create(__out KtlSystemCoreImp*& ResultSystem);
+    static ktl::StatusCode
+    Create(KtlSystemCoreImp*& ResultSystem);
 
     KtlSystemCoreImp();
     virtual ~KtlSystemCoreImp();

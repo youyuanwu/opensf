@@ -312,7 +312,7 @@ ProxyActionsList const & ProxyActionsList::GetActionsListByType(ProxyActionsList
 
 void ProxyActionsList::WriteTo(Common::TextWriter& w, Common::FormatOptions const& options) const
 {
-    UNREFERENCED_PARAMETER(options);
+    static_cast<void>(options);
 
     for (size_t i = 0; i < actions_.size(); i++)
     {

@@ -6,8 +6,7 @@
 #include "Common/FabricSerializer.h"
 #include <FabricTypes.h>
 #include <ktl.h>
-#include <ntdef.h>
-#include <ntstatus.h>
+#include <KtlStatus.h>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -41,13 +40,13 @@ Common::SfStatus FabricSerializationHelper::Read(Common::StopwatchTime & value) 
 Common::SfStatus FabricSerializationHelper::Write(Common::LargeInteger & value)
 {
     auto status = Write(value.high_);
-    return NT_ERROR(status) ? status : Write(value.low_);
+    return ktl::status::is_error(status) ? status : Write(value.low_);
 }
 
 Common::SfStatus FabricSerializationHelper::Read(Common::LargeInteger & value)
 {
     auto status = Read(value.high_);
-    return NT_ERROR(status) ? status : Read(value.low_);
+    return ktl::status::is_error(status) ? status : Read(value.low_);
 }
 
 namespace Common
@@ -94,7 +93,7 @@ namespace Common
 
         SfStatus status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer);
 
-        while (NT_SUCCESS(status))
+        while (ktl::status::succeeded(status))
         {
             if (isExtensionBuffer)
             {
@@ -124,7 +123,7 @@ namespace Common
             return K_STATUS_OTHER_SERIALIZATION_ERRORS;
         }
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     SfStatus FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy)
@@ -138,25 +137,25 @@ namespace Common
         Serialization::IFabricStream * innerStream = nullptr;
         SfStatus status = Serialization::FabricStream::Create(&innerStream, maxGrowBy);
 
-        if (NT_ERROR(status) || innerStream == nullptr)
+        if (ktl::status::is_error(status) || innerStream == nullptr)
         {
             Common::Assert::TestAssert("Insufficient resources constructing an inner stream");
-            return NT_ERROR(status)?status:K_STATUS_NULL_REF_POINTER;
+            return ktl::status::is_error(status)?status:K_STATUS_NULL_REF_POINTER;
         }
 
         Serialization::IFabricSerializableStream * stream = nullptr;
         status = Serialization::FabricSerializableStream::Create(&stream, Serialization::IFabricStreamUPtr(innerStream));
         Serialization::IFabricSerializableStreamUPtr streamInternalUPtr(stream);
 
-        if (NT_ERROR(status) || stream == nullptr)
+        if (ktl::status::is_error(status) || stream == nullptr)
         {
             Common::Assert::TestAssert("Insufficient resources constructing a stream");
-            return NT_ERROR(status)?status:K_STATUS_NULL_REF_POINTER;
+            return ktl::status::is_error(status)?status:K_STATUS_NULL_REF_POINTER;
         }
 
         status = streamInternalUPtr->WriteSerializable(const_cast<Serialization::IFabricSerializable*>(serializable));
 
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             Common::Assert::TestAssert("Writing object to stream failed: {0}", status);
             return status;
@@ -164,13 +163,13 @@ namespace Common
 
         streamUPtr = std::move(streamInternalUPtr);
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, KBuffer::SPtr & bytes)
     {
         SfStatus status = KBuffer::Create(0, bytes, GetSFDefaultPagedKAllocator());
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return Common::NtStatusInterop::ToErrorCode(status);
         }
@@ -186,7 +185,7 @@ namespace Common
 
         // todo, consider setting failure status on message instead of assert
         ASSERT_IF(
-            (NT_ERROR(status) || stream == nullptr),
+            (ktl::status::is_error(status) || stream == nullptr),
             "Failed to construct a stream: status = {0:x}",
             status);
         return streamUPtr;
@@ -199,18 +198,18 @@ namespace Common
 
         size_t count = sizeof(bufferListOnStack) / sizeof(Serialization::FabricIOBuffer);
         auto status = stream.GetAllBuffers(bufferList, count);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             Invariant(status == K_STATUS_BUFFER_TOO_SMALL);
             auto bufferListInHeap = std::make_unique<Serialization::FabricIOBuffer[]>(count);
             bufferList = bufferListInHeap.get();
 
             status = stream.GetAllBuffers(bufferList, count);
-            Invariant(NT_SUCCESS(status));
+            Invariant(ktl::status::succeeded(status));
         }
 
         status = KBuffer::Create(stream.Size(), buffer, Serialization::FabricSerializationCommon::GetPagedKtlAllocator());
-        if (!NT_SUCCESS(status)) return status;
+        if (!ktl::status::succeeded(status)) return status;
 
         byte* pointer = (byte*)buffer->GetBuffer();
         size_t size = 0;
@@ -227,13 +226,13 @@ namespace Common
     {
         Serialization::IFabricSerializableStreamUPtr streamUPtr;
         SfStatus status = InnerSerialize(serializable, streamUPtr);
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return status;
         }
 
         status = bytes.SetSize(streamUPtr->Size());
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return status;
         }
@@ -243,7 +242,7 @@ namespace Common
 
         Serialization::FabricIOBuffer buffer;
         bool isExtensionBuffer;
-        while (NT_SUCCESS(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
+        while (ktl::status::succeeded(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
         {
             if (isExtensionBuffer)
             {
@@ -268,14 +267,14 @@ namespace Common
             return K_STATUS_OTHER_SERIALIZATION_ERRORS;
         }
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     SfStatus FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes)
     {
         Serialization::IFabricSerializableStreamUPtr streamUPtr;
         SfStatus status = InnerSerialize(serializable, streamUPtr);
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return status;
         }
@@ -286,7 +285,7 @@ namespace Common
 
         Serialization::FabricIOBuffer buffer;
         bool isExtensionBuffer;
-        while (NT_SUCCESS(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
+        while (ktl::status::succeeded(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
         {
             if (isExtensionBuffer)
             {
@@ -310,7 +309,7 @@ namespace Common
             return K_STATUS_OTHER_SERIALIZATION_ERRORS;
         }
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer)
@@ -337,7 +336,7 @@ namespace Common
 
         SfStatus status = memoryStream->Status();
 
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             Common::Assert::TestAssert("KMemChannel constructor failed: {0}", status);
             return status;                
@@ -347,7 +346,7 @@ namespace Common
         {
             status = memoryStream->CaptureBorrowed({buffer.buffer, buffer.length});
 
-            if (NT_ERROR(status))
+            if (ktl::status::is_error(status))
             {
                 Common::Assert::TestAssert("Capture failed: {0}", status);
                 return status;                
@@ -360,10 +359,10 @@ namespace Common
 
         Serialization::IFabricStreamUPtr receiveByteStreamUPtr(receiveByteStream);
 
-        if (NT_ERROR(status) || receiveByteStream == nullptr)
+        if (ktl::status::is_error(status) || receiveByteStream == nullptr)
         {
             Common::Assert::TestAssert("Allocation of IFabricStream failed");
-            return NT_ERROR(status)?status:K_STATUS_NULL_REF_POINTER;                
+            return ktl::status::is_error(status)?status:K_STATUS_NULL_REF_POINTER;
         }
 
         Serialization::IFabricSerializableStream * readStream;
@@ -371,15 +370,15 @@ namespace Common
 
         Serialization::IFabricSerializableStreamUPtr readStreamUPtr(readStream);
 
-        if (NT_ERROR(status) || readStream == nullptr)
+        if (ktl::status::is_error(status) || readStream == nullptr)
         {
             Common::Assert::TestAssert("Allocation of FabricSerializableStream failed: {0}", status);
-            return NT_ERROR(status)?status:K_STATUS_NULL_REF_POINTER;
+            return ktl::status::is_error(status)?status:K_STATUS_NULL_REF_POINTER;
         }
 
         status = readStreamUPtr->ReadSerializable(&serializable);
 
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             Common::Assert::TestAssert("Deserialization failed: {0}", status);
         }            

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #include <atomic>
 
@@ -26,12 +27,12 @@ namespace Data
             //
             // Invoked by the log writer after the log records have been written to disk
             //
-            void DispatchLoggedRecords(__in LoggedRecords const & loggedRecords);
+            void DispatchLoggedRecords(LoggedRecords const & loggedRecords);
 
             // 
             // Invoked by loggingreplicatorimpl during change role to active secondary
             //
-            ktl::Awaitable<NTSTATUS> DrainAndPauseDispatchAsync();
+            ktl::Awaitable<ktl::StatusCode> DrainAndPauseDispatchAsync();
 
             // 
             // Invoked by loggingreplicatorimpl after change role to active secondary on state manager
@@ -41,13 +42,13 @@ namespace Data
         protected:
 
             LogRecordsDispatcher(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in IOperationProcessor & processor,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                Utilities::PartitionedReplicaId const & traceId,
+                IOperationProcessor & processor,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
             void PrepareToProcessRecord(
-                __in LogRecordLib::LogRecord & record,
-                __in RecordProcessingMode::Enum processingMode);
+                LogRecordLib::LogRecord & record,
+                RecordProcessingMode::Enum processingMode);
 
             ktl::Awaitable<void> PauseDispatchingIfNeededAsync(LogRecordLib::LogRecord & record);
 
@@ -57,7 +58,7 @@ namespace Data
 
 
             // Pointer to a configuration object shared throughout this replicator instance
-            std::atomic<LONG64> numberOfSpawnedTransactions_;
+            std::atomic<std::int64_t> numberOfSpawnedTransactions_;
             TxnReplicator::TRInternalSettingsSPtr const transactionalReplicatorConfig_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr processingRecords_;
             IOperationProcessor::SPtr recordsProcessor_;
@@ -68,10 +69,10 @@ namespace Data
 
             ktl::Task StartProcessingLoggedRecords();
 
-            mutable KSpinLock dispatchLock_;
+            mutable std::mutex dispatchLock_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr flushedRecords_;
 
-            mutable KSpinLock dispatchPauseAtBarrierLock_;
+            mutable std::mutex dispatchPauseAtBarrierLock_;
             LogRecordLib::LogRecord::SPtr lastDispatchingBarrier_;
             ktl::AwaitableCompletionSource<void>::SPtr dispatchPauseAtBarrierTcs_;
         };

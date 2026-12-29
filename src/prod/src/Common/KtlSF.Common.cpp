@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlSF.Common.h"
-#include <ntdef.h>
 #include <windows.h>
 #include "Common/CommonConfig.h"
 #include <ktl.h>
@@ -13,7 +12,7 @@ namespace Common
 {
     #if KTL_USER_MODE
 
-        static KSpinLock _gs_GetSFDefaultKtlSystemLock;
+        static std::mutex _gs_GetSFDefaultKtlSystemLock;
 
         KtlSystem& GetSFDefaultKtlSystem()
         {
@@ -25,8 +24,8 @@ namespace Common
                 return *system;
             }
 
-            _gs_GetSFDefaultKtlSystemLock.Acquire();
             {
+                std::lock_guard guard(_gs_GetSFDefaultKtlSystemLock);
                 if (system == nullptr)
                 {
                     KGuid       thisSystemGuid;
@@ -35,7 +34,7 @@ namespace Common
                     KtlSystemBase* newSys = new KtlSystemBase(thisSystemGuid, CommonConfig::GetConfig().KtlSystemThreadLimit);
                     KInvariant(newSys != nullptr);
                     newSys->Activate(30 * 1000);                // Allow a long time to activate
-                    KInvariant(NT_SUCCESS(newSys->Status()));
+                    KInvariant(ktl::status::succeeded(newSys->Status()));
 
                     newSys->SetStrictAllocationChecks(false);   // assume process unload as shutdown
 
@@ -53,7 +52,6 @@ namespace Common
                     system = newSys;
                 }
             }
-            _gs_GetSFDefaultKtlSystemLock.Release();
 
             return *system;
         }

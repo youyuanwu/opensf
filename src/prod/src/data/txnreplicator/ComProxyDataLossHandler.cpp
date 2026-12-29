@@ -26,7 +26,7 @@ NTSTATUS ComProxyDataLossHandler::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(tmpPtr->Status()))
+    if (!ktl::status::succeeded(tmpPtr->Status()))
     {
         return tmpPtr->Status();
     }
@@ -50,7 +50,7 @@ Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(__in CancellationToken co
     context->parent_ = this;
 
     NTSTATUS status = co_await context->DataLossAsync(&result);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         throw Exception(status);
     }
@@ -61,7 +61,7 @@ Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(__in CancellationToken co
 Awaitable<NTSTATUS> ComProxyDataLossHandler::AsyncDataLossContext::DataLossAsync(__out BOOLEAN * isStateChanged)
 {
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), COM_PROXY_DATALOSS_HANDLER_TAG, tcs_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -85,7 +85,7 @@ Awaitable<NTSTATUS> ComProxyDataLossHandler::AsyncDataLossContext::DataLossAsync
 
     status = co_await tcs_->GetAwaitable();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *isStateChanged = isStateChanged_;
     }

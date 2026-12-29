@@ -14,11 +14,11 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace Data::StateManager;
 
-NTSTATUS OpenParameters::Create(
-    __in bool completeCheckpoint,
-    __in bool cleanupRestore,
-    __in KAllocator& allocator,
-    __out CSPtr & result) noexcept
+ktl::StatusCode OpenParameters::Create(
+    bool completeCheckpoint,
+    bool cleanupRestore,
+    KAllocator& allocator,
+    CSPtr & result) noexcept
 {
     result = _new(STATE_MANAGER_TAG, allocator) OpenParameters(completeCheckpoint, cleanupRestore);
     if (result == nullptr)
@@ -26,7 +26,7 @@ NTSTATUS OpenParameters::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (NT_SUCCESS(result->Status()) == false)
+    if (ktl::status::succeeded(result->Status()) == false)
     {
         return (CSPtr(std::move(result)))->Status();
     }
@@ -35,8 +35,8 @@ NTSTATUS OpenParameters::Create(
 }
 
 OpenParameters::OpenParameters(
-    __in bool completeCheckpoint,
-    __in bool cleanupRestore) noexcept
+    bool completeCheckpoint,
+    bool cleanupRestore) noexcept
     : completeCheckpoint_(completeCheckpoint)
     , cleanupRestore_(cleanupRestore)
 {

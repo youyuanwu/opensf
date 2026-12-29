@@ -20,19 +20,19 @@ namespace Data
 
         public:
 
-            static RecoveredOrCopiedCheckpointState::SPtr Create(__in KAllocator & allocator);
+            static RecoveredOrCopiedCheckpointState::SPtr Create(KAllocator & allocator);
 
-            __declspec(property(get = get_Lsn)) LONG64 Lsn;
-            LONG64 get_Lsn() const
+            __declspec(property(get = get_Lsn)) std::int64_t Lsn;
+            std::int64_t get_Lsn() const
             {
                 return sequenceNumber_;
             }
 
-            void Update(LONG64 lsn);
+            void Update(std::int64_t lsn);
 
         private:
             
-            LONG64 sequenceNumber_;
+            std::int64_t sequenceNumber_;
         };
     }
 }

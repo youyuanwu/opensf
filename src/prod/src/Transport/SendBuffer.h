@@ -12,7 +12,7 @@ namespace Transport
         DENY_COPY(SendBuffer);
 
     public:
-        typedef std::vector<ConstBuffer> Buffers;
+        using Buffers = std::vector<SendDescriptor>;
 
         SendBuffer(TcpConnection* connectionPtr);
         virtual ~SendBuffer() = default;

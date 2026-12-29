@@ -14,12 +14,12 @@ using namespace DNS;
 
 /*static*/
 void UdpListener::Create(
-    __out UdpListener::SPtr& spServer,
-    __in KAllocator& allocator,
-    __in const IDnsTracer::SPtr& spTracer,
-    __in const INetIoManager::SPtr& spManager,
+    UdpListener::SPtr& spServer,
+    KAllocator& allocator,
+    const IDnsTracer::SPtr& spTracer,
+    const INetIoManager::SPtr& spManager,
     asio::io_context& context,
-    __in bool fEnableSocketAddressReuse
+    bool fEnableSocketAddressReuse
 )
 {
     spServer = _new(TAG, allocator) UdpListener(spTracer, spManager, context, fEnableSocketAddressReuse);
@@ -27,15 +27,14 @@ void UdpListener::Create(
 }
 
 UdpListener::UdpListener(
-    __in const IDnsTracer::SPtr& spTracer,
-    __in const INetIoManager::SPtr& spManager,
+    const IDnsTracer::SPtr& spTracer,
+    const INetIoManager::SPtr& spManager,
     asio::io_context& context,
-    __in bool fEnableSocketAddressReuse
+    bool fEnableSocketAddressReuse
 ) : _spManager(spManager),
     _spTracer(spTracer),
     _port(0),
     _socket(context),
-    _ioRegistrationContext(0),
     _fEnableSocketAddressReuse(fEnableSocketAddressReuse)
 {
 }
@@ -90,9 +89,9 @@ void UdpListener::OnCompleted()
 //***************************************
 
 bool UdpListener::StartListener(
-    __in_opt KAsyncContextBase* const parent,
-    __inout USHORT& port,
-    __in UdpListenerCallback completionCallback
+    KAsyncContextBase* const parent,
+    USHORT& port,
+    UdpListenerCallback completionCallback
 )
 {
     _closeCallback = completionCallback;
@@ -125,7 +124,10 @@ bool UdpListener::StartListener(
     // Overlap
     GetThisAllocator().GetKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
         HANDLE(socket.native_handle()),
-        UdpListener::Raw_IOCP_Completion,
+        [](void*, OVERLAPPED* request, DWORD status, ULONG bytesTransferred)
+        {
+            static_cast<UDP_OVERLAPPED*>(request)->_pOverlapOp->IOCP_Completion(status, bytesTransferred);
+        },
         nullptr,
         &_ioRegistrationContext
     );
@@ -155,10 +157,10 @@ bool UdpListener::CloseAsync()
 }
 
 void UdpListener::ReadAsync(
-    __out KBuffer& buffer,
-    __out ISocketAddress& addressFrom,
-    __in UdpReadOpCompletedCallback readCompletionCallback,
-    __in ULONG timeoutInMs
+    KBuffer& buffer,
+    ISocketAddress& addressFrom,
+    UdpReadOpCompletedCallback readCompletionCallback,
+    ULONG timeoutInMs
 )
 {
     UdpReadOp::SPtr spReadOp;
@@ -167,10 +169,10 @@ void UdpListener::ReadAsync(
 }
 
 void UdpListener::WriteAsync(
-    __in KBuffer& buffer,
-    __in ULONG numberOfBytesToWrite,
-    __in ISocketAddress& addressTo,
-    __in UdpWriteOpCompletedCallback writeCompletionCallback
+    KBuffer& buffer,
+    ULONG numberOfBytesToWrite,
+    ISocketAddress& addressTo,
+    UdpWriteOpCompletedCallback writeCompletionCallback
 )
 {
     UdpWriteOp::SPtr spWriteOp;
@@ -187,18 +189,4 @@ void UdpListener::Cleanup()
     {
         Tracer().Trace(DnsTraceLevel_Noise, "UdpListener failed to close the socket cleanly, error {0}", error.value());
     }
-}
-
-/*static*/
-void UdpListener::Raw_IOCP_Completion(
-    __in_opt void* pContext,
-    __inout OVERLAPPED* pOverlapped,
-    __in ULONG status,
-    __in ULONG bytesTransferred
-)
-{
-    UNREFERENCED_PARAMETER(pContext);
-
-    UDP_OVERLAPPED* pUdpOverlapped = static_cast<UDP_OVERLAPPED*>(pOverlapped);
-    pUdpOverlapped->_pOverlapOp->IOCP_Completion(status, bytesTransferred);
 }

@@ -190,7 +190,7 @@ Return Value:
             // Only in unload rouinte; 
             // The disconnect call would de-reference the SendTarget and cause it to destruct;
             // The SendTarget would destruct MessageQueue and and remaining messages;
-            // The message destruction would de-reference RLA refCount and unblock the KeWaitForSingleObject call below
+            // Destroying the message releases the remote lease agent and unblocks the zero-reference wait.
 
             RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, TRUE);
         }
@@ -548,7 +548,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -586,7 +586,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail2(NULL);
             goto End;
@@ -654,7 +654,7 @@ Return Value:
     // Check and trace out the lease duration list
     Status = CheckAndTraceDurationList(&CreateLeaseAgentInputBuffer->LeaseConfigDurations);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -699,7 +699,7 @@ Return Value:
         &LeaseAgentContext
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         //
         // Request cannot be completed.
@@ -840,7 +840,7 @@ Return Value:
 
     ExReleaseFastMutex(&DriverContext->LeaseAgentContextHashTableAccessMutex);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
 
         if (!Found)
@@ -858,7 +858,7 @@ Return Value:
                 TransportIdentifier(LeaseAgentContext->Transport),
                 LeaseAgentContext->Instance.QuadPart);
     
-            if (!NT_SUCCESS(Status))
+            if (!ktl::status::succeeded(Status))
             {
 
                 EventWriteLeaseAgentBindingFailedWith(
@@ -999,7 +999,7 @@ Return Value:
             isSubjectFailed
             );
     
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
     
             //
             // Cannot unregister this application.
@@ -1008,7 +1008,7 @@ Return Value:
         }
     }
 
-    if (NT_SUCCESS(Status)) {
+    if (ktl::status::succeeded(Status)) {
         
         EventWriteLeaseAppUnregister(
             NULL,
@@ -1168,7 +1168,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -1233,7 +1233,7 @@ Return Value:
         &LeaseAgentContextLookup
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         //
         // Cannot complete request.
@@ -1370,7 +1370,7 @@ Return Value:
             &Length
             );
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail1( NULL );
             goto End;
@@ -1418,7 +1418,7 @@ Return Value:
         &LeaseAgentContextLookup
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         goto End;
     }
@@ -1432,7 +1432,7 @@ Return Value:
         &RemoteLeaseAgentContextLookup
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         goto End;
     }
@@ -1584,7 +1584,7 @@ Routine Description:
             &Length
             );
         
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {        
             EventWriteRetrieveFail1( NULL );
             goto End;
@@ -1608,7 +1608,7 @@ Routine Description:
         setSecurityDescriptorBuffer->SecurityDescriptorSize,
         &transportSecurityDescriptor);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"TransportCreateSecurityDescriptor failed ", Status);
         goto End;
@@ -1683,7 +1683,7 @@ Routine Description:
             &Length
             );
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail1( NULL );
             goto End;
@@ -1822,7 +1822,7 @@ Routine Description:
             &Length
             );
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail1( NULL );
             goto End;
@@ -1850,7 +1850,7 @@ Routine Description:
             &OutputBuffer,
             &Length);
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail2(NULL);
             goto End;
@@ -1896,7 +1896,7 @@ Routine Description:
         &LeaseAgentContextLookup
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         goto End;
     }
@@ -1910,7 +1910,7 @@ Routine Description:
         &RemoteLeaseAgentContextLookup
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         goto End;
     }
@@ -2032,7 +2032,7 @@ __in size_t InputBufferLength
             &Length
             );
 
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
 
             EventWriteRetrieveFail1(
                 NULL
@@ -2069,7 +2069,7 @@ __in size_t InputBufferLength
             &Length
             );
 
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
 
             EventWriteRetrieveFail2(
                 NULL
@@ -2308,7 +2308,7 @@ End:
     GetRemoteLeaseExpirationTimeOutputBuffer->MonitorExpireTTL = MonitorTTL;
     GetRemoteLeaseExpirationTimeOutputBuffer->SubjectExpireTTL = SubjectTTL;
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Set the number of bytes transferred.
@@ -2362,7 +2362,7 @@ removeLeaseBehavior(
             &Length
             );
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail1(NULL);
             return Status;
@@ -2481,7 +2481,7 @@ addLeaseBehavior(
             &Length
             );
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail1(NULL);
             return Status;
@@ -2601,7 +2601,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -2637,7 +2637,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail2(
                 NULL
@@ -2911,7 +2911,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
 
             EventWriteRetrieveFail1(
                 NULL
@@ -2942,7 +2942,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail2(
                 NULL
@@ -3470,7 +3470,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -3670,7 +3670,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -3706,7 +3706,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail2(
                 NULL
@@ -3793,7 +3793,7 @@ Return Value:
         &RemoteLeaseAgentContext
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         //
         // Request cannot be completed.
@@ -3866,7 +3866,7 @@ Return Value:
                     Status = STATUS_INSUFFICIENT_RESOURCES;
                 }
 
-                if (!NT_SUCCESS(Status))
+                if (!ktl::status::succeeded(Status))
                 {
                     // Terminate loop. The success status will be checked outside the loop.
                     break;
@@ -4025,7 +4025,7 @@ Return Value:
                     break;
                 }
 
-                if (!NT_SUCCESS(Status)) {
+                if (!ktl::status::succeeded(Status)) {
 
                     //
                     // Terminate loop. The success status will be checked outside the loop.
@@ -4043,7 +4043,7 @@ Return Value:
                     // Check connection status for the newly created remote lease agent.
                     // If the conneciton failed, there is nothing to add.
                     //
-                    if (NT_SUCCESS(ConnectionStatus)) {
+                    if (ktl::status::succeeded(ConnectionStatus)) {
                         
                         //
                         // The remote lease agent was not found. Insert the new one in the hash table.
@@ -4157,7 +4157,7 @@ Return Value:
                     }
                 }
 
-                if (!NT_SUCCESS(Status)) {
+                if (!ktl::status::succeeded(Status)) {
 
                     //
                     // Terminate loop. The success status will be checked outside the loop.
@@ -4330,7 +4330,7 @@ Return Value:
                     }
                 }
 
-                if (!NT_SUCCESS(Status))
+                if (!ktl::status::succeeded(Status))
                 {
                     //
                     // Check to see if we need to deallocate the remote lease agent.
@@ -4428,7 +4428,7 @@ End:
     // Complete the request.
     //
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Set the number of bytes transferred.
@@ -4512,7 +4512,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -4644,7 +4644,7 @@ Return Value:
                                 FALSE
                                 );
 
-                            if (!NT_SUCCESS(Status))
+                            if (!ktl::status::succeeded(Status))
                             {
                                 break;
                             }
@@ -4753,7 +4753,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -4789,7 +4789,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail2(
                 NULL
@@ -4987,7 +4987,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -5187,7 +5187,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             EventWriteRetrieveFail1(
                 NULL
@@ -5309,7 +5309,7 @@ Return Value:
         &RemoteLeaseAgentContext
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
     
         //
         // Request cannot be completed.
@@ -5532,7 +5532,7 @@ Return Value:
             &Length
             );
         
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteRetrieveFail1(
                 NULL

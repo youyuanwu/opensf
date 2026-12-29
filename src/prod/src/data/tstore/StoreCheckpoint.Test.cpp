@@ -40,7 +40,7 @@ namespace TStoreTests
         {
             KString::SPtr result;
             auto status = KString::Create(result, GetAllocator(), value);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return result;
         }
@@ -662,7 +662,7 @@ namespace TStoreTests
 
             ktl::AwaitableCompletionSource<bool>::SPtr signalSPtr = nullptr;
             NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(GetAllocator(), ALLOC_TAG, signalSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KSharedArray<ktl::Awaitable<void>>::SPtr tasks = _new(ALLOC_TAG, GetAllocator()) KSharedArray<ktl::Awaitable<void>>();
             for (ULONG32 t = 0; t < 20; t++)
@@ -706,7 +706,7 @@ namespace TStoreTests
         
             ktl::AwaitableCompletionSource<bool>::SPtr signalSPtr = nullptr;
             NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(GetAllocator(), ALLOC_TAG, signalSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KSharedArray<ktl::Awaitable<void>>::SPtr tasks = _new(ALLOC_TAG, GetAllocator()) KSharedArray<ktl::Awaitable<void>>();
 

@@ -22,16 +22,16 @@ namespace DNS
 
     private:
         static void Create(
-            __out UdpWriteOp::SPtr& spWriteOp,
-            __in KAllocator& allocator,
-            __in UdpHandle socket,
-            __in INetIoManager& netIoManager
+            UdpWriteOp::SPtr& spWriteOp,
+            KAllocator& allocator,
+            UdpHandle socket,
+            INetIoManager& netIoManager
         );
 
     private:
         UdpWriteOp(
-            __in UdpHandle socket,
-            __in INetIoManager& netIoManager
+            UdpHandle socket,
+            INetIoManager& netIoManager
         );
 
     private:
@@ -43,18 +43,18 @@ namespace DNS
 
     public:
         void StartWrite(
-            __in_opt KAsyncContextBase* const parent,
-            __in KBuffer& buffer,
-            __in ULONG numberOfBytesToWrite,
-            __in ISocketAddress& address,
-            __in UdpWriteOpCompletedCallback callback
+            KAsyncContextBase* const parent,
+            KBuffer& buffer,
+            ULONG numberOfBytesToWrite,
+            ISocketAddress& address,
+            UdpWriteOpCompletedCallback callback
         );
 
     private:
         // IUdpAsyncOp Impl.
         virtual void IOCP_Completion(
-            __in ULONG status,
-            __in ULONG bytesTransferred
+            ULONG status,
+            ULONG bytesTransferred
         ) override;
 
         virtual KBuffer::SPtr GetBuffer() override { return _spBuffer; }
@@ -70,9 +70,9 @@ namespace DNS
         KBuffer::SPtr _spBuffer;
         ULONG _numberOfBytesToWrite;
         ULONG _bytesTransferred;
-        UDP_OVERLAPPED _olap;
         UdpWriteOpCompletedCallback _callback;
 #if !defined(PLATFORM_UNIX)
+        UDP_OVERLAPPED _olap{this};
         WSABUF _wsaBuf{};
 #endif
     };

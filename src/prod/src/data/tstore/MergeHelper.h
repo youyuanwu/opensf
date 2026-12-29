@@ -16,30 +16,30 @@ namespace Data
             K_FORCE_SHARED(MergeHelper)
 
         public:
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KAllocator& Allocator,
-                    __out MergeHelper::SPtr& Result);
+                    KAllocator& Allocator,
+                    MergeHelper::SPtr& Result);
 
             ktl::Awaitable<bool> ShouldMerge(
-                __in MetadataTable& mergeTable,
-                __out std::vector<ULONG32>& mergeList);
+                MetadataTable& mergeTable,
+                std::vector<std::uint32_t>& mergeList);
 
             //
             // Determine which file ids to merge.
             //
-            std::vector<ULONG32> GetMergeList(__in MetadataTable & mergeTable);
+            std::vector<std::uint32_t> GetMergeList(MetadataTable & mergeTable);
 
             //
             // Get or set the file count for merge.
             // Exposed for testability only.
             //
-            __declspec (property(get = get_mergeFilesCountThreshold, put = set_mergeFilesCountThreshold)) ULONG32 MergeFilesCountThreshold;
-            ULONG32 get_mergeFilesCountThreshold() const
+            __declspec (property(get = get_mergeFilesCountThreshold, put = set_mergeFilesCountThreshold)) std::uint32_t MergeFilesCountThreshold;
+            std::uint32_t get_mergeFilesCountThreshold() const
             {
                 return mergeFilesCountThreshold_;
             }
-            void set_mergeFilesCountThreshold(__in ULONG32 value)
+            void set_mergeFilesCountThreshold(std::uint32_t value)
             {
                 mergeFilesCountThreshold_ = value;
             }
@@ -48,12 +48,12 @@ namespace Data
             // Get or sets the percentage of invalid entries that will result in merge.
             // Exposed for testability only.
             //
-            __declspec (property(get = get_percentageOfInvalidEntriesPerFile, put = set_percentageOfInvalidEntriesPerFile)) ULONG32 PercentageOfInvalidEntriesPerFile;
-            ULONG32 get_percentageOfInvalidEntriesPerFile() const
+            __declspec (property(get = get_percentageOfInvalidEntriesPerFile, put = set_percentageOfInvalidEntriesPerFile)) std::uint32_t PercentageOfInvalidEntriesPerFile;
+            std::uint32_t get_percentageOfInvalidEntriesPerFile() const
             {
                 return percentageOfInvalidEntriesPerFile_;
             }
-            void set_percentageOfInvalidEntriesPerFile(__in ULONG32 value)
+            void set_percentageOfInvalidEntriesPerFile(std::uint32_t value)
             {
                 percentageOfInvalidEntriesPerFile_ = value;
             }
@@ -61,12 +61,12 @@ namespace Data
             //
             // Gets or sets the percentage of deleted entries that will result in merge
             //
-            __declspec(property(get = get_PercentageOfDeletedEntriesPerFile, put = set_percentageOfDeletedEntriesPerFile)) ULONG32 PercentageOfDeletedEntriesPerFile;
-            ULONG32 get_percentageOfDeletedEntriesPerFile() const
+            __declspec(property(get = get_PercentageOfDeletedEntriesPerFile, put = set_percentageOfDeletedEntriesPerFile)) std::uint32_t PercentageOfDeletedEntriesPerFile;
+            std::uint32_t get_percentageOfDeletedEntriesPerFile() const
             {
                 return percentageOfDeletedEntriesPerFile_;
             }
-            void set_percentageOfDeletedEntriesPerFile(__in ULONG32 value)
+            void set_percentageOfDeletedEntriesPerFile(std::uint32_t value)
             {
                 percentageOfDeletedEntriesPerFile_ = value;
             }
@@ -78,15 +78,15 @@ namespace Data
                 return fileCountMergeConfigurationSPtr_;
             }
 
-            void set_FileCountMergeConfiguration(__in FileCountMergeConfiguration & config)
+            void set_FileCountMergeConfiguration(FileCountMergeConfiguration & config)
             {
                 fileCountMergeConfigurationSPtr_ = &config;
             }
 
             // Default is zero.
-            ULONG32 NumberOfInvalidEntries;
+            std::uint32_t NumberOfInvalidEntries;
 
-            ULONG64 SizeOnDiskThreshold;
+            std::uint64_t SizeOnDiskThreshold;
 
             // Gets the Merge Policy
             __declspec (property(get = get_mergePolicy, put = set_mergePolicy)) MergePolicy CurrentMergePolicy;
@@ -95,7 +95,7 @@ namespace Data
                 return mergePolicy_;
             }
 
-            void set_mergePolicy(__in MergePolicy value)
+            void set_mergePolicy(MergePolicy value)
             {
                 mergePolicy_ = value;
             }
@@ -103,36 +103,36 @@ namespace Data
         
         private:
             ktl::Awaitable<bool> ShouldMergeDueToFileCountPolicy(
-                __in MetadataTable& mergeTable,
-                __out std::vector<ULONG32>& filesToBeMerged);
+                MetadataTable& mergeTable,
+                std::vector<std::uint32_t>& filesToBeMerged);
 
-            ktl::Awaitable<bool> ShouldMergeForSizeOnDiskPolicy(__in MetadataTable& mergeTable);
+            ktl::Awaitable<bool> ShouldMergeForSizeOnDiskPolicy(MetadataTable& mergeTable);
 
-            bool IsFileQualifiedForInvalidEntriesMergePolicy(__in Data::KeyValuePair<ULONG32, FileMetadata::SPtr> item);
-            bool IsFileQualifiedForDeletedEntriesMergePolicy(__in Data::KeyValuePair<ULONG32, FileMetadata::SPtr> item);
+            bool IsFileQualifiedForInvalidEntriesMergePolicy(Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item);
+            bool IsFileQualifiedForDeletedEntriesMergePolicy(Data::KeyValuePair<std::uint32_t, FileMetadata::SPtr> item);
 
-            bool IsMergePolicyEnabled(__in MergePolicy mergePolicy);
+            bool IsMergePolicyEnabled(MergePolicy mergePolicy);
 
             // Approximate size, 200 MB, of a typical unmerged checkpoint file.
-            static const LONG64 ApproxCheckpointFileSize = 200LL << 20;
+            static const std::int64_t ApproxCheckpointFileSize = 200LL << 20;
 
             //
             // Default file count threshold for invalid entries merge policy.
             //
-            static const ULONG32 DefaultMergeFilesCountThreshold = 3;
+            static const std::uint32_t DefaultMergeFilesCountThreshold = 3;
 
             //
             // Default unutilization threshold for invalid entries merge policy.
             //
-            static const ULONG32 DefaultPercentageOfInvalidEntriesPerFile = 33;
+            static const std::uint32_t DefaultPercentageOfInvalidEntriesPerFile = 33;
 
             //
             // Default threshold for percentage of deleted entries for a file to be considered for merge.
             //
-            static const ULONG32 DefaultPercentageOfDeletedEntriesPerFile = 33;
+            static const std::uint32_t DefaultPercentageOfDeletedEntriesPerFile = 33;
 
             // Default threshold, ~30 200MB files = 6GB, for total size on disk for Size on Disk Merge Policy to be triggered.
-            static const LONG64 DefaultSizeForSizeOnDiskPolicy = 30 * ApproxCheckpointFileSize;
+            static const std::int64_t DefaultSizeForSizeOnDiskPolicy = 30 * ApproxCheckpointFileSize;
 
             // Gets or sets the file count merge configuration.  File count merge configruation.
             FileCountMergeConfiguration::SPtr fileCountMergeConfigurationSPtr_;
@@ -140,9 +140,9 @@ namespace Data
             //
             // Invalid Entries Merge Policy Configuration
             //
-            ULONG32 mergeFilesCountThreshold_;
-            ULONG32 percentageOfInvalidEntriesPerFile_;
-            ULONG32 percentageOfDeletedEntriesPerFile_;
+            std::uint32_t mergeFilesCountThreshold_;
+            std::uint32_t percentageOfInvalidEntriesPerFile_;
+            std::uint32_t percentageOfDeletedEntriesPerFile_;
 
             MergePolicy mergePolicy_;
 

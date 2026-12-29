@@ -4,7 +4,13 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/PartitionedReplicaTraceComponent.h"
+#include "data/utilities/StorageDiagnostics.h"
+#include "Common/DateTime.h"
+#include "Common/StopwatchTime.h"
+#include "MonitoringTypes.h"
+#include "TREventSource.h"
 
 import std;
 import opensf.common.tracing;
@@ -21,9 +27,9 @@ Common::StringLiteral const TraceComponent("ApiMonitoringWraper");
 #pragma region ApiMonitoringWrapper
 
 ApiMonitoringWrapper::ApiMonitoringWrapper(
-  __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-  __in Common::TimeSpan const & scanInterval,
-    __in Data::Utilities::PartitionedReplicaId const & traceId)
+  Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+  Common::TimeSpan const & scanInterval,
+    Data::Utilities::PartitionedReplicaId const & traceId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -36,10 +42,10 @@ ApiMonitoringWrapper::~ApiMonitoringWrapper()
 }
 
 ApiMonitoringWrapper::SPtr ApiMonitoringWrapper::Create(
-  __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-  __in Common::TimeSpan const & scanInterval,
-  __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KAllocator & allocator)
+  Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+  Common::TimeSpan const & scanInterval,
+  Data::Utilities::PartitionedReplicaId const & traceId,
+    KAllocator & allocator)
 {
     ApiMonitoringWrapper * pointer = _new(APIMONITORING_TAG, allocator) ApiMonitoringWrapper(healthClient, scanInterval, traceId);
 
@@ -49,9 +55,9 @@ ApiMonitoringWrapper::SPtr ApiMonitoringWrapper::Create(
 }
 
 Common::ApiMonitoring::ApiCallDescriptionSPtr ApiMonitoringWrapper::GetApiCallDescriptionFromName(
-  __in Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
-  __in Common::ApiMonitoring::ApiNameDescription const & nameDesc,
-  __in Common::TimeSpan const & slowApiTime)
+  Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
+  Common::ApiMonitoring::ApiNameDescription const & nameDesc,
+  Common::TimeSpan const & slowApiTime)
 {
 
   return ApiMonitoringWrapper::ApiMonitoringComponent::GetApiCallDescriptionFromName(
@@ -65,10 +71,10 @@ Common::ApiMonitoring::ApiCallDescriptionSPtr ApiMonitoringWrapper::GetApiCallDe
 #pragma region ApiMonitoringComponent
 
 ApiMonitoringWrapper::ApiMonitoringComponentSPtr ApiMonitoringWrapper::ApiMonitoringComponent::Create(
-  __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-  __in Common::TimeSpan const & scanInterval,
-  __in ::FABRIC_REPLICA_ID const & endpointUniqueId,
-  __in Common::Guid const & partitionId)
+  Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+  Common::TimeSpan const & scanInterval,
+  ::FABRIC_REPLICA_ID const & endpointUniqueId,
+  Common::Guid const & partitionId)
 {
   auto created = std::shared_ptr<ApiMonitoringComponent>(new ApiMonitoringComponent(healthClient, endpointUniqueId, partitionId));
 
@@ -81,9 +87,9 @@ ApiMonitoringWrapper::ApiMonitoringComponentSPtr ApiMonitoringWrapper::ApiMonito
 }
 
 ApiMonitoringWrapper::ApiMonitoringComponent::ApiMonitoringComponent(
-  __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-  __in ::FABRIC_REPLICA_ID const & endpointUniqueId,
-  __in Common::Guid const & partitionId)
+  Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+  ::FABRIC_REPLICA_ID const & endpointUniqueId,
+  Common::Guid const & partitionId)
   : healthClient_(healthClient)
   , endpointUniqueId_(endpointUniqueId)
   , partitionId_(partitionId)
@@ -100,9 +106,9 @@ ApiMonitoringWrapper::ApiMonitoringComponent::~ApiMonitoringComponent()
 }
 
 Common::ApiMonitoring::ApiCallDescriptionSPtr ApiMonitoringWrapper::ApiMonitoringComponent::GetApiCallDescriptionFromName(
-    __in Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
-    __in Common::ApiMonitoring::ApiNameDescription const & nameDesc,
-    __in Common::TimeSpan const & slowApiTime)
+    Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
+    Common::ApiMonitoring::ApiNameDescription const & nameDesc,
+    Common::TimeSpan const & slowApiTime)
 {
     Common::Guid partitionId = Common::Guid(partitionedReplicaId.PartitionId);
     MonitoringData monitoringData = MonitoringData(partitionId, partitionedReplicaId.ReplicaId, 0, nameDesc, Common::StopwatchTime::FromDateTime(Common::DateTime::Now()));
@@ -111,7 +117,7 @@ Common::ApiMonitoring::ApiCallDescriptionSPtr ApiMonitoringWrapper::ApiMonitorin
     return std::make_shared<ApiCallDescription>(monitoringData, monitoringParameters);
 }
 
-void ApiMonitoringWrapper::ApiMonitoringComponent::Open(__in Common::TimeSpan const & timeSpan)
+void ApiMonitoringWrapper::ApiMonitoringComponent::Open(Common::TimeSpan const & timeSpan)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -145,7 +151,7 @@ void ApiMonitoringWrapper::ApiMonitoringComponent::Close()
     }
 }
 
-void ApiMonitoringWrapper::ApiMonitoringComponent::StartMonitoring(__in ApiCallDescriptionSPtr const & desc)
+void ApiMonitoringWrapper::ApiMonitoringComponent::StartMonitoring(ApiCallDescriptionSPtr const & desc)
 {
     K_LOCK_BLOCK(lock_)
     {
@@ -158,7 +164,7 @@ void ApiMonitoringWrapper::ApiMonitoringComponent::StartMonitoring(__in ApiCallD
     monitor_->StartMonitoring(desc);
 }
 
-void ApiMonitoringWrapper::ApiMonitoringComponent::StopMonitoring(__in ApiCallDescriptionSPtr const & desc, __out Common::ErrorCode const & errorCode)
+void ApiMonitoringWrapper::ApiMonitoringComponent::StopMonitoring(ApiCallDescriptionSPtr const & desc, Common::ErrorCode const & errorCode)
 {
     K_LOCK_BLOCK(lock_)
     {

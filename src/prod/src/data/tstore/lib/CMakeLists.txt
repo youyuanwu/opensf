@@ -1,4 +1,4 @@
-set( LINUX_SOURCES
+set(STORE_SOURCES
     ../ByteAlignedReaderWriterHelper.cpp
     ../CheckpointFile.cpp
     ../ConsolidationTask.cpp
@@ -35,9 +35,7 @@ set( LINUX_SOURCES
     ../KBufferSerializer.cpp
     ../StoreEventSource.cpp
     ../StoreInitializationParameters.cpp
-    ../StoreStateProviderFactory.cpp
     ../FileMetaDataComparer.cpp
-    ../StorePerformanceCounters.cpp
     ../PerformanceCounterWriter.cpp
     ../CheckpointPerformanceCounterWriter.cpp
     ../CopyPerformanceCounterWriter.cpp
@@ -45,19 +43,27 @@ set( LINUX_SOURCES
 
 include_directories("..")
 
-add_library(objects_TStore OBJECT ${LINUX_SOURCES})
+add_library(objects_TStore OBJECT ../StorePerformanceCounters.cpp)
 
 if(BUILD_SF_NATIVE)
     set_target_properties(objects_TStore PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
-    target_sources(objects_TStore PRIVATE FILE_SET CXX_MODULES
+    opensf_storage_objects(objects_TStoreCore ${STORE_SOURCES})
+    opensf_storage_policy_objects(objects_TStoreProvider ../StoreStateProviderFactory.cpp)
+    target_sources(objects_TStoreCore PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/data/tstore.cppm")
 else()
+    target_sources(objects_TStore PRIVATE ${STORE_SOURCES} ../StoreStateProviderFactory.cpp)
     add_precompiled_header(objects_TStore ../stdafx.h)
 endif()
 
 add_library(${lib_TStore} STATIC $<TARGET_OBJECTS:objects_TStore>)
+if(BUILD_SF_NATIVE)
+    target_sources(${lib_TStore} PRIVATE
+        $<TARGET_OBJECTS:objects_TStoreCore>
+        $<TARGET_OBJECTS:objects_TStoreProvider>)
+endif()
 target_link_libraries(${lib_TStore}
     ${lib_TransactionalReplicator}
     ${Ktlfull}

@@ -129,7 +129,7 @@ VOID PrintStr(KStringView& v)
 }
 
 VOID DumpUri(
-    __in KDynUri& Uri
+    KDynUri& Uri
     )
 {
     KTestPrintf("\n---Uri Parse Result:---\n");
@@ -336,10 +336,10 @@ ComparisonOperatorTests()
     KUriView uri3(L"fabric:/b");
 
     KInvariant(uri1 == uri2);
-    KInvariant((uri1 == uri3) == FALSE);
+    KInvariant((uri1 == uri3) == false);
 
     KInvariant(uri1 != uri3);
-    KInvariant((uri1 != uri2) == FALSE);
+    KInvariant((uri1 != uri2) == false);
 }
 
 
@@ -410,12 +410,12 @@ NTSTATUS KUriViewTest2()
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (v3.Compare(v1) == TRUE)
+    if (v3.Compare(v1) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (v3.Compare(KUriView(L"http://foo:82/c/b")) == FALSE)
+    if (v3.Compare(KUriView(L"http://foo:82/c/b")) == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -494,14 +494,14 @@ GetRelativeUri()
     // Create two URIs for the sample
 
     Res = KUri::Create(KStringView(L"rvdtcp://foo:5003/rvd"), *g_Allocator, RootUri);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     KUri::SPtr FullUri;
     Res = KUri::Create(KStringView(L"rvdtcp://foo:5003/rvd/xx/yy/zz"), *g_Allocator, FullUri);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -544,7 +544,7 @@ KUriTest()
     NTSTATUS Res;
 
     Res = KUri::Create(KStringView(L"http://foo:82/a/bc?a1=b2|c3=d4"), *g_Allocator, PUri);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -562,31 +562,31 @@ KUriTest()
     KUri::SPtr Copy;
 
     Res = PUri->Clone(Copy);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
-    if (PUri->Compare(*Copy) != TRUE)
+    if (PUri->Compare(*Copy) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     KUri::SPtr Uri2;
     Res = KUri::Create(KStringView(L"http://foo:81/a/bc?a1=b2|c3=d4"), *g_Allocator, Uri2);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     // Only differs by port
     //
-    if (PUri->Compare(*Uri2) == TRUE)
+    if (PUri->Compare(*Uri2) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (PUri->Compare(KUriView::eScheme | KUriView::eHost | KUriView::ePath | KUriView::eQueryString, *Uri2) != TRUE)
+    if (PUri->Compare(KUriView::eScheme | KUriView::eHost | KUriView::ePath | KUriView::eQueryString, *Uri2) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -627,44 +627,44 @@ PrefixTests()
     KDynUri Candidate8(KStringView(L"fox://a/b/c"), *g_Allocator);
 
 
-    if (Base.IsPrefixFor(Candidate1) != TRUE)
+    if (Base.IsPrefixFor(Candidate1) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate2) != TRUE)
+    if (Base.IsPrefixFor(Candidate2) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate3) != TRUE)
+    if (Base.IsPrefixFor(Candidate3) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate4) != TRUE)
+    if (Base.IsPrefixFor(Candidate4) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate5) != TRUE)
+    if (Base.IsPrefixFor(Candidate5) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     // These should not match
 
-    if (Base.IsPrefixFor(Candidate6) == TRUE)
+    if (Base.IsPrefixFor(Candidate6) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate7) == TRUE)
+    if (Base.IsPrefixFor(Candidate7) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate8) == TRUE)
+    if (Base.IsPrefixFor(Candidate8) == true)
     {
         return STATUS_UNSUCCESSFUL;
 
@@ -675,7 +675,7 @@ PrefixTests()
     KDynUri RvdTestBase(KStringView(L"rvd://343659C03-01:5005"), *g_Allocator);
     KDynUri Other(KStringView(L"rvd://343659C03-01:5005/csi/{c43c8c05-0648-3d30-8d70-2b075e3092f0}"), *g_Allocator);
 
-    if (RvdTestBase.IsPrefixFor(Other) == FALSE)
+    if (RvdTestBase.IsPrefixFor(Other) == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -690,7 +690,7 @@ ComposeTests()
 
     KUri::SPtr NewUri;
     NTSTATUS Res = KUri::Create(Base, Suffix, *g_Allocator, NewUri);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -705,7 +705,7 @@ ComposeTests()
 
 VOID
 DumpOutput(
-    __in std::vector<KDomPath::PToken>& Output
+    std::vector<KDomPath::PToken>& Output
     )
 {
     KTestPrintf("\n-------------------------\n");
@@ -796,7 +796,7 @@ NTSTATUS KDomPathTests()
 
         NTSTATUS Res = p.Parse(ParseOutput);
 
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             return Res;
         }
@@ -811,7 +811,7 @@ NTSTATUS KDomPathTests()
 
         NTSTATUS Res = p.Parse(ParseOutput);
 
-        if (NT_SUCCESS(Res))
+        if (ktl::status::succeeded(Res))
         {
             return STATUS_INTERNAL_ERROR;
         }
@@ -828,7 +828,7 @@ SuffixTests()
 
     Status = Tmp1.Set(KStringView(L"foo://basic/uri"));
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -836,21 +836,21 @@ SuffixTests()
     KUri::SPtr Main;
 
     Status = KUri::Create(Tmp1, *g_Allocator, Main);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     Tmp1.Clear();
     Status = Tmp1.Set(KStringView(L"foo://basic/uri/longer/than/original"));
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     KDynUri Diff(*g_Allocator);
     Status = Main->GetSuffix(Tmp1, Diff);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -865,13 +865,13 @@ SuffixTests()
 
     Tmp1.Clear();
     Status = Tmp1.Set(KStringView(L"foo://basic/uri/longer/than/original?q1=v1&q2=v2#frag"));
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     Status = Main->GetSuffix(Tmp1, Diff);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -887,7 +887,7 @@ SuffixTests()
     KDynUri LongUri(*g_Allocator);
 
     Status = LongUri.Set(KStringView(L"http://RAYMCCMOBILE8:80/pav/svc/fabric:/rvd/testnodeservice:129905745079993957"));
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -895,7 +895,7 @@ SuffixTests()
     Status = Tmp1.Set(KStringView(L"http://RAYMCCMOBILE8:80/pav/svc/fabric:/rvd/testnodeservice:129905745079993957"));
     Diff.Clear();
     Status = LongUri.GetSuffix(Tmp1, Diff);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -906,7 +906,7 @@ SuffixTests()
     KDynUri RootUri(*g_Allocator);
 
     Status = RootUri.Set(KStringView(L"http://fred/"));
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -914,7 +914,7 @@ SuffixTests()
     Status = Tmp1.Set(KStringView(L"http://fred/nodes/mynode/blah"));
     Diff.Clear();
     Status = RootUri.GetSuffix(Tmp1, Diff);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -922,7 +922,7 @@ SuffixTests()
     KDynUri RootUri2(*g_Allocator);
 
     Status = RootUri2.Set(KStringView(L"//fred/"));
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -930,7 +930,7 @@ SuffixTests()
     Status = Tmp1.Set(KStringView(L"//fred/nodes/mynode/blah"));
     Diff.Clear();
     Status = RootUri2.GetSuffix(Tmp1, Diff);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -983,58 +983,58 @@ TestSequence()
     NTSTATUS Status;
 
     Status = WildcardTests();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
 
     Status = SuffixTests();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
     Status = KDomPathTests();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
 
     Status = ComposeTests();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
 
     Status = PrefixTests();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
 
     Status = GetRelativeUri();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
     Status = ValidationSuite();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
     Status = BasicKUriViewTest();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
     Status = BasicKUriViewTest_Const();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
@@ -1042,19 +1042,19 @@ TestSequence()
     ComparisonOperatorTests();
 
     Status = KUriViewTest2();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
     Status = KDynUriViewTest();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
 
     Status = KUriTest();
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         return Status;
     }
@@ -1066,7 +1066,7 @@ TestSequence()
 
 
 VOID TestCommandLineUri(
-    __in LPCWSTR Test
+    LPCWSTR Test
     )
 {
     KDynUri v(*g_Allocator);
@@ -1081,7 +1081,7 @@ KUriTest(
     )
 {
     NTSTATUS status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -1091,7 +1091,7 @@ KUriTest(
 
     NTSTATUS Result;
     Result = KtlSystem::Initialize();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("KtlSystem::Initializer() failure\n");
         return Result;
@@ -1104,7 +1104,7 @@ KUriTest(
     if (argc == 0)
     {
         Result = TestSequence();
-        if (! NT_SUCCESS(Result))
+        if (! ktl::status::succeeded(Result))
         {
             KTestPrintf("Test failed %x\n", Result);
         }
@@ -1137,10 +1137,10 @@ KUriTest(
 #if CONSOLE_TEST
 int main(int argc, char* argv[])
 {
-    if (argc < 2) { return NT_SUCCESS(KUriTest(0, nullptr)) ? 0 : 1; }
+    if (argc < 2) { return ktl::status::succeeded(KUriTest(0, nullptr)) ? 0 : 1; }
     auto uri = Utf8To16(argv[1]);
     auto arg = uri.data();
-    return NT_SUCCESS(KUriTest(1, &arg)) ? 0 : 1;
+    return ktl::status::succeeded(KUriTest(1, &arg)) ? 0 : 1;
 }
 #endif
 

@@ -174,7 +174,7 @@ void NoopStateProvider::TraceAndThrowOnFailure(
     __in NTSTATUS status,
     __in std::wstring const & traceInfo) const
 {
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Trace.WriteError(
             TraceComponent,

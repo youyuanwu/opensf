@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "VersionTypes.h"
+#include "DiagnosticTypes.h"
+#include "Constants.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-CopyPerformanceCounterWriter::CopyPerformanceCounterWriter(__in StorePerformanceCountersSPtr & perfCounters)
+CopyPerformanceCounterWriter::CopyPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters)
     : PerformanceCounterWriter(perfCounters != nullptr ? &(perfCounters->CopyDiskTransferBytesPerSec) : nullptr)
     , totalDiskTransferBytes_(0)
     , totalDiskTransferTicks_(0)
@@ -24,10 +25,10 @@ void CopyPerformanceCounterWriter::StartMeasurement()
     diskTransferWatch_.Start();
 }
 
-void CopyPerformanceCounterWriter::StopMeasurement(__in ULONG32 bytesTransferred)
+void CopyPerformanceCounterWriter::StopMeasurement(std::uint32_t bytesTransferred)
 {
     diskTransferWatch_.Stop();
-    deltaDiskTransferBytes_ += static_cast<ULONG64>(bytesTransferred);
+    deltaDiskTransferBytes_ += static_cast<std::uint64_t>(bytesTransferred);
 
     if (deltaDiskTransferBytes_ >= DiskTransferBytesThreshold)
     {
@@ -37,7 +38,7 @@ void CopyPerformanceCounterWriter::StopMeasurement(__in ULONG32 bytesTransferred
 
 void CopyPerformanceCounterWriter::UpdatePerformanceCounter()
 {
-    auto deltaDiskTransferTicks = static_cast<ULONG64>(diskTransferWatch_.ElapsedTicks);
+    auto deltaDiskTransferTicks = static_cast<std::uint64_t>(diskTransferWatch_.ElapsedTicks);
 
     if (this->IsEnabled() && deltaDiskTransferBytes_ > 0)
     {
@@ -50,9 +51,9 @@ void CopyPerformanceCounterWriter::UpdatePerformanceCounter()
     deltaDiskTransferBytes_ = 0;
 }
 
-ULONG64 CopyPerformanceCounterWriter::GetBytesPerSecond(__in ULONG64 bytes, __in ULONG64 ticks)
+std::uint64_t CopyPerformanceCounterWriter::GetBytesPerSecond(std::uint64_t bytes, std::uint64_t ticks)
 {
     return bytes * Constants::TicksPerSecond / (ticks + 1);
 }
 
-ULONG64 const CopyPerformanceCounterWriter::DiskTransferBytesThreshold = 10 * 1024 * 1024;
+std::uint64_t const CopyPerformanceCounterWriter::DiskTransferBytesThreshold = 10 * 1024 * 1024;

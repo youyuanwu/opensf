@@ -12,7 +12,7 @@ namespace Data
         class Index
         {
         public:
-            Index(__in int partitionindex, __in int itemIndex);
+            Index(int partitionindex, int itemIndex);
             ~Index();
 
             __declspec(property(get = get_ItemIndex)) int ItemIndex;

@@ -16,14 +16,14 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG OperationLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(bool);
+const std::uint32_t OperationLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(bool);
 
 OperationLogRecord::OperationLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidTransactionLog)
     , isRedoOnly_(false)
     , metaData_(nullptr)
@@ -36,13 +36,13 @@ OperationLogRecord::OperationLogRecord(
 }
 
 OperationLogRecord::OperationLogRecord(
-    __in TransactionBase & transaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in_opt OperationContext const * const operationContext,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog)
+    TransactionBase & transaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    OperationContext const * const operationContext,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(LogRecordType::Enum::Operation, transaction, invalidPhysicalLogRecord, invalidTransactionLog, &invalidTransactionLog)
     , isRedoOnly_(false)
     , metaData_(metaData)
@@ -55,12 +55,12 @@ OperationLogRecord::OperationLogRecord(
 }
 
 OperationLogRecord::OperationLogRecord(
-    __in TransactionBase & transaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const redo,
-    __in_opt OperationContext const * const operationContext,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog)
+    TransactionBase & transaction,
+    OperationData const * const metaData,
+    OperationData const * const redo,
+    OperationContext const * const operationContext,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog)
     : TransactionLogRecord(LogRecordType::Enum::Operation, transaction, invalidPhysicalLogRecord, invalidTransactionLog, &invalidTransactionLog)
     , isRedoOnly_(true)
     , metaData_(metaData)
@@ -77,12 +77,12 @@ OperationLogRecord::~OperationLogRecord()
 }
 
 OperationLogRecord::SPtr OperationLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog,
+    KAllocator & allocator)
 {
     OperationLogRecord* pointer = _new(OPERATIONLOGRECORD_TAG, allocator) OperationLogRecord(
         recordType, 
@@ -96,14 +96,14 @@ OperationLogRecord::SPtr OperationLogRecord::Create(
 }
 
 OperationLogRecord::SPtr OperationLogRecord::Create(
-    __in TransactionBase & transaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in_opt OperationContext const * const operationContext,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog,
-    __in KAllocator & allocator)
+    TransactionBase & transaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    OperationContext const * const operationContext,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog,
+    KAllocator & allocator)
 {
     OperationLogRecord* pointer = _new(OPERATIONLOGRECORD_TAG, allocator) OperationLogRecord(
         transaction,
@@ -119,13 +119,13 @@ OperationLogRecord::SPtr OperationLogRecord::Create(
 }
 
 OperationLogRecord::SPtr OperationLogRecord::Create(
-    __in TransactionBase & transaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const redo,
-    __in_opt OperationContext const * const operationContext,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog,
-    __in KAllocator & allocator)
+    TransactionBase & transaction,
+    OperationData const * const metaData,
+    OperationData const * const redo,
+    OperationContext const * const operationContext,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog,
+    KAllocator & allocator)
 {
     OperationLogRecord* pointer = _new(OPERATIONLOGRECORD_TAG, allocator) OperationLogRecord(
         transaction,
@@ -176,18 +176,18 @@ OperationContext::CSPtr OperationLogRecord::ResetOperationContext()
 }
 
 void OperationLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     // IF THIS METHOD CHANGES, READLOGICAL MUST CHANGE ACCORDINGLY AS WE ARE ADDING MULTIPLE ARRAYSEGMENTS HERE
     // THIS IS TRUE FOR ANY REDO+UNDO TYPE RECORDS
     __super::Read(binaryReader, isPhysicalRead);
 
     // Read Metadata size
-    ULONG32 logicalStartingPosition = binaryReader.Position;
-    ULONG32 logicalSizeOfSection = 0;
+    std::uint32_t logicalStartingPosition = binaryReader.Position;
+    std::uint32_t logicalSizeOfSection = 0;
     binaryReader.Read(logicalSizeOfSection);
-    ULONG32 logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
+    std::uint32_t logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
 
     binaryReader.Read(isRedoOnly_);
 
@@ -219,8 +219,8 @@ void OperationLogRecord::Read(
 }
 
 void OperationLogRecord::ReadLogical(
-    __in OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     __super::ReadLogical(operationData, index);
     
@@ -228,10 +228,10 @@ void OperationLogRecord::ReadLogical(
     BinaryReader reader(*buffer, GetThisAllocator());
 
     // Read Metadata size
-    ULONG32 logicalStartingPosition = reader.Position;
-    ULONG32 logicalSizeOfSection = 0;
+    std::uint32_t logicalStartingPosition = reader.Position;
+    std::uint32_t logicalSizeOfSection = 0;
     reader.Read(logicalSizeOfSection);
-    ULONG32 logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
+    std::uint32_t logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
 
     reader.Read(isRedoOnly_);
 
@@ -263,26 +263,26 @@ void OperationLogRecord::ReadLogical(
 }
 
 void OperationLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
     if (replicatedData_ == nullptr)
     {
         OperationData::SPtr localReplicatedData = OperationData::Create(GetThisAllocator());
-        ULONG32 startingPosition = binaryWriter.Position;
+        std::uint32_t startingPosition = binaryWriter.Position;
 
         // Metadata Size
-        binaryWriter.Position += sizeof(ULONG32);
+        binaryWriter.Position += sizeof(std::uint32_t);
 
         binaryWriter.Write(isRedoOnly_);
 
         // End of metadata.
-        ULONG32 endPosition = binaryWriter.Position;
-        ULONG32 sizeOfSection = endPosition - startingPosition;
+        std::uint32_t endPosition = binaryWriter.Position;
+        std::uint32_t sizeOfSection = endPosition - startingPosition;
 
         binaryWriter.Position = startingPosition;
         binaryWriter.Write(sizeOfSection);
@@ -318,11 +318,11 @@ void OperationLogRecord::Write(
     operationData.Append(*replicatedData_);
 }
 
-ULONG OperationLogRecord::GetSizeOnWire() const
+std::uint32_t OperationLogRecord::GetSizeOnWire() const
 {
-    ULONG size = 
+    std::uint32_t size =
         __super::GetSizeOnWire() +
-        sizeof(LONG32) +
+        sizeof(std::int32_t) +
         __super::CalculateWireSize(metaData_.RawPtr()) +
         __super::CalculateWireSize(redo_.RawPtr()) +
         sizeof(bool);
@@ -335,7 +335,7 @@ ULONG OperationLogRecord::GetSizeOnWire() const
     return size;
 }
 
-bool OperationLogRecord::Test_Equals(__in LogRecord const & other) const
+bool OperationLogRecord::Test_Equals(LogRecord const & other) const
 {
     OperationLogRecord const & otherOperationLogRecord = dynamic_cast<OperationLogRecord const &>(other);
 

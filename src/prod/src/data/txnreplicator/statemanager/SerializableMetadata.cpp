@@ -11,17 +11,17 @@ import opensf.common.tracing;
 using namespace Data;
 using namespace Data::StateManager;
 
-NTSTATUS SerializableMetadata::Create(
-    __in KUri const & name,
-    __in KString const & typeString,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __in FABRIC_SEQUENCE_NUMBER createLSN,
-    __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-    __in MetadataMode::Enum metadataMode,
-    __in KAllocator & allocator,
-    __in_opt Utilities::OperationData const * const initializationParameters,
-    __out CSPtr & result) noexcept
+ktl::StatusCode SerializableMetadata::Create(
+    KUri const & name,
+    KString const & typeString,
+    std::int64_t stateProviderId,
+    std::int64_t parentStateProviderId,
+    FABRIC_SEQUENCE_NUMBER createLSN,
+    FABRIC_SEQUENCE_NUMBER deleteLSN,
+    MetadataMode::Enum metadataMode,
+    KAllocator & allocator,
+    Utilities::OperationData const * const initializationParameters,
+    CSPtr & result) noexcept
 {
     // EmptyStateProviderId is state manager id, thus state provider id can't be EmptyStateProviderId
     ASSERT_IFNOT(stateProviderId != Constants::EmptyStateProviderId, "Empty state provider id specified");
@@ -33,7 +33,7 @@ NTSTATUS SerializableMetadata::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CSPtr(std::move(result)))->Status();
@@ -42,10 +42,10 @@ NTSTATUS SerializableMetadata::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS SerializableMetadata::Create(
-    __in Metadata const & metadata, 
-    __in KAllocator & allocator,
-    __out CSPtr & result) noexcept
+ktl::StatusCode SerializableMetadata::Create(
+    Metadata const & metadata,
+    KAllocator & allocator,
+    CSPtr & result) noexcept
 {
     return Create(
         *metadata.Name,
@@ -67,9 +67,9 @@ KString::CSPtr SerializableMetadata::get_TypeString() const { return typeString_
 
 Utilities::OperationData::CSPtr SerializableMetadata::get_InitializationParameters() const { return initializationParameters_; }
 
-FABRIC_STATE_PROVIDER_ID SerializableMetadata::get_StateProviderId() const { return stateProviderId_; }
+std::int64_t SerializableMetadata::get_StateProviderId() const { return stateProviderId_; }
 
-FABRIC_STATE_PROVIDER_ID SerializableMetadata::get_ParentStateProviderId() const { return parentStateProviderId_; }
+std::int64_t SerializableMetadata::get_ParentStateProviderId() const { return parentStateProviderId_; }
 
 FABRIC_SEQUENCE_NUMBER SerializableMetadata::get_CreateLSN() const { return createLSN_; }
 
@@ -78,14 +78,14 @@ FABRIC_SEQUENCE_NUMBER SerializableMetadata::get_DeleteLSN() const { return dele
 MetadataMode::Enum SerializableMetadata::get_MetadataMode() const { return metadataMode_; }
 
 SerializableMetadata::SerializableMetadata(
-    __in KUri const & name,
-    __in KString const & typeString,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __in FABRIC_SEQUENCE_NUMBER createLSN,
-    __in FABRIC_SEQUENCE_NUMBER deleteLSN,
-    __in MetadataMode::Enum metadataMode,
-    __in_opt Utilities::OperationData const * const initializationParameters) noexcept
+    KUri const & name,
+    KString const & typeString,
+    std::int64_t stateProviderId,
+    std::int64_t parentStateProviderId,
+    FABRIC_SEQUENCE_NUMBER createLSN,
+    FABRIC_SEQUENCE_NUMBER deleteLSN,
+    MetadataMode::Enum metadataMode,
+    Utilities::OperationData const * const initializationParameters) noexcept
     : KObject()
     , KShared()
     , name_(&name)

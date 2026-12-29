@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 #define SNAPSHOT_CONTAINER_TAG 'snCO'
 
@@ -18,13 +19,13 @@ namespace Data
         {
             K_FORCE_SHARED(SnapshotContainer)
         public:
-            static NTSTATUS Create(
-                __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator & allocator,
-                __out SPtr& result)
+            static ktl::StatusCode Create(
+                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                StoreTraceComponent & traceComponent,
+                KAllocator & allocator,
+                SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 SPtr output = _new(SNAPSHOT_CONTAINER_TAG, allocator) SnapshotContainer(valueSerializer, traceComponent);
 
@@ -34,7 +35,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -43,8 +44,8 @@ namespace Data
                 return status;
             }
 
-            __declspec(property(get = get_FileMetadataTableLsnMap)) ConcurrentDictionary<LONG64, ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr>::SPtr FileMetadataTableLsnMap;
-            ConcurrentDictionary<LONG64, ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr>::SPtr get_FileMetadataTableLsnMap()
+            __declspec(property(get = get_FileMetadataTableLsnMap)) ConcurrentDictionary<std::int64_t, ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr>::SPtr FileMetadataTableLsnMap;
+            ConcurrentDictionary<std::int64_t, ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr>::SPtr get_FileMetadataTableLsnMap()
             {
                 return fileMetadataTableLsnMapSPtr_;
             }
@@ -67,12 +68,12 @@ namespace Data
                 delayRemoveTcsSPtr_ = &delayRemoveTcs;
             }
 
-            bool ContainsKey(__in LONG64 key)
+            bool ContainsKey(std::int64_t key)
             {
                 return containerSPtr_->ContainsKey(key);
             }
 
-            KSharedPtr<SnapshotComponent<TKey, TValue>> Read(__in LONG64 key)
+            KSharedPtr<SnapshotComponent<TKey, TValue>> Read(std::int64_t key)
             {
                 KSharedPtr<SnapshotComponent<TKey, TValue>> componentSPtr = nullptr;
                 if (containerSPtr_->TryGetValue(key, componentSPtr))
@@ -83,27 +84,27 @@ namespace Data
                 return nullptr;
             }
 
-            KSharedPtr<SnapshotComponent<TKey, TValue>> GetOrAdd(__in LONG64 key, __in SnapshotComponent<TKey, TValue> & value)
+            KSharedPtr<SnapshotComponent<TKey, TValue>> GetOrAdd(std::int64_t key, SnapshotComponent<TKey, TValue> & value)
             {
                 KSharedPtr<SnapshotComponent<TKey, TValue>> valueSPtr = &value;
                 auto result = containerSPtr_->GetOrAdd(key, valueSPtr);
                 return result;
             }
 
-            bool TryAddFileMetadata(__in LONG64 lsn, __in FileMetadata & fileMetadata)
+            bool TryAddFileMetadata(std::int64_t lsn, FileMetadata & fileMetadata)
             {
-                ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr defaultConcurrentDict = nullptr;
+                ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr defaultConcurrentDict = nullptr;
 
-                NTSTATUS status = ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::Create(
-                    ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::DefaultConcurrencyLevel, 
-                    ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::DefaultInitialCapacity,
+                ktl::StatusCode status = ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::Create(
+                    ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::DefaultConcurrencyLevel,
+                    ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::DefaultInitialCapacity,
                     ULONG32Comparer::HashFunction,
                     fileIdComparerSPtr_,
                     this->GetThisAllocator(), 
                     defaultConcurrentDict);
                 Diagnostics::Validate(status);
 
-                ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr table = fileMetadataTableLsnMapSPtr_->GetOrAdd(lsn, defaultConcurrentDict);
+                ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr table = fileMetadataTableLsnMapSPtr_->GetOrAdd(lsn, defaultConcurrentDict);
 
                 FileMetadata::SPtr fileMetadataSPtr = &fileMetadata;
 
@@ -116,7 +117,7 @@ namespace Data
                 return false;
             }
 
-            ktl::Awaitable<void> RemoveAsync(__in LONG64 key)
+            ktl::Awaitable<void> RemoveAsync(std::int64_t key)
             {
                 KShared$ApiEntry();
                 SharedException::CSPtr exceptionCSPtr = nullptr;
@@ -127,9 +128,9 @@ namespace Data
 
                 try
                 {
-                    KSharedPtr<ConcurrentDictionary<LONG64, KSharedPtr<SnapshotComponent<TKey, TValue>>>> snappedContainer;
+                    KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<SnapshotComponent<TKey, TValue>>>> snappedContainer;
 
-                    NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(this->GetThisAllocator(), SNAPSHOT_CONTAINER_TAG, removeTCS);
+                    ktl::StatusCode status = ktl::AwaitableCompletionSource<bool>::Create(this->GetThisAllocator(), SNAPSHOT_CONTAINER_TAG, removeTCS);
                     Diagnostics::Validate(status);
 
                     K_LOCK_BLOCK(closeLock_)
@@ -149,7 +150,7 @@ namespace Data
                     auto result = snappedContainer->TryRemove(key, value);
                     STORE_ASSERT(result, "SnapshotComponent for LSN {1} should be removed from snapshot container", key);
 
-                    ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr fileMetadataTableSPtr = nullptr;
+                    ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr fileMetadataTableSPtr = nullptr;
                     if (fileMetadataTableLsnMapSPtr_->TryRemove(key, fileMetadataTableSPtr))
                     {
                         auto enumeratorSPtr = fileMetadataTableSPtr->GetEnumerator();
@@ -199,14 +200,14 @@ namespace Data
                 }
             } 
  
-            ULONG32 GetCount()
+            std::uint32_t GetCount()
             {
                 return containerSPtr_->Count;
             }
             
-            LONG64 GetMemorySize(__in LONG64 keySize)
+            std::int64_t GetMemorySize(std::int64_t keySize)
             {
-                LONG64 size = 0;
+                std::int64_t size = 0;
                 auto enumeratorSPtr = containerSPtr_->GetEnumerator();
                 while (enumeratorSPtr->MoveNext())
                 {
@@ -272,7 +273,7 @@ namespace Data
             }
 
         private:
-            void AssertException(__in KStringView const & methodName, __in ktl::Exception const & exception)
+            void AssertException(KStringView const & methodName, ktl::Exception const & exception)
             {
                 KDynStringA stackString(this->GetThisAllocator());
                 Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -284,7 +285,7 @@ namespace Data
                     exception.GetStatus());
             }
 
-            SnapshotContainer(__in Data::StateManager::IStateSerializer<TValue> & valueSerializer, __in StoreTraceComponent & traceComponent)
+            SnapshotContainer(Data::StateManager::IStateSerializer<TValue> & valueSerializer, StoreTraceComponent & traceComponent)
                 : valueSerializerSPtr_(&valueSerializer),
                 containerSPtr_(nullptr),
                 fileMetadataTableLsnMapSPtr_(nullptr),
@@ -294,37 +295,37 @@ namespace Data
                 delayRemoveTcsSPtr_(nullptr),
                 traceComponent_(&traceComponent)
             {
-                NTSTATUS status = ConcurrentDictionary<LONG64, KSharedPtr<SnapshotComponent<TKey, TValue>>>::Create(this->GetThisAllocator(), containerSPtr_);
+                ktl::StatusCode status = ConcurrentDictionary<std::int64_t, KSharedPtr<SnapshotComponent<TKey, TValue>>>::Create(this->GetThisAllocator(), containerSPtr_);
                 Diagnostics::Validate(status);
 
-                status = ConcurrentDictionary<LONG64, ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr>::Create(this->GetThisAllocator(), fileMetadataTableLsnMapSPtr_);
+                status = ConcurrentDictionary<std::int64_t, ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr>::Create(this->GetThisAllocator(), fileMetadataTableLsnMapSPtr_);
                 Diagnostics::Validate(status);
 
                 ULONG32Comparer::SPtr ulong32ComparerSPtr;
                 status = ULONG32Comparer::Create(this->GetThisAllocator(), ulong32ComparerSPtr);
                 Diagnostics::Validate(status);
 
-                fileIdComparerSPtr_ = ulong32ComparerSPtr.DownCast<IComparer<ULONG32>>();
+                fileIdComparerSPtr_ = ulong32ComparerSPtr.DownCast<IComparer<std::uint32_t>>();
 
-                status = ConcurrentDictionary<LONG64, ktl::AwaitableCompletionSource<bool>::SPtr>::Create(this->GetThisAllocator(), inflightRemovesSPtr_);
+                status = ConcurrentDictionary<std::int64_t, ktl::AwaitableCompletionSource<bool>::SPtr>::Create(this->GetThisAllocator(), inflightRemovesSPtr_);
                 Diagnostics::Validate(status);
             }
             
             KSharedPtr<Data::StateManager::IStateSerializer<TValue>> valueSerializerSPtr_;
 
             // Contains version that cannot be removed due to ongoing snapshot reads
-            KSharedPtr<ConcurrentDictionary<LONG64, KSharedPtr<SnapshotComponent<TKey, TValue>>>> containerSPtr_;
+            KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<SnapshotComponent<TKey, TValue>>>> containerSPtr_;
 
             // Contains the snapshot of the metadata table used to service snapshot reads
-            ConcurrentDictionary<LONG64, ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr>::SPtr fileMetadataTableLsnMapSPtr_;
+            ConcurrentDictionary<std::int64_t, ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr>::SPtr fileMetadataTableLsnMapSPtr_;
 
-            IComparer<ULONG32>::SPtr fileIdComparerSPtr_;
+            IComparer<std::uint32_t>::SPtr fileIdComparerSPtr_;
 
             // This is to synchronize Close and Remove, otherwise Remove won't have a valid container
-            KSpinLock closeLock_;
+            std::mutex closeLock_;
 
             // Dictionary for keeping track of pending removes
-            KSharedPtr<ConcurrentDictionary<LONG64, ktl::AwaitableCompletionSource<bool>::SPtr>> inflightRemovesSPtr_;
+            KSharedPtr<ConcurrentDictionary<std::int64_t, ktl::AwaitableCompletionSource<bool>::SPtr>> inflightRemovesSPtr_;
 
             bool isClosed_;
 

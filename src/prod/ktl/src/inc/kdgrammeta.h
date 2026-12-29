@@ -13,7 +13,7 @@ class KDatagramMetadata : public KObject<KDatagramMetadata>, public KShared<KDat
 
     struct MetadataItem
     {
-        ULONG id;
+        std::uint32_t id;
         KVariant data;
     };
 
@@ -24,48 +24,48 @@ public:
     using SPtr = KSharedPtr<KDatagramMetadata>;
     using UPtr = KUniquePtr<KDatagramMetadata>;
 
-    static NTSTATUS Create(KAllocator& allocator, SPtr& result)
+    static ktl::StatusCode Create(KAllocator& allocator, SPtr& result)
     {
         result = _new(KTL_TAG_DGRAMMETA, allocator) KDatagramMetadata();
-        return result ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
+        return result ? ktl::status::success : ktl::status::insufficient_resources;
     }
 
-    ULONG Count() const { return static_cast<ULONG>(_items.size()); }
+    std::uint32_t Count() const { return static_cast<std::uint32_t>(_items.size()); }
     void Clear() { _items.clear(); }
 
-    BOOLEAN RemoveById(ULONG id)
+    bool RemoveById(std::uint32_t id)
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
-        if (item == _items.end()) { return FALSE; }
+        if (item == _items.end()) { return false; }
         _items.erase(item);
-        return TRUE;
+        return true;
     }
 
-    NTSTATUS Set(ULONG id, KVariant const& data)
+    ktl::StatusCode Set(std::uint32_t id, KVariant const& data)
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
         if (item != _items.end()) { item->data = data; }
         else
         {
             try { _items.push_back({id, data}); }
-            catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+            catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
         }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS Get(ULONG id, KVariant& data) const
+    ktl::StatusCode Get(std::uint32_t id, KVariant& data) const
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
-        if (item == _items.end()) { return STATUS_OBJECT_NAME_NOT_FOUND; }
+        if (item == _items.end()) { return ktl::status::object_name_not_found; }
         data = item->data;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    BOOLEAN GetAt(ULONG index, ULONG& id, KVariant& data) const
+    bool GetAt(std::uint32_t index, std::uint32_t& id, KVariant& data) const
     {
-        if (index >= _items.size()) { return FALSE; }
+        if (index >= _items.size()) { return false; }
         id = _items[index].id;
         data = _items[index].data;
-        return TRUE;
+        return true;
     }
 };

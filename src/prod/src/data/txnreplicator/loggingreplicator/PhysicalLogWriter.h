@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -39,29 +40,29 @@ namespace Data
         public:
 
             static PhysicalLogWriter::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Data::Log::ILogicalLog & logicalLogStream,
-                __in PhysicalLogWriterCallbackManager & callbackManager,
-                __in LONG maxWriteCacheSizeBytes,
-                __in bool recomputeOffsets,
-                __in LogRecordLib::LogRecord & invalidTailRecord,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                Data::Log::ILogicalLog & logicalLogStream,
+                PhysicalLogWriterCallbackManager & callbackManager,
+                std::int32_t maxWriteCacheSizeBytes,
+                bool recomputeOffsets,
+                LogRecordLib::LogRecord & invalidTailRecord,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                KAllocator & allocator);
 
             static PhysicalLogWriter::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Data::Log::ILogicalLog & logicalLogStream,
-                __in PhysicalLogWriterCallbackManager & callbackManager,
-                __in LONG maxWriteCacheSizeBytes,
-                __in bool recomputeOffsets,
-                __in LogRecordLib::LogRecord & tailRecord,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in NTSTATUS closedError,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                Data::Log::ILogicalLog & logicalLogStream,
+                PhysicalLogWriterCallbackManager & callbackManager,
+                std::int32_t maxWriteCacheSizeBytes,
+                bool recomputeOffsets,
+                LogRecordLib::LogRecord & tailRecord,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                ktl::StatusCode closedError,
+                KAllocator & allocator);
 
             __declspec(property(get = get_CurrentLogTailRecord)) LogRecordLib::LogRecord::SPtr CurrentLogTailRecord;
             LogRecordLib::LogRecord::SPtr get_CurrentLogTailRecord() const
@@ -80,8 +81,8 @@ namespace Data
                 return lastPhysicalRecord_;
             }
 
-            __declspec(property(get = get_ClosedError)) NTSTATUS ClosedError;
-            NTSTATUS get_ClosedError() const
+            __declspec(property(get = get_ClosedError)) ktl::StatusCode ClosedError;
+            ktl::StatusCode get_ClosedError() const
             {
                 return closedError_.load();
             }
@@ -92,14 +93,14 @@ namespace Data
                 return callbackManager_;
             }
 
-            __declspec(property(get = get_BufferedRecordsBytes)) LONG64 BufferedRecordsBytes;
-            LONG64 get_BufferedRecordsBytes()
+            __declspec(property(get = get_BufferedRecordsBytes)) std::int64_t BufferedRecordsBytes;
+            std::int64_t get_BufferedRecordsBytes()
             {
                 return bufferedRecordsBytes_.load();
             }
 
-            __declspec(property(get = get_PendingFlushRecordsBytes)) LONG64 PendingFlushRecordsBytes;
-            LONG64 get_PendingFlushRecordsBytes()
+            __declspec(property(get = get_PendingFlushRecordsBytes)) std::int64_t PendingFlushRecordsBytes;
+            std::int64_t get_PendingFlushRecordsBytes()
             {
                 return pendingFlushRecordsBytes_.load();
             }
@@ -141,7 +142,7 @@ namespace Data
             //
             // Returns the number of bytes that are buffered currently
             //
-            LONG64 InsertBufferedRecord(__in LogRecordLib::LogRecord & logRecord);
+            std::int64_t InsertBufferedRecord(LogRecordLib::LogRecord & logRecord);
             
             //
             // Issues a flush for all the buffered records
@@ -151,17 +152,17 @@ namespace Data
             // 
             // During truncate tail and re-initialization of a new log after full copy, the tail is set using this method
             //
-            void SetTailRecord(__in LogRecordLib::LogRecord & tailRecord);
+            void SetTailRecord(LogRecordLib::LogRecord & tailRecord);
 
             // 
             // The head is truncated to the given position
             //
-            ktl::Awaitable<NTSTATUS> TruncateLogHeadAsync(__in ULONG64 headRecordPosition);
+            ktl::Awaitable<ktl::StatusCode> TruncateLogHeadAsync(std::uint64_t headRecordPosition);
 
             // 
             // The tail is truncated to the given position after a false progress during build
             //
-            ktl::Awaitable<NTSTATUS> TruncateLogTail(__in LogRecordLib::LogRecord & newTailRecord);
+            ktl::Awaitable<ktl::StatusCode> TruncateLogTail(LogRecordLib::LogRecord & newTailRecord);
             
             //
             // used by the group commit logic to ensure it waits until a pending flush is complete before issuing a new group commit
@@ -183,44 +184,44 @@ namespace Data
         private:
 
             PhysicalLogWriter(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Data::Log::ILogicalLog & logicalLogStream,
-                __in PhysicalLogWriterCallbackManager & callbackManager,
-                __in LONG maxWriteCacheSizeBytes,
-                __in bool recomputeOffsets,
-                __in LogRecordLib::LogRecord & invalidTailRecord,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                Utilities::PartitionedReplicaId const & traceId,
+                Data::Log::ILogicalLog & logicalLogStream,
+                PhysicalLogWriterCallbackManager & callbackManager,
+                std::int32_t maxWriteCacheSizeBytes,
+                bool recomputeOffsets,
+                LogRecordLib::LogRecord & invalidTailRecord,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
             PhysicalLogWriter(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Data::Log::ILogicalLog & logicalLogStream,
-                __in PhysicalLogWriterCallbackManager & callbackManager,
-                __in LONG maxWriteCacheSizeBytes,
-                __in bool recomputeOffsets,
-                __in LogRecordLib::LogRecord  & tailRecord,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in NTSTATUS closedError);
+                Utilities::PartitionedReplicaId const & traceId,
+                Data::Log::ILogicalLog & logicalLogStream,
+                PhysicalLogWriterCallbackManager & callbackManager,
+                std::int32_t maxWriteCacheSizeBytes,
+                bool recomputeOffsets,
+                LogRecordLib::LogRecord  & tailRecord,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                ktl::StatusCode closedError);
 
-            static void WakeupFlushWaiters(__in_opt KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr> const * const waitingTasks);
+            static void WakeupFlushWaiters(KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr> const * const waitingTasks);
 
             static void InitializeCompletedTcs(
-                __out ktl::AwaitableCompletionSource<void>::SPtr & tcs,
-                __in KAllocator & allocator);
+                ktl::AwaitableCompletionSource<void>::SPtr & tcs,
+                KAllocator & allocator);
 
-            ktl::Task FlushTask(__in ktl::AwaitableCompletionSource<void> & initiatingTcs);
+            ktl::Task FlushTask(ktl::AwaitableCompletionSource<void> & initiatingTcs);
 
-            void FailedFlushTask(__inout KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks);
+            void FailedFlushTask(KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks);
 
-            void ProcessFlushedRecords(__in LoggedRecords const & loggedRecords);
+            void ProcessFlushedRecords(LoggedRecords const & loggedRecords);
 
             bool ProcessFlushCompletion(
-                __in LoggedRecords const & flushedRecords,
-                __inout KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr> & flushedTasks,
-                __out KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks);
+                LoggedRecords const & flushedRecords,
+                KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr> & flushedTasks,
+                KSharedArray<ktl::AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks);
 
             // Invoked after the flush task completes a flush
             void FlushCompleted();
@@ -228,16 +229,16 @@ namespace Data
             void FlushStarting();
 
             Utilities::OperationData::CSPtr WriteRecord(
-                __inout LogRecordLib::LogRecord & record, 
-                __in ULONG bytesWritten);
+                LogRecordLib::LogRecord & record,
+                std::uint32_t bytesWritten);
 
             void UpdateWriteStats(
-                __in Common::Stopwatch watch,
-                __in ULONG size);
+                Common::Stopwatch watch,
+                std::uint32_t size);
 
             void UpdatePerfCounter(
-                __in PerfCounterName counterName,
-                __in LONG64 value);
+                PerfCounterName counterName,
+                std::int64_t value);
             
             void InitializeMovingAverageKArray();
 
@@ -246,7 +247,7 @@ namespace Data
             //
             // Protects the flushing Notification tcs to enable the group commit code to wait on any pending flush before issuing a new group commit
             //
-            mutable KSpinLock flushNotificationLock_;
+            mutable std::mutex flushNotificationLock_;
             ktl::AwaitableCompletionSource<void>::SPtr completedFlushNotificationTcs_;
 
             // If this tcs is NULL, it means there is a pending flush going on.
@@ -257,18 +258,18 @@ namespace Data
             //
             // Protects the flushing logic to ensure that there is a single flush issued to the underlying logger at any point in time
             //
-            mutable KSpinLock flushLock_;
+            mutable std::mutex flushLock_;
 
             Common::atomic_long closedError_;
             Common::atomic_long loggingError_;
 
             bool isCallbackManagerReset_;
 
-            LONG const maxWriteCacheSizeInBytes_;
+            std::int32_t const maxWriteCacheSizeInBytes_;
             Common::atomic_long bufferedRecordsBytes_;
             Common::atomic_long pendingFlushRecordsBytes_;
-            ULONG64 currentLogTailPosition_;
-            LONG64 currentLogTailPsn_;
+            std::uint64_t currentLogTailPosition_;
+            std::int64_t currentLogTailPsn_;
             
             // Since this field is accessible outside and can be set by another thread, ensure it is thread safe
             Utilities::ThreadSafeSPtrCache<LogRecordLib::LogRecord> currentLogTailRecord_;
@@ -303,10 +304,10 @@ namespace Data
 
             TxnReplicator::TRPerformanceCountersSPtr const perfCounters_;
 
-            LONG64 runningLatencySumMs_;
-            LONG64 writeSpeedBytesPerSecondSum_;
-            KArray<LONG64> avgRunningLatencyMilliseconds_;
-            KArray<LONG64> avgWriteSpeedBytesPerSecond_;
+            std::int64_t runningLatencySumMs_;
+            std::int64_t writeSpeedBytesPerSecondSum_;
+            KArray<std::int64_t> avgRunningLatencyMilliseconds_;
+            KArray<std::int64_t> avgWriteSpeedBytesPerSecond_;
 
             TxnReplicator::IOMonitor::SPtr ioMonitor_;
             TxnReplicator::TRInternalSettingsSPtr const transactionalReplicatorConfig_;

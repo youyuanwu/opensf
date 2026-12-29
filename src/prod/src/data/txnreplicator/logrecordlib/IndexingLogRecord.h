@@ -22,28 +22,28 @@ namespace Data
         public:
 
             static IndexingLogRecord::SPtr Create(
-                __in TxnReplicator::Epoch const & currentEpoch,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalRecord,
-                __in KAllocator & allocator);
+                TxnReplicator::Epoch const & currentEpoch,
+                std::int64_t lsn,
+                PhysicalLogRecord * const linkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalRecord,
+                KAllocator & allocator);
             
             //
             // Used during recovery
             //
             static IndexingLogRecord::SPtr Create(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
             //
             // Used when creating a new log by the logmanager
             //
             static IndexingLogRecord::SPtr CreateZeroIndexingLogRecord(
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
             _declspec(property(get = get_CurrentEpoch)) TxnReplicator::Epoch & CurrentEpoch;
             TxnReplicator::Epoch const & get_CurrentEpoch() const
@@ -59,41 +59,41 @@ namespace Data
             // If this requirement comes up, we must be able to nagivate through the logical records 1 by 1 to free the links
             //
             void OnTruncateHead(
-                __in InvalidLogRecords & invalidLogRecords,
-                __out ULONG32 & freeLinkCallCount,
-                __out ULONG32 & freeLinkCallTrueCount);
+                InvalidLogRecords & invalidLogRecords,
+                std::uint32_t & freeLinkCallCount,
+                std::uint32_t & freeLinkCallTrueCount);
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
             virtual std::wstring ToString() const override;
 
         protected:
 
             virtual void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             virtual void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
         private:
 
             IndexingLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             IndexingLogRecord(
-                __in TxnReplicator::Epoch const & currentEpoch,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                TxnReplicator::Epoch const & currentEpoch,
+                std::int64_t lsn,
+                PhysicalLogRecord * const linkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             void UpdateApproximateDiskSize();
 

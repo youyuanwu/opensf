@@ -6,6 +6,7 @@
 #include <FabricTransport_.h>
 #include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"
+#include "Common/Throw.h"
 #include "Transport/Message.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"
@@ -126,15 +127,15 @@ void ComFabricTransportMessage::SetBuffers(ULONG headerSize)
     vector<const_buffer> bodybuffers;
     this->transportMessage_->GetBody(bodybuffers);
     auto i = 0;
-    auto bytesRead = 0;
+    ULONG bytesRead = 0;
     if (headerSize > 0)
     {
         header_ = heap_.AddItem<FABRIC_TRANSPORT_MESSAGE_BUFFER>();
-        ULONG bufferSize = static_cast<ULONG>(bodybuffers[0].len);
+        auto bufferSize = bodybuffers[0].size();
         //Case where complete header is in single buffer.
         if(headerSize <= bufferSize)
         {
-            header_->Buffer = (BYTE*)bodybuffers[0].buf;
+            header_->Buffer = const_cast<BYTE*>(bodybuffers[0].data());
             header_->BufferSize = headerSize;
             if (headerSize < bufferSize)
             {
@@ -150,18 +151,18 @@ void ComFabricTransportMessage::SetBuffers(ULONG headerSize)
             headerBytes_.reserve(headerSize);
             while (headerSize > 0) 
             {
-                bufferSize = static_cast<ULONG>(bodybuffers[i].len);
+                bufferSize = bodybuffers[i].size();
                 if (headerSize >= bufferSize) 
                 {
                     headerBytes_.insert(headerBytes_.end(),
-                        bodybuffers[i].buf, bodybuffers[i].buf + bufferSize);
-                    headerSize -= bufferSize;                    
+                        bodybuffers[i].cbegin(), bodybuffers[i].cend());
+                    headerSize -= static_cast<ULONG>(bufferSize);
                     i++;
                 }
                 else
                 {
                     headerBytes_.insert(headerBytes_.end(),
-                        bodybuffers[i].buf, bodybuffers[i].buf + headerSize);
+                        bodybuffers[i].cbegin(), bodybuffers[i].cbegin() + headerSize);
                     bytesRead = headerSize;
                     headerSize = 0;                    
                 }
@@ -184,16 +185,10 @@ void ComFabricTransportMessage::SetBodyBuffer(__in vector<Common::const_buffer> 
     for (size_t i = bufferIndex; i < body.size(); i++)
     {
         auto currentbuffer = body[i];
-        if (i == bufferIndex)
-        {
-            this->bodybuffer_[index].Buffer = (BYTE*)(currentbuffer.buf + bytesReadFromFirstBuffer);
-           this->bodybuffer_[index].BufferSize = currentbuffer.len-bytesReadFromFirstBuffer;
-        }
-        else
-        {
-            this->bodybuffer_[index].Buffer = (BYTE*)currentbuffer.buf;
-            this->bodybuffer_[index].BufferSize = currentbuffer.len;
-        }
+        if (i == bufferIndex) currentbuffer += bytesReadFromFirstBuffer;
+        coding_error_assert(std::in_range<ULONG>(currentbuffer.size()));
+        this->bodybuffer_[index].Buffer = const_cast<BYTE*>(currentbuffer.data());
+        this->bodybuffer_[index].BufferSize = static_cast<ULONG>(currentbuffer.size());
         index++;
     }
 }

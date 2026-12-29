@@ -94,57 +94,57 @@ public:
     ~RvdLogId() {}
 };
 
-class RvdLogAsn : public KStrongType<RvdLogAsn, ULONGLONG volatile>
+class RvdLogAsn : public KStrongType<RvdLogAsn, std::uint64_t volatile>
 {
-    K_STRONG_TYPE(RvdLogAsn, ULONGLONG volatile);
+    K_STRONG_TYPE(RvdLogAsn, std::uint64_t volatile);
 
 public:
-    RvdLogAsn() : KStrongType<RvdLogAsn, ULONGLONG volatile>(RvdLogAsn::Null()) {}
+    RvdLogAsn() : KStrongType<RvdLogAsn, std::uint64_t volatile>(RvdLogAsn::Null()) {}
 
     // All valid log ASNs must be between Null and Max, exclusively.
     static RvdLogAsn const&
     Null()
     {
-        static RvdLogAsn const nullAsn((ULONGLONG)0);
+        static RvdLogAsn const nullAsn((std::uint64_t)0);
         return nullAsn;
     }
 
     static RvdLogAsn const&
     Min()
     {
-        static RvdLogAsn const minAsn((ULONGLONG)1);
+        static RvdLogAsn const minAsn((std::uint64_t)1);
         return minAsn;
     }
 
     static RvdLogAsn const&
     Max()
     {
-        static RvdLogAsn const maxAsn(_UI64_MAX);
+        static RvdLogAsn const maxAsn(UINT64_MAX);
         return maxAsn;
     }
 
-    BOOLEAN
+    bool
     IsNull()
     {
         return (*this) == Null();
     }
 
-    __inline BOOLEAN
-    SetIfLarger(ULONGLONG newValue)
+    __inline bool
+    SetIfLarger(std::uint64_t newValue)
     {
         auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
         while (newValue > oldValue)
         {
             if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             {
-                return TRUE;
+                return true;
             }
         }
 
-        return FALSE;
+        return false;
     }
 
-    __inline BOOLEAN
+    __inline bool
     SetIfLarger(RvdLogAsn& NewSuggestedAsn)
     {
         return SetIfLarger(NewSuggestedAsn.Get());
@@ -154,8 +154,8 @@ public:
 struct RvdLogStream::RecordMetadata
 {
     RvdLogAsn                       Asn;
-    ULONGLONG                       Version;
+    std::uint64_t                       Version;
     RvdLogStream::RecordDisposition Disposition;
-    ULONG                           Size;
-    LONGLONG                        Debug_LsnValue;
+    std::uint32_t                           Size;
+    std::int64_t                        Debug_LsnValue;
 };

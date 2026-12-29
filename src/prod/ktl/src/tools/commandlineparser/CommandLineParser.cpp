@@ -39,14 +39,14 @@
     //
     // This overload parses the type of command-line received from main()
     // 
-    BOOLEAN CmdLineParser::Parse(int Argc, __in_ecount(Argc ) wchar_t* Argv[])
+    BOOLEAN CmdLineParser::Parse(int Argc, /* Argc elements */ wchar_t* Argv[])
     {
         std::wstring command;
         for (int i = 0; i < Argc; i++)
         {
-            if (!Argv[i]) { return FALSE; }
+            if (!Argv[i]) { return false; }
             std::wstring_view argument(Argv[i]);
-            if (argument.size() >= 8192) { return FALSE; }
+            if (argument.size() >= 8192) { return false; }
             command.append(argument);
             command.push_back(L' ');
         }
@@ -81,11 +81,11 @@
     //
     // The message is statically allocated and does not need to be freed.
     //
-    BOOLEAN CmdLineParser::GetErrorInfo(ULONG *CharPos, __out LPWSTR* Message)
+    BOOLEAN CmdLineParser::GetErrorInfo(ULONG *CharPos, LPWSTR* Message)
     {
         *Message = _ErrorMsg;
         *CharPos = _CharPos;
-        return TRUE;
+        return true;
     }
 
     // Get output from parsing.
@@ -109,7 +109,7 @@
     // Functions
 
     wchar_t   CmdLineParser::PeekChar() { return *_Src; }
-    BOOLEAN   CmdLineParser::EndOfInput() { return *_Src ? FALSE: TRUE; }
+    BOOLEAN   CmdLineParser::EndOfInput() { return *_Src ? false: true; }
     wchar_t*  CmdLineParser::CurrentLoc() { return _Src; }
     
     BOOLEAN CmdLineParser::EmitParam() 
@@ -117,19 +117,19 @@
         if (_TokenBufferPos > MaxParameterNameLength)
         {
             _ErrorMsg = (LPWSTR) _Msg_ParameterNameTooLong;
-            return FALSE;
+            return false;
         }
 
         if (_ParamCount == MaxParameters)
         {
             _ErrorMsg = (LPWSTR) _Msg_TooManyParameters;
-            return FALSE;
+            return false;
         }
         _Params[_ParamCount] = _new(KTL_TAG_CMDLINE, _Allocator) Parameter(_Allocator);
-        if (!_Params[_ParamCount]) { return FALSE; }
+        if (!_Params[_ParamCount]) { return false; }
         std::copy_n(_TokenBuffer, _TokenBufferPos + 1, _Params[_ParamCount]->_Name);
         _ParamCount++;
-        return TRUE;
+        return true;
     }
 
 
@@ -167,18 +167,18 @@
         if (_TokenBufferPos > MaxValueLength)
         {
             _ErrorMsg = (LPWSTR) _Msg_ValueTooLong;
-            return FALSE;
+            return false;
         }
 
         if (_Params[_ParamCount-1]->_ValueCount == MaxValuesPerParam)
         {
             _ErrorMsg = (LPWSTR) _Msg_TooManyValues;
-            return FALSE;
+            return false;
         }
 
         _Params[_ParamCount-1]->InsertValue(_TokenBuffer);
 
-        return TRUE;
+        return true;
     }
 
     wchar_t CmdLineParser::NextChar()
@@ -209,7 +209,7 @@ const wchar_t* CmdLineParser::_Msg_ValueTooLong         = L"Parameter value too 
 
 
 
-BOOLEAN CmdLineParser::Parse(__in_opt LPWSTR RawString)
+BOOLEAN CmdLineParser::Parse(LPWSTR RawString)
 {
     // This parser models a simple DFA, and the enum holds the current 'state'.
     //
@@ -230,7 +230,7 @@ BOOLEAN CmdLineParser::Parse(__in_opt LPWSTR RawString)
     if (!RawString)
     {
         _ErrorMsg = (LPWSTR) _Msg_NullString;
-        return FALSE;
+        return false;
     }
 
     _Src = RawString;
@@ -477,8 +477,8 @@ BOOLEAN CmdLineParser::Parse(__in_opt LPWSTR RawString)
         }
     }
 
-    if (eState == eDone) return TRUE;
-    else return FALSE;
+    if (eState == eDone) return true;
+    else return false;
 }
 
 
@@ -507,9 +507,9 @@ static char* levels[] =
 };
 
 VOID KtlTraceCallbackRoutine(
-    __in LPCWSTR TypeText,
-    __in USHORT Level,
-    __in LPCSTR Text
+    LPCWSTR TypeText,
+    USHORT Level,
+    LPCSTR Text
    )
 {
     KAssert(fp != NULL);
@@ -541,7 +541,7 @@ VOID KtlTraceCallbackRoutine(
     }
     
     fprintf(fp, "%s,%s,%llu,%d,%s,%s\n", timeBuf, level,
-            static_cast<unsigned long long>(KThread::GetCurrentThreadId()), getpid(), Utf16To8(TypeText).c_str(), Text);
+            static_cast<unsigned long long>(gettid()), getpid(), Utf16To8(TypeText).c_str(), Text);
     fflush(fp);
 }
 

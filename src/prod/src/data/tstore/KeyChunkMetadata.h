@@ -17,25 +17,25 @@ namespace Data
 
         public:
 
-            KeyChunkMetadata(__in ULONG32 blockSize);
+            KeyChunkMetadata(std::uint32_t blockSize);
 
             //
             // int for size field and 4 bytes of reserved space.
             //
-            static const ULONG32 Size = sizeof(ULONG32) + 4;
+            static const std::uint32_t Size = sizeof(std::uint32_t) + 4;
 
-            __declspec(property(get = get_BlockSize)) ULONG32 BlockSize;
-            ULONG32 get_BlockSize() const
+            __declspec(property(get = get_BlockSize)) std::uint32_t BlockSize;
+            std::uint32_t get_BlockSize() const
             {
                 return blockSize_;
             }
 
-            static KeyChunkMetadata Read(__in BinaryReader& reader);
+            static KeyChunkMetadata Read(BinaryReader& reader);
 
-            void Write(__in BinaryWriter& writer);
+            void Write(BinaryWriter& writer);
 
         private:
-            ULONG32 blockSize_;
+            std::uint32_t blockSize_;
 
         };
     }

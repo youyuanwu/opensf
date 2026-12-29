@@ -21,8 +21,8 @@ namespace Data
         public:
 
              static RecoveryPhysicalLogReader::SPtr Create(
-                __in ILogManagerReadOnly & logManager,
-                __in KAllocator & allocator);
+                ILogManagerReadOnly & logManager,
+                KAllocator & allocator);
 
              __declspec(property(get = get_StartingRecord, put = set_StartingRecord)) LogRecord::SPtr StartingRecord;
              LogRecord::SPtr get_StartingRecord() const
@@ -46,33 +46,33 @@ namespace Data
 
              void Dispose() override;
 
-             ktl::Awaitable<LogRecord::SPtr> GetLastCompletedBeginCheckpointRecord(__in LogRecord & record);
+             ktl::Awaitable<LogRecord::SPtr> GetLastCompletedBeginCheckpointRecord(LogRecord & record);
              
-             ktl::Awaitable<BeginCheckpointLogRecord::SPtr> GetLastCompletedBeginCheckpointRecord(__inout EndCheckpointLogRecord & record);
+             ktl::Awaitable<BeginCheckpointLogRecord::SPtr> GetLastCompletedBeginCheckpointRecord(EndCheckpointLogRecord & record);
 
-             ktl::Awaitable<PhysicalLogRecord::SPtr> GetLinkedPhysicalRecord(__in PhysicalLogRecord & record);
+             ktl::Awaitable<PhysicalLogRecord::SPtr> GetLinkedPhysicalRecord(PhysicalLogRecord & record);
 
-             ULONG64 GetNextLogRecordPosition(__in ULONG64 recordPosition);
+             std::uint64_t GetNextLogRecordPosition(std::uint64_t recordPosition);
 
-             ktl::Awaitable<LogRecord::SPtr> GetNextLogRecord(__in ULONG64 recordPosition);
+             ktl::Awaitable<LogRecord::SPtr> GetNextLogRecord(std::uint64_t recordPosition);
 
-             ktl::Awaitable<LogRecord::SPtr> GetPreviousLogRecord(__in ULONG64 recordPosition);
+             ktl::Awaitable<LogRecord::SPtr> GetPreviousLogRecord(std::uint64_t recordPosition);
 
-             ktl::Awaitable<void> IndexPhysicalRecords(__in PhysicalLogRecord::SPtr & physicalRecord);
+             ktl::Awaitable<void> IndexPhysicalRecords(PhysicalLogRecord::SPtr & physicalRecord);
 
-             ktl::Awaitable<PhysicalLogRecord::SPtr> GetPreviousPhysicalRecord(__in LogRecord & record);
+             ktl::Awaitable<PhysicalLogRecord::SPtr> GetPreviousPhysicalRecord(LogRecord & record);
 
              void MoveStartingRecordPosition(
-                 __in LONG64 startingLsn,
-                 __in ULONG64 newStartingRecordPosition);
+                 std::int64_t startingLsn,
+                 std::uint64_t newStartingRecordPosition);
 
              ktl::Awaitable<LogRecord::SPtr> SeekToLastRecord();
 
-			 ktl::Awaitable<LogRecord::SPtr> SeekToFirstRecord(__in ULONG64 );
+			 ktl::Awaitable<LogRecord::SPtr> SeekToFirstRecord(std::uint64_t );
 
         private:
 
-            RecoveryPhysicalLogReader(__in ILogManagerReadOnly & logManager);
+            RecoveryPhysicalLogReader(ILogManagerReadOnly & logManager);
 
             ktl::Task DisposeReadStream();
 

@@ -33,7 +33,7 @@ extern "C" HRESULT StoreKeyEnumerator_MoveNext(
     IEnumerator<KString::SPtr>* enumerator = (IEnumerator<KString::SPtr>*)enumeratorHandle;
 
     EXCEPTION_TO_STATUS(*advanced = enumerator->MoveNext(), status);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     if (key != nullptr && *advanced)

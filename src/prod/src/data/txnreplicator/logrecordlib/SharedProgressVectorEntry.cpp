@@ -13,7 +13,7 @@ using namespace ktl;
 using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
-SharedProgressVectorEntry::SharedProgressVectorEntry(__in SharedProgressVectorEntry const & other)
+SharedProgressVectorEntry::SharedProgressVectorEntry(SharedProgressVectorEntry const & other)
     : sourceIndex_(other.sourceIndex_)
     , targetIndex_(other.targetIndex_)
     , sourceProgressEntry_(other.sourceProgressEntry_)
@@ -24,11 +24,11 @@ SharedProgressVectorEntry::SharedProgressVectorEntry(__in SharedProgressVectorEn
 }
 
 SharedProgressVectorEntry::SharedProgressVectorEntry(
-    __in ULONG sourceindex,
-    __in ProgressVectorEntry const & sourceProgressVector,
-    __in ULONG targetIndex,
-    __in ProgressVectorEntry const & targetProgressVector,
-    __in FullCopyReason::Enum fullCopyReason)
+    std::uint32_t sourceindex,
+    ProgressVectorEntry const & sourceProgressVector,
+    std::uint32_t targetIndex,
+    ProgressVectorEntry const & targetProgressVector,
+    FullCopyReason::Enum fullCopyReason)
     : KObject()
     , sourceIndex_(sourceindex)
     , targetIndex_(targetIndex)
@@ -40,12 +40,12 @@ SharedProgressVectorEntry::SharedProgressVectorEntry(
 }
 
 SharedProgressVectorEntry::SharedProgressVectorEntry(
-    __in ULONG sourceindex,
-    __in ProgressVectorEntry const & sourceProgressVector,
-    __in ULONG targetIndex,
-    __in ProgressVectorEntry const & targetProgressVector,
-    __in FullCopyReason::Enum fullCopyReason,
-    __in std::string const & failedValidationMsg)
+    std::uint32_t sourceindex,
+    ProgressVectorEntry const & sourceProgressVector,
+    std::uint32_t targetIndex,
+    ProgressVectorEntry const & targetProgressVector,
+    FullCopyReason::Enum fullCopyReason,
+    std::string const & failedValidationMsg)
     : KObject()
     , sourceIndex_(sourceindex)
     , targetIndex_(targetIndex)

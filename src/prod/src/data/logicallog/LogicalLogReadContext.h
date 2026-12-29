@@ -16,16 +16,16 @@ namespace Data
             }
 
             LogicalLogReadContext(
-                __in LONGLONG readLocation,
-                __in_opt LogicalLogBuffer* readBuffer,
-                __in_opt LogicalLogReadTask* nextReadTask)
+                std::int64_t readLocation,
+                LogicalLogBuffer* readBuffer,
+                LogicalLogReadTask* nextReadTask)
                 : ReadLocation(readLocation)
                 , ReadBuffer(readBuffer)
                 , NextReadTask(nextReadTask)
             {
             }
 
-            LONGLONG ReadLocation;
+            std::int64_t ReadLocation;
             LogicalLogBuffer::SPtr ReadBuffer;
             LogicalLogReadTask::SPtr NextReadTask;
         };

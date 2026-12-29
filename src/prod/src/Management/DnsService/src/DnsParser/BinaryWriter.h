@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace DNS
 {
     class BinaryWriter
@@ -14,42 +16,42 @@ namespace DNS
 
     public:
         BinaryWriter(
-            __in KBuffer& buffer
+            KBuffer& buffer
         );
 
         ~BinaryWriter();
 
     public:
-        bool WriteByte(__in char value);
-        bool WriteUInt16(__in USHORT value);
-        bool WriteUInt32(__in ULONG value);
+        bool WriteByte(char value);
+        bool WriteUInt16(std::uint16_t value);
+        bool WriteUInt32(std::uint32_t value);
         bool WriteBytes(
-            __in_bcount(bufferSize) PVOID pBuffer,
-            __in ULONG bufferSize,
-            __in ULONG writeLength
+            /* bufferSize bytes */ void* pBuffer,
+            std::uint32_t bufferSize,
+            std::uint32_t writeLength
         );
 
-        ULONG GetWritePosition() const { return _writePosition; }
+        std::uint32_t GetWritePosition() const { return _writePosition; }
 
     private:
         template<class T>
-        bool Write(__in T value);
+        bool Write(T value);
 
         char* GetBuffer() { return static_cast<char*>(_buffer.GetBuffer()); }
 
         char* GetWriteBuffer() { return static_cast<char*>(GetBuffer() + _writePosition); }
 
-        ULONG Size() const { return _buffer.QuerySize(); }
+        std::uint32_t Size() const { return _buffer.QuerySize(); }
 
-        ULONG FreeSpace() const { return Size() - GetWritePosition(); }
+        std::uint32_t FreeSpace() const { return Size() - GetWritePosition(); }
 
         void IncrementWritePositionBy(
-            __in ULONG value
+            std::uint32_t value
         );
 
     private:
         KBuffer& _buffer;
-        ULONG _writePosition;
+        std::uint32_t _writePosition;
     };
 }
 

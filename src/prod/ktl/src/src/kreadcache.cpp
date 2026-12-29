@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -46,10 +47,10 @@ KReadCache::~KReadCache(
 }
 
 KReadCache::KReadCache(
-    __in ULONGLONG TotalCacheSize,
-    __in ULONGLONG TargetBurstCacheSize,
-    __in ULONG CorrelatedReferenceTimeoutInSeconds,
-    __in ULONG AllocationTag
+    std::uint64_t TotalCacheSize,
+    std::uint64_t TargetBurstCacheSize,
+    std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+    std::uint32_t AllocationTag
     ) :
     _RangeCompare(&CacheItem::RangeCompare),
     _LruKCompare(&CacheItem::LruKCompare),
@@ -60,14 +61,14 @@ KReadCache::KReadCache(
     Initialize(TotalCacheSize, TargetBurstCacheSize, CorrelatedReferenceTimeoutInSeconds, AllocationTag);
 }
 
-NTSTATUS
+ktl::StatusCode
 KReadCache::Create(
-    __in ULONGLONG TotalCacheSize,
-    __in ULONGLONG TargetBurstCacheSize,
-    __out KReadCache::SPtr& ReadCache,
-    __in ULONG CorrelatedReferenceTimeoutInSeconds,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    std::uint64_t TotalCacheSize,
+    std::uint64_t TargetBurstCacheSize,
+    KReadCache::SPtr& ReadCache,
+    std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -101,31 +102,31 @@ Return Value:
 
 {
     KReadCache* readCache;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     readCache = _new(AllocationTag, Allocator) KReadCache(TotalCacheSize, TargetBurstCacheSize,
             CorrelatedReferenceTimeoutInSeconds, AllocationTag);
 
     if (!readCache) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = readCache->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(readCache);
         return status;
     }
 
     ReadCache = readCache;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KReadCache::SetCacheSize(
-    __in ULONGLONG TotalCacheSize,
-    __in ULONGLONG TargetBurstCacheSize
+    std::uint64_t TotalCacheSize,
+    std::uint64_t TargetBurstCacheSize
     )
 
 /*++
@@ -150,22 +151,22 @@ Return Value:
 {
     CacheItemList deleteList(FIELD_OFFSET(CacheItem, LruListEntry));
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     _TotalCacheSize = TotalCacheSize;
     _TargetBurstCacheSize = TargetBurstCacheSize;
 
     AdjustCacheUsage(deleteList);
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     DeleteCacheItems(deleteList);
 }
 
-VOID
+void
 KReadCache::QueryCacheSize(
-    __out ULONGLONG& TotalCacheSize,
-    __out ULONGLONG& TargetBurstCacheSize
+    std::uint64_t& TotalCacheSize,
+    std::uint64_t& TargetBurstCacheSize
     )
 
 /*++
@@ -187,18 +188,18 @@ Return Value:
 --*/
 
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     TotalCacheSize = _TotalCacheSize;
     TargetBurstCacheSize = _TargetBurstCacheSize;
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
-VOID
+void
 KReadCache::QueryCacheUsage(
-    __out ULONGLONG& TotalCacheUsage,
-    __out ULONGLONG& BurstCacheUsage
+    std::uint64_t& TotalCacheUsage,
+    std::uint64_t& BurstCacheUsage
     )
 
 /*++
@@ -220,19 +221,19 @@ Return Value:
 --*/
 
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     TotalCacheUsage = _CurrentCacheSize;
     BurstCacheUsage = _CurrentBurstCacheSize;
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
-NTSTATUS
+ktl::StatusCode
 KReadCache::Add(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __inout KIoBufferElement& IoBufferElement
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    KIoBufferElement& IoBufferElement
     )
 
 /*++
@@ -269,10 +270,10 @@ Return Value:
     newCacheItem = _new(_AllocationTag, GetThisAllocator()) CacheItem(*this, FileId, FileOffset, IoBufferElement);
 
     if (!newCacheItem) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     //
     // Remove any entries currently in the range.
@@ -292,19 +293,19 @@ Return Value:
 
     AdjustCacheUsage(deleteList);
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     DeleteCacheItems(deleteList);
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-BOOLEAN
+bool
 KReadCache::Query(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __out ULONGLONG& ActualFileOffset,
-    __out KIoBufferElement::SPtr& IoBufferElement
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    std::uint64_t& ActualFileOffset,
+    KIoBufferElement::SPtr& IoBufferElement
     )
 
 /*++
@@ -335,7 +336,7 @@ Return Value:
     CacheItem searchKey(FileId, FileOffset, 1);
     CacheItem* item;
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     //
     // Check the table to see if the requested item is present.
@@ -349,9 +350,9 @@ Return Value:
         // The requested item is not in the cache.
         //
 
-        _SpinLock.Release();
+        _SpinLock.unlock();
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -368,16 +369,16 @@ Return Value:
 
     IoBufferElement = item->_IoBufferElement;
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
-    return TRUE;
+    return true;
 }
 
-BOOLEAN
+bool
 KReadCache::QueryEqualOrNext(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __out ULONGLONG& CacheItemFileOffset
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    std::uint64_t& CacheItemFileOffset
     )
 
 /*++
@@ -407,7 +408,7 @@ Return Value:
     CacheItem searchKey(FileId, FileOffset, 1);
     CacheItem* item;
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     item = _RangeSorted.LookupEqualOrNext(searchKey);
 
@@ -419,16 +420,16 @@ Return Value:
         }
     }
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
-    return item ? TRUE : FALSE;
+    return item ? true : false;
 }
 
-VOID
+void
 KReadCache::RemoveRange(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in ULONGLONG Length
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    std::uint64_t Length
     )
 
 /*++
@@ -454,19 +455,19 @@ Return Value:
 {
     CacheItemList deleteList(FIELD_OFFSET(CacheItem, LruListEntry));
 
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     RemoveRangeHelper(FileId, FileOffset, Length, deleteList);
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 
     DeleteCacheItems(deleteList);
 }
 
-NTSTATUS
+ktl::StatusCode
 KReadCache::AllocateRegisterForEviction(
-    __out RegisterForEvictionContext::SPtr& Async,
-    __in ULONG AllocationTag
+    RegisterForEvictionContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -495,21 +496,21 @@ Return Value:
     context = _new(AllocationTag, GetThisAllocator()) RegisterForEvictionContext;
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
+void
 KReadCache::RegisterForEviction(
-    __inout RegisterForEvictionContext& Async,
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync
+    RegisterForEvictionContext& Async,
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync
     )
 
 /*++
@@ -556,9 +557,9 @@ Return Value:
     Async.Start(ParentAsync, Completion);
 }
 
-VOID
+void
 KReadCache::Touch(
-    __in RegisterForEvictionContext& Async
+    RegisterForEvictionContext& Async
     )
 
 /*++
@@ -578,35 +579,35 @@ Return Value:
 --*/
 
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     if (Async._Item) {
         Async._Item->Touch();
     }
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
-VOID
+void
 KReadCache::Initialize(
-    __in ULONGLONG TotalCacheSize,
-    __in ULONGLONG TargetBurstCacheSize,
-    __in ULONG CorrelatedReferenceTimeoutInSeconds,
-    __in ULONG AllocationTag
+    std::uint64_t TotalCacheSize,
+    std::uint64_t TargetBurstCacheSize,
+    std::uint32_t CorrelatedReferenceTimeoutInSeconds,
+    std::uint32_t AllocationTag
     )
 {
     _TotalCacheSize = TotalCacheSize;
     _TargetBurstCacheSize = TargetBurstCacheSize;
-    _CorrelatedReferenceTimeoutInTicks = 1000*CorrelatedReferenceTimeoutInSeconds;
+    _CorrelatedReferenceTimeout = std::chrono::seconds(CorrelatedReferenceTimeoutInSeconds);
     _AllocationTag = AllocationTag;
     _CurrentCacheSize = 0;
     _CurrentBurstCacheSize = 0;
     _CurrentSequenceNumber = 0;
 }
 
-VOID
+void
 KReadCache::AdjustCacheUsage(
-    __inout CacheItemList& DeleteList
+    CacheItemList& DeleteList
     )
 
 /*++
@@ -631,7 +632,7 @@ Notes:
 
 {
     CacheItem* item;
-    BOOLEAN b;
+    bool b;
 
     //
     // Get rid of stuff until we are under the limit.
@@ -667,7 +668,7 @@ Notes:
             //
 
             _LruList.RemoveTail();
-            item->_InLru = FALSE;
+            item->_InLru = false;
 
             b = _LruKSorted.Insert(*item);
             KFatal(b);
@@ -698,9 +699,9 @@ Notes:
     }
 }
 
-VOID
+void
 KReadCache::DeleteCacheItems(
-    __inout CacheItemList& DeleteList
+    CacheItemList& DeleteList
     )
 
 /*++
@@ -728,12 +729,12 @@ Return Value:
     }
 }
 
-VOID
+void
 KReadCache::RemoveRangeHelper(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in ULONGLONG Length,
-    __inout CacheItemList& DeleteList
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    std::uint64_t Length,
+    CacheItemList& DeleteList
     )
 
 /*++
@@ -759,7 +760,7 @@ Return Value:
 --*/
 
 {
-    ULONG i = 0;
+    std::uint32_t i = 0;
     CacheItem searchKey(FileId, FileOffset, Length);
     CacheItem* item;
 
@@ -788,15 +789,15 @@ Return Value:
             //
 
             i = 0;
-            _SpinLock.Release();
+            _SpinLock.unlock();
 
             //
             // Also allow the processor to be taken by another thread.
             //
 
-            KNt::Sleep(0);
+            std::this_thread::yield();
 
-            _SpinLock.Acquire();
+            _SpinLock.lock();
         }
     }
 }
@@ -813,7 +814,7 @@ KReadCache::RegisterForEvictionContext::RegisterForEvictionContext(
     Initialize();
 }
 
-VOID
+void
 KReadCache::RegisterForEvictionContext::Initialize(
     )
 {
@@ -823,11 +824,11 @@ KReadCache::RegisterForEvictionContext::Initialize(
     _Item = NULL;
 }
 
-VOID
+void
 KReadCache::RegisterForEvictionContext::InitializeForRegister(
-    __inout KReadCache& ReadCache,
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset
+    KReadCache& ReadCache,
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset
     )
 {
     _ReadCache = &ReadCache;
@@ -836,15 +837,15 @@ KReadCache::RegisterForEvictionContext::InitializeForRegister(
     _Item = NULL;
 }
 
-VOID
+void
 KReadCache::RegisterForEvictionContext::OnStart(
     )
 {
     CacheItem searchKey(_FileId, _FileOffset, 1);
     CacheItem* item;
-    ULONG i;
+    std::uint32_t i;
 
-    _ReadCache->_SpinLock.Acquire();
+    _ReadCache->_SpinLock.lock();
 
     item = _ReadCache->_RangeSorted.Lookup(searchKey);
 
@@ -854,9 +855,9 @@ KReadCache::RegisterForEvictionContext::OnStart(
         // The item to register for eviction with was not found.  Simply return that the item is actually already evicted.
         //
 
-        _ReadCache->_SpinLock.Release();
+        _ReadCache->_SpinLock.unlock();
 
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
 
         return;
     }
@@ -876,33 +877,33 @@ KReadCache::RegisterForEvictionContext::OnStart(
     //
 
     for (i = 0; i < LruKValue; i++) {
-       item->UpdateHistory(TRUE);
+       item->UpdateHistory(true);
     }
 
-    _ReadCache->_SpinLock.Release();
+    _ReadCache->_SpinLock.unlock();
 }
 
-VOID
+void
 KReadCache::RegisterForEvictionContext::OnCancel(
     )
 {
-    BOOLEAN b;
+    bool b;
 
-    _ReadCache->_SpinLock.Acquire();
+    _ReadCache->_SpinLock.lock();
 
     if (_Item) {
         _Item->_EvictionNotificationList.Remove(this);
         Release();
     }
 
-    _ReadCache->_SpinLock.Release();
+    _ReadCache->_SpinLock.unlock();
 
-    b = Complete(STATUS_CANCELLED);
+    b = Complete(ktl::status::cancelled);
 
-    KTraceCancelCalled(this, TRUE, b, 0);
+    KTraceCancelCalled(this, true, b, 0);
 }
 
-VOID
+void
 KReadCache::RegisterForEvictionContext::OnReuse(
     )
 {
@@ -921,33 +922,33 @@ KReadCache::CacheItem::~CacheItem(
     while (_EvictionNotificationList.Count()) {
         context = _EvictionNotificationList.RemoveHead();
         KFatal(!context->_Item);
-        context->Complete(STATUS_SUCCESS);
+        context->Complete(ktl::status::success);
         context->Release();
     }
 }
 
 KReadCache::CacheItem::CacheItem(
-    __in KReadCache& ReadCache,
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in KIoBufferElement& IoBufferElement
+    KReadCache& ReadCache,
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    KIoBufferElement& IoBufferElement
     ) : _EvictionNotificationList(FIELD_OFFSET(RegisterForEvictionContext, RegisterForEvictionListEntry))
 {
     Initialize(ReadCache, FileId, FileOffset, IoBufferElement);
 }
 
 KReadCache::CacheItem::CacheItem(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in ULONGLONG Length
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    std::uint64_t Length
     ) : _EvictionNotificationList(FIELD_OFFSET(RegisterForEvictionContext, RegisterForEvictionListEntry))
 {
     Initialize(FileId, FileOffset, Length);
 }
 
-VOID
+void
 KReadCache::CacheItem::UpdateHistory(
-    __in BOOLEAN BypassCorrelatedReferenceCheck
+    bool BypassCorrelatedReferenceCheck
     )
 
 /*++
@@ -967,12 +968,11 @@ Return Value:
 --*/
 
 {
-    ULONGLONG tickCount;
-    ULONGLONG s;
+    std::uint64_t s;
 
-    tickCount = KNt::GetTickCount64();
+    auto const now = std::chrono::steady_clock::now();
 
-    if (!BypassCorrelatedReferenceCheck && tickCount - _LastTouchTickCount < _ReadCache->_CorrelatedReferenceTimeoutInTicks) {
+    if (!BypassCorrelatedReferenceCheck && now - _LastTouch < _ReadCache->_CorrelatedReferenceTimeout) {
 
         //
         // This is a correlated reference.  No touch counted for this.
@@ -985,13 +985,13 @@ Return Value:
     // Count this as a new touch.
     //
 
-    _LastTouchTickCount = tickCount;
+    _LastTouch = now;
     s = ++(_ReadCache->_CurrentSequenceNumber);
     _TouchHistory[_NextTouchIndex] = s;
     _NextTouchIndex = (_NextTouchIndex  + 1)%LruKValue;
 }
 
-VOID
+void
 KReadCache::CacheItem::Insert(
     )
 
@@ -1012,7 +1012,7 @@ Return Value:
 --*/
 
 {
-    BOOLEAN b;
+    bool b;
 
     //
     // Mark a touch, remembering the current sequence number for this access.
@@ -1031,14 +1031,14 @@ Return Value:
     // Add this cache item to the burst LRU and also to the Range Sorted Table.
     //
 
-    _InLru = TRUE;
+    _InLru = true;
     _ReadCache->_LruList.InsertHead(this);
 
     b = _ReadCache->_RangeSorted.Insert(*this);
     KFatal(b);
 }
 
-VOID
+void
 KReadCache::CacheItem::Remove(
     )
 
@@ -1100,7 +1100,7 @@ Return Value:
 
 }
 
-VOID
+void
 KReadCache::CacheItem::Touch(
     )
 
@@ -1149,7 +1149,7 @@ Return Value:
 
     _ReadCache->_LruKSorted.Remove(*this);
 
-    _InLru = TRUE;
+    _InLru = true;
     _ReadCache->_LruList.InsertHead(this);
 
     //
@@ -1159,10 +1159,10 @@ Return Value:
     _ReadCache->_CurrentBurstCacheSize += _Length;
 }
 
-LONG
+std::int32_t
 KReadCache::CacheItem::RangeCompare(
-    __in CacheItem& First,
-    __in CacheItem& Second
+    CacheItem& First,
+    CacheItem& Second
     )
 
 /*++
@@ -1189,13 +1189,13 @@ Return Value:
 --*/
 
 {
-    LONG r;
+    std::int32_t r;
 
     //
     // Compare the GUIDs first.
     //
 
-    r = memcmp(&First._FileId, &Second._FileId, sizeof(GUID));
+    r = memcmp(&First._FileId, &Second._FileId, sizeof(opensf::guid));
 
     if (r) {
         return r;
@@ -1216,10 +1216,10 @@ Return Value:
     return 0;
 }
 
-LONG
+std::int32_t
 KReadCache::CacheItem::LruKCompare(
-    __in CacheItem& First,
-    __in CacheItem& Second
+    CacheItem& First,
+    CacheItem& Second
     )
 
 /*++
@@ -1245,8 +1245,8 @@ Return Value:
 --*/
 
 {
-    ULONGLONG f = First._TouchHistory[First._NextTouchIndex];
-    ULONGLONG s = Second._TouchHistory[Second._NextTouchIndex];
+    std::uint64_t f = First._TouchHistory[First._NextTouchIndex];
+    std::uint64_t s = Second._TouchHistory[Second._NextTouchIndex];
 
     if (f < s) {
         return -1;
@@ -1259,50 +1259,48 @@ Return Value:
     return 0;
 }
 
-VOID
+void
 KReadCache::CacheItem::Initialize(
-    __in KReadCache& ReadCache,
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in KIoBufferElement& IoBufferElement
+    KReadCache& ReadCache,
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    KIoBufferElement& IoBufferElement
     )
 {
-    ULONG i;
+    std::uint32_t i;
 
     _ReadCache = &ReadCache;
     _FileId = FileId;
     _FileOffset = FileOffset;
     _Length = IoBufferElement.QuerySize();
     _IoBufferElement = &IoBufferElement;
-    _LastTouchTickCount = 0;
 
     for (i = 0; i < LruKValue; i++) {
         _TouchHistory[i] = 0;
     }
 
     _NextTouchIndex = 0;
-    _InLru = FALSE;
+    _InLru = false;
 }
 
-VOID
+void
 KReadCache::CacheItem::Initialize(
-    __in const GUID& FileId,
-    __in ULONGLONG FileOffset,
-    __in ULONGLONG Length
+    const opensf::guid& FileId,
+    std::uint64_t FileOffset,
+    std::uint64_t Length
     )
 {
-    ULONG i;
+    std::uint32_t i;
 
     _ReadCache = NULL;
     _FileId = FileId;
     _FileOffset = FileOffset;
     _Length = Length;
-    _LastTouchTickCount = 0;
 
     for (i = 0; i < LruKValue; i++) {
         _TouchHistory[i] = 0;
     }
 
     _NextTouchIndex = 0;
-    _InLru = FALSE;
+    _InLru = false;
 }

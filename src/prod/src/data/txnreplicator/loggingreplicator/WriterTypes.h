@@ -1,0 +1,16 @@
+#pragma once
+
+#include "LogTypes.h"
+#include "TracingHeaders.h"
+#include "TraceMacros.h"
+#include "Pointers.h"
+#include "data/logicallog/ILogicalLog.h"
+#include "data/utilities/CollectionTypes.h"
+#include "../common/TRInternalSettings.h"
+#include "../logrecordlib/ReaderTypes.h"
+#include "ILogManager.h"
+#include "IFlushCallbackProcessor.h"
+#include "ICompletedRecordsProcessor.h"
+#include "PhysicalLogWriterCallbackManager.h"
+#include "PhysicalLogWriter.h"
+#include "LogManager.h"

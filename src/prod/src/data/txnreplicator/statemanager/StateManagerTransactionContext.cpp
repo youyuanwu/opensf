@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
+#include "DispatchTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,18 +14,18 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace Data::StateManager;
 
-NTSTATUS StateManagerTransactionContext::Create(
-    __in LONG64 transactionId,
-    __in StateManagerLockContext& stateManagerLockContext,
-    __in OperationType::Enum operationType,
-    __in KAllocator& allocator,
-    __out SPtr& result) noexcept
+ktl::StatusCode StateManagerTransactionContext::Create(
+    std::int64_t transactionId,
+    StateManagerLockContext& stateManagerLockContext,
+    OperationType::Enum operationType,
+    KAllocator& allocator,
+    SPtr& result) noexcept
 {
     ASSERT_IF(
         transactionId == Constants::InvalidTransactionId,
         "StateManagerTransactionContext should not have InvalidTransactionId, TxnId: {0}, operationType: {1}",
         transactionId,
-        static_cast<LONG64>(operationType));
+        static_cast<std::int64_t>(operationType));
   
     result = _new(SM_TRANSACTIONCONTEXT_TAG, allocator) StateManagerTransactionContext(transactionId, stateManagerLockContext, operationType);
     if (result == nullptr)
@@ -33,7 +33,7 @@ NTSTATUS StateManagerTransactionContext::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (SPtr(std::move(result)))->Status();
@@ -48,9 +48,9 @@ void StateManagerTransactionContext::Unlock()
 }
 
 StateManagerTransactionContext::StateManagerTransactionContext(
-    __in LONG64 transactionId, 
-    __in StateManagerLockContext & stateManagerLockContext, 
-    __in OperationType::Enum operationType)
+    std::int64_t transactionId,
+    StateManagerLockContext & stateManagerLockContext,
+    OperationType::Enum operationType)
     : TxnReplicator::LockContext()
     , transactionId_(transactionId)
     , lockContextSPtr_(&stateManagerLockContext)

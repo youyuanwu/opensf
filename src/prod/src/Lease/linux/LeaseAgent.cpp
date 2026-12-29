@@ -183,7 +183,7 @@ Return Value:
         (PVOID)LeaseAgentContext,
         LeaseAgentContext->Transport);
 
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteTransportCreateFailed(NULL, Status);
 
@@ -251,7 +251,7 @@ void LeaseAgentMessageCallback(PLEASE_TRANSPORT Listner, PTRANSPORT_SENDTARGET c
 
     Status = ProcessLeaseMessageBuffer(Listner, Target, (PLEASE_AGENT_CONTEXT)State, Buffer, BufferSize);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         TransportAbortConnections(Target);
     }
@@ -489,7 +489,7 @@ Return Value:
         RemoteLeaseAgentContext->RemoteLeaseAgentIdentifier, 
         sizeof(RemoteLeaseAgentContext->RemoteLeaseAgentIdentifier));
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         goto Error;
     }
@@ -503,7 +503,7 @@ Return Value:
     // Construct lease context.
     //
     status = LeaseRelationshipConstructor(RemoteLeaseAgentContext, &RemoteLeaseAgentContext->LeaseRelationshipContext);
-    if (!NT_SUCCESS(status)) 
+    if (!ktl::status::succeeded(status))
     {
         goto Error;
     }
@@ -563,11 +563,7 @@ Return Value:
     //
     // Initialize the ref count zero event.
     //
-    KeInitializeEvent(
-        &RemoteLeaseAgentContext->ZeroRefCountEvent,
-        NotificationEvent,
-        TRUE
-        );
+    RemoteLeaseAgentContext->ZeroRefCountEvent.Set();
 
     //
     // Set its local lease agent context.
@@ -809,7 +805,7 @@ Return Value:
     LONG RefCount = ++std::atomic_ref(RemoteLeaseAgentContext->RefCount);
     LAssert(!IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext));
 
-    KeClearEvent(&RemoteLeaseAgentContext->ZeroRefCountEvent);
+    RemoteLeaseAgentContext->ZeroRefCountEvent.Reset();
 
     return RefCount;
 }
@@ -841,11 +837,7 @@ Return Value:
 
     if (0 == RefCount) {
 
-        KeSetEvent(
-            &RemoteLeaseAgentContext->ZeroRefCountEvent,
-            0,
-            FALSE
-            );
+        RemoteLeaseAgentContext->ZeroRefCountEvent.Set();
     }
 
     return RefCount;
@@ -878,9 +870,6 @@ Return Value:
 --*/
 
 {
-    NTSTATUS Status = STATUS_UNSUCCESSFUL;
-    LARGE_INTEGER Timeout = {0, 0};
-    
     LAssert(IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext));
 
     EventWriteWaitingOnRemoteLeaseAgent(
@@ -894,15 +883,9 @@ Return Value:
     //
     // Check if the ref count is zero.
     //
-    Status = KeWaitForSingleObject(
-        &RemoteLeaseAgentContext->ZeroRefCountEvent,
-        Executive,
-        KernelMode,
-        FALSE,
-        WaitForZeroRefCount ? NULL : &Timeout
-        );
-        
-    if (STATUS_SUCCESS == Status)
+    auto& zeroRefs = RemoteLeaseAgentContext->ZeroRefCountEvent;
+    bool ready = WaitForZeroRefCount ? zeroRefs.WaitOne() : zeroRefs.WaitOne(0);
+    if (ready)
     {
         EventWriteRemoteLeaseAgentDeallocReady(
             NULL,
@@ -920,7 +903,7 @@ Return Value:
             );
     }
 
-    return (STATUS_SUCCESS == Status);
+    return ready;
 }
 
 VOID
@@ -1326,7 +1309,7 @@ Return Value:
         //
         // Check status.
         //
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
 
             if (NULL != LeaseRelationshipIdentifierMonitor) {
                 
@@ -2565,11 +2548,7 @@ LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
                 //
                 if (LEASE_STATE_ACTIVE != RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectState) {
                     SetRemoteLeaseAgentFailed(RemoteLeaseAgentContext);
-                    KeSetEvent(
-                        &RemoteLeaseAgentContext->ZeroRefCountEvent, 
-                        0, 
-                        FALSE
-                    );
+                    RemoteLeaseAgentContext->ZeroRefCountEvent.Set();
                 }     
                 //
                 // Nothing else to do.
@@ -2791,7 +2770,7 @@ emptySet,
                     SubjectTerminatePendingList
                     );
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     goto Done;
                 }
@@ -3470,7 +3449,7 @@ Return Value:
         &RemoteLeaseAgentContext
         );
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Check to see if an existent remote lease agent can be reused.
@@ -3853,7 +3832,7 @@ Return Value:
             }
         }
 
-        if (!Found && NT_SUCCESS(Status))
+        if (!Found && ktl::status::succeeded(Status))
         {
             //
             // Set the lease agent for this newly created remote lease agent.
@@ -3907,7 +3886,7 @@ SetRemoteLeaseAgentFailed(RemoteLeaseAgentContextIter);
         RemoteLeaseAgentContext = NULL;
     }
 
-    if (NT_SUCCESS(Status) && NULL != RemoteLeaseAgentContext)
+    if (ktl::status::succeeded(Status) && NULL != RemoteLeaseAgentContext)
     {
         // Update the remote version 
         RemoteLeaseAgentContext->RemoteVersion = GetLeaseAgentVersion(LeaseMessageHeader->MajorVersion, LeaseMessageHeader->MinorVersion);
@@ -3984,7 +3963,7 @@ Return Value:
     // Validate header. If incorrect, drop message
     //
     Status = IsValidMessageHeader(Buffer, BufferSize);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessage(NULL, 0);
         return Status;
@@ -4120,7 +4099,7 @@ Return Value:
         MessageExtension
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteDeserializationError(NULL,
             GetMessageType(LeaseMessageHeader->MessageType),
@@ -4224,7 +4203,7 @@ Return Value:
             &RemoteLeaseAgentContextLease
             );
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteLeaseDriverTextTraceError(
                 NULL,
@@ -4241,7 +4220,7 @@ Return Value:
             &RemoteLeaseAgentContextMessage
             );
         
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteLeaseDriverTextTraceError(
                 NULL,
@@ -4255,7 +4234,7 @@ Return Value:
     //
     // Process message if possible.
     //
-    if (NT_SUCCESS(Status) &&
+    if (ktl::status::succeeded(Status) &&
         NULL != RemoteLeaseAgentContextMessage && 
         NULL != RemoteLeaseAgentContextLease)
     {
@@ -4497,7 +4476,7 @@ TerminateReverseLease(
 
         SwitchLeaseRelationshipLeasingApplicationIdentifiers(LeaseRelationshipIdentifierIncoming);
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             return Status;
         }
@@ -4560,7 +4539,7 @@ Routine Description:
         LeaseSocketAddress
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         // listen endpoint is de-allocated in DeserializeForwardMessage
         //
@@ -4651,7 +4630,7 @@ Routine Description:
         SourceAddressStartBuffer,
         LeaseMessageHeader->MessageListenEndPointDescriptor.Size);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteDeserializeForwardMessageError(NULL, L" src ", Status);
         goto Error;
@@ -4662,7 +4641,7 @@ Routine Description:
         DestAddressStartBuffer,
         LeaseMessageHeader->LeaseListenEndPointDescriptor.Size);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteDeserializeForwardMessageError(NULL, L" dst ", Status);
         goto Error;
@@ -4701,7 +4680,7 @@ GetCurrentActiveRemoteLeaseAgent(
         &RemoteLeaseAgentContextLookup
         );
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"GetCurrentActiveRemoteLeaseAgent: RemoteLeaseAgentConstructor failed", status);
         return NULL;
@@ -4786,14 +4765,14 @@ Routine Description:
         &LocalListenEndpointAddressSize,
         &LocalListenEndpointSize
         );
-    if (!NT_SUCCESS(Status)) return Status;
+    if (!ktl::status::succeeded(Status)) return Status;
 
     Status = RtlULongSub(
         ForwardMsgSize,
         LeaseSocketAddressSize,
         &RelayMsgSize);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -4814,7 +4793,7 @@ Routine Description:
         LocalListenEndpointSize,
         &RelayMsgSize);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -4882,7 +4861,7 @@ Routine Description:
         RelayMsgHeader->MessageListenEndPointDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -4900,7 +4879,7 @@ Routine Description:
         MsgSourceSocketAddressSize
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,

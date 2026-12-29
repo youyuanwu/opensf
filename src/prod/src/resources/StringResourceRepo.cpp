@@ -7,16 +7,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
-#include <system_error>
+#include "resources/Resources.h"
 
 #if defined(PLATFORM_UNIX)
+#include <cstring>
 #include <map>
 #include <string>
-#include <sal.h>
+#else
+#include <windows.h>
+#include <system_error>
 #endif
-
-#include "resources/Resources.h"
 
 
 #if defined(PLATFORM_UNIX)
@@ -47,13 +47,13 @@ StringResourceRepo::StringResourceRepo()
 }
 
 
-int LoadStringResource(UINT id, __out_ecount(bufferMax) LPWSTR buffer, int bufferMax)
+int LoadStringResource(unsigned id, wchar_t* buffer, int bufferMax)
 {
     wstring str = StringResourceRepo::Get_Singleton()->GetResource(id);
     int size = str.size();
     if(size > bufferMax -1)
        size = bufferMax - 1;
-    memcpy(buffer, str.c_str(), size*sizeof(wchar_t));
+    std::memcpy(buffer, str.c_str(), size*sizeof(wchar_t));
     buffer[size] = 0;
     return size;
 }

@@ -22,7 +22,9 @@ Notes:
 --*/
 
 #pragma once
+#include <mutex>
 
+#include <chrono>
 #include <vector>
 
 template <class T>
@@ -35,7 +37,7 @@ class KLookaside : public KObject<KLookaside<T>>,
 
         // Caller supplied allocation and deallocation methods for this KLookaside's T
         typedef KDelegate<T* ()> AllocateRoutine;
-        typedef KDelegate<void (__in T*)> FreeRoutine;
+        typedef KDelegate<void (T*)> FreeRoutine;
 
         /* KLookaside instance factory
             This routine creates a lookaside allocator for the given type.  The base allocate and free routine are provided as delegates.
@@ -48,7 +50,7 @@ class KLookaside : public KObject<KLookaside<T>>,
                 AllocationTag       - Supplies the allocation tag.
                 MinimumDepth        - Minimum number of items kept in the cache - default 4
                 MaximumDepth        - Maximum number of items kept in the cache - default 256
-                BalanceIntervalInMs - Balance interval in ms (MAXULONG == forever) - default 3 secs
+                BalanceIntervalInMs - Balance interval in ms (UINT32_MAX == forever) - default 3 secs
 				      This interval control the maximum rate at which the pool size of cached T's will be adjusted - this 
 				      adjusting only happens when Allocate() or Free() are called. 
 
@@ -56,16 +58,16 @@ class KLookaside : public KObject<KLookaside<T>>,
                 STATUS_INSUFFICIENT_RESOURCES
                 STATUS_SUCCESS
         */
-        static NTSTATUS
+        static ktl::StatusCode
         Create(
-            __in AllocateRoutine Allocate,
-            __in FreeRoutine Free,
-            __out KSharedPtr<KLookaside<T>>& LookasideAllocator,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag,
-            __in ULONG MinimumDepth = 4,
-            __in ULONG MaximumDepth = 256,
-            __in ULONG BalanceIntervalInMs = 3000
+            AllocateRoutine Allocate,
+            FreeRoutine Free,
+            KSharedPtr<KLookaside<T>>& LookasideAllocator,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag,
+            std::uint32_t MinimumDepth = 4,
+            std::uint32_t MaximumDepth = 256,
+            std::uint32_t BalanceIntervalInMs = 3000
             );
 
         /*  Allocate an instanse of T from the pool
@@ -96,58 +98,57 @@ class KLookaside : public KObject<KLookaside<T>>,
             Return Value:
                 None.
         */
-        void Free(__in T* ToFree);
+        void Free(T* ToFree);
 
         //* Reset the cache
         void Clear();
 
         //* Get current cache size
-        ULONG Count();
+        std::uint32_t Count();
 
     private:
         KLookaside(
-            __in AllocateRoutine AllocateCallback,
-            __in FreeRoutine FreeCallback,
-            __in ULONG MinimumDepth,
-            __in ULONG MaximumDepth,
-            __in ULONG BalanceIntervalInMs);
+            AllocateRoutine AllocateCallback,
+            FreeRoutine FreeCallback,
+            std::uint32_t MinimumDepth,
+            std::uint32_t MaximumDepth,
+            std::uint32_t BalanceIntervalInMs);
 
         void AdjustDepth();
 
 private:
-        KSpinLock _SpinLock;
+        std::mutex _SpinLock;
         std::vector<T*> _LookasideList;
         AllocateRoutine _AllocateCallback;
         FreeRoutine _FreeCallback;
-        ULONGLONG _NextBalanceTickCount;
-        ULONG _TargetDepth;
-        ULONGLONG _TotalAllocates;
-        ULONGLONG _TotalAllocateMisses;
-        ULONG _MinimumDepth;
-        ULONG _MaximumDepth;
-        ULONG _BalanceIntervalInMs;
+        std::chrono::steady_clock::time_point _NextBalance{};
+        std::uint32_t _TargetDepth;
+        std::uint64_t _TotalAllocates;
+        std::uint64_t _TotalAllocateMisses;
+        std::uint32_t _MinimumDepth;
+        std::uint32_t _MaximumDepth;
+        std::chrono::milliseconds _BalanceInterval;
 };
 
 template <class T> inline
 KLookaside<T>::KLookaside(
-    __in AllocateRoutine AllocateCallback,
-    __in FreeRoutine FreeCallback,
-    __in ULONG MinimumDepth,
-    __in ULONG MaximumDepth,
-    __in ULONG BalanceIntervalInMs
+    AllocateRoutine AllocateCallback,
+    FreeRoutine FreeCallback,
+    std::uint32_t MinimumDepth,
+    std::uint32_t MaximumDepth,
+    std::uint32_t BalanceIntervalInMs
     )
 {
     _AllocateCallback = AllocateCallback;
     _FreeCallback = FreeCallback;
-    _NextBalanceTickCount = 0;
     _TargetDepth = MinimumDepth;
     _TotalAllocates = 0;
     _TotalAllocateMisses = 0;
     _MinimumDepth = MinimumDepth;
     _MaximumDepth = MaximumDepth;
-    _BalanceIntervalInMs = BalanceIntervalInMs;
+    _BalanceInterval = std::chrono::milliseconds(BalanceIntervalInMs);
     try { _LookasideList.reserve(MaximumDepth); }
-    catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+    catch (std::bad_alloc const&) { this->SetConstructorStatus(ktl::status::insufficient_resources); }
 }
 
 template <class T> inline
@@ -157,10 +158,10 @@ KLookaside<T>::~KLookaside()
 }
 
 template <class T> inline
-VOID
+void
 KLookaside<T>::Clear()
 {
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
     for (auto item : _LookasideList)
     {
@@ -168,65 +169,62 @@ KLookaside<T>::Clear()
     }
 
     _LookasideList.clear();
-    _SpinLock.Release();
+    _SpinLock.unlock();
 }
 
 template <class T> inline
-ULONG
+std::uint32_t
 KLookaside<T>::Count()
 {
-    ULONG n;
+    std::uint32_t n;
 
-    _SpinLock.Acquire();
-        n = static_cast<ULONG>(_LookasideList.size());
-    _SpinLock.Release();
+    _SpinLock.lock();
+        n = static_cast<std::uint32_t>(_LookasideList.size());
+    _SpinLock.unlock();
     return n;
 }
 
 template <class T> inline
-NTSTATUS KLookaside<T>::Create(
-    __in AllocateRoutine Allocate,
-    __in FreeRoutine Free,
-    __out KSharedPtr<KLookaside<T>>& LookasideAllocator,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in ULONG MinimumDepth,
-    __in ULONG MaximumDepth,
-    __in ULONG BalanceIntervalInMs
+ktl::StatusCode KLookaside<T>::Create(
+    AllocateRoutine Allocate,
+    FreeRoutine Free,
+    KSharedPtr<KLookaside<T>>& LookasideAllocator,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    std::uint32_t MinimumDepth,
+    std::uint32_t MaximumDepth,
+    std::uint32_t BalanceIntervalInMs
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     LookasideAllocator = _new(AllocationTag, Allocator) KLookaside(Allocate, Free, MinimumDepth, MaximumDepth, BalanceIntervalInMs);
 
     if (!LookasideAllocator) 
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = LookasideAllocator->Status();
-    if (!NT_SUCCESS(status)) 
+    if (!ktl::status::succeeded(status))
     {
         LookasideAllocator = nullptr;
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 template <class T> inline
 T* KLookaside<T>::Allocate()
 {
-    ULONGLONG tickCount;
+    _SpinLock.lock();
 
-    _SpinLock.Acquire();
-
-    tickCount = KNt::GetTickCount64();
-
-    if (tickCount >= _NextBalanceTickCount) 
+    auto const now = std::chrono::steady_clock::now();
+    if (now >= _NextBalance)
     {
         // Re-adjust the depth of the lookaside list based on the allocation statistics.
-        _NextBalanceTickCount = tickCount + _BalanceIntervalInMs;
+        _NextBalance = now + _BalanceInterval;
         AdjustDepth();
     }
 
@@ -236,27 +234,25 @@ T* KLookaside<T>::Allocate()
     {
         auto r = _LookasideList.back();
         _LookasideList.pop_back();
-        _SpinLock.Release();
+        _SpinLock.unlock();
         return r;
     }
 
     _TotalAllocateMisses++;
-    _SpinLock.Release();
+    _SpinLock.unlock();
     return _AllocateCallback();
 }
 
 template <class T> inline
-void KLookaside<T>::Free(__in T* ToFree)
+void KLookaside<T>::Free(T* ToFree)
 {
-    ULONGLONG tickCount;
-    _SpinLock.Acquire();
+    _SpinLock.lock();
 
-    tickCount = KNt::GetTickCount64();
-
-    if (tickCount >= _NextBalanceTickCount) 
+    auto const now = std::chrono::steady_clock::now();
+    if (now >= _NextBalance)
     {
         // Readjust the depth of the lookaside list based on the allocation statistics.
-        _NextBalanceTickCount = tickCount + _BalanceIntervalInMs;
+        _NextBalance = now + _BalanceInterval;
         AdjustDepth();
     }
 
@@ -264,26 +260,26 @@ void KLookaside<T>::Free(__in T* ToFree)
     if (_LookasideList.size() < std::min(_TargetDepth, _MaximumDepth))
     {
         _LookasideList.push_back(ToFree);
-        _SpinLock.Release();
+        _SpinLock.unlock();
         return;
     }
 
-    _SpinLock.Release();
+    _SpinLock.unlock();
     _FreeCallback(ToFree);
 }
 
 template <class T> inline
 void KLookaside<T>::AdjustDepth()
 {
-    const ULONGLONG SmallDeltaAllocationsThreshold = 75;
-    const ULONGLONG SmallDeltaAllocationsAdjustment = 10;	
-    const ULONGLONG MissedVsCachedAllocationThresholdPercentage = 5;	// 0.5%	
-    const ULONGLONG MinLargeMissedCachedThreshold = 5;	
-    const ULONGLONG MaxLargeMissedCachedThreshold = 30;	
+    const std::uint64_t SmallDeltaAllocationsThreshold = 75;
+    const std::uint64_t SmallDeltaAllocationsAdjustment = 10;
+    const std::uint64_t MissedVsCachedAllocationThresholdPercentage = 5;	// 0.5%
+    const std::uint64_t MinLargeMissedCachedThreshold = 5;
+    const std::uint64_t MaxLargeMissedCachedThreshold = 30;
 
 
-    ULONG r;
-    ULONG d;
+    std::uint32_t r;
+    std::uint32_t d;
 
     if (_TotalAllocates < SmallDeltaAllocationsThreshold)
     {
@@ -296,7 +292,7 @@ void KLookaside<T>::AdjustDepth()
         }
     } else {
         // Figure out the proportion of misses compared to allocates.
-        r = (ULONG) ((_TotalAllocateMisses*1000) / _TotalAllocates);
+        r = (std::uint32_t) ((_TotalAllocateMisses*1000) / _TotalAllocates);
 
         if (r < MissedVsCachedAllocationThresholdPercentage) 
         {

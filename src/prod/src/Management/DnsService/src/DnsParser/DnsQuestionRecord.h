@@ -21,18 +21,18 @@ namespace DNS
 
     public:
         static void Create(
-            __out DnsQuestionRecord::SPtr& spRecord,
-            __in KAllocator& allocator,
-            __in DnsRecordType type,
-            __in KString& strName,
-            __in DnsTextEncodingType encodingType
+            DnsQuestionRecord::SPtr& spRecord,
+            KAllocator& allocator,
+            DnsRecordType type,
+            KString& strName,
+            DnsTextEncodingType encodingType
         );
 
     private:
         DnsQuestionRecord(
-            __in DnsRecordType type,
-            __in KString& strName,
-            __in DnsTextEncodingType encodingType
+            DnsRecordType type,
+            KString& strName,
+            DnsTextEncodingType encodingType
         );
 
     public:
@@ -45,13 +45,13 @@ namespace DNS
 
     public:
         static bool Deserialize(
-            __out DnsQuestionRecord::SPtr& spRecord,
-            __in KAllocator& allocator,
-            __in BinaryReader& reader
+            DnsQuestionRecord::SPtr& spRecord,
+            KAllocator& allocator,
+            BinaryReader& reader
         );
 
         bool Serialize(
-            __in BinaryWriter& writer
+            BinaryWriter& writer
         ) const;
 
     private:

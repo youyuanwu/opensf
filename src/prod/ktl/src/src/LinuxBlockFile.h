@@ -1,12 +1,11 @@
 #pragma once
 
-#include <atomic>
 #include <linux/fiemap.h>
 #include <shared_mutex>
 #include <span>
 #include <vector>
 #include <ktl.h>
-#include <KxmDevice.h>
+#include <KxmFile.h>
 
 namespace ktl
 {
@@ -18,30 +17,27 @@ namespace ktl
         LinuxBlockFile& operator=(const LinuxBlockFile&) = delete;
         ~LinuxBlockFile() { Close(); }
 
-        NTSTATUS Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
-                      KBlockFile::CreateOptions options, bool sparse, bool writeThrough, ULONGLONG& size);
+        ktl::StatusCode Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
+                      KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
         void Close();
-        HANDLE CompletionHandle() const { return file_.load(); }
-        NTSTATUS UseFileSystem();
-        NTSTATUS Submit(KBlockFile::TransferType type, ULONGLONG offset, std::span<KXMFileOffset> buffers,
-                        OVERLAPPED& completion);
-        NTSTATUS Flush();
-        NTSTATUS Resize(ULONGLONG oldSize, ULONGLONG newSize, bool sparse, KAllocator& allocator);
-        NTSTATUS GetEndOfFile(LONGLONG& size);
-        NTSTATUS SetEndOfFile(LONGLONG size);
-        NTSTATUS Trim(ULONGLONG start, ULONGLONG end);
-        NTSTATUS QueryAllocations(ULONGLONG start, ULONGLONG length, std::vector<KBlockFile::AllocatedRange>& results);
+        void* CompletionHandle() const { return file_.Token(); }
+        ktl::StatusCode UseFileSystem() { return file_.UseFileSystem(fd_); }
+        ktl::StatusCode Submit(KBlockFile::TransferType type, std::uint64_t offset, std::span<KxmFile::Fragment> buffers,
+                        IoRequest& completion);
+        ktl::StatusCode Flush() { return file_.Flush(); }
+        ktl::StatusCode Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator);
+        ktl::StatusCode GetEndOfFile(std::int64_t& size);
+        ktl::StatusCode SetEndOfFile(std::int64_t size);
+        ktl::StatusCode Trim(std::uint64_t start, std::uint64_t end);
+        ktl::StatusCode QueryAllocations(std::uint64_t start, std::uint64_t length, std::vector<KBlockFile::AllocatedRange>& results);
 
     private:
-        NTSTATUS RefreshMapping(ULONGLONG size);
-        NTSTATUS SubmitDirect(HANDLE file, KBlockFile::TransferType type, ULONGLONG offset,
-                              std::span<KXMFileOffset> buffers, OVERLAPPED& completion);
+        ktl::StatusCode RefreshMapping(std::uint64_t size);
+        ktl::StatusCode SubmitDirect(KBlockFile::TransferType type, std::uint64_t offset,
+                              std::span<KxmFile::Fragment> buffers, IoRequest& completion);
 
         int fd_ = -1;
-        KxmDevice device_;
-        std::atomic<HANDLE> file_{nullptr};
-        bool filesystem_ = false;
-        bool writeThrough_ = false;
+        KxmFile file_;
         std::shared_mutex mappingLock_;
         std::vector<fiemap_extent> mapping_;
     };

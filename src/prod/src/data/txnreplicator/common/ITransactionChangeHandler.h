@@ -7,13 +7,13 @@
 
 namespace TxnReplicator
 {
-    interface ITransactionChangeHandler
+    struct ITransactionChangeHandler
     {
         K_SHARED_INTERFACE(ITransactionChangeHandler)
 
     public:
         virtual void OnTransactionCommitted(
-            __in ITransactionalReplicator & source,
-            __in ITransaction const & transaction) = 0;
+            ITransactionalReplicator & source,
+            ITransaction const & transaction) = 0;
     };
 }

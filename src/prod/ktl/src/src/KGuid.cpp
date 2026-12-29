@@ -1,8 +1,8 @@
 #include <ktl.h>
-#include <Unknwn.h>
 #include <uuid/uuid.h>
 
-EXTERN_GUID(IID_IUnknown, 0x00000000, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
+// Preserve the SDK's weak C symbol without importing the COM interface.
+extern "C" __attribute__((weak)) const opensf::guid IID_IUnknown = {0, 0, 0, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
 
 void KGuid::CreateNew()
 {

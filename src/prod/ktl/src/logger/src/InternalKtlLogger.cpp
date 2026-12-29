@@ -17,7 +17,7 @@
 #include <span>
 #include "InternalKtlLogger.h"
 
-std::wstring ktl::log::default_path(const GUID& id)
+std::wstring ktl::log::default_path(const opensf::guid& id)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
     std::wstring path(&RvdDiskLogConstants::DirectoryName());
@@ -45,12 +45,12 @@ bool RvdDiskLogConstants::IsValidLogFileName(std::wstring_view name, KGuid& id)
         opensf::guid_text::parse(text.substr(1, text.size() - 2), id);
 }
 
-NTSTATUS RvdDiskLogConstants::ValidatePath(std::wstring_view path)
+ktl::StatusCode RvdDiskLogConstants::ValidatePath(std::wstring_view path)
 {
     auto slash = path.find(L'/');
-    if (slash == path.npos) { return STATUS_INVALID_PARAMETER; }
+    if (slash == path.npos) { return ktl::status::invalid_parameter; }
     std::wstring_view reserved(&DirectoryName());
-    return equal_ascii(path.substr(slash, reserved.size()), reserved) ? STATUS_ACCESS_DENIED : STATUS_SUCCESS;
+    return equal_ascii(path.substr(slash, reserved.size()), reserved) ? ktl::status::access_denied : ktl::status::success;
 }
 
 #pragma prefast(push)
@@ -59,7 +59,7 @@ NTSTATUS RvdDiskLogConstants::ValidatePath(std::wstring_view path)
 
 
 //** RvdLogLsnEntryTracker implementation
-RvdLogLsnEntryTracker::RvdLogLsnEntryTracker(__in KAllocator& Allocator)
+RvdLogLsnEntryTracker::RvdLogLsnEntryTracker(KAllocator& Allocator)
     :   _Allocator(Allocator),
         _Blocks(FIELD_OFFSET(RvdLogLsnEntryBlock, _BlockLinks)),
         _HeadBlockFirstEntryIx(0),
@@ -77,7 +77,7 @@ RvdLogLsnEntryTracker::~RvdLogLsnEntryTracker()
     Clear();
 }
 
-VOID
+void
 RvdLogLsnEntryTracker::Clear()
 {
     K_LOCK_BLOCK(_ThisLock)
@@ -100,8 +100,8 @@ RvdLogLsnEntryTracker::Clear()
     }
 }
 
-NTSTATUS
-RvdLogLsnEntryTracker::UnsafeAllocateRvdLogLsnEntryBlock(__out RvdLogLsnEntryBlock*& Result)
+ktl::StatusCode
+RvdLogLsnEntryTracker::UnsafeAllocateRvdLogLsnEntryBlock(RvdLogLsnEntryBlock*& Result)
 {
     RvdLogLsnEntryBlock* newBlk = _ReservedBlock;
     _ReservedBlock = nullptr;
@@ -112,19 +112,19 @@ RvdLogLsnEntryTracker::UnsafeAllocateRvdLogLsnEntryBlock(__out RvdLogLsnEntryBlo
         if (newBlk == nullptr)
         {
             Result = nullptr;
-            return STATUS_INSUFFICIENT_RESOURCES;
+            return ktl::status::insufficient_resources;
         }
     }
 
     Result = newBlk;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::Load(
-    __in RvdLogLsnEntryTracker& Src,
-    __in_opt RvdLogLsn *const LowestLsn,
-    __in_opt RvdLogLsn *const HighestLsn)
+    RvdLogLsnEntryTracker& Src,
+    RvdLogLsn *const LowestLsn,
+    RvdLogLsn *const HighestLsn)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -167,34 +167,34 @@ RvdLogLsnEntryTracker::Load(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::AddHigherLsnRecord(
-    __in RvdLogLsn Lsn, 
-    __in ULONG HeaderAndMetaDataSize, 
-    __in ULONG IoBufferSize)
+    RvdLogLsn Lsn,
+    std::uint32_t HeaderAndMetaDataSize,
+    std::uint32_t IoBufferSize)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         KAssert(Lsn > _HighestLsn);
-        BOOLEAN wasEmpty  = _Blocks.IsEmpty();
+        bool wasEmpty  = _Blocks.IsEmpty();
 
         if ((wasEmpty) || 
             (_TailBlockLastEntryIx == (RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock - 1)))
         {
             // Empty or last (tail) block is full - allocate addition block at tail
             RvdLogLsnEntryBlock* newBlk;
-            NTSTATUS status = UnsafeAllocateRvdLogLsnEntryBlock(newBlk);
-            if (!NT_SUCCESS(status))
+            ktl::StatusCode status = UnsafeAllocateRvdLogLsnEntryBlock(newBlk);
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
             _Blocks.AppendTail(newBlk);
 
             // Adjust cursors
-            _TailBlockLastEntryIx = MAXULONG;
+            _TailBlockLastEntryIx = UINT32_MAX;
             if (wasEmpty)
             {
                 // First entry at start of only block
@@ -209,7 +209,7 @@ RvdLogLsnEntryTracker::AddHigherLsnRecord(
         _HighestLsn = Lsn;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 RvdLogLsn
@@ -267,7 +267,7 @@ RvdLogLsnEntryTracker::RemoveHighestLsnRecord()
     return result;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::GuarenteeAddTwoHigherRecords()
 {
     K_LOCK_BLOCK(_ThisLock)
@@ -279,26 +279,26 @@ RvdLogLsnEntryTracker::GuarenteeAddTwoHigherRecords()
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::AddLowerLsnRecord(
-    __in RvdLogLsn Lsn, 
-    __in ULONG HeaderAndMetaDataSize, 
-    __in ULONG IoBufferSize)
+    RvdLogLsn Lsn,
+    std::uint32_t HeaderAndMetaDataSize,
+    std::uint32_t IoBufferSize)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         KAssert((_NumberOfEntires == 0) || (Lsn < _LowestLsn));
-        BOOLEAN wasEmpty  = _Blocks.IsEmpty();
+        bool wasEmpty  = _Blocks.IsEmpty();
 
         if ((wasEmpty) || (_HeadBlockFirstEntryIx == 0))
         {
             // Empty or first (head) block is full - allocate addition block at head
             RvdLogLsnEntryBlock* newBlk;
-            NTSTATUS status = UnsafeAllocateRvdLogLsnEntryBlock(newBlk);
-            if (!NT_SUCCESS(status))
+            ktl::StatusCode status = UnsafeAllocateRvdLogLsnEntryBlock(newBlk);
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -320,11 +320,11 @@ RvdLogLsnEntryTracker::AddLowerLsnRecord(
         _LowestLsn = Lsn;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
-RvdLogLsnEntryTracker::Truncate(__in RvdLogLsn NewLowestLsn)
+void
+RvdLogLsnEntryTracker::Truncate(RvdLogLsn NewLowestLsn)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -362,10 +362,10 @@ RvdLogLsnEntryTracker::Truncate(__in RvdLogLsn NewLowestLsn)
     }
 }
 
-ULONG
+std::uint32_t
 RvdLogLsnEntryTracker::QueryNumberOfRecords()
 {
-    ULONG result = 0;
+    std::uint32_t result = 0;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -376,12 +376,12 @@ RvdLogLsnEntryTracker::QueryNumberOfRecords()
     return result;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::QueryRecord(
-    __in ULONG              LogRecordIndex,
-    __out RvdLogLsn&        Lsn,
-    __out_opt ULONG* const  HeaderAndMetaDataSize,
-    __out_opt ULONG* const  IoBufferSize)
+    std::uint32_t              LogRecordIndex,
+    RvdLogLsn&        Lsn,
+    std::uint32_t* const  HeaderAndMetaDataSize,
+    std::uint32_t* const  IoBufferSize)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -396,12 +396,12 @@ RvdLogLsnEntryTracker::QueryRecord(
             {
                 *IoBufferSize = 0;
             }
-            return STATUS_INVALID_PARAMETER;
+            return ktl::status::invalid_parameter;
         }
 
         RvdLogLsnEntryBlock*    blkPtr = _Blocks.PeekHead();
         RvdLogLsnEntry*         entry = nullptr;
-        ULONG                   entriesInFirstBlk;
+        std::uint32_t                   entriesInFirstBlk;
 
         entriesInFirstBlk   = RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock - _HeadBlockFirstEntryIx;
         if (LogRecordIndex < entriesInFirstBlk)
@@ -416,7 +416,7 @@ RvdLogLsnEntryTracker::QueryRecord(
             KAssert(blkPtr != nullptr);
 
             // Skip any full blocks not containing the requested item
-            ULONG fullsBlocksToSkip = LogRecordIndex / RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock;
+            std::uint32_t fullsBlocksToSkip = LogRecordIndex / RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock;
             LogRecordIndex -= (fullsBlocksToSkip * RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock);
 
             while (fullsBlocksToSkip > 0)
@@ -441,13 +441,13 @@ RvdLogLsnEntryTracker::QueryRecord(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-LONGLONG
+std::int64_t
 RvdLogLsnEntryTracker::QueryTotalSize()
 {
-    LONGLONG result = 0;
+    std::int64_t result = 0;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -458,21 +458,21 @@ RvdLogLsnEntryTracker::QueryTotalSize()
     return result;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::GetAllRecordLsns(
-    __inout ULONG* const                            NumberOfEntries,
-    __out_ecount(*NumberOfEntries) RvdLogLsnEntry*  ResultingLsnEntries)
+    std::uint32_t* const                            NumberOfEntries,
+    /* *NumberOfEntries elements */ RvdLogLsnEntry*  ResultingLsnEntries)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         if ((*NumberOfEntries) < _NumberOfEntires)
         {
             *NumberOfEntries = _NumberOfEntires;
-            return STATUS_INVALID_PARAMETER;
+            return ktl::status::invalid_parameter;
         }
 
         RvdLogLsnEntryBlock*    blkPtr = _Blocks.PeekHead();
-        ULONG                   entriesInFirstBlk;
+        std::uint32_t                   entriesInFirstBlk;
         
         entriesInFirstBlk = RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock - _HeadBlockFirstEntryIx;
         if (entriesInFirstBlk > (*NumberOfEntries))
@@ -490,7 +490,7 @@ RvdLogLsnEntryTracker::GetAllRecordLsns(
                 entriesInFirstBlk * sizeof(RvdLogLsnEntry));
         }
 
-        ULONG entriesToDo = _NumberOfEntires - entriesInFirstBlk;
+        std::uint32_t entriesToDo = _NumberOfEntires - entriesInFirstBlk;
         ResultingLsnEntries += entriesInFirstBlk;
         blkPtr = _Blocks.Successor(blkPtr);
 
@@ -518,7 +518,7 @@ RvdLogLsnEntryTracker::GetAllRecordLsns(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //* This routine returns a copy of all log record LSN entries into a supplied KIoBuffer; extending
@@ -542,52 +542,52 @@ RvdLogLsnEntryTracker::GetAllRecordLsns(
 //      STATUS_SUCCESS
 //      STATUS_INSUFFICIENT_RESOURCES
 //
-NTSTATUS
+ktl::StatusCode
 RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
-    __in ULONG          SegmentSize,
-    __in ULONG          PreambleSize,
-    __in KIoBuffer&     IoBuffer,
-    __inout ULONG&      IoBufferOffset,
-    __out ULONG&        TotalNumberOfEntries,
-    __out ULONG&        NumberOfEntriesIn1stSegment,
-    __out ULONG&        NumberOfSegments)
+    std::uint32_t          SegmentSize,
+    std::uint32_t          PreambleSize,
+    KIoBuffer&     IoBuffer,
+    std::uint32_t&      IoBufferOffset,
+    std::uint32_t&        TotalNumberOfEntries,
+    std::uint32_t&        NumberOfEntriesIn1stSegment,
+    std::uint32_t&        NumberOfSegments)
 {
     // BUG, richhas, 347, consider merging the math here into something common with 
     //                    RvdAsnIndex::GetAllRecordLsnsIntoIoBuffer() and 
     //                    RvdLogUserStreamCheckPointRecordHeader::ComputeSizeOnDisk().
     //                    Maybe extending KIoBufferStream would be a better choice. TBD.
 
-    ULONG const perSegmentSpace = SegmentSize - PreambleSize;
-    ULONG const maxLsnEntriesPerSegment = perSegmentSpace / sizeof(RvdLogLsnEntry);
-    ULONG const offsetTo1stSegment = (IoBufferOffset / SegmentSize) * SegmentSize;
-    ULONG const offsetOverheadIn1stSegment = IoBufferOffset % SegmentSize;
-    ULONG const maxLsnEntriesIn1stSegment = (SegmentSize - offsetOverheadIn1stSegment) / sizeof(RvdLogLsnEntry);
+    std::uint32_t const perSegmentSpace = SegmentSize - PreambleSize;
+    std::uint32_t const maxLsnEntriesPerSegment = perSegmentSpace / sizeof(RvdLogLsnEntry);
+    std::uint32_t const offsetTo1stSegment = (IoBufferOffset / SegmentSize) * SegmentSize;
+    std::uint32_t const offsetOverheadIn1stSegment = IoBufferOffset % SegmentSize;
+    std::uint32_t const maxLsnEntriesIn1stSegment = (SegmentSize - offsetOverheadIn1stSegment) / sizeof(RvdLogLsnEntry);
 
-    ULONG       itemsToCopy = 0;
+    std::uint32_t       itemsToCopy = 0;
 
     K_LOCK_BLOCK(_ThisLock)
     {
         // Compute the total size needed in IoBuffer to hold all of this instance's 
         // Lsn records plus any data represented by the passed IoBufferOffset value.
-        ULONG const numberOfLsnsIn1stSegment = __min(maxLsnEntriesIn1stSegment, _NumberOfEntires);
-        ULONG const fullSegmentsForLsnEntries = (_NumberOfEntires - numberOfLsnsIn1stSegment) / maxLsnEntriesPerSegment;
-        ULONG const numberOfLsnsInLastSegment = 
+        std::uint32_t const numberOfLsnsIn1stSegment = __min(maxLsnEntriesIn1stSegment, _NumberOfEntires);
+        std::uint32_t const fullSegmentsForLsnEntries = (_NumberOfEntires - numberOfLsnsIn1stSegment) / maxLsnEntriesPerSegment;
+        std::uint32_t const numberOfLsnsInLastSegment =
             _NumberOfEntires - ((fullSegmentsForLsnEntries * maxLsnEntriesPerSegment) + numberOfLsnsIn1stSegment);
 
-        ULONG const totalSegmentsRequired = 
+        std::uint32_t const totalSegmentsRequired =
             ((numberOfLsnsIn1stSegment > 0) ? 1 : 0) + fullSegmentsForLsnEntries + ((numberOfLsnsInLastSegment > 0) ? 1 : 0);
 
-        ULONG const spaceNeededIn1stSegment = (numberOfLsnsIn1stSegment * sizeof(RvdLogLsnEntry));
-        ULONG const wasteIn1stSegment = (fullSegmentsForLsnEntries + numberOfLsnsInLastSegment > 0) 
+        std::uint32_t const spaceNeededIn1stSegment = (numberOfLsnsIn1stSegment * sizeof(RvdLogLsnEntry));
+        std::uint32_t const wasteIn1stSegment = (fullSegmentsForLsnEntries + numberOfLsnsInLastSegment > 0)
                                                                 ? (SegmentSize - spaceNeededIn1stSegment) 
                                                                 : offsetOverheadIn1stSegment;
-        ULONG const startingOffset = IoBufferOffset;
+        std::uint32_t const startingOffset = IoBufferOffset;
 
         // Guarentee IoBuffer is large enough and return __out values
         {   
             KAssert(spaceNeededIn1stSegment <= perSegmentSpace);
 
-            ULONG       totalSizeOfIoBuffer = 
+            std::uint32_t       totalSizeOfIoBuffer =
                             offsetTo1stSegment +
                             (spaceNeededIn1stSegment + wasteIn1stSegment) +
                             (fullSegmentsForLsnEntries * SegmentSize) + 
@@ -609,14 +609,14 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
                 KIoBufferElement::SPtr  newElement;
                 void*                   newBuffer;
 
-                NTSTATUS status = KIoBufferElement::CreateNew(
+                ktl::StatusCode status = KIoBufferElement::CreateNew(
                     totalSizeOfIoBuffer - IoBuffer.QuerySize(),
                     newElement,
                     newBuffer,
                     _Allocator,
                     KTL_TAG_LOGGER);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     TotalNumberOfEntries = 0;
                     NumberOfEntriesIn1stSegment = 0;
@@ -635,27 +635,27 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
         if (itemsToCopy > 0)
         {
             RvdLogLsnEntryBlock*    currentBlkPtr;
-            UCHAR*                  currentBlkBytePtr;
-            ULONG                   currentBlkLength;
+            std::uint8_t*                  currentBlkBytePtr;
+            std::uint32_t                   currentBlkLength;
             KIoBufferStream         ioBufferStream(IoBuffer, startingOffset);
-            ULONG                   remainingSegmentSpace = spaceNeededIn1stSegment;
+            std::uint32_t                   remainingSegmentSpace = spaceNeededIn1stSegment;
 
             // Intital conditions
             currentBlkPtr = _Blocks.PeekHead();
-            currentBlkBytePtr = (UCHAR*)&currentBlkPtr->_Entries[_HeadBlockFirstEntryIx];
+            currentBlkBytePtr = (std::uint8_t*)&currentBlkPtr->_Entries[_HeadBlockFirstEntryIx];
             currentBlkLength = __min(
                 (itemsToCopy *  sizeof(RvdLogLsnEntry)), 
                 ((RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock - _HeadBlockFirstEntryIx) * sizeof(RvdLogLsnEntry)));
 
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
-            while (TRUE)
+            while (true)
             {
-                ULONG sizeToDo = __min(remainingSegmentSpace, currentBlkLength);
+                std::uint32_t sizeToDo = __min(remainingSegmentSpace, currentBlkLength);
                 KAssert((sizeToDo % sizeof(RvdLogLsnEntry)) == 0);
 
                 if (!ioBufferStream.Put(currentBlkBytePtr, sizeToDo))
                 {
-                    KInvariant(FALSE);
+                    KInvariant(false);
                 }
 
                 KAssert(currentBlkLength >= sizeToDo);
@@ -677,7 +677,7 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
                         KAssert((currentBlkLength % sizeof(RvdLogLsnEntry)) == 0);      // Entries do not split across segments
 
                         // Need to move IoBuffer Cursor fwd to the next Block boundary + segment Preamble overhead
-                        ULONG       pos = ioBufferStream.GetPosition();
+                        std::uint32_t       pos = ioBufferStream.GetPosition();
                         KInvariant(ioBufferStream.Skip((RvdDiskLogConstants::RoundUpToBlockBoundary(pos) - pos) + PreambleSize));
 
                         // Reset the available space in the current segment; limited to itemsToCopy
@@ -692,7 +692,7 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
                         currentBlkPtr = _Blocks.Successor(currentBlkPtr);
                         KAssert(currentBlkPtr != nullptr);
 
-                        currentBlkBytePtr = (UCHAR*)(&currentBlkPtr->_Entries[0]);
+                        currentBlkBytePtr = (std::uint8_t*)(&currentBlkPtr->_Entries[0]);
                         currentBlkLength = __min(
                             (itemsToCopy *  sizeof(RvdLogLsnEntry)), 
                             (sizeof(RvdLogLsnEntry) * RvdLogLsnEntryBlock::_NumberOfEntriesPerBlock));
@@ -703,7 +703,7 @@ RvdLogLsnEntryTracker::GetAllRecordLsnsIntoIoBuffer(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //** RvdAsnIndex implementation
@@ -717,24 +717,24 @@ RvdAsnIndexEntry::~RvdAsnIndexEntry()
 {
 }
 
-VOID 
-RvdAsnIndexEntry::Save(__out SavedState& To)
+void
+RvdAsnIndexEntry::Save(SavedState& To)
 {
     To._Disposition = _Disposition;
     To._MappingEntry = _MappingEntry;
     To._LowestLsnOfHigherASNs = _LowestLsnOfHigherASNs;
 }
 
-VOID 
-RvdAsnIndexEntry::Restore(__in SavedState& From)
+void
+RvdAsnIndexEntry::Restore(SavedState& From)
 {
     _Disposition = From._Disposition;
     _MappingEntry = From._MappingEntry;
     _LowestLsnOfHigherASNs = From._LowestLsnOfHigherASNs;
 }
 
-LONG
-RvdAsnIndexEntry::Comparator(__in RvdAsnIndexEntry& Left, __in RvdAsnIndexEntry& Right)
+std::int32_t
+RvdAsnIndexEntry::Comparator(RvdAsnIndexEntry& Left, RvdAsnIndexEntry& Right)
 {
     if (Left._MappingEntry.RecordAsn < Right._MappingEntry.RecordAsn)
     {
@@ -747,13 +747,13 @@ RvdAsnIndexEntry::Comparator(__in RvdAsnIndexEntry& Left, __in RvdAsnIndexEntry&
     return 0;
 }
 
-ULONG
+std::uint32_t
 RvdAsnIndexEntry::GetLinksOffset()
 {
     return FIELD_OFFSET(RvdAsnIndexEntry, _AsnIndexEntryLinks);
 }
 
-RvdAsnIndexEntry::RvdAsnIndexEntry(__in RvdLogAsn Asn, __in ULONGLONG Version, __in ULONG IoBufferSize)
+RvdAsnIndexEntry::RvdAsnIndexEntry(RvdLogAsn Asn, std::uint64_t Version, std::uint32_t IoBufferSize)
     :   _MappingEntry(Asn, Version, RvdLogLsn::Null(), IoBufferSize),
         _Disposition(RvdLogStream::RecordDisposition::eDispositionNone)
 {
@@ -763,18 +763,18 @@ RvdAsnIndexEntry::RvdAsnIndexEntry(__in RvdLogAsn Asn, __in ULONGLONG Version, _
 }
 
 RvdAsnIndexEntry::RvdAsnIndexEntry(
-    __in RvdLogAsn Asn, 
-    __in ULONGLONG Version, 
-    __in ULONG IoBufferSize, 
-    __in RvdLogStream::RecordDisposition Disposition,
-    __in RvdLogLsn Lsn)
+    RvdLogAsn Asn,
+    std::uint64_t Version,
+    std::uint32_t IoBufferSize,
+    RvdLogStream::RecordDisposition Disposition,
+    RvdLogLsn Lsn)
     :   _MappingEntry(Asn, Version, Lsn, IoBufferSize),
         _Disposition(Disposition)
 {
 }
 
 
-RvdAsnIndex::RvdAsnIndex(__in KAllocator& Allocator)
+RvdAsnIndex::RvdAsnIndex(KAllocator& Allocator)
     :   _Table(
             RvdAsnIndexEntry::GetLinksOffset(), 
             KNodeTable<RvdAsnIndexEntry>::CompareFunction(&RvdAsnIndexEntry::Comparator))
@@ -785,7 +785,7 @@ RvdAsnIndex::RvdAsnIndex(__in KAllocator& Allocator)
     _LookupKey = _new(KTL_TAG_LOGGER, Allocator) RvdAsnIndexEntry(RvdLogAsn::Min(), 0, 0);
     if (_LookupKey == nullptr)
     {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        SetConstructorStatus(ktl::status::insufficient_resources);
     }
 }
 
@@ -794,7 +794,7 @@ RvdAsnIndex::~RvdAsnIndex()
     Clear();
 }
 
-VOID
+void
 RvdAsnIndex::Clear()
 {
     K_LOCK_BLOCK(_ThisLock)
@@ -813,8 +813,8 @@ RvdAsnIndex::Clear()
     }
 }
 
-NTSTATUS
-RvdAsnIndex::Load( __in RvdAsnIndex& Src)
+ktl::StatusCode
+RvdAsnIndex::Load( RvdAsnIndex& Src)
 {
     // BUG, richhas, xxxxx, Consider if this needed to be safe or if "unsafe" semantics work
     K_LOCK_BLOCK(_ThisLock)
@@ -830,17 +830,17 @@ RvdAsnIndex::Load( __in RvdAsnIndex& Src)
 
                 RvdAsnIndexEntry::SPtr          resultIndexEntry;
                 RvdAsnIndexEntry::SavedState    previousIndexEntryValue;
-                BOOLEAN                         previousIndexEntryWasStored;
+                bool previousIndexEntryWasStored;
 
-                ULONGLONG dontCare = 0;
-                NTSTATUS status = UnsafeAddOrUpdate(
+                std::uint64_t dontCare = 0;
+                ktl::StatusCode status = UnsafeAddOrUpdate(
                     nextEntry,
                     resultIndexEntry,
                     previousIndexEntryValue,
                     previousIndexEntryWasStored,
                     dontCare);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -858,18 +858,18 @@ RvdAsnIndex::Load( __in RvdAsnIndex& Src)
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdAsnIndex::AddOrUpdate(
-    __in RvdAsnIndexEntry::SPtr& IndexEntry, 
-    __out RvdAsnIndexEntry::SPtr& ResultIndexEntry,
-    __out RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-    __out BOOLEAN& PreviousIndexEntryWasStored,
-    __out ULONGLONG& DuplicateRecordAsnVersion)
+    RvdAsnIndexEntry::SPtr& IndexEntry,
+    RvdAsnIndexEntry::SPtr& ResultIndexEntry,
+    RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
+    bool& PreviousIndexEntryWasStored,
+    std::uint64_t& DuplicateRecordAsnVersion)
 {
-    NTSTATUS        status = STATUS_SUCCESS;
+    ktl::StatusCode        status = ktl::status::success;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -879,13 +879,13 @@ RvdAsnIndex::AddOrUpdate(
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdAsnIndex::UnsafeAddOrUpdate(
-    __in RvdAsnIndexEntry::SPtr& IndexEntry, 
-    __out RvdAsnIndexEntry::SPtr& ResultIndexEntry,
-    __out RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-    __out BOOLEAN& PreviousIndexEntryWasStored,
-    __out ULONGLONG& DuplicateRecordAsnVersion)
+    RvdAsnIndexEntry::SPtr& IndexEntry,
+    RvdAsnIndexEntry::SPtr& ResultIndexEntry,
+    RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
+    bool& PreviousIndexEntryWasStored,
+    std::uint64_t& DuplicateRecordAsnVersion)
 {
     KAssert(!IndexEntry->IsIndexedByAsn());
 
@@ -900,7 +900,7 @@ RvdAsnIndex::UnsafeAddOrUpdate(
     {
         // BUG, richhas, xxxxx, consider a different approach - 2 add refs being done here
         ResultIndexEntry = IndexEntry;
-        PreviousIndexEntryWasStored = FALSE;
+        PreviousIndexEntryWasStored = false;
 
         IndexEntry->AddRef();                   // Keep add ref'd as long as indexed - #1
         UnsafeAccountForNewItem(IndexEntry->_Disposition);
@@ -917,13 +917,13 @@ RvdAsnIndex::UnsafeAddOrUpdate(
         if (currentEntry->_MappingEntry.RecordAsnVersion >= IndexEntry->_MappingEntry.RecordAsnVersion)
         {
             DuplicateRecordAsnVersion = currentEntry->_MappingEntry.RecordAsnVersion;
-            PreviousIndexEntryWasStored = FALSE;
+            PreviousIndexEntryWasStored = false;
             ResultIndexEntry.Reset();
-            return STATUS_OBJECT_NAME_COLLISION;
+            return ktl::status::object_name_collision;
         }
 
         // A newer version is being written - update; save the previous version - to support back out logic
-        PreviousIndexEntryWasStored = TRUE;
+        PreviousIndexEntryWasStored = true;
         currentEntry->Save(PreviousIndexEntryValue);
         UnsafeAccountForChangedDisposition(currentEntry->_Disposition, IndexEntry->_Disposition);
 
@@ -939,11 +939,11 @@ RvdAsnIndex::UnsafeAddOrUpdate(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 RvdLogLsn
-RvdAsnIndex::GetLowestLsnOfHigherASNs(__in RvdLogLsn HighestKnownLsn)
+RvdAsnIndex::GetLowestLsnOfHigherASNs(RvdLogLsn HighestKnownLsn)
 {
     RvdAsnIndexEntry*   entry = nullptr;
     RvdLogLsn lowestLsnOfHigherASNs = RvdLogLsn::Max();
@@ -972,14 +972,14 @@ RvdAsnIndex::GetLowestLsnOfHigherASNs(__in RvdLogLsn HighestKnownLsn)
     return(lowestLsnOfHigherASNs.Get() - 1);
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdAsnIndex::TryRemoveForDelete(
-    __in RvdLogAsn Asn,
-    __in ULONGLONG ForVersion,
-    __out RvdLogLsn& TruncatableLsn
+    RvdLogAsn Asn,
+    std::uint64_t ForVersion,
+    RvdLogLsn& TruncatableLsn
     )
 {
-    NTSTATUS status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = ktl::status::not_found;
     RvdAsnIndexEntry* currentEntry = nullptr;
     RvdAsnIndexEntry* prevEntry = nullptr;
 
@@ -998,7 +998,7 @@ RvdAsnIndex::TryRemoveForDelete(
                 prevEntry = _Table.Previous(*currentEntry);
 
                 KInvariant(currentEntry->_Disposition == RvdLogStream::eDispositionPersisted);
-                status = STATUS_SUCCESS;
+                status = ktl::status::success;
                 _Table.Remove(*currentEntry);
                 UnsafeAccountForRemovedItem(currentEntry->_Disposition);
 
@@ -1018,7 +1018,7 @@ RvdAsnIndex::TryRemoveForDelete(
         }
     }
 
-    if (NT_SUCCESS(status) && (currentEntry != nullptr))
+    if (ktl::status::succeeded(status) && (currentEntry != nullptr))
     {
         // BUG, richhas, xxxxxx, consider a dedicated trace record type
         KDbgPrintf(
@@ -1036,17 +1036,17 @@ RvdAsnIndex::TryRemoveForDelete(
 
 void
 RvdAsnIndex::TryRemove(
-    __in RvdAsnIndexEntry::SPtr& IndexEntry, 
-    __in ULONGLONG ForVersion)
+    RvdAsnIndexEntry::SPtr& IndexEntry,
+    std::uint64_t ForVersion)
 {
-    BOOLEAN     wasRemoved = FALSE;
+    bool wasRemoved = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
         if (ForVersion == IndexEntry->_MappingEntry.RecordAsnVersion)
         {
             KAssert(IndexEntry->IsIndexedByAsn());
-            wasRemoved = TRUE;
+            wasRemoved = true;
             _Table.Remove(*(IndexEntry.RawPtr()));
             UnsafeAccountForRemovedItem(IndexEntry->_Disposition);
         }
@@ -1067,13 +1067,13 @@ RvdAsnIndex::TryRemove(
     }
 }
 
-VOID
+void
 RvdAsnIndex::Restore(
-    __in RvdAsnIndexEntry::SPtr& IndexEntry, 
-    __in ULONGLONG ForVersion, 
-    __in RvdAsnIndexEntry::SavedState& EntryStateToRestore)
+    RvdAsnIndexEntry::SPtr& IndexEntry,
+    std::uint64_t ForVersion,
+    RvdAsnIndexEntry::SavedState& EntryStateToRestore)
 {
-    BOOLEAN                         wasRestored = FALSE;
+    bool wasRestored = false;
     RvdAsnIndexEntry::SavedState    entryBeforeRestore;
 
     K_LOCK_BLOCK(_ThisLock)
@@ -1084,7 +1084,7 @@ RvdAsnIndex::Restore(
             KAssert(IndexEntry->GetAsn() == EntryStateToRestore.GetMappingEntry().RecordAsn);
 
             IndexEntry->Save(entryBeforeRestore);
-            wasRestored = TRUE;
+            wasRestored = true;
             UnsafeAccountForChangedDisposition(IndexEntry->_Disposition, EntryStateToRestore.GetDisposition());
             IndexEntry->Restore(EntryStateToRestore);
 
@@ -1113,11 +1113,11 @@ RvdAsnIndex::Restore(
     }
 }
 
-BOOLEAN
+bool
 RvdAsnIndex::UpdateDisposition(
-    __in RvdAsnIndexEntry::SPtr& IndexEntry, 
-    __in ULONGLONG ForVersion, 
-    __in RvdLogStream::RecordDisposition NewDisposition)
+    RvdAsnIndexEntry::SPtr& IndexEntry,
+    std::uint64_t ForVersion,
+    RvdLogStream::RecordDisposition NewDisposition)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1133,19 +1133,19 @@ RvdAsnIndex::UpdateDisposition(
                 // This Record's Disposition change may be interesting; capture _LowestLsnOfHigherASNs if so
                 UnsafeUpdateLowestLsnOfHigherASNs(*IndexEntry);
             }
-            return TRUE;
+            return true;
         }
     }
 
-    return FALSE;
+    return false;
 }
 
-BOOLEAN
+bool
 RvdAsnIndex::UpdateLsnAndDisposition(
-    __in RvdAsnIndexEntry::SPtr& IndexEntry, 
-    __in ULONGLONG ForVersion, 
-    __in RvdLogStream::RecordDisposition NewDisposition,
-    __in RvdLogLsn NewLsn)
+    RvdAsnIndexEntry::SPtr& IndexEntry,
+    std::uint64_t ForVersion,
+    RvdLogStream::RecordDisposition NewDisposition,
+    RvdLogLsn NewLsn)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1162,15 +1162,15 @@ RvdAsnIndex::UpdateLsnAndDisposition(
                 // This Record's Disposition change may be interesting; capture _LowestLsnOfHigherASNs if so
                 UnsafeUpdateLowestLsnOfHigherASNs(*IndexEntry);
             }
-            return TRUE;
+            return true;
         }
     }
 
-    return FALSE;
+    return false;
 }
 
-VOID
-RvdAsnIndex::UnsafeUpdateLowestLsnOfHigherASNs(__in RvdAsnIndexEntry& IndexEntry)
+void
+RvdAsnIndex::UnsafeUpdateLowestLsnOfHigherASNs(RvdAsnIndexEntry& IndexEntry)
 {
     #if DBG
         RvdLogLsn volatile          old_LowestLsnOfHigherASNs = IndexEntry._LowestLsnOfHigherASNs;      // For debugging
@@ -1239,7 +1239,7 @@ RvdAsnIndex::UnsafeUpdateLowestLsnOfHigherASNs(__in RvdAsnIndexEntry& IndexEntry
 //
 // For test usage.
 //
-BOOLEAN
+bool
 RvdAsnIndex::Validate()
 {
     RvdLogLsn       currentLsnOfHigherASNs(RvdLogLsn::Max());
@@ -1255,13 +1255,13 @@ RvdAsnIndex::Validate()
                 if (currentEntryInAsnOrder->_LowestLsnOfHigherASNs > currentLsnOfHigherASNs)
                 {
                     // Found an ASN entry that does not protect the LSN space of its higher ASNs
-                    return FALSE;
+                    return false;
                 }
 
                 if (currentEntryInAsnOrder->_MappingEntry.RecordLsn < currentEntryInAsnOrder->_LowestLsnOfHigherASNs)
                 {
                     // Found an ASN entry that does not protect its own LSN space
-                    return FALSE;
+                    return false;
                 }
 
                 currentLsnOfHigherASNs = currentEntryInAsnOrder->_LowestLsnOfHigherASNs;
@@ -1271,7 +1271,7 @@ RvdAsnIndex::Validate()
         }
     }
 
-    return TRUE;
+    return true;
 }
 
 RvdLogLsn
@@ -1343,26 +1343,26 @@ RvdAsnIndex::Truncate(RvdLogAsn UpToAsn, RvdLogLsn HighestKnownLsn)
 //  Return Value:
 //      STATUS_SUCCESS  - Worked; else not
 //
-NTSTATUS
+ktl::StatusCode
 RvdAsnIndex::GetAllEntriesIntoIoBuffer(
-    __in KAllocator&        Allocator,
-    __in ULONG              SegmentSize,
-    __in ULONG              PreambleSize,
-    __inout KIoBuffer&      IoBuffer,
-    __inout ULONG&          IoBufferOffset,
-    __out ULONG&            NumberOfEntries,
-    __out ULONG&            TotalSegments)
+    KAllocator&        Allocator,
+    std::uint32_t              SegmentSize,
+    std::uint32_t              PreambleSize,
+    KIoBuffer&      IoBuffer,
+    std::uint32_t&          IoBufferOffset,
+    std::uint32_t&            NumberOfEntries,
+    std::uint32_t&            TotalSegments)
 {
     KInvariant((SegmentSize % RvdDiskLogConstants::BlockSize) == 0);
     KInvariant(PreambleSize < RvdDiskLogConstants::BlockSize);
 
-    ULONG const perSegmentSpace = SegmentSize - PreambleSize;
-    ULONG const maxAsnEntriesPerSegment = perSegmentSpace / sizeof(AsnLsnMappingEntry);
-    ULONG const offsetTo1stSegment = (IoBufferOffset / SegmentSize) * SegmentSize;
-    ULONG const offsetOverheadIn1stSegment = IoBufferOffset % SegmentSize;
-    ULONG const maxAsnEntriesIn1stSegment = (SegmentSize - offsetOverheadIn1stSegment) / sizeof(AsnLsnMappingEntry);
+    std::uint32_t const perSegmentSpace = SegmentSize - PreambleSize;
+    std::uint32_t const maxAsnEntriesPerSegment = perSegmentSpace / sizeof(AsnLsnMappingEntry);
+    std::uint32_t const offsetTo1stSegment = (IoBufferOffset / SegmentSize) * SegmentSize;
+    std::uint32_t const offsetOverheadIn1stSegment = IoBufferOffset % SegmentSize;
+    std::uint32_t const maxAsnEntriesIn1stSegment = (SegmentSize - offsetOverheadIn1stSegment) / sizeof(AsnLsnMappingEntry);
 
-    ULONG           countOfTableItems = 0;
+    std::uint32_t           countOfTableItems = 0;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1380,25 +1380,25 @@ RvdAsnIndex::GetAllEntriesIntoIoBuffer(
         countOfTableItems = _CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPending] +
                             _CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPersisted];
 
-        ULONG const numberOfAsnsIn1stSegment = __min(maxAsnEntriesIn1stSegment, countOfTableItems);
-        ULONG const fullSegmentsForAsnEntries = (countOfTableItems - numberOfAsnsIn1stSegment) / maxAsnEntriesPerSegment;
-        ULONG const numberOfAsnsInLastSegment = 
+        std::uint32_t const numberOfAsnsIn1stSegment = __min(maxAsnEntriesIn1stSegment, countOfTableItems);
+        std::uint32_t const fullSegmentsForAsnEntries = (countOfTableItems - numberOfAsnsIn1stSegment) / maxAsnEntriesPerSegment;
+        std::uint32_t const numberOfAsnsInLastSegment =
             countOfTableItems - ((fullSegmentsForAsnEntries * maxAsnEntriesPerSegment) + numberOfAsnsIn1stSegment);
 
-        ULONG const totalSegmentsRequired = 
+        std::uint32_t const totalSegmentsRequired =
             ((numberOfAsnsIn1stSegment > 0) ? 1 : 0) + fullSegmentsForAsnEntries + ((numberOfAsnsInLastSegment > 0) ? 1 : 0);
 
-        ULONG const spaceNeededIn1stSegment = (numberOfAsnsIn1stSegment * sizeof(AsnLsnMappingEntry));
-        ULONG const wasteIn1stSegment = (fullSegmentsForAsnEntries + numberOfAsnsInLastSegment > 0) 
+        std::uint32_t const spaceNeededIn1stSegment = (numberOfAsnsIn1stSegment * sizeof(AsnLsnMappingEntry));
+        std::uint32_t const wasteIn1stSegment = (fullSegmentsForAsnEntries + numberOfAsnsInLastSegment > 0)
                                                         ? (SegmentSize - spaceNeededIn1stSegment) 
                                                         : offsetOverheadIn1stSegment;
-        ULONG const startingOffset = IoBufferOffset;
+        std::uint32_t const startingOffset = IoBufferOffset;
 
         // Guarentee IoBuffer is large enough and return __out values
         {   
             KAssert(spaceNeededIn1stSegment <= perSegmentSpace);
 
-            ULONG       totalSizeOfIoBuffer = 
+            std::uint32_t       totalSizeOfIoBuffer =
                             offsetTo1stSegment +
                             (spaceNeededIn1stSegment + wasteIn1stSegment) +
                             (fullSegmentsForAsnEntries * SegmentSize) + 
@@ -1418,14 +1418,14 @@ RvdAsnIndex::GetAllEntriesIntoIoBuffer(
                 KIoBufferElement::SPtr  newElement;
                 void*                   newBuffer;
 
-                NTSTATUS status = KIoBufferElement::CreateNew(
+                ktl::StatusCode status = KIoBufferElement::CreateNew(
                     totalSizeOfIoBuffer - IoBuffer.QuerySize(),
                     newElement,
                     newBuffer,
                     Allocator,
                     KTL_TAG_LOGGER);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     NumberOfEntries = 0;
                     IoBufferOffset = startingOffset;
@@ -1442,10 +1442,10 @@ RvdAsnIndex::GetAllEntriesIntoIoBuffer(
         {
             RvdAsnIndexEntry*       currentBlkPtr = _Table.First();
             KIoBufferStream         ioBufferStream(IoBuffer, startingOffset);
-            ULONG                   currentSegmentRemainingSpace = spaceNeededIn1stSegment;
+            std::uint32_t                   currentSegmentRemainingSpace = spaceNeededIn1stSegment;
 
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
-            while (TRUE)
+            while (true)
             {
                 while ((currentBlkPtr != nullptr) && !UnsafeIsAllocatedLsnDisposition(currentBlkPtr->_Disposition))
                 {
@@ -1455,7 +1455,7 @@ RvdAsnIndex::GetAllEntriesIntoIoBuffer(
 
                 if (!ioBufferStream.Put(currentBlkPtr->_MappingEntry))
                 {
-                    KInvariant(FALSE);
+                    KInvariant(false);
                 }
 
                 currentSegmentRemainingSpace -= sizeof(AsnLsnMappingEntry);
@@ -1469,7 +1469,7 @@ RvdAsnIndex::GetAllEntriesIntoIoBuffer(
                         // Move to the next segment
 
                         // Need to move IoBuffer Cursor fwd to the next Block boundary + segment Preamble overhead
-                        ULONG       pos = ioBufferStream.GetPosition();
+                        std::uint32_t       pos = ioBufferStream.GetPosition();
                         KInvariant(ioBufferStream.Skip((RvdDiskLogConstants::RoundUpToBlockBoundary(pos) - pos) + PreambleSize));
 
                         // Reset the available space in the current segment; limited to countOfTableItems
@@ -1487,14 +1487,14 @@ RvdAsnIndex::GetAllEntriesIntoIoBuffer(
     }
 
     KAssert(countOfTableItems == 0);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdAsnIndex::GetEntries(
-    __in RvdLogAsn LowestAsn,
-    __in RvdLogAsn HighestAsn,
-    __in KArray<RvdLogStream::RecordMetadata>& ResultsArray)
+    RvdLogAsn LowestAsn,
+    RvdLogAsn HighestAsn,
+    KArray<RvdLogStream::RecordMetadata>& ResultsArray)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1510,8 +1510,8 @@ RvdAsnIndex::GetEntries(
             item.Version = currentEntry->GetVersion();
             item.Debug_LsnValue = currentEntry->GetLsn().Get();
 
-            NTSTATUS status = ResultsArray.Append(item);
-            if (!NT_SUCCESS(status))
+            ktl::StatusCode status = ResultsArray.Append(item);
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -1520,15 +1520,15 @@ RvdAsnIndex::GetEntries(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-VOID
-RvdAsnIndex::GetAsnRange(__out RvdLogAsn& LowestAsn, __out RvdLogAsn& HighestAsn, __in RvdLogAsn& HighestAsnObserved)
+void
+RvdAsnIndex::GetAsnRange(RvdLogAsn& LowestAsn, RvdLogAsn& HighestAsn, RvdLogAsn& HighestAsnObserved)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
-        ULONG count = _Table.Count();
+        std::uint32_t count = _Table.Count();
         if (count == 0)
         {
             LowestAsn = HighestAsnObserved;
@@ -1541,13 +1541,13 @@ RvdAsnIndex::GetAsnRange(__out RvdLogAsn& LowestAsn, __out RvdLogAsn& HighestAsn
     }
 }
 
-VOID
+void
 RvdAsnIndex::GetAsnInformation(
-    __in RvdLogAsn                          Asn, 
-    __out ULONGLONG&                        Version, 
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn                          Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1569,13 +1569,13 @@ RvdAsnIndex::GetAsnInformation(
     IoBufferSizeHint = 0;
 }
 
-VOID
+void
 RvdAsnIndex::GetNextAsnInformation(
-    __inout RvdLogAsn&                      Asn, 
-    __out ULONGLONG&                        Version, 
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1602,13 +1602,13 @@ RvdAsnIndex::GetNextAsnInformation(
     IoBufferSizeHint = 0;
 }
 
-VOID
+void
 RvdAsnIndex::GetNextAsnInformationFromNearest(
-    __inout RvdLogAsn&                      Asn, 
-    __out ULONGLONG&                        Version, 
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1635,13 +1635,13 @@ RvdAsnIndex::GetNextAsnInformationFromNearest(
     IoBufferSizeHint = 0;
 }
 
-VOID
+void
 RvdAsnIndex::GetNextFromSpecificAsnInformation(
-    __inout RvdLogAsn&                      Asn,
-    __out ULONGLONG&                        Version,
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1673,13 +1673,13 @@ RvdAsnIndex::GetNextFromSpecificAsnInformation(
 }
 
 
-VOID
+void
 RvdAsnIndex::GetPreviousAsnInformation(
-    __inout RvdLogAsn&                      Asn, 
-    __out ULONGLONG&                        Version, 
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1706,13 +1706,13 @@ RvdAsnIndex::GetPreviousAsnInformation(
     IoBufferSizeHint = 0;
 }
 
-VOID
+void
 RvdAsnIndex::GetPreviousAsnInformationFromNearest(
-    __inout RvdLogAsn&                      Asn, 
-    __out ULONGLONG&                        Version, 
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1739,13 +1739,13 @@ RvdAsnIndex::GetPreviousAsnInformationFromNearest(
     IoBufferSizeHint = 0;
 }
 
-VOID
+void
 RvdAsnIndex::GetPreviousFromSpecificAsnInformation(
-    __inout RvdLogAsn&                      Asn,
-    __out ULONGLONG&                        Version,
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1777,13 +1777,13 @@ RvdAsnIndex::GetPreviousFromSpecificAsnInformation(
 }
 
 
-VOID
+void
 RvdAsnIndex::GetContainingAsnInformation(
-    __inout RvdLogAsn&                      Asn, 
-    __out ULONGLONG&                        Version, 
-    __out RvdLogStream::RecordDisposition&  RecordDisposition,
-    __out RvdLogLsn&                        CurrentLsn,
-    __out ULONG&                            IoBufferSizeHint)
+    RvdLogAsn&                      Asn,
+    std::uint64_t&                        Version,
+    RvdLogStream::RecordDisposition&  RecordDisposition,
+    RvdLogLsn&                        CurrentLsn,
+    std::uint32_t&                            IoBufferSizeHint)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1806,11 +1806,11 @@ RvdAsnIndex::GetContainingAsnInformation(
     IoBufferSizeHint = 0;
 }
 
-BOOLEAN
+bool
 RvdAsnIndex::CheckForRecordsWithHigherVersion(
-    __in RvdLogAsn Asn,
-    __in ULONGLONG Version,
-    __out ULONGLONG& HigherVersion
+    RvdLogAsn Asn,
+    std::uint64_t Version,
+    std::uint64_t& HigherVersion
     )
 {
     K_LOCK_BLOCK(_ThisLock)
@@ -1822,13 +1822,13 @@ RvdAsnIndex::CheckForRecordsWithHigherVersion(
             if (currentEntry->GetVersion() > Version)
             {
                 HigherVersion = currentEntry->GetVersion();
-                return(TRUE);
+                return(true);
             }
             currentEntry = UnsafePrev(currentEntry);
         }
     }
 
-    return(FALSE);
+    return(false);
 }
 
 RvdAsnIndexEntry::SPtr
@@ -1846,14 +1846,14 @@ RvdAsnIndex::UnsafeLast()
 }
 
 RvdAsnIndexEntry::SPtr
-RvdAsnIndex::UnsafeNext(__in RvdAsnIndexEntry::SPtr& Current)
+RvdAsnIndex::UnsafeNext(RvdAsnIndexEntry::SPtr& Current)
 {
     RvdAsnIndexEntry::SPtr result = _Table.Next(*Current);
     return result;
 }
 
 RvdAsnIndexEntry::SPtr
-RvdAsnIndex::UnsafePrev(__in RvdAsnIndexEntry::SPtr& Current)
+RvdAsnIndex::UnsafePrev(RvdAsnIndexEntry::SPtr& Current)
 {
     RvdAsnIndexEntry::SPtr result = _Table.Previous(*Current);
     return result;
@@ -1864,8 +1864,8 @@ RvdAsnIndex::UnsafePrev(__in RvdAsnIndexEntry::SPtr& Current)
 
 //*** LogStreamDescriptor implementation
 LogStreamDescriptor::LogStreamDescriptor(
-    __in KAllocator& Allocator, 
-    __in RvdLogStreamInformation& StreamInfo)
+    KAllocator& Allocator,
+    RvdLogStreamInformation& StreamInfo)
     :   State(OpenState::Closed),
         SerialNumber(0),
         TruncationPoint(RvdLogAsn::Null()),
@@ -1880,28 +1880,28 @@ LogStreamDescriptor::LogStreamDescriptor(
     SetConstructorStatus(AsnIndex.Status());
 }
 
-NTSTATUS
+ktl::StatusCode
 LogStreamDescriptor::BuildStreamCheckPointRecordTables(
-    __in KAllocator& Allocator, 
-    __in KIoBuffer& RecordBuffer,
-    __in RvdLogConfig& Config,
-    __out ULONG& SizeWrittenInRecordBuffer)
+    KAllocator& Allocator,
+    KIoBuffer& RecordBuffer,
+    RvdLogConfig& Config,
+    std::uint32_t& SizeWrittenInRecordBuffer)
 //
 //  Builds the RvdLogUserStreamCheckPointRecordHeader.AsnLsnMappingArray and LsnEntryArray
 //  arrays in the passed KIoBuffer; also sets NumberOfAsnMappingEntries and NumberOfLsnEntries 
 //  on successful exit. RecordBuffer is extended via Allocator as needed.
 //
 {
-    ULONG       numberOfSegments = 0;
-    ULONG       numberOfAsnEntries = 0;
-    ULONG       numberOfLsnEntries = 0;
-    ULONG       offsetIntoBuffer = 0;
-    ULONG       segmentSize = 0;
-    ULONG       maxAsnEntriesPerSegment = 0;
-    ULONG       maxSpaceAvailableInSegment = 0;
-    BOOLEAN     doingMultiSegment = FALSE;
-    NTSTATUS    status = STATUS_SUCCESS;
-    BOOLEAN     sharedAsnAndLsnSegment = TRUE;
+    std::uint32_t       numberOfSegments = 0;
+    std::uint32_t       numberOfAsnEntries = 0;
+    std::uint32_t       numberOfLsnEntries = 0;
+    std::uint32_t       offsetIntoBuffer = 0;
+    std::uint32_t       segmentSize = 0;
+    std::uint32_t       maxAsnEntriesPerSegment = 0;
+    std::uint32_t       maxSpaceAvailableInSegment = 0;
+    bool doingMultiSegment = false;
+    ktl::StatusCode    status = ktl::status::success;
+    bool sharedAsnAndLsnSegment = true;
     
     SizeWrittenInRecordBuffer = 0;
 
@@ -1935,7 +1935,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
             numberOfAsnEntries,
             numberOfSegments);
     
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -1951,12 +1951,12 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
         {
             // Advance the "cursor" into the buffer to the start of next segment
             offsetIntoBuffer += FIELD_OFFSET(RvdLogUserStreamCheckPointRecordHeader, AsnLsnMappingArray[0]);
-            sharedAsnAndLsnSegment = FALSE;
+            sharedAsnAndLsnSegment = false;
         }
 
         // Snap the LSN entries
-        ULONG       numberOf1stSegEntries = 0;
-        ULONG       totalLsnIndexSegments = 0;
+        std::uint32_t       numberOf1stSegEntries = 0;
+        std::uint32_t       totalLsnIndexSegments = 0;
 
         status = LsnIndex.GetAllRecordLsnsIntoIoBuffer(
             segmentSize, 
@@ -1967,7 +1967,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
             numberOf1stSegEntries, 
             totalLsnIndexSegments);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return status;
         }
@@ -1993,7 +1993,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
     //  NumberOfLsnEntries, NumberOfSegments, and SegmentNumber fields set.
     KIoBufferStream         stream(RecordBuffer, 0);
 
-    for (ULONG segment = 0; segment < numberOfSegments; segment++)
+    for (std::uint32_t segment = 0; segment < numberOfSegments; segment++)
     {
         KAssert(stream.GetBufferPointerRange() >= sizeof(RvdLogUserStreamCheckPointRecordHeader));
         RvdLogUserStreamCheckPointRecordHeader* const hdr = (RvdLogUserStreamCheckPointRecordHeader*)stream.GetBufferPointer();
@@ -2014,7 +2014,7 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
             hdr->NumberOfAsnMappingEntries = numberOfAsnEntries;
             numberOfAsnEntries = 0;
 
-            ULONG const maxLsnEntriesInSegment =    (maxSpaceAvailableInSegment - 
+            std::uint32_t const maxLsnEntriesInSegment =    (maxSpaceAvailableInSegment -
                                                         (hdr->NumberOfAsnMappingEntries * sizeof(AsnLsnMappingEntry))) / 
                                                     sizeof(RvdLogLsnEntry);
 
@@ -2037,19 +2037,19 @@ LogStreamDescriptor::BuildStreamCheckPointRecordTables(
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-BOOLEAN
-LogStreamDescriptor::Truncate(__in RvdLogAsn UpToAsn)
+bool
+LogStreamDescriptor::Truncate(RvdLogAsn UpToAsn)
 {
     TruncationPoint.SetIfLarger(UpToAsn);
     RvdLogLsn minStreamLsnTruncationPoint = AsnIndex.Truncate(TruncationPoint, Info.NextLsn);
     return LsnTruncationPointForStream.SetIfLarger(minStreamLsnTruncationPoint);
 }
 
-VOID
-LogStreamDescriptor::GetAsnRange(__out RvdLogAsn& LowestAsn, __out RvdLogAsn& HighestAsn)
+void
+LogStreamDescriptor::GetAsnRange(RvdLogAsn& LowestAsn, RvdLogAsn& HighestAsn)
 {
     AsnIndex.GetAsnRange(LowestAsn, HighestAsn, MaxAsnWritten);
 }
@@ -2058,13 +2058,13 @@ LogStreamDescriptor::GetAsnRange(__out RvdLogAsn& LowestAsn, __out RvdLogAsn& Hi
 
 
 //** LogState class implementation
-NTSTATUS
-LogState::Create(__in ULONG AllocationTag, __in KAllocator& Allocator, __out LogState::SPtr& Result)
+ktl::StatusCode
+LogState::Create(std::uint32_t AllocationTag, KAllocator& Allocator, LogState::SPtr& Result)
 {
     Result = _new(AllocationTag, Allocator) LogState();
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     return Result->Status();
@@ -2085,11 +2085,11 @@ LogState::~LogState()
 
 
 // Common global utilities
-VOID
-RvdLogUtility::GuidToAcsii(__in const GUID& Guid, __out_bcount(38) UCHAR* ResultArray)
+void
+RvdLogUtility::GuidToAcsii(const opensf::guid& Guid, /* 38 bytes */ std::uint8_t* ResultArray)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(Guid);
-    std::span<UCHAR, AsciiGuidLength> output(ResultArray, AsciiGuidLength);
+    std::span<std::uint8_t, AsciiGuidLength> output(ResultArray, AsciiGuidLength);
     std::ranges::transform(text, output.begin(), [](char c) { return c >= 'a' && c <= 'f' ? c - 32 : c; });
 }
 
@@ -2098,25 +2098,25 @@ RvdLogUtility::AsciiGuid::AsciiGuid()
     Init();
 }
 
-RvdLogUtility::AsciiGuid::AsciiGuid(__in const GUID& Guid)
+RvdLogUtility::AsciiGuid::AsciiGuid(const opensf::guid& Guid)
 {
     Init();
     Set(Guid);
 }
 
-LPCSTR
+const char*
 RvdLogUtility::AsciiGuid::Get()
 {
-    return (LPCSTR)&_Value[0];
+    return (const char*)&_Value[0];
 }
 
-VOID
-RvdLogUtility::AsciiGuid::Set(__in const GUID& Guid)
+void
+RvdLogUtility::AsciiGuid::Set(const opensf::guid& Guid)
 {
     GuidToAcsii(Guid, &_Value[0]);
 }
 
-VOID
+void
 RvdLogUtility::AsciiGuid::Init()
 {
     KMemCpySafe(&_Value[0], sizeof(_Value), "{12345678-1234-1234-1234-123456789012}", sizeof(_Value));
@@ -2128,26 +2128,26 @@ RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid()
     Init();
 }
 
-RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid(__in const GUID& Guid0, __in const GUID& Guid1)
+RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid(const opensf::guid& Guid0, const opensf::guid& Guid1)
 {
     Init();
     Set(Guid0, Guid1);
 }
 
-LPCSTR
+const char*
 RvdLogUtility::AsciiTwinGuid::Get()
 {
-    return (LPCSTR)&_Value[0];
+    return (const char*)&_Value[0];
 }
 
-VOID
-RvdLogUtility::AsciiTwinGuid::Set(__in const GUID& Guid0, __in const GUID& Guid1)
+void
+RvdLogUtility::AsciiTwinGuid::Set(const opensf::guid& Guid0, const opensf::guid& Guid1)
 {
     GuidToAcsii(Guid0, &_Value[0]);
     GuidToAcsii(Guid1, &_Value[RvdLogUtility::AsciiGuidLength + 1]);
 }
 
-VOID
+void
 RvdLogUtility::AsciiTwinGuid::Init()
 {
     KMemCpySafe(
@@ -2160,12 +2160,12 @@ RvdLogUtility::AsciiTwinGuid::Init()
 
 #pragma prefast(pop)
 
-VOID AsyncParseLogFilename::StartParseFilename(
-    __in std::wstring_view Filename,
-    __out KGuid& DiskId,
-    __out RvdLogId& LogId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+void AsyncParseLogFilename::StartParseFilename(
+    std::wstring_view Filename,
+    KGuid& DiskId,
+    RvdLogId& LogId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _Filename = Filename;
     _DiskId = &DiskId;
@@ -2175,22 +2175,22 @@ VOID AsyncParseLogFilename::StartParseFilename(
     // continued at OnStart
 }
 
-VOID AsyncParseLogFilename::OnStart()
+void AsyncParseLogFilename::OnStart()
 {
     // continued from StartParseFilename
 
     auto status = RvdDiskLogConstants::ValidatePath(_Filename);
-    if (!NT_SUCCESS(status)) { Complete(status); return; }
+    if (!ktl::status::succeeded(status)) { Complete(status); return; }
     *_DiskId = RvdDiskLogConstants::HardCodedVolumeGuid();
     OnStartContinue();
     // Continued @ OnStartContinue
 }
 
 // Continued from OnStartOpenByPath
-VOID 
+void
 AsyncParseLogFilename::OnStartContinue()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     //
     // Open the log file to validate the header and also to extract the log id
     //
@@ -2200,7 +2200,7 @@ AsyncParseLogFilename::OnStartContinue()
                         (void*&)_LogFileHeader, 
                         GetThisAllocator());
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -2210,14 +2210,14 @@ AsyncParseLogFilename::OnStartContinue()
     //
     // Open the logfile so that we can read the log id for it
     //
-    ULONG createOptions = static_cast<ULONG>(KBlockFile::CreateOptions::eShareRead) +
-                          static_cast<ULONG>(KBlockFile::CreateOptions::eShareWrite) +
-                          static_cast<ULONG>(KBlockFile::CreateOptions::eShareDelete) +
-                          static_cast<ULONG>(KBlockFile::CreateOptions::eReadOnly);
+    std::uint32_t createOptions = static_cast<std::uint32_t>(KBlockFile::CreateOptions::eShareRead) +
+                          static_cast<std::uint32_t>(KBlockFile::CreateOptions::eShareWrite) +
+                          static_cast<std::uint32_t>(KBlockFile::CreateOptions::eShareDelete) +
+                          static_cast<std::uint32_t>(KBlockFile::CreateOptions::eReadOnly);
     
     status = KBlockFile::Create(
         _Filename,
-        FALSE,
+        false,
         KBlockFile::CreateDisposition::eOpenExisting,
         static_cast<KBlockFile::CreateOptions>(createOptions),
         _LogFileHandle,
@@ -2237,15 +2237,15 @@ AsyncParseLogFilename::OnStartContinue()
 
  
 // Continued from StartContinue()
-VOID 
+void
 AsyncParseLogFilename::OnLogFileAliasOpenComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
-    NTSTATUS        status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode        status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -2275,17 +2275,17 @@ AsyncParseLogFilename::OnLogFileAliasOpenComplete(
 
 
 // Continued from OnLogFileAliasOpenComplete()
-VOID 
+void
 AsyncParseLogFilename::OnLogFileHeaderReadComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     _LogFileHandle->Close();
 
-    NTSTATUS        status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode        status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -2296,7 +2296,7 @@ AsyncParseLogFilename::OnLogFileHeaderReadComplete(
     // Validate the header and extract the LogId and continued the normal open
     //
     KAssert(_LogFileHeaderBuffer->First()->GetBuffer() == _LogFileHeader);
-    ULONGLONG savedChksum = _LogFileHeader->ThisBlockChecksum;
+    std::uint64_t savedChksum = _LogFileHeader->ThisBlockChecksum;
     _LogFileHeader->ThisBlockChecksum = 0;
     if (KChecksum::Crc64(_LogFileHeader, RvdDiskLogConstants::MasterBlockSize, 0) != savedChksum)
     {
@@ -2312,43 +2312,43 @@ AsyncParseLogFilename::OnLogFileHeaderReadComplete(
     // We have what appears to be a good log file - get the LogId and complete
     //
     *_LogId = _LogFileHeader->LogId;
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
-VOID
+void
 AsyncParseLogFilename::OnCompleted()
 {
     _LogFileHandle = nullptr;
     _LogFileHeaderBuffer = nullptr;
 }
 
-NTSTATUS
+ktl::StatusCode
 AsyncParseLogFilename::Create(
-    __in ULONG AllocationTag, 
-    __in KAllocator& Allocator, 
-    __out AsyncParseLogFilename::SPtr& Result
+    std::uint32_t AllocationTag,
+    KAllocator& Allocator,
+    AsyncParseLogFilename::SPtr& Result
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     AsyncParseLogFilename::SPtr result;
 
     result = _new(AllocationTag, Allocator) AsyncParseLogFilename();
     if (result == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         KTraceOutOfMemory(0, status, 0, 0, 0);
         return(status);
     }
 
     status = result->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(0, "AsyncParseLogFilename failed constructor", status);
         return(status);
     }
 
     Result = std::move(result);
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 AsyncParseLogFilename::AsyncParseLogFilename() = default;

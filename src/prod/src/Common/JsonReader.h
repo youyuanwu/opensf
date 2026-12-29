@@ -5,11 +5,10 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <iterator>
-#include <vector>
 #include <ctype.h>
-#include <intsafe.h>
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>
@@ -49,6 +48,26 @@
 
 namespace Common
 {
+    template<typename Reader>
+    HRESULT ReadJsonString(Reader & reader, std::wstring & value)
+    {
+        ULONG length = 0;
+        auto hr = reader.GetStringLength(&length);
+        if (FAILED(hr)) return hr;
+        if (length == UINT32_MAX) return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+
+        std::wstring buffer(length + 1, L'\0');
+        hr = reader.GetStringValue(buffer.data(), length + 1);
+        if (FAILED(hr)) return hr;
+
+        // Preserve the null-terminated IJsonReader contract, including embedded zeros.
+        auto const end = std::find(buffer.begin(), buffer.end(), L'\0');
+        if (end == buffer.end()) return JSON_E_BUFFER_TOO_SMALL;
+        buffer.erase(end, buffer.end());
+        value.swap(buffer);
+        return hr;
+    }
+
     //-------------------------------------------------------------------------------------------------------------------------------------------
     template<typename CharType>
     struct JsonBufferManagerTraits
@@ -355,19 +374,7 @@ namespace Common
 
         HRESULT GetStringValue(std::wstring* pstrData)
         {
-            ULONG nLength = 0;
-            HRESULT hr = GetStringLength(&nLength);
-            if (FAILED(hr)) { return hr; }
-
-            ULONG bufferSize;
-            hr = ULongAdd(nLength, 1, &bufferSize);
-            if (FAILED(hr)) { return hr; }
-
-            std::vector<WCHAR> buffer(bufferSize);
-            hr = GetStringValue(buffer.data(), bufferSize);
-            *pstrData = std::wstring(buffer.data());
-
-            return hr;
+            return ReadJsonString(*this, *pstrData);
         }
 
         HRESULT GetFieldNameLength(ULONG* pnLength)
@@ -398,7 +405,7 @@ namespace Common
         {
             if(!pszBuffer) return E_POINTER; 
 
-            if(nLength < m_dwStringLength  + 1) return JSON_E_BUFFER_TOO_SMALL; 
+            if (nLength <= m_dwStringLength) return JSON_E_BUFFER_TOO_SMALL;
 
             void *pContext = 0;
             // Skip the opening quote

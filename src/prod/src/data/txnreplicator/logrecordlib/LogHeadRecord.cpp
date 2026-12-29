@@ -14,14 +14,14 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG LogHeadRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(ULONG64) + (4 * sizeof(LONG64));
+const std::uint32_t LogHeadRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(std::uint64_t) + (4 * sizeof(std::int64_t));
 
 LogHeadRecord::LogHeadRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in IndexingLogRecord & invalidIndexingLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    IndexingLogRecord & invalidIndexingLogRecord)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , logHeadLsn_(Constants::InvalidLsn)
     , logHeadPsn_(Constants::InvalidPsn)
@@ -32,11 +32,11 @@ LogHeadRecord::LogHeadRecord(
 }
 
 LogHeadRecord::LogHeadRecord(
-    __in LogRecordType::Enum recordType,
-    __in IndexingLogRecord & logHeadRecord,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalRecord)
+    LogRecordType::Enum recordType,
+    IndexingLogRecord & logHeadRecord,
+    std::int64_t lsn,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalRecord)
     : PhysicalLogRecord(recordType, lsn, lastLinkedPhysicalRecord, invalidPhysicalRecord)
     , logHeadLsn_(logHeadRecord.Lsn)
     , logHeadPsn_(logHeadRecord.Psn)
@@ -57,20 +57,20 @@ void LogHeadRecord::UpdateApproximateDiskSize()
 }
 
 void LogHeadRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
 
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
     // Read signed LONGLONG - Int64 in Managed
-    LONG64 dataLossNumber;
-    LONG64 configurationNumber;
+    std::int64_t dataLossNumber;
+    std::int64_t configurationNumber;
     binaryReader.Read(dataLossNumber);
     binaryReader.Read(configurationNumber);
 
@@ -96,13 +96,13 @@ void LogHeadRecord::Read(
 }
 
 void LogHeadRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 startingPosition = binaryWriter.Position;
+    std::uint32_t startingPosition = binaryWriter.Position;
 
     binaryWriter.Position += sizeof(int);
 
@@ -133,8 +133,8 @@ void LogHeadRecord::Write(
         binaryWriter.Write(logHeadRecordOffset_);
     }
 
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
 
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
@@ -145,8 +145,8 @@ void LogHeadRecord::Write(
 }
 
 bool LogHeadRecord::FreePreviousLinksLowerThanPsn(
-    __in LONG64 newHeadPsn,
-    __in InvalidLogRecords & invalidLogRecords)
+    std::int64_t newHeadPsn,
+    InvalidLogRecords & invalidLogRecords)
 {
     bool ret = __super::FreePreviousLinksLowerThanPsn(
         newHeadPsn,
@@ -169,7 +169,7 @@ bool LogHeadRecord::FreePreviousLinksLowerThanPsn(
     return ret;
 }
 
-bool LogHeadRecord::Test_Equals(__in LogRecord const & other) const
+bool LogHeadRecord::Test_Equals(LogRecord const & other) const
 {
     LogHeadRecord const & otherLogHeadRecord = dynamic_cast<LogHeadRecord const &>(other);
 

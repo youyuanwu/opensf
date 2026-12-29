@@ -17,9 +17,9 @@ using namespace Data::TStore;
    {
    }
 
-   NTSTATUS KBufferSerializer::Create(
-      __in KAllocator & allocator,
-      __out KBufferSerializer::SPtr & result)
+   ktl::StatusCode KBufferSerializer::Create(
+      KAllocator & allocator,
+      KBufferSerializer::SPtr & result)
    {
       result = _new(BUFFERSERILALIZER_TAG, allocator) KBufferSerializer();
 
@@ -32,14 +32,14 @@ using namespace Data::TStore;
    }
 
    void KBufferSerializer::Write(
-      __in KBuffer::SPtr value,
-      __in BinaryWriter& binaryWriter
+      KBuffer::SPtr value,
+      BinaryWriter& binaryWriter
    )
    {
       binaryWriter.Write(value.RawPtr());
    }
 
-   KBuffer::SPtr KBufferSerializer::Read(__in BinaryReader& binaryReader)
+   KBuffer::SPtr KBufferSerializer::Read(BinaryReader& binaryReader)
    {
       KBuffer::SPtr value;
       binaryReader.Read(value);

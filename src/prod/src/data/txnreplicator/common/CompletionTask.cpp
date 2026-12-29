@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "Common/Atomics.h"
+#include "data/utilities/UtilityBase.h"
+#include "CompletionTask.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace TxnReplicator;
-using namespace Data::Utilities;
 
 CompletionTask::CompletionTask()
     : KObject()
@@ -27,7 +27,7 @@ CompletionTask::~CompletionTask()
 {
 }
 
-CompletionTask::SPtr CompletionTask::Create(__in KAllocator & allocator)
+CompletionTask::SPtr CompletionTask::Create(KAllocator & allocator)
 {
     CompletionTask * pointer = _new(COMPLETIONTASK_TAG, allocator)CompletionTask();
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -35,11 +35,11 @@ CompletionTask::SPtr CompletionTask::Create(__in KAllocator & allocator)
     return CompletionTask::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> CompletionTask::AwaitCompletion()
+Awaitable<ktl::StatusCode> CompletionTask::AwaitCompletion()
 {
-    AwaitableCompletionSource<NTSTATUS>::SPtr completionTcs;
+    AwaitableCompletionSource<ktl::StatusCode>::SPtr completionTcs;
     bool completeNow = false;
-    NTSTATUS returnCode = STATUS_SUCCESS;
+    ktl::StatusCode returnCode = STATUS_SUCCESS;
 
     K_LOCK_BLOCK(thisLock_)
     {
@@ -47,7 +47,7 @@ Awaitable<NTSTATUS> CompletionTask::AwaitCompletion()
         {
             if (completionTcs_ == nullptr)
             {
-                completionTcs_ = CreateAwaitableCompletionSource<NTSTATUS>(COMPLETIONTASK_TAG, GetThisAllocator());
+                completionTcs_ = CreateAwaitableCompletionSource<ktl::StatusCode>(COMPLETIONTASK_TAG, GetThisAllocator());
             }
 
             completionTcs = completionTcs_;
@@ -67,9 +67,9 @@ Awaitable<NTSTATUS> CompletionTask::AwaitCompletion()
     co_return returnCode;
 }
  
-void CompletionTask::CompleteAwaiters(__in NTSTATUS errorCode)
+void CompletionTask::CompleteAwaiters(ktl::StatusCode errorCode)
 {
-    AwaitableCompletionSource<NTSTATUS>::SPtr awaiters = nullptr;
+    AwaitableCompletionSource<ktl::StatusCode>::SPtr awaiters = nullptr;
 
     K_LOCK_BLOCK(thisLock_)
     {

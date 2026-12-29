@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "CheckpointTypes.h"
+#include "PostMergeMetadataTableInformation.h"
 
 import std;
 import opensf.common.tracing;
@@ -11,13 +12,13 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::TStore;
 
-NTSTATUS PostMergeMetadataTableInformation::Create(
-    std::vector<ULONG32> deletedFileIds,
-    __in FileMetadata::SPtr newMergedFileSPtr, // Can be null
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode PostMergeMetadataTableInformation::Create(
+    std::vector<std::uint32_t> deletedFileIds,
+    FileMetadata::SPtr newMergedFileSPtr, // Can be null
+    KAllocator & allocator,
+    SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     SPtr output = _new(POSTMERGEMETADATAINFO_TAG, allocator) PostMergeMetadataTableInformation(
         std::move(deletedFileIds), std::move(newMergedFileSPtr));
 
@@ -27,7 +28,7 @@ NTSTATUS PostMergeMetadataTableInformation::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -37,7 +38,7 @@ NTSTATUS PostMergeMetadataTableInformation::Create(
 }
 
 PostMergeMetadataTableInformation::PostMergeMetadataTableInformation(
-    std::vector<ULONG32> deletedFileIds,
+    std::vector<std::uint32_t> deletedFileIds,
     FileMetadata::SPtr newMergedFileSPtr)
     : DeletedFileIds(std::move(deletedFileIds)),
       NewMergedFileSPtr(std::move(newMergedFileSPtr))

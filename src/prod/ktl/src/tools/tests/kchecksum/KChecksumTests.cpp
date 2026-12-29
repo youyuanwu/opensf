@@ -32,9 +32,9 @@ Abstract:
 
 NTSTATUS
 SlowCrc32(
-    __in_bcount(Size) VOID* Buffer,
-    __in ULONG Size,
-    __out ULONG& Crc
+    /* Size bytes */ VOID* Buffer,
+    ULONG Size,
+    ULONG& Crc
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -83,9 +83,9 @@ Finish:
 
 NTSTATUS
 SlowCrc64(
-    __in_bcount(Size) VOID* Buffer,
-    __in ULONG Size,
-    __out ULONGLONG& Crc
+    /* Size bytes */ VOID* Buffer,
+    ULONG Size,
+    ULONGLONG& Crc
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -137,8 +137,8 @@ KChecksumTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     const ULONG TestSize = 0x1000;
     NTSTATUS status = STATUS_SUCCESS;
@@ -161,7 +161,7 @@ KChecksumTestX(
 
     status = KBuffer::Create(TestSize, buffer, KtlSystem::GlobalNonPagedAllocator());
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Could not create a buffer %x\n", status);
         goto Finish;
     }
@@ -218,7 +218,7 @@ KChecksumTestX(
 
     status = SlowCrc32(buf, TestSize, crc32);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Slow crc 32 failed with %x\n", status);
         goto Finish;
     }
@@ -229,7 +229,7 @@ KChecksumTestX(
 
     status = SlowCrc64(buf, TestSize, crc64);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Slow crc 64 failed with %x\n", status);
         goto Finish;
     }
@@ -260,7 +260,7 @@ KChecksumTest(
     
 #if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -273,7 +273,7 @@ KChecksumTest(
 
     status = KtlSystem::Initialize();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = KChecksumTestX(argc, args);
         KtlSystem::Shutdown();
@@ -293,8 +293,8 @@ KChecksumTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KChecksumTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

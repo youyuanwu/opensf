@@ -211,7 +211,7 @@ Return Value:
         &WcharLength
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Str length check failed with ", Status);
         goto Error;
@@ -222,7 +222,7 @@ Return Value:
         1,
         &AppIdLength);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -237,7 +237,7 @@ Return Value:
         sizeof(WCHAR),
         &AppIdSize);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -270,7 +270,7 @@ Return Value:
         LeasingApplicationIdentifier
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Str copy failed with ", Status);
         goto Error;
@@ -654,7 +654,7 @@ Return Value:
         }
     }
 
-    return NT_SUCCESS(Status);
+    return ktl::status::succeeded(Status);
 }
 
 const LPWSTR GetEventType(

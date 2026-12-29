@@ -15,14 +15,14 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 // Not including size of section here because it comes from BackupLogRecord::DiskSpaceUsed
-const ULONG BeginCheckpointLogRecord::DiskSpaceUsed = (2 * sizeof(LONG64)) + sizeof(ULONG64) + BackupLogRecord::DiskSpaceUsed;
+const std::uint32_t BeginCheckpointLogRecord::DiskSpaceUsed = (2 * sizeof(std::int64_t)) + sizeof(std::uint64_t) + BackupLogRecord::DiskSpaceUsed;
 
 BeginCheckpointLogRecord::BeginCheckpointLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BeginTransactionOperationLogRecord & invalidBeginTx)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BeginTransactionOperationLogRecord & invalidBeginTx)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , backupLogRecordCount_(UINT_MAX)
     , backupLogSize_(UINT_MAX)
@@ -43,18 +43,18 @@ BeginCheckpointLogRecord::BeginCheckpointLogRecord(
 }
 
 BeginCheckpointLogRecord::BeginCheckpointLogRecord(
-  __in bool isFirstCheckpointOnFullCopy,
-    __in ProgressVector & progressVector,
-    __in_opt BeginTransactionOperationLogRecord * const earliestPendingTransaction,
-    __in Epoch const & headEpoch,
-    __in Epoch const & epoch,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BackupLogRecord const & lastCompletedBackupLogRecord,
-    __in ULONG progressVectorMaxEntries,
-    __in LONG64 periodicCheckpointTimeTicks,
-    __in LONG64 periodicTruncationTimeTicks)
+  bool isFirstCheckpointOnFullCopy,
+    ProgressVector & progressVector,
+    BeginTransactionOperationLogRecord * const earliestPendingTransaction,
+    Epoch const & headEpoch,
+    Epoch const & epoch,
+    std::int64_t lsn,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BackupLogRecord const & lastCompletedBackupLogRecord,
+    std::uint32_t progressVectorMaxEntries,
+    std::int64_t periodicCheckpointTimeTicks,
+    std::int64_t periodicTruncationTimeTicks)
     : PhysicalLogRecord(LogRecordType::Enum::BeginCheckpoint, lsn, lastLinkedPhysicalRecord, invalidPhysicalLogRecord)
     , backupLogRecordCount_(lastCompletedBackupLogRecord.BackupLogRecordCount) 
     , backupLogSize_(lastCompletedBackupLogRecord.BackupLogSize)
@@ -67,7 +67,7 @@ BeginCheckpointLogRecord::BeginCheckpointLogRecord(
     , lastStableLsn_(Constants::InvalidLsn)
     , progressVector_(ProgressVector::Clone(progressVector, progressVectorMaxEntries, highestBackedUpEpoch_, headEpoch, GetThisAllocator()))
     , isFirstCheckpointOnFullCopy_(isFirstCheckpointOnFullCopy)
-    , firstCheckpointPhase1CompletionTcs_(CompletionTask::CreateAwaitableCompletionSource<NTSTATUS>(BEGINCHECKPOINTLOGRECORD_TAG, GetThisAllocator()).RawPtr())
+    , firstCheckpointPhase1CompletionTcs_(CompletionTask::CreateAwaitableCompletionSource<ktl::StatusCode>(BEGINCHECKPOINTLOGRECORD_TAG, GetThisAllocator()).RawPtr())
     , earliestPendingTransactionInvalidated_(false)
     , periodicCheckpointTimeTicks_(periodicCheckpointTimeTicks)
     , periodicTruncationTimeTicks_(periodicTruncationTimeTicks)
@@ -97,9 +97,9 @@ BeginCheckpointLogRecord::BeginCheckpointLogRecord()
 }
 
 BeginCheckpointLogRecord::BeginCheckpointLogRecord(
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BeginTransactionOperationLogRecord & invalidBeginTx,
-    __in bool dummy)
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BeginTransactionOperationLogRecord & invalidBeginTx,
+    bool dummy)
     : PhysicalLogRecord(LogRecordType::Enum::BeginCheckpoint, Constants::ZeroLsn, nullptr, invalidPhysicalLogRecord)
     , backupLogRecordCount_(0)
     , backupLogSize_(0)
@@ -119,7 +119,7 @@ BeginCheckpointLogRecord::BeginCheckpointLogRecord(
 {
     // periodicCheckpointTimeTicks_ persists current time during creation of ZeroBeginCheckpointLogRecord.
     // Ensures that replica close prior to first checkpoint recovers initial time
-    UNREFERENCED_PARAMETER(dummy);
+    static_cast<void>(dummy);
 }
 
 BeginCheckpointLogRecord::~BeginCheckpointLogRecord()
@@ -127,12 +127,12 @@ BeginCheckpointLogRecord::~BeginCheckpointLogRecord()
 }
 
 BeginCheckpointLogRecord::SPtr BeginCheckpointLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BeginTransactionOperationLogRecord & invalidBeginTx,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BeginTransactionOperationLogRecord & invalidBeginTx,
+    KAllocator & allocator)
 {
     BeginCheckpointLogRecord* pointer = _new(BEGINCHECKPOINTLOGRECORD_TAG, allocator) BeginCheckpointLogRecord(
     recordType, 
@@ -146,9 +146,9 @@ BeginCheckpointLogRecord::SPtr BeginCheckpointLogRecord::Create(
 }
 
 BeginCheckpointLogRecord::SPtr BeginCheckpointLogRecord::CreateZeroBeginCheckpointLogRecord(
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BeginTransactionOperationLogRecord & invalidBeginTx,
-    __in KAllocator & allocator)
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BeginTransactionOperationLogRecord & invalidBeginTx,
+    KAllocator & allocator)
 {
     BeginCheckpointLogRecord* pointer = _new(BEGINCHECKPOINTLOGRECORD_TAG, allocator) BeginCheckpointLogRecord(
         invalidPhysicalLogRecord, 
@@ -160,19 +160,19 @@ BeginCheckpointLogRecord::SPtr BeginCheckpointLogRecord::CreateZeroBeginCheckpoi
 }
 
 BeginCheckpointLogRecord::SPtr BeginCheckpointLogRecord::Create(
-  __in bool isFirstCheckpointOnFullCopy,
-    __in ProgressVector & progressVector,
-    __in_opt BeginTransactionOperationLogRecord * const earliestPendingTransaction,
-    __in Epoch const & headEpoch,
-    __in Epoch const & epoch,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BackupLogRecord const & lastCompletedBackupLogRecord,
-    __in ULONG progressVectorMaxEntries,
-    __in LONG64 periodicCheckpointTimeTicks,
-    __in LONG64 periodicTruncationTimeTicks,
-    __in KAllocator & allocator)
+  bool isFirstCheckpointOnFullCopy,
+    ProgressVector & progressVector,
+    BeginTransactionOperationLogRecord * const earliestPendingTransaction,
+    Epoch const & headEpoch,
+    Epoch const & epoch,
+    std::int64_t lsn,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BackupLogRecord const & lastCompletedBackupLogRecord,
+    std::uint32_t progressVectorMaxEntries,
+    std::int64_t periodicCheckpointTimeTicks,
+    std::int64_t periodicTruncationTimeTicks,
+    KAllocator & allocator)
 {
     BeginCheckpointLogRecord* pointer = _new(BEGINCHECKPOINTLOGRECORD_TAG, allocator) BeginCheckpointLogRecord(
     isFirstCheckpointOnFullCopy,
@@ -194,34 +194,34 @@ BeginCheckpointLogRecord::SPtr BeginCheckpointLogRecord::Create(
 
 void BeginCheckpointLogRecord::UpdateApproximateDiskSize()
 {
-    ApproximateSizeOnDisk = ApproximateSizeOnDisk + DiskSpaceUsed + (progressVector_->Length * sizeof(LONG64) * 6);
+    ApproximateSizeOnDisk = ApproximateSizeOnDisk + DiskSpaceUsed + (progressVector_->Length * sizeof(std::int64_t) * 6);
 }
 
 void BeginCheckpointLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
     
     progressVector_ = ProgressVector::Create(GetThisAllocator());
     progressVector_->Read(binaryReader, isPhysicalRead);
     binaryReader.Read(earliestPendingTransactionOffset_);
 
-    LONG64 copyDataLossVersion;
-    LONG64 copyConfigurationVersion;
+    std::int64_t copyDataLossVersion;
+    std::int64_t copyConfigurationVersion;
     binaryReader.Read(copyDataLossVersion);
     binaryReader.Read(copyConfigurationVersion);
     epoch_ = Epoch(copyDataLossVersion, copyConfigurationVersion);
 
     binaryReader.Read(backupId_);
 
-    LONG64 backupDataLossVersion;
-    LONG64 backupConfigurationVersion;
+    std::int64_t backupDataLossVersion;
+    std::int64_t backupConfigurationVersion;
     binaryReader.Read(backupDataLossVersion);
     binaryReader.Read(backupConfigurationVersion);
     highestBackedUpEpoch_ = Epoch(backupDataLossVersion, backupConfigurationVersion);
@@ -249,14 +249,14 @@ void BeginCheckpointLogRecord::Read(
 }
 
 void BeginCheckpointLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 startingPosition = binaryWriter.Position;
-    binaryWriter.Position += sizeof(ULONG32);
+    std::uint32_t startingPosition = binaryWriter.Position;
+    binaryWriter.Position += sizeof(std::uint32_t);
 
     // By now, all the log records before this begin checkpoint must have been serialized
     if (earliestPendingTransactionOffset_ == Constants::InvalidLogicalRecordOffset || forceRecomputeOffsets == true)
@@ -323,8 +323,8 @@ void BeginCheckpointLogRecord::Write(
     binaryWriter.Write(periodicCheckpointTimeTicks_);
     binaryWriter.Write(periodicTruncationTimeTicks_);
 
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
     binaryWriter.Position = endPosition;
@@ -333,7 +333,7 @@ void BeginCheckpointLogRecord::Write(
     operationData.Append(*kBuffer);
 }
 
-bool BeginCheckpointLogRecord::Test_Equals(__in LogRecord const & other) const
+bool BeginCheckpointLogRecord::Test_Equals(LogRecord const & other) const
 {
     BeginCheckpointLogRecord const & otherBeginCheckpointRecord = dynamic_cast<BeginCheckpointLogRecord const &>(other);
 
@@ -352,18 +352,18 @@ bool BeginCheckpointLogRecord::Test_Equals(__in LogRecord const & other) const
     return false;
 }
 
-Awaitable<NTSTATUS> BeginCheckpointLogRecord::AwaitCompletionPhase1FirstCheckpointOnFullCopy()
+Awaitable<ktl::StatusCode> BeginCheckpointLogRecord::AwaitCompletionPhase1FirstCheckpointOnFullCopy()
 {
     ASSERT_IFNOT(
       isFirstCheckpointOnFullCopy_ == true,
       "Cannot invoke AwaitCompletionOfPerformCheckpointOnFirstCheckpoint if this is not the first checkpoint on full copy");
 
-    NTSTATUS status = co_await firstCheckpointPhase1CompletionTcs_.Get()->GetAwaitable();
+    ktl::StatusCode status = co_await firstCheckpointPhase1CompletionTcs_.Get()->GetAwaitable();
 
     co_return status;
 }
 
-void BeginCheckpointLogRecord::SignalExceptionForPhase1OfFirstCheckpointOnFullCopy(__in NTSTATUS error)
+void BeginCheckpointLogRecord::SignalExceptionForPhase1OfFirstCheckpointOnFullCopy(ktl::StatusCode error)
 {
     ASSERT_IFNOT(
         isFirstCheckpointOnFullCopy_ == true,
@@ -393,8 +393,8 @@ std::wstring BeginCheckpointLogRecord::ToString() const
 }
 
 bool BeginCheckpointLogRecord::FreePreviousLinksLowerThanPsn(
-    __in LONG64 newHeadPsn,
-    __in InvalidLogRecords & invalidLogRecords)
+    std::int64_t newHeadPsn,
+    InvalidLogRecords & invalidLogRecords)
 {
     bool ret = __super::FreePreviousLinksLowerThanPsn(
         newHeadPsn,

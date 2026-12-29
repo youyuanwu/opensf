@@ -23,16 +23,16 @@ namespace Data
 
         public: // Statics
             static SPtr Create(
-                __in KWString const & fileName,
-                __in ULONG32 logRecordCount,
-                __in Utilities::BlockHandle & blockHandle,
-                __in KAllocator & allocator);
+                KWString const & fileName,
+                std::uint32_t logRecordCount,
+                Utilities::BlockHandle & blockHandle,
+                KAllocator & allocator);
 
         public: // IAsyncEnumerator
             LogRecordLib::LogRecord::SPtr GetCurrent();
 
             ktl::Awaitable<bool> MoveNextAsync(
-                __in ktl::CancellationToken const & cancellationToken);
+                ktl::CancellationToken const & cancellationToken);
 
             void Reset();
 
@@ -47,22 +47,22 @@ namespace Data
 
         private: // Constructor
             BackupLogFileAsyncEnumerator(
-                __in KWString const & fileName,
-                __in ULONG32 logRecordCount,
-                __in Utilities::BlockHandle & blockHandle) noexcept;
+                KWString const & fileName,
+                std::uint32_t logRecordCount,
+                Utilities::BlockHandle & blockHandle) noexcept;
 
         private: // Static constants
-            static const UINT8 BlockSizeSectionSize = sizeof(ULONG32);
-            static const UINT8 CheckSumSectionSize = sizeof(ULONG64);
+            static const std::uint8_t BlockSizeSectionSize = sizeof(std::uint32_t);
+            static const std::uint8_t CheckSumSectionSize = sizeof(std::uint64_t);
 
         private: // Initializer list initialized constants.
             const KWString fileName_;
-            const ULONG32 logRecordCount_;
+            const std::uint32_t logRecordCount_;
             const Utilities::BlockHandle::CSPtr blockHandeCSPtr_;
             const LogRecordLib::InvalidLogRecords::SPtr invalidLogRecords_;
 
         private: // Default initialized values
-            LONG32 currentIndex_ = -1;
+            std::int32_t currentIndex_ = -1;
             bool isBlockDrained_ = false;
             bool isDisposed_ = false;
 

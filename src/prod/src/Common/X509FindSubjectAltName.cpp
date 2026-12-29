@@ -5,8 +5,7 @@
 
 #include "Common/X509FindSubjectAltName.h"
 #include "Common/NtStatusInterop.h"
-#include <ktl.h>
-#include <ntstatus.h>
+#include <KtlStatus.h>
 #include <wincrypt.h>
 #include <windows.h>
 #include "Common/ErrorCode.h"
@@ -63,11 +62,11 @@ ErrorCode X509FindSubjectAltName::Initialize(CERT_ALT_NAME_ENTRY const & certAlt
 {
     certAltName_.dwAltNameChoice = certAltName.dwAltNameChoice;
     if (certAltName_.dwAltNameChoice != CERT_ALT_NAME_DNS_NAME)
-        return Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED);
+        return Common::NtStatusInterop::ToErrorCode(ktl::status::not_supported);
 
     wstring dnsName(certAltName.pwszDNSName);
     nameBuffer_.resize((dnsName.size() + 1) * sizeof(WCHAR));
-    KMemCpySafe(nameBuffer_.data(), nameBuffer_.size(), certAltName.pwszDNSName, nameBuffer_.size());
+    std::memcpy(nameBuffer_.data(), dnsName.c_str(), nameBuffer_.size());
 
     certAltName_.pwszDNSName = (LPWSTR)nameBuffer_.data();
     return ErrorCode::Success();
@@ -143,7 +142,7 @@ bool X509FindSubjectAltName::PrimaryValueEqualsTo(X509FindSubjectAltName const &
 void* X509FindSubjectAltName::PrimaryValueToPublicPtr(Common::ScopedHeap & heap) const
 {
     ReferenceArray<::byte> bufferRPtr = heap.AddArray<::byte>(nameBuffer_.size());
-    KMemCpySafe(bufferRPtr.GetRawArray(), bufferRPtr.GetCount(), nameBuffer_.data(), nameBuffer_.size());
+    std::copy(nameBuffer_.begin(), nameBuffer_.end(), bufferRPtr.GetRawArray());
 
     ReferencePointer<CERT_ALT_NAME_ENTRY> certAltNameRPtr = heap.AddItem<CERT_ALT_NAME_ENTRY>();
     Invariant(certAltName_.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME);

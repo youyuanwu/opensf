@@ -4,22 +4,22 @@
 // ------------------------------------------------------------
 
 public:
-    virtual LONGLONG
+    virtual std::int64_t
     QueryLogStreamUsage() = 0;
     
-    virtual VOID
-    QueryLogStreamType(__out RvdLogStreamType& LogStreamType) = 0;
+    virtual void
+    QueryLogStreamType(RvdLogStreamType& LogStreamType) = 0;
 
-    virtual VOID
-    QueryLogStreamId(__out RvdLogStreamId& LogStreamId) = 0;
+    virtual void
+    QueryLogStreamId(RvdLogStreamId& LogStreamId) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecordRange(
-        __out_opt RvdLogAsn* const LowestAsn,
-        __out_opt RvdLogAsn* const HighestAsn,
-        __out_opt RvdLogAsn* const LogTruncationAsn) = 0;
+        RvdLogAsn* const LowestAsn,
+        RvdLogAsn* const HighestAsn,
+        RvdLogAsn* const LogTruncationAsn) = 0;
 
-    virtual ULONGLONG QueryCurrentReservation() = 0;
+    virtual std::uint64_t QueryCurrentReservation() = 0;
 
     class AsyncWriteContext abstract : public KAsyncContextBase
     {
@@ -61,24 +61,24 @@ public:
         //  STATUS_DELETE_PENDING        - The Stream is in the process of being deleted.
         //  K_STATUS_LOG_STRUCTURE_FAULT - Underlying LOG file has a potential structural fault
         //
-        virtual VOID
+        virtual void
         StartWrite(
-            __in BOOLEAN LowPriorityIO,
-            __in RvdLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in const KBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            bool LowPriorityIO,
+            RvdLogAsn RecordAsn,
+            std::uint64_t Version,
+            const KBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        virtual VOID
+        virtual void
         StartWrite(
-            __in RvdLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in const KBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            RvdLogAsn RecordAsn,
+            std::uint64_t Version,
+            const KBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
         //
         // This method asynchronously writes a new log record against the current reserve of
@@ -122,42 +122,42 @@ public:
         //                                   not determinate - log is faulted and can't be used further
         //  K_STATUS_LOG_RESERVE_TOO_SMALL - The stream does not have enough reserve to grant the write request
         //
-        virtual VOID
+        virtual void
         StartReservedWrite(
-            __in ULONGLONG ReserveToUse,
-            __in RvdLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in const KBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::uint64_t ReserveToUse,
+            RvdLogAsn RecordAsn,
+            std::uint64_t Version,
+            const KBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        virtual VOID
+        virtual void
         StartReservedWrite(
-            __in ULONGLONG ReserveToUse,
-            __in RvdLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in const KBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __out ULONGLONG& LogSize,
-            __out ULONGLONG& LogSpaceRemaining,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::uint64_t ReserveToUse,
+            RvdLogAsn RecordAsn,
+            std::uint64_t Version,
+            const KBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer,
+            std::uint64_t& LogSize,
+            std::uint64_t& LogSpaceRemaining,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         
-        virtual VOID
+        virtual void
         StartReservedWrite(
-            __in BOOLEAN LowPriorityIO,
-            __in ULONGLONG ReserveToUse,
-            __in RvdLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in const KBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            bool LowPriorityIO,
+            std::uint64_t ReserveToUse,
+            RvdLogAsn RecordAsn,
+            std::uint64_t Version,
+            const KBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
-    CreateAsyncWriteContext(__out AsyncWriteContext::SPtr& Context) = 0;
+    virtual ktl::StatusCode
+    CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context) = 0;
 
     class AsyncReadContext abstract : public KAsyncContextBase
     {
@@ -194,33 +194,33 @@ public:
         //  STATUS_DATA_ERROR - Data on disk is not a valid log record.
         //  STATUS_DELETE_PENDING - The Stream is in the process of being deleted.
         //
-        virtual VOID
+        virtual void
         StartRead(
-            __in RvdLogAsn RecordAsn,
-            __out_opt ULONGLONG* const Version,
-            __out KBuffer::SPtr& MetaDataBuffer,
-            __out KIoBuffer::SPtr& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            RvdLogAsn RecordAsn,
+            std::uint64_t* const Version,
+            KBuffer::SPtr& MetaDataBuffer,
+            KIoBuffer::SPtr& IoBuffer,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
         typedef enum { ReadTypeNotSpecified, ReadExactRecord, ReadNextRecord, ReadPreviousRecord, ReadContainingRecord, 
                        ReadNextFromSpecificAsn, ReadPreviousFromSpecificAsn }
         ReadType;
         
-        virtual VOID
+        virtual void
         StartRead(
-            __in RvdLogAsn RecordAsn,
-            __in RvdLogStream::AsyncReadContext::ReadType Type,
-            __out_opt RvdLogAsn* const ActualRecordAsn,
-            __out_opt ULONGLONG* const Version,
-            __out KBuffer::SPtr& MetaDataBuffer,
-            __out KIoBuffer::SPtr& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;        
+            RvdLogAsn RecordAsn,
+            RvdLogStream::AsyncReadContext::ReadType Type,
+            RvdLogAsn* const ActualRecordAsn,
+            std::uint64_t* const Version,
+            KBuffer::SPtr& MetaDataBuffer,
+            KIoBuffer::SPtr& IoBuffer,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
-    CreateAsyncReadContext(__out AsyncReadContext::SPtr& Context) = 0;
+    virtual ktl::StatusCode
+    CreateAsyncReadContext(AsyncReadContext::SPtr& Context) = 0;
 
     //
     // This method queries the meta data information of a specfic log record.
@@ -235,30 +235,30 @@ public:
     //
     //  Disposition - Optionally returns the current disposition of the record.
     //
-    enum RecordDisposition : ULONG
+    enum RecordDisposition : std::uint32_t
     {
         eDispositionPending = 0,    // The log record is being written to a stable storage.
         eDispositionPersisted = 1,  // The log record has been persisted on a stable storage.
         eDispositionNone = 2,       // The log record does not exist.
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecord(
-        __in RvdLogAsn RecordAsn,
-        __out_opt ULONGLONG* const Version,
-        __out_opt RvdLogStream::RecordDisposition* const Disposition,
-        __out_opt ULONG* const IoBufferSize = nullptr,
-        __out_opt ULONGLONG* const DebugInfo1 = nullptr) = 0;
+        RvdLogAsn RecordAsn,
+        std::uint64_t* const Version,
+        RvdLogStream::RecordDisposition* const Disposition,
+        std::uint32_t* const IoBufferSize = nullptr,
+        std::uint64_t* const DebugInfo1 = nullptr) = 0;
 
     
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecord(
-        __inout RvdLogAsn& RecordAsn,
-        __in RvdLogStream::AsyncReadContext::ReadType Type,
-        __out_opt ULONGLONG* const Version,
-        __out_opt RvdLogStream::RecordDisposition* const Disposition,
-        __out_opt ULONG* const IoBufferSize = nullptr,
-        __out_opt ULONGLONG* const DebugInfo1 = nullptr) = 0;
+        RvdLogAsn& RecordAsn,
+        RvdLogStream::AsyncReadContext::ReadType Type,
+        std::uint64_t* const Version,
+        RvdLogStream::RecordDisposition* const Disposition,
+        std::uint32_t* const IoBufferSize = nullptr,
+        std::uint64_t* const DebugInfo1 = nullptr) = 0;
     
     //
     // This method queries the meta data information for a range of log records.
@@ -273,11 +273,11 @@ public:
     //
     struct RecordMetadata;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecords(
-        __in RvdLogAsn LowestAsn,
-        __in RvdLogAsn HighestAsn,
-        __in KArray<RvdLogStream::RecordMetadata>& ResultsArray) = 0;
+        RvdLogAsn LowestAsn,
+        RvdLogAsn HighestAsn,
+        KArray<RvdLogStream::RecordMetadata>& ResultsArray) = 0;
 
     //
     // This method will delete a record from the core logger metadata.
@@ -287,10 +287,10 @@ public:
     //
     //  Version is the version number for the record to delete
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     DeleteRecord(
-        __in RvdLogAsn RecordAsn,
-        __in ULONGLONG Version) = 0;
+        RvdLogAsn RecordAsn,
+        std::uint64_t Version) = 0;
     
     //
     // This method truncates a log stream.
@@ -309,11 +309,11 @@ public:
     //  Version - Supplies the version associated with the ASN to truncate. If the stream
     //            has any records below the truncation point with a higher version then no
     //            truncation occurs.
-    virtual VOID
-    Truncate(__in RvdLogAsn TruncationPoint, __in RvdLogAsn PreferredTruncationPoint) = 0;
+    virtual void
+    Truncate(RvdLogAsn TruncationPoint, RvdLogAsn PreferredTruncationPoint) = 0;
 
-    virtual VOID
-    TruncateBelowVersion(__in RvdLogAsn TruncationPoint, __in ULONGLONG Version) = 0;
+    virtual void
+    TruncateBelowVersion(RvdLogAsn TruncationPoint, std::uint64_t Version) = 0;
 
     class AsyncReservationContext abstract : public KAsyncContextBase
     {
@@ -338,16 +338,16 @@ public:
         //  STATUS_SUCCESS - The operation completed successfully.
         //  STATUS_LOG_FULL - There is not enough log file space to extend the reservation
         //
-        virtual VOID
+        virtual void
         StartUpdateReservation(
-            __in LONGLONG Delta,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::int64_t Delta,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
-    CreateUpdateReservationContext(__out AsyncReservationContext::SPtr& Context) = 0;        
+    virtual ktl::StatusCode
+    CreateUpdateReservationContext(AsyncReservationContext::SPtr& Context) = 0;
 
-    virtual NTSTATUS
-    SetTruncationCompletionEvent(__in_opt KAsyncEvent* const EventToSignal) = 0;
+    virtual ktl::StatusCode
+    SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal) = 0;
     

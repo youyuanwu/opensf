@@ -23,13 +23,13 @@ namespace Data
 
         public:
 
-            __declspec(property(get = get_linkedPhysicalRecordOffset, put = set_linkedPhysicalRecordOffset)) ULONG64 LinkedPhysicalRecordOffset;
-            ULONG64 get_linkedPhysicalRecordOffset() const
+            __declspec(property(get = get_linkedPhysicalRecordOffset, put = set_linkedPhysicalRecordOffset)) std::uint64_t LinkedPhysicalRecordOffset;
+            std::uint64_t get_linkedPhysicalRecordOffset() const
             {
                 return linkedPhysicalRecordOffset_;
             }
 
-            void set_linkedPhysicalRecordOffset(ULONG64 value)
+            void set_linkedPhysicalRecordOffset(std::uint64_t value)
             {
                 linkedPhysicalRecordOffset_ = value;
             }
@@ -60,7 +60,7 @@ namespace Data
                 PhysicalLogRecord::SPtr strongRef = nextPhysicalRecord_->TryGetTarget();
                 return strongRef;
             }
-            void set_nextPhysicalRecord(__in PhysicalLogRecord::SPtr const & value)
+            void set_nextPhysicalRecord(PhysicalLogRecord::SPtr const & value)
             {
                 nextPhysicalRecord_ = value->GetWeakRef();
             }
@@ -82,10 +82,10 @@ namespace Data
             }
 
             virtual bool FreePreviousLinksLowerThanPsn(
-                __in LONG64 newHeadPsn,
-                __in InvalidLogRecords & invalidLogRecords) override;
+                std::int64_t newHeadPsn,
+                InvalidLogRecords & invalidLogRecords) override;
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         protected:
 
@@ -93,37 +93,37 @@ namespace Data
             // Used during recovery
             //
             PhysicalLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             PhysicalLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::int64_t lsn,
+                PhysicalLogRecord * const linkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
         private:
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             void UpdateApproximateDiskSize();
 
             // Proactively release back links to avoid stack overflow
             void FreePhysicalLinkChainProactively();
 
-            ULONG64 linkedPhysicalRecordOffset_;
+            std::uint64_t linkedPhysicalRecordOffset_;
 
             // The following fields are not persisted
             PhysicalLogRecord::SPtr linkedPhysicalRecord_;

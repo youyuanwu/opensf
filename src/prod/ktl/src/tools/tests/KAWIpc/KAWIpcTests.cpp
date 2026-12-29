@@ -2160,7 +2160,7 @@ KAWIpcLIFOCountTest(
     ULONG count64, count1024, count4096, count64k;
     KAWIpcMessage* message;
     BOOLEAN expectEmpty;
-    BOOLEAN wasEmpty;
+    bool wasEmpty;
     ULONG ringCount;
     ULONG expected64Count = 0;
     ULONG expected1024Count = 0;
@@ -2321,7 +2321,7 @@ LIFORingProducerTask(
     KAWIpcLIFOList::SPtr lifoB;
     KAWIpcRing::SPtr ringB;
     LONG ownerId = (0x80000000 | (LONG)Id);
-    BOOLEAN wasEmpty;
+    bool wasEmpty;
     KAWIpcMessage* message;
     ULONG i;
     KFinally([&](){  Acs.SetResult(STATUS_SUCCESS); });
@@ -2509,7 +2509,7 @@ KAWIpcLIFORingTests()
         KAWIpcLIFOList::SPtr lifoA;
         KAWIpcRing::SPtr ringA;
         LONG ownerId = (LONG)(0x80000000 | 101);
-        BOOLEAN wasEmpty;
+        bool wasEmpty;
         ULONG count, ringCount;
 
         status = KAWIpcSharedMemory::Create(*g_Allocator, KTL_TAG_TEST,
@@ -2577,7 +2577,7 @@ KAWIpcLIFORingTests()
         KAWIpcRing::SPtr ringA, ringB;
         LONG ownerIdA = (LONG)(0x80000000 | 105);
         LONG ownerIdB = (LONG)(0x80000000 | 106);
-        BOOLEAN wasEmpty;
+        bool wasEmpty;
 
         status = KAWIpcSharedMemory::Create(*g_Allocator, KTL_TAG_TEST,
                                             256 * 1024, messageSharedMemory);

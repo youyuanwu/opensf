@@ -31,12 +31,12 @@ inline uint64_t RotateRight64(uint64_t Value, int Shift)
 
 #define CSCRCAPI
 
-typedef UCHAR UInt8;
-typedef ULONG UInt32;
-typedef ULONGLONG UInt64;
-typedef ULONG_PTR Size_t;
+typedef std::uint8_t UInt8;
+typedef std::uint32_t UInt32;
+typedef std::uint64_t UInt64;
+typedef std::uintptr_t Size_t;
 
-LONG KChecksum::DisableHwCrcAssist = FALSE;
+std::int32_t KChecksum::DisableHwCrcAssist = false;
 
 #ifdef __cplusplus
 extern "C" {
@@ -105,7 +105,7 @@ CsCrc32Concatenate (
 //
 // Return TRUE if CRC32 computations are working correctly
 //
-BOOL
+int
 CSCRCAPI
 CsCrc32SelfTest (
     void
@@ -168,7 +168,7 @@ CsCrc64Concatenate (
 //
 // Return TRUE if CRC64 computations are working correctly
 //
-BOOL
+int
 CSCRCAPI
 CsCrc64SelfTest (
     void
@@ -1739,7 +1739,7 @@ struct CsCrc64
         // align data on UInt64 boundary
         //
 
-        uStop = ((Size_t)(- (INT_PTR) pData)) & (sizeof (UInt64) - 1);
+        uStop = ((Size_t)(- (std::intptr_t) pData)) & (sizeof (UInt64) - 1);
         if (uStop != 0)
         {
             if (uStop > uSize)
@@ -2253,7 +2253,7 @@ CsCrc32Compute (
 }
 
 extern "C"
-BOOL
+int
 CSCRCAPI
 CsCrc32SelfTest()
 {
@@ -2329,7 +2329,7 @@ CsCrc64Concatenate (
 
 
 extern "C"
-BOOL
+int
 CSCRCAPI
 CsCrc64SelfTest()
 {
@@ -2399,11 +2399,11 @@ main (
 #endif
 
 
-ULONG
+std::uint32_t
 KChecksum::Crc32(
-    __in_bcount(Size) const VOID* Source,
-    __in ULONG Size,
-    __in ULONG InitialCrc
+    /* Size bytes */ const void* Source,
+    std::uint32_t Size,
+    std::uint32_t InitialCrc
     )
 
 /*++
@@ -2435,11 +2435,11 @@ Return Value:
     return CsCrc32Compute(Source, Size, InitialCrc);
 }
 
-ULONGLONG
+std::uint64_t
 KChecksum::Crc64(
-    __in_bcount(Size) const VOID* Source,
-    __in ULONG Size,
-    __in ULONGLONG InitialCrc
+    /* Size bytes */ const void* Source,
+    std::uint32_t Size,
+    std::uint64_t InitialCrc
     )
 
 /*++
@@ -2466,11 +2466,11 @@ Return Value:
     return CsCrc64Compute(Source, Size, InitialCrc);
 }
 
-ULONGLONG
+std::uint64_t
 KChecksum::Hash64(
-    __in_bcount(Size) const VOID* Source,
-    __in ULONG Size,
-    __in ULONGLONG InitialHash
+    /* Size bytes */ const void* Source,
+    std::uint32_t Size,
+    std::uint64_t InitialHash
     )
 
 /*++
@@ -2496,10 +2496,10 @@ Return Value:
 --*/
 
 {
-    ULONGLONG* hashPage = (ULONGLONG*) Source;
-    ULONGLONG hash = InitialHash;
-    ULONG n = Size/sizeof(ULONGLONG);
-    ULONG j;
+    std::uint64_t* hashPage = (std::uint64_t*) Source;
+    std::uint64_t hash = InitialHash;
+    std::uint32_t n = Size/sizeof(std::uint64_t);
+    std::uint32_t j;
 
     //
     // This assert is there to catch the error of starting with a 0.  In theory you could get 0 as an intermediary result

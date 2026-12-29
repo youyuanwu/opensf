@@ -64,9 +64,9 @@ namespace Data
 
         public:
             static StorePerformanceCountersSPtr CreateInstance(
-                __in Common::Guid const& partitionId,
-                __in FABRIC_REPLICA_ID const& replicaId,
-                __in FABRIC_STATE_PROVIDER_ID const& stateProviderId);
+                Common::Guid const& partitionId,
+                FABRIC_REPLICA_ID const& replicaId,
+                std::int64_t const& stateProviderId);
         };
     }
 }

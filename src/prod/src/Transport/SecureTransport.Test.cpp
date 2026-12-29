@@ -965,8 +965,8 @@ namespace Transport
                 auto ptr = buf;
                 for(auto const & buffer : buffers)
                 {
-                    memcpy(ptr, buffer.buf, buffer.len);
-                    ptr += buffer.len;
+                    memcpy(ptr, buffer.data(), buffer.size());
+                    ptr += buffer.size();
                 }
 
                 auto testLeaseMessage = (TestLeaseMessage*)buf;
@@ -998,8 +998,8 @@ namespace Transport
                 auto ptr = buf;
                 for(auto const & buffer : buffers)
                 {
-                    memcpy(ptr, buffer.buf, buffer.len);
-                    ptr += buffer.len;
+                    memcpy(ptr, buffer.data(), buffer.size());
+                    ptr += buffer.size();
                 }
 
                 auto testLeaseMessage = (TestLeaseMessage*)buf;

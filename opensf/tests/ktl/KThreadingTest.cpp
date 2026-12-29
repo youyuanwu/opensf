@@ -1,57 +1,55 @@
 #include <cerrno>
+#include <chrono>
 #include <latch>
 #include <sched.h>
 #include <thread>
 #include <unistd.h>
 #include <vector>
 #include <ktl.h>
+#include <kawipc.h>
+#include <KtlTrackedMutex.h>
 
 static void CheckLocks()
 {
-    static KGlobalSpinLockStorage global;
-    auto& lock = global.Lock();
-    KInvariant(!lock.IsOwned());
-    KInvariant(lock.TryAcquire());
-    KInvariant(lock.IsOwned());
-
-    KReaderWriterSpinLock readers;
-    readers.AcquireShared();
-    std::thread contender([&]
+    ktl::TrackedMutex lock;
+    KInvariant(!lock.owned_by_current_thread());
+    K_LOCK_BLOCK(lock)
     {
-        KInvariant(!lock.IsOwned());
-        KInvariant(!lock.TryAcquire());
-        KInvariant(!readers.TryAcquireExclusive());
-        KInvariant(readers.TryAcquireShared());
-        readers.ReleaseShared();
-    });
-    contender.join();
-    readers.ReleaseShared();
-    lock.Release();
-    KInvariant(!lock.IsOwned());
-    KInvariant(readers.TryAcquireExclusive());
-    readers.ReleaseExclusive();
+        KInvariant(lock.owned_by_current_thread());
+        KInvariant(!lock.try_lock());
+        std::jthread contender([&] {
+            KInvariant(!lock.owned_by_current_thread());
+            KInvariant(!lock.try_lock());
+        });
+        break;
+    }
+    KInvariant(!lock.owned_by_current_thread());
+    std::unique_lock acquired(lock, std::try_to_lock);
+    KInvariant(acquired.owns_lock() && lock.owned_by_current_thread());
 }
 
-static void CheckEventsAndPermits()
+static void CheckEvents()
 {
+    using namespace std::chrono;
     KAutoResetEvent single;
     single.SetEvent();
     single.SetEvent();
-    KInvariant(single.WaitUntilSet(0));
+    auto const expired = steady_clock::now();
+    KInvariant(single.WaitUntil(expired));
+    KInvariant(!single.WaitUntil(expired));
     KInvariant(!single.WaitUntilSet(0));
 
     KEvent manual;
-    KSemaphore permits(0, 2);
-    KSemaphore invalid(2, 1);
-    KInvariant(invalid.Status() == STATUS_INVALID_PARAMETER);
+    std::latch ready(2);
+    auto const deadline = steady_clock::now() + seconds(5);
     auto wait = [&]
     {
-        permits.Subtract();
-        KInvariant(manual.WaitUntilSet(5000));
+        ready.count_down();
+        KInvariant(manual.WaitUntil(deadline));
     };
     std::thread first(wait);
     std::thread second(wait);
-    permits.Add(2);
+    ready.wait();
     manual.SetEvent();
     first.join();
     second.join();
@@ -59,30 +57,24 @@ static void CheckEventsAndPermits()
     manual.ResetEvent();
     KInvariant(!manual.WaitUntilSet(1));
 
-    KAsyncEvent async(TRUE, TRUE);
+    KAsyncEvent async(true, true);
     async.ResetEvent();
     KInvariant(!async.IsSignaled());
     async.SetEvent();
     KInvariant(async.IsSignaled());
 }
 
-static void CheckThreadLifetime()
+static void CheckIpcWorkerShutdown()
 {
-    KThread::SPtr thread;
-    auto run = [](void* context)
+    // Rebinding the same abstract socket requires the previous worker to have exited.
+    auto const address = (std::uint64_t{0x4b544c} << 32) | static_cast<unsigned>(getpid());
+    for (int i = 0; i < 2; ++i)
     {
-        KInvariant(KThread::GetCurrentThreadId() == static_cast<KThread::Id>(::gettid()));
-        ++*static_cast<int*>(context);
-    };
-    int completed = 0;
-    auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    KInvariant(NT_SUCCESS(KThread::Create(run, &completed, thread, allocator)));
-    thread->Wait();
-    thread->Wait();
-    KInvariant(completed == 1);
-    KInvariant(NT_SUCCESS(KThread::Create(run, &completed, thread, allocator)));
-    thread.Reset();
-    KInvariant(completed == 2);
+        KAWIpcServer::SPtr server;
+        KInvariant(ktl::status::succeeded(KAWIpcServer::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, server)));
+        KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->OpenAsync(address))));
+        KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->CloseAsync())));
+    }
 }
 
 static void CheckWorkerAffinity()
@@ -129,15 +121,15 @@ static void CheckWorkerAffinity()
     };
 
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    for (ULONG limit : {0u, 1u})
+    for (std::uint32_t limit : {0u, 1u})
     {
         KThreadPool::SPtr pool;
-        KInvariant(NT_SUCCESS(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
-        ULONG count = (limit || first == last) ? 1 : 2;
+        KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
+        std::uint32_t count = (limit || first == last) ? 1 : 2;
         KInvariant(pool->GetThreadCount() == count);
         std::latch ready(count);
         Probe probes[2];
-        for (ULONG i = 0; i < count; ++i)
+        for (std::uint32_t i = 0; i < count; ++i)
         {
             probes[i].affinity.resize(mask.size());
             probes[i].ready = &ready;
@@ -157,7 +149,7 @@ static void CheckWorkerAffinity()
 static void CheckQueueDrain()
 {
     KThreadPool::SPtr pool;
-    KInvariant(NT_SUCCESS(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
+    KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
 
     struct Batch : KThreadPool::WorkItem
     {
@@ -170,19 +162,21 @@ static void CheckQueueDrain()
         void Execute() override
         {
             pool->QueueWorkItem(global);
-            pool->QueueWorkItem(local, TRUE);
+            pool->QueueWorkItem(local, true);
             submitted.SetEvent();
         }
     } batch;
     batch.pool = pool.RawPtr();
     pool->QueueWorkItem(batch);
     KInvariant(batch.submitted.WaitUntilSet(5000));
+    std::jthread concurrentWait([&] { pool->Wait(); });
     pool->Wait();
+    concurrentWait.join();
     pool->Wait();
     KInvariant(batch.completed == 2);
 }
 
-static void CheckDeferredClose()
+static void CheckDeferredClose(ktl::StatusCode closeStatus)
 {
     struct Service final : KAsyncServiceBase
     {
@@ -193,6 +187,7 @@ static void CheckDeferredClose()
 
         KEvent closing;
         std::atomic<unsigned> closes{0};
+        ktl::StatusCode result;
 
         void OnServiceOpen() override
         {
@@ -204,11 +199,12 @@ static void CheckDeferredClose()
         void OnServiceClose() override
         {
             ++closes;
-            CompleteClose(STATUS_SUCCESS);
+            CompleteClose(result);
         }
     };
 
     KSharedPtr<Service> service = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) Service();
+    service->result = closeStatus;
     KServiceSynchronizer opened, closed;
     KInvariant(service->StartOpen(nullptr, opened.OpenCompletionCallback()) == STATUS_PENDING);
     KInvariant(opened.WaitForCompletion(5000) == STATUS_SUCCESS);
@@ -217,8 +213,10 @@ static void CheckDeferredClose()
     KInvariant(service->closing.WaitUntilSet(5000));
     KInvariant(!service->TryAcquireServiceActivity());
     KInvariant(!service->ReleaseServiceActivity() && service->closes == 0);
+    bool completed = true;
+    KInvariant(closed.WaitForCompletion(0, &completed) == STATUS_IO_TIMEOUT && !completed);
     KInvariant(service->ReleaseServiceActivity());
-    KInvariant(closed.WaitForCompletion(5000) == STATUS_SUCCESS && service->closes == 1);
+    KInvariant(closed.WaitForCompletion(5000, &completed) == closeStatus && completed && service->closes == 1);
 }
 
 static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
@@ -245,14 +243,15 @@ static void CheckLockHandoff(KtlSystem& system)
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
-    CheckEventsAndPermits();
-    CheckThreadLifetime();
+    CheckEvents();
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
     CheckQueueDrain();
-    CheckDeferredClose();
+    CheckIpcWorkerShutdown();
+    CheckDeferredClose(STATUS_SUCCESS);
+    CheckDeferredClose(STATUS_IO_TIMEOUT);
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckLockHandoff(system);
     ktl::SyncAwait(CheckContinuation(system));

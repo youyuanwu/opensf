@@ -12,8 +12,8 @@
 #include <vector>
 #include <ktl.h>
 #include <stddef.h>
-#include <strsafe.h>
 #include <windows.h>
+#include "Common/BoundedString.h"
 #include "Common/ByteBuffer.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
@@ -368,14 +368,7 @@ namespace Common
             {
                 __if_exists(IMPLEMENTS(T, IsSerializable))
                 {
-                    size_t length = 0;
-                    if (pszName != nullptr)
-                    {
-                        HRESULT hr = StringCchLengthW(pszName, ParameterValidator::MaxStringSize, &length);
-                        if (FAILED(hr)) { return hr; }
-                    }
-
-                    return Dispatch(*this, WStringLiteral(pszName, pszName+length), *objectSPtr); 
+                    return DispatchNamedObject(pszName, *objectSPtr);
                 }
                 __if_not_exists(IMPLEMENTS(T, IsSerializable))
                 {
@@ -413,14 +406,7 @@ namespace Common
             {
                 __if_exists(IMPLEMENTS(T, IsSerializable))
                 {
-                    size_t length = 0;
-                    if (pszName != nullptr)
-                    {
-                        HRESULT hr = StringCchLengthW(pszName, ParameterValidator::MaxStringSize, &length);
-                        if (FAILED(hr)) { return hr; }
-                    }
-
-                    return Dispatch(*this, WStringLiteral(pszName, pszName + length), *objectSPtr);
+                    return DispatchNamedObject(pszName, *objectSPtr);
                 }
                 __if_not_exists(IMPLEMENTS(T, IsSerializable))
                 {
@@ -462,6 +448,15 @@ namespace Common
             EVALUATE_CONDITION()
 
             return m_pWriter->ObjectEnd();
+        }
+
+        template<typename T>
+        HRESULT DispatchNamedObject(LPCWSTR name, T const & value)
+        {
+            if (!name) return Dispatch(*this, WStringLiteral(), value);
+            auto text = BoundedString(name, ParameterValidator::MaxStringSize);
+            if (!text) return E_INVALIDARG;
+            return Dispatch(*this, WStringLiteral(name, name + text->size()), value);
         }
 
         template<typename T>

@@ -39,7 +39,7 @@ ReceiveBuffer::Buffers const & ReceiveBuffer::GetBuffers(size_t count)
 
     while (walker < receiveQueue_.uninitialized_end())
     {
-        buffers_.push_back(MutableBuffer(walker.fragment_begin(), walker.fragment_size()));
+        buffers_.push_back(ToReceiveDescriptor({walker.fragment_begin(), walker.fragment_size()}));
         len += walker.fragment_size();
         walker += walker.fragment_size();
     }

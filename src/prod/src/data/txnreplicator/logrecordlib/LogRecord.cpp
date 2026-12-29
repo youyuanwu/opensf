@@ -18,11 +18,11 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 // 2 * record Length + lsn + psn + recordType + previousphysicalrecordoffset
-const ULONG LogRecord::DiskSpaceUsed = (2 * sizeof(ULONG)) + (2 * sizeof(LONG64)) + sizeof(LONG32) + sizeof(ULONG64);
+const std::uint32_t LogRecord::DiskSpaceUsed = (2 * sizeof(std::uint32_t)) + (2 * sizeof(std::int64_t)) + sizeof(std::int32_t) + sizeof(std::uint64_t);
 
 LogRecord::LogRecord(
-    __in LogRecordType::Enum recordType,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : KObject()
     , KShared()
     , recordType_(recordType)
@@ -45,10 +45,10 @@ LogRecord::LogRecord(
 }
 
 LogRecord::LogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : KObject()
     , KShared()
     , recordType_(recordType)
@@ -92,12 +92,12 @@ LogRecord::~LogRecord()
 {
 }
 
-bool LogRecord::IsInvalid(__in_opt LogRecord const * const record)
+bool LogRecord::IsInvalid(LogRecord const * const record)
 {
     return (record != nullptr) && (record->RecordType == LogRecordType::Enum::Invalid);
 }
 
-bool LogRecord::IsPhysical(__in LogRecord const & record)
+bool LogRecord::IsPhysical(LogRecord const & record)
 {
     LogRecordType::Enum type = record.RecordType;
 
@@ -112,7 +112,7 @@ bool LogRecord::IsPhysical(__in LogRecord const & record)
         );
 }
 
-bool LogRecord::IsTransactionLogRecord(__in LogRecord const & logRecord)
+bool LogRecord::IsTransactionLogRecord(LogRecord const & logRecord)
 {
     LogRecordType::Enum recordType = logRecord.RecordType;
 
@@ -122,7 +122,7 @@ bool LogRecord::IsTransactionLogRecord(__in LogRecord const & logRecord)
         recordType == LogRecordType::Enum::EndTransaction;
 }
 
-bool LogRecord::IsOperationLogRecord(__in LogRecord const & logRecord)
+bool LogRecord::IsOperationLogRecord(LogRecord const & logRecord)
 {
     LogRecordType::Enum recordType = logRecord.RecordType;
 
@@ -130,7 +130,7 @@ bool LogRecord::IsOperationLogRecord(__in LogRecord const & logRecord)
         recordType == LogRecordType::Enum::Operation;
 }
 
-bool LogRecord::IsCommitLogRecord(__in LogRecord const & logRecord)
+bool LogRecord::IsCommitLogRecord(LogRecord const & logRecord)
 {
     if (logRecord.RecordType == LogRecordType::BeginTransaction)
     {
@@ -178,14 +178,14 @@ void LogRecord::UpdateApproximateDiskSize()
 }
 
 Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
-    __in io::KStream & stream,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator,
-    __in bool isPhysicalRead,
-    __in bool useInvalidRecordPosition,
-    __in bool setRecordLength)
+    io::KStream & stream,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator,
+    bool isPhysicalRead,
+    bool useInvalidRecordPosition,
+    bool setRecordLength)
 {
-    ULONG64 nextRecordPosition = 0;
+    std::uint64_t nextRecordPosition = 0;
     co_return co_await ReadNextRecordAsync(
         stream,
         invalidLogRecords,
@@ -197,23 +197,23 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
 }
 
 Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
-    __in io::KStream & stream,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator,
-    __out ULONG64 & nextRecordPosition,
-    __in bool isPhysicalRead,
-    __in bool useInvalidRecordPosition,
-    __in bool setRecordLength)
+    io::KStream & stream,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator,
+    std::uint64_t & nextRecordPosition,
+    bool isPhysicalRead,
+    bool useInvalidRecordPosition,
+    bool setRecordLength)
 {
-    NTSTATUS status = 0;
-    ULONG32 recordLength = 0;
-    ULONG64 recordPosition = (ULONG64) stream.GetPosition();
-    ULONG bytesRead = 0;
-    ULONG32 bytesToRead = 0;
+    ktl::StatusCode status = 0;
+    std::uint32_t recordLength = 0;
+    std::uint64_t recordPosition = (std::uint64_t) stream.GetPosition();
+    std::uint32_t bytesRead = 0;
+    std::uint32_t bytesToRead = 0;
     KBuffer::SPtr buffer = nullptr;
 
     // Read next record length
-    bytesToRead = sizeof(ULONG32);
+    bytesToRead = sizeof(std::uint32_t);
     status = KBuffer::Create(
         bytesToRead,
         buffer,
@@ -234,9 +234,9 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
     BinaryReader recordSizereader(*buffer, allocator);
     recordSizereader.Read(recordLength);
 
-    nextRecordPosition = 2 * sizeof(ULONG32) + recordPosition + recordLength;
+    nextRecordPosition = 2 * sizeof(std::uint32_t) + recordPosition + recordLength;
 
-    bytesToRead = sizeof(ULONG32) + recordLength;
+    bytesToRead = sizeof(std::uint32_t) + recordLength;
 
     status = KBuffer::Create(
         bytesToRead,
@@ -270,22 +270,22 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
 }
 
 Awaitable<LogRecord::SPtr> LogRecord::ReadPreviousRecordAsync(
-    __in ILogicalLogReadStream & stream,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    ILogicalLogReadStream & stream,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
-    NTSTATUS status = 0;
-    ULONG64 recordPosition = 0;
-    ULONG32 recordLength = 0;
-    ULONG64 readPosition = (ULONG64)stream.GetPosition() - sizeof(ULONG32);
-    ULONG bytesRead = 0;
-    ULONG32 bytesToRead = 0;
+    ktl::StatusCode status = 0;
+    std::uint64_t recordPosition = 0;
+    std::uint32_t recordLength = 0;
+    std::uint64_t readPosition = (std::uint64_t)stream.GetPosition() - sizeof(std::uint32_t);
+    std::uint32_t bytesRead = 0;
+    std::uint32_t bytesToRead = 0;
     KBuffer::SPtr buffer = nullptr;
 
-    stream.SetPosition((LONG64)readPosition);
+    stream.SetPosition((std::int64_t)readPosition);
 
     // Read next record length
-    bytesToRead = sizeof(ULONG32);
+    bytesToRead = sizeof(std::uint32_t);
     status = KBuffer::Create(
         bytesToRead,
         buffer,
@@ -306,9 +306,9 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadPreviousRecordAsync(
     recordSizereader.Read(recordLength);
 
     readPosition = readPosition - recordLength;
-    stream.SetPosition((LONG64)readPosition);
+    stream.SetPosition((std::int64_t)readPosition);
 
-    bytesToRead = sizeof(ULONG32) + recordLength;
+    bytesToRead = sizeof(std::uint32_t) + recordLength;
 
     status = KBuffer::Create(
         bytesToRead,
@@ -326,7 +326,7 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadPreviousRecordAsync(
         status == STATUS_SUCCESS && bytesRead == bytesToRead,
         "Incorrect bytes read: {0} {1}", bytesRead, bytesToRead);
 
-    recordPosition = readPosition - sizeof(ULONG32);
+    recordPosition = readPosition - sizeof(std::uint32_t);
 
     BinaryReader logReader(*buffer, allocator);
 
@@ -400,8 +400,8 @@ std::wstring LogRecord::get_RecordTypeName() const
 // Since the barrier has not arrived (and is not coming), the dispatcher will not dispatch these operations.
 // Hence these operations will never be acked causing the replica to get stuck.
 bool LogRecord::IsBarrierRecord(
-    __in LogRecord const & record,
-    __in bool considerCommitAsBarrier)
+    LogRecord const & record,
+    bool considerCommitAsBarrier)
 {
     switch (record.RecordType)
     {
@@ -422,12 +422,12 @@ bool LogRecord::IsBarrierRecord(
 }
 
 OperationData::CSPtr LogRecord::WriteRecord(
-    __in LogRecord & record,
-    __in BinaryWriter & binaryWriter,
-    __in KAllocator & allocator,
-    __in bool isPhysicalWrite,
-    __in bool setRecordLength,
-    __in bool forceRecomputeOffsets)
+    LogRecord & record,
+    BinaryWriter & binaryWriter,
+    KAllocator & allocator,
+    bool isPhysicalWrite,
+    bool setRecordLength,
+    bool forceRecomputeOffsets)
 {
     // Note: The binary writer is not where the real data is written
     // It is only passed in to avoid each log record from creating its own writer
@@ -445,9 +445,9 @@ OperationData::CSPtr LogRecord::WriteRecord(
         isPhysicalWrite,
         forceRecomputeOffsets);
 
-    ULONG32 recordLength = 0;
+    std::uint32_t recordLength = 0;
 
-    for (ULONG32 i = 0; i < operationData->BufferCount; i++)
+    for (std::uint32_t i = 0; i < operationData->BufferCount; i++)
     {
         recordLength += (*operationData)[i]->QuerySize();
     }
@@ -457,7 +457,7 @@ OperationData::CSPtr LogRecord::WriteRecord(
         record.RecordLength = recordLength;
     }
 
-    ULONG32 startingPosition = binaryWriter.Position;
+    std::uint32_t startingPosition = binaryWriter.Position;
     binaryWriter.Write(recordLength);
 
     KBuffer::SPtr kBuffer = binaryWriter.GetBuffer(startingPosition);
@@ -470,9 +470,9 @@ OperationData::CSPtr LogRecord::WriteRecord(
 }
 
 KArray<LogRecord::SPtr> LogRecord::ReadFromOperationDataBatch(
-    __in OperationData const & operationData,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    OperationData const & operationData,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
     KArray<LogRecord::SPtr> records(allocator);
 
@@ -490,27 +490,27 @@ KArray<LogRecord::SPtr> LogRecord::ReadFromOperationDataBatch(
 }
 
 LogRecord::SPtr LogRecord::InternalReadFromOperationData(
-    __in OperationData const & operationData,
-    __in InvalidLogRecords & invalidLogRecords,
-    __inout int & index,
-    __in KAllocator & allocator)
+    OperationData const & operationData,
+    InvalidLogRecords & invalidLogRecords,
+    int & index,
+    KAllocator & allocator)
 {
     LogRecord::SPtr record;
-    LONG64 lsn;
-    ULONG64 recordPosition = Constants::InvalidRecordPosition;
+    std::int64_t lsn;
+    std::uint64_t recordPosition = Constants::InvalidRecordPosition;
     LogRecordType::Enum recordType;
-    LONG32 recordTypeInt;
+    std::int32_t recordTypeInt;
 
     {
         KBuffer::CSPtr buffer = OperationData::IncrementIndexAndGetBuffer(operationData, index);
         BinaryReader reader(*buffer, allocator);
 
         // Logical metadata section
-        ULONG32 startingPosition = reader.Position;
-        ULONG32 sizeOfRecord = 0;
+        std::uint32_t startingPosition = reader.Position;
+        std::uint32_t sizeOfRecord = 0;
         reader.Read(sizeOfRecord);
 
-        ULONG32 endPosition = startingPosition + sizeOfRecord;
+        std::uint32_t endPosition = startingPosition + sizeOfRecord;
 
         reader.Read(recordTypeInt);
         recordType = static_cast<LogRecordType::Enum>(recordTypeInt);
@@ -587,9 +587,9 @@ LogRecord::SPtr LogRecord::InternalReadFromOperationData(
 }
 
 LogRecord::SPtr LogRecord::ReadFromOperationData(
-    __in OperationData const & operationData,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    OperationData const & operationData,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
     int index = -1;
 
@@ -601,22 +601,22 @@ LogRecord::SPtr LogRecord::ReadFromOperationData(
 }
 
 LogRecord::SPtr LogRecord::ReadRecord(
-    __in BinaryReader & binaryReader,
-    __in ULONG64 recordPosition,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in bool isPhysicalRead,
-    __in KAllocator & allocator)
+    BinaryReader & binaryReader,
+    std::uint64_t recordPosition,
+    InvalidLogRecords & invalidLogRecords,
+    bool isPhysicalRead,
+    KAllocator & allocator)
 {
     LogRecord::SPtr record;
-    LONG64 lsn = Constants::InvalidLsn;
+    std::int64_t lsn = Constants::InvalidLsn;
     LogRecordType::Enum recordType;
-    LONG32 recordTypeInt;
+    std::int32_t recordTypeInt;
 
     // Metadata section
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endingPosition = startingPosition + sizeOfSection;
+    std::uint32_t endingPosition = startingPosition + sizeOfSection;
 
     binaryReader.Read(recordTypeInt);
     recordType = static_cast<LogRecordType::Enum>(recordTypeInt);
@@ -764,12 +764,12 @@ LogRecord::SPtr LogRecord::ReadRecord(
 }
 
 LogRecord::SPtr LogRecord::ReadRecordWithHeaders(
-    __in BinaryReader & binaryReader,
-    __in ULONG64 recordPosition,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator,
-    __in bool isPhysicalRead,
-    __in bool setRecordLength)
+    BinaryReader & binaryReader,
+    std::uint64_t recordPosition,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator,
+    bool isPhysicalRead,
+    bool setRecordLength)
 {
     LogRecord::SPtr record = ReadRecord(
         binaryReader,
@@ -778,11 +778,11 @@ LogRecord::SPtr LogRecord::ReadRecordWithHeaders(
         isPhysicalRead,
         allocator);
 
-    ULONG32 recordLength = 0;
+    std::uint32_t recordLength = 0;
     binaryReader.Read(recordLength);
 
     ASSERT_IFNOT(
-        recordLength == (binaryReader.Length - sizeof(ULONG32)),
+        recordLength == (binaryReader.Length - sizeof(std::uint32_t)),
         "Incorrect record length: {0}", recordLength);
 
     if (setRecordLength)
@@ -798,7 +798,7 @@ PhysicalLogRecord::SPtr LogRecord::get_previousPhysicalRecord() const
     return previousPhysicalRecord_;
 }
 
-void LogRecord::set_previousPhysicalRecord(__in_opt PhysicalLogRecord * const value)
+void LogRecord::set_previousPhysicalRecord(PhysicalLogRecord * const value)
 {
     ASSERT_IFNOT(
         LogRecord::IsInvalid(previousPhysicalRecord_.RawPtr()) || previousPhysicalRecord_.RawPtr() == value || LogRecord::IsInvalid(value),
@@ -808,16 +808,16 @@ void LogRecord::set_previousPhysicalRecord(__in_opt PhysicalLogRecord * const va
 }
 
 void LogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     if (isPhysicalRead)
     {
         // Metadata section
-        ULONG32 startingPosition = binaryReader.Position;
-        ULONG32 sizeOfSection = 0;
+        std::uint32_t startingPosition = binaryReader.Position;
+        std::uint32_t sizeOfSection = 0;
         binaryReader.Read(sizeOfSection);
-        ULONG32 endPosition = startingPosition + sizeOfSection;
+        std::uint32_t endPosition = startingPosition + sizeOfSection;
         
         // Read Physical metadata section
         binaryReader.Read(psn_);
@@ -840,36 +840,36 @@ void LogRecord::Read(
 }
 
 void LogRecord::ReadLogical(
-    __inout OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     // The logical contents of the log record are read in the LogRecord::ReadFromOperationData() method
-    UNREFERENCED_PARAMETER(operationData);
-    UNREFERENCED_PARAMETER(index);
+    static_cast<void>(operationData);
+    static_cast<void>(index);
 }
 
 void LogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
-    UNREFERENCED_PARAMETER(forceRecomputeOffsets);
+    static_cast<void>(forceRecomputeOffsets);
 
     // NOTE - LogicalData optimization is NOT done here unlike other log records because the LSN is not yet assigned at this point
     // Logical Metadata section
 
-    ULONG32 logicalStartingPosition = binaryWriter.Position;
-    binaryWriter.Position += sizeof(ULONG32);
+    std::uint32_t logicalStartingPosition = binaryWriter.Position;
+    binaryWriter.Position += sizeof(std::uint32_t);
 
     // Logical Metadata fields
-    binaryWriter.Write(static_cast<LONG32>(recordType_));
+    binaryWriter.Write(static_cast<std::int32_t>(recordType_));
     binaryWriter.Write(lsn_);
 
     // End Logical Metadata section
-    ULONG32 logicalEndPosition = binaryWriter.Position;
+    std::uint32_t logicalEndPosition = binaryWriter.Position;
 
-    ULONG32 logicalSizeOfSection = logicalEndPosition - logicalStartingPosition;
+    std::uint32_t logicalSizeOfSection = logicalEndPosition - logicalStartingPosition;
     binaryWriter.Position = logicalStartingPosition;
     binaryWriter.Write(logicalSizeOfSection);
     binaryWriter.Position = logicalEndPosition;
@@ -880,8 +880,8 @@ void LogRecord::Write(
     if (isPhysicalWrite)
     {
         // Physical Metadata section
-        ULONG32 physicalStartPosition = binaryWriter.Position;
-        binaryWriter.Position += sizeof(ULONG32);
+        std::uint32_t physicalStartPosition = binaryWriter.Position;
+        binaryWriter.Position += sizeof(std::uint32_t);
 
         binaryWriter.Write(psn_);
 
@@ -922,8 +922,8 @@ void LogRecord::Write(
         binaryWriter.Write(previousPhysicalRecordOffset_);
 
         // End Physical Metadata section
-        ULONG32 physicalEndPosition = binaryWriter.Position;
-        ULONG32 physicalSizeOfSection = physicalEndPosition - physicalStartPosition;
+        std::uint32_t physicalEndPosition = binaryWriter.Position;
+        std::uint32_t physicalSizeOfSection = physicalEndPosition - physicalStartPosition;
         binaryWriter.Position = physicalStartPosition;
         binaryWriter.Write(physicalSizeOfSection);
         binaryWriter.Position = physicalEndPosition;
@@ -934,8 +934,8 @@ void LogRecord::Write(
 }
 
 bool LogRecord::FreePreviousLinksLowerThanPsn(
-    __in LONG64 newHeadPsn,
-    __in InvalidLogRecords & invalidLogRecords)
+    std::int64_t newHeadPsn,
+    InvalidLogRecords & invalidLogRecords)
 {
     if (previousPhysicalRecord_ != nullptr &&
         previousPhysicalRecord_->Psn < newHeadPsn)
@@ -954,7 +954,7 @@ bool LogRecord::FreePreviousLinksLowerThanPsn(
     return false;
 }
 
-bool LogRecord::Test_Equals(__in LogRecord const & other) const
+bool LogRecord::Test_Equals(LogRecord const & other) const
 {
     return recordType_ == other.RecordType && lsn_ == other.Lsn && psn_ == other.Psn;
 }

@@ -19,18 +19,18 @@ namespace Data
             K_FORCE_SHARED(RecoveryStoreComponent)
 
         public:
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in MetadataTable& metadataTable,
-                    __in KStringView const& workDirectory,
-                    __in StoreTraceComponent & traceComponent,
-                    __in IComparer<TKey>& keyComparer,
-                    __in Data::StateManager::IStateSerializer<TKey>& keyConverter,
-                    __in bool isValueReferenceType,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    MetadataTable& metadataTable,
+                    KStringView const& workDirectory,
+                    StoreTraceComponent & traceComponent,
+                    IComparer<TKey>& keyComparer,
+                    Data::StateManager::IStateSerializer<TKey>& keyConverter,
+                    bool isValueReferenceType,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 SPtr output = _new(RECOVERY_COMPONENT_TAG, allocator) RecoveryStoreComponent(metadataTable, workDirectory, traceComponent, keyComparer, keyConverter, isValueReferenceType);
 
@@ -40,7 +40,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -49,26 +49,26 @@ namespace Data
                 return status;
             }
 
-            __declspec(property(get = get_FileId)) ULONG32 FileId;
-            ULONG32 get_FileId() const
+            __declspec(property(get = get_FileId)) std::uint32_t FileId;
+            std::uint32_t get_FileId() const
             {
                 return fileId_;
             }
 
-            __declspec(property(get = get_TotalKeyCount)) LONG64 TotalKeyCount;
-            LONG64 get_TotalKeyCount() const
+            __declspec(property(get = get_TotalKeyCount)) std::int64_t TotalKeyCount;
+            std::int64_t get_TotalKeyCount() const
             {
                 return totalKeyCount_;
             }
 
-            __declspec(property(get = get_TotalKeySize)) LONG64 TotalKeySize;
-            LONG64 get_TotalKeySize() const
+            __declspec(property(get = get_TotalKeySize)) std::int64_t TotalKeySize;
+            std::int64_t get_TotalKeySize() const
             {
                 return totalKeySize_;
             }
 
-            __declspec(property(get = get_LogicalCheckpointFileTimeStamp)) LONG64 LogicalCheckpointFileTimeStamp;
-            LONG64 get_LogicalCheckpointFileTimeStamp() const
+            __declspec(property(get = get_LogicalCheckpointFileTimeStamp)) std::int64_t LogicalCheckpointFileTimeStamp;
+            std::int64_t get_LogicalCheckpointFileTimeStamp() const
             {
                STORE_ASSERT(logicalCheckpointFileTimeStamp_ >= 0, "LogicalCheckpointFileTimeStamp must be greater than or equal to 0. timestamp={1}", logicalCheckpointFileTimeStamp_);
                return logicalCheckpointFileTimeStamp_;
@@ -82,17 +82,17 @@ namespace Data
                 return enumeratorSPtr;
             }
 
-            ktl::Awaitable<void> RecoverAsync(__in ktl::CancellationToken const & cancellationToken)
+            ktl::Awaitable<void> RecoverAsync(ktl::CancellationToken const & cancellationToken)
             {
                STORE_ASSERT(metadataTableSPtr_ != nullptr, "metadataTable cannot be null");
                STORE_ASSERT(metadataTableSPtr_->Table != nullptr, "metadataTable.Table cannot be null");
 
-               IDictionary<ULONG32, FileMetadata::SPtr>::SPtr table = metadataTableSPtr_->Table;
+               IDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr table = metadataTableSPtr_->Table;
                KSharedPtr<KSharedArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>>> keyCheckpointFileListSPtr =
                   _new(RECOVERY_COMPONENT_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>>();
                keyCheckpointFileListSPtr->Reserve(table->Count);
 
-               KSharedPtr<IEnumerator<KeyValuePair<ULONG32, FileMetadata::SPtr>>> enumeratorSPtr = table->GetEnumerator();
+               KSharedPtr<IEnumerator<KeyValuePair<std::uint32_t, FileMetadata::SPtr>>> enumeratorSPtr = table->GetEnumerator();
                SharedException::CSPtr exception = nullptr;
 
                try
@@ -135,7 +135,7 @@ namespace Data
 
                if (exception != nullptr)
                {
-                   for (ULONG i = 0; i < keyCheckpointFileListSPtr->Count(); i++)
+                   for (std::uint32_t i = 0; i < keyCheckpointFileListSPtr->Count(); i++)
                    {
                        co_await (*keyCheckpointFileListSPtr)[i]->CloseAsync();
                    }
@@ -152,7 +152,7 @@ namespace Data
                 if (componentSPtr_->Count() == 0) return;
 
                 auto previousItem = (*componentSPtr_)[0];
-                for (ULONG i = 1; i < componentSPtr_->Count(); i++)
+                for (std::uint32_t i = 1; i < componentSPtr_->Count(); i++)
                 {
                     auto currentItem = (*componentSPtr_)[i];
                     int comparison = comparerSPtr_->Compare(previousItem.Key, currentItem.Key);
@@ -160,17 +160,17 @@ namespace Data
                 }
             }
             ktl::Awaitable<void> MergeAsync(
-                __in KSharedPtr<KSharedArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>>>& keyCheckpointFileListSPtr,
-                __in ktl::CancellationToken const & cancellationToken)
+                KSharedPtr<KSharedArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>>>& keyCheckpointFileListSPtr,
+                ktl::CancellationToken const & cancellationToken)
             {
                 KPriorityQueue<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>> priorityQueue(
                     KeyCheckpointFileAsyncEnumerator<TKey, TValue>::CompareEnumerators);
 
                 StoreEventSource::Events->RecoveryStoreComponentMergeKeyCheckpointFilesAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, L"starting", -1);
-                LONG64 count = 0;
+                std::int64_t count = 0;
 
                 // Get Enumerators for each file from the MetadataTable
-                for (ULONG i = 0; i < keyCheckpointFileListSPtr->Count(); i++)
+                for (std::uint32_t i = 0; i < keyCheckpointFileListSPtr->Count(); i++)
                 {
                     KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> keyCheckpointEnumeratorSPtr = (*keyCheckpointFileListSPtr)[i];
                     
@@ -204,7 +204,7 @@ namespace Data
                     }
                 }
 
-                for (ULONG i = 0; i < keyCheckpointFileListSPtr->Count(); i++)
+                for (std::uint32_t i = 0; i < keyCheckpointFileListSPtr->Count(); i++)
                 {
                     KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> keyCheckpointEnumeratorSPtr = (*keyCheckpointFileListSPtr)[i];
                     co_await keyCheckpointEnumeratorSPtr->CloseAsync();
@@ -233,7 +233,7 @@ namespace Data
 
                 KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> lastItem = (*componentSPtr_)[componentSPtr_->Count() - 1];
 
-                LONG32 keyComparison = comparerSPtr_->Compare(lastItem.Key, inputKey);
+                std::int32_t keyComparison = comparerSPtr_->Compare(lastItem.Key, inputKey);
                 STORE_ASSERT(keyComparison <= 0, "input key must be greater than or equal to last key processed");
                 
                 // If this is a new key, append to the end of the list
@@ -262,15 +262,15 @@ namespace Data
             }
 
             RecoveryStoreComponent(
-                __in MetadataTable& metadataTableSPtr,
-                __in KStringView const & workDirectory,
-                __in StoreTraceComponent & traceComponent,
-                __in IComparer<TKey> & keyComparer,
-                __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                __in bool isValueReferenceType);
+                MetadataTable& metadataTableSPtr,
+                KStringView const & workDirectory,
+                StoreTraceComponent & traceComponent,
+                IComparer<TKey> & keyComparer,
+                Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                bool isValueReferenceType);
 
-            ULONG32 fileId_;
-            LONG64 logicalCheckpointFileTimeStamp_;
+            std::uint32_t fileId_;
+            std::int64_t logicalCheckpointFileTimeStamp_;
             bool isValueReferenceType_;
             MetadataTable::SPtr metadataTableSPtr_;
             KString::SPtr workDirectorySPtr_;
@@ -278,20 +278,20 @@ namespace Data
             KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> componentSPtr_;
             KSharedPtr<IComparer<TKey>> comparerSPtr_;
 
-            LONG64 totalKeyCount_;
-            LONG64 totalKeySize_;
+            std::int64_t totalKeyCount_;
+            std::int64_t totalKeySize_;
             
             StoreTraceComponent::SPtr traceComponent_;
         };
         
         template<typename TKey, typename TValue>
         RecoveryStoreComponent<TKey, TValue>::RecoveryStoreComponent(
-            __in MetadataTable& metadataTable,
-            __in KStringView const& workDirectory,
-            __in StoreTraceComponent & traceComponent,
-            __in IComparer<TKey> & keyComparer,
-            __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            __in bool isValueReferenceType)
+            MetadataTable& metadataTable,
+            KStringView const& workDirectory,
+            StoreTraceComponent & traceComponent,
+            IComparer<TKey> & keyComparer,
+            Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            bool isValueReferenceType)
             : metadataTableSPtr_(&metadataTable),
             workDirectorySPtr_(nullptr),
             keySerializerSPtr_(&keySerializer),
@@ -307,10 +307,10 @@ namespace Data
             componentSPtr_ = _new(RECOVERY_COMPONENT_TAG, this->GetThisAllocator()) KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>();
             componentSPtr_->Reserve(Constants::InitialRecoveryComponentSize);
 
-            ULONG32 invalidFileId = 0;
+            std::uint32_t invalidFileId = 0;
             fileId_ = invalidFileId;
 
-            LONG64 invalidTimeStamp = 0;
+            std::int64_t invalidTimeStamp = 0;
             logicalCheckpointFileTimeStamp_ = invalidTimeStamp;
         }
 

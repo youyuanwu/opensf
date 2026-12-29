@@ -21,10 +21,10 @@ namespace Data
          K_SHARED_INTERFACE_IMP(IComparer)
 
       public:
-         static NTSTATUS Create(
-            __in IComparer<TKey>& keyComparer,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            IComparer<TKey>& keyComparer,
+            KAllocator & allocator,
+            SPtr & result)
          {
             result = _new(ITEM_COMPARER_TAG, allocator) SortedItemComparer(keyComparer);
 
@@ -33,7 +33,7 @@ namespace Data
                return STATUS_INSUFFICIENT_RESOURCES;
             }
 
-            if (!NT_SUCCESS(result->Status()))
+            if (!ktl::status::succeeded(result->Status()))
             {
                 return (SPtr(std::move(result)))->Status();
             }
@@ -42,21 +42,21 @@ namespace Data
          }
 
          int Compare(
-            __in const KeyValuePair<TKey, TValue>& x,
-            __in const KeyValuePair<TKey, TValue>& y) const override
+            const KeyValuePair<TKey, TValue>& x,
+            const KeyValuePair<TKey, TValue>& y) const override
          {
             return keyComparerSPtr_->Compare(x.Key, y.Key);
          }
 
       private:
-         SortedItemComparer(__in IComparer<TKey>& keyComparer);
+         SortedItemComparer(IComparer<TKey>& keyComparer);
 
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
       };
 
       template<typename TKey, typename TValue>
       SortedItemComparer<TKey, TValue>::SortedItemComparer(
-         __in IComparer<TKey>& keyComparer) :
+         IComparer<TKey>& keyComparer) :
          keyComparerSPtr_(&keyComparer)
       {
       }

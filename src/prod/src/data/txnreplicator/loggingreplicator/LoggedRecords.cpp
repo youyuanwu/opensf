@@ -15,19 +15,19 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 LoggedRecords::LoggedRecords(
-    __in LogRecord & record,
-    __in NTSTATUS logError)
+    LogRecord & record,
+    ktl::StatusCode logError)
     : KShared()
     , KObject()
     , logError_(logError)
     , records_(GetThisAllocator())
 {
     THROW_ON_CONSTRUCTOR_FAILURE(records_);
-    NTSTATUS status = records_.Append(&record);
+    ktl::StatusCode status = records_.Append(&record);
     THROW_ON_FAILURE(status);
 }
 
-LoggedRecords::LoggedRecords(__in KArray<LogRecord::SPtr> const & records)
+LoggedRecords::LoggedRecords(KArray<LogRecord::SPtr> const & records)
     : KShared()
     , KObject()
     , logError_(STATUS_SUCCESS)
@@ -37,8 +37,8 @@ LoggedRecords::LoggedRecords(__in KArray<LogRecord::SPtr> const & records)
 }
 
 LoggedRecords::LoggedRecords(
-    __in KArray<LogRecord::SPtr> const & records,
-    __in NTSTATUS logError)
+    KArray<LogRecord::SPtr> const & records,
+    ktl::StatusCode logError)
     : KShared()
     , KObject()
     , logError_(logError)
@@ -52,9 +52,9 @@ LoggedRecords::~LoggedRecords()
 }
 
 LoggedRecords::SPtr LoggedRecords::Create(
-    __in LogRecord & record,
-    __in NTSTATUS logError,
-    __in KAllocator & allocator)
+    LogRecord & record,
+    ktl::StatusCode logError,
+    KAllocator & allocator)
 {
     LoggedRecords* pointer = _new(LOGGEDRECORDS_TAG, allocator) LoggedRecords(
         record, 
@@ -65,8 +65,8 @@ LoggedRecords::SPtr LoggedRecords::Create(
 }
 
 LoggedRecords::SPtr LoggedRecords::Create(
-    __in KArray<LogRecord::SPtr> const & records,
-    __in KAllocator & allocator)
+    KArray<LogRecord::SPtr> const & records,
+    KAllocator & allocator)
 { 
     LoggedRecords* pointer = _new(LOGGEDRECORDS_TAG, allocator) LoggedRecords(records);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -74,9 +74,9 @@ LoggedRecords::SPtr LoggedRecords::Create(
 }
 
 LoggedRecords::CSPtr LoggedRecords::Create(
-    __in KArray<LogRecord::SPtr> const & records,
-    __in NTSTATUS logError,
-    __in KAllocator & allocator)
+    KArray<LogRecord::SPtr> const & records,
+    ktl::StatusCode logError,
+    KAllocator & allocator)
 { 
     LoggedRecords * pointer = _new(LOGGEDRECORDS_TAG, allocator) LoggedRecords(
         records, 
@@ -88,9 +88,9 @@ LoggedRecords::CSPtr LoggedRecords::Create(
 
 void LoggedRecords::Add(LoggedRecords const & records)
 {
-    for (ULONG i = 0; i < records.Count; i++)
+    for (std::uint32_t i = 0; i < records.Count; i++)
     {
-        NTSTATUS status = records_.Append(records[i]);
+        ktl::StatusCode status = records_.Append(records[i]);
         THROW_ON_FAILURE(status);
     }
 }

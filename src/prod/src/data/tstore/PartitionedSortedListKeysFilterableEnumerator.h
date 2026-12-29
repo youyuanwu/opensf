@@ -15,12 +15,12 @@ namespace Data
             K_FORCE_SHARED(PartitionedSortedListKeysFilterableEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in PartitionedSortedListFilterableEnumerator<TKey, TValue> & keyValueEnumerator,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                PartitionedSortedListFilterableEnumerator<TKey, TValue> & keyValueEnumerator,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(PENUM_TAG, allocator) PartitionedSortedListKeysFilterableEnumerator(keyValueEnumerator);
 
                 if (!output)
@@ -30,7 +30,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -56,12 +56,12 @@ namespace Data
             }
 
         private:
-            PartitionedSortedListKeysFilterableEnumerator(__in PartitionedSortedListFilterableEnumerator<TKey, TValue> & keyValueEnumerator);
+            PartitionedSortedListKeysFilterableEnumerator(PartitionedSortedListFilterableEnumerator<TKey, TValue> & keyValueEnumerator);
             KSharedPtr<PartitionedSortedListFilterableEnumerator<TKey, TValue>> keyValueEnumeratorSPtr_;
         };
         
         template<typename TKey, typename TValue>
-        PartitionedSortedListKeysFilterableEnumerator<TKey, TValue>::PartitionedSortedListKeysFilterableEnumerator(__in PartitionedSortedListFilterableEnumerator<TKey, TValue> & keyValueEnumerator)
+        PartitionedSortedListKeysFilterableEnumerator<TKey, TValue>::PartitionedSortedListKeysFilterableEnumerator(PartitionedSortedListFilterableEnumerator<TKey, TValue> & keyValueEnumerator)
             : keyValueEnumeratorSPtr_(&keyValueEnumerator)
         {
         }

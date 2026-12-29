@@ -11,18 +11,18 @@ import opensf.common.tracing;
 using namespace Data::Utilities;
 using namespace Data::StateManager;
 
-NTSTATUS Factory::Create(
-    __in PartitionedReplicaId const & traceId, 
-    __in TxnReplicator::IRuntimeFolders & runtimeFolders, 
-    __in IStatefulPartition & partition, 
-    __in IStateProvider2Factory & stateProviderFactory, 
-    __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in bool hasPersistedState,
-    __in KAllocator & allocator, 
-    __out IStateManager::SPtr & stateManager)
+ktl::StatusCode Factory::Create(
+    PartitionedReplicaId const & traceId,
+    TxnReplicator::IRuntimeFolders & runtimeFolders,
+    IStatefulPartition & partition,
+    IStateProvider2Factory & stateProviderFactory,
+    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    bool hasPersistedState,
+    KAllocator & allocator,
+    IStateManager::SPtr & stateManager)
 {
     StateManager::SPtr tmpStateManager = nullptr;
-    NTSTATUS status = StateManager::Create(
+    ktl::StatusCode status = StateManager::Create(
         traceId, 
         runtimeFolders, 
         partition, 
@@ -32,7 +32,7 @@ NTSTATUS Factory::Create(
         allocator, 
         tmpStateManager);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         stateManager = tmpStateManager.RawPtr();
     }

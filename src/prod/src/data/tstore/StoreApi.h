@@ -11,7 +11,7 @@ namespace Data
    {
       namespace StoreModificationType
       {
-         enum Enum : byte
+         enum Enum : unsigned char
          {
             Add = 0,
             Remove = 1,
@@ -27,7 +27,7 @@ namespace Data
 
       namespace MetadataOperationType
       {
-         enum Enum : byte
+         enum Enum : unsigned char
          {
             Unknown = 0,
             Key = 1,
@@ -37,7 +37,7 @@ namespace Data
 
       namespace StoreCopyOperation
       {
-          enum Enum : byte
+          enum Enum : unsigned char
           {
               // The operation data contains the version (ULONG32) of the copy protocol
               Version = 0,
@@ -70,7 +70,7 @@ namespace Data
 
       namespace VolatileStoreCopyOperation
       {
-          enum Enum : byte
+          enum Enum : unsigned char
           {
               // The operation data contains the version (ULONG32) of the copy protocol
               Version = 0,
@@ -88,7 +88,7 @@ namespace Data
 
       namespace VolatileStoreCopyOptionalFlags
       {
-          enum Enum : byte
+          enum Enum : unsigned char
           {
               // The operation has a TTL value 
               HasTTL = 1 << 0

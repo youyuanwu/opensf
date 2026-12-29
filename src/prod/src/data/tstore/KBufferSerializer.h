@@ -19,15 +19,15 @@ namespace Data
          K_FORCE_SHARED(KBufferSerializer)
          K_SHARED_INTERFACE_IMP(IStateSerializer)
       public:
-         static NTSTATUS Create(
-            __in KAllocator & allocator,
-            __out KBufferSerializer::SPtr & result);
+         static ktl::StatusCode Create(
+            KAllocator & allocator,
+            KBufferSerializer::SPtr & result);
 
          void Write(
-            __in KBuffer::SPtr value,
-            __in Data::Utilities::BinaryWriter& binaryWriter);
+            KBuffer::SPtr value,
+            Data::Utilities::BinaryWriter& binaryWriter);
 
-         KBuffer::SPtr Read(__in Data::Utilities::BinaryReader& binaryReader);
+         KBuffer::SPtr Read(Data::Utilities::BinaryReader& binaryReader);
       };
    }
 }

@@ -14,25 +14,25 @@ namespace Data
         class CRC64
         {
         public:
-            static ULONG64 ToCRC64(
-                __in KBuffer const & buffer,
-                __in ULONG32 offset,
-                __in ULONG32 count);
+            static std::uint64_t ToCRC64(
+                KBuffer const & buffer,
+                std::uint32_t offset,
+                std::uint32_t count);
 
-            static ULONG64 ToCRC64(
-                __in byte const value[],
-                __in ULONG32 offset,
-                __in ULONG32 count);
+            static std::uint64_t ToCRC64(
+                std::uint8_t const value[],
+                std::uint32_t offset,
+                std::uint32_t count);
 
-            static ULONG64 ToCRC64(
-                __in OperationData const & operationData,
-                __in ULONG32 offset,
-                __in ULONG32 count);
+            static std::uint64_t ToCRC64(
+                OperationData const & operationData,
+                std::uint32_t offset,
+                std::uint32_t count);
 
-            static::ULONG64 ToCRC64(
-                __in KArray<KSharedPtr<const OperationData>> const & operationDataArray,
-                __in ULONG32 offset,
-                __in ULONG32 count);
+            static std::uint64_t ToCRC64(
+                KArray<KSharedPtr<const OperationData>> const & operationDataArray,
+                std::uint32_t offset,
+                std::uint32_t count);
         };
     }
 }

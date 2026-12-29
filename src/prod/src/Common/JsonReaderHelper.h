@@ -10,7 +10,6 @@
 #include <string>
 #include <type_traits>
 #include <vector>
-#include <intsafe.h>
 #include <ktl.h>
 #include <limits.h>
 #include <windows.h>
@@ -21,6 +20,7 @@
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/JsonInterface.h"
+#include "Common/JsonReader.h"
 #include "Common/JsonReaderWriter.h"
 #include "Common/LargeInteger.h"
 #include "Common/NamingUri.h"
@@ -243,20 +243,12 @@ namespace Common
         template<>
         static HRESULT Set<Guid>(JsonReaderVisitor* pVisitor, void* pData)
         {
-            ULONG nLength = 0;
-            HRESULT hr = pVisitor->m_pReader->GetStringLength(&nLength);
-            if(FAILED(hr)) { return hr; }
-
-            ULONG bufferSize;
-            hr = ULongAdd(nLength, 1, &bufferSize);
+            std::wstring buffer;
+            auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
             if (FAILED(hr)) return hr;
 
-            std::vector<WCHAR> buffer(bufferSize);
-            hr = pVisitor->m_pReader->GetStringValue(buffer.data(), bufferSize);
-            if(FAILED(hr)) return hr;
-
             Guid* pGuid = (Guid*)pData;
-            *pGuid = Guid(buffer.data());
+            *pGuid = Guid(buffer);
 
             return S_OK;
         }
@@ -319,21 +311,7 @@ namespace Common
             std::wstring* pstrData = (std::wstring *)pData;
             if (tokenType == JsonTokenType_String)
             {
-                ULONG nLength = 0;
-                hr = pVisitor->m_pReader->GetStringLength(&nLength);
-                if(FAILED(hr)) { return hr; }
-
-                ULONG bufferSize;
-                hr = ULongAdd(nLength, 1, &bufferSize);
-                if (FAILED(hr)) return hr;
-
-                std::vector<WCHAR> buffer(bufferSize);
-                hr = pVisitor->m_pReader->GetStringValue(buffer.data(), bufferSize);
-                if (FAILED(hr)) return hr;
-
-                *pstrData = std::wstring(buffer.data());
-
-                return hr;
+                return ReadJsonString(*pVisitor->m_pReader, *pstrData);
             }
             else if (tokenType == JsonTokenType_Number)
             {
@@ -351,20 +329,12 @@ namespace Common
         template<>
         static HRESULT Set<LargeInteger>(JsonReaderVisitor* pVisitor, void *pData)
         {
-            ULONG nLength = 0;
-            HRESULT hr = pVisitor->m_pReader->GetStringLength(&nLength);
-            if(FAILED(hr)) { return hr; }
-
-            ULONG bufferSize;
-            hr = ULongAdd(nLength, 1, &bufferSize);
+            std::wstring buffer;
+            auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
             if (FAILED(hr)) return hr;
 
-            std::vector<WCHAR> buffer(bufferSize);
-            hr = pVisitor->m_pReader->GetStringValue(buffer.data(), bufferSize);
-            if(FAILED(hr)) return hr;
-
             LargeInteger* plargeInt = (LargeInteger *)pData;
-            if (!LargeInteger::TryParse(buffer.data(), *plargeInt)) return E_FAIL;
+            if (!LargeInteger::TryParse(buffer, *plargeInt)) return E_FAIL;
 
             return S_OK;
         }
@@ -372,20 +342,12 @@ namespace Common
         template<>
         static HRESULT Set<Uri>(JsonReaderVisitor *pVisitor, void *pData)
         {
-            ULONG nLength = 0;
-            HRESULT hr = pVisitor->m_pReader->GetStringLength(&nLength);
-            if(FAILED(hr)) { return hr; }
-
-            ULONG bufferSize;
-            hr = ULongAdd(nLength, 1, &bufferSize);
+            std::wstring buffer;
+            auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
             if (FAILED(hr)) return hr;
 
-            std::vector<WCHAR> buffer(bufferSize);
-            hr = pVisitor->m_pReader->GetStringValue(buffer.data(), bufferSize);
-            if(FAILED(hr)) return hr;
-
             Uri *uri = (Uri *)pData;
-            if (!Uri::TryParse(buffer.data(), *uri)) return E_FAIL;
+            if (!Uri::TryParse(buffer, *uri)) return E_FAIL;
 
             return S_OK;
         }
@@ -393,20 +355,12 @@ namespace Common
         template<>
         static HRESULT Set<NamingUri>(JsonReaderVisitor *pVisitor, void *pData)
         {
-            ULONG nLength = 0;
-            HRESULT hr = pVisitor->m_pReader->GetStringLength(&nLength);
-            if(FAILED(hr)) { return hr; }
-
-            ULONG bufferSize;
-            hr = ULongAdd(nLength, 1, &bufferSize);
+            std::wstring buffer;
+            auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
             if (FAILED(hr)) return hr;
 
-            std::vector<WCHAR> buffer(bufferSize);
-            hr = pVisitor->m_pReader->GetStringValue(buffer.data(), bufferSize);
-            if(FAILED(hr)) return hr;
-
             NamingUri *nuri = (NamingUri *)pData;
-            if (!NamingUri::TryParse(buffer.data(), *nuri)) return E_FAIL;
+            if (!NamingUri::TryParse(buffer, *nuri)) return E_FAIL;
 
             return S_OK;
         }
@@ -414,20 +368,12 @@ namespace Common
         template<>
         static HRESULT Set<FabricConfigVersion>(JsonReaderVisitor *pVisitor, void *pData)
         {
-            ULONG nLength = 0;
-            HRESULT hr = pVisitor->m_pReader->GetStringLength(&nLength);
-            if(FAILED(hr)) { return hr; }
-
-            ULONG bufferSize;
-            hr = ULongAdd(nLength, 1, &bufferSize);
+            std::wstring buffer;
+            auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
             if (FAILED(hr)) return hr;
 
-            std::vector<WCHAR> buffer(bufferSize);
-            hr = pVisitor->m_pReader->GetStringValue(buffer.data(), bufferSize);
-            if(FAILED(hr)) return hr;
-
             FabricConfigVersion *pVersion = (FabricConfigVersion *)pData;
-            auto error = FabricConfigVersion::FromString(buffer.data(), *pVersion);
+            auto error = FabricConfigVersion::FromString(buffer, *pVersion);
 
             return error.ToHResult();
         }

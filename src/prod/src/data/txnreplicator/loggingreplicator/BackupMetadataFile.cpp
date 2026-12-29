@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "BackupTypes.h"
-#include "Common/File.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
 import opensf.common.tracing;
@@ -15,13 +15,13 @@ using namespace ktl;
 
 Common::StringLiteral const TraceComponent("BackupMetadataFile");
 
-NTSTATUS BackupMetadataFile::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in KWString const & filePath,
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode BackupMetadataFile::Create(
+    PartitionedReplicaId const & traceId,
+    KWString const & filePath,
+    KAllocator & allocator,
+    SPtr & result)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     BackupMetadataFileProperties::SPtr propertiesSPtr = nullptr;
     status = BackupMetadataFileProperties::Create(allocator, propertiesSPtr);
@@ -37,7 +37,7 @@ NTSTATUS BackupMetadataFile::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (SPtr(std::move(result)))->Status();
@@ -51,21 +51,21 @@ NTSTATUS BackupMetadataFile::Create(
 //  1. Create the BackupMetadataFileProperties
 //  2. Write the properties
 //  3. Write the footer
-ktl::Awaitable<NTSTATUS> BackupMetadataFile::WriteAsync(
-    __in FABRIC_BACKUP_OPTION backupOption,
-    __in KGuid const & parentBackupId,
-    __in KGuid const & backupId,
-    __in KGuid const & partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in TxnReplicator::Epoch const & startingEpoch,
-    __in FABRIC_SEQUENCE_NUMBER startingLSN,
-    __in TxnReplicator::Epoch const & backupEpoch,
-    __in FABRIC_SEQUENCE_NUMBER backupLSN,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::WriteAsync(
+    FABRIC_BACKUP_OPTION backupOption,
+    KGuid const & parentBackupId,
+    KGuid const & backupId,
+    KGuid const & partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    TxnReplicator::Epoch const & startingEpoch,
+    FABRIC_SEQUENCE_NUMBER startingLSN,
+    TxnReplicator::Epoch const & backupEpoch,
+    FABRIC_SEQUENCE_NUMBER backupLSN,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     Common::Guid commonBackupId(backupId);
 
@@ -91,7 +91,7 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::WriteAsync(
     KBlockFile::SPtr fileSPtr = nullptr;
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath_,
-        FALSE,
+        false,
         KBlockFile::eCreateAlways,
         KBlockFile::eInheritFileSecurity,
         fileSPtr,
@@ -113,45 +113,45 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::WriteAsync(
     BlockHandle::SPtr propertiesHandleSPtr = nullptr;
     FileBlock<BackupMetadataFileProperties::SPtr>::SerializerFunc propertiesSerializerFunction(backupMetadataFilePropertiesSPtr.RawPtr(), &BackupMetadataFileProperties::Write);
     status = co_await FileBlock<BlockHandle::SPtr>::WriteBlockAsync(*fileStreamSPtr, propertiesSerializerFunction, GetThisAllocator(), cancellationToken, propertiesHandleSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
-        NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ktl::StatusCode closeStatus = co_await fileStreamSPtr->CloseAsync();
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: WriteBlockAsync failed.", commonBackupId, status);
     }
     
     // Write the footer.
     status = FileFooter::Create(*propertiesHandleSPtr, Version, GetThisAllocator(), footerSPtr_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
-        NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ktl::StatusCode closeStatus = co_await fileStreamSPtr->CloseAsync();
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: Footer create failed.", commonBackupId, status);
     }
 
     BlockHandle::SPtr returnBlockHandle;
     FileBlock<FileFooter::SPtr>::SerializerFunc footerSerializerFunction(footerSPtr_.RawPtr(), &FileFooter::Write);
     status = co_await FileBlock<BlockHandle::SPtr>::WriteBlockAsync(*fileStreamSPtr, footerSerializerFunction, GetThisAllocator(), cancellationToken, returnBlockHandle);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
-        NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ktl::StatusCode closeStatus = co_await fileStreamSPtr->CloseAsync();
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: WriteBlockAsync for footer failed.", commonBackupId, status);
     }
 
     // Flush to underlying stream.
     status = co_await fileStreamSPtr->FlushAsync();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
-        NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ktl::StatusCode closeStatus = co_await fileStreamSPtr->CloseAsync();
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: FlushAsync for footer failed.", commonBackupId, status);
     }
 
     // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0}: CreateAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: CreateAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
 
     co_return status;
 }
@@ -160,19 +160,19 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::WriteAsync(
 // Algorithm:
 //  1. Read the footer
 //  2. Read the properties
-ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadAsync(
-    __in KGuid const & readId,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadAsync(
+    KGuid const & readId,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     Common::Guid commonReadId(readId);
 
     ASSERT_IF(filePath_.Length() < 2, "{0}: Invalid current checkpoint name.", TraceId);
 
-    if (!Common::File::Exists(static_cast<LPCWSTR>(filePath_)))
+    if (!StorageFile::Exists(static_cast<wchar_t const *>(filePath_)))
     {
         BM_TRACE_AND_CO_RETURN(L"BackupMetadataFile::ReadAsync: Backup file does not exist.", commonReadId, STATUS_INTERNAL_DB_CORRUPTION);
     }
@@ -181,7 +181,7 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadAsync(
     KBlockFile::SPtr fileSPtr = nullptr;
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath_,
-        FALSE,                      // IsWriteThrough. False because this only to read.
+        false,                      // IsWriteThrough. False because this only to read.
         KBlockFile::eOpenExisting,  // CreateDisposition
         KBlockFile::eRandomAccess,  // CreateOptions. Random access because we start from then end and then move up.
         fileSPtr,
@@ -204,51 +204,51 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadAsync(
 
     // Read and validate the Footer section.  The footer is always at the end of the stream, minus space for the checksum.
     status = co_await this->ReadFooterAsync(*fileStreamSPtr, cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
         // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
-        NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ktl::StatusCode closeStatus = co_await fileStreamSPtr->CloseAsync();
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::ReadAsync: ReadFooterAsync failed.", commonReadId, status);
     }
 
     // Read and validate the properties section.
     status = co_await this->ReadPropertiesAsync(*fileStreamSPtr, cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
         // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
-        NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ktl::StatusCode closeStatus = co_await fileStreamSPtr->CloseAsync();
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::ReadAsync: ReadPropertiesAsync failed.", commonReadId, status);
     }
 
     status = co_await fileStreamSPtr->CloseAsync();
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
 
     co_return status;
 }
 
 // Read the footer section from the file stream 
-ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadFooterAsync(
-    __in ktl::io::KFileStream & fileStream,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadFooterAsync(
+    ktl::io::KFileStream & fileStream,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     io::KFileStream::SPtr fileStreamSPtr(&fileStream);
 
     BlockHandle::SPtr footerHandle = nullptr;
-    LONG64 tmpSize = fileStreamSPtr->GetLength();
+    std::int64_t tmpSize = fileStreamSPtr->GetLength();
 
     ASSERT_IFNOT(tmpSize >= 0, "{0}: ReadFooterAsync: Read file size from fileStream, the size must be positive number.", TraceId);
 
-    ULONG64 fileSize = static_cast<ULONG64>(tmpSize);
-    ULONG32 footerSize = FileFooter::SerializedSize();
-    if (fileSize < (footerSize + static_cast<ULONG64>(CheckSumSectionSize)))
+    std::uint64_t fileSize = static_cast<std::uint64_t>(tmpSize);
+    std::uint32_t footerSize = FileFooter::SerializedSize();
+    if (fileSize < (footerSize + static_cast<std::uint64_t>(CheckSumSectionSize)))
     {
         // File is too small to contain even a footer.
         co_return STATUS_INTERNAL_DB_CORRUPTION;
@@ -256,7 +256,7 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadFooterAsync(
 
     // Create a block handle for the footer.
     // Note that size required is footer size + the checksum (sizeof(ULONG64))
-    ULONG64 footerStartingOffset = fileSize - footerSize - CheckSumSectionSize;
+    std::uint64_t footerStartingOffset = fileSize - footerSize - CheckSumSectionSize;
     status = BlockHandle::Create(
         footerStartingOffset,
         footerSize,
@@ -284,9 +284,9 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadFooterAsync(
 }
 
 // Read properties section
-ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadPropertiesAsync(
-    __in io::KFileStream & fileStream,
-    __in CancellationToken const & cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadPropertiesAsync(
+    io::KFileStream & fileStream,
+    CancellationToken const & cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -312,7 +312,7 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadPropertiesAsync(
     co_return STATUS_SUCCESS;
 }
 
-bool BackupMetadataFile::Equals(__in BackupMetadataFile const & other) const noexcept
+bool BackupMetadataFile::Equals(BackupMetadataFile const & other) const noexcept
 {
     return BackupOption == other.BackupOption
         && BackupId == other.BackupId
@@ -344,9 +344,9 @@ TxnReplicator::Epoch BackupMetadataFile::get_StartingEpoch() const { return prop
 FABRIC_SEQUENCE_NUMBER BackupMetadataFile::get_StartingLSN() const { return propertiesSPtr_->StartingLSN; }
 
 BackupMetadataFile::BackupMetadataFile(
-    __in PartitionedReplicaId const& traceId,
-    __in KWString const & filePath,
-    __in BackupMetadataFileProperties & properties) noexcept
+    PartitionedReplicaId const& traceId,
+    KWString const & filePath,
+    BackupMetadataFileProperties & properties) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)

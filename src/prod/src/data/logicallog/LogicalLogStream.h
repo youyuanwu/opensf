@@ -27,74 +27,74 @@ namespace Data
 
         public:
 
-            static NTSTATUS Create(
-                __in ULONG allocationTag,
-                __in KAllocator& allocator,
-                __in LogicalLog& parent,
-                __in USHORT interfaceVersion,
-                __in LONG sequentialAccessReadSize,
-                __in ULONG streamArrayIndex,
-                __in Data::Utilities::PartitionedReplicaId const & prId,
-                __out LogicalLogStream::SPtr& stream);
+            static ktl::StatusCode Create(
+                std::uint32_t allocationTag,
+                KAllocator& allocator,
+                LogicalLog& parent,
+                std::uint16_t interfaceVersion,
+                std::int32_t sequentialAccessReadSize,
+                std::uint32_t streamArrayIndex,
+                Data::Utilities::PartitionedReplicaId const & prId,
+                LogicalLogStream::SPtr& stream);
 
-            VOID InvalidateReadAhead();
+            void InvalidateReadAhead();
 
-            VOID SetSequentialAccessReadSize(__in LONG sequentialAccessReadSize);
+            void SetSequentialAccessReadSize(std::int32_t sequentialAccessReadSize);
 
-            LONGLONG GetLength() const override;
+            std::int64_t GetLength() const override;
 
-            __declspec(property(get = GetCanRead)) BOOLEAN CanRead;
-            BOOLEAN GetCanRead() const { return TRUE; }
+            __declspec(property(get = GetCanRead)) bool CanRead;
+            bool GetCanRead() const { return true; }
 
-            __declspec(property(get = GetCanSeek)) BOOLEAN CanSeek;
-            BOOLEAN GetCanSeek() const { return TRUE; }
+            __declspec(property(get = GetCanSeek)) bool CanSeek;
+            bool GetCanSeek() const { return true; }
 
-            __declspec(property(get = GetCanWrite)) BOOLEAN CanWrite;
-            BOOLEAN GetCanWrite() const { return FALSE; }
+            __declspec(property(get = GetCanWrite)) bool CanWrite;
+            bool GetCanWrite() const { return false; }
 
-            __declspec(property(get = GetPosition, put = SetPosition)) LONGLONG Position;
-            LONGLONG GetPosition() const override { return readContext_.ReadLocation; }
-            VOID SetPosition(__in LONGLONG value) override { Seek(value, Common::SeekOrigin::Begin); }
+            __declspec(property(get = GetPosition, put = SetPosition)) std::int64_t Position;
+            std::int64_t GetPosition() const override { return readContext_.ReadLocation; }
+            void SetPosition(std::int64_t value) override { Seek(value, Common::SeekOrigin::Begin); }
 
-            VOID Dispose() override;
+            void Dispose() override;
 
-            ktl::Awaitable<NTSTATUS> CloseAsync() override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
-            ktl::Awaitable<NTSTATUS> FlushAsync() override;
+            ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
             // todo: fix Buffer SAL in KStream::ReadAsync
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __out KBuffer& buffer,
-                __out ULONG& bytesRead,
-                __in ULONG offsetIntoBuffer = 0,
-                __in ULONG count = 0) override;
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                KBuffer& buffer,
+                std::uint32_t& bytesRead,
+                std::uint32_t offsetIntoBuffer = 0,
+                std::uint32_t count = 0) override;
 
-            ktl::Awaitable<NTSTATUS> WriteAsync(
-                __in KBuffer const & buffer,
-                __in ULONG offsetIntoBuffer = 0,
-                __in ULONG count = 0) override;
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(
+                KBuffer const & buffer,
+                std::uint32_t offsetIntoBuffer = 0,
+                std::uint32_t count = 0) override;
 
-            LONGLONG Seek(
-                __in LONGLONG offset,
-                __in Common::SeekOrigin::Enum seekOrigin);
+            std::int64_t Seek(
+                std::int64_t offset,
+                Common::SeekOrigin::Enum seekOrigin);
 
         private:
 
-            VOID Cleanup();
+            void Cleanup();
 
             LogicalLogStream(
-                __in LogicalLog& parent,
-                __in USHORT interfaceVersion,
-                __in LONG sequentialAccessReadSize,
-                __in ULONG streamArrayIndex,
-                __in Data::Utilities::PartitionedReplicaId const & prId);
+                LogicalLog& parent,
+                std::uint16_t interfaceVersion,
+                std::int32_t sequentialAccessReadSize,
+                std::uint32_t streamArrayIndex,
+                Data::Utilities::PartitionedReplicaId const & prId);
 
             KSharedPtr<LogicalLog> parent_;
             LogicalLogReadContext readContext_;
-            LONG sequentialAccessReadSize_;
-            USHORT interfaceVersion_;
-            ULONG streamArrayIndex_;
-            BOOLEAN addedToStreamArray_;
+            std::int32_t sequentialAccessReadSize_;
+            std::uint16_t interfaceVersion_;
+            std::uint32_t streamArrayIndex_;
+            bool addedToStreamArray_;
         };
     }
 }

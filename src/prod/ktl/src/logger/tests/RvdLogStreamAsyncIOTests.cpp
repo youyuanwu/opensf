@@ -460,7 +460,7 @@ AsyncLogStreamIoEngine::CommonCompleteWriteOperation(AsyncLogStreamIoContext& Wr
         _CompletedAsnBitmap.SetBits(currentAsnValue, 1);
         if (_NextExpectedWrittenAsn == WriteReq._RecordAsn)
         {
-            BOOLEAN     runType;
+            bool     runType;
             ULONG       numberOfSeqCompletedAsns = _CompletedAsnBitmap.QueryRunLength(currentAsnValue, runType);
             KInvariant(runType == TRUE);
 
@@ -1155,7 +1155,7 @@ CheckLogStreamState(
     }
 
     LogStreamState currentState = LogStreamState::Deleted;
-    BOOLEAN isOpen = FALSE, isClosed = FALSE, isDeleted = FALSE;
+    bool isOpen = false, isClosed = false, isDeleted = false;
     if(!Log->GetStreamState(RvdLogStreamId(LogStreamId), &isOpen, &isClosed, &isDeleted))
     {
         KDbgCheckpointWStatus((ULONG)-1, "GetStreamState() failed", status);

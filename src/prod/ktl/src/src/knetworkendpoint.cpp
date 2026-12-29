@@ -37,16 +37,16 @@ KHttpNetworkEndpoint::~KHttpNetworkEndpoint()
 
 
 
-NTSTATUS
+ktl::StatusCode
 KHttpNetworkEndpoint::Create(
-    __in  KUriView&   HttpUri,
-    __in  KAllocator& Allocator,
-    __out KNetworkEndpoint::SPtr& NewEp
+     KUriView&   HttpUri,
+     KAllocator& Allocator,
+    KNetworkEndpoint::SPtr& NewEp
     )
 {
     if (HttpUri.IsEmpty() || !HttpUri.IsValid())
     {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
+        return ktl::status::object_path_syntax_bad;
     }
 
     // Verify that the scheme is HTTP/HTTPS and that the
@@ -56,18 +56,18 @@ KHttpNetworkEndpoint::Create(
     if (Scheme.CompareNoCase(KStringView(L"http")) != 0
         && Scheme.CompareNoCase(KStringView(L"https")) != 0)
     {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
+        return ktl::status::object_path_syntax_bad;
     }
 
     KStringView Auth = HttpUri.Get(KUri::eAuthority);
     if (Auth.Length() == 0)
     {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
+        return ktl::status::object_path_syntax_bad;
     }
 
     KUri::SPtr NewUrl;
-    NTSTATUS Res = KUri::Create(HttpUri, Allocator, NewUrl);
-    if (!NT_SUCCESS(Res))
+    ktl::StatusCode Res = KUri::Create(HttpUri, Allocator, NewUrl);
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -75,13 +75,13 @@ KHttpNetworkEndpoint::Create(
     KHttpNetworkEndpoint::SPtr Ep = _new(KTL_TAG_NETWORK_ENDPOINT, Allocator) KHttpNetworkEndpoint();
     if (!Ep)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     Ep->_Url = NewUrl;
     NewEp = up_cast<KNetworkEndpoint, KHttpNetworkEndpoint>(Ep);
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -94,11 +94,11 @@ KRvdTcpNetworkEndpoint::~KRvdTcpNetworkEndpoint()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KRvdTcpNetworkEndpoint::Create(
-    __in  KUriView&   ProposedUri,
-    __in  KAllocator& Allocator,
-    __out KNetworkEndpoint::SPtr& NewEp
+     KUriView&   ProposedUri,
+     KAllocator& Allocator,
+    KNetworkEndpoint::SPtr& NewEp
     )
 {
     NewEp = 0;
@@ -108,12 +108,12 @@ KRvdTcpNetworkEndpoint::Create(
     if (!ProposedUri.IsValid() ||
          ProposedUri.Get(KUriView::eScheme).Compare(KStringView(L"rvd")) != 0)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     KUri::SPtr TmpUri;
-    NTSTATUS Res = KUri::Create(ProposedUri, Allocator, TmpUri);
-    if (!NT_SUCCESS(Res))
+    ktl::StatusCode Res = KUri::Create(ProposedUri, Allocator, TmpUri);
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -121,12 +121,12 @@ KRvdTcpNetworkEndpoint::Create(
     KRvdTcpNetworkEndpoint::SPtr TmpEp = _new(KTL_TAG_NETWORK_ENDPOINT, Allocator) KRvdTcpNetworkEndpoint();
     if (!TmpEp)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     TmpEp->_Uri = TmpUri;
     NewEp = (KNetworkEndpoint::SPtr&) TmpEp;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 

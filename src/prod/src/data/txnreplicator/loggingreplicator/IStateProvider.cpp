@@ -3,7 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include <FabricRuntime.h>
+#include "Common/ErrorCode.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/OperationData.h"
+#include "../common/OperationDataStream.h"
+#include "StateProviderContexts.h"
 
 import std;
 import opensf.common.tracing;

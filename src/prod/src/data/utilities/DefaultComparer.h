@@ -21,9 +21,9 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out KSharedPtr<IComparer<T>> & result)
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                KSharedPtr<IComparer<T>> & result)
             {
                 SPtr output = _new(DEFAULT_COMPARER_TAG, allocator) DefaultComparer();
                 if (output == nullptr)
@@ -31,7 +31,7 @@ namespace Data
                     return STATUS_INSUFFICIENT_RESOURCES;
                 }
 
-                if (!NT_SUCCESS(output->Status()))
+                if (!ktl::status::succeeded(output->Status()))
                 {
                     return output->Status();
                 }
@@ -40,7 +40,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            int Compare(__in const T & lhs, __in const T & rhs) const override
+            int Compare(const T & lhs, const T & rhs) const override
             {
                 return lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
             }

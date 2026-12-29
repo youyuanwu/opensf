@@ -18,19 +18,19 @@ const ULONG MAX_DNS_LABEL_SIZE = 63;
 const ULONG MAX_DNS_NAME_SIZE = 255;
 
 bool ReadDnsText(
-    __out KStringA::SPtr& spText,
-    __in KAllocator& allocator,
-    __in BinaryReader& reader
+    KStringA::SPtr& spText,
+    KAllocator& allocator,
+    BinaryReader& reader
 );
 
 bool WriteDnsLabel(
-    __out KStringA::SPtr& spAsciiText,
-    __in const KStringView& text,
-    __in DnsTextEncodingType encodingType
+    KStringA::SPtr& spAsciiText,
+    const KStringView& text,
+    DnsTextEncodingType encodingType
 );
 
 bool DnsText::Skip(
-    __in BinaryReader& reader
+    BinaryReader& reader
 )
 {
     char length = 1;
@@ -66,10 +66,10 @@ bool DnsText::Skip(
 }
 
 bool DnsText::Deserialize(
-    __out KString::SPtr& spText,
-    __out DnsTextEncodingType& encodingType,
-    __in KAllocator& allocator,
-    __in BinaryReader& reader
+    KString::SPtr& spText,
+    DnsTextEncodingType& encodingType,
+    KAllocator& allocator,
+    BinaryReader& reader
 )
 {
     encodingType = DnsTextEncodingTypeInvalid;
@@ -116,10 +116,10 @@ bool DnsText::Deserialize(
 }
 
 bool DnsText::Serialize(
-    __out KStringA::SPtr& spResult,
-    __in KAllocator& allocator,
-    __in const KStringView& text,
-    __in DnsTextEncodingType encodingType
+    KStringA::SPtr& spResult,
+    KAllocator& allocator,
+    const KStringView& text,
+    DnsTextEncodingType encodingType
 )
 {
     KStringA::Create(/*out*/spResult, allocator);
@@ -165,9 +165,9 @@ bool DnsText::Serialize(
 }
 
 bool ReadDnsText(
-    __out KStringA::SPtr& spAsciiText,
-    __in KAllocator& allocator,
-    __in BinaryReader& reader
+    KStringA::SPtr& spAsciiText,
+    KAllocator& allocator,
+    BinaryReader& reader
 )
 {
     char length;
@@ -219,9 +219,9 @@ bool ReadDnsText(
 }
 
 bool WriteDnsLabel(
-    __out KStringA::SPtr& spAsciiText,
-    __in const KStringView& text,
-    __in DnsTextEncodingType encodingType
+    KStringA::SPtr& spAsciiText,
+    const KStringView& text,
+    DnsTextEncodingType encodingType
 )
 {
     if (text.Length() == 0)

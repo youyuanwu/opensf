@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
+
+#include <thread>
 
 import opensf.asio;
 
@@ -20,53 +23,53 @@ namespace DNS
 
     public:
         static void Create(
-            __out NetIoManager::SPtr& spManager,
-            __in KAllocator& allocator,
-            __in const IDnsTracer::SPtr& spTracer,
-            __in ULONG numberOfConcurrentQueries
+            NetIoManager::SPtr& spManager,
+            KAllocator& allocator,
+            const IDnsTracer::SPtr& spTracer,
+            ULONG numberOfConcurrentQueries
         );
 
     private:
         NetIoManager(
-            __in const IDnsTracer::SPtr& spTracer,
-            __in ULONG numberOfConcurrentQueries
+            const IDnsTracer::SPtr& spTracer,
+            ULONG numberOfConcurrentQueries
         );
 
     public:
         // INetIoManager Impl.
         virtual void StartManager(
-            __in_opt KAsyncContextBase* const parent
+            KAsyncContextBase* const parent
         ) override;
 
         virtual void CloseAsync() override;
 
         virtual void CreateUdpListener(
-            __out IUdpListener::SPtr& spListener,
-            __in bool fEnableSocketAddressReuse
+            IUdpListener::SPtr& spListener,
+            bool fEnableSocketAddressReuse
         ) override;
 
 #if defined(PLATFORM_UNIX)
         virtual bool RegisterSocket(
-            __in int socket
+            int socket
         ) override;
 
         virtual void UnregisterSocket(
-            __in int socket
+            int socket
         ) override;
 
         virtual int ReadAsync(
-            __in int socket,
-            __in IUdpAsyncOp& overlapOp,
-            __out ULONG& bytesRead
+            int socket,
+            IUdpAsyncOp& overlapOp,
+            ULONG& bytesRead
         ) override;
 
         virtual int WriteAsync(
-            __in int socket,
-            __in KBuffer& buffer,
-            __in ULONG count,
-            __in ISocketAddress& address,
-            __in IUdpAsyncOp& overlapOp,
-            __out ULONG& bytesWritten
+            int socket,
+            KBuffer& buffer,
+            ULONG count,
+            ISocketAddress& address,
+            IUdpAsyncOp& overlapOp,
+            ULONG& bytesWritten
         ) override;
 #endif
 
@@ -79,27 +82,22 @@ namespace DNS
         virtual void OnCompleted() override;
 
     private:
-        static void MainLoop(
-            __inout_opt void* parameter
-        );
-
-    private:
         void HandleEpollEvents();
         IDnsTracer& Tracer() { return *_spTracer; }
 
 #if defined(PLATFORM_UNIX)
         int ReadInternal(
-            __in int socket,
-            __in IUdpAsyncOp& overlapOp,
-            __out ULONG& bytesRead
+            int socket,
+            IUdpAsyncOp& overlapOp,
+            ULONG& bytesRead
         );
 
         int WriteInternal(
-            __in int socket,
-            __in KBuffer& buffer,
-            __in ULONG count,
-            __in ISocketAddress& address,
-            __out ULONG& bytesWritten
+            int socket,
+            KBuffer& buffer,
+            ULONG count,
+            ISocketAddress& address,
+            ULONG& bytesWritten
         );
 #endif
 
@@ -107,8 +105,7 @@ namespace DNS
         asio::io_context _socketContext;
         int _efd;
         IDnsTracer::SPtr _spTracer;
-        DnsServiceParams _params;
-        KThread::SPtr _spEpollThread;
+        std::jthread _epollThread;
 
         typedef KSharedType<KQueue<IUdpAsyncOp::SPtr>> Queue;
         struct Queues
@@ -117,6 +114,6 @@ namespace DNS
             Queue::SPtr WriteQueue;
         };
         KHashTable<ULONG_PTR, Queues> _htSockets;
-        KSpinLock _lockSockets;
+        std::mutex _lockSockets;
     };
 }

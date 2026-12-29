@@ -11,9 +11,9 @@ import opensf.common.tracing;
 using namespace Data;
 using namespace StateManager;
 
-NTSTATUS OperationDataEnumerator::Create(
-    __in KAllocator& allocator,
-    __out SPtr & result)
+ktl::StatusCode OperationDataEnumerator::Create(
+    KAllocator& allocator,
+    SPtr & result)
 {
     result = _new(OPERATION_DATA_ENUMERATOR, allocator) OperationDataEnumerator();
 
@@ -22,7 +22,7 @@ NTSTATUS OperationDataEnumerator::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -55,7 +55,7 @@ bool OperationDataEnumerator::MoveNext()
     return false;
 }
 
-NTSTATUS OperationDataEnumerator::Add(__in KBuffer const & buffer)
+ktl::StatusCode OperationDataEnumerator::Add(KBuffer const & buffer)
 {
     ASSERT_IFNOT(
         isReadCalled_ == false,

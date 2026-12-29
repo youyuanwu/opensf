@@ -7,6 +7,9 @@
 #pragma once
 
 #include <atomic>
+#include "ILogicalLogReadStream.h"
+#include <kfilestream.h>
+#include "data/utilities/ReaderWriterAsyncLock.h"
 
 namespace Data
 {
@@ -34,67 +37,67 @@ namespace Data
             friend FileLogicalLog;
             
         public:
-            static NTSTATUS Create(
-                __out FileLogicalLogReadStream::SPtr& readStream,
-                __in KBlockFile& logFile,
-                __in FileLogicalLog& fileLogicalLog,
-                __in ktl::io::KFileStream& underlyingStream,
-                __in KAllocator& allocator,
-                __in ULONG allocationTag);
+            static ktl::StatusCode Create(
+                FileLogicalLogReadStream::SPtr& readStream,
+                KBlockFile& logFile,
+                FileLogicalLog& fileLogicalLog,
+                ktl::io::KFileStream& underlyingStream,
+                KAllocator& allocator,
+                std::uint32_t allocationTag);
 
             // assumption: lock is taken outside
-            NTSTATUS InvalidateForWrite(
-                __in LONGLONG StreamOffset,
-                __in LONGLONG Length);
+            ktl::StatusCode InvalidateForWrite(
+                std::int64_t StreamOffset,
+                std::int64_t Length);
 
-            ktl::Awaitable<NTSTATUS> InvalidateForWriteAsync(
-                __in LONGLONG StreamOffset,
-                __in LONGLONG Length);
+            ktl::Awaitable<ktl::StatusCode> InvalidateForWriteAsync(
+                std::int64_t StreamOffset,
+                std::int64_t Length);
 
             // assumption: lock is taken outside
-            NTSTATUS InvalidateForTruncate(
-                __in LONGLONG StreamOffset);
+            ktl::StatusCode InvalidateForTruncate(
+                std::int64_t StreamOffset);
 
-            ktl::Awaitable<NTSTATUS> InvalidateForTruncateAsync(
-                __in LONGLONG StreamOffset);
+            ktl::Awaitable<ktl::StatusCode> InvalidateForTruncateAsync(
+                std::int64_t StreamOffset);
 
         protected:
-            ktl::Awaitable<NTSTATUS> Initialize();
+            ktl::Awaitable<ktl::StatusCode> Initialize();
 
             //
             // KStream interface
             //
         public:
                 
-            VOID Dispose() override;
+            void Dispose() override;
 
-            ktl::Awaitable<NTSTATUS> CloseAsync() override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __in KBuffer& Buffer,
-                __out ULONG& BytesRead,
-                __in ULONG Offset,
-                __in ULONG Count) override;
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                KBuffer& Buffer,
+                std::uint32_t& BytesRead,
+                std::uint32_t Offset,
+                std::uint32_t Count) override;
 
-            ktl::Awaitable<NTSTATUS> WriteAsync(
-                __in KBuffer const & Buffer,
-                __in ULONG Offset,
-                __in ULONG Count) override;
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(
+                KBuffer const & Buffer,
+                std::uint32_t Offset,
+                std::uint32_t Count) override;
 
-            ktl::Awaitable<NTSTATUS> FlushAsync() override;
+            ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
             
-            LONGLONG GetPosition() const override;
-            void SetPosition(__in LONGLONG Position) override;
-            LONGLONG GetLength() const override;
+            std::int64_t GetPosition() const override;
+            void SetPosition(std::int64_t Position) override;
+            std::int64_t GetLength() const override;
 
             //
             // Implementation
             //
         private:
             FileLogicalLogReadStream(
-                __in KBlockFile& logFile,
-                __in FileLogicalLog& fileLogicalLog,
-                __in ktl::io::KFileStream& underlyingStream
+                KBlockFile& logFile,
+                FileLogicalLog& fileLogicalLog,
+                ktl::io::KFileStream& underlyingStream
                 );
 
             ktl::Task DisposeTask();
@@ -102,11 +105,11 @@ namespace Data
         private:
 
             std::atomic<bool> closed_{false};
-            static const ULONG defaultLockTimeoutMs_ = 20000;
+            static const std::uint32_t defaultLockTimeoutMs_ = 20000;
             KListEntry listEntry_;
             KSharedPtr<FileLogicalLog> fileLogicalLog_;
             ktl::io::KFileStream::SPtr underlyingStream_;
-            BOOLEAN initialized_;
+            bool initialized_;
             KBlockFile::SPtr logFile_;
             Data::Utilities::ReaderWriterAsyncLock::SPtr apiLock_;
         };                   

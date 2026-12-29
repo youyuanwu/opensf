@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ktllogger/sys/inc/ktllogger.h"
+
 namespace Data
 {
     namespace Log
@@ -14,23 +16,23 @@ namespace Data
         struct PhysicalLogStreamReadResults
         {
             KtlLogAsn ResultingAsn;
-            ULONG ResultingMetadataSize;
-            ULONGLONG Version;
+            std::uint32_t ResultingMetadataSize;
+            std::uint64_t Version;
             KIoBuffer::SPtr ResultingMetadata;
             KIoBuffer::SPtr ResultingIoPageAlignedBuffer;
         };
 
         struct PhysicalLogStreamQueryRecordResults
         {
-            ULONGLONG Version;
+            std::uint64_t Version;
             KtlLogStream::RecordDisposition Disposition;
-            ULONG RecordSize;
-            ULONGLONG DebugInfo1;
+            std::uint32_t RecordSize;
+            std::uint64_t DebugInfo1;
         };
 
         struct CurrentLogUsageInformation
         {
-            ULONG PercentageLogUsage;
+            std::uint32_t PercentageLogUsage;
         };
     }
 }

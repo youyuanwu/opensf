@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 
 namespace Data
 {
@@ -30,18 +31,18 @@ namespace Data
 
         public:
             static KString::CSPtr GenerateLogFileAlias(
-                __in KGuid const & partitionId,
-                __in LONG64 const & replicaId,
-                __in KAllocator & allocator);
+                KGuid const & partitionId,
+                std::int64_t const & replicaId,
+                KAllocator & allocator);
 
             //
             // Generate backup/copy alias' using either the currentLogFileAlias_ or baseLogFileAlias_ 
             // By default the baseLogFileAlias is used
             // 
             static KString::SPtr Concat(
-                __in KString const & str1,
-                __in KStringView const & str2,
-                __in KAllocator & allocator);
+                KString const & str1,
+                KStringView const & str2,
+                KAllocator & allocator);
 
             __declspec(property(get = get_CurrentLastPhysicalRecord)) LogRecordLib::PhysicalLogRecord::SPtr CurrentLastPhysicalRecord;
             LogRecordLib::PhysicalLogRecord::SPtr get_CurrentLastPhysicalRecord() const
@@ -51,8 +52,8 @@ namespace Data
                 return physicalLogWriter_->CurrentLastPhysicalRecord;
             }
 
-            __declspec(property(get = get_CurrentLogTailPosition)) ULONG64 CurrentLogTailPosition;
-            ULONG64 get_CurrentLogTailPosition() const
+            __declspec(property(get = get_CurrentLogTailPosition)) std::uint64_t CurrentLogTailPosition;
+            std::uint64_t get_CurrentLogTailPosition() const
             {
                 // Once set in PrepareToLog, this can change during log rename. However, log is renamed only on secondary and during that time, the replica is quiesced.
                 // Hence no one else can be accesing this field
@@ -66,20 +67,20 @@ namespace Data
                 return tailRecord->RecordPosition;
             }
 
-            __declspec(property(get = get_Length)) LONG64 Length;
-            LONG64 get_Length() const
+            __declspec(property(get = get_Length)) std::int64_t Length;
+            std::int64_t get_Length() const
             {
                 return logicalLog_->GetLength();
             }
 
-            __declspec(property(get = get_BufferedBytes)) LONG64 BufferedBytes;
-            LONG64 get_BufferedBytes()
+            __declspec(property(get = get_BufferedBytes)) std::int64_t BufferedBytes;
+            std::int64_t get_BufferedBytes()
             {
                 return physicalLogWriter_->BufferedRecordsBytes;
             }
 
-            __declspec(property(get = get_PendingFlushBytes)) LONG64 PendingFlushBytes;
-            LONG64 get_PendingFlushBytes()
+            __declspec(property(get = get_PendingFlushBytes)) std::int64_t PendingFlushBytes;
+            std::int64_t get_PendingFlushBytes()
             {
                 return physicalLogWriter_->PendingFlushRecordsBytes;
             }
@@ -109,53 +110,53 @@ namespace Data
             // 
             // Initializes the Log Manager with the full path to the dedicated log
             //
-            virtual ktl::Awaitable<NTSTATUS> InitializeAsync(__in KString const & dedicatedLogPath);
+            virtual ktl::Awaitable<ktl::StatusCode> InitializeAsync(KString const & dedicatedLogPath);
 
             //
             // OpenAsync is where the log file is created or opened if it already exists
             //
-            virtual ktl::Awaitable<NTSTATUS> OpenAsync(__out KSharedPtr<LogRecordLib::RecoveryPhysicalLogReader> & result);
+            virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(KSharedPtr<LogRecordLib::RecoveryPhysicalLogReader> & result);
 
             //
             // OpenAsync is where the log file is created with the log records from the restoreFileArray.
             //
-            virtual ktl::Awaitable<NTSTATUS> OpenWithRestoreFilesAsync(
-                __in KArray<KString::CSPtr> const & restoreFileArray,
-                __in LONG64 blockSizeInKB,
-                __in LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out KSharedPtr<LogRecordLib::RecoveryPhysicalLogReader> & result) noexcept;
+            virtual ktl::Awaitable<ktl::StatusCode> OpenWithRestoreFilesAsync(
+                KArray<KString::CSPtr> const & restoreFileArray,
+                std::int64_t blockSizeInKB,
+                LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                ktl::CancellationToken const & cancellationToken,
+                KSharedPtr<LogRecordLib::RecoveryPhysicalLogReader> & result) noexcept;
 
             //
             // Deletes the log resource
             //
-            virtual ktl::Awaitable<NTSTATUS> DeleteLogAsync() = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> DeleteLogAsync() = 0;
 
             //
             // During a full copy, the idle replica first creates a copy log, which is then renamed once the copy is completed
             //
-            virtual ktl::Awaitable<NTSTATUS> CreateCopyLogAsync(
-                __in TxnReplicator::Epoch const startingEpoch,
-                __in LONG64 startingLsn,
-                __out LogRecordLib::IndexingLogRecord::SPtr & newHead) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CreateCopyLogAsync(
+                TxnReplicator::Epoch const startingEpoch,
+                std::int64_t startingLsn,
+                LogRecordLib::IndexingLogRecord::SPtr & newHead) = 0;
 
             //
             // Replaces the copy log (which is currently being used to log) to the actual log file
             // Marks the existing log file as log_backup
             //
-            virtual ktl::Awaitable<NTSTATUS> RenameCopyLogAtomicallyAsync() = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> RenameCopyLogAtomicallyAsync() = 0;
 
             //
             // Invoked by the replicator before closing
             //
-            virtual ktl::Awaitable<NTSTATUS> CloseLogAsync();
+            virtual ktl::Awaitable<ktl::StatusCode> CloseLogAsync();
 
             //
             // Initializes the log manager to accept log write operations
             //
             void PrepareToLog(
-                __in LogRecordLib::LogRecord & tailRecord,
-                __in PhysicalLogWriterCallbackManager & callbackManager);
+                LogRecordLib::LogRecord & tailRecord,
+                PhysicalLogWriterCallbackManager & callbackManager);
 
             //
             // Stops accepting new log records
@@ -168,7 +169,7 @@ namespace Data
             //
             // Returns the number of bytes that are buffered currently
             //
-            LONG64 InsertBufferedRecord(__in LogRecordLib::LogRecord & record);
+            std::int64_t InsertBufferedRecord(LogRecordLib::LogRecord & record);
 
             //
             // Returns the flush completion task from the underlying physical log writer
@@ -178,7 +179,7 @@ namespace Data
             //
             // Performs the log tail truncation during false progress scenario of idle replicas
             //
-            ktl::Awaitable<NTSTATUS> PerformLogTailTruncationAsync(__in LogRecordLib::LogRecord & newTailRecord);
+            ktl::Awaitable<ktl::StatusCode> PerformLogTailTruncationAsync(LogRecordLib::LogRecord & newTailRecord);
 
             //
             // Performs log head truncation.
@@ -186,7 +187,7 @@ namespace Data
             // On the primary, there might be pending readers that are used to build other replicas.
             // This method ensures the head is truncated only after all readers that have a handle before the new head are destructed
             //
-            ktl::AwaitableCompletionSource<void>::SPtr ProcessLogHeadTruncationAsync(__in LogRecordLib::TruncateHeadLogRecord & newHeadRecord);
+            ktl::AwaitableCompletionSource<void>::SPtr ProcessLogHeadTruncationAsync(LogRecordLib::TruncateHeadLogRecord & newHeadRecord);
 
             virtual void Dispose() override;
 
@@ -196,14 +197,14 @@ namespace Data
             //
             // This is used by the state manager to perform hard deletes of items that have been soft deleted
             //
-            LONG64 GetEarliestFullCopyStartingLsn();
+            std::int64_t GetEarliestFullCopyStartingLsn();
 
             //
             // Returns the earliest log reader 
             //
             LogReaderRange GetEarliestLogReaderRange();
 
-            void SetLogHeadRecordPosition(__in ULONG64 newHeadPosition);
+            void SetLogHeadRecordPosition(std::uint64_t newHeadPosition);
 
         public: // ILogManagerReadOnly Interface
 
@@ -227,48 +228,48 @@ namespace Data
             // Returns a log reader between the 2 positions below
             //
             KSharedPtr<LogRecordLib::IPhysicalLogReader> GetPhysicalLogReader(
-                __in ULONG64 startingRecordPosition,
-                __in ULONG64 endingRecordPosition,
-                __in LONG64 startingLsn,
-                __in KStringView const & readerName,
-                __in LogRecordLib::LogReaderType::Enum readerType) override;
+                std::uint64_t startingRecordPosition,
+                std::uint64_t endingRecordPosition,
+                std::int64_t startingLsn,
+                KStringView const & readerName,
+                LogRecordLib::LogReaderType::Enum readerType) override;
 
             Data::Log::ILogicalLogReadStream::SPtr CreateReaderStream() override;
 
             void SetSequentialAccessReadSize(
-                __in Data::Log::ILogicalLogReadStream & readStream,
-                __in LONG64 sequentialReadSize) override;
+                Data::Log::ILogicalLogReadStream & readStream,
+                std::int64_t sequentialReadSize) override;
 
             //
             // Adds a Ref counted reader lock on the start and end position to ensure the log is not truncated while there are pending readers for it
             //
             bool AddLogReader(
-                __in LONG64 startingLsn,
-                __in ULONG64 startingRecordPosition,
-                __in ULONG64 endingRecordPosition,
-                __in KStringView const & readerName,
-                __in LogRecordLib::LogReaderType::Enum readerType) override;
+                std::int64_t startingLsn,
+                std::uint64_t startingRecordPosition,
+                std::uint64_t endingRecordPosition,
+                KStringView const & readerName,
+                LogRecordLib::LogReaderType::Enum readerType) override;
 
             //
             // Decrements Ref count on the start position.
             // If the count goes to 0, the reader is removed
             //
-            void RemoveLogReader(__in ULONG64 startingRecordPosition) override;
+            void RemoveLogReader(std::uint64_t startingRecordPosition) override;
 
         public: // ILogManager Interface
             // 
             // Issues a flush for all the buffered records
             //
-            ktl::Awaitable<void> FlushAsync(__in KStringView const & initiator) override;
+            ktl::Awaitable<void> FlushAsync(KStringView const & initiator) override;
 
         protected:
             static const int DefaultWriteCacheSizeMB;
 
             LogManager(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
             __declspec(property(get = get_IsDisposed)) bool IsDisposed;
             bool get_IsDisposed() const
@@ -279,15 +280,15 @@ namespace Data
             //
             // Creates the logical log file stream depending of the kind of log manager - file/memory/ktl
             //
-            virtual ktl::Awaitable<NTSTATUS> CreateLogFileAsync(
-                __in bool createNew,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out Data::Log::ILogicalLog::SPtr & result) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CreateLogFileAsync(
+                bool createNew,
+                ktl::CancellationToken const & cancellationToken,
+                Data::Log::ILogicalLog::SPtr & result) = 0;
 
             //
             // Used by the derived classes to close the existing log, before creating a new copy log or renaming the existing copy log
             // 
-            ktl::Awaitable<NTSTATUS> CloseCurrentLogAsync();
+            ktl::Awaitable<ktl::StatusCode> CloseCurrentLogAsync();
 
             void SetCurrentLogFileAliasToCopy();
 
@@ -299,7 +300,7 @@ namespace Data
             KString::CSPtr currentLogFileAlias_;
             KString::CSPtr logFileDirectoryPath_;
 
-            ULONG64 logHeadRecordPosition_;
+            std::uint64_t logHeadRecordPosition_;
             PhysicalLogWriter::SPtr physicalLogWriter_;
             Data::Log::ILogicalLog::SPtr logicalLog_;
 
@@ -316,12 +317,12 @@ namespace Data
             public:
 
                 static PendingLogHeadTruncationContext::SPtr Create(
-                    __in KAllocator & allocator,
-                    __in ktl::AwaitableCompletionSource<void> & tcs,
-                    __in LogRecordLib::TruncateHeadLogRecord & truncateHeadRecord);
+                    KAllocator & allocator,
+                    ktl::AwaitableCompletionSource<void> & tcs,
+                    LogRecordLib::TruncateHeadLogRecord & truncateHeadRecord);
 
-                __declspec(property(get = get_ProposedPosition)) ULONG64 ProposedPosition;
-                ULONG64 get_ProposedPosition() const
+                __declspec(property(get = get_ProposedPosition)) std::uint64_t ProposedPosition;
+                std::uint64_t get_ProposedPosition() const
                 {
                     return truncateHeadRecord_->HeadRecord->RecordPosition;
                 }
@@ -341,23 +342,23 @@ namespace Data
             private:
 
                 PendingLogHeadTruncationContext(
-                    __in ktl::AwaitableCompletionSource<void> & tcs,
-                    __in LogRecordLib::TruncateHeadLogRecord & truncateHeadRecord);
+                    ktl::AwaitableCompletionSource<void> & tcs,
+                    LogRecordLib::TruncateHeadLogRecord & truncateHeadRecord);
 
                 ktl::AwaitableCompletionSource<void>::SPtr tcs_;
                 LogRecordLib::TruncateHeadLogRecord::SPtr truncateHeadRecord_;
             };
 
-            void ProcessFlushedRecordsCallback(__in LoggedRecords const & loggedRecords) noexcept override;
+            void ProcessFlushedRecordsCallback(LoggedRecords const & loggedRecords) noexcept override;
 
-            ktl::Task PerformLogHeadTruncationAsync(__in PendingLogHeadTruncationContext & truncationContext);
+            ktl::Task PerformLogHeadTruncationAsync(PendingLogHeadTruncationContext & truncationContext);
 
             ktl::Awaitable<void> DisposeLogicalLog();
 
             bool isDisposed_;
             PhysicalLogWriterCallbackManager::SPtr emptyCallbackManager_;
 
-            KSpinLock readersLock_; // protects the earliest log reader and the ranges below
+            std::mutex readersLock_; // protects the earliest log reader and the ranges below
             LogReaderRange earliestLogReader_;
             KArray<LogReaderRange> logReaderRanges_;
 

@@ -35,8 +35,8 @@ namespace TxnReplicator
         using Versions = std::unordered_set<FABRIC_SEQUENCE_NUMBER, VersionHash>;
         using Notifications = std::unordered_set<EnumerationCompletionResult::SPtr, NotificationHash, NotificationEqual>;
 
-        static NTSTATUS Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept;
-        static NTSTATUS Create(bool canBeRemoved, Versions versions, Notifications notifications,
+        static ktl::StatusCode Create(bool canBeRemoved, KAllocator& allocator, SPtr& result) noexcept;
+        static ktl::StatusCode Create(bool canBeRemoved, Versions versions, Notifications notifications,
                                KAllocator& allocator, SPtr& result) noexcept;
 
         bool const CanBeRemoved;

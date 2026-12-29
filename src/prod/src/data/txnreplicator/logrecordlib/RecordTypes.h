@@ -1,7 +1,21 @@
 #pragma once
 
-#include "data/logicallog/LogTypes.h"
-#include "../common/ReplicationTypes.h"
+#include "Common/Atomics.h"
+#include "Common/DateTime.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/TextWriter.h"
+#include "data/logicallog/ILogicalLogReadStream.h"
+#include "data/utilities/BinaryTypes.h"
+#include "data/utilities/OperationData.h"
+#include "data/utilities/ThreadSafeSPtrCache.h"
+#include "../common/CompletionTask.h"
+#include "../common/Epoch.h"
+#include "../common/OperationContext.h"
+#include "../common/LockContext.h"
+#include "../common/TransactionState.h"
+#include "../common/TransactionBase.h"
+#include "../common/AtomicRedoOperation.h"
 
 #include "TracingHeaders.h"
 

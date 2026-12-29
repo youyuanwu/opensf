@@ -21,31 +21,31 @@ class AsyncDeleteLogStreamContextImp : public RvdLog::AsyncDeleteLogStreamContex
     K_FORCE_SHARED(AsyncDeleteLogStreamContextImp);
 
 public:
-    VOID
+    void
     StartDeleteLogStream(
-        __in const RvdLogStreamId& LogStreamId,
-        __in_opt KAsyncContextBase* const ParentAsyncContext, 
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        const RvdLogStreamId& LogStreamId,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
     AsyncDeleteLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
-    VOID
+    void
     OnStart();
 
-    VOID
-    DoComplete(NTSTATUS Status);
+    void
+    DoComplete(ktl::StatusCode Status);
 
-    VOID
-    GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock& LockAttempted);
+    void
+    GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
 
-    VOID
+    void
     CheckpointWriteCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& CompletingSubOp);
 
-    VOID
+    void
     FinishStreamDelete();
 
-    VOID
+    void
     ContinueAfterStreamUse();
 
 private:
@@ -60,17 +60,17 @@ private:
 };  
 
 
-NTSTATUS 
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(__out AsyncDeleteLogStreamContext::SPtr& Result)
+ktl::StatusCode
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogStreamContextImp(this);
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -95,29 +95,29 @@ AsyncDeleteLogStreamContextImp::~AsyncDeleteLogStreamContextImp()
 {
 }
 
-VOID
+void
 AsyncDeleteLogStreamContextImp::StartDeleteLogStream(
-    __in const RvdLogStreamId& LogStreamId, 
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    const RvdLogStreamId& LogStreamId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogStreamId = LogStreamId;
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 AsyncDeleteLogStreamContextImp::OnStart()
 //
 // Continued from StartDeleteLogStream
 {
     if (_LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
     {
-        Complete(STATUS_NOT_FOUND);
+        Complete(ktl::status::not_found);
         return;
     }
 
-    NTSTATUS status = _Log->StartDeleteStream(_LogStreamId, _LogStream, _LogStreamInfoPtr);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = _Log->StartDeleteStream(_LogStreamId, _LogStream, _LogStreamInfoPtr);
+    if (!ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -125,10 +125,10 @@ AsyncDeleteLogStreamContextImp::OnStart()
 
     KDbgCheckpointWDataInformational(GetActivityId(),
                                      "DeleteStream Start", status,
-                                     (ULONGLONG)_LogStreamId.Get().Data1,
-                                     (ULONGLONG)_LogStream,
-                                     (ULONGLONG)_LogStreamInfoPtr,
-                                     (ULONGLONG)0);
+                                     (std::uint64_t)_LogStreamId.Get().Data1,
+                                     (std::uint64_t)_LogStream,
+                                     (std::uint64_t)_LogStreamInfoPtr,
+                                     (std::uint64_t)0);
     
     // NOTE: _LogStream may or may not reference a current RvdLogStreamImp depending if there is an "open" stream 
     //       object in use by the application when StartDeleteStream() was called above. If once does not exist, the 
@@ -147,8 +147,8 @@ AsyncDeleteLogStreamContextImp::OnStart()
     // Continued @GateAcquireComplete
 }
 
-VOID
-AsyncDeleteLogStreamContextImp::DoComplete(NTSTATUS Status)
+void
+AsyncDeleteLogStreamContextImp::DoComplete(ktl::StatusCode Status)
 {
     ReleaseLock(_LogStreamInfoPtr->OpenCloseDeleteLock);        // let next open/create/delete op in
 
@@ -158,21 +158,21 @@ AsyncDeleteLogStreamContextImp::DoComplete(NTSTATUS Status)
 
     KDbgCheckpointWDataInformational(GetActivityId(),
         "DeleteStream Completed", Status,
-        (ULONGLONG)_LogStreamId.Get().Data1,
-        (ULONGLONG)_LogStream,
-        (ULONGLONG)_LogStreamInfoPtr,
-        (ULONGLONG)0);
+        (std::uint64_t)_LogStreamId.Get().Data1,
+        (std::uint64_t)_LogStream,
+        (std::uint64_t)_LogStreamInfoPtr,
+        (std::uint64_t)0);
     
     Complete(Status);
 }
 
-VOID
+void
 AsyncDeleteLogStreamContextImp::GateAcquireComplete(
-    BOOLEAN IsAcquired,
+    std::uint8_t IsAcquired,
     KAsyncLock& LockAttempted)
 //  Continued from OnStart()
 {
-    UNREFERENCED_PARAMETER(LockAttempted);
+    static_cast<void>(LockAttempted);
 
     if (!IsAcquired)
     {
@@ -187,7 +187,7 @@ AsyncDeleteLogStreamContextImp::GateAcquireComplete(
     if ((_LogStream != nullptr) && (_LogStreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting))
     {
         // Lost the race - deleted from under us - ok - reject request as delete pending
-        DoComplete(STATUS_DELETE_PENDING);
+        DoComplete(ktl::status::delete_pending);
         return;
     }
 
@@ -198,14 +198,14 @@ AsyncDeleteLogStreamContextImp::GateAcquireComplete(
 
     // Trigger a CP write via a truncate to reflect that the stream being deleted - this form of write op is not bound
     // to an RvdLogStreamImp owner.
-    NTSTATUS            status;
+    ktl::StatusCode            status;
     status = RvdLogStreamImp::AsyncWriteStream::CreateTruncationAsyncWriteContext(
         GetThisAllocator(), 
         *_Log, 
         *_LogStreamInfoPtr, 
         _TruncateAndCheckpointOp);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -224,7 +224,7 @@ AsyncDeleteLogStreamContextImp::GateAcquireComplete(
 
     // Cause a write of a checkpoint record to be written this created stream - this is done via a truncate op
     _TruncateAndCheckpointOp->StartTruncation(
-        TRUE,                               // This checkpoint must be written
+        true,                               // This checkpoint must be written
         _LogStreamInfoPtr->Info.NextLsn,
         _Log,
         this,
@@ -233,17 +233,17 @@ AsyncDeleteLogStreamContextImp::GateAcquireComplete(
     // Continued @ CheckpointWriteCompletion()
 }
 
-VOID
+void
 AsyncDeleteLogStreamContextImp::CheckpointWriteCompletion(
     KAsyncContextBase* const Parent, 
     KAsyncContextBase& CompletingSubOp)
 //  Continued from GateAcquireComplete()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     KAssert(&CompletingSubOp == _TruncateAndCheckpointOp.RawPtr());
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // BUG, richhas, xxxxx, ADD TRACE: write of cp record during failed!!!
 
@@ -265,7 +265,7 @@ AsyncDeleteLogStreamContextImp::CheckpointWriteCompletion(
     FinishStreamDelete();
 }
 
-VOID
+void
 AsyncDeleteLogStreamContextImp::FinishStreamDelete()
 //  Continued from CheckpointWriteCompletion() or GateAcquireComplete()
 {
@@ -279,22 +279,22 @@ AsyncDeleteLogStreamContextImp::FinishStreamDelete()
         _TruncateAndCheckpointOp.Reset();
 
         KDbgCheckpointWDataInformational(GetActivityId(),
-            "DeleteStream Completed", STATUS_SUCCESS,
-            (ULONGLONG)_LogStreamId.Get().Data1,
-            (ULONGLONG)_LogStream,
-            (ULONGLONG)_LogStreamInfoPtr,
-            (ULONGLONG)0);
+            "DeleteStream Completed", ktl::status::success,
+            (std::uint64_t)_LogStreamId.Get().Data1,
+            (std::uint64_t)_LogStream,
+            (std::uint64_t)_LogStreamInfoPtr,
+            (std::uint64_t)0);
         
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
         return;
     }
 
     KDbgCheckpointWDataInformational(GetActivityId(),
-        "DeleteStream SetDestructionCallback", STATUS_SUCCESS,
-        (ULONGLONG)_LogStreamId.Get().Data1,
-        (ULONGLONG)_LogStream,
-        (ULONGLONG)_LogStreamInfoPtr,
-        (ULONGLONG)0);
+        "DeleteStream SetDestructionCallback", ktl::status::success,
+        (std::uint64_t)_LogStreamId.Get().Data1,
+        (std::uint64_t)_LogStream,
+        (std::uint64_t)_LogStreamInfoPtr,
+        (std::uint64_t)0);
     
     // Cause this op to continue @ ContinueAfterStreamUse() at the time of the underlying _LogStream dtor
     _LogStream->SetStreamDestructionCallback(
@@ -314,7 +314,7 @@ AsyncDeleteLogStreamContextImp::FinishStreamDelete()
     // Continued @ContinueAfterStreamUse
 }
 
-VOID
+void
 AsyncDeleteLogStreamContextImp::ContinueAfterStreamUse()
 //
 // Continued from GateAcquireComplete() - called by the RvdLogStreamImp::dtor
@@ -324,13 +324,13 @@ AsyncDeleteLogStreamContextImp::ContinueAfterStreamUse()
     _TruncateAndCheckpointOp.Reset();
 
 	KDbgCheckpointWDataInformational(GetActivityId(),
-		"DeleteStream Completed", STATUS_SUCCESS,
-		(ULONGLONG)_LogStreamId.Get().Data1,
-		(ULONGLONG)_LogStream,
-		(ULONGLONG)_LogStreamInfoPtr,
-		(ULONGLONG)0);
+		"DeleteStream Completed", ktl::status::success,
+		(std::uint64_t)_LogStreamId.Get().Data1,
+		(std::uint64_t)_LogStream,
+		(std::uint64_t)_LogStreamInfoPtr,
+		(std::uint64_t)0);
 	
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
     this->Release();    // Undo #1 above in AsyncDeleteLogStreamContextImp::FinishStreamDelete()
 }
 

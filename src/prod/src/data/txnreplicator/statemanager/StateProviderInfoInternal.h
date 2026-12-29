@@ -18,8 +18,8 @@ namespace Data
             __declspec(property(get = get_Name)) KUri::CSPtr Name;
             KUri::CSPtr StateProviderInfoInternal::get_Name() const { return name_; }
 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID StateProviderInfoInternal::get_StateProviderId() const { return stateProviderId_; }
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t StateProviderInfoInternal::get_StateProviderId() const { return stateProviderId_; }
 
             __declspec(property(get = get_StateProviderSPtr)) TxnReplicator::IStateProvider2::SPtr StateProviderSPtr;
             TxnReplicator::IStateProvider2::SPtr StateProviderInfoInternal::get_StateProviderSPtr() const { return stateProviderSPtr_; }
@@ -28,16 +28,16 @@ namespace Data
             NOFAIL StateProviderInfoInternal() noexcept;
 
             NOFAIL StateProviderInfoInternal(
-                __in KString const & typeName,
-                __in KUri const & name,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in TxnReplicator::IStateProvider2 & stateProvider) noexcept;
+                KString const & typeName,
+                KUri const & name,
+                std::int64_t stateProviderId,
+                TxnReplicator::IStateProvider2 & stateProvider) noexcept;
 
             // Copy constructor
             NOFAIL StateProviderInfoInternal(StateProviderInfoInternal const & other) noexcept;
 
             // Copy assignment operator
-            StateProviderInfoInternal& operator=(__in StateProviderInfoInternal const & other) noexcept;
+            StateProviderInfoInternal& operator=(StateProviderInfoInternal const & other) noexcept;
 
             // Destructor
             ~StateProviderInfoInternal();
@@ -45,7 +45,7 @@ namespace Data
         private:
             KString::CSPtr typeName_;
             KUri::CSPtr name_;
-            FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            std::int64_t stateProviderId_;
             TxnReplicator::IStateProvider2::SPtr stateProviderSPtr_;
         };
     }

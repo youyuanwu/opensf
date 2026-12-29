@@ -44,7 +44,13 @@ add_library(objects_LogRecordLib OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
     set_target_properties(objects_LogRecordLib PROPERTIES
-        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON OPENSF_SDK_MODULES_ONLY TRUE)
+    set_property(TARGET objects_LogRecordLib PROPERTY INCLUDE_DIRECTORIES
+        "${CMAKE_SOURCE_DIR}/opensf/include"
+        "${PROJECT_SOURCE_DIR}/src"
+        "${PROJECT_SOURCE_DIR}/ktl/src/inc"
+        "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+    target_link_libraries(objects_LogRecordLib PRIVATE SfFormatting)
 else()
     add_precompiled_header(objects_LogRecordLib ../stdafx.h)
 endif()

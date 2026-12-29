@@ -5,11 +5,15 @@
 
 #pragma once
 
+#include <ktl.h>
+#include <kstream.h>
+#include "data/utilities/IDisposable.h"
+
 namespace Data
 {
     namespace Log
     {
-        interface ILogicalLogReadStream 
+        struct ILogicalLogReadStream
             : public ktl::io::KStream
             , public Utilities::IDisposable
         {
@@ -17,7 +21,7 @@ namespace Data
 
         public:
 
-            virtual LONGLONG GetLength() const = 0;
+            virtual std::int64_t GetLength() const = 0;
         };
     }
 }

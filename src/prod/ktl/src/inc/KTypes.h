@@ -96,7 +96,7 @@ public:
         return _Value;
     }
 
-    VOID Set(base_type Value)
+    void Set(base_type Value)
     {
         _Value = Value;
     }
@@ -115,7 +115,7 @@ public:
     //      ~UlongType1() {}
     //
     //      // Override operator< on the base class
-    //      BOOLEAN operator<(const UlongType1& Right) const
+    //      bool operator<(const UlongType1& Right) const
     //      {
     //          ...
     //      }
@@ -126,34 +126,34 @@ public:
     // };
     //
 
-    BOOLEAN operator==(const derived_type& Right) const
+    bool operator==(const derived_type& Right) const
     {
-        return _Value == Right._Value ? TRUE : FALSE;
+        return _Value == Right._Value;
     }
 
-    BOOLEAN operator!=(const derived_type& Right) const
+    bool operator!=(const derived_type& Right) const
     {
         return !(*this == Right);
     }
 
-    BOOLEAN operator<(const derived_type& Right) const
+    bool operator<(const derived_type& Right) const
     {
-        return _Value < Right._Value ? TRUE : FALSE;
+        return _Value < Right._Value;
     }
 
-    BOOLEAN operator<=(const derived_type& Right) const
+    bool operator<=(const derived_type& Right) const
     {
-        return _Value <= Right._Value ? TRUE : FALSE;
+        return _Value <= Right._Value;
     }
 
-    BOOLEAN operator>(const derived_type& Right) const
+    bool operator>(const derived_type& Right) const
     {
-        return _Value > Right._Value ? TRUE : FALSE;
+        return _Value > Right._Value;
     }
 
-    BOOLEAN operator>=(const derived_type& Right) const
+    bool operator>=(const derived_type& Right) const
     {
-        return _Value >= Right._Value ? TRUE : FALSE;
+        return _Value >= Right._Value;
     }
 
 protected:

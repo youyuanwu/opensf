@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "TracingHeaders.h"
 
 import std;
 import opensf.common.tracing;
@@ -22,10 +22,10 @@ FlushedRecordInfo::FlushedRecordInfo(FlushedRecordInfo && other)
 }
 
 FlushedRecordInfo::FlushedRecordInfo(
-    __in LogRecordType::Enum const & recordType,
-    __in FABRIC_SEQUENCE_NUMBER LSN,
-    __in FABRIC_SEQUENCE_NUMBER PSN,
-    __in ULONG64 recordPosition)
+    LogRecordType::Enum const & recordType,
+    FABRIC_SEQUENCE_NUMBER LSN,
+    FABRIC_SEQUENCE_NUMBER PSN,
+    std::uint64_t recordPosition)
     : recordType_(recordType)
     , lsn_(LSN)
     , psn_(PSN)
@@ -34,10 +34,10 @@ FlushedRecordInfo::FlushedRecordInfo(
 }
 
 void FlushedRecordInfo::Update(
-    __in LogRecordType::Enum const & recordType,
-    __in FABRIC_SEQUENCE_NUMBER LSN,
-    __in FABRIC_SEQUENCE_NUMBER PSN,
-    __in ULONG64 recordPosition)
+    LogRecordType::Enum const & recordType,
+    FABRIC_SEQUENCE_NUMBER LSN,
+    FABRIC_SEQUENCE_NUMBER PSN,
+    std::uint64_t recordPosition)
 {
     recordType_ = recordType;
     lsn_ = LSN;

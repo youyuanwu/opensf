@@ -11,11 +11,11 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::TStore;
 
-NTSTATUS KeySizeEstimator::Create(
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode KeySizeEstimator::Create(
+    KAllocator & allocator,
+    SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(KEY_SIZE_ESTIMATOR_TAG, allocator) KeySizeEstimator();
 
@@ -25,7 +25,7 @@ NTSTATUS KeySizeEstimator::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -40,19 +40,19 @@ KeySizeEstimator::~KeySizeEstimator()
 {
 }
 
-void KeySizeEstimator::SetInitialEstimate(__in LONG64 estimate)
+void KeySizeEstimator::SetInitialEstimate(std::int64_t estimate)
 {
     initialEstimate_ = estimate;
 }
 
-void KeySizeEstimator::AddKeySize(__in LONG64 totalSize, __in LONG64 count)
+void KeySizeEstimator::AddKeySize(std::int64_t totalSize, std::int64_t count)
 {
     initialEstimate_ = -1;
     totalSize_ += totalSize;
     numKeys_ += count;
 }
 
-LONG64 KeySizeEstimator::GetEstimatedKeySize()
+std::int64_t KeySizeEstimator::GetEstimatedKeySize()
 {
     auto initial = initialEstimate_.load();
     if (initial != -1) return initial;

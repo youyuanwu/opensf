@@ -52,7 +52,7 @@ Revision History:
 //      ...
 //      ); 
 //
-// BOOLEAN isCompleted = FALSE;
+// bool isCompleted = false;
 // status = syncObject.WaitForCompletion(5000, &isCompleted);
 //
 // if (!isCompleted)
@@ -99,7 +99,7 @@ public:
 
     FAILABLE
     KSynchronizer(
-        __in BOOLEAN IsManualReset = FALSE
+        bool IsManualReset = false
         );
     
     virtual ~KSynchronizer();
@@ -129,10 +129,10 @@ public:
     // until the async operation completes.
     //
     
-    NTSTATUS
+    ktl::StatusCode
     WaitForCompletion(
-        __in_opt ULONG TimeoutInMilliseconds = KEvent::Infinite,
-        __out_opt PBOOLEAN IsCompleted = nullptr
+        std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
+        bool* IsCompleted = nullptr
         );
 
     //
@@ -140,29 +140,29 @@ public:
     // If IsManualReset is FALSE (the default), this is a no op.
     //
     
-    VOID Reset();
+    void Reset();
 
     //
     // Extension API for derivation.
     // It gets invoked when the async operation completes.
     //
 
-    virtual VOID
+    virtual void
     OnCompletion(
-        __in_opt KAsyncContextBase* const Parent,
-        __in KAsyncContextBase& CompletingOperation
+        KAsyncContextBase* const Parent,
+        KAsyncContextBase& CompletingOperation
         );
 
 protected:
     
-    VOID
+    void
     AsyncCompletion(
-        __in_opt KAsyncContextBase* const Parent,
-        __in KAsyncContextBase& CompletingOperation
+        KAsyncContextBase* const Parent,
+        KAsyncContextBase& CompletingOperation
         );
     
     KEvent _Event;
-    NTSTATUS _CompletionStatus;
+    ktl::StatusCode _CompletionStatus;
     KAsyncContextBase::CompletionCallback _Callback;
 };
 

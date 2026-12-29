@@ -38,7 +38,7 @@
 #include <wchar.h>
 #include <new>
 
-template <typename T, size_t N> char(*RtlpNumberOf(UNALIGNED T(&)[N]))[N];
+template <typename T, size_t N> char(*RtlpNumberOf(T(&)[N]))[N];
 
 #define RTL_NUMBER_OF_V2(A)  (sizeof(*RtlpNumberOf(A)))
 
@@ -102,14 +102,14 @@ typedef char KTagType[9];
 
 const KTagType KDefaultTypeTag = "KObjType";
 
-class KObjectTypeTag : public KStrongType<KObjectTypeTag, ULONGLONG>
+class KObjectTypeTag : public KStrongType<KObjectTypeTag, std::uint64_t>
 {
-    K_STRONG_TYPE(KObjectTypeTag, ULONGLONG);
+    K_STRONG_TYPE(KObjectTypeTag, std::uint64_t);
 
 public:
-    KObjectTypeTag(__in const KTagType& Name)
+    KObjectTypeTag(const KTagType& Name)
     {
-        _Value = *((ULONGLONG UNALIGNED *)&Name);
+        memcpy(&_Value, Name, sizeof(_Value));
     }
 };
 
@@ -122,13 +122,13 @@ template <class T>
 class KObject
 {
 public:
-    NTSTATUS Status() const
+    ktl::StatusCode Status() const
     {
         return _Status;
     }
 
     KObject<T>&
-    operator=(__in KObject<T> const& Right)
+    operator=(KObject<T> const& Right)
     {
         if (this != &Right)
         {
@@ -146,22 +146,22 @@ public:
 protected:
     friend class KObjectMixInBase;
 
-    NOFAIL KObject() : _TypeTag(KDefaultTypeTag), _Status(STATUS_SUCCESS) {}
+    NOFAIL KObject() : _TypeTag(KDefaultTypeTag), _Status(ktl::status::success) {}
 
-    VOID SetStatus(__in NTSTATUS Status)
+    void SetStatus(ktl::StatusCode Status)
     {
         _Status = Status;
     }
 
-    VOID SetConstructorStatus(__in NTSTATUS Status)
+    void SetConstructorStatus(ktl::StatusCode Status)
     {
-        if (!NT_SUCCESS(Status) && NT_SUCCESS(_Status))
+        if (!ktl::status::succeeded(Status) && ktl::status::succeeded(_Status))
         {
             _Status = Status;
         }
     }
 
-    VOID SetTypeTag(__in KObjectTypeTag TypeTag)
+    void SetTypeTag(KObjectTypeTag TypeTag)
     {
         _TypeTag = TypeTag;
     }
@@ -180,7 +180,7 @@ private:
 
     KObjectTypeTag _TypeTag;
 
-    NTSTATUS    _Status;
+    ktl::StatusCode    _Status;
 };
 
 //* A special concrete friend class of all KObject<> generated types; allowing access to those
@@ -192,13 +192,13 @@ protected:
     KObjectMixInBase() {}       // Only allow use by derivations
 
     template <class KObjectDerived> __inline static
-    VOID FwdSetConstructorStatus(KObjectDerived* thisPtr, NTSTATUS Status)
+    void FwdSetConstructorStatus(KObjectDerived* thisPtr, ktl::StatusCode Status)
     {
         thisPtr->KObject::SetConstructorStatus(Status);
     }
 
     template <class KObjectDerived> __inline static
-    VOID FwdSetTypeTag(KObjectDerived* thisPtr, ULONGLONG TypeTag)
+    void FwdSetTypeTag(KObjectDerived* thisPtr, std::uint64_t TypeTag)
     {
         thisPtr->KObject::SetTypeTag(TypeTag);
     }
@@ -216,7 +216,7 @@ protected:
 // MyTag can be used as the template parameter for KTagBase<>.
 //
 
-#define K_MAKE_TYPE_TAG(Tag1, Tag2)    ((ULONGLONG)Tag2 | ((ULONGLONG)Tag1) << 32)
+#define K_MAKE_TYPE_TAG(Tag1, Tag2)    ((std::uint64_t)Tag2 | ((std::uint64_t)Tag1) << 32)
 
 //
 // Template class to automatically set the correct type information during object construction.
@@ -244,7 +244,7 @@ protected:
 //      This is to ensure that the correct KTagBase<> ctor is called last to set the type value.
 //
 
-template <class DerivedType, ULONGLONG TypeTag>
+template <class DerivedType, std::uint64_t TypeTag>
 class KTagBase : private KObjectMixInBase
 {
 protected:
@@ -297,20 +297,20 @@ class KtlSystem : public KtlSystemCore
 	friend KtlSystemBase;
 
 public:
-    static NTSTATUS
-    Initialize(__out_opt KtlSystem* *const OptResultSystem = nullptr);
+    static ktl::StatusCode
+    Initialize(KtlSystem* *const OptResultSystem = nullptr);
 
-    static NTSTATUS
-    Initialize(__in BOOLEAN EnableVNetworking,
-               __out_opt KtlSystem* *const OptResultSystem = nullptr);
+    static ktl::StatusCode
+    Initialize(bool EnableVNetworking,
+               KtlSystem* *const OptResultSystem = nullptr);
 
-    static VOID
-    Shutdown(__in ULONG TimeoutInMs = 5000);
+    static void
+    Shutdown(std::uint32_t TimeoutInMs = 5000);
 
     static KtlSystem&
     GetDefaultKtlSystem();          // Only valid in test environments after Initialize() is called.
 	
-    static ULONG const      InfiniteTime = MAXULONG;
+    static std::uint32_t const      InfiniteTime = UINT32_MAX;
 
     //  Activate an instance of KtlSystem
     //
@@ -329,8 +329,8 @@ public:
     //                                     indicates that the underlying environment hosted by a KtlSystem instance
     //                                     is useful until deactivated via Deactivate().
     //
-    virtual VOID
-    Activate(__in ULONG MaxActiveDurationInMsecs) = 0;
+    virtual void
+    Activate(std::uint32_t MaxActiveDurationInMsecs) = 0;
 
     //  Deactivate an instance of KtlSystem
     //
@@ -343,11 +343,11 @@ public:
     //      Status()    - STATUS_SUCCESS - The instance was deactivated correctly. Any other status will indicate a
     //                                     specific failure during the deactivation process.
     //
-    virtual VOID
-    Deactivate(__in ULONG MaxDeactiveDurationInMsecs) = 0;
+    virtual void
+    Deactivate(std::uint32_t MaxDeactiveDurationInMsecs) = 0;
 
     // Return the unique ID of a KtlSystem instance
-    virtual GUID
+    virtual opensf::guid
     GetInstanceId() = 0;
 
     virtual KThreadPool&
@@ -356,41 +356,41 @@ public:
     virtual KThreadPool&
     DefaultSystemThreadPool() = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     RegisterGlobalObject(
-        __in_z const WCHAR* ObjectName,
-        __inout KSharedBase& Object) = 0;
+        /* null-terminated */ const wchar_t* ObjectName,
+        KSharedBase& Object) = 0;
 
-    virtual VOID
-    UnregisterGlobalObject(__in_z const WCHAR* ObjectName) = 0;
+    virtual void
+    UnregisterGlobalObject(/* null-terminated */ const wchar_t* ObjectName) = 0;
 
     virtual
     KSharedBase::SPtr
-    GetGlobalObjectSharedBase(__in_z const WCHAR* ObjectName) = 0;
+    GetGlobalObjectSharedBase(/* null-terminated */ const wchar_t* ObjectName) = 0;
 
     template <class T>
     KSharedPtr<T>
-    GetGlobalObject(__in_z const WCHAR* ObjectName)
+    GetGlobalObject(/* null-terminated */ const wchar_t* ObjectName)
     {
         KSharedPtr<KSharedBase> object = GetGlobalObjectSharedBase(ObjectName);
         return (T*) (object.RawPtr());
     }
 
     virtual void
-    SetStrictAllocationChecks(__in BOOLEAN AllocationChecksOn) = 0;
+    SetStrictAllocationChecks(bool AllocationChecksOn) = 0;
 
-    virtual BOOLEAN
+    virtual bool
     GetStrictAllocationChecks() = 0;
 
     // KAsyncContextBase uses the system thread pool by default.
     virtual void
-    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) = 0;
+    SetDefaultSystemThreadPoolUsage(bool OnOrOff) = 0;
 
-    virtual BOOLEAN
+    virtual bool
     GetDefaultSystemThreadPoolUsage() = 0;
 
     // Returns TRUE for dedicated KTL threads associated with any active KtlSystem.
-    static BOOLEAN IsCurrentThreadOwned();
+    static bool IsCurrentThreadOwned();
 
     // Global allocation support for Test applications
     static KAllocator&
@@ -417,9 +417,9 @@ protected:
 //
 struct _KMemRef
 {
-    ULONG _Size;
-    ULONG _Param;           // Generic multi-use parameter for 'Bytes Used', or flag values
-    PVOID _Address;
+    std::uint32_t _Size;
+    std::uint32_t _Param;           // Generic multi-use parameter for 'Bytes Used', or flag values
+    void* _Address;
 };
 
 struct KMemRef : public _KMemRef
@@ -431,7 +431,7 @@ struct KMemRef : public _KMemRef
     }
 
     KMemRef(
-        __in _KMemRef& Src
+        _KMemRef& Src
         )
     {
         _Size = Src._Size;
@@ -440,8 +440,8 @@ struct KMemRef : public _KMemRef
     }
 
     KMemRef(
-        __in ULONG Sz,
-        __in PVOID Addr
+        std::uint32_t Sz,
+        void* Addr
         )
     {
         _Param = 0;
@@ -450,9 +450,9 @@ struct KMemRef : public _KMemRef
     }
 
     KMemRef(
-        __in ULONG Sz,
-        __in PVOID Addr,
-        __in ULONG ParamVal
+        std::uint32_t Sz,
+        void* Addr,
+        std::uint32_t ParamVal
         )
     {
         _Param = ParamVal;
@@ -468,13 +468,8 @@ struct KMemRef : public _KMemRef
     }
 };
 
-#include <knt.h>
-
 #ifdef KTL_CORE_LIB
 #include <kdelegate.h>
-#include <kspinlock.h>
-#include <ksemaphore.h>
-#include <kthread.h>
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
@@ -488,7 +483,6 @@ struct KMemRef : public _KMemRef
 
 #include <KGuid.h>
 #include <kevent.h>
-#include <kspinlock.h>
 #include <karray.h>
 #include <knodelist.h>
 #include <KtlCoreAllocator.h>
@@ -496,9 +490,6 @@ struct KMemRef : public _KMemRef
 #include <kmemchannel.h>
 #else
 #include <kdelegate.h>
-#include <kspinlock.h>
-#include <ksemaphore.h>
-#include <kthread.h>
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
@@ -510,7 +501,6 @@ struct KMemRef : public _KMemRef
 #include <knodetable.h>
 #include <kbitmap.h>
 #include <kthreadpool.h>
-#include <KLinkList.h>
 #include <KAsyncContext.h>
 #include <kdeferredcall.h>
 #include <kresourcelock.h>

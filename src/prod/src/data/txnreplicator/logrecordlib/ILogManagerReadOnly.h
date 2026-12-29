@@ -13,7 +13,7 @@ namespace Data
         // API's that are only needed to read the log without any write functions
         // Its used for tools to read and deserialize log records
         //
-        interface ILogManagerReadOnly
+        struct ILogManagerReadOnly
         {
             K_SHARED_INTERFACE(ILogManagerReadOnly);
 
@@ -25,26 +25,26 @@ namespace Data
             virtual InvalidLogRecords::SPtr get_InvalidLogRecords() const = 0;
 
             virtual KSharedPtr<IPhysicalLogReader> GetPhysicalLogReader(
-                __in ULONG64 startingRecordPosition,
-                __in ULONG64 endingRecordPosition,
-                __in LONG64 startingLsn,
-                __in KStringView const & readerName,
-                __in LogReaderType::Enum readerType) = 0;
+                std::uint64_t startingRecordPosition,
+                std::uint64_t endingRecordPosition,
+                std::int64_t startingLsn,
+                KStringView const & readerName,
+                LogReaderType::Enum readerType) = 0;
 
             virtual Data::Log::ILogicalLogReadStream::SPtr CreateReaderStream() = 0;
 
             virtual void SetSequentialAccessReadSize(
-                __in Data::Log::ILogicalLogReadStream & readStream,
-                __in LONG64 sequentialReadSize) = 0;
+                Data::Log::ILogicalLogReadStream & readStream,
+                std::int64_t sequentialReadSize) = 0;
 
             virtual bool AddLogReader(
-                __in LONG64 startingLsn,
-                __in ULONG64 startingRecordPosition,
-                __in ULONG64 endingRecordPosition,
-                __in KStringView const & readerName,
-                __in LogReaderType::Enum readerType) = 0;
+                std::int64_t startingLsn,
+                std::uint64_t startingRecordPosition,
+                std::uint64_t endingRecordPosition,
+                KStringView const & readerName,
+                LogReaderType::Enum readerType) = 0;
 
-            virtual void RemoveLogReader(__in ULONG64 startingRecordPosition) = 0;
+            virtual void RemoveLogReader(std::uint64_t startingRecordPosition) = 0;
         };
     }
 }

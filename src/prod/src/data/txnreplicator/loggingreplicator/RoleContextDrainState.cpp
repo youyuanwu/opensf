@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "AllocationTags.h"
+#include "Common/Atomics.h"
+#include "Common/EnumTrace.h"
+#include "Common/VariableArgument.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/IStatefulPartition.h"
+#include "../common/ApplyContext.h"
+#include "DrainingStream.h"
+#include "RoleContextDrainState.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,7 +21,7 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-RoleContextDrainState::RoleContextDrainState(__in IStatefulPartition & partition)
+RoleContextDrainState::RoleContextDrainState(IStatefulPartition & partition)
     : KShared()
     , KObject()
     , lock_()
@@ -31,8 +39,8 @@ RoleContextDrainState::~RoleContextDrainState()
 }
 
 RoleContextDrainState::SPtr RoleContextDrainState::Create(
-    __in IStatefulPartition & partition,
-    __in KAllocator & allocator)
+    IStatefulPartition & partition,
+    KAllocator & allocator)
 {
     RoleContextDrainState * pointer = _new(LOGGINGREPLICATOR_TAG, allocator) RoleContextDrainState(partition);
 
@@ -43,14 +51,12 @@ RoleContextDrainState::SPtr RoleContextDrainState::Create(
 void RoleContextDrainState::Reuse()
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
         drainingStream_ = DrainingStream::Enum::Invalid;
         applyRedoContext_ = ApplyContext::Enum::Invalid;
         isClosing_.store(false);
-
-        lock_.ReleaseExclusive();
     }
 }
 
@@ -79,22 +85,20 @@ void RoleContextDrainState::OnClosing()
 void RoleContextDrainState::OnRecovery()
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         ASSERT_IFNOT(drainingStream_ == DrainingStream::Enum::Invalid, "Unexpected valid drain stream state on recovery: {0}", drainingStream_);
         ASSERT_IFNOT(role_ == FABRIC_REPLICA_ROLE_UNKNOWN, "Invalid replica role on recovery: {0}", role_);
 
         drainingStream_ = DrainingStream::Enum::Recovery;
         applyRedoContext_ = ApplyContext::Enum::RecoveryRedo;
-
-        lock_.ReleaseExclusive();
     }
 }
 
 void RoleContextDrainState::OnRecoveryCompleted()
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         ASSERT_IFNOT(drainingStream_ == DrainingStream::Enum::Recovery, "Unexpected valid drain stream state on recovery complete: {0}", drainingStream_);
         ASSERT_IFNOT(role_ == FABRIC_REPLICA_ROLE_UNKNOWN, "Invalid replica role on recovery complete: {0}", role_);
@@ -102,30 +106,26 @@ void RoleContextDrainState::OnRecoveryCompleted()
 
         drainingStream_ = DrainingStream::Enum::Invalid;
         applyRedoContext_ = ApplyContext::Enum::Invalid;
-
-        lock_.ReleaseExclusive();
     }
 }
 
 void RoleContextDrainState::OnDrainState()
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         ASSERT_IFNOT(drainingStream_ == DrainingStream::Enum::Invalid, "Unexpected valid drain stream state: {0}", drainingStream_);
         ASSERT_IFNOT(role_ == FABRIC_REPLICA_ROLE_IDLE_SECONDARY, "Invalid replica role during drain: {0}", role_);
 
         drainingStream_ = DrainingStream::Enum::State;
         applyRedoContext_ = ApplyContext::Enum::Invalid;
-
-        lock_.ReleaseExclusive();
     }
 }
 
 void RoleContextDrainState::OnDrainCopy()
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         ASSERT_IFNOT(
             drainingStream_ == DrainingStream::Enum::Invalid || drainingStream_ == DrainingStream::Enum::State,
@@ -134,15 +134,13 @@ void RoleContextDrainState::OnDrainCopy()
 
         drainingStream_ = DrainingStream::Enum::Copy;
         applyRedoContext_ = ApplyContext::Enum::SecondaryRedo;
-
-        lock_.ReleaseExclusive();
     }
 }
 
 void RoleContextDrainState::OnDrainReplication()
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         ASSERT_IFNOT(
             drainingStream_ == DrainingStream::Enum::Invalid ||
@@ -155,8 +153,6 @@ void RoleContextDrainState::OnDrainReplication()
 
         drainingStream_ = DrainingStream::Enum::Replication;
         applyRedoContext_ = ApplyContext::Enum::SecondaryRedo;
-
-        lock_.ReleaseExclusive();
     }
 }
 
@@ -184,10 +180,10 @@ void RoleContextDrainState::BecomeActiveSecondaryCallerholdsLock()
         role_ = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY;
 }
 
-void RoleContextDrainState::ChangeRole(__in FABRIC_REPLICA_ROLE newRole)
+void RoleContextDrainState::ChangeRole(FABRIC_REPLICA_ROLE newRole)
 {
     {
-        lock_.AcquireExclusive();
+        std::lock_guard guard(lock_);
 
         if (role_ == FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY)
         {
@@ -211,7 +207,5 @@ void RoleContextDrainState::ChangeRole(__in FABRIC_REPLICA_ROLE newRole)
             applyRedoContext_ = ApplyContext::Invalid;
             drainingStream_ = DrainingStream::Enum::Invalid;
         }
-
-        lock_.ReleaseExclusive();
     }
 }

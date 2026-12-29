@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "CollectionTypes.h"
+#include "ReaderWriterAsyncLock.h"
+#include "UtilityBase.h"
+#include "SharedException.h"
+#include "StatusConverter.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.formatting;
 
 using ::_delete;
 using namespace ktl;
@@ -20,7 +22,7 @@ ReaderWriterAsyncLock::ReaderWriterAsyncLock()
     SetConstructorStatus(waitingWritersList_.Status());
 }
 
-ReaderWriterAsyncLock::ReaderWriterAsyncLock(__in SignalOwnersTestFunctionType TestSignalOwnersAction)
+ReaderWriterAsyncLock::ReaderWriterAsyncLock(SignalOwnersTestFunctionType TestSignalOwnersAction)
     : waitingWritersList_(GetThisAllocator())
     , signalOwnersTestAction_(TestSignalOwnersAction)
 {
@@ -31,13 +33,13 @@ ReaderWriterAsyncLock::~ReaderWriterAsyncLock()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 ReaderWriterAsyncLock::Create(
-    __in KAllocator& Allocator, 
-    __in ULONG Tag, 
-    __out ReaderWriterAsyncLock::SPtr& result)
+    KAllocator& Allocator,
+    std::uint32_t Tag,
+    ReaderWriterAsyncLock::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     ReaderWriterAsyncLock::SPtr output = _new(Tag, Allocator) ReaderWriterAsyncLock();
 
     if (!output)
@@ -46,7 +48,7 @@ ReaderWriterAsyncLock::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -55,14 +57,14 @@ ReaderWriterAsyncLock::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS
+ktl::StatusCode
 ReaderWriterAsyncLock::Create(
-    __in SignalOwnersTestFunctionType TestSignalOwnersAction,
-    __in KAllocator& Allocator, 
-    __in ULONG Tag, 
-    __out ReaderWriterAsyncLock::SPtr& result)
+    SignalOwnersTestFunctionType TestSignalOwnersAction,
+    KAllocator& Allocator,
+    std::uint32_t Tag,
+    ReaderWriterAsyncLock::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     ReaderWriterAsyncLock::SPtr output = _new(Tag, Allocator) ReaderWriterAsyncLock(TestSignalOwnersAction);
 
     if (!output)
@@ -71,7 +73,7 @@ ReaderWriterAsyncLock::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -88,11 +90,11 @@ void ReaderWriterAsyncLock::Close()
         isClosed_ = true;
 
         // Set exception for all waiting writers.
-        for (ULONG i = 0; i < waitingWritersList_.Count(); i++)
+        for (std::uint32_t i = 0; i < waitingWritersList_.Count(); i++)
         {
-            NTSTATUS status = waiters.Append(waitingWritersList_[i]);
+            ktl::StatusCode status = waiters.Append(waitingWritersList_[i]);
 
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 throw ktl::Exception(status);
             }
@@ -103,9 +105,9 @@ void ReaderWriterAsyncLock::Close()
 
         if (cachedWaitingReadersAcs != nullptr)
         {
-            NTSTATUS status = waiters.Append(cachedWaitingReadersAcs);
+            ktl::StatusCode status = waiters.Append(cachedWaitingReadersAcs);
 
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 throw ktl::Exception(status);
             }
@@ -117,12 +119,12 @@ void ReaderWriterAsyncLock::Close()
     }
 
     // Set exception for all waiters outside the lock.
-    for (ULONG index = 0; index < waiters.Count(); index++)
+    for (std::uint32_t index = 0; index < waiters.Count(); index++)
     {
         // It is okay to synchronously complete here.
         auto completedWaiter = waiters[index];
 
-        completedWaiter->SetException(ktl::Exception(SF_STATUS_OBJECT_CLOSED));
+        completedWaiter->SetException(ktl::Exception(StatusConverter::ObjectClosed));
     }
 
     // Clear the collection.
@@ -130,9 +132,9 @@ void ReaderWriterAsyncLock::Close()
 }
 
 ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
-    __in ktl::AwaitableCompletionSource<bool> & waitingCompletionSource, 
-    __in bool writer, 
-    __in int timeoutInMilliSeconds)
+    ktl::AwaitableCompletionSource<bool> & waitingCompletionSource,
+    bool writer,
+    int timeoutInMilliSeconds)
 {
     KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingAcs(&waitingCompletionSource);
     bool isLockAcquired = false;
@@ -140,7 +142,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
     KTimer::SPtr localTimer;
-    NTSTATUS status = KTimer::Create(localTimer, GetThisAllocator(), READER_WRITER_LOCK_TAG);
+    ktl::StatusCode status = KTimer::Create(localTimer, GetThisAllocator(), READER_WRITER_LOCK_TAG);
     THROW_ON_FAILURE(status);
 
     auto timeoutTask = localTimer->StartTimerAsync(timeoutInMilliSeconds, nullptr);
@@ -154,7 +156,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
         {
             if (isClosed_)
             {
-                exceptionCSPtr = SharedException::Create(std::move(ktl::Exception(SF_STATUS_OBJECT_CLOSED)), GetThisAllocator());
+                exceptionCSPtr = SharedException::Create(std::move(ktl::Exception(StatusConverter::ObjectClosed)), GetThisAllocator());
 
                 // This will be caught below
                 auto exec = exceptionCSPtr->Info;
@@ -167,7 +169,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
                 {
                     isLockAcquired = false;
                     // todo: use NT status codes here.
-                    exceptionCSPtr = SharedException::Create(std::move(ktl::Exception(SF_STATUS_OBJECT_CLOSED)), GetThisAllocator());
+                    exceptionCSPtr = SharedException::Create(std::move(ktl::Exception(StatusConverter::ObjectClosed)), GetThisAllocator());
                 }
                 else
                 {
@@ -200,12 +202,12 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
                 if (writer)
                 {
                     // Dequeue waiting writer and immediately complete it w/ exception
-                    waitingAcs->SetException(SF_STATUS_TIMEOUT);
+                    waitingAcs->SetException(StatusConverter::Timeout);
                     int index = GetIndex(waitingAcs);
-                    BOOLEAN wasRemoved = waitingWritersList_.Remove(index);
+                    bool wasRemoved = waitingWritersList_.Remove(index);
 
                     // Assert will fire if there was a delay in signaling the tcs on release writer or release reader.
-                    ASSERT_IFNOT(wasRemoved == TRUE, "Delay in signaling TCS on release writer or reader");
+                    ASSERT_IFNOT(wasRemoved, "Delay in signaling TCS on release writer or reader");
                 }
                 else
                 {
@@ -227,7 +229,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
     }
     catch (ktl::Exception const & e)
     {
-        ASSERT_IFNOT(e.GetStatus() == SF_STATUS_OBJECT_CLOSED, "Unexpected exception. status={0}", e.GetStatus());
+        ASSERT_IFNOT(e.GetStatus() == StatusConverter::ObjectClosed, "Unexpected exception. status={0}", e.GetStatus());
     }
 
     // Ensure the timeout task has run to completion, cancelling if necessary
@@ -257,7 +259,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
     co_return isLockAcquired;
 }
 
-ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(__in int timeoutInMilliSeconds)
+ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(int timeoutInMilliSeconds)
 {
     bool waitForReadLock = false;
     bool isLockAcquired = false;
@@ -269,7 +271,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(__in int timeou
         {
             try
             {
-                throw ktl::Exception(SF_STATUS_OBJECT_CLOSED);
+                throw ktl::Exception(StatusConverter::ObjectClosed);
             }
             catch (...)
             {
@@ -289,9 +291,9 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(__in int timeou
             auto cachedWaitingReadersAcs = waitingReadersAcs_.Get();
             if (cachedWaitingReadersAcs == nullptr)
             {
-                NTSTATUS status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, cachedWaitingReadersAcs);
+                ktl::StatusCode status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, cachedWaitingReadersAcs);
 
-                if (NT_SUCCESS(status) == false)
+                if (ktl::status::succeeded(status) == false)
                 {
                     throw ktl::Exception(status);
                 }
@@ -321,11 +323,11 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(__in int timeou
     co_return isLockAcquired;
 }
 
-ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(__in int timeoutInMilliSeconds)
+ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(int timeoutInMilliSeconds)
 {
     KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingWriterAcs = nullptr;
-    NTSTATUS status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, waitingWriterAcs);
-    if (NT_SUCCESS(status) == false)
+    ktl::StatusCode status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, waitingWriterAcs);
+    if (ktl::status::succeeded(status) == false)
     {
         throw ktl::Exception(status);
     }
@@ -340,7 +342,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(__in int timeo
             waitingWriterAcs = nullptr;
             try
             {
-                throw ktl::Exception(SF_STATUS_OBJECT_CLOSED);
+                throw ktl::Exception(StatusConverter::ObjectClosed);
             }
             catch (...)
             {
@@ -357,7 +359,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(__in int timeo
         else
         {
             status = waitingWritersList_.Append(waitingWriterAcs);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 throw ktl::Exception(status);
             }
@@ -396,8 +398,8 @@ void ReaderWriterAsyncLock::ReleaseReadLock()
 
             activeWriterAcs_.Put(std::move(tcsToBeSignalled));
             tcsToBeSignalled = activeWriterAcs_.Get();
-            BOOLEAN removed = waitingWritersList_.Remove(0);
-            ASSERT_IFNOT(removed == TRUE, "Failed to remove from waitingWritersList in ReaderWriterAsyncLock::ReleaseReadLock");
+            bool removed = waitingWritersList_.Remove(0);
+            ASSERT_IFNOT(removed, "Failed to remove from waitingWritersList in ReaderWriterAsyncLock::ReleaseReadLock");
         }
     }
 
@@ -423,8 +425,8 @@ void ReaderWriterAsyncLock::ReleaseWriteLock()
             tcsToBeSignalled = waitingWritersList_[0];
             activeWriterAcs_.Put(std::move(tcsToBeSignalled));
             tcsToBeSignalled = activeWriterAcs_.Get();
-            BOOLEAN removed = waitingWritersList_.Remove(0);
-            ASSERT_IFNOT(removed == TRUE, "Failed to remove from waitingWritersList in ReaderWriterAsyncLock::ReleaseWriteLock");
+            bool removed = waitingWritersList_.Remove(0);
+            ASSERT_IFNOT(removed, "Failed to remove from waitingWritersList in ReaderWriterAsyncLock::ReleaseWriteLock");
         }
         else
         {
@@ -453,7 +455,7 @@ void ReaderWriterAsyncLock::ReleaseWriteLock()
     }
 }
 
-int ReaderWriterAsyncLock::GetIndex(__in KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingAcs)
+int ReaderWriterAsyncLock::GetIndex(KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingAcs)
 {
     for (int i = 0; i < static_cast<int>(waitingWritersList_.Count()); i++)
     {
@@ -467,7 +469,7 @@ int ReaderWriterAsyncLock::GetIndex(__in KSharedPtr<ktl::AwaitableCompletionSour
     return -1;
 }
 
-void ReaderWriterAsyncLock::SignalCompletionSource(__in ktl::AwaitableCompletionSource<bool> & tcs)
+void ReaderWriterAsyncLock::SignalCompletionSource(ktl::AwaitableCompletionSource<bool> & tcs)
 {
     if (signalOwnersTestAction_)
     {

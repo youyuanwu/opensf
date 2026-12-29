@@ -16,18 +16,18 @@ namespace Data
           //todo: this supposed to be non-static so every instance can decide how it tests it.
          static bool Test_IgnoreCheckpointLSN;
 
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in KAllocator& Allocator,
-               __out MetadataManagerFileProperties::SPtr& Result);
+               KAllocator& Allocator,
+               MetadataManagerFileProperties::SPtr& Result);
 
-         __declspec(property(get = get_FileCount, put = set_FileCount)) ULONG32 FileCount;
-         ULONG32 get_FileCount() const
+         __declspec(property(get = get_FileCount, put = set_FileCount)) std::uint32_t FileCount;
+         std::uint32_t get_FileCount() const
          {
             return fileCount_;
          }
 
-         void set_FileCount(ULONG32 value)
+         void set_FileCount(std::uint32_t value)
          {
             fileCount_ = value;
          }
@@ -38,32 +38,32 @@ namespace Data
             return metadataHandleSPtr_;
          }
 
-         void set_MetadataHandleSPtr(__in BlockHandle& value)
+         void set_MetadataHandleSPtr(BlockHandle& value)
          {
             metadataHandleSPtr_ = &value;
          }
 
-         __declspec(property(get = get_CheckpointLSN, put = set_CheckpointLSN)) LONG64 CheckpointLSN;
-         LONG64 get_CheckpointLSN() const
+         __declspec(property(get = get_CheckpointLSN, put = set_CheckpointLSN)) std::int64_t CheckpointLSN;
+         std::int64_t get_CheckpointLSN() const
          {
             return checkpointLSN_;
          }
 
-         void set_CheckpointLSN(__in LONG64 value)
+         void set_CheckpointLSN(std::int64_t value)
          {
             checkpointLSN_ = value;
          }
 
-         void Write(__in BinaryWriter& writer) override;
+         void Write(BinaryWriter& writer) override;
          void ReadProperty(
-            __in BinaryReader& reader,
-            __in ULONG32 property,
-            __in ULONG32 valueSize) override;
+            BinaryReader& reader,
+            std::uint32_t property,
+            std::uint32_t valueSize) override;
 
       private:
-         __in ULONG32 fileCount_;
-         __in LONG64 checkpointLSN_;
-         __in BlockHandle::SPtr metadataHandleSPtr_;
+         std::uint32_t fileCount_;
+         std::int64_t checkpointLSN_;
+         BlockHandle::SPtr metadataHandleSPtr_;
 
       };
    }

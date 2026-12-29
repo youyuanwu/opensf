@@ -9,6 +9,42 @@ if(BUILD_SF_NATIVE)
     set(lib_TStore TStore)
     set(lib_ReliableCollectionRuntimeImpl ReliableCollectionRuntimeImpl)
 
+    add_library(SfDataDiagnostics OBJECT)
+    target_sources(SfDataDiagnostics PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${CMAKE_SOURCE_DIR}/opensf/modules/data/diagnostics.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/data/monitoring.cppm"
+              "${CMAKE_SOURCE_DIR}/opensf/modules/data/paths.cppm")
+    target_link_libraries(SfDataDiagnostics PRIVATE SfFormatting)
+    target_compile_options(SfDataDiagnostics PRIVATE -fno-delayed-template-parsing)
+    target_compile_definitions(SfDataDiagnostics PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
+
+    function(opensf_storage_objects target)
+        add_library(${target} OBJECT ${ARGN})
+        set_target_properties(${target} PROPERTIES
+            OPENSF_SDK_MODULES_ONLY TRUE CXX_SCAN_FOR_MODULES ON
+            CXX_COMPILER_LAUNCHER "")
+        set_property(TARGET ${target} PROPERTY INCLUDE_DIRECTORIES
+            "${CMAKE_SOURCE_DIR}/opensf/include"
+            "${PROJECT_SOURCE_DIR}/src"
+            "${PROJECT_SOURCE_DIR}/ktl/src/inc"
+            "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
+        target_link_libraries(${target} PRIVATE SfFormatting SfDataDiagnostics)
+        target_compile_definitions(${target} PRIVATE OPENSF_STORAGE_CORE)
+    endfunction()
+
+    function(opensf_replicator_includes target)
+        target_include_directories(${target} PRIVATE
+            "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc"
+            "${PROJECT_SOURCE_DIR}/ktl/src/logger/inc")
+    endfunction()
+
+    function(opensf_storage_policy_objects target)
+        opensf_storage_objects(${target} ${ARGN})
+        set_target_properties(${target} PROPERTIES
+            OPENSF_SDK_MODULES_ONLY FALSE OPENSF_SDK_INTERNAL_TYPES_ONLY TRUE)
+    endfunction()
+
     add_subdirectory(utilities/lib)
     add_subdirectory(logicallog/lib)
     add_subdirectory(txnreplicator/common/lib)
@@ -19,12 +55,13 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(tstore/lib)
     add_subdirectory(reliableconcurrentqueue/lib)
     add_subdirectory(interop/ReliableCollectionRuntimeImpl/lib)
-    foreach(target IN ITEMS data_utilities LogicalLog txnreplicator_common statemanager
-                            LogRecordLib LoggingReplicator TransactionalReplicator TStore
-                            ReliableConcurrentQueue ReliableCollectionRuntimeImpl)
+    foreach(target IN ITEMS data_utilities txnreplicator_common
+                            LoggingReplicator TransactionalReplicator TStore
+                            ReliableCollectionRuntimeImpl)
         target_link_libraries(objects_${target} PRIVATE ServiceModel)
     endforeach()
     target_link_libraries(data.utilities Common)
+    target_sources(data.utilities PRIVATE $<TARGET_OBJECTS:SfDataDiagnostics>)
     target_link_libraries(txnreplicator.common ServiceModel)
     target_link_libraries(TransactionalReplicator Replication)
 

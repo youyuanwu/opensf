@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "IOperationDataStream.h"
+
 namespace TxnReplicator
 {
     //
@@ -21,50 +23,17 @@ namespace TxnReplicator
 
     public:
 
-        HRESULT CreateAsyncGetNextContext(__out AsyncGetNextContext::SPtr & asyncContext) noexcept override;
+        Common::SfResult CreateAsyncGetNextContext(KSharedPtr<AsyncGetNextContext> & asyncContext) noexcept override;
 
-        virtual ktl::Awaitable<NTSTATUS> GetNextAsync(
-            __in ktl::CancellationToken const & cancellationToken,
-            __out Data::Utilities::OperationData::CSPtr & result) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+            ktl::CancellationToken const & cancellationToken,
+            Data::Utilities::OperationData::CSPtr & result) noexcept = 0;
 
         virtual void Dispose() override;
 
     private:
 
-        //
-        // GetNextAsync operation
-        //
-        // Gets the next OperationData object from the IOperationDataStream
-        // cancellationToken: Provides a mechanism to cancel the asynchronous operation.
-        // Returns Awaitable of type OperationData
-        // Returning null indicates to the system that the transfer is complete.
-        //
-        class AsyncGetNextContextImpl
-            : public AsyncGetNextContext
-        {
-            friend OperationDataStream;
-
-            K_FORCE_SHARED(AsyncGetNextContextImpl)
-
-        public:
-
-            HRESULT StartGetNext(
-                __in_opt KAsyncContextBase * const parentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback callback) noexcept override;
-
-            HRESULT GetResult(Data::Utilities::OperationData::CSPtr & result) noexcept override;
-
-        protected:
-
-            void OnStart() noexcept;
-
-        private:
-
-            ktl::Task DoWork() noexcept;
-
-            OperationDataStream::SPtr parent_;
-            Data::Utilities::OperationData::CSPtr result_;
-        };
+        class AsyncGetNextContextImpl;
     };
 }
 

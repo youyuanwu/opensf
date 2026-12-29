@@ -18,31 +18,31 @@
 class RvdLogManagerImp::AsyncQueryLogIdImp : public RvdLogManager::AsyncQueryLogId
 {
 public:
-    AsyncQueryLogIdImp(__in RvdLogManagerImp& Owner);
+    AsyncQueryLogIdImp(RvdLogManagerImp& Owner);
 
-	VOID
+	void
 	StartQueryLogId(
-		__in std::wstring_view FullyQualifiedLogFilePath,
-		__out RvdLogId& LogId,
-		__in_opt KAsyncContextBase* const ParentAsyncContext,
-		__in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+		std::wstring_view FullyQualifiedLogFilePath,
+		RvdLogId& LogId,
+		KAsyncContextBase* const ParentAsyncContext,
+		KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 	
 private:
     ~AsyncQueryLogIdImp();
         
-    VOID
+    void
     OnReuse();
 
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     ParseFileCompletion(
         KAsyncContextBase* const Parent,
         KAsyncContextBase& CompletingSubOp);
     
-    VOID
-    DoComplete(NTSTATUS Status);
+    void
+    DoComplete(ktl::StatusCode Status);
 
 private:
     RvdLogManagerImp::SPtr                  _LogManager;
@@ -50,22 +50,22 @@ private:
 
     // Per operation state:
     std::wstring                            _FilePath;
-    NTSTATUS                                _PathStatus = STATUS_SUCCESS;
+    ktl::StatusCode                                _PathStatus = ktl::status::success;
     KGuid                                   _DiskId;
     RvdLogId*                               _LogId;
 };        
 
-NTSTATUS 
-RvdLogManagerImp::CreateAsyncQueryLogIdContext(__out AsyncQueryLogId::SPtr& Context)
+ktl::StatusCode
+RvdLogManagerImp::CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncQueryLogIdImp(*this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -80,7 +80,7 @@ RvdLogManagerImp::AsyncQueryLogId::~AsyncQueryLogId()
 {
 }
 
-RvdLogManagerImp::AsyncQueryLogIdImp::AsyncQueryLogIdImp(__in RvdLogManagerImp& Owner)
+RvdLogManagerImp::AsyncQueryLogIdImp::AsyncQueryLogIdImp(RvdLogManagerImp& Owner)
     :   _LogManager(&Owner)
 {
 }
@@ -90,12 +90,12 @@ RvdLogManagerImp::AsyncQueryLogIdImp::~AsyncQueryLogIdImp()
 }
 
 //* Open a log file via a FQ path and name
-VOID
+void
 RvdLogManagerImp::AsyncQueryLogIdImp::StartQueryLogId(
-    __in std::wstring_view FullyQualifiedLogFilePath,
-    __out RvdLogId& LogId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::wstring_view FullyQualifiedLogFilePath,
+    RvdLogId& LogId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _LogId = &LogId;
@@ -103,15 +103,15 @@ RvdLogManagerImp::AsyncQueryLogIdImp::StartQueryLogId(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncQueryLogIdImp::OnReuse()
 {
     _FilePath.clear();
-    _PathStatus = STATUS_SUCCESS;
+    _PathStatus = ktl::status::success;
 }
 
-VOID 
-RvdLogManagerImp::AsyncQueryLogIdImp::DoComplete(NTSTATUS Status)
+void
+RvdLogManagerImp::AsyncQueryLogIdImp::DoComplete(ktl::StatusCode Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
                                         // See OnStart()
@@ -119,12 +119,12 @@ RvdLogManagerImp::AsyncQueryLogIdImp::DoComplete(NTSTATUS Status)
 }
 
 // Continued from RvdLogManagerImp::AsyncQueryLogIdImp::StartQueryLogId()
-VOID 
+void
 RvdLogManagerImp::AsyncQueryLogIdImp::OnStart()
 //
 // Continuation from StartQueryLogId
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     AsyncParseLogFilename::SPtr parseAsync;
 
     // Acquire an activity slot (if possible) - keeps _LogManager from 
@@ -139,7 +139,7 @@ RvdLogManagerImp::AsyncQueryLogIdImp::OnStart()
     }
 	
     status = _PathStatus;
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         DoComplete(status);
@@ -147,7 +147,7 @@ RvdLogManagerImp::AsyncQueryLogIdImp::OnStart()
     }
 
     status = AsyncParseLogFilename::Create(GetThisAllocationTag(), GetThisAllocator(), parseAsync);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         DoComplete(status);
@@ -163,15 +163,15 @@ RvdLogManagerImp::AsyncQueryLogIdImp::OnStart()
     // Continued at ParseFileCompletion
 }
 
-VOID 
+void
 RvdLogManagerImp::AsyncQueryLogIdImp::ParseFileCompletion(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 {
     // Continued from OnStartOpenByPath
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CompletingSubOp.Status();
 

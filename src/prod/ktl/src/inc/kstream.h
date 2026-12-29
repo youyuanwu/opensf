@@ -5,13 +5,13 @@ namespace ktl
 {
 	namespace io
 	{
-		interface KStream
+		struct KStream
 		{
 			K_SHARED_INTERFACE(KStream);
 
 		public:
 
-            virtual Awaitable<NTSTATUS> CloseAsync() = 0;
+            virtual Awaitable<ktl::StatusCode> CloseAsync() = 0;
 
             //
             //  Read "Count" bytes from the stream into "Buffer" starting at buffer offset "OffsetIntoBuffer"
@@ -22,11 +22,11 @@ namespace ktl
             //      OffsetIntoBuffer - The offset into Buffer to read into.
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - Count will be used.
             //      
-			virtual Awaitable<NTSTATUS> ReadAsync(
-				__in KBuffer& Buffer,
-                __out ULONG& BytesRead,
-				__in ULONG OffsetIntoBuffer = 0,
-                __in ULONG Count = 0
+			virtual Awaitable<ktl::StatusCode> ReadAsync(
+				KBuffer& Buffer,
+                std::uint32_t& BytesRead,
+				std::uint32_t OffsetIntoBuffer = 0,
+                std::uint32_t Count = 0
 			) = 0;
 
             //
@@ -37,29 +37,29 @@ namespace ktl
             //      OffsetIntoBuffer - The offset into Buffer to write from.
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - Count will be used.
             //  
-			virtual Awaitable<NTSTATUS> WriteAsync(
-				__in KBuffer const & Buffer,
-                __in ULONG OffsetIntoBuffer = 0,
-                __in ULONG Count = 0
+			virtual Awaitable<ktl::StatusCode> WriteAsync(
+				KBuffer const & Buffer,
+                std::uint32_t OffsetIntoBuffer = 0,
+                std::uint32_t Count = 0
 			) = 0;
 
             //
             //  If necessary, flush any buffered writes to disk.
             //
-            virtual Awaitable<NTSTATUS> FlushAsync() = 0;
+            virtual Awaitable<ktl::StatusCode> FlushAsync() = 0;
 
             //
             // The current position of the stream.
             //
-            __declspec(property(get = GetPosition, put = SetPosition)) LONGLONG Position;
-            virtual LONGLONG GetPosition() const = 0;
-            virtual void SetPosition(__in LONGLONG Position) = 0;
+            __declspec(property(get = GetPosition, put = SetPosition)) std::int64_t Position;
+            virtual std::int64_t GetPosition() const = 0;
+            virtual void SetPosition(std::int64_t Position) = 0;
 
             //
             // The current length of the stream.
             //
-            __declspec(property(get = GetLength)) LONGLONG Length;
-            virtual LONGLONG GetLength() const = 0;
+            __declspec(property(get = GetLength)) std::int64_t Length;
+            virtual std::int64_t GetLength() const = 0;
 		};
 	}
 }

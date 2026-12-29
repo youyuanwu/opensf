@@ -12,23 +12,23 @@
 //
 // Create Log Stream
 //
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    ktl::StatusCode Status
     )
 {
     ServiceWrapper::DeactivateQueueCallback completion(this, &OverlayLog::AsyncCreateLogStreamContextOverlay::QueueDeactivated);
     
-    _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
+    _State = ktl::status::succeeded(Status) ? Completed : CompletedWithError;
 
-    if ((! NT_SUCCESS(Status)) && (_OSRefCountTaken))
+    if ((! ktl::status::succeeded(Status)) && (_OSRefCountTaken))
     {
-        BOOLEAN freed;
+        bool freed;
         
         if (_QueueActivated)
         {
             _FinalStatus = Status;
-            _QueueActivated = FALSE;
+            _QueueActivated = false;
             _State = DeactivateQueue;
             _OverlayStreamFS->DeactivateQueue(completion);
             return;
@@ -46,7 +46,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
     if (_OwnSyncEvent)
     {
         _OverlayStreamFS->ResetSyncEvent();
-        _OwnSyncEvent = FALSE;
+        _OwnSyncEvent = false;
     }
 
     _OverlayStreamFS = nullptr;
@@ -60,21 +60,21 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncCreateLogStreamContextOverlay::OperationCompletion);
 
     KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
                         "AsyncCreateLogStreamContextOverlay", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);                                
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
         
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         DoComplete(Status);
@@ -86,14 +86,14 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
     {
         case Initial:
         {
-            BOOLEAN created;
+            bool created;
             
             //
             // First step is to create the entry in the global streams
             // table for the new stream and then kick off its creation.
             // This will create the stream data structures on disk.
             //
-            Status = _OverlayLog->_StreamsTable.CreateOrGetOverlayStream(FALSE,    // Read Only
+            Status = _OverlayLog->_StreamsTable.CreateOrGetOverlayStream(false,    // Read Only
                                                                          _LogStreamId,
                                                                          _DiskId,
                                                                          _Path.RawPtr(),
@@ -102,14 +102,14 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
                                                                          _StreamMetadataSize,
                                                                          _OverlayStreamFS,
                                                                          created);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
                 return;
             }
 
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
             
             if (! created)
             {
@@ -123,7 +123,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
                 return;
             }
 
-            _QueueActivated = TRUE;
+            _QueueActivated = true;
 
             _FSCreateOperation = _new(GetThisAllocationTag(), GetThisAllocator())
                                     OverlayStreamFreeService::OperationCreate(*_OverlayStreamFS,
@@ -145,7 +145,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
             }
 
             Status = _FSCreateOperation->Status();            
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -158,7 +158,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -169,7 +169,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
             
             
             Status = _OverlayStreamFS->CreateSyncWaitContext(_SingleAccessWaitContext); 
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceOutOfMemory(0, Status, this, _State, _OverlayLog);
                 DoComplete(Status);
@@ -186,7 +186,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
 
         case SyncStreamAccess:
         {
-            _OwnSyncEvent = TRUE;
+            _OwnSyncEvent = true;
 
             _State = CreateOverlayStream;
 
@@ -220,7 +220,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
             }
 
             Status = _FSOpenOperation->Status();            
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -233,7 +233,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -255,7 +255,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
             {
                 Status = _OverlayLog->AddOrUpdateAlias(*_Alias,
                                                        _LogStreamId);
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     DoComplete(Status);
@@ -279,75 +279,75 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID 
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::QueueDeactivated(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
     
     FSMContinue(STATUS_SUCCESS);
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::OnStart(
     )
 {
     KInvariant(_State == Initial);
 
-    NTSTATUS status = _OverlayLog->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    ktl::StatusCode status = _OverlayLog->TryAcquireRequestRef();
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
     }
 
-    _OSRefCountTaken = FALSE;
-    _QueueActivated = FALSE;
-    _OwnSyncEvent = FALSE;
+    _OSRefCountTaken = false;
+    _QueueActivated = false;
+    _OwnSyncEvent = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in const RvdLogStreamType& LogStreamType,
-    __in KGuid& DiskId,
-    __in_opt KString const * const Path,
-    __in ULONG MaxRecordSize,
-    __in LONGLONG StreamSize,
-    __in ULONG StreamMetadataSize,                    
-    __in_opt KString const * const Alias,
-    __in DWORD Flags,
-    __out OverlayStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    const RvdLogStreamType& LogStreamType,
+    KGuid& DiskId,
+    KString const * const Path,
+    std::uint32_t MaxRecordSize,
+    std::int64_t StreamSize,
+    std::uint32_t StreamMetadataSize,
+    KString const * const Alias,
+    std::uint32_t Flags,
+    OverlayStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -366,25 +366,25 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in const RvdLogStreamType& LogStreamType,
-    __out RvdLogStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    const RvdLogStreamType& LogStreamType,
+    RvdLogStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    UNREFERENCED_PARAMETER(LogStreamId);
-    UNREFERENCED_PARAMETER(LogStreamType);
-    UNREFERENCED_PARAMETER(LogStream);
-    UNREFERENCED_PARAMETER(ParentAsyncContext);
-    UNREFERENCED_PARAMETER(CallbackPtr);
+    static_cast<void>(LogStreamId);
+    static_cast<void>(LogStreamType);
+    static_cast<void>(LogStream);
+    static_cast<void>(ParentAsyncContext);
+    static_cast<void>(CallbackPtr);
     
     //
     // OverlayStream should be created and not RvdLogStream
     //
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 OverlayLogBase::AsyncCreateLogStreamContext::AsyncCreateLogStreamContext()
@@ -399,29 +399,29 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::~AsyncCreateLogStreamContextOver
 {
 }
 
-VOID
+void
 OverlayLog::AsyncCreateLogStreamContextOverlay::OnReuse(
     )
 {
 }
 
 OverlayLog::AsyncCreateLogStreamContextOverlay::AsyncCreateLogStreamContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     ) 
 {
     _OverlayLog = &OContainer;
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CreateAsyncCreateLogStreamContext(
-    __out AsyncCreateLogStreamContext::SPtr& Context
+    AsyncCreateLogStreamContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLog::AsyncCreateLogStreamContextOverlay::SPtr context;
 
     status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -436,7 +436,7 @@ OverlayLog::CreateAsyncCreateLogStreamContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -449,12 +449,12 @@ OverlayLog::CreateAsyncCreateLogStreamContext(
 //
 // Delete Log Stream
 //
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    ktl::StatusCode Status
     )
 {
-    _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
+    _State = ktl::status::succeeded(Status) ? Completed : CompletedWithError;
 
     if (_OSRefCountTaken)
     {
@@ -464,7 +464,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::DoComplete(
     if (_OwnSyncEvent)
     {
         _OverlayStreamFS->ResetSyncEvent();
-        _OwnSyncEvent = FALSE;
+        _OwnSyncEvent = false;
     }
 
     _FSDeleteOperation = nullptr;
@@ -476,20 +476,20 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncDeleteLogStreamContextOverlay::OperationCompletion);
 
     KDbgCheckpointWDataInformational(0, "AsyncDeleteLogStreamContextOverlay", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);                                
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
         
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         DoComplete(Status);
@@ -502,14 +502,14 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
         {
             Status = _OverlayLog->_StreamsTable.FindOverlayStream(_LogStreamId,
                                                                   _OverlayStreamFS);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
                 return;
             }
 
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
 
             _FSDeleteOperation = _new(GetThisAllocationTag(), GetThisAllocator())
                                     OverlayStreamFreeService::OperationDelete(*_OverlayStreamFS,
@@ -527,7 +527,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
             }
 
             Status = _FSDeleteOperation->Status();            
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -540,7 +540,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -551,7 +551,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
             
 
             Status = _OverlayStreamFS->CreateSyncWaitContext(_SingleAccessWaitContext); 
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceOutOfMemory(0, Status, this, _State, _OverlayLog);
                 DoComplete(Status);
@@ -568,7 +568,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
 
         case SyncStreamAccess:
         {
-            _OwnSyncEvent = TRUE;
+            _OwnSyncEvent = true;
             _State = DeleteOnDisk;
 
             _FSDeleteOperation->StartDeleteOperation(this,
@@ -587,7 +587,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
             Status = _OverlayLog->RemoveAliasByStreamId(_LogStreamId);
 
 
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 //
                 // StreamId not found
@@ -615,64 +615,64 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::QueueDeactivated(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
     FSMContinue(STATUS_SUCCESS); 
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::OnStart(
     )
 {
     KInvariant(_State == Initial);
 
-    NTSTATUS status = _OverlayLog->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    ktl::StatusCode status = _OverlayLog->TryAcquireRequestRef();
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
     }
 
-    _OSRefCountTaken = FALSE;
-    _OwnSyncEvent = FALSE;
+    _OSRefCountTaken = false;
+    _OwnSyncEvent = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::StartDeleteLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -694,29 +694,29 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::~AsyncDeleteLogStreamContextOver
 {
 }
 
-VOID
+void
 OverlayLog::AsyncDeleteLogStreamContextOverlay::OnReuse(
     )
 {
 }
 
 OverlayLog::AsyncDeleteLogStreamContextOverlay::AsyncDeleteLogStreamContextOverlay(
-    __in OverlayLog& OC
+    OverlayLog& OC
     )
 {
     _OverlayLog = &OC;
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CreateAsyncDeleteLogStreamContext(
-    __out AsyncDeleteLogStreamContext::SPtr& Context
+    AsyncDeleteLogStreamContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLog::AsyncDeleteLogStreamContextOverlay::SPtr context;
 
     status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -731,7 +731,7 @@ OverlayLog::CreateAsyncDeleteLogStreamContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -744,16 +744,16 @@ OverlayLog::CreateAsyncDeleteLogStreamContext(
 //
 // Open Log Stream
 //
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    ktl::StatusCode Status
     )
 {
-    _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
+    _State = ktl::status::succeeded(Status) ? Completed : CompletedWithError;
 
     if (_OSRefCountTaken)
     {
-        BOOLEAN freed;
+        bool freed;
         
         freed = _OverlayLog->_StreamsTable.ReleaseOverlayStream(*_OverlayStreamFS);
 
@@ -762,7 +762,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::DoComplete(
     if (_OwnSyncEvent)
     {
         _OverlayStreamFS->ResetSyncEvent();
-        _OwnSyncEvent = FALSE;
+        _OwnSyncEvent = false;
     }
 
     _FSOpenOperation = nullptr;
@@ -774,21 +774,21 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncOpenLogStreamContextOverlay::OperationCompletion);
 
     KDbgCheckpointWData(KLoggerUtilities::ActivityIdFromStreamId(_LogStreamId),
                         "AsyncOpenLogStreamContextOverlay", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);                                
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
         
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         DoComplete(Status);
@@ -801,14 +801,14 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
         {            
             Status = _OverlayLog->_StreamsTable.FindOverlayStream(_LogStreamId,
                                                                   _OverlayStreamFS);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
                 return;
             }
 
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
 
             _FSOpenOperation = _new(GetThisAllocationTag(), GetThisAllocator())
                                     OverlayStreamFreeService::OperationOpen(*_OverlayStreamFS,
@@ -826,7 +826,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
             }
 
             Status = _FSOpenOperation->Status();            
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -839,7 +839,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -850,7 +850,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
             
             
             Status = _OverlayStreamFS->CreateSyncWaitContext(_SingleAccessWaitContext); 
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceOutOfMemory(0, Status, this, _State, _OverlayLog);
                 DoComplete(Status);
@@ -867,7 +867,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
 
         case SyncStreamAccess:
         {
-            _OwnSyncEvent = TRUE;
+            _OwnSyncEvent = true;
 
             _State = OpenUp;
             
@@ -886,83 +886,83 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::OnStart(
     )
 {
     KInvariant(_State == Initial);
 
-    NTSTATUS status = _OverlayLog->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    ktl::StatusCode status = _OverlayLog->TryAcquireRequestRef();
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
     }
 
-    _OwnSyncEvent = FALSE;
+    _OwnSyncEvent = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::StartOpenLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __out OverlayStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    OverlayStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
 
-    _OSRefCountTaken = FALSE;
+    _OSRefCountTaken = false;
     _LogStreamId = LogStreamId;
     _ResultLogStreamPtr = &LogStream;
 
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::StartOpenLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __out RvdLogStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    RvdLogStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    UNREFERENCED_PARAMETER(LogStreamId);
-    UNREFERENCED_PARAMETER(LogStream);
-    UNREFERENCED_PARAMETER(ParentAsyncContext);
-    UNREFERENCED_PARAMETER(CallbackPtr);
+    static_cast<void>(LogStreamId);
+    static_cast<void>(LogStream);
+    static_cast<void>(ParentAsyncContext);
+    static_cast<void>(CallbackPtr);
     
     //
     // OverlayStream should be opened not RvdLogStream
     //
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 OverlayLogBase::AsyncOpenLogStreamContext::AsyncOpenLogStreamContext()
@@ -977,29 +977,29 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::~AsyncOpenLogStreamContextOverlay(
 {
 }
 
-VOID
+void
 OverlayLog::AsyncOpenLogStreamContextOverlay::OnReuse(
     )
 {
 }
 
 OverlayLog::AsyncOpenLogStreamContextOverlay::AsyncOpenLogStreamContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     )
 {
     _OverlayLog = &OContainer;
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CreateAsyncOpenLogStreamContext(
-    __out AsyncOpenLogStreamContext::SPtr& Context
+    AsyncOpenLogStreamContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLog::AsyncOpenLogStreamContextOverlay::SPtr context;
 
     status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1014,7 +1014,7 @@ OverlayLog::CreateAsyncOpenLogStreamContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1028,12 +1028,12 @@ OverlayLog::CreateAsyncOpenLogStreamContext(
 //
 // Close Log Stream
 //
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    ktl::StatusCode Status
     )
 {
-    _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
+    _State = ktl::status::succeeded(Status) ? Completed : CompletedWithError;
 
     if (_OSRefCountTaken)
     {
@@ -1049,21 +1049,21 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::DoComplete(
     Complete(Status);
 }
 
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncCloseLogStreamContextOverlay::OperationCompletion);
 
     KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_OverlayStream->GetStreamId()),
                                      "OverlayLog::AsyncCloseLogStreamContextOverlay", Status,
-                                      (ULONGLONG)_State,
-                                      (ULONGLONG)this,
-                                      (ULONGLONG)0,
-                                      (ULONGLONG)0);                                
+                                      (std::uint64_t)_State,
+                                      (std::uint64_t)this,
+                                      (std::uint64_t)0,
+                                      (std::uint64_t)0);
         
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         DoComplete(Status);
@@ -1078,20 +1078,20 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
 
             Status = _OverlayLog->_StreamsTable.FindOverlayStream(_OverlayStream->GetStreamId(),
                                                                                           _OverlayStreamFS);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
                 return;
             }
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
 
             Status = ServiceWrapper::Operation::Create(_FSOperation,
                                                      *(static_cast<ServiceWrapper*>(_OverlayStreamFS.RawPtr())),
                                                      GetThisAllocator(),
                                                      GetThisAllocationTag());
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -1104,7 +1104,7 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -1129,54 +1129,54 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::OnStart(
     )
 {
     KInvariant(_State == Initial);
 
-    NTSTATUS status = _OverlayLog->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    ktl::StatusCode status = _OverlayLog->TryAcquireRequestRef();
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
     }
 
-    _OSRefCountTaken = FALSE;
+    _OSRefCountTaken = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::StartCloseLogStream(
-    __in const OverlayStream::SPtr& OS,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const OverlayStream::SPtr& OS,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -1190,29 +1190,29 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::~AsyncCloseLogStreamContextOverla
 {
 }
 
-VOID
+void
 OverlayLog::AsyncCloseLogStreamContextOverlay::OnReuse(
     )
 {
 }
 
 OverlayLog::AsyncCloseLogStreamContextOverlay::AsyncCloseLogStreamContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     )
 {
     _OverlayLog = &OContainer;
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CreateAsyncCloseLogStreamContext(
-    __out AsyncCloseLogStreamContextOverlay::SPtr& Context
+    AsyncCloseLogStreamContextOverlay::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLog::AsyncCloseLogStreamContextOverlay::SPtr context;
 
     status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1227,7 +1227,7 @@ OverlayLog::CreateAsyncCloseLogStreamContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1241,33 +1241,33 @@ OverlayLog::CreateAsyncCloseLogStreamContext(
 //
 // EnumerateStreams
 //
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    ktl::StatusCode Status
     )
 {
-    _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
+    _State = ktl::status::succeeded(Status) ? Completed : CompletedWithError;
         
     _OverlayLog->ReleaseRequestRef();
     
     Complete(Status);
 }
 
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncEnumerateStreamsContextOverlay::OperationCompletion);
 
     KDbgCheckpointWData(0,
                         "OverlayLog::AsyncEnumerateStreamsContextOverlay", Status,
-                        (ULONGLONG)_State,
-                        (ULONGLONG)this,
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);                                
+                        (std::uint64_t)_State,
+                        (std::uint64_t)this,
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
         
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         DoComplete(Status);
@@ -1278,9 +1278,9 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
     {
         case Initial:
         {
-            ULONG resultCount, streamCount;
+            std::uint32_t resultCount, streamCount;
             RvdLogStreamId* streamIds;
-            static GUID const checkpointStreamGuid = {0xc9dc46e5, 0xb669, 0x4a25, {0xa9, 0xe2, 0xd, 0xff, 0x3d, 0x95, 0xc1, 0x63}};
+            static opensf::guid const checkpointStreamGuid = {0xc9dc46e5, 0xb669, 0x4a25, {0xa9, 0xe2, 0xd, 0xff, 0x3d, 0x95, 0xc1, 0x63}};
             RvdLogStreamId checkpointStreamId(checkpointStreamGuid);
 
             do
@@ -1289,16 +1289,16 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
 
                 _LogStreamIds->Clear();
                 Status = _LogStreamIds->Reserve(streamCount);
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     DoComplete(Status);
                     return;                 
                 }               
 
-                PUCHAR p;
-                ULONG sizeNeeded = streamCount * sizeof(RvdLogStreamId);
-                p = _new(GetThisAllocationTag(), GetThisAllocator()) UCHAR[sizeNeeded];
+                std::uint8_t* p;
+                std::uint32_t sizeNeeded = streamCount * sizeof(RvdLogStreamId);
+                p = _new(GetThisAllocationTag(), GetThisAllocator()) std::uint8_t[sizeNeeded];
                 streamIds = (RvdLogStreamId*)p;
                 if (streamIds == NULL)
                 {
@@ -1311,12 +1311,12 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
                 resultCount = _OverlayLog->GetStreams(streamCount, streamIds);
                 if (resultCount <= streamCount)
                 {
-                    for (ULONG i = 0; i < resultCount; i++)
+                    for (std::uint32_t i = 0; i < resultCount; i++)
                     {
                         if (streamIds[i] != checkpointStreamId)
                         {
                             Status = _LogStreamIds->Append(streamIds[i]);
-                            if (! NT_SUCCESS(Status))
+                            if (! ktl::status::succeeded(Status))
                             {
                                 _delete(streamIds);
                                 streamIds = NULL;
@@ -1338,39 +1338,39 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::OnStart(
     )
 {
     KAssert(_State == Initial);
 
-    NTSTATUS status = _OverlayLog->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    ktl::StatusCode status = _OverlayLog->TryAcquireRequestRef();
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -1379,11 +1379,11 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::OnStart(
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::StartEnumerateStreams(
-    __out KArray<KtlLogStreamId>& LogStreamIds,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KArray<KtlLogStreamId>& LogStreamIds,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -1397,29 +1397,29 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::~AsyncEnumerateStreamsContextOv
 {
 }
 
-VOID
+void
 OverlayLog::AsyncEnumerateStreamsContextOverlay::OnReuse(
     )
 {
 }
 
 OverlayLog::AsyncEnumerateStreamsContextOverlay::AsyncEnumerateStreamsContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     )
 {
     _OverlayLog = &OContainer;
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::CreateAsyncEnumerateStreamsContext(
-    __out AsyncEnumerateStreamsContextOverlay::SPtr& Context
+    AsyncEnumerateStreamsContextOverlay::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLog::AsyncEnumerateStreamsContextOverlay::SPtr context;
 
     status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1434,7 +1434,7 @@ OverlayLog::CreateAsyncEnumerateStreamsContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1448,22 +1448,22 @@ OverlayLog::CreateAsyncEnumerateStreamsContext(
 // Random APIs
 //
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::QueryLogType(std::wstring& LogType)
 {
     auto status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
     KFinally([&] { ReleaseRequestRef(); });
     return _BaseLogContainer->QueryLogType(LogType);
 }
 
-VOID
-OverlayLog::QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId)
+void
+OverlayLog::QueryLogId(KGuid& DiskId, RvdLogId& LogId)
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TryAcquireRequestRef();
+    if (!ktl::status::succeeded(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1471,15 +1471,15 @@ OverlayLog::QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId)
                                  LogId);
 }
 
-VOID
+void
 OverlayLog::QuerySpaceInformation(
-    __out_opt ULONGLONG* const TotalSpace,
-    __out_opt ULONGLONG* const FreeSpace)
+    std::uint64_t* const TotalSpace,
+    std::uint64_t* const FreeSpace)
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TryAcquireRequestRef();
+    if (!ktl::status::succeeded(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1488,13 +1488,13 @@ OverlayLog::QuerySpaceInformation(
                                              FreeSpace);
 }
 
-ULONGLONG
+std::uint64_t
 OverlayLog::QueryReservedSpace()
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TryAcquireRequestRef();
+    if (!ktl::status::succeeded(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return(0);
     }
     
@@ -1502,13 +1502,13 @@ OverlayLog::QueryReservedSpace()
     return(_BaseLogContainer->QueryReservedSpace());
 }
 
-ULONGLONG
+std::uint64_t
 OverlayLog::QueryCurrentReservation()
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TryAcquireRequestRef();
+    if (!ktl::status::succeeded(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return(0);
     }
     
@@ -1516,13 +1516,13 @@ OverlayLog::QueryCurrentReservation()
     return(_BaseLogContainer->QueryCurrentReservation());
 }
 
-VOID
-OverlayLog::QueryCacheSize(__out_opt LONGLONG* const ReadCacheSizeLimit, __out_opt LONGLONG* const ReadCacheUsage)
+void
+OverlayLog::QueryCacheSize(std::int64_t* const ReadCacheSizeLimit, std::int64_t* const ReadCacheUsage)
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TryAcquireRequestRef();
+    if (!ktl::status::succeeded(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1530,13 +1530,13 @@ OverlayLog::QueryCacheSize(__out_opt LONGLONG* const ReadCacheSizeLimit, __out_o
                                      ReadCacheUsage);
 }
 
-VOID
-OverlayLog::SetCacheSize(__in LONGLONG CacheSizeLimit)
+void
+OverlayLog::SetCacheSize(std::int64_t CacheSizeLimit)
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TryAcquireRequestRef();
+    if (!ktl::status::succeeded(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1546,86 +1546,86 @@ OverlayLog::SetCacheSize(__in LONGLONG CacheSizeLimit)
 
 
 //** Test support API
-BOOLEAN
-OverlayLog::IsStreamIdValid(__in RvdLogStreamId StreamId)
+bool
+OverlayLog::IsStreamIdValid(RvdLogStreamId StreamId)
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->IsStreamIdValid(StreamId));
 }
 
-BOOLEAN
+bool
 OverlayLog::GetStreamState(
-    __in RvdLogStreamId StreamId,
-    __out_opt BOOLEAN * const IsOpen,
-    __out_opt BOOLEAN * const IsClosed,
-    __out_opt BOOLEAN * const IsDeleted)
+    RvdLogStreamId StreamId,
+    bool * const IsOpen,
+    bool * const IsClosed,
+    bool * const IsDeleted)
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->GetStreamState(StreamId, IsOpen, IsClosed, IsDeleted));
 }
 
-BOOLEAN
+bool
 OverlayLog::IsLogFlushed()
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->IsLogFlushed());
 }
 
-ULONG
+std::uint32_t
 OverlayLog::GetNumberOfStreams()
 {
     return(_BaseLogContainer->GetNumberOfStreams());
 }
 
-ULONG
-OverlayLog::GetStreams(__in ULONG MaxResults, __in RvdLogStreamId* Streams)
+std::uint32_t
+OverlayLog::GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams)
 {
     return(_BaseLogContainer->GetStreams(MaxResults, Streams));
 }
 
-NTSTATUS
+ktl::StatusCode
 OverlayLog::SetShutdownEvent(
-    __in_opt KAsyncEvent* const EventToSignal
+    KAsyncEvent* const EventToSignal
     )
 {
-    UNREFERENCED_PARAMETER(EventToSignal);
+    static_cast<void>(EventToSignal);
     
     //
     // This is used between the overlay and core logger only
     //
-    KInvariant(FALSE);
+    KInvariant(false);
     return(STATUS_UNSUCCESSFUL);
 }
         
-ULONG
+std::uint32_t
 OverlayLog::QueryMaxAllowedStreams()
 {
     return(_BaseLogContainer->QueryMaxAllowedStreams());
 }
 
-ULONG
+std::uint32_t
 OverlayLog::QueryMaxRecordSize()
 {
     return(_BaseLogContainer->QueryMaxRecordSize());
 }
 
-ULONG 
+std::uint32_t
 OverlayLog::QueryMaxUserRecordSize() 
 {
     return _BaseLogContainer->QueryMaxUserRecordSize();
 }
 
-ULONG 
+std::uint32_t
 OverlayLog::QueryUserRecordSystemMetadataOverhead() 
 {
     return _BaseLogContainer->QueryUserRecordSystemMetadataOverhead();
 }
 
-VOID
+void
 OverlayLog::QueryLsnRangeInformation(
-    __out LONGLONG& LowestLsn,
-    __out LONGLONG& HighestLsn,
-    __out RvdLogStreamId& LowestLsnStreamId
+    std::int64_t& LowestLsn,
+    std::int64_t& HighestLsn,
+    RvdLogStreamId& LowestLsnStreamId
     )
 {
     return _BaseLogContainer->QueryLsnRangeInformation(LowestLsn, HighestLsn, LowestLsnStreamId);

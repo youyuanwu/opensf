@@ -17,11 +17,11 @@ namespace Data
             K_FORCE_SHARED(OpenParameters)
 
         public:
-            static NTSTATUS Create(
-                __in bool completeCheckpoint,
-                __in bool cleanupRestore,
-                __in KAllocator& allocator,
-                __out CSPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                bool completeCheckpoint,
+                bool cleanupRestore,
+                KAllocator& allocator,
+                CSPtr & result) noexcept;
 
             __declspec(property(get = get_CompleteCheckpoint)) bool CompleteCheckpoint;
             bool OpenParameters::get_CompleteCheckpoint() const { return completeCheckpoint_; }
@@ -31,8 +31,8 @@ namespace Data
 
         private:
             NOFAIL OpenParameters(
-                __in bool completeCheckpoint,
-                __in bool cleanupRestor) noexcept;
+                bool completeCheckpoint,
+                bool cleanupRestor) noexcept;
 
         private:
             bool const completeCheckpoint_;

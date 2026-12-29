@@ -16,21 +16,21 @@ namespace Data
 
         public:
             static TruncateHeadLogRecord::SPtr Create(
-                __in IndexingLogRecord & logHeadRecord,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in bool isStable,
-                __in LONG64 periodicTruncationTimeStamp,
-                __in KAllocator & allocator);
+                IndexingLogRecord & logHeadRecord,
+                std::int64_t lsn,
+                PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                bool isStable,
+                std::int64_t periodicTruncationTimeStamp,
+                KAllocator & allocator);
 
             static TruncateHeadLogRecord::SPtr Create(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in IndexingLogRecord & invalidIndexingLogRecord,
-                __in KAllocator & allocator);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                IndexingLogRecord & invalidIndexingLogRecord,
+                KAllocator & allocator);
 
             virtual std::wstring ToString() const override;
 
@@ -54,49 +54,49 @@ namespace Data
                 truncationState_ = value;
             }
 
-            __declspec(property(get = get_PeriodicTruncationTimeStamp)) LONG64 PeriodicTruncationTimeStampTicks;
-            LONG64 get_PeriodicTruncationTimeStamp()
+            __declspec(property(get = get_PeriodicTruncationTimeStamp)) std::int64_t PeriodicTruncationTimeStampTicks;
+            std::int64_t get_PeriodicTruncationTimeStamp()
             {
                 return periodicTruncationTimeTicks_;
             }
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         protected:
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite, 
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
         private:
 
             TruncateHeadLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in IndexingLogRecord & invalidIndexingLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                IndexingLogRecord & invalidIndexingLogRecord);
 
             TruncateHeadLogRecord(
-                __in IndexingLogRecord & logHeadRecord,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in bool isStable,
-                __in LONG64 periodicTruncationTimeStamp);
+                IndexingLogRecord & logHeadRecord,
+                std::int64_t lsn,
+                PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                bool isStable,
+                std::int64_t periodicTruncationTimeStamp);
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             void UpdateApproximateDiskSize();
 
             bool isStable_;
-            LONG64 periodicTruncationTimeTicks_;
+            std::int64_t periodicTruncationTimeTicks_;
 
             // The state is not persisted
             TruncationState::Enum truncationState_;

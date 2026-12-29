@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "MemoryLog.h"
+#include "MemoryLogReadStream.h"
+#include "AllocationTags.h"
+#include <ktrace.h>
 
 import std;
 import opensf.common.tracing;
@@ -13,25 +16,25 @@ using namespace Data::Log;
 using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
-ULONG MemoryLog::ChunkSize = 64 * 1024;
+std::uint32_t MemoryLog::ChunkSize = 64 * 1024;
 
-MemoryLog::MemoryLog(__in Data::Utilities::PartitionedReplicaId const & traceId)
+MemoryLog::MemoryLog(Data::Utilities::PartitionedReplicaId const & traceId)
     : head_(0)
     , tail_(0)
     , PartitionedReplicaTraceComponent(traceId)
 {
-    NTSTATUS status = ConcurrentHashTable<ULONG, KBuffer::SPtr>::Create(K_DefaultHashFunction, 32, this->GetThisAllocator(), chunksSPtr_);
+    ktl::StatusCode status = ConcurrentHashTable<std::uint32_t, KBuffer::SPtr>::Create(K_DefaultHashFunction, 32, this->GetThisAllocator(), chunksSPtr_);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
     }
 
     KBuffer::SPtr newChunk = nullptr;
-    status = KBuffer::Create(static_cast<ULONG>(ChunkSize), newChunk, GetThisAllocator(), MEMORYLOGMANAGER_TAG);
+    status = KBuffer::Create(static_cast<std::uint32_t>(ChunkSize), newChunk, GetThisAllocator(), MEMORYLOGMANAGER_TAG);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
@@ -45,12 +48,12 @@ MemoryLog::~MemoryLog()
 {
 }
 
-NTSTATUS MemoryLog::Create(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KAllocator& allocator,
-    __out MemoryLog::SPtr& memoryLogicalLog)
+ktl::StatusCode MemoryLog::Create(
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    KAllocator& allocator,
+    MemoryLog::SPtr& memoryLogicalLog)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     MemoryLog::SPtr context;
 
     context = _new(MEMORYLOGMANAGER_TAG, allocator) MemoryLog(traceId);
@@ -62,7 +65,7 @@ NTSTATUS MemoryLog::Create(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -77,7 +80,7 @@ void MemoryLog::Dispose()
     chunksSPtr_ = nullptr;
 }
 
-Awaitable<NTSTATUS> MemoryLog::CloseAsync(__in CancellationToken const &)
+Awaitable<ktl::StatusCode> MemoryLog::CloseAsync(CancellationToken const &)
 {
     co_return STATUS_SUCCESS;
 }
@@ -87,63 +90,63 @@ void MemoryLog::Abort()
     Dispose();
 }
 
-BOOLEAN MemoryLog::GetIsFunctional()
+bool MemoryLog::GetIsFunctional()
 {
     return chunksSPtr_ != nullptr;
 }
 
-LONGLONG MemoryLog::GetLength() const
+std::int64_t MemoryLog::GetLength() const
 {
-    ULONG64 length = tail_ - head_;
-    constexpr auto maxLength = std::numeric_limits<LONGLONG>::max();
+    std::uint64_t length = tail_ - head_;
+    constexpr auto maxLength = std::numeric_limits<std::int64_t>::max();
     ASSERT_IFNOT(length < maxLength, "{0}: length={0} < {1}", length, maxLength);
-    return static_cast<LONGLONG>(length);
+    return static_cast<std::int64_t>(length);
 }
 
-LONGLONG MemoryLog::GetWritePosition() const
+std::int64_t MemoryLog::GetWritePosition() const
 {
     return tail_;
 }
 
-LONGLONG MemoryLog::GetReadPosition() const
+std::int64_t MemoryLog::GetReadPosition() const
 {
     throw Exception(STATUS_NOT_IMPLEMENTED);
 }
 
-LONGLONG MemoryLog::GetHeadTruncationPosition() const
+std::int64_t MemoryLog::GetHeadTruncationPosition() const
 {
     throw Exception(STATUS_NOT_IMPLEMENTED);
 }
 
-LONGLONG MemoryLog::GetMaximumBlockSize() const
+std::int64_t MemoryLog::GetMaximumBlockSize() const
 {
     throw Exception(STATUS_NOT_IMPLEMENTED);
 }
 
-ULONG MemoryLog::GetMetadataBlockHeaderSize() const
+std::uint32_t MemoryLog::GetMetadataBlockHeaderSize() const
 {
     throw Exception(STATUS_NOT_IMPLEMENTED);
 }
 
-ULONGLONG MemoryLog::GetSize() const
+std::uint64_t MemoryLog::GetSize() const
 {
-    LONGLONG length = GetLength();
-    return static_cast<ULONGLONG>(length);
+    std::int64_t length = GetLength();
+    return static_cast<std::uint64_t>(length);
 }
 
-ULONGLONG MemoryLog::GetSpaceRemaining() const
+std::uint64_t MemoryLog::GetSpaceRemaining() const
 {
-    return std::numeric_limits<ULONGLONG>::max() - GetSize();
+    return std::numeric_limits<std::uint64_t>::max() - GetSize();
 }
 
-NTSTATUS MemoryLog::CreateReadStream(__out ILogicalLogReadStream::SPtr& Stream, __in LONG SequentialAccessReadSize)
+ktl::StatusCode MemoryLog::CreateReadStream(ILogicalLogReadStream::SPtr& Stream, std::int32_t SequentialAccessReadSize)
 {
-    UNREFERENCED_PARAMETER(SequentialAccessReadSize);
+    (void)SequentialAccessReadSize;
 
     ReadStream::SPtr stream = nullptr;
-    NTSTATUS status = ReadStream::Create(*this, GetThisAllocator(), stream);
+    ktl::StatusCode status = ReadStream::Create(*this, GetThisAllocator(), stream);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -153,32 +156,32 @@ NTSTATUS MemoryLog::CreateReadStream(__out ILogicalLogReadStream::SPtr& Stream, 
     return STATUS_SUCCESS;
 }
 
-ULONG MemoryLog::InternalRead(__in KBuffer & buffer, __in ULONG64 readPosition, __in ULONG offset, __in ULONG count)
+std::uint32_t MemoryLog::InternalRead(KBuffer & buffer, std::uint64_t readPosition, std::uint32_t offset, std::uint32_t count)
 {
     if (readPosition < head_ || readPosition >= tail_)
     {
         return 0;
     }
     
-    ULONG numBytesLeftToRead = count;
+    std::uint32_t numBytesLeftToRead = count;
     
     // Requesting to read more than we have - read up until tail
     if (readPosition + numBytesLeftToRead > tail_)
     {
-        ULONG64 bytesToRead64 = tail_ - readPosition;
+        std::uint64_t bytesToRead64 = tail_ - readPosition;
         ASSERT_IFNOT(bytesToRead64 < UINT32_MAX, "Cannot read more than UINT32_MAX bytes at once. Requested={0} bytes", bytesToRead64);
-        numBytesLeftToRead = static_cast<ULONG>(bytesToRead64);
+        numBytesLeftToRead = static_cast<std::uint32_t>(bytesToRead64);
     }
 
-    ULONG chunkIndex = static_cast<ULONG>(readPosition / ChunkSize);
+    std::uint32_t chunkIndex = static_cast<std::uint32_t>(readPosition / ChunkSize);
 
-    ULONG offsetWithinChunk = readPosition % ChunkSize;
+    std::uint32_t offsetWithinChunk = readPosition % ChunkSize;
 
-    ULONG bytesRead = numBytesLeftToRead;
+    std::uint32_t bytesRead = numBytesLeftToRead;
 
     do
     {
-        ULONG readSize = (offsetWithinChunk + numBytesLeftToRead) > ChunkSize ? (ChunkSize - offsetWithinChunk) : numBytesLeftToRead;
+        std::uint32_t readSize = (offsetWithinChunk + numBytesLeftToRead) > ChunkSize ? (ChunkSize - offsetWithinChunk) : numBytesLeftToRead;
         CopyToBufferFromChunk(buffer, offset, chunkIndex, offsetWithinChunk, readSize);
 
         offsetWithinChunk = 0; // Subsequent reads start from the beginning of the chunk
@@ -191,11 +194,11 @@ ULONG MemoryLog::InternalRead(__in KBuffer & buffer, __in ULONG64 readPosition, 
 }
 
 void MemoryLog::CopyToBufferFromChunk(
-    __in KBuffer & buffer,
-    __in ULONG offset,
-    __in ULONG chunkIndex,
-    __in ULONG chunkStartPosition,
-    __in ULONG count)
+    KBuffer & buffer,
+    std::uint32_t offset,
+    std::uint32_t chunkIndex,
+    std::uint32_t chunkStartPosition,
+    std::uint32_t count)
 {
     KBuffer::SPtr chunkBuffer = nullptr;
     bool found = chunksSPtr_->TryGetValue(chunkIndex, chunkBuffer);
@@ -204,34 +207,34 @@ void MemoryLog::CopyToBufferFromChunk(
     buffer.CopyFrom(offset, *chunkBuffer, chunkStartPosition, count);
 }
 
-void MemoryLog::SetSequentialAccessReadSize(__in ILogicalLogReadStream& LogStream, __in LONG SequentialAccessReadSize)
+void MemoryLog::SetSequentialAccessReadSize(ILogicalLogReadStream& LogStream, std::int32_t SequentialAccessReadSize)
 {
-    UNREFERENCED_PARAMETER(LogStream);
-    UNREFERENCED_PARAMETER(SequentialAccessReadSize);
+    (void)LogStream;
+    (void)SequentialAccessReadSize;
 }
 
-Awaitable<NTSTATUS> MemoryLog::ReadAsync(
-    __out LONG& BytesRead,
-    __in KBuffer& Buffer,
-    __in ULONG Offset,
-    __in ULONG Count,
-    __in ULONG BytesToRead,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::ReadAsync(
+    std::int32_t& BytesRead,
+    KBuffer& Buffer,
+    std::uint32_t Offset,
+    std::uint32_t Count,
+    std::uint32_t BytesToRead,
+    CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-NTSTATUS MemoryLog::SeekForRead(__in LONGLONG, __in Common::SeekOrigin::Enum)
+ktl::StatusCode MemoryLog::SeekForRead(std::int64_t, Common::SeekOrigin::Enum)
 {
     return STATUS_NOT_IMPLEMENTED;
 }
 
-NTSTATUS MemoryLog::UpdateTail(__in ULONG appendSize)
+ktl::StatusCode MemoryLog::UpdateTail(std::uint32_t appendSize)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
 #if DEBUG
-    ULONG64 chunkEnd = GetChunkEndOffset(tail_);
+    std::uint64_t chunkEnd = GetChunkEndOffset(tail_);
     ASSERT_IFNOT(appendSize <= tail_ - chunkEnd);
 #endif
 
@@ -248,7 +251,7 @@ NTSTATUS MemoryLog::UpdateTail(__in ULONG appendSize)
             return STATUS_INSUFFICIENT_RESOURCES;
         }
 
-        ULONG newChunkIndex = static_cast<ULONG>(tail_ / ChunkSize);
+        std::uint32_t newChunkIndex = static_cast<std::uint32_t>(tail_ / ChunkSize);
         
         bool added = chunksSPtr_->TryAdd(newChunkIndex, newChunk);
         if (!added)
@@ -260,10 +263,10 @@ NTSTATUS MemoryLog::UpdateTail(__in ULONG appendSize)
     return status;
 }
 
-void MemoryLog::CopyFromBufferToTailChunk(__in KBuffer const & buffer, __in ULONG offset, __in ULONG count)
+void MemoryLog::CopyFromBufferToTailChunk(KBuffer const & buffer, std::uint32_t offset, std::uint32_t count)
 {
-    ULONG chunkIndex = static_cast<ULONG>(tail_ / ChunkSize);
-    ULONG offsetInChunk = static_cast<ULONG>(tail_ % ChunkSize);
+    std::uint32_t chunkIndex = static_cast<std::uint32_t>(tail_ / ChunkSize);
+    std::uint32_t offsetInChunk = static_cast<std::uint32_t>(tail_ % ChunkSize);
 
     KBuffer::SPtr chunkBuffer = nullptr;
     bool found = chunksSPtr_->TryGetValue(chunkIndex, chunkBuffer);
@@ -272,46 +275,46 @@ void MemoryLog::CopyFromBufferToTailChunk(__in KBuffer const & buffer, __in ULON
     chunkBuffer->CopyFrom(offsetInChunk, buffer, offset, count);
 }
 
-Awaitable<NTSTATUS> MemoryLog::AppendAsync(
-    __in KBuffer const & Buffer,
-    __in LONG OffsetIntoBuffer,
-    __in ULONG Count,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> MemoryLog::AppendAsync(
+    KBuffer const & Buffer,
+    std::int32_t OffsetIntoBuffer,
+    std::uint32_t Count,
+    CancellationToken const & cancellationToken)
 {
     ASSERT_IFNOT(OffsetIntoBuffer >= 0, "OfsetIntoBuffer={0} > 0", OffsetIntoBuffer);
-    ULONG uOffsetIntoBuffer = static_cast<ULONG>(OffsetIntoBuffer);
+    std::uint32_t uOffsetIntoBuffer = static_cast<std::uint32_t>(OffsetIntoBuffer);
 
-    ULONG64 offsetOfTailChunkEnd = GetChunkEndOffset(tail_);
+    std::uint64_t offsetOfTailChunkEnd = GetChunkEndOffset(tail_);
 
-    ULONG appendSize = __min(static_cast<ULONG>(offsetOfTailChunkEnd - tail_), Count);
+    std::uint32_t appendSize = std::min(static_cast<std::uint32_t>(offsetOfTailChunkEnd - tail_), Count);
 
     do
     {
         CopyFromBufferToTailChunk(Buffer, uOffsetIntoBuffer, appendSize);
-        NTSTATUS status = UpdateTail(appendSize);
+        ktl::StatusCode status = UpdateTail(appendSize);
         CO_RETURN_ON_FAILURE(status);
 
         Count -= appendSize;
         uOffsetIntoBuffer += appendSize;
-        appendSize = __min(Count, ChunkSize);
+        appendSize = std::min(Count, ChunkSize);
     } while (Count > 0);
 
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::FlushWithMarkerAsync(__in CancellationToken const &)
+Awaitable<ktl::StatusCode> MemoryLog::FlushWithMarkerAsync(CancellationToken const &)
 {
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::FlushAsync(__in CancellationToken const &) 
+Awaitable<ktl::StatusCode> MemoryLog::FlushAsync(CancellationToken const &)
 {
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::TruncateHead(__in LONGLONG StreamOffset) 
+Awaitable<ktl::StatusCode> MemoryLog::TruncateHead(std::int64_t StreamOffset)
 {
-    ULONG64 uStreamOffset = static_cast<ULONG64>(StreamOffset);
+    std::uint64_t uStreamOffset = static_cast<std::uint64_t>(StreamOffset);
 
     if (uStreamOffset < head_ || uStreamOffset > tail_)
     {
@@ -319,8 +322,8 @@ Awaitable<NTSTATUS> MemoryLog::TruncateHead(__in LONGLONG StreamOffset)
         co_return STATUS_SUCCESS;
     }
 
-    ULONG truncateStartChunkIndex = static_cast<ULONG>(head_ / ChunkSize);
-    ULONG truncateEndChunkIndex = static_cast<ULONG>(uStreamOffset / ChunkSize);
+    std::uint32_t truncateStartChunkIndex = static_cast<std::uint32_t>(head_ / ChunkSize);
+    std::uint32_t truncateEndChunkIndex = static_cast<std::uint32_t>(uStreamOffset / ChunkSize);
 
     ASSERT_IFNOT(truncateStartChunkIndex <= truncateEndChunkIndex, "{0}: Invalid StreamOffset during TruncateHead {1}. Head = {2}, Tail = {3}", TraceId, uStreamOffset, head_, tail_);
     head_ = uStreamOffset;
@@ -331,7 +334,7 @@ Awaitable<NTSTATUS> MemoryLog::TruncateHead(__in LONGLONG StreamOffset)
         co_return STATUS_SUCCESS;
     }
     
-    for (ULONG chunkIndex = truncateStartChunkIndex; chunkIndex < truncateEndChunkIndex; chunkIndex++)
+    for (std::uint32_t chunkIndex = truncateStartChunkIndex; chunkIndex < truncateEndChunkIndex; chunkIndex++)
     {
         bool removed = chunksSPtr_->Remove(chunkIndex);
         ASSERT_IFNOT(removed, "{0}: Failed to remove chunk index = {1}", TraceId, chunkIndex);
@@ -340,9 +343,9 @@ Awaitable<NTSTATUS> MemoryLog::TruncateHead(__in LONGLONG StreamOffset)
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::TruncateTail(__in LONGLONG StreamOffset, __in CancellationToken const &) 
+Awaitable<ktl::StatusCode> MemoryLog::TruncateTail(std::int64_t StreamOffset, CancellationToken const &)
 {
-    ULONG64 uStreamOffset = static_cast<ULONG64>(StreamOffset);
+    std::uint64_t uStreamOffset = static_cast<std::uint64_t>(StreamOffset);
 
     if (uStreamOffset < head_ || uStreamOffset > tail_)
     {
@@ -350,8 +353,8 @@ Awaitable<NTSTATUS> MemoryLog::TruncateTail(__in LONGLONG StreamOffset, __in Can
         co_return STATUS_SUCCESS;
     }
 
-    ULONG truncateStartChunkIndex = static_cast<ULONG>(tail_ / ChunkSize);
-    ULONG truncateEndChunkIndex = static_cast<ULONG>(uStreamOffset / ChunkSize);
+    std::uint32_t truncateStartChunkIndex = static_cast<std::uint32_t>(tail_ / ChunkSize);
+    std::uint32_t truncateEndChunkIndex = static_cast<std::uint32_t>(uStreamOffset / ChunkSize);
 
     ASSERT_IFNOT(truncateStartChunkIndex >= truncateEndChunkIndex, "{0}: Invalid StreamOffset during TruncateHead {1}. Head = {2}, Tail = {3}", TraceId, uStreamOffset, head_, tail_);
     tail_ = uStreamOffset;
@@ -362,7 +365,7 @@ Awaitable<NTSTATUS> MemoryLog::TruncateTail(__in LONGLONG StreamOffset, __in Can
         co_return STATUS_SUCCESS;
     }
 
-    for (ULONG chunkIndex = truncateStartChunkIndex; chunkIndex > truncateEndChunkIndex; chunkIndex--)
+    for (std::uint32_t chunkIndex = truncateStartChunkIndex; chunkIndex > truncateEndChunkIndex; chunkIndex--)
     {
         bool removed = chunksSPtr_->Remove(chunkIndex);
         ASSERT_IFNOT(removed, "{0}: Failed to remove chunk index = {1}", TraceId, chunkIndex);
@@ -371,34 +374,34 @@ Awaitable<NTSTATUS> MemoryLog::TruncateTail(__in LONGLONG StreamOffset, __in Can
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::WaitCapacityNotificationAsync(__in ULONG PercentOfSpaceUsed, __in CancellationToken const & cancellationToken) 
+Awaitable<ktl::StatusCode> MemoryLog::WaitCapacityNotificationAsync(std::uint32_t PercentOfSpaceUsed, CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<NTSTATUS> MemoryLog::WaitBufferFullNotificationAsync(__in CancellationToken const & cancellationToken) 
+Awaitable<ktl::StatusCode> MemoryLog::WaitBufferFullNotificationAsync(CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<NTSTATUS> MemoryLog::ConfigureWritesToOnlyDedicatedLogAsync(__in CancellationToken const & cancellationToken) 
+Awaitable<ktl::StatusCode> MemoryLog::ConfigureWritesToOnlyDedicatedLogAsync(CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<NTSTATUS> MemoryLog::ConfigureWritesToSharedAndDedicatedLogAsync(__in CancellationToken const & cancellationToken) 
+Awaitable<ktl::StatusCode> MemoryLog::ConfigureWritesToSharedAndDedicatedLogAsync(CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<NTSTATUS> MemoryLog::QueryLogUsageAsync(__out ULONG& PercentUsage, __in CancellationToken const & cancellationToken) 
+Awaitable<ktl::StatusCode> MemoryLog::QueryLogUsageAsync(std::uint32_t& PercentUsage, CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-ULONG64 MemoryLog::GetChunkEndOffset(ULONG64 offset)
+std::uint64_t MemoryLog::GetChunkEndOffset(std::uint64_t offset)
 {
-    ULONG64 quotient = offset / ChunkSize;
+    std::uint64_t quotient = offset / ChunkSize;
     return (quotient + 1) * ChunkSize;
 }
 

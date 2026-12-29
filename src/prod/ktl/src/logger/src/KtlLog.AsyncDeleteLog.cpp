@@ -16,17 +16,17 @@
 
 
 //** Delete Implementation
-NTSTATUS
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(__out AsyncDeleteLog::SPtr& Context)
+ktl::StatusCode
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -34,7 +34,7 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(__out AsyncDeleteLog::SPtr&
 }
 
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::AsyncDeleteLog(
-    __in RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
+    RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
     :   _Owner(std::move(Owner))
 {
 }
@@ -43,53 +43,53 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::~AsyncDeleteLog()
 {
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::StartDelete(
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::OnStart()
 //
 // Continued from StartMount()
 {
-	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Start", STATUS_SUCCESS,
-		(ULONGLONG)0,
-		(ULONGLONG)this,
-		(ULONGLONG)0,
-		(ULONGLONG)0);
+	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Start", ktl::status::success,
+		(std::uint64_t)0,
+		(std::uint64_t)this,
+		(std::uint64_t)0,
+		(std::uint64_t)0);
 	
     AcquireLock(
         _Owner->_CreateOpenDeleteGate, 
         LockAcquiredCallback(this, &AsyncDeleteLog::GateAcquireComplete));
 }
 
-VOID
-RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(__in NTSTATUS Status)
+void
+RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(ktl::StatusCode Status)
 {
-	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Complete", STATUS_SUCCESS,
-		(ULONGLONG)0,
-		(ULONGLONG)this,
-		(ULONGLONG)0,
-		(ULONGLONG)0);
+	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Complete", ktl::status::success,
+		(std::uint64_t)0,
+		(std::uint64_t)this,
+		(std::uint64_t)0,
+		(std::uint64_t)0);
 	
     ReleaseLock(_Owner->_CreateOpenDeleteGate);
     Complete(Status);
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
-    __in BOOLEAN IsAcquired,
-    __in KAsyncLock& LockAttempted)
+    std::uint8_t IsAcquired,
+    KAsyncLock& LockAttempted)
 //
 // Continues from OnStart()
 {
-    UNREFERENCED_PARAMETER(LockAttempted);
+    static_cast<void>(LockAttempted);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (!IsAcquired)
     {
@@ -104,7 +104,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
     if (_Owner->_IsOpen)
     {
         // Underlying RvdLogOnDisk has been opened already - indicate file busy
-        DoComplete(STATUS_SHARING_VIOLATION);
+        DoComplete(ktl::status::sharing_violation);
         return;
     }
  
@@ -124,14 +124,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
     // Continued @ LogFileDeleteComplete()
 }
     
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::LogFileDeleteComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquireComplete()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     KAssert(!_Owner->_IsOpen);
     KAssert(!_Owner->_BlockDevice);

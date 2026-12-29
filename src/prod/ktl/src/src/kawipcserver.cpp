@@ -28,12 +28,12 @@ Revision History:
 #include <kawipc.h>
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcServer::OpenAsync(
-    __in ULONGLONG SocketAddress,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+ktl::Awaitable<ktl::StatusCode> KAWIpcServer::OpenAsync(
+    std::uint64_t SocketAddress,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -44,7 +44,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -55,7 +55,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServer::OnServiceOpen()
+void KAWIpcServer::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -63,8 +63,8 @@ VOID KAWIpcServer::OnServiceOpen()
 
 Task KAWIpcServer::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    BOOLEAN isPipeStarted = FALSE;
+    ktl::StatusCode status = ktl::status::success;
+    bool isPipeStarted = false;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -76,31 +76,31 @@ Task KAWIpcServer::OpenTask()
     // Create a pipe endpoint and start it up
     //
     status = CreateServerPipeEndpoint(_PipeEndpoint);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _SocketAddress, 0);
         goto done;
     }
 
     status = co_await _PipeEndpoint->OpenAsync(*this, _SocketAddress);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _SocketAddress, 0);
         goto done;
     }
-    isPipeStarted = TRUE;
+    isPipeStarted = true;
 
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcServer::OpenTask", status,
-                        (ULONGLONG)this,
+                        (std::uint64_t)this,
                         _SocketAddress,
-                        (ULONGLONG)_PipeEndpoint.RawPtr(),
+                        (std::uint64_t)_PipeEndpoint.RawPtr(),
                         0); 
 done:
     //
     // Cleanup on error condition
     //
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         if ((_PipeEndpoint) && (isPipeStarted))
         {
@@ -111,9 +111,9 @@ done:
     CompleteOpen(status);   
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcServer::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcServer::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -124,7 +124,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -133,14 +133,14 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServer::OnServiceClose()
+void KAWIpcServer::OnServiceClose()
 {
     CloseTask();
 }
 
 Task KAWIpcServer::CloseTask()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -151,29 +151,29 @@ Task KAWIpcServer::CloseTask()
     co_await RundownAllServerClientConnections();
     
     status = co_await _PipeEndpoint->CloseAsync();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, this, _SocketAddress, (ULONGLONG)_PipeEndpoint.RawPtr());
+        KTraceFailedAsyncRequest(status, this, _SocketAddress, (std::uint64_t)_PipeEndpoint.RawPtr());
     }
 
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcServer::CloseTask", status,
-                        (ULONGLONG)this,
+                        (std::uint64_t)this,
                         _SocketAddress,
-                        (ULONGLONG)_PipeEndpoint.RawPtr(),
+                        (std::uint64_t)_PipeEndpoint.RawPtr(),
                         0);
     
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcServer::OnIncomingConnection(
-    __in KAWIpcServerPipe& Pipe,
-    __out KAWIpcServerClientConnection::SPtr& PerClientConnection
+ktl::Awaitable<ktl::StatusCode> KAWIpcServer::OnIncomingConnection(
+    KAWIpcServerPipe& Pipe,
+    KAWIpcServerClientConnection::SPtr& PerClientConnection
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcServerClientConnection::SPtr connection;
     KAWIpcServerPipe::SPtr pipe = &Pipe;
     
@@ -183,14 +183,14 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::OnIncomingConnection(
     // routine
     //
     status = CreateServerClientConnection(connection);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         co_return status;
     }
     
     status = co_await connection->OpenAsync(*pipe);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         co_return status;
@@ -201,8 +201,8 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::OnIncomingConnection(
 }
 
 
-NTSTATUS KAWIpcServer::CreateServerPipeEndpoint(
-    __out KAWIpcServerPipeEndpoint::SPtr& Context
+ktl::StatusCode KAWIpcServer::CreateServerPipeEndpoint(
+    KAWIpcServerPipeEndpoint::SPtr& Context
 )
 {
     KAWIpcServerPipeEndpoint::SPtr context;
@@ -210,48 +210,48 @@ NTSTATUS KAWIpcServer::CreateServerPipeEndpoint(
     context = _new(GetThisAllocationTag(), GetThisAllocator()) KAWIpcServerPipeEndpoint();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcServer::CreateServerClientConnection(
-    __out KSharedPtr<KAWIpcServerClientConnection>& Context
+ktl::StatusCode KAWIpcServer::CreateServerClientConnection(
+    KSharedPtr<KAWIpcServerClientConnection>& Context
 )
 {
-    KService$ApiEntry(TRUE);
+    KService$ApiEntry(true);
     
     KAWIpcServerClientConnection::SPtr context;
     
     context = _new(GetThisAllocationTag(), GetThisAllocator()) KAWIpcServerClientConnection();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-const ULONG KAWIpcServer::_ConnectionLinkageOffset = FIELD_OFFSET(KAWIpcServerClientConnection,
+const std::uint32_t KAWIpcServer::_ConnectionLinkageOffset = FIELD_OFFSET(KAWIpcServerClientConnection,
                                                                  _ListEntry);
 
-VOID KAWIpcServer::AddServerClientConnection(
-    __in KAWIpcServerClientConnection& Connection
+void KAWIpcServer::AddServerClientConnection(
+    KAWIpcServerClientConnection& Connection
     )
 {
     //
@@ -266,8 +266,8 @@ VOID KAWIpcServer::AddServerClientConnection(
     }
 }
 
-NTSTATUS KAWIpcServer::RemoveServerClientConnection(
-    __in KAWIpcServerClientConnection& Connection
+ktl::StatusCode KAWIpcServer::RemoveServerClientConnection(
+    KAWIpcServerClientConnection& Connection
     )
 {
     KAWIpcServerClientConnection::SPtr connection = nullptr;
@@ -279,7 +279,7 @@ NTSTATUS KAWIpcServer::RemoveServerClientConnection(
     
     if (! connection)
     {
-        return(STATUS_NOT_FOUND);
+        return(ktl::status::not_found);
     }
     
     //
@@ -287,18 +287,18 @@ NTSTATUS KAWIpcServer::RemoveServerClientConnection(
     //
     Connection.Release();
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcServer::ShutdownServerClientConnection(
-    __in KAWIpcServerClientConnection& Connection,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride
+ktl::Awaitable<ktl::StatusCode> KAWIpcServer::ShutdownServerClientConnection(
+    KAWIpcServerClientConnection& Connection,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcServerClientConnection::SPtr connection = &Connection;
     SOCKETHANDLEFD socketHandleFd;
     KAWIpcServerPipe::SPtr pipe;
@@ -307,32 +307,32 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::ShutdownServerClientConnection(
     socketHandleFd = (pipe ? pipe->GetSocketHandleFd() : (SOCKETHANDLEFD)0);
 
     status = RemoveServerClientConnection(*connection);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)connection, 0);
+        KTraceFailedAsyncRequest(status, this, (std::uint64_t)connection, 0);
         co_return status;
     }
     
     status = co_await connection->CloseAsync();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
 
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcServer::ShutdownServerClientConnetion", status,
-                        (ULONGLONG)this,
+                        (std::uint64_t)this,
                         _SocketAddress,
-                        (ULONGLONG)connection.RawPtr(),
-                        (ULONGLONG)socketHandleFd.Get());
+                        (std::uint64_t)connection.RawPtr(),
+                        (std::uint64_t)socketHandleFd.Get());
     
     co_return status;
 }
 
 
-ktl::Awaitable<VOID> KAWIpcServer::RundownAllServerClientConnections()
+ktl::Awaitable<void> KAWIpcServer::RundownAllServerClientConnections()
 {
-    NTSTATUS statusDontCare;
+    ktl::StatusCode statusDontCare;
 
     KAWIpcServerClientConnection::SPtr connection = nullptr;
 
@@ -352,14 +352,14 @@ ktl::Awaitable<VOID> KAWIpcServer::RundownAllServerClientConnections()
             socketHandleFd = (pipe ? pipe->GetSocketHandleFd() : (SOCKETHANDLEFD)0);
             
             KDbgCheckpointWDataInformational(0,
-                                "KAWIpcServer::ShutdownServerClientConnetion", STATUS_SUCCESS,
-                                (ULONGLONG)this,
+                                "KAWIpcServer::ShutdownServerClientConnetion", ktl::status::success,
+                                (std::uint64_t)this,
                                 _SocketAddress,
-                                (ULONGLONG)connection.RawPtr(),
-                                (ULONGLONG)socketHandleFd.Get());
+                                (std::uint64_t)connection.RawPtr(),
+                                (std::uint64_t)socketHandleFd.Get());
                                              
             statusDontCare = co_await connection->CloseAsync();
-            if (! NT_SUCCESS(statusDontCare))
+            if (! ktl::status::succeeded(statusDontCare))
             {
                 KTraceFailedAsyncRequest(statusDontCare, this, 0, 0);
                 // TODO: What else can we do ?
@@ -384,10 +384,10 @@ KAWIpcServer::~KAWIpcServer()
     KInvariant(_ConnectionsList.IsEmpty());
 }
 
-NTSTATUS KAWIpcServer::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out KAWIpcServer::SPtr& Context
+ktl::StatusCode KAWIpcServer::Create(
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    KAWIpcServer::SPtr& Context
 )
 {
     KAWIpcServer::SPtr context;
@@ -395,16 +395,16 @@ NTSTATUS KAWIpcServer::Create(
     context = _new(AllocationTag, Allocator) KAWIpcServer();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 

@@ -31,15 +31,15 @@ namespace Data
             // stateManagerLockContext  Information on the lock that was taken for the operation.
             // operationType            Type of the operation for which the lock was taken.
             //
-            static NTSTATUS Create(
-                __in LONG64 transactionId,
-                __in StateManagerLockContext & stateManagerLockContext,
-                __in OperationType::Enum operationType,
-                __in KAllocator & allocator,
-                __out StateManagerTransactionContext::SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                std::int64_t transactionId,
+                StateManagerLockContext & stateManagerLockContext,
+                OperationType::Enum operationType,
+                KAllocator & allocator,
+                StateManagerTransactionContext::SPtr & result) noexcept;
 
-            __declspec(property(get = get_TransactionId)) LONG64 TransactionId;
-            LONG64 StateManagerTransactionContext::get_TransactionId() const
+            __declspec(property(get = get_TransactionId)) std::int64_t TransactionId;
+            std::int64_t StateManagerTransactionContext::get_TransactionId() const
             {
                 return transactionId_;
             }
@@ -67,7 +67,7 @@ namespace Data
         
         private:
             // Transaction id.
-            const LONG64 transactionId_;
+            const std::int64_t transactionId_;
 
             // Shared pointer to the information about the lock.
             const StateManagerLockContext::SPtr lockContextSPtr_;
@@ -84,9 +84,9 @@ namespace Data
             // operationType            Type of the operation for which the lock was taken.
             //
             NOFAIL StateManagerTransactionContext(
-                __in LONG64 transactionId,
-                __in StateManagerLockContext & stateManagerLockContext,
-                __in OperationType::Enum operationType);
+                std::int64_t transactionId,
+                StateManagerLockContext & stateManagerLockContext,
+                OperationType::Enum operationType);
         };
     }
 }

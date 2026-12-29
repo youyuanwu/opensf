@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ComReplicatorTypes.h"
+#include "ktllogger/SharedLogSettings.h"
 #include "TestHeaders.h"
 
 import boost.ut;
@@ -34,7 +35,7 @@ extern void TR_Test_InitializeKtlConfig(
         allocator);
 #endif
 
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
 
     res = sharedLogFileName->Concat(workDir.c_str());
     KInvariant(res);
@@ -381,14 +382,14 @@ namespace TransactionalReplicatorTests
                         stateProviderName,
                         typeName,
                         initParameters.RawPtr()));
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -434,7 +435,7 @@ namespace TransactionalReplicatorTests
                     transactionalReplicator_->RemoveAsync(
                         *txn,
                         stateProviderName));
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
                 SyncAwait(txn->CommitAsync());
             }
 
@@ -479,13 +480,13 @@ namespace TransactionalReplicatorTests
                         stateProviderName,
                         typeName,
                         initParameters.RawPtr()));
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -503,7 +504,7 @@ namespace TransactionalReplicatorTests
                         alreadyExist));
 
                 // The state provider exists, GetOrAddAsync sets alreadyExist as true
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
                 expect(alreadyExist) << fatal;
                 expect(stateProvider != nullptr) << fatal;
                 expect(stateProviderName == stateProvider->GetName()) << fatal;
@@ -511,7 +512,7 @@ namespace TransactionalReplicatorTests
             }
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -534,7 +535,7 @@ namespace TransactionalReplicatorTests
                         alreadyExist));
 
                 // The state provider does not exist, GetOrAddAsync sets alreadyExist as false
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
                 expect(!(alreadyExist)) << fatal;
                 expect(stateProvider != nullptr) << fatal;
                 expect(stateProviderName1 == stateProvider->GetName()) << fatal;
@@ -542,7 +543,7 @@ namespace TransactionalReplicatorTests
             }
 
             status = transactionalReplicator_->Get(stateProviderName1, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName1 == stateProvider->GetName()) << fatal;
 
@@ -585,14 +586,14 @@ namespace TransactionalReplicatorTests
                         *txn,
                         stateProviderName,
                         typeName));
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -653,7 +654,7 @@ namespace TransactionalReplicatorTests
             ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -692,7 +693,7 @@ namespace TransactionalReplicatorTests
                 ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
                 status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
                 expect(stateProvider != nullptr) << fatal;
                 expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -754,14 +755,14 @@ namespace TransactionalReplicatorTests
                         *txn,
                         stateProviderName,
                         typeName));
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
 
                 SyncAwait(txn->CommitAsync());
             }
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -822,7 +823,7 @@ namespace TransactionalReplicatorTests
             ChangeRole(e, FABRIC_REPLICA_ROLE_PRIMARY);
 
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -946,7 +947,7 @@ namespace TransactionalReplicatorTests
                         *txn,
                         stateProviderName,
                         typeName));
-                expect(NT_SUCCESS(status)) << fatal;
+                expect(ktl::status::succeeded(status)) << fatal;
                 SyncAwait(txn->CommitAsync());
             }
 
@@ -970,7 +971,7 @@ namespace TransactionalReplicatorTests
 
             IStateProvider2::SPtr stateProvider;
             status = transactionalReplicator_->Get(stateProviderName, stateProvider);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(ktl::status::succeeded(status)) << fatal;
             expect(stateProvider != nullptr) << fatal;
             expect(stateProviderName == stateProvider->GetName()) << fatal;
 
@@ -1095,7 +1096,7 @@ namespace TransactionalReplicatorTests
             {
                 KBuffer::SPtr expectedBuffer = nullptr;
                 NTSTATUS status = KBuffer::Create(bufferSize, expectedBuffer, allocator, KTL_TAG_TEST);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
                 // Create a byte array needs the const array size
                 // Set the size to 1024 because the largest buffer we created for test is 512.
@@ -1176,7 +1177,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1191,17 +1192,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_Create(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1214,7 +1215,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1229,17 +1230,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_OpenClose(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1252,7 +1253,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1267,17 +1268,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_ChangeRoleToPrimary(underlyingSystem, *logManager);
         }
         
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1290,7 +1291,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
     KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1304,17 +1305,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_ChangeRoleToIdle(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1327,7 +1328,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1341,17 +1342,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_PrimarySwap(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1364,7 +1365,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1379,17 +1380,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_CRFails_AllFurtherCRFails(underlyingSystem, *logManager);
         }
         
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1403,7 +1404,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1417,17 +1418,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_BasicOperations(underlyingSystem, *logManager, true);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1441,7 +1442,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1455,17 +1456,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_GetOrAdd(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1479,7 +1480,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1493,17 +1494,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_BasicOperations(underlyingSystem, *logManager, false);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1517,7 +1518,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1531,17 +1532,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_BasicOperations(underlyingSystem, *logManager, false, 512, 16);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1558,7 +1559,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1572,17 +1573,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_TestStateProviderCheckpoint(false, underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1597,7 +1598,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1611,17 +1612,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_TestStateProviderCheckpoint(true, underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1634,7 +1635,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1648,17 +1649,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_TestStateProvider_Copy(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1672,7 +1673,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1686,17 +1687,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_VersionManager(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);
@@ -1710,7 +1711,7 @@ namespace TransactionalReplicatorTests
         KtlSystemBase underlyingSystem(nodeId);
         underlyingSystem.Activate(5000);
         NTSTATUS status = underlyingSystem.Status();
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem.SetStrictAllocationChecks(TRUE);
 
         KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
@@ -1724,17 +1725,17 @@ namespace TransactionalReplicatorTests
 
         Data::Log::LogManager::SPtr logManager;
         status = Data::Log::LogManager::Create(underlyingSystem.NonPagedAllocator(), logManager);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         {
             Test_DataLossHandler(underlyingSystem, *logManager);
         }
 
         status = SyncAwait(logManager->CloseAsync(CancellationToken::None));
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         logManager = nullptr;
 
         underlyingSystem.Deactivate(5000);

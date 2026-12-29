@@ -14,11 +14,11 @@ namespace ktl::detail
     struct BoolSlots
     {
         std::unique_ptr<bool[]> values;
-        ULONG count = 0;
+        std::uint32_t count = 0;
 
         explicit BoolSlots(size_t size = 0)
             : values(size ? std::make_unique<bool[]>(size) : nullptr),
-              count(static_cast<ULONG>(size))
+              count(static_cast<std::uint32_t>(size))
         {
         }
 
@@ -35,16 +35,16 @@ class KArray : public KObject<KArray<T>>
     using Slots = std::conditional_t<std::is_same_v<T, bool>, ktl::detail::BoolSlots, std::vector<T>>;
 
 public:
-    explicit KArray(ULONG capacity = 16, ULONG growth = 100)
+    explicit KArray(std::uint32_t capacity = 16, std::uint32_t growth = 100)
         : KArray(capacity, 0, growth) {}
 
-    explicit KArray(KAllocator&, ULONG capacity = 16, ULONG growth = 100)
+    explicit KArray(KAllocator&, std::uint32_t capacity = 16, std::uint32_t growth = 100)
         : KArray(capacity, growth) {}
 
-    KArray(KAllocator&, ULONG capacity, ULONG count, ULONG growth)
+    KArray(KAllocator&, std::uint32_t capacity, std::uint32_t count, std::uint32_t growth)
         : KArray(capacity, count, growth) {}
 
-    KArray(ULONG capacity, ULONG count, ULONG growth)
+    KArray(std::uint32_t capacity, std::uint32_t count, std::uint32_t growth)
         : _growth(growth)
     {
         KInvariant(count <= capacity);
@@ -54,13 +54,13 @@ public:
             _slots = Slots(capacity);
             _count = count;
         }
-        catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+        catch (std::bad_alloc const&) { this->SetConstructorStatus(ktl::status::insufficient_resources); }
     }
 
     KArray(KArray const& other)
         : KArray(other.Max(), other.Count(), other._growth)
     {
-        if (NT_SUCCESS(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
+        if (ktl::status::succeeded(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
     }
 
     KArray(KArray&& other) noexcept
@@ -96,22 +96,22 @@ public:
         return _count == other.Count() && std::equal(begin(), end(), other.begin());
     }
 
-    BOOLEAN IsEmpty() const { return _count == 0; }
-    ULONG Count() const { return _count; }
-    ULONG Max() const { return static_cast<ULONG>(_slots.size()); }
+    bool IsEmpty() const { return _count == 0; }
+    std::uint32_t Count() const { return _count; }
+    std::uint32_t Max() const { return static_cast<std::uint32_t>(_slots.size()); }
     T* Data() const { return _slots.data(); }
     T* begin() const { return Data(); }
     T* end() const { return Data() + _count; }
 
-    T& operator[](ULONG index) const
+    T& operator[](std::uint32_t index) const
     {
         KInvariant(index < _count);
         return Data()[index];
     }
 
-    auto GetEnumerator(LONG first = 0, LONG last = MAXLONG, LONG step = 1)
+    auto GetEnumerator(std::int32_t first = 0, std::int32_t last = INT32_MAX, std::int32_t step = 1)
     {
-        if (last == MAXLONG) { last = static_cast<LONG>(_count); }
+        if (last == INT32_MAX) { last = static_cast<std::int32_t>(_count); }
         KInvariant(first >= 0 && first <= static_cast<int64_t>(_count));
         KInvariant(last >= -1 && last <= static_cast<int64_t>(_count));
         KInvariant((step > 0 && first <= last) || (step < 0 && first >= last));
@@ -122,45 +122,45 @@ public:
             | std::views::transform([this, first, step](int64_t i) -> T& { return (*this)[first + i * step]; });
     }
 
-    NTSTATUS Reserve(ULONG capacity)
+    ktl::StatusCode Reserve(std::uint32_t capacity)
     {
-        if (capacity <= Max()) { return STATUS_SUCCESS; }
+        if (capacity <= Max()) { return ktl::status::success; }
         try
         {
             Slots next(capacity);
             std::move(begin(), end(), next.data());
             _slots = std::move(next);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    NTSTATUS Append(T const& value) { return Add(value); }
-    NTSTATUS Append(T&& value) { return Add(std::move(value)); }
+    ktl::StatusCode Append(T const& value) { return Add(value); }
+    ktl::StatusCode Append(T&& value) { return Add(std::move(value)); }
 
-    NTSTATUS InsertAt(ULONG index, T const& value)
+    ktl::StatusCode InsertAt(std::uint32_t index, T const& value)
     {
         if (index > _count) { return K_STATUS_OUT_OF_BOUNDS; }
         auto status = Append(value);
-        if (NT_SUCCESS(status)) { std::rotate(begin() + index, end() - 1, end()); }
+        if (ktl::status::succeeded(status)) { std::rotate(begin() + index, end() - 1, end()); }
         return status;
     }
 
-    BOOLEAN RemoveRange(ULONG index, ULONG count)
+    bool RemoveRange(std::uint32_t index, std::uint32_t count)
     {
-        if (index >= _count) { return FALSE; }
-        if (!count) { return TRUE; }
+        if (index >= _count) { return false; }
+        if (!count) { return true; }
         count = std::min(count, _count - index);
         std::move(begin() + index + count, end(), begin() + index);
         return SetCount(_count - count);
     }
 
-    BOOLEAN Remove(ULONG index) { return RemoveRange(index, 1); }
+    bool Remove(std::uint32_t index) { return RemoveRange(index, 1); }
     void Clear() { SetCount(0); }
 
-    BOOLEAN SetCount(ULONG count)
+    bool SetCount(std::uint32_t count)
     {
-        if (count > Max()) { return FALSE; }
+        if (count > Max()) { return false; }
         while (_count > count)
         {
             auto slot = Data() + --_count;
@@ -168,19 +168,19 @@ public:
             std::construct_at(slot);
         }
         _count = count;
-        return TRUE;
+        return true;
     }
 
 private:
     template<class U>
-    NTSTATUS Add(U&& value)
+    ktl::StatusCode Add(U&& value)
     {
         if (_count == Max())
         {
             auto increment = std::max<uint64_t>(1, static_cast<uint64_t>(_count) * _growth / 100);
             if (!_growth || increment > UINT32_MAX - _count)
             {
-                this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+                this->SetStatus(ktl::status::insufficient_resources);
                 return this->Status();
             }
 
@@ -194,18 +194,18 @@ private:
             }
             catch (std::bad_alloc const&)
             {
-                this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+                this->SetStatus(ktl::status::insufficient_resources);
                 return this->Status();
             }
         }
         else { Data()[_count] = std::forward<U>(value); }
         ++_count;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     mutable Slots _slots;
-    ULONG _count = 0;
-    ULONG _growth;
+    std::uint32_t _count = 0;
+    std::uint32_t _growth;
 };
 
 #ifndef KTL_CORE_LIB

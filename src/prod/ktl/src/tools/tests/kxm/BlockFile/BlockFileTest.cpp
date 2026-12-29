@@ -30,6 +30,7 @@ Abstract:
 #include <pthread.h>
 #include <linux/fs.h>
 #include <linux/fiemap.h>
+#include <HandleValues.h>
 #include "KUShared.h"
 #include "KXMApi.h"
 #include "KXMKApi.h"

@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "RuntimeApiTypes.h"
+struct StateProvider_Info;
 
 #define STATE_PROVIDER_ENCODED_INFO_MARKER L'0'
 namespace Data
@@ -19,8 +19,8 @@ namespace Data
         public:
             typedef KSharedPtr<StateProviderInfo> SPtr;
 
-            __declspec(property(get = get_Version)) WCHAR Version;
-            WCHAR get_Version() const;
+            __declspec(property(get = get_Version)) wchar_t Version;
+            wchar_t get_Version() const;
 
             __declspec(property(get = get_Kind)) StateProviderKind Kind;
             StateProviderKind get_Kind() const;
@@ -31,31 +31,31 @@ namespace Data
             __declspec(property(get = get_LangMetadata)) KString::SPtr LangMetadata;
             KString::SPtr get_LangMetadata() const;
 
-            static NTSTATUS FromPublicApi(
-                __in KAllocator& allocator,
-                __in KStringView const & lang,
-                __in StateProvider_Info& stateProvider_Info,
-                __out StateProviderInfo::SPtr& stateProviderInfo);
+            static ktl::StatusCode FromPublicApi(
+                KAllocator& allocator,
+                KStringView const & lang,
+                StateProvider_Info& stateProvider_Info,
+                StateProviderInfo::SPtr& stateProviderInfo);
 
-            static NTSTATUS FromStateProvider(
-                __in TxnReplicator::IStateProvider2* stateProvider,
-                __in KStringView const & lang,
-                __out StateProviderInfo& stateProviderInfo);
+            static ktl::StatusCode FromStateProvider(
+                TxnReplicator::IStateProvider2* stateProvider,
+                KStringView const & lang,
+                StateProviderInfo& stateProviderInfo);
 
-            NTSTATUS ToPublicApi(
-                __out StateProvider_Info& stateProvider_Info);
+            ktl::StatusCode ToPublicApi(
+                StateProvider_Info& stateProvider_Info);
 
-            NTSTATUS Encode(
-                __out KString::SPtr& encodedString);
+            ktl::StatusCode Encode(
+                KString::SPtr& encodedString);
 
-            static NTSTATUS Decode(
-                __in KAllocator& allocator,
-                __in KString const & encodedString, 
-                __out StateProviderInfo::SPtr& stateProviderInfo);
+            static ktl::StatusCode Decode(
+                KAllocator& allocator,
+                KString const & encodedString,
+                StateProviderInfo::SPtr& stateProviderInfo);
 
         private:
 
-            WCHAR version_;
+            wchar_t version_;
             StateProviderKind kind_;
             KString::SPtr lang_;
             KString::SPtr langMetadata_;

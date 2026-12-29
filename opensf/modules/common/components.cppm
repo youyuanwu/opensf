@@ -588,7 +588,7 @@ export namespace opensf::abi
     inline constexpr auto GroupDomainId = SECURITY_LINUX_DOMAIN_GROUP_RID;
     inline constexpr auto UserDomainId = SECURITY_LINUX_DOMAIN_RID;
     inline constexpr auto Infinite = INFINITE;
-    inline constexpr auto ProcessQueryInformation = PROCESS_QUERY_INFORMATION;
+    inline constexpr auto ProcessQueryInformation = 0x0400;
     inline constexpr auto ProcessQueryLimitedInformation = PROCESS_QUERY_LIMITED_INFORMATION;
     inline constexpr auto UserIdIndex = SID_SUBAUTH_ARRAY_UID;
     inline constexpr auto ErrorInvalidParameter = ERROR_INVALID_PARAMETER;

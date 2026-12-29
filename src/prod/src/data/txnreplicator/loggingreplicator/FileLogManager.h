@@ -28,40 +28,40 @@ namespace Data
                 KAllocator & allocator);
 
             static FileLogManager::SPtr Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in KAllocator & allocator);
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                KAllocator & allocator);
 
-            ktl::Awaitable<NTSTATUS> CreateCopyLogAsync(
-                __in TxnReplicator::Epoch const startingEpoch,
-                __in LONG64 startingLsn,
-                __out LogRecordLib::IndexingLogRecord::SPtr & newHead) override;
+            ktl::Awaitable<ktl::StatusCode> CreateCopyLogAsync(
+                TxnReplicator::Epoch const startingEpoch,
+                std::int64_t startingLsn,
+                LogRecordLib::IndexingLogRecord::SPtr & newHead) override;
 
-            ktl::Awaitable<NTSTATUS> DeleteLogAsync() override;
+            ktl::Awaitable<ktl::StatusCode> DeleteLogAsync() override;
 
-            ktl::Awaitable<NTSTATUS> RenameCopyLogAtomicallyAsync() override;
+            ktl::Awaitable<ktl::StatusCode> RenameCopyLogAtomicallyAsync() override;
 
         protected:
 
-            ktl::Awaitable<NTSTATUS> CreateLogFileAsync(
-                __in bool createNew,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out Data::Log::ILogicalLog::SPtr & result) override;
+            ktl::Awaitable<ktl::StatusCode> CreateLogFileAsync(
+                bool createNew,
+                ktl::CancellationToken const & cancellationToken,
+                Data::Log::ILogicalLog::SPtr & result) override;
 
         private:
         
-            static const PWCHAR logFileNameSuffix_;
+            static wchar_t const * const logFileNameSuffix_;
             TxnReplicator::TRPerformanceCountersSPtr const perfCounters_;
             TxnReplicator::TRInternalSettingsSPtr const transactionalReplicatorConfig_;
             Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const healthClient_;
 
             FileLogManager(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
             void DeleteLogFileAsync(KString const & fileName);
         };

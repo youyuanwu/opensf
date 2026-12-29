@@ -13,6 +13,7 @@ Abstract:
 --*/
 
 #include "KXMKApi.h"
+#include "KxmIo.h"
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -29,102 +30,100 @@ class KXMFileHandle final : public KRTT, public KShared<KXMFileHandle>, public K
 public:
     static KXMFileHandle::SPtr Create();
 
-    BOOL Close();
+    bool Close();
 
-    inline VOID SetOpen()
+    inline void SetOpen()
     {
-        _IsOpen = 1;
+        _IsOpen = true;
     }
     
-    inline BOOLEAN IsOpen()
+    inline bool IsOpen() const
     {
-        return(_IsOpen == 1);
+        return _IsOpen.load();
     }
     
-    inline VOID SetKxmHandle(HANDLE KxmHandle)
+    inline void SetKxmHandle(KXMHandle KxmHandle)
     {
         _KxmHandle = KxmHandle;
     }
 
-    inline HANDLE GetKxmHandle()
+    inline KXMHandle GetKxmHandle()
     {
         return(_KxmHandle);
     }
 
-    inline VOID SetUseFileSystemOnly()
+    inline void SetUseFileSystemOnly()
     {
-        _UseFileSystemOnly = TRUE;
+        _UseFileSystemOnly = true;
     }
     
-    inline BOOLEAN UseFileSystemOnly()
+    inline bool UseFileSystemOnly() const
     {
-        return(_UseFileSystemOnly);
+        return _UseFileSystemOnly;
     }
 
-    inline BOOLEAN SetCompletionPort(HANDLE CompletionPortHandle)
+    inline bool SetCompletionPort(KXMHandle CompletionPortHandle)
     {
         if (_CompletionPort != NULL)
         {
-            return(TRUE);
+            return(true);
         }
         _CompletionPort = CompletionPortHandle;
         
-        return(FALSE);
+        return(false);
     }
     
-    inline HANDLE GetCompletionPort()
+    inline KXMHandle GetCompletionPort()
     {
         return(_CompletionPort);
     }
 
-    inline VOID SetCompletionKey(ULONG_PTR CompletionKey)
+    inline void SetCompletionKey(std::uintptr_t CompletionKey)
     {
         _CompletionKey = CompletionKey;
     }
     
-    inline ULONG_PTR GetCompletionKey()
+    inline std::uintptr_t GetCompletionKey()
     {
         return(_CompletionKey);
     }
 
-    inline VOID SetMaxConcurrentThreads(ULONG MaxConcurrentThreads)
+    inline void SetMaxConcurrentThreads(std::uint32_t MaxConcurrentThreads)
     {
         _MaxConcurrentThreads = MaxConcurrentThreads;
     }
 
-    inline ULONG GetMaxConcurrentThreads()
+    inline std::uint32_t GetMaxConcurrentThreads()
     {
         return(_MaxConcurrentThreads);
     }
     
 private:
-    std::atomic<LONG> _IsOpen;
-    BOOLEAN _UseFileSystemOnly;
-    HANDLE _KxmHandle;
-    HANDLE _CompletionPort;
-    ULONG_PTR _CompletionKey;
-    ULONG _MaxConcurrentThreads;
+    std::atomic<bool> _IsOpen{false};
+    bool _UseFileSystemOnly = false;
+    KXMHandle _KxmHandle;
+    KXMHandle _CompletionPort;
+    std::uintptr_t _CompletionKey;
+    std::uint32_t _MaxConcurrentThreads;
 };
 
 
 // User
-std::expected<int, std::error_code> GetDirectDiskDeviceFD(const char* fileName);
+ktl::StatusCode KXMReadFileAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle, void *UserAddress,
+                        int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+ktl::StatusCode KXMWriteFileAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle, void *UserAddress,
+                        int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
-
-NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
-NTSTATUS KXMCloseFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
+ktl::StatusCode KXMCloseFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 
-NTSTATUS KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
+ktl::StatusCode KXMFlushBuffersFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 

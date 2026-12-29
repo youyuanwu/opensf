@@ -11,7 +11,7 @@ using namespace ktl;
 using namespace Data::Collections;
 using namespace Common;
 
-RCQStateProviderFactory::SPtr RCQStateProviderFactory::CreateBufferFactory(__in KAllocator& allocator)
+RCQStateProviderFactory::SPtr RCQStateProviderFactory::CreateBufferFactory(KAllocator& allocator)
 {
     SPtr result = _new(RCQ_STATE_PROVIDER_FACTORY_TAG, allocator) RCQStateProviderFactory(FactoryDataType::Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -19,9 +19,9 @@ RCQStateProviderFactory::SPtr RCQStateProviderFactory::CreateBufferFactory(__in 
     return result;
 }
 
-NTSTATUS RCQStateProviderFactory::Create(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+ktl::StatusCode RCQStateProviderFactory::Create(
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     try
     {
@@ -44,11 +44,11 @@ NTSTATUS RCQStateProviderFactory::Create(
 }
 
 void RCQStateProviderFactory::CreateBufferValueRCQ(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<KBufferComparer> comparerSPtr = nullptr;
@@ -80,7 +80,7 @@ void RCQStateProviderFactory::CreateBufferValueRCQ(
     stateProvider = rcqSPtr.RawPtr();
 }
 
-RCQStateProviderFactory::RCQStateProviderFactory(__in FactoryDataType type)
+RCQStateProviderFactory::RCQStateProviderFactory(FactoryDataType type)
     : KObject()
     , KShared()
     , type_(type)

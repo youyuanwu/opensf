@@ -7,7 +7,6 @@
 #include "LockTypes.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::Utilities;
@@ -23,10 +22,10 @@ AsyncLock::~AsyncLock()
 {
 }
 
-NTSTATUS AsyncLock::Create(
-    __in KAllocator& allocator,
-    __in ULONG tag,
-    __out AsyncLock::SPtr & result) noexcept
+ktl::StatusCode AsyncLock::Create(
+    KAllocator& allocator,
+    std::uint32_t tag,
+    AsyncLock::SPtr & result) noexcept
 {
     AsyncLock::SPtr pointer = _new(tag, allocator) AsyncLock();
 
@@ -35,7 +34,7 @@ NTSTATUS AsyncLock::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(pointer->Status()))
+    if (!ktl::status::succeeded(pointer->Status()))
     {
         return pointer->Status();
     }
@@ -44,7 +43,7 @@ NTSTATUS AsyncLock::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<bool> AsyncLock::AcquireAsync(__in Common::TimeSpan const & timeout) noexcept
+Awaitable<bool> AsyncLock::AcquireAsync(Common::TimeSpan const & timeout) noexcept
 {
     Awaitable<void> locker = lock_.AcquireAsync();
 
@@ -57,10 +56,10 @@ Awaitable<bool> AsyncLock::AcquireAsync(__in Common::TimeSpan const & timeout) n
 
     // Slow case where there is contention
     KTimer::SPtr timer;
-    NTSTATUS status = KTimer::Create(timer, GetThisAllocator(), 'LYSA');
-    UINT uintTimeout = 0;
+    ktl::StatusCode status = KTimer::Create(timer, GetThisAllocator(), 'LYSA');
+    std::uint32_t uintTimeout = 0;
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         ToTaskAndRelease(locker);
         co_return false;
@@ -73,10 +72,10 @@ Awaitable<bool> AsyncLock::AcquireAsync(__in Common::TimeSpan const & timeout) n
     }
     else
     {
-        uintTimeout = static_cast<uint>(timeout.TotalPositiveMilliseconds());
+        uintTimeout = static_cast<std::uint32_t>(timeout.TotalPositiveMilliseconds());
     }
 
-    Awaitable<NTSTATUS> timeoutTask = timer->StartTimerAsync(uintTimeout, nullptr);
+    Awaitable<ktl::StatusCode> timeoutTask = timer->StartTimerAsync(uintTimeout, nullptr);
     
     co_await EitherReady(GetThisKtlSystem(), locker, timeoutTask);
 

@@ -12,6 +12,30 @@ import opensf.data.status;
 
 using namespace Data::Utilities;
 
+constinit const ktl::StatusCode StatusConverter::ObjectClosed = SF_STATUS_OBJECT_CLOSED;
+constinit const ktl::StatusCode StatusConverter::ObjectDisposed = SF_STATUS_OBJECT_DISPOSED;
+constinit const ktl::StatusCode StatusConverter::InvalidOperation = SF_STATUS_INVALID_OPERATION;
+constinit const ktl::StatusCode StatusConverter::ServiceMetadataMismatch = SF_STATUS_SERVICE_METADATA_MISMATCH;
+constinit const ktl::StatusCode StatusConverter::BackupInProgress = SF_STATUS_BACKUP_IN_PROGRESS;
+constinit const ktl::StatusCode StatusConverter::CommunicationError = SF_STATUS_COMMUNICATION_ERROR;
+constinit const ktl::StatusCode StatusConverter::MissingFullBackup = SF_STATUS_MISSING_FULL_BACKUP;
+constinit const ktl::StatusCode StatusConverter::InvalidNameUri = SF_STATUS_INVALID_NAME_URI;
+constinit const ktl::StatusCode StatusConverter::NameAlreadyExists = SF_STATUS_NAME_ALREADY_EXISTS;
+constinit const ktl::StatusCode StatusConverter::NameDoesNotExist = SF_STATUS_NAME_DOES_NOT_EXIST;
+constinit const ktl::StatusCode StatusConverter::NotReadable = SF_STATUS_NOT_READABLE;
+constinit const ktl::StatusCode StatusConverter::NotReady = SF_STATUS_NOT_READY;
+constinit const ktl::StatusCode StatusConverter::WriteConflict = SF_STATUS_WRITE_CONFLICT;
+constinit const ktl::StatusCode StatusConverter::Timeout = SF_STATUS_TIMEOUT;
+constinit const ktl::StatusCode StatusConverter::NoWriteQuorum = SF_STATUS_NO_WRITE_QUORUM;
+constinit const ktl::StatusCode StatusConverter::NotPrimary = SF_STATUS_NOT_PRIMARY;
+constinit const ktl::StatusCode StatusConverter::ReplicationOperationTooLarge = SF_STATUS_REPLICATION_OPERATION_TOO_LARGE;
+constinit const ktl::StatusCode StatusConverter::ReconfigurationPending = SF_STATUS_RECONFIGURATION_PENDING;
+constinit const ktl::StatusCode StatusConverter::ReplicationQueueFull = SF_STATUS_REPLICATION_QUEUE_FULL;
+constinit const ktl::StatusCode StatusConverter::ServiceTooBusy = SF_STATUS_SERVICE_TOO_BUSY;
+constinit const ktl::StatusCode StatusConverter::TransactionNotActive = SF_STATUS_TRANSACTION_NOT_ACTIVE;
+constinit const ktl::StatusCode StatusConverter::TransactionAborted = SF_STATUS_TRANSACTION_ABORTED;
+constinit const ktl::StatusCode StatusConverter::MultithreadedTransactionsNotAllowed = SF_STATUS_MULTITHREADED_TRANSACTIONS_NOT_ALLOWED;
+
 // Wrap HRESULT in NTSTATUS by setting the FACILITY_NT_BIT
 #define NT_FROM_HRESULT(x) ((NTSTATUS) ((x) | FACILITY_NT_BIT))
 // Get the HRESULT in NTSTATUS by unsetting the FACILITY_NT_BIT

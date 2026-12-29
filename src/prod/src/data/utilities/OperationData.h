@@ -24,21 +24,21 @@ namespace Data
 
         public:
 
-            static OperationData::SPtr Create(__in KAllocator & allocator);
+            static OperationData::SPtr Create(KAllocator & allocator);
 
             static OperationData::CSPtr Create(
                 std::span<KBuffer::CSPtr const> buffers,
-                __in KAllocator & allocator);
+                KAllocator & allocator);
 
             static OperationData::CSPtr Create(
-                __in OperationData const & operationData,
-                __in KAllocator & allocator);
+                OperationData const & operationData,
+                KAllocator & allocator);
 
             static OperationData::CSPtr Create(
-                __in OperationData const & operationData,
-                __in ULONG32 startingIndex,
-                __in ULONG32 count,
-                __in KAllocator & allocator);
+                OperationData const & operationData,
+                std::uint32_t startingIndex,
+                std::uint32_t count,
+                KAllocator & allocator);
 
             //
             // Helper method to serialize the contents of the 'toSerialize' parameter into
@@ -47,17 +47,17 @@ namespace Data
             // The 'binaryWriter' is just a pooled binary writer to be used by the helper during the serialization process
             //
             static void Serialize(
-                __inout Utilities::BinaryWriter & binaryWriter,
-                __in_opt OperationData const * const toSerialize,
-                __out OperationData & serializedOutput);
+                Utilities::BinaryWriter & binaryWriter,
+                OperationData const * const toSerialize,
+                OperationData & serializedOutput);
 
             //
             // Helper method to de-serialize the contents of the 'binaryReader' parameter into
             // an OperationData (return type)
             //
             static OperationData::CSPtr DeSerialize(
-                __in Utilities::BinaryReader & binaryReader,
-                __in KAllocator & allocator);
+                Utilities::BinaryReader & binaryReader,
+                KAllocator & allocator);
             //
             // Helper method to de-serialize the contents of the 'inputData' parameter into
             // an OperationData (return type)
@@ -65,24 +65,24 @@ namespace Data
             // The index indicates the index into the 'inputData' at which de-serialization starts
             //
             static OperationData::CSPtr DeSerialize(
-                __in OperationData const & inputData,
-                __inout INT & index,
-                __in KAllocator & allocator);
+                OperationData const & inputData,
+                int & index,
+                KAllocator & allocator);
 
             static KBuffer::CSPtr IncrementIndexAndGetBuffer(
-                __in OperationData const & operation,
-                __inout INT & index);
+                OperationData const & operation,
+                int & index);
 
-            static LONG64 GetOperationSize(
-                __in OperationData const & operation);
+            static std::int64_t GetOperationSize(
+                OperationData const & operation);
 
-            __declspec(property(get = get_BufferCount)) ULONG32 BufferCount;
-            ULONG32 const get_BufferCount() const
+            __declspec(property(get = get_BufferCount)) std::uint32_t BufferCount;
+            std::uint32_t const get_BufferCount() const
             {
-                return static_cast<ULONG32>(buffers_.size());
+                return static_cast<std::uint32_t>(buffers_.size());
             }
 
-            KBuffer::CSPtr const& operator[](ULONG32 i) const
+            KBuffer::CSPtr const& operator[](std::uint32_t i) const
             {
                 KInvariant(i < buffers_.size());
                 return buffers_[i];
@@ -91,30 +91,30 @@ namespace Data
             // 
             // Adds to the end of the buffers
             //
-            void Append(__in KBuffer const & buffer);
+            void Append(KBuffer const & buffer);
 
             // 
             // Adds all the buffers in the incoming operation data to the end of the buffers
             //
-            void Append(__in OperationData const & operationData);
+            void Append(OperationData const & operationData);
 
             // 
             // Inserts at the beginning
             //
-            void InsertAt0(__in KBuffer const & buffer);
+            void InsertAt0(KBuffer const & buffer);
 
-            bool Test_Equals(__in OperationData const & other) const;
+            bool Test_Equals(OperationData const & other) const;
 
         private:
 
             static KBuffer::CSPtr DeSerializeBytes(
-                __in Utilities::BinaryReader & binaryReader,
-                __in KAllocator & allocator);
+                Utilities::BinaryReader & binaryReader,
+                KAllocator & allocator);
 
             static KBuffer::CSPtr DeSerializeBytes(
-                __in OperationData const & inputData,
-                __inout INT & index,
-                __in KAllocator & allocator);
+                OperationData const & inputData,
+                int & index,
+                KAllocator & allocator);
 
             std::vector<KBuffer::CSPtr> buffers_;
         };

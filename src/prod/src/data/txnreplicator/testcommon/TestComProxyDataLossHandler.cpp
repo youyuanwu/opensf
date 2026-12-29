@@ -22,7 +22,7 @@ ComPointer<IFabricDataLossHandler> TestComProxyDataLossHandler::Create(
 {
     TestComProxyDataLossHandler * pointer = _new(TEST_COMPROXY_DATALOSS_HANDLER_TAG, allocator) TestComProxyDataLossHandler(dataLossHandler);
     ASSERT_IF(pointer == nullptr, "OOM while allocating TestComProxyDataLossHandler");
-    ASSERT_IFNOT(NT_SUCCESS(pointer->Status()), "Unsuccessful initialization while allocating TestComProxyDataLossHandler {0}", pointer->Status());
+    ASSERT_IFNOT(ktl::status::succeeded(pointer->Status()), "Unsuccessful initialization while allocating TestComProxyDataLossHandler {0}", pointer->Status());
 
     ComPointer<IFabricDataLossHandler> result;
     result.SetAndAddRef(pointer);

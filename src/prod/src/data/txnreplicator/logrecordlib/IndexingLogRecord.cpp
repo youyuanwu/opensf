@@ -14,13 +14,13 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG IndexingLogRecord::DiskSpaceUsed = sizeof(LONG32) + (2 * sizeof(LONG64));
+const std::uint32_t IndexingLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + (2 * sizeof(std::int64_t));
 
 IndexingLogRecord::IndexingLogRecord(
-    __in Epoch const & currentEpoch,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    Epoch const & currentEpoch,
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(LogRecordType::Enum::Indexing, lsn, linkedPhysicalRecord, invalidPhysicalLogRecord)
     , recordEpoch_(currentEpoch)
 {
@@ -28,10 +28,10 @@ IndexingLogRecord::IndexingLogRecord(
 }
 
 IndexingLogRecord::IndexingLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(recordType, lsn, recordPosition, invalidPhysicalLogRecord)
     , recordEpoch_(Epoch::InvalidEpoch())
 {
@@ -48,11 +48,11 @@ IndexingLogRecord::~IndexingLogRecord()
 }
 
 IndexingLogRecord::SPtr IndexingLogRecord::Create(
-    __in Epoch const & currentEpoch,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    Epoch const & currentEpoch,
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     IndexingLogRecord* pointer = _new(INDEXINGLOGRECORD_TAG, allocator) IndexingLogRecord(
         currentEpoch, 
@@ -65,11 +65,11 @@ IndexingLogRecord::SPtr IndexingLogRecord::Create(
 }
 
 IndexingLogRecord::SPtr IndexingLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     IndexingLogRecord* pointer = _new(INDEXINGLOGRECORD_TAG, allocator) IndexingLogRecord(
         recordType, 
@@ -82,8 +82,8 @@ IndexingLogRecord::SPtr IndexingLogRecord::Create(
 }
 
 IndexingLogRecord::SPtr IndexingLogRecord::CreateZeroIndexingLogRecord(
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     IndexingLogRecord* pointer = _new(INDEXINGLOGRECORD_TAG, allocator) IndexingLogRecord(
         Epoch::ZeroEpoch(), 
@@ -101,18 +101,18 @@ void IndexingLogRecord::UpdateApproximateDiskSize()
 }
 
 void IndexingLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
-    LONG64 dataLossVersion;
-    LONG64 configurationVersion;
+    std::int64_t dataLossVersion;
+    std::int64_t configurationVersion;
     binaryReader.Read(dataLossVersion);
     binaryReader.Read(configurationVersion);
 
@@ -129,21 +129,21 @@ void IndexingLogRecord::Read(
 }
 
 void IndexingLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
-    ULONG32 startingPosition = binaryWriter.Position;
-    binaryWriter.Position += sizeof(ULONG32);
+    std::uint32_t startingPosition = binaryWriter.Position;
+    binaryWriter.Position += sizeof(std::uint32_t);
 
     binaryWriter.Write(recordEpoch_.DataLossVersion);
     binaryWriter.Write(recordEpoch_.ConfigurationVersion);
 
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
     binaryWriter.Position = endPosition;
@@ -153,9 +153,9 @@ void IndexingLogRecord::Write(
 }
 
 void IndexingLogRecord::OnTruncateHead(
-    __in InvalidLogRecords & invalidLogRecords,
-    __out ULONG32 & freeLinkCallCount,
-    __out ULONG32 & freeLinkCallTrueCount)
+    InvalidLogRecords & invalidLogRecords,
+    std::uint32_t & freeLinkCallCount,
+    std::uint32_t & freeLinkCallTrueCount)
 {
     freeLinkCallCount = 0;
     freeLinkCallTrueCount = 0;
@@ -185,7 +185,7 @@ void IndexingLogRecord::OnTruncateHead(
     } while (true);
 }
 
-bool IndexingLogRecord::Test_Equals(__in LogRecord const & other) const
+bool IndexingLogRecord::Test_Equals(LogRecord const & other) const
 {
     IndexingLogRecord const & otherIndexingLogRecord = dynamic_cast<IndexingLogRecord const &>(other);    
 

@@ -37,8 +37,8 @@ struct Node {
 
 LONG
 Compare(
-    __in Node& First,
-    __in Node& Second
+    Node& First,
+    Node& Second
     )
 {
     if (First.Number < Second.Number) {
@@ -57,8 +57,8 @@ KNodeTableTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = STATUS_SUCCESS;
     NumberTable::CompareFunction compare(&Compare);
@@ -309,7 +309,7 @@ KNodeTableTest(
     
 #if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -322,7 +322,7 @@ KNodeTableTest(
 
     status = KtlSystem::Initialize();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = KNodeTableTestX(argc, args);
         KtlSystem::Shutdown();
@@ -342,8 +342,8 @@ KNodeTableTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KNodeTableTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

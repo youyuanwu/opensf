@@ -17,37 +17,37 @@ namespace Data
 
         public:
 
-            static ProgressVector::SPtr Create(__in KAllocator & allocator);
+            static ProgressVector::SPtr Create(KAllocator & allocator);
 
-            static ProgressVector::SPtr CreateZeroProgressVector(__in KAllocator & allocator);
+            static ProgressVector::SPtr CreateZeroProgressVector(KAllocator & allocator);
             
             // Copies the contents of the progress vector parameter into a new object and returns that
             static ProgressVector::SPtr Clone(
-                __in ProgressVector & progressVector,
-                __in ULONG progressVectorMaxEntries,
-                __in TxnReplicator::Epoch const & highestBackedUpEpoch,
-                __in TxnReplicator::Epoch const & headEpoch,
-                __in KAllocator & allocator);
+                ProgressVector & progressVector,
+                std::uint32_t progressVectorMaxEntries,
+                TxnReplicator::Epoch const & highestBackedUpEpoch,
+                TxnReplicator::Epoch const & headEpoch,
+                KAllocator & allocator);
 
             static CopyModeResult FindCopyMode(
-                __in CopyContextParameters const & sourceParameters,
-                __in CopyContextParameters const & targetParameters,
-                __in LONG64 lastRecoveredAtomicRedoOperationLsnAtTarget);
+                CopyContextParameters const & sourceParameters,
+                CopyContextParameters const & targetParameters,
+                std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget);
 
             static SharedProgressVectorEntry FindSharedVector(
-                __in ProgressVector & sourceProgressVector,
-                __in ProgressVector & targetProgressVector);
+                ProgressVector & sourceProgressVector,
+                ProgressVector & targetProgressVector);
 
-            __declspec(property(get = get_Length)) ULONG Length;
-            ULONG get_Length() const
+            __declspec(property(get = get_Length)) std::uint32_t Length;
+            std::uint32_t get_Length() const
             {
                 return vectors_.Count();
             }
 
-            __declspec(property(get = get_ByteCount)) ULONG ByteCount;
-            ULONG get_ByteCount() const
+            __declspec(property(get = get_ByteCount)) std::uint32_t ByteCount;
+            std::uint32_t get_ByteCount() const
             {
-                return sizeof(ULONG) + vectors_.Count() * ProgressVectorEntry::SerializedByteCount; 
+                return sizeof(std::uint32_t) + vectors_.Count() * ProgressVectorEntry::SerializedByteCount;
             }
 
             __declspec(property(get = get_LastProgressVectorEntry)) ProgressVectorEntry & LastProgressVectorEntry;
@@ -58,71 +58,71 @@ namespace Data
                 return vectors_[vectors_.Count() - 1];
             }
 
-            __declspec(property(get = get_ProgressVectorMaxEntries)) ULONG & ProgressVectorMaxEntries;
-            ULONG get_ProgressVectorMaxEntries() const
+            __declspec(property(get = get_ProgressVectorMaxEntries)) std::uint32_t & ProgressVectorMaxEntries;
+            std::uint32_t get_ProgressVectorMaxEntries() const
             {
                 return progressVectorMaxEntries_;
             }
 
-            void Test_SetProgressVectorMaxEntries(__in ULONG progressVectorMaxEntries);
+            void Test_SetProgressVectorMaxEntries(std::uint32_t progressVectorMaxEntries);
 
-            bool Equals(__in ProgressVector & other) const;
+            bool Equals(ProgressVector & other) const;
 
             // TODO: Remove STL later
             std::wstring ToString() const;
 
             std::wstring ToString(
-                __in LONG64 maxVectorStringLengthInKb) const;
+                std::int64_t maxVectorStringLengthInKb) const;
 
             std::wstring ToString(
-                __in ULONG startingIndex,
-                __in LONG64 maxVectorStringLengthInKb) const;
+                std::uint32_t startingIndex,
+                std::int64_t maxVectorStringLengthInKb) const;
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead);
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead);
 
-            void Write(__in Utilities::BinaryWriter & binaryWriter);
+            void Write(Utilities::BinaryWriter & binaryWriter);
 
-            void Append(__in ProgressVectorEntry const & progressVectorEntry);
+            void Append(ProgressVectorEntry const & progressVectorEntry);
 
-            bool Insert(__in ProgressVectorEntry const & progressVectorEntry);
+            bool Insert(ProgressVectorEntry const & progressVectorEntry);
 
-            ProgressVectorEntry Find(__in TxnReplicator::Epoch const & epoch) const;
+            ProgressVectorEntry Find(TxnReplicator::Epoch const & epoch) const;
 
-            TxnReplicator::Epoch FindEpoch(__in LONG64 lsn) const;
+            TxnReplicator::Epoch FindEpoch(std::int64_t lsn) const;
 
-            void TruncateTail(__in ProgressVectorEntry const & lastProgressVectorEntry);
+            void TruncateTail(ProgressVectorEntry const & lastProgressVectorEntry);
 
             void TrimProgressVectorIfNeeded(
-                __in TxnReplicator::Epoch const & highestBackedUpEpoch,
-                __in TxnReplicator::Epoch const & headEpoch);
+                TxnReplicator::Epoch const & highestBackedUpEpoch,
+                TxnReplicator::Epoch const & headEpoch);
 
         private:
 
             static CopyModeResult FindCopyModePrivate(
-                __in CopyContextParameters const & sourceParameters,
-                __in CopyContextParameters const & targetParameters,
-                __in LONG64 lastRecoveredAtomicRedoOperationLsnAtTarget);
+                CopyContextParameters const & sourceParameters,
+                CopyContextParameters const & targetParameters,
+                std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget);
 
             static bool DecrementIndexUntilLeq(
-                __inout ULONG & index,
-                __in ProgressVector const & vector,
-                __in ProgressVectorEntry const & comparand);
+                std::uint32_t & index,
+                ProgressVector const & vector,
+                ProgressVectorEntry const & comparand);
 
             static ProgressVectorEntry DecrementIndexUntilLsnIsEqual(
-                __inout ULONG & index,
-                __in ProgressVector const & vector,
-                __in LONG64 lsn);
+                std::uint32_t & index,
+                ProgressVector const & vector,
+                std::int64_t lsn);
 
             static bool IsBrandNewReplica(CopyContextParameters const & copyContextParameters);
 
             static bool ValidateIfDebugEnabled(
-                __in bool condition,
-                __in std::string const & msg);
+                bool condition,
+                std::string const & msg);
 
             KArray<ProgressVectorEntry> vectors_;
-            ULONG progressVectorMaxEntries_;
+            std::uint32_t progressVectorMaxEntries_;
         };
     }
 }

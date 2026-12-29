@@ -3,6 +3,7 @@
 // Source and binary contracts for the Linux build of the Fabric SDK.
 // No Windows system calls are provided here.
 #include <FabricAbi.h>
+#include <HandleValues.h>
 #include <sal.h>
 #include <winerror.h>
 #include <string.h>
@@ -10,23 +11,12 @@
 #ifdef __cplusplus
 #define EXTERN_C extern "C"
 #define REFGUID const GUID &
+extern "C++" inline int IsEqualGUID(REFGUID left, REFGUID right)
+{
+    return left == right;
+}
 #define REFIID const IID &
 #define REFCLSID const CLSID &
-extern "C++"
-{
-inline int IsEqualGUID(REFGUID left, REFGUID right)
-{
-    return !memcmp(&left, &right, sizeof(GUID));
-}
-inline int operator==(REFGUID left, REFGUID right)
-{
-    return IsEqualGUID(left, right);
-}
-inline int operator!=(REFGUID left, REFGUID right)
-{
-    return !IsEqualGUID(left, right);
-}
-}
 #else
 #define EXTERN_C extern
 #define REFGUID const GUID *
@@ -67,9 +57,7 @@ inline int operator!=(REFGUID left, REFGUID right)
 #define DEFINE_GUID(name, ...) EXTERN_C const GUID name
 #define IsEqualIID IsEqualGUID
 
-#define INVALID_HANDLE_VALUE ((HANDLE) - 1)
 #define INVALID_FILE_ATTRIBUTES ((DWORD) - 1)
-#define INFINITE 0xffffffffU
 #define MAX_PATH 1024
 #define MAXLONG INT32_MAX
 #define _I64_MAX INT64_MAX
@@ -97,6 +85,3 @@ inline int operator!=(REFGUID left, REFGUID right)
 #define GetFileAttributes GetFileAttributesW
 #define GetFileAttributesEx GetFileAttributesExW
 #define SetFileAttributes SetFileAttributesW
-
-#include <FileFlags.h>
-#include <FileRecords.h>

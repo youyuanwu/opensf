@@ -5,6 +5,7 @@
 
 #include "Common/AssertWF.h"
 
+import std;
 import opensf.transport.buffers;
 
 namespace Transport
@@ -86,22 +87,12 @@ namespace Transport
     {
         if (cursor_ < currentRange_->End)
         {
-            chunk_.buf = reinterpret_cast<char*>(cursor_.fragment_begin());
-
-            if ((cursor_ + cursor_.fragment_size()) <= currentRange_->End)
-            {
-                chunk_.len = static_cast<decltype(chunk_.len)>(cursor_.fragment_size());
-            }
-            else
-            {
-                // This is the last chunk and it is not filled yet
-                chunk_.len = static_cast<decltype(chunk_.len)>(currentRange_->End - cursor_);
-            }
+            auto remaining = static_cast<std::size_t>(currentRange_->End - cursor_);
+            chunk_ = Common::const_buffer(cursor_.fragment_begin(), std::min(cursor_.fragment_size(), remaining));
         }
         else
         {
-            chunk_.buf = nullptr;
-            chunk_.len = 0;
+            chunk_ = {};
         }
     }
 }

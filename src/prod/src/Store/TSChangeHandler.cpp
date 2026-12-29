@@ -709,7 +709,7 @@ public:
         auto * pointer = _new(REBUILD_BUFFER_ENUMERATOR_TAG, allocator) RebuildBufferEnumerator(move(rebuildBuffer));
 
         if (pointer == nullptr) { return SF_STATUS_INVALID_OPERATION; }
-        if (NT_ERROR(pointer->Status())) { return pointer->Status(); }
+        if (ktl::status::is_error(pointer->Status())) { return pointer->Status(); }
 
         result = KSharedPtr<IAsyncEnumerator<IKvsRebuildEntry>>(pointer);
 
@@ -809,7 +809,7 @@ NTSTATUS TSChangeHandler::Create(
         move(secondaryEventHandler));
 
     if (pointer == nullptr) { return SF_STATUS_INVALID_OPERATION; }
-    if (NT_ERROR(pointer->Status())) { return pointer->Status(); }
+    if (ktl::status::is_error(pointer->Status())) { return pointer->Status(); }
 
     result = KSharedPtr<TSChangeHandler>(pointer);
 

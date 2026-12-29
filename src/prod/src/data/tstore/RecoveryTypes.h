@@ -1,6 +1,21 @@
 #pragma once
 
+#include "data/txnreplicator/common/ProviderTypes.h"
+#include "data/txnreplicator/statemanager/StateManager.Public.h"
+#include "data/utilities/StorageFile.h"
+#include "data/utilities/PartitionedReplicaTraceComponent.h"
+#ifdef OPENSF_STORAGE_CORE
+import opensf.data.paths;
+#else
+#include "Common/Directory.h"
+#include "Common/Path.h"
+#endif
 #include "CopyTypes.h"
+#include "IStoreTransaction.h"
+#include "StoreTransaction.h"
+#include "IDictionaryChangeHandler.h"
+#include "IStore.h"
+#include "StoreFactory.h"
 
 #include "RecoveryStoreEnumerator.h"
 #include "RecoveryStoreComponent.h"

@@ -17,15 +17,15 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("TruncateTailManager");
 
 TruncateTailManager::TruncateTailManager(
-    __in PartitionedReplicaId const & traceId,
-    __in ReplicatedLogManager & replicatedLogManager,
-    __in TransactionMap & transactionsMap,
-    __in IStateProviderManager & stateManager,
-    __in IBackupManager & backupManager,
-    __in LONG64 tailLsn,
-    __in ApplyContext::Enum falseProgressApplyContext,
-    __in RecoveryPhysicalLogReader & recoveryLogsReader,
-    __in InvalidLogRecords & invalidLogRecords)
+    PartitionedReplicaId const & traceId,
+    ReplicatedLogManager & replicatedLogManager,
+    TransactionMap & transactionsMap,
+    IStateProviderManager & stateManager,
+    IBackupLog & backupManager,
+    std::int64_t tailLsn,
+    ApplyContext::Enum falseProgressApplyContext,
+    RecoveryPhysicalLogReader & recoveryLogsReader,
+    InvalidLogRecords & invalidLogRecords)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -55,16 +55,16 @@ TruncateTailManager::~TruncateTailManager()
 }
 
 TruncateTailManager::SPtr TruncateTailManager::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in ReplicatedLogManager & replicatedLogManager,
-    __in TransactionMap & transactionsMap,
-    __in IStateProviderManager & stateManager,
-    __in IBackupManager & backupManager,
-    __in LONG64 tailLsn,
-    __in ApplyContext::Enum falseProgressApplyContext,
-    __in RecoveryPhysicalLogReader & recoveryLogsReader,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    ReplicatedLogManager & replicatedLogManager,
+    TransactionMap & transactionsMap,
+    IStateProviderManager & stateManager,
+    IBackupLog & backupManager,
+    std::int64_t tailLsn,
+    ApplyContext::Enum falseProgressApplyContext,
+    RecoveryPhysicalLogReader & recoveryLogsReader,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
     TruncateTailManager * pointer = _new(TRUNCATETAILMANAGER_TAG, allocator) TruncateTailManager(
         traceId,
@@ -82,7 +82,7 @@ TruncateTailManager::SPtr TruncateTailManager::Create(
     return TruncateTailManager::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> TruncateTailManager::TruncateTailAsync(__out LogRecord::SPtr & newTail) noexcept
+Awaitable<ktl::StatusCode> TruncateTailManager::TruncateTailAsync(LogRecord::SPtr & newTail) noexcept
 {
     ASSERT_IFNOT(
         tailLsn_ < replicatedLogManager_->CurrentLogTailLsn,
@@ -102,11 +102,11 @@ Awaitable<NTSTATUS> TruncateTailManager::TruncateTailAsync(__out LogRecord::SPtr
         TraceId);
 
     LogRecord::SPtr currentRecord = replicatedLogManager_->InnerLogManager->CurrentLogTailRecord;
-    LONG64 currentLsn = currentRecord->Lsn;
+    std::int64_t currentLsn = currentRecord->Lsn;
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     bool isUpdateRecordAtTail = true;
-    LONG64 recoveredLsn = currentLsn;
+    std::int64_t recoveredLsn = currentLsn;
     EndCheckpointLogRecord::SPtr endCheckpointLogRecord = nullptr;
     CompleteCheckPointLogRecord::SPtr completeCheckpointLogRecord = nullptr;
     PhysicalLogRecord::SPtr lastPhysicalRecord = replicatedLogManager_->InnerLogManager->CurrentLastPhysicalRecord;

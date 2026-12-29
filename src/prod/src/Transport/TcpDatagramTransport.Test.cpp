@@ -1625,10 +1625,10 @@ namespace Transport
                 vector<const_buffer> buffers;
                 message->GetBody(buffers);
 
-                size_t bufferSizeTotal = buffers[0].len;
+                size_t bufferSizeTotal = buffers[0].size();
                 for (int i = 1; i < buffers.size(); ++ i)
                 {
-                    bufferSizeTotal += buffers[i].len;
+                    bufferSizeTotal += buffers[i].size();
                 }
 
                 expect(message->SerializedBodySize() == bufferSizeTotal) << fatal;
@@ -1637,8 +1637,8 @@ namespace Transport
                 auto stringBuffer = reinterpret_cast<::byte const *>(myString.c_str());
                 for (int i = 0; i < buffers.size(); ++ i)
                 {
-                    expect(memcmp(stringBuffer + offset, buffers[i].buf, buffers[i].len) == 0) << fatal;
-                    offset += buffers[i].len;
+                    expect(memcmp(stringBuffer + offset, buffers[i].data(), buffers[i].size()) == 0) << fatal;
+                    offset += buffers[i].size();
                 }
 
                 messageReceived.Set();
@@ -1667,9 +1667,9 @@ namespace Transport
             {
                 expect(state == &myString) << fatal;
                 expect(buffers.size() == 1) << fatal;
-                expect(buffers[0].buf == (char *)myString.c_str()) << fatal;
+                expect(buffers[0].data() == reinterpret_cast<::byte const*>(myString.c_str())) << fatal;
 
-                std::wstring receiverString((wchar_t*)buffers[0].buf);
+                std::wstring receiverString(reinterpret_cast<wchar_t const*>(buffers[0].data()));
 
                 expect(receiverString == myString) << fatal;
                 expect(receiverString.c_str() != myString.c_str()) << fatal;
@@ -2767,8 +2767,8 @@ namespace Transport
                 auto ptr = buf;
                 for(auto const & buffer : buffers)
                 {
-                    memcpy(ptr, buffer.buf, buffer.len);
-                    ptr += buffer.len;
+                    memcpy(ptr, buffer.data(), buffer.size());
+                    ptr += buffer.size();
                 }
 
                 auto testLeaseMessage = (TestLeaseMessage*)buf;
@@ -2800,8 +2800,8 @@ namespace Transport
                 auto ptr = buf;
                 for(auto const & buffer : buffers)
                 {
-                    memcpy(ptr, buffer.buf, buffer.len);
-                    ptr += buffer.len;
+                    memcpy(ptr, buffer.data(), buffer.size());
+                    ptr += buffer.size();
                 }
 
                 auto testLeaseMessage = (TestLeaseMessage*)buf;
@@ -3101,6 +3101,19 @@ namespace Transport
         "TcpSuite/SendTimeoutTest"_test = [] { Cases().SendTimeoutTest(); };
         "TcpSuite/SendQueueFullTest"_test = [] { Cases().SendQueueFullTest(); };
 #ifdef PLATFORM_UNIX
+        "TcpSuite/PartialVectoredWrite"_test = []
+        {
+            unsigned char bytes[] = {1, 2, 3, 4, 5, 6, 7};
+            iovec buffers[] = {
+                ToSendDescriptor({bytes, 2}), ToSendDescriptor({bytes + 2, 3}),
+                ToSendDescriptor({}), ToSendDescriptor({bytes + 5, 2})};
+            auto remaining = ConsumeSentBytes(buffers, 3);
+            expect(remaining.size() == 3) << fatal;
+            expect(remaining.front().iov_base == bytes + 3 && remaining.front().iov_len == 2) << fatal;
+            remaining = ConsumeSentBytes(remaining, 2);
+            expect(remaining.size() == 1 && remaining.front().iov_base == bytes + 5) << fatal;
+            expect(ConsumeSentBytes(remaining, 2).empty()) << fatal;
+        };
         "TcpSuite/LeaseTransportMode"_test = [] { Cases().LeaseTransportMode(); };
         "TcpSuite/SendBeyond_IOV_MAX"_test = [] { Cases().SendBeyond_IOV_MAX(); };
 #endif
@@ -3379,7 +3392,7 @@ namespace Transport
                 int byteCount = 0;
                 for(auto const & buffer : buffers)
                 {
-                    if(memcmp(bodyByteBlock->data() + byteCount, buffer.buf, buffer.size()) != 0)
+                    if(memcmp(bodyByteBlock->data() + byteCount, buffer.data(), buffer.size()) != 0)
                     {
                         expect(false) << "body verification failed" << fatal;
                     }

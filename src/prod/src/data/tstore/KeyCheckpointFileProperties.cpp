@@ -24,11 +24,11 @@ KeyCheckpointFileProperties::~KeyCheckpointFileProperties()
 {
 }
 
-NTSTATUS KeyCheckpointFileProperties::Create(
-    __in KAllocator& allocator,
-    __out KeyCheckpointFileProperties::SPtr& result)
+ktl::StatusCode KeyCheckpointFileProperties::Create(
+    KAllocator& allocator,
+    KeyCheckpointFileProperties::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     SPtr output = _new(KEYCHECKPOINTFILEPROPERTIES_TAG, allocator) KeyCheckpointFileProperties();
 
     if (!output)
@@ -37,7 +37,7 @@ NTSTATUS KeyCheckpointFileProperties::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -46,25 +46,25 @@ NTSTATUS KeyCheckpointFileProperties::Create(
     return STATUS_SUCCESS;
 }
 
-void KeyCheckpointFileProperties::Write(__in BinaryWriter& writer)
+void KeyCheckpointFileProperties::Write(BinaryWriter& writer)
 {
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
 
     // 'KeysHandle' - BlockHandle
-    writer.Write(static_cast<LONG32>(PropertyId::KeysHandleProp));
+    writer.Write(static_cast<std::int32_t>(PropertyId::KeysHandleProp));
     VarInt::Write(writer, BlockHandle::SerializedSize());
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
     keysHandleSPtr_->Write(writer);
 
     // 'KeyCount' - long
-    writer.Write(static_cast<LONG32>(PropertyId::KeyCountProp));
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG64)));
+    writer.Write(static_cast<std::int32_t>(PropertyId::KeyCountProp));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint64_t)));
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
     writer.Write(keyCount_);
 
     // 'FileId' - int
-    writer.Write(static_cast<LONG32>(PropertyId::FileIdProp));
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG32)));
+    writer.Write(static_cast<std::int32_t>(PropertyId::FileIdProp));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint32_t)));
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
     writer.Write(fileId_);
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
@@ -73,9 +73,9 @@ void KeyCheckpointFileProperties::Write(__in BinaryWriter& writer)
 }
 
 void KeyCheckpointFileProperties::ReadProperty(
-    __in BinaryReader& reader,
-    __in ULONG32 property,
-    __in ULONG32 valueSize)
+    BinaryReader& reader,
+    std::uint32_t property,
+    std::uint32_t valueSize)
 {
     ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
     switch (static_cast<PropertyId>(property))

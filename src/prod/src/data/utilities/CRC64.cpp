@@ -3,16 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "OperationTypes.h"
+#include "UtilityBase.h"
+#include "OperationData.h"
 #include "CRC64.h"
-
-import std;
-import opensf.common.tracing;
 
 using namespace Data::Utilities;
 
-static const ULONG64 Crc64Table[] = {
+static const std::uint64_t Crc64Table[] = {
     0x0000000000000000,
     0x42F0E1EBA9EA3693,
     0x85E1C3D753D46D26,
@@ -271,47 +268,47 @@ static const ULONG64 Crc64Table[] = {
     0x9AFCE626CE85B507
 };
 
-ULONG64 CRC64::ToCRC64(
-   __in KBuffer const & buffer,
-   __in ULONG32 offset,
-   __in ULONG32 count)
+std::uint64_t CRC64::ToCRC64(
+   KBuffer const & buffer,
+   std::uint32_t offset,
+   std::uint32_t count)
 {
-   return CRC64::ToCRC64(static_cast<byte const *>(buffer.GetBuffer()), offset, count);
+   return CRC64::ToCRC64(static_cast<std::uint8_t const *>(buffer.GetBuffer()), offset, count);
 }
 
-ULONG64 CRC64::ToCRC64(
-    __in byte const value[],
-    __in ULONG32 offset,
-    __in ULONG32 count)
+std::uint64_t CRC64::ToCRC64(
+    std::uint8_t const value[],
+    std::uint32_t offset,
+    std::uint32_t count)
 {
-    ULONG64 crc = 0xffffffffffffffff;
+    std::uint64_t crc = 0xffffffffffffffff;
 
-    for (ULONG32 i = offset; i < offset + count; i++)
+    for (std::uint32_t i = offset; i < offset + count; i++)
     {
-        ULONG64 tableIndex = (static_cast<ULONG64>(crc >> 56) ^ value[i]) & 0xff;
+        std::uint64_t tableIndex = (static_cast<std::uint64_t>(crc >> 56) ^ value[i]) & 0xff;
         crc = Crc64Table[tableIndex] ^ (crc << 8);
     }
 
     return crc ^ 0xffffffffffffffff;
 }
 
-ULONG64 CRC64::ToCRC64(
-    __in OperationData const & operationData,
-    __in ULONG32 offset,
-    __in ULONG32 count)
+std::uint64_t CRC64::ToCRC64(
+    OperationData const & operationData,
+    std::uint32_t offset,
+    std::uint32_t count)
 {
-    ULONG64 crc = 0xffffffffffffffff;
+    std::uint64_t crc = 0xffffffffffffffff;
 
     ASSERT_IF(offset + count > operationData.BufferCount, "Offset + Count cannot be larger than BufferCount");
 
-    for (ULONG32 bufferIndex = offset; bufferIndex < count + offset; bufferIndex++)
+    for (std::uint32_t bufferIndex = offset; bufferIndex < count + offset; bufferIndex++)
     {
         KBuffer::CSPtr bufferCSPtr = operationData[bufferIndex];
-        for (ULONG32 byteIndex = 0; byteIndex < bufferCSPtr->QuerySize(); byteIndex++)
+        for (std::uint32_t byteIndex = 0; byteIndex < bufferCSPtr->QuerySize(); byteIndex++)
         {
             void const * rawBuffer = bufferCSPtr->GetBuffer();
-            byte const * byteBuffer = static_cast<byte const *>(rawBuffer);
-            ULONG64 tableIndex = (static_cast<ULONG64>(crc >> 56) ^ byteBuffer[byteIndex]) & 0xff;
+            std::uint8_t const * byteBuffer = static_cast<std::uint8_t const *>(rawBuffer);
+            std::uint64_t tableIndex = (static_cast<std::uint64_t>(crc >> 56) ^ byteBuffer[byteIndex]) & 0xff;
             crc = Crc64Table[tableIndex] ^ (crc << 8);
         }
     }
@@ -319,26 +316,26 @@ ULONG64 CRC64::ToCRC64(
     return crc ^ 0xffffffffffffffff;
 }
 
-ULONG64 CRC64::ToCRC64(
-    __in KArray<OperationData::CSPtr> const & operationDataArray,
-    __in ULONG32 offset,
-    __in ULONG32 count)
+std::uint64_t CRC64::ToCRC64(
+    KArray<OperationData::CSPtr> const & operationDataArray,
+    std::uint32_t offset,
+    std::uint32_t count)
 {
-    ULONG64 crc = 0xffffffffffffffff;
+    std::uint64_t crc = 0xffffffffffffffff;
 
     ASSERT_IF(offset + count > operationDataArray.Count(), "Offset + Count cannot be larger than Count");
 
-    for (ULONG32 operationDataIndex = offset; operationDataIndex < count + offset; operationDataIndex++)
+    for (std::uint32_t operationDataIndex = offset; operationDataIndex < count + offset; operationDataIndex++)
     {
         OperationData::CSPtr operationDataCSPtr = operationDataArray[operationDataIndex];
 
-        for (ULONG32 bufferIndex = 0; bufferIndex < operationDataCSPtr->BufferCount; bufferIndex++)
+        for (std::uint32_t bufferIndex = 0; bufferIndex < operationDataCSPtr->BufferCount; bufferIndex++)
         {
             KBuffer::CSPtr bufferCSPtr = (*operationDataCSPtr)[bufferIndex];
-            for (ULONG32 byteIndex = 0; byteIndex < bufferCSPtr->QuerySize(); byteIndex++)
+            for (std::uint32_t byteIndex = 0; byteIndex < bufferCSPtr->QuerySize(); byteIndex++)
             {
-                byte const * byteBuffer = static_cast<byte const *>(bufferCSPtr->GetBuffer());
-                ULONG64 tableIndex = (static_cast<ULONG64>(crc >> 56) ^ byteBuffer[byteIndex]) & 0xff;
+                std::uint8_t const * byteBuffer = static_cast<std::uint8_t const *>(bufferCSPtr->GetBuffer());
+                std::uint64_t tableIndex = (static_cast<std::uint64_t>(crc >> 56) ^ byteBuffer[byteIndex]) & 0xff;
                 crc = Crc64Table[tableIndex] ^ (crc << 8);
             }
         }

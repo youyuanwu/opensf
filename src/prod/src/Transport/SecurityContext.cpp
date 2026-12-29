@@ -197,8 +197,8 @@ ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessag
 
     for (auto const & buffer : inputBufferList)
     {
-        Common::CopyBuffer(merged.data() + offset, merged.size() - offset, buffer.buf, buffer.len);
-        offset += buffer.len;
+        Common::CopyBuffer(merged.data() + offset, merged.size() - offset, buffer.data(), buffer.size());
+        offset += buffer.size();
     }
 
     return merged;
@@ -477,7 +477,7 @@ void SecurityContext::FreeSecurityBuffers(vector<Common::const_buffer> const & b
 {
     for (size_t i = 0; i < buffers.size(); i++)
     {
-        ::FreeContextBuffer(buffers[i].buf);
+        ::FreeContextBuffer(reinterpret_cast<char*>(const_cast<unsigned char*>(buffers[i].data())));
     }
 }
 

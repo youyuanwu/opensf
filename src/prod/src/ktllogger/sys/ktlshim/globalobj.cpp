@@ -13,8 +13,8 @@
 // Streams table
 //
 GlobalStreamsTable::GlobalStreamsTable(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     ) :
         GlobalTable<OverlayStreamFreeService, KtlLogStreamId>(Allocator, AllocationTag)
 {
@@ -24,25 +24,25 @@ GlobalStreamsTable::~GlobalStreamsTable()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalStreamsTable::CreateOrGetOverlayStream(
-    __in BOOLEAN ReadOnly,                                           
-    __in KtlLogStreamId& StreamId,
-    __in KGuid& DiskId,
-    __in_opt KString const * const Path,
-    __in ULONG MaxRecordSize,
-    __in LONGLONG StreamSize,
-    __in ULONG StreamMetadataSize,
-    __out OverlayStreamFreeService::SPtr& OS,
-    __out BOOLEAN& StreamCreated
+    bool ReadOnly,
+    KtlLogStreamId& StreamId,
+    KGuid& DiskId,
+    KString const * const Path,
+    std::uint32_t MaxRecordSize,
+    std::int64_t StreamSize,
+    std::uint32_t StreamMetadataSize,
+    OverlayStreamFreeService::SPtr& OS,
+    bool& StreamCreated
     )
 {
-    UNREFERENCED_PARAMETER(ReadOnly);
+    static_cast<void>(ReadOnly);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStreamFreeService::SPtr os;
 
-    StreamCreated = FALSE;
+    StreamCreated = false;
     
     K_LOCK_BLOCK(GetLock())
     {
@@ -53,7 +53,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
         //
         status = LookupObjectNoLock(os,
                                     StreamId);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             //
             // Stream is already on the list which means that it is in
@@ -82,13 +82,13 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             }
 
             status = os->Status();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -96,13 +96,13 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             // As part of creation, add to the global containers list
             //
             status = AddObjectNoLock(os, StreamId);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -110,7 +110,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             // Activate the service wrapper processing queue
             //
             status = os->ActivateQueue();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 //
                 // In case of an error, pull this off the list
@@ -118,10 +118,10 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
                 RemoveObjectNoLock(os, StreamId);
                 
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -130,7 +130,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             //
             os->IncrementOnListCount();
             
-            StreamCreated = TRUE;
+            StreamCreated = true;
         } else {
             return(status);
         }
@@ -141,13 +141,13 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalStreamsTable::FindOverlayStream(
-    __in const KtlLogStreamId& StreamId,
-    __out OverlayStreamFreeService::SPtr& OS
+    const KtlLogStreamId& StreamId,
+    OverlayStreamFreeService::SPtr& OS
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayStreamFreeService::SPtr os;
     
     K_LOCK_BLOCK(GetLock())
@@ -158,7 +158,7 @@ GlobalStreamsTable::FindOverlayStream(
         //
         status = LookupObjectNoLock(os,
                                     StreamId);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             os->IncrementOnListCount();            
         } else {
@@ -171,12 +171,12 @@ GlobalStreamsTable::FindOverlayStream(
     return(STATUS_SUCCESS);
 }
 
-BOOLEAN
+bool
 GlobalStreamsTable::ReleaseOverlayStream(
-    __in OverlayStreamFreeService& OS
+    OverlayStreamFreeService& OS
     )
 {
-    BOOLEAN RemoveFromList = FALSE;
+    bool RemoveFromList = false;
     OverlayStreamFreeService::SPtr overlayStream = &OS;
     
     K_LOCK_BLOCK(GetLock())
@@ -184,15 +184,15 @@ GlobalStreamsTable::ReleaseOverlayStream(
         RemoveFromList = overlayStream->DecrementOnListCount();
         if (RemoveFromList)
         {
-            NTSTATUS status;
+            ktl::StatusCode status;
             OverlayStreamFreeService::SPtr os;
 
             status = RemoveObjectNoLock(os, overlayStream->GetStreamId());
 #if DBG
-            KAssert(NT_SUCCESS(status));
+            KAssert(ktl::status::succeeded(status));
             KAssert(os.RawPtr() == overlayStream.RawPtr());
 #else
-            UNREFERENCED_PARAMETER(status);
+            static_cast<void>(status);
 #endif
         }
     }
@@ -200,17 +200,17 @@ GlobalStreamsTable::ReleaseOverlayStream(
     return(RemoveFromList);
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalStreamsTable::GetFirstStream(
-    __out OverlayStreamFreeService::SPtr& OS
+    OverlayStreamFreeService::SPtr& OS
     )
 {
-    NTSTATUS status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = STATUS_NOT_FOUND;
 
     K_LOCK_BLOCK(GetLock())
     {
         KtlLogStreamId key;
-        PVOID index;
+        void* index;
         
         status = GetFirstObjectNoLock(OS, key, index);
     }
@@ -223,9 +223,9 @@ GlobalStreamsTable::GetFirstStream(
 // Containers table
 //
 GlobalContainersTable::GlobalContainersTable(
-    __in OverlayManager& OM,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    OverlayManager& OM,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     ) :
         GlobalTable<OverlayLogFreeService, KtlLogContainerId>(Allocator, AllocationTag),
         _OverlayManager(OM)
@@ -236,18 +236,18 @@ GlobalContainersTable::~GlobalContainersTable()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalContainersTable::CreateOrGetOverlayContainer(
-    __in const KGuid& DiskId,
-    __in const KtlLogContainerId& ContainerId,
-    __out OverlayLogFreeService::SPtr& OC,
-    __out BOOLEAN& ContainerCreated
+    const KGuid& DiskId,
+    const KtlLogContainerId& ContainerId,
+    OverlayLogFreeService::SPtr& OC,
+    bool& ContainerCreated
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     OverlayLogFreeService::SPtr oc;
 
-    ContainerCreated = FALSE;
+    ContainerCreated = false;
     
     K_LOCK_BLOCK(GetLock())
     {
@@ -258,7 +258,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
         //
         status = LookupObjectNoLock(oc,
                                     ContainerId);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             //
             // Container already exists
@@ -281,13 +281,13 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             }
 
             status = oc->Status();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -295,13 +295,13 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             // As part of creation, add to the global containers list
             //
             status = AddObjectNoLock(oc, ContainerId);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -309,7 +309,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             // Activate the service wrapper processing queue
             //
             status = oc->ActivateQueue();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 //
                 // In case of an error, pull this off the list
@@ -317,10 +317,10 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
                 RemoveObjectNoLock(oc, ContainerId);
                 
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
-                                    (ULONGLONG)this,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0,
-                                    (ULONGLONG)0);
+                                    (std::uint64_t)this,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0,
+                                    (std::uint64_t)0);
                 return(status);
             }
 
@@ -329,7 +329,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             //
             oc->IncrementOnListCount();
 
-            ContainerCreated = TRUE;
+            ContainerCreated = true;
         } else {
             return(status);
         }
@@ -340,12 +340,12 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
     return(STATUS_SUCCESS);
 }
 
-BOOLEAN
+bool
 GlobalContainersTable::ReleaseOverlayContainer(
-    __in OverlayLogFreeService& OC
+    OverlayLogFreeService& OC
     )
 {
-    BOOLEAN RemoveFromList = FALSE;
+    bool RemoveFromList = false;
     OverlayLogFreeService::SPtr overlayContainer = &OC;
     
     K_LOCK_BLOCK(GetLock())
@@ -353,15 +353,15 @@ GlobalContainersTable::ReleaseOverlayContainer(
         RemoveFromList = overlayContainer->DecrementOnListCount();
         if (RemoveFromList)
         {
-            NTSTATUS status;
+            ktl::StatusCode status;
             OverlayLogFreeService::SPtr oc;
 
             status = RemoveObjectNoLock(oc, overlayContainer->GetContainerId());
 #if DBG
-            KAssert(NT_SUCCESS(status));
+            KAssert(ktl::status::succeeded(status));
             KAssert(oc.RawPtr() == overlayContainer.RawPtr());
 #else
-            UNREFERENCED_PARAMETER(status);
+            static_cast<void>(status);
 #endif
         }
     }
@@ -369,20 +369,20 @@ GlobalContainersTable::ReleaseOverlayContainer(
     return(RemoveFromList);
 }
 
-NTSTATUS
+ktl::StatusCode
 GlobalContainersTable::GetFirstContainer(
-    __out OverlayLogFreeService::SPtr& OC
+    OverlayLogFreeService::SPtr& OC
     )
 {
-    NTSTATUS status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = STATUS_NOT_FOUND;
 
     K_LOCK_BLOCK(GetLock())
     {
         KtlLogContainerId key;
-        PVOID index;
+        void* index;
         
         status = GetFirstObjectNoLock(OC, key, index);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             OC->IncrementOnListCount();
         }
@@ -391,13 +391,13 @@ GlobalContainersTable::GetFirstContainer(
     return(status);
 }
 
-const ULONG ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry);
+const std::uint32_t ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry);
 
 ActiveContext::ActiveContext(
     ) :
     _Marshaller(NULL),
-    _IsCancelled(FALSE),
-    _IsStarted(FALSE),
+    _IsCancelled(false),
+    _IsStarted(false),
     _Parent(NULL)
 {
 }

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "CopyTypes.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
 import opensf.common.tracing;
@@ -12,16 +13,16 @@ using namespace ktl;
 using namespace Data::TStore;
 using namespace Common;
 
-ULONG32 StoreCopyStream::CopyChunkSize = 500 * 1024;
+std::uint32_t StoreCopyStream::CopyChunkSize = 500 * 1024;
 
-NTSTATUS StoreCopyStream::Create(
-    __in IStoreCopyProvider & copyProvider,
-    __in StoreTraceComponent & traceComponent,
-    __in KAllocator & allocator,
-    __in StorePerformanceCountersSPtr & perfCounters,
-    __out SPtr & result)
+ktl::StatusCode StoreCopyStream::Create(
+    IStoreCopyProvider & copyProvider,
+    StoreTraceComponent & traceComponent,
+    KAllocator & allocator,
+    StorePerformanceCountersSPtr & perfCounters,
+    SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(STORE_COPY_STREAM_TAG, allocator) StoreCopyStream(
         copyProvider,
@@ -34,7 +35,7 @@ NTSTATUS StoreCopyStream::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -44,9 +45,9 @@ NTSTATUS StoreCopyStream::Create(
 }
 
 StoreCopyStream::StoreCopyStream(
-    __in IStoreCopyProvider & copyProvider,
-    __in StoreTraceComponent & traceComponent,
-    __in StorePerformanceCountersSPtr & perfCounters) :
+    IStoreCopyProvider & copyProvider,
+    StoreTraceComponent & traceComponent,
+    StorePerformanceCountersSPtr & perfCounters) :
     copyProviderSPtr_(&copyProvider),
     copyStage_(CopyStage::Enum::Version),
     snapshotOfMetadataTableSPtr_(nullptr),
@@ -57,8 +58,8 @@ StoreCopyStream::StoreCopyStream(
     traceComponent_(&traceComponent),
     perfCounterWriter_(perfCounters)
 {
-    ULONG bufferSize = CopyChunkSize + sizeof(ULONG32) + 1;
-    NTSTATUS status = KBuffer::Create(bufferSize, copyDataBufferSPtr_, this->GetThisAllocator());
+    std::uint32_t bufferSize = CopyChunkSize + sizeof(std::uint32_t) + 1;
+    ktl::StatusCode status = KBuffer::Create(bufferSize, copyDataBufferSPtr_, this->GetThisAllocator());
     Diagnostics::Validate(status);
 }
 
@@ -66,12 +67,12 @@ StoreCopyStream::~StoreCopyStream()
 {
 }
 
-ktl::Awaitable<NTSTATUS> StoreCopyStream::GetNextAsync(
-    __in CancellationToken const & token,
-    __out OperationData::CSPtr & result) noexcept
+ktl::Awaitable<ktl::StatusCode> StoreCopyStream::GetNextAsync(
+    CancellationToken const & token,
+    OperationData::CSPtr & result) noexcept
 {
     result = nullptr;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try 
     {
@@ -141,7 +142,7 @@ ktl::Awaitable<void> StoreCopyStream::CloseAsync()
         copyProviderSPtr_ = nullptr;
         if (currentFileStreamSPtr_ != nullptr)
         {
-            NTSTATUS status = co_await currentFileStreamSPtr_->CloseAsync();
+            ktl::StatusCode status = co_await currentFileStreamSPtr_->CloseAsync();
             Diagnostics::Validate(status);
             currentFileStreamSPtr_ = nullptr;
         }
@@ -201,8 +202,8 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageVersionAsync()
 
         BinaryWriter writer(GetThisAllocator());
 
-        ULONG32 CopyProtocolVersion = CopyManager::CopyProtocolVersion;
-        byte CopyOperationVersion = StoreCopyOperation::Enum::Version;
+        std::uint32_t CopyProtocolVersion = CopyManager::CopyProtocolVersion;
+        unsigned char CopyOperationVersion = StoreCopyOperation::Enum::Version;
 
         // Write the copy protocol version number
         writer.Write(CopyProtocolVersion);
@@ -263,7 +264,7 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageMetadataTableAs
         co_await MetadataManager::WriteAsync(*snapshotOfMetadataTableSPtr_, *memoryStream, GetThisAllocator());
 
         // Write a byte indicating the operation type is the full metadata table.
-        co_await memoryStream->WriteAsync(static_cast<byte>(StoreCopyOperation::Enum::MetadataTable));
+        co_await memoryStream->WriteAsync(static_cast<unsigned char>(StoreCopyOperation::Enum::MetadataTable));
 
         StoreEventSource::Events->StoreCopyStreamCopyStageMetadataTable(
             traceComponent_->PartitionId,
@@ -300,9 +301,9 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageKeyFileAsync()
         auto shortFileName = snapshotOfMetadataTableEnumeratorSPtr_->Current().Value->FileName;
         auto keyCheckpointFilePath = GetKeyCheckpointFilePath(*shortFileName);
 
-        byte copyOperationStartKeyFile = StoreCopyOperation::Enum::StartKeyFile;
-        byte copyOperationWriteKeyFile = StoreCopyOperation::Enum::WriteKeyFile;
-        byte copyOperationEndKeyFile = StoreCopyOperation::Enum::EndKeyFile;
+        unsigned char copyOperationStartKeyFile = StoreCopyOperation::Enum::StartKeyFile;
+        unsigned char copyOperationWriteKeyFile = StoreCopyOperation::Enum::WriteKeyFile;
+        unsigned char copyOperationEndKeyFile = StoreCopyOperation::Enum::EndKeyFile;
 
         bool completed = false;
         auto operationData = co_await CreateCheckpointFileChunkOperationData(*keyCheckpointFilePath, copyOperationStartKeyFile, copyOperationWriteKeyFile, copyOperationEndKeyFile, completed);
@@ -337,9 +338,9 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageValueFileAsync(
         auto shortFileName = snapshotOfMetadataTableEnumeratorSPtr_->Current().Value->FileName;
         auto valueCheckpointFilePath = GetValueCheckpointFilePath(*shortFileName);
 
-        byte copyOperationStartValueFile = StoreCopyOperation::Enum::StartValueFile;
-        byte copyOperationWriteValueFile = StoreCopyOperation::Enum::WriteValueFile;
-        byte copyOperationEndValueFile = StoreCopyOperation::Enum::EndValueFile;
+        unsigned char copyOperationStartValueFile = StoreCopyOperation::Enum::StartValueFile;
+        unsigned char copyOperationWriteValueFile = StoreCopyOperation::Enum::WriteValueFile;
+        unsigned char copyOperationEndValueFile = StoreCopyOperation::Enum::EndValueFile;
 
         bool completed = false;
         auto operationData = co_await CreateCheckpointFileChunkOperationData(*valueCheckpointFilePath, copyOperationStartValueFile, copyOperationWriteValueFile, copyOperationEndValueFile, completed);
@@ -389,10 +390,10 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageCompleteAsync()
         // Indicate the copy operation is complete
         // TODO: Trace
         KBuffer::SPtr operationDataBufferSPtr;
-        auto status = KBuffer::Create(sizeof(byte), operationDataBufferSPtr, GetThisAllocator());
+        auto status = KBuffer::Create(sizeof(unsigned char), operationDataBufferSPtr, GetThisAllocator());
         Diagnostics::Validate(status);
 
-        byte* data = static_cast<byte *>(operationDataBufferSPtr->GetBuffer());
+        unsigned char* data = static_cast<unsigned char *>(operationDataBufferSPtr->GetBuffer());
         *data = StoreCopyOperation::Enum::Complete;
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCompleted(
@@ -422,14 +423,14 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::OnCopyStageCompleteAsync()
     }
 }
 
-KString::SPtr StoreCopyStream::CombineWithWorkingDirectoryPath(__in KStringView & filename)
+KString::SPtr StoreCopyStream::CombineWithWorkingDirectoryPath(KStringView & filename)
 {
     KString::SPtr filepath;
     auto status = KString::Create(filepath, this->GetThisAllocator(), L"");
     Diagnostics::Validate(status);
     bool result = filepath->Concat(*copyProviderSPtr_->WorkingDirectoryCSPtr);
     STORE_ASSERT(result, "Unable to concat path string");
-    result = filepath->Concat(Common::Path::GetPathSeparatorWstr().c_str());
+    result = filepath->Concat(StorageFile::PathSeparator().c_str());
     STORE_ASSERT(result, "Unable to concat path string");
     result = filepath->Concat(filename);
     STORE_ASSERT(result, "Unable to concat path string");
@@ -437,7 +438,7 @@ KString::SPtr StoreCopyStream::CombineWithWorkingDirectoryPath(__in KStringView 
     return filepath;
 }
 
-KString::SPtr StoreCopyStream::GetKeyCheckpointFilePath(__in KStringView & filename)
+KString::SPtr StoreCopyStream::GetKeyCheckpointFilePath(KStringView & filename)
 {
     KString::SPtr filepath = CombineWithWorkingDirectoryPath(filename);
     KStringView extension = KeyCheckpointFile::GetFileExtension();
@@ -446,7 +447,7 @@ KString::SPtr StoreCopyStream::GetKeyCheckpointFilePath(__in KStringView & filen
     return filepath;
 }
 
-KString::SPtr StoreCopyStream::GetValueCheckpointFilePath(__in KStringView & filename)
+KString::SPtr StoreCopyStream::GetValueCheckpointFilePath(KStringView & filename)
 {
     KString::SPtr filepath = CombineWithWorkingDirectoryPath(filename);
     KStringView extension = ValueCheckpointFile::GetFileExtension();
@@ -455,7 +456,7 @@ KString::SPtr StoreCopyStream::GetValueCheckpointFilePath(__in KStringView & fil
     return filepath;
 }
 
-ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(__in KStringView & filename)
+ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(KStringView & filename)
 {
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
     KWString pathWString(GetThisAllocator(), filename);
@@ -467,7 +468,7 @@ ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(__in KStringView
     {
         auto status = co_await KBlockFile::CreateSparseFileAsync(
             pathWString,
-            TRUE,
+            true,
             KBlockFile::CreateDisposition::eOpenExisting,
             static_cast<KBlockFile::CreateOptions>(createOptions),
             blockFileSPtr,
@@ -475,7 +476,7 @@ ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(__in KStringView
             GetThisAllocator(),
             STORE_COPY_STREAM_TAG);
 
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file {1}", filename.operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file {1}", filename.operator wchar_t const *());
     }
     catch (ktl::Exception const &)
     {
@@ -491,36 +492,36 @@ ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(__in KStringView
 }
 
 ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkOperationData(
-    __in KStringView & filename,
-    __in byte startMarker,
-    __in byte writeMarker,
-    __in byte endMarker,
-    __out bool & completed)
+    KStringView & filename,
+    unsigned char startMarker,
+    unsigned char writeMarker,
+    unsigned char endMarker,
+    bool & completed)
 {
     KString::SPtr filenameSPtr = nullptr;
     KString::Create(filenameSPtr, GetThisAllocator(), filename);
 
-    ULONG bytesRead = 0;
+    std::uint32_t bytesRead = 0;
 
     completed = false;
 
     // If we don't have the current file stream opened, this is the first table chunk.
     if (currentFileStreamSPtr_ == nullptr)
     {
-        STORE_ASSERT(File::Exists(filenameSPtr->operator LPCWSTR()), "Unexpected copy error. Expected file {1} does not exist", filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(StorageFile::Exists(filenameSPtr->operator wchar_t const *()), "Unexpected copy error. Expected file {1} does not exist", filenameSPtr->operator wchar_t const *());
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkOpen(traceComponent_->PartitionId, traceComponent_->TraceTag, ToStringLiteral(*filenameSPtr));
 
         currentFileSPtr_ = co_await OpenFileAsync(*filenameSPtr);
         ktl::io::KFileStream::Create(currentFileStreamSPtr_, GetThisAllocator());
-        NTSTATUS status = co_await currentFileStreamSPtr_->OpenAsync(*currentFileSPtr_);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file stream for file {1}", filename.operator LPCWSTR());
+        ktl::StatusCode status = co_await currentFileStreamSPtr_->OpenAsync(*currentFileSPtr_);
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file stream for file {1}", filename.operator wchar_t const *());
 
         // Send the start of file operation data.
         perfCounterWriter_.StartMeasurement();
         status = co_await currentFileStreamSPtr_->ReadAsync(*copyDataBufferSPtr_, bytesRead, 0, CopyChunkSize);
         perfCounterWriter_.StopMeasurement(bytesRead);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to read start of file stream for file {1}", filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to read start of file stream for file {1}", filenameSPtr->operator wchar_t const *());
 
         MemoryBuffer::SPtr streamSPtr = nullptr;
         status = MemoryBuffer::Create(*copyDataBufferSPtr_, GetThisAllocator(), streamSPtr);
@@ -529,21 +530,21 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
 
         auto filemetaDataSPtr = snapshotOfMetadataTableEnumeratorSPtr_->Current().Value;
         status = co_await streamSPtr->WriteAsync(filemetaDataSPtr->FileId);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to write file ID {1} for file {2} to in-memory stream", filemetaDataSPtr->FileId, filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to write file ID {1} for file {2} to in-memory stream", filemetaDataSPtr->FileId, filenameSPtr->operator wchar_t const *());
 
         status = co_await streamSPtr->WriteAsync(startMarker);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to write start marker {1} for file {2} to in-memory stream", startMarker, filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to write start marker {1} for file {2} to in-memory stream", startMarker, filenameSPtr->operator wchar_t const *());
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkStart(
             traceComponent_->PartitionId,
             traceComponent_->TraceTag,
             ToStringLiteral(*filenameSPtr),
             startMarker,
-            bytesRead + sizeof(ULONG32) + 1,
+            bytesRead + sizeof(std::uint32_t) + 1,
             filemetaDataSPtr->FileId);
 
         KBuffer::SPtr operationDataBufferSPtr;
-        status = KBuffer::CreateOrCopyFrom(operationDataBufferSPtr, *copyDataBufferSPtr_, 0, bytesRead + sizeof(ULONG32) + 1, GetThisAllocator());
+        status = KBuffer::CreateOrCopyFrom(operationDataBufferSPtr, *copyDataBufferSPtr_, 0, bytesRead + sizeof(std::uint32_t) + 1, GetThisAllocator());
         Diagnostics::Validate(status);
 
         OperationData::SPtr resultSPtr = OperationData::Create(GetThisAllocator());
@@ -557,12 +558,12 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     perfCounterWriter_.StartMeasurement();
     auto status = co_await currentFileStreamSPtr_->ReadAsync(*copyDataBufferSPtr_, bytesRead, 0, CopyChunkSize);
     perfCounterWriter_.StopMeasurement(bytesRead);
-    STORE_ASSERT(NT_SUCCESS(status), "Unable to read chunk of file stream for file {1}", filenameSPtr->operator LPCWSTR());
+    STORE_ASSERT(ktl::status::succeeded(status), "Unable to read chunk of file stream for file {1}", filenameSPtr->operator wchar_t const *());
 
     if (bytesRead > 0)
     {
         // Send the partial table file operation data
-        byte* data = static_cast<byte *>(copyDataBufferSPtr_->GetBuffer());
+        unsigned char* data = static_cast<unsigned char *>(copyDataBufferSPtr_->GetBuffer());
         data[bytesRead] = writeMarker;
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkWrite(
@@ -592,10 +593,10 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     completed = true;
 
     KBuffer::SPtr operationDataBufferSPtr;
-    status = KBuffer::Create(sizeof(byte), operationDataBufferSPtr, GetThisAllocator());
+    status = KBuffer::Create(sizeof(unsigned char), operationDataBufferSPtr, GetThisAllocator());
     Diagnostics::Validate(status);
 
-    byte* data = static_cast<byte *>(operationDataBufferSPtr->GetBuffer());
+    unsigned char* data = static_cast<unsigned char *>(operationDataBufferSPtr->GetBuffer());
     *data = endMarker;
 
     StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkEnd(
@@ -612,7 +613,7 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     co_return resultCSPtr;
 }
 
-void StoreCopyStream::TraceException(__in KStringView const & methodName, __in ktl::Exception const & exception)
+void StoreCopyStream::TraceException(KStringView const & methodName, ktl::Exception const & exception)
 {
     KDynStringA stackString(this->GetThisAllocator());
     Diagnostics::GetExceptionStackTrace(exception, stackString);

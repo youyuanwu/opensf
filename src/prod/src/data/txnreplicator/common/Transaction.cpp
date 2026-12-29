@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "TransactionCore.h"
+#include "data/utilities/StatusConverter.h"
+#include "AbortReason.h"
+#include "TransactionStateMachine.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,8 +17,8 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 Transaction::Transaction(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : TransactionBase(transactionId, isPrimaryTransaction)
     , isReplicatorAbortingBadTransaction_(false)
     , visibilityLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
@@ -26,9 +29,9 @@ Transaction::Transaction(
 }
 
 Transaction::Transaction(
-    __in ITransactionManager & replicator,
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    ITransactionManager & replicator,
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : TransactionBase(replicator, transactionId, isPrimaryTransaction)
     , isReplicatorAbortingBadTransaction_(false)
     , visibilityLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
@@ -36,8 +39,8 @@ Transaction::Transaction(
     , transactionManagerForUnregistering_()
     , commitLatencyWatch_()
 {
-    NTSTATUS status = replicator.GetWeakIfRef(transactionManagerForUnregistering_);
-    ASSERT_IFNOT(NT_SUCCESS(status) == true, "Could not get reference to replicator object: {0}", status);
+    ktl::StatusCode status = replicator.GetWeakIfRef(transactionManagerForUnregistering_);
+    ASSERT_IFNOT(ktl::status::succeeded(status) == true, "Could not get reference to replicator object: {0}", status);
 }
 
 Transaction::~Transaction()
@@ -45,11 +48,11 @@ Transaction::~Transaction()
 }
 
 Transaction::FirstOperation::FirstOperation(
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext)
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext)
     : metaData_(metaData)
     , undo_(undo)
     , redo_(redo)
@@ -63,14 +66,12 @@ Transaction::FirstOperation::~FirstOperation()
 }
 
 Transaction::SPtr Transaction::CreateTransaction(
-    __in ITransactionManager & replicator,
-    __in KAllocator & allocator)
+    ITransactionManager & replicator,
+    KAllocator & allocator)
 {
-    LONG64 id = TransactionBase::CreateTransactionId();
+    std::int64_t id = TransactionBase::CreateTransactionId();
 
-    bool isPrimaryTx = replicator.Role == FABRIC_REPLICA_ROLE_PRIMARY ?
-        true :
-        false;
+    bool isPrimaryTx = replicator.Role == FABRIC_REPLICA_ROLE_PRIMARY;
 
     Transaction* pointer = _new(TRANSACTION_TAG, allocator) Transaction(
         replicator, 
@@ -83,12 +84,12 @@ Transaction::SPtr Transaction::CreateTransaction(
 }
 
 Transaction::FirstOperation::CSPtr Transaction::FirstOperation::Create(
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const context,
-    __in KAllocator & allocator)
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const context,
+    KAllocator & allocator)
 {
     Transaction::FirstOperation* pointer = _new(TRANSACTION_TAG, allocator) Transaction::FirstOperation(
         metaData,
@@ -118,12 +119,12 @@ void Transaction::Dispose()
     __super::Dispose();
 }
 
-NTSTATUS Transaction::AddOperation(
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext) noexcept
+ktl::StatusCode Transaction::AddOperation(
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext) noexcept
 {
     auto callback = [&]() {
         return PrivateAddOperation(metaData, undo, redo, stateProviderId, operationContext);
@@ -132,11 +133,11 @@ NTSTATUS Transaction::AddOperation(
     return StateMachine->OnAddOperation(callback);
 }
 
-NTSTATUS Transaction::Abort() noexcept
+ktl::StatusCode Transaction::Abort() noexcept
 {
-    NTSTATUS status = StateMachine->OnUserBeginAbort();
+    ktl::StatusCode status = StateMachine->OnUserBeginAbort();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -150,9 +151,9 @@ NTSTATUS Transaction::Abort() noexcept
 void Transaction::AbortBadTransaction() noexcept
 {
     //Ignore any errors as this is best effort as user can be attempting to abort/commit/add operation
-    NTSTATUS status = StateMachine->OnSystemInternallyAbort();
+    ktl::StatusCode status = StateMachine->OnSystemInternallyAbort();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return;
     }
@@ -161,15 +162,15 @@ void Transaction::AbortBadTransaction() noexcept
     ToTask(task);
 }
 
-NTSTATUS Transaction::AbortDuringDispose() noexcept
+ktl::StatusCode Transaction::AbortDuringDispose() noexcept
 {
     auto callback = [&]() {
         if (visibilityLsn_ != FABRIC_INVALID_SEQUENCE_NUMBER)
         {
             ITransactionManager::SPtr txMgr;
-            NTSTATUS status = GetTransactionManager(txMgr);
+            ktl::StatusCode status = GetTransactionManager(txMgr);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -180,9 +181,9 @@ NTSTATUS Transaction::AbortDuringDispose() noexcept
         return STATUS_SUCCESS;
     };
 
-    NTSTATUS status = StateMachine->OnUserDisposeBeginAbort(callback);
+    ktl::StatusCode status = StateMachine->OnUserDisposeBeginAbort(callback);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -193,11 +194,11 @@ NTSTATUS Transaction::AbortDuringDispose() noexcept
     return status;
 }
 
-Awaitable<NTSTATUS> Transaction::GetVisibilitySequenceNumberAsync(__out FABRIC_SEQUENCE_NUMBER & vsn) noexcept
+Awaitable<ktl::StatusCode> Transaction::GetVisibilitySequenceNumberAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept
 {
-    NTSTATUS status = StateMachine->OnBeginRead();
+    ktl::StatusCode status = StateMachine->OnBeginRead();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -209,11 +210,11 @@ Awaitable<NTSTATUS> Transaction::GetVisibilitySequenceNumberAsync(__out FABRIC_S
     co_return status;
 }
 
-Awaitable<NTSTATUS> Transaction::CommitAsync() noexcept
+Awaitable<ktl::StatusCode> Transaction::CommitAsync() noexcept
 {
-    NTSTATUS status = StateMachine->OnBeginCommit();
+    ktl::StatusCode status = StateMachine->OnBeginCommit();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -223,13 +224,13 @@ Awaitable<NTSTATUS> Transaction::CommitAsync() noexcept
     co_return status;
 }
 
-Awaitable<NTSTATUS> Transaction::CommitAsync(
-    __in Common::TimeSpan const & timeout,
-    __in CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> Transaction::CommitAsync(
+    Common::TimeSpan const & timeout,
+    CancellationToken const & cancellationToken) noexcept
 {
-    NTSTATUS status = StateMachine->OnBeginCommit();
+    ktl::StatusCode status = StateMachine->OnBeginCommit();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -239,16 +240,16 @@ Awaitable<NTSTATUS> Transaction::CommitAsync(
     co_return status;
 }
 
-NTSTATUS Transaction::PrivateAddOperation(
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext) noexcept
+ktl::StatusCode Transaction::PrivateAddOperation(
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext) noexcept
 {
-    NTSTATUS result = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
+    ktl::StatusCode result = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 
-    if (!NT_SUCCESS(result))
+    if (!ktl::status::succeeded(result))
     {
         return result;
     }
@@ -256,7 +257,7 @@ NTSTATUS Transaction::PrivateAddOperation(
     ITransactionManager::SPtr txMgr;
     result = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(result))
+    if (!ktl::status::succeeded(result))
     {
         return result;
     }
@@ -267,7 +268,7 @@ NTSTATUS Transaction::PrivateAddOperation(
             stateProviderId,
             TransactionId);
 
-        if (!NT_SUCCESS(result))
+        if (!ktl::status::succeeded(result))
         {
             return result;
         }
@@ -294,7 +295,7 @@ NTSTATUS Transaction::PrivateAddOperation(
             firstOperation_->StateProdiverId,
             firstOperation_->Context.RawPtr());
 
-        if (!NT_SUCCESS(result))
+        if (!ktl::status::succeeded(result))
         {
             return result;
         }
@@ -325,16 +326,16 @@ Awaitable<void> Transaction::PrivateAbortTask() noexcept
     co_return;
 }
 
-Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
+Awaitable<ktl::StatusCode> Transaction::AbortTransactionAsync() noexcept
 {
     ASSERT_IFNOT(
         IsAtomicOperation == false && IsWriteTransaction == true,
         "Incompatible atomic and write xacts: {0} {1}", IsAtomicOperation, IsWriteTransaction);
 
     ITransactionManager::SPtr txMgr;
-    NTSTATUS status = GetTransactionManager(txMgr);
+    ktl::StatusCode status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -348,7 +349,7 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
                 *firstOperation_->Context);
 
             ASSERT_IFNOT(
-                NT_SUCCESS(status),
+                ktl::status::succeeded(status),
                 "SingleOperationTransactionAbortUnlock is not expected to throw an exception for transaction {0}",
                 this->TransactionId);
         }
@@ -360,10 +361,10 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
 
     do
     {
-        LONG64 lsn = 0;
+        std::int64_t lsn = 0;
         status = co_await txMgr->AbortTransactionAsync(*this, lsn);
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             StateMachine->OnAbortSuccessful();
             co_return status;
@@ -380,7 +381,7 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
         }
 
         status = co_await KTimer::StartTimerAsync(GetThisAllocator(), TRANSACTION_TAG, RetryDelayMilliseconds, nullptr);
-        TESTASSERT_IFNOT(NT_SUCCESS(status), "Failed to create a timer during abort delay");
+        TESTASSERT_IFNOT(ktl::status::succeeded(status), "Failed to create a timer during abort delay");
 
         RetryDelayMilliseconds *= 2;
     } while (true);
@@ -388,12 +389,12 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
     co_return status;
 }
 
-Awaitable<NTSTATUS> Transaction::PrivateGetVisibilitySequenceNumberAsync(__out LONG64 & lsn) noexcept
+Awaitable<ktl::StatusCode> Transaction::PrivateGetVisibilitySequenceNumberAsync(std::int64_t & lsn) noexcept
 {
     ITransactionManager::SPtr txMgr;
-    NTSTATUS status = GetTransactionManager(txMgr);
+    ktl::StatusCode status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -407,14 +408,14 @@ Awaitable<NTSTATUS> Transaction::PrivateGetVisibilitySequenceNumberAsync(__out L
     co_return status;
 }
 
-Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
-    __in Common::TimeSpan const & timeout,
-    __in CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> Transaction::PrivateCommitAsync(
+    Common::TimeSpan const & timeout,
+    CancellationToken const & cancellationToken) noexcept
 {
     ITransactionManager::SPtr txMgr;
-    NTSTATUS status = GetTransactionManager(txMgr);
+    ktl::StatusCode status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -425,7 +426,7 @@ Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
 
         do
         {
-            LONG64 lsn;
+            std::int64_t lsn;
 
             if (firstOperation_ != nullptr)
             {
@@ -443,7 +444,7 @@ Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
                 status = co_await txMgr->CommitTransactionAsync(*this, lsn);
             }
 
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 StateMachine->OnCommitSuccessful();
                 co_return status;
@@ -472,11 +473,11 @@ Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
                     co_return STATUS_CANCELLED;
                 }
 
-                co_return SF_STATUS_TIMEOUT;
+                co_return StatusConverter::Timeout;
             }
 
             status = co_await KTimer::StartTimerAsync(GetThisAllocator(), TRANSACTION_TAG, RetryDelayMilliseconds, nullptr);
-            TESTASSERT_IFNOT(NT_SUCCESS(status), "Failed to create a timer during commit delay");
+            TESTASSERT_IFNOT(ktl::status::succeeded(status), "Failed to create a timer during commit delay");
 
             RetryDelayMilliseconds *= 2;
         } while (true);

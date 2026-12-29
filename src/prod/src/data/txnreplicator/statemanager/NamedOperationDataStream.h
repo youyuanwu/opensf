@@ -21,21 +21,21 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IDisposable)
 
         public:
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceType,
-                __in SerializationMode::Enum serializationMode,
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceType,
+                SerializationMode::Enum serializationMode,
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
         public:
             void Add(
-                __in StateProviderIdentifier stateProviderInfo,
-                __in OperationDataStream & operationDataStream);
+                StateProviderIdentifier stateProviderInfo,
+                OperationDataStream & operationDataStream);
 
         public:
-            ktl::Awaitable<NTSTATUS> GetNextAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out Utilities::OperationData::CSPtr & result) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+                ktl::CancellationToken const & cancellationToken,
+                Utilities::OperationData::CSPtr & result) noexcept override;
 
         public:
             void Dispose() override;
@@ -53,8 +53,8 @@ namespace Data
                 }
 
                 StateProviderDataStream(
-                    __in StateProviderIdentifier info,
-                    __in TxnReplicator::OperationDataStream & operationDataStream):
+                    StateProviderIdentifier info,
+                    TxnReplicator::OperationDataStream & operationDataStream):
                     Info(info),
                     OperationDataStream(&operationDataStream)
                 {
@@ -76,8 +76,8 @@ namespace Data
 
         private:
             NamedOperationDataStream(
-                __in Utilities::PartitionedReplicaId const & traceType,
-                __in SerializationMode::Enum serializationMode);
+                Utilities::PartitionedReplicaId const & traceType,
+                SerializationMode::Enum serializationMode);
 
         private:
             SerializationMode::Enum const serializationMode_;
@@ -93,7 +93,7 @@ namespace Data
             /// </summary>
             int version_ = 1;
 
-            ULONG currentIndex_ = 0;
+            std::uint32_t currentIndex_ = 0;
 
         private:
             /// <summary>

@@ -4,10 +4,8 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "CollectionTypes.h"
-
-import std;
-import opensf.common.tracing;
+#include "UtilityBase.h"
+#include "SharedException.h"
 
 using namespace ktl;
 using namespace Data::Utilities;
@@ -18,7 +16,7 @@ SharedException::SharedException()
 {
 }
 
-SharedException::SharedException(__in ktl::Exception const & exception)
+SharedException::SharedException(ktl::Exception const & exception)
     : exception_(exception)
     , stackTrace_(GetThisAllocator())
 {
@@ -30,8 +28,8 @@ SharedException::~SharedException()
 }
 
 SharedException::CSPtr SharedException::Create(
-    __in Exception const & exception,
-    __in KAllocator & allocator)
+    Exception const & exception,
+    KAllocator & allocator)
 {
     SharedException * ex = _new(SHAREDEXCEPTION_TAG, allocator)SharedException(exception);
     ASSERT_IF(ex == nullptr, "OOM while allocating SharedException");
@@ -39,7 +37,7 @@ SharedException::CSPtr SharedException::Create(
     return SharedException::CSPtr(ex);
 }
 
-SharedException::CSPtr SharedException::Create(__in KAllocator & allocator)
+SharedException::CSPtr SharedException::Create(KAllocator & allocator)
 {
     SharedException * ex = _new(SHAREDEXCEPTION_TAG, allocator)SharedException();
     ASSERT_IF(ex == nullptr, "OOM while allocating SharedException");

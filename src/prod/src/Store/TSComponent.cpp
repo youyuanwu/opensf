@@ -85,7 +85,7 @@ ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, 
 
 ErrorCode TSComponent::FromNtStatus(StringLiteral const & tag, NTSTATUS status) const
 {
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         return ErrorCodeValue::Success;
     }

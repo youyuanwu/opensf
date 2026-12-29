@@ -8,34 +8,33 @@
 
 import std;
 import opensf.common.strings;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::Utilities;
 
-BinaryWriter::BinaryWriter(__in KAllocator & allocator)
+BinaryWriter::BinaryWriter(KAllocator & allocator)
     : KObject()
     , memChannel_(allocator)
     , allocator_(allocator)
 {
-    memChannel_.SetReadFullRequired(TRUE); // Ensures partial reads fails the call
+    memChannel_.SetReadFullRequired(true); // Ensures partial reads fails the call
 }
 
-void BinaryWriter::Write(__in KStringView const & value, __in_opt Encoding encoding)
+void BinaryWriter::Write(KStringView const & value, Encoding encoding)
 {
     ASSERT_IFNOT(value.IsNullTerminated(), "BinaryWriter: Write KStringView value is not null terminated");
     if (encoding == Encoding::UTF8)
     {
-        Write(Common::StringUtility::Utf16ToUtf8(static_cast<LPCWSTR>(value)));
+        Write(Common::StringUtility::Utf16ToUtf8(static_cast<const opensf::utf16::code_unit*>(value)));
         return;
     }
 
-    VarInt::Write(*this, static_cast<ULONG32>(value.Length()));
-    auto status = memChannel_.Write(static_cast<ULONG32>(value.LengthInBytes()), value);
+    VarInt::Write(*this, static_cast<std::uint32_t>(value.Length()));
+    auto status = memChannel_.Write(static_cast<std::uint32_t>(value.LengthInBytes()), value);
     THROW_ON_FAILURE(status);
 }
 
-KBuffer::SPtr BinaryWriter::GetBuffer(__in ULONG startPosition)
+KBuffer::SPtr BinaryWriter::GetBuffer(std::uint32_t startPosition)
 {
     return GetBuffer(
         startPosition,
@@ -43,8 +42,8 @@ KBuffer::SPtr BinaryWriter::GetBuffer(__in ULONG startPosition)
 }
 
 KBuffer::SPtr BinaryWriter::GetBuffer(
-    __in ULONG startPosition,
-    __in ULONG numberOfBytesToRead)
+    std::uint32_t startPosition,
+    std::uint32_t numberOfBytesToRead)
 {
     ASSERT_IFNOT(
         startPosition < Position, 
@@ -56,7 +55,7 @@ KBuffer::SPtr BinaryWriter::GetBuffer(
         Position, startPosition, numberOfBytesToRead);
 
     KBuffer::SPtr outBuffer = nullptr;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     status = KBuffer::Create(
         numberOfBytesToRead,
@@ -66,9 +65,9 @@ KBuffer::SPtr BinaryWriter::GetBuffer(
 
     THROW_ON_FAILURE(status);
 
-    ULONG actuallyRead;
+    std::uint32_t actuallyRead;
     
-    ULONG currentPosition = Position;
+    std::uint32_t currentPosition = Position;
     Position = startPosition;
 
     status = memChannel_.Read(
@@ -80,7 +79,7 @@ KBuffer::SPtr BinaryWriter::GetBuffer(
 
     THROW_ON_FAILURE(status);
 
-    ASSERT_IFNOT(static_cast<int>(actuallyRead) == numberOfBytesToRead, "BinaryWriter: Could not copy buffer in GetBuffer. ActuallyRead: {0} and BytesToRead: {1}", actuallyRead, numberOfBytesToRead);
+    ASSERT_IFNOT(actuallyRead == numberOfBytesToRead, "BinaryWriter: Could not copy buffer in GetBuffer. ActuallyRead: {0} and BytesToRead: {1}", actuallyRead, numberOfBytesToRead);
 
     return outBuffer;
 }
@@ -90,7 +89,7 @@ void BinaryWriter::Reset()
     memChannel_.Reset();
 }
 
-void BinaryWriter::Write(__in_opt KBuffer const * const value)
+void BinaryWriter::Write(KBuffer const * const value)
 {
     if (value == nullptr)
     {
@@ -98,9 +97,9 @@ void BinaryWriter::Write(__in_opt KBuffer const * const value)
         return;
     }
 
-    ULONG length = value->QuerySize();
-    Write((ULONG32)length);
+    std::uint32_t length = value->QuerySize();
+    Write(length);
 
-    NTSTATUS status = memChannel_.Write(length, value->GetBuffer());
+    ktl::StatusCode status = memChannel_.Write(length, value->GetBuffer());
     THROW_ON_FAILURE(status);
 }

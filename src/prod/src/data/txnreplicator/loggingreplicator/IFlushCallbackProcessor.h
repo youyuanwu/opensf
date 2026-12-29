@@ -9,13 +9,13 @@ namespace Data
 {
     namespace LoggingReplicator
     {
-        interface IFlushCallbackProcessor
+        struct IFlushCallbackProcessor
         {
             K_SHARED_INTERFACE(IFlushCallbackProcessor)
             K_WEAKREF_INTERFACE(IFlushCallbackProcessor)
 
             public:
-                virtual void ProcessFlushedRecordsCallback(__in LoggedRecords const & loggedRecords) noexcept = 0;
+                virtual void ProcessFlushedRecordsCallback(LoggedRecords const & loggedRecords) noexcept = 0;
         };
     }
 }

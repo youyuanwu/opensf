@@ -71,7 +71,7 @@ NTSTATUS DeviceIoControl(
 
     *lpBytesReturned = wdfRequest->outputLength;
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         switch (status)
         {

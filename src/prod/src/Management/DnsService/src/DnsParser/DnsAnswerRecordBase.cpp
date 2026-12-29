@@ -12,8 +12,8 @@ import std;
 using namespace DNS;
 
 DnsAnswerRecordBase::DnsAnswerRecordBase(
-    __in USHORT type,
-    __in IDnsRecord& question
+    USHORT type,
+    IDnsRecord& question
 ) : _type(type),
 _question(question)
 {
@@ -24,9 +24,9 @@ DnsAnswerRecordBase::~DnsAnswerRecordBase()
 }
 
 bool DnsAnswerRecordBase::Serialize(
-    __in BinaryWriter& writer,
-    __in ULONG ttl,
-    __in USHORT nClass
+    BinaryWriter& writer,
+    ULONG ttl,
+    USHORT nClass
 ) const
 {
     KStringA::SPtr spDnsText;
@@ -64,9 +64,9 @@ bool DnsAnswerRecordBase::Serialize(
 
 /*static*/
 bool DnsAnswerRecordBase::DeserializeHeader(
-    __out USHORT& type,
-    __out USHORT& rdLength,
-    __in BinaryReader& reader
+    USHORT& type,
+    USHORT& rdLength,
+    BinaryReader& reader
 )
 {
     // Skip text
@@ -101,10 +101,10 @@ bool DnsAnswerRecordBase::DeserializeHeader(
 }
 
 void DnsAnswerUnsupportedRecord::Create(
-    __out DnsAnswerUnsupportedRecord::SPtr& spRecord,
-    __in KAllocator& allocator,
-    __in IDnsRecord& question,
-    __in USHORT type
+    DnsAnswerUnsupportedRecord::SPtr& spRecord,
+    KAllocator& allocator,
+    IDnsRecord& question,
+    USHORT type
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerUnsupportedRecord(question, type);
@@ -112,8 +112,8 @@ void DnsAnswerUnsupportedRecord::Create(
 }
 
 DnsAnswerUnsupportedRecord::DnsAnswerUnsupportedRecord(
-    __in IDnsRecord& question,
-    __in USHORT type
+    IDnsRecord& question,
+    USHORT type
 ) : DnsAnswerRecordBase(type, question)
 {
 }

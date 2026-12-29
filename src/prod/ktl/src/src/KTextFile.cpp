@@ -1,13 +1,10 @@
 // Copyright (c) 2010 Microsoft Corporation
 #include "KtlFile.h"
-#include <cstdio>
-#include <memory>
 #include <span>
-#include <sys/stat.h>
 
 const KTagType KTextFile::TagName = "TextFile";
 
-KTextFile::KTextFile(std::wstring buffer, ULONG maxLineLength)
+KTextFile::KTextFile(std::wstring buffer, std::uint32_t maxLineLength)
     : _Buffer(std::move(buffer)), _Remaining(_Buffer), _MaxLength(maxLineLength)
 {
     SetTypeTag(TagName);
@@ -16,42 +13,27 @@ KTextFile::KTextFile(std::wstring buffer, ULONG maxLineLength)
 
 KTextFile::~KTextFile() = default;
 
-NTSTATUS KTextFile::OpenSynchronous(std::wstring_view name, ULONG maxLineLength, SPtr& file,
-    ULONG allocationTag, KAllocator* allocator)
+ktl::StatusCode KTextFile::OpenSynchronous(std::wstring_view name, std::uint32_t maxLineLength, SPtr& file,
+    std::uint32_t allocationTag, KAllocator* allocator)
 {
     file = nullptr;
     std::filesystem::path path;
-    auto status = ktl::file::native_path(name, path);
-    if (!NT_SUCCESS(status)) { return status; }
+    auto status = ktl::file::path_status(name, path);
+    if (!ktl::status::succeeded(status)) { return status; }
 
-    std::unique_ptr<std::FILE, decltype(&std::fclose)> input(std::fopen(path.c_str(), "rbe"), &std::fclose);
-    if (!input) { return LinuxError::LinuxErrorToNTStatus(errno); }
-    struct stat info;
-    if (fstat(fileno(input.get()), &info) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
-    if (S_ISDIR(info.st_mode)) { return STATUS_FILE_IS_A_DIRECTORY; }
-    if (info.st_size < 2 || info.st_size > MaximumFileSize) { return STATUS_FILE_TOO_LARGE; }
-    auto bytes = static_cast<size_t>(info.st_size);
     try
     {
-        // Read directly into the final buffer for BOM-tagged UTF-16.
-        std::wstring buffer((bytes + sizeof(WCHAR) - 1) / sizeof(WCHAR), L'\0');
-        if (std::fread(buffer.data(), 1, bytes, input.get()) != bytes)
+        auto buffer = ktl::file::read_text(path, MaximumFileSize);
+        if (!buffer)
         {
-            return std::ferror(input.get()) ? LinuxError::LinuxErrorToNTStatus(errno) : STATUS_FILE_INVALID;
+            if (buffer.error() == std::errc::file_too_large) { return ktl::status::file_too_large; }
+            if (buffer.error() == std::errc::bad_message) { return ktl::status::file_invalid; }
+            return LinuxError::LinuxErrorToNTStatus(buffer.error().value());
         }
-        if (buffer.front() == UnicodeBom)
-        {
-            if (bytes % sizeof(WCHAR)) { return STATUS_FILE_INVALID; }
-        }
-        else
-        {
-            buffer = Utf8To16(std::string_view(reinterpret_cast<const char*>(buffer.data()), bytes));
-        }
-        file = _new(allocationTag, *allocator) KTextFile(std::move(buffer), maxLineLength);
-        return file ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
+        file = _new(allocationTag, *allocator) KTextFile(std::move(*buffer), maxLineLength);
+        return file ? ktl::status::success : ktl::status::insufficient_resources;
     }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-    catch (const std::range_error&) { return STATUS_FILE_INVALID; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 }
 
 class KTextFile::OpenContext final : public KAsyncContextBase, public KThreadPool::WorkItem
@@ -59,9 +41,9 @@ class KTextFile::OpenContext final : public KAsyncContextBase, public KThreadPoo
     K_FORCE_SHARED(OpenContext);
 
     std::wstring name_;
-    ULONG maxLineLength_;
+    std::uint32_t maxLineLength_;
     KTextFile::SPtr& file_;
-    ULONG allocationTag_;
+    std::uint32_t allocationTag_;
 
     void OnStart() override
     {
@@ -74,70 +56,70 @@ class KTextFile::OpenContext final : public KAsyncContextBase, public KThreadPoo
     }
 
 public:
-    OpenContext(ULONG maxLineLength, KTextFile::SPtr& file, ULONG allocationTag)
+    OpenContext(std::uint32_t maxLineLength, KTextFile::SPtr& file, std::uint32_t allocationTag)
         : maxLineLength_(maxLineLength), file_(file), allocationTag_(allocationTag) {}
 
-    NTSTATUS start(std::wstring_view name, CompletionCallback completion, KAsyncContextBase* parent)
+    ktl::StatusCode start(std::wstring_view name, CompletionCallback completion, KAsyncContextBase* parent)
     {
         try { name_ = name; }
-        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
         Start(parent, completion);
-        return STATUS_PENDING;
+        return ktl::status::pending;
     }
 };
 
 KTextFile::OpenContext::~OpenContext() = default;
 
-NTSTATUS KTextFile::OpenAsynchronous(std::wstring_view name, ULONG maxLineLength, SPtr& file,
-    ULONG allocationTag, KAllocator* allocator, KAsyncContextBase::CompletionCallback completion,
+ktl::StatusCode KTextFile::OpenAsynchronous(std::wstring_view name, std::uint32_t maxLineLength, SPtr& file,
+    std::uint32_t allocationTag, KAllocator* allocator, KAsyncContextBase::CompletionCallback completion,
     KAsyncContextBase* parent)
 {
     OpenContext::SPtr op = _new(allocationTag, *allocator) OpenContext(maxLineLength, file, allocationTag);
-    if (!op) { return STATUS_INSUFFICIENT_RESOURCES; }
-    if (!NT_SUCCESS(op->Status())) { return op->Status(); }
+    if (!op) { return ktl::status::insufficient_resources; }
+    if (!ktl::status::succeeded(op->Status())) { return op->Status(); }
     return op->start(name, completion, parent);
 }
 
-NTSTATUS KTextFile::ReadLine(std::wstring& line)
+ktl::StatusCode KTextFile::ReadLine(std::wstring& line)
 {
-    if (EndOfFile()) { return STATUS_END_OF_FILE; }
+    if (EndOfFile()) { return ktl::status::end_of_file; }
     ++_LineNumber;
     auto window = _Remaining.substr(0, _MaxLength);
     auto end = window.find_first_of(L"\r\n\0", 0, 3);
     if (end == window.npos)
     {
-        if (window.size() != _Remaining.size()) { return RPC_NT_STRING_TOO_LONG; }
+        if (window.size() != _Remaining.size()) { return ktl::status::rpc_string_too_long; }
     }
     else if (!window.substr(end).starts_with(L"\r\n"))
     {
-        return STATUS_FILE_INVALID;
+        return ktl::status::file_invalid;
     }
     try { line.assign(window.substr(0, end)); }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
     _Remaining.remove_prefix(end == window.npos ? window.size() : end + 2);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 namespace
 {
-    NTSTATUS copy_bytes(std::wstring_view text, std::vector<std::byte>& result)
+    ktl::StatusCode copy_bytes(std::wstring_view text, std::vector<std::byte>& result)
     {
         auto bytes = std::as_bytes(std::span(text));
         try { result.assign(bytes.begin(), bytes.end()); }
-        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-        return STATUS_SUCCESS;
+        catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
+        return ktl::status::success;
     }
 }
 
-NTSTATUS KTextFile::ReadBinary(std::vector<std::byte>& result)
+ktl::StatusCode KTextFile::ReadBinary(std::vector<std::byte>& result)
 {
-    if (EndOfFile()) { return STATUS_END_OF_FILE; }
+    if (EndOfFile()) { return ktl::status::end_of_file; }
     auto status = copy_bytes(_Remaining, result);
-    if (NT_SUCCESS(status)) { _Remaining = {}; }
+    if (ktl::status::succeeded(status)) { _Remaining = {}; }
     return status;
 }
 
-NTSTATUS KTextFile::ReadRawBinary(std::vector<std::byte>& result) const
+ktl::StatusCode KTextFile::ReadRawBinary(std::vector<std::byte>& result) const
 {
     return copy_bytes(_Buffer, result);
 }

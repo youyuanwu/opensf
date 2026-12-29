@@ -7,13 +7,14 @@
 
 #define TR_TEST_TRACE_BEGIN(testName) \
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem_); \
-        ASSERT_IFNOT(NT_SUCCESS(status), "Status not success: {0}", status); \
+        ASSERT_IFNOT(ktl::status::succeeded(status), "Status not success: {0}", status); \
         underlyingSystem_->SetStrictAllocationChecks(TRUE); \
         KAllocator & allocator = underlyingSystem_->NonPagedAllocator(); \
         Trace.WriteWarning(TraceComponent, "Begin Test Case: {0}", testName); \
         KFinally([&]() { Trace.WriteWarning(TraceComponent, "Finishing Test Case {0}", testName); KtlSystem::Shutdown(); }); \
 
 // Test headers
+#include "Common/CommonConfig.h"
 #include "../testcommon/TestPartitionTypes.h"
 #include "testcommon/ProviderTestTypes.h"
 #include "TestHealthClient.h"

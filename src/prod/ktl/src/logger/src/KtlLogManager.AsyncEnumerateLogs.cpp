@@ -18,21 +18,21 @@ class RvdLogManagerImp::AsyncEnumerateLogsImp : public RvdLogManager::AsyncEnume
 public:
     AsyncEnumerateLogsImp(RvdLogManagerImp* Owner);
 
-    VOID
+    void
     StartEnumerateLogs(
-        __in const KGuid& DiskId,
-        __out KArray<RvdLogId>& LogIdArray,
-        __in KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        const KGuid& DiskId,
+        KArray<RvdLogId>& LogIdArray,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
 private:
-    VOID
-    DoComplete(NTSTATUS Status);
+    void
+    DoComplete(ktl::StatusCode Status);
 
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     EnumCompletionCallback(
         KAsyncContextBase* const Parent,
         KAsyncContextBase& CompletingSubOp);
@@ -45,19 +45,19 @@ private:
     KVolumeNamespace::NameArray _NameArray;
 };
 
-NTSTATUS
-RvdLogManagerImp::CreateAsyncEnumerateLogsContext(__out AsyncEnumerateLogs::SPtr& Context)
+ktl::StatusCode
+RvdLogManagerImp::CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context)
 //
 // Public Factory
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncEnumerateLogsImp(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -78,14 +78,14 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::AsyncEnumerateLogsImp(RvdLogManagerImp*
 {
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
-    __in const KGuid& DiskId,
-    __out KArray<RvdLogId>& LogIdArray,
-    __in KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    const KGuid& DiskId,
+    KArray<RvdLogId>& LogIdArray,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    UNREFERENCED_PARAMETER(DiskId);
+    static_cast<void>(DiskId);
     _LogIdArray = &LogIdArray;
 
     LogIdArray.Clear();
@@ -94,8 +94,8 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
-RvdLogManagerImp::AsyncEnumerateLogsImp::DoComplete(NTSTATUS Status)
+void
+RvdLogManagerImp::AsyncEnumerateLogsImp::DoComplete(ktl::StatusCode Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
                                         // See OnStart()
@@ -103,7 +103,7 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncEnumerateLogsImp::OnStart()
 //
 // Continued from StartEnumerateLogs()
@@ -132,17 +132,17 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::OnStart()
     }
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 //
 // Continuation from OnStart()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
-    NTSTATUS status = CompletingSubOp.Status();
-    if (NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (ktl::status::succeeded(status))
     {
         for (const auto& name : _NameArray)
         {
@@ -153,7 +153,7 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
             }
 
             status = _LogIdArray->Append(RvdLogId(logGuid));
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 _LogIdArray->Clear();
                 break;

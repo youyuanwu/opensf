@@ -26,25 +26,25 @@ namespace Data
             /// Creates an MetadataOperationData::SPtr from inputs.
             /// Used in the IN path.
             /// </summary>
-            static NTSTATUS Create(
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in KUri const & stateProviderName,
-                __in ApplyType::Enum applyType,
-                __in KAllocator & allocator,
-                __out CSPtr & result);
+            static ktl::StatusCode Create(
+                std::int64_t stateProviderId,
+                KUri const & stateProviderName,
+                ApplyType::Enum applyType,
+                KAllocator & allocator,
+                CSPtr & result);
 
             /// <summary>
             /// Creates an MetadataOperationData::SPtr by deserializing the OperationData from LoggingReplicator.
             /// Used in the OUT path.
             /// </summary>
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __in_opt OperationData const * const operationData,
-                __out CSPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                OperationData const * const operationData,
+                CSPtr & result);
 
         public:
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID get_StateProviderId() const;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t get_StateProviderId() const;
 
             __declspec(property(get = get_StateProviderName))  KUri::CSPtr StateProviderName;
             KUri::CSPtr get_StateProviderName() const;
@@ -53,31 +53,31 @@ namespace Data
             ApplyType::Enum get_ApplyType() const;
 
         private: // Static header reader
-            static VOID Deserialize(
-                __in KAllocator & allocator,
-                __in_opt OperationData const * const operationData,
-                __out ULONG32 & bufferCount,
-                __out FABRIC_STATE_PROVIDER_ID & stateProviderId,
-                __out KUri::SPtr & stateProviderName,
-                __out ApplyType::Enum & applyType);
+            static void Deserialize(
+                KAllocator & allocator,
+                OperationData const * const operationData,
+                std::uint32_t & bufferCount,
+                std::int64_t & stateProviderId,
+                KUri::SPtr & stateProviderName,
+                ApplyType::Enum & applyType);
 
         private:
-            VOID Serialize();
+            void Serialize();
 
         private:
             NOFAIL MetadataOperationData(
-                __in ULONG32 headerBufferCount,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in KUri const & stateProviderName,
-                __in ApplyType::Enum applyType,
-                __in bool primeOperationData);
+                std::uint32_t headerBufferCount,
+                std::int64_t stateProviderId,
+                KUri const & stateProviderName,
+                ApplyType::Enum applyType,
+                bool primeOperationData);
 
         private:
-            static const ULONG32 WriteBufferCount;
+            static const std::uint32_t WriteBufferCount;
 
         private:
-            ULONG32 bufferCount_;
-            FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            std::uint32_t bufferCount_;
+            std::int64_t stateProviderId_;
             KUri::CSPtr stateProviderNameSPtr_;
             ApplyType::Enum applyType_;
         };

@@ -9,7 +9,6 @@
 #include "ULONG32Comparer.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data;
 using namespace Data::Utilities;
@@ -22,9 +21,9 @@ ULONG32Comparer::~ULONG32Comparer()
 {
 }
 
-NTSTATUS ULONG32Comparer::Create(
-    __in KAllocator & allocator,
-    __out ULONG32Comparer::SPtr & result)
+ktl::StatusCode ULONG32Comparer::Create(
+    KAllocator & allocator,
+    ULONG32Comparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) ULONG32Comparer();
 
@@ -36,7 +35,7 @@ NTSTATUS ULONG32Comparer::Create(
     return STATUS_SUCCESS;
 }
 
-int ULONG32Comparer::Compare(__in const ULONG32& x, __in const ULONG32& y) const
+int ULONG32Comparer::Compare(const std::uint32_t& x, const std::uint32_t& y) const
 {
     if (x < y)
     {
@@ -52,7 +51,7 @@ int ULONG32Comparer::Compare(__in const ULONG32& x, __in const ULONG32& y) const
     }
 }
 
-ULONG ULONG32Comparer::HashFunction(const ULONG32 & key)
+std::uint32_t ULONG32Comparer::HashFunction(const std::uint32_t & key)
 {
     return key;
 }

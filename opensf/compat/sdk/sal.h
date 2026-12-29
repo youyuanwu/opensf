@@ -5,7 +5,7 @@
 
 #pragma once
 
-// MIDL and KTL annotations have no code-generation semantics on Linux.
+// SDK annotations have no code-generation semantics on Linux.
 #define _Acquires_lock_(...)
 #define _Always_(...)
 #define _At_(...)

@@ -15,11 +15,11 @@ namespace Data
             K_FORCE_SHARED(InsertedVersionedItem)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(VERSIONEDITEM_TAG, allocator) InsertedVersionedItem();
 
                 if (!output)
@@ -29,7 +29,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -43,7 +43,7 @@ namespace Data
                 return value_;
             }
 
-            virtual void SetValue(__in const TValue& value)
+            virtual void SetValue(const TValue& value)
             {
                 value_ = value;
                 this->SetIsInMemory(true);
@@ -61,7 +61,7 @@ namespace Data
             }
 
             // todo: Make overloaded create methods instead
-            void Initialize(__in const TValue& value)
+            void Initialize(const TValue& value)
             {
                 this->versionSequenceNumber_ = 0;
                 value_ = value;
@@ -70,8 +70,8 @@ namespace Data
             }
 
             void InitializeOnApply(
-                __in LONG64 versionSequenceNumber,
-                __in const TValue& value)
+                std::int64_t versionSequenceNumber,
+                const TValue& value)
             {
                 this->versionSequenceNumber_ = versionSequenceNumber;
                 this->value_ = value;
@@ -81,11 +81,11 @@ namespace Data
             }
 
             void InitializeOnRecovery(
-                __in LONG64 versionSequenceNumber,
-                __in ULONG32 fileId,
-                __in LONG64 fileOffset,
-                __in int valueSize,
-                __in ULONG64 valueChecksum)
+                std::int64_t versionSequenceNumber,
+                std::uint32_t fileId,
+                std::int64_t fileOffset,
+                int valueSize,
+                std::uint64_t valueChecksum)
             {
                 this->versionSequenceNumber_ = versionSequenceNumber;
                 this->fileId_ = fileId;

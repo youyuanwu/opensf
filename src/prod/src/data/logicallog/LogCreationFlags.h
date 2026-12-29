@@ -5,11 +5,15 @@
 
 #pragma once
 
+#include <cstdint>
+
+namespace Common { class TextWriter; }
+
 namespace Data
 {
     namespace Log
     {
-        enum class LogCreationFlags : ULONG
+        enum class LogCreationFlags : std::uint32_t
         {
             UseNonSparseFile = 0,
             UseSparseFile = 1

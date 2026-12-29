@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #include "RuntimeApiTypes.h"
 
 class DictionaryChangeHandler 
@@ -85,7 +86,7 @@ private:
 private:
     static Common::atomic_bool s_initialized;
     static Data::TStore::ConcurrentDictionary2<Transaction *, KSharedArray<StoreChangeDataItem>::SPtr>::SPtr s_txnChangeDict;
-    static KGlobalSpinLockStorage s_txnChangeDictLock;
+    static std::mutex s_txnChangeDictLock;
 #endif
 };
 

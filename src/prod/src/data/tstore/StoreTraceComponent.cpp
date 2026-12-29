@@ -12,14 +12,14 @@ using namespace ktl;
 using namespace Data::TStore;
 using namespace Common;
 
-NTSTATUS StoreTraceComponent::Create(
-    __in KGuid partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in LONG64 stateProviderId,
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode StoreTraceComponent::Create(
+    KGuid partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    std::int64_t stateProviderId,
+    KAllocator & allocator,
+    SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(STORE_TRACE_COMPONENT_TAG, allocator) StoreTraceComponent(partitionId, replicaId, stateProviderId);
 
@@ -29,7 +29,7 @@ NTSTATUS StoreTraceComponent::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -39,22 +39,22 @@ NTSTATUS StoreTraceComponent::Create(
 }
 
 StoreTraceComponent::StoreTraceComponent(
-    __in KGuid partitionId,
-    __in FABRIC_REPLICA_ID replicaId,
-    __in LONG64 stateProviderId)
+    KGuid partitionId,
+    FABRIC_REPLICA_ID replicaId,
+    std::int64_t stateProviderId)
 {
     traceTagString_.FromLONGLONG(replicaId);
     traceTagString_.Concat(KStringView(L":"));
-    traceTagString_.FromLONGLONG(stateProviderId, TRUE);
+    traceTagString_.FromLONGLONG(stateProviderId, true);
     traceTagString_.SetNullTerminator();
 
     traceTag_ = ToStringLiteral(traceTagString_);
 
     assertTagString_.FromGUID(partitionId);
     assertTagString_.Concat(KStringView(L":"));
-    assertTagString_.FromLONGLONG(replicaId, TRUE);
+    assertTagString_.FromLONGLONG(replicaId, true);
     assertTagString_.Concat(KStringView(L":"));
-    assertTagString_.FromLONGLONG(stateProviderId, TRUE);
+    assertTagString_.FromLONGLONG(stateProviderId, true);
     assertTagString_.SetNullTerminator();
 
     assertTag_ = ToStringLiteral(assertTagString_);

@@ -6,7 +6,7 @@
 #include "Common/X509FindValue.h"
 #include "Common/NtStatusInterop.h"
 #include <FabricTypes.h>
-#include <ntstatus.h>
+#include <KtlStatus.h>
 #include <wincrypt.h>
 #include <windows.h>
 #include "Common/CommonName.h"
@@ -124,7 +124,7 @@ ErrorCode X509FindValue::Create(X509FindType::Enum type, std::wstring const & va
             StringUtility::UnicodeToAnsi(oid, oidAnsi);
             if (!StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), szOID_SUBJECT_ALT_NAME) &&
                 !StringUtility::AreEqualCaseInsensitive(oidAnsi.c_str(), szOID_SUBJECT_ALT_NAME2))
-                return Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED);
+                return Common::NtStatusInterop::ToErrorCode(ktl::status::not_supported);
 
             wstring extensionValue = value.substr(pos + 1, value.size() - pos - 1);
             X509FindSubjectAltName::SPtr altName;

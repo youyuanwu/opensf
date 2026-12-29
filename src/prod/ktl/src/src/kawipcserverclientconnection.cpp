@@ -28,12 +28,12 @@ Revision History:
 #include <kawipc.h>
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::OpenAsync(
-    __in KAWIpcServerPipe& ServerPipe,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+ktl::Awaitable<ktl::StatusCode> KAWIpcServerClientConnection::OpenAsync(
+    KAWIpcServerPipe& ServerPipe,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcServerPipe::SPtr serverPipe = &ServerPipe;
     
     OpenAwaiter::SPtr awaiter;
@@ -45,7 +45,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -56,7 +56,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerClientConnection::OnServiceOpen()
+void KAWIpcServerClientConnection::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -64,7 +64,7 @@ VOID KAWIpcServerClientConnection::OnServiceOpen()
 
 Task KAWIpcServerClientConnection::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -76,9 +76,9 @@ Task KAWIpcServerClientConnection::OpenTask()
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcServerClientConnection::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -89,7 +89,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -98,14 +98,14 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerClientConnection::OnServiceClose()
+void KAWIpcServerClientConnection::OnServiceClose()
 {
     CloseTask();
 }
 
 Task KAWIpcServerClientConnection::CloseTask()
 {
-    NTSTATUS statusDontCare;
+    ktl::StatusCode statusDontCare;
     KAWIpcServerPipe::SPtr pipe;
 
     //
@@ -116,13 +116,13 @@ Task KAWIpcServerClientConnection::CloseTask()
     
     pipe = _ServerPipe;
     statusDontCare = co_await pipe->CloseAsync();
-    if (! NT_SUCCESS(statusDontCare))
+    if (! ktl::status::succeeded(statusDontCare))
     {
         KTraceFailedAsyncRequest(statusDontCare, this, 0, 0);
         // TODO: What else can we do ?
     }
     
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
 }
 
 KAWIpcServerClientConnection::KAWIpcServerClientConnection()

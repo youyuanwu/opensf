@@ -19,13 +19,13 @@ namespace Data
         {
             K_FORCE_SHARED(ConcurrentQueueSegment)
 
-            FAILABLE ConcurrentQueueSegment(__in size_t size);
+            FAILABLE ConcurrentQueueSegment(size_t size);
 
         public :           
-            static NTSTATUS Create(
-                __in KAllocator& allocator,
-                __in LONG64 size,
-                __out SPtr& result)
+            static ktl::StatusCode Create(
+                KAllocator& allocator,
+                std::int64_t size,
+                SPtr& result)
             {
                 ConcurrentQueueSegment<TValue>* pointer = _new(RCQ_TAG, allocator) ConcurrentQueueSegment<TValue>(size);
                 if (!pointer)
@@ -38,15 +38,15 @@ namespace Data
             }
 
         public :
-            bool TryEnqueue(__in TValue value)
+            bool TryEnqueue(TValue value)
             {
                 ASSERT_IFNOT(value != TValue(), "Empty value is reserved");
 
                 while (true)
                 {                    
-                    LONG64 tail = tail_;
-                    LONG64 index = tail & mask_;
-                    LONG64 diff = slots_[index].Sequence - tail;
+                    std::int64_t tail = tail_;
+                    std::int64_t index = tail & mask_;
+                    std::int64_t diff = slots_[index].Sequence - tail;
                     if (diff == 0)
                     {
                         // the item is not occupied
@@ -80,16 +80,16 @@ namespace Data
             // Remove the first occurrence of specific value in the queue and null it out with default value
             // This is used when dequeue specific item in secondary where dequeue could come in arbitary order 
             //
-            bool TryRemove(__in TValue value)
+            bool TryRemove(TValue value)
             {
                 ASSERT_IFNOT(value != TValue(), "Empty value is reserved");
 
-                LONG64 head = head_;
+                std::int64_t head = head_;
                 while (true)
                 {
-                    LONG64 index = head & mask_;
+                    std::int64_t index = head & mask_;
 
-                    LONG64 diff = slots_[index].Sequence - (head + 1);
+                    std::int64_t diff = slots_[index].Sequence - (head + 1);
 
                     if (diff == 0)
                     {
@@ -116,14 +116,14 @@ namespace Data
                 }
             }
 
-            bool TryDequeue(__in TValue &value)
+            bool TryDequeue(TValue &value)
             {
                 while (true)
                 {
-                    LONG64 head = head_;
-                    LONG64 index = head & mask_;
+                    std::int64_t head = head_;
+                    std::int64_t index = head & mask_;
 
-                    LONG64 diff = slots_[index].Sequence - (head + 1);
+                    std::int64_t diff = slots_[index].Sequence - (head + 1);
 
                     if (diff == 0)
                     {
@@ -166,10 +166,10 @@ namespace Data
 
             bool IsEmpty()
             {
-                LONG64 head = head_;
-                LONG64 index = head & mask_;
+                std::int64_t head = head_;
+                std::int64_t index = head & mask_;
 
-                LONG64 diff = slots_[index].Sequence - (head + 1);
+                std::int64_t diff = slots_[index].Sequence - (head + 1);
 
                 return (diff < 0);
             }
@@ -179,7 +179,7 @@ namespace Data
                 return next_.Get();
             }
 
-            bool SetNextIfNull(__in SPtr &&sptr)
+            bool SetNextIfNull(SPtr &&sptr)
             {
                 return next_.PutIf(std::move(sptr), nullptr);
             }
@@ -192,21 +192,21 @@ namespace Data
         private :
             struct ConcurrentQueueSegmentItem
             {
-                std::atomic<LONG64> Sequence;
+                std::atomic<std::int64_t> Sequence;
                 TValue Value;           // value
             };
 
         private :
-            std::atomic<LONG64> head_;  // index for dequeue
-            std::atomic<LONG64> tail_;  // index for enqueue
-            LONG64 mask_;               // masking index into (0, size-1). size is always power of 2
+            std::atomic<std::int64_t> head_;  // index for dequeue
+            std::atomic<std::int64_t> tail_;  // index for enqueue
+            std::int64_t mask_;               // masking index into (0, size-1). size is always power of 2
 
             ConcurrentQueueSegmentItem *slots_;                             // all data
             ThreadSafeSPtrCache<ConcurrentQueueSegment<TValue>> next_;      // next segment
         };
 
         template <typename TValue>
-        FAILABLE ConcurrentQueueSegment<TValue>::ConcurrentQueueSegment(__in size_t size)
+        FAILABLE ConcurrentQueueSegment<TValue>::ConcurrentQueueSegment(size_t size)
         {
             mask_ = size - 1;
 
@@ -244,14 +244,14 @@ namespace Data
             K_FORCE_SHARED(ConcurrentQueue)
 
         private :
-            ConcurrentQueue(__in size_t startSegmentSize, __in size_t maxSegmentSize);
+            ConcurrentQueue(size_t startSegmentSize, size_t maxSegmentSize);
 
         public :            
-            static NTSTATUS Create(
-                __in KAllocator& allocator,
-                __in size_t startSegmentSize,
-                __in size_t maxSegmentSize,
-                __out SPtr& result)
+            static ktl::StatusCode Create(
+                KAllocator& allocator,
+                size_t startSegmentSize,
+                size_t maxSegmentSize,
+                SPtr& result)
             {
                 ConcurrentQueue<TValue>* pointer = _new(RCQ_TAG, allocator) ConcurrentQueue<TValue>(startSegmentSize, maxSegmentSize);
                 if (!pointer)
@@ -263,7 +263,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            NTSTATUS TryDequeue(TValue &value, bool &succeeded)
+            ktl::StatusCode TryDequeue(TValue &value, bool &succeeded)
             {
                 succeeded = false;
 
@@ -316,7 +316,7 @@ namespace Data
                 }
             }
 
-            NTSTATUS Remove(__in LONG64 value)
+            ktl::StatusCode Remove(std::int64_t value)
             {
                 typename ConcurrentQueueSegment<TValue>::SPtr head;
 
@@ -379,7 +379,7 @@ namespace Data
                 return STATUS_NOT_FOUND;
             }
 
-            NTSTATUS Enqueue(__in TValue value)
+            ktl::StatusCode Enqueue(TValue value)
             {
                 typename ConcurrentQueueSegment<TValue>::SPtr newSegment;
 
@@ -412,8 +412,8 @@ namespace Data
                         if (newSize > maxSegmentSize_)
                             newSize = maxSegmentSize_;
 
-                        NTSTATUS status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), newSize, newSegment);
-                        if (!NT_SUCCESS(status))
+                        ktl::StatusCode status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), newSize, newSegment);
+                        if (!ktl::status::succeeded(status))
                         {
                             return status;
                         }
@@ -441,11 +441,11 @@ namespace Data
         };
 
         template <typename TValue>
-        FAILABLE ConcurrentQueue<TValue>::ConcurrentQueue(__in size_t startSegmentSize, __in size_t maxSegmentSize)
+        FAILABLE ConcurrentQueue<TValue>::ConcurrentQueue(size_t startSegmentSize, size_t maxSegmentSize)
         {
             typename ConcurrentQueueSegment<TValue>::SPtr newSegment;
-            NTSTATUS status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), startSegmentSize, newSegment);
-            if (!NT_SUCCESS(status))
+            ktl::StatusCode status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), startSegmentSize, newSegment);
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;

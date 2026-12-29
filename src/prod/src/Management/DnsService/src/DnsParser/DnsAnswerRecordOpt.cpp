@@ -12,10 +12,10 @@ using namespace DNS;
 
 /*static*/
 void DnsAnswerRecordOpt::Create(
-    __out DnsAnswerRecordOpt::SPtr& spRecord,
-    __in KAllocator& allocator,
-    __in IDnsRecord& question,
-    __in USHORT size
+    DnsAnswerRecordOpt::SPtr& spRecord,
+    KAllocator& allocator,
+    IDnsRecord& question,
+    USHORT size
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerRecordOpt(question, size);
@@ -23,8 +23,8 @@ void DnsAnswerRecordOpt::Create(
 }
 
 DnsAnswerRecordOpt::DnsAnswerRecordOpt(
-    __in IDnsRecord& question,
-    __in USHORT size
+    IDnsRecord& question,
+    USHORT size
 ) : DnsAnswerRecordBase(DnsRecordTypeOpt, question),
 _size(size)
 {
@@ -35,8 +35,8 @@ DnsAnswerRecordOpt::~DnsAnswerRecordOpt()
 }
 
 bool DnsAnswerRecordOpt::Serialize(
-    __in BinaryWriter& writer,
-    __in ULONG ttl
+    BinaryWriter& writer,
+    ULONG ttl
 ) const
 {
     // OPT is special, it repurposes the header.

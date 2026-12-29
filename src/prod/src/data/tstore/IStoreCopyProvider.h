@@ -9,7 +9,7 @@ namespace Data
 {
     namespace TStore
     {
-        interface IStoreCopyProvider
+        struct IStoreCopyProvider
         {
             K_SHARED_INTERFACE(IStoreCopyProvider)
         public:

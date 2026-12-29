@@ -41,24 +41,24 @@ namespace Data
             /// Creates an RedoOperationData::SPtr from inputs.
             /// Used in the IN path.
             /// </summary>
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KString const & typeName,
-                __in OperationData const * const initializationParameters,
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-                __in SerializationMode::Enum serailizationMode,
-                __in KAllocator & allocator,
-                __out CSPtr & result);
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                KString const & typeName,
+                OperationData const * const initializationParameters,
+                std::int64_t parentStateProviderId,
+                SerializationMode::Enum serailizationMode,
+                KAllocator & allocator,
+                CSPtr & result);
 
             /// <summary>
             /// Creates an RedoOperationData::SPtr by deserializing the OperationData from LoggingReplicator.
             /// Used in the OUT path.
             /// </summary>
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KAllocator & allocator,
-                __in_opt OperationData const * const operationData,
-                __out CSPtr & result);
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                KAllocator & allocator,
+                OperationData const * const operationData,
+                CSPtr & result);
 
         public:
             __declspec(property(get = get_TypeName)) KString::CSPtr TypeName;
@@ -67,63 +67,63 @@ namespace Data
             __declspec(property(get = get_InitParams)) OperationData::CSPtr InitializationParameters;
             OperationData::CSPtr get_InitParams() const;
 
-            __declspec(property(get = get_ParentId)) FABRIC_STATE_PROVIDER_ID ParentId;
-            FABRIC_STATE_PROVIDER_ID get_ParentId() const;
+            __declspec(property(get = get_ParentId)) std::int64_t ParentId;
+            std::int64_t get_ParentId() const;
 
         private: // Static header reader
-            static __checkReturn NTSTATUS Deserialize(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KAllocator & allocator,
-                __in_opt OperationData const * const operationData,
-                __out LONG32 & bufferCount,
-                __out KString::SPtr & typeName,
-                __out OperationData::CSPtr & initializationParameters,
-                __out FABRIC_STATE_PROVIDER_ID & parentId) noexcept;
+            static ktl::StatusCode Deserialize(
+                Utilities::PartitionedReplicaId const & traceId,
+                KAllocator & allocator,
+                OperationData const * const operationData,
+                std::int32_t & bufferCount,
+                KString::SPtr & typeName,
+                OperationData::CSPtr & initializationParameters,
+                std::int64_t & parentId) noexcept;
 
-            static __checkReturn NTSTATUS DeserializeNativeOperation(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Utilities::BinaryReader & reader,
-                __in KAllocator & allocator,
-                __in_opt OperationData const * const operationData,
-                __out LONG32 & bufferCount,
-                __out OperationData::CSPtr & initializationParameters,
-                __out FABRIC_STATE_PROVIDER_ID & parentId) noexcept;
+            static ktl::StatusCode DeserializeNativeOperation(
+                Utilities::PartitionedReplicaId const & traceId,
+                Utilities::BinaryReader & reader,
+                KAllocator & allocator,
+                OperationData const * const operationData,
+                std::int32_t & bufferCount,
+                OperationData::CSPtr & initializationParameters,
+                std::int64_t & parentId) noexcept;
 
-            static __checkReturn NTSTATUS DeserializeManagedOperation(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in Utilities::BinaryReader & reader,
-                __in KAllocator & allocator,
-                __out LONG32 & bufferCount,
-                __out OperationData::CSPtr & initializationParameters,
-                __out FABRIC_STATE_PROVIDER_ID & parentId) noexcept;
+            static ktl::StatusCode DeserializeManagedOperation(
+                Utilities::PartitionedReplicaId const & traceId,
+                Utilities::BinaryReader & reader,
+                KAllocator & allocator,
+                std::int32_t & bufferCount,
+                OperationData::CSPtr & initializationParameters,
+                std::int64_t & parentId) noexcept;
 
         private: // Serialization methods.
-            __checkReturn NTSTATUS Serialize(
-                __in SerializationMode::Enum serailizationMode) noexcept;
-            __checkReturn NTSTATUS SerializeNativeOperation() noexcept;
-            __checkReturn NTSTATUS SerializeManagedOperation() noexcept;
+            ktl::StatusCode Serialize(
+                SerializationMode::Enum serailizationMode) noexcept;
+            ktl::StatusCode SerializeNativeOperation() noexcept;
+            ktl::StatusCode SerializeManagedOperation() noexcept;
 
         private: // Constructor
             FAILABLE RedoOperationData(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in LONG32 headerBufferCount,
-                __in KString const & typeName,
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-                __in SerializationMode::Enum serailizationMode,
-                __in_opt OperationData const * const initializationParameters) noexcept;
+                Utilities::PartitionedReplicaId const & traceId,
+                std::int32_t headerBufferCount,
+                KString const & typeName,
+                std::int64_t parentStateProviderId,
+                SerializationMode::Enum serailizationMode,
+                OperationData const * const initializationParameters) noexcept;
 
             FAILABLE RedoOperationData(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in LONG32 headerBufferCount,
-                __in KString const & typeName,
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-                __in_opt OperationData const * const initializationParameters) noexcept;
+                Utilities::PartitionedReplicaId const & traceId,
+                std::int32_t headerBufferCount,
+                KString const & typeName,
+                std::int64_t parentStateProviderId,
+                OperationData const * const initializationParameters) noexcept;
 
         private:
-            LONG32 bufferCountIncludeHeader_;
+            std::int32_t bufferCountIncludeHeader_;
             KString::CSPtr typeNameSPtr_;
             OperationData::CSPtr initializationParametersCSPtr_;
-            FABRIC_STATE_PROVIDER_ID parentStateProviderId_;
+            std::int64_t parentStateProviderId_;
         };
     }
 }

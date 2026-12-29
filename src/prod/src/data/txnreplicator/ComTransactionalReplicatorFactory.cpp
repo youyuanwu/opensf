@@ -256,7 +256,7 @@ HRESULT ComTransactionalReplicatorFactory::CreateReplicatorPrivate(
         primaryReplicator,
         transactionalReplicator);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *transactionalReplicatorHandle = transactionalReplicator.Detach();
     }

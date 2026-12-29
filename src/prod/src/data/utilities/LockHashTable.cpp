@@ -7,7 +7,7 @@
 #include "LockTypes.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.formatting;
 #define LOCKHASHTABLE_TAG 'ltHL'
 
 using namespace Data::Utilities;
@@ -18,9 +18,9 @@ LockHashTable::~LockHashTable()
 {
 }
 
-NTSTATUS LockHashTable::Create(
-   __in KAllocator& allocator,
-   __out LockHashTable::SPtr& result)
+ktl::StatusCode LockHashTable::Create(
+   KAllocator& allocator,
+   LockHashTable::SPtr& result)
 {
    result = _new(LOCKHASHTABLE_TAG, allocator) LockHashTable();
 
@@ -29,7 +29,7 @@ NTSTATUS LockHashTable::Create(
       return STATUS_INSUFFICIENT_RESOURCES;
    }
 
-   if (!NT_SUCCESS(result->Status()))
+   if (!ktl::status::succeeded(result->Status()))
    {
       // Null Result while fetching failure status with no extra AddRefs or Releases
       return (SPtr(std::move(result)))->Status();
@@ -40,22 +40,22 @@ NTSTATUS LockHashTable::Create(
 
 void LockHashTable::EnterWriteLock()
 {
-   lockHashTableLock_.AcquireExclusive();
+   lockHashTableLock_.lock();
 }
 
 void LockHashTable::ExitWriteLock()
 {
-   lockHashTableLock_.ReleaseExclusive();
+   lockHashTableLock_.unlock();
 }
 
 void LockHashTable::EnterReadLock()
 {
-   lockHashTableLock_.AcquireShared();
+   lockHashTableLock_.lock_shared();
 }
 
 void LockHashTable::ExitReadLock()
 {
-   lockHashTableLock_.ReleaseShared();
+   lockHashTableLock_.unlock_shared();
 }
 
 void LockHashTable::IncrementEmptyLocksCount()

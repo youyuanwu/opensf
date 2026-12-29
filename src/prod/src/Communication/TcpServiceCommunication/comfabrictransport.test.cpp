@@ -1069,7 +1069,7 @@ namespace Communication
             const_buffer headerBuffer1(replyheaderByteBlock, headerSize);
             const_buffer bodyBuffer1(replybodyByteBlock1, 2);
             const_buffer bodyBuffer2(replybodyByteBlock2, 9);
-            replyMsgSize = bodyBuffer1.len + bodyBuffer2.len;
+            replyMsgSize = bodyBuffer1.size() + bodyBuffer2.size();
             vector<Common::const_buffer> replybuffers;
             replybuffers.push_back(headerBuffer1);
             replybuffers.push_back(bodyBuffer1);

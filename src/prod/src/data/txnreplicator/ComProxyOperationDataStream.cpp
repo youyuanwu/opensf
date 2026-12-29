@@ -91,7 +91,7 @@ Awaitable<NTSTATUS> ComProxyOperationDataStream::AsyncGetNextContext::GetNextAsy
 {
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), TRANSACTIONALREPLICATOR_TAG, tcs_);
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -121,7 +121,7 @@ Awaitable<NTSTATUS> ComProxyOperationDataStream::AsyncGetNextContext::GetNextAsy
 
     status = co_await tcs_->GetAwaitable();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         operation = GetResult();
     }
@@ -158,7 +158,7 @@ HRESULT ComProxyOperationDataStream::AsyncGetNextContext::OnEnd(__in IFabricAsyn
                     GetThisAllocator(),
                     result_);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     hr = StatusConverter::ToHResult(status);
                 }

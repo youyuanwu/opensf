@@ -7,19 +7,18 @@
 #include "LockTypes.h"
 
 import std;
-import opensf.common.tracing;
 #define LOCKCONTROLBLOCK_TAG 'klBL'
 
 using namespace Data::Utilities;
 
 LockControlBlock::LockControlBlock(
-   __in LockManager& lockManager,
-   __in LONG64 owner,
-   __in ULONG64 resourceNameHash,
-   __in LockMode::Enum mode,
-   __in Common::TimeSpan timeout,
-   __in LockStatus::Enum status,
-   __in bool isUpgraded)
+   LockManager& lockManager,
+   std::int64_t owner,
+   std::uint64_t resourceNameHash,
+   LockMode::Enum mode,
+   Common::TimeSpan timeout,
+   LockStatus::Enum status,
+   bool isUpgraded)
 : lockManagerSPtr_(&lockManager),
 lockOwner_(owner),
 lockResourceNameHash_(resourceNameHash),
@@ -37,16 +36,16 @@ LockControlBlock::~LockControlBlock()
 {
 }
 
-NTSTATUS LockControlBlock::Create(
-   __in LockManager& lockManager,
-   __in LONG64 owner,
-   __in ULONG64 resourceNameHash,
-   __in LockMode::Enum mode,
-   __in  Common::TimeSpan timeout,
-   __in LockStatus::Enum status,
-   __in bool isUpgraded,
-   __in KAllocator& allocator,
-   __out LockControlBlock::SPtr& result)
+ktl::StatusCode LockControlBlock::Create(
+   LockManager& lockManager,
+   std::int64_t owner,
+   std::uint64_t resourceNameHash,
+   LockMode::Enum mode,
+   Common::TimeSpan timeout,
+   LockStatus::Enum status,
+   bool isUpgraded,
+   KAllocator& allocator,
+   LockControlBlock::SPtr& result)
 {
    result = _new(LOCKCONTROLBLOCK_TAG, allocator) LockControlBlock(
       //traceType,
@@ -63,7 +62,7 @@ NTSTATUS LockControlBlock::Create(
       return STATUS_INSUFFICIENT_RESOURCES;
    }
 
-   if (!NT_SUCCESS(result->Status()))
+   if (!ktl::status::succeeded(result->Status()))
    {
       // Null Result while fetching failure status with no extra AddRefs or Releases
       return (SPtr(std::move(result)))->Status();
@@ -72,7 +71,7 @@ NTSTATUS LockControlBlock::Create(
    return STATUS_SUCCESS;
 }
 
-LONG64 LockControlBlock::GetOwner() const 
+std::int64_t LockControlBlock::GetOwner() const
 {
    return lockOwner_;
 }
@@ -92,17 +91,17 @@ LockStatus::Enum LockControlBlock::GetStatus() const
    return lockStatus_;
 }
 
-void LockControlBlock::SetStatus(__in LockStatus::Enum lockStatus)
+void LockControlBlock::SetStatus(LockStatus::Enum lockStatus)
 {
    lockStatus_ = lockStatus;
 }
 
-LONG64 LockControlBlock::GetGrantedTime() const
+std::int64_t LockControlBlock::GetGrantedTime() const
 {
    return grantTime_;
 }
 
-ULONG32 LockControlBlock::GetCount() const
+std::uint32_t LockControlBlock::GetCount() const
 {
    return count_;
 }
@@ -117,7 +116,7 @@ KSharedPtr<LockManager> LockControlBlock::GetLockManager() const
    return lockManagerSPtr_;
 }
 
-void LockControlBlock::SetGrantedTime(__in LONG64 value)
+void LockControlBlock::SetGrantedTime(std::int64_t value)
 {
    grantTime_ = value;
 }
@@ -126,13 +125,13 @@ void LockControlBlock::StartExpire()
 {
     if (timeOut_ != Common::TimeSpan::MaxValue)
     {
-        NTSTATUS status = KTimer::Create(timerSPtr_, GetThisAllocator(), LOCKCONTROLBLOCK_TAG);
+        ktl::StatusCode status = KTimer::Create(timerSPtr_, GetThisAllocator(), LOCKCONTROLBLOCK_TAG);
         THROW_ON_FAILURE(status);
 
         KAsyncContextBase::CompletionCallback callback;
         callback.Bind(this, &LockControlBlock::Expire);
         this->AddRef();
-        timerSPtr_->StartTimer(static_cast<ULONG>(timeOut_.TotalMilliseconds()), nullptr, callback);
+        timerSPtr_->StartTimer(static_cast<std::uint32_t>(timeOut_.TotalMilliseconds()), nullptr, callback);
     }
 }
 
@@ -140,8 +139,8 @@ bool LockControlBlock::StopExpire()
 {
    if (timerSPtr_ != nullptr)
    {
-      BOOLEAN success = timerSPtr_->Cancel();
-      if (success == TRUE)
+      bool success = timerSPtr_->Cancel();
+      if (success)
       {
          return true;
       }
@@ -158,8 +157,8 @@ void LockControlBlock::Close()
 }
 
 void LockControlBlock::Expire(
-   __in KAsyncContextBase* const,
-   __in KAsyncContextBase& context)
+   KAsyncContextBase* const,
+   KAsyncContextBase& context)
 {
     // Check only on debug builds.
     KAssert(&context == timerSPtr_.RawPtr());

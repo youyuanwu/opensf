@@ -14,23 +14,23 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG CompleteCheckPointLogRecord::DiskSpaceUsed = sizeof(LONG32);
+const std::uint32_t CompleteCheckPointLogRecord::DiskSpaceUsed = sizeof(std::int32_t);
 
 CompleteCheckPointLogRecord::CompleteCheckPointLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in IndexingLogRecord & invalidIndexingLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    IndexingLogRecord & invalidIndexingLogRecord)
     : LogHeadRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidIndexingLogRecord)
 {
 }
 
 CompleteCheckPointLogRecord::CompleteCheckPointLogRecord(
-    __in LONG64 lsn,
-    __in IndexingLogRecord & logHeadRecord,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    std::int64_t lsn,
+    IndexingLogRecord & logHeadRecord,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogHeadRecord(LogRecordType::Enum::CompleteCheckpoint, logHeadRecord, lsn, lastLinkedPhysicalRecord, invalidPhysicalLogRecord)
 {
     UpdateApproximateDiskSize();
@@ -41,12 +41,12 @@ CompleteCheckPointLogRecord::~CompleteCheckPointLogRecord()
 }
 
 CompleteCheckPointLogRecord::SPtr CompleteCheckPointLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in IndexingLogRecord & invalidIndexingLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    IndexingLogRecord & invalidIndexingLogRecord,
+    KAllocator & allocator)
 {
     CompleteCheckPointLogRecord* pointer = _new(COMPLETECHECKPOINTLOGRECORD_TAG, allocator) CompleteCheckPointLogRecord(
         recordType, 
@@ -60,11 +60,11 @@ CompleteCheckPointLogRecord::SPtr CompleteCheckPointLogRecord::Create(
 }
 
 CompleteCheckPointLogRecord::SPtr CompleteCheckPointLogRecord::Create(
-    __in LONG64 lsn,
-    __in IndexingLogRecord & logHeadRecord,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    std::int64_t lsn,
+    IndexingLogRecord & logHeadRecord,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     CompleteCheckPointLogRecord* pointer = _new(COMPLETECHECKPOINTLOGRECORD_TAG, allocator) CompleteCheckPointLogRecord(
         lsn, 
@@ -89,16 +89,16 @@ void CompleteCheckPointLogRecord::UpdateApproximateDiskSize()
 }
 
 void CompleteCheckPointLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
     // Read Metadata size
-    ULONG32 logicalStartingPosition = binaryReader.Position;
-    ULONG32 logicalSizeOfSection = 0;
+    std::uint32_t logicalStartingPosition = binaryReader.Position;
+    std::uint32_t logicalSizeOfSection = 0;
     binaryReader.Read(logicalSizeOfSection);
-    ULONG32 logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
+    std::uint32_t logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
 
     ASSERT_IFNOT(
         logicalEndPosition >= binaryReader.Position,
@@ -111,22 +111,22 @@ void CompleteCheckPointLogRecord::Read(
 }
 
 void CompleteCheckPointLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 startingPosition = binaryWriter.Position;
+    std::uint32_t startingPosition = binaryWriter.Position;
 
     // Metadata size
-    binaryWriter.Position += sizeof(ULONG32);
+    binaryWriter.Position += sizeof(std::uint32_t);
 
     // Future fields
 
     // End of Metadata
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
 
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);

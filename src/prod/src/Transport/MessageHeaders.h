@@ -7,13 +7,13 @@
 
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/StopwatchTime.h"
-#include "Common/IoBuffers.h"
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Serialization.h"
 #include "Common/Bique.h"
 #include "Common/FabricSerializer.h"
+#include "Common/IoBuffers.h"
 #endif
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeader.h"

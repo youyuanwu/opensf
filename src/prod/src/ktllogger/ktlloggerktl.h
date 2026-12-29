@@ -5,64 +5,66 @@
 
 #pragma once
 
+#include <ktl.h>
 #include "./sys/inc/ktllogger.h"
-#include "KtlLoggerNode.h"
 
 namespace KtlLogger
 {
+    class KtlLoggerNode;
+
     class KtlLoggerInitializationContext : public KAsyncContextBase
 
     {
         K_FORCE_SHARED_WITH_INHERITANCE(KtlLoggerInitializationContext);
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator& Allocator,
-                __in ULONG AllocationTag,
-                __in KtlLoggerNode* KtlLoggerNode,
-                __out KtlLoggerInitializationContext::SPtr& Context
+            static ktl::StatusCode Create(
+                KAllocator& Allocator,
+                std::uint32_t AllocationTag,
+                KtlLoggerNode* KtlLoggerNode,
+                KtlLoggerInitializationContext::SPtr& Context
             );
 
-            VOID
+            void
             StartInitializeKtlLogger(
-                __in BOOLEAN UseInprocLogger,
-                __in KtlLogManager::MemoryThrottleLimits& MemoryLimits,
-                __in KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
-                __in KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
-                __in LPCWSTR NodeWorkDirectory,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+                bool UseInprocLogger,
+                KtlLogManager::MemoryThrottleLimits& MemoryLimits,
+                KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
+                KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
+                wchar_t const * NodeWorkDirectory,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr);
 
         protected:
-            VOID OperationCompletion(
-                __in_opt KAsyncContextBase* const ParentAsync,
-                __in KAsyncContextBase& Async
+            void OperationCompletion(
+                KAsyncContextBase* const ParentAsync,
+                KAsyncContextBase& Async
                 );
 
-            VOID OpenCloseCompletion(
-                __in KAsyncContextBase* const ParentAsync,
-                __in KAsyncServiceBase& Async,
-                __in NTSTATUS Status);
+            void OpenCloseCompletion(
+                KAsyncContextBase* const ParentAsync,
+                KAsyncServiceBase& Async,
+                ktl::StatusCode Status);
 
-            VOID CloseContainerCompletion(
-                __in_opt KAsyncContextBase* const Parent,
-                __in KtlLogContainer& LogContainer,
-                __in NTSTATUS Status
+            void CloseContainerCompletion(
+                KAsyncContextBase* const Parent,
+                KtlLogContainer& LogContainer,
+                ktl::StatusCode Status
             );
                     
-            VOID
+            void
             OnStart(
                 ) override ;
 
-            VOID
+            void
             OnReuse(
                 ) override ;
 
-            VOID
+            void
             OnCompleted(
                 ) override ;
 
-            VOID
+            void
             OnCancel(
                 ) override ;
 
@@ -73,15 +75,18 @@ namespace KtlLogger
                    ConfigureAccelerateFlushSettings,
                    OpenSharedLog, CloseSharedLog,
                    CloseLogManagerX,
-                   Completed } _State;
+                   Completed } _State = Initial;
 
-            VOID
+            void
             FSMContinue(
-                __in NTSTATUS Status
+                ktl::StatusCode Status
                 );
 
 
         private:
+            void TraceError(std::uint32_t line, ktl::StatusCode status) const;
+            void TraceDirectoryError(std::uint32_t line, bool missing) const;
+
             //
             // General members
             //
@@ -90,22 +95,23 @@ namespace KtlLogger
             //
             // Parameters to api
             //
-            BOOLEAN _UseInprocLogger;
+            bool _UseInprocLogger;
             KtlLogManager::MemoryThrottleLimits _MemoryLimits;
             KtlLogManager::SharedLogContainerSettings _SharedLogSettings;
             KtlLogManager::AcceleratedFlushLimits _AccelerateFlushLimits;
-            WCHAR _NodeWorkDirectory[MAX_PATH];
+            static constexpr std::uint32_t WorkDirectoryCapacity = 1024;
+            wchar_t _NodeWorkDirectory[WorkDirectoryCapacity];
 
             //
             // Members needed for functionality
             //
-            NTSTATUS _FinalStatus;
+            ktl::StatusCode _FinalStatus;
             KtlLogManager::AsyncConfigureContext::SPtr _ConfigureAsync;
             KtlLogManager::SPtr _LogManager;
             KtlLogContainer::SPtr _LogContainer;
             KBuffer::SPtr _InBuffer;
             KBuffer::SPtr _OutBuffer;
-            ULONG _Result;
+            std::uint32_t _Result;
     };
 }
 

@@ -40,11 +40,11 @@ namespace
 
     KStringView field(std::wstring_view text)
     {
-        auto size = static_cast<ULONG>(text.size());
+        auto size = static_cast<std::uint32_t>(text.size());
         return KStringView(const_cast<wchar_t*>(text.data()), size, size);
     }
 
-    bool authority(std::wstring_view text, KStringView& host, ULONG& port)
+    bool authority(std::wstring_view text, KStringView& host, std::uint32_t& port)
     {
         if (text.starts_with(L'['))
         {
@@ -106,7 +106,7 @@ void KUriView::Initialize(const KStringView& source, std::vector<std::wstring_vi
         _Authority = field(value);
         if (!authority(value, _Host, _PortVal))
         {
-            _ErrorPos = static_cast<ULONG>(value.data() - raw.AsView().data() + value.size());
+            _ErrorPos = static_cast<std::uint32_t>(value.data() - raw.AsView().data() + value.size());
             return;
         }
         text.remove_prefix(value.size());
@@ -121,7 +121,7 @@ void KUriView::Initialize(const KStringView& source, std::vector<std::wstring_vi
             auto bad = std::ranges::find_if_not(segment, path_char);
             if (bad != segment.end())
             {
-                _ErrorPos = static_cast<ULONG>(std::to_address(bad) - raw.AsView().data());
+                _ErrorPos = static_cast<std::uint32_t>(std::to_address(bad) - raw.AsView().data());
                 return;
             }
             if (segments) { segments->push_back(segment); }
@@ -138,7 +138,7 @@ void KUriView::Initialize(const KStringView& source, std::vector<std::wstring_vi
         text.remove_prefix(value.size());
     }
     if (text.starts_with(L'#')) { _Fragment = field(text.substr(1)); }
-    _IsValid = TRUE;
+    _IsValid = true;
 }
 
 void KUriView::Clear()
@@ -148,7 +148,7 @@ void KUriView::Clear()
 
 KStringView&
 KUriView::Get(
-    __in UriFieldType Field
+    UriFieldType Field
 )
 {
     switch (Field)
@@ -175,7 +175,7 @@ KUriView::Get(
 //
 const KStringView&
 KUriView::Get(
-    __in UriFieldType Field
+    UriFieldType Field
     ) const
 {
     switch (Field)
@@ -202,16 +202,16 @@ KUriView::Get(
 //
 //  Tests for presence of the various URI elements.
 //
-BOOLEAN
+bool
 KUriView::Has(
-   __in ULONG Fields
+   std::uint32_t Fields
    ) const
 {
     if (Fields & eScheme)
     {
         if (_Scheme.IsEmpty())
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -219,7 +219,7 @@ KUriView::Has(
     {
         if (_Host.IsEmpty())
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -227,7 +227,7 @@ KUriView::Has(
     {
         if (_Authority.IsEmpty())
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -235,7 +235,7 @@ KUriView::Has(
     {
         if (_Path.IsEmpty())
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -243,7 +243,7 @@ KUriView::Has(
     {
         if (_QueryString.IsEmpty())
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -251,7 +251,7 @@ KUriView::Has(
     {
         if (_Fragment.IsEmpty())
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -259,41 +259,41 @@ KUriView::Has(
     {
         if (_PortVal == 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
-    return TRUE;
+    return true;
 }
 
 
-BOOLEAN
+bool
 KUriView::HostIsWildcard() const
 {
     if (_Host.Compare(KStringView(L"*")) == 0 ||
         _Host.Compare(KStringView(L"+")) == 0
         )
     {
-        return TRUE;
+        return true;
     }
-    return FALSE;
+    return false;
 }
 
 
 //
 // KUriView::Compare
 //
-BOOLEAN
+bool
 KUriView::Compare(
-   __in ULONG FieldsToCompare,
-   __in KUriView const & Comparand
+   std::uint32_t FieldsToCompare,
+   KUriView const & Comparand
    ) const
 {
     if (FieldsToCompare & eScheme)
     {
         if (_Scheme.Compare(Comparand._Scheme) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -303,7 +303,7 @@ KUriView::Compare(
         {
             if (_Host.CompareNoCase(Comparand._Host) != 0)
             {
-                return FALSE;
+                return false;
             }
         }
     }
@@ -312,7 +312,7 @@ KUriView::Compare(
     {
         if (_Host.CompareNoCase(Comparand._Host) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -320,7 +320,7 @@ KUriView::Compare(
     {
         if (_Authority.Compare(Comparand._Authority) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -329,7 +329,7 @@ KUriView::Compare(
     {
         if (_Path.Compare(Comparand._Path) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -337,7 +337,7 @@ KUriView::Compare(
     {
         if (_QueryString.Compare(Comparand._QueryString) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -345,7 +345,7 @@ KUriView::Compare(
     {
         if (_Fragment.Compare(Comparand._Fragment) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -353,7 +353,7 @@ KUriView::Compare(
     {
         if (_PortVal != Comparand._PortVal)
         {
-            return FALSE;
+            return false;
         }
     }
 
@@ -361,11 +361,11 @@ KUriView::Compare(
     {
         if (_Raw.Compare(Comparand._Raw) != 0)
         {
-            return FALSE;
+            return false;
         }
     }
 
-    return TRUE;
+    return true;
 }
 
 
@@ -373,7 +373,7 @@ KUriView::Compare(
 KDynUri::KDynUri(KStringView source, KAllocator&)
 {
     auto status = Set(source);
-    if (status == STATUS_INSUFFICIENT_RESOURCES) { SetConstructorStatus(status); }
+    if (status == ktl::status::insufficient_resources) { SetConstructorStatus(status); }
 }
 
 void KDynUri::Clear()
@@ -384,51 +384,51 @@ void KDynUri::Clear()
     _src_Raw.clear();
 }
 
-NTSTATUS KDynUri::Set(KStringView source)
+ktl::StatusCode KDynUri::Set(KStringView source)
 {
     try
     {
         _src_Raw.assign(source.AsView());
         _Segments.clear();
         _QueryStrParams.clear();
-        auto size = static_cast<ULONG>(_src_Raw.size());
+        auto size = static_cast<std::uint32_t>(_src_Raw.size());
         Initialize(KStringView(_src_Raw.data(), size + 1, size), &_Segments, &_QueryStrParams);
-        return IsValid() ? STATUS_SUCCESS : STATUS_OBJECT_PATH_SYNTAX_BAD;
+        return IsValid() ? ktl::status::success : ktl::status::object_path_syntax_bad;
     }
     catch (const std::bad_alloc&)
     {
         Clear();
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 }
 
-BOOLEAN KDynUri::GetSegment(ULONG index, KStringView& segment) const
+bool KDynUri::GetSegment(std::uint32_t index, KStringView& segment) const
 {
-    if (index >= _Segments.size()) { return FALSE; }
+    if (index >= _Segments.size()) { return false; }
     segment = field(_Segments[index]);
-    return TRUE;
+    return true;
 }
 
-BOOLEAN KDynUri::GetQueryStringParam(ULONG index, KStringView& name, KStringView& value) const
+bool KDynUri::GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const
 {
-    if (index >= _QueryStrParams.size()) { return FALSE; }
+    if (index >= _QueryStrParams.size()) { return false; }
     name = field(_QueryStrParams[index].first);
     value = field(_QueryStrParams[index].second);
-    return TRUE;
+    return true;
 }
 
-BOOLEAN KDynUri::IsPrefixFor(KDynUri& candidate)
+bool KDynUri::IsPrefixFor(KDynUri& candidate)
 {
     return Compare(eScheme | eAuthority, candidate) && std::ranges::starts_with(candidate._Segments, _Segments);
 }
 
-NTSTATUS KDynUri::GetSuffix(KDynUri& candidate, KDynUri& suffix)
+ktl::StatusCode KDynUri::GetSuffix(KDynUri& candidate, KDynUri& suffix)
 {
-    if (!candidate.IsValid()) { suffix.Clear(); return STATUS_INVALID_PARAMETER; }
+    if (!candidate.IsValid()) { suffix.Clear(); return ktl::status::invalid_parameter; }
     if (!Compare(eScheme | eHost, candidate) || !std::ranges::starts_with(candidate._Segments, _Segments))
     {
         suffix.Clear();
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
     try
     {
@@ -440,30 +440,30 @@ NTSTATUS KDynUri::GetSuffix(KDynUri& candidate, KDynUri& suffix)
         }
         if (candidate.Has(eQueryString)) { text.append(L"?").append(candidate._QueryString.AsView()); }
         if (candidate.Has(eFragment)) { text.append(L"#").append(candidate._Fragment.AsView()); }
-        if (text.empty()) { suffix.Clear(); return STATUS_SUCCESS; }
+        if (text.empty()) { suffix.Clear(); return ktl::status::success; }
         return suffix.Set(field(text));
     }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 }
 
 KUri::KUri(
-    __in KAllocator& Alloc
+    KAllocator& Alloc
     )
     : KDynUri(Alloc)
 {
 }
 
 KUri::KUri(
-    __in const KStringView& Src,
-    __in KAllocator& Alloc
+    const KStringView& Src,
+    KAllocator& Alloc
     )
     : KDynUri(Src, Alloc)
 {
 }
 
 KUri::KUri(
-    __in KUriView& Src,
-    __in KAllocator& Alloc
+    KUriView& Src,
+    KAllocator& Alloc
     )
     : KDynUri(Src, Alloc)
 {
@@ -473,119 +473,119 @@ KUri::~KUri()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KUri::Create(
-    __in  const KStringView& RawString,
-    __in  KAllocator& Alloc,
-    __out KUri::SPtr& Uri
+     const KStringView& RawString,
+     KAllocator& Alloc,
+    KUri::SPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
     if (!Uri)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    if (!NT_SUCCESS(Uri->KDynUri::Status())) { Uri = nullptr; return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    if (!ktl::status::succeeded(Uri->KDynUri::Status())) { Uri = nullptr; return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KUri::Create(
-    __in  const KStringView& RawString,
-    __in  KAllocator& Alloc,
-    __out KUri::CSPtr& Uri
+     const KStringView& RawString,
+     KAllocator& Alloc,
+    KUri::CSPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(RawString, Alloc);
     if (!Uri)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    if (!NT_SUCCESS(Uri->KDynUri::Status())) { Uri = nullptr; return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    if (!ktl::status::succeeded(Uri->KDynUri::Status())) { Uri = nullptr; return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KUri::Create(
-    __in  KUriView& ExistingUri,
-    __in  KAllocator& Alloc,
-    __out KUri::SPtr& Uri
+     KUriView& ExistingUri,
+     KAllocator& Alloc,
+    KUri::SPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
     if (!Uri)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    if (!NT_SUCCESS(Uri->KDynUri::Status())) { Uri = nullptr; return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    if (!ktl::status::succeeded(Uri->KDynUri::Status())) { Uri = nullptr; return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KUri::Create(
-    __in  KUriView& ExistingUri,
-    __in  KAllocator& Alloc,
-    __out KUri::CSPtr& Uri
+     KUriView& ExistingUri,
+     KAllocator& Alloc,
+    KUri::CSPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(ExistingUri, Alloc);
     if (!Uri)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    if (!NT_SUCCESS(Uri->KDynUri::Status())) { Uri = nullptr; return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    if (!ktl::status::succeeded(Uri->KDynUri::Status())) { Uri = nullptr; return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KUri::Create(
-    __in  KAllocator& Alloc,
-    __out KUri::SPtr& Uri
+     KAllocator& Alloc,
+    KUri::SPtr& Uri
     )
 {
     Uri = _new(KTL_TAG_URI, Alloc) KUri(Alloc);
     if (!Uri)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    if (!NT_SUCCESS(Uri->KDynUri::Status())) { Uri = nullptr; return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    if (!ktl::status::succeeded(Uri->KDynUri::Status())) { Uri = nullptr; return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
 // Clone
 //
 // Convenience function for simple clone of entire URI.
 //
-NTSTATUS
+ktl::StatusCode
 KUri::Clone(
-    __out KUri::SPtr& NewCopy
+    KUri::SPtr& NewCopy
     )
 {
     return KUri::Create(*this, GetThisAllocator(), NewCopy);
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KUri::Create(
-    __in KUriView& PrefixUri,
-    __in KUriView& RelativeUri,
-    __in KAllocator& Alloc,
-    __out KUri::SPtr& NewCompositeUri
+    KUriView& PrefixUri,
+    KUriView& RelativeUri,
+    KAllocator& Alloc,
+    KUri::SPtr& NewCompositeUri
     )
 {
     if (!PrefixUri.IsValid() || !RelativeUri.IsValid())
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     if (!RelativeUri.IsRelative())
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     if (PrefixUri.Has(KUriView::eQueryString | KUriView::eFragment))
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     try
@@ -594,5 +594,5 @@ KUri::Create(
         text.append(L"/").append(RelativeUri.Get(eRaw).AsView());
         return Create(field(text), Alloc, NewCompositeUri);
     }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 }

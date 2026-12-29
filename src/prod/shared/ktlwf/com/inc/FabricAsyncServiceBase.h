@@ -265,7 +265,7 @@ namespace Ktl
             ServiceOpenCloseAdapter::SPtr   adapter;
 
             status = Create(Allocator, *ForService, adapter);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return Common::ComUtility::OnPublicApiReturn(KComUtility::ToHRESULT(status));
             }
@@ -291,7 +291,7 @@ namespace Ktl
             __if_not_exists(ServiceType::IsFabricAsyncServiceBase)
             {
                 NTSTATUS started = StartOp(*ForService, innerCallback);
-                if (!NT_SUCCESS(started))
+                if (!ktl::status::succeeded(started))
                 {
                     return Common::ComUtility::OnPublicApiReturn(KComUtility::ToHRESULT(started));
                 }

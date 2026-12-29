@@ -109,7 +109,7 @@ private:
     NTSTATUS
     SetSize(
         __in ULONG NewSize,
-        __in BOOLEAN PreserveOldContents = FALSE,
+        __in bool PreserveOldContents = false,
         __in ULONG AllocationTag = KTL_TAG_BUFFER) override;
 
     VOID* 
@@ -140,10 +140,10 @@ private:
     VOID
     Move(__in ULONG TargetOffset, __in ULONG SourceOffset, __in ULONG Length) override;
 
-    BOOLEAN 
+    bool
     operator==(__in KBuffer const& Right) override;
         
-    BOOLEAN 
+    bool
     operator!=(__in KBuffer const& Right) override;
 
 private:
@@ -172,7 +172,7 @@ Ktl::Com::KFabricOperationDataArray::KFabricOperationDataArray(
     }
 
     NTSTATUS    status = Reserve(count);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -188,7 +188,7 @@ Ktl::Com::KFabricOperationDataArray::KFabricOperationDataArray(
             return;
         }
 
-        KInvariant(NT_SUCCESS(Append(std::move(currBuffer))));
+        KInvariant(ktl::status::succeeded(Append(std::move(currBuffer))));
     }
 }
 
@@ -244,7 +244,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::QuerySize() const
 NTSTATUS
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::SetSize(
     __in ULONG NewSize,
-    __in BOOLEAN PreserveOldContents,
+    __in bool PreserveOldContents,
     __in ULONG AllocationTag)
 {
     UNREFERENCED_PARAMETER(NewSize);
@@ -320,7 +320,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Move(
     }
 }
 
-BOOLEAN
+bool
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(__in KBuffer const& Right)
 {
     if (QuerySize() != Right.QuerySize())
@@ -331,7 +331,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(__in KBuffer const& 
     return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;
 }
 
-BOOLEAN
+bool
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator!=(__in KBuffer const& Right)
 {
     return !(*this == Right);

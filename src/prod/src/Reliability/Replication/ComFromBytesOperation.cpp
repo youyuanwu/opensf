@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "OperationTypes.h"
+#include "Common/IoBuffers.h"
 
 import std;
 import opensf.common.tracing;
@@ -112,13 +113,13 @@ void ComFromBytesOperation::InitBuffer(
     size_t size = 0;
     for (auto buffer : buffers)
     {
-        size += buffer.len;
+        size += buffer.size();
     }
 
     data_.reserve(size);
     for (auto buffer : buffers)
     {
-        data_.insert(data_.end(), buffer.buf, buffer.buf + buffer.len);
+        data_.insert(data_.end(), buffer.cbegin(), buffer.cend());
     }
 }
 

@@ -32,7 +32,7 @@ extern "C" HRESULT StateProvider_GetInfo(
     Data::Interop::StateProviderInfo stateProviderInfo;
 
     status = Data::Interop::StateProviderInfo::FromStateProvider(stateProviderPtr, lang, stateProviderInfo);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     status = stateProviderInfo.ToPublicApi(*stateProvider_Info);

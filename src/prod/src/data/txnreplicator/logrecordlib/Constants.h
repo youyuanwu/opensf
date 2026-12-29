@@ -13,21 +13,21 @@ namespace Data
         {
         public:
 
-            static ULONG const InvalidRecordLength;
-            static ULONG64 const InvalidRecordPosition;
-            static ULONG64 const InvalidPhysicalRecordOffset;
-            static ULONG64 const InvalidLogicalRecordOffset;
-            static ULONG64 const NumberLogRecordTypes;
-            static LONG64 const InvalidLsn;
-            static LONG64 const InvalidPsn;
-            static LONG64 const OneLsn;
-            static LONG64 const ZeroLsn;
-            static LONG64 const MaxLsn;
-            static LONG64 const InvalidReplicaId;
-            static LONG64 const UniversalReplicaId;
-            static LONG64 const NullOperationDataCode;
-            static ULONG const KGuid_KString_Length;
-            static ULONG const LogReaderNameMaxLength = 128;
+            static std::uint32_t const InvalidRecordLength;
+            static std::uint64_t const InvalidRecordPosition;
+            static std::uint64_t const InvalidPhysicalRecordOffset;
+            static std::uint64_t const InvalidLogicalRecordOffset;
+            static std::uint64_t const NumberLogRecordTypes;
+            static std::int64_t const InvalidLsn;
+            static std::int64_t const InvalidPsn;
+            static std::int64_t const OneLsn;
+            static std::int64_t const ZeroLsn;
+            static std::int64_t const MaxLsn;
+            static std::int64_t const InvalidReplicaId;
+            static std::int64_t const UniversalReplicaId;
+            static std::int64_t const NullOperationDataCode;
+            static std::uint32_t const KGuid_KString_Length;
+            static std::uint32_t const LogReaderNameMaxLength = 128;
             static std::wstring const Constants::StartingJSON;
             static std::wstring const Constants::CloseJSON;
             static std::wstring const Constants::Quote;
@@ -37,16 +37,16 @@ namespace Data
             static std::wstring const Constants::CompEndlJSON;
             static const Common::StringLiteral SFLogSuffix;
             static const Common::StringLiteral Test_EmptyString;
-            static const LPCWSTR LogPathPrefix;
+            static opensf::utf16::code_unit const* const LogPathPrefix;
             static const std::wstring Test_Ktl_LoggingEngine;
             static const std::wstring Test_File_LoggingEngine;
             static const std::wstring SerialDispatchingMode;
-            static const ULONG PhysicalLogWriterMovingAverageHistory;
-            static LONG64 const PhysicalLogWriterSlowFlushDurationInMs;
-            static LONG64 const ProgressVectorMaxStringSizeInKb;
+            static const std::uint32_t PhysicalLogWriterMovingAverageHistory;
+            static std::int64_t const PhysicalLogWriterSlowFlushDurationInMs;
+            static std::int64_t const ProgressVectorMaxStringSizeInKb;
             static const std::wstring SlowPhysicalLogWriteOperationName;
             static const std::wstring SlowPhysicalLogReadOperationName;
-            static LONG64 const BytesInKBytes;
+            static std::int64_t const BytesInKBytes;
             static const std::wstring FabricHostApplicationDirectory;
         };
     }

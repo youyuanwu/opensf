@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #if KTL_USER_MODE
 
 #include "FabricAsyncContextBase.h"
@@ -56,7 +57,7 @@ namespace Ktl
             VOID Execute() override;
 
         private:
-            KSpinLock                   _ThisLock;
+            std::mutex                   _ThisLock;
             KUniquePtr<KEvent>          _WaitHandle; 
             BOOLEAN                     _Completed;
         };
@@ -279,7 +280,7 @@ namespace Ktl
 
             AsyncCallInAdapter::SPtr adapter;
             status = InstanceFactory(Allocator, adapter);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return Common::ComUtility::OnPublicApiReturn(KComUtility::ToHRESULT(status));
             }
@@ -312,7 +313,7 @@ namespace Ktl
             {
                 adapter->_InnerOpIsFabricAsyncContextBase = FALSE;
                 NTSTATUS started = StartOp(*adapter, static_cast<Operation&>(*adapter->_InnerOperation.RawPtr()), innerCallback);
-                if (!NT_SUCCESS(started))
+                if (!ktl::status::succeeded(started))
                 {
                     return Common::ComUtility::OnPublicApiReturn(KComUtility::ToHRESULT(started));
                 }
@@ -439,7 +440,7 @@ namespace Ktl
             }
 
             NTSTATUS        status = Adaptor->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 Adaptor = nullptr;
             }

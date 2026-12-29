@@ -21,18 +21,18 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in ktl::io::KFileStream& keyFileStream,
-                    __in KeyCheckpointFile& keyCheckpointFile,
-                    __in SharedBinaryWriter& keyBuffer,
-                    __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                    __in ULONG64 logicTimestamp,
-                    __in StoreTraceComponent & traceComponent,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    ktl::io::KFileStream& keyFileStream,
+                    KeyCheckpointFile& keyCheckpointFile,
+                    SharedBinaryWriter& keyBuffer,
+                    Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                    std::uint64_t logicTimestamp,
+                    StoreTraceComponent & traceComponent,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 SPtr output = _new(KEYBLOCKALIGNEDWRITER_TAG, allocator) 
                     KeyBlockAlignedWriter(keyFileStream, keyCheckpointFile, keyBuffer, keySerializer, logicTimestamp, traceComponent);
@@ -43,7 +43,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -52,7 +52,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            static const ULONG32 ChecksumSize = sizeof(ULONG64);
+            static const std::uint32_t ChecksumSize = sizeof(std::uint64_t);
 
 
             //
@@ -75,13 +75,13 @@ namespace Data
             // 
             // Note: Larges Block supported is 2GB
             // 
-            ktl::Awaitable<void> BlockAlignedWriteKeyAsync(__in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item)
+            ktl::Awaitable<void> BlockAlignedWriteKeyAsync(KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item)
             {
                 STORE_ASSERT(tempKeyBufferSPtr_->Position == 0, "position={1} should be 0", tempKeyBufferSPtr_->Position);
                 keyCheckpointFileSPtr_->WriteItem<TKey, TValue>(*tempKeyBufferSPtr_, item, *keySerializerSPtr_, logicalTimeStamp_);
 
                 // Temp key buffer always gets reset after every key copy, so it is safe to assume position as record size.
-                ULONG32 keyRecordsize = tempKeyBufferSPtr_->Position;
+                std::uint32_t keyRecordsize = tempKeyBufferSPtr_->Position;
 
                 // Case1: when record size is lesser than or equal to 4k.
                 if (keyRecordsize + ChecksumSize + KeyChunkMetadata::Size <= blockAlignmentSize_)
@@ -102,7 +102,7 @@ namespace Data
                         // Skip to next 4k boundary.
                         // Value does not fit into the current block, move position to the 4k+1 
                         //this.keyBuffer.BaseStream.Position += (this.blockAlignmentSize - this.currentBlockPosition);
-                        ULONG32 skipSize = blockAlignmentSize_ - currentBlockPosition_;
+                        std::uint32_t skipSize = blockAlignmentSize_ - currentBlockPosition_;
                         ByteAlignedReaderWriterHelper::AppendBadFood(*keyBufferSPtr_, skipSize);
 
                         co_await ResetCurrentBlockPositionAndFlushIfNecessaryAsync();
@@ -132,7 +132,7 @@ namespace Data
                         // Move the memory stream ahead to a 4k boundary.
                         // Value does not fit into the current block, move position to the 4k+1 
                         //this.keyBuffer.BaseStream.Position += (this.blockAlignmentSize - this.currentBlockPosition);
-                        ULONG32 skipSize = blockAlignmentSize_ - currentBlockPosition_;
+                        std::uint32_t skipSize = blockAlignmentSize_ - currentBlockPosition_;
                         ByteAlignedReaderWriterHelper::AppendBadFood(*keyBufferSPtr_, skipSize);
 
                         // Reset current position.
@@ -155,7 +155,7 @@ namespace Data
 
                     // Move the memory stream ahead to a 4k boundary.
                     //this.keyBuffer.BaseStream.Position += (this.blockAlignmentSize - this.currentBlockPosition);
-                    ULONG32 skipSize = blockAlignmentSize_ - currentBlockPosition_;
+                    std::uint32_t skipSize = blockAlignmentSize_ - currentBlockPosition_;
                     ByteAlignedReaderWriterHelper::AppendBadFood(*keyBufferSPtr_, skipSize);
                 }
 
@@ -165,7 +165,7 @@ namespace Data
                     co_await keyCheckpointFileSPtr_->FlushMemoryBufferAsync(*keyFileStreamSPtr_, *keyBufferSPtr_);
                 }
 
-                ULONG32 remainder = keyFileStreamSPtr_->Position % BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize;
+                std::uint32_t remainder = keyFileStreamSPtr_->Position % BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize;
                 STORE_ASSERT(remainder == 0, "remainder={1} should be 0", remainder);
 
                 co_await keyCheckpointFileSPtr_->FlushAsync(*keyFileStreamSPtr_, *keyBufferSPtr_);
@@ -184,7 +184,7 @@ namespace Data
                 // TODO: account for key metadata correctly.
                 // 32 is the metadata size of DeletedVersion which has the smallest metadata.
                 STORE_ASSERT(tempKeyBufferSPtr_->Position >= 32, "position={1} >= 32", tempKeyBufferSPtr_->Position);
-                ULONG32 totalRecordSize = tempKeyBufferSPtr_->Position;
+                std::uint32_t totalRecordSize = tempKeyBufferSPtr_->Position;
                 keyBufferSPtr_->Write(*tempKeyBufferSPtr_->GetBuffer(0, totalRecordSize));
 
                 // Reset temporary stream.
@@ -207,7 +207,7 @@ namespace Data
                 }
             }
 
-            void GetBlockSize(__in ULONG32 recordSize)
+            void GetBlockSize(std::uint32_t recordSize)
             {
                 // set block size to be a multiple of 4k bigger than the given value size.
                 if (recordSize% BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize == 0)
@@ -252,14 +252,14 @@ namespace Data
                 ByteAlignedReaderWriterHelper::AssertIfNotAligned(keyBufferSPtr_->Position);
 
                 // Write blocksize and checksum.
-                ULONG32 blockEndPosition = keyBufferSPtr_->Position;
-                ULONG32 blockStartPosition = blockEndPosition - currentBlockPosition_;
+                std::uint32_t blockEndPosition = keyBufferSPtr_->Position;
+                std::uint32_t blockStartPosition = blockEndPosition - currentBlockPosition_;
 
                 // Move buffer to start position.
                 keyBufferSPtr_->Position = blockStartPosition;
 
                 // Write block size - current block position + checksum will account for block size.
-                ULONG32 blockSize = currentBlockPosition_ + ChecksumSize;
+                std::uint32_t blockSize = currentBlockPosition_ + ChecksumSize;
                 STORE_ASSERT(blockSize > 0, "blockSize={1} > 0", blockSize);
                 KeyChunkMetadata keyChunkMeta(blockSize);
                 keyChunkMeta.Write(*keyBufferSPtr_);
@@ -268,7 +268,7 @@ namespace Data
 
                 // Move to end  of stream to write checksum.
                 keyBufferSPtr_->Position = blockEndPosition;
-                ULONG64 checksum = CRC64::ToCRC64(*keyBufferSPtr_->GetBuffer(0), blockStartPosition, currentBlockPosition_);
+                std::uint64_t checksum = CRC64::ToCRC64(*keyBufferSPtr_->GetBuffer(0), blockStartPosition, currentBlockPosition_);
                 keyBufferSPtr_->Write(checksum);
 
                 ByteAlignedReaderWriterHelper::AssertIfNotAligned(keyBufferSPtr_->Position);
@@ -304,20 +304,20 @@ namespace Data
             }
 
             KeyBlockAlignedWriter(
-                __in ktl::io::KFileStream& keyFileStream,
-                __in KeyCheckpointFile& keyCheckpointFile,
-                __in SharedBinaryWriter& keyBuffer,
-                __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                __in ULONG64 logicTimestamp,
-                __in StoreTraceComponent & traceComponent);
+                ktl::io::KFileStream& keyFileStream,
+                KeyCheckpointFile& keyCheckpointFile,
+                SharedBinaryWriter& keyBuffer,
+                Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                std::uint64_t logicTimestamp,
+                StoreTraceComponent & traceComponent);
 
-            ULONG32 blockAlignmentSize_;
-            ULONG32 currentBlockPosition_;
+            std::uint32_t blockAlignmentSize_;
+            std::uint32_t currentBlockPosition_;
             KSharedPtr<KeyCheckpointFile> keyCheckpointFileSPtr_;
             KSharedPtr<SharedBinaryWriter> keyBufferSPtr_;
             KSharedPtr<ktl::io::KFileStream> keyFileStreamSPtr_;
             KSharedPtr<Data::StateManager::IStateSerializer<TKey>> keySerializerSPtr_;
-            ULONG64 logicalTimeStamp_;
+            std::uint64_t logicalTimeStamp_;
             KSharedPtr<SharedBinaryWriter> tempKeyBufferSPtr_;
 
             StoreTraceComponent::SPtr traceComponent_;
@@ -325,12 +325,12 @@ namespace Data
 
         template<typename TKey, typename TValue>
         KeyBlockAlignedWriter<TKey, TValue>::KeyBlockAlignedWriter(
-            __in ktl::io::KFileStream& keyFileStream,
-            __in KeyCheckpointFile& keyCheckpointFile,
-            __in SharedBinaryWriter& keyBuffer,
-            __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            __in ULONG64 logicTimestamp,
-            __in StoreTraceComponent & traceComponent)
+            ktl::io::KFileStream& keyFileStream,
+            KeyCheckpointFile& keyCheckpointFile,
+            SharedBinaryWriter& keyBuffer,
+            Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            std::uint64_t logicTimestamp,
+            StoreTraceComponent & traceComponent)
             :keyCheckpointFileSPtr_(&keyCheckpointFile),
             keyFileStreamSPtr_(&keyFileStream),
             keyBufferSPtr_(&keyBuffer),
@@ -340,9 +340,9 @@ namespace Data
             logicalTimeStamp_(logicTimestamp),
             traceComponent_(&traceComponent)
         {
-            NTSTATUS status = SharedBinaryWriter::Create(this->GetThisAllocator(), tempKeyBufferSPtr_);
+            ktl::StatusCode status = SharedBinaryWriter::Create(this->GetThisAllocator(), tempKeyBufferSPtr_);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;

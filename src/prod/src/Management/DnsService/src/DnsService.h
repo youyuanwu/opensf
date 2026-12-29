@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #include "DnsHealthMonitor.h"
 #include "DnsNodeCacheMonitor.h"
 
@@ -100,7 +101,7 @@ namespace DNS
         DnsNodeCacheMonitor::SPtr _spCacheMonitor;
 
         bool _fActive;
-        KSpinLock _lockExchangeOp;
+        std::mutex _lockExchangeOp;
         USHORT _port;
         KArray<DnsExchangeOp::SPtr> _arrOps;
 

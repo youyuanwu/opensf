@@ -33,18 +33,18 @@ RvdLogStreamRecovery::~RvdLogStreamRecovery()
     _delete(_LsnIndex);
 }
 
-VOID
+void
 RvdLogStreamRecovery::StartRecovery(
-    __in KBlockDevice::SPtr BlockDevice,
-    __in RvdLogConfig& Config,
-    __in RvdLogId& LogId,
-    __in ULONGLONG LogFileLsnSpace,
-    __in RvdLogLsn LogLowestLsn,
-    __in RvdLogLsn LogNextLsnToWrite,
-    __in_ecount(NUMBER_SIGNATURE_ULONGS) ULONG LogSignature[RvdDiskLogConstants::SignatureULongs],
-    __in RvdLogStreamInformation& ForStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KBlockDevice::SPtr BlockDevice,
+    RvdLogConfig& Config,
+    RvdLogId& LogId,
+    std::uint64_t LogFileLsnSpace,
+    RvdLogLsn LogLowestLsn,
+    RvdLogLsn LogNextLsnToWrite,
+    /* NUMBER_SIGNATURE_ULONGS elements */ std::uint32_t LogSignature[RvdDiskLogConstants::SignatureULongs],
+    RvdLogStreamInformation& ForStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _BlockDevice = std::move(BlockDevice);
     _Config = &Config;
@@ -57,13 +57,13 @@ RvdLogStreamRecovery::StartRecovery(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogStreamRecovery::GetRecoveredStreamInformation(
-        __out RvdLogStreamInformation&    StreamInfo,
-        __out RvdAsnIndex*&    AsnIndex,
-        __out RvdLogLsnEntryTracker*& LsnIndex,
-        __out RvdLogAsn& TruncationPoint,
-        __out RvdLogLsn& HighestCheckPointLsn)
+        RvdLogStreamInformation&    StreamInfo,
+        RvdAsnIndex*&    AsnIndex,
+        RvdLogLsnEntryTracker*& LsnIndex,
+        RvdLogAsn& TruncationPoint,
+        RvdLogLsn& HighestCheckPointLsn)
 {
     StreamInfo = _StreamInfo;
     AsnIndex = _AsnIndex;
@@ -74,11 +74,11 @@ RvdLogStreamRecovery::GetRecoveredStreamInformation(
     _LsnIndex = nullptr;
 }
 
-VOID
+void
 RvdLogStreamRecovery::OnStart()
 {
-    NTSTATUS status = Init();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Init();
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -94,7 +94,7 @@ RvdLogStreamRecovery::OnStart()
         KTL_TAG_LOGGER,
         GetThisAllocator());
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LogRecordReaderCreationFailed(status, __LINE__);
         DoComplete(status);
@@ -108,7 +108,7 @@ RvdLogStreamRecovery::OnStart()
     {
         // NOTE: dtor will delete _AsnIndex and _LsnIndex if not null
         MemoryAllocationFailed(__LINE__);
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
@@ -118,7 +118,7 @@ RvdLogStreamRecovery::OnStart()
 
     if (_StreamInfo.LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
     {
-        DoComplete(STATUS_SUCCESS);
+        DoComplete(ktl::status::success);
         return;
     }
 
@@ -134,7 +134,7 @@ RvdLogStreamRecovery::OnStart()
         KInvariant(_StreamInfo.NextLsn <= _LogNextLsnToWrite);
         KInvariant(_StreamInfo.HighestLsn < _LogNextLsnToWrite);
 
-        _NumberOfCheckpointSegments = MAXULONG;
+        _NumberOfCheckpointSegments = UINT32_MAX;
         ContinueRecoveryOfStream();
         return;
     }
@@ -144,7 +144,7 @@ RvdLogStreamRecovery::OnStart()
     StreamRecoveryDone();
 }
 
-VOID
+void
 RvdLogStreamRecovery::ContinueRecoveryOfStream()
 {
     // BUG, richhas, xxxxx, consider if the entire record (with IoBuffer) should be read here. At
@@ -158,16 +158,16 @@ RvdLogStreamRecovery::ContinueRecoveryOfStream()
     // Continued @ ReadStreamRecordComplete()
 }
 
-VOID
+void
 RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from ContinueRecoveryOfStream()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         RecordReaderFailed(status, _NextStreamLsn, __LINE__);
         DoComplete(status);
@@ -191,7 +191,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
     {
         case RvdLogUserStreamRecordHeader::UserRecord:
         {
-            if (_NumberOfCheckpointSegments != MAXULONG)
+            if (_NumberOfCheckpointSegments != UINT32_MAX)
             {
                 // Should never see a user record once we are scanning a multi-segment CP record
                 InvalidMultiSegmentStreamCheckpointRecord(*recordHeader, __LINE__);
@@ -204,7 +204,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                 recordHeader->ThisHeaderSize,
                 recordHeader->IoBufferSize);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 AddLowerLsnRecordIndexEntryFailed(status, *recordHeader, __LINE__);
                 DoComplete(status);
@@ -219,7 +219,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                 userRecordHeader->ThisHeaderSize + userRecordHeader->IoBufferSize,
                 userRecordHeader->Lsn);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 AddAsnRecordIndexEntryFailed(status, userRecordHeader->Asn, userRecordHeader->AsnVersion, __LINE__);
                 DoComplete(status);
@@ -241,7 +241,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
             //* Found the most recent user stream check point. This terminates the recovery for this stream.
             RvdLogUserStreamCheckPointRecordHeader* cpRecordHeader = (RvdLogUserStreamCheckPointRecordHeader*)recordHeader;
 
-            if (_NumberOfCheckpointSegments == MAXULONG)
+            if (_NumberOfCheckpointSegments == UINT32_MAX)
             {
                 // First (highest - s/b) stream CP segment (maybe only 1 if not multi-seg)
                 _NumberOfCheckpointSegments = cpRecordHeader->NumberOfSegments;
@@ -257,10 +257,10 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                 // Record the last segment LSN
                 //
                 RvdLogLsn       seg0Lsn = cpRecordHeader->Lsn;
-                ULONG           seg0Size = cpRecordHeader->ThisHeaderSize;
+                std::uint32_t           seg0Size = cpRecordHeader->ThisHeaderSize;
 
                 status = _LsnIndex->AddLowerLsnRecord(seg0Lsn, seg0Size, 0);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     AddLowerLsnRecordIndexEntryFailed(status, *recordHeader, __LINE__);
                     DoComplete(status);
@@ -305,7 +305,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                         asnMapping->IoBufferSizeHint,
                         asnMapping->RecordLsn);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         AddAsnRecordIndexEntryFailed(status, asnMapping->RecordAsn, asnMapping->RecordAsnVersion, __LINE__);
                         DoComplete(status);
@@ -333,7 +333,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                         lsnMapping->HeaderAndMetaDataSize,
                         lsnMapping->IoBufferSize);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         AddLowerLsnRecordIndexEntryFailed(status, *cpRecordHeader, __LINE__);
                         DoComplete(status);
@@ -402,10 +402,10 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
     StreamRecoveryDone();
 }
 
-VOID
+void
 RvdLogStreamRecovery::StreamRecoveryDone()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     // Validate the stream's LSN index against its ASN index. There should be an LSN entry for every ASN that's
     // marked as persisted.
@@ -415,17 +415,17 @@ RvdLogStreamRecovery::StreamRecoveryDone()
     RvdLogLsn           truncationLsn = _AsnIndex->Truncate(_TruncationPoint, _StreamInfo.HighestLsn);
     _LsnIndex->Truncate(truncationLsn);
 
-    ULONG                           numberOfLsns = _LsnIndex->QueryNumberOfRecords();
+    std::uint32_t                           numberOfLsns = _LsnIndex->QueryNumberOfRecords();
     RvdAsnIndexEntry::SPtr          currentAsnEntry = _AsnIndex->UnsafeFirst();
-    std::unordered_set<ULONGLONG> lsns;
+    std::unordered_set<std::uint64_t> lsns;
     try
     {
         lsns.reserve(numberOfLsns);
-        for (ULONG ix = 0; ix < numberOfLsns; ix++)
+        for (std::uint32_t ix = 0; ix < numberOfLsns; ix++)
         {
             RvdLogLsn lsn;
             status = _LsnIndex->QueryRecord(ix, lsn, nullptr, nullptr);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 LsnIndexQueryRecordFailed(status);
                 DoComplete(status);
@@ -433,14 +433,14 @@ RvdLogStreamRecovery::StreamRecoveryDone()
             }
             if (!lsns.insert(lsn.Get()).second)
             {
-                DoComplete(STATUS_OBJECT_NAME_COLLISION);
+                DoComplete(ktl::status::object_name_collision);
                 return;
             }
         }
     }
     catch (std::bad_alloc const&)
     {
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
@@ -462,7 +462,7 @@ RvdLogStreamRecovery::StreamRecoveryDone()
 
     RvdLogAsn       lowAsn;
     RvdLogAsn       highAsn;
-    ULONG           asnCount = _AsnIndex->GetNumberOfEntries();
+    std::uint32_t           asnCount = _AsnIndex->GetNumberOfEntries();
     if (asnCount > 0)
     {
         lowAsn = _AsnIndex->UnsafeFirst()->GetAsn();
@@ -483,15 +483,15 @@ RvdLogStreamRecovery::StreamRecoveryDone()
         _TruncationPoint, 
         truncationLsn);
 
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 //* Support methods
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
     RvdLogAsn Asn,
-    ULONGLONG AsnVersion,
-    ULONG IoBufferSize,
+    std::uint64_t AsnVersion,
+    std::uint32_t IoBufferSize,
     RvdLogLsn Lsn)
 {
     RvdAsnIndexEntry::SPtr asnEntry = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdAsnIndexEntry(
@@ -503,30 +503,30 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
 
     if (asnEntry == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     RvdAsnIndexEntry::SPtr          resultIndexEntry;
     RvdAsnIndexEntry::SavedState    previousIndexEntryValue;
-    BOOLEAN                         previousIndexEntryWasStored;
-    ULONGLONG                       duplicateRecordAsnVersion;
+    bool previousIndexEntryWasStored;
+    std::uint64_t                       duplicateRecordAsnVersion;
     
-    NTSTATUS status = _AsnIndex->AddOrUpdate(
+    ktl::StatusCode status = _AsnIndex->AddOrUpdate(
         asnEntry,
         resultIndexEntry,
         previousIndexEntryValue,
         previousIndexEntryWasStored,
         duplicateRecordAsnVersion);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
-        if (status == STATUS_OBJECT_NAME_COLLISION)             
+        if (status == ktl::status::object_name_collision)
         {
             if (AsnVersion != duplicateRecordAsnVersion)
             {
                 // It's ok and very expected that there is an existing (newer version)
                 // already in the index but not an identical version 
-                status = STATUS_SUCCESS;
+                status = ktl::status::success;
             }
             else 
             {

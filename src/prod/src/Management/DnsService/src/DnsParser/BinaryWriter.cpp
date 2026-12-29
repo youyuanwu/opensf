@@ -11,7 +11,7 @@ import std;
 using namespace DNS;
 
 BinaryWriter::BinaryWriter(
-    __in KBuffer& buffer
+    KBuffer& buffer
 ) : _buffer(buffer),
 _writePosition(0)
 {
@@ -22,7 +22,7 @@ BinaryWriter::~BinaryWriter()
 }
 
 template<class T>
-bool BinaryWriter::Write(__in T value)
+bool BinaryWriter::Write(T value)
 {
     if constexpr (std::endian::native == std::endian::little)
         value = std::byteswap(value);
@@ -30,30 +30,30 @@ bool BinaryWriter::Write(__in T value)
 }
 
 bool BinaryWriter::WriteByte(
-    __in char value
+    char value
 )
 {
     return Write(value);
 }
 
 bool BinaryWriter::WriteUInt16(
-    __in USHORT value
+    std::uint16_t value
 )
 {
     return Write(value);
 }
 
 bool BinaryWriter::WriteUInt32(
-    __in ULONG value
+    std::uint32_t value
 )
 {
     return Write(value);
 }
 
 bool BinaryWriter::WriteBytes(
-    __in_bcount(bufferSize) PVOID pBuffer,
-    __in ULONG bufferSize,
-    __in ULONG writeLength
+    /* bufferSize bytes */ void* pBuffer,
+    std::uint32_t bufferSize,
+    std::uint32_t writeLength
 )
 {
     if (writeLength > bufferSize || GetWritePosition() > Size() || writeLength > FreeSpace() ||
@@ -69,7 +69,7 @@ bool BinaryWriter::WriteBytes(
 }
 
 void BinaryWriter::IncrementWritePositionBy(
-    __in ULONG value
+    std::uint32_t value
 )
 {
     _writePosition += value;

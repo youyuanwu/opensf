@@ -24,11 +24,11 @@ namespace TStoreTests
 
     public:
 
-		static NTSTATUS Create(
-			__in KAllocator& allocator,
-			__out SPtr& result)
+		static ktl::StatusCode Create(
+			KAllocator& allocator,
+			SPtr& result)
 		{
-			NTSTATUS status;
+			ktl::StatusCode status;
 			SPtr output = _new(TEST_TAG, allocator) TestStateSerializer();
 
 			if (output == nullptr)
@@ -37,7 +37,7 @@ namespace TStoreTests
 			}
 
 			status = output->Status();
-			if (!NT_SUCCESS(status))
+			if (!ktl::status::succeeded(status))
 			{
 				return status;
 			}
@@ -47,13 +47,13 @@ namespace TStoreTests
 		}
 
         void Write(
-            __in T value,
-            __in BinaryWriter& binaryWriter)
+            T value,
+            BinaryWriter& binaryWriter)
         {
             binaryWriter.Write(value);
         }
 
-        T Read(__in BinaryReader& binaryReader)
+        T Read(BinaryReader& binaryReader)
         {
             T value;
             binaryReader.Read(value);

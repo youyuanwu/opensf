@@ -23,18 +23,18 @@
 // KAsyncContextBase retains the timer until Complete(). Expiry and cancellation
 // compete for the same callback, so only the winner can complete this operation.
 //
-NTSTATUS
-KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
+ktl::StatusCode
+KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
 {
     KTimer* result = _new(Tag, Allocator) KTimer();
     Result = result;
     if (result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = result->Status();
+    if (!ktl::status::succeeded(status))
     {
         result = nullptr;
         Result.Reset();     // Should do a release and cause destruction of failed instance
@@ -51,15 +51,15 @@ KTimer::KTimer()
     }
     catch (std::exception const &)
     {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        SetConstructorStatus(ktl::status::insufficient_resources);
     }
 }
 
 KTimer::~KTimer() = default;
 
-VOID
+void
 KTimer::StartTimer(
-    ULONG MSecsToWait,
+    std::uint32_t MSecsToWait,
     KAsyncContextBase* const Parent,
     KAsyncContextBase::CompletionCallback Callback)
 {
@@ -67,8 +67,8 @@ KTimer::StartTimer(
     Start(Parent, Callback);
 }
 
-BOOLEAN
-KTimer::ResetTimer(ULONG MSecsToWait)
+bool
+KTimer::ResetTimer(std::uint32_t MSecsToWait)
 {
     if (TryAcquireActivities())
     {
@@ -80,7 +80,7 @@ KTimer::ResetTimer(ULONG MSecsToWait)
             if (!_Scheduled)
             {
                 _MSecsToWait = MSecsToWait;
-                return TRUE;
+                return true;
             }
         }
 
@@ -91,40 +91,40 @@ KTimer::ResetTimer(ULONG MSecsToWait)
         if (CancelTimer())
         {
             UnsafeOnTimerFiring();
-            return TRUE;
+            return true;
         }
     }
 
-    return FALSE;
+    return false;
 }
 
-VOID
+void
 KTimer::OnStart()
 {
     ScheduleTimer();
 }
 
-VOID
+void
 KTimer::OnCancel()
 {
     // Cancel the timer
-    CancelTimerAndComplete(STATUS_CANCELLED);
+    CancelTimerAndComplete(ktl::status::cancelled);
 }
 
-VOID
+void
 KTimer::OnReuse()
 {
     _Scheduled = false;
 }
 
-VOID
+void
 KTimer::OnCompleted()
 {
     CancelTimer();
 }
 
-VOID
-KTimer::CancelTimerAndComplete(NTSTATUS Status)
+void
+KTimer::CancelTimerAndComplete(ktl::StatusCode Status)
 {
     if (CancelTimer())
     {
@@ -132,13 +132,13 @@ KTimer::CancelTimerAndComplete(NTSTATUS Status)
     }
 }
 
-BOOLEAN
+bool
 KTimer::CancelTimer()
 {
     return opensf::timer_service::cancel(*_Timer);
 }
 
-VOID
+void
 KTimer::ScheduleTimer()
 {
     {
@@ -158,18 +158,18 @@ KTimer::ScheduleTimer()
     UnsafeOnTimerFiring();
 }
 
-VOID
+void
 KTimer::UnsafeOnTimerFiring()
 {
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
-NTSTATUS
+ktl::StatusCode
 KAdaptiveTimerRoot::Create(
-    __out KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
-    __in KAdaptiveTimerRoot::Parameters const& InitialParameters,
-    __in KAllocator& Allocator,
-    __in ULONG Tag
+    KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
+    KAdaptiveTimerRoot::Parameters const& InitialParameters,
+    KAllocator& Allocator,
+    std::uint32_t Tag
     )
 /*++
  *
@@ -197,11 +197,11 @@ KAdaptiveTimerRoot::Create(
     TimerRoot = _new(Tag, Allocator) KAdaptiveTimerRoot( InitialParameters, Allocator, Tag );
     if (TimerRoot == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = TimerRoot->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TimerRoot->Status();
+    if (!ktl::status::succeeded(status))
     {
         TimerRoot.Reset();     // Should do a release and cause destruction of failed instance
     }
@@ -211,7 +211,7 @@ KAdaptiveTimerRoot::Create(
 KAdaptiveTimerRoot::KAdaptiveTimerRoot(
     KAdaptiveTimerRoot::Parameters const& InitialParameters,
     KAllocator& Allocator,
-    ULONG Tag
+    std::uint32_t Tag
     ) :
     _CurrentTimeInterval(InitialParameters._InitialTimeInterval),
     _MaximumTimeout(InitialParameters._MaximumTimeout),
@@ -240,12 +240,12 @@ KAdaptiveTimerRoot::KAdaptiveTimerRoot(
  *
 -*/
 {
-    UNREFERENCED_PARAMETER(Allocator);
+    static_cast<void>(Allocator);
 }
 
-NTSTATUS
+ktl::StatusCode
 KAdaptiveTimerRoot::AllocateTimerInstance(
-    __out KSharedPtr<KAdaptiveTimerRoot::TimerInstance>& Timer
+    KSharedPtr<KAdaptiveTimerRoot::TimerInstance>& Timer
     )
 /*++
  *
@@ -265,20 +265,20 @@ KAdaptiveTimerRoot::AllocateTimerInstance(
     Timer = _new(_Tag, GetThisAllocator()) TimerInstance( this );
     if (Timer == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Timer->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Timer->Status();
+    if (!ktl::status::succeeded(status))
     {
         Timer.Reset();     // Should do a release and cause destruction of failed instance
     }
     return status;
 }
 
-VOID
+void
 KAdaptiveTimerRoot::ApplyNewTime(
-    ULONG TimeInterval
+    std::uint32_t TimeInterval
     )
 /*++
  *
@@ -296,18 +296,18 @@ KAdaptiveTimerRoot::ApplyNewTime(
  *      This routine ignores races since the effect is to just drop one update.
 -*/
 {
-    ULONGLONG Total = _CurrentTimeInterval;
+    std::uint64_t Total = _CurrentTimeInterval;
 
     Total *= _WeightOfExistingTime;
-    Total += ((ULONGLONG) TimeInterval * (Denominator - _WeightOfExistingTime));
+    Total += ((std::uint64_t) TimeInterval * (Denominator - _WeightOfExistingTime));
     Total = Total/Denominator;
 
-    _CurrentTimeInterval = (ULONG) Total;
+    _CurrentTimeInterval = (std::uint32_t) Total;
 }
 
-ULONG
+std::uint32_t
 KAdaptiveTimerRoot::GetTimeout(
-    ULONG PreviousTimeout
+    std::uint32_t PreviousTimeout
     )
 /*++
  *
@@ -326,7 +326,7 @@ KAdaptiveTimerRoot::GetTimeout(
  *
 -*/
 {
-    ULONG Timeout;
+    std::uint32_t Timeout;
 
     Timeout = PreviousTimeout == 0 ? _CurrentTimeInterval * _TimeToTimeoutMultipler :
         PreviousTimeout * _BackoffMultipler;
@@ -346,18 +346,17 @@ KAdaptiveTimerRoot::GetTimeout(
 KAdaptiveTimerRoot::~KAdaptiveTimerRoot() {};
 
 KAdaptiveTimerRoot::TimerInstance::TimerInstance(
-    __in KAdaptiveTimerRoot* TimerRoot
+    KAdaptiveTimerRoot* TimerRoot
     ) :
-    _TimerRoot(TimerRoot),
-    _StartTime(0),
-    _PreviousTimeout(0)
+    _PreviousTimeout(0),
+    _TimerRoot(TimerRoot)
 {
 }
 
-VOID
+void
 KAdaptiveTimerRoot::TimerInstance::StartTimer(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase::CompletionCallback Callback
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase::CompletionCallback Callback
     )
 /*++
  *
@@ -377,20 +376,20 @@ KAdaptiveTimerRoot::TimerInstance::StartTimer(
  *
 -*/
 {
-    ULONG Timeout = _TimerRoot->GetTimeout(_PreviousTimeout);
+    std::uint32_t Timeout = _TimerRoot->GetTimeout(_PreviousTimeout);
 
     _PreviousTimeout = Timeout;
 
-    if (_StartTime == 0)
+    if (!IsTimeIntervalStarted())
     {
-        _StartTime = KNt::GetPerformanceTime();
+        _StartTime = Clock::now();
     }
 
     KTimer::StartTimer( _PreviousTimeout, Parent, Callback );
 
 }
 
-VOID
+void
 KAdaptiveTimerRoot::TimerInstance::StopTimer()
 /*++
  *
@@ -408,11 +407,8 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
  *
 -*/
 {
-    LONGLONG TimeDelta;
-
-    TimeDelta = _StartTime.exchange(0);
-
-    if (TimeDelta == 0)
+    auto const start = _StartTime.exchange({});
+    if (start == Clock::time_point{})
     {
         //
         // The time interval was not started or has already been stopped. Note
@@ -434,10 +430,9 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
     // Calculate the time delta and convert to Milliseconds.
     //
 
-    TimeDelta = (KNt::GetPerformanceTime() - TimeDelta ) / TicksPerMillisecond;
-    KAssert( TimeDelta == (ULONG ) TimeDelta );
-
-    _TimerRoot->ApplyNewTime((ULONG) TimeDelta);
+    auto const elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start);
+    KAssert(std::in_range<std::uint32_t>(elapsed.count()));
+    _TimerRoot->ApplyNewTime(static_cast<std::uint32_t>(elapsed.count()));
 
     //
     // If the timer is still running cancel it now.
@@ -450,9 +445,9 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
     Cancel();
 }
 
-VOID
+void
 KAdaptiveTimerRoot::TimerInstance::SetTimerRoot(
-    __in KAdaptiveTimerRoot::SPtr NewTimerRoot
+    KAdaptiveTimerRoot::SPtr NewTimerRoot
     )
 /*++
  *
@@ -476,7 +471,7 @@ KAdaptiveTimerRoot::TimerInstance::SetTimerRoot(
 
 KAdaptiveTimerRoot::TimerInstance::~TimerInstance() {}
 
-VOID
+void
 KAdaptiveTimerRoot::Parameters::InitializeParameters()
 /*++
  *
@@ -506,10 +501,10 @@ KAdaptiveTimerRoot::Parameters::InitializeParameters()
     _BackoffMultipler = 2;
 }
 
-VOID
+void
 KAdaptiveTimerRoot::Parameters::ModifyParameters(
-    __in ULONG Count,
-    __in_ecount(Count) LPCWSTR ModifyStrings[]
+    std::uint32_t Count,
+    /* Count elements */ const wchar_t* ModifyStrings[]
     )
 /*++
  *
@@ -534,8 +529,8 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
  *
 -*/
 {
-    ULONG i;
-    ULONG TempParameter;
+    std::uint32_t i;
+    std::uint32_t TempParameter;
 
     //
     // Loop through the name strings, skipping the values.

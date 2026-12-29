@@ -38,7 +38,7 @@ struct KDelegate<R(Args...)>
         _call = std::bind_front(function, context);
     }
 
-    operator BOOLEAN() const noexcept { return static_cast<bool>(_call); }
+    operator bool() const noexcept { return static_cast<bool>(_call); }
     void Reset() noexcept { _call = nullptr; }
 
     R operator()(Args... args) const

@@ -21,22 +21,22 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in ValueCheckpointFile& valueCheckpointFile,
-                    __in KeyCheckpointFile& keyCheckpointFile,
-                    __in SharedBinaryWriter& valueBuffer,
-                    __in SharedBinaryWriter& keyBuffer,
-                    __in ktl::io::KFileStream& valueFileStream,
-                    __in ktl::io::KFileStream& keyFileStream,
-                    __in ULONG64 logicalTimeStamp,
-                    __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                    __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-                    __in StoreTraceComponent & traceComponent,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    ValueCheckpointFile& valueCheckpointFile,
+                    KeyCheckpointFile& keyCheckpointFile,
+                    SharedBinaryWriter& valueBuffer,
+                    SharedBinaryWriter& keyBuffer,
+                    ktl::io::KFileStream& valueFileStream,
+                    ktl::io::KFileStream& keyFileStream,
+                    std::uint64_t logicalTimeStamp,
+                    Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                    Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+                    StoreTraceComponent & traceComponent,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 SPtr output = _new(BlockAlignedWriter_TAG, allocator)
                     BlockAlignedWriter(
@@ -57,7 +57,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -72,9 +72,9 @@ namespace Data
             // Values is allowed to be null so it should pass by pointer.
             //
             ktl::Awaitable<void> BlockAlignedWriteItemAsync(
-                __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
-                __in KSharedPtr<KBuffer> value, 
-                __in bool shouldSerialize)
+                KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
+                KSharedPtr<KBuffer> value,
+                bool shouldSerialize)
             {
                 co_await valueBlockAlignedWriterSPtr_->BlockAlignedWriteValueAsync(item, value, shouldSerialize);
                 co_await keyBlockAlignedWriterSPtr_->BlockAlignedWriteKeyAsync(item);
@@ -89,16 +89,16 @@ namespace Data
         private:
 
             BlockAlignedWriter(
-                __in ValueCheckpointFile& valueCheckpointFile,
-                __in KeyCheckpointFile& keyCheckpointFile,
-                __in SharedBinaryWriter& valueBuffer,
-                __in SharedBinaryWriter& keyBuffer,
-                __in ktl::io::KFileStream& valueFileStream,
-                __in ktl::io::KFileStream& keyFileStream,
-                __in ULONG64 logicalTimeStamp,
-                __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-                __in StoreTraceComponent & traceComponent);
+                ValueCheckpointFile& valueCheckpointFile,
+                KeyCheckpointFile& keyCheckpointFile,
+                SharedBinaryWriter& valueBuffer,
+                SharedBinaryWriter& keyBuffer,
+                ktl::io::KFileStream& valueFileStream,
+                ktl::io::KFileStream& keyFileStream,
+                std::uint64_t logicalTimeStamp,
+                Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+                StoreTraceComponent & traceComponent);
 
             KSharedPtr<ValueCheckpointFile> valueCheckpointFileSPtr_;
             KSharedPtr<KeyCheckpointFile> keyCheckpointFileSPtr_;
@@ -106,7 +106,7 @@ namespace Data
             KSharedPtr<SharedBinaryWriter> keyBufferSPtr_;
             KSharedPtr<ktl::io::KFileStream> valueFileStreamSPtr_;
             KSharedPtr<ktl::io::KFileStream> keyFileStreamSPtr_;
-            ULONG64 logicalTimeStamp_;
+            std::uint64_t logicalTimeStamp_;
             KSharedPtr<Data::StateManager::IStateSerializer<TKey>> keySerializerSPtr_;
             KSharedPtr<Data::StateManager::IStateSerializer<TValue>> valueSerializerSPtr_;
             KSharedPtr<KeyBlockAlignedWriter<TKey, TValue>> keyBlockAlignedWriterSPtr_;
@@ -116,16 +116,16 @@ namespace Data
 
         template<typename TKey, typename TValue>
         BlockAlignedWriter<TKey, TValue>::BlockAlignedWriter(
-            __in ValueCheckpointFile& valueCheckpointFile,
-            __in KeyCheckpointFile& keyCheckpointFile,
-            __in SharedBinaryWriter& valueBuffer,
-            __in SharedBinaryWriter& keyBuffer,
-            __in ktl::io::KFileStream& valueFileStream,
-            __in ktl::io::KFileStream& keyFileStream,
-            __in ULONG64 logicalTimeStamp,
-            __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            __in StoreTraceComponent & traceComponent)
+            ValueCheckpointFile& valueCheckpointFile,
+            KeyCheckpointFile& keyCheckpointFile,
+            SharedBinaryWriter& valueBuffer,
+            SharedBinaryWriter& keyBuffer,
+            ktl::io::KFileStream& valueFileStream,
+            ktl::io::KFileStream& keyFileStream,
+            std::uint64_t logicalTimeStamp,
+            Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            StoreTraceComponent & traceComponent)
             :valueCheckpointFileSPtr_(&valueCheckpointFile),
             keyCheckpointFileSPtr_(&keyCheckpointFile),
             valueBufferSPtr_(&valueBuffer),
@@ -137,7 +137,7 @@ namespace Data
             valueSerializerSPtr_(&valueSerializer),
             traceComponent_(&traceComponent)
         {
-            NTSTATUS status = KeyBlockAlignedWriter<TKey, TValue>::Create(
+            ktl::StatusCode status = KeyBlockAlignedWriter<TKey, TValue>::Create(
                 keyFileStream, 
                 keyCheckpointFile, 
                 keyBuffer, 
@@ -146,7 +146,7 @@ namespace Data
                 traceComponent,
                 this->GetThisAllocator(), 
                 keyBlockAlignedWriterSPtr_);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;

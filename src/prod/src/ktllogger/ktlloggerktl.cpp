@@ -3,20 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LoggerNodeTypes.h"
-#include <strsafe.h>
+#include "ktlloggerktl.h"
+#include <ktrace.h>
+#include "Common/BoundedString.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace KtlLogger;
 
-const ULONG KtlLogContainer::MaxAliasLength; 
+const std::uint32_t KtlLogContainer::MaxAliasLength;
 
 //
 // KtlLoggerInitializationContext
 //
-VOID
+void
 KtlLoggerInitializationContext::OnCompleted(
     )
 {
@@ -27,17 +27,17 @@ KtlLoggerInitializationContext::OnCompleted(
     _OutBuffer = nullptr;
 }
 
-VOID
+void
 KtlLoggerInitializationContext::FSMContinue(
-    __in NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLoggerInitializationContext::OperationCompletion);
 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
-        _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+        TraceError(__LINE__, Status);
     }
 
     switch (_State)
@@ -56,10 +56,10 @@ KtlLoggerInitializationContext::FSMContinue(
                 Status = KtlLogManager::CreateDriver(GetThisAllocationTag(), GetThisAllocator(), _LogManager);
             }
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 Complete(Status);
                 return;
             }
@@ -67,10 +67,10 @@ KtlLoggerInitializationContext::FSMContinue(
             _State = OpenLogManagerX;
             Status = _LogManager->StartOpenLogManager(this,
                                                      openCompletion);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 Complete(Status);
                 return;
             }
@@ -79,9 +79,9 @@ KtlLoggerInitializationContext::FSMContinue(
         
         case OpenLogManagerX:
         {
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 Complete(Status);
                 return;
             }
@@ -92,18 +92,18 @@ KtlLoggerInitializationContext::FSMContinue(
             //
             
             Status = _LogManager->CreateAsyncConfigureContext(_ConfigureAsync);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);              
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 goto StartCleanupOnError;
             }
 
             Status = KBuffer::Create(sizeof(KtlLogManager::MemoryThrottleLimits), _InBuffer, GetThisAllocator());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 goto StartCleanupOnError;
             }
             
@@ -112,10 +112,10 @@ KtlLoggerInitializationContext::FSMContinue(
 
             KDbgCheckpointWDataInformational(0,
                                 "ConfigureMemoryThrottleLimits", Status,
-                                (ULONGLONG)(memoryThrottleLimits->WriteBufferMemoryPoolMax),
-                                (ULONGLONG)(memoryThrottleLimits->WriteBufferMemoryPoolMin),
-                                (ULONGLONG)(memoryThrottleLimits->WriteBufferMemoryPoolPerStream),
-                                (ULONGLONG)((100000000 * memoryThrottleLimits->PeriodicFlushTimeInSec) +
+                                (std::uint64_t)(memoryThrottleLimits->WriteBufferMemoryPoolMax),
+                                (std::uint64_t)(memoryThrottleLimits->WriteBufferMemoryPoolMin),
+                                (std::uint64_t)(memoryThrottleLimits->WriteBufferMemoryPoolPerStream),
+                                (std::uint64_t)((100000000 * memoryThrottleLimits->PeriodicFlushTimeInSec) +
                                            memoryThrottleLimits->PeriodicTimerIntervalInSec));
 
 
@@ -131,7 +131,7 @@ KtlLoggerInitializationContext::FSMContinue(
         
         case ConfigureThrottleSettings3:
         {
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 //
                 // If ConfigureMemoryThrottleLimits3 failed then we may
@@ -153,7 +153,7 @@ KtlLoggerInitializationContext::FSMContinue(
 
         case ConfigureThrottleSettings2:
         {
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 //
                 // If ConfigureMemoryThrottleLimits2 failed then we may
@@ -177,17 +177,17 @@ KtlLoggerInitializationContext::FSMContinue(
         case ConfigureThrottleSettings:
         {
 ConfigureThrottleSettings:          
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 goto StartCleanupOnError;
             }
 
             Status = KBuffer::Create(sizeof(KtlLogManager::AcceleratedFlushLimits), _InBuffer, GetThisAllocator());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 goto StartCleanupOnError;
             }
             
@@ -209,9 +209,9 @@ ConfigureThrottleSettings:
 
         case ConfigureAccelerateFlushSettings:
         {            
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 goto StartCleanupOnError;
             }
             
@@ -220,10 +220,10 @@ ConfigureThrottleSettings:
             _ConfigureAsync->Reuse();
             
             Status = KBuffer::Create(sizeof(KtlLogManager::SharedLogContainerSettings), _InBuffer, GetThisAllocator());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 goto StartCleanupOnError;
             }
 
@@ -246,11 +246,11 @@ ConfigureThrottleSettings:
             
             KDbgCheckpointWDataInformational(0,
                                 "ConfigureSharedLogSettings", Status,
-                                (ULONGLONG)sharedLogSettings->LogContainerId.Get().Data1,
-                                (ULONGLONG)sharedLogSettings->LogSize,
-                                (ULONGLONG)((100000000 * sharedLogSettings->MaximumNumberStreams) +
+                                (std::uint64_t)sharedLogSettings->LogContainerId.Get().Data1,
+                                (std::uint64_t)sharedLogSettings->LogSize,
+                                (std::uint64_t)((100000000 * sharedLogSettings->MaximumNumberStreams) +
                                             sharedLogSettings->MaximumRecordSize),
-                                (ULONGLONG)0);
+                                (std::uint64_t)0);
 
             //
             // For now, skip the shared log destaging step as this has
@@ -274,7 +274,7 @@ ConfigureThrottleSettings:
         {
             KtlLogManager::AsyncOpenLogContainer::SPtr openLogContainer;
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 goto StartCleanupOnError;
             }
@@ -282,7 +282,7 @@ ConfigureThrottleSettings:
             _State = OpenSharedLog;
 
             Status = _LogManager->CreateAsyncOpenLogContainerContext(openLogContainer);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
 
@@ -316,8 +316,8 @@ ConfigureThrottleSettings:
             KString::SPtr path;
             if (*_SharedLogSettings.Path == 0)
             {
-                Status = KString::Create(path, GetThisAllocator(), MAX_PATH);
-                if (!NT_SUCCESS(Status))
+                Status = KString::Create(path, GetThisAllocator(), WorkDirectoryCapacity);
+                if (!ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     
@@ -334,7 +334,7 @@ ConfigureThrottleSettings:
 #else
                 Status = path->Concat(L"\\??\\");
 #endif
-                if (!NT_SUCCESS(Status))
+                if (!ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     
@@ -347,7 +347,7 @@ ConfigureThrottleSettings:
                 }
 
                 Status = path->Concat(_NodeWorkDirectory);
-                if (!NT_SUCCESS(Status))
+                if (!ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     
@@ -360,7 +360,7 @@ ConfigureThrottleSettings:
                 }
 
                 Status = path->Concat(L"\\ReplicatorLog\\ReplicatorShared.log");
-                if (!NT_SUCCESS(Status))
+                if (!ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     
@@ -392,7 +392,7 @@ ConfigureThrottleSettings:
 
             }
 
-            KDbgPrintfInformational("Try destage shared log %ws LogId %08x-%04x-%04x-%02x%02x%02x%02x%02x%02x%02x%02x \n", (PWSTR)*path, 
+            KDbgPrintfInformational("Try destage shared log %ws LogId %08x-%04x-%04x-%02x%02x%02x%02x%02x%02x%02x%02x \n", static_cast<wchar_t *>(*path),
                 guidSharedLog.Data1, 
                 guidSharedLog.Data2, 
                 guidSharedLog.Data3, 
@@ -417,7 +417,7 @@ ConfigureThrottleSettings:
         
         case OpenSharedLog:
         {
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 //
                 // Failing to open the log container is not a fatal
@@ -448,7 +448,7 @@ StartCleanupOnError:
             Status = _LogManager->StartCloseLogManager(this,
                                                        closeCompletion);
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 //
                 // In this case we aren't able to close the log
@@ -456,7 +456,7 @@ StartCleanupOnError:
                 // dies
                 //
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
-                _KtlLoggerNode->WriteTraceError(__LINE__, _State, Status);
+                TraceError(__LINE__, Status);
                 Complete(Status);
                 return;
             }
@@ -471,52 +471,52 @@ StartCleanupOnError:
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
-VOID
+void
 KtlLoggerInitializationContext::CloseContainerCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KtlLogContainer& LogContainer,
-    __in NTSTATUS Status
+    KAsyncContextBase* const Parent,
+    KtlLogContainer& LogContainer,
+    ktl::StatusCode Status
     )
 {
-    UNREFERENCED_PARAMETER(Parent);
-    UNREFERENCED_PARAMETER(LogContainer);
+    static_cast<void>(Parent);
+    static_cast<void>(LogContainer);
 
     FSMContinue(Status);
 }    
 
-VOID KtlLoggerInitializationContext::OpenCloseCompletion(
-    __in KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status)
+void KtlLoggerInitializationContext::OpenCloseCompletion(
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    ktl::StatusCode Status)
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(ParentAsync);
+    static_cast<void>(Async);
     FSMContinue(Status);
 }
 
-VOID
+void
 KtlLoggerInitializationContext::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
     FSMContinue(status); 
 }
 
-VOID
+void
 KtlLoggerInitializationContext::OnStart(
     )
 {
-    if (! NT_SUCCESS(_FinalStatus))
+    if (! ktl::status::succeeded(_FinalStatus))
     {
         Complete(_FinalStatus);
         return;
@@ -527,29 +527,25 @@ KtlLoggerInitializationContext::OnStart(
     FSMContinue(STATUS_SUCCESS);   
 }
 
-VOID
+void
 KtlLoggerInitializationContext::StartInitializeKtlLogger(
-    __in BOOLEAN UseInprocLogger,
-    __in KtlLogManager::MemoryThrottleLimits& MemoryLimits,
-    __in KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
-    __in KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
-    __in LPCWSTR NodeWorkDirectory,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    bool UseInprocLogger,
+    KtlLogManager::MemoryThrottleLimits& MemoryLimits,
+    KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
+    KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
+    wchar_t const * NodeWorkDirectory,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    HRESULT hr;
-
     _UseInprocLogger = UseInprocLogger;
     _MemoryLimits = MemoryLimits;
     _AccelerateFlushLimits = AccelerateFlushLimits;
     _SharedLogSettings = SharedLogSettings;
 
-    hr = StringCchCopyW(_NodeWorkDirectory, MAX_PATH, NodeWorkDirectory);
-
-    if (! SUCCEEDED(hr))
+    if (!Common::CopyToFixedBuffer(_NodeWorkDirectory, NodeWorkDirectory))
     {
         _FinalStatus = STATUS_INVALID_PARAMETER;
-        _KtlLoggerNode->WriteTraceError(__LINE__, _State, hr);
+        TraceDirectoryError(__LINE__, NodeWorkDirectory == nullptr);
     } else {
         _FinalStatus = STATUS_SUCCESS;
     }
@@ -557,17 +553,17 @@ KtlLoggerInitializationContext::StartInitializeKtlLogger(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 KtlLoggerInitializationContext::OnReuse(
     )
 {
 }
 
-VOID
+void
 KtlLoggerInitializationContext::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 KtlLoggerInitializationContext::KtlLoggerInitializationContext()
@@ -578,15 +574,15 @@ KtlLoggerInitializationContext::~KtlLoggerInitializationContext()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlLoggerInitializationContext::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in KtlLoggerNode* KtlLoggerNode,
-    __out KtlLoggerInitializationContext::SPtr& Context
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    KtlLoggerNode* KtlLoggerNode,
+    KtlLoggerInitializationContext::SPtr& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KtlLoggerInitializationContext::SPtr context;
 
     
@@ -594,13 +590,13 @@ KtlLoggerInitializationContext::Create(
     if (context == nullptr)
     {
         status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory( 0, status, NULL, AllocationTag, 0);
+        KTraceOutOfMemory( 0, status, nullptr, AllocationTag, 0);
         return(status);
         
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }

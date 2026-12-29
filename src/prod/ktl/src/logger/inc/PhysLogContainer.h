@@ -4,41 +4,41 @@
 // ------------------------------------------------------------
 
 public:
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryLogType(std::wstring& LogType) = 0;
 
-    virtual VOID
-    QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) = 0;
+    virtual void
+    QueryLogId(KGuid& DiskId, RvdLogId& LogId) = 0;
 
-    virtual VOID
+    virtual void
     QuerySpaceInformation(
-        __out_opt ULONGLONG* const TotalSpace,
-        __out_opt ULONGLONG* const FreeSpace = nullptr) = 0;
+        std::uint64_t* const TotalSpace,
+        std::uint64_t* const FreeSpace = nullptr) = 0;
 
-    virtual ULONGLONG QueryReservedSpace() = 0;
+    virtual std::uint64_t QueryReservedSpace() = 0;
     
-    virtual ULONGLONG QueryCurrentReservation() = 0;
+    virtual std::uint64_t QueryCurrentReservation() = 0;
 
-    virtual ULONG QueryMaxAllowedStreams() = 0;
+    virtual std::uint32_t QueryMaxAllowedStreams() = 0;
 
-    virtual ULONG QueryMaxRecordSize() = 0;
+    virtual std::uint32_t QueryMaxRecordSize() = 0;
 
-    virtual ULONG QueryMaxUserRecordSize() = 0;
+    virtual std::uint32_t QueryMaxUserRecordSize() = 0;
 
-    virtual ULONG QueryUserRecordSystemMetadataOverhead() = 0;
+    virtual std::uint32_t QueryUserRecordSystemMetadataOverhead() = 0;
 
-    virtual VOID
+    virtual void
     QueryLsnRangeInformation(
-        __out LONGLONG& LowestLsn,
-        __out LONGLONG& HighestLsn,
-        __out RvdLogStreamId& LowestLsnStreamId
+        std::int64_t& LowestLsn,
+        std::int64_t& HighestLsn,
+        RvdLogStreamId& LowestLsnStreamId
         ) = 0 ;
     
-    virtual VOID
-    QueryCacheSize(__out_opt LONGLONG* const ReadCacheSizeLimit, __out_opt LONGLONG* const ReadCacheUsage) = 0;
+    virtual void
+    QueryCacheSize(std::int64_t* const ReadCacheSizeLimit, std::int64_t* const ReadCacheUsage) = 0;
 
-    virtual VOID
-    SetCacheSize(__in LONGLONG CacheSizeLimit) = 0;
+    virtual void
+    SetCacheSize(std::int64_t CacheSizeLimit) = 0;
 
     class AsyncCreateLogStreamContext abstract : public KAsyncContextBase
     {
@@ -73,17 +73,17 @@ public:
         //
         //  STATUS_DELETE_PENDING - Subject Stream is in the process of being deleted
         //
-        virtual VOID
+        virtual void
         StartCreateLogStream(
-            __in const RvdLogStreamId& LogStreamId,
-            __in const RvdLogStreamType& LogStreamType,
-            __out RvdLogStream::SPtr& LogStream,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            const RvdLogStreamId& LogStreamId,
+            const RvdLogStreamType& LogStreamType,
+            RvdLogStream::SPtr& LogStream,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
-    CreateAsyncCreateLogStreamContext(__out AsyncCreateLogStreamContext::SPtr& Context) = 0;
+    virtual ktl::StatusCode
+    CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context) = 0;
 
     class AsyncDeleteLogStreamContext abstract : public KAsyncContextBase
     {
@@ -117,15 +117,15 @@ public:
         //         direct (RvdLogStream::SPtrs) and indirect (RvdLogStream::Async*Contexts), have been released.
         //         Only then will the such an outsatnding StartDeleteLogStream operation complete.
         //
-        virtual VOID
+        virtual void
         StartDeleteLogStream(
-            __in const RvdLogStreamId& LogStreamId,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            const RvdLogStreamId& LogStreamId,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
-    CreateAsyncDeleteLogStreamContext(__out AsyncDeleteLogStreamContext::SPtr& Context) = 0;
+    virtual ktl::StatusCode
+    CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context) = 0;
 
     class AsyncOpenLogStreamContext abstract : public KAsyncContextBase
     {
@@ -149,37 +149,37 @@ public:
         //
         //  STATUS_DELETE_PENDING - Subject Stream is in the process of being deleted
         //
-        virtual VOID
+        virtual void
         StartOpenLogStream(
-            __in const RvdLogStreamId& LogStreamId,
-            __out RvdLogStream::SPtr& LogStream,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            const RvdLogStreamId& LogStreamId,
+            RvdLogStream::SPtr& LogStream,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
-    CreateAsyncOpenLogStreamContext(__out AsyncOpenLogStreamContext::SPtr& Context) = 0;
+    virtual ktl::StatusCode
+    CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context) = 0;
 
     //** Test support API
-    virtual BOOLEAN
-    IsStreamIdValid(__in RvdLogStreamId StreamId) = 0;
+    virtual bool
+    IsStreamIdValid(RvdLogStreamId StreamId) = 0;
 
-    virtual BOOLEAN
+    virtual bool
     GetStreamState(
-        __in RvdLogStreamId StreamId,
-        __out_opt BOOLEAN * const IsOpen = nullptr,
-        __out_opt BOOLEAN * const IsClosed = nullptr,
-        __out_opt BOOLEAN * const IsDeleted = nullptr) = 0;
+        RvdLogStreamId StreamId,
+        bool * const IsOpen = nullptr,
+        bool * const IsClosed = nullptr,
+        bool * const IsDeleted = nullptr) = 0;
 
-    virtual BOOLEAN
+    virtual bool
     IsLogFlushed() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     GetNumberOfStreams() = 0;
 
-    virtual ULONG
-    GetStreams(__in ULONG MaxResults, __in RvdLogStreamId* Streams) = 0;
+    virtual std::uint32_t
+    GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams) = 0;
 
-    virtual NTSTATUS
-    SetShutdownEvent(__in_opt KAsyncEvent* const EventToSignal) = 0;
+    virtual ktl::StatusCode
+    SetShutdownEvent(KAsyncEvent* const EventToSignal) = 0;
     

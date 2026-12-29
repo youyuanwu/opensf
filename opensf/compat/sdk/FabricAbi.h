@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <opensf/guid.h>
 
 // The Linux SDK uses LP64 native long for its 64-bit fields, but a 32-bit LONG.
 typedef void VOID;
@@ -124,13 +125,7 @@ typedef union _LARGE_INTEGER {
     } u;
     LONGLONG QuadPart;
 } LARGE_INTEGER, *PLARGE_INTEGER;
-typedef struct _GUID
-{
-    ULONG Data1;
-    USHORT Data2;
-    USHORT Data3;
-    UCHAR Data4[8];
-} GUID;
+typedef opensf_guid GUID;
 typedef const GUID *LPCGUID;
 typedef struct _FILETIME
 {
@@ -176,11 +171,6 @@ typedef WCHAR OLECHAR;
 typedef OLECHAR *LPOLESTR;
 typedef const OLECHAR *LPCOLESTR;
 typedef WCHAR *BSTR;
-typedef struct _LIST_ENTRY
-{
-    struct _LIST_ENTRY *Flink;
-    struct _LIST_ENTRY *Blink;
-} LIST_ENTRY, *PLIST_ENTRY;
 typedef LPVOID HKEY;
 typedef LPVOID PSECURITY_DESCRIPTOR;
 
@@ -189,7 +179,5 @@ typedef LPVOID PSECURITY_DESCRIPTOR;
 #define GUID_DEFINED
 #ifdef __cplusplus
 static_assert(sizeof(WCHAR) == 2 && sizeof(LONG) == 4 && sizeof(LONGLONG) == 8);
-static_assert(sizeof(GUID) == 16 && alignof(GUID) == 4);
-static_assert(offsetof(GUID, Data4) == 8);
 static_assert(sizeof(FILETIME) == 8 && sizeof(LARGE_INTEGER) == 8);
 #endif

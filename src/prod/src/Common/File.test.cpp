@@ -36,6 +36,7 @@ namespace Common
     struct Cases : FileTests
     {
         void CreateHardLink();
+        void OpenModesAndSeek();
         void FileAccessDiagnostics();
         void FileChmod();
         void FileOpenWithPermissions();
@@ -45,6 +46,26 @@ namespace Common
     };
 
 #if defined(PLATFORM_UNIX)
+    void Cases::OpenModesAndSeek()
+    {
+        auto path = fprefix + Guid::NewGuid().ToString();
+        File file;
+        expect(!file.TryOpen(path, FileMode::Open).IsSuccess()) << fatal;
+        expect(file.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
+        file.Write("abcd", 4);
+        expect(!file.TryOpen(path, FileMode::CreateNew, FileAccess::Write).IsSuccess()) << fatal;
+        expect(file.TryOpen(path, FileMode::OpenOrCreate, FileAccess::ReadWrite).IsSuccess()) << fatal;
+        expect(file.Seek(1, SeekOrigin::Begin) == 1) << fatal;
+        expect(file.Seek(1, SeekOrigin::Current) == 2) << fatal;
+        expect(file.Seek(-1, SeekOrigin::End) == 3) << fatal;
+        char last{};
+        expect(file.TryRead(&last, 1) == 1 && last == 'd') << fatal;
+        expect(file.TryOpen(path, FileMode::Truncate, FileAccess::Write).IsSuccess()) << fatal;
+        expect(file.size() == 0) << fatal;
+        file.Close();
+        expect(File::Delete2(path).IsSuccess()) << fatal;
+    }
+
     void Cases::CreateHardLink()
     {
             wstring fname = fprefix + Guid::NewGuid().ToString();
@@ -270,6 +291,7 @@ namespace Common
     {
         using boost::ut::operator""_test;
 #if defined(PLATFORM_UNIX)
+        "FileTestsSuite/OpenModesAndSeek"_test = [] { Cases().OpenModesAndSeek(); };
         "FileTestsSuite/CreateHardLink"_test = [] { Cases().CreateHardLink(); };
         "FileTestsSuite/FileAccessDiagnostics"_test = [] { Cases().FileAccessDiagnostics(); };
         "FileTestsSuite/FileChmod"_test = [] { Cases().FileChmod(); };

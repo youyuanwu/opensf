@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
+#include "DispatchTypes.h"
+#include "CheckpointTypes.h"
+#include "CheckpointManager.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
+import opensf.data.paths;
 import opensf.common.tracing;
 
 using std::wstring;
@@ -17,14 +19,14 @@ using namespace Data;
 using namespace Data::Utilities;
 using namespace Data::StateManager;
 
-NTSTATUS CheckpointManager::Create(
-    __in Data::Utilities::PartitionedReplicaId const & traceType,
-    __in ApiDispatcher & apiDispatcher,
-    __in KStringView const & workFolderPath,
-    __in KStringView const & replicaFolderPath,
-    __in SerializationMode::Enum serializationMode,
-    __in KAllocator & allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode CheckpointManager::Create(
+    Data::Utilities::PartitionedReplicaId const & traceType,
+    ApiDispatcher & apiDispatcher,
+    KStringView const & workFolderPath,
+    KStringView const & replicaFolderPath,
+    SerializationMode::Enum serializationMode,
+    KAllocator & allocator,
+    SPtr & result) noexcept
 {
     result = _new(CHECKPOINT_MANAGER_TAG, allocator) CheckpointManager(traceType, apiDispatcher, workFolderPath, replicaFolderPath, serializationMode);
 
@@ -33,7 +35,7 @@ NTSTATUS CheckpointManager::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -42,10 +44,10 @@ NTSTATUS CheckpointManager::Create(
 }
 
 void CheckpointManager::PrepareCheckpoint(
-    __in MetadataManager const & metadataManager, 
-    __in FABRIC_SEQUENCE_NUMBER checkpointLSN)
+    MetadataManager const & metadataManager,
+    FABRIC_SEQUENCE_NUMBER checkpointLSN)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     // Add active state providers to the list of state providers to checkpoint.
     std::vector<Metadata::CSPtr> activeStateProviders;
@@ -87,7 +89,7 @@ void CheckpointManager::PrepareCheckpoint(
             Helper::CheckpointManager);
 
         auto result = prepareCheckpointActiveMetadataSnapshot_.insert(
-            std::pair<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr>(
+            std::pair<std::int64_t, Metadata::CSPtr>(
                 copiedMetadata->StateProviderId, 
                 copiedMetadata));
         ASSERT_IFNOT(
@@ -143,7 +145,7 @@ void CheckpointManager::PrepareCheckpoint(
             Helper::CheckpointManager);
 
         auto result = prepareCheckpointDeletedMetadataSnapshot_.insert(
-            std::pair<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr>(
+            std::pair<std::int64_t, Metadata::CSPtr>(
                 copiedMetadata->StateProviderId, 
                 copiedMetadata));
         ASSERT_IFNOT(
@@ -158,20 +160,19 @@ void CheckpointManager::PrepareCheckpoint(
 }
 
 Awaitable<void> CheckpointManager::PerformCheckpointAsync(
-    __in MetadataManager const & metadataManager,
-    __in CancellationToken const & cancellationToken,
-    __in bool hasPersistedState)
+    MetadataManager const & metadataManager,
+    CancellationToken const & cancellationToken,
+    bool hasPersistedState)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     std::vector<SerializableMetadata::CSPtr> serializableMetadataCollection;
 
-    checkpointStateLock_.AcquireExclusive();
     try
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
 
         auto const count = prepareCheckpointActiveMetadataSnapshot_.size() + prepareCheckpointDeletedMetadataSnapshot_.size();
         serializableMetadataCollection.reserve(count);
@@ -222,8 +223,8 @@ Awaitable<void> CheckpointManager::PerformCheckpointAsync(
 }
 
 Awaitable<void> CheckpointManager::CompleteCheckpointAsync(
-    __in MetadataManager const & metadataManager,
-    __in CancellationToken const & cancellationToken)
+    MetadataManager const & metadataManager,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -231,7 +232,7 @@ Awaitable<void> CheckpointManager::CompleteCheckpointAsync(
         TracePartitionId,
         ReplicaId);
 
-    if (Common::File::Exists(static_cast<LPCWSTR>(*tempCheckpointFilePath_)))
+    if (StorageFile::Exists(static_cast<wchar_t const *>(*tempCheckpointFilePath_)))
     {
         co_await CheckpointFile::SafeFileReplaceAsync(
             *PartitionedReplicaIdentifier,
@@ -241,17 +242,17 @@ Awaitable<void> CheckpointManager::CompleteCheckpointAsync(
             cancellationToken,
             GetThisAllocator());
     }
-    else if (Common::File::Exists(static_cast<LPCWSTR>(*backupCheckpointFilePath_)))
+    else if (StorageFile::Exists(static_cast<wchar_t const *>(*backupCheckpointFilePath_)))
     {
-        bool currentCheckpointExists = Common::File::Exists(static_cast<LPCWSTR>(*currentCheckpointFilePath_));
+        bool currentCheckpointExists = StorageFile::Exists(static_cast<wchar_t const *>(*currentCheckpointFilePath_));
 
         ASSERT_IFNOT(
             currentCheckpointExists, 
             "{0}: Checkpoint file: {1} does not exist during complete checkpoint",
             TraceId,
-            static_cast<LPCWSTR>(*currentCheckpointFilePath_));
+            static_cast<wchar_t const *>(*currentCheckpointFilePath_));
 
-        Common::ErrorCode errorCode = Common::File::Delete2(static_cast<LPCWSTR>(*backupCheckpointFilePath_));
+        Common::ErrorCode errorCode = StorageFile::Delete(static_cast<wchar_t const *>(*backupCheckpointFilePath_));
         if (!errorCode.IsSuccess())
         {
             Helper::ThrowIfNecessary(
@@ -278,15 +279,15 @@ Awaitable<void> CheckpointManager::CompleteCheckpointAsync(
 }
 
 Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
-    __in MetadataManager & metadataManager,
-    __out RecoveredMetadata & recoveredMetadata,
-    __in CancellationToken const & cancellationToken)
+    MetadataManager & metadataManager,
+    RecoveredMetadata & recoveredMetadata,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
     ASSERT_IFNOT(metadataManager.IsEmpty() == true, "{0}: In memory state is empty during recover checkpoint", TraceId);
 
-    if (!Common::File::Exists(static_cast<LPCWSTR>(*currentCheckpointFilePath_)))
+    if (!StorageFile::Exists(static_cast<wchar_t const *>(*currentCheckpointFilePath_)))
     {
         // Write the first (empty) checkpoint file, adding FABRIC_AUTO_SEQUENCE_NUMBER(0) to the PrepareCheckpointLSN.
         // In this way, we can assert with PrepareCheckpointLSN, it must be larger than FABRIC_INVALID_SEQUENCE_NUMBER(-1).
@@ -307,7 +308,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
     // Although we pass in the prepareCheckpointLSN, the checkpoint file is making sure it will not be used
     // since it's a reading path.
     CheckpointFile::SPtr checkpointFileSPtr = nullptr;
-    NTSTATUS status = CheckpointFile::Create(
+    ktl::StatusCode status = CheckpointFile::Create(
         *(this->PartitionedReplicaIdentifier),
         filePath,
         GetThisAllocator(),
@@ -324,9 +325,9 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
 
     std::vector<Metadata::SPtr> recoveredMetadataList;
 
-    ULONG count = 0;
-    ULONG activeCount = 0;
-    ULONG deleteCount = 0;
+    std::uint32_t count = 0;
+    std::uint32_t activeCount = 0;
+    std::uint32_t deleteCount = 0;
 
     CheckpointFileAsyncEnumerator::SPtr enumerator = checkpointFileSPtr->GetAsyncEnumerator();
 
@@ -340,7 +341,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
             break;
         }
         
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await enumerator->CloseAsync();
 
@@ -360,7 +361,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
             *serializableMetadata->TypeString,
             serializableMetadata->InitializationParameters.RawPtr(),
             stateProvider);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await enumerator->CloseAsync();
 
@@ -408,13 +409,13 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
             {
                 co_await enumerator->CloseAsync();
                 Helper::ThrowIfNecessary(
-                    SF_STATUS_INVALID_OPERATION,
+                    Data::Utilities::StatusConverter::InvalidOperation,
                     TracePartitionId,
                     ReplicaId,
                     L"RecoverCheckpointAsync: Invalid metadata mode.",
                     Helper::CheckpointManager);
 
-                throw Exception(SF_STATUS_INVALID_OPERATION); // "StateManager.LocalStateRecoverCheckpointAsync. Invalid metadata mode {0}"
+                throw Exception(Data::Utilities::StatusConverter::InvalidOperation); // "StateManager.LocalStateRecoverCheckpointAsync. Invalid metadata mode {0}"
             }
 
             bool isAdded = metadataManager.AddDeleted(metadataSPtr->StateProviderId, *metadataSPtr);
@@ -433,9 +434,8 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
         activeCount,
         deleteCount);
 
-    checkpointStateLock_.AcquireExclusive();
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
 
         std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManager.GetInMemoryMetadataArray(
@@ -472,7 +472,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
                 Helper::CheckpointManager);
 
             auto result = copyOrCheckpointMetadataSnapshot_.insert(
-                std::pair<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr>(
+                std::pair<std::int64_t, Metadata::CSPtr>(
                     copiedMetadata->StateProviderId, 
                     copiedMetadata));
             ASSERT_IFNOT(
@@ -517,7 +517,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
                 Helper::CheckpointManager);
 
             auto result = copyOrCheckpointMetadataSnapshot_.insert(
-                std::pair<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr>(
+                std::pair<std::int64_t, Metadata::CSPtr>(
                     copiedMetadata->StateProviderId, 
                     copiedMetadata));
             ASSERT_IFNOT(
@@ -532,14 +532,13 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
 }
 
 TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
-    __in FABRIC_REPLICA_ID targetReplicaId)
+    FABRIC_REPLICA_ID targetReplicaId)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     Common::Stopwatch stopwatch;
 
     stopwatch.Start();
-    checkpointStateLock_.AcquireShared();
-    KFinally([&] {checkpointStateLock_.ReleaseShared(); });
+    std::shared_lock guard(checkpointStateLock_);
 
     NamedOperationDataStream::SPtr namedOperationDataStream;
     status = NamedOperationDataStream::Create(
@@ -579,7 +578,7 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
 
     // #9175765: Ktl should support creating with KUriView const
     KUri::CSPtr stateManagerName;
-    status = KUri::Create(StateManager::StateManagerName.Get(KUriView::eRaw), GetThisAllocator(), stateManagerName);
+    status = KUri::Create(Constants::StateManagerName.Get(KUriView::eRaw), GetThisAllocator(), stateManagerName);
     Helper::ThrowIfNecessary(
         status,
         TracePartitionId,
@@ -587,7 +586,7 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
         L"GetCurrentState: Create stateManagerName.",
         Helper::CheckpointManager);
 
-    StateProviderIdentifier stateManagerIdentifier(*stateManagerName, StateManager::StateManagerId);
+    StateProviderIdentifier stateManagerIdentifier(*stateManagerName, Constants::StateManagerId);
 
     CopyOperationDataStream::SPtr copyOperationDataStream;
     status = CopyOperationDataStream::Create(*PartitionedReplicaIdentifier, checkpointMetadataArray, targetReplicaId, serializationMode_, GetThisAllocator(),copyOperationDataStream);
@@ -641,11 +640,10 @@ TxnReplicator::OperationDataStream::SPtr CheckpointManager::GetCurrentState(
 }
 
 void CheckpointManager::RemoveStateProvider(
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId)
+    std::int64_t stateProviderId)
 {
-    checkpointStateLock_.AcquireExclusive();
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
 
         // Both item exist and non-exist case, the undered_map erase will successfully return,
         // so we don't need to check status and return as before.
@@ -663,24 +661,23 @@ void CheckpointManager::RemoveStateProvider(
 //   2.Get the metadatas in CopyOrCheckpointMetadataSnapshot
 //   3.Write the checkpoint file
 ktl::Awaitable<void> CheckpointManager::BackupCheckpointAsync(
-    __in KString const & backupDirectory,
-    __in CancellationToken const & cancellationToken)
+    KString const & backupDirectory,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     KString::SPtr backupFilePath = KPath::Combine(backupDirectory, L"backup.chkpt", GetThisAllocator());
 
     // Assert if the backup file already exists, because backup manager ensure the folder is empty.
-    bool isExist = Common::File::Exists(static_cast<LPCWSTR>(*backupFilePath));
+    bool isExist = StorageFile::Exists(static_cast<wchar_t const *>(*backupFilePath));
     ASSERT_IFNOT(isExist == false, "{0}: The backup folder should be empty.", TraceId);
 
     std::vector<SerializableMetadata::CSPtr> serializableMetadataCollection;
 
-    checkpointStateLock_.AcquireShared();
     try
     {
-        KFinally([&] {checkpointStateLock_.ReleaseShared(); });
+        std::shared_lock guard(checkpointStateLock_);
         serializableMetadataCollection.reserve(copyOrCheckpointMetadataSnapshot_.size());
 
         // CopyOrCheckpointMetadataSnapshot gets updated only during perform checkpoint and replicator guarantees that perform 
@@ -734,12 +731,12 @@ ktl::Awaitable<void> CheckpointManager::BackupCheckpointAsync(
 //   1.Validate the backup file is not corrupt.
 //   2.Replace the file
 ktl::Awaitable<void> CheckpointManager::RestoreCheckpointAsync(
-    __in KString const & backupDirectory,
-    __in CancellationToken const & cancellationToken)
+    KString const & backupDirectory,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     StateManagerEventSource::Events->CheckpointManagerRestoreCheckpointStart(
         TracePartitionId,
@@ -748,7 +745,7 @@ ktl::Awaitable<void> CheckpointManager::RestoreCheckpointAsync(
     // Validate the backup.
     KString::SPtr backupFilePath = KPath::Combine(backupDirectory, L"backup.chkpt", GetThisAllocator());
 
-    if (!Common::File::Exists(static_cast<LPCWSTR>(*backupFilePath)))
+    if (!StorageFile::Exists(static_cast<wchar_t const *>(*backupFilePath)))
     {
         Helper::ThrowIfNecessary(
             STATUS_INTERNAL_DB_CORRUPTION,
@@ -800,14 +797,14 @@ ktl::Awaitable<void> CheckpointManager::RestoreCheckpointAsync(
     prepareCheckpointLSN_ = checkpointFileSPtr->PropertiesSPtr->PrepareCheckpointLSN;
 
     // Consistency checks.
-    ASSERT_IFNOT(Common::File::Exists(static_cast<LPCWSTR>(*currentCheckpointFilePath_)) == false, "{0}: RestoreCheckpointAsync: Checkpoint file must not exist.", TraceId);
-    ASSERT_IFNOT(Common::File::Exists(static_cast<LPCWSTR>(*tempCheckpointFilePath_)) == false, "{0}: RestoreCheckpointAsync: Temporary checkpoint file must not exist.", TraceId);
+    ASSERT_IFNOT(StorageFile::Exists(static_cast<wchar_t const *>(*currentCheckpointFilePath_)) == false, "{0}: RestoreCheckpointAsync: Checkpoint file must not exist.", TraceId);
+    ASSERT_IFNOT(StorageFile::Exists(static_cast<wchar_t const *>(*tempCheckpointFilePath_)) == false, "{0}: RestoreCheckpointAsync: Temporary checkpoint file must not exist.", TraceId);
 
     // Now that it's safely copied, we can atomically move it to be the current checkpoint.
     // Note: Set Common::File::Move throwIfFail to false to invoke returning error code, otherwise it will throw system_error.
-    Common::ErrorCode errorCode = Common::File::Move(
-        static_cast<LPCWSTR>(*backupFilePath),
-        static_cast<LPCWSTR>(*currentCheckpointFilePath_),
+    Common::ErrorCode errorCode = StorageFile::Move(
+        static_cast<wchar_t const *>(*backupFilePath),
+        static_cast<wchar_t const *>(*currentCheckpointFilePath_),
         false);
 
     if (errorCode.IsSuccess() == false)
@@ -829,8 +826,8 @@ ktl::Awaitable<void> CheckpointManager::RestoreCheckpointAsync(
 }
 
 ktl::Awaitable<void> CheckpointManager::BackupActiveStateProviders(
-    __in KString const & backupDirectory,
-    __in CancellationToken const & cancellationToken)
+    KString const & backupDirectory,
+    CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -878,7 +875,7 @@ ktl::Awaitable<void> CheckpointManager::BackupActiveStateProviders(
 }
 
 std::vector<Metadata::CSPtr> CheckpointManager::GetPreparedActiveOrDeletedList(
-    __in MetadataMode::Enum filterMode)
+    MetadataMode::Enum filterMode)
 {
     auto const& snapshot = filterMode == MetadataMode::Active ?
         prepareCheckpointActiveMetadataSnapshot_ : prepareCheckpointDeletedMetadataSnapshot_;
@@ -888,8 +885,7 @@ std::vector<Metadata::CSPtr> CheckpointManager::GetPreparedActiveOrDeletedList(
 std::vector<Metadata::CSPtr> CheckpointManager::GetCopyOrCheckpointActiveList()
 {
     std::vector<Metadata::CSPtr> activeStateProviders;
-    checkpointStateLock_.AcquireShared();
-    KFinally([&] { checkpointStateLock_.ReleaseShared(); });
+    std::shared_lock guard(checkpointStateLock_);
     activeStateProviders.reserve(copyOrCheckpointMetadataSnapshot_.size());
     for (auto const& [id, metadata] : copyOrCheckpointMetadataSnapshot_)
     {
@@ -906,8 +902,8 @@ std::vector<Metadata::CSPtr> CheckpointManager::GetCopyOrCheckpointActiveList()
 // after cleaning the files, the work directory will be deleted too
 void CheckpointManager::Clean()
 {
-    Common::ErrorCode errorCode = Common::File::Delete2(static_cast<LPCWSTR>(*tempCheckpointFilePath_), true);
-    if (!errorCode.IsSuccess() && !errorCode.IsErrno(ERROR_FILE_NOT_FOUND) && !errorCode.IsErrno(ERROR_PATH_NOT_FOUND))
+    Common::ErrorCode errorCode = StorageFile::Delete(static_cast<wchar_t const *>(*tempCheckpointFilePath_), true);
+    if (!errorCode.IsSuccess() && !errorCode.IsErrno(FileNotFound) && !errorCode.IsErrno(PathNotFound))
     {
         Helper::ThrowIfNecessary(
             errorCode,
@@ -918,8 +914,8 @@ void CheckpointManager::Clean()
         throw Exception(Utilities::StatusConverter::Convert(errorCode.ToHResult()));
     }
 
-    errorCode = Common::File::Delete2(static_cast<LPCWSTR>(*currentCheckpointFilePath_), true);
-    if (!errorCode.IsSuccess() && !errorCode.IsErrno(ERROR_FILE_NOT_FOUND) && !errorCode.IsErrno(ERROR_PATH_NOT_FOUND))
+    errorCode = StorageFile::Delete(static_cast<wchar_t const *>(*currentCheckpointFilePath_), true);
+    if (!errorCode.IsSuccess() && !errorCode.IsErrno(FileNotFound) && !errorCode.IsErrno(PathNotFound))
     {
         Helper::ThrowIfNecessary(
             errorCode,
@@ -933,14 +929,13 @@ void CheckpointManager::Clean()
     // Port Note: Difference with managed.
     // "copyOrCheckpointMetadataSnapshot_" gets cleaned when the MetadataManager is replaced with a new one.
     // In native, since this data structure is in Checkpoint Manager as oppose to MetadataManager, we need to clear it here.
-    checkpointStateLock_.AcquireExclusive();
     {
-        KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
+        std::lock_guard guard(checkpointStateLock_);
         copyOrCheckpointMetadataSnapshot_.clear();
     }
 }
 
-KString::CSPtr CheckpointManager::GetCheckpointFilePath(__in KStringView const & fileName)
+KString::CSPtr CheckpointManager::GetCheckpointFilePath(KStringView const & fileName)
 {
     KString::SPtr filePath = KPath::Combine(*workFolder_, fileName, GetThisAllocator());
     return filePath.RawPtr();
@@ -961,12 +956,12 @@ std::vector<Metadata::CSPtr> CheckpointManager::GetOrderedMetadataArray()
 }
 
 ktl::Awaitable<void> CheckpointManager::CloseEnumeratorAndThrowIfOnFailureAsync(
-    __in NTSTATUS status,
-    __in CheckpointFileAsyncEnumerator & enumerator)
+    ktl::StatusCode status,
+    CheckpointFileAsyncEnumerator & enumerator)
 {
     KShared$ApiEntry();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_await enumerator.CloseAsync();
         Helper::ThrowIfNecessary(
@@ -981,8 +976,8 @@ ktl::Awaitable<void> CheckpointManager::CloseEnumeratorAndThrowIfOnFailureAsync(
 }
 
 // Summary: Moves files in managed path into native path.
-NTSTATUS CheckpointManager::MoveManagedFileIfNecessary(
-    __in KStringView const & workFolderPath) noexcept
+ktl::StatusCode CheckpointManager::MoveManagedFileIfNecessary(
+    KStringView const & workFolderPath) noexcept
 {
     wstring workFolder(workFolderPath);
 
@@ -994,14 +989,14 @@ NTSTATUS CheckpointManager::MoveManagedFileIfNecessary(
     writer.Write(ReplicaId);
     writer.Write(L"_*_*");
 
-    Common::StringCollection files = Common::Directory::Find(workFolder, searchString, 3, false);
+    auto files = Common::Directory::Find(workFolder, searchString, 3, false);
     for (wstring file : files)
     {
         wstring endOfFile = file.substr(file.length() - ManagedCurrentCheckpointSuffix.length(), file.length());
 
         if (endOfFile == ManagedCurrentCheckpointSuffix)
         {
-            Common::ErrorCode error = Common::File::Move(file, static_cast<LPCWSTR>(*currentCheckpointFilePath_), false);
+            Common::ErrorCode error = StorageFile::Move(file, static_cast<wchar_t const *>(*currentCheckpointFilePath_), false);
             if (error.IsSuccess() == false)
             {
                 return StatusConverter::Convert(error.ToHResult());
@@ -1009,7 +1004,7 @@ NTSTATUS CheckpointManager::MoveManagedFileIfNecessary(
         }
         else if (endOfFile == ManagedTmpCheckpointSuffix)
         {
-            Common::ErrorCode error = Common::File::Move(file, static_cast<LPCWSTR>(*tempCheckpointFilePath_), false);
+            Common::ErrorCode error = StorageFile::Move(file, static_cast<wchar_t const *>(*tempCheckpointFilePath_), false);
             if (error.IsSuccess() == false)
             {
                 return StatusConverter::Convert(error.ToHResult());
@@ -1017,7 +1012,7 @@ NTSTATUS CheckpointManager::MoveManagedFileIfNecessary(
         }
         else if (endOfFile == ManagedBackupCheckpointSuffix)
         {
-            Common::ErrorCode error = Common::File::Move(file, static_cast<LPCWSTR>(*backupCheckpointFilePath_), false);
+            Common::ErrorCode error = StorageFile::Move(file, static_cast<wchar_t const *>(*backupCheckpointFilePath_), false);
             if (error.IsSuccess() == false)
             {
                 return StatusConverter::Convert(error.ToHResult());
@@ -1029,10 +1024,10 @@ NTSTATUS CheckpointManager::MoveManagedFileIfNecessary(
 }
 
 void CheckpointManager::PopulateSnapshotAndMetadataCollection(
-    __inout std::vector<SerializableMetadata::CSPtr> & metadataArray,
-    __in MetadataMode::Enum filterMode)
+    std::vector<SerializableMetadata::CSPtr> & metadataArray,
+    MetadataMode::Enum filterMode)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     auto const& prepareCheckpointSnapshot = filterMode == MetadataMode::Active ?
         prepareCheckpointActiveMetadataSnapshot_ : prepareCheckpointDeletedMetadataSnapshot_;
 
@@ -1066,11 +1061,11 @@ FABRIC_SEQUENCE_NUMBER CheckpointManager::get_PrepareCheckpointLSN() const
 }
 
 CheckpointManager::CheckpointManager(
-    __in Data::Utilities::PartitionedReplicaId const & partitionedReplicId,
-    __in ApiDispatcher & apiDispatcher,
-    __in KStringView const & workFolderPath,
-    __in KStringView const & replicaFolderPath,
-    __in SerializationMode::Enum serializationMode)
+    Data::Utilities::PartitionedReplicaId const & partitionedReplicId,
+    ApiDispatcher & apiDispatcher,
+    KStringView const & workFolderPath,
+    KStringView const & replicaFolderPath,
+    SerializationMode::Enum serializationMode)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(partitionedReplicId)
@@ -1081,11 +1076,11 @@ CheckpointManager::CheckpointManager(
     , prepareCheckpointDeletedMetadataSnapshot_()
     , copyOrCheckpointMetadataSnapshot_()
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     KString::SPtr tmp = nullptr;
     status = KString::Create(tmp, GetThisAllocator(), replicaFolderPath);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
@@ -1097,7 +1092,7 @@ CheckpointManager::CheckpointManager(
     backupCheckpointFilePath_ = GetCheckpointFilePath(BackupCheckpointPrefix);
 
     status = MoveManagedFileIfNecessary(workFolderPath);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;

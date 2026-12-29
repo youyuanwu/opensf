@@ -19,46 +19,46 @@
 
 
 #define RETURN_ON_ERROR(Res) \
-    if (!NT_SUCCESS(Res))\
+    if (!ktl::status::succeeded(Res))\
     {\
         return Res;\
     }
 
 
 
-VOID KOutChannel::Log(
-    __in NTSTATUS Status
+void KOutChannel::Log(
+    ktl::StatusCode Status
     ) const
 {
     // TBD
-    UNREFERENCED_PARAMETER(Status);            
+    static_cast<void>(Status);
 }
 
-VOID KOutChannel::Enqueue(
-    __in KMemRef& Ref
+void KOutChannel::Enqueue(
+    KMemRef& Ref
     )
 {
     Ref._Param = Ref._Size;
     try { _DeferredBlocks.push_back(Ref); }
-    catch (std::bad_alloc const&) { SetStatus(STATUS_INSUFFICIENT_RESOURCES); }
+    catch (std::bad_alloc const&) { SetStatus(ktl::status::insufficient_resources); }
 }
 
 
-VOID KInChannel::Log(
-    __in NTSTATUS Status
+void KInChannel::Log(
+    ktl::StatusCode Status
     )const
 {
     // TBD
-    UNREFERENCED_PARAMETER(Status);            
+    static_cast<void>(Status);
 }
 
 
-VOID KInChannel::Enqueue(
-    __in KMemRef const & Ref
+void KInChannel::Enqueue(
+    KMemRef const & Ref
     )
 {
     try { _DeferredBlocks.push_back(Ref); }
-    catch (std::bad_alloc const&) { SetStatus(STATUS_INSUFFICIENT_RESOURCES); }
+    catch (std::bad_alloc const&) { SetStatus(ktl::status::insufficient_resources); }
 }
 
 
@@ -69,11 +69,11 @@ VOID KInChannel::Enqueue(
 //  KIoBuffer serializer
 //
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KIoBuffer::SPtr& Buf
+    KOutChannel& Out,
+    KIoBuffer::SPtr& Buf
     )
 {
-    BOOLEAN IsNull = TRUE;
+    std::uint8_t IsNull = true;
 
     // Output a flag to indicate whether the pointer is null.
     //
@@ -84,7 +84,7 @@ KOutChannel& operator<<(
     }
     else
     {
-        IsNull = FALSE;
+        IsNull = false;
         Out << IsNull;
     }
 
@@ -92,19 +92,19 @@ KOutChannel& operator<<(
 
     // Write out the number of elements
     //
-    ULONG BufCount = Buf->QueryNumberOfIoBufferElements();
+    std::uint32_t BufCount = Buf->QueryNumberOfIoBufferElements();
     Out << BufCount;
 
     // Now write out each address.
     //
     while (BufCount--)
     {
-        ULONG Size = Elem->QuerySize();
+        std::uint32_t Size = Elem->QuerySize();
         Out << Size;
         if (Size)
         {
             const void* Address = Elem->GetBuffer();
-            KMemRef Ref(Size, PVOID(Address));
+            KMemRef Ref(Size, const_cast<void*>(Address));
 
             // Enqueue
             //
@@ -123,12 +123,12 @@ KOutChannel& operator<<(
 //  KIoBuffer deserializer
 //
 KInChannel& operator>>(
-    __in KInChannel& In,
-    __in KIoBuffer::SPtr& Buf
+    KInChannel& In,
+    KIoBuffer::SPtr& Buf
     )
 {
-    NTSTATUS Res;
-    BOOLEAN IsNull;
+    ktl::StatusCode Res;
+    std::uint8_t IsNull;
 
     // Check the null/non-null flag.
     //
@@ -150,26 +150,26 @@ KInChannel& operator>>(
         Buf->Clear();
     }
 
-    ULONG BufCount = 0;
+    std::uint32_t BufCount = 0;
     In >> BufCount;
 
     // Now write out each address.
     //
     while (BufCount--)
     {
-        ULONG Size = 0;
+        std::uint32_t Size = 0;
         In >> Size;
         if (Size)
         {
             KIoBufferElement::SPtr NewEl;
-            VOID* RawBuf = 0;
+            void* RawBuf = 0;
             Res = KIoBufferElement::CreateNew(
                 Size,
                 NewEl,
                 RawBuf,
                 In.Allocator());
 
-            if (!NT_SUCCESS(Res))
+            if (!ktl::status::succeeded(Res))
             {
                 Buf->Clear();
                 In.SetStatus(Res);
@@ -190,11 +190,11 @@ KInChannel& operator>>(
 //  KBuffer serializer
 //
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KBuffer::SPtr& Buf  
+    KOutChannel& Out,
+    KBuffer::SPtr& Buf
     )
 {
-    BOOLEAN IsNull = TRUE;
+    std::uint8_t IsNull = true;
 
     // Output a flag to indicate whether the pointer is null.
     //
@@ -205,13 +205,13 @@ KOutChannel& operator<<(
     }
     else
     {
-        IsNull = FALSE;
+        IsNull = false;
         Out << IsNull;
     }
 
     // Query the size
     //
-    ULONG Size = Buf->QuerySize();
+    std::uint32_t Size = Buf->QuerySize();
     Out << Size;
 
     // If there is a nonzero-sized buffer, enqueue it for later writing.
@@ -219,7 +219,7 @@ KOutChannel& operator<<(
     if (Size)
     {
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
 
         // Enqueue
         //            
@@ -235,11 +235,11 @@ KOutChannel& operator<<(
 
 KOutChannel& 
 _KSerializeBuffer(
-    __in KOutChannel& Out,    
-    __in KBuffer::SPtr& Buf
+    KOutChannel& Out,
+    KBuffer::SPtr& Buf
     )
 {
-    BOOLEAN IsNull = TRUE;
+    std::uint8_t IsNull = true;
 
     // Output a flag to indicate whether the pointer is null.
     //
@@ -250,13 +250,13 @@ _KSerializeBuffer(
     }
     else
     {
-        IsNull = FALSE;
+        IsNull = false;
         Out << IsNull;
     }
 
     // Query the size
     //
-    ULONG Size = Buf->QuerySize();
+    std::uint32_t Size = Buf->QuerySize();
     Out << Size;    
 
     // If there is a nonzero-sized buffer, copy into the out channel.
@@ -264,7 +264,7 @@ _KSerializeBuffer(
     if (Size)
     {
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
         
         // Copy the data
         //
@@ -279,11 +279,11 @@ _KSerializeBuffer(
 //  KBuffer deserializer
 //
 KInChannel& operator>>(
-    __in KInChannel& In,
-    __in KBuffer::SPtr& Buf
+    KInChannel& In,
+    KBuffer::SPtr& Buf
     )
 {
-    BOOLEAN IsNull;
+    std::uint8_t IsNull;
 
     // Check the null/non-null flag.
     //
@@ -296,7 +296,7 @@ KInChannel& operator>>(
 
     // Query the size
     //
-    ULONG Size = 0;
+    std::uint32_t Size = 0;
     In >> Size;
 
     // If there is a nonzero-sized buffer, enqueue it for later reading in pass 2
@@ -312,7 +312,7 @@ KInChannel& operator>>(
             Buf->SetSize(Size);
         }
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
 
         // Enqueue
         //
@@ -328,11 +328,11 @@ KInChannel& operator>>(
 
 KInChannel& 
 _KDeserializeBuffer(
-    __in KInChannel& In,
-    __in KBuffer::SPtr& Buf
+    KInChannel& In,
+    KBuffer::SPtr& Buf
     )
 {
-    BOOLEAN IsNull;
+    std::uint8_t IsNull;
 
     // Check the null/non-null flag.
     //
@@ -345,7 +345,7 @@ _KDeserializeBuffer(
 
     // Query the size
     //
-    ULONG Size = 0;
+    std::uint32_t Size = 0;
     In >> Size;
 
     // If there is a nonzero-sized buffer, copy the data out.
@@ -361,7 +361,7 @@ _KDeserializeBuffer(
             Buf->SetSize(Size);
         }
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
 
         // Copy data
         //
@@ -375,8 +375,8 @@ _KDeserializeBuffer(
 //  Serializer for KVariant
 //
 KMemChannel& operator <<(
-    __in KMemChannel& Ch,
-    __in KVariant const & Var
+    KMemChannel& Ch,
+    KVariant const & Var
     )
 {
     // Write out the type field.
@@ -392,24 +392,24 @@ KMemChannel& operator <<(
             break;
 
         case KVariant::Type_LONG:
-            Ch << LONG(Var);
+            Ch << std::int32_t(Var);
             break;
 
         case KVariant::Type_ULONG:
-            Ch << ULONG(Var);
+            Ch << std::uint32_t(Var);
             break;
 
         case KVariant::Type_ULONGLONG:
-            Ch << ULONGLONG(Var);
+            Ch << std::uint64_t(Var);
             break;
 
         case KVariant::Type_GUID:
-            Ch << GUID(Var);
+            Ch << opensf::guid(Var);
             break;
 
         case KVariant::Type_KString_SPtr:
             {
-               UNICODE_STRING Tmp = Var;
+               opensf::utf16::counted_string Tmp = Var;
                Ch << &Tmp;
                break;
             }
@@ -425,8 +425,8 @@ KMemChannel& operator <<(
 //   Deserializer for KVariant
 //
 KMemChannel& operator >>(
-    __in KMemChannel& In,
-    __in KVariant& Var
+    KMemChannel& In,
+    KVariant& Var
     )
 {
     // Read the type field.
@@ -446,7 +446,7 @@ KMemChannel& operator >>(
 
         case KVariant::Type_LONG:
         {
-            LONG Val = 0;
+            std::int32_t Val = 0;
             In >> Val;
             Var = Val;
             break;
@@ -454,7 +454,7 @@ KMemChannel& operator >>(
 
         case KVariant::Type_ULONG:
         {
-            ULONG Val = 0;
+            std::uint32_t Val = 0;
             In >> Val;
             Var = Val;
             break;
@@ -462,7 +462,7 @@ KMemChannel& operator >>(
 
         case KVariant::Type_ULONGLONG:
         {
-            ULONGLONG Val = 0;
+            std::uint64_t Val = 0;
             In >> Val;
             Var = Val;
             break;
@@ -470,8 +470,8 @@ KMemChannel& operator >>(
 
         case KVariant::Type_GUID:
         {
-            GUID Guid;
-            std::memset(&Guid, 0, sizeof(GUID));
+            opensf::guid Guid;
+            std::memset(&Guid, 0, sizeof(opensf::guid));
             In >> Guid;
             Var = Guid;
             break;
@@ -479,8 +479,8 @@ KMemChannel& operator >>(
 
         case KVariant::Type_KString_SPtr:
         {
-            UNICODE_STRING Str{};
-            PUNICODE_STRING PStr = &Str;
+            opensf::utf16::counted_string Str{};
+            opensf::utf16::counted_string* PStr = &Str;
             In >> PStr;     // BUGBUG: Don't know if this succeeded
             Var = KVariant::Create(*PStr, In.Allocator()    );
             _delete(PStr->Buffer);
@@ -500,14 +500,14 @@ KMemChannel& operator >>(
 //
 
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KSharedPtr<KIDomNode>& Dom
+    KOutChannel& Out,
+    KSharedPtr<KIDomNode>& Dom
     )
 {
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     if (Dom)
     {
-       ObjectPresent = TRUE;
+       ObjectPresent = true;
     }
     Out << ObjectPresent;
     if (!ObjectPresent)
@@ -515,21 +515,21 @@ KOutChannel& operator<<(
         return Out;
     }
     
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     KSharedPtr<KDom::UnicodeOutputStream> outputStream;
 
     status = KDom::CreateOutputStream(outputStream, Out.Allocator(), KTL_TAG_DOM);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Out.Log(status);
         return Out;
     }
     
     status = KDom::ToStream(Dom, *outputStream);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KBuffer::SPtr buffer = outputStream->GetBuffer();
-        buffer->SetSize(outputStream->GetStreamSize(), TRUE);
+        buffer->SetSize(outputStream->GetStreamSize(), true);
         
         _KSerializeBuffer(Out, buffer);
     }
@@ -542,14 +542,14 @@ KOutChannel& operator<<(
 }
 
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KSharedPtr<KIMutableDomNode>& Dom
+    KOutChannel& Out,
+    KSharedPtr<KIMutableDomNode>& Dom
     )
 {
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     if (Dom)
     {
-       ObjectPresent = TRUE;
+       ObjectPresent = true;
     }
     Out << ObjectPresent;
     if (!ObjectPresent)
@@ -557,21 +557,21 @@ KOutChannel& operator<<(
         return Out;
     }
     
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     KSharedPtr<KDom::UnicodeOutputStream> outputStream;
 
     status = KDom::CreateOutputStream(outputStream, Out.Allocator(), KTL_TAG_DOM);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Out.Log(status);
         return Out;
     }
     
     status = KDom::ToStream(Dom, *outputStream);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KBuffer::SPtr buffer = outputStream->GetBuffer();        
-        buffer->SetSize(outputStream->GetStreamSize(), TRUE);
+        buffer->SetSize(outputStream->GetStreamSize(), true);
         
         _KSerializeBuffer(Out, buffer);
     }
@@ -588,14 +588,14 @@ KOutChannel& operator<<(
 //
 
 KInChannel& operator>>(
-    __in    KInChannel& In,
-    __inout KSharedPtr<KIDomNode>& Dom
+       KInChannel& In,
+    KSharedPtr<KIDomNode>& Dom
     )
 {    
     Dom.Reset();
     
     // Read the stream to see if there is an object there or not.
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     In >> ObjectPresent;
     if (!ObjectPresent)
     {        
@@ -607,8 +607,8 @@ KInChannel& operator>>(
 
     if (buffer)
     {
-        NTSTATUS status = KDom::CreateReadOnlyFromBuffer(buffer, In.Allocator(), KTL_TAG_DOM, Dom);
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode status = KDom::CreateReadOnlyFromBuffer(buffer, In.Allocator(), KTL_TAG_DOM, Dom);
+        if (!ktl::status::succeeded(status))
         {
             In.Log(status);
         }
@@ -618,14 +618,14 @@ KInChannel& operator>>(
 }
 
 KInChannel& operator>>(
-    __in    KInChannel& In,
-    __inout KSharedPtr<KIMutableDomNode>& Dom
+       KInChannel& In,
+    KSharedPtr<KIMutableDomNode>& Dom
     )
 {    
     Dom.Reset();
     
     // Read the stream to see if there is an object there or not.
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     In >> ObjectPresent;
     if (!ObjectPresent)
     {        
@@ -637,8 +637,8 @@ KInChannel& operator>>(
 
     if (buffer)
     {
-        NTSTATUS status = KDom::CreateFromBuffer(buffer, In.Allocator(), KTL_TAG_DOM, Dom);
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode status = KDom::CreateFromBuffer(buffer, In.Allocator(), KTL_TAG_DOM, Dom);
+        if (!ktl::status::succeeded(status))
         {
             In.Log(status);
         }
@@ -650,11 +650,11 @@ KInChannel& operator>>(
 // _KIoChannelTransfer
 //
 //
-NTSTATUS
+ktl::StatusCode
 _KIoChannelTransfer(
-    __in KInChannel&  Dest,
-    __in KOutChannel& Src,
-    __in KAllocator&
+    KInChannel&  Dest,
+    KOutChannel& Src,
+    KAllocator&
     )
 {
     RETURN_ON_ERROR(Src.Status());
@@ -672,18 +672,18 @@ _KIoChannelTransfer(
 
 // KSerializer::GetSizes
 //
-NTSTATUS
+ktl::StatusCode
 KSerializer::GetSizes(
-    __out ULONG& MetaBytes,
-    __out ULONG& DataBytes,
-    __out ULONG& DeferredBytes
+    std::uint32_t& MetaBytes,
+    std::uint32_t& DataBytes,
+    std::uint32_t& DeferredBytes
    )
 {
     if (_OutChannel.Meta.GetBlockCount() == 0 &&
         _OutChannel.Data.GetBlockCount() == 0 &&
         _OutChannel._DeferredBlocks.empty())
     {
-        return STATUS_NO_DATA_DETECTED;
+        return ktl::status::no_data_detected;
     }
 
     MetaBytes = _OutChannel.Meta.Size();
@@ -695,14 +695,14 @@ KSerializer::GetSizes(
         DeferredBytes += BlockRef._Size;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 // KSerializer::Reset
 //
-NTSTATUS
+ktl::StatusCode
 KSerializer::Reset(
-    __in SerialBlockType Filter
+    SerialBlockType Filter
    )
 {
     _Iterator = 0;
@@ -712,16 +712,16 @@ KSerializer::Reset(
     if (Filter == eBlockTypeMeta || Filter == eBlockTypeDeferred || Filter == eBlockTypeData)
     {
         _FilterType = Filter;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    return STATUS_INVALID_PARAMETER_1;
+    return ktl::status::invalid_parameter_1;
 }
 
 //  KSerializer::HasDeferredBlocks
 //
 //
-BOOLEAN
+bool
 KSerializer::HasDeferredBlocks()
 {
     return !_OutChannel._DeferredBlocks.empty();
@@ -734,51 +734,51 @@ KSerializer::HasDeferredBlocks()
 // The caller must COPY this memory to a network transport, file
 // or other medium.
 //
-NTSTATUS
+ktl::StatusCode
 KSerializer::NextBlock(
-    __out KMemRef& BlockRef
+    KMemRef& BlockRef
     )
 {
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     if (_FilterType == eBlockTypeMeta)
     {
         if (_Iterator == _MetaBlockCount)
         {
-            return STATUS_NO_MORE_ENTRIES;
+            return ktl::status::no_more_entries;
         }
         Result = _OutChannel.Meta.GetBlock(_Iterator, BlockRef);
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
-            return STATUS_NO_MORE_ENTRIES;
+            return ktl::status::no_more_entries;
         }
         _Iterator++;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
    }
     else if (_FilterType == eBlockTypeData)
     {
         if (_Iterator == _DataBlockCount)
         {
-            return STATUS_NO_MORE_ENTRIES;
+            return ktl::status::no_more_entries;
         }
         Result = _OutChannel.Data.GetBlock(_Iterator, BlockRef);
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
-            return STATUS_NO_MORE_ENTRIES;
+            return ktl::status::no_more_entries;
         }
         _Iterator++;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
     else if (_FilterType == eBlockTypeDeferred)
     {
        if (_Iterator >= _OutChannel._DeferredBlocks.size())
        {
-           return STATUS_NO_MORE_ENTRIES;
+           return ktl::status::no_more_entries;
        }
        BlockRef = _OutChannel._DeferredBlocks[_Iterator++];
-       return STATUS_SUCCESS;
+       return ktl::status::success;
     }
-    return STATUS_INTERNAL_ERROR;
+    return ktl::status::internal_error;
 }
 
 KSerializer::KSerializer()
@@ -812,20 +812,20 @@ KDeserializer::~KDeserializer()
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KDeserializer::UntypedDeserialize(
-    __in PVOID UserContext,
-    __in PfnKConstruct   ConstructorPtr,
-    __in PfnKDeserialize DeserializerPtr,
-    __out VOID*& TheObject
+    void* UserContext,
+    PfnKConstruct   ConstructorPtr,
+    PfnKDeserialize DeserializerPtr,
+    void*& TheObject
     )
 {
 
     _InChannel.ResetCursors();
     _InChannel.UserContext = UserContext;
     TheObject = nullptr;
-    NTSTATUS Result = ConstructorPtr(_InChannel, TheObject);
-    if (!NT_SUCCESS(Result))
+    ktl::StatusCode Result = ConstructorPtr(_InChannel, TheObject);
+    if (!ktl::status::succeeded(Result))
     {
         return Result;
     }
@@ -834,13 +834,13 @@ KDeserializer::UntypedDeserialize(
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KDeserializer::LoadBlock(
-    __in SerialBlockType Type,
-    __in KMemRef const& BlockRef
+    SerialBlockType Type,
+    KMemRef const& BlockRef
     )
 {
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     if (Type == eBlockTypeMeta)
     {
@@ -853,13 +853,13 @@ KDeserializer::LoadBlock(
         return Result;
     }
 
-    return STATUS_INVALID_PARAMETER_1;
+    return ktl::status::invalid_parameter_1;
 }
 
 //  KDeserializer::HasDeferredBlocks
 //
 //
-BOOLEAN
+bool
 KDeserializer::HasDeferredBlocks()
 {
     _InChannel._DeferredCursor = 0;
@@ -869,18 +869,18 @@ KDeserializer::HasDeferredBlocks()
 // NextDeferredBlock
 //
 
-NTSTATUS
+ktl::StatusCode
 KDeserializer::NextDeferredBlock(
     KMemRef& Destination
     )
 {
     if (_InChannel._DeferredCursor >= _InChannel._DeferredBlocks.size())
     {
-        return STATUS_NO_MORE_ENTRIES;
+        return ktl::status::no_more_entries;
     }
 
     Destination = _InChannel._DeferredBlocks[_InChannel._DeferredCursor++];
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -896,23 +896,23 @@ KDeserializer::NextDeferredBlock(
 // internal copies.   The serializer can be deallocated once
 // this completes.
 //
-NTSTATUS
+ktl::StatusCode
 _KTransferAgent::Read(
-    __in KSerializer& Ser
+    KSerializer& Ser
     )
 {
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     for (Ser.Reset(eBlockTypeMeta);;)
     {
         KMemRef Src;
         Result = Ser.NextBlock(Src);
-        if (Result == STATUS_NO_MORE_ENTRIES)
+        if (Result == ktl::status::no_more_entries)
         {
             break;
         }
         Result = _Meta.Write(Src._Param, Src._Address);
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
@@ -922,12 +922,12 @@ _KTransferAgent::Read(
     {
         KMemRef Src;
         Result = Ser.NextBlock(Src);
-        if (Result == STATUS_NO_MORE_ENTRIES)
+        if (Result == ktl::status::no_more_entries)
         {
             break;
         }
         Result = _Data.Write(Src._Param, Src._Address);
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
@@ -938,50 +938,50 @@ _KTransferAgent::Read(
     {
         KMemRef Src;
         Result = Ser.NextBlock(Src);
-        if (Result == STATUS_NO_MORE_ENTRIES)
+        if (Result == ktl::status::no_more_entries)
         {
             break;
         }
         Result = _BlockData.Write(Src._Param, Src._Address);
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
-NTSTATUS
+ktl::StatusCode
 _KTransferAgent::GetMessageId(
-    __out KGuid& MsgId
+    KGuid& MsgId
     )
 {
-    NTSTATUS Result;
+    ktl::StatusCode Result;
 
     // Read the GUID as the first 16 bytes of the InChannel
     //
     _Data.ResetCursor();
-    ULONG Size = _Data.Size();
-    if (Size < sizeof(GUID))
+    std::uint32_t Size = _Data.Size();
+    if (Size < sizeof(opensf::guid))
     {
         // This should not have happened.
         // Something went wrong well before this.
         //
-        return STATUS_INTERNAL_ERROR;
+        return ktl::status::internal_error;
     }
 
     // Read the GUID
     //
-    ULONG TotalRead = 0;
-    Result = _Data.Read(sizeof(GUID), &MsgId, &TotalRead);
-    if (TotalRead != sizeof(GUID))
+    std::uint32_t TotalRead = 0;
+    Result = _Data.Read(sizeof(opensf::guid), &MsgId, &TotalRead);
+    if (TotalRead != sizeof(opensf::guid))
     {
-        return STATUS_INTERNAL_ERROR;
+        return ktl::status::internal_error;
     }
     _Data.ResetCursor();
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 // Destructor
@@ -995,7 +995,7 @@ _KTransferAgent::~_KTransferAgent()
 // Cleanup
 //
 //
-VOID
+void
 _KTransferAgent::Cleanup()
 {
     _Meta.Reset();
@@ -1006,22 +1006,22 @@ _KTransferAgent::Cleanup()
 //  _KTransferAgent::WritePass1
 //
 //
-NTSTATUS
+ktl::StatusCode
 _KTransferAgent::WritePass1(
-    __in KDeserializer& Deser
+    KDeserializer& Deser
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
 
     // Process the metadata blocks.
     //
-    ULONG MetaBlocks = _Meta.GetBlockCount();
+    std::uint32_t MetaBlocks = _Meta.GetBlockCount();
     KMemRef Mem;
 
-    for (ULONG i = 0; i < MetaBlocks; i++)
+    for (std::uint32_t i = 0; i < MetaBlocks; i++)
     {
         Res = _Meta.GetBlock(i, Mem);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             return Res;
         }
@@ -1029,18 +1029,18 @@ _KTransferAgent::WritePass1(
             eBlockTypeMeta,
             Mem
             );
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             return Res;
         }
     }
 
-    ULONG DataBlocks = _Data.GetBlockCount();
+    std::uint32_t DataBlocks = _Data.GetBlockCount();
 
-    for (ULONG i = 0; i < DataBlocks; i++)
+    for (std::uint32_t i = 0; i < DataBlocks; i++)
     {
         Res = _Data.GetBlock(i, Mem);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             return Res;
         }
@@ -1048,34 +1048,34 @@ _KTransferAgent::WritePass1(
             eBlockTypeData,
             Mem
             );
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             return Res;
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 // _KTransferAgent::WritePass2
 //
 //
-NTSTATUS
+ktl::StatusCode
 _KTransferAgent::WritePass2(
-    __in KDeserializer& Deser
+    KDeserializer& Deser
     )
 {
     // If there is no second pass required, we're done already.
     //
-    if (Deser.HasDeferredBlocks() == FALSE)
+    if (Deser.HasDeferredBlocks() == false)
     {
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     // Tranfer stuff from the _BlockData channel into the
     // object buffers
     //
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     KMemRef Mem;
     _BlockData.ResetCursor();
 
@@ -1083,37 +1083,37 @@ _KTransferAgent::WritePass2(
     for (;;)
     {
        Res = Deser.NextDeferredBlock(Mem);
-       if (Res == STATUS_NO_MORE_ENTRIES)
+       if (Res == ktl::status::no_more_entries)
        {
            break;
        }
-       if (!NT_SUCCESS(Res))
+       if (!ktl::status::succeeded(Res))
        {
             return Res;
        }
-       ULONG TotalRead = 0;
+       std::uint32_t TotalRead = 0;
        Res = _BlockData.Read(Mem._Size, Mem._Address, &TotalRead);
-       if (!NT_SUCCESS(Res) || TotalRead != Mem._Size)
+       if (!ktl::status::succeeded(Res) || TotalRead != Mem._Size)
        {
             return Res;
        }
     }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 // KMessageTypeInfo methods.
 //
 
-NTSTATUS
+ktl::StatusCode
 KMessageTypeInfo::Create(
-    __in ULONG AllocationTag,
-    __in KAllocator& Allocator,
-    __out KMessageTypeInfo::SPtr& Result
+    std::uint32_t AllocationTag,
+    KAllocator& Allocator,
+    KMessageTypeInfo::SPtr& Result
     )
 {
     Result = _new(AllocationTag, Allocator) KMessageTypeInfo();
-    return (Result == nullptr )? STATUS_INSUFFICIENT_RESOURCES : STATUS_SUCCESS;
+    return (Result == nullptr )? ktl::status::insufficient_resources : ktl::status::success;
 }
 
 KMessageTypeInfo::KMessageTypeInfo()
@@ -1137,22 +1137,22 @@ KMessageTypeInfo::~KMessageTypeInfo()
 // KMessageTypeInfoTable methods.
 //
 
-NTSTATUS
+ktl::StatusCode
 KMessageTypeInfoTable::Create(
-    __in ULONG AllocationTag,
-    __in KAllocator& Allocator,
-    __out KMessageTypeInfoTable::SPtr& Result,
-    __in ULONG HashTableSize
+    std::uint32_t AllocationTag,
+    KAllocator& Allocator,
+    KMessageTypeInfoTable::SPtr& Result,
+    std::uint32_t HashTableSize
     )
 {
     Result = _new(AllocationTag, Allocator) KMessageTypeInfoTable(AllocationTag, HashTableSize);
     if (!Result)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result = nullptr;
     }
@@ -1161,29 +1161,29 @@ KMessageTypeInfoTable::Create(
 }
 
 KMessageTypeInfoTable::KMessageTypeInfoTable(
-    __in ULONG AllocationTag,
-    __in ULONG HashTableSize
+    std::uint32_t AllocationTag,
+    std::uint32_t HashTableSize
     ) :
     _AllocationTag(AllocationTag)
 {
     try { _TypeTable.reserve(HashTableSize); }
-    catch (std::bad_alloc const&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+    catch (std::bad_alloc const&) { SetConstructorStatus(ktl::status::insufficient_resources); }
 }
 
-NTSTATUS KMessageTypeInfoTable::Register(GUID const& id, KMessageTypeInfo::SPtr entry, bool replace)
+ktl::StatusCode KMessageTypeInfoTable::Register(opensf::guid const& id, KMessageTypeInfo::SPtr entry, bool replace)
 {
     K_LOCK_BLOCK(_TableLock)
     {
         try
         {
             auto [it, added] = _TypeTable.try_emplace(id, std::move(entry));
-            if (added) { return STATUS_SUCCESS; }
-            if (!replace) { return STATUS_OBJECT_NAME_COLLISION; }
+            if (added) { return ktl::status::success; }
+            if (!replace) { return ktl::status::object_name_collision; }
             it->second = std::move(entry);
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
-    return STATUS_OBJECT_NAME_EXISTS;
+    return ktl::status::object_name_exists;
 }
 
 KMessageTypeInfoTable::~KMessageTypeInfoTable()

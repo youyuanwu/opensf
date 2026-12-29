@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ReplicatorTypes.h"
+#include "ReplicatorCore.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,22 +14,22 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 ILoggingReplicator::SPtr Factory::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IRuntimeFolders const & runtimeFolders,
-    __in KString const & logDirectory,
-    __in IStateReplicator & stateReplicator,
-    __in IStateProviderManager & stateManager,
-    __in IStatefulPartition & partition,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    __in Data::Log::LogManager & logManager,
-    __in IDataLossHandler & dataLossHandler,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in ITransactionalReplicator & transactionalReplicator,
-    __in bool hasPersistedState,
-    __in KAllocator& allocator,
-    __out IStateProvider::SPtr & stateProvider)
+    PartitionedReplicaId const & traceId,
+    IRuntimeFolders const & runtimeFolders,
+    KString const & logDirectory,
+    IStateReplicator & stateReplicator,
+    IStateProviderManager & stateManager,
+    IStatefulPartition & partition,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    Data::Log::LogManager & logManager,
+    IDataLossHandler & dataLossHandler,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    ITransactionalReplicator & transactionalReplicator,
+    bool hasPersistedState,
+    KAllocator& allocator,
+    IStateProvider::SPtr & stateProvider)
 {
     LoggingReplicatorImpl::SPtr result = LoggingReplicatorImpl::Create(
         traceId,
@@ -50,7 +50,7 @@ ILoggingReplicator::SPtr Factory::Create(
         stateProvider);
     
     ASSERT_IFNOT(
-        NT_SUCCESS(result->Status()),
+        ktl::status::succeeded(result->Status()),
         "{0}: Failed to create LoggingReplicatorImpl with {1:x}",
         traceId.TraceId,
         result->Status());

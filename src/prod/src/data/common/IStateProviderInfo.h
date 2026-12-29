@@ -7,7 +7,7 @@
 
 namespace Data
 {
-    interface IStateProviderInfo
+    struct IStateProviderInfo
     {
         K_SHARED_INTERFACE(IStateProviderInfo);
 
@@ -20,7 +20,7 @@ namespace Data
         //
         // Set Type Information corresponding to given language
         //
-        virtual NTSTATUS SetLangTypeInfo(KStringView const & lang, KStringView const & typeInfo) = 0;
+        virtual ktl::StatusCode SetLangTypeInfo(KStringView const & lang, KStringView const & typeInfo) = 0;
 
         //
         // returns state provider kind eg. TStore, concurrent queue etc.

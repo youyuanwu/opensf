@@ -30,14 +30,14 @@ namespace DNS
 
     public:
         static void Create(
-            __out QueueItem::SPtr& spItem,
-            __in KAllocator& allocator,
-            __in SmMessage message
+            QueueItem::SPtr& spItem,
+            KAllocator& allocator,
+            SmMessage message
         );
 
     private:
         QueueItem(
-            __in SmMessage msg
+            SmMessage msg
         );
 
     public:
@@ -61,21 +61,21 @@ namespace DNS
 
     public:
         static void Create(
-            __out StateMachineQueue::SPtr& spQueue,
-            __in KAllocator& allocator
+            StateMachineQueue::SPtr& spQueue,
+            KAllocator& allocator
         );
 
         void DeactivateQueue();
 
         virtual bool Enqueue(
-            __in QueueItem& message,
-            __in Priority priority
+            QueueItem& message,
+            Priority priority
         );
 
     private:
         void OnDroppedItem(
-            __in SmQueue& deactivatingQueue,
-            __in QueueItem& droppedItem
+            SmQueue& deactivatingQueue,
+            QueueItem& droppedItem
         );
     };
 }

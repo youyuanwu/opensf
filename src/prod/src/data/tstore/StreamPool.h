@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <mutex>
 #include <vector>
 #define STREAMPOOL_TAG 'fpCV'
 
@@ -24,12 +25,12 @@ namespace Data
 
          typedef KDelegate<ktl::Awaitable<ktl::io::KFileStream::SPtr>()> StreamFactoryType;
 
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in StreamFactoryType streamFactory,
-               __in KAllocator& allocator,
-               __out StreamPool::SPtr& result,
-               __in ULONG32 maxStreams = DefaultMaxStreams);
+               StreamFactoryType streamFactory,
+               KAllocator& allocator,
+               StreamPool::SPtr& result,
+               std::uint32_t maxStreams = DefaultMaxStreams);
 
          //
          // Acquire a re-usable stream for exclusive use.  This will either return an existing
@@ -40,26 +41,26 @@ namespace Data
          //
          // Return a stream to the pool, or close it when the pool cannot keep it.
          //
-         ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(__in ktl::io::KFileStream& stream);
+         ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(ktl::io::KFileStream& stream);
          ktl::Awaitable<void> CloseAsync();
 
          //
          // Exposed for testing only.
          //
-         ULONG32 Count();
+         std::uint32_t Count();
 
       private:
 
-         StreamPool(__in StreamPool::StreamFactoryType streamFactory, __in ULONG32 maxStreams);
+         StreamPool(StreamPool::StreamFactoryType streamFactory, std::uint32_t maxStreams);
 
-         static const ULONG32 DefaultMaxStreams = 16;
+         static const std::uint32_t DefaultMaxStreams = 16;
 
          StreamFactoryType streamFactory_;
          std::vector<ktl::io::KFileStream::SPtr> streams_;
-         ULONG32 maxStreams_;
+         std::uint32_t maxStreams_;
          bool dropNextStream_ = false;
          bool isClosed_ = false;
-         KSpinLock lock_;
+         std::mutex lock_;
       };
    }
 }

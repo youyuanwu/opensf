@@ -25,26 +25,41 @@
 
 #pragma once
 
+#include "KtlStatus.h"
+
+// Existing SF sources use the unqualified names. Explicit SDK consumers may
+// already have the C macros; native KTL uses only ktl::status.
+#ifndef STATUS_SUCCESS
+#define KTL_STATUS(name, legacy, bits) inline constexpr auto legacy = ktl::status::name;
+#include "KtlStatus.def"
+#undef KTL_STATUS
+#endif
 
 //
 // Facility codes.  Define KTL to be Facility 0xFF.  Other components that use KTL will use other facility codes.
 //
 
-const USHORT FacilityKtl = 0xFF;
-const USHORT FacilityLogger = 0xFC;
-const USHORT FacilityBtree = 0xBB;
+const std::uint16_t FacilityKtl = 0xFF;
+const std::uint16_t FacilityLogger = 0xFC;
+const std::uint16_t FacilityBtree = 0xBB;
 
 //
-// Macro for defining NTSTATUS codes.
+// KTL customer statuses use the SF severity and facility bit layout.
 //
 
-#define KtlStatusCode(Severity, Facility, ErrorCode) ((NTSTATUS) ((Severity)<<30) | (1<<29) | ((Facility)<<16) | ErrorCode)
+constexpr ktl::StatusCode KtlStatusCode(std::uint32_t severity, std::uint32_t facility, std::uint32_t code) noexcept
+{
+    return static_cast<ktl::StatusCode>((severity << 30) | (1u << 29) | (facility << 16) | code);
+}
 
 //
-// Macro for extracting facility code from a KTL NTSTATUS code.
+// Extract the 12-bit facility, excluding the customer and severity flags.
 //
 
-#define KtlStatusFacilityCode(ErrorCode) (((ErrorCode) >> 16) & 0x0FFF)
+constexpr std::uint32_t KtlStatusFacilityCode(ktl::StatusCode status) noexcept
+{
+    return (static_cast<std::uint32_t>(status) >> 16) & 0x0fff;
+}
 
 /***************************************************************************/
 /*                   NTSTATUS codes for KTL                                */
@@ -86,10 +101,12 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Define the severity codes
 //
-#define STATUS_SEVERITY_WARNING          0x2
-#define STATUS_SEVERITY_SUCCESS          0x0
-#define STATUS_SEVERITY_INFORMATIONAL    0x1
-#define STATUS_SEVERITY_ERROR            0x3
+#ifndef STATUS_SEVERITY_WARNING
+inline constexpr int STATUS_SEVERITY_WARNING = 2;
+inline constexpr int STATUS_SEVERITY_SUCCESS = 0;
+inline constexpr int STATUS_SEVERITY_INFORMATIONAL = 1;
+inline constexpr int STATUS_SEVERITY_ERROR = 3;
+#endif
 
 
 //
@@ -99,7 +116,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The Async has not started.
 //
-#define K_STATUS_NOT_STARTED             ((NTSTATUS)0x20FF0001L)
+inline constexpr auto K_STATUS_NOT_STARTED = static_cast<ktl::StatusCode>(0x20FF0001u);
 
 //
 // MessageId: K_STATUS_MISALIGNED_IO
@@ -108,7 +125,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A mis-aligned IO request buffer was used.
 //
-#define K_STATUS_MISALIGNED_IO           ((NTSTATUS)0xE0FF0002L)
+inline constexpr auto K_STATUS_MISALIGNED_IO = static_cast<ktl::StatusCode>(0xE0FF0002u);
 
 //
 // MessageId: K_STATUS_SHUTDOWN_PENDING
@@ -117,7 +134,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The operation could not be completed because a shutdown is pending.
 //
-#define K_STATUS_SHUTDOWN_PENDING        ((NTSTATUS)0xE0FF0003L)
+inline constexpr auto K_STATUS_SHUTDOWN_PENDING = static_cast<ktl::StatusCode>(0xE0FF0003u);
 
 //
 // MessageId: K_STATUS_BUFFER_TOO_SMALL
@@ -126,7 +143,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The buffer passed is too small.
 //
-#define K_STATUS_BUFFER_TOO_SMALL        ((NTSTATUS)0x20FF0014L)
+inline constexpr auto K_STATUS_BUFFER_TOO_SMALL = static_cast<ktl::StatusCode>(0x20FF0014u);
 
 //
 // MessageId: K_STATUS_INVALID_STREAM_FORMAT
@@ -135,7 +152,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The stream format is invalid.
 //
-#define K_STATUS_INVALID_STREAM_FORMAT   ((NTSTATUS)0xE0FF0015L)
+inline constexpr auto K_STATUS_INVALID_STREAM_FORMAT = static_cast<ktl::StatusCode>(0xE0FF0015u);
 
 //
 // MessageId: K_STATUS_OBJECT_ACTIVATION_FAILED
@@ -144,7 +161,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Object activation failed.
 //
-#define K_STATUS_OBJECT_ACTIVATION_FAILED ((NTSTATUS)0xE0FF0016L)
+inline constexpr auto K_STATUS_OBJECT_ACTIVATION_FAILED = static_cast<ktl::StatusCode>(0xE0FF0016u);
 
 //
 // MessageId: K_STATUS_UNEXPECTED_METADATA_READ
@@ -153,7 +170,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Metadata was not expected to be read.
 //
-#define K_STATUS_UNEXPECTED_METADATA_READ ((NTSTATUS)0xE0FF0017L)
+inline constexpr auto K_STATUS_UNEXPECTED_METADATA_READ = static_cast<ktl::StatusCode>(0xE0FF0017u);
 
 //
 // MessageId: K_STATUS_NO_MORE_EXTENSION_BUFFERS
@@ -162,7 +179,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // No more extension buffers are available.
 //
-#define K_STATUS_NO_MORE_EXTENSION_BUFFERS ((NTSTATUS)0xE0FF0018L)
+inline constexpr auto K_STATUS_NO_MORE_EXTENSION_BUFFERS = static_cast<ktl::StatusCode>(0xE0FF0018u);
 
 //
 // MessageId: K_STATUS_SCOPE_END
@@ -171,7 +188,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Scope End.
 //
-#define K_STATUS_SCOPE_END               ((NTSTATUS)0x20FF0019L)
+inline constexpr auto K_STATUS_SCOPE_END = static_cast<ktl::StatusCode>(0x20FF0019u);
 
 //
 // MessageId: K_STATUS_INVALID_UNKNOWN_EXTENSION_BUFFERS
@@ -180,7 +197,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An invalid or unknown extension buffer was encountered.
 //
-#define K_STATUS_INVALID_UNKNOWN_EXTENSION_BUFFERS ((NTSTATUS)0xE0FF001AL)
+inline constexpr auto K_STATUS_INVALID_UNKNOWN_EXTENSION_BUFFERS = static_cast<ktl::StatusCode>(0xE0FF001Au);
 
 //
 // MessageId: K_STATUS_COULD_NOT_READ_STREAM
@@ -189,7 +206,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Stream count not be read.
 //
-#define K_STATUS_COULD_NOT_READ_STREAM   ((NTSTATUS)0xE0FF001BL)
+inline constexpr auto K_STATUS_COULD_NOT_READ_STREAM = static_cast<ktl::StatusCode>(0xE0FF001Bu);
 
 //
 // MessageId: K_STATUS_NO_MORE_UNKNOWN_BUFFERS
@@ -198,7 +215,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // There are no more unknown buffers.
 //
-#define K_STATUS_NO_MORE_UNKNOWN_BUFFERS ((NTSTATUS)0xE0FF001CL)
+inline constexpr auto K_STATUS_NO_MORE_UNKNOWN_BUFFERS = static_cast<ktl::StatusCode>(0xE0FF001Cu);
 
 //
 // MessageId: K_STATUS_XML_END_OF_INPUT
@@ -207,7 +224,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Reached the end of XML input.
 //
-#define K_STATUS_XML_END_OF_INPUT        ((NTSTATUS)0xE0FF001DL)
+inline constexpr auto K_STATUS_XML_END_OF_INPUT = static_cast<ktl::StatusCode>(0xE0FF001Du);
 
 //
 // MessageId: K_STATUS_XML_HEADER_ERROR
@@ -216,7 +233,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An XML header error was encountered.
 //
-#define K_STATUS_XML_HEADER_ERROR        ((NTSTATUS)0xE0FF001EL)
+inline constexpr auto K_STATUS_XML_HEADER_ERROR = static_cast<ktl::StatusCode>(0xE0FF001Eu);
 
 //
 // MessageId: K_STATUS_XML_INVALID_ATTRIBUTE
@@ -225,7 +242,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An invalid XML attribute error was encountered.
 //
-#define K_STATUS_XML_INVALID_ATTRIBUTE   ((NTSTATUS)0xE0FF001FL)
+inline constexpr auto K_STATUS_XML_INVALID_ATTRIBUTE = static_cast<ktl::StatusCode>(0xE0FF001Fu);
 
 //
 // MessageId: K_STATUS_XML_SYNTAX_ERROR
@@ -234,7 +251,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An invalid XML syntax error was encountered.
 //
-#define K_STATUS_XML_SYNTAX_ERROR        ((NTSTATUS)0xE0FF0020L)
+inline constexpr auto K_STATUS_XML_SYNTAX_ERROR = static_cast<ktl::StatusCode>(0xE0FF0020u);
 
 //
 // MessageId: K_STATUS_XML_INVALID_NAME
@@ -243,7 +260,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An invalid XML name error was encountered.
 //
-#define K_STATUS_XML_INVALID_NAME        ((NTSTATUS)0xE0FF0021L)
+inline constexpr auto K_STATUS_XML_INVALID_NAME = static_cast<ktl::StatusCode>(0xE0FF0021u);
 
 //
 // MessageId: K_STATUS_XML_PARSER_LIMIT
@@ -252,7 +269,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The XML parser limit was reached.
 //
-#define K_STATUS_XML_PARSER_LIMIT        ((NTSTATUS)0xE0FF0022L)
+inline constexpr auto K_STATUS_XML_PARSER_LIMIT = static_cast<ktl::StatusCode>(0xE0FF0022u);
 
 //
 // MessageId: K_STATUS_XML_MISMATCHED_ELEMENT
@@ -261,7 +278,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A mismatched XML element was encountered.
 //
-#define K_STATUS_XML_MISMATCHED_ELEMENT  ((NTSTATUS)0xE0FF0023L)
+inline constexpr auto K_STATUS_XML_MISMATCHED_ELEMENT = static_cast<ktl::StatusCode>(0xE0FF0023u);
 
 //
 // MessageId: K_STATUS_OBJECT_NOT_CLOSED
@@ -270,7 +287,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The object is not closed.
 //
-#define K_STATUS_OBJECT_NOT_CLOSED       ((NTSTATUS)0xE0FF0024L)
+inline constexpr auto K_STATUS_OBJECT_NOT_CLOSED = static_cast<ktl::StatusCode>(0xE0FF0024u);
 
 //
 // MessageId: K_STATUS_OBJECT_NOT_ATTACHED
@@ -279,7 +296,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The object is not attached.
 //
-#define K_STATUS_OBJECT_NOT_ATTACHED     ((NTSTATUS)0xE0FF0025L)
+inline constexpr auto K_STATUS_OBJECT_NOT_ATTACHED = static_cast<ktl::StatusCode>(0xE0FF0025u);
 
 //
 // MessageId: K_STATUS_OBJECT_UNKNOWN_TYPE
@@ -288,7 +305,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The object type is unknown.
 //
-#define K_STATUS_OBJECT_UNKNOWN_TYPE     ((NTSTATUS)0xE0FF0026L)
+inline constexpr auto K_STATUS_OBJECT_UNKNOWN_TYPE = static_cast<ktl::StatusCode>(0xE0FF0026u);
 
 //
 // MessageId: K_STATUS_IOCP_ERROR
@@ -297,7 +314,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An error occurred with an IOCP operation.
 //
-#define K_STATUS_IOCP_ERROR              ((NTSTATUS)0xE0FF0027L)
+inline constexpr auto K_STATUS_IOCP_ERROR = static_cast<ktl::StatusCode>(0xE0FF0027u);
 
 //
 // MessageId: K_STATUS_HTTP_API_CALL_FAILURE
@@ -306,7 +323,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A call to an http API (http.sys) function failed.
 //
-#define K_STATUS_HTTP_API_CALL_FAILURE   ((NTSTATUS)0xE0FF0028L)
+inline constexpr auto K_STATUS_HTTP_API_CALL_FAILURE = static_cast<ktl::StatusCode>(0xE0FF0028u);
 
 //
 // MessageId: K_STATUS_WEBSOCKET_API_CALL_FAILURE
@@ -315,7 +332,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A call to a WebSocket Protocol Component API function failed.
 //
-#define K_STATUS_WEBSOCKET_API_CALL_FAILURE ((NTSTATUS)0xE0FF0029L)
+inline constexpr auto K_STATUS_WEBSOCKET_API_CALL_FAILURE = static_cast<ktl::StatusCode>(0xE0FF0029u);
 
 //
 // MessageId: K_STATUS_WEBSOCKET_STANDARD_VIOLATION
@@ -324,7 +341,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The WebSocket standard was violated.
 //
-#define K_STATUS_WEBSOCKET_STANDARD_VIOLATION ((NTSTATUS)0xE0FF0030L)
+inline constexpr auto K_STATUS_WEBSOCKET_STANDARD_VIOLATION = static_cast<ktl::StatusCode>(0xE0FF0030u);
 
 //
 // MessageId: K_STATUS_PROTOCOL_TIMEOUT
@@ -333,7 +350,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A protocol-defined timeout has been exceeded.
 //
-#define K_STATUS_PROTOCOL_TIMEOUT        ((NTSTATUS)0xE0FF0031L)
+inline constexpr auto K_STATUS_PROTOCOL_TIMEOUT = static_cast<ktl::StatusCode>(0xE0FF0031u);
 
 //
 // MessageId: K_STATUS_OUT_OF_BOUNDS
@@ -342,7 +359,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // An integer value was outside the allowed range.
 //
-#define K_STATUS_OUT_OF_BOUNDS           ((NTSTATUS)0xE0FF0032L)
+inline constexpr auto K_STATUS_OUT_OF_BOUNDS = static_cast<ktl::StatusCode>(0xE0FF0032u);
 
 //
 // MessageId: K_STATUS_TRUNCATED_TRANSPORT_SEND
@@ -351,7 +368,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The transport failed to fully send the requested bytes.
 //
-#define K_STATUS_TRUNCATED_TRANSPORT_SEND ((NTSTATUS)0xE0FF0033L)
+inline constexpr auto K_STATUS_TRUNCATED_TRANSPORT_SEND = static_cast<ktl::StatusCode>(0xE0FF0033u);
 
 //
 // MessageId: K_STATUS_API_CLOSED
@@ -360,7 +377,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The called API is closed, and is not valid to be called in this state.
 //
-#define K_STATUS_API_CLOSED              ((NTSTATUS)0xE0FF0034L)
+inline constexpr auto K_STATUS_API_CLOSED = static_cast<ktl::StatusCode>(0xE0FF0034u);
 
 //
 // MessageId: K_STATUS_WINHTTP_API_CALL_FAILURE
@@ -369,7 +386,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A call to a Winhttp API function failed.
 //
-#define K_STATUS_WINHTTP_API_CALL_FAILURE ((NTSTATUS)0xE0FF0035L)
+inline constexpr auto K_STATUS_WINHTTP_API_CALL_FAILURE = static_cast<ktl::StatusCode>(0xE0FF0035u);
 
 //
 // MessageId: K_STATUS_WINHTTP_ERROR
@@ -378,7 +395,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // A Winhttp error occurred.
 //
-#define K_STATUS_WINHTTP_ERROR           ((NTSTATUS)0xE0FF0036L)
+inline constexpr auto K_STATUS_WINHTTP_ERROR = static_cast<ktl::StatusCode>(0xE0FF0036u);
 
 //
 // MessageId: K_STATUS_OPTION_UNSUPPORTED
@@ -387,7 +404,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The requested option is unsupported.
 //
-#define K_STATUS_OPTION_UNSUPPORTED      ((NTSTATUS)0xE0FF0037L)
+inline constexpr auto K_STATUS_OPTION_UNSUPPORTED = static_cast<ktl::StatusCode>(0xE0FF0037u);
 
 /***************************************************************************/
 /*                   NTSTATUS codes for KBTree                             */
@@ -399,7 +416,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Idempotence.
 //
-#define B_STATUS_IDEMPOTENCE             ((NTSTATUS)0xE0BB0064L)
+inline constexpr auto B_STATUS_IDEMPOTENCE = static_cast<ktl::StatusCode>(0xE0BB0064u);
 
 //
 // MessageId: B_STATUS_RECORD_EXISTS
@@ -408,7 +425,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Record already exists.
 //
-#define B_STATUS_RECORD_EXISTS           ((NTSTATUS)0xE0BB0065L)
+inline constexpr auto B_STATUS_RECORD_EXISTS = static_cast<ktl::StatusCode>(0xE0BB0065u);
 
 //
 // MessageId: B_STATUS_RECORD_NOT_EXIST
@@ -417,7 +434,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Record does not exist.
 //
-#define B_STATUS_RECORD_NOT_EXIST        ((NTSTATUS)0xE0BB0066L)
+inline constexpr auto B_STATUS_RECORD_NOT_EXIST = static_cast<ktl::StatusCode>(0xE0BB0066u);
 
 //
 // MessageId: B_STATUS_CONDITIONAL_CHECK_FAIL
@@ -426,7 +443,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // Conditional check failed.
 //
-#define B_STATUS_CONDITIONAL_CHECK_FAIL  ((NTSTATUS)0xE0BB0067L)
+inline constexpr auto B_STATUS_CONDITIONAL_CHECK_FAIL = static_cast<ktl::StatusCode>(0xE0BB0067u);
 
 /***************************************************************************/
 /*                   NTSTATUS codes for KTL Logger                         */
@@ -438,7 +455,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The log structure is corrupt.
 //
-#define K_STATUS_LOG_STRUCTURE_FAULT     ((NTSTATUS)0xE0FC0001L)
+inline constexpr auto K_STATUS_LOG_STRUCTURE_FAULT = static_cast<ktl::StatusCode>(0xE0FC0001u);
 
 //
 // MessageId: K_STATUS_LOG_INVALID_LOGID
@@ -447,7 +464,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The log id is invalid.
 //
-#define K_STATUS_LOG_INVALID_LOGID       ((NTSTATUS)0xE0FC0002L)
+inline constexpr auto K_STATUS_LOG_INVALID_LOGID = static_cast<ktl::StatusCode>(0xE0FC0002u);
 
 //
 // MessageId: K_STATUS_LOG_RESERVE_TOO_SMALL
@@ -456,7 +473,7 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The log reservation is not large enough.
 //
-#define K_STATUS_LOG_RESERVE_TOO_SMALL   ((NTSTATUS)0xE0FC0003L)
+inline constexpr auto K_STATUS_LOG_RESERVE_TOO_SMALL = static_cast<ktl::StatusCode>(0xE0FC0003u);
 
 //
 // MessageId: K_STATUS_LOG_DATA_FILE_FAULT
@@ -465,5 +482,5 @@ const USHORT FacilityBtree = 0xBB;
 //
 // The log file is in an inconsistent state.
 //
-#define K_STATUS_LOG_DATA_FILE_FAULT     ((NTSTATUS)0xE0FC0004L)
+inline constexpr auto K_STATUS_LOG_DATA_FILE_FAULT = static_cast<ktl::StatusCode>(0xE0FC0004u);
 

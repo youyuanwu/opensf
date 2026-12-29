@@ -41,7 +41,7 @@ KAllocationBitmapTestX(
     KIoBufferElement::SPtr ioBufferElement;
     VOID* buffer;
     KAllocationBitmap::SPtr allocationBitmap;
-    BOOLEAN isAllocated;
+    bool isAllocated;
     ULONG i;
     ULONG start;
     ULONG length;

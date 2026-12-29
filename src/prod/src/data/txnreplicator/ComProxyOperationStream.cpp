@@ -73,7 +73,7 @@ Awaitable<NTSTATUS> ComProxyOperationStream::GetOperationAsync(__out IOperation:
     ComProxyOperation::SPtr proxyOperation;
     NTSTATUS status = co_await context->GetNextOperationAsync(proxyOperation);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         result = proxyOperation.RawPtr();
     }
@@ -105,7 +105,7 @@ Awaitable<NTSTATUS> ComProxyOperationStream::AsyncGetOperationContext::GetNextOp
     operation = nullptr;
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), TRANSACTIONALREPLICATOR_TAG, tcs_);
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -129,7 +129,7 @@ Awaitable<NTSTATUS> ComProxyOperationStream::AsyncGetOperationContext::GetNextOp
 
     status = co_await tcs_->GetAwaitable();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         operation = GetResult();
     }
@@ -158,7 +158,7 @@ HRESULT ComProxyOperationStream::AsyncGetOperationContext::OnEnd(__in IFabricAsy
                 GetThisAllocator(),
                 result_);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 hr = StatusConverter::ToHResult(status);
             }

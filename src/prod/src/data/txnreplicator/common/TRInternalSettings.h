@@ -5,8 +5,16 @@
 
 #pragma once
 
+#include "Common/RwLock.h"
+#include "Common/TimeSpan.h"
+#include "ServiceModel/data/txnreplicator/TRConfigPointers.h"
+#include "ServiceModel/data/txnreplicator/TRConfigBase.h"
+#include "ServiceModel/data/txnreplicator/TRConfigMacros.h"
+
 namespace TxnReplicator
 {
+    class TransactionalReplicatorConfig;
+    using TransactionalReplicatorSettingsUPtr = std::unique_ptr<TransactionalReplicatorSettings>;
     // Internal representation of Transactional Replicator Settings
     class TRInternalSettings;
     typedef std::shared_ptr<TRInternalSettings> TRInternalSettingsSPtr;
@@ -28,11 +36,11 @@ namespace TxnReplicator
         // Define global config properties
         DEFINE_TR_GLOBAL_CONFIG_PROPERTIES();
 
-        DEFINE_GET_TR_CONFIG_METHOD();
+        void GetTransactionalReplicatorSettingsStructValues(TRConfigValues & config) const override;
 
         std::wstring ToString() const;
 
-        int WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        int WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
     private:
 
         TRInternalSettings(
@@ -57,9 +65,9 @@ namespace TxnReplicator
 
         template<class T>
         void TraceConfigUpdate(
-            __in std::wstring configName,
-            __in T previousConfig,
-            __in T newConfig);
+            std::wstring configName,
+            T previousConfig,
+            T newConfig);
 
         MUTABLE_RWLOCK(TRInternalSettings, lock_);
 

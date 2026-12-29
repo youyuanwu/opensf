@@ -22,9 +22,9 @@ SharedBinaryWriter::~SharedBinaryWriter()
 {
 }
 
-NTSTATUS SharedBinaryWriter::Create(
-   __in KAllocator& allocator,
-   __out SharedBinaryWriter::SPtr& result)
+ktl::StatusCode SharedBinaryWriter::Create(
+   KAllocator& allocator,
+   SharedBinaryWriter::SPtr& result)
 {
    result = _new(SHAREDBINARYWRITER_TAG, allocator) SharedBinaryWriter();
 
@@ -33,7 +33,7 @@ NTSTATUS SharedBinaryWriter::Create(
       return STATUS_INSUFFICIENT_RESOURCES;
    }
 
-   if (!NT_SUCCESS(result->Status()))
+   if (!ktl::status::succeeded(result->Status()))
    {
       // Null Result while fetching failure status with no extra AddRefs or Releases
       return (SPtr(std::move(result)))->Status();

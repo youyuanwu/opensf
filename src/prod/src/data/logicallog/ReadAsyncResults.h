@@ -12,7 +12,7 @@ namespace Data
         struct ReadAsyncResults
         {
             LogicalLogReadContext Context;
-            LONG TotalDone;
+            std::int32_t TotalDone;
         };
     }
 }

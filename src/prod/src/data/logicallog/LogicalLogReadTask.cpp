@@ -3,21 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogBufferTypes.h"
-
-import std;
-import opensf.common.tracing;
+#include "LogicalLogReadTask.h"
+#include <ktrace.h>
 
 using namespace ktl;
 using namespace Data::Log;
 
-NTSTATUS LogicalLogReadTask::Create(
-    __in ULONG allocationTag,
-    __in KAllocator& allocator,
-    __in KtlLogStream& underlyingStream,
-    __out LogicalLogReadTask::SPtr& readTask)
+ktl::StatusCode LogicalLogReadTask::Create(
+    std::uint32_t allocationTag,
+    KAllocator& allocator,
+    KtlLogStream& underlyingStream,
+    LogicalLogReadTask::SPtr& readTask)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     readTask = _new(allocationTag, allocator) LogicalLogReadTask(underlyingStream);
     if (!readTask)
@@ -28,7 +26,7 @@ NTSTATUS LogicalLogReadTask::Create(
     }
 
     status = readTask->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return std::move(readTask)->Status();
     }
@@ -37,16 +35,16 @@ NTSTATUS LogicalLogReadTask::Create(
 }
 
 FAILABLE
-LogicalLogReadTask::LogicalLogReadTask(__in KtlLogStream& underlyingStream)
+LogicalLogReadTask::LogicalLogReadTask(KtlLogStream& underlyingStream)
     : underlyingStream_(&underlyingStream),
-      isValid_(FALSE),
+      isValid_(false),
       endOffset_(-1),
       offset_(-1),
       length_(-1)
 {
-    AwaitableCompletionSource<NTSTATUS>::SPtr readTcs;
-    NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), GetThisAllocationTag(), readTcs);
-    if (!NT_SUCCESS(status))
+    AwaitableCompletionSource<ktl::StatusCode>::SPtr readTcs;
+    ktl::StatusCode status = AwaitableCompletionSource<ktl::StatusCode>::Create(GetThisAllocator(), GetThisAllocationTag(), readTcs);
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -59,34 +57,34 @@ LogicalLogReadTask::~LogicalLogReadTask()
 {
 }
 
-BOOLEAN LogicalLogReadTask::IsInRange(__in LONGLONG offset) const
+bool LogicalLogReadTask::IsInRange(std::int64_t offset) const
 {
     return ((offset >= offset_) && (offset <= endOffset_));
 }
 
-LONG LogicalLogReadTask::GetLength() const
+std::int32_t LogicalLogReadTask::GetLength() const
 {
     return length_;
 }
 
-LONGLONG LogicalLogReadTask::GetOffset() const
+std::int64_t LogicalLogReadTask::GetOffset() const
 {
     return offset_;
 }
 
-BOOLEAN LogicalLogReadTask::IsValid() const
+bool LogicalLogReadTask::IsValid() const
 {
     return isValid_;
 }
 
-VOID LogicalLogReadTask::InvalidateRead()
+void LogicalLogReadTask::InvalidateRead()
 {
-    isValid_ = FALSE;
+    isValid_ = false;
 }
 
-BOOLEAN LogicalLogReadTask::HandleWriteThrough(__in LONGLONG writeOffset, __in LONG writeLength)
+bool LogicalLogReadTask::HandleWriteThrough(std::int64_t writeOffset, std::int32_t writeLength)
 {
-    LONGLONG endOffset = writeOffset + writeLength;
+    std::int64_t endOffset = writeOffset + writeLength;
 
     if ((isValid_) &&
         (IsInRange(writeOffset) || IsInRange(endOffset)))
@@ -97,12 +95,12 @@ BOOLEAN LogicalLogReadTask::HandleWriteThrough(__in LONGLONG writeOffset, __in L
     return isValid_;
 }
 
-VOID LogicalLogReadTask::StartRead(__in LONGLONG offset, __in LONG length)
+void LogicalLogReadTask::StartRead(std::int64_t offset, std::int32_t length)
 {
     offset_ = offset;
     length_ = length;
     endOffset_ = offset_ + length_;
-    isValid_ = TRUE;
+    isValid_ = true;
 
     StartReadInternal();
 }
@@ -111,38 +109,38 @@ Task LogicalLogReadTask::StartReadInternal()
 {
     KCoShared$ApiEntry(); // explicitly keep this alive
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     KtlLogStream::AsyncMultiRecordReadContext::SPtr readContext;
 
     KIoBuffer::SPtr metadataBuffer;
-    const ULONG metadataSize = 4096;
-    PVOID metadataBufferPtr;
+    const std::uint32_t metadataSize = 4096;
+    void* metadataBufferPtr;
     status = KIoBuffer::CreateSimple(metadataSize, metadataBuffer, metadataBufferPtr, GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
     }
 
     KIoBuffer::SPtr ioBuffer;
-    ULONG paddedBytesToRead = ((length_ + (metadataSize - 1)) / metadataSize) * metadataSize;
-    PVOID ioBufferPtr;
+    std::uint32_t paddedBytesToRead = ((length_ + (metadataSize - 1)) / metadataSize) * metadataSize;
+    void* ioBufferPtr;
     status = KIoBuffer::CreateSimple(paddedBytesToRead, ioBuffer, ioBufferPtr, GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
     }
 
     status = underlyingStream_->CreateAsyncMultiRecordReadContext(readContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
     }
 
     status = co_await readContext->ReadAsync(offset_ + 1, *metadataBuffer, *ioBuffer, nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
@@ -158,10 +156,10 @@ Task LogicalLogReadTask::StartReadInternal()
     co_return;
 }
 
-Awaitable<NTSTATUS> LogicalLogReadTask::GetReadResults(__out PhysicalLogStreamReadResults& results)
+Awaitable<ktl::StatusCode> LogicalLogReadTask::GetReadResults(PhysicalLogStreamReadResults& results)
 {
-    NTSTATUS status = co_await readTcs_->GetAwaitable();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = co_await readTcs_->GetAwaitable();
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }

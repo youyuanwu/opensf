@@ -20,10 +20,10 @@ namespace Data
             K_FORCE_SHARED(KeyVersionedItemComparer)
             K_SHARED_INTERFACE_IMP(IComparer)
         public:
-            static NTSTATUS Create(
-                __in IComparer<TKey> & keyComparer,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                IComparer<TKey> & keyComparer,
+                KAllocator & allocator,
+                SPtr & result)
             {
                 result = _new(KEY_VERSIONEDITEM_COMPARER_TAG, allocator) KeyVersionedItemComparer<TKey, TValue>(keyComparer);
                 if (!result)
@@ -34,14 +34,14 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            int Compare(__in const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & x, __in const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & y) const override
+            int Compare(const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & x, const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & y) const override
             {
                 int keyComparison = keyComparerSPtr_->Compare(x.Key, y.Key);
                 
                 if (keyComparison == 0)
                 {
                     // Bigger LSNs should be sorted earlier (consistent with KeyCheckpointFileAsyncEnumerator compare)
-                    LONG64 valueComparison = x.Value->GetVersionSequenceNumber() - y.Value->GetVersionSequenceNumber();
+                    std::int64_t valueComparison = x.Value->GetVersionSequenceNumber() - y.Value->GetVersionSequenceNumber();
                     if (valueComparison > 0)
                     {
                         return -1;
@@ -65,13 +65,13 @@ namespace Data
             }
 
         private:
-            KeyVersionedItemComparer(__in IComparer<TKey> & keyComparer);
+            KeyVersionedItemComparer(IComparer<TKey> & keyComparer);
 
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
         };
 
         template<typename TKey, typename TValue>
-        KeyVersionedItemComparer<TKey, TValue>::KeyVersionedItemComparer(__in IComparer<TKey> & keyComparer)
+        KeyVersionedItemComparer<TKey, TValue>::KeyVersionedItemComparer(IComparer<TKey> & keyComparer)
         {
             keyComparerSPtr_ = &keyComparer;
         }

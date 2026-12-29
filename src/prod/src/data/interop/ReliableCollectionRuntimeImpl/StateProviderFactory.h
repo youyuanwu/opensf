@@ -18,19 +18,19 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IStateProvider2Factory)
 
         public:
-            NTSTATUS Create(
-                __in Data::StateManager::FactoryArguments const & factoryArguments,
-                __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
+            ktl::StatusCode Create(
+                Data::StateManager::FactoryArguments const & factoryArguments,
+                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
             
-            static NTSTATUS Create(
-                __in KAllocator& allocator,
-                __out StateProviderFactory::SPtr& factory);
+            static ktl::StatusCode Create(
+                KAllocator& allocator,
+                StateProviderFactory::SPtr& factory);
 
         private:
 
             StateProviderFactory(
-                __in Data::StateManager::IStateProvider2Factory* storeFactory,
-                __in Data::StateManager::IStateProvider2Factory* rcqFactory);
+                Data::StateManager::IStateProvider2Factory* storeFactory,
+                Data::StateManager::IStateProvider2Factory* rcqFactory);
 
             Data::StateManager::IStateProvider2Factory::SPtr storeFactory_;
             Data::StateManager::IStateProvider2Factory::SPtr rcqFactory_;

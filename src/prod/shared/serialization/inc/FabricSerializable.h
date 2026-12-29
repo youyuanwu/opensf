@@ -18,25 +18,25 @@ namespace Serialization
 
         virtual ~FabricSerializable();
 
-        FabricSerializable(__in FabricSerializable const & serializable);
+        FabricSerializable(FabricSerializable const & serializable);
 
-        FabricSerializable(__in FabricSerializable && serializable);
+        FabricSerializable(FabricSerializable && serializable);
 
-        FabricSerializable & operator=(__in FabricSerializable && serializable);
+        FabricSerializable & operator=(FabricSerializable && serializable);
 
-        FabricSerializable & operator=(__in FabricSerializable  const & serializable);
+        FabricSerializable & operator=(FabricSerializable  const & serializable);
 
-        bool operator==(__in FabricSerializable const & serializable) const;
+        bool operator==(FabricSerializable const & serializable) const;
 
-        virtual NTSTATUS GetTypeInformation(__out FabricTypeInformation & typeInformation) const;
+        virtual ktl::StatusCode GetTypeInformation(FabricTypeInformation & typeInformation) const;
 
-        virtual NTSTATUS Write(__in IFabricSerializableStream * stream);
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream);
 
-        virtual NTSTATUS Read(__in IFabricSerializableStream * stream);
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream);
 
-        virtual NTSTATUS GetUnknownData(__in ULONG scope, __out FabricIOBuffer & data);
+        virtual ktl::StatusCode GetUnknownData(std::uint32_t scope, FabricIOBuffer & data);
 
-        virtual NTSTATUS SetUnknownData(__in ULONG scope, __in FabricIOBuffer buffer);
+        virtual ktl::StatusCode SetUnknownData(std::uint32_t scope, FabricIOBuffer buffer);
 
         virtual void ClearUnknownData()
         {
@@ -45,7 +45,7 @@ namespace Serialization
 
     private:
 
-        using Scopes = std::vector<std::vector<UCHAR>>;
+        using Scopes = std::vector<std::vector<std::uint8_t>>;
         std::unique_ptr<Scopes> unknownScopeData_;
     };
 }

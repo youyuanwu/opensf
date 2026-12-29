@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "BackupTypes.h"
+#include "BackupRecordTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -12,9 +12,9 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-LONG64 ReplicatorBackup::InvalidLogSize = -1;
-LONG64 ReplicatorBackup::InvalidDataLossNumber = -1;
-LONG64 ReplicatorBackup::InvalidConfigurationNumber = -1;
+std::int64_t ReplicatorBackup::InvalidLogSize = -1;
+std::int64_t ReplicatorBackup::InvalidDataLossNumber = -1;
+std::int64_t ReplicatorBackup::InvalidConfigurationNumber = -1;
 
 #define NumberOfBytesInKB 1024.0
 #define NumberOfBytesInMB 1048576.0
@@ -24,19 +24,19 @@ ReplicatorBackup ReplicatorBackup::Invalid()
     return ReplicatorBackup();
 }
 
-ULONG32 ReplicatorBackup::get_LogCount() const
+std::uint32_t ReplicatorBackup::get_LogCount() const
 {
     return logCount_;
 }
 
-LONG64 ReplicatorBackup::get_AccumulatedLogSizeInKB() const
+std::int64_t ReplicatorBackup::get_AccumulatedLogSizeInKB() const
 {
-    return static_cast<LONG64>(ceil(accumulatedLogSize_ / NumberOfBytesInKB));
+    return static_cast<std::int64_t>(ceil(accumulatedLogSize_ / NumberOfBytesInKB));
 }
 
-LONG64 ReplicatorBackup::get_AccumulatedLogSizeInMB() const
+std::int64_t ReplicatorBackup::get_AccumulatedLogSizeInMB() const
 {
-    return static_cast<LONG64>(ceil(accumulatedLogSize_ / NumberOfBytesInMB));
+    return static_cast<std::int64_t>(ceil(accumulatedLogSize_ / NumberOfBytesInMB));
 }
 
 FABRIC_EPOCH ReplicatorBackup::get_EpochOfFirstBackedUpLogRecord() const
@@ -75,13 +75,13 @@ ReplicatorBackup::ReplicatorBackup()
 }
 
 ReplicatorBackup::ReplicatorBackup(
-    __in ULONG32 logCount,
-    __in LONG64 logSize,
-    __in LONG64 accumulatedLogSize,
-    __in FABRIC_EPOCH epochOfFirstLogicalLogRecord,
-    __in FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord,
-    __in FABRIC_EPOCH epochOfHighestBackedUpLogRecord,
-    __in FABRIC_SEQUENCE_NUMBER lsnOfHighestBackedUpLogRecord)
+    std::uint32_t logCount,
+    std::int64_t logSize,
+    std::int64_t accumulatedLogSize,
+    FABRIC_EPOCH epochOfFirstLogicalLogRecord,
+    FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord,
+    FABRIC_EPOCH epochOfHighestBackedUpLogRecord,
+    FABRIC_SEQUENCE_NUMBER lsnOfHighestBackedUpLogRecord)
     : logCount_(logCount)
     , logSize_(logSize)
     , accumulatedLogSize_(accumulatedLogSize)
@@ -93,7 +93,7 @@ ReplicatorBackup::ReplicatorBackup(
 }
 
 ReplicatorBackup & ReplicatorBackup::operator=(
-    __in ReplicatorBackup const & other)
+    ReplicatorBackup const & other)
 {
     if (&other == this)
     {

@@ -1,4 +1,5 @@
 #include "data/utilities/OperationTypes.h"
+#include "data/utilities/FileTypes.h"
 
 import std;
 import boost.ut;
@@ -11,13 +12,74 @@ namespace
     void WithAllocator(auto test)
     {
         KtlSystem * system = nullptr;
-        expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+        expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
         KFinally([&] { system->Shutdown(); });
         test(system->NonPagedAllocator());
     }
 
     const suite<"BufferOperations"> tests = []
     {
+        "BufferOperations/ManagedCopyIntegersAreLittleEndian"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                constexpr std::int32_t version = -2;
+                constexpr std::int64_t provider = INT64_MIN + 0x89abcdef;
+                BinaryWriter writer(allocator);
+                expect(writer.WriteInBytes(version) == STATUS_SUCCESS) << fatal;
+                expect(writer.WriteInBytes(provider) == STATUS_SUCCESS) << fatal;
+                constexpr std::uint8_t expected[] = {
+                    0xfe, 0xff, 0xff, 0xff, 0xef, 0xcd, 0xab, 0x89, 0, 0, 0, 0x80};
+                auto buffer = writer.GetBuffer(0);
+                expect(buffer->QuerySize() == sizeof(expected)) << fatal;
+                expect(std::memcmp(buffer->GetBuffer(), expected, sizeof(expected)) == 0);
+
+                BinaryReader reader(*buffer, allocator);
+                std::int32_t decodedVersion = 0;
+                std::int64_t decodedProvider = 0;
+                expect(reader.ReadByBytes(decodedVersion) == STATUS_SUCCESS && decodedVersion == version);
+                expect(reader.ReadByBytes(decodedProvider) == STATUS_SUCCESS && decodedProvider == provider);
+                reader.Position = sizeof(version) + 1;
+                expect(!ktl::status::succeeded(reader.ReadByBytes(decodedProvider)));
+                expect(decodedProvider == provider);
+            });
+        };
+
+        "BufferOperations/UnalignedFileChecksum"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                constexpr std::uint8_t payload[]{1, 2, 3};
+                BinaryWriter writer(allocator);
+                for (auto value : payload) { writer.Write(value); }
+                writer.Write(CRC64::ToCRC64(payload, 0, sizeof(payload)));
+                auto bytes = writer.GetBuffer(0);
+                MemoryStream::SPtr stream;
+                BlockHandle::SPtr handle;
+                expect(MemoryStream::Create(*bytes, allocator, stream) == STATUS_SUCCESS) << fatal;
+                expect(BlockHandle::Create(0, sizeof(payload), allocator, handle) == STATUS_SUCCESS) << fatal;
+
+                using Block = FileBlock<std::uint8_t>;
+                Block::DeserializerFunc read(+[](BinaryReader& reader, BlockHandle const&, KAllocator&) {
+                    std::uint8_t first;
+                    reader.Read(first);
+                    return first;
+                });
+                auto load = [&] {
+                    return ktl::SyncAwait(Block::ReadBlockAsync(*stream, *handle, read, allocator, ktl::CancellationToken::None));
+                };
+                expect(load() == payload[0]);
+                static_cast<std::uint8_t*>(bytes->GetBuffer())[sizeof(payload)] ^= 1;
+                try
+                {
+                    load();
+                    expect(false) << "Expected a checksum mismatch";
+                }
+                catch (ktl::Exception const& error)
+                {
+                    expect(error.GetStatus() == STATUS_INTERNAL_DB_CORRUPTION);
+                }
+            });
+        };
+
         "BufferOperations/StringLengthsAndTerminators"_test = []
         {
             WithAllocator([](KAllocator & allocator) {
@@ -76,7 +138,7 @@ namespace
         {
             WithAllocator([](KAllocator & allocator) {
                 KBuffer::SPtr payload;
-                expect(NT_SUCCESS(KBuffer::Create(1, payload, allocator))) << fatal;
+                expect(ktl::status::succeeded(KBuffer::Create(1, payload, allocator))) << fatal;
                 auto record = OperationData::Create(allocator);
                 for (int i = 0; i < 4; ++i) { record->Append(*payload); }
 
@@ -98,8 +160,8 @@ namespace
         {
             WithAllocator([](KAllocator & allocator) {
                 KBuffer::SPtr empty, bytes;
-                expect(NT_SUCCESS(KBuffer::Create(0, empty, allocator))) << fatal;
-                expect(NT_SUCCESS(KBuffer::Create(3, bytes, allocator))) << fatal;
+                expect(ktl::status::succeeded(KBuffer::Create(0, empty, allocator))) << fatal;
+                expect(ktl::status::succeeded(KBuffer::Create(3, bytes, allocator))) << fatal;
                 std::memcpy(bytes->GetBuffer(), "abc", 3);
                 auto input = OperationData::Create(allocator);
                 input->Append(*bytes);
@@ -131,7 +193,7 @@ namespace
                 expect(index == 4 && decoded->BufferCount == 2) << fatal;
                 expect((*decoded)[0].RawPtr() == bytes.RawPtr() && (*decoded)[1]->QuerySize() == 0);
                 KBuffer::SPtr contiguous;
-                expect(NT_SUCCESS(KBuffer::Create(sizeof(expected), contiguous, allocator))) << fatal;
+                expect(ktl::status::succeeded(KBuffer::Create(sizeof(expected), contiguous, allocator))) << fatal;
                 std::memcpy(contiguous->GetBuffer(), expected, sizeof(expected));
                 BinaryReader wire(*contiguous, allocator);
                 expect(!OperationData::DeSerialize(wire, allocator));
@@ -146,13 +208,34 @@ namespace
             WithAllocator([](KAllocator & allocator) {
                 using Table = ConcurrentHashTable<ULONG, ULONG>;
                 Table::SPtr table;
-                expect(NT_SUCCESS(Table::Create(K_DefaultHashFunction, 4, allocator, table))) << fatal;
+                expect(ktl::status::succeeded(Table::Create(K_DefaultHashFunction, 4, allocator, table))) << fatal;
                 for (ULONG i = 0; i < 100; ++i) table->Add(i, i + 1);
                 ULONG value = 0;
                 expect(table->TryGetValue(42, value) && value == 43);
                 table->Clear();
                 expect(table->Count == 0 && !table->ContainsKey(42));
                 expect(table->TryAdd(42, 99) && table->TryGetValue(42, value) && value == 99);
+            });
+        };
+
+        "BufferOperations/HashEnumeratorReleasesStripes"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                using Table = ConcurrentHashTable<ULONG, ULONG>;
+                for (ULONG stripes : {1u, 4u})
+                {
+                    Table::SPtr table;
+                    expect(ktl::status::succeeded(Table::Create(K_DefaultHashFunction, stripes, allocator, table))) << fatal;
+                    for (ULONG i = 0; i < 100; ++i) { table->Add(i, i + 1); }
+                    {
+                        auto cursor = table->GetEnumerator();
+                        ULONG count = 0;
+                        while (cursor->MoveNext()) { ++count; }
+                        expect(count == 100u);
+                    }
+                    table->Clear();
+                    expect(table->TryAdd(1, 2));
+                }
             });
         };
 
@@ -170,7 +253,7 @@ namespace
                 BYTE bytes[]{1, 2};
                 FABRIC_OPERATION_DATA_BUFFER buffers[]{{2, bytes}, {0, nullptr}};
                 OperationData::CSPtr copy;
-                expect(NT_SUCCESS(ComProxyOperationData::Create(2, buffers, allocator, copy))) << fatal;
+                expect(ktl::status::succeeded(ComProxyOperationData::Create(2, buffers, allocator, copy))) << fatal;
                 bytes[0] = 3;
                 expect(copy->BufferCount == 2 && (*copy)[1]->QuerySize() == 0);
                 expect(static_cast<BYTE const *>((*copy)[0]->GetBuffer())[0] == 1);
@@ -183,16 +266,16 @@ namespace
         {
             WithAllocator([](KAllocator & allocator) {
                 KBuffer::SPtr storage;
-                expect(NT_SUCCESS(KBuffer::Create(6, storage, allocator))) << fatal;
+                expect(ktl::status::succeeded(KBuffer::Create(6, storage, allocator))) << fatal;
                 auto bytes = static_cast<char *>(storage->GetBuffer());
                 std::memcpy(bytes, "abcdef", 6);
                 KArray<KBuffer::SPtr> buffers(allocator);
-                expect(NT_SUCCESS(buffers.Append(storage))) << fatal;
-                expect(NT_SUCCESS(buffers.Append(nullptr))) << fatal;
+                expect(ktl::status::succeeded(buffers.Append(storage))) << fatal;
+                expect(ktl::status::succeeded(buffers.Append(nullptr))) << fatal;
                 Common::ComPointer<IFabricOperationData> data;
                 expect(SUCCEEDED(Ktl::Com::FabricOperationDataKArray::Create(buffers, data.InitializationAddress()))) << fatal;
                 Ktl::Com::KFabricOperationDataArray aliases(allocator, *data.GetRawPointer());
-                expect(NT_SUCCESS(aliases.Status())) << fatal;
+                expect(ktl::status::succeeded(aliases.Status())) << fatal;
                 aliases[0]->Move(2, 0, 4);
                 expect(std::memcmp(bytes, "ababcd", 6) == 0);
                 aliases[0]->Move(0, 2, 4);

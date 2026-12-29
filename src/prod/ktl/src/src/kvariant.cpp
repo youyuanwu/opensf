@@ -5,17 +5,17 @@
 
 namespace
 {
-    NTSTATUS CopyText(KStringView text, KAllocator& allocator, KBuffer::SPtr& buffer, bool terminate)
+    ktl::StatusCode CopyText(KStringView text, KAllocator& allocator, KBuffer::SPtr& buffer, bool terminate)
     {
         auto view = text.AsView();
-        auto bytes = (view.size() + terminate) * sizeof(WCHAR);
-        if (bytes > UINT32_MAX) { return STATUS_INTEGER_OVERFLOW; }
-        auto status = KBuffer::Create(static_cast<ULONG>(bytes), buffer, allocator);
-        if (!NT_SUCCESS(status)) { return status; }
-        auto target = static_cast<WCHAR*>(buffer->GetBuffer());
+        auto bytes = (view.size() + terminate) * sizeof(wchar_t);
+        if (bytes > UINT32_MAX) { return ktl::status::integer_overflow; }
+        auto status = KBuffer::Create(static_cast<std::uint32_t>(bytes), buffer, allocator);
+        if (!ktl::status::succeeded(status)) { return status; }
+        auto target = static_cast<wchar_t*>(buffer->GetBuffer());
         std::copy(view.begin(), view.end(), target);
         if (terminate) { target[view.size()] = 0; }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 }
 
@@ -27,11 +27,11 @@ bool KVariant::IsNull() const
     }, _value);
 }
 
-KVariant::operator LONGLONG() const
+KVariant::operator std::int64_t() const
 {
     if (auto date = std::get_if<KDateTime>(&_value)) { return *date; }
     if (auto duration = std::get_if<KDuration>(&_value)) { return *duration; }
-    return Get<LONGLONG>();
+    return Get<std::int64_t>();
 }
 
 KVariant::operator KStringView&() const
@@ -40,28 +40,28 @@ KVariant::operator KStringView&() const
     return *Get<KString::SPtr>();
 }
 
-KVariant::operator PWSTR() const
+KVariant::operator wchar_t*() const
 {
     auto& text = operator KStringView&();
     KFatal(text.IsNullTerminated());
-    return PWSTR(text);
+    return static_cast<wchar_t*>(text);
 }
 
-KVariant::operator UNICODE_STRING() const
+KVariant::operator opensf::utf16::counted_string() const
 {
     auto& text = *Get<KString::SPtr>();
-    KFatal(text.Length() <= UINT16_MAX / sizeof(WCHAR));
-    UNICODE_STRING result{};
-    result.Buffer = PWSTR(text);
-    result.Length = static_cast<USHORT>(text.Length() * sizeof(WCHAR));
-    result.MaximumLength = static_cast<USHORT>(std::min<size_t>(UINT16_MAX / sizeof(WCHAR),
-                                                               text.BufferSizeInChars()) * sizeof(WCHAR));
+    KFatal(text.Length() <= opensf::utf16::max_counted_units);
+    opensf::utf16::counted_string result{};
+    result.Buffer = static_cast<wchar_t*>(text);
+    result.Length = static_cast<std::uint16_t>(text.Length() * sizeof(wchar_t));
+    result.MaximumLength = static_cast<std::uint16_t>(std::min<size_t>(opensf::utf16::max_counted_units,
+                                                               text.BufferSizeInChars()) * sizeof(wchar_t));
     return result;
 }
 
-BOOLEAN KVariant::CloneTo(KVariant& dest, KAllocator& allocator) const
+bool KVariant::CloneTo(KVariant& dest, KAllocator& allocator) const
 {
-    if (!IsSPtr() || IsNull()) { dest = *this; return TRUE; }
+    if (!IsSPtr() || IsNull()) { dest = *this; return true; }
     auto copy = std::visit([&]<class T>(T const& source) -> KVariant {
         if constexpr (std::is_same_v<T, KString::SPtr>)
         {
@@ -70,7 +70,7 @@ BOOLEAN KVariant::CloneTo(KVariant& dest, KAllocator& allocator) const
         else if constexpr (std::is_same_v<T, KBuffer::SPtr> || std::is_same_v<T, KUri::SPtr> || std::is_same_v<T, Dom>)
         {
             T result{};
-            NTSTATUS status;
+            ktl::StatusCode status;
             if constexpr (std::is_same_v<T, KBuffer::SPtr>) { status = KBuffer::CreateOrCopy(result, source.RawPtr(), allocator); }
             else if constexpr (std::is_same_v<T, KUri::SPtr>) { status = source->Clone(allocator, result); }
             else
@@ -78,22 +78,22 @@ BOOLEAN KVariant::CloneTo(KVariant& dest, KAllocator& allocator) const
                 auto node = source;
                 status = KDom::CloneAs(node, result);
             }
-            if (!NT_SUCCESS(status)) { return Failure(status); }
+            if (!ktl::status::succeeded(status)) { return Failure(status); }
             return KVariant(std::move(result));
         }
-        else { return Failure(STATUS_OBJECT_TYPE_MISMATCH); }
+        else { return Failure(ktl::status::object_type_mismatch); }
     }, _value);
     dest = std::move(copy);
     return dest.IsValid();
 }
 
-NTSTATUS KVariant::ToStream(KIOutputStream& stream)
+ktl::StatusCode KVariant::ToStream(KIOutputStream& stream)
 {
-    return std::visit([&]<class T>(T& value) -> NTSTATUS {
+    return std::visit([&]<class T>(T& value) -> ktl::StatusCode {
         if constexpr (std::is_same_v<T, std::monostate> || std::is_same_v<T, Error> ||
                       std::is_same_v<T, KMemRef> || std::is_same_v<T, KBuffer::SPtr> || std::is_same_v<T, Dom>)
         {
-            return STATUS_NOT_IMPLEMENTED;
+            return ktl::status::not_implemented;
         }
         else { return stream.Put(value); }
     }, _value);
@@ -101,149 +101,151 @@ NTSTATUS KVariant::ToStream(KIOutputStream& stream)
 
 KVariant KVariant::Create(KStringView text, KVariantType type, KAllocator& allocator)
 {
-    if (text.IsNull()) { return Failure(STATUS_INVALID_PARAMETER); }
+    if (text.IsNull()) { return Failure(ktl::status::invalid_parameter); }
     switch (type)
     {
     case Type_KString_SPtr:
     {
-        auto value = KString::Create(text, allocator, TRUE);
-        if (!value) { return Failure(STATUS_INSUFFICIENT_RESOURCES); }
+        auto value = KString::Create(text, allocator, true);
+        if (!value) { return Failure(ktl::status::insufficient_resources); }
         return value;
     }
     case Type_KUri_SPtr:
     {
         KUri::SPtr uri;
         auto status = KUri::Create(text, allocator, uri);
-        if (!NT_SUCCESS(status)) { return Failure(status); }
+        if (!ktl::status::succeeded(status)) { return Failure(status); }
         return uri;
     }
     case Type_KIMutableDomNode_SPtr:
     {
         Dom node;
         auto status = KDom::FromString(text, allocator, node);
-        if (!NT_SUCCESS(status)) { return Failure(status); }
+        if (!ktl::status::succeeded(status)) { return Failure(status); }
         return node;
     }
     case Type_KBuffer_SPtr:
     {
         KBuffer::SPtr buffer;
         auto status = CopyText(text, allocator, buffer, true);
-        if (!NT_SUCCESS(status)) { return Failure(status); }
+        if (!ktl::status::succeeded(status)) { return Failure(status); }
         return buffer;
     }
     case Type_BOOLEAN:
-        if (!text.CompareNoCase(KStringView(L"TRUE")) || text.AsView() == L"1") { return BOOLEAN(TRUE); }
-        if (!text.CompareNoCase(KStringView(L"FALSE")) || text.AsView() == L"0") { return BOOLEAN(FALSE); }
-        return Failure(STATUS_INVALID_PARAMETER);
-    case Type_KDuration: { KDuration v; if (v.FromString(text)) { return v; } break; }
-    case Type_LONGLONG: { LONGLONG v; if (text.ToLONGLONG(v)) { return v; } break; }
-    case Type_ULONGLONG: { ULONGLONG v; if (text.ToULONGLONG(v)) { return v; } break; }
-    case Type_LONG: { LONG v; if (text.ToLONG(v)) { return v; } break; }
-    case Type_ULONG: { ULONG v; if (text.ToULONG(v)) { return v; } break; }
-    case Type_GUID: { GUID v; if (text.ToGUID(v)) { return v; } break; }
-    default: return Failure(STATUS_NOT_SUPPORTED);
+    {
+        bool value;
+        if (text.ToBOOLEAN(value)) { return value; }
+        return Failure(ktl::status::invalid_parameter);
     }
-    return Failure(STATUS_OBJECT_TYPE_MISMATCH);
+    case Type_KDuration: { KDuration v; if (v.FromString(text)) { return v; } break; }
+    case Type_LONGLONG: { std::int64_t v; if (text.ToLONGLONG(v)) { return v; } break; }
+    case Type_ULONGLONG: { std::uint64_t v; if (text.ToULONGLONG(v)) { return v; } break; }
+    case Type_LONG: { std::int32_t v; if (text.ToLONG(v)) { return v; } break; }
+    case Type_ULONG: { std::uint32_t v; if (text.ToULONG(v)) { return v; } break; }
+    case Type_GUID: { opensf::guid v; if (text.ToGUID(v)) { return v; } break; }
+    default: return Failure(ktl::status::not_supported);
+    }
+    return Failure(ktl::status::object_type_mismatch);
 }
 
-BOOLEAN KVariant::ToString(KAllocator& allocator, KString::SPtr& result) const
+bool KVariant::ToString(KAllocator& allocator, KString::SPtr& result) const
 {
-    if (IsSPtr() && IsNull()) { return FALSE; }
+    if (IsSPtr() && IsNull()) { return false; }
     switch (Type())
     {
-    case Type_ERROR: result = KString::Create(L"!ERROR!", allocator, TRUE); break;
-    case Type_EMPTY: return NT_SUCCESS(KString::Create(result, allocator, L""));
-    case Type_BOOLEAN: result = KString::Create(Get<BOOLEAN>() ? L"TRUE" : L"FALSE", allocator, TRUE); break;
+    case Type_ERROR: result = KString::Create(L"!ERROR!", allocator, true); break;
+    case Type_EMPTY: return ktl::status::succeeded(KString::Create(result, allocator, L""));
+    case Type_BOOLEAN: result = KString::Create(Get<bool>() ? L"TRUE" : L"FALSE", allocator, true); break;
     case Type_KString_SPtr: result = Get<KString::SPtr>()->Clone(); break;
-    case Type_KUri_SPtr: result = KString::Create(operator KStringView&(), allocator, TRUE); break;
-    case Type_KDateTime: return NT_SUCCESS(Get<KDateTime>().ToString(allocator, result));
-    case Type_KDuration: return NT_SUCCESS(Get<KDuration>().ToString(allocator, result));
+    case Type_KUri_SPtr: result = KString::Create(operator KStringView&(), allocator, true); break;
+    case Type_KDateTime: return ktl::status::succeeded(Get<KDateTime>().ToString(allocator, result));
+    case Type_KDuration: return ktl::status::succeeded(Get<KDuration>().ToString(allocator, result));
     case Type_KIMutableDomNode_SPtr:
     {
         auto node = Get<Dom>();
-        return NT_SUCCESS(KDom::ToString(node, allocator, result));
+        return ktl::status::succeeded(KDom::ToString(node, allocator, result));
     }
     case Type_GUID:
         result = KString::Create(allocator, KStringView::MaxGuidString);
-        return result && result->FromGUID(Get<GUID>());
+        return result && result->FromGUID(Get<opensf::guid>());
     case Type_LONG:
     case Type_ULONG:
     case Type_LONGLONG:
     case Type_ULONGLONG:
         result = KString::Create(allocator, KStringView::Max64BitNumString);
-        if (!result) { return FALSE; }
-        if (Type() == Type_LONG) { return result->FromLONG(Get<LONG>()); }
-        if (Type() == Type_ULONG) { return result->FromULONG(Get<ULONG>()); }
-        if (Type() == Type_LONGLONG) { return result->FromLONGLONG(Get<LONGLONG>()); }
-        return result->FromULONGLONG(Get<ULONGLONG>());
-    default: return FALSE;
+        if (!result) { return false; }
+        if (Type() == Type_LONG) { return result->FromLONG(Get<std::int32_t>()); }
+        if (Type() == Type_ULONG) { return result->FromULONG(Get<std::uint32_t>()); }
+        if (Type() == Type_LONGLONG) { return result->FromLONGLONG(Get<std::int64_t>()); }
+        return result->FromULONGLONG(Get<std::uint64_t>());
+    default: return false;
     }
     return result != nullptr;
 }
 
 template<class T>
-BOOLEAN KVariant::ConvertNumber(T& result) const
+bool KVariant::ConvertNumber(T& result) const
 {
-    return std::visit([&]<class U>(U const& value) -> BOOLEAN {
-        if constexpr (std::is_integral_v<U> && !std::is_same_v<U, BOOLEAN>)
+    return std::visit([&]<class U>(U const& value) -> bool {
+        if constexpr (std::is_integral_v<U> && !std::is_same_v<U, bool>)
         {
             result = static_cast<T>(value);
-            return TRUE;
+            return true;
         }
         else if constexpr (std::is_same_v<U, KDuration> || std::is_same_v<U, KDateTime>)
         {
-            result = static_cast<T>(static_cast<LONGLONG>(value));
-            return TRUE;
+            result = static_cast<T>(static_cast<std::int64_t>(value));
+            return true;
         }
         else if constexpr (std::is_same_v<U, KString::SPtr>)
         {
-            if (!value) { return FALSE; }
-            if constexpr (std::is_same_v<T, LONG>) { return value->ToLONG(result); }
-            if constexpr (std::is_same_v<T, ULONG>) { return value->ToULONG(result); }
-            if constexpr (std::is_same_v<T, LONGLONG>) { return value->ToLONGLONG(result); }
-            if constexpr (std::is_same_v<T, ULONGLONG>) { return value->ToULONGLONG(result); }
+            if (!value) { return false; }
+            if constexpr (std::is_same_v<T, std::int32_t>) { return value->ToLONG(result); }
+            if constexpr (std::is_same_v<T, std::uint32_t>) { return value->ToULONG(result); }
+            if constexpr (std::is_same_v<T, std::int64_t>) { return value->ToLONGLONG(result); }
+            if constexpr (std::is_same_v<T, std::uint64_t>) { return value->ToULONGLONG(result); }
         }
-        return FALSE;
+        return false;
     }, _value);
 }
 
-BOOLEAN KVariant::Convert(LONG& value) const { return ConvertNumber(value); }
-BOOLEAN KVariant::Convert(ULONG& value) const { return ConvertNumber(value); }
-BOOLEAN KVariant::Convert(LONGLONG& value) const { return ConvertNumber(value); }
-BOOLEAN KVariant::Convert(ULONGLONG& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::int32_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::uint32_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::int64_t& value) const { return ConvertNumber(value); }
+bool KVariant::Convert(std::uint64_t& value) const { return ConvertNumber(value); }
 
-BOOLEAN KVariant::Convert(GUID& value) const
+bool KVariant::Convert(opensf::guid& value) const
 {
-    if (auto guid = std::get_if<GUID>(&_value)) { value = *guid; return TRUE; }
+    if (auto guid = std::get_if<opensf::guid>(&_value)) { value = *guid; return true; }
     auto text = std::get_if<KString::SPtr>(&_value);
     return text && *text && (*text)->ToGUID(value);
 }
 
-BOOLEAN KVariant::Convert(KDateTime& value) const
+bool KVariant::Convert(KDateTime& value) const
 {
-    LONGLONG ticks;
-    if (!Convert(ticks)) { return FALSE; }
+    std::int64_t ticks;
+    if (!Convert(ticks)) { return false; }
     value = KDateTime(ticks);
-    return TRUE;
+    return true;
 }
 
-BOOLEAN KVariant::Convert(KDuration& value) const
+bool KVariant::Convert(KDuration& value) const
 {
     if (auto text = std::get_if<KString::SPtr>(&_value)) { return *text && value.FromString(**text); }
-    LONGLONG ticks;
-    if (!Convert(ticks)) { return FALSE; }
+    std::int64_t ticks;
+    if (!Convert(ticks)) { return false; }
     value = KDuration(ticks);
-    return TRUE;
+    return true;
 }
 
-BOOLEAN KVariant::Convert(KAllocator& allocator, KUri::SPtr& uri) const
+bool KVariant::Convert(KAllocator& allocator, KUri::SPtr& uri) const
 {
     auto text = std::get_if<KString::SPtr>(&_value);
-    return text && *text && NT_SUCCESS(KUri::Create(**text, allocator, uri));
+    return text && *text && ktl::status::succeeded(KUri::Create(**text, allocator, uri));
 }
 
-BOOLEAN KVariant::Convert(KAllocator& allocator, KBuffer::SPtr& buffer, BOOLEAN includeNull) const
+bool KVariant::Convert(KAllocator& allocator, KBuffer::SPtr& buffer, bool includeNull) const
 {
     auto text = std::get_if<KString::SPtr>(&_value);
-    return text && *text && NT_SUCCESS(CopyText(**text, allocator, buffer, includeNull));
+    return text && *text && ktl::status::succeeded(CopyText(**text, allocator, buffer, includeNull));
 }

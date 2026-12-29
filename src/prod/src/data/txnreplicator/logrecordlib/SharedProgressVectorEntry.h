@@ -16,27 +16,27 @@ namespace Data
         public:
 
             SharedProgressVectorEntry(
-                __in ULONG sourceindex,
-                __in ProgressVectorEntry const & sourceProgressVector,
-                __in ULONG targetIndex,
-                __in ProgressVectorEntry const & targetProgressVector,
-                __in FullCopyReason::Enum fullCopyReason);
+                std::uint32_t sourceindex,
+                ProgressVectorEntry const & sourceProgressVector,
+                std::uint32_t targetIndex,
+                ProgressVectorEntry const & targetProgressVector,
+                FullCopyReason::Enum fullCopyReason);
 
             SharedProgressVectorEntry(
-                __in ULONG sourceindex,
-                __in ProgressVectorEntry const & sourceProgressVector,
-                __in ULONG targetIndex,
-                __in ProgressVectorEntry const & targetProgressVector,
-                __in FullCopyReason::Enum fullCopyReason,
-                __in std::string const & failedValidationMsg);
+                std::uint32_t sourceindex,
+                ProgressVectorEntry const & sourceProgressVector,
+                std::uint32_t targetIndex,
+                ProgressVectorEntry const & targetProgressVector,
+                FullCopyReason::Enum fullCopyReason,
+                std::string const & failedValidationMsg);
 
-            SharedProgressVectorEntry(__in SharedProgressVectorEntry const & other);
+            SharedProgressVectorEntry(SharedProgressVectorEntry const & other);
 
             static SharedProgressVectorEntry CreateEmptySharedProgressVectorEntry();
             static SharedProgressVectorEntry CreateTrimmedSharedProgressVectorEntry();
 
-            __declspec(property(get = get_SourceIndex)) ULONG SourceIndex;
-            ULONG get_SourceIndex() const
+            __declspec(property(get = get_SourceIndex)) std::uint32_t SourceIndex;
+            std::uint32_t get_SourceIndex() const
             {
                 return sourceIndex_;
             }
@@ -47,8 +47,8 @@ namespace Data
                 return sourceProgressEntry_;
             }
 
-            __declspec(property(get = get_TargetIndex)) ULONG TargetIndex;
-            ULONG get_TargetIndex() const
+            __declspec(property(get = get_TargetIndex)) std::uint32_t TargetIndex;
+            std::uint32_t get_TargetIndex() const
             {
                 return targetIndex_;
             }

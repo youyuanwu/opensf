@@ -13,8 +13,10 @@ Abstract:
 
 #pragma once
 
+#include "KxmRequest.h"
+
 #ifndef __KERNEL__
-#include <FileRecords.h>
+typedef struct _OVERLAPPED OVERLAPPED, *LPOVERLAPPED;
 #endif
 
 ////////////////////////////////////////////////////////////////////////////
@@ -52,7 +54,7 @@ typedef struct _KXMOpenCommand
     int Handle;
 
     //Status of command.
-    NTSTATUS Status;
+    int Status;
 
     //DescType specific Parameters.
     void *Args;
@@ -64,7 +66,7 @@ typedef struct _KXMCloseCommand
     int Handle;
 
     //Status of command.
-    NTSTATUS Status;
+    int Status;
 
     //DescType specific Parameters.
     void *Args;
@@ -76,7 +78,7 @@ typedef struct _KXMExecuteCommand
     int Handle;
 
     //Status of command
-    NTSTATUS Status;
+    int Status;
 
     //DescType specific Parameters.
     void *Args;
@@ -91,7 +93,7 @@ typedef struct _KXMAssociationCommand
     int CPortHandle;
 
     //Status of command
-    NTSTATUS Status;
+    int Status;
 
     //DescType specific Parameters.
     void *Args;
@@ -105,18 +107,18 @@ typedef struct _KXMAssociationCommand
 //Completion Port specific structures.
 typedef struct _KXMCompletionEvent
 {
-    NTSTATUS Status;
+    int Status;
     //Completion key associated with the File Handle.
-    ULONG_PTR CompletionKey;
+    unsigned long CompletionKey;
     //Data transfered in this completion.
-    DWORD DataXfred;
+    unsigned int DataXfred;
     //Pointer to overlapped structure passed when request was submitted.
     LPOVERLAPPED Overlapped;
 }KXMCompletionEvent;
 
 typedef struct _KXMCompletionPortOpenCmd
 {
-    DWORD MaxConcurrentThreads;
+    unsigned int MaxConcurrentThreads;
 }KXMCompletionPortOpen;
 
 typedef struct _KXMCompletionPortCloseCmd
@@ -135,7 +137,7 @@ typedef enum
 typedef struct _KXMCompletionPortExecuteCmd
 {
     CPortExecuteCommand Command;
-    DWORD MilliSecondsTimeout;
+    unsigned int MilliSecondsTimeout;
     KXMCompletionEvent CompletionEvent;
 }KXMCompletionPortExecute;
 
@@ -147,10 +149,6 @@ typedef struct _KXMCompletionPortExecuteCmd
 #define NUM_CACHE_LIST_BUCKETS      9
 #define MAX_FILE_NAME_LEN           512
 
-//
-// Note that KXM_MAX_FILE_SG must equal KBlockFile::MaxBlocksPerIo
-//
-#define KXM_MAX_FILE_SG             256
 #define KXM_MAX_FILE_SG_ON_STACK    16
 
 typedef enum _FileMode
@@ -196,13 +194,6 @@ typedef enum
 }FileExecuteCommand;
 
 
-typedef struct _KXMFileOffset
-{
-    unsigned long long UserAddress;
-    unsigned long long PhysicalAddress;
-    unsigned long long NumPages;
-}KXMFileOffset;
-
 typedef struct _KXMFileExecuteCmd
 {
     FileExecuteCommand Command;
@@ -222,5 +213,5 @@ typedef struct _KXMFileExecuteCmd
 typedef struct _KXMFileAssociateCmd
 {
     //Key to be returned along with Completion event.
-    ULONG_PTR CompletionKey;
+    unsigned long CompletionKey;
 }KXMFileAssociateCmd;

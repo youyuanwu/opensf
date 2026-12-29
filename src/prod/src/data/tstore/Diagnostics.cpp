@@ -11,14 +11,14 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 
-void Diagnostics::Validate(NTSTATUS status)
+void Diagnostics::Validate(ktl::StatusCode status)
 {
     THROW_ON_FAILURE(status);
 }
 
 void Diagnostics::GetExceptionStackTrace(
-    __in ktl::Exception const & exception, 
-    __out KDynStringA& stackString)
+    ktl::Exception const & exception,
+    KDynStringA& stackString)
 {
     auto exc = const_cast<ktl::Exception *>(&exception);
 
@@ -28,7 +28,7 @@ void Diagnostics::GetExceptionStackTrace(
 
 }
 
-ULONG64 Diagnostics::GetProcessMemoryUsageBytes()
+std::uint64_t Diagnostics::GetProcessMemoryUsageBytes()
 {
 #if defined(PLATFORM_UNIX)
     return 0;
@@ -38,11 +38,11 @@ ULONG64 Diagnostics::GetProcessMemoryUsageBytes()
 
     hProcess = OpenProcess(
         PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
-        FALSE,
+        false,
         GetCurrentProcessId());
 
-    CODING_ERROR_ASSERT(GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc)) != FALSE);
+    CODING_ERROR_ASSERT(GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc)) != false);
 
-    return static_cast<ULONG64>(pmc.WorkingSetSize);
+    return static_cast<std::uint64_t>(pmc.WorkingSetSize);
 #endif
 }

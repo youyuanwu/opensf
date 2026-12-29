@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include <ntdef.h>
+#include <KtlStatus.h>
 #include <sys/socket.h>
 #if !defined(PLATFORM_UNIX)
 #include <KtmW32.h>
@@ -128,22 +128,6 @@ DEFINE_GUID (LEASELAYER_WMI_NOTIFICATION_EVENT,
 //
 //KSTART_ROUTINE MaintenanceWorkerThread;
 
-// Mock
-#define KEVENT Common::ManualResetEvent
-#define PKEVENT Common::ManualResetEvent *
-#define KeClearEvent(a) ((Common::ManualResetEvent *)a)->Reset();
-#define KeInitializeEvent(a,b,c) if(c) ((Common::ManualResetEvent *)a)->Set();
-#define KeSetEvent(a,b,c) ((Common::ManualResetEvent *)a)->Set();
-
-inline NTSTATUS KeWaitForSingleObject(PVOID Object, INT WaitReason, INT WaitMode, BOOLEAN Alertable, LARGE_INTEGER * Timeout)
-{
-    if (Timeout == NULL)
-        return ((Common::ManualResetEvent *)Object)->WaitOne() ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
-    else
-        return ((Common::ManualResetEvent *)Object)->WaitOne(Common::TimeSpan::FromTicks(Timeout->QuadPart)) ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
-}
-
-
 #define ExAcquireFastMutex(a) ((Common::RwLock *)a)->AcquireExclusive();
 #define ExReleaseFastMutex(a) ((Common::RwLock *)a)->ReleaseExclusive();
 #define KeAcquireSpinLock(a,b) ((Common::RwLock *)a)->AcquireExclusive();
@@ -196,12 +180,8 @@ Common::TimerQueue & GetLeaseTimerQueue();
 #define RTL_AVL_ALLOCATE_ROUTINE INT
 #define DRIVER_INITIALIZE INT
 #define SHA1_LENGTH 20
-#define Executive 1
-#define KernelMode 1
-#define PUNICODE_STRING INT
 #define PWDFDEVICE_INIT INT
 #define WDF_PNPPOWER_EVENT_CALLBACKS INT
-#define DECLARE_CONST_UNICODE_STRING(a,b)
 #define WdfRequestCompleteWithPriorityBoost(a,b,c) STATUS_SUCCESS
 
 //etl mock
@@ -787,7 +767,7 @@ typedef struct _WORKER_THREAD_CONTEXT {
     //
     // Shutdown event. Signaled when the thread has to exit.
     //
-    KEVENT Shutdown;
+    Common::ManualResetEvent Shutdown;
     
 } WORKER_THREAD_CONTEXT, *PWORKER_THREAD_CONTEXT;
 
@@ -1526,7 +1506,7 @@ typedef struct _REMOTE_LEASE_AGENT_CONTEXT {
     //
     // Event used for waiting for zero reference count.
     //
-    KEVENT ZeroRefCountEvent;
+    Common::ManualResetEvent ZeroRefCountEvent;
     //
     // Indicates when the maintenance worker will clean up this lease agent.
     //

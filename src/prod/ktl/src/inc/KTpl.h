@@ -47,25 +47,25 @@ namespace ktl
         K_RUNTIME_TYPED(Exception);
 
     private:
-        void SaveStackTrace(void* const* frames, USHORT count) noexcept;
+        void SaveStackTrace(void* const* frames, std::uint16_t count) noexcept;
         void CaptureStack() noexcept;
 
         Exception() noexcept
         {
-            _status = STATUS_SUCCESS;
+            _status = ktl::status::success;
             _stackSize = 0;
         }
 
-		NTSTATUS            _status;
+		ktl::StatusCode            _status;
         std::unique_ptr<void*[]> _stack;
-        USHORT              _stackSize;
+        std::uint16_t              _stackSize;
         std::exception_ptr  _innerExceptionPtr;
 
         static const int                _maxStackItems = 50;
 
     public:
         template<typename _NestedT>
-        Exception(NTSTATUS Status, _NestedT const& NestedException) noexcept
+        Exception(ktl::StatusCode Status, _NestedT const& NestedException) noexcept
         {
             _status = Status;
             _stackSize = 0;
@@ -73,7 +73,7 @@ namespace ktl
             CaptureStack();
         }
 
-        Exception(NTSTATUS Status) noexcept
+        Exception(ktl::StatusCode Status) noexcept
         {
             _status = Status;
             _stackSize = 0;
@@ -118,7 +118,7 @@ namespace ktl
 
         virtual ~Exception() noexcept {}
 
-        NTSTATUS GetStatus() const noexcept { return _status; }
+        ktl::StatusCode GetStatus() const noexcept { return _status; }
 
         // Utility to recreate an Exception instance from its Handle
         static Exception ToException(ktl::ExceptionHandle From)
@@ -161,7 +161,7 @@ namespace ktl
             }
         }
 
-        bool ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator = "\n") noexcept;
+        bool ToString(KDynStringA& Result, /* null-terminated */ const char* EolDelimator = "\n") noexcept;
 
         // The caller owns the provider until ClearDebugInfoProvider returns.
         // Clear before replacing it. Do not reenter these methods or ToString from a provider.
@@ -186,7 +186,7 @@ namespace ktl
     protected:
         template<typename _RetT> friend class AwaitableCompletionSource;
 
-        enum class SetState : SHORT { Pending, Value, Exception, Canceled };
+        enum class SetState : std::int16_t { Pending, Value, Exception, Canceled };
 
         //* Common instance state for all AwaitableCompletionSources
     protected:
@@ -195,7 +195,7 @@ namespace ktl
         std::exception_ptr  _caughtExecption;
 
     protected:
-        __forceinline bool TrySetState(SetState NewState) noexcept
+        inline bool TrySetState(SetState NewState) noexcept
         {
             // Claim the single writer here; the event publishes its result to waiters.
             auto expected = SetState::Pending;
@@ -212,19 +212,19 @@ namespace ktl
             }
             if (state == SetState::Canceled)
             {
-                throw(ktl::Exception(STATUS_CANCELLED));
+                throw(ktl::Exception(ktl::status::cancelled));
             }
         }
 
         //* Common factory
         template<typename _RetT>
-        static NTSTATUS Create(__in KAllocator& Allocator, __in ULONG Tag, __out KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept;
+        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept;
         
     public:
          //* Common public APIs 
         bool IsCompleted() const noexcept
         {
-            return (_completionSignal.IsSignaled() == TRUE);
+            return (_completionSignal.IsSignaled() == true);
         }
 
         void SetException(const ktl::Exception& Exception)
@@ -285,7 +285,7 @@ namespace ktl
         K_FORCE_SHARED(AwaitableCompletionSource<_RetT>);
 
     public:
-        static NTSTATUS Create(__in KAllocator& Allocator, __in ULONG Tag, __out KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
+        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
         {
             return AwaitableCompletionSourceBase::Create<_RetT>(Allocator, Tag, Result);
         }
@@ -326,8 +326,8 @@ namespace ktl
             if (!this->_completionSignal.IsSignaled())
             {
                 KAsyncEvent::WaitContext::SPtr  thisWaitContext;
-                NTSTATUS status = this->_completionSignal.CreateWaitContext(KTL_TAG_Awaitable, GetThisAllocator(), thisWaitContext);
-                if (!NT_SUCCESS(status))
+                ktl::StatusCode status = this->_completionSignal.CreateWaitContext(KTL_TAG_Awaitable, GetThisAllocator(), thisWaitContext);
+                if (!ktl::status::succeeded(status))
                 {
                     throw(ktl::Exception(status));
                 }
@@ -370,7 +370,7 @@ namespace ktl
 
     public:
         // Factory for instances
-        static NTSTATUS Create(__in KAllocator& Allocator, __in ULONG Tag, __out AwaitableCompletionSource<void>::SPtr& Result) noexcept;
+        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, AwaitableCompletionSource<void>::SPtr& Result) noexcept;
 
         //** AwaitableCompletionSource<void> specoific APIs
         void Set()
@@ -399,8 +399,8 @@ namespace ktl
             if (!this->_completionSignal.IsSignaled())
             {
                 KAsyncEvent::WaitContext::SPtr  thisWaitContext;
-                NTSTATUS status = this->_completionSignal.CreateWaitContext(KTL_TAG_Awaitable, GetThisAllocator(), thisWaitContext);
-                if (!NT_SUCCESS(status))
+                ktl::StatusCode status = this->_completionSignal.CreateWaitContext(KTL_TAG_Awaitable, GetThisAllocator(), thisWaitContext);
+                if (!ktl::status::succeeded(status))
                 {
                     throw(ktl::Exception(status));
                 }
@@ -424,21 +424,21 @@ namespace ktl
 
     //* Common Factory implementation for both AwaitableCompletionSource<void> and AwaitableCompletionSource<T>
     template<typename _RetT>
-    NTSTATUS AwaitableCompletionSourceBase::Create(__in KAllocator& Allocator, __in ULONG Tag, __out KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
+    ktl::StatusCode AwaitableCompletionSourceBase::Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<_RetT>>& Result) noexcept
     {
         Result = _new(Tag, Allocator) AwaitableCompletionSource<_RetT>();
         if (Result == nullptr)
         {
-            return STATUS_INSUFFICIENT_RESOURCES;
+            return ktl::status::insufficient_resources;
         }
 
-        if (!NT_SUCCESS(Result->Status()))
+        if (!ktl::status::succeeded(Result->Status()))
         {
             typename AwaitableCompletionSource<_RetT>::SPtr bad = std::move(Result);
             return bad->Status();
         }
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
 
@@ -457,12 +457,12 @@ namespace ktl
         K_FORCE_SHARED(CancellationTokenSource);
 
     public: // Application API - See MSDN CLR CancellationTokenSource docs
-        static NTSTATUS Create(__in KAllocator& Allocator, __in ULONG Tag, __out CancellationTokenSource::SPtr& Result) noexcept;
+        static ktl::StatusCode Create(KAllocator& Allocator, std::uint32_t Tag, CancellationTokenSource::SPtr& Result) noexcept;
 
         // Any NTSTATUS - defaulted to STATUS_CANCELLED
         // Will be carried in the ktl::Exception thrown by CancellationToken::ThrowIfCancellationRequested()
         //
-        void Cancel(NTSTATUS Reason = STATUS_CANCELLED) noexcept;
+        void Cancel(ktl::StatusCode Reason = ktl::status::cancelled) noexcept;
 
                                                         __declspec(property(get = GetIsCancellationRequested)) 
         bool IsCancellationRequested;   /* ImpBy */     bool GetIsCancellationRequested() const noexcept;
@@ -485,11 +485,11 @@ namespace ktl
     struct CancellationToken sealed : private KSharedPtr<CancellationTokenSource>
     {
     public:
-        __forceinline
+        inline
         CancellationToken() : KSharedPtr<CancellationTokenSource>(nullptr) {}
 
                                                     __declspec(property(get = GetIsCancellationRequested)) 
-        bool IsCancellationRequested;   /* ImpBy */ __forceinline bool GetIsCancellationRequested() const noexcept
+        bool IsCancellationRequested;   /* ImpBy */ inline bool GetIsCancellationRequested() const noexcept
         {
             if (RawPtr() != nullptr)
             {
@@ -498,7 +498,7 @@ namespace ktl
             return false;
         }
 
-        __forceinline
+        inline
         void ThrowIfCancellationRequested() const
         {
             if (RawPtr() != nullptr)
@@ -515,8 +515,8 @@ namespace ktl
     private:
         friend class CancellationTokenSource;
 
-        __forceinline
-        CancellationToken(__in CancellationTokenSource& OwningToken) : CancellationTokenSource::SPtr(&OwningToken) {}
+        inline
+        CancellationToken(CancellationTokenSource& OwningToken) : CancellationTokenSource::SPtr(&OwningToken) {}
     };
 }
 

@@ -239,7 +239,8 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         Common::const_buffer buffer;
         this->bufferStream_->GetCurrentSegment(buffer);
 
-        status = memoryStream->CaptureBorrowed({reinterpret_cast<unsigned char*>(buffer.buf), std::min(buffer.len, bytesLeft)});
+        auto const count = std::min<size_t>(buffer.size(), bytesLeft);
+        status = memoryStream->CaptureBorrowed({const_cast<unsigned char*>(buffer.data()), count});
 
         if (FabricSerializationStatus::IsError(status))
         {
@@ -249,8 +250,8 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
             return false;
         }
 
-        this->bufferStream_->SeekForward(buffer.len);
-        bytesLeft -= std::min(buffer.len, bytesLeft);
+        this->bufferStream_->SeekForward(buffer.size());
+        bytesLeft -= static_cast<Common::Win32ULong>(count);
     }
 
     Serialization::IFabricStream * receiveByteStream;

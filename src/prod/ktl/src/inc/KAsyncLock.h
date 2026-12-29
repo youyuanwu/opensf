@@ -18,6 +18,7 @@
 --*/
 
 #pragma once
+#include <mutex>
 
 //** KAsyncLock Definitions
 class KAsyncLock 
@@ -33,26 +34,26 @@ private:
     friend class KAsyncContextTestDerivation;
     friend class KAsyncLockHandleImp;
 
-    BOOLEAN 
-    AcquireLock(__in KAsyncContextBase* RequesterPtr);
+    bool
+    AcquireLock(KAsyncContextBase* RequesterPtr);
 
-    VOID 
-    ReleaseLock(__in KAsyncContextBase* RequesterPtr);
+    void
+    ReleaseLock(KAsyncContextBase* RequesterPtr);
 
-    BOOLEAN 
-    IsLockOwner(__in KAsyncContextBase* RequesterPtr);    
+    bool
+    IsLockOwner(KAsyncContextBase* RequesterPtr);
 
-    BOOLEAN 
-    CancelAcquire(__in KAsyncContextBase* RequesterPtr);
+    bool
+    CancelAcquire(KAsyncContextBase* RequesterPtr);
 
-    VOID
+    void
     HandleWasCreated();
 
-    VOID
+    void
     HandleWasDestroyed();
 
 private:
-    KSpinLock                       _ThisLock;
+    std::mutex                       _ThisLock;
     KSharedPtr<KAsyncContextBase>   _OwnerSPtr;
     LinkListHeader                  _Waiters;
 };
@@ -69,8 +70,8 @@ public:
     //
     // Create an instance of a KSharedAsyncLock
     //
-    static NTSTATUS
-    Create(__in ULONG AllocationTag, __in KAllocator& Allocator, __out KSharedAsyncLock::SPtr& Result);
+    static ktl::StatusCode
+    Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedAsyncLock::SPtr& Result);
 
     // KAsyncContext class that acts as a handle for the producing KSharedAsyncLock
     class Handle : public KAsyncContextBase
@@ -87,11 +88,11 @@ public:
         //                    The completion status (Status()) will be:
         //                          STATUS_SUCCESS      - Lock was acquired - ReleaseLock() must be called
         //                          STATUS_CANCELLED    - The lock was not acquired because Cancel() was called
-        virtual VOID 
+        virtual void
         StartAcquireLock(
-            __in_opt KAsyncContextBase* const Parent, 
-            __in KAsyncContextBase::CompletionCallback Callback,
-            __in_opt KAsyncGlobalContext* const GlobalContext = nullptr) = 0;
+            KAsyncContextBase* const Parent,
+            KAsyncContextBase::CompletionCallback Callback,
+            KAsyncGlobalContext* const GlobalContext = nullptr) = 0;
 
         #if defined(K_UseResumable)
         // Start an awaitable KSharedAsyncLock operation
@@ -102,11 +103,11 @@ public:
         //	Usage: 
         //			NTSTATUS status = co_await myHandle->StartAcquireLockAsync(nullptr);		// wait - no parent
         //
-        ktl::Awaitable<NTSTATUS> StartAcquireLockAsync(__in_opt KAsyncContextBase* const Parent) noexcept
+        ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(KAsyncContextBase* const Parent) noexcept
         {
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
-            NTSTATUS status = ktl::kasync::StartAwaiter::Create(
+            ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
                 GetThisAllocator(),
                 GetThisAllocationTag(),
                 *this,
@@ -125,14 +126,14 @@ public:
         // NOTE: Must be called if StartAcquire() is completed with a STATUS_SUCCESS before dtor, Reuse(), or 
         //       the next StartAcquire() or a FAILFAST will occur.
         //
-        virtual VOID 
+        virtual void
         ReleaseLock() = 0;
     };
 
     // Create an instance of an KAsyncLock::Handle
     //
-    NTSTATUS
-    CreateHandle(__in ULONG AllocationTag, __out Handle::SPtr& Result);
+    ktl::StatusCode
+    CreateHandle(std::uint32_t AllocationTag, Handle::SPtr& Result);
 
     #if defined(K_UseResumable)
     // Start an awaitable KSharedAsyncLock operation
@@ -145,13 +146,13 @@ public:
     //
     //
 
-    ktl::Awaitable<NTSTATUS> StartAcquireLockAsync(
-        __in ULONG Tag,
-        __out Handle::SPtr& Result,
-        __in_opt KAsyncContextBase* const Parent) noexcept
+    ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(
+        std::uint32_t Tag,
+        Handle::SPtr& Result,
+        KAsyncContextBase* const Parent) noexcept
     {
-        NTSTATUS status = CreateHandle(Tag, Result);
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode status = CreateHandle(Tag, Result);
+        if (!ktl::status::succeeded(status))
         {
             co_return status;
         }

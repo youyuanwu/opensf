@@ -9,9 +9,9 @@ namespace Serialization
 {
     struct FabricTypeInformation
     {
-        UCHAR const * buffer;
-        ULONG length;
-        static ULONG const LengthMax = 100 * 1024 * 1024; // 100 MB
+        std::uint8_t const * buffer;
+        std::uint32_t length;
+        static std::uint32_t const LengthMax = 100 * 1024 * 1024; // 100 MB
 
         void Clear()
         {

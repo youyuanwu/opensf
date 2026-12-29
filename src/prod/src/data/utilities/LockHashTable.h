@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <shared_mutex>
 
 #include <atomic>
 #include <unordered_map>
@@ -17,19 +18,19 @@ namespace Data
          K_FORCE_SHARED(LockHashTable)
 
       public:
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in KAllocator& allocator,
-               __out LockHashTable::SPtr& result);
+               KAllocator& allocator,
+               LockHashTable::SPtr& result);
 
-         LockHashValue::SPtr Find(ULONG64 key) const
+         LockHashValue::SPtr Find(std::uint64_t key) const
          {
             auto found = entries_.find(key);
             return found == entries_.end() ? nullptr : found->second;
          }
 
-         __declspec(property(get = get_EmptyLocksCount)) LONG64 EmptyLocksCount;
-         LONG64 get_EmptyLocksCount()
+         __declspec(property(get = get_EmptyLocksCount)) std::int64_t EmptyLocksCount;
+         std::int64_t get_EmptyLocksCount()
          {
              return emptyLocksCount_.load();
          }
@@ -45,10 +46,10 @@ namespace Data
 
       private:
          friend class LockManager;
-         std::unordered_map<ULONG64, LockHashValue::SPtr> entries_;
-         KReaderWriterSpinLock lockHashTableLock_;
+         std::unordered_map<std::uint64_t, LockHashValue::SPtr> entries_;
+         std::shared_mutex lockHashTableLock_;
 
-         std::atomic<LONG64> emptyLocksCount_{0};
+         std::atomic<std::int64_t> emptyLocksCount_{0};
       };
    }
 }

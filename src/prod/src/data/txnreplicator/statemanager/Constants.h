@@ -12,23 +12,25 @@ namespace Data
         class Constants
         {
         public:
-            static FABRIC_STATE_PROVIDER_ID const EmptyStateProviderId = 0L;
-            static FABRIC_STATE_PROVIDER_ID const InvalidStateProviderId = 0L;
+            static constexpr std::int64_t StateManagerId = INT64_MIN;
+            static const KUriView StateManagerName;
+            static std::int64_t const EmptyStateProviderId = 0L;
+            static std::int64_t const InvalidStateProviderId = 0L;
 
-            static LONG64 const InvalidTransactionId = -1L;
+            static std::int64_t const InvalidTransactionId = -1L;
             
             // Temporary until Concurrent Dictionary becomes auto re-partitioning.
-            static ULONG const NumberOfBuckets = 1031;
+            static std::uint32_t const NumberOfBuckets = 1031;
 
-            static LONG const CurrentVersion = 1;
+            static std::int32_t const CurrentVersion = 1;
 
-            static ULONG const KHashTableSaturationUpperLimit = 60;
-            static ULONG const KHashTableSaturationLowerLimit = 5;
+            static std::uint32_t const KHashTableSaturationUpperLimit = 60;
+            static std::uint32_t const KHashTableSaturationLowerLimit = 5;
 
             /// <summary>
             /// Max time a RemoveUnreferencedStateProviders should take.
             /// </summary>
-            static LONG64 const MaxRemoveUnreferencedStateProvidersTime = 1000 * 30;
+            static std::int64_t const MaxRemoveUnreferencedStateProvidersTime = 1000 * 30;
         };
     }
 }

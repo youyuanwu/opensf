@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "PhysicalLogTypes.h"
+#include "data/utilities/KAsyncEventHelper.h"
 
 import std;
 import opensf.common.tracing;
@@ -17,16 +18,16 @@ Common::StringLiteral const TraceComponent("PhysicalLog");
 
 FAILABLE
 PhysicalLog::PhysicalLog(
-    __in LogManager& manager,
-    __in KGuid id,
-    __in KString const & path,
-    __in KtlLogContainer& underlyingContainer)
+    LogManager& manager,
+    KGuid id,
+    KString const & path,
+    KtlLogContainer& underlyingContainer)
     : nextHandleId_(0)
     , id_(id)
     , path_(&path)
     , underlyingContainer_(&underlyingContainer)
     , manager_(&manager)
-    , lock_(FALSE, TRUE)
+    , lock_(false, true)
 {
 }
 
@@ -36,16 +37,16 @@ PhysicalLog::~PhysicalLog()
     KInvariant(logicalLogs_.empty());
 }
 
-NTSTATUS PhysicalLog::Create(
-    __in ULONG allocationTag,
-    __in KAllocator& allocator,
-    __in LogManager& manager,
-    __in KGuid const & id,
-    __in KString const & path,
-    __in KtlLogContainer& underlyingContainer,
-    __out PhysicalLog::SPtr& physicalLog)
+ktl::StatusCode PhysicalLog::Create(
+    std::uint32_t allocationTag,
+    KAllocator& allocator,
+    LogManager& manager,
+    KGuid const & id,
+    KString const & path,
+    KtlLogContainer& underlyingContainer,
+    PhysicalLog::SPtr& physicalLog)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     physicalLog = _new(allocationTag, allocator) PhysicalLog(manager, id, path, underlyingContainer);
     if (!physicalLog)
@@ -56,7 +57,7 @@ NTSTATUS PhysicalLog::Create(
     }
 
     status = physicalLog->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return std::move(physicalLog)->Status();
     }
@@ -64,9 +65,9 @@ NTSTATUS PhysicalLog::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OpenAsync(__in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLog::OpenAsync(CancellationToken const & cancellationToken)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -77,7 +78,7 @@ Awaitable<NTSTATUS> PhysicalLog::OpenAsync(__in CancellationToken const & cancel
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -91,16 +92,16 @@ Awaitable<NTSTATUS> PhysicalLog::OpenAsync(__in CancellationToken const & cancel
     co_return status;
 }
 
-VOID PhysicalLog::OnServiceOpen()
+void PhysicalLog::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
 
     CompleteOpen(STATUS_SUCCESS);
 }
 
-Awaitable<NTSTATUS> PhysicalLog::CloseAsync(__in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLog::CloseAsync(CancellationToken const & cancellationToken)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -111,7 +112,7 @@ Awaitable<NTSTATUS> PhysicalLog::CloseAsync(__in CancellationToken const & cance
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -126,15 +127,15 @@ Awaitable<NTSTATUS> PhysicalLog::CloseAsync(__in CancellationToken const & cance
 }
 // todo: add locking asserts to onserviceclose
 
-Awaitable<NTSTATUS> PhysicalLog::GetHandle(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in CancellationToken const& cancellationToken,
-    __out IPhysicalLogHandle::SPtr& physicalLog)
+Awaitable<ktl::StatusCode> PhysicalLog::GetHandle(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    CancellationToken const& cancellationToken,
+    IPhysicalLogHandle::SPtr& physicalLog)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     // #1 - Acquire an activity representing the PhysicalLogHandle, to be released when the handle reports closure in OnCloseHandle.
-    BOOLEAN handleAcivityAcquired = TryAcquireServiceActivity(); // acquire a service activity to defer close until the handle is closed.
+    bool handleAcivityAcquired = TryAcquireServiceActivity(); // acquire a service activity to defer close until the handle is closed.
     if (!handleAcivityAcquired)
     {
         co_return K_STATUS_API_CLOSED;
@@ -143,10 +144,10 @@ Awaitable<NTSTATUS> PhysicalLog::GetHandle(
     {
         AsyncLockBlock(lock_)
 
-        NTSTATUS status;
+        ktl::StatusCode status;
         PhysicalLogHandle::SPtr result;
         status = PhysicalLogHandle::Create(GetThisAllocationTag(), GetThisAllocator(), *manager_, *this, nextHandleId_++, prId, result);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             // #1 - Release the activity representing the PhysicalLogHandle acquired in GetHandle.
             ReleaseServiceActivity();
@@ -161,7 +162,7 @@ Awaitable<NTSTATUS> PhysicalLog::GetHandle(
         }
 
         status = co_await result->OpenAsync(cancellationToken);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             // #1 - Release the activity representing the PhysicalLogHandle acquired in GetHandle.
             ReleaseServiceActivity();
@@ -177,7 +178,7 @@ Awaitable<NTSTATUS> PhysicalLog::GetHandle(
 
         try { KInvariant(handles_.insert(result->Id).second); }
         catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             // #1 - Release the activity representing the PhysicalLogHandle acquired in GetHandle.
             ReleaseServiceActivity();
@@ -188,8 +189,8 @@ Awaitable<NTSTATUS> PhysicalLog::GetHandle(
                 prId.TraceId,
                 status);
 
-            NTSTATUS status2 = co_await result->CloseAsync(cancellationToken);
-            if (!NT_SUCCESS(status2))
+            ktl::StatusCode status2 = co_await result->CloseAsync(cancellationToken);
+            if (!ktl::status::succeeded(status2))
             {
                 WriteWarning(
                     TraceComponent,
@@ -206,18 +207,18 @@ Awaitable<NTSTATUS> PhysicalLog::GetHandle(
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnCloseHandle(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in PhysicalLogHandle& toClose,
-    __in CancellationToken const& cancellationToken,
-    __out BOOLEAN& lastHandleClosed)
+Awaitable<ktl::StatusCode> PhysicalLog::OnCloseHandle(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    PhysicalLogHandle& toClose,
+    CancellationToken const& cancellationToken,
+    bool& lastHandleClosed)
 {
     // close may be started but waiting for activities to be released
 
     {
         AsyncLockBlock(lock_)
 
-        NTSTATUS status;
+        ktl::StatusCode status;
         KInvariant(handles_.erase(toClose.Id) == 1);
 
         // #1 - Release the activity representing the PhysicalLogHandle acquired in GetHandle.
@@ -225,10 +226,10 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseHandle(
 
         if (handles_.empty() && logicalLogs_.empty())
         {
-            lastHandleClosed = TRUE;
+            lastHandleClosed = true;
 
             status = co_await underlyingContainer_->CloseAsync(nullptr);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteWarning(
                     TraceComponent,
@@ -237,8 +238,8 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseHandle(
                     status);
             }
 
-            NTSTATUS closeStatus = co_await CloseAsync(cancellationToken);
-            if (!NT_SUCCESS(closeStatus))
+            ktl::StatusCode closeStatus = co_await CloseAsync(cancellationToken);
+            if (!ktl::status::succeeded(closeStatus))
             {
                 WriteWarning(
                     TraceComponent,
@@ -247,7 +248,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseHandle(
                     closeStatus);
             }
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return status;
             }
@@ -256,30 +257,30 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseHandle(
         }
         else
         {
-            lastHandleClosed = FALSE;
+            lastHandleClosed = false;
 
             co_return STATUS_SUCCESS;
         }
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in LogicalLog& toClose,
-    __in CancellationToken const & cancellationToken,
-    __out BOOLEAN& lastHandleClosed)
+Awaitable<ktl::StatusCode> PhysicalLog::OnCloseLogicalLog(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    LogicalLog& toClose,
+    CancellationToken const & cancellationToken,
+    bool& lastHandleClosed)
 {
     // close may be started but waiting for activities to be released
 
     {
         AsyncLockBlock(lock_)
 
-        NTSTATUS status;
+        ktl::StatusCode status;
         auto found = logicalLogs_.find(toClose.Id);
         KInvariant(found != logicalLogs_.end());
         auto stream = found->second.UnderlyingStream;
         status = co_await stream->CloseAsync(nullptr);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             if (status == STATUS_OBJECT_NO_LONGER_EXISTS)
             {
@@ -308,10 +309,10 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
 
         if (handles_.empty() && logicalLogs_.empty())
         {
-            lastHandleClosed = TRUE;
+            lastHandleClosed = true;
 
             status = co_await underlyingContainer_->CloseAsync(nullptr);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteWarning(
                     TraceComponent,
@@ -320,8 +321,8 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
                     status);
             }
 
-            NTSTATUS closeStatus = co_await CloseAsync(cancellationToken);
-            if (!NT_SUCCESS(closeStatus))
+            ktl::StatusCode closeStatus = co_await CloseAsync(cancellationToken);
+            if (!ktl::status::succeeded(closeStatus))
             {
                 WriteWarning(
                     TraceComponent,
@@ -330,7 +331,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
                     closeStatus);
             }
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return status;
             }
@@ -339,30 +340,30 @@ Awaitable<NTSTATUS> PhysicalLog::OnCloseLogicalLog(
         }
         else
         {
-            lastHandleClosed = FALSE;
+            lastHandleClosed = false;
 
             co_return STATUS_SUCCESS;
         }
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in PhysicalLogHandle& owningHandle,
-    __in KGuid const & logicalLogId,
-    __in_opt KString::CSPtr & optionalLogStreamAlias,
-    __in KString const & path,
-    __in_opt KBuffer::SPtr securityDescriptor,
-    __in LONGLONG maximumSize,
-    __in ULONG maximumBlockSize,
-    __in LogCreationFlags creationFlags,
-    __in CancellationToken const & cancellationToken,
-    __out ILogicalLog::SPtr& logicalLog)
+Awaitable<ktl::StatusCode> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    PhysicalLogHandle& owningHandle,
+    KGuid const & logicalLogId,
+    KString::CSPtr & optionalLogStreamAlias,
+    KString const & path,
+    KBuffer::SPtr securityDescriptor,
+    std::int64_t maximumSize,
+    std::uint32_t maximumBlockSize,
+    LogCreationFlags creationFlags,
+    CancellationToken const & cancellationToken,
+    ILogicalLog::SPtr& logicalLog)
 {
     // close may be started but waiting for activities to be released
 
     // #2 - Acquire an activity representing the LogicalLog, to be released when the logical log reports closure in OnCloseLogicalLog.
-    BOOLEAN logicalLogAcivityAcquired = TryAcquireServiceActivity(); // acquire a service activity to defer close until the logical log is closed.
+    bool logicalLogAcivityAcquired = TryAcquireServiceActivity(); // acquire a service activity to defer close until the logical log is closed.
     if (!logicalLogAcivityAcquired)
     {
         co_return K_STATUS_API_CLOSED;
@@ -371,7 +372,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
     {
         AsyncLockBlock(lock_)
 
-        NTSTATUS status;
+        ktl::StatusCode status;
 
         KString::CSPtr actualPath;
 
@@ -386,12 +387,12 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
                 prefixedPath,
                 GetThisAllocator(),
                 windowsPrefix.Length() + path.Length() + 12);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return status;
             }
 
-            BOOL res = prefixedPath->Concat(windowsPrefix);
+            bool res = prefixedPath->Concat(windowsPrefix);
             if (!res)
             {
                 co_return STATUS_INSUFFICIENT_RESOURCES;
@@ -420,7 +421,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
             KtlLogContainer::AsyncCreateLogStreamContext::SPtr context;
 
             status = underlyingContainer_->CreateAsyncCreateLogStreamContext(context);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 // #2 - Release the activity representing the LogicalLog acquired in OnCreateAndOpenLogicalLogAsync.
                 ReleaseServiceActivity();
@@ -443,17 +444,17 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
                 0,
                 maximumSize,
                 maximumBlockSize,
-                static_cast<DWORD>(creationFlags),
+                static_cast<std::uint32_t>(creationFlags),
                 underlyingStream,
                 nullptr);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 // #2 - Release the activity representing the LogicalLog acquired in OnCreateAndOpenLogicalLogAsync.
                 ReleaseServiceActivity();
 
                 RvdLogStreamType streamType = KLogicalLogInformation::GetLogicalLogStreamType();
-                GUID& asGuid = static_cast<GUID&>(streamType.GetReference());
+                opensf::guid& asGuid = static_cast<opensf::guid&>(streamType.GetReference());
 
                 WriteError(
                     TraceComponent,
@@ -483,7 +484,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
                 prId,
                 newLogicalLog);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteError(
                     TraceComponent,
@@ -495,7 +496,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
             }
 
             status = co_await newLogicalLog->OpenForCreate(cancellationToken);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteError(
                     TraceComponent,
@@ -529,9 +530,9 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
 
             if (newLogicalLog != nullptr && newLogicalLog->IsOpen())
             {
-                NTSTATUS closeStatus = co_await newLogicalLog->CloseAsync(cancellationToken);
+                ktl::StatusCode closeStatus = co_await newLogicalLog->CloseAsync(cancellationToken);
 
-                if (!NT_SUCCESS(closeStatus))
+                if (!ktl::status::succeeded(closeStatus))
                 {
                     WriteWarning(
                         TraceComponent,
@@ -545,9 +546,9 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
 
             // consider tracing these status
             {
-                NTSTATUS closeStatus = co_await underlyingStream->CloseAsync(nullptr);
+                ktl::StatusCode closeStatus = co_await underlyingStream->CloseAsync(nullptr);
 
-                if (!NT_SUCCESS(closeStatus))
+                if (!ktl::status::succeeded(closeStatus))
                 {
                     WriteWarning(
                         TraceComponent,
@@ -558,12 +559,12 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
             }
 
             KtlLogContainer::AsyncDeleteLogStreamContext::SPtr deleteContext;
-            NTSTATUS status2 = underlyingContainer_->CreateAsyncDeleteLogStreamContext(deleteContext);
-            if (NT_SUCCESS(status2))
+            ktl::StatusCode status2 = underlyingContainer_->CreateAsyncDeleteLogStreamContext(deleteContext);
+            if (ktl::status::succeeded(status2))
             {
-                NTSTATUS deleteStatus = co_await deleteContext->DeleteLogStreamAsync(logicalLogId, nullptr);
+                ktl::StatusCode deleteStatus = co_await deleteContext->DeleteLogStreamAsync(logicalLogId, nullptr);
 
-                if (!NT_SUCCESS(deleteStatus))
+                if (!ktl::status::succeeded(deleteStatus))
                 {
                     WriteWarning(
                         TraceComponent,
@@ -587,17 +588,17 @@ Awaitable<NTSTATUS> PhysicalLog::OnCreateAndOpenLogicalLogAsync(
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in PhysicalLogHandle& owningHandle,
-    __in KGuid const & logicalLogId,
-    __in CancellationToken const & cancellationToken,
-    __out ILogicalLog::SPtr& logicalLog)
+Awaitable<ktl::StatusCode> PhysicalLog::OnOpenLogicalLogAsync(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    PhysicalLogHandle& owningHandle,
+    KGuid const & logicalLogId,
+    CancellationToken const & cancellationToken,
+    ILogicalLog::SPtr& logicalLog)
 {
     // close may be started but waiting for activities to be released
 
     // #3 - Acquire an activity representing the LogicalLog, to be released when the logical log reports closure in OnCloseLogicalLog.
-    BOOLEAN logicalLogAcivityAcquired = TryAcquireServiceActivity(); // acquire a service activity to defer close until the logical log is closed.
+    bool logicalLogAcivityAcquired = TryAcquireServiceActivity(); // acquire a service activity to defer close until the logical log is closed.
     if (!logicalLogAcivityAcquired)
     {
         co_return K_STATUS_API_CLOSED;
@@ -606,75 +607,37 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
     {
         AsyncLockBlock(lock_)
 
-        NTSTATUS status;
+        ktl::StatusCode status;
         auto found = logicalLogs_.find(logicalLogId);
         if (found == logicalLogs_.end() || !found->second.LogicalLog->TryGetTarget())
         {
             KtlLogStream::SPtr underlyingStream;
             KtlLogContainer::AsyncOpenLogStreamContext::SPtr context;
-            int retries = 0;
-            const int retryLimit = 3;
-
-            do
+            status = underlyingContainer_->CreateAsyncOpenLogStreamContext(context);
+            if (!ktl::status::succeeded(status))
             {
-                status = underlyingContainer_->CreateAsyncOpenLogStreamContext(context);
-                if (!NT_SUCCESS(status))
-                {
-                    // #3 - Release the activity representing the LogicalLog acquired in OnOpenLogicalLogAsync.
-                    ReleaseServiceActivity();
+                ReleaseServiceActivity();
+                WriteError(
+                    TraceComponent,
+                    "{0} - OnOpenLogicalLogAsync: Failed to create OpenLogStream context. Status: {1}",
+                    prId.TraceId,
+                    status);
+                co_return status;
+            }
 
-                    WriteError(
-                        TraceComponent,
-                        "{0} - OnOpenLogicalLogAsync: Failed to create OpenLogStream context. Status: {1}",
-                        prId.TraceId,
-                        status);
-
-                    co_return status;
-                }
-
-                ULONG mms;
-                status = co_await context->OpenLogStreamAsync(logicalLogId, &mms, underlyingStream, nullptr);
-
-                if (NT_SUCCESS(status))
-                {
-                    retries = retryLimit;
-                }
-                else if (HRESULT_FROM_NT(status) == 0x80070020)
-                {
-                    retries++;
-                    if (retries == retryLimit)
-                    {
-                        WriteWarning(
-                            TraceComponent,
-                            "{0} - OnOpenLogicalLogAsync: Exhausted retry when attempting to open log stream with id {1}. Status: {2}",
-                            prId.TraceId,
-                            Common::Guid(logicalLogId),
-                            status);
-
-                        co_return status;
-                    }
-
-                    // todo?: backoff before retry
-                }
-                else
-                {
-                    // #3 - Release the activity representing the LogicalLog acquired in OnOpenLogicalLogAsync.
-                    ReleaseServiceActivity();
-
-                    KAssert(!NT_SUCCESS(status));
-
-                    WriteWarning(
-                        TraceComponent,
-                        "{0} - OnOpenLogicalLogAsync: Failed to open log stream with id {1}. Status: {2}",
-                        prId.TraceId,
-                        Common::Guid(logicalLogId),
-                        status);
-
-                    co_return status;
-                }
-            } while (retries < retryLimit);
-
-            KAssert(NT_SUCCESS(status));
+            std::uint32_t mms;
+            status = co_await context->OpenLogStreamAsync(logicalLogId, &mms, underlyingStream, nullptr);
+            if (!ktl::status::succeeded(status))
+            {
+                ReleaseServiceActivity();
+                WriteWarning(
+                    TraceComponent,
+                    "{0} - OnOpenLogicalLogAsync: Failed to open log stream with id {1}. Status: {2}",
+                    prId.TraceId,
+                    Common::Guid(logicalLogId),
+                    status);
+                co_return status;
+            }
 
             LogicalLog::SPtr newLogicalLog;
             status = LogicalLog::Create(
@@ -688,7 +651,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
                 prId,
                 newLogicalLog);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteError(
                     TraceComponent,
@@ -700,7 +663,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
             }
 
             status = co_await newLogicalLog->OpenForRecover(cancellationToken);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteWarning(
                     TraceComponent,
@@ -733,12 +696,12 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
             // #3 - Release the activity representing the LogicalLog acquired in OnOpenLogicalLogAsync.
             ReleaseServiceActivity();
 
-            NTSTATUS status2;
+            ktl::StatusCode status2;
             if (newLogicalLog != nullptr && newLogicalLog->IsOpen())
             {
                 status2 = co_await newLogicalLog->CloseAsync(cancellationToken);
 
-                if (!NT_SUCCESS(status2))
+                if (!ktl::status::succeeded(status2))
                 {
                     WriteWarning(
                         TraceComponent,
@@ -753,7 +716,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
 
             status2 = co_await underlyingStream->CloseAsync(nullptr);
 
-            if (!NT_SUCCESS(status2))
+            if (!ktl::status::succeeded(status2))
             {
                 WriteWarning(
                     TraceComponent,
@@ -776,21 +739,21 @@ Awaitable<NTSTATUS> PhysicalLog::OnOpenLogicalLogAsync(
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnRemoveAliasAsync(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in KString const & alias,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLog::OnRemoveAliasAsync(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    KString const & alias,
+    CancellationToken const & cancellationToken)
 {
     // todo: implement
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in KString const & sourceLogAliasName,
-    __in KString const & logAliasName,
-    __in KString const & backupLogAliasName,
-    __in CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> PhysicalLog::OnReplaceAliasLogsAsync(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    KString const & sourceLogAliasName,
+    KString const & logAliasName,
+    KString const & backupLogAliasName,
+    CancellationToken const & cancellationToken)
 {
     {
         AsyncLockBlock(lock_)
@@ -804,9 +767,9 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
         KString::CSPtr constBackupLogAliasName = KString::CSPtr(&backupLogAliasName);
 
         KtlLogContainer::AsyncResolveAliasContext::SPtr context;
-        NTSTATUS status = underlyingContainer_->CreateAsyncResolveAliasContext(context);
+        ktl::StatusCode status = underlyingContainer_->CreateAsyncResolveAliasContext(context);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteError(
                 TraceComponent,
@@ -822,7 +785,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
             &logAliasGuid,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -840,7 +803,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
             &sourceLogAliasGuid,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -877,7 +840,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
                 prId.TraceId,
                 ToStringLiteral(backupLogAliasName));
         }
-        else if (!NT_SUCCESS(status))
+        else if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -894,7 +857,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
             // Delete underlying logical log
             KtlLogContainer::AsyncDeleteLogStreamContext::SPtr deleteContext;
             status = underlyingContainer_->CreateAsyncDeleteLogStreamContext(deleteContext);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 WriteError(
                     TraceComponent,
@@ -917,7 +880,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
                     ToStringLiteral(backupLogAliasName),
                     Common::Guid(idOfOldBackupLog.GetReference()));
             }
-            else if (!NT_SUCCESS(status))
+            else if (!ktl::status::succeeded(status))
             {
                 WriteWarning(
                     TraceComponent,
@@ -933,7 +896,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
 
         KtlLogContainer::AsyncAssignAliasContext::SPtr logAliasAssignContext;
         status = underlyingContainer_->CreateAsyncAssignAliasContext(logAliasAssignContext);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteError(
                 TraceComponent,
@@ -950,7 +913,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
             logAliasGuid,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -966,7 +929,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
         KtlLogContainer::AsyncAssignAliasContext::SPtr sourceLogAliasAssignContext;
         status = underlyingContainer_->CreateAsyncAssignAliasContext(sourceLogAliasAssignContext);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteError(
                 TraceComponent,
@@ -982,7 +945,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
             sourceLogAliasGuid,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -999,17 +962,17 @@ Awaitable<NTSTATUS> PhysicalLog::OnReplaceAliasLogsAsync(
     }
 }
 
-Awaitable<NTSTATUS> PhysicalLog::OnRecoverAliasLogsAsync(
-    __in Data::Utilities::PartitionedReplicaId const & prId,
-    __in KString const & sourceLogAliasName,
-    __in KString const & logAliasName,
-    __in KString const & backupLogAliasName,
-    __in CancellationToken const & cancellationToken,
-    __out KGuid& logicalLogId)
+Awaitable<ktl::StatusCode> PhysicalLog::OnRecoverAliasLogsAsync(
+    Data::Utilities::PartitionedReplicaId const & prId,
+    KString const & sourceLogAliasName,
+    KString const & logAliasName,
+    KString const & backupLogAliasName,
+    CancellationToken const & cancellationToken,
+    KGuid& logicalLogId)
 {
     KtlLogContainer::AsyncResolveAliasContext::SPtr context;
-    NTSTATUS status = underlyingContainer_->CreateAsyncResolveAliasContext(context);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = underlyingContainer_->CreateAsyncResolveAliasContext(context);
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -1037,7 +1000,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnRecoverAliasLogsAsync(
 
         KtlLogContainer::AsyncResolveAliasContext::SPtr backupAliasContext;
         status = underlyingContainer_->CreateAsyncResolveAliasContext(backupAliasContext); // todo: reuse previous context
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteError(
                 TraceComponent,
@@ -1054,7 +1017,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnRecoverAliasLogsAsync(
             &idOfBackupLogAlias,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteInfo(
                 TraceComponent,
@@ -1068,7 +1031,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnRecoverAliasLogsAsync(
 
         KtlLogContainer::AsyncAssignAliasContext::SPtr assignAliasContext;
         status = underlyingContainer_->CreateAsyncAssignAliasContext(assignAliasContext);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteError(
                 TraceComponent,
@@ -1085,7 +1048,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnRecoverAliasLogsAsync(
             idOfBackupLogAlias,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             WriteWarning(
                 TraceComponent,
@@ -1101,7 +1064,7 @@ Awaitable<NTSTATUS> PhysicalLog::OnRecoverAliasLogsAsync(
         logicalLogId = idOfBackupLogAlias.Get();
         co_return status;
     }
-    else if(!NT_SUCCESS(status))
+    else if(!ktl::status::succeeded(status))
     {
         WriteWarning(
             TraceComponent,

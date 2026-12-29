@@ -25,13 +25,13 @@ namespace Data
             K_FORCE_SHARED(PartitionedSortedList)
 
         public:
-            static NTSTATUS Create(
-                __in IComparer<TKey>& keyComparer,
-                __in KAllocator& allocator,
-                __out SPtr& result,
-                __in int maxSublistSize=8192)
+            static ktl::StatusCode Create(
+                IComparer<TKey>& keyComparer,
+                KAllocator& allocator,
+                SPtr& result,
+                int maxSublistSize=8192)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(PARTITIONSORTEDLIST_TAG, allocator) PartitionedSortedList(keyComparer, maxSublistSize);
 
                 if (!output)
@@ -41,7 +41,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -50,31 +50,31 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            TValue GetValue(__in TKey key)
+            TValue GetValue(TKey key)
             {
                 Index index(-1, -1);
                 bool itemExists = TryGetIndex(key, index);
                 if (itemExists == false)
                 {
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                 return (*this->partitionListSPtr_)[index.PartitionIndex]->GetValue(index.ItemIndex);
             }
 
-            void UpdateValue(__in TKey key, __in TValue value)
+            void UpdateValue(TKey key, TValue value)
             {
                 Index index(-1, -1);
                 bool itemExists = TryGetIndex(key, index);
                 if (itemExists == false)
                 {
-                   throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                   throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                (*this->partitionListSPtr_)[index.PartitionIndex]->UpdateValue(index.ItemIndex, value);
             }
 
-            virtual void Add(__in TKey key, __in TValue value)
+            virtual void Add(TKey key, TValue value)
             {
                 // this.ThrowIfKeyIsNull(key);
 
@@ -90,13 +90,13 @@ namespace Data
                 PartitionedList<TKey, TValue>::Add(key, value);
             }
 
-            bool ContainsKey(__in const TKey& key)
+            bool ContainsKey(const TKey& key)
             {
                 Index index(-1, -1);
                 return TryGetIndex(key, index);
             }
 
-            bool TryGetValue(__in TKey key, __out TValue& value)
+            bool TryGetValue(TKey key, TValue& value)
             {
                 Index index(-1, -1);
                 bool itemExists = TryGetIndex(key, index);
@@ -110,9 +110,9 @@ namespace Data
                 return true;
             }
 
-            bool TryGetKeyValue(__in Index index, __out KeyValuePair<TKey, TValue> & item)
+            bool TryGetKeyValue(Index index, KeyValuePair<TKey, TValue> & item)
             {
-                if (index.PartitionIndex < 0 || static_cast<ULONG>(index.PartitionIndex) >= this->partitionListSPtr_->Count())
+                if (index.PartitionIndex < 0 || static_cast<std::uint32_t>(index.PartitionIndex) >= this->partitionListSPtr_->Count())
                 {
                     return false;
                 }
@@ -129,7 +129,7 @@ namespace Data
                 return true;
             }
 
-            bool TryGetIndex(__in const TKey key, __out Index& index)
+            bool TryGetIndex(const TKey key, Index& index)
             {
                 index = Index(-1, -1);
                 //this.ThrowIfKeyIsNull(key);
@@ -175,7 +175,7 @@ namespace Data
             KSharedPtr<PartitionedSortedListFilterableEnumerator<TKey, TValue>> GetEnumerator()
             {
                 KSharedPtr<PartitionedSortedListFilterableEnumerator<TKey, TValue>> resultSPtr = nullptr;
-                NTSTATUS status = PartitionedSortedListFilterableEnumerator<TKey, TValue>::Create(*this, this->GetThisAllocator(), resultSPtr);
+                ktl::StatusCode status = PartitionedSortedListFilterableEnumerator<TKey, TValue>::Create(*this, this->GetThisAllocator(), resultSPtr);
                 Diagnostics::Validate(status);
                 return resultSPtr;
             }
@@ -185,7 +185,7 @@ namespace Data
             // Returns the index, if value is present. If not, returns the negative result. Bitwise complement operator can be applied to the negative result to get the index 
             // of the fisrt element that is larger than the given search value.
             //
-            int BinarySearch(__in const PartitionSearchKey<TKey, TValue>& searchKey, __in const PartitionComparer<TKey, TValue>& comparer)
+            int BinarySearch(const PartitionSearchKey<TKey, TValue>& searchKey, const PartitionComparer<TKey, TValue>& comparer)
             {
                 int low = 0;
                 int high = this->partitionListSPtr_->Count()-1;
@@ -216,16 +216,16 @@ namespace Data
 
             KSharedPtr<PartitionComparer<TKey, TValue>> partitionComparerSPtr_;
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
-            PartitionedSortedList(__in IComparer<TKey>& keyComparer, __in int maxSublistSize=8192);
+            PartitionedSortedList(IComparer<TKey>& keyComparer, int maxSublistSize=8192);
         };
 
         template <typename TKey, typename TValue>
-        PartitionedSortedList<TKey, TValue>::PartitionedSortedList(__in IComparer<TKey>& keyComparer, __in int maxSublistSize) :
+        PartitionedSortedList<TKey, TValue>::PartitionedSortedList(IComparer<TKey>& keyComparer, int maxSublistSize) :
             // todo: hard-coding it for now.
            PartitionedList<TKey, TValue>(maxSublistSize),
            keyComparerSPtr_(&keyComparer)
         {
-           NTSTATUS status = PartitionComparer<TKey, TValue>::Create(keyComparer, this->GetThisAllocator(), partitionComparerSPtr_);
+           ktl::StatusCode status = PartitionComparer<TKey, TValue>::Create(keyComparer, this->GetThisAllocator(), partitionComparerSPtr_);
            this->SetConstructorStatus(status);
         }
 

@@ -22,32 +22,32 @@ namespace Data
         public:
 
             static LoggedRecords::SPtr Create(
-                __in LogRecordLib::LogRecord & record,
-                __in NTSTATUS logError,
-                __in KAllocator & allocator);
+                LogRecordLib::LogRecord & record,
+                ktl::StatusCode logError,
+                KAllocator & allocator);
 
             static LoggedRecords::SPtr Create(
-                __in KArray<LogRecordLib::LogRecord::SPtr> const & records,
-                __in KAllocator & allocator);
+                KArray<LogRecordLib::LogRecord::SPtr> const & records,
+                KAllocator & allocator);
 
             static LoggedRecords::CSPtr Create(
-                __in KArray<LogRecordLib::LogRecord::SPtr> const & records,
-                __in NTSTATUS logError,
-                __in KAllocator & allocator);
+                KArray<LogRecordLib::LogRecord::SPtr> const & records,
+                ktl::StatusCode logError,
+                KAllocator & allocator);
 
-            __declspec(property(get = get_Count)) ULONG Count;
-            ULONG get_Count() const
+            __declspec(property(get = get_Count)) std::uint32_t Count;
+            std::uint32_t get_Count() const
             {
                 return records_.Count();
             }
 
-            __declspec(property(get = get_LogError)) NTSTATUS LogError;
-            NTSTATUS get_LogError() const
+            __declspec(property(get = get_LogError)) ktl::StatusCode LogError;
+            ktl::StatusCode get_LogError() const
             {
                 return logError_;
             }
 
-            LogRecordLib::LogRecord::SPtr operator[](ULONG i) const
+            LogRecordLib::LogRecord::SPtr operator[](std::uint32_t i) const
             {
                 return records_[i];
             }
@@ -59,16 +59,16 @@ namespace Data
         private:
 
             LoggedRecords(
-                __in LogRecordLib::LogRecord & record,
-                __in NTSTATUS logError);
+                LogRecordLib::LogRecord & record,
+                ktl::StatusCode logError);
 
-            LoggedRecords(__in KArray<LogRecordLib::LogRecord::SPtr> const & records);
+            LoggedRecords(KArray<LogRecordLib::LogRecord::SPtr> const & records);
 
             LoggedRecords(
-                __in KArray<LogRecordLib::LogRecord::SPtr> const & records,
-                __in NTSTATUS logError);
+                KArray<LogRecordLib::LogRecord::SPtr> const & records,
+                ktl::StatusCode logError);
 
-            NTSTATUS const logError_;
+            ktl::StatusCode const logError_;
             KArray<LogRecordLib::LogRecord::SPtr> records_;
         };
     }

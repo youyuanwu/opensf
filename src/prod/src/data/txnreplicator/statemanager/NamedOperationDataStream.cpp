@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "MetadataTypes.h"
+#include "Helper.h"
 
 import std;
 import opensf.common.tracing;
@@ -11,11 +12,11 @@ import opensf.common.tracing;
 using namespace Data::StateManager;
 using namespace ktl;
 
-NTSTATUS NamedOperationDataStream::Create(
-    __in Data::Utilities::PartitionedReplicaId const & traceType, 
-    __in SerializationMode::Enum serializationMode,
-    __in KAllocator& allocator, 
-    __out SPtr & result) noexcept
+ktl::StatusCode NamedOperationDataStream::Create(
+    Data::Utilities::PartitionedReplicaId const & traceType,
+    SerializationMode::Enum serializationMode,
+    KAllocator& allocator,
+    SPtr & result) noexcept
 {
     result = _new(NAMED_OPERATION_DATA_STREAM_TAG, allocator) NamedOperationDataStream(traceType, serializationMode);
 
@@ -24,7 +25,7 @@ NTSTATUS NamedOperationDataStream::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -33,11 +34,11 @@ NTSTATUS NamedOperationDataStream::Create(
 }
 
 void NamedOperationDataStream::Add(
-    __in StateProviderIdentifier stateProviderInfo,
-    __in OperationDataStream & operationDataStream)
+    StateProviderIdentifier stateProviderInfo,
+    OperationDataStream & operationDataStream)
 {
-    NTSTATUS status = operationDataStreamCollection_.Append(StateProviderDataStream(stateProviderInfo, operationDataStream));
-    if (NT_SUCCESS(status) == false)
+    ktl::StatusCode status = operationDataStreamCollection_.Append(StateProviderDataStream(stateProviderInfo, operationDataStream));
+    if (ktl::status::succeeded(status) == false)
     {
         Helper::ThrowIfNecessary(
             status,
@@ -49,13 +50,13 @@ void NamedOperationDataStream::Add(
 }
 
 
-ktl::Awaitable<NTSTATUS> NamedOperationDataStream::GetNextAsync(
-    __in ktl::CancellationToken const & cancellationToken,
-    __out Data::Utilities::OperationData::CSPtr & result) noexcept
+ktl::Awaitable<ktl::StatusCode> NamedOperationDataStream::GetNextAsync(
+    ktl::CancellationToken const & cancellationToken,
+    Data::Utilities::OperationData::CSPtr & result) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     while (currentIndex_ < operationDataStreamCollection_.Count())
     {
@@ -68,7 +69,7 @@ ktl::Awaitable<NTSTATUS> NamedOperationDataStream::GetNextAsync(
         Utilities::OperationData::CSPtr operationData;
         status = co_await namedOperationDataStream.OperationDataStream->GetNextAsync(cancellationToken, operationData);
 
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_return status;
         }
@@ -87,7 +88,7 @@ ktl::Awaitable<NTSTATUS> NamedOperationDataStream::GetNextAsync(
             *operationData,
             namedOperationData);
 
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             Helper::TraceErrors(
                 status,
@@ -128,8 +129,8 @@ void NamedOperationDataStream::Dispose()
 }
 
 NamedOperationDataStream::NamedOperationDataStream(
-    __in Data::Utilities::PartitionedReplicaId const & traceType,
-    __in SerializationMode::Enum serializationMode)
+    Data::Utilities::PartitionedReplicaId const & traceType,
+    SerializationMode::Enum serializationMode)
     : TxnReplicator::OperationDataStream()
     , PartitionedReplicaTraceComponent(traceType)
     , serializationMode_(serializationMode)

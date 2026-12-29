@@ -50,7 +50,7 @@ namespace TransactionalReplicatorTests
             ComProxyStateReplicator::SPtr comProxyReplicator;
             ComPointer<IFabricStateReplicator> comV1Replicator;
             status = ComProxyStateReplicator::Create(*partitionedReplicaIdCSPtr, comV1Replicator, allocator, comProxyReplicator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KTLLOGGER_SHARED_LOG_SETTINGS slPublicSettings = { L"", L"", 0, 0, 0 };
             KtlLoggerSharedLogSettingsUPtr sltmp;
@@ -85,10 +85,10 @@ namespace TransactionalReplicatorTests
             CODING_ERROR_ASSERT(txnReplicatorSPtr);
             
             status = co_await txnReplicatorSPtr->OpenAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             status = co_await txnReplicatorSPtr->CloseAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             if (Directory::Exists(DefaultTestSubDirectoryName))
             {
@@ -102,7 +102,7 @@ namespace TransactionalReplicatorTests
         {
             NTSTATUS status;
             status = Data::Log::LogManager::Create(allocator, logManager);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KtlLogger::SharedLogSettingsSPtr sharedLogSettings;
 
@@ -113,7 +113,7 @@ namespace TransactionalReplicatorTests
                 sharedLogSettings);
 
             status = co_await logManager->OpenAsync(CancellationToken::None, sharedLogSettings);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         }
 
         std::wstring GetWorkingDirectory()
@@ -130,7 +130,7 @@ namespace TransactionalReplicatorTests
             KtlSystem* underlyingSystem;
             NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
 
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             underlyingSystem->SetStrictAllocationChecks(TRUE);
 
@@ -150,7 +150,7 @@ namespace TransactionalReplicatorTests
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
 
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
         underlyingSystem->SetStrictAllocationChecks(TRUE);
 

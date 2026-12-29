@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "CheckpointTypes.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,10 +14,10 @@ using namespace Data::Utilities;
 
 // Reserved for private static CheckpointFile.OpenAsync() or CheckpointFile.CreateAsync().
 CheckpointFile::CheckpointFile(
-    __in KStringView const& filename,
-    __in KeyCheckpointFile& keyCheckpointFile,
-    __in ValueCheckpointFile& valueCheckpointFile,
-    __in StoreTraceComponent & traceComponent)
+    KStringView const& filename,
+    KeyCheckpointFile& keyCheckpointFile,
+    ValueCheckpointFile& valueCheckpointFile,
+    StoreTraceComponent & traceComponent)
     :keyCheckpointFileSPtr_(&keyCheckpointFile),
     valueCheckpointFileSPtr_(&valueCheckpointFile),
     fileNameBaseSPtr_(nullptr),
@@ -25,7 +26,7 @@ CheckpointFile::CheckpointFile(
     isFileSizeCached_(false),
     traceComponent_(&traceComponent)
 {
-    NTSTATUS status = KString::Create(fileNameBaseSPtr_, GetThisAllocator(), filename);
+    ktl::StatusCode status = KString::Create(fileNameBaseSPtr_, GetThisAllocator(), filename);
     Diagnostics::Validate(status);
 
     status = KString::Create(keyFileNameSPtr_, GetThisAllocator(), filename);
@@ -41,15 +42,15 @@ CheckpointFile::~CheckpointFile()
 {
 }
 
-NTSTATUS CheckpointFile::Create(
-    __in KStringView const& filename,
-    __in KeyCheckpointFile& keyCheckpointFile,
-    __in ValueCheckpointFile& valueCheckpointFile,
-    __in StoreTraceComponent & traceComponent,
-    __in KAllocator& allocator,
-    __out CheckpointFile::SPtr& result)
+ktl::StatusCode CheckpointFile::Create(
+    KStringView const& filename,
+    KeyCheckpointFile& keyCheckpointFile,
+    ValueCheckpointFile& valueCheckpointFile,
+    StoreTraceComponent & traceComponent,
+    KAllocator& allocator,
+    CheckpointFile::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(CHECKPOINTFILE_TAG, allocator)CheckpointFile(filename, keyCheckpointFile, valueCheckpointFile, traceComponent);
 
@@ -59,7 +60,7 @@ NTSTATUS CheckpointFile::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -68,12 +69,12 @@ NTSTATUS CheckpointFile::Create(
     return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<ULONG64> CheckpointFile::GetTotalFileSizeAsync(__in KAllocator& allocator)
+ktl::Awaitable<std::uint64_t> CheckpointFile::GetTotalFileSizeAsync(KAllocator& allocator)
 {
     if (!isFileSizeCached_)
     {
-        ULONG64 keyFileSize = co_await GetFileSizeAsync(*keyFileNameSPtr_, allocator);
-        ULONG64 valueFileSize = co_await GetFileSizeAsync(*valueFileNameSPtr_, allocator);
+        std::uint64_t keyFileSize = co_await GetFileSizeAsync(*keyFileNameSPtr_, allocator);
+        std::uint64_t valueFileSize = co_await GetFileSizeAsync(*valueFileNameSPtr_, allocator);
         cachedFileSize_ = keyFileSize + valueFileSize;
         isFileSizeCached_ = true;
     }
@@ -82,10 +83,10 @@ ktl::Awaitable<ULONG64> CheckpointFile::GetTotalFileSizeAsync(__in KAllocator& a
 }
 
 ktl::Awaitable<KSharedPtr<CheckpointFile>> CheckpointFile::OpenAsync(
-    __in KStringView& filename,
-    __in StoreTraceComponent & traceComponent,
-    __in KAllocator& allocator,
-    __in bool isValueReferenceType)
+    KStringView& filename,
+    StoreTraceComponent & traceComponent,
+    KAllocator& allocator,
+    bool isValueReferenceType)
 {
     KSharedPtr<KeyCheckpointFile> keyFileSPtr = nullptr;
     KSharedPtr<ValueCheckpointFile> valueFileSPtr = nullptr;
@@ -94,7 +95,7 @@ ktl::Awaitable<KSharedPtr<CheckpointFile>> CheckpointFile::OpenAsync(
     try
     {
         KSharedPtr<KString> keyFileNameSPtr = nullptr;
-        NTSTATUS status = KString::Create(keyFileNameSPtr, allocator, filename);
+        ktl::StatusCode status = KString::Create(keyFileNameSPtr, allocator, filename);
         Diagnostics::Validate(status);
         keyFileNameSPtr->Concat(KeyCheckpointFile::GetFileExtension());
 
@@ -136,31 +137,31 @@ ktl::Awaitable<KSharedPtr<CheckpointFile>> CheckpointFile::OpenAsync(
     }
 }
 
-ktl::Awaitable<ULONG64> CheckpointFile::GetFileSizeAsync(
-    __in KString& filename,
-    __in KAllocator& allocator)
+ktl::Awaitable<std::uint64_t> CheckpointFile::GetFileSizeAsync(
+    KString& filename,
+    KAllocator& allocator)
 {
     KBlockFile::SPtr fileSPtr = nullptr;
     ktl::io::KFileStream::SPtr filestreamSPtr = nullptr;
-    bool exists = Common::File::Exists(filename.operator LPCWSTR());
+    bool exists = StorageFile::Exists(filename.operator wchar_t const *());
     STORE_ASSERT(exists, "Expected Checkpoint file {1} to exist", ToStringLiteral(filename));
 
     KWString filePath(GetThisAllocator(), filename);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KBlockFile::CreateOptions createOptions = static_cast<KBlockFile::CreateOptions>(KBlockFile::CreateOptions::eShareRead | KBlockFile::CreateOptions::eShareWrite | KBlockFile::CreateOptions::eInheritFileSecurity);
 
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        FALSE,
+        false,
         KBlockFile::eOpenExisting,
         createOptions,
         fileSPtr,
         nullptr,
         allocator,
         CHECKPOINTFILE_TAG);
-    STORE_ASSERT(NT_SUCCESS(status), "Failed to open file {1}; Status: {2}", ToStringLiteral(filename), status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Failed to open file {1}; Status: {2}", ToStringLiteral(filename), status);
 
     KFinally([&] {fileSPtr->Close();});
 
@@ -169,11 +170,11 @@ ktl::Awaitable<ULONG64> CheckpointFile::GetFileSizeAsync(
 
     SharedException::CSPtr exception = nullptr;
 
-    LONGLONG size = -1;
+    std::int64_t size = -1;
     try
     {
         status = co_await filestreamSPtr->OpenAsync(*fileSPtr);
-        STORE_ASSERT(NT_SUCCESS(status), "Failed to open filestream; Status: {1}", status);
+        STORE_ASSERT(ktl::status::succeeded(status), "Failed to open filestream; Status: {1}", status);
 
         size = filestreamSPtr->GetLength();
     }
@@ -185,7 +186,7 @@ ktl::Awaitable<ULONG64> CheckpointFile::GetFileSizeAsync(
     if (filestreamSPtr != nullptr && filestreamSPtr->IsOpen())
     {
         status = co_await filestreamSPtr->CloseAsync();
-        STORE_ASSERT(NT_SUCCESS(status), "Failed to close filestream; Status: {1}", status);
+        STORE_ASSERT(ktl::status::succeeded(status), "Failed to close filestream; Status: {1}", status);
     }
 
     if (exception != nullptr)

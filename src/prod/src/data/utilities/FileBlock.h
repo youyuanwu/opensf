@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstring>
+
 namespace Data
 {
     namespace Utilities
@@ -16,36 +18,36 @@ namespace Data
         {
         public:
             typedef KDelegate<TBlockSPtr(
-                __in BinaryReader & binaryReader, 
-                __in BlockHandle const & handle, 
-                __in KAllocator & allocator)> DeserializerFunc;
-            typedef KDelegate<void(__in BinaryWriter & binaryWriter)> SerializerFunc;
+                BinaryReader & binaryReader,
+                BlockHandle const & handle,
+                KAllocator & allocator)> DeserializerFunc;
+            typedef KDelegate<void(BinaryWriter & binaryWriter)> SerializerFunc;
 
             static ktl::Awaitable<TBlockSPtr> ReadBlockAsync(
-                __in ktl::io::KStream & stream,
-                __in BlockHandle & blockHandle,
-                __in DeserializerFunc deserializerFunc,
-                __in KAllocator & allocator,
-                __in ktl::CancellationToken const & cancellationToken)
+                ktl::io::KStream & stream,
+                BlockHandle & blockHandle,
+                DeserializerFunc deserializerFunc,
+                KAllocator & allocator,
+                ktl::CancellationToken const & cancellationToken)
             {
-                NTSTATUS status = STATUS_UNSUCCESSFUL;
+                ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
                 KBuffer::SPtr buffer = nullptr;
-                ULONG bytesRead = 0;
-                ULONG bytesToRead = 0;
+                std::uint32_t bytesRead = 0;
+                std::uint32_t bytesToRead = 0;
 
-                stream.SetPosition(static_cast<LONGLONG>(blockHandle.Offset));
+                stream.SetPosition(static_cast<std::int64_t>(blockHandle.Offset));
 
-                ULONG64 blockSize = blockHandle.Size;
-                ULONG64 blockSizeWithChecksum = blockSize + sizeof(ULONG64);
+                std::uint64_t blockSize = blockHandle.Size;
+                std::uint64_t blockSizeWithChecksum = blockSize + sizeof(std::uint64_t);
 
                 status = KBuffer::Create(
-                    static_cast<ULONG>(blockSizeWithChecksum),
+                    static_cast<std::uint32_t>(blockSizeWithChecksum),
                     buffer,
                     allocator);
                 THROW_ON_FAILURE(status);
 
-                bytesToRead = static_cast<ULONG>(blockSizeWithChecksum);
+                bytesToRead = static_cast<std::uint32_t>(blockSizeWithChecksum);
 
                 status = co_await stream.ReadAsync(
                     *buffer,
@@ -59,8 +61,8 @@ namespace Data
                     "Bytes read: {0} not equal to bytes to read: {1}", 
                     bytesRead, bytesToRead);
 
-                ULONG64 blockChecksum = CRC64::ToCRC64(static_cast<byte *>(static_cast<void*>(buffer->GetBuffer())), 0, static_cast<ULONG32>(blockSize));
-                ULONG64 checksum = ToUInt64(static_cast<byte *>(static_cast<void*>(buffer->GetBuffer())), static_cast<ULONG32>(blockSize));
+                auto blockChecksum = CRC64::ToCRC64(*buffer, 0, static_cast<std::uint32_t>(blockSize));
+                auto checksum = ToUInt64(static_cast<std::uint8_t const*>(buffer->GetBuffer()), static_cast<std::uint32_t>(blockSize));
                 if(blockChecksum != checksum)
                 {
                     throw ktl::Exception(STATUS_INTERNAL_DB_CORRUPTION);
@@ -76,14 +78,14 @@ namespace Data
                 co_return deserializerFunc(reader, *newBlockHandle, allocator);
             }
 
-            static ktl::Awaitable<NTSTATUS> WriteBlockAsync(
-                __in ktl::io::KStream & stream,
-                __in SerializerFunc serializerFunc,
-                __in KAllocator & allocator,
-                __in ktl::CancellationToken const & cancellationToken,
-                __out BlockHandle::SPtr & result) noexcept
+            static ktl::Awaitable<ktl::StatusCode> WriteBlockAsync(
+                ktl::io::KStream & stream,
+                SerializerFunc serializerFunc,
+                KAllocator & allocator,
+                ktl::CancellationToken const & cancellationToken,
+                BlockHandle::SPtr & result) noexcept
             {
-                NTSTATUS status = STATUS_UNSUCCESSFUL;
+                ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
                 BinaryWriter binaryWriter(allocator);
                 serializerFunc(binaryWriter);
@@ -93,29 +95,26 @@ namespace Data
                     co_return STATUS_CANCELLED;
                 }
 
-                ULONG32 blockSize = static_cast<ULONG32>(binaryWriter.get_Position());
+                auto blockSize = binaryWriter.get_Position();
+                auto buffer = binaryWriter.GetBuffer(0);
+                auto checksum = CRC64::ToCRC64(*buffer, 0, blockSize);
 
-                KBuffer::SPtr buffer;
-                status = KBuffer::Create(blockSize, buffer, allocator);
-                buffer = binaryWriter.GetBuffer(0);
-
-                ULONG64 checksum = CRC64::ToCRC64(static_cast<byte *>(static_cast<void*>(buffer->GetBuffer())), 0, blockSize);
-
-                LONGLONG position = stream.GetPosition();
+                std::int64_t position = stream.GetPosition();
                 status  = BlockHandle::Create(position, blockSize, allocator, result);
 
                 binaryWriter.Write(checksum);
-                ULONG32 blockSizeWithChecksum = static_cast<ULONG32>(binaryWriter.get_Position());
+                std::uint32_t blockSizeWithChecksum = static_cast<std::uint32_t>(binaryWriter.get_Position());
 
                 status = co_await stream.WriteAsync(*binaryWriter.GetBuffer(0), 0, blockSizeWithChecksum);
 
                 co_return status;
             }
 
-            static ULONG64 ToUInt64 (__in byte value[], __in ULONG32 startIndex)
+            static std::uint64_t ToUInt64(std::uint8_t const value[], std::uint32_t startIndex)
             {
-                byte * pbyte = &(value[startIndex]);
-                return  *(static_cast<ULONG64 *>(static_cast<void*>(pbyte)));
+                std::uint64_t result;
+                std::memcpy(&result, value + startIndex, sizeof(result));
+                return result;
             }
         };
     }

@@ -11,26 +11,26 @@ class AsyncValidateLinuxLogForDDContext : public KAsyncContextBase, public KThre
     K_FORCE_SHARED(AsyncValidateLinuxLogForDDContext);
 
     public:
-        static NTSTATUS Create(
-            __out AsyncValidateLinuxLogForDDContext::SPtr& Context,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag
+        static ktl::StatusCode Create(
+            AsyncValidateLinuxLogForDDContext::SPtr& Context,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag
             );
         
-        VOID
+        void
         StartValidate(
-            __in LPCWSTR LogFile,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+            const wchar_t* LogFile,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr);
 
     protected:
-        VOID
+        void
         OnStart(
             ) override ;
 
-        VOID
+        void
         Execute() override ;
 
     private:
-        LPCWSTR _LogFile;
+        const wchar_t* _LogFile;
 };

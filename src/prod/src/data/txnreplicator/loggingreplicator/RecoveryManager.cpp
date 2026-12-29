@@ -15,13 +15,13 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 Common::StringLiteral const TraceComponent("RecoveryManager");
-ULONG PARALLEL_DISPATCH_BATCHSIZE = 1024;
+std::uint32_t PARALLEL_DISPATCH_BATCHSIZE = 1024;
 
 RecoveryManager::RecoveryManager(
-    __in PartitionedReplicaId const & traceId,
-    __in LogManager & logManager,
-    __in PhysicalLogWriterCallbackManager & callbackManager,
-    __in InvalidLogRecords & invalidLogRecords)
+    PartitionedReplicaId const & traceId,
+    LogManager & logManager,
+    PhysicalLogWriterCallbackManager & callbackManager,
+    InvalidLogRecords & invalidLogRecords)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -56,11 +56,11 @@ RecoveryManager::~RecoveryManager()
 }
 
 RecoveryManager::SPtr RecoveryManager::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in LogManager & logManager,
-    __in PhysicalLogWriterCallbackManager & callbackManager,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    LogManager & logManager,
+    PhysicalLogWriterCallbackManager & callbackManager,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
     RecoveryManager * pointer = _new(RECOVERYMANAGER_TAG, allocator) RecoveryManager(
         traceId,
@@ -74,9 +74,9 @@ RecoveryManager::SPtr RecoveryManager::Create(
 }
 
 Awaitable<RecoveryInformation> RecoveryManager::OpenAsync(
-    __in bool shouldLocalStateBeRemoved,
-    __in RecoveryPhysicalLogReader & recoveryReader,
-    __in bool isRestoring)
+    bool shouldLocalStateBeRemoved,
+    RecoveryPhysicalLogReader & recoveryReader,
+    bool isRestoring)
 {
     recoveryLogReader_ = &recoveryReader;
 
@@ -201,8 +201,8 @@ Awaitable<RecoveryInformation> RecoveryManager::OpenAsync(
         }
     }
 
-    ULONG64 logHeadPosition = 0;
-    LONG64 logHeadLsn = 0;
+    std::uint64_t logHeadPosition = 0;
+    std::int64_t logHeadLsn = 0;
 
     if (recoveredLastTruncateHeadLogRecord != nullptr)
     {
@@ -349,34 +349,34 @@ Awaitable<RecoveryInformation> RecoveryManager::OpenAsync(
         shouldLocalStateBeRemoved);
 }
 
-Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
-    __in RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    __in OperationProcessor & operationProcessor,
-    __in CheckpointManager & checkpointManager,
-    __in TransactionManager & transactionManager,
-    __in LogRecordsDispatcher & logRecordsDispatcher,
-    __in ReplicatedLogManager & replicatedLogManager,
-    __in LONG64 readAheadSize,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in TRInternalSettingsSPtr const & config)
+Awaitable<ktl::StatusCode> RecoveryManager::PerformRecoveryAsync(
+    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    OperationProcessor & operationProcessor,
+    CheckpointManager & checkpointManager,
+    TransactionManager & transactionManager,
+    LogRecordsDispatcher & logRecordsDispatcher,
+    ReplicatedLogManager & replicatedLogManager,
+    std::int64_t readAheadSize,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    TRInternalSettingsSPtr const & config)
 {
     OperationProcessor::SPtr operationProcessorSPtr = &operationProcessor;
     CheckpointManager::SPtr checkpointManagerSPtr = &checkpointManager;
     TransactionManager::SPtr transactionManagerSPtr = &transactionManager;
     LogRecordsDispatcher::SPtr logRecordsDispatcherSPtr = &logRecordsDispatcher;
     ReplicatedLogManager::SPtr replicatedLogManagerSPtr = &replicatedLogManager;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     PhysicalLogRecord::SPtr lastPhysicalRecord = invalidLogRecords_->Inv_PhysicalLogRecord;
-    LONG64 lsn = 0;
+    std::int64_t lsn = 0;
 
     KArray<LogRecord::SPtr> recoveredRecords(GetThisAllocator());
     
     CO_RETURN_ON_FAILURE(recoveredRecords.Status());
 
     BeginCheckpointLogRecord::SPtr recoveredLastCompletedBeginCheckpointRecord = co_await recoveryLogReader_->GetLastCompletedBeginCheckpointRecord(*recoveredLastEndCheckpointRecord_);
-    ULONG64 recoveredLastCompletedBeginCheckpointRecordPosition = recoveredLastCompletedBeginCheckpointRecord->RecordPosition;
-    ULONG64 recoveryStartingPosition = recoveredLastCompletedBeginCheckpointRecordPosition - recoveredLastCompletedBeginCheckpointRecord->EarliestPendingTransactionOffest;
+    std::uint64_t recoveredLastCompletedBeginCheckpointRecordPosition = recoveredLastCompletedBeginCheckpointRecord->RecordPosition;
+    std::uint64_t recoveryStartingPosition = recoveredLastCompletedBeginCheckpointRecordPosition - recoveredLastCompletedBeginCheckpointRecord->EarliestPendingTransactionOffest;
 
     // Set the recovered lsn before performing recovery as it impacts unlock callback logic during recovery
     recoveredOrCopiedCheckpointState.Update(recoveredLastCompletedBeginCheckpointRecord->Lsn);
@@ -400,7 +400,7 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
         readAheadSize);
 
     // Updated to the recovered value in LogRecordsMap during successful recovery
-    LONG64 lastPeriodicTruncationTimeTicks = 0;
+    std::int64_t lastPeriodicTruncationTimeTicks = 0;
 
     {
         LogRecords::SPtr records = LogRecords::Create(
@@ -459,7 +459,7 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
                 status = recoveredRecords.Append(record);
 
                 ASSERT_IFNOT(
-                    NT_SUCCESS(status),
+                    ktl::status::succeeded(status),
                     "{0}: recoveredRecords.Append failed with {1:x}",
                     TraceId,
                     status);
@@ -478,14 +478,14 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
 
                     recoveryError_ = operationProcessorSPtr->ServiceError;
 
-                    if (NT_SUCCESS(recoveryError_))
+                    if (ktl::status::succeeded(recoveryError_))
                     {
                         recoveryError_ = operationProcessorSPtr->LogError;
                     }
 
                     // If there was an apply or unlock failure, report fault does not help during recovery because the replica is not opened yet.
                     // The only solution here is to fail OpenAsync
-                    if (!NT_SUCCESS(recoveryError_))
+                    if (!ktl::status::succeeded(recoveryError_))
                     {
                         EventSource::Events->RMRecoveryFailed(
                             TracePartitionId,
@@ -630,14 +630,14 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
 
     recoveryError_ = operationProcessorSPtr->ServiceError;
 
-    if (NT_SUCCESS(recoveryError_))
+    if (ktl::status::succeeded(recoveryError_))
     {
         recoveryError_ = operationProcessorSPtr->LogError;
     }
 
     // If there was an apply or unlock failure, report fault does not help during recovery because the replica is not opened yet.
     // The only solution here is to throw during OpenAsync
-    if (!NT_SUCCESS(recoveryError_))
+    if (!ktl::status::succeeded(recoveryError_))
     {
         EventSource::Events->RMRecoveryFailed(
             TracePartitionId,
@@ -660,7 +660,7 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
     co_return STATUS_SUCCESS;
 }
 
-void RecoveryManager::OnTailTruncation(__in LONG64 newTailLsn)
+void RecoveryManager::OnTailTruncation(std::int64_t newTailLsn)
 {
     recoveredLsn_ = newTailLsn;
 }

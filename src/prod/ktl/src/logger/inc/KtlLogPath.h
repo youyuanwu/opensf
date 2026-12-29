@@ -17,13 +17,13 @@ namespace ktl::log
         return result;
     }
 
-    std::wstring default_path(const GUID& id);
+    std::wstring default_path(const opensf::guid& id);
 
-    inline NTSTATUS copy_path(std::wstring_view source, std::wstring& path)
+    inline ktl::StatusCode copy_path(std::wstring_view source, std::wstring& path)
     {
-        if (source.empty() || source.contains(L'\0')) { return STATUS_OBJECT_PATH_INVALID; }
+        if (source.empty() || source.contains(L'\0')) { return ktl::status::object_path_invalid; }
         try { path.assign(source); }
-        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-        return STATUS_SUCCESS;
+        catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
+        return ktl::status::success;
     }
 }

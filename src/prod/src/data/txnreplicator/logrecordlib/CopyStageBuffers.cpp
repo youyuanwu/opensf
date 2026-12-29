@@ -14,7 +14,7 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-CopyStageBuffers::CopyStageBuffers(__in KAllocator & allocator)
+CopyStageBuffers::CopyStageBuffers(KAllocator & allocator)
     : KObject()
     , KShared()
 {
@@ -41,7 +41,7 @@ CopyStageBuffers::~CopyStageBuffers()
 }
 
 CopyStageBuffers::SPtr CopyStageBuffers::Create(
-    __in KAllocator & allocator)
+    KAllocator & allocator)
 {
     CopyStageBuffers * pointer = _new(COPYSTAGEBUFFERS_TAG, allocator) CopyStageBuffers(allocator);
 

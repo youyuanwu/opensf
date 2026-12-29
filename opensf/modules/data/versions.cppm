@@ -1,8 +1,7 @@
 module;
 
-#include <FabricTypes.h>
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+#include "Common/EnumTrace.h"
+#include "Common/VariableArgument.h"
 #include "data/txnreplicator/common/Epoch.h"
 #include "data/txnreplicator/common/BackupVersion.h"
 

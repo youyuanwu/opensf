@@ -40,7 +40,7 @@ KBitmapTestX(
     ULONG bufferSize;
     KBuffer::SPtr buffer;
     ULONG i;
-    BOOLEAN bit;
+    bool bit;
     KBitmap bitmap;
     ULONG comprehensiveTestLengths[] = { 1, 3, 8, 31, 64, 199 };
 

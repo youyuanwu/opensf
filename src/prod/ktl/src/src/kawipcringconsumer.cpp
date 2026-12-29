@@ -36,10 +36,10 @@ KAWIpcRingConsumer::~KAWIpcRingConsumer()
 {
 }
 
-NTSTATUS KAWIpcRingConsumer::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocatorTag,
-    __out KAWIpcRingConsumer::SPtr& Context
+ktl::StatusCode KAWIpcRingConsumer::Create(
+    KAllocator& Allocator,
+    std::uint32_t AllocatorTag,
+    KAWIpcRingConsumer::SPtr& Context
     )
 {
     KAWIpcRingConsumer::SPtr context;
@@ -47,26 +47,26 @@ NTSTATUS KAWIpcRingConsumer::Create(
     context = _new(AllocatorTag, Allocator) KAWIpcRingConsumer();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::OpenAsync(
-    __in KAWIpcRing& Ring,
-    __in EVENTHANDLEFD EventHandleFd,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+ktl::Awaitable<ktl::StatusCode> KAWIpcRingConsumer::OpenAsync(
+    KAWIpcRing& Ring,
+    EVENTHANDLEFD EventHandleFd,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -77,7 +77,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -89,7 +89,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcRingConsumer::OnServiceOpen()
+void KAWIpcRingConsumer::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -97,7 +97,7 @@ VOID KAWIpcRingConsumer::OnServiceOpen()
 
 Task KAWIpcRingConsumer::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -112,18 +112,18 @@ Task KAWIpcRingConsumer::OpenTask()
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcRingConsumer::OpenTask", status,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_Ring.RawPtr(),
-                        (ULONGLONG)_EventWaiter.RawPtr(),
-                        (ULONGLONG)_EventHandleFd.Get());
+                        (std::uint64_t)this,
+                        (std::uint64_t)_Ring.RawPtr(),
+                        (std::uint64_t)_EventWaiter.RawPtr(),
+                        (std::uint64_t)_EventHandleFd.Get());
 
     CompleteOpen(status);   
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcRingConsumer::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Ring must be locked for close and drained before closing
@@ -140,7 +140,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -149,12 +149,12 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcRingConsumer::OnDeferredClosing()
+void KAWIpcRingConsumer::OnDeferredClosing()
 {
     _EventWaiter->Cancel();
 }
 
-VOID KAWIpcRingConsumer::OnServiceClose()
+void KAWIpcRingConsumer::OnServiceClose()
 {
     CloseTask();
 }
@@ -168,43 +168,43 @@ Task KAWIpcRingConsumer::CloseTask()
     KAWIpcRingConsumer::SPtr thisPtr = this;
     
     KDbgCheckpointWDataInformational(0,
-                        "KAWIpcRingConsumer::CloseTask", STATUS_SUCCESS,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_Ring.RawPtr(),
-                        (ULONGLONG)_EventWaiter.RawPtr(),
-                        (ULONGLONG)_EventHandleFd.Get());
+                        "KAWIpcRingConsumer::CloseTask", ktl::status::success,
+                        (std::uint64_t)this,
+                        (std::uint64_t)_Ring.RawPtr(),
+                        (std::uint64_t)_EventWaiter.RawPtr(),
+                        (std::uint64_t)_EventHandleFd.Get());
     
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::ConsumeAsync(
-    __out KAWIpcMessage*& Message
+ktl::Awaitable<ktl::StatusCode> KAWIpcRingConsumer::ConsumeAsync(
+    KAWIpcMessage*& Message
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     KAWIpcRingConsumer::SPtr thisPtr = this;
     
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
         
     Message = nullptr;
     do
     {
         status = _Ring->Dequeue(Message);
-        if (status == STATUS_NOT_FOUND)
+        if (status == ktl::status::not_found)
         {
             KDbgCheckpointWDataInformational(0,
-                                "RingConsumerWait", STATUS_SUCCESS,
-                                (ULONGLONG)this,
-                                (ULONGLONG)_Ring.RawPtr(),
-                                (ULONGLONG)0,
-                                (ULONGLONG)_EventHandleFd.Get());
+                                "RingConsumerWait", ktl::status::success,
+                                (std::uint64_t)this,
+                                (std::uint64_t)_Ring.RawPtr(),
+                                (std::uint64_t)0,
+                                (std::uint64_t)_EventHandleFd.Get());
             if (! IsLockedForClose())
             {
                 status = co_await _EventWaiter->WaitAsync(_EventHandleFd, nullptr);
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
-                    KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)_EventHandleFd.Get());
+                    KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)_EventHandleFd.Get());
                     break;
                 }
             } else {
@@ -213,11 +213,11 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingConsumer::ConsumeAsync(
                 // and return without waiting
                 //
                 status = K_STATUS_API_CLOSED;
-                KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)_EventHandleFd.Get());
+                KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)_EventHandleFd.Get());
                 break;
             }
-        } else if (! NT_SUCCESS(status)) {
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)_EventHandleFd.Get());
+        } else if (! ktl::status::succeeded(status)) {
+            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)_EventHandleFd.Get());
             co_return status;
         }
     } while (Message == nullptr);

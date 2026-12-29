@@ -11,18 +11,12 @@ namespace DNS
 {
     using UdpHandle = asio::ip::udp::socket::native_handle_type;
 
-    enum SOCKET_OP_TYPE
-    {
-        SOCKET_OP_TYPE_INVALID = 0,
-        SOCKET_OP_TYPE_READ = 1,
-        SOCKET_OP_TYPE_WRITE = 2
-    };
-
+#if !defined(PLATFORM_UNIX)
     struct UDP_OVERLAPPED : OVERLAPPED
     {
-        SOCKET_OP_TYPE _opType;
         IUdpAsyncOp* _pOverlapOp;
 
-        UDP_OVERLAPPED() : OVERLAPPED{}, _opType(SOCKET_OP_TYPE_INVALID), _pOverlapOp(nullptr) {}
+        explicit UDP_OVERLAPPED(IUdpAsyncOp* op) : OVERLAPPED{}, _pOverlapOp(op) {}
     };
+#endif
 }

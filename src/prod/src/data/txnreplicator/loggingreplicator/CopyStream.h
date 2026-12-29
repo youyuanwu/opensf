@@ -17,45 +17,45 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IDisposable)
 
         public:
-            typedef KDelegate<ktl::Awaitable<NTSTATUS>(LONG64)> WaitForLogFlushUpToLsnCallback;
+            typedef KDelegate<ktl::Awaitable<ktl::StatusCode>(std::int64_t)> WaitForLogFlushUpToLsnCallback;
 
             static CopyStream::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in TxnReplicator::IStateProviderManager& stateManager,
-                __in ICheckpointManager & checkpointManager,
-                __in WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-                __in LONG64 replicaId,
-                __in LONG64 uptoLsn,
-                __in TxnReplicator::OperationDataStream & copyContext,
-                __in LogRecordLib::CopyStageBuffers & copyStageBuffers,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in bool hasPersistedState,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                ReplicatedLogManager & replicatedLogManager,
+                TxnReplicator::IStateProviderManager& stateManager,
+                ICheckpointManager & checkpointManager,
+                WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+                std::int64_t replicaId,
+                std::int64_t uptoLsn,
+                TxnReplicator::OperationDataStream & copyContext,
+                LogRecordLib::CopyStageBuffers & copyStageBuffers,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                bool hasPersistedState,
+                KAllocator & allocator);
 
-            ktl::Awaitable<NTSTATUS> GetNextAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out Utilities::OperationData::CSPtr & result) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+                ktl::CancellationToken const & cancellationToken,
+                Utilities::OperationData::CSPtr & result) noexcept override;
 
             void Dispose() override;
 
         private:
             CopyStream(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in ReplicatedLogManager & replicatedLogManager,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in ICheckpointManager & checkpointManager,
-                __in WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-                __in LONG64 replicaId,
-                __in LONG64 uptoLsn,
-                __in TxnReplicator::OperationDataStream & copyContext,
-                __in LogRecordLib::CopyStageBuffers & copyStageBuffers,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in bool hasPersistedState,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                ReplicatedLogManager & replicatedLogManager,
+                TxnReplicator::IStateProviderManager & stateManager,
+                ICheckpointManager & checkpointManager,
+                WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+                std::int64_t replicaId,
+                std::int64_t uptoLsn,
+                TxnReplicator::OperationDataStream & copyContext,
+                LogRecordLib::CopyStageBuffers & copyStageBuffers,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                bool hasPersistedState,
+                KAllocator & allocator);
 
-            ktl::Awaitable<NTSTATUS> GetNextAsyncSafe(
-                __in ktl::CancellationToken const & cancellationToken,
+            ktl::Awaitable<ktl::StatusCode> GetNextAsyncSafe(
+                ktl::CancellationToken const & cancellationToken,
                 Utilities::OperationData::CSPtr & result);
 
             //
@@ -68,7 +68,7 @@ namespace Data
             // - uptoSequence number for the copy provided by the volatile replicator
             // - highest possible the state providers could have copied
             //
-            Utilities::OperationData::CSPtr GetCopyMetadata(__in LogRecordLib::CopyStage::Enum copyStageToWrite);
+            Utilities::OperationData::CSPtr GetCopyMetadata(LogRecordLib::CopyStage::Enum copyStageToWrite);
 
             Utilities::OperationData::CSPtr GetCopyStateMetadata();
 
@@ -76,17 +76,17 @@ namespace Data
             // Returns 1 if the configured CopyBatchSizeInKB is greater than MaxReplicationMessageSize
             int64 GetCopyBatchSizeInBytes();
 
-            ULONG32 const copyMetadataVersion_ = 1;
-            ULONG32 const copyStateMetadataVersion_ = 1;
+            std::uint32_t const copyMetadataVersion_ = 1;
+            std::uint32_t const copyStateMetadataVersion_ = 1;
             // 2 * sizeof(int) + sizeof(long)
-            ULONG32 const copyMetadataByteSize_ = 16;
+            std::uint32_t const copyMetadataByteSize_ = 16;
             // sizeof(int) + 6 * sizeof(long)
-            ULONG32 const copyStateMetadataByteSizeNotIncludingProgressVector_ = 52;
+            std::uint32_t const copyStateMetadataByteSizeNotIncludingProgressVector_ = 52;
 
             ReplicatedLogManager::SPtr const replicatedLogManager_;
             ICheckpointManager::SPtr const checkpointManager_;
             TxnReplicator::IStateProviderManager::SPtr const stateManager_;
-            LONG64 const replicaId_;
+            std::int64_t const replicaId_;
 
             LogRecordLib::CopyStageBuffers::SPtr const copyStageBuffers_;
 
@@ -96,24 +96,24 @@ namespace Data
 
             TxnReplicator::OperationDataStream::SPtr copyContext_;
             
-            KDelegate<ktl::Awaitable<NTSTATUS>(LONG64)> waitForLogFlushUptoLsn_;
+            KDelegate<ktl::Awaitable<ktl::StatusCode>(std::int64_t)> waitForLogFlushUptoLsn_;
             LogRecordLib::BeginCheckpointLogRecord::SPtr beginCheckpointRecord_;
-            ULONG32 copiedRecordNumber_;
+            std::uint32_t copiedRecordNumber_;
             LogRecordLib::CopyStage::Enum copyStage_;
             TxnReplicator::OperationDataStream::SPtr copyStateStream_;
             
-            LONG64 currentTargetLsn_;
-            LONG64 latestRecoveredAtomicRedoOperationLsn_;
+            std::int64_t currentTargetLsn_;
+            std::int64_t latestRecoveredAtomicRedoOperationLsn_;
             Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr logRecordsToCopy_;
-            LONG64 sourceStartingLsn_;
+            std::int64_t sourceStartingLsn_;
             
             TxnReplicator::Epoch targetLogHeadEpoch_;
-            LONG64 targetLogHeadLsn_;
+            std::int64_t targetLogHeadLsn_;
             LogRecordLib::ProgressVector::SPtr targetProgressVector_;
-            LONG64 targetReplicaId_;
-            LONG64 targetStartingLsn_;
+            std::int64_t targetReplicaId_;
+            std::int64_t targetStartingLsn_;
             
-            LONG64 uptoLsn_;
+            std::int64_t uptoLsn_;
             Utilities::BinaryWriter bw_;
 
 #ifdef DBG
@@ -123,7 +123,7 @@ namespace Data
             bool isDisposed_;
 
             // Maximum replication message size from V1 replicator
-            LONG64 const maxReplicationMessageSizeInBytes_;
+            std::int64_t const maxReplicationMessageSizeInBytes_;
         };
     }
 }

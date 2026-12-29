@@ -6,7 +6,7 @@
 #include <unistd.h>
 #include <ktl.h>
 #include <ktrace.h>
-#include <strsafe.h>
+#include <winerror.h>
 #include <CommandLineParser.h>
 
 import opensf.os.environment;
@@ -25,10 +25,10 @@ static void CheckUnicode()
     KInvariant(!ktl::utf::decode("\xf0\x9f\x8c\x8d", {small, 1}) && small[1] == L'!');
     for (auto invalid : {"\xc0\x80", "\xed\xa0\x80", "\xf0\x9f\x8c"})
     {
-        try { Utf8To16(invalid); KInvariant(FALSE); }
+        try { Utf8To16(invalid); KInvariant(false); }
         catch (std::range_error const&) {}
     }
-    try { Utf16To8(L"\xd800"); KInvariant(FALSE); }
+    try { Utf16To8(L"\xd800"); KInvariant(false); }
     catch (std::range_error const&) {}
 }
 
@@ -44,10 +44,10 @@ static void CheckFile(KAllocator& allocator, std::string_view bytes, NTSTATUS ex
     KTextFile::SPtr file;
     auto status = KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator);
     KInvariant(status == expected);
-    if (!NT_SUCCESS(status)) { KInvariant(!file); return; }
+    if (!ktl::status::succeeded(status)) { KInvariant(!file); return; }
     std::wstring line;
-    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line == L"A\U0001f30d");
-    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line == L"end");
+    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"A\U0001f30d");
+    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"end");
     KInvariant(file->EndOfFile());
 }
 
@@ -105,13 +105,6 @@ static void CheckEnvironment()
 
 static void CheckBoundedText()
 {
-    WCHAR text[4];
-    size_t length = 0;
-    KInvariant(StringCchCopyW(text, 4, L"abc") == S_OK && text == L"abc"sv);
-    KInvariant(StringCchLengthW(text, 4, &length) == S_OK && length == 3);
-    KInvariant(StringCchLengthW(text, 3, &length) == STRSAFE_E_INVALID_PARAMETER);
-    KInvariant(StringCchCopyW(text, 4, L"abcd") == STRSAFE_E_INSUFFICIENT_BUFFER && text == L"abc"sv);
-
     // Disabled LTTng groups must skip argument evaluation without suppressing callbacks.
     int evaluations = 0;
     auto argument = [&] { ++evaluations; return "message"; };
@@ -133,7 +126,7 @@ static void CheckBoundedText()
     KInvariant(trace == "progress: 75%" && level == levelInfo);
     std::string message(511, 'x');
     KInvariant(__KDbgPrintf("%s", message.c_str()) == S_OK && trace == message);
-    KInvariant(__KDbgPrintf("%s!", message.c_str()) == STRSAFE_E_INSUFFICIENT_BUFFER && trace == message);
+    KInvariant(__KDbgPrintf("%s!", message.c_str()) == HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER) && trace == message);
     RegisterKtlTraceCallback(nullptr);
 }
 
@@ -154,7 +147,7 @@ static void CheckArguments(KAllocator& allocator)
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckUnicode();
     CheckEnvironment();
     CheckBoundedText();

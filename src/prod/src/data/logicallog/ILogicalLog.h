@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/SeekOrigin.h"
+#include "ILogicalLogReadStream.h"
+#include <KTpl.h>
+
 namespace Data
 {
     namespace Log
@@ -19,7 +23,7 @@ namespace Data
         /// Logical Logs may be physically multiplexed into a single log container (aka physical log), but they are 
         /// logically separate with their own 63-bit address space.
         /// </summary>
-        interface ILogicalLog 
+        struct ILogicalLog
             : public Utilities::IDisposable
         {
             K_SHARED_INTERFACE(ILogicalLog)
@@ -38,7 +42,7 @@ namespace Data
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the CloseAsync operation</param>
             /// <returns></returns>
-            virtual ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) = 0;
 
             /// <summary>
             /// Abort (rude close) the logical log use synchronously - will occur automatically through GC if CloseAsync is not called
@@ -48,71 +52,71 @@ namespace Data
             //
             // Determine if a current ILogicalLog and underlying resources are functional and available
             //
-            __declspec(property(get = GetIsFunctional)) BOOLEAN IsFunctional;
-            virtual BOOLEAN GetIsFunctional() = 0;
+            __declspec(property(get = GetIsFunctional)) bool IsFunctional;
+            virtual bool GetIsFunctional() = 0;
 
             /// <summary>
             /// Size of log stream's contents - only non-truncated space
             /// </summary>
-            __declspec(property(get = GetLength)) LONGLONG Length;
-            virtual LONGLONG GetLength() const = 0;
+            __declspec(property(get = GetLength)) std::int64_t Length;
+            virtual std::int64_t GetLength() const = 0;
 
             /// <summary>
             /// Return the next stream-space address to be written into
             /// </summary>
-            __declspec(property(get = GetWritePosition)) LONGLONG WritePosition;
-            virtual LONGLONG GetWritePosition() const = 0;
+            __declspec(property(get = GetWritePosition)) std::int64_t WritePosition;
+            virtual std::int64_t GetWritePosition() const = 0;
 
             /// <summary>
             /// Return the next stream-space to be read from
             /// </summary>
-            __declspec(property(get = GetReadPosition)) LONGLONG ReadPosition;
-            virtual LONGLONG GetReadPosition() const = 0;
+            __declspec(property(get = GetReadPosition)) std::int64_t ReadPosition;
+            virtual std::int64_t GetReadPosition() const = 0;
 
             /// <summary>
             /// Return the current Head truncation stream-space location - no information logically exists at and 
             /// below this point in the logical log
             /// </summary>
-            __declspec(property(get = GetHeadTruncationPosition)) LONGLONG HeadTruncationPosition;
-            virtual LONGLONG GetHeadTruncationPosition() const = 0;
+            __declspec(property(get = GetHeadTruncationPosition)) std::int64_t HeadTruncationPosition;
+            virtual std::int64_t GetHeadTruncationPosition() const = 0;
 
             /// <summary>
             /// Return the maximum block size available for a physical record
             /// </summary>
-            __declspec(property(get = GetMaximumBlockSize)) LONGLONG MaximumBlockSize;
-            virtual LONGLONG GetMaximumBlockSize() const = 0;
+            __declspec(property(get = GetMaximumBlockSize)) std::int64_t MaximumBlockSize;
+            virtual std::int64_t GetMaximumBlockSize() const = 0;
 
             /// <summary>
             /// Return the size of the header used in the metadata block
             /// </summary>
-            __declspec(property(get = GetMetadataBlockHeaderSize)) ULONG MetadataBlockHeaderSize;
-            virtual ULONG GetMetadataBlockHeaderSize() const = 0;
+            __declspec(property(get = GetMetadataBlockHeaderSize)) std::uint32_t MetadataBlockHeaderSize;
+            virtual std::uint32_t GetMetadataBlockHeaderSize() const = 0;
 
             ///
             /// The current size of the occupied region of the log (bytes). Total disk-usage might exceed this if disk 
             /// space is pre-reserved (e.g. dedicated direct + nonsparse dedicated)>
             ///
-            __declspec(property(get = GetSize)) ULONGLONG Size;
-            virtual ULONGLONG GetSize() const = 0;
+            __declspec(property(get = GetSize)) std::uint64_t Size;
+            virtual std::uint64_t GetSize() const = 0;
 
             ///
             /// The space remaining in the log (bytes). If exhausted, writes will fail.
             ///
-            __declspec(property(get = GetSpaceRemaining)) ULONGLONG SpaceRemaining;
-            virtual ULONGLONG GetSpaceRemaining() const = 0;
+            __declspec(property(get = GetSpaceRemaining)) std::uint64_t SpaceRemaining;
+            virtual std::uint64_t GetSpaceRemaining() const = 0;
 
             /// <summary>
             /// Return an abstract Stream reference for this ILogicalLog optimized for sequential or random reads
             /// </summary>
             /// <param name="SequentialAccessReadSize">Number of bytes to read and cache on each read request for sequential access. Zero for random access with no read ahead.</param>
-            virtual NTSTATUS CreateReadStream(__out ILogicalLogReadStream::SPtr& stream, __in LONG sequentialAccessReadSize) = 0;
+            virtual ktl::StatusCode CreateReadStream(ILogicalLogReadStream::SPtr& stream, std::int32_t sequentialAccessReadSize) = 0;
 
             /// <summary>
             /// Set the read size for a sequential access stream
             /// </summary>
             /// <param name="LogStream">Sequential access LogicalLogStream on which to set the size</param>
             /// <param name="SequentialAccessReadSize">Number of bytes to read and cache on each read request. Zero for random access with no read ahead.</param>
-            virtual VOID SetSequentialAccessReadSize(__in ILogicalLogReadStream& logStream, __in LONG sequentialAccessReadSize) = 0;
+            virtual void SetSequentialAccessReadSize(ILogicalLogReadStream& logStream, std::int32_t sequentialAccessReadSize) = 0;
 
             /// <summary>
             ///  Read a sequence of bytes from the current logical log, advancing the ReadPosition within the stream by the 
@@ -133,13 +137,13 @@ namespace Data
             /// <param name="bytesToRead">number of bytes to read from log</param>
             /// <param name="cancellationToken">Used to cancel the ReadAsync operation</param>
             /// <returns>The number of bytes actually read - a zero indicates end-of-stream (WritePosition)</returns>
-            virtual ktl::Awaitable<NTSTATUS> ReadAsync(
-                __out LONG& bytesRead,
-                __in KBuffer& buffer,
-                __in ULONG offset,
-                __in ULONG count,
-                __in ULONG bytesToRead,
-                __in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                std::int32_t& bytesRead,
+                KBuffer& buffer,
+                std::uint32_t offset,
+                std::uint32_t count,
+                std::uint32_t bytesToRead,
+                ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Set the ReadPosition within the current ILogicalLog
@@ -155,7 +159,7 @@ namespace Data
             /// <param name="offset">Offset to the new ReadPosition</param>
             /// <param name="origin">Starting position: current, start, or end</param>
             /// <returns>New ReadLocation</returns>
-            virtual NTSTATUS SeekForRead(__in LONGLONG offset, __in Common::SeekOrigin::Enum origin) = 0;
+            virtual ktl::StatusCode SeekForRead(std::int64_t offset, Common::SeekOrigin::Enum origin) = 0;
 
             /// <summary>
             /// Write a sequence of bytes to the current stream at WriteLocation, advancing the position within 
@@ -172,11 +176,11 @@ namespace Data
             /// <param name="offset">offset into the source buffer at which the write starts</param>
             /// <param name="count">Size of the write</param>
             /// <param name="cancellationToken">Used to cancel the AppendAsync operation</param>
-            virtual ktl::Awaitable<NTSTATUS> AppendAsync(
-                __in KBuffer const & buffer,
-                __in LONG offsetIntoBuffer,
-                __in ULONG count,
-                __in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> AppendAsync(
+                KBuffer const & buffer,
+                std::int32_t offsetIntoBuffer,
+                std::uint32_t count,
+                ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Cause any new buffered data from AppendAsync() to be written to the underlying device
@@ -189,7 +193,7 @@ namespace Data
             ///     
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the FlushAsync</param>
-            virtual ktl::Awaitable<NTSTATUS> FlushAsync(__in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> FlushAsync(ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Cause any new buffered data from AppendAsync() to be written to the underlying device aLONGLONG with the
@@ -203,13 +207,13 @@ namespace Data
             ///     
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the FlushWithMarkerAsync</param>
-            virtual ktl::Awaitable<NTSTATUS> FlushWithMarkerAsync(__in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Trigger the background truncation of the stream-space [0, StreamOffset]
             /// </summary>
             /// <param name="StreamOffset">New HeadTruncationPosition</param>
-            virtual ktl::Awaitable<NTSTATUS> TruncateHead(__in LONGLONG StreamOffset) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> TruncateHead(std::int64_t StreamOffset) = 0;
 
             /// <summary>
             /// Truncation the stream-space [StreamOffset, WritePosition] - repositions WritePosition
@@ -224,7 +228,7 @@ namespace Data
             /// </summary>
             /// <param name="StreamOffset">New WritePosition</param>
             /// <param name="cancellationToken">Used to cancel the TruncateTail</param>
-            virtual ktl::Awaitable<NTSTATUS> TruncateTail(__in LONGLONG StreamOffset, __in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> TruncateTail(std::int64_t StreamOffset, ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously wait for a given percentage of the logical log's stream-space to be used
@@ -237,7 +241,7 @@ namespace Data
             /// </summary>
             /// <param name="percentOfSpaceUsed">Percentage full trigger point</param>
             /// <param name="cancellationToken">Used to cancel the WaitCapacityNotificationAsync</param>
-            virtual ktl::Awaitable<NTSTATUS> WaitCapacityNotificationAsync(__in ULONG PercentOfSpaceUsed, __in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> WaitCapacityNotificationAsync(std::uint32_t PercentOfSpaceUsed, ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously wait for the write buffer of a current logical log to come close to full
@@ -248,7 +252,7 @@ namespace Data
             ///     
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the WaitBufferFullNotificationAsync</param>
-            virtual ktl::Awaitable<NTSTATUS> WaitBufferFullNotificationAsync(__in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> WaitBufferFullNotificationAsync(ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously configure logical log to use dedicated log only
@@ -259,7 +263,7 @@ namespace Data
             ///     FabricObjectClosedException
             ///     
             /// </summary>
-            virtual ktl::Awaitable<NTSTATUS> ConfigureWritesToOnlyDedicatedLogAsync(__in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> ConfigureWritesToOnlyDedicatedLogAsync(ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously configure logical log to use both shared and dedicated log
@@ -270,7 +274,7 @@ namespace Data
             ///     FabricObjectClosedException
             ///     
             /// </summary>
-            virtual ktl::Awaitable<NTSTATUS> ConfigureWritesToSharedAndDedicatedLogAsync(__in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> ConfigureWritesToSharedAndDedicatedLogAsync(ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously query the percentage usage of the logical log
@@ -281,7 +285,7 @@ namespace Data
             ///     FabricObjectClosedException
             ///     
             /// </summary>
-            virtual ktl::Awaitable<NTSTATUS> QueryLogUsageAsync(__out ULONG& PercentUsage, __in ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> QueryLogUsageAsync(std::uint32_t& PercentUsage, ktl::CancellationToken const & cancellationToken) = 0;
         };
     }
 }

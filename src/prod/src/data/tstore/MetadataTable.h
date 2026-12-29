@@ -17,23 +17,23 @@ namespace Data
             K_FORCE_SHARED(MetadataTable)
 
         public:
-            typedef KDelegate<ULONG(const ULONG32 & key)> HashFunctionType;
+            typedef KDelegate<std::uint32_t(const std::uint32_t & key)> HashFunctionType;
 
             static bool Test_IsCheckpointLSNExpected;
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KAllocator& allocator,
-                    __out MetadataTable::SPtr& result,
-                    __in LONG64 checkpointLSN = -1);
+                    KAllocator& allocator,
+                    MetadataTable::SPtr& result,
+                    std::int64_t checkpointLSN = -1);
 
-            __declspec(property(get = get_CheckpointLSN, put = set_CheckpointLSN)) LONG64 CheckpointLSN;
-            LONG64 get_CheckpointLSN() const
+            __declspec(property(get = get_CheckpointLSN, put = set_CheckpointLSN)) std::int64_t CheckpointLSN;
+            std::int64_t get_CheckpointLSN() const
             {
                 return checkpointLSN_;
             }
 
-            void set_CheckpointLSN(LONG64 value)
+            void set_CheckpointLSN(std::int64_t value)
             {
                 if (Test_IsCheckpointLSNExpected)
                 {
@@ -43,24 +43,24 @@ namespace Data
                 checkpointLSN_ = value;
             }
 
-            __declspec(property(get = get_MetadataFileSize, put = set_MetadataFileSize)) ULONG64 MetadataFileSize;
-            ULONG64 get_MetadataFileSize() const
+            __declspec(property(get = get_MetadataFileSize, put = set_MetadataFileSize)) std::uint64_t MetadataFileSize;
+            std::uint64_t get_MetadataFileSize() const
             {
                 return metadataFileSize_;
             }
 
-            void set_MetadataFileSize(__in ULONG64 value)
+            void set_MetadataFileSize(std::uint64_t value)
             {
                 metadataFileSize_ = value;
             }
 
-            __declspec(property(get = get_Table, put = set_Table)) IDictionary<ULONG32, FileMetadata::SPtr>::SPtr Table;
-            IDictionary<ULONG32, FileMetadata::SPtr>::SPtr get_Table()
+            __declspec(property(get = get_Table, put = set_Table)) IDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr Table;
+            IDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr get_Table()
             {
                 return tableSPtr_;
             }
 
-            void set_Table(IDictionary<ULONG32, FileMetadata::SPtr>& value)
+            void set_Table(IDictionary<std::uint32_t, FileMetadata::SPtr>& value)
             {
                tableSPtr_ = &value;
             }
@@ -74,16 +74,16 @@ namespace Data
         private:
 
            MetadataTable(
-              __in ULONG32 size,
-              __in LONG64 checkpointLSN,
-              __in HashFunctionType func);
+              std::uint32_t size,
+              std::int64_t checkpointLSN,
+              HashFunctionType func);
 
-            LONG64 checkpointLSN_;
+            std::int64_t checkpointLSN_;
             bool isClosed_;
-            std::atomic<LONG64> referenceCount_;
-            ULONG64 metadataFileSize_;
+            std::atomic<std::int64_t> referenceCount_;
+            std::uint64_t metadataFileSize_;
 
-            IDictionary<ULONG32, FileMetadata::SPtr>::SPtr tableSPtr_;
+            IDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr tableSPtr_;
         };
     }
 }

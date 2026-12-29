@@ -8,8 +8,8 @@
 // SDK types, serialization, tracing and error handling have ordering dependencies.
 #pragma warning(push)
 #pragma warning(disable: 4201) // nameless struct/union
-#include <ntdef.h>
 #if !defined(PLATFORM_UNIX)
+#include <ntdef.h>
 #include <nt.h>
 #include <ntrtl.h>
 #include <bldver.h>

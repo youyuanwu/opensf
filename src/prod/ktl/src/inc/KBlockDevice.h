@@ -29,45 +29,45 @@ Notes:
 
 #pragma once
 
-const ULONG KTL_TAG_BLOCK_DEVICE = 'klBK';      // 'KBlk' Default TAG for KBlockDevice allocations.
+const std::uint32_t KTL_TAG_BLOCK_DEVICE = 'klBK';      // 'KBlk' Default TAG for KBlockDevice allocations.
 
 class KBlockDevice : public KObject<KBlockDevice>, public KShared<KBlockDevice>
 {
     K_FORCE_SHARED_WITH_INHERITANCE(KBlockDevice);
 public:
-    static const ULONG _BlockSize = 0x1000;     // 4 KB
+    static const std::uint32_t _BlockSize = 0x1000;     // 4 KB
 
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateDiskBlockDevice(
-        __in const KGuid& DeviceId,
-        __in ULONGLONG DeviceSize,
-        __in BOOLEAN IsWriteThrough,
-        __in BOOLEAN CreateNew,
-        __in std::wstring_view FullyQualifiedDiskFileName,
-        __out KBlockDevice::SPtr& DeviceObject,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE,
-        __in_opt KReadCache* ReadCache = NULL,
-        __in BOOLEAN NoCachingOnWrite = FALSE,
-        __in BOOLEAN UseSparseFile = FALSE,
-        __in ULONG ReadAheadSize = 0,
-        __in KBlockFile::CreateOptions = KBlockFile::CreateOptions::eNoIntermediateBuffering
+        const KGuid& DeviceId,
+        std::uint64_t DeviceSize,
+        bool IsWriteThrough,
+        bool CreateNew,
+        std::wstring_view FullyQualifiedDiskFileName,
+        KBlockDevice::SPtr& DeviceObject,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE,
+        KReadCache* ReadCache = NULL,
+        bool NoCachingOnWrite = false,
+        bool UseSparseFile = false,
+        std::uint32_t ReadAheadSize = 0,
+        KBlockFile::CreateOptions = KBlockFile::CreateOptions::eNoIntermediateBuffering
         );
 
 
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateRamBlockDevice(
-        __in const KGuid& DeviceId,
-        __in ULONGLONG DeviceSize,
-        __out KBlockDevice::SPtr& DeviceObject,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        const KGuid& DeviceId,
+        std::uint64_t DeviceSize,
+        KBlockDevice::SPtr& DeviceObject,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         );
 
     struct DeviceAttributes
@@ -82,195 +82,195 @@ public:
         //
         // Size of the block device in bytes. It must be multiples of KBlockDevice::_BlockSize.
         //
-        ULONGLONG DeviceSize;        
+        std::uint64_t DeviceSize;
 
         //
         // Boolean flag to indicate if writes to this device are write-through.
         //
-        BOOLEAN IsWriteThrough;
+        bool IsWriteThrough;
 
         //
         // Boolean flag to indicate if this device has a persistent storage.
         // If this flag is FALSE, data written to this device will be lost after crash or reboot.
         //
-        BOOLEAN IsPersistent;
+        bool IsPersistent;
 
         //
         // Boolean flag to indicate if this device has a read cache enabled.
         //
-        BOOLEAN IsReadCacheEnabled;
+        bool IsReadCacheEnabled;
 
         //
         // Boolean flag to indicate if this device will cache writes into the read cache.
         //
-        BOOLEAN NoCachingOnWrite;
+        bool NoCachingOnWrite;
     };
 
     virtual
-    VOID
+    void
     QueryDeviceAttributes(
-        __out DeviceAttributes& Attributes
+        DeviceAttributes& Attributes
         ) = 0;
 
     virtual
-    VOID
+    void
     QueryDeviceHandle(
-        __out HANDLE& Handle
+        void*& Handle
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateReadContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateNonContiguousReadContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateWriteContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateFlushContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateTrimContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateQueryAllocationsContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateSetSystemIoPriorityHintContext(
-        __out KAsyncContextBase::SPtr& Async,
-        __in ULONG AllocationTag = KTL_TAG_BLOCK_DEVICE
+        KAsyncContextBase::SPtr& Async,
+        std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;	
 	
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Read(
-        __in ULONGLONG Offset,
-        __in ULONG Length,
-        __in BOOLEAN ContiguousIoBuffer,
-        __out KIoBuffer::SPtr& IoBuffer,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        std::uint64_t Offset,
+        std::uint32_t Length,
+        bool ContiguousIoBuffer,
+        KIoBuffer::SPtr& IoBuffer,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     ReadNonContiguous(
-        __in ULONGLONG Offset,
-        __in ULONG ReadLength,
-        __in ULONG BufferLength,					  
-        __out KIoBuffer::SPtr& IoBuffer,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr,
-        __in_opt KArray<KAsyncContextBase::SPtr>* const BlockDeviceReadOps = nullptr
+        std::uint64_t Offset,
+        std::uint32_t ReadLength,
+        std::uint32_t BufferLength,
+        KIoBuffer::SPtr& IoBuffer,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr,
+        KArray<KAsyncContextBase::SPtr>* const BlockDeviceReadOps = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Write(
-        __in ULONGLONG Offset,
-        __in KIoBuffer& IoBuffer,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        std::uint64_t Offset,
+        KIoBuffer& IoBuffer,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Write(
-        __in KBlockFile::IoPriority IoPriority,
-        __in ULONGLONG Offset,
-        __in KIoBuffer& IoBuffer,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        KBlockFile::IoPriority IoPriority,
+        std::uint64_t Offset,
+        KIoBuffer& IoBuffer,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Write(
-        __in KBlockFile::IoPriority IoPriority,
-		__in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-        __in ULONGLONG Offset,
-        __in KIoBuffer& IoBuffer,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        KBlockFile::IoPriority IoPriority,
+		KBlockFile::SystemIoPriorityHint IoPriorityHint,
+        std::uint64_t Offset,
+        KIoBuffer& IoBuffer,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Flush(
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr        
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Trim(
-        __in ULONGLONG TrimFrom,
-        __in ULONGLONG TrimToPlusOne,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        std::uint64_t TrimFrom,
+        std::uint64_t TrimToPlusOne,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     SetSystemIoPriorityHint(
-        __in KBlockFile::SystemIoPriorityHint Hint,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        KBlockFile::SystemIoPriorityHint Hint,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     QueryAllocations(
-        __in ULONGLONG QueryFrom,
-        __in ULONGLONG Length,
-        __inout std::vector<KBlockFile::AllocatedRange>& Results,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-        __in_opt KAsyncContextBase::SPtr Async = nullptr
+        std::uint64_t QueryFrom,
+        std::uint64_t Length,
+        std::vector<KBlockFile::AllocatedRange>& Results,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync = nullptr,
+        KAsyncContextBase::SPtr Async = nullptr
         ) = 0;
 
 	virtual
-	NTSTATUS
+	ktl::StatusCode
 	SetSparseFile(
-		__in BOOLEAN IsSparseFile
+		bool IsSparseFile
 		) = 0;
 
     virtual
-    VOID
+    void
     Close(
         ) = 0;
 };

@@ -14,12 +14,12 @@ namespace Data
         {
             K_FORCE_SHARED_WITH_INHERITANCE(ILock)
         public:
-            virtual LONG64 GetOwner() const = 0;
+            virtual std::int64_t GetOwner() const = 0;
             virtual LockMode::Enum GetLockMode() const = 0;
             virtual Common::TimeSpan GetTimeOut() const = 0;
             virtual LockStatus::Enum GetStatus() const = 0;
-            virtual LONG64 GetGrantedTime() const = 0;
-            virtual ULONG32 GetCount() const = 0;
+            virtual std::int64_t GetGrantedTime() const = 0;
+            virtual std::uint32_t GetCount() const = 0;
             virtual bool IsUgraded() const = 0;
             virtual KSharedPtr<LockManager> GetLockManager() const = 0;
         };

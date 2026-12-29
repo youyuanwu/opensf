@@ -21,95 +21,94 @@
 //
 //  KLocalTaskManager::Create
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::Create(
-    __in KAllocator& Alloc,
-    __out KITaskManager::SPtr& TaskMgr
+    KAllocator& Alloc,
+    KITaskManager::SPtr& TaskMgr
     )
 {
     TaskMgr = _new(KTL_TAG_TASK, Alloc) KLocalTaskManager();
     if (!TaskMgr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 //  KLocalTaskManager::RegisterTaskFactory
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::RegisterTaskFactory(
-    __in   KUri& TaskTypeId,
-    __in   ULONG Flags,
-    __in   KITaskFactory::SPtr& TaskFactory
+      KUri& TaskTypeId,
+      std::uint32_t Flags,
+      KITaskFactory::SPtr& TaskFactory
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     KITaskFactory::SPtr Existing;
 
-    UNREFERENCED_PARAMETER(Flags);
+    static_cast<void>(Flags);
 
     if (!TaskTypeId.IsValid() || !TaskFactory)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
-    BOOLEAN BRes = Find(TaskTypeId, Existing);
+    bool BRes = Find(TaskTypeId, Existing);
     if (BRes)
     {
-        return STATUS_OBJECT_NAME_EXISTS;
+        return ktl::status::object_name_exists;
     }
 
     TaskReg NewReg;
     NewReg._Factory = TaskFactory;
     Res = TaskTypeId.Clone(NewReg._TaskUri);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     try { _TaskRegs.push_back(std::move(NewReg)); }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 //  KLocalTaskManager::NewTask
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::NewTask(
-    __in  KUri& TaskTypeId,
-    __out KITask::SPtr& NewInstance
+     KUri& TaskTypeId,
+    KITask::SPtr& NewInstance
     )
 {
     KITaskFactory::SPtr Factory;
-    BOOLEAN BRes = Find(TaskTypeId, Factory);
+    bool BRes = Find(TaskTypeId, Factory);
     if (!BRes)
     {
-        return STATUS_OBJECT_NAME_NOT_FOUND;
+        return ktl::status::object_name_not_found;
     }
 
-    NTSTATUS Res = Factory->NewTask(TaskTypeId, this, NewInstance);
+    ktl::StatusCode Res = Factory->NewTask(TaskTypeId, this, NewInstance);
     return Res;
 }
 
 //
 //  KLocalTaskManager::GetTaskDb
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::GetTaskDb(
-    __out KIDb::SPtr& Database
+    KIDb::SPtr& Database
     )
 {
-    _DbLock.Acquire();
-    KFinally([&](){ _DbLock.Release(); });
+    std::lock_guard guard(_DbLock);
 
     if (_Database)
     {
         Database = _Database;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     // If here, there is no database yet.  Create one.
@@ -117,12 +116,12 @@ KLocalTaskManager::GetTaskDb(
     KInMemoryDb* NewDb = _new(KTL_TAG_TASK, GetThisAllocator()) KInMemoryDb();
     if (!NewDb)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     _Database = NewDb;
     Database = _Database;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -130,46 +129,46 @@ KLocalTaskManager::GetTaskDb(
 //
 // KLocalTaskManager::Find
 //
-BOOLEAN
+bool
 KLocalTaskManager::Find(
-    __in  KUri& TaskUri,
-    __out KITaskFactory::SPtr& _Factory
+     KUri& TaskUri,
+    KITaskFactory::SPtr& _Factory
     )
 {
     if (!TaskUri.IsValid())
     {
-        return FALSE;
+        return false;
     }
 
     for (auto const& current : _TaskRegs)
     {
-        if (current._TaskUri->Compare(TaskUri) == TRUE)
+        if (current._TaskUri->Compare(TaskUri) == true)
         {
             _Factory = current._Factory;
-            return TRUE;
+            return true;
         }
     }
 
-    return FALSE;
+    return false;
 }
 
 
 //
 //  KInMemoryDb::CreateTable
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::CreateTable(
-    __in  KUri& TableId,
-    __in  ULONG Flags,
-    __out KITable::SPtr& Table
+     KUri& TableId,
+     std::uint32_t Flags,
+    KITable::SPtr& Table
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     KITable::SPtr Existing;
 
-    if (GetTable(TableId, Existing) == STATUS_SUCCESS)
+    if (GetTable(TableId, Existing) == ktl::status::success)
     {
-        return STATUS_OBJECT_NAME_EXISTS;
+        return ktl::status::object_name_exists;
     }
 
     // If here, we can create the new table.
@@ -177,11 +176,11 @@ KInMemoryDb::CreateTable(
     KInMemoryDb::Table::SPtr NewTable = _new(KTL_TAG_TASK, GetThisAllocator()) KInMemoryDb::Table();
     if (!NewTable)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     Res = TableId.Clone(NewTable->_TableId);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -191,57 +190,55 @@ KInMemoryDb::CreateTable(
     K_LOCK_BLOCK(_TableLock)
     {
         try { _Tables.push_back(NewTable); }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
     Table = NewTable.RawPtr();
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 //  KInMemoryDb::DeleteTable
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::DeleteTable(
-    __in KUri& TableId
+    KUri& TableId
     )
 {
-    _TableLock.Acquire();
-    KFinally([&](){ _TableLock.Release(); });
+    std::lock_guard guard(_TableLock);
 
     for (auto it = _Tables.begin(); it != _Tables.end(); ++it)
     {
         if ((*it)->_TableId->Compare(TableId))
         {
             _Tables.erase(it);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 //
 // KInMemoryDb::GetTable
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::GetTable(
-    __in KUri& TableId,
-    __in KITable::SPtr& Table
+    KUri& TableId,
+    KITable::SPtr& Table
     )
 {
-    _TableLock.Acquire();
-    KFinally([&](){ _TableLock.Release(); });
+    std::lock_guard guard(_TableLock);
 
     for (auto const& Current : _Tables)
     {
         if (Current->_TableId->Compare(TableId))
         {
             Table = Current.RawPtr();
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 
@@ -249,23 +246,22 @@ KInMemoryDb::GetTable(
 //
 // KInMemoryDb::Table::Get
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Get(
-     __in  const KStringView& Key,
-     __out KIMutableDomNode::SPtr& Row,
-     __out RowMetadata* Metadata
+      const KStringView& Key,
+     KIMutableDomNode::SPtr& Row,
+     RowMetadata* Metadata
      )
 {
-    NTSTATUS Res;
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    ktl::StatusCode Res;
+    std::lock_guard guard(_RowLock);
 
     for (auto const& Current : _Rows)
     {
         if (Key.Compare(Current->_Key) == 0)
         {
             Res = KDom::CloneAs((KIDomNode::SPtr&)Current->_RowData, Row);
-            if (!NT_SUCCESS(Res))
+            if (!ktl::status::succeeded(Res))
             {
                 return Res;
             }
@@ -273,52 +269,50 @@ KInMemoryDb::Table::Get(
             {
                 *Metadata = Current->_Metadata;
             }
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 //
 //  KInMemoryDb::Table::Delete
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Delete(
-     __in  KStringView& Key
+      KStringView& Key
      )
 {
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
 
     for (auto it = _Rows.begin(); it != _Rows.end(); ++it)
     {
         if (Key.Compare((*it)->_Key) == 0)
         {
             _Rows.erase(it);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 
 //
 //  KInMemoryDb::Table::Update
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Update(
-    __in    const KStringView& Key,
-    __in    KIMutableDomNode::SPtr& Row,
-    __in    ULONGLONG ProposedRowVersion,
-    __out   RowMetadata* Metadata
+       const KStringView& Key,
+       KIMutableDomNode::SPtr& Row,
+       std::uint64_t ProposedRowVersion,
+      RowMetadata* Metadata
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
 
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
 
     for (auto const& Current : _Rows)
     {
@@ -329,56 +323,55 @@ KInMemoryDb::Table::Update(
                  (Current->_Metadata._Version +1 != ProposedRowVersion)
                )
             {
-                return STATUS_REVISION_MISMATCH;
+                return ktl::status::revision_mismatch;
             }
             KIMutableDomNode::SPtr Copy;
             Res = KDom::CloneAs((KIDomNode::SPtr&)Row, Copy);
-            if (!NT_SUCCESS(Res))
+            if (!ktl::status::succeeded(Res))
             {
                 return Res;
             }
             Current->_RowData = Copy;
             Current->_Metadata._Version++;
-            Current->_Metadata._Timestamp = (ULONGLONG) KNt::GetSystemTime();
+            Current->_Metadata._Timestamp = KDateTime::Now();
 
             if (Metadata)
             {
                 *Metadata = Current->_Metadata;
             }
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 
 //
 //  KInMemoryDb::Table::Insert
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Insert(
-     __in  const KStringView& Key,
-     __out KIMutableDomNode::SPtr& Row,
-     __out RowMetadata* Metadata
+      const KStringView& Key,
+     KIMutableDomNode::SPtr& Row,
+     RowMetadata* Metadata
      )
 {
-    UNREFERENCED_PARAMETER(Metadata);
+    static_cast<void>(Metadata);
 
-    NTSTATUS Res;
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    ktl::StatusCode Res;
+    std::lock_guard guard(_RowLock);
 
     if (!_Rows.empty() && (_TableFlags & eSingleton))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     for (auto const& Current : _Rows)
     {
         if (Key.Compare(Current->_Key) == 0)
         {
-            return STATUS_OBJECT_NAME_EXISTS;
+            return ktl::status::object_name_exists;
         }
     }
 
@@ -387,40 +380,39 @@ KInMemoryDb::Table::Insert(
     Row::SPtr NewRow = _new(KTL_TAG_TASK, GetThisAllocator()) KInMemoryDb::Row(GetThisAllocator());
     if (!NewRow)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    BOOLEAN bRes = NewRow->_Key.Resize(Key.Length() + 1);
+    bool bRes = NewRow->_Key.Resize(Key.Length() + 1);
     if (!bRes)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     NewRow->_Key.CopyFrom(Key);
 
     KIMutableDomNode::SPtr Copy;
     Res = KDom::CloneAs((KIDomNode::SPtr&)Row, Copy);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
     NewRow->_RowData = Copy;
     NewRow->_Metadata._Version = 1;
-    NewRow->_Metadata._Timestamp = (ULONGLONG) KNt::GetSystemTime();
+    NewRow->_Metadata._Timestamp = KDateTime::Now();
 
     try { _Rows.push_back(std::move(NewRow)); }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
 //
 //  KInMemoryDb::Table::Truncate
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Truncate()
 {
-    _RowLock.Acquire();
-    KFinally([&](){ _RowLock.Release(); });
+    std::lock_guard guard(_RowLock);
     _Rows.clear();
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }

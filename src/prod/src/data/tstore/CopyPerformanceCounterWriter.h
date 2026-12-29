@@ -13,29 +13,29 @@ namespace Data
         {
             DENY_COPY(CopyPerformanceCounterWriter)
         public:
-            CopyPerformanceCounterWriter(__in StorePerformanceCountersSPtr & perfCounters);
+            CopyPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters);
 
-            __declspec(property(get = get_AvgDiskTransferBytesPerSec)) ULONG64 AvgDiskTransferBytesPerSec;
-            ULONG64 get_AvgDiskTransferBytesPerSec() const
+            __declspec(property(get = get_AvgDiskTransferBytesPerSec)) std::uint64_t AvgDiskTransferBytesPerSec;
+            std::uint64_t get_AvgDiskTransferBytesPerSec() const
             {
                 return GetBytesPerSecond(
                     totalDiskTransferBytes_ + deltaDiskTransferBytes_,
-                    totalDiskTransferTicks_ + static_cast<ULONG64>(diskTransferWatch_.ElapsedTicks));
+                    totalDiskTransferTicks_ + static_cast<std::uint64_t>(diskTransferWatch_.ElapsedTicks));
             }
 
             void StartMeasurement();
 
-            void StopMeasurement(__in ULONG32 bytesTransferred = 0);
+            void StopMeasurement(std::uint32_t bytesTransferred = 0);
 
             void UpdatePerformanceCounter();
 
         private:
-            static ULONG64 GetBytesPerSecond(__in ULONG64 bytes, __in ULONG64 ticks);
+            static std::uint64_t GetBytesPerSecond(std::uint64_t bytes, std::uint64_t ticks);
 
-            static ULONG64 const DiskTransferBytesThreshold;
-            ULONG64 totalDiskTransferBytes_;
-            ULONG64 totalDiskTransferTicks_;
-            ULONG64 deltaDiskTransferBytes_;
+            static std::uint64_t const DiskTransferBytesThreshold;
+            std::uint64_t totalDiskTransferBytes_;
+            std::uint64_t totalDiskTransferTicks_;
+            std::uint64_t deltaDiskTransferBytes_;
             Common::Stopwatch diskTransferWatch_;
         };
     }

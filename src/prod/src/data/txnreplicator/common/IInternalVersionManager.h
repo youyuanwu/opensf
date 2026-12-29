@@ -8,7 +8,7 @@
 namespace TxnReplicator
 {
     // Interface used to forward calls to Version Manager from LoggingReplicator.
-    interface IInternalVersionManager
+    struct IInternalVersionManager
         : public ITransactionVersionManager
         , public ILoggingReplicatorToVersionManager
         , public IVersionManager
@@ -17,7 +17,7 @@ namespace TxnReplicator
 
     public: 
         // Initialize the VersionManager
-        virtual void Initialize(__in IVersionProvider & versionProvider) = 0;
+        virtual void Initialize(IVersionProvider & versionProvider) = 0;
 
         // Clean up the states
         virtual void Reuse() = 0;

@@ -13,17 +13,17 @@ namespace
     }
 }
 
-NTSTATUS KDomPath::Parse(std::vector<PToken>& output) const
+ktl::StatusCode KDomPath::Parse(std::vector<PToken>& output) const
 {
-    if (!_RawPath) { return STATUS_NO_DATA_DETECTED; }
+    if (!_RawPath) { return ktl::status::no_data_detected; }
     std::wstring_view path(_RawPath);
-    if (path.empty()) { return STATUS_OBJECT_PATH_INVALID; }
+    if (path.empty()) { return ktl::status::object_path_invalid; }
     try
     {
         output.clear();
         for (auto part : path | std::views::split(L'/'))
         {
-            if (!output.empty() && output.back()._IdentType == eAttribute) { return STATUS_OBJECT_PATH_INVALID; }
+            if (!output.empty() && output.back()._IdentType == eAttribute) { return ktl::status::object_path_invalid; }
             std::wstring_view name(part);
             PToken token;
             if (name.starts_with(L'@'))
@@ -33,28 +33,28 @@ NTSTATUS KDomPath::Parse(std::vector<PToken>& output) const
             }
             else if (auto bracket = name.find(L'['); bracket != name.npos)
             {
-                if (!name.ends_with(L']')) { return STATUS_OBJECT_PATH_INVALID; }
+                if (!name.ends_with(L']')) { return ktl::status::object_path_invalid; }
                 token._IdentType = eArrayElement;
                 auto index = name.substr(bracket + 1, name.size() - bracket - 2);
                 if (!index.empty() && (index.find_first_not_of(L"0123456789") != index.npos ||
                     !ktl::detail::parse_integer(index, token._LiteralIndex)))
                 {
-                    return STATUS_OBJECT_PATH_INVALID;
+                    return ktl::status::object_path_invalid;
                 }
                 name = name.substr(0, bracket);
             }
             if (auto colon = name.find(L':'); colon != name.npos)
             {
                 auto prefix = name.substr(0, colon);
-                if (!identifier(prefix)) { return STATUS_OBJECT_PATH_INVALID; }
+                if (!identifier(prefix)) { return ktl::status::object_path_invalid; }
                 token._NsPrefix = prefix;
                 name.remove_prefix(colon + 1);
             }
-            if (!identifier(name)) { return STATUS_OBJECT_PATH_INVALID; }
+            if (!identifier(name)) { return ktl::status::object_path_invalid; }
             token._Ident = name;
             output.push_back(std::move(token));
         }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 }

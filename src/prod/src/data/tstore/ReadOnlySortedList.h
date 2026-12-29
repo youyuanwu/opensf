@@ -19,15 +19,15 @@ namespace Data
             class Enumerator;
             class KeysEnumerator;
 
-            static NTSTATUS Create(
-                __in IDictionary<TKey, TValue> & items,
-                __in IComparer<TKey> & keyComparer,
-                __in bool isAscending,
-                __in bool isInputSorted,
-                __in KAllocator& allocator, 
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                IDictionary<TKey, TValue> & items,
+                IComparer<TKey> & keyComparer,
+                bool isAscending,
+                bool isInputSorted,
+                KAllocator& allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(READONLYSORTEDLIST_TAG, allocator) ReadOnlySortedList(items, keyComparer, isAscending, isInputSorted);
 
                 if (!output)
@@ -37,7 +37,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -46,13 +46,13 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            __declspec(property(get = get_Count)) ULONG Count;
-            ULONG get_Count() const override
+            __declspec(property(get = get_Count)) std::uint32_t Count;
+            std::uint32_t get_Count() const override
             {
                 return arraySPtr_->Count();
             }
 
-            bool ContainsKey(__in const TKey& key) const override
+            bool ContainsKey(const TKey& key) const override
             {
                 TValue value;
                 KeyValuePair<TKey, TValue> searchItem(key, value);
@@ -63,7 +63,7 @@ namespace Data
                 return index >= 0;
             }
 
-            bool TryGetValue(__in const TKey& key, __out TValue& value) const override
+            bool TryGetValue(const TKey& key, TValue& value) const override
             {
                 KeyValuePair<TKey, TValue> searchItem(key, value);
                 KSharedPtr<KSharedArray<Data::KeyValuePair<TKey, TValue>>> itemsSPtr = *(&arraySPtr_);
@@ -82,11 +82,11 @@ namespace Data
 
             KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> GetEnumerator() const override
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> enumeratorSPtr;
                 auto readOnlySortedList = const_cast<ReadOnlySortedList<TKey, TValue> *>(this);
                 status = ReadOnlySortedList<TKey, TValue>::Enumerator::Create(*readOnlySortedList, enumeratorSPtr);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return nullptr;
                 }
@@ -96,11 +96,11 @@ namespace Data
 
             KSharedPtr<IFilterableEnumerator<TKey>> GetKeys() 
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 KSharedPtr<IFilterableEnumerator<TKey>> enumeratorSPtr;
                 auto readOnlySortedList = const_cast<ReadOnlySortedList<TKey, TValue> *>(this);
                 status = ReadOnlySortedList<TKey, TValue>::KeysEnumerator::Create(*readOnlySortedList, enumeratorSPtr);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return nullptr;
                 }
@@ -108,27 +108,27 @@ namespace Data
                 return enumeratorSPtr;
             }
 
-            void Add(__in const TKey & key, __in const TValue & value) override
+            void Add(const TKey & key, const TValue & value) override
             {
-                UNREFERENCED_PARAMETER(key);
-                UNREFERENCED_PARAMETER(value);
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                static_cast<void>(key);
+                static_cast<void>(value);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            bool Remove(__in const TKey& key) override
+            bool Remove(const TKey& key) override
             {
-                UNREFERENCED_PARAMETER(key);
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                static_cast<void>(key);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             void Clear()
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
 
         private:
-            ReadOnlySortedList(__in IDictionary<TKey, TValue> & items, __in IComparer<TKey> & keyComparer, __in bool isAscending, __in bool isInputSorted);
+            ReadOnlySortedList(IDictionary<TKey, TValue> & items, IComparer<TKey> & keyComparer, bool isAscending, bool isInputSorted);
 
             KSharedPtr<KSharedArray<KeyValuePair<TKey, TValue>>> arraySPtr_;
             bool isAscending_;
@@ -137,15 +137,15 @@ namespace Data
 
         template<typename TKey, typename TValue>
         ReadOnlySortedList<TKey, TValue>::ReadOnlySortedList(
-            __in IDictionary<TKey, TValue> & items,
-            __in IComparer<TKey> & keyComparer,
-            __in bool isAscending,
-            __in bool isInputSorted) :
+            IDictionary<TKey, TValue> & items,
+            IComparer<TKey> & keyComparer,
+            bool isAscending,
+            bool isInputSorted) :
             isAscending_(isAscending),
             arraySPtr_(nullptr),
             keyValueComparerSPtr_(nullptr)
         {
-            UNREFERENCED_PARAMETER(keyComparer);
+            static_cast<void>(keyComparer);
             arraySPtr_ = _new(READONLYSORTEDLIST_TAG, this->GetThisAllocator()) KSharedArray<Data::KeyValuePair<TKey, TValue>>();
 
             KSharedPtr<Data::IEnumerator<Data::KeyValuePair<TKey, TValue>>> enumeratorSPtr = items.GetEnumerator();
@@ -155,7 +155,7 @@ namespace Data
                 arraySPtr_->Append(current);
             }
 
-            NTSTATUS status = SortedItemComparer<TKey, TValue>::Create(keyComparer, this->GetThisAllocator(), keyValueComparerSPtr_);
+            ktl::StatusCode status = SortedItemComparer<TKey, TValue>::Create(keyComparer, this->GetThisAllocator(), keyValueComparerSPtr_);
             Diagnostics::Validate(status);
 
             if (!isInputSorted)

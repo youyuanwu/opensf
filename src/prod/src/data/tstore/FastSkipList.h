@@ -9,6 +9,7 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <thread>
 
 #define CONCURRENTSKIPLIST_TAG 'tlSC'
 
@@ -22,7 +23,7 @@ namespace Data
         KFinally([&] { --numInflightOperations_; })
 
 #define FastSkipListSerialApi() \
-        LONG64 numInFlight = ++numInflightOperations_; \
+        std::int64_t numInFlight = ++numInflightOperations_; \
         ASSERT_IFNOT(numInFlight == 1, "Unexpected number of inflight operations={0}", numInFlight); \
         KFinally([&] { --numInflightOperations_; })
 
@@ -38,9 +39,9 @@ namespace Data
          K_FORCE_SHARED(FastSkipList)
 
       public:
-         typedef KDelegate<int(__in const TKey& KeyOne, __in const TKey& KeyTwo)> ComparisonFunctionType;
-         typedef KDelegate<TValue(__in const TKey& Key, __in const TValue& Value)> UpdateFunctionType;
-         typedef KDelegate<TValue(__in const TKey& Key)> ValueFactoryType;
+         typedef KDelegate<int(const TKey& KeyOne, const TKey& KeyTwo)> ComparisonFunctionType;
+         typedef KDelegate<TValue(const TKey& Key, const TValue& Value)> UpdateFunctionType;
+         typedef KDelegate<TValue(const TKey& Key)> ValueFactoryType;
 
       private:
          class Node;
@@ -65,17 +66,17 @@ namespace Data
          typename Node::SPtr tail_ = nullptr;
          typename IComparer<TKey>::SPtr keyComparer_;
          RandomGenerator randomGenerator_;
-         mutable std::atomic<LONG64> numInflightOperations_;
+         mutable std::atomic<std::int64_t> numInflightOperations_;
 
       public:
-         static NTSTATUS Create(
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             KSharedPtr<IComparer<TKey>> comparer;
             status = DefaultComparer<TKey>::Create(allocator, comparer);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -87,10 +88,10 @@ namespace Data
                result);
          }
 
-         static NTSTATUS Create(
-            __in KSharedPtr<IComparer<TKey>> const & comparer,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            KSharedPtr<IComparer<TKey>> const & comparer,
+            KAllocator & allocator,
+            SPtr & result)
          {
             return Create(comparer,
                DefaultNumberOfLevels,
@@ -99,14 +100,14 @@ namespace Data
                result);
          }
 
-         static NTSTATUS Create(
-            __in KSharedPtr<IComparer<TKey>> const & comparer,
-            __in LONG32 numberOfLevels,
-            __in double promotionProbability,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            KSharedPtr<IComparer<TKey>> const & comparer,
+            std::int32_t numberOfLevels,
+            double promotionProbability,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(CONCURRENTSKIPLIST_TAG, allocator) FastSkipList(comparer, numberOfLevels, promotionProbability, allocator);
             if (!output)
             {
@@ -115,7 +116,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -126,10 +127,10 @@ namespace Data
 
       private:
          FAILABLE FastSkipList(
-            __in KSharedPtr<IComparer<TKey>> const & keyComparer,
-            __in int numberOfLevels,
-            __in double promotionProbability,
-            __in KAllocator & allocator)
+            KSharedPtr<IComparer<TKey>> const & keyComparer,
+            int numberOfLevels,
+            double promotionProbability,
+            KAllocator & allocator)
             : keyComparer_(keyComparer),
             numberOfLevels_(numberOfLevels),
             topLevel_(numberOfLevels - 1),
@@ -141,14 +142,14 @@ namespace Data
             ASSERT_IFNOT(promotionProbability < 1, "Invalid promotion probability: {0}", promotionProbability);
 
             this->head_ = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Head, topLevel_);
-            if (!this->head_ || !NT_SUCCESS(this->head_->Status()))
+            if (!this->head_ || !ktl::status::succeeded(this->head_->Status()))
             {
                this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                return;
             }
 
             this->tail_ = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Tail, topLevel_);
-            if (!this->tail_ || !NT_SUCCESS(this->tail_->Status()))
+            if (!this->tail_ || !ktl::status::succeeded(this->tail_->Status()))
             {
                this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                return;
@@ -166,8 +167,8 @@ namespace Data
          }
 
       public:
-         __declspec(property(get = get_Count)) ULONG Count;
-         ULONG get_Count() const override
+         __declspec(property(get = get_Count)) std::uint32_t Count;
+         std::uint32_t get_Count() const override
          {
             FastSkipListConcurrentApi();
 
@@ -193,7 +194,7 @@ namespace Data
             }
          }
 
-         bool ContainsKey(__in TKey const & key) const override
+         bool ContainsKey(TKey const & key) const override
          {
             FastSkipListConcurrentApi();
 
@@ -208,7 +209,7 @@ namespace Data
             return false;
          }
 
-         typename Node::SPtr FindNode(__in TKey const & key) const
+         typename Node::SPtr FindNode(TKey const & key) const
          {
              FastSkipListConcurrentApi();
 
@@ -216,7 +217,7 @@ namespace Data
              return searchResult.SearchNode;
          }
 
-         bool TryGetValue(__in TKey const & key, __out TValue & value) const override
+         bool TryGetValue(TKey const & key, TValue & value) const override
          {
             FastSkipListConcurrentApi();
 
@@ -249,13 +250,13 @@ namespace Data
          template <typename ValueFactory,
             typename UpdateValueFactory>
             TValue AddOrUpdate(
-               __in TKey const & key,
-               __in ValueFactory valueFactory,
-               __in UpdateValueFactory updateValueFactory)
+               TKey const & key,
+               ValueFactory valueFactory,
+               UpdateValueFactory updateValueFactory)
          {
             FastSkipListConcurrentApi();
 
-            auto nodeUpdateFunc = [&](__in typename Node::SPtr & node)
+            auto nodeUpdateFunc = [&](typename Node::SPtr & node)
             {
                node->Value = updateValueFactory(key, node->Value);
             };
@@ -264,9 +265,9 @@ namespace Data
 
          template <typename UpdateValueFactory>
          TValue AddOrUpdate(
-            __in TKey const & key,
-            __in TValue const & value,
-            __in UpdateValueFactory updateValueFactory)
+            TKey const & key,
+            TValue const & value,
+            UpdateValueFactory updateValueFactory)
          {
             FastSkipListConcurrentApi();
 
@@ -279,13 +280,13 @@ namespace Data
 
          template <typename ValueFactoryFunc>
          TValue GetOrAdd(
-            __in TKey const & key,
-            __in ValueFactoryFunc valueFactory,
-            __out_opt bool * added = nullptr)
+            TKey const & key,
+            ValueFactoryFunc valueFactory,
+            bool * added = nullptr)
          {
             FastSkipListConcurrentApi();
 
-            auto nodeUpdateFunc = [](__in typename Node::SPtr &)
+            auto nodeUpdateFunc = [](typename Node::SPtr &)
             {
                return;
             };
@@ -293,8 +294,8 @@ namespace Data
          }
 
          TValue GetOrAdd(
-            __in TKey const & key,
-            __in TValue const & value)
+            TKey const & key,
+            TValue const & value)
          {
             FastSkipListConcurrentApi();
 
@@ -306,8 +307,8 @@ namespace Data
          }
 
          bool TryAdd(
-            __in TKey const & key,
-            __in TValue const & value)
+            TKey const & key,
+            TValue const & value)
          {
             FastSkipListConcurrentApi();
 
@@ -322,10 +323,10 @@ namespace Data
 
          template <typename ValueEqualFunc>
          bool TryUpdate(
-            __in TKey const & key,
-            __in TValue const & newValue,
-            __in TValue const & comparisonValue,
-            __in ValueEqualFunc valueEqualFunc)
+            TKey const & key,
+            TValue const & newValue,
+            TValue const & comparisonValue,
+            ValueEqualFunc valueEqualFunc)
          {
             FastSkipListConcurrentApi();
 
@@ -363,13 +364,13 @@ namespace Data
          }
 
          bool TryUpdate(
-            __in TKey const & key,
-            __in TValue const & newValue,
-            __in TValue const & comparisonValue)
+            TKey const & key,
+            TValue const & newValue,
+            TValue const & comparisonValue)
          {
             FastSkipListConcurrentApi();
 
-            auto valueEqualFunc = [](__in TValue const & lhs, __in TValue const & rhs)
+            auto valueEqualFunc = [](TValue const & lhs, TValue const & rhs)
             {
                return lhs == rhs;
             };
@@ -377,8 +378,8 @@ namespace Data
          }
 
          void Update(
-            __in TKey const & key,
-            __in TValue const & value)
+            TKey const & key,
+            TValue const & value)
          {
             FastSkipListConcurrentApi();
 
@@ -418,8 +419,8 @@ namespace Data
          }
 
          void Update(
-            __in TKey const & key,
-            __in UpdateFunctionType updateFunction)
+            TKey const & key,
+            UpdateFunctionType updateFunction)
          {
             FastSkipListConcurrentApi();
 
@@ -459,8 +460,8 @@ namespace Data
          }
 
          bool TryRemove(
-            __in TKey const & key,
-            __out TValue & value)
+            TKey const & key,
+            TValue & value)
          {
             FastSkipListSerialApi();
 
@@ -528,8 +529,7 @@ namespace Data
 
                   if (isValid == false)
                   {
-                     // Using Sleep instead of YieldExeuction since the latter is an undocumented API
-                     KNt::Sleep(0);
+                     std::this_thread::yield();
                      continue;
                   }
 
@@ -564,7 +564,7 @@ namespace Data
          }
 
       public:
-          void Add(__in const TKey& key, __in const TValue& value)
+          void Add(const TKey& key, const TValue& value)
           {
               FastSkipListConcurrentApi();
 
@@ -572,7 +572,7 @@ namespace Data
               ASSERT_IFNOT(succeeded, "Failed to add key and value. Key already exists");
           }
 
-          bool Remove(__in TKey const & key) override
+          bool Remove(TKey const & key) override
           {
               FastSkipListSerialApi();
 
@@ -583,10 +583,10 @@ namespace Data
           KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> GetEnumerator() const
           {
               KSharedPtr<FastSkipList<TKey, TValue>> skipList = const_cast<FastSkipList<TKey, TValue> *>(this);
-              NTSTATUS status;
+              ktl::StatusCode status;
               KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> skiplistEnumerator;
               status = FastSkipList<TKey, TValue>::Enumerator::Create(skipList, skiplistEnumerator);
-              if (!NT_SUCCESS(status))
+              if (!ktl::status::succeeded(status))
               {
                   return nullptr;
               }
@@ -597,10 +597,10 @@ namespace Data
           KSharedPtr<IFilterableEnumerator<TKey>> GetKeys() const
           {
               KSharedPtr<FastSkipList<TKey, TValue>> skipList = const_cast<FastSkipList<TKey, TValue> *>(this);
-              NTSTATUS status;
+              ktl::StatusCode status;
               KSharedPtr<IFilterableEnumerator<TKey>> skiplistEnumerator;
               status = FastSkipList<TKey, TValue>::KeysEnumerator::Create(*skipList, skiplistEnumerator);
-              if (!NT_SUCCESS(status))
+              if (!ktl::status::succeeded(status))
               {
                   return nullptr;
               }
@@ -612,10 +612,10 @@ namespace Data
          template <typename ValueFactory,
             typename NodeUpdateFunc>
             TValue GetOrAddOrUpdate(
-               __in TKey const & key,
-               __in ValueFactory valueFactory,
-               __in NodeUpdateFunc nodeUpdateFunc,
-               __out_opt bool * added = nullptr)
+               TKey const & key,
+               ValueFactory valueFactory,
+               NodeUpdateFunc nodeUpdateFunc,
+               bool * added = nullptr)
          {
             int insertLevel = this->GenerateLevel();
 
@@ -684,7 +684,7 @@ namespace Data
                   // Create the new node and initialize all the next pointers.
                   TValue value = valueFactory(key);
                   typename Node::SPtr newNode = _new(CONCURRENTSKIPLIST_TAG, this->GetThisAllocator()) Node(key, value, insertLevel);
-                  if (!newNode || !NT_SUCCESS(newNode->Status()))
+                  if (!newNode || !ktl::status::succeeded(newNode->Status()))
                   {
                      throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                   }
@@ -723,7 +723,7 @@ namespace Data
             }
          }
 
-         int GetCount(__in int level)
+         int GetCount(int level)
          {
             int count = 0;
             typename Node::SPtr current = this->head_;
@@ -758,12 +758,11 @@ namespace Data
             }
          }
 
-         inline void WaitUntilIsInserted(__in typename Node::SPtr const & node)
+         inline void WaitUntilIsInserted(typename Node::SPtr const & node)
          {
             while (node->IsInserted == false)
             {
-                // Using Sleep instead of YieldExeuction since the latter is an undocumented API
-                KNt::Sleep(0);
+                std::this_thread::yield();
             }
          }
 
@@ -790,7 +789,7 @@ namespace Data
 
          }
 
-         SearchResult WeakSearch(__in TKey const & key) const
+         SearchResult WeakSearch(TKey const & key) const
          {
             int levelFound = InvalidLevel;
 
@@ -830,7 +829,7 @@ namespace Data
             return result;
          }
 
-         SearchResultForRead WeakSearchForRead(__in TKey const & key) const
+         SearchResultForRead WeakSearchForRead(TKey const & key) const
          {
             int levelFound = InvalidLevel;
             typename Node* predecessor = this->head_.RawPtr();
@@ -918,7 +917,7 @@ namespace Data
                Data = 2
             };
 
-            Node(__in NodeType nodeType, __in int height)
+            Node(NodeType nodeType, int height)
                : nextNodeArray_(new (std::nothrow) Link[height + 1]),
                  topLevel_(height),
                  nodeType_(nodeType),
@@ -930,7 +929,7 @@ namespace Data
                if (!nextNodeArray_) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
             }
 
-            Node(__in TKey const & key, __in TValue const & value, __in int height)
+            Node(TKey const & key, TValue const & value, int height)
                : nextNodeArray_(new (std::nothrow) Link[height + 1]),
                  topLevel_(height),
                  nodeType_(NodeType::Data),
@@ -990,18 +989,18 @@ namespace Data
                return topLevel_;
             }
 
-            SPtr GetNextNode(__in int height) const
+            SPtr GetNextNode(int height) const
             {
                return nextNodeArray_[height];
             }
 
-            Node* GetNextNode1(__in int height) const
+            Node* GetNextNode1(int height) const
             {
                KSharedPtr<Node>& nextNode = nextNodeArray_[height];
                return nextNode.RawPtr();
             }
 
-            void SetNextNode(__in int height, __in SPtr const & next)
+            void SetNextNode(int height, SPtr const & next)
             {
                nextNodeArray_[height] = next;
             }

@@ -22,17 +22,17 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KeyCheckpointFile& keyCheckpointFile,
-                    __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                    __in ULONG64 startOffset,
-                    __in ULONG64 endOffset,
-                    __in StoreTraceComponent & traceComponent,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    KeyCheckpointFile& keyCheckpointFile,
+                    Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                    std::uint64_t startOffset,
+                    std::uint64_t endOffset,
+                    StoreTraceComponent & traceComponent,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 SPtr output = _new(KEYCHECKPOINTASYNCENUMERATOR_TAG, allocator)
                     KeyCheckpointFileAsyncEnumerator(keyCheckpointFile, keySerializer, startOffset, endOffset, traceComponent);
@@ -43,7 +43,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -62,7 +62,7 @@ namespace Data
             {
                 return keyComparerSPtr_;
             }
-            void set_KeyComparer(__in IComparer<TKey>& value)
+            void set_KeyComparer(IComparer<TKey>& value)
             {
                 keyComparerSPtr_ = &value;
             }
@@ -86,7 +86,7 @@ namespace Data
             }
 
             //todo: fix the interface to change int to ULONG
-            int Compare(__in KeyCheckpointFileAsyncEnumerator<TKey, TValue>& other) const
+            int Compare(KeyCheckpointFileAsyncEnumerator<TKey, TValue>& other) const
             {
                 // Compare Keys
                 // todo: keyComparer_ may not be initialized. Is this a good design? shall we check keyComparer_ is not null here?
@@ -98,8 +98,8 @@ namespace Data
                 }
 
                 // Compare LSNs
-                LONG64 currentLsn = current_->Value->GetVersionSequenceNumber();
-                LONG64 otherLsn = other.GetCurrent()->Value->GetVersionSequenceNumber();
+                std::int64_t currentLsn = current_->Value->GetVersionSequenceNumber();
+                std::int64_t otherLsn = other.GetCurrent()->Value->GetVersionSequenceNumber();
 
                 if (currentLsn > otherLsn)
                 {
@@ -132,12 +132,12 @@ namespace Data
                 return 0;
             }
 
-            static int CompareEnumerators(__in KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & one, __in KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & two)
+            static int CompareEnumerators(KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & one, KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> const & two)
             {
                 return one->Compare(*two);
             }
 
-            ktl::Awaitable<bool> MoveNextAsync(__in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override
             {
                 // Starting from state zero.
                 if (stateZero_)
@@ -149,7 +149,7 @@ namespace Data
                     index_ = 0;
 
                     // Call read keys and populate list.
-                    NTSTATUS status = KBuffer::Create(ChunkSize, memoryStreamSPtr_, this->GetThisAllocator());
+                    ktl::StatusCode status = KBuffer::Create(ChunkSize, memoryStreamSPtr_, this->GetThisAllocator());
                     Diagnostics::Validate(status);
 
                     // Assert file stream is null;
@@ -177,7 +177,7 @@ namespace Data
                     index_++;
 
                     // Check if it is in the buffer.
-                    if (static_cast<ULONG32>(index_) < itemsBufferSPtr_->Count())
+                    if (static_cast<std::uint32_t>(index_) < itemsBufferSPtr_->Count())
                     {
                         current_ = (*itemsBufferSPtr_)[index_];
                         co_return true;
@@ -208,21 +208,21 @@ namespace Data
                 index_ = 0;
 
                 // Pick a chunk size that is a multiple of 4k lesser than the end offset.
-                ULONG chunkSize = static_cast<ULONG>(GetChunkSize());
+                std::uint32_t chunkSize = static_cast<std::uint32_t>(GetChunkSize());
                 if (chunkSize == 0)
                 {
                     co_return false;
                 }
 
                 // Read the entire chunk (plus the checksum and next chunk size) into memory.
-                NTSTATUS status = KBuffer::Create(chunkSize, memoryStreamSPtr_, this->GetThisAllocator());
+                ktl::StatusCode status = KBuffer::Create(chunkSize, memoryStreamSPtr_, this->GetThisAllocator());
                 Diagnostics::Validate(status);
 
-                ULONG startPosition = 0;
-                ULONG bytesRead = 0;
+                std::uint32_t startPosition = 0;
+                std::uint32_t bytesRead = 0;
     
                 status = co_await fileStreamSPtr_->ReadAsync(*memoryStreamSPtr_, bytesRead, startPosition, chunkSize);
-                STORE_ASSERT(NT_SUCCESS(status), "Failed to read from filestream. status={1}", status);
+                STORE_ASSERT(ktl::status::succeeded(status), "Failed to read from filestream. status={1}", status);
                 STORE_ASSERT(bytesRead == chunkSize, "bytesRead={1} != chunkSize={2}", bytesRead, chunkSize);
 
                 //need sharedreader because the while loop may adjust the br buffer which requires reader to be recreated.
@@ -232,28 +232,28 @@ namespace Data
             
                 while (true)
                 {
-                    ULONG32 alignedStartBlockOffset = brSPtr->Position;
+                    std::uint32_t alignedStartBlockOffset = brSPtr->Position;
                     KeyChunkMetadata blockMetadata = KeyChunkMetadata::Read(*brSPtr);
-                    ULONG32 currentBlockSize = blockMetadata.BlockSize;
-                    ULONG32 alignedBlockSize = GetBlockSize(currentBlockSize);
+                    std::uint32_t currentBlockSize = blockMetadata.BlockSize;
+                    std::uint32_t alignedBlockSize = GetBlockSize(currentBlockSize);
 
                     // Check if the next block was only partially read.  If so, read the remainder of it into memory.
                     if ((alignedStartBlockOffset + alignedBlockSize) > chunkSize)
                     {
-                        ULONG32 remainingBlockSize = (alignedStartBlockOffset + alignedBlockSize) - chunkSize;
-                        ULONG32 remainder = remainingBlockSize %  BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize;
+                        std::uint32_t remainingBlockSize = (alignedStartBlockOffset + alignedBlockSize) - chunkSize;
+                        std::uint32_t remainder = remainingBlockSize %  BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize;
                         STORE_ASSERT(remainder == 0, "remainder={1} should be 0", remainder);
 
                         memoryStreamSPtr_->SetSize(chunkSize + remainingBlockSize, true);
                         bytesRead = 0;
                         status = co_await fileStreamSPtr_->ReadAsync(*memoryStreamSPtr_, bytesRead, chunkSize, remainingBlockSize);
-                        STORE_ASSERT(NT_SUCCESS(status), "Failed to read from filestream. status={1}", status);
+                        STORE_ASSERT(ktl::status::succeeded(status), "Failed to read from filestream. status={1}", status);
                         STORE_ASSERT(bytesRead == remainingBlockSize, "bytesRead={1} != remainingBlockSize={2}", bytesRead, remainingBlockSize);
                         chunkSize = chunkSize + remainingBlockSize;
 
                         //create the binary reader again to update its base stream and keep the current position.
                         //this differs from managed since br in native made a copy of stream
-                        ULONG currentPosition = brSPtr->Position;
+                        std::uint32_t currentPosition = brSPtr->Position;
                         status = SharedBinaryReader::Create(this->GetThisAllocator(), *memoryStreamSPtr_, brSPtr);
                         Diagnostics::Validate(status);
                         brSPtr->Position = currentPosition;
@@ -261,7 +261,7 @@ namespace Data
 
                     KSharedPtr<KSharedArray<KSharedPtr<KeyData<TKey, TValue>>>> keysFromBlockSPtr = ReadBlock(currentBlockSize, *brSPtr);
 
-                    for (ULONG i = 0; i < keysFromBlockSPtr->Count(); i++)
+                    for (std::uint32_t i = 0; i < keysFromBlockSPtr->Count(); i++)
                     {
                         itemsBufferSPtr_->Append((*keysFromBlockSPtr)[i]);
                     }
@@ -283,44 +283,44 @@ namespace Data
             }
 
             KSharedPtr<KSharedArray<KSharedPtr<KeyData<TKey, TValue>>>> ReadBlock(
-                __in ULONG32 blockSize,
-                __in BinaryReader& reader)
+                std::uint32_t blockSize,
+                BinaryReader& reader)
             {
-                ULONG32 blockStartPosition = reader.Position;
-                ULONG32 alignedBlockStartPosition = blockStartPosition - KeyChunkMetadata::Size;
+                std::uint32_t blockStartPosition = reader.Position;
+                std::uint32_t alignedBlockStartPosition = blockStartPosition - KeyChunkMetadata::Size;
 
-                reader.Position = alignedBlockStartPosition + blockSize - sizeof(ULONG64);
-                ULONG64 expectedChecksum;
+                reader.Position = alignedBlockStartPosition + blockSize - sizeof(std::uint64_t);
+                std::uint64_t expectedChecksum;
                 reader.Read(expectedChecksum);
                 reader.Position = blockStartPosition;
 
                 // Verify checksum.
-                ULONG64 actualChecksum = CRC64::ToCRC64(*memoryStreamSPtr_, alignedBlockStartPosition, blockSize - sizeof(ULONG64));
+                std::uint64_t actualChecksum = CRC64::ToCRC64(*memoryStreamSPtr_, alignedBlockStartPosition, blockSize - sizeof(std::uint64_t));
                 if (actualChecksum != expectedChecksum)
                 {
                     //todo: throw invalid data exception.
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                 KSharedPtr<KSharedArray<KSharedPtr<KeyData<TKey, TValue>>>> keysDataSPtr = _new(KEYCHECKPOINTASYNCENUMERATOR_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<KeyData<TKey, TValue>>>();
                 STORE_ASSERT(keysDataSPtr != nullptr, "keysDataSPtr should not be null");
 
-                while(reader.Position < (alignedBlockStartPosition + blockSize - sizeof(ULONG64)))
+                while(reader.Position < (alignedBlockStartPosition + blockSize - sizeof(std::uint64_t)))
                 {
                     KSharedPtr<KeyData<TKey, TValue>> keyDataSPtr = keyCheckpointFileSPtr_->ReadKey<TKey, TValue>(reader, *keySerializerSPtr_);
                     keysDataSPtr->Append(keyDataSPtr);
                 }
 
-                STORE_ASSERT(reader.Position == (alignedBlockStartPosition + blockSize - sizeof(ULONG64)), "reader.Position={1} != expected position={2}", reader.Position, alignedBlockStartPosition + blockSize - sizeof(ULONG64));
+                STORE_ASSERT(reader.Position == (alignedBlockStartPosition + blockSize - sizeof(std::uint64_t)), "reader.Position={1} != expected position={2}", reader.Position, alignedBlockStartPosition + blockSize - sizeof(std::uint64_t));
                 return keysDataSPtr;
             }
 
-            ULONG64 GetChunkSize()
+            std::uint64_t GetChunkSize()
             {
                 // Get chunk size of 64k if available, else remaining size.
-                if (static_cast<ULONG64>(fileStreamSPtr_->Position) < endOffset_)
+                if (static_cast<std::uint64_t>(fileStreamSPtr_->Position) < endOffset_)
                 {
-                    ULONG64 remainingSize = endOffset_ - fileStreamSPtr_->Position;
+                    std::uint64_t remainingSize = endOffset_ - fileStreamSPtr_->Position;
 
                     if (remainingSize < ReadChunkSize)
                     {
@@ -332,11 +332,11 @@ namespace Data
                     }
                 }
 
-                STORE_ASSERT(static_cast<ULONG64>(fileStreamSPtr_->Position) == endOffset_, "file stream position={1} != endOffset_={2}", static_cast<ULONG64>(fileStreamSPtr_->Position), endOffset_);
+                STORE_ASSERT(static_cast<std::uint64_t>(fileStreamSPtr_->Position) == endOffset_, "file stream position={1} != endOffset_={2}", static_cast<std::uint64_t>(fileStreamSPtr_->Position), endOffset_);
                 return 0;
             }
 
-            ULONG32 GetBlockSize(__in ULONG32 chunkSize)
+            std::uint32_t GetBlockSize(std::uint32_t chunkSize)
             {
                 // set block size to be a multiple of 4k bigger than the given value size.
                 if (chunkSize %  BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize == 0)
@@ -350,21 +350,21 @@ namespace Data
             }
 
             KeyCheckpointFileAsyncEnumerator(
-                __in KeyCheckpointFile& keyCheckpointFile,
-                __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                __in ULONG64 startOffset,
-                __in ULONG64 endOffset,
-                __in StoreTraceComponent & traceComponent);
+                KeyCheckpointFile& keyCheckpointFile,
+                Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                std::uint64_t startOffset,
+                std::uint64_t endOffset,
+                StoreTraceComponent & traceComponent);
 
-            static const ULONG32 ChunkSize = 64 * 1024;
-            static const ULONG32 ReadChunkSize = 32 * 1024;
+            static const std::uint32_t ChunkSize = 64 * 1024;
+            static const std::uint32_t ReadChunkSize = 32 * 1024;
 
             int index_;
-            ULONG64 keyCount_;
+            std::uint64_t keyCount_;
             bool stateZero_;
             KSharedPtr<KeyCheckpointFile> keyCheckpointFileSPtr_;
-            ULONG64 startOffset_;
-            ULONG64 endOffset_;
+            std::uint64_t startOffset_;
+            std::uint64_t endOffset_;
             KSharedPtr<KeyData<TKey, TValue>> current_;
             KSharedPtr<KSharedArray<KSharedPtr<KeyData<TKey, TValue>>>> itemsBufferSPtr_;
             KSharedPtr<KBuffer> memoryStreamSPtr_;
@@ -378,11 +378,11 @@ namespace Data
 
         template<typename TKey, typename TValue>
         KeyCheckpointFileAsyncEnumerator<TKey, TValue>::KeyCheckpointFileAsyncEnumerator(
-            __in KeyCheckpointFile& keyCheckpointFile,
-            __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            __in ULONG64 startOffset,
-            __in ULONG64 endOffset,
-            __in StoreTraceComponent & traceComponent)
+            KeyCheckpointFile& keyCheckpointFile,
+            Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            std::uint64_t startOffset,
+            std::uint64_t endOffset,
+            StoreTraceComponent & traceComponent)
             :keyCheckpointFileSPtr_(&keyCheckpointFile),
             keySerializerSPtr_(&keySerializer),
             startOffset_(startOffset),

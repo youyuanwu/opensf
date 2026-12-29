@@ -8,8 +8,11 @@ target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp seri
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Federation.Test PRIVATE lease/LeaseEndpoint.Test.cpp)
 target_link_libraries(Federation.Test PRIVATE opensf::os_module)
-target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/StoreMerge.Test.cpp ktl/BufferOperations.Test.cpp)
-target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp)
+target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/StoreMerge.Test.cpp ktl/BufferOperations.Test.cpp
+    ktl/ProviderMetadata.Test.cpp)
+target_link_libraries(tstore.test PRIVATE ReliableCollectionRuntimeImpl)
+target_sources(txnreplicator.test PRIVATE ktl/MetadataSnapshots.Test.cpp ktl/LogRecords.Test.cpp
+    ktl/TransactionCore.Test.cpp)
 target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
@@ -26,6 +29,7 @@ function(add_opensf_test name timeout)
     target_link_libraries(${target} PRIVATE OpenSFTestModules ${ARGN})
     set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${target})
     add_test(NAME ${target} COMMAND ${target})
     set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
 endfunction()
@@ -38,6 +42,8 @@ add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11)
 add_opensf_test(Runtime 60 opensf::runtime)
 add_opensf_test(Net 15 OpenSFTcpServer)
 add_opensf_test(Os 15 opensf::os_module)
+add_opensf_test(Utf16 15 opensf::utf16)
+set_property(TARGET OpenSF.Utf16.Test PROPERTY INCLUDE_DIRECTORIES "")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_opensf_test(StructuredTrace 15 FabricCommonStatic SystemServices FabricResources)
     target_link_options(OpenSF.StructuredTrace.Test PRIVATE "LINKER:--wrap=TraceWrapperBinaryStructured")
@@ -47,10 +53,36 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
+set_property(TARGET OpenSF.Utf16.Test SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
+set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
+    "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS SerializationRoundTrip)
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
+
+foreach(shim IN ITEMS KtlLoggerShimUnify KtlLoggerShimUDriver)
+    add_executable(${shim}Test ktl/KLoggerShimTest.cpp)
+    set_target_properties(${shim}Test PROPERTIES
+        OPENSF_SDK_FREE TRUE
+        INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_${shim},INCLUDE_DIRECTORIES>"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/test")
+    target_link_libraries(${shim}Test PRIVATE ${shim})
+    set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${shim}Test)
+    add_test(NAME ${shim} COMMAND ${shim}Test)
+    set_tests_properties(${shim} PROPERTIES TIMEOUT 30)
+endforeach()
+target_compile_definitions(KtlLoggerShimUnifyTest PRIVATE UPASSTHROUGH)
+target_compile_definitions(KtlLoggerShimUDriverTest PRIVATE UDRIVER)
+
+add_sf_test(OpenSF.LogicalLog.Test CUSTOM_MAIN ktl/LogicalLog.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg" RESCAN LogicalLog KtlLoggerNode data.utilities)
+set_target_properties(OpenSF.LogicalLog.Test PROPERTIES
+    OPENSF_SDK_FREE TRUE
+    INCLUDE_DIRECTORIES "$<TARGET_PROPERTY:objects_LogicalLogNative,INCLUDE_DIRECTORIES>")
+target_include_directories(OpenSF.LogicalLog.Test PRIVATE
+    "${PROJECT_SOURCE_DIR}/shared" "${PROJECT_SOURCE_DIR}/shared/serialization/inc")
 
 add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN common/CommonPrimitives.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
@@ -97,14 +129,16 @@ set_tests_properties(OpenSF.TcpLoopback.Test OpenSF.ComTransaction.Test
 
 add_subdirectory(cluster)
 
-# Tests in this directory use their executable target names as CTest names.
-get_property(local_tests DIRECTORY PROPERTY TESTS)
+# CTest names can refer to other targets, e.g. the logger shim libraries.
 get_property(test_targets GLOBAL PROPERTY SF_TEST_TARGETS)
-list(APPEND test_targets ${local_tests})
 list(REMOVE_DUPLICATES test_targets)
 get_property(test_programs GLOBAL PROPERTY SF_TEST_PROGRAMS)
 get_property(test_files GLOBAL PROPERTY SF_TEST_FILES)
 foreach(target IN LISTS test_targets)
+    get_target_property(type ${target} TYPE)
+    if(NOT type STREQUAL "EXECUTABLE")
+        message(FATAL_ERROR "Expected a test executable in SF_TEST_TARGETS, got ${target} (${type})")
+    endif()
     list(APPEND test_programs "$<TARGET_FILE:${target}>")
 endforeach()
 add_custom_target(package-tests

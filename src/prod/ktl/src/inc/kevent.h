@@ -24,6 +24,7 @@ Notes:
 
 #pragma once
 
+#include <chrono>
 #include <condition_variable>
 #include <mutex>
 
@@ -31,28 +32,30 @@ class KEvent : public KObject<KEvent> {
 
     public:
 
-        static const ULONG Infinite = 0xFFFFFFFF;
+        static const std::uint32_t Infinite = 0xFFFFFFFF;
 
         ~KEvent();
 
         FAILABLE
         KEvent(
-            __in BOOLEAN IsManualReset = TRUE,
-            __in BOOLEAN InitialState = FALSE
+            bool IsManualReset = true,
+            bool InitialState = false
             );
 
-        VOID
+        void
         SetEvent(
             );
 
-        VOID
+        void
         ResetEvent(
             );
 
-        BOOLEAN
+        bool
         WaitUntilSet(
-            __in_opt ULONG TimeoutInMilliseconds = Infinite
+            std::uint32_t TimeoutInMilliseconds = Infinite
             );
+
+        bool WaitUntil(std::chrono::steady_clock::time_point deadline);
 
     private:
 
@@ -71,5 +74,5 @@ class KEvent : public KObject<KEvent> {
 class KAutoResetEvent : public KEvent
 {
 public:
-    KAutoResetEvent() : KEvent(FALSE) {}
+    KAutoResetEvent() : KEvent(false) {}
 };

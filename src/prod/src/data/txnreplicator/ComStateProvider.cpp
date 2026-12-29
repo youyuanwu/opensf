@@ -214,7 +214,7 @@ HRESULT ComStateProvider::GetCopyContext(__out IFabricOperationDataStream ** cop
         GetThisAllocator(),
         comOperationDataStream);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *copyContextStream = comOperationDataStream.DetachNoRelease();
     }
@@ -249,7 +249,7 @@ HRESULT ComStateProvider::GetCopyState(
         GetThisAllocator(),
         copyContext);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return StatusConverter::ToHResult(status);
     }
@@ -270,7 +270,7 @@ HRESULT ComStateProvider::GetCopyState(
         GetThisAllocator(),
         comCopyState);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *copyStateStream = comCopyState.DetachNoRelease();
     }

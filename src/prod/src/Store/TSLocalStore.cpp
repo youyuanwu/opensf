@@ -6,7 +6,8 @@
 #include "TSReplicaTypes.h"
 #include "TSLocalStoreTypes.h"
 #include <kstream.h>
-#include <strsafe.h>
+#include <winerror.h>
+#include "Common/BoundedString.h"
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
@@ -261,7 +262,7 @@ private:
         if (logManager_.RawPtr() != nullptr) { return ErrorCodeValue::Success; }
 
         auto status = Data::Log::LogManager::Create(ktlSystem_.PagedAllocator(), logManager_);
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return localStore_->FromNtStatus("LogManager->Create", status); 
         }
@@ -323,7 +324,7 @@ private:
             *sharedLogSettings);
 
         status = SyncAwait(logManager_->OpenAsync(CancellationToken::None, sharedLogSettings));
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return localStore_->FromNtStatus("LogManager->Open", status); 
         }
@@ -397,7 +398,7 @@ private:
                 localStore_->TraceId);
 
             auto status = SyncAwait(logManager_->CloseAsync(CancellationToken::None));
-            if (NT_ERROR(status))
+            if (ktl::status::is_error(status))
             {
                 localStore_->WriteWarning(
                     TraceComponent,
@@ -494,12 +495,12 @@ private:
         logFilePath = wformatString("{0}{1}", *TxnReplicator::KtlLoggerSharedLogSettings::WindowsPathPrefix, logFilePath);
 #endif
 
-        auto hr = StringCchCopyW(settings->Path, sizeof(settings->Path) / 2, logFilePath.c_str());
-        if (FAILED(hr))
+        if (!Common::CopyToFixedBuffer(settings->Path, logFilePath.c_str()))
         {
+            auto const hr = HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
             localStore_->WriteWarning(
                 TraceComponent,
-                "{0} StringCchCopyW({1}) failed: {2}",
+                "{0} Shared log path under {1} is too long: {2}",
                 localStore_->TraceId,
                 dataRoot,
                 hr);

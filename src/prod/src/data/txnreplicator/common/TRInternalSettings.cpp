@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include <ktl.h>
+#include "SettingsTypes.h"
+#include "TRInternalSettings.h"
 
 import std;
 import opensf.common.tracing;
@@ -15,6 +16,9 @@ using Common::AcquireExclusiveLock;
 using Common::EventArgs;
 
 Common::StringLiteral const TraceComponent("TRInternalSettings");
+
+void TRInternalSettings::GetTransactionalReplicatorSettingsStructValues(TRConfigValues & config) const
+GET_TR_CONFIG_METHOD_BODY()
 
 template<class T>
 inline void TRInternalSettings::TraceConfigUpdate(

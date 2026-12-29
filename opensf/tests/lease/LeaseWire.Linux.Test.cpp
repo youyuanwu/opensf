@@ -11,6 +11,21 @@ namespace
 
     const suite<"LeaseWire"> tests = []
     {
+        "LeaseWire/RemoteAgentStaysReadyAfterLastRelease"_test = []
+        {
+            REMOTE_LEASE_AGENT_CONTEXT agent{};
+            agent.ZeroRefCountEvent.Set();
+            AddRef(&agent);
+            AddRef(&agent);
+            agent.State = FAILED;
+            expect(!IsRemoteLeaseAgentReadyForDeallocation(&agent, false));
+            Release(&agent);
+            expect(!IsRemoteLeaseAgentReadyForDeallocation(&agent, false));
+            Release(&agent);
+            expect(IsRemoteLeaseAgentReadyForDeallocation(&agent, false) != 0) << fatal;
+            expect(IsRemoteLeaseAgentReadyForDeallocation(&agent, true) != 0);
+        };
+
         "LeaseWire/MissingDurationsReplaceStaleDriverError"_test = []
         {
             TRANSPORT_LISTEN_ENDPOINT endpoint{};
@@ -34,14 +49,14 @@ namespace
             constexpr ULONG size = sizeof(expected);
             BYTE storage[size + 1]{};
             auto bytes = storage + 1;
-            expect(NT_SUCCESS(SerializeMessageListenEndPoint(&endpoint, bytes, size))) << fatal;
+            expect(ktl::status::succeeded(SerializeMessageListenEndPoint(&endpoint, bytes, size))) << fatal;
             expect(std::memcmp(bytes, expected, size) == 0);
             TRANSPORT_LISTEN_ENDPOINT restored{};
-            expect(NT_SUCCESS(DeserializeMessageListenEndPoint(&restored, bytes, size))) << fatal;
+            expect(ktl::status::succeeded(DeserializeMessageListenEndPoint(&restored, bytes, size))) << fatal;
             expect(restored.Address[0] == L'a' && restored.Address[1] == 0);
             expect(restored.ResolveType == AF_INET && restored.Port == endpoint.Port);
-            expect(!NT_SUCCESS(SerializeMessageListenEndPoint(&endpoint, bytes, 1)));
-            expect(!NT_SUCCESS(DeserializeMessageListenEndPoint(&restored, bytes, size - 1)));
+            expect(!ktl::status::succeeded(SerializeMessageListenEndPoint(&endpoint, bytes, 1)));
+            expect(!ktl::status::succeeded(DeserializeMessageListenEndPoint(&restored, bytes, size - 1)));
         };
 
         "LeaseWire/IdentifierListHonorsDeclaredBounds"_test = []
@@ -57,16 +72,16 @@ namespace
             constexpr ULONG size = 4 * sizeof(ULONG) + sizeof(L"a") + sizeof(L"bb");
             BYTE storage[size + 1]{};
             auto bytes = storage + 1;
-            expect(!NT_SUCCESS(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size - 1)));
-            expect(NT_SUCCESS(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size))) << fatal;
+            expect(!ktl::status::succeeded(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size - 1)));
+            expect(ktl::status::succeeded(SerializeLeaseRelationshipIdentifierList(input, bytes, 1, size))) << fatal;
             for (ULONG length = 0; length < size; ++length)
-                expect(!NT_SUCCESS(DeserializeLeaseRelationshipIdentifierList(output, bytes, length)));
+                expect(!ktl::status::succeeded(DeserializeLeaseRelationshipIdentifierList(output, bytes, length)));
             expect(output.empty());
-            expect(NT_SUCCESS(DeserializeLeaseRelationshipIdentifierList(output, bytes, size))) << fatal;
+            expect(ktl::status::succeeded(DeserializeLeaseRelationshipIdentifierList(output, bytes, size))) << fatal;
             expect(output.size() == 1 && output.find(item) != output.end());
             ULONG truncated = size - 1;
             std::memcpy(bytes, &truncated, sizeof(truncated));
-            expect(!NT_SUCCESS(DeserializeLeaseRelationshipIdentifierList(output, bytes, size)));
+            expect(!ktl::status::succeeded(DeserializeLeaseRelationshipIdentifierList(output, bytes, size)));
         };
     };
 }

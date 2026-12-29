@@ -16,10 +16,10 @@ namespace Data
          K_FORCE_SHARED(SharedBinaryWriter)
 
       public:
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in KAllocator& Allocator,
-               __out SharedBinaryWriter::SPtr& Result);
+               KAllocator& Allocator,
+               SharedBinaryWriter::SPtr& Result);
       };
    }
 }

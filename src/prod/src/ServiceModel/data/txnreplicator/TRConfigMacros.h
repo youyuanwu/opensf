@@ -81,6 +81,9 @@ namespace TxnReplicator
 
 #define DEFINE_GET_TR_CONFIG_METHOD() \
             void GetTransactionalReplicatorSettingsStructValues(TxnReplicator::TRConfigValues & config) const \
+            GET_TR_CONFIG_METHOD_BODY()
+
+#define GET_TR_CONFIG_METHOD_BODY() \
                     { \
                 config.CheckpointThresholdInMB = static_cast<DWORD>(this->CheckpointThresholdInMB); \
                 config.SlowApiMonitoringDuration = this->SlowApiMonitoringDuration; \
