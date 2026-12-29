@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/CabOperations.h"
-#include <sal.h>
 #include <stddef.h>
 #include "Common/Path.h"
 #include "Common/StringLiteral.h"
@@ -543,7 +542,7 @@ int CabOperations::ExtractFiltered(std::wstring const & cabPath, std::wstring co
 #endif
 }
 
-int CabOperations::ContainsFile(__in std::wstring const & cabPath, __in std::wstring const & checkedFile, __out bool & found)
+int CabOperations::ContainsFile(std::wstring const & cabPath, std::wstring const & checkedFile, bool & found)
 {
 #if !defined(PLATFORM_UNIX)
     auto op = make_unique<CabContainsFileOperation>(cabPath, checkedFile);

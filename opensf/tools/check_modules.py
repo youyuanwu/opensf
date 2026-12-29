@@ -173,15 +173,16 @@ NATIVE_VALUES = (
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
-RA_DIRECTORY_FIXTURES = (
-    "/Test.Functional.Storage.KeyValueStore.cpp.o", "/Test.Utility.UnitTestContext.cpp.o",
-)
 DATAGRAM_INTERFACE_OBJECTS = (
     "/IDatagramTransport.cpp.o", "/UnreliableTransport.cpp.o",
     "/ClientServerTcpTransport.cpp.o", "/ClientServerPassThroughTransport.cpp.o",
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/Path.Test.cpp.o", "/FileLock.Linux.cpp.o", "/CabOperations.cpp.o", "/Storage.LocalStoreAdapter.cpp.o",
+    "/BuildLayoutSpecification.cpp.o", "/StoreLayoutSpecification.cpp.o", "/RunLayoutSpecification.cpp.o",
+    "/FabricDeploymentSpecification.cpp.o", "/ImageModelUtility.cpp.o",
+    "/servicemodel/configstores.cppm.o", "/servicemodel/upgrades.cppm.o",
     "/ProcessInfo.cpp.o", "/RwLock.cpp.o", "/ThreadErrorMessages.cpp.o", "/CodePackageIdentifier.cpp.o",
     "/JobQueueConfigSettingsHolder.cpp.o", "/JobQueue.Test.cpp.o", "/AsyncWorkJobQueue.Test.cpp.o",
     "/FabricClientImpl.ClientAsyncOperationBase.cpp.o", "/ServiceAddressTracker.cpp.o",
@@ -321,8 +322,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
-                               or obj.endswith(SDK_HEADER_FREE_OBJECTS)
-                               or (target == "RA.Test" and not obj.endswith(RA_DIRECTORY_FIXTURES)))
+                               or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target == "RA.Test")
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:

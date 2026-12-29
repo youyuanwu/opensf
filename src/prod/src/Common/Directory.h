@@ -8,13 +8,25 @@
 #include <map>
 #include <string>
 #include <vector>
-#include <windows.h>
 #if defined(PLATFORM_UNIX)
-#include <FileRecords.h>
+struct _WIN32_FIND_DATAW;
+using WIN32_FIND_DATA = _WIN32_FIND_DATAW;
+#else
+#include <windows.h>
 #endif
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"
+
+#if defined(PLATFORM_UNIX)
+// Keep both spellings visible regardless of SDK macro include order.
+#pragma push_macro("CreateDirectory")
+#pragma push_macro("GetCurrentDirectory")
+#pragma push_macro("SetCurrentDirectory")
+#undef CreateDirectory
+#undef GetCurrentDirectory
+#undef SetCurrentDirectory
+#endif
 
 namespace Common
 {
@@ -26,7 +38,7 @@ namespace Common
     {
         DENY_COPY(Directory);
     public:
-        static inline void CreateDirectory(
+        static inline void CreateDirectoryW(
             std::wstring const & path)
         {
             Directory::Create(path);
@@ -59,12 +71,18 @@ namespace Common
 
         static ErrorCode Exists(
             std::wstring const & path,
-            __out bool& exists);
+            bool& exists);
 
-        static std::wstring GetCurrentDirectory();
+        static std::wstring GetCurrentDirectoryW();
 
-        static void SetCurrentDirectory(
+        static void SetCurrentDirectoryW(
             std::wstring const & path);
+
+#if defined(PLATFORM_UNIX)
+        static void CreateDirectory(std::wstring const & path) { CreateDirectoryW(path); }
+        static std::wstring GetCurrentDirectory() { return GetCurrentDirectoryW(); }
+        static void SetCurrentDirectory(std::wstring const & path) { SetCurrentDirectoryW(path); }
+#endif
 
         static ErrorCode Copy(std::wstring const & src, std::wstring const & dest, bool overWrite);
 
@@ -88,7 +106,7 @@ namespace Common
         static std::vector<std::wstring> Find(std::wstring const & path, std::wstring const & filePattern, uint expectedFileCount, bool findRecursively);
         static std::map<std::wstring, WIN32_FIND_DATA> FindWithFileProperties(std::wstring const & path, std::wstring const & filePattern, uint expectedFileCount, bool findRecursively);
 
-        static ErrorCode GetLastWriteTime(std::wstring const & path, __out DateTime & lastWriteTime);
+        static ErrorCode GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime);
 
         static ErrorCode Echo(std::wstring const & src, std::wstring const & dest, Common::TimeSpan const timeout = TimeSpan::Zero);
 
@@ -126,3 +144,9 @@ namespace Common
         static const int DirectoryOperationRetryIntervalInMillis;
     };
 }
+
+#if defined(PLATFORM_UNIX)
+#pragma pop_macro("SetCurrentDirectory")
+#pragma pop_macro("GetCurrentDirectory")
+#pragma pop_macro("CreateDirectory")
+#endif

@@ -1188,8 +1188,12 @@ consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime.
-Keep `windows.h` independent of file and process records. Only Common's
-`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`,
+Keep `windows.h` independent of file and process records. `Common/Path.h`
+and `Common/Directory.h` work without SDK headers. Both the unsuffixed and
+`W`-suffixed directory and temporary path calls use the existing Unicode
+entry points. `Directory.h` only forward declares the find record; include
+`FileRecords.h` when consuming `FindWithFileProperties` on Linux.
+`Common/File.h` already includes it. Use `Common::FileMode`,
 `FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
 for file operations. File access, sharing and attribute flags use the
 `FABRIC_FILE_*` encodings rather than WinBase macros. Use `KIoBufferElement::PageAccess`
@@ -3029,6 +3033,7 @@ verification and entity templates before import. For tests needing concrete type
 templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
+`RA.Test` must remain SDK-header-free, including its storage fixtures.
 Keep `ProcessRunner` with the Windows-only performance tests. Entity lock
 diagnostics and the test state reader need only `Common::ProcessInfo`.
 

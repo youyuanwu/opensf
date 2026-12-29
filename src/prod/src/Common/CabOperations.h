@@ -7,7 +7,6 @@
 
 #include <string>
 #include <vector>
-#include <sal.h>
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
@@ -23,9 +22,9 @@ namespace Common
 
     public:
         static bool IsCabFile(std::wstring const & cabPath);
-        static int ExtractAll(__in std::wstring const & cabPath, __in std::wstring const & extractPath);
-        static int ExtractFiltered(__in std::wstring const & cabPath, __in std::wstring const & extractPath, __in std::vector<std::wstring> const & filters, __in bool inclusive = true);
-        static int ContainsFile(__in std::wstring const & cabPath, __in std::wstring const & checkedFile, __out bool & found);
+        static int ExtractAll(std::wstring const & cabPath, std::wstring const & extractPath);
+        static int ExtractFiltered(std::wstring const & cabPath, std::wstring const & extractPath, std::vector<std::wstring> const & filters, bool inclusive = true);
+        static int ContainsFile(std::wstring const & cabPath, std::wstring const & checkedFile, bool & found);
 
     private:
         class CabOperation;

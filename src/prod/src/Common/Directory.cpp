@@ -449,7 +449,7 @@ namespace Common
 
     ErrorCode Directory::Exists(
         std::wstring const & path,
-        __out bool & exists)
+        bool & exists)
     {
         auto result = ::GetFileAttributesW(Path::ConvertToNtPath(path).c_str());
         ErrorCode error(ErrorCodeValue::Success);
@@ -478,7 +478,7 @@ namespace Common
         return error;
     }
 
-    std::wstring Directory::GetCurrentDirectory()
+    std::wstring Directory::GetCurrentDirectoryW()
     {
         std::wstring path;
         auto winSize = ::GetCurrentDirectory(0, NULL);
@@ -498,7 +498,7 @@ namespace Common
         return path;
     }
 
-    void Directory::SetCurrentDirectory(std::wstring const & path)
+    void Directory::SetCurrentDirectoryW(std::wstring const & path)
     {
         if (!::SetCurrentDirectory(path.c_str()))
         {
@@ -1156,7 +1156,7 @@ namespace Common
         return fileExtension == L".ReaderLock" || fileExtension == L".WriterLock";
     }
 
-    ErrorCode Directory::GetLastWriteTime(std::wstring const & path, __out DateTime & lastWriteTime)
+    ErrorCode Directory::GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime)
     {
         WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
         auto ntPath = Path::ConvertToNtPath(path);

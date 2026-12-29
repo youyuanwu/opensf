@@ -7,7 +7,6 @@
 
 #include <memory>
 #include <string>
-#include <sal.h>
 #include "Common/ConfigSettings.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/ErrorCode.h"
@@ -32,12 +31,12 @@ namespace Common
         Common::ErrorCode DisableChangeMonitoring();
 
     protected:
-        virtual Common::ErrorCode LoadConfigSettings(__out Common::ConfigSettings & settings) = 0;
+        virtual Common::ErrorCode LoadConfigSettings(Common::ConfigSettings & settings) = 0;
         void Initialize();
 
     private:
 		Common::ErrorCode LoadConfigSettings_WithRetry(
-            __out Common::ConfigSettings & settings);
+            Common::ConfigSettings & settings);
         void OnFileChanged();
 
         static const int MaxRetryIntervalInMillis;
