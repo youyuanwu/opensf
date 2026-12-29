@@ -5,7 +5,6 @@
 
 #include "Common/StringUtility.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"

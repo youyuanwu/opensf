@@ -5,7 +5,6 @@
 
 #include "Common/LruCache.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/Atomics.h"

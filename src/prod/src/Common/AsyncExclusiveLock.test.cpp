@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
 #include "Common/AsyncExclusiveLock.h"
 #include <cmath>
 #include "Common/AsyncOperation.h"
@@ -30,8 +29,8 @@ namespace Common
     {
     public:
         LockTestAsyncOperation(
-            __in AsyncExclusiveLock & lock,
-            __in uint64 & number,
+            AsyncExclusiveLock & lock,
+            uint64 & number,
             TimeSpan timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
@@ -42,7 +41,7 @@ namespace Common
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, __in int & count)
+        static ErrorCode End(AsyncOperationSPtr const & operation, int & count)
         {
             auto casted = AsyncOperation::End<LockTestAsyncOperation>(operation);
             ++count;
@@ -102,7 +101,7 @@ namespace Common
     {
     public:
         LockTestSleeperAsyncOperation(
-            __in AsyncExclusiveLock & lock,
+            AsyncExclusiveLock & lock,
             TimeSpan napTime,
             TimeSpan timeout,
             AsyncCallback const & callback,
@@ -114,7 +113,7 @@ namespace Common
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, __in int & count)
+        static ErrorCode End(AsyncOperationSPtr const & operation, int & count)
         {
             auto casted = AsyncOperation::End<LockTestSleeperAsyncOperation>(operation);
             ++count;

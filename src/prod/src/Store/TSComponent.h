@@ -58,11 +58,11 @@ namespace Store
         Common::ErrorCode TryCatchVoid(Common::StringLiteral const & tag, std::function<void(void)> const &) const;
         Common::ErrorCode TryCatchError(Common::StringLiteral const & tag, std::function<Common::ErrorCode(void)> const &) const;
 
-        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, __in ktl::Awaitable<void> &) const;
-        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, __in ktl::Awaitable<void> &&) const;
-        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, __in ktl::Awaitable<Common::ErrorCode> &) const;
+        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, ktl::Awaitable<void> &) const;
+        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, ktl::Awaitable<void> &&) const;
+        ktl::Awaitable<Common::ErrorCode> TryCatchAsync(Common::StringLiteral const & tag, ktl::Awaitable<Common::ErrorCode> &) const;
 
-        Common::ErrorCode FromNtStatus(Common::StringLiteral const & tag, NTSTATUS) const;
+        Common::ErrorCode FromNtStatus(Common::StringLiteral const & tag, Common::SfStatus) const;
 
     protected:
 
@@ -75,8 +75,8 @@ namespace Store
         // Key/Value entry conversion
         //
 
-        void SplitKey(KString::SPtr const &, __out std::wstring & type, __out std::wstring & key);
-        Common::ErrorCode CreateKey(std::wstring const & type, std::wstring const & key, __in KAllocator &, __out KString::SPtr &);
+        void SplitKey(KString::SPtr const &, std::wstring & type, std::wstring & key);
+        Common::ErrorCode CreateKey(std::wstring const & type, std::wstring const & key, KAllocator &, KString::SPtr &);
 
         std::wstring ToWString(KString::SPtr const &);
         std::wstring ToWString(KUri const &);

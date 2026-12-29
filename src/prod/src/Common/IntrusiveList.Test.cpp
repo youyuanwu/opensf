@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IntrusiveList.h"
-#include <windows.h>
 #include "Common/StringLiteral.h"
 
 import boost.ut;

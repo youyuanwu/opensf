@@ -6,7 +6,6 @@
 #include "Common/TraceTextFileSink.h"
 #include "Common/ProcessInfo.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/Environment.h"

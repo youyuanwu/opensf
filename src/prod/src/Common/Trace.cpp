@@ -11,7 +11,6 @@
 #include <string>
 #include <utility>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/Config.h"
 #include "Common/FileWriter.h"
@@ -596,13 +595,8 @@ namespace Common
         return true;
     }
 
-    bool TraceProvider::CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted)
+    bool TraceProvider::CheckUpdate(std::wstring const &, std::wstring const &, std::wstring const &, bool)
     {
-        UNREFERENCED_PARAMETER(section);
-        UNREFERENCED_PARAMETER(key);
-        UNREFERENCED_PARAMETER(value);
-        UNREFERENCED_PARAMETER(isEncrypted);
-
         return true;
     }
 

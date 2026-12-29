@@ -1206,6 +1206,12 @@ consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime.
+`check_modules.py` rejects `windows.h` outside RPC consumers, the public
+lease API and the listed COM and file/path adapters. This includes transitive
+dependencies and every compilation of shared test sources. For SDK error
+constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
+for KTL status conversions.
+
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
 native build. Both the unsuffixed and `W`-suffixed directory and temporary
@@ -3178,6 +3184,8 @@ owns all 31 registrations.
 without either concrete engine. For TStore adapters use `TSComponentTypes.h`
 for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
 `TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
+These three bundles work without SDK headers. Use `Common::SfStatus` for
+NT status values, `Common::SfResult` for HRESULTs and `int64` for LSNs.
 `TSReplicaTypes.h` adds the state provider and change handler interfaces;
 `TSLocalStoreTypes.h` supplies the node logger and local store declarations.
 Use `FabricAsyncContextBase.h` and `KUnknown.h` directly for the async

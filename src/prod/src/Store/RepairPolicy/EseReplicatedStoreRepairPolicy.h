@@ -22,7 +22,7 @@ namespace Store
             Common::NamingUri const &,
             bool allowRepairUpToQuorum,
             PartitionedReplicaTraceComponent const &,
-            __out std::shared_ptr<IRepairPolicy> &);
+            std::shared_ptr<IRepairPolicy> &);
 
     public:
 
@@ -32,19 +32,19 @@ namespace Store
         virtual Common::AsyncOperationSPtr BeginGetRepairActionOnOpen(
             RepairDescription const &,
             Common::TimeSpan const &,
-            __in Common::AsyncCallback const &,
-            __in Common::AsyncOperationSPtr const &) override;
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &) override;
 
         virtual Common::ErrorCode EndGetRepairActionOnOpen(
-            __in Common::AsyncOperationSPtr const & operation,
-            __out RepairAction::Enum &) override;
+            Common::AsyncOperationSPtr const & operation,
+            RepairAction::Enum &) override;
 
     private:
 
         class GetRepairActionOnOpenAsyncOperation;
 
         EseReplicatedStoreRepairPolicy(
-            __in Api::IQueryClientPtr &,
+            Api::IQueryClientPtr &,
             Common::NamingUri const &,
             bool allowRepairUpToQuorum,
             PartitionedReplicaTraceComponent const &);

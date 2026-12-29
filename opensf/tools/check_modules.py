@@ -187,6 +187,15 @@ LINUX_CERTIFICATE_OBJECTS = (
     "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
+    "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
+    "/KtlProxyAsyncOperation.cpp.o", "/KtlProxyAsyncOperation.Test.cpp.o", "/CertDirMonitor.Test.cpp.o",
+    "/AsyncExclusiveLock.test.cpp.o", "/ExpiringSet.Test.cpp.o", "/IntrusiveList.Test.cpp.o",
+    "/LruCache.test.cpp.o", "/LruCacheWaiterList.test.cpp.o", "/ReaderQueue.Test.cpp.o",
+    "/Threadpool.Test.cpp.o", "/Timer.Test.cpp.o", "/FabricSerializationHelper.test.cpp.o",
+    "/MockFabricClientImpl.cpp.o", "/TestClientFactory.cpp.o", "/CopyType.cpp.o",
+    "/EseReplicatedStoreRepairPolicy.cpp.o", "/TSComponent.cpp.o", "/TSEnumerationBase.cpp.o",
+    "/TSEnumeration.cpp.o", "/TSTransaction.cpp.o",
     "/SecurityPrincipalHelper.cpp.o", "/FabricClientImpl.cpp.o",
     "/ApplicationUpgradeProgressResult.cpp.o", "/UpgradeProgressResult.cpp.o",
     "/AzureImageStore.cpp.o", "/FileImageStore.cpp.o", "/ImageStoreAccessDescription.cpp.o",
@@ -275,6 +284,12 @@ SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS
     "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
     "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
 )
+WINDOWS_ADAPTERS = (
+    "/Common/Path.cpp", "/Common/File.cpp", "/Common/Directory.cpp", "/opensf/modules/data/paths.cppm",
+    "/Common/ComUnknownBase.cpp", "/Common/ComXmlFileStream.cpp", "/Common/ComUnknownBase.Test.cpp",
+    "/Common/MovePointer.test.cpp", "/opensf/tests/common/CommonPrimitives.Test.cpp",
+    "/opensf/modules/com.cppm", "/opensf/modules/imagemodel.cppm",
+)
 FILE_ADAPTERS = (
     "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
     "/Common/ComXmlFileStream.cpp", "/Common/RealConsole.Linux.cpp",
@@ -340,7 +355,12 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
-            target, forbidden = objects[obj]
+            target, source, forbidden = objects[obj]
+            if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
+                lease_api = (target in ("objects_Lease", "objects_LeaseAgent", "Lease.Test")
+                             and "/Lease/inc/public/leaselayerpublic.h" in record)
+                if not lease_api and not source.endswith(WINDOWS_ADAPTERS):
+                    yield f"{obj}: windows.h outside RPC, lease, COM and file/path adapters"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
             if "/compat/sdk/winnt.h" in record and not any(
@@ -549,7 +569,7 @@ def main():
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in sdk_imports[name]:
                     forbidden += wrappers
-        objects[obj] = (target, forbidden)
+        objects[obj] = (target, source.as_posix(), forbidden)
 
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")

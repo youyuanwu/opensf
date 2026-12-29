@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <ktl.h>
-#include <windows.h>
 #include "Common/CertDirMonitor.Linux.h"
 #include "Common/Directory.h"
 #include "Common/ErrorCode.h"

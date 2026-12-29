@@ -6,6 +6,7 @@
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/ErrorCode.h"
 #include "Common/KtlSF.Common.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/WaitHandle.h"
 
 import boost.ut;
@@ -30,9 +31,9 @@ namespace Common
         K_FORCE_SHARED(KtlTestServer)
 
     public:
-        NTSTATUS KtlStartServer(
-        __in KAsyncContextBase* const ParentAsync,
-        __in KAsyncContextBase::CompletionCallback Completion)
+        SfStatus KtlStartServer(
+        KAsyncContextBase* const ParentAsync,
+        KAsyncContextBase::CompletionCallback Completion)
         {
             Start(ParentAsync, Completion);
             return STATUS_SUCCESS;
@@ -61,8 +62,8 @@ namespace Common
         }
 
         AsyncOperationSPtr BeginStart(
-            __in Common::AsyncCallback const& callback,
-            __in Common::AsyncOperationSPtr const& parent)
+            Common::AsyncCallback const& callback,
+            Common::AsyncOperationSPtr const& parent)
         {
             return AllocableAsyncOperation::CreateAndStart<FabricKtlServerOp>(
                 ktlServer_->GetThisAllocator(),
@@ -72,7 +73,7 @@ namespace Common
         }
 
         ErrorCode EndStart(
-            __in Common::AsyncOperationSPtr const& operation)
+            Common::AsyncOperationSPtr const& operation)
         {
             return FabricKtlServerOp::End(operation);
         }
@@ -98,9 +99,9 @@ namespace Common
                 return op->Error;
             }
 
-            NTSTATUS StartKtlAsyncOperation(
-                __in KAsyncContextBase* const parentAsyncContext, 
-                __in KAsyncContextBase::CompletionCallback callback)
+            SfStatus StartKtlAsyncOperation(
+                KAsyncContextBase* const parentAsyncContext,
+                KAsyncContextBase::CompletionCallback callback)
             {
                 KtlTestServer* server = thisKtlOperation_.DownCast<KtlTestServer>();
                 return server->KtlStartServer(
@@ -150,7 +151,7 @@ namespace Common
 
         event.WaitOne();
 
-        expect(err.ToHResult() == HRESULT_FROM_NT(STATUS_INTERNAL_ERROR)) << fatal;
+        expect(NtStatusInterop::Matches(err, STATUS_INTERNAL_ERROR)) << fatal;
     }
 
     static const boost::ut::suite<"KtlProxyTestSuite"> tests = []

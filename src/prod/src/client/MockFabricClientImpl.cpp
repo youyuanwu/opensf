@@ -47,7 +47,7 @@ ErrorCode MockFabricClientImpl::EndCreateService(AsyncOperationSPtr const & oper
 AsyncOperationSPtr MockFabricClientImpl::BeginInternalCreateService(
     PartitionedServiceDescriptor const &,
     ServicePackageVersion const &,
-    ULONGLONG ,
+    uint64 ,
     TimeSpan const timeout,
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
@@ -114,7 +114,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginGetServiceDescription(
 
 ErrorCode MockFabricClientImpl::EndGetServiceDescription(
     AsyncOperationSPtr const & operation,
-    __inout Naming::PartitionedServiceDescriptor & )
+    Naming::PartitionedServiceDescriptor & )
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -130,7 +130,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginGetCachedServiceDescription(
 
 ErrorCode MockFabricClientImpl::EndGetCachedServiceDescription(
     AsyncOperationSPtr const & operation,
-    __inout Naming::PartitionedServiceDescriptor &)
+    Naming::PartitionedServiceDescriptor &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -147,7 +147,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginInternalGetServiceDescription(
 
 ErrorCode MockFabricClientImpl::EndInternalGetServiceDescription(
     AsyncOperationSPtr const & operation,
-    __inout Naming::PartitionedServiceDescriptor & )
+    Naming::PartitionedServiceDescriptor & )
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -176,14 +176,14 @@ AsyncOperationSPtr MockFabricClientImpl::BeginResolveServicePartition(
 
 ErrorCode MockFabricClientImpl::EndResolveServicePartition(
     AsyncOperationSPtr const & operation,
-    __inout Api::IResolvedServicePartitionResultPtr &)
+    Api::IResolvedServicePartitionResultPtr &)
 {
     return TimedAsyncOperation::End(operation);
 }
 
 ErrorCode MockFabricClientImpl::EndResolveServicePartition(
     AsyncOperationSPtr const & operation,
-    __inout ResolvedServicePartitionSPtr &)
+    ResolvedServicePartitionSPtr &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -201,7 +201,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginResolveSystemServicePartition(
 
 ErrorCode MockFabricClientImpl::EndResolveSystemServicePartition(
     AsyncOperationSPtr const & operation,
-    __inout ResolvedServicePartitionSPtr &)
+    ResolvedServicePartitionSPtr &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -220,7 +220,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginPrefixResolveServicePartition(
 
 ErrorCode MockFabricClientImpl::EndPrefixResolveServicePartition(
     AsyncOperationSPtr const & operation,
-    __inout ResolvedServicePartitionSPtr &)
+    ResolvedServicePartitionSPtr &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -242,7 +242,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginPrefixResolveServicePartitionInter
 ErrorCode MockFabricClientImpl::EndPrefixResolveServicePartitionInternal(
     AsyncOperationSPtr const & operation,
     bool,
-    __inout ResolvedServicePartitionSPtr &)
+    ResolvedServicePartitionSPtr &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -251,13 +251,13 @@ ErrorCode MockFabricClientImpl::RegisterServicePartitionResolutionChangeHandler(
     NamingUri const&,
     PartitionKey const& ,
     Api::ServicePartitionResolutionChangeCallback const &,
-    __inout LONGLONG * )
+    int64 * )
 {
     return ErrorCodeValue::NotImplemented;
 }
 
 ErrorCode MockFabricClientImpl::UnRegisterServicePartitionResolutionChangeHandler(
-    LONGLONG )
+    int64 )
 {
     return ErrorCodeValue::NotImplemented;
 }
@@ -275,7 +275,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginGetServiceManifest(
 
 ErrorCode MockFabricClientImpl::EndGetServiceManifest(
     AsyncOperationSPtr const &operation,
-    __inout wstring &)
+    wstring &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -310,7 +310,7 @@ Common::AsyncOperationSPtr MockFabricClientImpl::BeginRegisterServiceNotificatio
 
 Common::ErrorCode MockFabricClientImpl::EndRegisterServiceNotificationFilter(
     Common::AsyncOperationSPtr const & operation,
-    __out uint64 &)
+    uint64 &)
 {
     return TimedAsyncOperation::End(operation);
 }
@@ -342,7 +342,7 @@ AsyncOperationSPtr MockFabricClientImpl::BeginInternalDeleteService(
 
 ErrorCode MockFabricClientImpl::EndInternalDeleteService(
     AsyncOperationSPtr const & operation,
-    __inout bool & )
+    bool & )
 {
     return TimedAsyncOperation::End(operation);
 }

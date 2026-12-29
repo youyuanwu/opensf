@@ -6,7 +6,6 @@
 #pragma once 
 
 #include <ktl.h>
-#include <windows.h>
 #include "Common/AllocableAsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/Win32Types.h"
@@ -37,8 +36,8 @@ namespace Common
         }
 
         virtual SfStatus StartKtlAsyncOperation(
-            __in KAsyncContextBase* const parentAsyncContext, 
-            __in KAsyncContextBase::CompletionCallback callback) = 0;
+            KAsyncContextBase* const parentAsyncContext,
+            KAsyncContextBase::CompletionCallback callback) = 0;
 
         void OnStart(AsyncOperationSPtr const & thisSPtr) override;
         virtual void OnCancel() override;
@@ -50,7 +49,7 @@ namespace Common
         //
         // Callback for the KTL operation.
         //    
-        void OnKtlOperationCompleted(__in KAsyncContextBase *const parent, __in KAsyncContextBase &context);
+        void OnKtlOperationCompleted(KAsyncContextBase *const parent, KAsyncContextBase &context);
         
         //
         // The user registered callback is called from the system threadpool instead of on the thread

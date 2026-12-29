@@ -8,7 +8,7 @@
 namespace Store
 {
     typedef Data::TStore::IStore<KString::SPtr, KBuffer::SPtr> IKvs; 
-    typedef Data::KeyValuePair<LONG64, KBuffer::SPtr> IKvsGetEntry;
+    typedef Data::KeyValuePair<int64, KBuffer::SPtr> IKvsGetEntry;
     typedef Data::IEnumerator<KString::SPtr> IKvsEnumerator; 
 
     class TSEnumeration 
@@ -49,13 +49,13 @@ namespace Store
 
         virtual Common::ErrorCode MoveNext() override;
 
-        virtual Common::ErrorCode CurrentOperationLSN(__inout _int64 & operationNumber) override;
-        virtual Common::ErrorCode CurrentLastModifiedFILETIME(__inout FILETIME & fileTime) override;
-        virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(__inout FILETIME & fileTime) override;
-        virtual Common::ErrorCode CurrentType(__inout std::wstring & buffer) override;
-        virtual Common::ErrorCode CurrentKey(__inout std::wstring & buffer) override;
-        virtual Common::ErrorCode CurrentValue(__inout std::vector<byte> & buffer) override;
-        virtual Common::ErrorCode CurrentValueSize(__inout size_t & size) override;
+        virtual Common::ErrorCode CurrentOperationLSN(int64 & operationNumber) override;
+        virtual Common::ErrorCode CurrentLastModifiedFILETIME(FILETIME & fileTime) override;
+        virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(FILETIME & fileTime) override;
+        virtual Common::ErrorCode CurrentType(std::wstring & buffer) override;
+        virtual Common::ErrorCode CurrentKey(std::wstring & buffer) override;
+        virtual Common::ErrorCode CurrentValue(std::vector<byte> & buffer) override;
+        virtual Common::ErrorCode CurrentValueSize(size_t & size) override;
 
     protected:
 
@@ -78,7 +78,7 @@ namespace Store
     private:
 
         Common::ErrorCode InnerMoveNext();
-        Common::ErrorCode InnerGetCurrentEntry(__out IKvsGetEntry & result);
+        Common::ErrorCode InnerGetCurrentEntry(IKvsGetEntry & result);
 
         IKvs::SPtr innerStore_;
         IKvsTransaction::SPtr storeTx_;

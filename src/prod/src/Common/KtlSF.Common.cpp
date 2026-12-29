@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlSF.Common.h"
-#include <windows.h>
 #include "Common/CommonConfig.h"
 #include <ktl.h>
 
@@ -47,7 +46,7 @@ namespace Common
 
                     // NOTE: This is needed for high performance of v2 replicator stack as more threads in the threadpool
                     // are used to perform completions of awaitables rather than using current thread's local work items queue
-                    newSys->SetDefaultSystemThreadPoolUsage(FALSE);
+                    newSys->SetDefaultSystemThreadPoolUsage(false);
 
                     system = newSys;
                 }
