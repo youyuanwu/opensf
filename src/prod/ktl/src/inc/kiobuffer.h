@@ -65,6 +65,16 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         IsReference(
             );
 
+        enum PageAccess : DWORD
+        {
+            NoAccess = 0x01,
+            ReadOnly = 0x02,
+            ReadWrite = 0x04,
+            Execute = 0x10,
+            ExecuteRead = 0x20,
+            ExecuteReadWrite = 0x40
+        };
+
         NTSTATUS
         SetPageAccess(
             __in DWORD ProtectFlag

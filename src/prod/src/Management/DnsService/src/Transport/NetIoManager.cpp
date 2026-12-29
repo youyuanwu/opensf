@@ -5,7 +5,6 @@
 
 #include "DnsServiceTypes.h"
 #include "NetIoManager.h"
-#include "UdpOverlap.h"
 #include "UdpListener.h"
 
 import std;

@@ -30,8 +30,6 @@ _netIoManager(netIoManager),
 _numberOfBytesToWrite(0),
 _bytesTransferred(0)
 {
-    _olap._pOverlapOp = this;
-    _olap._opType = SOCKET_OP_TYPE_WRITE;
 }
 
 UdpWriteOp::~UdpWriteOp()

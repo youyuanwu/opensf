@@ -76,9 +76,9 @@ namespace DNS
         ISocketAddress::SPtr _spAddress;
         KBuffer::SPtr _spBuffer;
         ULONG _bytesTransferred;
-        UDP_OVERLAPPED _olap;
         UdpReadOpCompletedCallback _callback;
 #if !defined(PLATFORM_UNIX)
+        UDP_OVERLAPPED _olap{this};
         WSABUF _wsaBuf{};
 #endif
         KTimer::SPtr _spTimer;

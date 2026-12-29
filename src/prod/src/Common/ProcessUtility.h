@@ -108,8 +108,8 @@ namespace Common
         // the environment block contains information about the default configuration store loaded by FabricNode
         static Common::ErrorCode CreateDefaultEnvironmentBlock(__out std::vector<wchar_t> & envBlock);
 
+#if !defined(PLATFORM_UNIX)
     private:
-
          static void CleanupProcess(
             Common::HandleUPtr const & processHandle,
             LPPROCESS_INFORMATION lpProcessInformation);
@@ -118,5 +118,6 @@ namespace Common
             Common::HandleUPtr & processHandle,
             Common::HandleUPtr & threadHandle,
             LPPROCESS_INFORMATION lpProcessInformation);
+#endif
     };
 }

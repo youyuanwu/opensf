@@ -54,7 +54,7 @@ Common::ErrorCode ComXmlFileStream::Open(
         fWrite ? GENERIC_WRITE : GENERIC_READ, 
         FILE_SHARE_READ,
         NULL, 
-        fWrite ? CREATE_ALWAYS : OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 
+        fWrite ? FileMode::Create : FileMode::Open, FILE_ATTRIBUTE_NORMAL,
         NULL);
 
     if (hFile == INVALID_HANDLE_VALUE)
@@ -133,13 +133,13 @@ HRESULT STDMETHODCALLTYPE ComXmlFileStream::Seek(
     switch(dwOrigin)
     {
     case STREAM_SEEK_SET:
-        dwMoveMethod = FILE_BEGIN;
+        dwMoveMethod = SeekOrigin::Begin;
         break;
     case STREAM_SEEK_CUR:
-        dwMoveMethod = FILE_CURRENT;
+        dwMoveMethod = SeekOrigin::Current;
         break;
     case STREAM_SEEK_END:
-        dwMoveMethod = FILE_END;
+        dwMoveMethod = SeekOrigin::End;
         break;
     default:   
         return ComUtility::OnPublicApiReturn(STG_E_INVALIDFUNCTION);

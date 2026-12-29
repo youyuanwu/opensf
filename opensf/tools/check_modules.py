@@ -97,7 +97,7 @@ UMBRELLAS = (
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
-    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h",
+    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
@@ -156,6 +156,11 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, forbidden = objects[obj]
+            if "/compat/sdk/FileRecords.h" in record and not any(
+                    path.endswith(("/Common/File.h", "/Common/Directory.h")) for path in dependencies):
+                yield f"{obj}: file records outside Common file and directory APIs"
+            if "/compat/sdk/Overlapped.h" in record and "/kxm/common/KUShared.h" not in record:
+                yield f"{obj}: complete OVERLAPPED record outside KXM"
             uses_pal = False
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:

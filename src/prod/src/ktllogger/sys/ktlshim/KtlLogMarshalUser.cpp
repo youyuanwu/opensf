@@ -392,7 +392,7 @@ RequestMarshallerUser::WriteKIoBufferElement(
 
     if (MakeReadOnly)
     {
-        IoBufferElement.SetPageAccess(PAGE_READONLY);
+        IoBufferElement.SetPageAccess(KIoBufferElement::PageAccess::ReadOnly);
     }
     
     return(STATUS_SUCCESS);

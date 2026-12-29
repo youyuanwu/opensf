@@ -70,9 +70,9 @@ namespace DNS
         KBuffer::SPtr _spBuffer;
         ULONG _numberOfBytesToWrite;
         ULONG _bytesTransferred;
-        UDP_OVERLAPPED _olap;
         UdpWriteOpCompletedCallback _callback;
 #if !defined(PLATFORM_UNIX)
+        UDP_OVERLAPPED _olap{this};
         WSABUF _wsaBuf{};
 #endif
     };

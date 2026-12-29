@@ -97,6 +97,3 @@ inline int operator!=(REFGUID left, REFGUID right)
 #define GetFileAttributes GetFileAttributesW
 #define GetFileAttributesEx GetFileAttributesExW
 #define SetFileAttributes SetFileAttributesW
-
-#include <FileFlags.h>
-#include <FileRecords.h>

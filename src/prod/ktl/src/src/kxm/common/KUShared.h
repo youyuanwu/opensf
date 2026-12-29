@@ -14,7 +14,7 @@ Abstract:
 #pragma once
 
 #ifndef __KERNEL__
-#include <FileRecords.h>
+#include <Overlapped.h>
 #endif
 
 ////////////////////////////////////////////////////////////////////////////

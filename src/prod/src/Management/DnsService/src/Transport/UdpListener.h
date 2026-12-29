@@ -69,14 +69,6 @@ namespace DNS
         virtual void OnCompleted() override;
 
     private:
-        static void Raw_IOCP_Completion(
-            __in_opt void* Context,
-            __inout OVERLAPPED* Overlapped,
-            __in ULONG Status,
-            __in ULONG BytesTransferred
-        );
-
-    private:
         void Cleanup();
 
         IDnsTracer& Tracer() { return *_spTracer; }
@@ -88,7 +80,9 @@ namespace DNS
         UdpListenerCallback _openCallback;
         UdpListenerCallback _closeCallback;
         asio::ip::udp::socket _socket;
-        PVOID _ioRegistrationContext;
+#if !defined(PLATFORM_UNIX)
+        PVOID _ioRegistrationContext = nullptr;
+#endif
         bool _fEnableSocketAddressReuse;
     };
 }

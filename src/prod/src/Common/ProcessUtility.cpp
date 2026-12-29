@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessUtility.h"
+#include <winbase.h>
 #include <windows.h>
 #include "Common/ComProxyConfigStore.h"
 #include "Common/Environment.h"
@@ -23,18 +24,21 @@ using namespace Common;
 
 StringLiteral TraceType_ProcessUtility = "ProcessUtility";
 
+static constexpr DWORD CreateNewConsole = 0x00000010;
+static constexpr DWORD CreateSuspended = 0x00000004;
+
 DWORD ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakaway =
-    CREATE_NEW_CONSOLE |
+    CreateNewConsole |
     CREATE_UNICODE_ENVIRONMENT |
     CREATE_NEW_PROCESS_GROUP |
-    CREATE_SUSPENDED |
+    CreateSuspended |
     CREATE_BREAKAWAY_FROM_JOB;
 
 DWORD ProcessUtility::CreationFlags_SuspendedProcessWithJobBreakawayNoWindow =
     CREATE_NO_WINDOW |
     CREATE_UNICODE_ENVIRONMENT |
     CREATE_NEW_PROCESS_GROUP |
-    CREATE_SUSPENDED |
+    CreateSuspended |
     CREATE_BREAKAWAY_FROM_JOB;
 
 ErrorCode ProcessUtility::OpenProcess(

@@ -1121,6 +1121,10 @@ The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
 type identities and layouts. These headers do not provide an OS runtime.
+Keep `windows.h` independent of file and process records. Only Common's
+`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`
+and `Common::SeekOrigin` for file operations and `KIoBufferElement::PageAccess`
+for buffer protection instead of global flag macros.
 The [logger](../../src/prod/src/ktllogger/sys/ktlshim/KtlLogMarshal.h) and
 [test driver](../../src/prod/ktl/src/tools/inc/KmUnitDefs.h) define their
 fixed 32-bit IOCTL values in the interfaces shared with their callers.
@@ -1224,8 +1228,9 @@ at the destination width. SF callers that need the SDK helpers' HRESULT
 and truncation semantics include their headers directly.
 
 Keep the KXM driver interface
-independent of KTL: the user-space side of `KUShared.h` uses the SDK's
-`FileRecords.h` for `OVERLAPPED` and the shared scalar types.
+independent of KTL: the user-space side of `KUShared.h` includes
+`Overlapped.h` for the complete `OVERLAPPED` record. KTL callback
+declarations and synchronous Common file APIs need only opaque pointers.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a

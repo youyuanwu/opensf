@@ -35,7 +35,6 @@ UdpListener::UdpListener(
     _spTracer(spTracer),
     _port(0),
     _socket(context),
-    _ioRegistrationContext(0),
     _fEnableSocketAddressReuse(fEnableSocketAddressReuse)
 {
 }
@@ -125,7 +124,10 @@ bool UdpListener::StartListener(
     // Overlap
     GetThisAllocator().GetKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
         HANDLE(socket.native_handle()),
-        UdpListener::Raw_IOCP_Completion,
+        [](void*, OVERLAPPED* request, DWORD status, ULONG bytesTransferred)
+        {
+            static_cast<UDP_OVERLAPPED*>(request)->_pOverlapOp->IOCP_Completion(status, bytesTransferred);
+        },
         nullptr,
         &_ioRegistrationContext
     );
@@ -187,18 +189,4 @@ void UdpListener::Cleanup()
     {
         Tracer().Trace(DnsTraceLevel_Noise, "UdpListener failed to close the socket cleanly, error {0}", error.value());
     }
-}
-
-/*static*/
-void UdpListener::Raw_IOCP_Completion(
-    __in_opt void* pContext,
-    __inout OVERLAPPED* pOverlapped,
-    __in ULONG status,
-    __in ULONG bytesTransferred
-)
-{
-    UNREFERENCED_PARAMETER(pContext);
-
-    UDP_OVERLAPPED* pUdpOverlapped = static_cast<UDP_OVERLAPPED*>(pOverlapped);
-    pUdpOverlapped->_pOverlapOp->IOCP_Completion(status, bytesTransferred);
 }

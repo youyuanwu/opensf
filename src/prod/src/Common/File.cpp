@@ -450,11 +450,11 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
             {GENERIC_READ | GENERIC_WRITE, O_RDWR}
     };
     std::map<DWORD, int> FlagMapEx = {
-            {CREATE_ALWAYS, O_CREAT | O_TRUNC},
-            {CREATE_NEW, O_CREAT | O_EXCL},
-            {OPEN_EXISTING, 0},
-            {OPEN_ALWAYS, O_CREAT},
-            {TRUNCATE_EXISTING, O_TRUNC}
+            {Common::FileMode::Create, O_CREAT | O_TRUNC},
+            {Common::FileMode::CreateNew, O_CREAT | O_EXCL},
+            {Common::FileMode::Open, 0},
+            {Common::FileMode::OpenOrCreate, O_CREAT},
+            {Common::FileMode::Truncate, O_TRUNC}
     };
     if (FlagMap.find(dwDesiredAccess) == FlagMap.end() || FlagMapEx.find(dwCreationDisposition) == FlagMapEx.end())
     {
@@ -581,9 +581,9 @@ BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEG
     LONG dist_high = liDistanceToMove.u.HighPart;
 
     std::map<DWORD, int> WhenceMap = {
-            {FILE_BEGIN, SEEK_SET},
-            {FILE_CURRENT, SEEK_CUR},
-            {FILE_END, SEEK_END}
+            {Common::SeekOrigin::Begin, SEEK_SET},
+            {Common::SeekOrigin::Current, SEEK_CUR},
+            {Common::SeekOrigin::End, SEEK_END}
     };
     if (WhenceMap.find(dwMoveMethod) == WhenceMap.end())
     {

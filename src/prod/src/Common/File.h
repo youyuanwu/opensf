@@ -23,6 +23,7 @@
 #endif
 
 #if defined(PLATFORM_UNIX)
+#include <FileRecords.h>
 extern "C" HANDLE CreateFileW(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 extern "C" BOOL MoveFileExW(LPCWSTR, LPCWSTR, DWORD);
 extern "C" BOOL GetFileSizeEx(HANDLE, PLARGE_INTEGER);
@@ -48,20 +49,20 @@ namespace Common
     {
         enum Enum
         {
-            Begin = FILE_BEGIN,
-            Current = FILE_CURRENT,
-            End = FILE_END,
+            Begin = 0,
+            Current = 1,
+            End = 2,
         };
     };
 
     namespace FileMode {
         enum Enum {
     // UNDONE:  Append,
-            Create = CREATE_ALWAYS,
-            CreateNew = CREATE_NEW,
-            Open = OPEN_EXISTING,
-            OpenOrCreate = OPEN_ALWAYS,
-            Truncate = TRUNCATE_EXISTING
+            Create = FABRIC_FILE_MODE_CREATE_ALWAYS,
+            CreateNew = FABRIC_FILE_MODE_CREATE_NEW,
+            Open = FABRIC_FILE_MODE_OPEN_EXISTING,
+            OpenOrCreate = FABRIC_FILE_MODE_OPEN_ALWAYS,
+            Truncate = FABRIC_FILE_MODE_TRUNCATE_EXISTING
         };
     };
 

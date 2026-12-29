@@ -31,9 +31,6 @@ _bytesTransferred(0),
 _flags(0),
 _timeoutInMs(0)
 {
-    _olap._pOverlapOp = this;
-    _olap._opType = SOCKET_OP_TYPE_READ;
-
     KTimer::Create(/*out*/_spTimer, GetThisAllocator(), KTL_TAG_TIMER);
     if (_spTimer == nullptr)
     {
