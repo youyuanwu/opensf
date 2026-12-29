@@ -13,7 +13,7 @@ using namespace ktl;
 using namespace TxnReplicator;
 
 ULONG const TransactionBase::MaxRetryDelayMilliseconds = 4096;
-LONG64 TransactionBase::lastTransactionId_ = KNt::GetSystemTime();
+LONG64 TransactionBase::lastTransactionId_ = KDateTime::Now();
 KSpinLock TransactionBase::transactionIdLock_;
 
 TransactionBase::TransactionBase(
@@ -81,7 +81,7 @@ TransactionBase::~TransactionBase()
 
 LONG64 TransactionBase::CreateTransactionId()
 {
-    LONG64 transactionId = KNt::GetSystemTime();
+    LONG64 transactionId = KDateTime::Now();
 
     K_LOCK_BLOCK(transactionIdLock_)
     {

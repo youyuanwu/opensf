@@ -23,6 +23,8 @@ Revision History:
 
 --*/
 
+#include <chrono>
+#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
@@ -253,8 +255,7 @@ NTSTATUS KAWIpcRing::LockInternal(
     )
 {
     NTSTATUS status;
-    static const ULONGLONG lockAbortThreshold = (60 * 1000);   // one minute
-    ULONGLONG startTicks = KNt::GetTickCount64();
+    auto const deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
     LONG result;
 
     do
@@ -262,7 +263,7 @@ NTSTATUS KAWIpcRing::LockInternal(
         result = 0;
         if (!std::atomic_ref(_Ring->Lock).compare_exchange_strong(result, OwnerId))
         {
-            if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
+            if (std::chrono::steady_clock::now() > deadline)
             {
                 //
                 // If a lock cannot be acquired within a minute then
@@ -278,7 +279,7 @@ NTSTATUS KAWIpcRing::LockInternal(
             // See if we can give the owner a chance to let go of the
             // lock
             //
-            KNt::Sleep(0);
+            std::this_thread::yield();
         }
     } while (result != 0);
     

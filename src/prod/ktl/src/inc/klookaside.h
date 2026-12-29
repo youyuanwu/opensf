@@ -23,6 +23,7 @@ Notes:
 
 #pragma once
 
+#include <chrono>
 #include <vector>
 
 template <class T>
@@ -119,13 +120,13 @@ private:
         std::vector<T*> _LookasideList;
         AllocateRoutine _AllocateCallback;
         FreeRoutine _FreeCallback;
-        ULONGLONG _NextBalanceTickCount;
+        std::chrono::steady_clock::time_point _NextBalance{};
         ULONG _TargetDepth;
         ULONGLONG _TotalAllocates;
         ULONGLONG _TotalAllocateMisses;
         ULONG _MinimumDepth;
         ULONG _MaximumDepth;
-        ULONG _BalanceIntervalInMs;
+        std::chrono::milliseconds _BalanceInterval;
 };
 
 template <class T> inline
@@ -139,13 +140,12 @@ KLookaside<T>::KLookaside(
 {
     _AllocateCallback = AllocateCallback;
     _FreeCallback = FreeCallback;
-    _NextBalanceTickCount = 0;
     _TargetDepth = MinimumDepth;
     _TotalAllocates = 0;
     _TotalAllocateMisses = 0;
     _MinimumDepth = MinimumDepth;
     _MaximumDepth = MaximumDepth;
-    _BalanceIntervalInMs = BalanceIntervalInMs;
+    _BalanceInterval = std::chrono::milliseconds(BalanceIntervalInMs);
     try { _LookasideList.reserve(MaximumDepth); }
     catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
 }
@@ -217,16 +217,13 @@ NTSTATUS KLookaside<T>::Create(
 template <class T> inline
 T* KLookaside<T>::Allocate()
 {
-    ULONGLONG tickCount;
-
     _SpinLock.Acquire();
 
-    tickCount = KNt::GetTickCount64();
-
-    if (tickCount >= _NextBalanceTickCount) 
+    auto const now = std::chrono::steady_clock::now();
+    if (now >= _NextBalance)
     {
         // Re-adjust the depth of the lookaside list based on the allocation statistics.
-        _NextBalanceTickCount = tickCount + _BalanceIntervalInMs;
+        _NextBalance = now + _BalanceInterval;
         AdjustDepth();
     }
 
@@ -248,15 +245,13 @@ T* KLookaside<T>::Allocate()
 template <class T> inline
 void KLookaside<T>::Free(__in T* ToFree)
 {
-    ULONGLONG tickCount;
     _SpinLock.Acquire();
 
-    tickCount = KNt::GetTickCount64();
-
-    if (tickCount >= _NextBalanceTickCount) 
+    auto const now = std::chrono::steady_clock::now();
+    if (now >= _NextBalance)
     {
         // Readjust the depth of the lookaside list based on the allocation statistics.
-        _NextBalanceTickCount = tickCount + _BalanceIntervalInMs;
+        _NextBalance = now + _BalanceInterval;
         AdjustDepth();
     }
 

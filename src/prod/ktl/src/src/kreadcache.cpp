@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -597,7 +598,7 @@ KReadCache::Initialize(
 {
     _TotalCacheSize = TotalCacheSize;
     _TargetBurstCacheSize = TargetBurstCacheSize;
-    _CorrelatedReferenceTimeoutInTicks = 1000*CorrelatedReferenceTimeoutInSeconds;
+    _CorrelatedReferenceTimeout = std::chrono::seconds(CorrelatedReferenceTimeoutInSeconds);
     _AllocationTag = AllocationTag;
     _CurrentCacheSize = 0;
     _CurrentBurstCacheSize = 0;
@@ -794,7 +795,7 @@ Return Value:
             // Also allow the processor to be taken by another thread.
             //
 
-            KNt::Sleep(0);
+            std::this_thread::yield();
 
             _SpinLock.Acquire();
         }
@@ -967,12 +968,11 @@ Return Value:
 --*/
 
 {
-    ULONGLONG tickCount;
     ULONGLONG s;
 
-    tickCount = KNt::GetTickCount64();
+    auto const now = std::chrono::steady_clock::now();
 
-    if (!BypassCorrelatedReferenceCheck && tickCount - _LastTouchTickCount < _ReadCache->_CorrelatedReferenceTimeoutInTicks) {
+    if (!BypassCorrelatedReferenceCheck && now - _LastTouch < _ReadCache->_CorrelatedReferenceTimeout) {
 
         //
         // This is a correlated reference.  No touch counted for this.
@@ -985,7 +985,7 @@ Return Value:
     // Count this as a new touch.
     //
 
-    _LastTouchTickCount = tickCount;
+    _LastTouch = now;
     s = ++(_ReadCache->_CurrentSequenceNumber);
     _TouchHistory[_NextTouchIndex] = s;
     _NextTouchIndex = (_NextTouchIndex  + 1)%LruKValue;
@@ -1274,7 +1274,6 @@ KReadCache::CacheItem::Initialize(
     _FileOffset = FileOffset;
     _Length = IoBufferElement.QuerySize();
     _IoBufferElement = &IoBufferElement;
-    _LastTouchTickCount = 0;
 
     for (i = 0; i < LruKValue; i++) {
         _TouchHistory[i] = 0;
@@ -1297,7 +1296,6 @@ KReadCache::CacheItem::Initialize(
     _FileId = FileId;
     _FileOffset = FileOffset;
     _Length = Length;
-    _LastTouchTickCount = 0;
 
     for (i = 0; i < LruKValue; i++) {
         _TouchHistory[i] = 0;

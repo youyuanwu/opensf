@@ -21,6 +21,7 @@
 #include <KLinkList.h>
 #include <atomic>
 #include <memory>
+#include <thread>
 
 // isSharedClassImp detects the presence of KIsSharedClassImp in T.
 template <class T, class = int>
@@ -1532,7 +1533,7 @@ KWeakRefType<T>::TryTakeRef()
                 // that TakeRefRaceTest unit test will detect a race
                 // condition on single proc machines
                 //
-                KNt::Sleep(0);
+                std::this_thread::yield();
         #endif
 
         if (refCount.compare_exchange_strong(refCountValue, newRefCount))

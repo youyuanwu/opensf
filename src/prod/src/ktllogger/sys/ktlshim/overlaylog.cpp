@@ -1235,7 +1235,8 @@ OverlayLog::AccelerateFlushTimerCompletion(
         //
         ULONG timeRunning = (ULONG)_AccelerateFlushTimerInMs;
 #else
-        ULONG timeRunning = (ULONG)(KNt::GetTickCount64() - _AcceleratedFlushInProgressTimestamp);
+        using namespace std::chrono;
+        auto const timeRunning = duration_cast<milliseconds>(steady_clock::now() - _AcceleratedFlushInProgressTimestamp).count();
 #endif
         if (timeRunning >= _AccelerateFlushTimerInMs)
         {
@@ -1338,7 +1339,7 @@ OverlayLog::AccelerateFlushesIfNeeded(
                             overlayStream->ResetTruncateCompletedEvent();                       
                             KAsyncContextBase::CompletionCallback truncateCompletedCompletion(this,
                                                                        &OverlayLog::TruncateCompletedCompletion);
-                            _AcceleratedFlushInProgressTimestamp = KNt::GetTickCount64();
+                            _AcceleratedFlushInProgressTimestamp = std::chrono::steady_clock::now();
                             _AcceleratedFlushInProgress->StartWaitUntilSet(this,
                                                                            truncateCompletedCompletion);
                         } else {

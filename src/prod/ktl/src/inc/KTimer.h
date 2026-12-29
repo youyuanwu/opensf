@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <memory>
 #include <mutex>
 
@@ -143,8 +144,6 @@ public:
     //      Reset will only succeed if a current operation is in progress and hasn't fired.
     BOOLEAN
     ResetTimer(ULONG MSecsToWait);
-
-    static const LONGLONG TicksPerMillisecond = 10000;
 
 protected:
     //** Derivation extension interface
@@ -312,7 +311,7 @@ public:
 
         VOID StopTimer();
 
-        BOOLEAN IsTimeIntervalStarted() { return(_StartTime != 0); }
+        bool IsTimeIntervalStarted() const { return _StartTime.load() != Clock::time_point{}; }
 
         VOID SetTimerRoot(
             __in KAdaptiveTimerRoot::SPtr NewTimerRoot
@@ -325,7 +324,8 @@ public:
             __in KAdaptiveTimerRoot* TimerRoot
             );
 
-        std::atomic<LONGLONG> _StartTime;
+        using Clock = std::chrono::steady_clock;
+        std::atomic<Clock::time_point> _StartTime{};
         ULONG _PreviousTimeout;
 
         KSharedPtr<KAdaptiveTimerRoot> _TimerRoot;

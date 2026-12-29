@@ -1,6 +1,7 @@
 include_directories("./inc")
 add_definitions(-DTESTNAME=L"NA")
 if (BUILD_SF_NATIVE)
+    link_libraries(KtlSdkHeaders)
     add_subdirectory(tests/userlib)
     add_subdirectory(tests/kbufferuser)
     add_subdirectory(tests/kchecksumuser)

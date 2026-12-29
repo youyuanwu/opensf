@@ -13,12 +13,14 @@ import sys
 PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
 SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
 KTL_TARGETS = {"objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"}
+SDK_FREE_TARGETS = {"objects_ktlnative", "objects_ktllttng", "SfWideString"}
 
 
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     *KTL_TARGETS,
+    *SDK_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -101,6 +103,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h",
+    "/ktl/src/inc/knt.h", "/ktl/src/inc/ksemaphore.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
@@ -117,7 +120,7 @@ NATIVE_VALUES = (
 )
 
 
-def check_map(build, obj, sdk_imports):
+def check_map(build, obj, sdk_imports, target):
     # Use Clang's actual requirements, including imports from headers and the
     # implicit primary interface dependency of a module implementation unit.
     scan_path = build / (obj + ".ddi")
@@ -129,6 +132,9 @@ def check_map(build, obj, sdk_imports):
     mapping = map_path.read_text().splitlines()
     files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
                  for line in mapping if line.startswith("-fmodule-file="))
+    if target in SDK_FREE_TARGETS:
+        for name in files.keys() & (SDK_IMPORTS.keys() | {"opensf.com"}):
+            yield f"{obj}: unexpected SDK module dependency on {name}"
     for rule in scan["rules"]:
         for requirement in rule.get("requires", []):
             name = requirement["logical-name"]
@@ -178,7 +184,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if obj in native_values and path.lstrip().startswith(abi_prefixes):
+                if (obj in native_values or target in SDK_FREE_TARGETS) and path.lstrip().startswith(abi_prefixes):
                     yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
                 if not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True
@@ -221,13 +227,15 @@ def main():
             continue
         target = match[1]
         seen.add(target)
+        if target in SDK_FREE_TARGETS and "compat/sdk" in command:
+            errors.append(f"{obj}: SDK include directory in native compiler command")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
         if target == "opensf_win32types_module":
             forbidden += ("/internal/pal_common.h", "/internal/pal.h", "/internal/palrt.h")
         if ".modmap" in command:
             scanned += 1
-            errors.extend(check_map(build, obj, sdk_imports))
+            errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
         if target in KTL_TARGETS:
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/rpc.h", "/compat/sdk/winbase.h",

@@ -15,6 +15,7 @@
 #include "InternalKtlLogger.h"
 
 #include "ktrace.h"
+#include <chrono>
 #include <cstdlib>
 
 
@@ -335,7 +336,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     std::ranges::copy(_LogType, masterBlk->LogType);
     std::ranges::copy(_LogType, _Owner->_LogType);
 
-    ULONG seed = (ULONG)KNt::GetTickCount64();
+    using namespace std::chrono;
+    ULONG seed = static_cast<ULONG>(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
     for (int i = 0; i < RvdDiskLogConstants::SignatureULongs; i++) 
     {
         std::srand(seed);

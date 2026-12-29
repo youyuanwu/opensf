@@ -463,7 +463,8 @@ NTSTATUS MockTransactionalReplicator::AddOperation(
 {
     if (delayAddOperationAndThrow_)
     {
-        KNt::Sleep(timeout_);
+        if (timeout_ == 0) { std::this_thread::yield(); }
+        else { std::this_thread::sleep_for(std::chrono::milliseconds(timeout_)); }
         return SF_STATUS_NO_WRITE_QUORUM;
     }
 

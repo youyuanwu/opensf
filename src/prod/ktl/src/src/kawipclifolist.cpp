@@ -23,6 +23,8 @@ Revision History:
 
 --*/
 
+#include <chrono>
+#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
@@ -225,8 +227,7 @@ KAWIpcMessage* KAWIpcLIFOList::Remove(
         KInvariant(FALSE);    // Allocation greater than max
     }
     
-    static const ULONGLONG lockAbortThreshold = (60 * 1000);   // one minute
-    ULONGLONG startTicks = KNt::GetTickCount64();
+    auto const deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
 
 retry:  
     oldHead = std::atomic_ref(*listHead).load();
@@ -241,7 +242,7 @@ retry:
     
     if (!std::atomic_ref(*listHead).compare_exchange_strong(oldHead, newHead))
     {
-        if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
+        if (std::chrono::steady_clock::now() > deadline)
         {
             //
             // If a lock cannot be acquired within a minute then
@@ -251,7 +252,7 @@ retry:
             KInvariant(FALSE);
         }
         
-        KNt::Sleep(0);
+        std::this_thread::yield();
         goto retry;
     }
     entryPtr->Next = 0;
@@ -307,8 +308,7 @@ VOID KAWIpcLIFOList::Add(
         }
     }
         
-    static const ULONGLONG lockAbortThreshold = (60 * 1000);   // one minute
-    ULONGLONG startTicks = KNt::GetTickCount64();
+    auto const deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
 
 retry:
     entryOffset =_SharedMemory->PtrToOffset(message);
@@ -317,7 +317,7 @@ retry:
     newHead = entryOffset;
     if (!std::atomic_ref(*listHead).compare_exchange_strong(oldHead, newHead))
     {
-        if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
+        if (std::chrono::steady_clock::now() > deadline)
         {
             //
             // If a lock cannot be acquired within a minute then
@@ -327,7 +327,7 @@ retry:
             KInvariant(FALSE);
         }
         
-        KNt::Sleep(0);
+        std::this_thread::yield();
         goto retry;
     }
     ++std::atomic_ref(*_OnListCountPtr);

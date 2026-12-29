@@ -339,7 +339,7 @@ KInMemoryDb::Table::Update(
             }
             Current->_RowData = Copy;
             Current->_Metadata._Version++;
-            Current->_Metadata._Timestamp = (ULONGLONG) KNt::GetSystemTime();
+            Current->_Metadata._Timestamp = KDateTime::Now();
 
             if (Metadata)
             {
@@ -406,7 +406,7 @@ KInMemoryDb::Table::Insert(
     }
     NewRow->_RowData = Copy;
     NewRow->_Metadata._Version = 1;
-    NewRow->_Metadata._Timestamp = (ULONGLONG) KNt::GetSystemTime();
+    NewRow->_Metadata._Timestamp = KDateTime::Now();
 
     try { _Rows.push_back(std::move(NewRow)); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }

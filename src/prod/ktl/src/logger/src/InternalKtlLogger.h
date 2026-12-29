@@ -17,6 +17,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
+#include <mutex>
 #include <unordered_map>
 
 #include "../inc/KtlPhysicalLog.h"
@@ -1982,7 +1983,7 @@ private:
     std::atomic<LONG>                       _ActivityCount;
     std::atomic<BOOLEAN>                    _IsActive;
 
-    KSemaphore                          _Lock;      // Protects:
+    std::mutex                          _Lock;      // Protects:
         std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
         struct StreamTypeHash
         {

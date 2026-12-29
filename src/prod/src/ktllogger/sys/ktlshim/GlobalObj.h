@@ -6,6 +6,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include "servicewrapper.h"
 
 // CONSIDER: Figure out a way to make OverlayStream and OverlayContainer
@@ -544,9 +545,11 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
                 return(_Size);
             }
 
-            inline ULONGLONG GetTickTimeout()
+            using Deadline = std::chrono::time_point<std::chrono::steady_clock, std::chrono::milliseconds>;
+
+            ULONGLONG GetTickTimeout() const
             {
-                return(_TickTimeout);
+                return _deadline == Deadline::max() ? 0 : _deadline.time_since_epoch().count();
             }
 
             inline ULONGLONG GetTimeout()
@@ -620,7 +623,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
             //
             // Members needed for functionality
             //
-            ULONGLONG _TickTimeout;
+            Deadline _deadline = Deadline::max();
     };
 
     NTSTATUS
@@ -4518,7 +4521,7 @@ class OverlayLog : public OverlayLogBase
         BOOLEAN _IsAccelerateInActiveMode;
         KTimer::SPtr _AccelerateFlushTimer;
         KAsyncEvent::WaitContext::SPtr _AcceleratedFlushInProgress;
-        ULONGLONG _AcceleratedFlushInProgressTimestamp;
+        std::chrono::steady_clock::time_point _AcceleratedFlushInProgressTimestamp{};
         KtlLogStreamId _AcceleratedFlushInProgressStreamId;
         std::atomic<LONG> _ActiveFlushCount;
                 

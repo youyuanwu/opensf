@@ -14,6 +14,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <new>
+#include <unistd.h>
 #include <ktl.h>
 
 //** KtlCoreAllocator implementation
@@ -169,7 +170,7 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 PVOID
 KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG)
 {
-    auto result = ::operator new(Size, std::align_val_t{KNt::GetPageSize()}, std::nothrow);
+    auto result = ::operator new(Size, static_cast<std::align_val_t>(::getpagesize()), std::nothrow);
     if (!result) { return nullptr; }
     ++_AllocationCount;
     if (_IsLocked)
@@ -190,7 +191,7 @@ KtlCorePageAlignedAllocator::Free(__in PVOID Mem)
     if (Mem != nullptr)
     {
         KInvariant(_AllocationCount > 0);
-        ::operator delete(Mem, std::align_val_t{KNt::GetPageSize()});
+        ::operator delete(Mem, static_cast<std::align_val_t>(::getpagesize()));
         if (--_AllocationCount == 0)
         {
             // Report possible empty heap

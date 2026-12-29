@@ -2295,7 +2295,8 @@ VOID ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
 
     if (GetTotalAllocationLimit() != KtlLogManager::MemoryThrottleLimits::_NoLimit)
     {   
-        ULONGLONG tickCount = KNt::GetTickCount64();
+        using namespace std::chrono;
+        auto const now = floor<milliseconds>(steady_clock::now());
         
         K_LOCK_BLOCK(_Lock)
         {
@@ -2307,7 +2308,7 @@ VOID ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
                     (ULONGLONG)waitingAlloc.RawPtr(),
                     (ULONGLONG)waitingAlloc->GetSize(),
                     (ULONGLONG)waitingAlloc->GetTickTimeout(),
-                    (ULONGLONG)tickCount);
+                    (ULONGLONG)now.time_since_epoch().count());
                 
                 KDbgCheckpointWData(waitingAlloc->GetActivityId(), "ThrottledKIoBufferAllocator consider timeout 2", status,
                     (ULONGLONG)waitingAlloc.RawPtr(),
@@ -2316,7 +2317,7 @@ VOID ThrottledKIoBufferAllocator::ProcessTimedOutRequests()
                     (ULONGLONG)GetTotalAllocationLimit());
                 
                 nextAlloc = _WaitingAllocsList.Successor(waitingAlloc.RawPtr());
-                if ((waitingAlloc->GetTickTimeout() != 0) && (waitingAlloc->GetTickTimeout() <= tickCount))
+                if (waitingAlloc->_deadline <= now)
                 {
                     //
                     // Allocation has timed out, complete with failure
@@ -2689,12 +2690,11 @@ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::FSMContinue(
                 _Timeout = _OM->GetAllocationTimeoutInMs();
             }
             
-            if (_Timeout == KtlLogManager::MemoryThrottleLimits::_NoAllocationTimeoutInMs)
-            {
-                _TickTimeout = 0;
-            } else {
-                _TickTimeout = KNt::GetTickCount64() + _Timeout;
-            }
+            using namespace std::chrono;
+            auto const now = floor<milliseconds>(steady_clock::now());
+            _deadline = _Timeout == KtlLogManager::MemoryThrottleLimits::_NoAllocationTimeoutInMs ||
+                        std::cmp_greater(_Timeout, (Deadline::max() - now).count())
+                ? Deadline::max() : now + milliseconds(_Timeout);
             
             Status =  _OM->AllocateIfPossible(FALSE,    // Insert at end of list
                                               *this);

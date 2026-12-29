@@ -37,10 +37,12 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 
 class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KObject<KInstrumentedComponent>
 {
     K_FORCE_SHARED(KInstrumentedComponent);
+    using Clock = std::chrono::steady_clock;
     
     public:
         static NTSTATUS Create(__out KInstrumentedComponent::SPtr& IC,
@@ -87,12 +89,12 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                                     _BetweenOperationMinTime,
                                     _BetweenOperationMaxTime                                                                        
                                    );
-            _LastReportTime = KNt::GetTickCount64();
+            _LastReportTime = Clock::now();
         }
 
         inline void StartSampling()
         {
-            _SampleStartTime = KNt::GetTickCount64();           
+            _SampleStartTime = Clock::now();
         }
 
         inline void Reset()
@@ -104,7 +106,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             _OperationTotalSize = 0;
             _OperationMinSize = UINT64_MAX;
             _OperationMaxSize = 0;
-            _LastOperationTime = 0;
+            _LastOperationTime = Clock::time_point{};
             _BetweenOperationTotalTime = 0;
             _BetweenOperationMinTime = UINT64_MAX;
             _BetweenOperationMaxTime = 0;                                                       
@@ -117,9 +119,9 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             // disabled. Do this so we can consistently zero the rest
             // of the counters
             //
-            _SampleStartTime = 0;           
+            _SampleStartTime = Clock::time_point{};
             Reset();
-            _SampleStartTime = KNt::GetTickCount64();
+            StartSampling();
         }
 
         inline void GetResults(
@@ -136,8 +138,8 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             __out ULONGLONG& BetweenOperationMaxTime                               
         )
         {
-            ULONGLONG now = KNt::GetTickCount64();
-            SampleTime = now - _SampleStartTime;
+            auto const start = _SampleStartTime.load();
+            SampleTime = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
             OperationCount = _OperationCount;
             OperationMinSize = _OperationMinSize;
             OperationMaxSize = _OperationMaxSize;
@@ -152,10 +154,10 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
     
         __inline void AccountForOperationStart()
         {
-            ULONGLONG now = KNt::GetTickCount64();
-            ULONGLONG between = _LastOperationTime == 0 ? 0 : (now - _LastOperationTime);
-
-            _LastOperationTime = now;
+            auto const now = Clock::now();
+            auto const last = _LastOperationTime.exchange(now);
+            auto const between = last == Clock::time_point{} || now <= last ? 0 :
+                std::chrono::duration_cast<std::chrono::milliseconds>(now - last).count();
             
             _BetweenOperationTotalTime += between;
             
@@ -175,7 +177,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
             __in ULONGLONG OperationSize
         )
         {
-            if (_SampleStartTime == 0)
+            if (_SampleStartTime.load() == Clock::time_point{})
             {
                 return;
             }
@@ -206,8 +208,8 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                 _OperationMaxSize = OperationSize;
             }
 
-            ULONGLONG now = KNt::GetTickCount64();
-            if ((now - _LastReportTime) > _ReportFrequency)
+            auto const elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - _LastReportTime);
+            if (std::cmp_greater(elapsed.count(), _ReportFrequency))
             {
                 Report();
                 ResetSample();
@@ -218,9 +220,9 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         std::string _ComponentName;
         ULONGLONG _ReportFrequency;          // Use MAX_ULONGLONG to disable reporting
         
-        ULONGLONG _LastReportTime;
+        Clock::time_point _LastReportTime{};
 
-        volatile ULONGLONG _SampleStartTime;
+        std::atomic<Clock::time_point> _SampleStartTime{};
         std::atomic<LONGLONG> _OperationTotalTime{0};
         volatile ULONGLONG _OperationMinTime;
         volatile ULONGLONG _OperationMaxTime;
@@ -230,7 +232,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         volatile ULONGLONG _OperationMinSize;
         volatile ULONGLONG _OperationMaxSize;
 
-        volatile LONGLONG _LastOperationTime;
+        std::atomic<Clock::time_point> _LastOperationTime{};
         std::atomic<LONGLONG> _BetweenOperationTotalTime{0};
         volatile ULONGLONG _BetweenOperationMinTime;
         volatile ULONGLONG _BetweenOperationMaxTime;
@@ -253,7 +255,7 @@ class KInstrumentedOperation
         inline void BeginOperation(
             )
         {
-            _StartTime = KNt::GetTickCount64();
+            _StartTime = std::chrono::steady_clock::now();
             _InstrumentedComponent->AccountForOperationStart();
         }
 
@@ -261,12 +263,12 @@ class KInstrumentedOperation
             __in ULONGLONG Size
             )
         {
-            ULONGLONG now = KNt::GetTickCount64();
-            ULONGLONG time = now - _StartTime;
-            _InstrumentedComponent->AccountForOperationEnd(time, Size);
+            using namespace std::chrono;
+            auto const elapsed = duration_cast<milliseconds>(steady_clock::now() - _StartTime);
+            _InstrumentedComponent->AccountForOperationEnd(elapsed.count(), Size);
         }
 
     private:
-        ULONGLONG _StartTime;
+        std::chrono::steady_clock::time_point _StartTime{};
         KInstrumentedComponent::SPtr _InstrumentedComponent;        
 };

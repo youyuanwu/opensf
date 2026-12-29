@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstring>
 #include <thread>
+#include <unistd.h>
 #include <ktl.h>
 #include <kPriorityQueue.h>
 
@@ -10,11 +11,6 @@ static void CheckClocks()
 {
     using namespace std::chrono;
     using ticks = duration<int64_t, std::ratio<1, 10'000'000>>;
-    auto before = duration_cast<ticks>(steady_clock::now().time_since_epoch()).count();
-    auto performance = KNt::GetPerformanceTime();
-    auto after = duration_cast<ticks>(steady_clock::now().time_since_epoch()).count();
-    KInvariant(before <= performance && performance <= after);
-
     constexpr int64_t unixEpoch = 116444736000000000LL;
     KLocalStringA<32> text;
     KInvariant(text.FromSystemTimeToIso8601(0));
@@ -26,7 +22,7 @@ static void CheckClocks()
 
     auto utc = [] { return duration_cast<ticks>(system_clock::now().time_since_epoch()).count(); };
     auto start = utc();
-    auto now = KNt::GetSystemTime() - unixEpoch;
+    auto now = static_cast<int64_t>(KDateTime::Now()) - unixEpoch;
     KInvariant(start <= now && now <= utc());
 
     KDuration interval;
@@ -462,7 +458,8 @@ static void CheckAllocators(KtlSystem& system)
     auto pagesBefore = pages.GetAllocsRemaining();
     KIoBufferElement::SPtr element;
     void* buffer = nullptr;
-    auto size = KNt::GetPageSize();
+    auto size = ::sysconf(_SC_PAGESIZE);
+    KInvariant(size > 0);
     KInvariant(NT_SUCCESS(KIoBufferElement::CreateNew(size, element, buffer, nonPaged)));
     KInvariant(reinterpret_cast<uintptr_t>(buffer) % size == 0);
     auto bytes = static_cast<unsigned char*>(buffer);

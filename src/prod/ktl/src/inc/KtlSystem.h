@@ -191,9 +191,6 @@ private:
 
     KtlSystemBase();
 
-    BOOLEAN                             // Returns FALSE on timeout
-    WaitUntil(KEvent& Event, ULONGLONG UntilTimeOfDayInMsecs);
-
     VOID
     DumpDebugInfo();
 

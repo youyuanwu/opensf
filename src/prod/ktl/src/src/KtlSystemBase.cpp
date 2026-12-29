@@ -197,18 +197,19 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
     if (_AllocationChecksOn)
     {
         // Wait for our allocators(heaps) to drain - or MaxDeactiveDurationInMsecs
-        ULONGLONG       maxActiveTime = UINT64_MAX;       // default to no-timeout
-
-        if (MaxDeactiveDurationInMsecs != KtlSystem::InfiniteTime)
-        {
-            maxActiveTime = KNt::GetTickCount64() + MaxDeactiveDurationInMsecs;
-        }
+        using namespace std::chrono;
+        auto const deadline = MaxDeactiveDurationInMsecs == KtlSystem::InfiniteTime
+            ? steady_clock::time_point::max()
+            : steady_clock::now() + milliseconds(MaxDeactiveDurationInMsecs);
 
         KEvent          heapEmptyEvent(FALSE, FALSE);
         KFatal(NT_SUCCESS(heapEmptyEvent.Status()));
+        auto waitForEmpty = [&] {
+            return steady_clock::now() < deadline && heapEmptyEvent.WaitUntil(deadline);
+        };
 
         _RawPageAlignedAllocator->SignalWhenEmpty(heapEmptyEvent);
-        if (!WaitUntil(heapEmptyEvent, maxActiveTime))
+        if (!waitForEmpty())
         {
             // Timeout
             _RawPageAlignedAllocator->ClearHeapEmptyEvent();
@@ -218,7 +219,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
         }
 
         _PagedAllocator->SignalWhenEmpty(heapEmptyEvent);
-        if (!WaitUntil(heapEmptyEvent, maxActiveTime))
+        if (!waitForEmpty())
         {
             // Timeout
             _PagedAllocator->ClearHeapEmptyEvent();
@@ -228,7 +229,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
         }
 
         _NonPagedAllocator->SignalWhenEmpty(heapEmptyEvent);
-        if (!WaitUntil(heapEmptyEvent, maxActiveTime))
+        if (!waitForEmpty())
         {
             // Timeout
             _NonPagedAllocator->ClearHeapEmptyEvent();
@@ -244,7 +245,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
         _ThreadPool.Reset();
 
         _NonPagedThreadPoolAllocator->SignalWhenEmpty(heapEmptyEvent);
-        if (!WaitUntil(heapEmptyEvent, maxActiveTime))
+        if (!waitForEmpty())
         {
             // Timeout
             _NonPagedThreadPoolAllocator->ClearHeapEmptyEvent();
@@ -268,34 +269,8 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
 
         // The system heap is hidden and thus should be empty
         _SystemHeap.SignalWhenEmpty(heapEmptyEvent);
-        KFatal(WaitUntil(heapEmptyEvent, maxActiveTime));
+        KFatal(waitForEmpty());
     }
-}
-
-//  Wait for an event to be set or a time to be reached - return FALSE if timedout
-BOOLEAN
-KtlSystemBase::WaitUntil(KEvent& Event, ULONGLONG UntilTimeOfDayInMsecs)
-{
-    if (UntilTimeOfDayInMsecs != UINT64_MAX)
-    {
-        // Make sure not too late
-        ULONGLONG       now = KNt::GetTickCount64();
-        if (now >= UntilTimeOfDayInMsecs)
-        {
-            // Timeout
-            return FALSE;
-        }
-
-        // Calc remaining duration in msecs
-        ULONGLONG       unsignedDuration = UntilTimeOfDayInMsecs - now;
-        KFatal(unsignedDuration <= INT64_MAX);
-
-        // Wait for event signal OR timeout
-        return Event.WaitUntilSet((ULONG)unsignedDuration);
-    }
-
-    Event.WaitUntilSet();
-    return TRUE;
 }
 
 GUID

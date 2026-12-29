@@ -1040,6 +1040,8 @@ private:
 #include <KResumable.h>
 #include <kevent.h>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 #include <exception>
 #include <new>
 
@@ -1955,7 +1957,7 @@ namespace ktl
 #if defined(KtlEitherReady_TestHoldAwDelay)
                 if (awaitStaller && (::_g_KtlEitherReady_TestHoldAwDelay > 0))
                 {
-                    KNt::Sleep(::_g_KtlEitherReady_TestHoldAwDelay);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(::_g_KtlEitherReady_TestHoldAwDelay));
                 }
 #endif
                 if (!awaiterWasHeld[i])

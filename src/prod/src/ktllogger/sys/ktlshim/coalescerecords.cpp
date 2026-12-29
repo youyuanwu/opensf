@@ -10,6 +10,8 @@
 #define VERBOSE 1
 
 #include "KtlLogShimKernel.h"
+#include <chrono>
+#include <thread>
 
 //
 // CoalesceRecords
@@ -1480,7 +1482,7 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
         //
         // Test helper KtlPhysicalLogTest::OverlayLogTests::PeriodicTimerCloseRaceTest
         //
-        KNt::Sleep(_OverlayStream->GetPeriodicTimerTestDelayInSec() * 1000);
+        std::this_thread::sleep_for(std::chrono::seconds(_OverlayStream->GetPeriodicTimerTestDelayInSec()));
     }
 #endif
     

@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <unistd.h>
 #include <ktl.h>
 
 #include "LinuxBlockFile.h"
@@ -3335,7 +3336,7 @@ Return Value:
     _IsWriteThrough = IsWriteThrough;
     _IsSparseFile = CreateSparseFile;
     _IsReadOnlyFile = (Options & eReadOnly) != 0;
-    _PageSize = KNt::GetPageSize();
+    _PageSize = ::getpagesize();
     status = _Backend.Open(_FileName, Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
     if (!NT_SUCCESS(status)) { return status; }
 

@@ -468,12 +468,9 @@ struct KMemRef : public _KMemRef
     }
 };
 
-#include <knt.h>
-
 #ifdef KTL_CORE_LIB
 #include <kdelegate.h>
 #include <kspinlock.h>
-#include <ksemaphore.h>
 #include <kthread.h>
 #include <kbuffer.h>
 #include <kfinally.h>
@@ -497,7 +494,6 @@ struct KMemRef : public _KMemRef
 #else
 #include <kdelegate.h>
 #include <kspinlock.h>
-#include <ksemaphore.h>
 #include <kthread.h>
 #include <kbuffer.h>
 #include <kfinally.h>

@@ -27,6 +27,7 @@ Revision History:
 #include "Common/Global.h"
 #include <array>
 #include <cerrno>
+#include <chrono>
 #include <climits>
 #include <memory>
 #include <optional>
@@ -738,11 +739,12 @@ KThreadPoolStandard::ExecuteWorkItem(__in WorkItem& Work)
     } 
     else 
     {
-        ULONGLONG startTime = KNt::GetTickCount64();
+        using namespace std::chrono;
+        auto const start = steady_clock::now();
         WorkItem::Dispatch(Work);
-        ULONGLONG timeTaken = KNt::GetTickCount64() - startTime;
+        auto const elapsed = duration_cast<milliseconds>(steady_clock::now() - start);
 
-        if (timeTaken > bound)
+        if (std::cmp_greater(elapsed.count(), bound))
         {
             ++_WorkItemExecutionTooLongCount;
         }

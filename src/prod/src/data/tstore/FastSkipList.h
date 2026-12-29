@@ -9,6 +9,7 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <thread>
 
 #define CONCURRENTSKIPLIST_TAG 'tlSC'
 
@@ -528,8 +529,7 @@ namespace Data
 
                   if (isValid == false)
                   {
-                     // Using Sleep instead of YieldExeuction since the latter is an undocumented API
-                     KNt::Sleep(0);
+                     std::this_thread::yield();
                      continue;
                   }
 
@@ -762,8 +762,7 @@ namespace Data
          {
             while (node->IsInserted == false)
             {
-                // Using Sleep instead of YieldExeuction since the latter is an undocumented API
-                KNt::Sleep(0);
+                std::this_thread::yield();
             }
          }
 

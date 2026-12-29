@@ -6,6 +6,7 @@
 #include <linux/fs.h>
 #include <mutex>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "LinuxBlockFile.h"
 #include "KtlFile.h"
 
@@ -97,7 +98,7 @@ namespace ktl
         LONGLONG eof;
         status = GetEndOfFile(eof);
         if (!NT_SUCCESS(status)) { return status; }
-        const ULONGLONG page = KNt::GetPageSize();
+        const ULONGLONG page = ::getpagesize();
         size = (static_cast<ULONGLONG>(eof) + page - 1) & ~(page - 1);
         return RefreshMapping(size);
     }
@@ -251,7 +252,7 @@ namespace ktl
     {
         std::array<KXMFileOffset, KXM_MAX_FILE_SG> fragments;
         size_t used = 0;
-        const auto page = KNt::GetPageSize();
+        const auto page = static_cast<unsigned>(::getpagesize());
         std::shared_lock lock(mappingLock_);
         auto extent = mapping_.begin();
         for (auto buffer : buffers)

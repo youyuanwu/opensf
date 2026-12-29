@@ -56,17 +56,25 @@ void KEvent::ResetEvent()
 
 BOOLEAN KEvent::WaitUntilSet(ULONG TimeoutInMilliseconds)
 {
+    using namespace std::chrono;
+    return WaitUntil(TimeoutInMilliseconds == Infinite
+        ? steady_clock::time_point::max()
+        : steady_clock::now() + milliseconds(TimeoutInMilliseconds));
+}
+
+bool KEvent::WaitUntil(std::chrono::steady_clock::time_point deadline)
+{
     std::unique_lock lock(_mutex);
     auto ready = [this] { return _signaled || _closed; };
     ++_waiters;
     bool signaled = true;
-    if (TimeoutInMilliseconds == Infinite)
+    if (deadline == std::chrono::steady_clock::time_point::max())
     {
         _cond.wait(lock, ready);
     }
     else
     {
-        signaled = _cond.wait_for(lock, std::chrono::milliseconds(TimeoutInMilliseconds), ready);
+        signaled = _cond.wait_until(lock, deadline, ready);
     }
     if (signaled && !_manual) { _signaled = false; }
     if (--_waiters == 0 && _closed) { _cond.notify_one(); }

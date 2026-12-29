@@ -24,6 +24,7 @@ Notes:
 
 #pragma once
 
+#include <chrono>
 #include <condition_variable>
 #include <mutex>
 
@@ -53,6 +54,8 @@ class KEvent : public KObject<KEvent> {
         WaitUntilSet(
             __in_opt ULONG TimeoutInMilliseconds = Infinite
             );
+
+        bool WaitUntil(std::chrono::steady_clock::time_point deadline);
 
     private:
 

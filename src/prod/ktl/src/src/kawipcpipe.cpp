@@ -23,6 +23,8 @@ Revision History:
 
 --*/
 
+#include <chrono>
+#include <thread>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
@@ -579,7 +581,7 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
 					
                     KAssert(FALSE);
                     KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), 0);
-                    KNt::Sleep(50);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     continue;
                 }
             } else {

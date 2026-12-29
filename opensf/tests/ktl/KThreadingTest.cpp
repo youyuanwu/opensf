@@ -1,4 +1,5 @@
 #include <cerrno>
+#include <chrono>
 #include <latch>
 #include <sched.h>
 #include <thread>
@@ -32,26 +33,28 @@ static void CheckLocks()
     readers.ReleaseExclusive();
 }
 
-static void CheckEventsAndPermits()
+static void CheckEvents()
 {
+    using namespace std::chrono;
     KAutoResetEvent single;
     single.SetEvent();
     single.SetEvent();
-    KInvariant(single.WaitUntilSet(0));
+    auto const expired = steady_clock::now();
+    KInvariant(single.WaitUntil(expired));
+    KInvariant(!single.WaitUntil(expired));
     KInvariant(!single.WaitUntilSet(0));
 
     KEvent manual;
-    KSemaphore permits(0, 2);
-    KSemaphore invalid(2, 1);
-    KInvariant(invalid.Status() == STATUS_INVALID_PARAMETER);
+    std::latch ready(2);
+    auto const deadline = steady_clock::now() + seconds(5);
     auto wait = [&]
     {
-        permits.Subtract();
-        KInvariant(manual.WaitUntilSet(5000));
+        ready.count_down();
+        KInvariant(manual.WaitUntil(deadline));
     };
     std::thread first(wait);
     std::thread second(wait);
-    permits.Add(2);
+    ready.wait();
     manual.SetEvent();
     first.join();
     second.join();
@@ -247,7 +250,7 @@ int main()
 {
     if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
-    CheckEventsAndPermits();
+    CheckEvents();
     CheckThreadLifetime();
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();

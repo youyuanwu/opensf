@@ -13,6 +13,7 @@ RETIRED = Path(__file__).with_name("ktl_shims.txt").read_text().split()
 # Match C names and Itanium global functions without demangling unrelated templates.
 MANGLED = [f"_Z{len(name)}{name}" for name in RETIRED]
 MANGLED += ["_ZN13IHandleObjectC", "_ZN13IHandleObjectD", "_ZN10IocpHandleC", "_ZN10IocpHandleD"]
+MANGLED += ["_ZN3KNt", "_ZN10KSemaphore"]
 SYMBOL = re.compile(r": (" + "|".join(RETIRED) + r"|(?:" + "|".join(MANGLED) + r")\S*) ")
 
 
@@ -24,7 +25,7 @@ def inventory(build):
         if not (source.is_relative_to(ROOT / "src") or source.is_relative_to(ROOT / "opensf")):
             continue
         obj = directory / entry["output"]
-        if source.name in ("ktlpal.cpp", "KtlEnvironment.cpp"):
+        if source.name in ("ktlpal.cpp", "KtlEnvironment.cpp", "knt.cpp", "ksemaphore.cpp"):
             raise ValueError(f"retired KTL backend in build: {source}")
         objects[str(obj)] = source.relative_to(ROOT).as_posix()
     if "src/prod/ktl/src/src/kxm/user/KXMApi.cpp" not in objects.values():

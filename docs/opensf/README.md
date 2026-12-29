@@ -1266,10 +1266,19 @@ KTL sends Linux events directly to LTTng using the original event groups.
 The registered trace callback is independent of that filter. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
-KTL's [clock conversions](../../src/prod/ktl/src/inc/KtlTime.h) use 100 ns
-ticks. `KNt::GetSystemTime()` counts from 1601 UTC for persisted timestamps.
-`GetPerformanceTime()` uses `steady_clock` for elapsed time, as does the
-millisecond `GetTickCount64()`. Do not compare monotonic and UTC values.
+Native KTL targets do not inherit `compat/sdk`. Only targets still consuming
+`ktl.h` opt in through `KtlSdkHeaders`. Put SDK-independent core sources in
+`objects_ktlnative`, shared by both KTL archives. `check_modules.py` rejects
+SDK include paths, headers and module mappings there, in `SfWideString` and
+in the LTTng provider.
+
+Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
+drains during shutdown share a single deadline. `KDateTime::Now()` uses
+`system_clock` and converts to [100 ns ticks](../../src/prod/ktl/src/inc/KtlTime.h)
+from 1601 UTC for SF timestamps and transaction IDs. Do not compare these
+with monotonic values. Use `std::this_thread::yield()` for contention and
+`sleep_for` for delays. Use `std::mutex` with a scoped lock for exclusion
+and `std::binary_semaphore` for single-permit handoffs.
 
 Paged and nonpaged allocators share the same C++ implementation but track
 their allocations separately. Each KTL system owns its bootstrap allocator;

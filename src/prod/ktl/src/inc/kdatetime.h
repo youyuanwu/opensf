@@ -48,7 +48,12 @@ class KDateTime
 public:
     constexpr KDateTime() = default;
     constexpr KDateTime(LONGLONG ticks) : _value(ktl::time::epoch + ktl::time::ticks(ticks)) {}
-    static KDateTime Now() { return KNt::GetSystemTime(); }
+    static KDateTime Now()
+    {
+        KDateTime now;
+        now._value = std::chrono::floor<ktl::time::ticks>(std::chrono::system_clock::now());
+        return now;
+    }
     constexpr operator LONGLONG() const { return (_value - ktl::time::epoch).count(); }
     constexpr bool IsValid() const { return _value != ktl::time::epoch; }
     constexpr auto operator<=>(KDateTime const&) const = default;

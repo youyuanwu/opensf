@@ -348,9 +348,8 @@ KAdaptiveTimerRoot::~KAdaptiveTimerRoot() {};
 KAdaptiveTimerRoot::TimerInstance::TimerInstance(
     __in KAdaptiveTimerRoot* TimerRoot
     ) :
-    _TimerRoot(TimerRoot),
-    _StartTime(0),
-    _PreviousTimeout(0)
+    _PreviousTimeout(0),
+    _TimerRoot(TimerRoot)
 {
 }
 
@@ -381,9 +380,9 @@ KAdaptiveTimerRoot::TimerInstance::StartTimer(
 
     _PreviousTimeout = Timeout;
 
-    if (_StartTime == 0)
+    if (!IsTimeIntervalStarted())
     {
-        _StartTime = KNt::GetPerformanceTime();
+        _StartTime = Clock::now();
     }
 
     KTimer::StartTimer( _PreviousTimeout, Parent, Callback );
@@ -408,11 +407,8 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
  *
 -*/
 {
-    LONGLONG TimeDelta;
-
-    TimeDelta = _StartTime.exchange(0);
-
-    if (TimeDelta == 0)
+    auto const start = _StartTime.exchange({});
+    if (start == Clock::time_point{})
     {
         //
         // The time interval was not started or has already been stopped. Note
@@ -434,10 +430,9 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
     // Calculate the time delta and convert to Milliseconds.
     //
 
-    TimeDelta = (KNt::GetPerformanceTime() - TimeDelta ) / TicksPerMillisecond;
-    KAssert( TimeDelta == (ULONG ) TimeDelta );
-
-    _TimerRoot->ApplyNewTime((ULONG) TimeDelta);
+    auto const elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start);
+    KAssert(std::in_range<ULONG>(elapsed.count()));
+    _TimerRoot->ApplyNewTime(static_cast<ULONG>(elapsed.count()));
 
     //
     // If the timer is still running cancel it now.

@@ -17,7 +17,9 @@ Abstract:
     this file or any other file.
 
 --*/
+#include <chrono>
 #include <cstring>
+#include <thread>
 #include <stdio.h>
 #include <stdlib.h>
 #include <ktl.h>
@@ -229,7 +231,7 @@ NTSTATUS
 DateTimeTests()
 {
     KDateTime dtStart(KDateTime::Now());
-    KNt::Sleep(500);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
     KDateTime dtStop(KDateTime::Now());
 
     KDuration Elapsed = dtStop - dtStart;

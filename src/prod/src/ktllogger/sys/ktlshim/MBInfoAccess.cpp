@@ -985,7 +985,7 @@ MBInfoAccess::ChecksumSection(
     header->Version = MBInfoHeader::CurrentVersion;
     header->SectionSize = _BlockSize;
     header->Generation = GenerationNumber;
-    header->Timestamp = KNt::GetSystemTime();
+    header->Timestamp = KDateTime::Now();
     header->ChecksumSize = SectionData->QuerySize();
     
     header->BlockChecksum = 0;

@@ -22,6 +22,8 @@ Revision History:
 
 --*/
 
+#include <chrono>
+
 class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
     K_FORCE_SHARED(KReadCache);
@@ -248,7 +250,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 ULONGLONG _FileOffset;
                 ULONGLONG _Length;
                 KIoBufferElement::SPtr _IoBufferElement;
-                ULONGLONG _LastTouchTickCount;
+                std::chrono::steady_clock::time_point _LastTouch{};
                 ULONGLONG _TouchHistory[LruKValue];
                 ULONG _NextTouchIndex;
                 BOOLEAN _InLru;
@@ -290,7 +292,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
         ULONGLONG _TotalCacheSize;
         ULONGLONG _TargetBurstCacheSize;
-        ULONG _CorrelatedReferenceTimeoutInTicks;
+        std::chrono::seconds _CorrelatedReferenceTimeout;
         ULONG _AllocationTag;
 
         ULONGLONG _CurrentCacheSize;

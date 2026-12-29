@@ -4,7 +4,6 @@
 #add_definitions(-DTRACK_ALLOCATIONS)
 
 set( CORE_SOURCES
-    ../knt.cpp
     ../kevent.cpp
     ../kspinlock.cpp
     ../kallocator.cpp
@@ -12,9 +11,7 @@ set( CORE_SOURCES
     ../KGuid.cpp
     ../KPointer.cpp
     ../KtlSystemCoreImp.cpp
-    ../KtlUtf.cpp
     ../kmemchannel.cpp
-    ../wc16.c
    )
 
 set( FULL_SOURCES
@@ -57,7 +54,6 @@ set( FULL_SOURCES
     ../kbitmap.cpp
     ../kthread.cpp
     ../KTimer.cpp
-    ../ksemaphore.cpp
     ../KTextFile.cpp
     ../KBlockDevice.cpp
     ../kcachedblockfile.cpp
@@ -106,10 +102,12 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
     # Keep the broker's 16-byte atomic operations lock-free.
     set_source_files_properties(../KPointer.cpp PROPERTIES COMPILE_OPTIONS "-mcx16")
 endif()
+add_library(objects_ktlnative OBJECT ../KtlUtf.cpp ../wc16.c)
+target_link_libraries(objects_ktlnative PRIVATE PkgConfig::ICU_UC)
 add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
-target_link_libraries(objects_ktlcore PRIVATE PkgConfig::ICU_UC)
+target_link_libraries(objects_ktlcore PRIVATE KtlSdkHeaders PkgConfig::ICU_UC)
 target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
-add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlcore>)
+add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlnative> $<TARGET_OBJECTS:objects_ktlcore>)
 
 set_target_properties(${lib_ktlcore} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
@@ -117,14 +115,15 @@ set_target_properties(${lib_ktlcore} PROPERTIES
 ################################### KTL FULL ##################################
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})
 target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
-add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
+add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlnative>
+                                  $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
 set_source_files_properties(../KTimer.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 set_source_files_properties(../kthread.cpp ../KTpl.cpp ../kxm/user/KXMApi.cpp
     ../kxm/user/KXMApiKernel.cpp ../kxm/user/KXMApiUser.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
-target_link_libraries(objects_ktlfull PRIVATE opensf::os_module)
+target_link_libraries(objects_ktlfull PRIVATE KtlSdkHeaders opensf::os_module)
 # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
 set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
 add_library(SfWideString STATIC ../WideString.Linux.cpp)

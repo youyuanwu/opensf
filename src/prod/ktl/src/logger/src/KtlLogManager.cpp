@@ -47,8 +47,7 @@ RvdLogManager::Create(
 //** RvdLogManagerImp Implementation
 RvdLogManagerImp::RvdLogManagerImp(__in ULONG MaxNumberOfLogsHint)
     :   _ActivityCount(0),
-        _IsActive(FALSE),
-        _Lock(1, 1)            // only allow 1 thread at a time
+        _IsActive(FALSE)
 {
     try { _OnDiskLogObjectArray.reserve(MaxNumberOfLogsHint); }
     catch (const std::bad_alloc&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); return; }
@@ -153,11 +152,7 @@ RvdLogManagerImp::FindOrCreateLog(
         return status;
     }
 
-    _Lock.Subtract();
-    KFinally([this]()
-    {
-        _Lock.Add();
-    });
+    std::lock_guard lock(_Lock);
     {
         // Try to find an existing log object.
         LONG lastFreeElement = -1;
