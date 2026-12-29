@@ -5,13 +5,12 @@
 
 #include "Common/Throw.h"
 #include <exception>
-#include <windows.h>
 #include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/ProcessTerminationService.h"
-#include "Common/StringLiteral.h"
-
 #include "Common/StackTrace.h"
+#include "Common/StringLiteral.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.os.error;
@@ -42,15 +41,14 @@ namespace Common
         Assert::CodingError("{0} : Last error {1}", message, opensf::os::last_error_code());
     }
 
-    __declspec(nothrow) DWORD __stdcall DebugThread(void *p) 
+    __declspec(nothrow) Win32ULong __stdcall DebugThread(void *p)
     {
         //
         // volatile here is just an attempt to make compiler
         // not to optimize out this variable so it would be 
         // easier to debug
         // 
-        volatile void * assertingThreadId = p;
-        UNREFERENCED_PARAMETER(assertingThreadId);
+        [[maybe_unused]] volatile void * assertingThreadId = p;
 #if defined(PLATFORM_UNIX)
         ProcessTerminationService::ExitWithCode(ERROR_ASSERTION_FAILURE);
 #else

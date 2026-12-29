@@ -7,6 +7,8 @@
 
 #include "Common/Timer.h"
 
+namespace Common { class ProcessInfo; }
+
 namespace Transport
 {
     class Throttle : Common::TextTraceComponent<Common::TraceTaskCodes::Transport>

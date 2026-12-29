@@ -1104,6 +1104,10 @@ and SF's UTF-16 strings at the Common boundary.
 | `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
 | `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
 
+`Common/StackTrace.h` needs only `<string>` on Linux. It keeps `CONTEXT`
+opaque for compatibility. Capture frames through `opensf.os.diagnostics`
+and resolve them in `StackTrace.Linux.cpp`, not in callers.
+
 After a failed SF file or Lease call, use `opensf::os::last_error()` for
 the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
 `windows_error` category. `windows_error_code(value)` wraps a saved value.

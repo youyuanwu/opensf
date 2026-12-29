@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StackTrace.h"
-#include <windows.h>
 #include "Common/DbgHelper.h"
 
 import std;
