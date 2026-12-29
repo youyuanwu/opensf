@@ -16,12 +16,12 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
 ULONG const Constants::InvalidRecordLength = MAXULONG;
-ULONG64 const Constants::InvalidRecordPosition = MAXULONG64;
-ULONG64 const Constants::InvalidPhysicalRecordOffset = MAXULONG64;
-ULONG64 const Constants::InvalidLogicalRecordOffset = MAXULONG64;
+ULONG64 const Constants::InvalidRecordPosition = UINT64_MAX;
+ULONG64 const Constants::InvalidPhysicalRecordOffset = UINT64_MAX;
+ULONG64 const Constants::InvalidLogicalRecordOffset = UINT64_MAX;
 ULONG64 const Constants::NumberLogRecordTypes = 14;
 LONG64 const Constants::InvalidLsn = -1;
-LONG64 const Constants::MaxLsn = MAXLONG64;
+LONG64 const Constants::MaxLsn = INT64_MAX;
 LONG64 const Constants::InvalidPsn = -1;
 LONG64 const Constants::OneLsn = 1;
 LONG64 const Constants::ZeroLsn = 0;

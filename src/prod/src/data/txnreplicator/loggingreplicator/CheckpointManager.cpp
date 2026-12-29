@@ -961,7 +961,7 @@ void CheckpointManager::AbortOldTransactions(
 
 Awaitable<bool> CheckpointManager::AcquireStateManagerApiLockAsync(__in KStringView const locker)
 {
-    bool isAcquired = co_await AcquireStateManagerApiLockAsync(locker, MAXINT, CancellationToken::None);
+    bool isAcquired = co_await AcquireStateManagerApiLockAsync(locker, INT32_MAX, CancellationToken::None);
     co_return isAcquired;
 }
 

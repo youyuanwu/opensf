@@ -74,7 +74,11 @@ extern "C" {
 #endif
 
 // A debug target KTL Assert() that will failfast the runtime environment
-#define KAssert NT_ASSERT
+#if DBG
+#define KAssert(expr) ((expr) ? TRUE : (__builtin_debugtrap(), FALSE))
+#else
+#define KAssert(expr) ((void)0)
+#endif
 
 //
 // Define KFatal
@@ -135,10 +139,8 @@ KInvariantCalloutType SetKInvariantCallout(
 
 extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 
-#define KFatal(_exp)     ( ((!(_exp)) && (KInvariantCallout.load()(#_exp, __FILE__, __LINE__)))  ? \
-        (__annotation(L"Debug", L"AssertFail", L ## #_exp), \
-	DbgRaiseAssertionFailure(), FALSE) : \
-	TRUE)
+#define KFatal(_exp) ((!(_exp) && KInvariantCallout.load()(#_exp, __FILE__, __LINE__)) ? \
+                      (__builtin_debugtrap(), FALSE) : TRUE)
 
 // Invariant assert for both debug and release build
 #define KInvariant(_exp) KFatal(_exp)

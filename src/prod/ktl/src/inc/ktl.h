@@ -481,7 +481,6 @@ struct KMemRef : public _KMemRef
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
-#include <kavltree.h>
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
@@ -506,9 +505,6 @@ struct KMemRef : public _KMemRef
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
-#ifndef OPENSF_KTL_NO_LEGACY_NETWORK
-#include <kavltree.h>
-#endif
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
@@ -553,7 +549,6 @@ struct KMemRef : public _KMemRef
 #ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kserial.h>
 #endif
-#include <ksocket.h>
 #include <kmessageport.h>
 
 

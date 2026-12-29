@@ -6,6 +6,7 @@
 #pragma once
 
 #include "IFabricSerializableStream.h"
+#include <cassert>
 
 template<class T> struct ArrayUtility;
 
@@ -234,7 +235,7 @@ namespace Serialization
             {
                 BOOL setCountBool = FALSE;
                 setCountBool = field.SetCount(size);
-                ASSERT(setCountBool == TRUE);
+                assert(setCountBool == TRUE);
 
                 return STATUS_SUCCESS;
             }

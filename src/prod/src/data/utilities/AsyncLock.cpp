@@ -67,9 +67,9 @@ Awaitable<bool> AsyncLock::AcquireAsync(__in Common::TimeSpan const & timeout) n
     }
 
     // Timeout is too big
-    if (timeout.TotalPositiveMilliseconds() > MAXUINT)
+    if (timeout.TotalPositiveMilliseconds() > UINT32_MAX)
     {
-        uintTimeout = MAXUINT;
+        uintTimeout = UINT32_MAX;
     }
     else
     {

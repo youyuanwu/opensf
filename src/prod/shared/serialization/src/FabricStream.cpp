@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cassert>
 #include <Serialization.h>
 
 using namespace Serialization;
@@ -107,7 +108,7 @@ LONG FabricStream::Release()
 {
     LONG result = --RefCount_;
 
-    ASSERT(result >= 0);
+    assert(result >= 0);
 
     if (result == 0)
     {

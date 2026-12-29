@@ -1,7 +1,6 @@
 #pragma once
 
 #define OPENSF_KTL_ABI
-#define __PLACEMENT_NEW_INLINE
 
 #include "KtlRecords.h"
 #include <rpc.h>
@@ -12,38 +11,6 @@
 #include <strsafe.h>
 #include <intsafe.h>
 #include <IntrusiveLinks.h>
-#include <assert.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-#define __annotation(...) ((void)0)
-#define DbgRaiseAssertionFailure() __builtin_debugtrap()
-#if DBG
-#define NT_ASSERT(expr) ((expr) ? TRUE : (DbgRaiseAssertionFailure(), FALSE))
-#else
-#define NT_ASSERT(expr) ((void)0)
-#endif
-#define _ASSERTE(expr) assert(expr)
-#define ASSERT(expr) assert(expr)
-#define _ReturnAddress() __builtin_return_address(0)
-#define MAXULONGLONG UINT64_MAX
-#define MAXULONG32 UINT32_MAX
-#define MAXLONG32 INT32_MAX
-#define MAXULONG64 UINT64_MAX
-#define MAXLONG64 INT64_MAX
-#define MINLONG64 INT64_MIN
-#define MAXUINT UINT32_MAX
-#define MAXINT INT32_MAX
-#define SIZE_T_MAX SIZE_MAX
-#define LONG64_MIN INT64_MIN
-#define LONG64_MAX INT64_MAX
-#define BYTE_MAX UINT8_MAX
-#define STRSAFEAPI EXTERN_C HRESULT
-#define __reserved
-#define VOID void
-#define EVENT_ALL_ACCESS (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | 3)
-#define CONTAINING_RECORD(address, type, field) ((type *)((char *)(address) - offsetof(type, field)))
-#define InitializeObjectAttributes(p, n, a, r, s) \
-    (*(p) = OBJECT_ATTRIBUTES{sizeof(OBJECT_ATTRIBUTES), (r), (n), (a), (s), nullptr})
-#define ARGUMENT_PRESENT(p) ((p) != nullptr)

@@ -90,7 +90,7 @@ KInstrumentedComponent::KInstrumentedComponent(
     )
 {
     SetConstructorStatus(SetComponentName(L"Unspecified"));
-    SetReportFrequency(MAXULONGLONG);
+    SetReportFrequency(UINT64_MAX);
     Reset();
     StartSampling();
 }

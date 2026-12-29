@@ -1101,7 +1101,7 @@ namespace ktl
             void operator delete(__in void* p) noexcept
             {
 #if defined(KCo$IncludeAllocationCounting)
-                KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < MAXULONGLONG);
+                KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
 #endif
                 ::operator delete(p);
             }
@@ -1332,7 +1332,7 @@ namespace ktl
         void operator delete(__in void* p) noexcept
         {
 #if defined(KCo$IncludeAllocationCounting)
-            KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < MAXULONGLONG);
+            KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
 #endif
             ::operator delete(p);
         }
@@ -1597,7 +1597,7 @@ namespace ktl
             _myHandle.promise()._awaiterHandle = Handle;    // to be undone if not suspended
 #if defined(K_UseResumableDbgExt)
                                                             // Record our suspension address and track this awaiting promise - to be undone if not suspended
-            _myHandle.promise()._ReturnAddress = ::_ReturnAddress();
+            _myHandle.promise()._ReturnAddress = __builtin_return_address(0);
             K_LOCK_BLOCK(PromiseCommon::gs_GlobalLock.Lock())
             {
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);

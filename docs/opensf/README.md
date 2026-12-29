@@ -603,7 +603,7 @@ They import the upstream definitions and retain the textual macros that
 generate local class members. Other consumers of the same Hosting headers
 can still use their direct prerequisites. The shared interfaces and Hosting
 providers parse templates eagerly; the shared interfaces omit the unused
-KTL legacy network serializer and DDK AVL wrapper.
+KTL legacy network serializer.
 
 The private
 [process module](../../opensf/modules/hosting/process.cppm) owns the Linux
@@ -1119,8 +1119,9 @@ The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
 type identities and layouts. These headers do not provide an OS runtime.
-Keep KTL-specific records and compiler intrinsics at the
-[KTL boundary](../../src/prod/ktl/src/linuxinc/KtlAbi.h).
+Keep KTL-specific file metadata, diagnostic records and IOCTL definitions in
+[KtlRecords.h](../../src/prod/ktl/src/linuxinc/KtlRecords.h). The native KTL
+headers do not expose the DDK AVL wrapper or the Winsock implementation.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
@@ -1192,7 +1193,9 @@ backends and checks native objects (including tests) for both references to
 and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h` and `KInterlocked.h`.
-`ktl.h` includes `KtlAbi.h` directly. Keep the KXM driver interface
+`ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
+directly. Use standard fixed-width limits instead of adding Windows limit
+macros there. Keep the KXM driver interface
 independent of KTL: the user-space side of `KUShared.h` uses the SDK's
 `FileRecords.h` for `OVERLAPPED` and the shared scalar types.
 

@@ -6057,7 +6057,7 @@ OverlayStream::Truncate(__in RvdLogAsn TruncationPoint, __in RvdLogAsn Preferred
     _DedicatedLogStream->Truncate(TruncationPoint,
                                   PreferredTruncationPoint);    
 
-    TruncateSharedStreamIfPossible(TruncationPoint, MAXULONGLONG);
+    TruncateSharedStreamIfPossible(TruncationPoint, UINT64_MAX);
 }
 
 //

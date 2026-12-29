@@ -882,7 +882,7 @@ Awaitable<NTSTATUS> PhysicalLogWriter::TruncateLogHeadAsync(__in ULONG64 headRec
     if (logicalLog != nullptr)
     {
         ASSERT_IFNOT(
-            headRecordPosition <= MAXULONG64,
+            headRecordPosition <= UINT64_MAX,
             "{0}:Invalid head position during truncate log head",
             TraceId);
 

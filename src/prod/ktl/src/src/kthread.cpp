@@ -57,7 +57,7 @@ KThread::Id KThread::GetCurrentThreadId()
     return opensf::os::thread_id();
 }
 
-const KThread::Id KThread::InvalidThreadId = MAXULONGLONG;
+const KThread::Id KThread::InvalidThreadId = UINT64_MAX;
 
 BOOLEAN KThread::SetThreadPriority(Priority priority)
 {

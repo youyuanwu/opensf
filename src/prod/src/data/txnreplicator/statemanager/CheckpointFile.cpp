@@ -750,7 +750,7 @@ void CheckpointFile::WriteNativeInitializationParameter(
         // length(taking a NOT operation of the length). We do this to distinguish the native and managed format.
         // Note: We only support Buffer size less then MAXLONG32. Otherwise it will overflow.
         ASSERT_IFNOT(
-            initializationParameter->get_BufferCount() <= MAXLONG32,
+            initializationParameter->get_BufferCount() <= INT32_MAX,
             "{0}: BufferCout for initializationParameters can not be larger then MAXLONG32. BufferCount: {1}.",
             traceId,
             initializationParameter->get_BufferCount());

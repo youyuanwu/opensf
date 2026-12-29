@@ -16,6 +16,7 @@
 
 #include <atomic>
 #include <cstring>
+#include <new>
 #include <ktlcommon.h>
 
 //
@@ -118,7 +119,7 @@ KAllocatorSupport::Allocate(
 )
 {
     KInvariant(Allocator != nullptr);
-    return Allocate(*Allocator, Size, Tag, _ReturnAddress());
+    return Allocate(*Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 __forceinline VOID
@@ -142,30 +143,16 @@ KAllocatorSupport::Free(__in PVOID Mem)
 // KTL specific global new operator - _new/_newArray() should be used by all application code
 inline void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, _ReturnAddress());
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 inline void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
 {
-    return KAllocatorSupport::Allocate(Allocator, Size, Tag, _ReturnAddress());
+    return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 // Simple operator placement delete for matching operator placement new
 void operator delete(__in void *, __in ULONG, __in KAllocator&);
-
-
-#ifndef __PLACEMENT_NEW_INLINE
-#define __PLACEMENT_NEW_INLINE
-    // Either use KTL or STL/ATL defined placement new - but not both
-    inline void* operator new(__in size_t Size, __in void* Placement)
-    {
-        UNREFERENCED_PARAMETER(Size);
-        return Placement;
-    }
-
-	// Simple operator placement delete for matching operator placement new
-	inline void operator delete(_Pre_maybenull_ void *, __in void*) {}
-#endif
 
 
 //* Allocate simple block or simple contained array
@@ -227,7 +214,7 @@ _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
 
 	hr = ULongMult(sizeof(T), Dim0Limit, &bytes);
 	KInvariant(SUCCEEDED(hr));
-	T*      result = (T*)(KAllocatorSupport::Allocate(Allocator, bytes, Tag, _ReturnAddress(), Dim0Limit));
+	T*      result = (T*)(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
 	if (!result)
     {
         return nullptr;

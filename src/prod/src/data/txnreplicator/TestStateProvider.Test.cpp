@@ -182,7 +182,7 @@ namespace TransactionalReplicatorTests
                 L"One who pretends to know, never will. One who pretends to know, never will. One who pretends to know, never will."); // *39.
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
-            Test_UndoOperationData(*inputString, LONG64_MAX, allocator);
+            Test_UndoOperationData(*inputString, INT64_MAX, allocator);
         }
     }
 

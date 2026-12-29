@@ -957,7 +957,7 @@ Return Value:
     // As a first step, acquire the range beyond the new end of the file.
     //
 
-    _CachedFile->_RangeLock->AcquireRange(*_RangeLockContext, _FileSize, MAXULONGLONG - _FileSize, completion, this);
+    _CachedFile->_RangeLock->AcquireRange(*_RangeLockContext, _FileSize, UINT64_MAX - _FileSize, completion, this);
 }
 
 VOID

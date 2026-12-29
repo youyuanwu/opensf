@@ -98,15 +98,15 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         inline void Reset()
         {
             _OperationTotalTime = 0;
-            _OperationMinTime = MAXULONGLONG;
+            _OperationMinTime = UINT64_MAX;
             _OperationMaxTime = 0;
             _OperationCount = 0;
             _OperationTotalSize = 0;
-            _OperationMinSize = MAXULONGLONG;
+            _OperationMinSize = UINT64_MAX;
             _OperationMaxSize = 0;
             _LastOperationTime = 0;
             _BetweenOperationTotalTime = 0;
-            _BetweenOperationMinTime = MAXULONGLONG;
+            _BetweenOperationMinTime = UINT64_MAX;
             _BetweenOperationMaxTime = 0;                                                       
         }
         

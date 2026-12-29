@@ -14,8 +14,6 @@
 
 #include <ktl.h>
 
-#pragma intrinsic(_ReturnAddress)
-
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<LONG> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 

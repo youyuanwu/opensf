@@ -707,7 +707,7 @@ bool PLBScheduler::AreMovementsThrottled(ISystemState const & systemState,
     double allowedPercentageToMove,
     uint maxReplicasToMove)
 {
-    size_t maxMovements = SIZE_T_MAX;
+    size_t maxMovements = SIZE_MAX;
     // First check if we have a throttle on absolute number of movements.
     if (maxReplicasToMove != 0)
     {

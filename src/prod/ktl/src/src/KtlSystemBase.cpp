@@ -197,7 +197,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
     if (_AllocationChecksOn)
     {
         // Wait for our allocators(heaps) to drain - or MaxDeactiveDurationInMsecs
-        ULONGLONG       maxActiveTime = MAXULONGLONG;       // default to no-timeout
+        ULONGLONG       maxActiveTime = UINT64_MAX;       // default to no-timeout
 
         if (MaxDeactiveDurationInMsecs != KtlSystem::InfiniteTime)
         {
@@ -276,7 +276,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
 BOOLEAN
 KtlSystemBase::WaitUntil(KEvent& Event, ULONGLONG UntilTimeOfDayInMsecs)
 {
-    if (UntilTimeOfDayInMsecs != MAXULONGLONG)
+    if (UntilTimeOfDayInMsecs != UINT64_MAX)
     {
         // Make sure not too late
         ULONGLONG       now = KNt::GetTickCount64();

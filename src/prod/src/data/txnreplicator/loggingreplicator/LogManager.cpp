@@ -463,7 +463,7 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
                     static_cast<LONG64>(firstRecordFromBackupLog->RecordType),
                     firstRecordFromBackupLog->Lsn,
                     firstRecordFromBackupLog->Psn,
-                    LONG64_MAX);
+                    INT64_MAX);
             }
 
             // Process remaining records in the backup log.
@@ -771,7 +771,7 @@ bool LogManager::AddLogReader(
     }
 
     ASSERT_IFNOT(
-        endingRecordPosition == MAXLONG64 || physicalLogWriter_->CurrentLogTailRecord->RecordPosition >= endingRecordPosition,
+        endingRecordPosition == INT64_MAX || physicalLogWriter_->CurrentLogTailRecord->RecordPosition >= endingRecordPosition,
         "{0}: Ending record position:{1} should be less than current tail record position: {2}",
         TraceId,
         endingRecordPosition, 
@@ -850,7 +850,7 @@ void LogManager::SetLogHeadRecordPosition(ULONG64 newHeadPosition)
 
 LONG64 LogManager::GetEarliestFullCopyStartingLsn()
 {
-    LONG64 earliestFullCopyStartingLsn = MAXLONG64;
+    LONG64 earliestFullCopyStartingLsn = INT64_MAX;
 
     K_LOCK_BLOCK(readersLock_)
     {

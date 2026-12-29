@@ -17,7 +17,7 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace Data::StateManager;
 
-const FABRIC_STATE_PROVIDER_ID StateManager::StateManagerId(LONG64_MIN);
+const FABRIC_STATE_PROVIDER_ID StateManager::StateManagerId(INT64_MIN);
 const KUriView StateManager::StateManagerName(L"fabric:/StateManager");
 const KStringView StateManager::InsertOperation = L"Insert";
 const KStringView StateManager::DeleteOperation = L"Delete";

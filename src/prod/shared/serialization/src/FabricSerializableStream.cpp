@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cassert>
 #include <cstring>
 #include <Serialization.h>
 #include "ByteCompressor.h"
@@ -154,7 +155,7 @@ LONG FabricSerializableStream::Release()
 {
     LONG result = --_RefCount;
 
-    ASSERT(result >= 0);
+    assert(result >= 0);
 
     if (result == 0)
     {
@@ -426,7 +427,7 @@ NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * 
         return status;
     }
 
-    ASSERT(object == poppedPtr);
+    assert(object == poppedPtr);
 
     if (!_objectStack.empty() && ((header.flags & HeaderFlags::ContainsExtensionData) == HeaderFlags::ContainsExtensionData))
     {
@@ -708,7 +709,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableInternal(__in IFabricSerializ
     IFabricSerializable * poppedPtr;
     status = this->PopObject(&poppedPtr);
 
-    ASSERT(poppedPtr == object);
+    assert(poppedPtr == object);
 
     if (NT_ERROR(status))
     {

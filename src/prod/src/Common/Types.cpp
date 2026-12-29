@@ -5,6 +5,7 @@
 
 #include "Common/Types.h"
 #include "Common/CryptoUtility.Linux.h"
+#include <cassert>
 #include <ctime>
 #include <ktl.h>
 #include <openssl/bio.h>
@@ -245,7 +246,7 @@ namespace Common
     template <typename T>
     CryptObjContext<T>::CryptObjContext(T* obj, string const & filePath) : obj_(obj), filePath_(move(filePath))
     {
-        ASSERT(!deleter_);
+        assert(!deleter_);
         Trace.WriteNoise(CryptObjContextTrace, "{0}: ctor: obj_ = {1}, filePath_ = {2}", TextTraceThis, TextTracePtr(obj_), filePath_);
         CryptObjTracker::Track(obj_);
     }

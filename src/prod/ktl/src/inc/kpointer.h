@@ -317,7 +317,7 @@ private:
 
     #define ADD_REF() \
         AddRef(),\
-        _AllocationAddress = _ReturnAddress(), \
+        _AllocationAddress = __builtin_return_address(0), \
         AddTrackedSPtr(&_Linkage)
 
     #define RELEASE() \
@@ -513,7 +513,7 @@ void KSharedPtr<T>::Attach(
 #if DBG
     if (_Proxy)
     {
-        _AllocationAddress = _ReturnAddress();
+        _AllocationAddress = __builtin_return_address(0);
         AddTrackedSPtr(&_Linkage);
     }
 #endif
@@ -852,13 +852,10 @@ private:
 // Class "class_name" cannot be inherited.
 //
 
-// VC doesn't support ::_delete right now, so use this to workaround
-    #define K_DELETE ::_delete
-
 #define K_FORCE_SHARED(class_name) \
     private: \
         friend KShared<class_name>; \
-        friend VOID K_DELETE<class_name>(class_name* HeapObj); \
+        friend void ::_delete<class_name>(class_name* HeapObj); \
         class_name(); \
         class_name(const class_name&); \
         class_name& operator = (class_name const&); \
@@ -877,7 +874,7 @@ private:
 #define K_FORCE_SHARED_WITH_INHERITANCE(class_name) \
     protected: \
         friend KShared<class_name>; \
-        friend VOID K_DELETE<class_name>(class_name* HeapObj); \
+        friend void ::_delete<class_name>(class_name* HeapObj); \
         class_name(); \
         class_name(const class_name&); \
         class_name& operator = (class_name const&); \
@@ -1071,7 +1068,7 @@ public:
 
 private:
     friend KShared<KSharedType<T>>;
-    friend VOID ::_delete<KSharedType<T>>(KSharedType<T>*);
+    friend void ::_delete<KSharedType<T>>(KSharedType<T>*);
     //
     // Hide destructor of this class.
     // A KSharedType<T> object cannot be constructed on the stack,

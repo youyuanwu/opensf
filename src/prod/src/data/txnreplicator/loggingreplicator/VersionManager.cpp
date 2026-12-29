@@ -161,7 +161,7 @@ NTSTATUS VersionManager::TryRemoveVersion(
 
             RETURN_ON_FAILURE(status);
 
-            bool isAdded = registeredNotifications_->TryAdd(notificationKeySPtr, BYTE_MAX);
+            bool isAdded = registeredNotifications_->TryAdd(notificationKeySPtr, UINT8_MAX);
             if (isAdded == false)
             {
                 continue;
@@ -306,7 +306,7 @@ Task VersionManager::ProcessNotificationTask(
         "Only one can register and only one can unregister. VSN: {0}",
         key.VisibilitySeqeuenceNumber);
     ASSERT_IFNOT(
-        outputByte == BYTE_MAX,
+        outputByte == UINT8_MAX,
         "Byte is always set to MaxValue. VSN: {0} Byte: {1}",
         key.VisibilitySeqeuenceNumber,
         outputByte);

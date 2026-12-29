@@ -592,7 +592,7 @@ Return Value:
     //
 
     if (BitValue) {
-        fullBits = MAXULONGLONG;
+        fullBits = UINT64_MAX;
     } else {
         fullBits = 0;
     }
@@ -732,7 +732,7 @@ Return Value:
     //
 
     if (BitValue) {
-        fullBits = MAXULONGLONG;
+        fullBits = UINT64_MAX;
     } else {
         fullBits = 0;
     }

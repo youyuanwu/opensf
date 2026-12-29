@@ -610,7 +610,7 @@ VOID
 KThreadPoolStandard::QueueWorkItem(__inout KThreadPool::WorkItem& WorkItem, __in BOOLEAN UseCurrentThreadQueue)
 
 {
-    WorkItem._EnqueuerCallerAddress = _ReturnAddress();         // Capture caller's return address - cleared automatically by 
+    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
                                                                 // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())
@@ -1149,7 +1149,7 @@ Return Value:
 --*/
 
 {
-    WorkItem._EnqueuerCallerAddress = _ReturnAddress();         // Capture caller's return address - cleared automatically by 
+    WorkItem._EnqueuerCallerAddress = __builtin_return_address(0);         // Capture caller's return address - cleared automatically by
                                                                 // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
 
     if (UseCurrentThreadQueue && IsCurrentThreadOwned())

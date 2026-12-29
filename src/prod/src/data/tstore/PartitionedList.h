@@ -145,7 +145,7 @@ namespace Data
             }
 
             std::atomic<LONG> count_;
-            const int MaxNumberOfSubLists_ = MAXINT;
+            const int MaxNumberOfSubLists_ = INT32_MAX;
             KSharedPtr<Partition<TKey, TValue>> currentPartitionSPtr_;
         };
 

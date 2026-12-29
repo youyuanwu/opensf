@@ -862,6 +862,7 @@ class KBlockFileStandard : public KBlockFile {
         static_assert(MaxBlocksPerIo <= KXM_MAX_FILE_SG);
 
         struct IoPacket {
+            OVERLAPPED Overlapped;
             KListEntry ListEntry;
             KBlockFileStandard* File;
             IoPriority Priority;
@@ -872,7 +873,6 @@ class KBlockFileStandard : public KBlockFile {
             ULONG Length;
             ULONG RemainingLength;
             VOID* Buffer;
-            OVERLAPPED Overlapped;
             ULONG NumAlignedBuffers;
             KXMFileOffset AlignedBuffers[MaxBlocksPerIo];
             ULONG NumTransferPackets;
@@ -3950,7 +3950,8 @@ Return Value:
 --*/
 
 {
-    auto ioPacket = CONTAINING_RECORD(Overlapped, IoPacket, Overlapped);
+    static_assert(std::is_standard_layout_v<IoPacket> && offsetof(IoPacket, Overlapped) == 0);
+    auto ioPacket = reinterpret_cast<IoPacket*>(Overlapped);
     KBlockFileStandard* file = ioPacket->File;
     NTSTATUS status = (NTSTATUS) Overlapped->Internal;
 
