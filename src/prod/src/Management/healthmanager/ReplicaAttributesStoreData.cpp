@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
@@ -145,7 +144,7 @@ void ReplicaAttributesStoreData::SetAttributes(
 Common::ErrorCode ReplicaAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & isMatch) const
+    bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::NodeId)
@@ -180,7 +179,7 @@ Common::ErrorCode ReplicaAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ReplicaAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    __inout std::wstring & attributeValue) const
+    std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::NodeId)
     {
@@ -234,7 +233,7 @@ std::wstring const & ReplicaAttributesStoreData::get_Type() const
     return Constants::StoreType_ReplicaHealthAttributes; 
 }
 
-void ReplicaAttributesStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicaAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:nodeId='{2}',instanceId={3},nodeInstance={4},{5})",
@@ -260,8 +259,8 @@ void ReplicaAttributesStoreData::WriteToEtw(uint16 contextSequenceId) const
 
 Common::ErrorCode ReplicaAttributesStoreData::TryAcceptHealthReport(
     ServiceModel::HealthReport const & healthReport,
-    __inout bool & skipLsnCheck,
-    __out bool & replaceAttributesMetadata) const
+    bool & skipLsnCheck,
+    bool & replaceAttributesMetadata) const
 {
     replaceAttributesMetadata = false;
     FABRIC_HEALTH_REPORT_KIND currentKind = this->UseInstance ? FABRIC_HEALTH_REPORT_KIND_STATEFUL_SERVICE_REPLICA : FABRIC_HEALTH_REPORT_KIND_STATELESS_SERVICE_INSTANCE;

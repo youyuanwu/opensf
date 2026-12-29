@@ -19,14 +19,14 @@ namespace Management
             Common::ErrorCode GetTypeNameAndVersion(
                 Store::StoreTransaction const &,
                 Common::NamingUri const &,
-                __out ServiceModelTypeName &,
-                __out ServiceModelVersion &) override;
+                ServiceModelTypeName &,
+                ServiceModelVersion &) override;
 
             Common::ErrorCode GetNextVersion(
                 Store::StoreTransaction const &,
                 std::wstring const &,
                 ServiceModelVersion const &,
-                __out ServiceModelVersion &) override;
+                ServiceModelVersion &) override;
         };
     }
 }

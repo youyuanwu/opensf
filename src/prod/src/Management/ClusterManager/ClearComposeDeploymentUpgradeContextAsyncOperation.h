@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ClearComposeDeploymentUpgradeContextAsyncOperation(
-                __in RolloutManager &,
-                __in ComposeDeploymentUpgradeContext &,
+                RolloutManager &,
+                ComposeDeploymentUpgradeContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

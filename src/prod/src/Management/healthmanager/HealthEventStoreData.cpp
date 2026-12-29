@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
@@ -347,7 +346,7 @@ std::wstring HealthEventStoreData::GeneratePrefix(std::wstring const & entityId)
         Constants::TokenDelimeter);
 }
 
-void HealthEventStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthEventStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1},{2},Generated@{3}, Updated@{4}, timeToLive={5}, reportLSN={6}, desc={7}, removeWhenExpired={8}, {9})",

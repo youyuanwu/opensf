@@ -3,7 +3,6 @@
 //------------------------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/Timer.h"
 #include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
@@ -25,8 +24,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ReplaceSingleInstanceDeploymentContextAsyncOperation");
 
 ReplaceSingleInstanceDeploymentContextAsyncOperation::ReplaceSingleInstanceDeploymentContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in SingleInstanceDeploymentContext & context,
+    RolloutManager & rolloutManager,
+    SingleInstanceDeploymentContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -20,8 +19,8 @@ using namespace Management::ClusterManager;
 ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetTypeNameAndVersion(
     Store::StoreTransaction const & storeTx,
     NamingUri const &,
-    __out ServiceModelTypeName & typeName,
-    __out ServiceModelVersion & typeVersion)
+    ServiceModelTypeName & typeName,
+    ServiceModelVersion & typeVersion)
 {
     StoreDataSingleInstanceDeploymentCounter deploymentInstanceCounter;
 
@@ -32,7 +31,7 @@ ErrorCode ContainerGroupAppTypeNameVersionGenerator::GetNextVersion(
     Store::StoreTransaction const &,
     wstring const &,
     ServiceModelVersion const & currentTypeVersion,
-    __out ServiceModelVersion & typeVersion)
+    ServiceModelVersion & typeVersion)
 {
     uint64 currentVersion = 0;
     ErrorCode error = StoreDataSingleInstanceDeploymentCounter::GetVersionNumber(currentTypeVersion, &currentVersion);

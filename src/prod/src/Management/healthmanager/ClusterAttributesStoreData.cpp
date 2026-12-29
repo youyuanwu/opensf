@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
@@ -265,7 +264,7 @@ void ClusterAttributesStoreData::SetAttributes(
 Common::ErrorCode ClusterAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & isMatch) const
+    bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ClusterHealthPolicy)
@@ -305,7 +304,7 @@ Common::ErrorCode ClusterAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ClusterAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    __inout std::wstring & attributeValue) const
+    std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ClusterHealthPolicy)
     {
@@ -373,7 +372,7 @@ std::wstring const & ClusterAttributesStoreData::get_Type() const
     return Constants::StoreType_ClusterHealthAttributes; 
 }
 
-void ClusterAttributesStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ClusterAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("{0} {1} {2} {3} {4}", this->Key, healthPolicyString_, stateFlags_, upgradeHealthPolicyString_, applicationHealthPoliciesString_);
 }

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
@@ -92,7 +91,7 @@ void PartitionAttributesStoreData::SetAttributes(
 Common::ErrorCode PartitionAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & isMatch) const
+    bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ServiceName)
@@ -118,7 +117,7 @@ Common::ErrorCode PartitionAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode PartitionAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    __inout std::wstring & attributeValue) const
+    std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ServiceName)
     {
@@ -158,7 +157,7 @@ std::wstring const & PartitionAttributesStoreData::get_Type() const
     return Constants::StoreType_PartitionHealthAttributes; 
 }
 
-void PartitionAttributesStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void PartitionAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:serviceName='{2}',{3})",

@@ -174,6 +174,17 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/FabricNodeConfig.Test.cpp.o", "/LinkableAsyncOperation.Test.cpp.o",
+    "/EntityStateFlags.cpp.o", "/HealthEventStoreData.cpp.o", "/ReportRequestContext.cpp.o",
+    "/SequenceStreamRequestContext.cpp.o", "/SequenceStreamStoreData.cpp.o",
+    "/ClusterAttributesStoreData.cpp.o", "/DeployedApplicationAttributesStoreData.cpp.o",
+    "/DeployedServicePackageAttributesStoreData.cpp.o", "/NodeAttributesStoreData.cpp.o",
+    "/PartitionAttributesStoreData.cpp.o", "/ReplicaAttributesStoreData.cpp.o", "/ServiceAttributesStoreData.cpp.o",
+    "/ClearComposeDeploymentUpgradeContextAsyncOperation.cpp.o", "/ClearSingleInstanceDeploymentUpgradeContextAsyncOperation.cpp.o",
+    "/ContainerGroupAppTypeNameVersionGenerator.cpp.o", "/DockerComposeAppTypeNameVersionGenerator.cpp.o",
+    "/DeleteSingleInstanceDeploymentContextAsyncOperation.cpp.o", "/ReplaceSingleInstanceDeploymentContextAsyncOperation.cpp.o",
+    "/InfrastructureTaskContext.cpp.o", "/MigrateDataAsyncOperation.cpp.o",
+    "/ProcessApplicationTypeContextAsyncOperation.cpp.o", "/ServiceContext.cpp.o",
     "/ApiMonitoring.ApiNameDescription.cpp.o", "/AsyncFabricComponent.cpp.o",
     "/FabricComponent.cpp.o", "/FabricComponentState.cpp.o", "/threadpool/Work.cpp.o",
     "/repair/records.cppm.o", "/RepairImpactDescriptionBase.cpp.o",

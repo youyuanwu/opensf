@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ClearSingleInstanceDeploymentUpgradeContextAsyncOperation(
-                __in RolloutManager &,
-                __in SingleInstanceDeploymentUpgradeContext &,
+                RolloutManager &,
+                SingleInstanceDeploymentUpgradeContext &,
                 Common::TimeSpan const &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

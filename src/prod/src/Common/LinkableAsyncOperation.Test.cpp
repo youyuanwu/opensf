@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Timer.h"
-#include <sal.h>
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -132,7 +131,7 @@ namespace Common
         {
         public:
             MyLinkableAsyncOperation(
-                __in AsyncOpContainer & owner,
+                AsyncOpContainer & owner,
                 wstring const & id,
                 TimeSpan const timeToWait,
                 TimeSpan const timeout,
@@ -153,7 +152,7 @@ namespace Common
             }
 
             MyLinkableAsyncOperation(
-                __in AsyncOpContainer & owner,
+                AsyncOpContainer & owner,
                 wstring const & id,
                 TimeSpan const timeToWait,
                 TimeSpan const timeout,
