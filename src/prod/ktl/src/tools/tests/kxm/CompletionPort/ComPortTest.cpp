@@ -31,7 +31,8 @@ Abstract:
 #include "KXMKApi.h"
 #include "strsafe.h"
 #include "ktlpal.h"
-#include "paldef.h"
+
+import opensf.os.error;
 
 #define SEC_TO_NSEC(x) ((unsigned long long)(x)*1000*1000*1000)
 #define MSEC_TO_NSEC(x) ((unsigned long long)(x)*1000*1000)
@@ -187,7 +188,7 @@ void *GetEventThread(void *Args)
                                 &completionKey, (LPOVERLAPPED *)&event, 
                                 INFINITE);
 
-        if(result == false && GetLastError() == ERROR_ABANDONED_WAIT_0)
+        if(result == false && opensf::os::last_error() == ERROR_ABANDONED_WAIT_0)
         {
             Message("CompletionPort closed..");
             //Incase CompletionPort is closed, don't need to Unregister the
@@ -196,7 +197,7 @@ void *GetEventThread(void *Args)
         }
         else if(result != true)
         {
-            Message("GetEventThread: Exiting with error %#x\n", GetLastError());
+            Message("GetEventThread: Exiting with error %#x\n", opensf::os::last_error());
             //Unrgister
             result = KXMUnregisterCompletionThread(getEventArgs->DevFD, 
                                         getEventArgs->CompHandle);
@@ -348,7 +349,7 @@ NTSTATUS KXMCreateIoCompletionPortTest(HANDLE DevFD)
     // Try to create a completion port with Invalid Device Handle DevFD.
     // DevFD This should fail
     //
-    handle = CreateIoCompletionPortK(INVALID_HANDLE_VALUE, NULL, NULL, 0ULL, 0);
+    handle = CreateIoCompletionPortK(INVALID_HANDLE_VALUE, NULL, NULL, 0ULL, 0).value_or(nullptr);
     EXIT_ON_ERROR(handle != NULL, "Create completion port with invalid KXMDev handl test failed.");
 
     //
@@ -356,7 +357,7 @@ NTSTATUS KXMCreateIoCompletionPortTest(HANDLE DevFD)
     // Try to create an IO completion port with Invalid compHandle and +ve Value for FileHandle
     // This should fail.
     //
-    handle = CreateIoCompletionPortK(DevFD, (HANDLE)10, INVALID_HANDLE_VALUE, 0ULL, 0);
+    handle = CreateIoCompletionPortK(DevFD, (HANDLE)10, INVALID_HANDLE_VALUE, 0ULL, 0).value_or(nullptr);
     EXIT_ON_ERROR(handle != NULL, "Create completion port with invalid comphandle test failed.");
 
     //
@@ -364,7 +365,7 @@ NTSTATUS KXMCreateIoCompletionPortTest(HANDLE DevFD)
     // Try to create IO completion port with Invalid CompHandle and FileHandle values.
     // This should fail.
     //
-    handle = CreateIoCompletionPortK(DevFD, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, 0ULL, 0);
+    handle = CreateIoCompletionPortK(DevFD, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, 0ULL, 0).value_or(nullptr);
     EXIT_ON_ERROR(handle != NULL, "Create completion port with invalid comphandle and filehandle test failed.");
 
     //
@@ -372,7 +373,7 @@ NTSTATUS KXMCreateIoCompletionPortTest(HANDLE DevFD)
     // Try to create IO completion port with Invalid CompHandle and 'NULL' FileHandle.
     // This should succeed.
     //
-    handle = CreateIoCompletionPortK(DevFD, INVALID_HANDLE_VALUE, NULL, 0ULL, 0);
+    handle = CreateIoCompletionPortK(DevFD, INVALID_HANDLE_VALUE, NULL, 0ULL, 0).value_or(nullptr);
     EXIT_ON_ERROR(handle == NULL, "Creating completion port failed.");
 
     //
@@ -380,7 +381,7 @@ NTSTATUS KXMCreateIoCompletionPortTest(HANDLE DevFD)
     // Try to setup association between two completion port.
     // This should fail.
     //
-    handle = CreateIoCompletionPortK(DevFD, handle, NULL, 0ULL, 0);
+    handle = CreateIoCompletionPortK(DevFD, handle, NULL, 0ULL, 0).value_or(nullptr);
     EXIT_ON_ERROR(handle != NULL, "Setting up association between two completion Ports failed.");
 	
     return STATUS_SUCCESS; 
@@ -417,7 +418,7 @@ NTSTATUS KXMGetQueuedCompletionStatusTest(HANDLE DevFD)
     // This should return STATUS_INVALID_HANDLE
     //
     result = KXMGetQueuedCompletionStatus(INVALID_HANDLE_VALUE, handle, &numBytes, &completionKey, &poverlap, INFINITE); 
-    EXIT_ON_ERROR(result != false || GetLastError() != ERROR_INVALID_HANDLE, "KXMGetQueued completion with invalid KXMDev handle failed.");
+    EXIT_ON_ERROR(result != false || opensf::os::last_error() != ERROR_INVALID_HANDLE, "KXMGetQueued completion with invalid KXMDev handle failed.");
 
     //
     // TESTCASE 2 : KXMGetQueuedCompletionStatusTest
@@ -425,7 +426,7 @@ NTSTATUS KXMGetQueuedCompletionStatusTest(HANDLE DevFD)
     // This should fail.
     //
     result = KXMGetQueuedCompletionStatus(DevFD, INVALID_HANDLE_VALUE, &numBytes, &completionKey, &poverlap, INFINITE);
-    EXIT_ON_ERROR(result != false || GetLastError() != ERROR_INVALID_HANDLE, "KXMGetQueued completion with invalid CompHandle failed.\n");
+    EXIT_ON_ERROR(result != false || opensf::os::last_error() != ERROR_INVALID_HANDLE, "KXMGetQueued completion with invalid CompHandle failed.\n");
 
     //
     // TESTCASE 3 : KXMGetQueuedCompletionStatusTest
@@ -450,7 +451,7 @@ NTSTATUS KXMGetQueuedCompletionStatusTest(HANDLE DevFD)
     clock_gettime(CLOCK_MONOTONIC, &ts_start);
  
     result = KXMGetQueuedCompletionStatus(DevFD, handle, &numBytes, &completionKey, &poverlap, timeout_in_ms);
-    EXIT_ON_ERROR(result != false || GetLastError() != ERROR_TIMEOUT, "KXMGetQueued completion operation failed \n");
+    EXIT_ON_ERROR(result != false || opensf::os::last_error() != ERROR_TIMEOUT, "KXMGetQueued completion operation failed \n");
    
     clock_gettime(CLOCK_MONOTONIC, &ts_end);
     
@@ -490,7 +491,7 @@ NTSTATUS KXMPostQueuedCompletionStatusTest(HANDLE DevFD)
     // This should fail.
     //
     result = KXMPostQueuedCompletionStatus(INVALID_HANDLE_VALUE, handle, 0, 0, &overlap);
-    EXIT_ON_ERROR(result != false || GetLastError() != ERROR_INVALID_HANDLE, 
+    EXIT_ON_ERROR(result != false || opensf::os::last_error() != ERROR_INVALID_HANDLE,
                     "KXMPostQueued with invalid kxm dev handle test failed.");
 
     //
@@ -499,7 +500,7 @@ NTSTATUS KXMPostQueuedCompletionStatusTest(HANDLE DevFD)
     // This should fail.
     //
     result = KXMPostQueuedCompletionStatus(DevFD, INVALID_HANDLE_VALUE, 0, 0, &overlap);
-    EXIT_ON_ERROR(result != false || GetLastError() != ERROR_INVALID_HANDLE, 
+    EXIT_ON_ERROR(result != false || opensf::os::last_error() != ERROR_INVALID_HANDLE,
                         "KXMPostQueued with invalid comphandle test failed.");
 
     //
@@ -558,7 +559,7 @@ NTSTATUS KXMCloseDevTest()
                 "KXMGetQueued operation after close KXMDev test failed.\n");
 
     result = KXMPostQueuedCompletionStatus(DevFD, handle, 0, 0, &overlap);
-    EXIT_ON_ERROR(result != false || GetLastError() != ERROR_INVALID_HANDLE, 
+    EXIT_ON_ERROR(result != false || opensf::os::last_error() != ERROR_INVALID_HANDLE,
                 "KXMPostQueued operation after close KXMDev test failed.\n");
 
     return STATUS_SUCCESS;

@@ -89,10 +89,6 @@ namespace KtlIfExistsUtil
 #define abstract
 #define sealed
 
-#include "paldef.h"
-
-
-
 #include <ktlcommon.h>
 #include <kstatus.h>
 
@@ -584,8 +580,5 @@ struct KMemRef : public _KMemRef
 
 #endif
 
-#if !defined(KTL_BUILD)
-#include "palundef.h"
-#endif
 #pragma warning(pop)
 

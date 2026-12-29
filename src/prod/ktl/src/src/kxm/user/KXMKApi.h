@@ -12,6 +12,12 @@ Abstract:
 
 --*/
 
+#pragma once
+
+#include <expected>
+#include <system_error>
+#include <KXMApi.h>
+
 //////////////////////////////////////
 //////////////////////////////////////
 ////////CompletionPort APIs///////////
@@ -19,24 +25,20 @@ Abstract:
 //////////////////////////////////////
 
 // Kernel
-HANDLE CreateIoCompletionPortK(HANDLE DevFD, HANDLE FileHandle, 
+std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(HANDLE DevFD, HANDLE FileHandle,
                         HANDLE CompHandle, ULONG_PTR CompletionKey, 
                         DWORD MaxConcurrentThreads);
 
-BOOL GetQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle, 
-                        LPDWORD DataXfred,
-                        PULONG_PTR CompletionKey, 
-                        LPOVERLAPPED *Poverlapped, DWORD MilliSecondsTimeout);
+std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
+    HANDLE DevFD, HANDLE CompHandle, DWORD MilliSecondsTimeout);
 
-BOOL PostQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle, 
+std::error_code PostQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle,
                         DWORD DataXfred, ULONG_PTR CompletionKey, 
                         LPOVERLAPPED Overlapped);
 
-BOOL RegisterCompletionThreadK(HANDLE DevFD, HANDLE CompHandle);
+std::error_code SetCompletionThreadK(HANDLE DevFD, HANDLE CompHandle, CPortExecuteCommand Command);
 
-BOOL UnregisterCompletionThreadK(HANDLE DevFD, HANDLE CompHandle);
-
-BOOL CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle);
+std::error_code CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle);
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -46,7 +48,7 @@ BOOL CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle);
 
 
 // Kernel
-HANDLE KXMCreateFileK(HANDLE DevFD, const char *FileName,
+std::expected<HANDLE, std::error_code> KXMCreateFileK(HANDLE DevFD, const char *FileName,
                             unsigned long *NumCacheEntries, BOOLEAN IsEventFile, FileMode Mode,
                             pid_t RemotePID, ULONG Flags);
 

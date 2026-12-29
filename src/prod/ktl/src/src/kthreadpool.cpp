@@ -275,14 +275,13 @@ namespace
         bool Post(KThreadPool::WorkItem& work)
         {
             if (local_) { return local_->Post(&work); }
-            return KXMPostQueuedCompletionStatus(device_.Get(), driver_, 0,
-                reinterpret_cast<ULONG_PTR>(&work), nullptr);
+            return !ktl::kxm::Post(device_.Get(), driver_, 0, reinterpret_cast<ULONG_PTR>(&work), nullptr);
         }
 
         bool StopWorker()
         {
             if (local_) { return local_->Post(ktl::StopWorker{}); }
-            return KXMPostQueuedCompletionStatus(device_.Get(), driver_, 0, 0, nullptr);
+            return !ktl::kxm::Post(device_.Get(), driver_, 0, 0, nullptr);
         }
 
         ktl::Completion Take()
@@ -290,17 +289,12 @@ namespace
             if (local_) { return local_->Take(); }
 
             // Only the driver encodes work and shutdown in the key of a null request.
-            ktl::IoCompletion io{};
-            auto ok = KXMGetQueuedCompletionStatus(device_.Get(), driver_, &io.Bytes, &io.Key,
-                                                    &io.Request, INFINITE);
-            if (io.Request)
-            {
-                if (!ok) { io.Error = GetLastError(); }
-                return io;
-            }
-            KInvariant(ok);
-            if (!io.Key) { return ktl::StopWorker{}; }
-            return reinterpret_cast<KThreadPool::WorkItem*>(io.Key);
+            auto io = ktl::kxm::Take(device_.Get(), driver_, INFINITE);
+            KInvariant(io.has_value());
+            if (io->Request) { return *io; }
+            KInvariant(!io->Error);
+            if (!io->Key) { return ktl::StopWorker{}; }
+            return reinterpret_cast<KThreadPool::WorkItem*>(io->Key);
         }
 
     private:

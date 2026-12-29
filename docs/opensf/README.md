@@ -1180,23 +1180,28 @@ ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 
 `check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
-wrappers into another library. KTL's own `ktlpal.cpp` remains a separate
-Linux backend. KTL is user-mode only. The build still defines `KTL_USER_MODE=1`
+wrappers into another library. KTL is user-mode only. The build still defines `KTL_USER_MODE=1`
 for SF consumers outside KTL, including Common and serialization. The optional
 `/dev/sfkxm` client is user-space code, not a kernel-mode build of KTL.
 Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
-This separate check matches undefined symbols in native objects (including
-tests) against functions defined by `ktlpal.cpp`. Its only remaining functions
-store and retrieve the calling thread's KXM error code.
-CI rejects new backend functions and new source/function pairs, as well as
-new aliases and inline helpers in `paldef.h` and `KInterlocked.h`. Compare
+This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
+backends and looks for their retired symbols in native objects (including
+tests), both references and definitions. CI also rejects new aliases and
+inline helpers in `KInterlocked.h`. Compare
 `--snapshot` with [ktl_shims.txt](../../opensf/tools/ktl_shims.txt) and
 remove entries as callers migrate. Review callers of inline helpers separately:
 coroutine fences in `KAsyncContext.h`, for example, do not create undefined
-references to the backend.
+references to the retired functions.
+
+KXM uses `std::expected` and `std::error_code` for driver and completion
+results. A failed syscall returns `opensf::os::errno_code()`; a failed driver
+command uses the SF `windows_error` category. A failed I/O still delivers
+an event with its request and `NTSTATUS`. Only the legacy KXM handle and
+Boolean APIs publish translated errors via `opensf::os::set_last_error()`.
+Read those with `opensf::os::last_error()`, not as POSIX errors.
 
 KTL sends Linux events directly to LTTng using the original event groups.
 The registered trace callback is independent of that filter. Console

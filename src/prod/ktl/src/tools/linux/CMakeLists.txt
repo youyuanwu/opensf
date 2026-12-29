@@ -11,7 +11,7 @@ install(
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(
-    FILES ../../linuxinc/kstatus.h ../../linuxinc/paldef.h ../../linuxinc/palundef.h
+    FILES ../../linuxinc/kstatus.h
     DESTINATION ${NUGET_CONTENT_INC_DIR}
 )
 install(

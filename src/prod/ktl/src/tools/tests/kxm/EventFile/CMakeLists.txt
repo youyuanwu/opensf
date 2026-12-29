@@ -11,8 +11,10 @@ include_directories(${KXM_COMMON_HEADERS})
 include_directories(".")
 
 add_executable(${exe_KXMEventFileTest} ${SOURCES})
+set_property(TARGET ${exe_KXMEventFileTest} PROPERTY CXX_SCAN_FOR_MODULES ON)
 #target_link_libraries(${exe_KXMEventFileTest} ${lib_KxmUser})
 target_link_libraries(${exe_KXMEventFileTest}
+  opensf::os_module
   ${lib_ktlfull}
   ${lib_KtlLttng}
   ${Cxx}

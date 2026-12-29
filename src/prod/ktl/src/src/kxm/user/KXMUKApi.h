@@ -16,47 +16,6 @@ Abstract:
 
 //////////////////////////////////////
 //////////////////////////////////////
-////////CompletionPort APIs///////////
-//////////////////////////////////////
-//////////////////////////////////////
-
-// User
-BOOL
-WINAPI
-GetQueuedCompletionStatusU(
-    _In_  HANDLE       CompletionPort,
-    _Out_ LPDWORD      lpNumberOfBytes,
-    _Out_ PULONG_PTR   lpCompletionKey,
-    _Out_ LPOVERLAPPED *lpOverlapped,
-    _In_  DWORD        dwMilliseconds
-    );
-
-BOOL
-WINAPI
-PostQueuedCompletionStatusU(
-    _In_     HANDLE       CompletionPort,
-    _In_     DWORD        dwNumberOfBytesTransferred,
-    _In_     ULONG_PTR    dwCompletionKey,
-    _In_opt_ LPOVERLAPPED lpOverlapped
-    );
-
-HANDLE
-CreateIoCompletionPortU(
-    _In_     HANDLE      FileHandle,
-    _In_opt_ HANDLE      ExistingCompletionPort,
-    _In_     ULONG_PTR   CompletionKey,
-    _In_     DWORD       NumberOfConcurrentThreads
-    );
-
-BOOL RegisterCompletionThreadU(HANDLE CompHandle);
-
-BOOL UnregisterCompletionThreadU(HANDLE CompHandle);
-
-BOOL CloseIoCompletionPortU(HANDLE CompHandle);
-
-
-//////////////////////////////////////
-//////////////////////////////////////
 ////////////KXM File APIs/////////////
 //////////////////////////////////////
 //////////////////////////////////////
@@ -149,11 +108,7 @@ private:
 
 
 // User
-HANDLE KXMCreateFileUFS(int FileFD, BOOLEAN IsEventFile, FileMode Mode,
-                            pid_t RemotePID, ULONG Flags);
-
-HANDLE KXMCreateFileUDW(const char *FileName, BOOLEAN IsEventFile, FileMode Mode,
-                            pid_t RemotePID, ULONG Flags);
+std::expected<int, std::error_code> GetDirectDiskDeviceFD(const char* fileName);
 
 NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped);

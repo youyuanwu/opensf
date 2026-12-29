@@ -26,9 +26,10 @@ Abstract:
 #include "KXMApi.h"
 #include "strsafe.h"
 #include "ktlpal.h"
-#include "paldef.h"
 #include <sys/types.h>
 #include <sys/wait.h>
+
+import opensf.os.error;
 
 #if !__has_builtin(__int2c)
 #ifdef __aarch64__
@@ -488,7 +489,7 @@ static void *StartEventTest(void *Args)
 
         if(result == false)
         {
-            if(GetLastError() == ERROR_TIMEOUT) 
+            if(opensf::os::last_error() == ERROR_TIMEOUT)
                 continue;
             EXIT_ON_ERROR(1, "KXMGetQueueCompletion failed!");
         }

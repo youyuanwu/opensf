@@ -1,2 +1,0 @@
-#undef SetLastError
-#undef GetLastError

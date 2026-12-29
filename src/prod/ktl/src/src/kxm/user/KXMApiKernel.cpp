@@ -4,638 +4,210 @@ Copyright (c) Microsoft Corporation
 
 Module Name:
 
-    KXMApi.cpp
+    KXMApiKernel.cpp
 
 Abstract:
 
-    Implementation of user space APIs to acces KXM driver.
+    Implementation of user space APIs to access KXM driver.
 
 --*/
 
+#include <algorithm>
+#include <cstring>
 #include <ktl.h>
-#include <stdio.h>
-#include <string.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <string.h>
-#include <errno.h>
-#include "KXMApi.h"
 #include <palerr.h>
 #include <ktrace.h>
+#include "KXMKApi.h"
 
-#include "KXMUKApi.h"
+import opensf.os.error;
 
-#define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
-
-//////////////////////////////////////
-//////////////////////////////////////
-////////CompletionPort APIs///////////
-//////////////////////////////////////
-//////////////////////////////////////
-
-//Kernel Emulation.
-static NTSTATUS SetupFileCompletionPort(HANDLE DevFD, HANDLE BlockHandle,
-                        HANDLE CompHandle, unsigned long long CompletionKey)
+namespace
 {
-    NTSTATUS status;
-    KXMFileAssociateCmd setup;
-    KXMAssociationCommand cmd;
-    int ret;
-
-    cmd.Handle = (int)(long)BlockHandle;
-    cmd.CPortHandle = (int)(long)CompHandle;
-    cmd.Args = (void *)&setup;
-
-    //Set CompletionKey. This would be returned along with all completed events
-    setup.CompletionKey = CompletionKey;
-
-    ret = ioctl((int)(long)DevFD, KXM_ASSOCIATE_FILE_WITH_COMP_PORT, &cmd);
-    if(ret < 0) {
-        status = LinuxError::LinuxErrorToNTStatus(errno);
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)BlockHandle);
-        return status;
+    int Descriptor(HANDLE handle)
+    {
+        return static_cast<int>(reinterpret_cast<intptr_t>(handle));
     }
-    return cmd.Status;
+
+    // A successful ioctl can still report a driver failure in the command.
+    template<class Command>
+    std::expected<NTSTATUS, std::error_code> Invoke(HANDLE device, unsigned long request, Command& cmd)
+    {
+        if (::ioctl(Descriptor(device), request, &cmd) < 0)
+        {
+            auto error = opensf::os::errno_code();
+            KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(error.value()), nullptr,
+                                     error.value(), cmd.Handle);
+            return std::unexpected(error);
+        }
+        if (!NT_SUCCESS(cmd.Status))
+        {
+            KTraceFailedAsyncRequest(cmd.Status, nullptr, 0, cmd.Handle);
+        }
+        return cmd.Status;
+    }
+
+    template<class Command>
+    std::error_code Check(HANDLE device, unsigned long request, Command& cmd)
+    {
+        auto status = Invoke(device, request, cmd);
+        if (!status) { return status.error(); }
+        if (*status == STATUS_SUCCESS) { return {}; }
+        return opensf::os::windows_error_code(WinError::NTStatusToWinError(*status));
+    }
+
+    NTSTATUS FileCommand(HANDLE device, unsigned long request, auto& cmd)
+    {
+        auto status = Invoke(device, request, cmd);
+        return status ? *status : LinuxError::LinuxErrorToNTStatus(status.error().value());
+    }
+
+    std::error_code ExecutePort(HANDLE device, HANDLE port, KXMCompletionPortExecute& args)
+    {
+        KXMExecuteCommand cmd{Descriptor(port), 0, &args};
+        return Check(device, KXM_EXECUTE_COMMAND, cmd);
+    }
 }
 
-HANDLE CreateIoCompletionPortK(HANDLE DevFD, HANDLE FileHandle, 
-                        HANDLE CompHandle, ULONG_PTR CompletionKey, 
-                        DWORD MaxConcurrentThreads)
+std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(
+    HANDLE device, HANDLE file, HANDLE port, ULONG_PTR key, DWORD workers)
 {
-    KXMOpenCommand cmd;
-    KXMCompletionPortOpen cport;
-    int ret;
-   
-    if (FileHandle == INVALID_HANDLE_VALUE && CompHandle != NULL)
+    if (file == INVALID_HANDLE_VALUE && port)
     {
-        KTraceFailedAsyncRequest(STATUS_INVALID_HANDLE, NULL, EBADF, (ULONGLONG)FileHandle);
-        SetLastError(LinuxError::LinuxErrorToWinError(EBADF));
-        return NULL;
+        return std::unexpected(opensf::os::windows_error_code(ERROR_INVALID_HANDLE));
     }
 
-    if(CompHandle == NULL)
+    bool created = !port;
+    if (created)
     {
-        memset(&cmd, 0, sizeof(KXMOpenCommand));
-        cmd.Type = CompletionPort;
-        cport.MaxConcurrentThreads = MaxConcurrentThreads;
-
-        cmd.Args = (void *)&cport;
-        ret = ioctl((int)(long)DevFD, KXM_CREATE_DESCRIPTOR, &cmd);
-
-        if(ret<0)
-        {
-            KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)FileHandle);
-            SetLastError(LinuxError::LinuxErrorToWinError(errno));
-            return NULL;
-        }
-        else if(cmd.Status != STATUS_SUCCESS)
-        {
-            KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)FileHandle);
-            SetLastError(WinError::NTStatusToWinError(cmd.Status));
-            return NULL;
-        }
+        KXMCompletionPortOpen args{workers};
+        KXMOpenCommand cmd{CompletionPort, 0, 0, &args};
+        if (auto error = Check(device, KXM_CREATE_DESCRIPTOR, cmd)) { return std::unexpected(error); }
+        port = reinterpret_cast<HANDLE>(static_cast<intptr_t>(cmd.Handle));
     }
-
-    if(FileHandle != INVALID_HANDLE_VALUE)
+    if (file != INVALID_HANDLE_VALUE)
     {
-        NTSTATUS status;
-
-        status  = SetupFileCompletionPort(DevFD, FileHandle,
-                        CompHandle == NULL ? (HANDLE)(long)cmd.Handle : CompHandle,
-                        CompletionKey);
-        if(status != STATUS_SUCCESS)
+        KXMFileAssociateCmd args{key};
+        KXMAssociationCommand cmd{Descriptor(file), Descriptor(port), 0, &args};
+        if (auto error = Check(device, KXM_ASSOCIATE_FILE_WITH_COMP_PORT, cmd))
         {
-            //Close completion port if it was opened in this call.
-            if(CompHandle == NULL)
-            {
-                KXMCloseIoCompletionPort(DevFD, (HANDLE)cmd.Handle);  // TODO: Check for errors ?
-            }
-            KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)FileHandle);
-            SetLastError(WinError::NTStatusToWinError(status));
-            return NULL;
+            if (created) { CloseIoCompletionPortK(device, port); }
+            return std::unexpected(error);
         }
     }
-    return CompHandle == NULL ? (HANDLE)(long)cmd.Handle : CompHandle;
+    return port;
 }
 
-
-BOOL GetQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle, 
-                        LPDWORD DataXfred,
-                        PULONG_PTR CompletionKey, 
-                        LPOVERLAPPED *Poverlapped, DWORD MilliSecondsTimeout)
+std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
+    HANDLE device, HANDLE port, DWORD timeout)
 {
-    KXMExecuteCommand cmd;
-    KXMCompletionPortExecute cport;
-    int ret;
-    LPOVERLAPPED overlap = NULL;
-
-    //Generic command structure
-    cmd.Handle = (int)(long)CompHandle;
-    cmd.Args = (void *)&cport;
-
-    //CompletionPort specific command
-    cport.Command = GetCompletedEvent;
-    cport.MilliSecondsTimeout = MilliSecondsTimeout;
-
-    *Poverlapped = NULL;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-    if(ret < 0)
+    KXMCompletionPortExecute args{GetCompletedEvent, timeout, {}};
+    if (auto error = ExecutePort(device, port, args)) { return std::unexpected(error); }
+    auto& event = args.CompletionEvent;
+    if (event.Overlapped)
     {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(LinuxError::LinuxErrorToWinError(errno));
-        return false;
+        event.Overlapped->Internal = event.Status;
+        event.Overlapped->InternalHigh = event.Status == STATUS_SUCCESS ? event.DataXfred : 0;
     }
-
-    //IOCTL has succeeded, check cmd.status to see if any event was dequeued or
-    //not.
-    
-    if(cmd.Status == STATUS_SUCCESS)
-    {
-        //Get the pointer to overlap of completed request. 
-        overlap = cport.CompletionEvent.Overlapped;
-        if(overlap)
-        {
-            //Copy status from completion event to overlap.
-            overlap->Internal = cport.CompletionEvent.Status;
-            if(overlap->Internal != STATUS_SUCCESS)
-                overlap->InternalHigh = 0;
-            else
-                overlap->InternalHigh = cport.CompletionEvent.DataXfred;
-        }
-
-        //Update the overlap.
-        *Poverlapped = overlap;
-        //Update number of bytes xfred.
-        *DataXfred = cport.CompletionEvent.DataXfred;
-        //Update completion key.
-        *CompletionKey = cport.CompletionEvent.CompletionKey;
-
-        if(cport.CompletionEvent.Status == STATUS_SUCCESS)
-        {
-            //Operation completed successfully.
-            return true;
-        }
-        else
-        {
-            KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(EIO), NULL, EIO, (ULONGLONG)CompHandle);
-            SetLastError(LinuxError::LinuxErrorToWinError(EIO));
-            return false;
-        }
-    } else {
-        if (! NT_SUCCESS(cmd.Status))
-        {
-            KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)CompHandle);
-        }
-        SetLastError(WinError::NTStatusToWinError(cmd.Status));
-        return false;
-    }
-
-    return false;    
+    return event;
 }
 
-BOOL PostQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle, 
-                        DWORD DataXfred, ULONG_PTR CompletionKey, 
-                        LPOVERLAPPED Overlapped)
+std::error_code PostQueuedCompletionStatusK(
+    HANDLE device, HANDLE port, DWORD bytes, ULONG_PTR key, LPOVERLAPPED request)
 {
-    KXMExecuteCommand cmd;
-    KXMCompletionPortExecute cport;
-    int ret;
-    KXMCompletionEvent compEvent;
+    auto status = request ? static_cast<NTSTATUS>(request->Internal) : STATUS_SUCCESS;
+    KXMCompletionPortExecute args{PostCompletionEvent, 0, {status, key, bytes, request}};
+    if (request) { request->InternalHigh = bytes; }
+    return ExecutePort(device, port, args);
+}
 
-    cmd.Handle = (int)(long)CompHandle;
-    cmd.Args = (void *)&cport;
+std::error_code SetCompletionThreadK(HANDLE device, HANDLE port, CPortExecuteCommand command)
+{
+    KXMCompletionPortExecute args{command, 0, {}};
+    return ExecutePort(device, port, args);
+}
 
-    cport.Command = PostCompletionEvent;
+std::error_code CloseIoCompletionPortK(HANDLE device, HANDLE port)
+{
+    KXMCompletionPortClose args{};
+    KXMCloseCommand cmd{Descriptor(port), 0, &args};
+    return Check(device, KXM_CLOSE_DESCRIPTOR, cmd);
+}
 
-    //Setup KXMCompletionEvent fort this request.
-    cport.CompletionEvent.Status = Overlapped ? Overlapped->Internal : STATUS_SUCCESS;
-    cport.CompletionEvent.CompletionKey = CompletionKey;
-
-    //
-    // Note that Overlapped is a pointer to memory in the application
-    // and opaque to completion port apis.
-    //
-    cport.CompletionEvent.Overlapped = Overlapped;
-    cport.CompletionEvent.DataXfred = DataXfred;
-
-    //Update InternalHigh with the number of bytes xfred.
-    if(Overlapped)
-        Overlapped->InternalHigh = DataXfred;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-    if(ret < 0)
+std::expected<HANDLE, std::error_code> KXMCreateFileK(
+    HANDLE device, const char* name, unsigned long* cacheEntries, BOOLEAN eventFile,
+    FileMode mode, pid_t remotePid, ULONG)
+{
+    if (!name || strnlen(name, MAX_FILE_NAME_LEN) >= MAX_FILE_NAME_LEN ||
+        (eventFile ? mode != EVENT_PRODUCER && mode != EVENT_CONSUMER
+                   : mode != BLOCK_FLUSH && mode != BLOCK_NOFLUSH))
     {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(LinuxError::LinuxErrorToWinError(errno));
-        return false;
+        return std::unexpected(opensf::os::windows_error_code(ERROR_INVALID_PARAMETER));
     }
 
-    //Check if we could successfully post the event.
-    if(cmd.Status == STATUS_SUCCESS)
+    KXMFileOpen args{};
+    args.Mode = mode;
+    std::memcpy(args.FileName, name, std::strlen(name) + 1);
+    if (eventFile) { args.RemotePID = remotePid; }
+    else if (cacheEntries) { std::copy_n(cacheEntries, NUM_CACHE_LIST_BUCKETS, args.NumCacheEntries); }
+    KXMOpenCommand cmd{eventFile ? EventFile : BlockFile, -1, 0, &args};
+    if (auto error = Check(device, KXM_CREATE_DESCRIPTOR, cmd)) { return std::unexpected(error); }
+    return reinterpret_cast<HANDLE>(static_cast<intptr_t>(cmd.Handle));
+}
+
+namespace
+{
+    NTSTATUS Transfer(HANDLE device, HANDLE file, FileExecuteCommand command, KXMFileOffset* fragments,
+                      int count, LPOVERLAPPED request)
     {
-        return true;
+        if (!request || count <= 0 || count > KXM_MAX_FILE_SG) { return STATUS_INVALID_PARAMETER; }
+        KXMFileExecute args{command, request, count, fragments};
+        KXMExecuteCommand cmd{Descriptor(file), 0, &args};
+        return FileCommand(device, KXM_EXECUTE_COMMAND, cmd);
     }
-    else
-    { 
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(WinError::NTStatusToWinError(cmd.Status));
-        return false; 
+
+    NTSTATUS TransferBuffer(HANDLE device, HANDLE file, FileExecuteCommand command,
+                            void* address, int pages, LPOVERLAPPED request)
+    {
+        if (!request) { return STATUS_INVALID_PARAMETER; }
+        auto offset = (static_cast<ULONGLONG>(request->OffsetHigh) << 32) | request->Offset;
+        KXMFileOffset fragment{reinterpret_cast<uintptr_t>(address), offset, static_cast<ULONGLONG>(pages)};
+        return Transfer(device, file, command, &fragment, 1, request);
     }
 }
 
-
-BOOL RegisterCompletionThreadK(HANDLE DevFD, HANDLE CompHandle)
+NTSTATUS KXMReadFileAsyncK(HANDLE device, HANDLE file, void* address, int pages, LPOVERLAPPED request)
 {
-    KXMExecuteCommand cmd;
-    KXMCompletionPortExecute cport;
-    int ret;
-
-    cmd.Handle = (int)(long)CompHandle;
-    cmd.Args = (void *)&cport;
-
-    cport.Command = RegisterThread;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(LinuxError::LinuxErrorToWinError(errno));
-        return false;
-    }
-
-    if(cmd.Status == STATUS_SUCCESS)
-    {
-        return true;
-    }
-    else
-    {    
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(WinError::NTStatusToWinError(cmd.Status));
-        return false;
-    }
+    return TransferBuffer(device, file, ReadKXMFile, address, pages, request);
 }
 
-BOOL UnregisterCompletionThreadK(HANDLE DevFD, HANDLE CompHandle)
+NTSTATUS KXMWriteFileAsyncK(HANDLE device, HANDLE file, void* address, int pages, LPOVERLAPPED request)
 {
-    KXMExecuteCommand cmd;
-    KXMCompletionPortExecute cport;
-    int ret;
-
-    cmd.Handle = (int)(long)CompHandle;
-    cmd.Args = (void *)&cport;
-
-    cport.Command = UnregisterThread;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(LinuxError::LinuxErrorToWinError(errno));
-        return false;
-    }
-
-    if(cmd.Status == STATUS_SUCCESS)
-    {
-        return true;
-    }
-    else
-    {    
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(WinError::NTStatusToWinError(cmd.Status));
-        return false;
-    }
+    return TransferBuffer(device, file, WriteKXMFile, address, pages, request);
 }
 
-BOOL CloseIoCompletionPortK(HANDLE DevFD, HANDLE CompHandle)
+NTSTATUS KXMReadFileScatterAsyncK(HANDLE device, HANDLE file, KXMFileOffset fragments[],
+                                  int count, LPOVERLAPPED request)
 {
-    KXMCloseCommand cmd;
-    KXMCompletionPortClose cport;
-    int ret;
-
-    cmd.Handle = (int)(long)CompHandle; 
-    //Unused.
-    cmd.Args = &cport;
-
-    ret = ioctl((int)(long)DevFD, KXM_CLOSE_DESCRIPTOR, &cmd);
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(LinuxError::LinuxErrorToWinError(errno));
-        return false;
-    }
-
-    if(cmd.Status == STATUS_SUCCESS)
-    {
-        return true;
-    }
-    else
-    {    
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)CompHandle);
-        SetLastError(WinError::NTStatusToWinError(cmd.Status));
-        return false;
-    }
+    auto status = Transfer(device, file, ReadKXMFile, fragments, count, request);
+    return status == STATUS_SUCCESS ? STATUS_PENDING : status;
 }
 
-
-
-//////////////////////////////////////
-//////////////////////////////////////
-////////////KXM File APIs/////////////
-//////////////////////////////////////
-//////////////////////////////////////
-
-// Kernel
-
-HANDLE KXMCreateFileK(HANDLE DevFD, const char *FileName,
-                            unsigned long *NumCacheEntries, BOOLEAN IsEventFile, FileMode Mode,
-                            pid_t RemotePID, ULONG Flags)
+NTSTATUS KXMWriteFileGatherAsyncK(HANDLE device, HANDLE file, KXMFileOffset fragments[],
+                                  int count, LPOVERLAPPED request)
 {
-    KXMOpenCommand cmd;
-    KXMFileOpen openargs;
-    int ret;
-    int i = 0;
-
-    if(strnlen(FileName, MAX_FILE_NAME_LEN) >= MAX_FILE_NAME_LEN)
-    {
-        KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, NULL, MAX_FILE_NAME_LEN, (ULONGLONG)0);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    memset(&cmd, 0, sizeof(KXMOpenCommand));
-    cmd.Handle = -1;  //KXM will update this with handle. 
-    cmd.Args = (void *)&openargs;
-    openargs.Mode = Mode;
-    if(! IsEventFile)
-    {
-        //Setup BlockFile parameter.
-        if(Mode != BLOCK_FLUSH && Mode != BLOCK_NOFLUSH)
-        {
-            KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, NULL, Mode, (ULONGLONG)0);
-            SetLastError(ERROR_INVALID_PARAMETER);
-            return INVALID_HANDLE_VALUE;
-        }
-        cmd.Type = BlockFile;
-
-        strncpy((char *)openargs.FileName, FileName, sizeof(openargs.FileName));
-
-        for(i=0; i<NUM_CACHE_LIST_BUCKETS; i++)
-        {
-            if(NumCacheEntries)
-                openargs.NumCacheEntries[i] = NumCacheEntries[i];
-            else
-                openargs.NumCacheEntries[i] = 0;
-        }
-    }
-    else 
-    {
-        //Setup Eventfile parameter.
-        if(Mode != EVENT_PRODUCER && Mode != EVENT_CONSUMER)
-        {
-            KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, NULL, Mode, (ULONGLONG)0);
-            SetLastError(ERROR_INVALID_PARAMETER);
-            return INVALID_HANDLE_VALUE;
-        }
-
-        strncpy((char *)openargs.FileName, FileName, sizeof(openargs.FileName));
-
-        openargs.RemotePID = (int)RemotePID;
-        cmd.Type = EventFile;
-    }
-
-    //Open BlockFile descriptor.
-    ret = ioctl((int)(long)DevFD, KXM_CREATE_DESCRIPTOR, &cmd);
-    if (ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)0);
-        SetLastError(LinuxError::LinuxErrorToWinError(errno));
-        return INVALID_HANDLE_VALUE;
-    }
-
-    if (cmd.Status != STATUS_SUCCESS)
-    {
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)0);
-        SetLastError(WinError::NTStatusToWinError(cmd.Status));
-        return INVALID_HANDLE_VALUE;        
-    }
-
-    return (HANDLE)(long)cmd.Handle;
+    auto status = Transfer(device, file, WriteKXMFile, fragments, count, request);
+    return status == STATUS_SUCCESS ? STATUS_PENDING : status;
 }
 
-NTSTATUS KXMReadFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped)
+NTSTATUS KXMFlushBuffersFileK(HANDLE, HANDLE)
 {
-    KXMExecuteCommand cmd;
-    KXMFileExecute execargs;
-    int ret;
-    KXMFileOffset iov;
-
-    if(!Overlapped)
-        return STATUS_INVALID_PARAMETER;
-
-    cmd.Handle = (int)(long)FileHandle;
-    cmd.Args = (void *)&execargs;
-
-    //Setup UserAddress, NumPages and Offset information.
-    execargs.Command = ReadKXMFile;
-    execargs.Iov = &iov;
-    execargs.Iov[0].PhysicalAddress = (((unsigned long long)Overlapped->OffsetHigh)<<32) | 
-                        ((unsigned long long)Overlapped->Offset & 0xffffffffU);
-    execargs.Iov[0].UserAddress = (unsigned long long)UserAddress;
-    execargs.Iov[0].NumPages = NumPages;
-    execargs.NumIov = 1;
-
-    //This value is returned back in GetQueuedCompletionStatus call.
-    execargs.Overlapped = (LPOVERLAPPED)Overlapped;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)FileHandle);
-        return LinuxError::LinuxErrorToNTStatus(errno);
-    }
-
-    if (cmd.Status != STATUS_SUCCESS)
-    {
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)FileHandle);
-    }
-
-    return cmd.Status;
-}
-
-NTSTATUS KXMWriteFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped)
-{
-    KXMExecuteCommand cmd;
-    KXMFileExecute execargs;
-    int ret;
-    KXMFileOffset iov;
-
-    if(!Overlapped)
-        return STATUS_INVALID_PARAMETER;
-
-    cmd.Handle = (int)(long)FileHandle;
-    cmd.Args = (void *)&execargs;
-
-    //Setup UserAddress, NumPages and Offset information.
-    execargs.Command = WriteKXMFile;
-    execargs.Iov = &iov;
-    execargs.Iov[0].PhysicalAddress = (((unsigned long long)Overlapped->OffsetHigh)<<32) | 
-                        ((unsigned long long)Overlapped->Offset & 0xffffffffU);
-    execargs.Iov[0].UserAddress = (unsigned long long)UserAddress;
-    execargs.Iov[0].NumPages = NumPages;
-    execargs.NumIov = 1;
-
-    //This value is returned back in GetQueuedCompletionStatus call.
-    execargs.Overlapped = Overlapped;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)FileHandle);
-        return LinuxError::LinuxErrorToNTStatus(errno);
-    }
-
-    if (cmd.Status != STATUS_SUCCESS)
-    {
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)FileHandle);
-    }
-
-    return cmd.Status;  
-}
-
-NTSTATUS KXMReadFileScatterAsyncK(HANDLE DevFD, HANDLE FileHandle, 
-                        KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped)
-{
-    KXMExecuteCommand cmd;
-    KXMFileExecute execargs;
-    int ret;
-    int i;
-
-    if(!Overlapped)
-        return STATUS_INVALID_PARAMETER;
-
-    cmd.Handle = (int)(long)FileHandle;
-    cmd.Args = (void *)&execargs;
-
-    if(NumEntries <= 0 || NumEntries > KXM_MAX_FILE_SG)
-        return STATUS_INVALID_PARAMETER;
-
-    //Setup UserAddress, NumPages and Offset information.
-    execargs.Command = ReadKXMFile;
-	
-    execargs.Iov = Frag;
-    execargs.NumIov = NumEntries;
-
-    //This value is returned back in GetQueuedCompletionStatus call.
-    execargs.Overlapped = (LPOVERLAPPED)Overlapped;
-	
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)FileHandle);
-        return LinuxError::LinuxErrorToNTStatus(errno);
-    }
-
-    if (cmd.Status != STATUS_SUCCESS)
-    {
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)FileHandle);
-    }
-
-    if (cmd.Status == STATUS_SUCCESS)
-    {
-        cmd.Status = STATUS_PENDING;
-    }
-
-    return cmd.Status;
-    
-}
-
-NTSTATUS KXMWriteFileGatherAsyncK(HANDLE DevFD, HANDLE FileHandle, 
-                        KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped)
-{
-    KXMExecuteCommand cmd;
-    KXMFileExecute execargs;
-    int ret;
-    int i;
-
-    if(!Overlapped)
-        return STATUS_INVALID_PARAMETER;
-
-    cmd.Handle = (int)(long)FileHandle;
-    cmd.Args = (void *)&execargs;
-
-    if(NumEntries <= 0 || NumEntries > KXM_MAX_FILE_SG)
-        return STATUS_INVALID_PARAMETER;
-
-    //Setup UserAddress, NumPages and Offset information.
-    execargs.Command = WriteKXMFile;
-
-    execargs.Iov = Frag;
-    execargs.NumIov = NumEntries;
-
-    //This value is returned back in GetQueuedCompletionStatus call.
-    execargs.Overlapped = (LPOVERLAPPED)Overlapped;
-
-    ret = ioctl((int)(long)DevFD, KXM_EXECUTE_COMMAND, &cmd);
-
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)FileHandle);
-        return LinuxError::LinuxErrorToNTStatus(errno);
-    }
-
-    if (cmd.Status != STATUS_SUCCESS)
-    {
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)FileHandle);
-    }
-
-    if (cmd.Status == STATUS_SUCCESS)
-    {
-        cmd.Status = STATUS_PENDING;
-    }
-
-    return cmd.Status;
-    
-}
-
-
-NTSTATUS KXMFlushBuffersFileK(HANDLE DevFD, HANDLE FileHandle)
-{
-    // BLOCK_NOFLUSH is to differentiate between FUA and NONFUA 
-    // KXM always by passes filesystem cache
-    // we can add SYNC to send an empty FUA operation to disk to flush disk buffer
-   
+    // The driver bypasses the filesystem cache and uses FUA for BLOCK_FLUSH.
     return STATUS_SUCCESS;
 }
 
-NTSTATUS KXMCloseFileK(HANDLE DevFD, HANDLE FileHandle)
+NTSTATUS KXMCloseFileK(HANDLE device, HANDLE file)
 {
-    KXMFileClose closeargs;
-    KXMCloseCommand cmd;
-    int ret;
-
-    cmd.Handle = (int)(long) FileHandle; 
-    //Unused.
-    cmd.Args = (void *)&closeargs;
-    ret = ioctl((int)(long)DevFD, KXM_CLOSE_DESCRIPTOR, &cmd);
-
-    if(ret < 0)
-    {
-        KTraceFailedAsyncRequest(LinuxError::LinuxErrorToNTStatus(errno), NULL, errno, (ULONGLONG)FileHandle);
-        return LinuxError::LinuxErrorToNTStatus(errno);
-    }
-
-    if (cmd.Status != STATUS_SUCCESS)
-    {
-        KTraceFailedAsyncRequest(cmd.Status, NULL, errno, (ULONGLONG)FileHandle);
-    }
-
-    return cmd.Status;
+    KXMFileClose args{};
+    KXMCloseCommand cmd{Descriptor(file), 0, &args};
+    return FileCommand(device, KXM_CLOSE_DESCRIPTOR, cmd);
 }

@@ -13,7 +13,6 @@ set( CORE_SOURCES
     ../KtlSystemCoreImp.cpp
     ../KtlUtf.cpp
     ../kmemchannel.cpp
-    ../ktlpal.cpp
     ../wc16.c
    )
 
@@ -119,7 +118,8 @@ add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
 
 set_source_files_properties(../KTimer.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
-set_source_files_properties(../kthread.cpp ../KTpl.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
+set_source_files_properties(../kthread.cpp ../KTpl.cpp ../kxm/user/KXMApi.cpp
+    ../kxm/user/KXMApiKernel.cpp ../kxm/user/KXMApiUser.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
 target_link_libraries(objects_ktlfull PRIVATE opensf::os_module)
 # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
 set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")

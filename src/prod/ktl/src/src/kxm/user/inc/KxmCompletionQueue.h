@@ -2,7 +2,9 @@
 
 #include <condition_variable>
 #include <deque>
+#include <expected>
 #include <mutex>
+#include <system_error>
 #include <variant>
 #include <ktl.h>
 
@@ -19,6 +21,13 @@ namespace ktl
     };
 
     using Completion = std::variant<KThreadPool::WorkItem*, IoCompletion, StopWorker>;
+
+    namespace kxm
+    {
+        // A failed I/O is still a dequeued event. Only a failed wait has no event.
+        std::expected<IoCompletion, std::error_code> Take(HANDLE device, HANDLE port, DWORD timeout);
+        std::error_code Post(HANDLE device, HANDLE port, DWORD bytes, ULONG_PTR key, OVERLAPPED* request);
+    }
 
     class UserCompletionQueue final
     {

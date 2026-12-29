@@ -33,86 +33,11 @@ Abstract:
 #include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
 
+import opensf.os.error;
+
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
 
 ULONG pageSize = sysconf(_SC_PAGESIZE);
-
-//////////////////////////////////////
-//////////////////////////////////////
-////////CompletionPort APIs///////////
-//////////////////////////////////////
-//////////////////////////////////////
-
-const ULONG KTL_TAG_IOCOMPLETION = 'pcoI';
-
-BOOL
-WINAPI
-GetQueuedCompletionStatusU(
-    _In_  HANDLE       CompletionPort,
-    _Out_ LPDWORD      lpNumberOfBytes,
-    _Out_ PULONG_PTR   lpCompletionKey,
-    _Out_ LPOVERLAPPED *lpOverlapped,
-    _In_  DWORD        dwMilliseconds
-    )
-{
-    auto& queue = *static_cast<ktl::UserCompletionQueue*>(CompletionPort);
-    auto msg = std::get<ktl::IoCompletion>(queue.Take());
-    *lpNumberOfBytes = msg.Bytes;
-    *lpCompletionKey = msg.Key;
-    *lpOverlapped = msg.Request;
-    return TRUE;
-}
-
-BOOL
-WINAPI
-PostQueuedCompletionStatusU(
-    _In_     HANDLE       CompletionPort,
-    _In_     DWORD        dwNumberOfBytesTransferred,
-    _In_     ULONG_PTR    dwCompletionKey,
-    _In_opt_ LPOVERLAPPED lpOverlapped
-    )
-{
-    auto& queue = *static_cast<ktl::UserCompletionQueue*>(CompletionPort);
-    return queue.Post(ktl::IoCompletion{dwCompletionKey, lpOverlapped, dwNumberOfBytesTransferred});
-}
-
-HANDLE
-CreateIoCompletionPortU(
-    _In_     HANDLE      FileHandle,
-    _In_opt_ HANDLE      ExistingCompletionPort,
-    _In_     ULONG_PTR   CompletionKey,
-    _In_     DWORD       NumberOfConcurrentThreads
-    )
-{
-    auto cp = static_cast<ktl::UserCompletionQueue*>(ExistingCompletionPort);
-    KAllocator& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
-    
-    if (!cp) {
-        cp = _new(KTL_TAG_IOCOMPLETION, allocator) ktl::UserCompletionQueue();
-        if (!cp) {
-            KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, sizeof(*cp), (ULONGLONG)&allocator);
-            return nullptr;
-        }
-    }
-
-    return (HANDLE)cp;
-}
-
-BOOL RegisterCompletionThreadU(HANDLE CompHandle)
-{
-    return true;
-}
-
-BOOL UnregisterCompletionThreadU(HANDLE CompHandle)
-{
-    return true;
-}
-
-BOOL CloseIoCompletionPortU(HANDLE CompHandle)
-{
-    _delete(static_cast<ktl::UserCompletionQueue*>(CompHandle));
-    return true;
-}
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -224,129 +149,27 @@ class ReadWriteHelpers
 
 };
 
-
-//
-// This is the open routine for those files that need to be opened and
-// accessed via the file system only.
-//
-HANDLE KXMCreateFileUFS(int FileFD, BOOLEAN IsEventFile, FileMode Mode,
-                        pid_t RemotePID, ULONG Flags)
+std::expected<int, std::error_code> GetDirectDiskDeviceFD(const char* fileName)
 {
-    HANDLE handle;
-    
-    if (! IsEventFile)
+    struct stat info;
+    if (stat(fileName, &info) != 0) { return std::unexpected(opensf::os::errno_code()); }
+    auto device = info.st_dev;
+    auto mounts = setmntent("/proc/mounts", "r");
+    if (!mounts) { return std::unexpected(opensf::os::errno_code()); }
+    KFinally([&] { endmntent(mounts); });
+    mntent entry;
+    char buffer[4096];
+    while (getmntent_r(mounts, &entry, buffer, sizeof(buffer)))
     {
-        //
-        // For Blockfile, the file is opened by the upper layer so we
-        // just hang on to the FD here
-        //
-        handle = (HANDLE)FileFD;
-    } else {
-        // TODO:  emulate event files
-        KTraceFailedAsyncRequest(STATUS_NOT_SUPPORTED, NULL, Mode, (ULONGLONG)FileFD);
-        handle = INVALID_HANDLE_VALUE;
-        SetLastError(ERROR_NOT_SUPPORTED);
-    }
-    
-    return(handle);
-}
-
-NTSTATUS GetDirectDiskDeviceFD(
-    const char *FileName,
-    int& DiskDeviceFD
-    )
-{
-    NTSTATUS status = STATUS_NOT_FOUND;
-    struct mntent mm;
-    struct mntent *m = NULL;
-    struct stat s;
-    FILE * fp;
-    dev_t  dev;
-    const ULONG buflen = 4096;
-    char buf[buflen];
-    const char *devdirprefix = "/dev/";
-
-    //
-    // Map the file to the underlying disk device name
-    //
-    if (stat(FileName, &s) != 0) {
-        status = LinuxError::LinuxErrorToNTStatus(errno);
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-        return status;
-    }
-
-    dev = s.st_dev;
-
-    if ((fp = setmntent("/proc/mounts", "r")) == NULL) {
-        status = LinuxError::LinuxErrorToNTStatus(errno);
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-        return(status);
-    }
-
-    while (getmntent_r(fp, &mm, buf, buflen)) {
-        if (stat(mm.mnt_dir, &s) != 0) {
+        if (stat(entry.mnt_dir, &info) != 0 || info.st_dev != device || !strstr(entry.mnt_fsname, "/dev/"))
+        {
             continue;
         }
-
-        if (s.st_dev == dev && (strstr(mm.mnt_fsname, devdirprefix) != nullptr) ) {
-            m = &mm;
-            //
-            // Try to open the disk device and get its FD
-            // TODO: We can be smart and cache the FD for the different disk
-            //       block devices
-            //
-            DiskDeviceFD = open(m->mnt_fsname, O_RDWR | O_SYNC | O_DIRECT | O_CLOEXEC, S_IRWXU);
-            if (DiskDeviceFD == -1)
-            {
-                status = LinuxError::LinuxErrorToNTStatus(errno);
-                KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-                //TODO: we can continue and see if file is mapped by any other dev file. 
-                break;
-            }
-            endmntent(fp);
-            return(STATUS_SUCCESS);
-        }
+        int fd = open(entry.mnt_fsname, O_RDWR | O_SYNC | O_DIRECT | O_CLOEXEC);
+        if (fd < 0) { return std::unexpected(opensf::os::errno_code()); }
+        return fd;
     }
-
-    endmntent(fp);
-    KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)0);
-    return (status);
-}
-
-//
-// This is the open routine for those files that need to be opened and
-// accessed via direct write to disk blocks.
-//
-HANDLE KXMCreateFileUDW(const char *FileName, BOOLEAN IsEventFile, FileMode Mode,
-                        pid_t RemotePID, ULONG Flags)
-{
-    NTSTATUS status;
-    HANDLE handle;
-    int diskDeviceFD;
-    
-    if (! IsEventFile)
-    {
-        //
-        // For Blockfile, the file will be read and written using
-        // direct disk access. Need to map the file handle from file to
-        // disk.
-        //
-        status = GetDirectDiskDeviceFD(FileName, diskDeviceFD);
-        if (! NT_SUCCESS(status))
-        {
-            SetLastError(WinError::NTStatusToWinError(status));
-            handle = INVALID_HANDLE_VALUE;
-        } else {        
-            handle = (HANDLE)diskDeviceFD;
-        }
-    } else {
-        // TODO:  emulate event files
-        KTraceFailedAsyncRequest(STATUS_NOT_SUPPORTED, NULL, Mode, (ULONGLONG)0);
-        handle = INVALID_HANDLE_VALUE;
-        SetLastError(ERROR_NOT_SUPPORTED);
-    }
-    
-    return(handle);
+    return std::unexpected(std::make_error_code(std::errc::no_such_device));
 }
 
 class KXMFileOperation : public KShared<KXMFileOperation>
@@ -618,8 +441,6 @@ VOID KXMFileOperation::Execute()
     //
     // Complete the request back through the completion port
     //
-    BOOL bl;
-
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, NULL, _Operation, (ULONGLONG)_FileHandle.RawPtr());
@@ -628,18 +449,12 @@ VOID KXMFileOperation::Execute()
     }
     
     _Overlapped->Internal = status;
-    bl = KXMPostQueuedCompletionStatus(_DevFD,
-                                       _FileHandle->GetCompletionPort(),
-                                       bytes,
-                                       _FileHandle->GetCompletionKey(),
-                                       _Overlapped);
-    
-    // TODO: What else can we do if we can't post ??
-    if (! bl)
+    auto error = ktl::kxm::Post(_DevFD, _FileHandle->GetCompletionPort(), bytes,
+                                _FileHandle->GetCompletionKey(), _Overlapped);
+    if (error)
     {
-        KTraceFailedAsyncRequest(status, NULL, GetLastError(), (ULONGLONG)_FileHandle.RawPtr());
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)_FileHandle.RawPtr());
-        KInvariant(bl);
+        KTraceFailedAsyncRequest(status, nullptr, error.value(), (ULONGLONG)_FileHandle.RawPtr());
+        KInvariant(!error);
     }
 }
 

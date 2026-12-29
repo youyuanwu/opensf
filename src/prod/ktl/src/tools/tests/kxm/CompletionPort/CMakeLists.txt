@@ -13,8 +13,10 @@ include_directories(${KXM_COMMON_HEADERS})
 include_directories(".")
 
 add_executable(${exe_KXMCompletionPortTest} ${SOURCES})
+set_property(TARGET ${exe_KXMCompletionPortTest} PROPERTY CXX_SCAN_FOR_MODULES ON)
 #target_link_libraries(${exe_KXMCompletionPortTest} ${lib_KxmUser})
 target_link_libraries(${exe_KXMCompletionPortTest}
+  opensf::os_module
   ${lib_ktlfull}
   ${lib_KtlLttng}
   ${Cxx}

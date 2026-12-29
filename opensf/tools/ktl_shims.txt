@@ -1,15 +1,6 @@
-KtlGetLastError src/prod/ktl/src/src/kthreadpool.cpp
-KtlGetLastError src/prod/ktl/src/src/kxm/user/KXMApiUser.cpp
-KtlSetLastError src/prod/ktl/src/src/kxm/user/KXMApi.cpp
-KtlSetLastError src/prod/ktl/src/src/kxm/user/KXMApiKernel.cpp
-KtlSetLastError src/prod/ktl/src/src/kxm/user/KXMApiUser.cpp
-alias GetLastError KtlGetLastError
-alias SetLastError KtlSetLastError
 alias _InterlockedCompareExchange InterlockedCompareExchange
 alias _InterlockedDecrement InterlockedDecrement
 alias _InterlockedIncrement InterlockedIncrement
-export KtlGetLastError
-export KtlSetLastError
 inline InterlockedCompareExchange
 inline InterlockedCompareExchange64
 inline InterlockedCompareExchangePointer

@@ -38,8 +38,8 @@ Abstract:
 #include <sys/uio.h>
 #include "strsafe.h"
 #include "ktlpal.h"
-#include "paldef.h"
 
+import opensf.os.error;
 
 #define BLOCK_FILE_NAME "/tmp/testblk"
 #define KXM_BLOCK_FILE_NAME "/tmp/testblk"
@@ -50,7 +50,7 @@ Abstract:
 
 #define Message(a, b...) printf("[%s@%d] " a "\n", __FUNCTION__, __LINE__, ##b)
 
-#define EXIT_ON_ERROR(condition, msg, args...)  if((condition)) { printf("[%s@%d]: GetLastError %#x, " msg "\n", __FUNCTION__, __LINE__, GetLastError(), ##args); exit(-1);}
+#define EXIT_ON_ERROR(condition, msg, args...)  if((condition)) { printf("[%s@%d]: KXM error %#x, " msg "\n", __FUNCTION__, __LINE__, opensf::os::last_error(), ##args); exit(-1);}
 #define LSB32(x)    ((x) & 0xffffffffU)
 #define MSB32(x)    ((x>>32) & 0xffffffffU)
 

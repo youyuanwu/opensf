@@ -95,7 +95,7 @@ UMBRELLAS = (
     "/Management/infrastructureservice/InfrastructureService.h",
     "/Management/TokenValidationService/TokenValidationService.h",
 )
-FORBIDDEN = PCH_FILES + UMBRELLAS + ("/ktlevents.um.h",)
+FORBIDDEN = PCH_FILES + UMBRELLAS + ("/ktlevents.um.h", "/paldef.h", "/palundef.h", "/palhandle.h")
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",

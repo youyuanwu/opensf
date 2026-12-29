@@ -76,8 +76,8 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
 //Return:
 // On Success, returns true and CompletionKey, NumberOfBytes and 
 //             Overlappaed are updated based on the event completed. 
-// On Failure, returns false, use GetLastError to get the extended error
-// information.
+// On failure, returns false and publishes the SF error via opensf::os::last_error().
+// A non-null request indicates that the I/O failed, not the wait.
 BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
                         LPDWORD NumberOfBytes,
                         PULONG_PTR CompletionKey, 
@@ -90,8 +90,7 @@ BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 //would be woken up.
 //Return:
 // On Success, returns true.
-// On Failure, returns false, use GetLastError to get the extended error
-// information.
+// On failure, returns false and publishes the SF error via opensf::os::last_error().
 BOOL KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
                         DWORD NumberOfBytesXfred, ULONG_PTR CompletionKey, 
                         LPOVERLAPPED Overlapped);

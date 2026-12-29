@@ -7,7 +7,10 @@
 #include <mutex>
 #include <unistd.h>
 #include <ktl.h>
+#include <KxmCompletionQueue.h>
 #include <KxmDevice.h>
+
+import opensf.os.error;
 
 namespace
 {
@@ -22,6 +25,7 @@ namespace
     std::map<int, Port> ports;
     int nextPort = 1;
     int device = -1;
+    constexpr int fileDescriptor = 4096;
     thread_local int registeredPort = 0;
     unsigned failRegistration = 0;
 }
@@ -44,11 +48,22 @@ extern "C" int __wrap_open(const char* path, int flags, ...)
 
 extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
 {
+    if (fd == -1)
+    {
+        errno = EBADF;
+        return -1;
+    }
     KInvariant(fd == device);
     std::unique_lock guard(lock);
     if (request == KXM_CREATE_DESCRIPTOR)
     {
         auto& cmd = *static_cast<KXMOpenCommand*>(argument);
+        if (cmd.Type == BlockFile)
+        {
+            cmd.Handle = fileDescriptor;
+            cmd.Status = STATUS_SUCCESS;
+            return 0;
+        }
         KInvariant(cmd.Type == CompletionPort);
         cmd.Handle = nextPort++;
         ports.try_emplace(cmd.Handle);
@@ -58,6 +73,11 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
     if (request == KXM_CLOSE_DESCRIPTOR)
     {
         auto& cmd = *static_cast<KXMCloseCommand*>(argument);
+        if (cmd.Handle == fileDescriptor)
+        {
+            cmd.Status = STATUS_SUCCESS;
+            return 0;
+        }
         auto& port = ports.at(cmd.Handle);
         KInvariant(port.workers == 0 && port.events.empty());
         ports.erase(cmd.Handle);
@@ -66,6 +86,13 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
     }
     KInvariant(request == KXM_EXECUTE_COMMAND);
     auto& cmd = *static_cast<KXMExecuteCommand*>(argument);
+    if (cmd.Handle == fileDescriptor)
+    {
+        auto& transfer = *static_cast<KXMFileExecute*>(cmd.Args);
+        KInvariant(transfer.NumIov == 1 && transfer.Iov[0].PhysicalAddress == 0x100002000ULL);
+        cmd.Status = transfer.Command == ReadKXMFile ? STATUS_SUCCESS : STATUS_DISK_FULL;
+        return 0;
+    }
     auto& port = ports.at(cmd.Handle);
     auto& args = *static_cast<KXMCompletionPortExecute*>(cmd.Args);
     cmd.Status = STATUS_SUCCESS;
@@ -92,6 +119,11 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
         break;
     case GetCompletedEvent:
         KInvariant(registeredPort == cmd.Handle);
+        if (!args.MilliSecondsTimeout && port.events.empty())
+        {
+            cmd.Status = STATUS_TIMEOUT;
+            break;
+        }
         port.ready.wait(guard, [&] { return !port.events.empty(); });
         args.CompletionEvent = port.events.front();
         port.events.pop_front();
@@ -118,6 +150,51 @@ static void CheckStandaloneQueue()
     KInvariant(KXMGetQueuedCompletionStatus(KXM_USER_EMULATION_FD, port, &bytes, &key, &received, INFINITE));
     KInvariant(bytes == 42 && key == UINTPTR_MAX && received == &request);
     KInvariant(KXMCloseIoCompletionPort(KXM_USER_EMULATION_FD, port));
+}
+
+static void CheckCompletionErrors()
+{
+    ktl::KxmDevice shared;
+    auto port = KXMCreateIoCompletionPort(shared.Get(), INVALID_HANDLE_VALUE, nullptr, 0, 1);
+    KInvariant(port && KXMRegisterCompletionThread(shared.Get(), port));
+
+    auto invalid = ktl::kxm::Take(INVALID_HANDLE_VALUE, port, 0);
+    KInvariant(!invalid && invalid.error() == std::errc::bad_file_descriptor);
+    auto timeout = ktl::kxm::Take(shared.Get(), port, 0);
+    KInvariant(!timeout && timeout.error() == opensf::os::windows_error_code(ERROR_TIMEOUT));
+
+    OVERLAPPED request{};
+    OVERLAPPED* received = &request;
+    DWORD bytes = 0;
+    ULONG_PTR key = 0;
+    KInvariant(!KXMGetQueuedCompletionStatus(shared.Get(), port, &bytes, &key, &received, 0));
+    KInvariant(!received && opensf::os::last_error() == ERROR_TIMEOUT);
+    KInvariant(!KXMPostQueuedCompletionStatus(INVALID_HANDLE_VALUE, port, 0, 0, nullptr));
+    KInvariant(opensf::os::last_error() == ERROR_INVALID_HANDLE);
+
+    request.Internal = STATUS_UNEXPECTED_IO_ERROR;
+    KInvariant(KXMPostQueuedCompletionStatus(shared.Get(), port, 0, 37, &request));
+    KInvariant(!KXMGetQueuedCompletionStatus(shared.Get(), port, &bytes, &key, &received, 0));
+    KInvariant(received == &request && key == 37 && opensf::os::last_error() == ERROR_IO_DEVICE);
+    KInvariant(KXMUnregisterCompletionThread(shared.Get(), port));
+    KInvariant(KXMCloseIoCompletionPort(shared.Get(), port));
+}
+
+static void CheckFileStatus()
+{
+    ktl::KxmDevice shared;
+    ULONG flags = 0;
+    auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, FALSE, BLOCK_NOFLUSH, 0, flags);
+    KInvariant(file != INVALID_HANDLE_VALUE);
+    OVERLAPPED request{};
+    request.OffsetHigh = 1;
+    request.Offset = 0x2000;
+    KXMFileOffset fragment{0, 0x100002000ULL, 1};
+    KInvariant(KXMReadFileAsync(shared.Get(), file, nullptr, 1, &request) == STATUS_SUCCESS);
+    KInvariant(KXMReadFileScatterAsync(shared.Get(), file, &fragment, 1, &request) == STATUS_PENDING);
+    KInvariant(KXMWriteFileGatherAsync(shared.Get(), file, &fragment, 1, &request) == STATUS_DISK_FULL);
+    KInvariant(KXMWriteFileAsync(INVALID_HANDLE_VALUE, file, nullptr, 1, &request) == STATUS_INVALID_HANDLE);
+    KInvariant(KXMCloseFile(shared.Get(), file) == STATUS_SUCCESS);
 }
 
 static void CheckDriverQueue(KtlSystem& system)
@@ -163,6 +240,8 @@ int main()
 {
     KInvariant(NT_SUCCESS(KtlSystem::Initialize()));
     CheckStandaloneQueue();
+    CheckCompletionErrors();
+    CheckFileStatus();
     CheckDriverQueue(KtlSystem::GetDefaultKtlSystem());
     KtlSystem::Shutdown();
     KInvariant(ports.empty() && fcntl(device, F_GETFD) == -1 && errno == EBADF);
