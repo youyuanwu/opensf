@@ -119,7 +119,7 @@ namespace Common
     public:
         TraceEventWriter(
             TraceTaskCodes::Enum taskId,
-            USHORT eventId,
+            uint16 eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             StringLiteral format,
@@ -159,7 +159,7 @@ namespace Common
 
         TraceEventWriter(
             TraceTaskCodes::Enum taskId,
-            USHORT eventId,
+            uint16 eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -201,7 +201,7 @@ namespace Common
         TraceEventWriter(
             std::unique_ptr<ExtendedEventMetadata> extendedMetadata,
             TraceTaskCodes::Enum taskId,
-            USHORT eventId,
+            uint16 eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -248,7 +248,7 @@ namespace Common
 
         TraceEventWriter(
             TraceTaskCodes::Enum taskId,
-            USHORT eventId,
+            uint16 eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -291,7 +291,7 @@ namespace Common
         TraceEventWriter(
             std::unique_ptr<ExtendedEventMetadata> extendedMetadata,
             TraceTaskCodes::Enum taskId,
-            USHORT eventId,
+            uint16 eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
@@ -353,25 +353,25 @@ namespace Common
             StringLiteral argName12,
             StringLiteral argName13)
         {
-            UNREFERENCED_PARAMETER(argName0);
-            UNREFERENCED_PARAMETER(argName1);
-            UNREFERENCED_PARAMETER(argName2);
-            UNREFERENCED_PARAMETER(argName3);
-            UNREFERENCED_PARAMETER(argName4);
-            UNREFERENCED_PARAMETER(argName5);
-            UNREFERENCED_PARAMETER(argName6);
-            UNREFERENCED_PARAMETER(argName7);
-            UNREFERENCED_PARAMETER(argName8);
-            UNREFERENCED_PARAMETER(argName9);
-            UNREFERENCED_PARAMETER(argName10);
-            UNREFERENCED_PARAMETER(argName11);
-            UNREFERENCED_PARAMETER(argName12);
-            UNREFERENCED_PARAMETER(argName13);
+            (void)argName0;
+            (void)argName1;
+            (void)argName2;
+            (void)argName3;
+            (void)argName4;
+            (void)argName5;
+            (void)argName6;
+            (void)argName7;
+            (void)argName8;
+            (void)argName9;
+            (void)argName10;
+            (void)argName11;
+            (void)argName12;
+            (void)argName13;
 
             if (event_.GetFieldCount() == metadataFieldsCount_)
             {
                 size_t index = metadataFieldsCount_;
-                UNREFERENCED_PARAMETER(index);
+                (void)index;
 
                 __if_not_exists(detail::IsNilType<_Arg0>::True) { event_.AddEventField<_Arg0>(argName0, index); }
                 __if_not_exists(detail::IsNilType<_Arg1>::True) { event_.AddEventField<_Arg1>(argName1, index); }

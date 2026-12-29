@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -21,35 +23,35 @@ namespace Reliability
         class OperationQueueEventSource
         {
         public:
-            DECLARE_OQ_STRUCTURED_TRACE(Ctor, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG, ULONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Dtor, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Duplicate, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(DuplicateBatch, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(QueueFull, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(QueueMemoryFull, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Enqueue, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, int, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(EnqueueBatch, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Resize, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Complete, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Commit, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(ResetHead, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, std::wstring, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(UpdateCommitBack, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, std::wstring, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteBack, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteFront, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Skip, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, std::wstring, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Query, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(CancelOp, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, std::wstring, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Remove, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(CompleteLess, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(Gap, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, std::wstring);
-            DECLARE_OQ_STRUCTURED_TRACE(ShrinkError, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, ULONGLONG, ULONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(DiscardPendingOps, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationCommit, LONGLONG, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationComplete, LONGLONG, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationCleanup, LONGLONG, int64);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationAck, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(OperationAckCallback, Common::Guid, std::wstring, LONGLONG);
-            DECLARE_OQ_STRUCTURED_TRACE(CompleteAckGap, Common::Guid, std::wstring, LONGLONG, LONGLONG, LONGLONG, LONGLONG, LONGLONG);
+            DECLARE_OQ_STRUCTURED_TRACE(Ctor, Common::Guid, std::wstring, int64, int64, int64, int64, uint64, uint64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(Dtor, Common::Guid, std::wstring, int64, int64, int64, int64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(Duplicate, Common::Guid, std::wstring, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(DuplicateBatch, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(QueueFull, Common::Guid, std::wstring, int64, int64, int64, int64, int64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(QueueMemoryFull, Common::Guid, std::wstring, int64, int64, int64, int64, int64, uint64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(Enqueue, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(EnqueueBatch, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(Resize, Common::Guid, std::wstring, int64, int64, int64, int64, uint64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(Complete, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(Commit, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(ResetHead, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(UpdateCommitBack, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteBack, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(UpdateCompleteFront, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(Skip, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(Query, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(CancelOp, Common::Guid, std::wstring, int64, int64, int64, int64, std::wstring, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(Remove, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(CompleteLess, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(Gap, Common::Guid, std::wstring, int64, int64, int64, int64, int64, std::wstring);
+            DECLARE_OQ_STRUCTURED_TRACE(ShrinkError, Common::Guid, std::wstring, int64, int64, int64, int64, uint64, uint64);
+            DECLARE_OQ_STRUCTURED_TRACE(DiscardPendingOps, Common::Guid, std::wstring, int64, int64, int64, int64, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationCommit, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationComplete, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationCleanup, int64, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationAck, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(OperationAckCallback, Common::Guid, std::wstring, int64);
+            DECLARE_OQ_STRUCTURED_TRACE(CompleteAckGap, Common::Guid, std::wstring, int64, int64, int64, int64, int64);
                         
             OperationQueueEventSource();
 

@@ -148,7 +148,7 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
-    "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
+    "/evntprov.h", "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/compat/sdk/Overlapped.h", "/compat/sdk/GuidComparison.h", "/compat/sdk/ntstatus.h",
@@ -167,6 +167,10 @@ NATIVE_VALUES = (
     "/Common/LargeInteger.cpp", "/Common/Random.cpp", "/Common/SequenceNumber.cpp",
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
+)
+SDK_HEADER_FREE_TRACING = (
+    "/common/tracing.cppm.o", "/StructuredTrace.Linux.cpp.o", "/TraceEventContext.cpp.o",
+    "/TraceKeywords.cpp.o", "/TraceSinkFilter.cpp.o",
 )
 
 
@@ -224,6 +228,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
             uses_pal = False
+            sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
+                               or obj.endswith(SDK_HEADER_FREE_TRACING))
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -232,7 +238,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if (obj in native_values or target in SDK_HEADER_FREE_TARGETS) and path.lstrip().startswith(abi_prefixes):
+                if sdk_header_free and path.lstrip().startswith(abi_prefixes):
                     yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
                 if not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True

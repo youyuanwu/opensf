@@ -1497,7 +1497,11 @@ ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamesp
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
 and managed structured traces use the same `Common::WriteStructuredTrace`
-backend. Linux packs fields once for LTTng, including when a native event
+backend. On Linux, [TraceDescriptors.h](../../src/prod/src/Common/TraceDescriptors.h)
+defines the two 16-byte records shared with managed `GenericEventDescriptor`
+and `EventDataDescriptor`. Keep the field offsets and 64-bit keyword and
+pointer slots intact. Only Windows uses `evntprov.h` and ETW session handles.
+Linux packs fields once for LTTng, including when a native event
 targets two sessions. Payloads up to and including 64 KiB are supported;
 larger events are dropped. Windows passes the descriptors directly to ETW.
 

@@ -43,10 +43,8 @@ void DeleteServiceContext::Merge(BackgroundThreadContext const & context)
     failoverUnitCount_ +=  other.failoverUnitCount_;
 }
 
-void DeleteServiceContext::Process(FailoverManager const& fm, FailoverUnit const & failoverUnit)
+void DeleteServiceContext::Process(FailoverManager const&, FailoverUnit const & failoverUnit)
 {
-    UNREFERENCED_PARAMETER(fm);
-
     if (failoverUnit.ServiceInfoObj->Name == serviceName_)
     {
         if (failoverUnitCount_ == 0)
@@ -62,10 +60,8 @@ bool DeleteServiceContext::ReadyToComplete()
     return (failoverUnitCount_ == 0);
 }
 
-void DeleteServiceContext::Complete(FailoverManager & fm, bool isContextCompleted, bool isEnumerationAborted)
+void DeleteServiceContext::Complete(FailoverManager & fm, bool isContextCompleted, bool)
 {
-    UNREFERENCED_PARAMETER(isEnumerationAborted);
-
     fm.WriteInfo(Constants::ServiceSource, serviceName_,
         "DeleteService {0}: Instance={1}, FTCount={2}, Id={3}, IsContextCompleted={4}",
         serviceName_, serviceInstance_, failoverUnitCount_, failoverUnitId_, isContextCompleted);

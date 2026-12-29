@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
 
@@ -64,7 +65,7 @@ namespace ServiceGroup
         DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Info_21_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
         DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Info_22_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, uintptr_t, int64);
         DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Info_23_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Warning_1_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, BOOLEAN);
+        DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Warning_1_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, uint8_t);
         DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Info_24_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
         DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Info_25_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64);
         DECLARE_SERVICEGROUPSTATEFULMEMBER_STRUCTURED_TRACE(Info_26_StatefulServiceGroupMember, std::wstring, uintptr_t, Common::Guid, int64, int32);

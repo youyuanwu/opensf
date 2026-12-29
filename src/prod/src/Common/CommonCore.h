@@ -92,9 +92,7 @@ using std::wstring;
 #include <Softpub.h>
 #include <wincrypt.h>
 #include <wintrust.h>
-#endif
 #include <evntprov.h>
-#if !defined(PLATFORM_UNIX)
 #include <evntrace.h>
 #include <lm.h>
 #include <pdh.h>

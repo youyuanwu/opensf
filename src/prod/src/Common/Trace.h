@@ -9,7 +9,6 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <evntprov.h>
 #include "Common/Guid.h"
 #include "Common/IConfigUpdateSink.h"
 #include "Common/IntegerTypes.h"
@@ -18,6 +17,7 @@
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceChannelType.h"
+#include "Common/TraceDescriptors.h"
 #include "Common/TraceKeywords.h"
 #include "Common/TracePointer.h"
 #include "Common/TraceSinkFilter.h"
@@ -47,9 +47,9 @@ namespace Common
             return Singleton;
         }
 
-        TraceEvent & CreateEvent(TraceTaskCodes::Enum taskId, USHORT eventId, StringLiteral eventName, LogLevel::Enum level, TraceChannelType::Enum channel, TraceKeywords::Enum keywords, StringLiteral format);
+        TraceEvent & CreateEvent(TraceTaskCodes::Enum taskId, uint16 eventId, StringLiteral eventName, LogLevel::Enum level, TraceChannelType::Enum channel, TraceKeywords::Enum keywords, StringLiteral format);
 
-        static StringLiteral GetKeywordString(ULONGLONG keyword);
+        static StringLiteral GetKeywordString(uint64 keyword);
 
         static void SetDefaultLevel(TraceSinkType::Enum sinkType, LogLevel::Enum level)
         {
@@ -147,8 +147,8 @@ namespace Common
         std::string message_;
         std::string symbol_;
         Guid guid_;
-        ::REGHANDLE etwHandle_;
-        ULONGLONG keywords_;
+        TraceProviderHandle etwHandle_;
+        uint64 keywords_;
 
         TraceSinkFilter filters_[3];
 

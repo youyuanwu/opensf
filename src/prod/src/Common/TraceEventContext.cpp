@@ -20,12 +20,12 @@ uint16 TraceEventContext::GenerateContextSequenceId(size_t count)
     return TraceEvent::GenerateContextSequenceId(count);
 }
 
-void TraceEventContext::WriteTraits<LPCWSTR>::Write(TraceEventContext & context, LPCWSTR t)
+void TraceEventContext::WriteTraits<wchar_t const *>::Write(TraceEventContext & context, wchar_t const * t)
 {
     // Skip invalid strings without asserting: assertions themselves emit traces.
     if (auto text = BoundedString(t, INT_MAX))
     {
-        context.SetEventData(t, (text->size() + 1) * sizeof(WCHAR));
+        context.SetEventData(t, (text->size() + 1) * sizeof(wchar_t));
     }
 }
 
@@ -72,13 +72,13 @@ void* TraceEventContext::GetExternalBuffer(size_t size)
         {
             std::memcpy(newBuffer, externalBuffer_, externalUsed_);
             // Only descriptors backed by the old allocation move with it.
-            auto const base = reinterpret_cast<ULONGLONG>(externalBuffer_);
+            auto const base = reinterpret_cast<uint64>(externalBuffer_);
             for (size_t i = 0; i < eventIndex_; ++i)
             {
                 auto & field = events_[i];
                 if (field.Ptr >= base && field.Ptr - base < externalUsed_)
                 {
-                    field.Ptr = reinterpret_cast<ULONGLONG>(newBuffer + (field.Ptr - base));
+                    field.Ptr = reinterpret_cast<uint64>(newBuffer + (field.Ptr - base));
                 }
             }
             delete[] externalBuffer_;

@@ -5,15 +5,16 @@
 import std;
 
 void Common::WriteStructuredTrace(
-    REGHANDLE,
-    std::span<EVENT_DESCRIPTOR const> events,
-    std::span<EVENT_DATA_DESCRIPTOR> fields)
+    TraceProviderHandle,
+    std::span<TraceEventDescriptor const> events,
+    std::span<TraceDataDescriptor> fields)
 {
     // LTTng takes a contiguous payload. Pack it once even for dual-keyword events.
+    constexpr std::size_t maxPayloadSize = 64 * 1024;
     std::size_t size = 0;
     for (auto const & field : fields)
     {
-        if (field.Size > MAX_LTTNG_EVENT_DATA_SIZE - size || (field.Size && !field.Ptr)) return;
+        if (field.Size > maxPayloadSize - size || (field.Size && !field.Ptr)) return;
         size += field.Size;
     }
 

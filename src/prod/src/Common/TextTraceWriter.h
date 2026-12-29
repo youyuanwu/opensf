@@ -12,6 +12,7 @@
 #include <string_view>
 #include <type_traits>
 #include "Common/Trace.h"
+#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/StdFormat.h"
@@ -231,10 +232,7 @@ namespace Common
 		detail::WriteLegacyTrace(&writer, type, args...);
 	}
 
-	VOID ServiceFabricKtlTraceCallback(
-		__in LPCWSTR typeText,
-		__in USHORT level,
-		__in LPCSTR textA);
+	void ServiceFabricKtlTraceCallback(wchar_t const * typeText, uint16 level, char const * textA);
 
 }
 

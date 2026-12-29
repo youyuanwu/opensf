@@ -11,11 +11,11 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include <evntprov.h>
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
+#include "Common/TraceDescriptors.h"
 #include "Common/TypeTraits.h"
 
 namespace Common
@@ -36,8 +36,8 @@ namespace Common
             externalAvailable_(0),
             externalBuffer_(nullptr)
         {
-            events_ = static_cast<EVENT_DATA_DESCRIPTOR*>(static_cast<void*>(buffer_));
-            size_t used = sizeof(EVENT_DATA_DESCRIPTOR) * eventCount;
+            events_ = static_cast<TraceDataDescriptor*>(static_cast<void*>(buffer_));
+            size_t used = sizeof(TraceDataDescriptor) * eventCount;
             internalAvailable_ = BufferSize - used;
             internalBuffer_ = buffer_ + used;
         }
@@ -50,7 +50,7 @@ namespace Common
             }
         }
 
-        EVENT_DATA_DESCRIPTOR* GetEvents() const
+        TraceDataDescriptor* GetEvents() const
         {
             return events_;
         }
@@ -80,7 +80,7 @@ namespace Common
 
             auto & descriptor = events_[eventIndex_];
             descriptor.Ptr = reinterpret_cast<uintptr_t>(data);
-            descriptor.Size = static_cast<ULONG>(size);
+            descriptor.Size = static_cast<uint32>(size);
             descriptor.Reserved = 0;
             eventIndex_++;
         }
@@ -193,9 +193,9 @@ namespace Common
         };
 
         template <>
-        struct WriteTraits<LPCWSTR>
+        struct WriteTraits<wchar_t const *>
         {
-            static void Write(TraceEventContext & context, LPCWSTR t);
+            static void Write(TraceEventContext & context, wchar_t const * t);
         };
 
         template <>
@@ -247,10 +247,10 @@ namespace Common
         size_t internalAvailable_;
         size_t externalUsed_;
         size_t externalAvailable_;
-        EVENT_DATA_DESCRIPTOR* events_;
+        TraceDataDescriptor* events_;
         char* internalBuffer_;
         char* externalBuffer_;
-        char buffer_[BufferSize];
+        alignas(TraceDataDescriptor) char buffer_[BufferSize];
     };
 
     template <>

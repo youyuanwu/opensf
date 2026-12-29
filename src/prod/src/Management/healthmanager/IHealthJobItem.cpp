@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
@@ -115,10 +114,8 @@ void IHealthJobItem::OnAsyncWorkReadyToComplete(
     }
 }
 
-bool IHealthJobItem::ProcessJob(IHealthJobItemSPtr const & thisSPtr, HealthManagerReplica & root)
+bool IHealthJobItem::ProcessJob(IHealthJobItemSPtr const & thisSPtr, HealthManagerReplica &)
 {
-    UNREFERENCED_PARAMETER(root);
-
     switch (state_)
     {
     case EntityJobItemState::NotStarted:
@@ -146,7 +143,7 @@ std::wstring IHealthJobItem::ToString() const
     return wformatString(*this);
 }
 
-void IHealthJobItem::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void IHealthJobItem::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
      w.Write(
         "{0}({1},id={2},{3},JI lsn={4},priority={5})",

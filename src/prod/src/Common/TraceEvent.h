@@ -11,7 +11,6 @@
 #include <stddef.h>
 #include <string>
 #include <vector>
-#include <evntprov.h>
 #include "Common/AssertWF.h"
 #include "Common/FormatHandler.h"
 #include "Common/Guid.h"
@@ -20,6 +19,7 @@
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceChannelType.h"
+#include "Common/TraceDescriptors.h"
 #include "Common/TraceKeywords.h"
 #include "Common/TraceSinkType.h"
 #include "Common/TraceTaskCodes.h"
@@ -50,13 +50,13 @@ namespace Common
         TraceEvent(
             TraceTaskCodes::Enum taskId,
             StringLiteral taskName,
-            USHORT eventId,
+            uint16 eventId,
             StringLiteral eventName,
             LogLevel::Enum level,
             TraceChannelType::Enum channel,
             TraceKeywords::Enum keywords,
             StringLiteral format,
-            ::REGHANDLE etwHandle,
+            TraceProviderHandle etwHandle,
             TraceSinkFilter & consoleFilter);
 
         static StringLiteral GetIdFieldName()
@@ -79,12 +79,12 @@ namespace Common
             return "contextSequenceId";
         }
 
-        USHORT GetGlobalId() const
+        uint16 GetGlobalId() const
         {
             return descriptor_.Id;
         }
 
-        USHORT GetLocalId() const
+        uint16 GetLocalId() const
         {
             return (GetGlobalId() & (TraceEvent::PerTaskEvents - 1));
         }
@@ -135,7 +135,7 @@ namespace Common
         }
 #endif
 
-        void Write(PEVENT_DATA_DESCRIPTOR data);
+        void Write(TraceDataDescriptor * data);
 
         template<class T>
         void WriteToTextSink(T const & a0, std::wstring const & data, bool useConsole, bool useFile, bool useETW)
@@ -160,7 +160,6 @@ namespace Common
         template<class T>
         void AddEventField(std::string & format, std::string const & name, size_t & index)
         {
-            UNREFERENCED_PARAMETER(format);
             __if_exists (IMPLEMENTS(T, AddField))
             {
                 size_t oldIndex = index;
@@ -346,7 +345,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<LPCWSTR>
+        struct AddFieldTraits<wchar_t const *>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -373,7 +372,7 @@ namespace Common
         };
 
         template<>
-        struct AddFieldTraits<UCHAR>
+        struct AddFieldTraits<uint8_t>
         {
             static void AddField(TraceEvent & traceEvent, std::string const & name)
             {
@@ -513,7 +512,7 @@ namespace Common
 
         StringLiteral GetLevelString() const;
 
-        EVENT_DESCRIPTOR descriptor_;
+        TraceEventDescriptor descriptor_;
         std::vector<FieldDescription> fields_;
 
         StringLiteral taskName_;
@@ -528,18 +527,18 @@ namespace Common
 
         bool filterStates_[3];
         int samplingRatio_;
-        ULONGLONG testKeyword_;
+        uint64 testKeyword_;
 
         static int SamplingCount;
         static uint16 ContextSequenceId;
-        static ULONGLONG AdminChannelKeywordMask;
-        static ULONGLONG DebugChannelKeywordMask;
-        static ULONGLONG AnalyticChannelKeywordMask;
-        static ULONGLONG OperationalChannelKeywordMask;
+        static uint64 AdminChannelKeywordMask;
+        static uint64 DebugChannelKeywordMask;
+        static uint64 AnalyticChannelKeywordMask;
+        static uint64 OperationalChannelKeywordMask;
 
-        static ULONGLONG InitializeTestKeyword();
+        static uint64 InitializeTestKeyword();
 
-        ::REGHANDLE etwHandle_;
+        TraceProviderHandle etwHandle_;
         TraceSinkFilter & consoleFilter_;
 
 #if defined(PLATFORM_UNIX)

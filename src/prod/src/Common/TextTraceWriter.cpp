@@ -78,10 +78,7 @@ namespace Common
 	// KtlSystem::RegisterServiceFabricKtlTraceCallback to pass this to
 	// KTL
 	//
-	VOID ServiceFabricKtlTraceCallback(
-		__in LPCWSTR typeText,
-		__in USHORT level,
-		__in LPCSTR textA)
+	void ServiceFabricKtlTraceCallback(wchar_t const * typeText, uint16 level, char const * textA)
 	{
 		wstring parsed_typeText;
 		auto parseHResult = StringUtility::LpcwstrToWstring(typeText, false, parsed_typeText);

@@ -10,7 +10,6 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include <evntprov.h>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -110,14 +109,14 @@ namespace Common
             }
         }
 
-        static USHORT GetTextEventId(LogLevel::Enum level)
+        static uint16 GetTextEventId(LogLevel::Enum level)
         {
-            return static_cast<USHORT>(level - LogLevel::Error);
+            return static_cast<uint16>(level - LogLevel::Error);
         }
 
         TraceEvent & GetTextEvent(LogLevel::Enum level)
         {
-            USHORT index = GetTextEventId(level);
+            uint16 index = GetTextEventId(level);
             if (!events_[index])
             {
                 throw runtime_error("Event not defined!");
@@ -128,7 +127,7 @@ namespace Common
 
         TraceEvent & RegisterEvent(unique_ptr<TraceEvent> && traceEvent)
         {
-            USHORT index = traceEvent->GetLocalId();
+            uint16 index = traceEvent->GetLocalId();
             if (events_[index])
             {
                 if (traceEvent->GetName() != events_[index]->GetName())
@@ -169,7 +168,7 @@ namespace Common
         }
 #endif
 
-        void WriteManifest(TraceManifestGenerator & manifest, USHORT taskId)
+        void WriteManifest(TraceManifestGenerator & manifest, uint16 taskId)
         {
             StringWriterA & taskWriter = manifest.GetTaskWriter();
 
@@ -405,7 +404,7 @@ namespace Common
 
     TraceTaskCodes::Enum TraceProvider::GetTaskId(std::string const & taskName) const
     {
-        for (USHORT i = 0; i < TraceTaskCodes::MaxTask; i++)
+        for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
         {
             if (sources_[i] &&  taskName == sources_[i]->GetTaskName())
             {
@@ -425,7 +424,7 @@ namespace Common
 
     void TraceProvider::RefreshFilterStates(TraceSinkType::Enum sinkType)
     {
-        for (USHORT i = 0; i < TraceTaskCodes::MaxTask; i++)
+        for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
         {
             if (sources_[i])
             {
@@ -438,7 +437,7 @@ namespace Common
     // TODO - Following code will be removed once fully transitioned to structured traces in Linux
     void TraceProvider::RefreshEnableLinuxStructuredTraces(bool enabled)
     {
-        for (USHORT i = 0; i < TraceTaskCodes::MaxTask; i++)
+        for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
         {
             if (sources_[i])
             {
@@ -450,7 +449,7 @@ namespace Common
 
     TraceEvent & TraceProvider::CreateEvent(
         TraceTaskCodes::Enum taskId,
-        USHORT eventId,
+        uint16 eventId,
         StringLiteral eventName,
         LogLevel::Enum level,
         TraceChannelType::Enum channel,
@@ -730,7 +729,7 @@ namespace Common
         }
     }
 
-    StringLiteral TraceProvider::GetKeywordString(ULONGLONG keyword)
+    StringLiteral TraceProvider::GetKeywordString(uint64 keyword)
     {
         switch (keyword)
         {
@@ -756,7 +755,7 @@ namespace Common
         AcquireReadLock lock(lock_);
         {
             StringWriterA & keywordWriter = manifest.GetKeywordWriter();
-            ULONGLONG keyword = 1;
+            uint64 keyword = 1;
             do
             {
                 if ((keywords_ & keyword) == keyword)
@@ -773,7 +772,7 @@ namespace Common
             }
             while (keyword > 1);
 
-            for (USHORT i = 0; i < TraceTaskCodes::MaxTask; i++)
+            for (uint16 i = 0; i < TraceTaskCodes::MaxTask; i++)
             {
                 if (sources_[i])
                 {
