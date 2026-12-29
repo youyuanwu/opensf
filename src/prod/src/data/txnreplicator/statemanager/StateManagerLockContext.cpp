@@ -27,7 +27,7 @@ NTSTATUS StateManagerLockContext::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }

@@ -76,7 +76,7 @@ namespace Data
             NTSTATUS status;
             KSharedPtr<IComparer<TKey>> comparer;
             status = DefaultComparer<TKey>::Create(allocator, comparer);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -116,7 +116,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -142,14 +142,14 @@ namespace Data
             ASSERT_IFNOT(promotionProbability < 1, "Invalid promotion probability: {0}", promotionProbability);
 
             this->head_ = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Head, topLevel_);
-            if (!this->head_ || !NT_SUCCESS(this->head_->Status()))
+            if (!this->head_ || !ktl::status::succeeded(this->head_->Status()))
             {
                this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                return;
             }
 
             this->tail_ = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Tail, topLevel_);
-            if (!this->tail_ || !NT_SUCCESS(this->tail_->Status()))
+            if (!this->tail_ || !ktl::status::succeeded(this->tail_->Status()))
             {
                this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                return;
@@ -586,7 +586,7 @@ namespace Data
               NTSTATUS status;
               KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> skiplistEnumerator;
               status = FastSkipList<TKey, TValue>::Enumerator::Create(skipList, skiplistEnumerator);
-              if (!NT_SUCCESS(status))
+              if (!ktl::status::succeeded(status))
               {
                   return nullptr;
               }
@@ -600,7 +600,7 @@ namespace Data
               NTSTATUS status;
               KSharedPtr<IFilterableEnumerator<TKey>> skiplistEnumerator;
               status = FastSkipList<TKey, TValue>::KeysEnumerator::Create(*skipList, skiplistEnumerator);
-              if (!NT_SUCCESS(status))
+              if (!ktl::status::succeeded(status))
               {
                   return nullptr;
               }
@@ -684,7 +684,7 @@ namespace Data
                   // Create the new node and initialize all the next pointers.
                   TValue value = valueFactory(key);
                   typename Node::SPtr newNode = _new(CONCURRENTSKIPLIST_TAG, this->GetThisAllocator()) Node(key, value, insertLevel);
-                  if (!newNode || !NT_SUCCESS(newNode->Status()))
+                  if (!newNode || !ktl::status::succeeded(newNode->Status()))
                   {
                      throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                   }

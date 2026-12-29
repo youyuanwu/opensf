@@ -166,7 +166,7 @@ KtlLogManager::CreateInproc(
     }
 
     status = logManKernel->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -188,7 +188,7 @@ ktl::Task KtlLogManagerKernel::OpenTask()
     
     status = co_await FileObjectTable::CreateAndRegisterOverlayManagerAsync(GetThisAllocator(), GetThisAllocationTag());
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, (ULONGLONG)&GetThisKtlSystem(), 0);
     }
@@ -213,7 +213,7 @@ ktl::Task KtlLogManagerKernel::CloseTask()
     
     status = co_await FileObjectTable::StopAndUnregisterOverlayManagerAsync(GetThisAllocator(), _OverlayManager.RawPtr());
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, (ULONGLONG)&GetThisKtlSystem(), (ULONGLONG)_OverlayManager.RawPtr());
     }
@@ -269,7 +269,7 @@ KtlLogManagerKernel::OpenLogManagerAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -312,7 +312,7 @@ KtlLogManagerKernel::CloseLogManagerAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -346,7 +346,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::LogContainerCreated(
     
     _LogManager->ReleaseActivities();
     
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
     }
@@ -387,7 +387,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnStart(
     }
     
     status = _LogContainer->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -404,7 +404,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnStart(
                                                                        _MaximumNumberStreams,
                                                                        _MaximumRecordSize,
                                                                        _Flags);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -419,7 +419,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnStart(
     {
         status = _LogManager->_OverlayManager->MapPathToDiskId(*_Path,
                                                                _DiskId);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             Complete(status);
@@ -704,7 +704,7 @@ KtlLogManagerKernel::CreateAsyncCreateLogContainerContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -714,7 +714,7 @@ KtlLogManagerKernel::CreateAsyncCreateLogContainerContext(
     OverlayManagerBase::AsyncCreateLog::SPtr createLogContext;
     
     status = _OverlayManager->CreateAsyncCreateLogContext(createLogContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -758,7 +758,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerCompletion);
 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KInvariant(_State != Initial);
         
@@ -797,7 +797,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
             }
 
             Status = _LogContainer->Status();
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -818,7 +818,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
                                                                                maximumNumberStreams,
                                                                                maximumRecordSize,
                                                                                flags);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 DoComplete(Status);
@@ -833,7 +833,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
             {
                 Status = _LogManager->_OverlayManager->MapPathToDiskId(*_Path,
                                                                        _DiskId);
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     DoComplete(Status);
@@ -1023,7 +1023,7 @@ KtlLogManagerKernel::CreateAsyncOpenLogContainerContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1032,7 +1032,7 @@ KtlLogManagerKernel::CreateAsyncOpenLogContainerContext(
 
     OverlayManagerBase::AsyncOpenLog::SPtr openLogContext;    
     status = _OverlayManager->CreateAsyncOpenLogContext(openLogContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1040,7 +1040,7 @@ KtlLogManagerKernel::CreateAsyncOpenLogContainerContext(
 
     OverlayManagerBase::AsyncQueryLogId::SPtr queryLogIdContext;    
     status = _OverlayManager->CreateAsyncQueryLogIdContext(queryLogIdContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1089,7 +1089,7 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerFSM(
                         (ULONGLONG)0,
                         (ULONGLONG)0);
                            
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KInvariant(_State != Initial);
         
@@ -1137,7 +1137,7 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerFSM(
                                                                                maximumNumberStreams,
                                                                                maximumRecordSize,
                                                                                flags);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, 0, 0);
                 DoComplete(Status);
@@ -1308,7 +1308,7 @@ KtlLogManagerKernel::CreateAsyncDeleteLogContainerContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1316,14 +1316,14 @@ KtlLogManagerKernel::CreateAsyncDeleteLogContainerContext(
     context->_LogManager = this;
     
     status = _OverlayManager->CreateAsyncDeleteLogContext(context->_BaseAsyncDeleteLogContainer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     OverlayManagerBase::AsyncQueryLogId::SPtr queryLogIdContext;    
     status = _OverlayManager->CreateAsyncQueryLogIdContext(queryLogIdContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1425,7 +1425,7 @@ KtlLogManagerKernel::CreateAsyncEnumerateLogContainersContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1435,7 +1435,7 @@ KtlLogManagerKernel::CreateAsyncEnumerateLogContainersContext(
     OverlayManagerBase::AsyncEnumerateLogs::SPtr enumerateLogsContext;
     
     status = _OverlayManager->CreateAsyncEnumerateLogsContext(enumerateLogsContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1486,7 +1486,7 @@ KtlLogManagerKernel::AsyncConfigureContextKernel::OnStart(
         // If user didn't pass an input buffer then build an empty one
         //
         NTSTATUS status = KBuffer::Create(0, _InBuffer, GetThisAllocator());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             Complete(status);
@@ -1568,13 +1568,13 @@ KtlLogManagerKernel::CreateAsyncConfigureContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
     
     status = _OverlayManager->CreateAsyncConfigureContext(context->_BaseAsyncConfigureContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }

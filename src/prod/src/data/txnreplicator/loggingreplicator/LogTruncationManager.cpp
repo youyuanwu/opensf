@@ -504,7 +504,7 @@ void LogTruncationManager::OnCheckpointCompleted(
         return;
     }
 
-    if (!NT_SUCCESS(status) || checkpointState != CheckpointState::Completed)
+    if (!ktl::status::succeeded(status) || checkpointState != CheckpointState::Completed)
     {
         // Checkpoint failed to complete successfully, reset periodic process to 'Ready'
         periodicCheckpointTruncationState_ = PeriodicCheckpointTruncationState::Ready;

@@ -57,7 +57,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -146,7 +146,7 @@ namespace Data
                 traceComponent,
                 this->GetThisAllocator(), 
                 keyBlockAlignedWriterSPtr_);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;

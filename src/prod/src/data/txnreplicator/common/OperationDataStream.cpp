@@ -37,7 +37,7 @@ HRESULT OperationDataStream::CreateAsyncGetNextContext(__out AsyncGetNextContext
     }
 
     NTSTATUS status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return StatusConverter::ToHResult(status);
     }

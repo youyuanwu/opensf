@@ -38,21 +38,21 @@ KtlLogStreamKernel::KtlLogStreamKernel(
     _LogContainer = &LogContainer;
 
     status = KInstrumentedComponent::Create(_WriteIC, GetThisAllocator(), GetThisAllocationTag());
-    if ( ! NT_SUCCESS(status))
+    if ( ! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
     
     status = CreateAsyncCloseContext(_AutoCloseContext);
-    if ( ! NT_SUCCESS(status))
+    if ( ! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
         
     status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // It turns out that the container is closed at this point and
@@ -151,7 +151,7 @@ KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -164,7 +164,7 @@ KtlLogStreamKernel::AsyncQueryRecordRangeContextKernel::OnStart(
                                                           _HighestAsn,
                                                           _LogTruncationAsn);
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -230,7 +230,7 @@ KtlLogStreamKernel::CreateAsyncQueryRecordRangeContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -279,7 +279,7 @@ KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -293,7 +293,7 @@ KtlLogStreamKernel::AsyncQueryRecordContextKernel::OnStart(
                                                      _Disposition,
                                                      _IoBufferSize,
                                                      _DebugInfo);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -365,7 +365,7 @@ KtlLogStreamKernel::CreateAsyncQueryRecordContext(AsyncQueryRecordContext::SPtr&
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -414,7 +414,7 @@ KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -427,7 +427,7 @@ KtlLogStreamKernel::AsyncQueryRecordsContextKernel::OnStart(
                                                       _HighestAsn,
                                                       *_ResultsArray);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -495,7 +495,7 @@ KtlLogStreamKernel::CreateAsyncQueryRecordsContext(AsyncQueryRecordsContext::SPt
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -548,7 +548,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::WriteCompleted(
     NTSTATUS status = Async.Status();
     ULONG size = _MetaDataBuffer->QuerySize() + (_IoBuffer ? _IoBuffer->QuerySize() : 0);
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
 
@@ -580,7 +580,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -609,7 +609,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     KIoBuffer::SPtr copyIoBuffer;
 
     status = KIoBuffer::CreateEmpty(copyIoBuffer, GetThisAllocator());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _RecordAsn.Get(), _IoBuffer->QuerySize());
         Complete(status);
@@ -617,7 +617,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     }
 
     status = copyIoBuffer->AddIoBufferReference(*_IoBuffer, 0, _IoBuffer->QuerySize());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _RecordAsn.Get(), _IoBuffer->QuerySize());
         Complete(status);
@@ -671,7 +671,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     }
     status = KBuffer::Create(result,
                              metaDataKBuffer, GetThisAllocator());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Error trying to allocate the KBuffer. Pass back to
@@ -734,7 +734,7 @@ KtlLogStreamKernel::AsyncWriteContextKernel::OnStart(
     // Finally call down to the logger to do the write
     //
     status = _LogStream->_BaseLogStream->CreateAsyncWriteContext(_BaseAsyncWrite);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -927,7 +927,7 @@ KtlLogStreamKernel::CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -979,7 +979,7 @@ KtlLogStreamKernel::AsyncReservationContextKernel::ReservationSizeChanged(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);       
     } else {
@@ -1000,7 +1000,7 @@ KtlLogStreamKernel::AsyncReservationContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1025,7 +1025,7 @@ KtlLogStreamKernel::AsyncReservationContextKernel::OnStart(
     }
 #endif    
     status = _LogStream->_BaseLogStream->CreateUpdateReservationContext(_BaseAsyncReservation);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1126,7 +1126,7 @@ KtlLogStreamKernel::CreateAsyncReservationContext(AsyncReservationContext::SPtr&
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1198,7 +1198,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
     
     NTSTATUS status = Async.Status();
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1231,7 +1231,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
                                      metaDataBuffer,
                                      GetThisAllocator(),
                                      GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1260,7 +1260,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::ReadCompleted(
                                                     _MetaDataKBuffer->QuerySize(),
                                                     *_IoBuffer);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1281,7 +1281,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1291,7 +1291,7 @@ KtlLogStreamKernel::AsyncReadContextKernel::OnStart(
 #endif  
         
     status = _LogStream->_BaseLogStream->CreateAsyncReadContext(_BaseAsyncRead);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1474,7 +1474,7 @@ KtlLogStreamKernel::CreateAsyncReadContext(AsyncReadContext::SPtr& Context
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1525,7 +1525,7 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::ReadCompleted(
     
     NTSTATUS status = Async.Status();
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         if (status == STATUS_NOT_FOUND)
         {
@@ -1551,7 +1551,7 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1573,7 +1573,7 @@ KtlLogStreamKernel::AsyncMultiRecordReadContextKernel::OnStart(
 #endif
     
     status = _LogStream->_BaseLogStream->CreateAsyncMultiRecordReadContextOverlay(_BaseAsyncRead);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1667,7 +1667,7 @@ KtlLogStreamKernel::CreateAsyncMultiRecordReadContext(AsyncMultiRecordReadContex
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1714,7 +1714,7 @@ KtlLogStreamKernel::AsyncTruncateContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     NTSTATUS status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1797,7 +1797,7 @@ KtlLogStreamKernel::CreateAsyncTruncateContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1915,7 +1915,7 @@ KtlLogStreamKernel::AsyncWriteMetadataContextKernel::WriteMetadataCompleted(
     
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);          
     }
@@ -1934,7 +1934,7 @@ KtlLogStreamKernel::AsyncWriteMetadataContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     NTSTATUS status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -2005,14 +2005,14 @@ KtlLogStreamKernel::CreateAsyncWriteMetadataContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     context->_ActiveContext.SetParent(context.RawPtr());
     status = _BaseLogStream->CreateAsyncWriteMetadataContext(context->_AsyncWriteFileContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2075,7 +2075,7 @@ KtlLogStreamKernel::AsyncReadMetadataContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     NTSTATUS status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -2145,14 +2145,14 @@ KtlLogStreamKernel::CreateAsyncReadMetadataContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
     
     context->_ActiveContext.SetParent(context.RawPtr());
     status = _BaseLogStream->CreateAsyncReadMetadataContext(context->_AsyncReadFileContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2217,7 +2217,7 @@ KtlLogStreamKernel::AsyncIoctlContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     NTSTATUS status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -2318,14 +2318,14 @@ KtlLogStreamKernel::CreateAsyncIoctlContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
     
     context->_ActiveContext.SetParent(context.RawPtr());
     status = _BaseLogStream->CreateAsyncIoctlContext(context->_AsyncIoctlContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2383,7 +2383,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
                         "KtlLogStreamKernel::AsyncCloseContextKernel", Status,
                         _State, (ULONGLONG)this, 0, 0);
     
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         _State = CompletedWithError;
@@ -2465,7 +2465,7 @@ KtlLogStreamKernel::AsyncCloseContextKernel::FSMContinue(
             if (! _LogStream->_BaseLogStream->IsClosed())
             {
                 Status = _LogStream->_BaseLogStream->GetOverlayLog()->CreateAsyncCloseLogStreamContext(_BaseAsyncCloseStream);
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     _State = CompletedWithError;
@@ -2604,7 +2604,7 @@ KtlLogStreamKernel::CreateAsyncCloseContext(AsyncCloseContextKernel::SPtr& Conte
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2612,7 +2612,7 @@ KtlLogStreamKernel::CreateAsyncCloseContext(AsyncCloseContextKernel::SPtr& Conte
     status = _ContextList.CreateWaitContext(GetThisAllocator(),
                                             GetThisAllocationTag(),
                                             context->_WaitContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2633,7 +2633,7 @@ KtlLogStreamKernel::StartClose(
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         closeContext->_LogStream = this;
         closeContext->StartClose(ParentAsyncContext,
@@ -2659,7 +2659,7 @@ KtlLogStreamKernel::CloseAsync(KAsyncContextBase* const ParentAsyncContext)
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -2878,7 +2878,7 @@ KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnStart(
     // be completed right away.    
     ULONG percentageUsed;
     status = _LogStream->_BaseLogStream->ComputeLogPercentageUsed(percentageUsed);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _ThresholdType, _ThresholdValue);
         Complete(status);
@@ -2904,7 +2904,7 @@ KtlLogStreamKernel::AsyncStreamNotificationContextKernel::OnStart(
     // Add this to the list of contexts that are waiting
     //
     status = _LogStream->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled before we got here
@@ -2997,7 +2997,7 @@ KtlLogStreamKernel::CreateAsyncStreamNotificationContext(AsyncStreamNotification
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }

@@ -69,7 +69,7 @@ namespace Data
             void set_CompletedRecordsProcessor(ICompletedRecordsProcessor & processor)
             {
                 NTSTATUS status = processor.GetWeakIfRef(completedRecordsProcessor_);
-                ASSERT_IFNOT(NT_SUCCESS(status), "Failed to get weak ref to completed records processor in CheckpointManager");
+                ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to get weak ref to completed records processor in CheckpointManager");
             }
 
             __declspec(property(get = get_LastPeriodicCheckpointTime, put = set_LastPeriodicCheckpointTime)) Common::DateTime LastPeriodicCheckpointTime;

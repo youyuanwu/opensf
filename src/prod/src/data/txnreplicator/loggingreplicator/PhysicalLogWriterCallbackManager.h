@@ -48,7 +48,7 @@ namespace Data
             void set_FlushCallbackProcessor(IFlushCallbackProcessor & processor)
             {
                 NTSTATUS status = processor.GetWeakIfRef(flushCallbackProcessor_);
-                ASSERT_IFNOT(NT_SUCCESS(status), "Failed to get weak ref to flush callback processor in PhysicalLogWriterCallbackManager");
+                ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to get weak ref to flush callback processor in PhysicalLogWriterCallbackManager");
             }
 
             void Dispose() override;

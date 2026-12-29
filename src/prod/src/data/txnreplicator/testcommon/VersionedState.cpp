@@ -21,7 +21,7 @@ VersionedState::CSPtr VersionedState::Create(
 {
     CSPtr pointer = _new(KTL_TAG_TEST, allocator) VersionedState(version, value);
     ASSERT_IF(pointer == nullptr, "OOM while allocating VersionedState");
-    ASSERT_IFNOT(NT_SUCCESS(pointer->Status()), "Unsuccessful initialization while allocating VersionedState {0}", pointer->Status());
+    ASSERT_IFNOT(ktl::status::succeeded(pointer->Status()), "Unsuccessful initialization while allocating VersionedState {0}", pointer->Status());
 
     return pointer;
 }

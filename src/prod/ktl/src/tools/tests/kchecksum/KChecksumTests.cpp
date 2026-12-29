@@ -161,7 +161,7 @@ KChecksumTestX(
 
     status = KBuffer::Create(TestSize, buffer, KtlSystem::GlobalNonPagedAllocator());
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Could not create a buffer %x\n", status);
         goto Finish;
     }
@@ -218,7 +218,7 @@ KChecksumTestX(
 
     status = SlowCrc32(buf, TestSize, crc32);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Slow crc 32 failed with %x\n", status);
         goto Finish;
     }
@@ -229,7 +229,7 @@ KChecksumTestX(
 
     status = SlowCrc64(buf, TestSize, crc64);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTestPrintf("Slow crc 64 failed with %x\n", status);
         goto Finish;
     }
@@ -260,7 +260,7 @@ KChecksumTest(
     
 #if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -273,7 +273,7 @@ KChecksumTest(
 
     status = KtlSystem::Initialize();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = KChecksumTestX(argc, args);
         KtlSystem::Shutdown();

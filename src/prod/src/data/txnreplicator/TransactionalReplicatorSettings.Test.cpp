@@ -59,7 +59,7 @@ namespace TransactionalReplicatorTests
             ComProxyStateReplicator::SPtr comProxyReplicator;
             ComPointer<IFabricStateReplicator> comV1Replicator;
             status = ComProxyStateReplicator::Create(*partitionedReplicaIdCSPtr, comV1Replicator, allocator, comProxyReplicator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             TxnReplicator::TestCommon::TestStateProviderFactory::SPtr factory = TxnReplicator::TestCommon::TestStateProviderFactory::Create(allocator);
             
@@ -99,10 +99,10 @@ namespace TransactionalReplicatorTests
             CODING_ERROR_ASSERT(txnReplicatorSPtr != nullptr);
             
             status = co_await txnReplicatorSPtr->OpenAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             status = co_await txnReplicatorSPtr->CloseAsync();
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             co_return txnReplicatorSPtr;
         };
@@ -389,7 +389,7 @@ namespace TransactionalReplicatorTests
             KtlSystem* underlyingSystem;
             NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
 
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             underlyingSystem->SetStrictAllocationChecks(TRUE);
 
@@ -432,10 +432,10 @@ namespace TransactionalReplicatorTests
                 allocator,
                 logManager);
 
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Create and open TransactionalReplicator
             TransactionalReplicator::SPtr createdReplicator = SyncAwait(this->CreateAndOpenTransactionalReplicator(&config, logManager, allocator));
@@ -492,10 +492,10 @@ namespace TransactionalReplicatorTests
                 allocator,
                 logManager);
 
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Create and open TransactionalReplicator with TRANSACTIONAL_REPLICATOR_SETTINGS = nullptr
             TransactionalReplicator::SPtr createdReplicator = SyncAwait(this->CreateAndOpenTransactionalReplicator(nullptr, logManager, allocator));
@@ -544,7 +544,7 @@ namespace TransactionalReplicatorTests
                 logManager);
 
             status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Set a value for every exposed config in the public API
             GetPublicApiSettings(
@@ -610,7 +610,7 @@ namespace TransactionalReplicatorTests
                 logManager);
             
             status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             ConfigSettings settings;
             std::shared_ptr<ConfigSettingsConfigStore> configStore = make_shared<ConfigSettingsConfigStore>(settings);
@@ -726,7 +726,7 @@ namespace TransactionalReplicatorTests
                 logManager);
 
             status = SyncAwait(logManager->OpenAsync(CancellationToken::None, sharedLogSettings));
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             TRANSACTIONAL_REPLICATOR_SETTINGS config;
 

@@ -170,7 +170,7 @@ void CompatRDStateProvider::TraceAndThrowOnFailure(
     __in NTSTATUS status,
     __in wstring const & traceInfo) const
 {
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         RCREventSource::Events->CompatRDStateProviderError(
             TracePartitionId,

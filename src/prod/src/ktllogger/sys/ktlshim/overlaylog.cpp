@@ -19,7 +19,7 @@ OverlayLog::CommonConstructor()
     NTSTATUS status;
 
     KFinally([&] {
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogInstrumentedComponent = nullptr;
             _OpenLogContext = nullptr;
@@ -31,7 +31,7 @@ OverlayLog::CommonConstructor()
     _ObjectState = Closed;
 
     status = KInstrumentedComponent::Create(_LogInstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }    
@@ -40,7 +40,7 @@ OverlayLog::CommonConstructor()
     // Gather up resources needed such as the OpenLog context
     //
     status = _BaseLogManager->CreateAsyncOpenLogContext(_OpenLogContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -53,13 +53,13 @@ OverlayLog::CommonConstructor()
     status = _BaseLogShutdownEvent.CreateWaitContext(GetThisAllocationTag(),
                                                      GetThisAllocator(),
                                                      _BaseLogShutdownWait);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = KTimer::Create(_AccelerateFlushTimer, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -93,7 +93,7 @@ OverlayLog::OverlayLog(
     NTSTATUS status;
     
     status = CommonConstructor();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -125,7 +125,7 @@ OverlayLog::OverlayLog(
     NTSTATUS status;
 
     status = CommonConstructor();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -166,7 +166,7 @@ OverlayLog::CreateUnderlyingService(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -194,7 +194,7 @@ OverlayLog::StreamRecoveryCompletion(
     enumAsync = (SharedLCMBInfoAccess::LCEntryEnumAsync*)ParentAsync;
     SharedLCMBInfoAccess::SharedLCEntry& entry = enumAsync->GetEntry();
     
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // Process aliases and create entries for each stream
@@ -218,9 +218,9 @@ OverlayLog::StreamRecoveryCompletion(
         OverlayStreamFreeService::SPtr overlayStreamFS;
 
         statusDontCare = _StreamsTable.FindOverlayStream(entry.LogStreamId, overlayStreamFS);
-        KInvariant(NT_SUCCESS(statusDontCare));
+        KInvariant(ktl::status::succeeded(statusDontCare));
 
-        if (NT_SUCCESS(statusDontCare))
+        if (ktl::status::succeeded(statusDontCare))
         {
             KDbgPrintf("Failed to open stream Status %x. Possible Data Loss !! LogId %08x-%04x-%04x-%02x%02x%02x%02x%02x%02x%02x%02x \n", 
                 status,
@@ -280,7 +280,7 @@ OverlayLog::StreamRecoveryCompletion(
             }
 
             status = operationDelete->Status();            
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 enumAsync->CompleteIt(status);
@@ -293,7 +293,7 @@ OverlayLog::StreamRecoveryCompletion(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 enumAsync->CompleteIt(status);
@@ -332,7 +332,7 @@ OverlayLog::StreamFailedRecoveryCompletion(
 
     enumAsync = (SharedLCMBInfoAccess::LCEntryEnumAsync*)ParentAsync;
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -345,9 +345,9 @@ OverlayLog::StreamFailedRecoveryCompletion(
     SharedLCMBInfoAccess::SharedLCEntry& entry = enumAsync->GetEntry();
 
     status = _StreamsTable.FindOverlayStream(entry.LogStreamId, overlayStreamFS);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // Deactivate the queue that is part of the OverlayStreamFreeService
@@ -417,7 +417,7 @@ OverlayLog::LCEntryCallback(
                                                     overlayStreamFS,
                                                     created);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         if (! created)
         {
@@ -468,7 +468,7 @@ OverlayLog::LCEntryCallback(
             }
 
             status = operationOpen->Status();            
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 return(status);
@@ -507,7 +507,7 @@ OverlayLog::LCEntryCallback(
             }
 
             status = operationDelete->Status();            
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 return(status);
@@ -519,7 +519,7 @@ OverlayLog::LCEntryCallback(
                                                            GetThisAllocationTag(),
                                                            globalContext);
             
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, entry.LogStreamId.Get().Data1, 0);
                 return(status);
@@ -550,7 +550,7 @@ OverlayLog::OpenServiceFSM(
                         (ULONGLONG)0,
                         (ULONGLONG)0);                                
             
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         if ((_State != OpenBaseContainer) || (Status != STATUS_OBJECT_NAME_NOT_FOUND))
         {
@@ -611,7 +611,7 @@ OverlayLog::OpenServiceFSM(
             SetDeferredCloseBehavior();
             
             Status = _LogInstrumentedComponent->SetComponentName(L"SharedLogWrite", _ContainerId.Get());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 CompleteOpen(Status);
@@ -701,7 +701,7 @@ OverlayLog::OpenServiceFSM(
                                                   _BaseLogContainer->QueryMaxAllowedStreams(),
                                                   GetThisAllocator(),
                                                   GetThisAllocationTag());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _BaseLogContainer = nullptr;
@@ -794,7 +794,7 @@ OverlayLog::OpenServiceFSM(
 
             Status = _StreamsTable.GetFirstObject(_LastOverlayStreamFS, key, index);
 
-            if (NT_SUCCESS(Status))
+            if (ktl::status::succeeded(Status))
             {
                 //
                 // Stream should not be opened at this point
@@ -822,7 +822,7 @@ OverlayLog::OpenServiceFSM(
             // destructor.
             //
             Status = _BaseLogContainer->SetShutdownEvent(&_BaseLogShutdownEvent);
-            KInvariant(NT_SUCCESS(Status));
+            KInvariant(ktl::status::succeeded(Status));
             
             _BaseLogContainer = nullptr;
             _BaseLogShutdownWait->StartWaitUntilSet(this,
@@ -899,7 +899,7 @@ OverlayLog::CloseServiceFSM(
                         (ULONGLONG)0,
                         (ULONGLONG)0);                                
                 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         _CloseFSOperation = nullptr;
@@ -945,7 +945,7 @@ OverlayLog::CloseServiceFSM(
                 
                 Status = _StreamsTable.GetFirstObject(_LastOverlayStreamFS, key, index);
 
-                if (NT_SUCCESS(Status))
+                if (ktl::status::succeeded(Status))
                 {
                     //
                     // Force close the stream
@@ -959,7 +959,7 @@ OverlayLog::CloseServiceFSM(
                                                                  GetThisAllocator(),
                                                                  GetThisAllocationTag());
 
-                        if (! NT_SUCCESS(Status))
+                        if (! ktl::status::succeeded(Status))
                         {
                             _CloseFSOperation = nullptr;
                             _LastOverlayStreamFS = nullptr;
@@ -974,7 +974,7 @@ OverlayLog::CloseServiceFSM(
                                                                        GetThisAllocationTag(),
                                                                        globalContext);
 
-                        if (! NT_SUCCESS(Status))
+                        if (! ktl::status::succeeded(Status))
                         {
                             _CloseFSOperation = nullptr;
                             _LastOverlayStreamFS = nullptr;
@@ -1045,7 +1045,7 @@ OverlayLog::CloseServiceFSM(
                 // destructor.
                 //
                 Status = _BaseLogContainer->SetShutdownEvent(&_BaseLogShutdownEvent);
-                KInvariant(NT_SUCCESS(Status));
+                KInvariant(ktl::status::succeeded(Status));
                 
                 _BaseLogContainer = nullptr;
                 _BaseLogShutdownWait->StartWaitUntilSet(this,
@@ -1194,7 +1194,7 @@ OverlayLog::AccelerateFlushTimerCompletion(
     NTSTATUS status;
 
     status = TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // OverlayLog must be shutting down, just go away
@@ -1315,7 +1315,7 @@ OverlayLog::AccelerateFlushesIfNeeded(
             OverlayStream::SPtr overlayStream;
 
             status2 = _StreamsTable.FindOverlayStream(lowestLsnStreamId, overlayStreamFS);
-            if (NT_SUCCESS(status2))
+            if (ktl::status::succeeded(status2))
             {               
                 overlayStream = overlayStreamFS->GetOverlayStream();
                 _StreamsTable.ReleaseOverlayStream(*overlayStreamFS);
@@ -1327,7 +1327,7 @@ OverlayLog::AccelerateFlushesIfNeeded(
                     {
                         status2 = overlayStream->CreateTruncateCompletedWaiter(_AcceleratedFlushInProgress);
 
-                        if (NT_SUCCESS(status2))
+                        if (ktl::status::succeeded(status2))
                         {
                             freeActiveFlushCount = false;
                             KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(lowestLsnStreamId),
@@ -1405,7 +1405,7 @@ OverlayLog::TruncateCompletedCompletion(
     KInvariant(_AcceleratedFlushInProgress == waitContext);
     
     status = TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // OverlayLog must be shutting down, just go away
@@ -1547,7 +1547,7 @@ OverlayLog::RecomputeStreamQuotas(
         status = _StreamsTable.GetFirstObjectNoLock(osfs,
                                                     key,
                                                     index);
-        while (NT_SUCCESS(status))
+        while (ktl::status::succeeded(status))
         {
             OverlayStream::SPtr os = down_cast<OverlayStream>(osfs->GetUnderlyingService());
 
@@ -1591,7 +1591,7 @@ OverlayLog::GetStreamQuota(
 
     status = _StreamsTable.LookupObject(osfs,
                                         StreamId);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         Quota = osfs->GetSharedQuota();
     }

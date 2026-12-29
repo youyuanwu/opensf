@@ -34,7 +34,7 @@ NTSTATUS CheckpointFile::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (SPtr(std::move(result)))->Status();
@@ -510,7 +510,7 @@ Awaitable<void> CheckpointFile::WriteAsync(
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
     ASSERT_IFNOT(
-        NT_SUCCESS(status), 
+        ktl::status::succeeded(status),
         "{0}: CreateAsync: FileStream CloseAsync failed. Status: {1}", 
         TraceId,
         status);
@@ -613,7 +613,7 @@ ktl::Awaitable<void> CheckpointFile::ReadAsync(
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
     ASSERT_IFNOT(
-        NT_SUCCESS(status), 
+        ktl::status::succeeded(status),
         "{0}: CreateAsync: FileStream CloseAsync failed. Status: {1}", 
         TraceId,
         status);

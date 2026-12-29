@@ -76,7 +76,7 @@ CompletionTask::SPtr ComProxyStateReplicator::ReplicateAsync(
         GetThisAllocator(),
         comOperationData);
   
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return nullptr;
     }
@@ -154,7 +154,7 @@ NTSTATUS ComProxyStateReplicator::GetOperationStream(
         GetThisAllocator(),
         comProxyOperationStream);
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }

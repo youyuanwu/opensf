@@ -103,7 +103,7 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnAddedAsync(
     }
 
     NTSTATUS status = AppendData(txn, { this, StoreChangeKind_Add, addData.get() } );
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         // @TODO - There is no way to tell client that we can't send the notification - need to log
         return;
@@ -163,7 +163,7 @@ ktl::Awaitable<void> DictionaryChangeHandler::OnRebuiltAsync(
 
     KSharedPtr<AwaitableCompletionSource<void>> acsPtr;
     status = ktl::AwaitableCompletionSource<void>::Create(GetThisAllocator(), RELIABLECOLLECTIONRUNTIME_TAG, acsPtr);
-    if (!NT_SUCCESS(status)) return Awaitable<void>();
+    if (!ktl::status::succeeded(status)) return Awaitable<void>();
     
     awaitable = acsPtr->GetAwaitable();
 
@@ -208,7 +208,7 @@ DictionaryChangeHandler::DictionaryChangeHandler(
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
     NTSTATUS status = StaticInit(this->GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(STATUS_NO_MEMORY);
         return;
@@ -231,7 +231,7 @@ NTSTATUS DictionaryChangeHandler::StaticInit(__in KAllocator &allocator)
 
         KSharedPtr<IComparer<Transaction *>> comparer;
         NTSTATUS status = DefaultComparer<Transaction *>::Create(allocator, comparer);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
  
         // Bridge type to cast lambda to function pointer then to KDelegate
@@ -243,7 +243,7 @@ NTSTATUS DictionaryChangeHandler::StaticInit(__in KAllocator &allocator)
             *comparer,
             allocator,
             s_txnChangeDict);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
 
         s_initialized.store(true);

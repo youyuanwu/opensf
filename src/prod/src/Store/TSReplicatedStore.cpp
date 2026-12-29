@@ -83,12 +83,12 @@ public:
     {
         KString::SPtr kWorkDirectory;
         auto status = KString::Create(kWorkDirectory, allocator, workDirectory.c_str());
-        if (NT_ERROR(status)) { return status; }
+        if (ktl::status::is_error(status)) { return status; }
 
         auto * pointer = _new(COM_TX_REPLICATOR_RUNTIME_CONFIGS_TAG, allocator) ComTransactionalReplicatorRuntimeConfigurations(trace, kWorkDirectory);
 
         if (pointer == nullptr) { return SF_STATUS_INVALID_OPERATION; }
-        if (NT_ERROR(pointer->Status())) { return pointer->Status(); }
+        if (ktl::status::is_error(pointer->Status())) { return pointer->Status(); }
 
         result = KSharedPtr<ComTransactionalReplicatorRuntimeConfigurations>(pointer);
         
@@ -163,7 +163,7 @@ public:
         auto * pointer = _new(COM_STATE_PROVIDER_FACTORY_TAG, allocator) ComStateProviderFactory(trace, factory, allocator);
 
         if (pointer == nullptr) { return SF_STATUS_INVALID_OPERATION; }
-        if (NT_ERROR(pointer->Status())) { return pointer->Status(); }
+        if (ktl::status::is_error(pointer->Status())) { return pointer->Status(); }
 
         result = KSharedPtr<ComStateProviderFactory>(pointer);
         
@@ -186,7 +186,7 @@ public:
         KString::SPtr typeStringSPtr = KString::Create(typeString, allocator_);
         KUri::CSPtr nameUriCSPtr;
         NTSTATUS status = KUri::Create(nameUri, allocator_, nameUriCSPtr);
-        if (NT_ERROR(status)) { return HRESULT_FROM_NT(status); }
+        if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
 
         KGuid partitionId(factoryArguments->partitionId);
         LONG64 replicaId = factoryArguments->replicaId;
@@ -204,7 +204,7 @@ public:
 
                 KBuffer::SPtr buffer;
                 status = KBuffer::Create(bufferSize, buffer, allocator_);
-                if (NT_ERROR(status)) { return HRESULT_FROM_NT(status); }
+                if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
 
                 BYTE * pointer = static_cast<BYTE *>(buffer->GetBuffer());
                 KMemCpySafe(pointer, bufferSize, bufferContext, bufferSize);
@@ -217,7 +217,7 @@ public:
         Data::StateManager::FactoryArguments factoryArg(*nameUriCSPtr, factoryArguments->stateProviderId, *typeStringSPtr, partitionId, replicaId, initializationParameters.RawPtr());
 
         status = innerFactory_->Create(factoryArg, outStateProvider);
-        if (NT_ERROR(status)) { return HRESULT_FROM_NT(status); }
+        if (ktl::status::is_error(status)) { return HRESULT_FROM_NT(status); }
 
         *stateProvider = outStateProvider.Detach();
         return S_OK;
@@ -454,7 +454,7 @@ ErrorCode TSReplicatedStore::CreateTransaction(__out TransactionSPtr & txSPtr)
     TxnReplicator::Transaction::SPtr innerTx;
     NTSTATUS status = txReplicator->CreateTransaction(innerTx);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return this->FromNtStatus("CreateTransaction", status);
     }
@@ -576,7 +576,7 @@ ErrorCode TSReplicatedStore::GetLastCommittedSequenceNumber(__out FABRIC_SEQUENC
 
     NTSTATUS status = txReplicator->GetLastCommittedSequenceNumber(result);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return this->FromNtStatus("GetLastCommittedSequenceNumber", status);
     }
@@ -751,7 +751,7 @@ ErrorCode TSReplicatedStore::GetCurrentEpoch(__out FABRIC_EPOCH & epoch) const
 
     NTSTATUS status = txReplicator->GetCurrentEpoch(epoch);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return this->FromNtStatus("GetCurrentEpoch", status);
     }
@@ -1040,14 +1040,14 @@ ErrorCode TSReplicatedStore::InitializeReplicator(__inout ComPointer<IFabricRepl
 
     KSharedPtr<ComTransactionalReplicatorRuntimeConfigurations> runtimeConfigs;
     auto status = ComTransactionalReplicatorRuntimeConfigurations::Create(*this, storeSettings_->WorkingDirectory, this->GetAllocator(), runtimeConfigs);
-    if (NT_ERROR(status))
+    if (ktl::status::is_error(status))
     {
         return this->FromNtStatus("ComTransactionalReplicatorRuntimeConfigurations::Create", status);
     }
 
     KSharedPtr<ComStateProviderFactory> stateProviderFactory;
     status = ComStateProviderFactory::Create(*this, this->GetAllocator(), stateProviderFactory);
-    if (NT_ERROR(status))
+    if (ktl::status::is_error(status))
     {
         return this->FromNtStatus("ComStateProviderFactory::Create", status);
     }
@@ -1160,7 +1160,7 @@ ErrorCode TSReplicatedStore::InitializeReplicator(__inout ComPointer<IFabricRepl
 
         status = TSChangeHandler::Create(*this, move(secondaryEventHandler_), changeHandler_);
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             WriteInfo(
                 TraceComponent,
@@ -1290,7 +1290,7 @@ ktl::Awaitable<ErrorCode> TSReplicatedStore::InitializeStoreAsync(ComponentRootS
 
             status = txReplicator->CreateTransaction(transaction);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return this->FromNtStatus("CreateTransaction", status);
             }
@@ -1299,13 +1299,13 @@ ktl::Awaitable<ErrorCode> TSReplicatedStore::InitializeStoreAsync(ComponentRootS
                 *transaction,
                 TStoreProviderName,
                 TStoreProviderType);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return this->FromNtStatus("TransactionalReplicator::AddAsync", status);
             }
 
             status = co_await transaction->CommitAsync();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return this->FromNtStatus("CommitAsync", status);
             }
@@ -1324,7 +1324,7 @@ ktl::Awaitable<ErrorCode> TSReplicatedStore::InitializeStoreAsync(ComponentRootS
         }
     }
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return this->FromNtStatus("TransactionalReplicator::Get", status);
     }

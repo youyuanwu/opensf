@@ -288,7 +288,7 @@ Awaitable<NTSTATUS> TransactionManager::AddOperationAsync(
 
     status = co_await ProcessLogicalRecordOnPrimaryAsync(*record);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         commitLsn = record->Lsn;
     }
@@ -320,7 +320,7 @@ Awaitable<NTSTATUS> TransactionManager::AddOperationAsync(
 
     status = co_await ProcessLogicalRecordOnPrimaryAsync(*record);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         commitLsn = record->Lsn;
     }
@@ -382,7 +382,7 @@ Awaitable<NTSTATUS> TransactionManager::BeginTransactionAsync(
 
     status = co_await ProcessLogicalRecordOnPrimaryAsync(*record);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         commitLsn = record->Lsn;
     }
@@ -510,7 +510,7 @@ Awaitable<NTSTATUS> TransactionManager::ProcessLogicalRecordOnPrimaryAsync(__in 
     // Unlock to ensure any pending operations are released
     InvokeUnlockCallback(*recordSPtr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         // Use a SF_STATUS_TRANSACTION_ABORTED error code to maintain the exception contract where user can expect a specific set of errors
         co_return SF_STATUS_TRANSACTION_ABORTED;

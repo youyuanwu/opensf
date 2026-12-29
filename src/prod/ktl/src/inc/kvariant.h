@@ -69,7 +69,7 @@ public:
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
-    static KVariant Create(UNICODE_STRING& text, KAllocator& allocator)
+    static KVariant Create(opensf::utf16::counted_string& text, KAllocator& allocator)
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
@@ -110,7 +110,7 @@ public:
     operator KUri::SPtr() const { return Get<KUri::SPtr>(); }
     operator KBuffer::SPtr() const { return Get<KBuffer::SPtr>(); }
     operator Dom() const { return Get<Dom>(); }
-    operator UNICODE_STRING() const;
+    operator opensf::utf16::counted_string() const;
 
 private:
     template<class T> T const& Get() const

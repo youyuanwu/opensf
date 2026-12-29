@@ -99,7 +99,7 @@ void PhysicalLogWriterCallbackManager::Execute()
         {
             LoggedRecords::CSPtr & loggedRecords = (*recordsToCallback_)[i];
             
-            if (!NT_SUCCESS(loggedRecords->LogError))
+            if (!ktl::status::succeeded(loggedRecords->LogError))
             {
                 for (ULONG j = 0; j < loggedRecords->Count; j++)
                 {

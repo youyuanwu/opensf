@@ -756,7 +756,7 @@ Return Value:
         &BytesReturned);
 
     // The Linux driver returns STATUS_PENDING directly, which NT_SUCCESS accepts.
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
         return FALSE;
     }
 
@@ -852,7 +852,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
 
         //
         // check the returned version number
@@ -941,7 +941,7 @@ Return Value:
     // Create a device IOCTL and send it to the device.
     //
     if (CleanUpImmideately) {
-        return NT_SUCCESS(DeviceIoControl(
+        return ktl::status::succeeded(DeviceIoControl(
             IOCTL_LEASING_CLOSE_LEASE_AGENT,
             &DeviceIoctlInputBuffer,
             sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL),
@@ -950,7 +950,7 @@ Return Value:
             &BytesReturned))? TRUE : FALSE;
     }
     else {
-        return NT_SUCCESS(DeviceIoControl(
+        return ktl::status::succeeded(DeviceIoControl(
             IOCTL_LEASING_BLOCK_LEASE_AGENT,
             &DeviceIoctlInputBuffer,
             sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL),
@@ -1237,7 +1237,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
 
         //
         // The output buffer should be untouched.
@@ -1386,7 +1386,7 @@ Return Value:
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(DeviceIoControlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoControlReturn)? TRUE : FALSE;
 }
 
 __success(return != NULL)
@@ -1475,7 +1475,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
 
         //
         // The output buffer should be untouched.
@@ -1556,7 +1556,7 @@ Return Value:
     //
     // Create a device IOCTL and send it to the device.
     //
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_TERMINATE_LEASE,
         &DeviceIoctlInputBuffer,
         sizeof(TERMINATE_LEASE_BUFFER_DEVICE_IOCTL),
@@ -1663,7 +1663,7 @@ Return Value:
     //
     // Check return code of DeviceIoControl.
     //
-    if (NT_SUCCESS(DeviceIoctlReturn)) {
+    if (ktl::status::succeeded(DeviceIoctlReturn)) {
         //
         // We are expecting non-empty output buffer.
         //
@@ -1746,7 +1746,7 @@ Return Value:
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(DeviceIoctlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
 }
 
 BOOL WINAPI
@@ -1780,14 +1780,14 @@ GetRemoteLeaseExpirationTime(
     //
     // Check return code of DeviceIoControl.
     //
-    if (!NT_SUCCESS(DeviceIoctlReturn)) {
+    if (!ktl::status::succeeded(DeviceIoctlReturn)) {
         return DeviceIoctlReturn;
     }
 
     *MonitorExpireTTL = DeviceIoctlGetRemoteExpirationTimeOutputBuffer.MonitorExpireTTL;
     *SubjectExpireTTL = DeviceIoctlGetRemoteExpirationTimeOutputBuffer.SubjectExpireTTL;
 
-    return NT_SUCCESS(DeviceIoctlReturn) ? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn) ? TRUE : FALSE;
 }
 
 BOOL WINAPI
@@ -1868,7 +1868,7 @@ Return Value:
     //
     // Create a device IOCTL and send it to the device.
     //
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_ARBITRATION_RESULT,
         &DeviceIoctlInputBuffer,
         sizeof(ARBITRATION_RESULT_INPUT_BUFFER),
@@ -1942,7 +1942,7 @@ Return Value:
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(status)? TRUE : FALSE;
+    return ktl::status::succeeded(status)? TRUE : FALSE;
 }
 
 BOOL WINAPI 
@@ -1989,7 +1989,7 @@ UpdateSecuritySettings(
         0,
         &BytesReturned);
 
-    return NT_SUCCESS(DeviceIoctlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
 }
 
 _Use_decl_annotations_
@@ -2134,7 +2134,7 @@ Return Value:
         BOOLEAN(IsBlocking)
         );
 
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_BLOCK_LEASE_CONNECTION,
         &DeviceIoctlInputBuffer,
         sizeof(BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL),
@@ -2189,7 +2189,7 @@ Return Value:
 
     DWORD BytesReturned = 0;
 
-    return NT_SUCCESS(DeviceIoControl(
+    return ktl::status::succeeded(DeviceIoControl(
         IOCTL_UPDATE_LEASE_DURATION,
         &DeviceIoctlUpdateLeaseDurationInputBuffer,
         sizeof(UPDATE_LEASE_DURATION_INPUT_BUFFER),
@@ -2236,7 +2236,7 @@ Routine Description: Retrieve the existing lease relationship duration from driv
         sizeof(GET_LEASING_APPLICATION_EXPIRATION_OUTPUT_BUFFER),
         &BytesReturned);
 
-    if (NT_SUCCESS(DeviceIoctlReturn))
+    if (ktl::status::succeeded(DeviceIoctlReturn))
     {
         LeaseLayerEvents.QueryLeaseDuration(
             LocalSocketAddress->Address,

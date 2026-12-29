@@ -29,7 +29,7 @@ TestAsyncOnDataLossContext::SPtr TestAsyncOnDataLossContext::Create(
     TestAsyncOnDataLossContext::SPtr tmpPtr(_new(TEST_ASYNC_ONDATALOSS_CONTEXT_TAG, allocator)TestAsyncOnDataLossContext(dataLossHandler));
 
     ASSERT_IF(tmpPtr == nullptr, "Out of memory trying to allocate TestAsyncOnDataLossContext");
-    ASSERT_IFNOT(NT_SUCCESS(tmpPtr->Status()), "TestAsyncOnDataLossContext status not success {0}", tmpPtr->Status());
+    ASSERT_IFNOT(ktl::status::succeeded(tmpPtr->Status()), "TestAsyncOnDataLossContext status not success {0}", tmpPtr->Status());
 
     return tmpPtr;
 }

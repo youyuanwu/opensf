@@ -33,14 +33,14 @@ NTSTATUS StateProviderInfo::FromPublicApi(
     if (!lang.IsEmpty())
     {
         status = KString::Create(created->lang_, allocator, lang);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
     }
 
     if (stateProvider_Info.LangMetadata != nullptr)
     {
         status = KString::Create(created->langMetadata_, allocator, stateProvider_Info.LangMetadata);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
     }
 
@@ -90,7 +90,7 @@ NTSTATUS StateProviderInfo::Encode(
     {
         KString::SPtr result;
         NTSTATUS status = KString::Create(result, GetThisAllocator());
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
 
         if (!result->AppendChar(STATE_PROVIDER_ENCODED_INFO_MARKER))
@@ -161,7 +161,7 @@ NTSTATUS StateProviderInfo::Decode(
         if (encodedString.Find('\n', termCharPos))
         {
             NTSTATUS status = KString::Create(created->lang_, allocator, termCharPos - pos + 1); // +1 for null term
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
                 return status;
 
             while (pos < termCharPos)
@@ -178,7 +178,7 @@ NTSTATUS StateProviderInfo::Decode(
             if (pos < encodedString.Length())
             {
                 status = KString::Create(created->langMetadata_, allocator, ptr + pos);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                     return status;
             }
         }
@@ -199,11 +199,11 @@ NTSTATUS StateProviderInfo::Decode(
             return STATUS_INVALID_PARAMETER;
 
         NTSTATUS status = KString::Create(created->lang_, allocator, L"CSHARP");
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
 
         status = KString::Create(created->langMetadata_, allocator, ptr);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
     }
 

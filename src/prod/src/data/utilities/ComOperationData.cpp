@@ -24,7 +24,7 @@ ComOperationData::ComOperationData(__in OperationData const & innerOperationData
 
     NTSTATUS status = STATUS_SUCCESS;
 
-    if (!NT_SUCCESS(buffersArray_.Status()))
+    if (!ktl::status::succeeded(buffersArray_.Status()))
     {
         SetConstructorStatus(status);
         return;
@@ -38,7 +38,7 @@ ComOperationData::ComOperationData(__in OperationData const & innerOperationData
 
         status = buffersArray_.Append(buffer);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             SetConstructorStatus(status);
         }
@@ -61,7 +61,7 @@ NTSTATUS ComOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(pointer->Status()))
+    if (!ktl::status::succeeded(pointer->Status()))
     {
         return pointer->Status();
     }
@@ -74,7 +74,7 @@ HRESULT ComOperationData::GetData(
     __out ULONG *count,
     __out const FABRIC_OPERATION_DATA_BUFFER **buffers)
 {
-    if (!NT_SUCCESS(Status()))
+    if (!ktl::status::succeeded(Status()))
     {
         return E_FAIL; // tODO: Convert NTSTATUS to HRESULT
     }

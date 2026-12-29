@@ -66,7 +66,7 @@ NTSTATUS MockTransactionalReplicator::Create(
    }
 
    status = output->Status();
-   if (!NT_SUCCESS(status))
+   if (!ktl::status::succeeded(status))
    {
       return status;
    }
@@ -79,7 +79,7 @@ void MockTransactionalReplicator::Initialize(__in PartitionedReplicaId const & t
 {
    IVersionProvider::SPtr versionProvider = static_cast<IVersionProvider *>(this);
    NTSTATUS status = Data::LoggingReplicator::VersionManagerFactory::Create(traceId, *versionProvider, GetThisAllocator(), versionManager_);
-   KInvariant(NT_SUCCESS(status));
+   KInvariant(ktl::status::succeeded(status));
 }
 
 void MockTransactionalReplicator::RegisterSecondary(__in MockTransactionalReplicator & replicator)
@@ -88,7 +88,7 @@ void MockTransactionalReplicator::RegisterSecondary(__in MockTransactionalReplic
 
     MockTransactionalReplicator::SPtr replicatorSPtr (&replicator);
     NTSTATUS status = secondariesReplicatorSPtr_->Append(replicatorSPtr);
-    CODING_ERROR_ASSERT(NT_SUCCESS(status));
+    CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 }
 
 ktl::Awaitable<void> MockTransactionalReplicator::CommitAsync(__in TxnReplicator::Transaction & tx)
@@ -449,7 +449,7 @@ ktl::Awaitable<NTSTATUS> MockTransactionalReplicator::WaitForTimeoutAndThrowAsyn
         this->GetThisAllocationTag(),
         timeout_,
         nullptr);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
     co_return SF_STATUS_NO_WRITE_QUORUM;
 }
 
@@ -487,16 +487,16 @@ void MockTransactionalReplicator::AddTransaction(
     if (itemExists)
     {
         status = inflightOperations->Append(operation);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
     }
     else
     {
         KSharedArray<TestTransactionContext>::SPtr inflightOperationArray = _new(GetThisAllocationTag(), GetThisAllocator())KSharedArray<TestTransactionContext>();
         KInvariant(inflightOperationArray != nullptr);
-        KInvariant(NT_SUCCESS(inflightOperationArray->Status()));
+        KInvariant(ktl::status::succeeded(inflightOperationArray->Status()));
 
         status = inflightOperationArray->Append(operation);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
 
         bool itemAdded = inflightTransactionMapSPtr_->TryAdd(transaction.TransactionId, inflightOperationArray);
         KInvariant(itemAdded);

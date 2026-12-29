@@ -42,7 +42,7 @@ ServiceWrapper::ServiceWrapper(
                                             GetThisAllocator(),
                                             Operation::ListEntryOffset,
                                             _OperationQueue);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -141,7 +141,7 @@ ServiceWrapper::ActivateQueue(
     //
     KInvariant(_DequeueItem == nullptr);
     status = _OperationQueue->CreateDequeueOperation(_DequeueItem);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -153,7 +153,7 @@ ServiceWrapper::ActivateQueue(
 
     _OperationQueue->Reuse();
     status = _OperationQueue->Activate(_WaitForDeactivate.RawPtr(), deactivateCompletion);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WaitForDeactivate = nullptr;
         return(status);
@@ -187,7 +187,7 @@ ServiceWrapper::DequeueCompletion(
     KAsyncQueue<Operation>::DequeueOperation::SPtr dequeueItem;
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KInvariant(status == K_STATUS_SHUTDOWN_PENDING);
 
@@ -272,7 +272,7 @@ ServiceWrapper::OpenCompletion(
     KInvariant(_ObjectState == Opening);
     KInvariant(_UsageCount == 0);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Since the open succeeded we need to assign a usage count for
@@ -332,7 +332,7 @@ NTSTATUS ServiceWrapper::OperationOpenWorker(
         _ObjectState = Opening;
         
         status = _CreateUnderlyingService(_UnderlyingService, *this, Op, GetThisAllocator(), GetThisAllocationTag());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)&Op);
 
@@ -345,7 +345,7 @@ NTSTATUS ServiceWrapper::OperationOpenWorker(
 
         status = _UnderlyingService->StartServiceOpen(&Op,
                                                       OpenCompletion);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)&Op);
 
@@ -406,7 +406,7 @@ ServiceWrapper::CloseCompletion(
     KInvariant(_ObjectState == Closing);
     KInvariant(_UsageCount == 1);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Since the close succeeded we need to clean up
@@ -443,13 +443,13 @@ NTSTATUS ServiceWrapper::OpenToCloseTransitionWorker(
     KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         Status = _UnderlyingService->StartServiceClose(&Op,
                                                        CloseCompletion);
     }
     
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, nullptr, (ULONGLONG)this, (ULONGLONG)&Op);
 
@@ -574,7 +574,7 @@ ServiceWrapper::ForceCloseCompletion(
         (ULONGLONG)_UsageCount,
         (ULONGLONG)&op);
         
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         //
         // Since the close succeeded we need to clean up
@@ -637,7 +637,7 @@ VOID ServiceWrapper::OnOperationDeleteOrShutdown(
         
         status = OpenToCloseTransitionWorker(STATUS_SUCCESS, Op, forceCloseCompletion);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, (ULONGLONG)&Op);
 
@@ -703,7 +703,7 @@ ServiceWrapper::RecoveryOpenCompletion(
         (ULONGLONG)_UsageCount,
         (ULONGLONG)op);
 
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         _UsageCount++;
         _ObjectState = Opened;
@@ -739,7 +739,7 @@ VOID ServiceWrapper::OuterOperationRecover(
     if (status == STATUS_PENDING)
     {
         return;
-    } else if (NT_SUCCESS(status)) {        
+    } else if (ktl::status::succeeded(status)) {
         KAsyncServiceBase::CloseCompletionCallback closeCompletion(this,
                                                                    &ServiceWrapper::CloseCompletion);
 
@@ -789,7 +789,7 @@ NTSTATUS ServiceWrapper::GlobalContext::Create(
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
 
-    if (!NT_SUCCESS(globalContext->Status()))
+    if (!ktl::status::succeeded(globalContext->Status()))
     {
         return(globalContext->Status());
     }
@@ -828,7 +828,7 @@ NTSTATUS ServiceWrapper::Operation::Create(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -862,7 +862,7 @@ ServiceWrapper::Operation::StartAndQueueOperation(
     
     Start(ParentAsyncContext, CallbackPtr);
     status = _Service->_OperationQueue->Enqueue(*this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, (ULONGLONG)ParentAsyncContext, 0);
         Complete(status);

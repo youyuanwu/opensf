@@ -90,27 +90,27 @@ NTSTATUS LLRecordObject::Initialize(
     KIoBuffer::SPtr dataIoBuffer;
 
     status = KIoBuffer::CreateEmpty(metadataIoBuffer, IoBuffer.GetThisAllocator(), IoBuffer.GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
     status = metadataIoBuffer->AddIoBufferReference(IoBuffer,
                                                     0,
                                                     KLogicalLogInformation::FixedMetadataSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = KIoBuffer::CreateEmpty(dataIoBuffer, IoBuffer.GetThisAllocator(), IoBuffer.GetThisAllocationTag());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
     status = dataIoBuffer->AddIoBufferReference(IoBuffer,
                                                 KLogicalLogInformation::FixedMetadataSize,
                                                 IoBuffer.QuerySize() - KLogicalLogInformation::FixedMetadataSize);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -154,7 +154,7 @@ NTSTATUS LLRecordObject::InitializeExisting(
                                                                                _DataSize,
                                                                                _DataOffset);
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -167,13 +167,13 @@ NTSTATUS LLRecordObject::ValidateRecord(
     NTSTATUS status;
     
     status = InitializeExisting(false);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
     
     status = KtlLogVerify::VerifyRecordCallback(_MetadataBuffer+_CoreLoggerOverhead, _MetadataBufferSize-_CoreLoggerOverhead, _IoBuffer);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -284,7 +284,7 @@ VOID LLRecordObject::InitializeHeadersForNewRecord(
 
     status = KLogicalLogInformation::FindLogicalLogHeadersWithCoreLoggerOffset(_MetadataBuffer, _HeaderSkipOffset, *_IoBuffer, _TotalOverhead,
                                                            _MetadataHeader, _StreamBlockHeader, _DataSize, _DataOffset);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
 
     InitializeSourceForCopy();
     InitializeDestinationForCopy(); 
@@ -342,7 +342,7 @@ NTSTATUS LLRecordObject::TrimIoBufferToSizeNeeded()
         // need to trim it back
         //
 		status = KIoBuffer::CreateEmpty(trimmedIoBuffer, _IoBuffer->GetThisAllocator(), _IoBuffer->GetThisAllocationTag());
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -350,7 +350,7 @@ NTSTATUS LLRecordObject::TrimIoBufferToSizeNeeded()
         if (trimmedIoBufferSize > 0)
         {
 			status = trimmedIoBuffer->AddIoBufferReference(*_IoBuffer, 0, trimmedIoBufferSize, _IoBuffer->GetThisAllocationTag());
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return(status);
             }
@@ -605,7 +605,7 @@ NTSTATUS LLRecordObject::ExtendIoBuffer(
 
 
     status = _IoBuffer->AddIoBufferReference(IoBuffer, IoBufferOffset, SizeToExtend);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }

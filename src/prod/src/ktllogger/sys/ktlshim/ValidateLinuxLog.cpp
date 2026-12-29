@@ -46,7 +46,7 @@ NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
 	}
 
 	status = context->Status();
-	if (! NT_SUCCESS(status))
+	if (! ktl::status::succeeded(status))
 	{
 		return(status);
 	}
@@ -137,7 +137,7 @@ AsyncValidateLinuxLogForDDContext::Execute()
 	fiemap_size = sizeof(struct fiemap) + (sizeof(struct fiemap_extent) * numExtents);
 
 	status = KBuffer::Create(fiemap_size, fiemapKBuffer, GetThisAllocator());
-	if (! NT_SUCCESS(status))
+	if (! ktl::status::succeeded(status))
 	{
 		KTraceFailedAsyncRequest(status, NULL, fd, fiemap_size);
 		Complete(status);

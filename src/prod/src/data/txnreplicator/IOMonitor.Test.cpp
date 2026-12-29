@@ -112,7 +112,7 @@ namespace TransactionalReplicatorTests
 
             KTimer::SPtr localTimer;
             NTSTATUS status = KTimer::Create(localTimer, underlyingSystem_->NonPagedAllocator(), KTL_TAG_TEST);
-            ASSERT_IFNOT(NT_SUCCESS(status), "Failed to initialize timer");
+            ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to initialize timer");
 
             for (int i = 0; i < count; i++)
             {
@@ -144,7 +144,7 @@ namespace TransactionalReplicatorTests
             KtlSystem* underlyingSystem;
             NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
 
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             underlyingSystem->SetStrictAllocationChecks(TRUE);
 

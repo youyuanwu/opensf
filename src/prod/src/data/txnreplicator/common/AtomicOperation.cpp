@@ -73,7 +73,7 @@ Awaitable<NTSTATUS> AtomicOperation::AddOperationAsync(
 {
     NTSTATUS status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -81,14 +81,14 @@ Awaitable<NTSTATUS> AtomicOperation::AddOperationAsync(
     ITransactionManager::SPtr txMgr;
     status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
 
     status = StateMachine->OnBeginAtomicOperationAddAsync();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -103,7 +103,7 @@ Awaitable<NTSTATUS> AtomicOperation::AddOperationAsync(
         operationContext,
         lsn);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         StateMachine->OnAtomicOperationSuccess();
         co_return status;

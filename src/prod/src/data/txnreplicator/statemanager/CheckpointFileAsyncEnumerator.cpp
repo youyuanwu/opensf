@@ -36,7 +36,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -80,7 +80,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::GetNextAsync(
             nullptr,
             GetThisAllocator(),
             GetThisAllocationTag());
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             StateManagerEventSource::Events->CheckpointFileError(
                 TracePartitionId,
@@ -97,7 +97,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::GetNextAsync(
             localFileStream,
             GetThisAllocator(),
             GetThisAllocationTag());
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             StateManagerEventSource::Events->CheckpointFileError(
                 TracePartitionId,
@@ -110,7 +110,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::GetNextAsync(
         }
 
         status = co_await localFileStream->OpenAsync(*fileSPtr_);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             StateManagerEventSource::Events->CheckpointFileError(
                 TracePartitionId,
@@ -141,7 +141,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::GetNextAsync(
     // Step 3: Since there are no items in the cache, read the next block.
     // This call populates the cache if there is another block.
     status = co_await ReadBlockAsync();
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KInvariant(!currentMetadata_.empty());
         result = currentMetadata_[currentIndex_];
@@ -189,7 +189,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
     // Read blocks from the file.  Each state provider metadata is checksummed individually.
     KBuffer::SPtr itemStream = nullptr;
     status = KBuffer::Create((DesiredBlockSize * 2), itemStream, GetThisAllocator(), GetThisAllocationTag());
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->CheckpointFileError(
             TracePartitionId,
@@ -203,7 +203,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
     itemStream->SetSize(blockSize);
     ULONG bytesRead = 0;
     status = co_await fileStreamSPtr_->ReadAsync(*itemStream, bytesRead, 0, blockSize);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->CheckpointFileError(
             TracePartitionId,
@@ -214,7 +214,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::ReadBlockAsync() noexcep
     }
 
     BinaryReader itemReader(*itemStream, GetThisAllocator());
-    if (NT_SUCCESS(itemReader.Status()) == false)
+    if (ktl::status::succeeded(itemReader.Status()) == false)
     {
         StateManagerEventSource::Events->CheckpointFileError(
             TracePartitionId,
@@ -323,7 +323,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::ReadMetadata(
     // buffers count. Then read each buffer. 
     OperationData::CSPtr initializationParameters = nullptr;
     status = CheckpointFileAsyncEnumerator::DeSerialize(reader, allocator, initializationParameters);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->CheckpointFileError(
             traceId.TracePartitionId,
@@ -369,7 +369,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::ReadMetadata(
         allocator,
         initializationParameters.RawPtr(),
         serializableMetadataSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->CheckpointFileError(
             traceId.TracePartitionId,
@@ -436,7 +436,7 @@ ktl::Awaitable<void> CheckpointFileAsyncEnumerator::CloseAsync()
     {
         NTSTATUS status = co_await fileStreamSPtr_->CloseAsync();
         ASSERT_IFNOT(
-            NT_SUCCESS(status),
+            ktl::status::succeeded(status),
             "{0}: CheckpointFileAsyncEnumerator: CloseAsync: Close file stream failed. Status: {1} FileName: {2}",
             TraceId,
             status,

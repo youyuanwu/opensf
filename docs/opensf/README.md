@@ -555,8 +555,9 @@ The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
 and `Transport/BufferTypes.h` only in its transport implementation. Its
 public API reports Win32 error values in `errno`, not POSIX error numbers.
 Capture failures immediately with `opensf::os::last_error()` in shared
-code. Internal registration checks the returned `NTSTATUS` directly:
-`STATUS_PENDING` is successful.
+code. Internal registration uses `ktl::status::succeeded` so pending counts
+as success. A remote agent's `Common::ManualResetEvent` stays signaled after
+its last reference is released. Cleanup either polls it or waits for it.
 
 Native `Federation`, `SfFederationRanges`, `Federation.Test` and
 `FederationLoopback.Test` have zero PAL-header limits. Both test targets
@@ -1227,7 +1228,7 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-for NT records and GUID comparisons. `ntdef.h` depends only on `FabricAbi.h`.
+for status codes, counted UTF-16 and GUID comparisons.
 Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
 `windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger.
 Use C++ references and pointers instead of SAL annotations. Document
@@ -1251,8 +1252,10 @@ predicate. Do not substitute a Boolean `std::error_code` check for either.
 
 The [status table](../../src/prod/ktl/src/linuxinc/KtlStatus.def) supplies
 native names and the unqualified C++ constants used by existing SF callers
-through `kstatus.h`. Only [the interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
-includes the SDK `ntstatus.h` to compare every value and classification.
+through `kstatus.h`. The [interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
+checks the original SF encodings, severity classifications and counted-string
+layout independently. Neither production nor test code needs an OpenSF
+`ntstatus.h` or `ntdef.h` shim.
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
 SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
@@ -1389,8 +1392,12 @@ and durations use `std::format_to` on bounded ASCII storage.
 `KString` and `KStringA` retain shared KTL lifetimes but use `std::basic_string`
 for writable storage. The writable extent can be larger than the logical
 text; borrow the latter with `AsView()`. `KWString` remains for code that
-adopts KTL buffers or exposes mutable, byte-counted `UNICODE_STRING`
-descriptors. It owns ordinary buffers with `delete[]`; `Acquire` takes
+adopts KTL buffers or exposes mutable, byte-counted
+[`opensf::utf16::counted_string`](../../opensf/include/opensf/utf16_types.h)
+descriptors. Both length and capacity must fit in 16-bit **byte** counts:
+at most 32,767 UTF-16 units, including any space reserved for a terminator.
+Use `opensf::utf16::as_view` to borrow the logical text, not the capacity.
+`KWString` owns ordinary buffers with `delete[]`; `Acquire` takes
 ownership of a KTL array and retains its `_deleteArray` deleter across moves.
 Its `AsView()` also counts characters, including embedded nulls.
 

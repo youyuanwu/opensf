@@ -250,7 +250,7 @@ Awaitable<void> OperationProcessor::ImmediatelyProcessRecordAsync(
 
     NTSTATUS errorCode = STATUS_SUCCESS;
 
-    if (!NT_SUCCESS(flushErrorCode))
+    if (!ktl::status::succeeded(flushErrorCode))
     {
         ASSERT_IF(
             logError_.load() == STATUS_SUCCESS,
@@ -263,7 +263,7 @@ Awaitable<void> OperationProcessor::ImmediatelyProcessRecordAsync(
     // In case there was an apply failure, we should fault any further applies of any records.
     // Without this, we could end up assuming that all applies have succeeded and as a result, issue a checkpoint call
 
-    if (NT_SUCCESS(errorCode))
+    if (ktl::status::succeeded(errorCode))
     {
         errorCode = serviceError_.load();
     }
@@ -420,7 +420,7 @@ void OperationProcessor::Unlock(__in LogicalLogRecord & record)
                 {
                     status = stateManager->Unlock(*operationContext);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         break;
                     }
@@ -446,7 +446,7 @@ void OperationProcessor::Unlock(__in LogicalLogRecord & record)
             {
                 status = stateManager->Unlock(*operationContext);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     break;
                 }
@@ -494,7 +494,7 @@ void OperationProcessor::Unlock(__in LogicalLogRecord & record)
             {
                 status = stateManager->Unlock(*operationContext);
                 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     break;
                 }
@@ -525,7 +525,7 @@ void OperationProcessor::Unlock(__in LogicalLogRecord & record)
                 {
                     status = stateManager->Unlock(*operationContext);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         break;
                     }
@@ -573,7 +573,7 @@ void OperationProcessor::Unlock(__in LogicalLogRecord & record)
             }
         }
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             break;
         }
@@ -607,7 +607,7 @@ void OperationProcessor::Unlock(__in LogicalLogRecord & record)
             record.RecordType);
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         ProcessServiceError(
             L"Unlock",
@@ -659,7 +659,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
 
     NTSTATUS serviceError = serviceError_.load();
 
-    if (!NT_SUCCESS(serviceError))
+    if (!ktl::status::succeeded(serviceError))
     {
         recordSPtr->CompletedApply(serviceError);
         co_return;
@@ -694,7 +694,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
                 beginTransactionRecord->Redo.RawPtr(),
                 operationContext);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -743,7 +743,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
                     operationRecord->Redo.RawPtr(),
                     operationContext);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     break;
                 }
@@ -849,7 +849,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
                 beginTransactionRecord->Redo.RawPtr(),
                 operationContext);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -905,7 +905,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
                     operationRecord->Redo.RawPtr(),
                     opContext);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     break;
                 }
@@ -917,7 +917,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
             }
             while (true);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -950,7 +950,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
         break;
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         serviceError = ProcessServiceError(
             L"OnApply",
@@ -958,7 +958,7 @@ Awaitable<void> OperationProcessor::ApplyCallback(__in LogRecord & record) noexc
             status);
 
         ASSERT_IF(
-            NT_SUCCESS(serviceError),
+            ktl::status::succeeded(serviceError),
             "{0}:{1} Service Exception should not be null after apply failure",
             TracePartitionId,
             ReplicaId);
@@ -1031,7 +1031,7 @@ bool OperationProcessor::ProcessError(
 
 void OperationProcessor::ProcessedLogicalRecord(__in LogicalLogRecord & logicalRecord)
 {
-    if (!NT_SUCCESS(logicalRecord.FlushError))
+    if (!ktl::status::succeeded(logicalRecord.FlushError))
     {
         return;
     }
@@ -1059,7 +1059,7 @@ void OperationProcessor::ProcessedLogicalRecord(__in LogicalLogRecord & logicalR
 
 void OperationProcessor::ProcessedPhysicalRecord(__in PhysicalLogRecord & physicalRecord)
 {
-    if (!NT_SUCCESS(physicalRecord.FlushError))
+    if (!ktl::status::succeeded(physicalRecord.FlushError))
     {
         return;
     }

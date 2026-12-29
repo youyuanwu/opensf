@@ -945,15 +945,15 @@ KBuffer::SPtr ReplicationTransport::CreateSharedHeaders(
 {
     auto sharedStream = FabricSerializer::CreateSerializableStream();
     auto status = MessageHeaders::Serialize(*sharedStream, ReplicationFromHeader(publishEndpoint_,sendActor));
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize sendActor");
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to serialize sendActor");
     status = MessageHeaders::Serialize(*sharedStream, ReplicationActorHeader(receiverActor));
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize receiverActor");
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to serialize receiverActor");
     status = MessageHeaders::Serialize(*sharedStream, ActionHeader(action));
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize action");
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to serialize action");
     
     KBuffer::SPtr buffer;
     status = FabricSerializer::CreateKBufferFromStream(*sharedStream, buffer);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to create kbuffer from stream");
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to create kbuffer from stream");
 
     return buffer;
 }

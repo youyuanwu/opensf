@@ -101,7 +101,7 @@ TestSequence()
     for (auto test : cases)
     {
         auto status = test.run();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("%s failed: %x\n", test.name, status);
             return status;
@@ -120,7 +120,7 @@ KStringViewTest(
     static_cast<void>(args);
 
     NTSTATUS status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -130,7 +130,7 @@ KStringViewTest(
 
     NTSTATUS Result;
     Result = KtlSystem::Initialize();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("KtlSystem::Initializer() failure\n");
         return Result;
@@ -140,7 +140,7 @@ KStringViewTest(
 
     ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
 
-    if (NT_SUCCESS(Result))
+    if (ktl::status::succeeded(Result))
     {
        Result = TestSequence();
     }
@@ -156,7 +156,7 @@ KStringViewTest(
         KTestPrintf("No leaks.\n");
     }
 
-    if (NT_SUCCESS(Result))
+    if (ktl::status::succeeded(Result))
     {
         KTestPrintf("Completed. Success.\n");
     }
@@ -177,7 +177,7 @@ KStringViewTest(
 #if CONSOLE_TEST
 int main()
 {
-    return NT_SUCCESS(KStringViewTest(0, nullptr)) ? 0 : 1;
+    return ktl::status::succeeded(KStringViewTest(0, nullptr)) ? 0 : 1;
 }
 #endif
 

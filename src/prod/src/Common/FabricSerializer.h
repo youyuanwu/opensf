@@ -8,7 +8,6 @@
 #include <vector>
 #include "Common/NtStatusInterop.h"
 #include <FabricTypes.h>
-#include <ntdef.h>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/ErrorCode.h"
@@ -74,7 +73,7 @@ const SfStatus K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
             Serialization::FabricIOBuffer buffer;
             bool isExtensionBuffer;
             SfStatus status;
-            while (NT_SUCCESS(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
+            while (ktl::status::succeeded(status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer)))
             {
                 if (isExtensionBuffer)
                 {

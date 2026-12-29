@@ -28,7 +28,7 @@ NTSTATUS LogicalLogReadTask::Create(
     }
 
     status = readTask->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return std::move(readTask)->Status();
     }
@@ -46,7 +46,7 @@ LogicalLogReadTask::LogicalLogReadTask(__in KtlLogStream& underlyingStream)
 {
     AwaitableCompletionSource<NTSTATUS>::SPtr readTcs;
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), GetThisAllocationTag(), readTcs);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -118,7 +118,7 @@ Task LogicalLogReadTask::StartReadInternal()
     const ULONG metadataSize = 4096;
     PVOID metadataBufferPtr;
     status = KIoBuffer::CreateSimple(metadataSize, metadataBuffer, metadataBufferPtr, GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
@@ -128,21 +128,21 @@ Task LogicalLogReadTask::StartReadInternal()
     ULONG paddedBytesToRead = ((length_ + (metadataSize - 1)) / metadataSize) * metadataSize;
     PVOID ioBufferPtr;
     status = KIoBuffer::CreateSimple(paddedBytesToRead, ioBuffer, ioBufferPtr, GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
     }
 
     status = underlyingStream_->CreateAsyncMultiRecordReadContext(readContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
     }
 
     status = co_await readContext->ReadAsync(offset_ + 1, *metadataBuffer, *ioBuffer, nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         readTcs_->SetResult(status);
         co_return;
@@ -161,7 +161,7 @@ Task LogicalLogReadTask::StartReadInternal()
 Awaitable<NTSTATUS> LogicalLogReadTask::GetReadResults(__out PhysicalLogStreamReadResults& results)
 {
     NTSTATUS status = co_await readTcs_->GetAwaitable();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }

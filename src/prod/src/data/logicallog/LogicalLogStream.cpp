@@ -90,7 +90,7 @@ NTSTATUS LogicalLogStream::Create(
     }
 
     status = stream->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -174,7 +174,7 @@ Awaitable<NTSTATUS> LogicalLogStream::ReadAsync(
         CancellationToken::None,
         results);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteWarning(
             TraceComponent,

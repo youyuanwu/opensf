@@ -23,7 +23,7 @@ TestBackupCallbackHandler::SPtr TestBackupCallbackHandler::Create(
     TestBackupCallbackHandler * result = _new(TEST_BACKUP_CALLBACK_HANDLER_TAG, allocator) TestBackupCallbackHandler(externalBackupFolderPath);
 
     CODING_ERROR_ASSERT(result != nullptr);
-    CODING_ERROR_ASSERT(NT_SUCCESS(result->Status()));
+    CODING_ERROR_ASSERT(ktl::status::succeeded(result->Status()));
 
     return SPtr(result);
 }

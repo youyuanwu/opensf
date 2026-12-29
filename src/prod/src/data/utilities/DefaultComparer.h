@@ -31,7 +31,7 @@ namespace Data
                     return STATUS_INSUFFICIENT_RESOURCES;
                 }
 
-                if (!NT_SUCCESS(output->Status()))
+                if (!ktl::status::succeeded(output->Status()))
                 {
                     return output->Status();
                 }

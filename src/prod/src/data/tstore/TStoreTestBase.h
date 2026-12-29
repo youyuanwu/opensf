@@ -50,7 +50,7 @@ namespace TStoreTests
         {
             NTSTATUS status;
             status = KtlSystem::Initialize(FALSE, &ktlSystem_);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             ktlSystem_->SetStrictAllocationChecks(TRUE);
             ktlInitialized_ = true;
         }
@@ -102,7 +102,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Instantiate primary
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *currentFolderPath, nullptr, nullptr);
@@ -492,7 +492,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *currentFolderPath, nullptr, nullptr);
             IStateProvider2::SPtr stateProviderSPtr(storeSPtr_.RawPtr());
             mockReplicatorSPtr_->RegisterStateProvider(storeSPtr_->Name, *stateProviderSPtr);
@@ -519,7 +519,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *currentFolderPath, nullptr, nullptr);
             IStateProvider2::SPtr stateProviderSPtr(storeSPtr_.RawPtr());
             mockReplicatorSPtr_->RegisterStateProvider(storeSPtr_->Name, *stateProviderSPtr);
@@ -556,7 +556,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Instantiate primary      
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *workingFolders[0], nullptr, nullptr);
@@ -612,7 +612,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             NTSTATUS status = mockReplicatorSPtr_->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             // Instantiate primary      
             storeSPtr_ = CreateStore(*tmpWRef, name, 5, *workingFolders[0], nullptr, nullptr);
@@ -715,7 +715,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             NTSTATUS status = secondaryReplicator->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             //create secondary store.
             auto secondaryStoreSPtr = CreateStore(*tmpWRef, name, stateProviderId, workFolder, initializationContext, children);
@@ -755,7 +755,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             NTSTATUS status = secondaryReplicator->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             //create secondary store.
             auto secondaryStoreSPtr = CreateStore(*tmpWRef, name, stateProviderId, workFolder, initializationContext, children);
@@ -806,7 +806,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             auto status = replicatorSPtr->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             auto newSecondarySPtr = CreateStore(*tmpWRef, storeSPtr->Name, 5, *currentFolderPath, nullptr, nullptr);
             replicatorSPtr->RegisterStateProvider(newSecondarySPtr->Name, *newSecondarySPtr);
@@ -834,7 +834,7 @@ namespace TStoreTests
 
             KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
             auto status = replicatorSPtr->ITransactionalReplicator::GetWeakIfRef(tmpWRef);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             auto newSecondarySPtr = CreateStore(*tmpWRef, storeSPtr->Name, 5, *currentFolderPath, nullptr, nullptr);
             replicatorSPtr->RegisterStateProvider(newSecondarySPtr->Name, *newSecondarySPtr);
@@ -892,7 +892,7 @@ namespace TStoreTests
 
             KSharedPtr<WriteTransaction<TKey, TValue>> writeTransactionSPtr = nullptr;
             NTSTATUS status = WriteTransaction<TKey, TValue>::Create(store, *tx, *storeTransaction, GetAllocator(), writeTransactionSPtr);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             return writeTransactionSPtr;
         }
 
@@ -1084,7 +1084,7 @@ namespace TStoreTests
             KAllocator& allocator = GetAllocator();
             MockTransactionalReplicator::SPtr replicator = nullptr;
             NTSTATUS status = MockTransactionalReplicator::Create(allocator, hasPersistedState, replicator);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             replicator->Initialize(*GetPartitionedReplicaId());
             replicator->Role = role;
             return replicator;
@@ -1096,7 +1096,7 @@ namespace TStoreTests
             guid.CreateNew();
             KString::SPtr stringSPtr = nullptr;
             NTSTATUS status = KString::Create(stringSPtr, GetAllocator(), KStringView::MaxGuidString);
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             BOOLEAN result = stringSPtr->FromGUID(guid);
             CODING_ERROR_ASSERT(result == TRUE);
 
@@ -1115,7 +1115,7 @@ namespace TStoreTests
 #else
             NTSTATUS status = KString::Create(fileName, allocator, L"");
 #endif
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
             CODING_ERROR_ASSERT(concatSuccess == TRUE);

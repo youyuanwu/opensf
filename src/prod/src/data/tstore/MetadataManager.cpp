@@ -73,7 +73,7 @@ ktl::Awaitable<void> MetadataManager::OpenAsync(
     );
     KFinally([&] { if (blockFileSPtr != nullptr) blockFileSPtr->Close(); });
 
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file {0}", (wchar_t *)(filename));
 
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
         
@@ -83,7 +83,7 @@ ktl::Awaitable<void> MetadataManager::OpenAsync(
         Diagnostics::Validate(status);
 
         status = co_await fileStreamSPtr->OpenAsync(*blockFileSPtr);
-        ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
+        ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
         co_await PopulateMetadataAsync(metadataTable, *fileStreamSPtr, fileStreamSPtr->GetLength(), allocator, traceComponent);
         metadataTable.MetadataFileSize = fileStreamSPtr->GetLength();
     }
@@ -163,14 +163,14 @@ ktl::Awaitable<void> MetadataManager::ValidateAsync(
 
     KFinally([&] { if (blockFileSPtr != nullptr) blockFileSPtr->Close(); });
 
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file {0}", (wchar_t *)(filename));
 
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
     status = ktl::io::KFileStream::Create(fileStreamSPtr, allocator);
     Diagnostics::Validate(status);
 
     status = co_await fileStreamSPtr->OpenAsync(*blockFileSPtr);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
 
     try
     {
@@ -239,13 +239,13 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
 
     KFinally([&] { if (blockFileSPtr != nullptr) blockFileSPtr->Close(); });
 
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file {0}", (wchar_t *)(filename));
 
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
     ktl::io::KFileStream::Create(fileStreamSPtr, allocator);
 
     status = co_await fileStreamSPtr->OpenAsync(*blockFileSPtr);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
     try
     {
         co_await PopulateMetadataAsync(metadataTable, *fileStreamSPtr, fileStreamSPtr->GetLength(), allocator, traceComponent);
@@ -345,7 +345,7 @@ ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
          }
 
          ULONG32 lFileId = fileMetadata->FileId;
-         KInvariant(NT_SUCCESS(status));
+         KInvariant(ktl::status::succeeded(status));
          metadataTable.Add(lFileId, fileMetadata);
          metadataCount++;
       }
@@ -424,13 +424,13 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 
     KFinally([&] { if (blockFileSPtr != nullptr) blockFileSPtr->Close(); });
 
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to create file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to create file {0}", (wchar_t *)(filename));
 
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
     ktl::io::KFileStream::Create(fileStreamSPtr, allocator);
 
     status = co_await fileStreamSPtr->OpenAsync(*blockFileSPtr);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unable to open file stream for file {0}", (wchar_t *)(filename));
 
     try
     {
@@ -639,7 +639,7 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
 
     // Write to disk
     NTSTATUS status = co_await outputStreamSPtr->WriteAsync(*writerSPtr->GetBuffer(0), 0, writerSPtr->Position);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
 
     // Do not reset the buffer since the buffer is not re-used here.
     co_return;

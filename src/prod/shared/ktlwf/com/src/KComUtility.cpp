@@ -18,7 +18,7 @@ KComUtility::ToHRESULT(NTSTATUS FromNtStatus)
         return S_OK;
     }
 
-    if (!NT_SUCCESS(FromNtStatus))
+    if (!ktl::status::succeeded(FromNtStatus))
     {
         switch (FromNtStatus)
         {

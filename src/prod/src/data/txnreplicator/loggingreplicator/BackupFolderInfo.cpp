@@ -541,7 +541,7 @@ void BackupFolderInfo::ThrowIfNecessary(
     __in NTSTATUS status,
     __in std::wstring const & message) const
 {
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         return;
     }
@@ -568,19 +568,19 @@ BackupFolderInfo::BackupFolderInfo(
     , logFilePathArray_(GetThisAllocator())
     , test_doNotVerifyLogFile_(test_doNotVerifyLogFile)
 {
-    if (NT_SUCCESS(backupVersionArray_.Status()) == false)
+    if (ktl::status::succeeded(backupVersionArray_.Status()) == false)
     {
         SetConstructorStatus(backupVersionArray_.Status());
         return;
     }
 
-    if (NT_SUCCESS(metadataArray_.Status()) == false)
+    if (ktl::status::succeeded(metadataArray_.Status()) == false)
     {
         SetConstructorStatus(metadataArray_.Status());
         return;
     }
 
-    if (NT_SUCCESS(logFilePathArray_.Status()) == false)
+    if (ktl::status::succeeded(logFilePathArray_.Status()) == false)
     {
         SetConstructorStatus(logFilePathArray_.Status());
         return;

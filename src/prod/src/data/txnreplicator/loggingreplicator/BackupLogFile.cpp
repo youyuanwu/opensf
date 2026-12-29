@@ -151,7 +151,7 @@ ktl::Awaitable<void> BackupLogFile::WriteAsync(
     // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0}: CreateAsync: FileStream CloseAsync failed.", TraceId);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: CreateAsync: FileStream CloseAsync failed.", TraceId);
 
     if (exceptionSPtr != nullptr)
     {
@@ -224,7 +224,7 @@ ktl::Awaitable<void> BackupLogFile::ReadAsync(
     // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0}: CreateAsync: FileStream CloseAsync failed.", TraceId);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: CreateAsync: FileStream CloseAsync failed.", TraceId);
 
     if (exceptionSPtr != nullptr)
     {

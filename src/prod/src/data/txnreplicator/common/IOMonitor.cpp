@@ -37,7 +37,7 @@ IOMonitor::IOMonitor(
     {
         NTSTATUS status = InitializeIfNecessary();
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             SetConstructorStatus(status);
             return;
@@ -77,7 +77,7 @@ IOMonitor::SPtr IOMonitor::Create(
 
     THROW_ON_ALLOCATION_FAILURE(pointer);
 
-    if (!NT_SUCCESS(pointer->Status()))
+    if (!ktl::status::succeeded(pointer->Status()))
     {
         throw ktl::Exception(pointer->Status());
     }
@@ -100,7 +100,7 @@ void IOMonitor::OnSlowOperation()
     }
 
     NTSTATUS status = InitializeIfNecessary();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         // No-op initialization failure
         return;
@@ -191,7 +191,7 @@ NTSTATUS IOMonitor::InitializeIfNecessary()
 
         NTSTATUS status = slowOperationTimestamps_.Status();
 
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             return status;
         }

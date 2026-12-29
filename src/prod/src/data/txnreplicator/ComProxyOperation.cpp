@@ -80,7 +80,7 @@ OperationData::CSPtr ComProxyOperation::get_Data() const
         GetThisAllocator(),
         operationData);
 
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to Create Proxy Operation Data");
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to Create Proxy Operation Data");
 
     return operationData;
 }

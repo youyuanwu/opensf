@@ -885,7 +885,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
 
     std::uint32_t myBufferOffset;
     std::uint32_t bytesWritten = 0;
-    PCUCHAR inPtr = static_cast<PCUCHAR>(Buffer.GetBuffer()) + OffsetIntoBuffer;
+    const std::uint8_t* inPtr = static_cast<const std::uint8_t*>(Buffer.GetBuffer()) + OffsetIntoBuffer;
 
     while (bytesWritten < Count)
     {

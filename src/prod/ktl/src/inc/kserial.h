@@ -158,7 +158,7 @@ inline KOutChannel& operator << (KOutChannel& Out, KArray<T> const & Array)
 inline KMemChannel&
 operator << (
     KMemChannel& Ch,
-    const PUNICODE_STRING PStr
+    opensf::utf16::counted_string* PStr
     )
 {
     std::uint16_t Length = PStr->Length;
@@ -180,7 +180,7 @@ operator << (
 inline KOutChannel&
 operator << (
     KOutChannel& Out,
-    const PUNICODE_STRING PStr
+    opensf::utf16::counted_string* PStr
     )
 {
     Out.Data << PStr;
@@ -194,7 +194,7 @@ operator <<(
     KOutChannel& Out,
     KWString& Str)
 {
-    Out.Data << PUNICODE_STRING(Str);
+    Out.Data << static_cast<opensf::utf16::counted_string*>(Str);
     return Out;
 }
 
@@ -426,7 +426,7 @@ inline KMemChannel& operator >>(
 inline KMemChannel&
 operator >> (
      KMemChannel& Ch,
-    PUNICODE_STRING Str
+    opensf::utf16::counted_string* Str
     )
 {
     std::uint16_t Length = 0;
@@ -465,7 +465,7 @@ operator >> (
 inline KInChannel&
 operator >>(
     KInChannel& In,
-    PUNICODE_STRING Str
+    opensf::utf16::counted_string* Str
     )
 {
     In.Data >> Str;
@@ -478,7 +478,7 @@ operator >>(
     KWString& Str
     )
 {
-    UNICODE_STRING Tmp;
+    opensf::utf16::counted_string Tmp;
     In.Data >> &Tmp;
     Str.Acquire(Tmp);
     return In;

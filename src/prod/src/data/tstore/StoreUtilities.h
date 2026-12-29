@@ -65,7 +65,7 @@ namespace Data
              ktl::AwaitableCompletionSource<bool>::SPtr signalCompletion = nullptr;
              NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(allocator, 0, signalCompletion);
 
-             if (NT_SUCCESS(status) == false)
+             if (ktl::status::succeeded(status) == false)
              {
                  throw ktl::Exception(status);
              }

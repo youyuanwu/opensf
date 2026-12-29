@@ -47,14 +47,14 @@ KVariant::operator wchar_t*() const
     return static_cast<wchar_t*>(text);
 }
 
-KVariant::operator UNICODE_STRING() const
+KVariant::operator opensf::utf16::counted_string() const
 {
     auto& text = *Get<KString::SPtr>();
-    KFatal(text.Length() <= UINT16_MAX / sizeof(wchar_t));
-    UNICODE_STRING result{};
+    KFatal(text.Length() <= opensf::utf16::max_counted_units);
+    opensf::utf16::counted_string result{};
     result.Buffer = static_cast<wchar_t*>(text);
     result.Length = static_cast<std::uint16_t>(text.Length() * sizeof(wchar_t));
-    result.MaximumLength = static_cast<std::uint16_t>(std::min<size_t>(UINT16_MAX / sizeof(wchar_t),
+    result.MaximumLength = static_cast<std::uint16_t>(std::min<size_t>(opensf::utf16::max_counted_units,
                                                                text.BufferSizeInChars()) * sizeof(wchar_t));
     return result;
 }

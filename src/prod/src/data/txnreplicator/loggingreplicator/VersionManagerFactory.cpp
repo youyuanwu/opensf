@@ -21,7 +21,7 @@ NTSTATUS VersionManagerFactory::Create(
 
     VersionManager::SPtr tmpVersionManager = VersionManager::Create(allocator);
 
-    if (NT_SUCCESS(tmpVersionManager->Status()) == false)
+    if (ktl::status::succeeded(tmpVersionManager->Status()) == false)
     {
         return tmpVersionManager->Status();
     }

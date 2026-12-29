@@ -334,7 +334,7 @@ Awaitable<void> CheckpointManager::CompleteFirstCheckpointOnIdleAndRenameLog(
 
     status = co_await checkpointRecordSPtr->AwaitCompletionPhase1FirstCheckpointOnFullCopy();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         ProcessError(
             *checkpointRecordSPtr,
@@ -348,7 +348,7 @@ Awaitable<void> CheckpointManager::CompleteFirstCheckpointOnIdleAndRenameLog(
 
     status = co_await CompleteCheckpointAndRenameIfNeeded(*checkpointRecordSPtr, true);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         EventSource::Events->CopyOrBuildReplica(
             TracePartitionId,
@@ -1119,7 +1119,7 @@ Awaitable<NTSTATUS> CheckpointManager::CompleteStateProviderCheckpointAsync(__in
 
     ReleaseStateManagerApiLock(L"CompleteCheckpoint");
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         ProcessError(
             *checkpointRecord,
@@ -1168,7 +1168,7 @@ Task CheckpointManager::GroupCommit()
     {
         groupCommitTask_ = nullptr;
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             if (replicatedLogManager_->RoleContextDrainStateValue->ReplicaRole == FABRIC_REPLICA_ROLE_PRIMARY &&
                 !replicatedLogManager_->RoleContextDrainStateValue->IsClosing)
@@ -1427,7 +1427,7 @@ Task CheckpointManager::PerformCheckpointAsync(__in NTSTATUS processingError)
 
     NTSTATUS status = co_await PerformStateProviderCheckpointAsync(*checkpointRecord);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         if (checkpointRecord->IsFirstCheckpointOnFullCopy)
         {
@@ -1494,7 +1494,7 @@ Awaitable<NTSTATUS> CheckpointManager::CompleteCheckpointAndRenameIfNeeded(
         status = co_await replicatedLogManager_->InnerLogManager->RenameCopyLogAtomicallyAsync();
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         ReleaseBackupAndCopyConsistencyLock(L"CompleteCheckpointAndRenameIfNeeded");
 
@@ -1527,7 +1527,7 @@ Awaitable<NTSTATUS> CheckpointManager::PerformStateProviderCheckpointAsync(__in 
     status = co_await stateManager->PerformCheckpointAsync(CancellationToken::None);
     ReleaseStateManagerApiLock(L"PerformCheckpoint");
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         checkpointRecord->CheckpointState = CheckpointState::Enum::Faulted; 
 

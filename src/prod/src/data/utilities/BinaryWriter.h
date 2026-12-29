@@ -49,7 +49,7 @@ namespace Data
                     status = memChannel_.SetCursor(size, KMemChannel::eFromBegin);
 
                     ASSERT_IFNOT(
-                        NT_SUCCESS(status),
+                        ktl::status::succeeded(status),
                         "BinaryWriter:set_Position: KMemChannel failed to set cursor. Actual: {0}. Target:{1}",
                         memChannel_.GetCursor(),
                         value);
@@ -59,7 +59,7 @@ namespace Data
                         status = memChannel_.Write(sizeof(dummy), &dummy);
 
                         ASSERT_IFNOT(
-                            NT_SUCCESS(status),
+                            ktl::status::succeeded(status),
                             "BinaryWriter:set_Position: KMemChannel failed to write. Actual: {0}. Target:{1}. Current diff:{2}",
                             memChannel_.GetCursor(),
                             value,
@@ -72,7 +72,7 @@ namespace Data
                 {
                     NTSTATUS status = memChannel_.SetCursor(value, KMemChannel::eFromBegin);
                     ASSERT_IFNOT(
-                        NT_SUCCESS(status),
+                        ktl::status::succeeded(status),
                         "BinaryWriter:set_Position: KMemChannel failed to set cursor. Actual: {0}. Target:{1}",
                         memChannel_.GetCursor(),
                         value);

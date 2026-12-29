@@ -409,7 +409,7 @@ KMemChannel& operator <<(
 
         case KVariant::Type_KString_SPtr:
             {
-               UNICODE_STRING Tmp = Var;
+               opensf::utf16::counted_string Tmp = Var;
                Ch << &Tmp;
                break;
             }
@@ -479,8 +479,8 @@ KMemChannel& operator >>(
 
         case KVariant::Type_KString_SPtr:
         {
-            UNICODE_STRING Str{};
-            PUNICODE_STRING PStr = &Str;
+            opensf::utf16::counted_string Str{};
+            opensf::utf16::counted_string* PStr = &Str;
             In >> PStr;     // BUGBUG: Don't know if this succeeded
             Var = KVariant::Create(*PStr, In.Allocator()    );
             _delete(PStr->Buffer);

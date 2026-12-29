@@ -255,7 +255,7 @@ Awaitable<NTSTATUS> ReplicatedLogManager::AwaitReplication(__in LogicalLogRecord
     LogicalLogRecord::SPtr recordSPtr = &logicalRecord;
     NTSTATUS result = co_await recordSPtr->AwaitReplication();
 
-    if (!NT_SUCCESS(result))
+    if (!ktl::status::succeeded(result))
     {
         OnReplicationError(*recordSPtr, result);
     }
@@ -390,7 +390,7 @@ NTSTATUS ReplicatedLogManager::ReplicateAndLog(
     bufferedRecordBytes = 0;
     NTSTATUS status = BeginReplicate(record);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -969,7 +969,7 @@ NTSTATUS ReplicatedLogManager::BeginReplicate(__in LogicalLogRecord & record)
         status = record.ReplicationResult;
 
         ASSERT_IF(
-            NT_SUCCESS(status),
+            ktl::status::succeeded(status),
             "{0}: BeginReplicate expected to fail when lsn is invalid",
             TraceId);
 

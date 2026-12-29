@@ -35,7 +35,7 @@ NTSTATUS AsyncLock::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(pointer->Status()))
+    if (!ktl::status::succeeded(pointer->Status()))
     {
         return pointer->Status();
     }
@@ -60,7 +60,7 @@ Awaitable<bool> AsyncLock::AcquireAsync(__in Common::TimeSpan const & timeout) n
     NTSTATUS status = KTimer::Create(timer, GetThisAllocator(), 'LYSA');
     UINT uintTimeout = 0;
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         ToTaskAndRelease(locker);
         co_return false;

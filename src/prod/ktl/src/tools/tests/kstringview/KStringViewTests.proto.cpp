@@ -1080,7 +1080,7 @@ K$TestFunction(KStringTests)()
         NTSTATUS status;
 
         status = K$KString::Create(str, *g_Allocator);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc) failed.");
             return status;
@@ -1101,7 +1101,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = K$KString::Create(str, *g_Allocator, compString.Length());
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, BufferLengthInChars) failed.");
             return status;
@@ -1118,7 +1118,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = K$KString::Create(str, *g_Allocator, compString, true);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for KStringView.");
             return status;
@@ -1135,7 +1135,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = K$KString::Create(str, *g_Allocator, compString, false);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for KStringView.");
             return status;
@@ -1147,7 +1147,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = K$KString::Create(str, *g_Allocator, constStr, true);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for constant string.");
             return status;
@@ -1164,7 +1164,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = K$KString::Create(str, *g_Allocator, constStr, false);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for constant string.");
             return status;
@@ -1177,13 +1177,13 @@ K$TestFunction(KStringTests)()
 
 #if !defined(K$AnsiStringTarget)
         LPCWSTR constWideString = L"Another test string";
-        UNICODE_STRING unicodeString;
+        opensf::utf16::counted_string unicodeString;
         unicodeString.Length = static_cast<USHORT>(std::wstring_view(constWideString).size() * sizeof(WCHAR));
         unicodeString.MaximumLength = unicodeString.Length;
         unicodeString.Buffer = const_cast<PWCHAR>(constWideString);
 
         status = KString::Create(str, *g_Allocator, unicodeString, true);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             KTestPrintf("Create(String, Alloc, ToCopy, IncludeNullTerminator) failed for unicode string.");
             return status;
@@ -1200,7 +1200,7 @@ K$TestFunction(KStringTests)()
         }
 
         status = KString::Create(str, *g_Allocator, unicodeString, false);
-        if (! NT_SUCCESS(status) || !str)
+        if (! ktl::status::succeeded(status) || !str)
         {
             return status;
         }
@@ -1234,7 +1234,7 @@ K$TestFunction(KBufferStringTests)()
         sizeof(buffer) - sizeof(K$CHAR),
         *g_Allocator
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to allocate KBuffer::SPtr: %x", status);
         return status;
@@ -1246,7 +1246,7 @@ K$TestFunction(KBufferStringTests)()
         *g_Allocator,
         KTL_TAG_TEST
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to allocate KSharedBufferString::SPtr: %x", status);
         return status;
@@ -1257,7 +1257,7 @@ K$TestFunction(KBufferStringTests)()
         static_cast<ULONG>(K$STRLEN(buffer)),
         0 // Entire string
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to map sharedString: %x", status);
         return status;
@@ -1313,7 +1313,7 @@ K$TestFunction(KBufferStringTests)()
         static_cast<ULONG>(K$STRLEN(K$STRING("...")) * sizeof(K$CHAR)),  // Offset
         ULONG_MAX  // Can be expanded
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to map firstString: %x", status);
         return status;
@@ -1331,7 +1331,7 @@ K$TestFunction(KBufferStringTests)()
         static_cast<ULONG>((firstString.Length() + 3) * sizeof(K$CHAR)),
         static_cast<ULONG>(K$STRLEN(K$STRING("Second.string"))) // do not allow expansion
         );
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to map secondString: %x", status);
         return status;
@@ -1376,7 +1376,7 @@ K$TestFunction(KBufferStringTests)()
         0,      //  offset
         1       //  max length < string length
         );
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KTestPrintf("MapBackingBuffer succeeded with too-small max length: %x", status);
         return STATUS_UNSUCCESSFUL;
@@ -1389,7 +1389,7 @@ K$TestFunction(KBufferStringTests)()
         1,
         kBuffer->QuerySize() + 1,
         2);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         KTestPrintf("MapBackingBuffer succeeded with offset larger than kbuffer length: %x", status);
         return STATUS_UNSUCCESSFUL;
@@ -1404,7 +1404,7 @@ K$TestFunction(KBufferStringTests)()
         );
 
     status = fromCopy.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Copy constructor for KBufferString failed: %x", status);
         return status;
@@ -1493,7 +1493,7 @@ NTSTATUS
 UnicodeStringTest()
 {
     WCHAR text[] = L"TEST";
-    UNICODE_STRING Str1{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
+    opensf::utf16::counted_string Str1{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
 
     K$KStringView V(Str1);
 

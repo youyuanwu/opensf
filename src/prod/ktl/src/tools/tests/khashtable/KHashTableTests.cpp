@@ -60,7 +60,7 @@ Test1()
 
     Result = Tbl.Get(Key, Str);
 
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -347,18 +347,18 @@ template<class Key>
 void ResizeTest(auto makeKey)
 {
     KHashTable<Key, ULONG> table(1, K_DefaultHashFunction, *gp_Allocator);
-    KInvariant(NT_SUCCESS(table.Status()));
+    KInvariant(ktl::status::succeeded(table.Status()));
     KArray<Key> keys(*gp_Allocator);
     for (ULONG i = 0; i < 10000; ++i)
     {
-        KInvariant(NT_SUCCESS(keys.Append(makeKey(i))));
+        KInvariant(ktl::status::succeeded(keys.Append(makeKey(i))));
         KInvariant(table.Put(keys[i], i, false) == STATUS_SUCCESS);
     }
     ULONG* first = nullptr;
     KInvariant(table.GetPtr(keys[0], first) == STATUS_SUCCESS);
     for (ULONG buckets : {20000u, 50000u, 1u})
     {
-        KInvariant(NT_SUCCESS(table.Resize(buckets)));
+        KInvariant(ktl::status::succeeded(table.Resize(buckets)));
         KInvariant(table.Count() == keys.Count() && table.Size() >= buckets);
         ULONG* after = nullptr;
         KInvariant(table.GetPtr(keys[0], after) == STATUS_SUCCESS && after == first);
@@ -395,17 +395,17 @@ NodeResizeTest()
     NTSTATUS                    status = ht1.Status();
 
     //* Prove basic Resize() behavior
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
     KInvariant(ht1.Size() == 1);
     KInvariant(ht1.Count() == 0);
 
     status = ht1.Resize(2);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
     KInvariant(ht1.Size() == 2);
     KInvariant(ht1.Count() == 0);
 
     status = ht1.Resize(1);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
     KInvariant(ht1.Size() == 1);
     KInvariant(ht1.Count() == 0);
 
@@ -427,7 +427,7 @@ NodeResizeTest()
             item->Key = key;
 
             status = ht1.Put(item.release(), false, &prevValue);
-            KInvariant(NT_SUCCESS(status));
+            KInvariant(ktl::status::succeeded(status));
             KInvariant(prevValue == nullptr);
         }
     }
@@ -441,8 +441,8 @@ NodeResizeTest()
 
             while ((status = ht1.Next(currItem)) != STATUS_NO_MORE_ENTRIES)
             {
-                KInvariant(NT_SUCCESS(status));
-                KInvariant(NT_SUCCESS(ht1.Remove(currItem)));
+                KInvariant(ktl::status::succeeded(status));
+                KInvariant(ktl::status::succeeded(ht1.Remove(currItem)));
                 _delete(currItem);
             }
         }
@@ -456,7 +456,7 @@ NodeResizeTest()
     for (ULONG newSize = ht1.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
     {
         status = ht1.Resize(newSize);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
         KInvariant(ht1.Size() == newSize);
         KInvariant(ht1.Count() == targetSize);
 
@@ -494,7 +494,7 @@ NodeResizeTest()
             item->Key = key;
 
             status = ht2.Put(item.release(), false, &prevValue);
-            KInvariant(NT_SUCCESS(status));
+            KInvariant(ktl::status::succeeded(status));
             KInvariant(prevValue == nullptr);
         }
     }
@@ -513,8 +513,8 @@ NodeResizeTest()
 
             while ((status = ht2.Next(currItem)) != STATUS_NO_MORE_ENTRIES)
             {
-                KInvariant(NT_SUCCESS(status));
-                KInvariant(NT_SUCCESS(ht2.Remove(currItem)));
+                KInvariant(ktl::status::succeeded(status));
+                KInvariant(ktl::status::succeeded(ht2.Remove(currItem)));
                 _delete(currItem);
             }
         }
@@ -523,7 +523,7 @@ NodeResizeTest()
     for (ULONG newSize = ht2.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
     {
         status = ht2.Resize(newSize);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
         KInvariant(ht2.Size() == newSize);
         KInvariant(ht2.Count() == targetSize);
 
@@ -554,7 +554,7 @@ Scenario_KUriView_Test()
     KHashTable<KUriView, KUriView> hashTable(17, K_DefaultHashFunction, *gp_Allocator);
 
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
@@ -563,11 +563,11 @@ Scenario_KUriView_Test()
     KInvariant(isSuccess == true);
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUriView uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
     KInvariant(uriB == uriResult);
 }
 
@@ -593,24 +593,24 @@ Scenario_KUriSPtr_Test()
 
     KUri::SPtr uriA1 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA1);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::SPtr uriA2 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA2);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::SPtr uriB = nullptr;
     Result = KUri::Create(uriBView, *gp_Allocator, uriB);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     // Setup
     KHashTable<KUri::SPtr, KUri::SPtr> hashTable(*gp_Allocator);
     hashTable.Initialize(8, K_DefaultHashFunction, EqualityComparer);
-    KInvariant(NT_SUCCESS(hashTable.Status()));
+    KInvariant(ktl::status::succeeded(hashTable.Status()));
 
     // Test
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
@@ -619,11 +619,11 @@ Scenario_KUriSPtr_Test()
     KInvariant(isSuccess == true);
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::SPtr uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
     KInvariant(*uriB == *uriResult);
 }
 
@@ -642,21 +642,21 @@ Scenario_KUriCSPtr_Test()
     KUri::CSPtr uriB = nullptr;
 
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA1);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA2);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     Result = KUri::Create(uriBView, *gp_Allocator, uriB);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     // Setup
     KHashTable<KUri::CSPtr, KUri::CSPtr> hashTable(17, K_DefaultHashFunction, EqualityComparer, *gp_Allocator);
-    KInvariant(NT_SUCCESS(hashTable.Status()));
+    KInvariant(ktl::status::succeeded(hashTable.Status()));
 
     // Test
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
@@ -665,11 +665,11 @@ Scenario_KUriCSPtr_Test()
     KInvariant(isSuccess == true);
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::CSPtr uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
     KInvariant(*uriB == *uriResult);
 }
 
@@ -685,26 +685,26 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
 
     KUri::CSPtr uriA1 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA1);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::CSPtr uriA2 = nullptr;
     Result = KUri::Create(uriA1View, *gp_Allocator, uriA2);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::CSPtr uriB = nullptr;
     Result = KUri::Create(uriBView, *gp_Allocator, uriB);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     // Setup
     KHashTable<KUri::CSPtr, KUri::CSPtr> tmpHashTable(17, K_DefaultHashFunction, EqualityComparer, *gp_Allocator);
-    KInvariant(NT_SUCCESS(tmpHashTable.Status()));
+    KInvariant(ktl::status::succeeded(tmpHashTable.Status()));
 
     KHashTable<KUri::CSPtr, KUri::CSPtr> hashTable(std::move(tmpHashTable));
-    KInvariant(NT_SUCCESS(hashTable.Status()));
+    KInvariant(ktl::status::succeeded(hashTable.Status()));
 
     // Test
     Result = hashTable.Put(uriA1, uriA1, false);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
     KInvariant(isSuccess == true);
@@ -713,11 +713,11 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
     KInvariant(isSuccess == true);
 
     Result = hashTable.Put(uriA1, uriB, true);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
 
     KUri::CSPtr uriResult;
     Result = hashTable.Get(uriA1, uriResult);
-    KInvariant(NT_SUCCESS(Result));
+    KInvariant(ktl::status::succeeded(Result));
     KInvariant(*uriB == *uriResult);
 }
 
@@ -895,25 +895,25 @@ TestSequence()
     {
         Result = Test1();
 
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
 
         Result = Test2();
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
 
         Result = Test3();
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
 
         Result = Test10();
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             return Result;
         }
@@ -955,7 +955,7 @@ TestBody()
 
     gp_Allocator = &KtlSystem::GlobalNonPagedAllocator();
 
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         return Result;
     }
@@ -989,7 +989,7 @@ KHashTableTest(
     NTSTATUS Status;
     
     Status = KtlTraceRegister();
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(Status);
@@ -1012,6 +1012,6 @@ KHashTableTest(
 #if CONSOLE_TEST
 int main()
 {
-    return NT_SUCCESS(KHashTableTest(0, nullptr)) ? 0 : 1;
+    return ktl::status::succeeded(KHashTableTest(0, nullptr)) ? 0 : 1;
 }
 #endif

@@ -15,7 +15,7 @@ using namespace ktl;
 using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
-ULONG const Constants::InvalidRecordLength = MAXULONG;
+ULONG const Constants::InvalidRecordLength = UINT32_MAX;
 ULONG64 const Constants::InvalidRecordPosition = UINT64_MAX;
 ULONG64 const Constants::InvalidPhysicalRecordOffset = UINT64_MAX;
 ULONG64 const Constants::InvalidLogicalRecordOffset = UINT64_MAX;

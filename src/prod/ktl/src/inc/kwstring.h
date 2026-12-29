@@ -39,7 +39,7 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString(
             KAllocator& Allocator,
-            const UNICODE_STRING& Source
+            const opensf::utf16::counted_string& Source
             );
 
         FAILABLE
@@ -74,14 +74,14 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator=(
-            const UNICODE_STRING& Source
+            const opensf::utf16::counted_string& Source
             );
 
 
         FAILABLE
         KWString&
         operator=(
-            const PUNICODE_STRING Source
+            opensf::utf16::counted_string* Source
             )
         {
             *this = *Source;
@@ -121,7 +121,7 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator+=(
-            const UNICODE_STRING& Addend
+            const opensf::utf16::counted_string& Addend
             );
 
         FAILABLE
@@ -142,10 +142,10 @@ class KWString : public KObject<KWString> {
             const GUID& Guid
             );
 
-        operator UNICODE_STRING*(
+        operator opensf::utf16::counted_string*(
             );
 
-        operator UNICODE_STRING&(
+        operator opensf::utf16::counted_string&(
             );
 
         operator wchar_t*(
@@ -159,7 +159,7 @@ class KWString : public KObject<KWString> {
 
         std::int32_t
         CompareTo(
-            const UNICODE_STRING& Comparand,
+            const opensf::utf16::counted_string& Comparand,
             std::uint8_t CaseInsensitive = false
             ) const;
 
@@ -176,12 +176,12 @@ class KWString : public KObject<KWString> {
         //
         std::int32_t
         Compare(
-            const UNICODE_STRING& Comparand
+            const opensf::utf16::counted_string& Comparand
             ) const
         {
             if (!Comparand.Buffer) { return _String.Buffer ? 1 : 0; }
             if (!_String.Buffer) { return -1; }
-            return View(_String).compare(View(Comparand));
+            return opensf::utf16::as_view(_String).compare(opensf::utf16::as_view(Comparand));
         }
 
         // Compare
@@ -224,7 +224,7 @@ class KWString : public KObject<KWString> {
 
         std::wstring_view AsView() const
         {
-            return View(_String);
+            return opensf::utf16::as_view(_String);
         }
 
         operator std::wstring_view() const { return AsView(); }
@@ -237,7 +237,7 @@ class KWString : public KObject<KWString> {
 
         void
         Acquire(
-            UNICODE_STRING& Src
+            opensf::utf16::counted_string& Src
             )
         {
             Cleanup();
@@ -265,12 +265,6 @@ class KWString : public KObject<KWString> {
 
     private:
 
-        static std::wstring_view View(UNICODE_STRING const& value)
-        {
-            if (!value.Length) { return {}; }
-            return {value.Buffer, value.Length / sizeof(wchar_t)};
-        }
-
         ktl::StatusCode Assign(std::wstring_view first, std::wstring_view second = {});
 
         void
@@ -294,7 +288,7 @@ class KWString : public KObject<KWString> {
 
         using Storage = std::unique_ptr<wchar_t[], void (*)(wchar_t*)>;
         static void Free(wchar_t* data) { delete[] data; }
-        UNICODE_STRING _String;
+        opensf::utf16::counted_string _String;
         Storage _storage{nullptr, Free};
 };
 

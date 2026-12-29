@@ -32,7 +32,7 @@ TestOperationDataStream::SPtr TestOperationDataStream::Create(
         traceId.ReplicaId,
         stateProviderId);
     ASSERT_IFNOT(
-        NT_SUCCESS(result->Status()),
+        ktl::status::succeeded(result->Status()),
         "{0}:{1}:{2} TestOperationDataStream: Create TestOperationDataStream failed.",
         traceId.TracePartitionId,
         traceId.ReplicaId,
@@ -74,7 +74,7 @@ ktl::Awaitable<NTSTATUS> TestOperationDataStream::GetNextAsync(
             writer.Write(checkpointLSN_);
             status = operationArray.Append(KBuffer::CSPtr(writer.GetBuffer(0).RawPtr()));
             ASSERT_IFNOT(
-                NT_SUCCESS(status),
+                ktl::status::succeeded(status),
                 "{0}:{1}:{2} TestOperationDataStream: GetNextAsync: Append CheckpointLSN failed. CheckpointLSN: {3}",
                 TracePartitionId,
                 ReplicaId,
@@ -88,7 +88,7 @@ ktl::Awaitable<NTSTATUS> TestOperationDataStream::GetNextAsync(
             writer.Write(data_->Version);
             status = operationArray.Append(KBuffer::CSPtr(writer.GetBuffer(0).RawPtr()));
             ASSERT_IFNOT(
-                NT_SUCCESS(status),
+                ktl::status::succeeded(status),
                 "{0}:{1}:{2} TestOperationDataStream: GetNextAsync: Append Version failed. Version: {3}",
                 TracePartitionId,
                 ReplicaId,
@@ -118,7 +118,7 @@ ktl::Awaitable<NTSTATUS> TestOperationDataStream::GetNextAsync(
             writer.Write(*data_->Value, UTF16);
             status = operationArray.Append(KBuffer::CSPtr(writer.GetBuffer(0).RawPtr()));
             ASSERT_IFNOT(
-                NT_SUCCESS(status),
+                ktl::status::succeeded(status),
                 "{0}:{1}:{2} TestOperationDataStream: GetNextAsync: Append Value failed. Value: {3}",
                 TracePartitionId,
                 ReplicaId,

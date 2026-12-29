@@ -39,7 +39,7 @@ NTSTATUS StoreInitializationParameters::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -63,7 +63,7 @@ NTSTATUS StoreInitializationParameters::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }

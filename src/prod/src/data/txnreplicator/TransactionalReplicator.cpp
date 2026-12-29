@@ -271,7 +271,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::OpenAsync()
     RecoveryInformation recoveryInformation;
     status = co_await loggingReplicator_->OpenAsync(recoveryInformation);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->Exception(
             TracePartitionId,
@@ -295,7 +295,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::OpenAsync()
         recoveryInformation.ShouldRemoveLocalStateDueToIncompleteRestore,
         CancellationToken::None);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->Exception(
             TracePartitionId,
@@ -316,7 +316,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::OpenAsync()
     {
         status = co_await loggingReplicator_->PerformRecoveryAsync(recoveryInformation);
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             loggingReplicatorRecovered_ = true;
         }
@@ -328,7 +328,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::OpenAsync()
             ReplicaId);
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_await CloseAsync();
     }
@@ -358,7 +358,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::CloseAsync()
         status = co_await loggingReplicator_->CloseAsync();
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->Exception(
             TracePartitionId,
@@ -408,7 +408,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::ChangeRoleAsync(__in FABRIC_REPLICA
         case FABRIC_REPLICA_ROLE_PRIMARY:
             status = co_await loggingReplicator_->BecomePrimaryAsync(false);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -418,7 +418,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::ChangeRoleAsync(__in FABRIC_REPLICA
         case FABRIC_REPLICA_ROLE_IDLE_SECONDARY:
             status = co_await loggingReplicator_->BecomeIdleSecondaryAsync();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -435,7 +435,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::ChangeRoleAsync(__in FABRIC_REPLICA
         case FABRIC_REPLICA_ROLE_NONE:
             status = co_await loggingReplicator_->BecomeNoneAsync();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -444,7 +444,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::ChangeRoleAsync(__in FABRIC_REPLICA
 
             status = co_await loggingReplicator_->DeleteLogAsync();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 break;
             }
@@ -463,7 +463,7 @@ Awaitable<NTSTATUS> TransactionalReplicator::ChangeRoleAsync(__in FABRIC_REPLICA
         status = e.GetStatus();
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         TREventSource::Events->Exception(
             TracePartitionId,
@@ -535,7 +535,7 @@ Task TransactionalReplicator::OnServiceCloseAsync() noexcept
         status = co_await stateManager_->CloseAsync(CancellationToken::None);
     }
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TREventSource::Events->Exception(
             TracePartitionId,

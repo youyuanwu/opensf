@@ -71,7 +71,7 @@ Awaitable<bool> SerialLogRecordsDispatcher::ProcessLoggedRecords()
 
             LoggedRecords::CSPtr loggedRecords = (*processingRecords_)[0];
 
-            if (NT_SUCCESS(loggedRecords->LogError))
+            if (ktl::status::succeeded(loggedRecords->LogError))
             {
                 LogRecord::SPtr record = (*loggedRecords)[processingIndex];
 

@@ -21,7 +21,7 @@ NTSTATUS FabricStream::Create(IFabricStream ** outPtr, ULONG maxGrowBy)
 
     NTSTATUS status = ptr->Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *outPtr = ptr;
     }
@@ -47,7 +47,7 @@ NTSTATUS FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byte
 
     NTSTATUS status = ptr->Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         *outPtr = ptr;
     }
@@ -176,7 +176,7 @@ NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count)
     {
         KMemRef memRef;
         NTSTATUS status = byteStream_->GetBlock(i, memRef);
-        if (!NT_SUCCESS(status)) return status;
+        if (!ktl::status::succeeded(status)) return status;
 
         bufferArray[outputIdx].buffer = (UCHAR*)(memRef._Address);
         bufferArray[outputIdx].length = memRef._Param;
@@ -206,7 +206,7 @@ NTSTATUS FabricStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtension
 
             ++this->regularDataCursor_;
 
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 buffer.buffer = static_cast<UCHAR*>(memoryReference._Address);
                 buffer.length = memoryReference._Param;

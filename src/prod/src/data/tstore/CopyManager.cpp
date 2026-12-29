@@ -29,7 +29,7 @@ NTSTATUS CopyManager::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -261,7 +261,7 @@ ktl::Awaitable<void> CopyManager::ProcessStartKeyFileCopyOperationAsync(__in KSt
         Diagnostics::Validate(status);
 
         status = co_await currentCopyFileStreamSPtr_->OpenAsync(*currentCopyFileSPtr_);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file stream for file {1}", fullCopyFileName->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file stream for file {1}", fullCopyFileName->operator LPCWSTR());
 
         // Write everything in the buffer up to the fileId
         perfCounterWriter_.StartMeasurement();
@@ -422,7 +422,7 @@ ktl::Awaitable<void> CopyManager::ProcessStartValueFileCopyOperationAsync(__in K
         Diagnostics::Validate(status);
 
         status = co_await currentCopyFileStreamSPtr_->OpenAsync(*currentCopyFileSPtr_);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file stream for file {1}", fullCopyFileName->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file stream for file {1}", fullCopyFileName->operator LPCWSTR());
 
         // Write everything in the buffer up to the fileId
         perfCounterWriter_.StartMeasurement();
@@ -644,7 +644,7 @@ ktl::Awaitable<KBlockFile::SPtr> CopyManager::OpenFileAsync(__in KStringView con
             GetThisAllocator(),
             STORE_COPY_STREAM_TAG);
 
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file {1}", filename.operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file {1}", filename.operator LPCWSTR());
     }
     catch (ktl::Exception &)
     {

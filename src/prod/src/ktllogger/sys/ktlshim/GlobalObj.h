@@ -185,7 +185,7 @@ NTSTATUS GlobalTable<T,Key>::AddObjectNoLock(
     }
 
     status = entry->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -252,7 +252,7 @@ NTSTATUS GlobalTable<T,Key>::AddOrUpdateObjectNoLock(
         }
 
         status = entry->Status();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }

@@ -309,7 +309,7 @@ KNodeTableTest(
     
 #if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -322,7 +322,7 @@ KNodeTableTest(
 
     status = KtlSystem::Initialize();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = KNodeTableTestX(argc, args);
         KtlSystem::Shutdown();

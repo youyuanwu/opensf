@@ -48,7 +48,7 @@ NTSTATUS GetStagingLogPath(
         stagingLogPath,
         allocator,
         bufferSize);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -162,7 +162,7 @@ LogManagerHandle::LogManagerHandle(
                 GetThisAllocator(),
                 stagingLogPath_);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 SetConstructorStatus(status);
 
@@ -208,7 +208,7 @@ NTSTATUS LogManagerHandle::Create(
     }
 
     status = handle->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -235,7 +235,7 @@ Awaitable<NTSTATUS> LogManagerHandle::OpenAsync(__in CancellationToken const& ca
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -270,7 +270,7 @@ Awaitable<NTSTATUS> LogManagerHandle::CloseAsync(__in CancellationToken const & 
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -300,7 +300,7 @@ Task LogManagerHandle::CloseTask()
         *this,
         CancellationToken::None);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -326,7 +326,7 @@ Task LogManagerHandle::AbortTask()
     if (IsOpen())
     {
         NTSTATUS status = co_await CloseAsync(CancellationToken::None);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             if (status == STATUS_UNSUCCESSFUL && !IsOpen())
             {
@@ -502,7 +502,7 @@ ktl::Awaitable<NTSTATUS> LogManagerHandle::CreateAndOpenPhysicalLogAsync(
     }
 
     KInvariant(name != nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LogManagerHandle::WriteInfo(
             TraceComponent,
@@ -526,7 +526,7 @@ ktl::Awaitable<NTSTATUS> LogManagerHandle::CreateAndOpenStagingLogAsync(
     Common::Guid sharedLogId = Common::Guid::NewGuid();
 
     NTSTATUS status = CheckStagingLogPathLength(TraceId, *stagingLogPath_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -664,7 +664,7 @@ ktl::Awaitable<NTSTATUS> LogManagerHandle::OpenStagingLogAsync(
     KInvariant(stagingLogPath_ != nullptr);
 
     NTSTATUS status = CheckStagingLogPathLength(TraceId, *stagingLogPath_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -797,7 +797,7 @@ ktl::Awaitable<NTSTATUS> LogManagerHandle::DeleteStagingLogAsync(
     KInvariant(stagingLogPath_ != nullptr);
 
     NTSTATUS status = CheckStagingLogPathLength(TraceId, *stagingLogPath_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }

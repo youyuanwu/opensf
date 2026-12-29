@@ -59,7 +59,7 @@ NTSTATUS CheckpointFile::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -160,7 +160,7 @@ ktl::Awaitable<ULONG64> CheckpointFile::GetFileSizeAsync(
         nullptr,
         allocator,
         CHECKPOINTFILE_TAG);
-    STORE_ASSERT(NT_SUCCESS(status), "Failed to open file {1}; Status: {2}", ToStringLiteral(filename), status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Failed to open file {1}; Status: {2}", ToStringLiteral(filename), status);
 
     KFinally([&] {fileSPtr->Close();});
 
@@ -173,7 +173,7 @@ ktl::Awaitable<ULONG64> CheckpointFile::GetFileSizeAsync(
     try
     {
         status = co_await filestreamSPtr->OpenAsync(*fileSPtr);
-        STORE_ASSERT(NT_SUCCESS(status), "Failed to open filestream; Status: {1}", status);
+        STORE_ASSERT(ktl::status::succeeded(status), "Failed to open filestream; Status: {1}", status);
 
         size = filestreamSPtr->GetLength();
     }
@@ -185,7 +185,7 @@ ktl::Awaitable<ULONG64> CheckpointFile::GetFileSizeAsync(
     if (filestreamSPtr != nullptr && filestreamSPtr->IsOpen())
     {
         status = co_await filestreamSPtr->CloseAsync();
-        STORE_ASSERT(NT_SUCCESS(status), "Failed to close filestream; Status: {1}", status);
+        STORE_ASSERT(ktl::status::succeeded(status), "Failed to close filestream; Status: {1}", status);
     }
 
     if (exception != nullptr)

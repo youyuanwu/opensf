@@ -133,7 +133,7 @@ static bool CheckCompletionSource()
 {
     using Source = ktl::AwaitableCompletionSource<int>;
     Source::SPtr source;
-    if (!NT_SUCCESS(Source::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, source)))
+    if (!ktl::status::succeeded(Source::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, source)))
     {
         return false;
     }
@@ -155,7 +155,7 @@ static bool CheckCompletionSource()
 static bool CheckTimerReuse()
 {
     KTimer::SPtr timer;
-    if (!NT_SUCCESS(KTimer::Create(timer, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST)))
+    if (!ktl::status::succeeded(KTimer::Create(timer, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST)))
     {
         return false;
     }
@@ -227,8 +227,8 @@ static bool CheckIndependentExpirations()
     auto & allocator = KtlSystem::GlobalNonPagedAllocator();
     KSharedPtr<BlockingTimer> first = _new(KTL_TAG_TEST, allocator) BlockingTimer();
     KTimer::SPtr second;
-    if (!first || !NT_SUCCESS(first->Status()) ||
-        !NT_SUCCESS(KTimer::Create(second, allocator, KTL_TAG_TEST))) { return false; }
+    if (!first || !ktl::status::succeeded(first->Status()) ||
+        !ktl::status::succeeded(KTimer::Create(second, allocator, KTL_TAG_TEST))) { return false; }
 
     KSynchronizer firstDone, secondDone;
     first->StartTimer(1, nullptr, firstDone);
@@ -245,7 +245,7 @@ static bool CheckIndependentExpirations()
 int main()
 {
     NTSTATUS status = KtlSystem::Initialize();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         std::fprintf(stderr, "KtlSystem::Initialize failed: %#x\n", static_cast<ULONG>(status));
         return 1;

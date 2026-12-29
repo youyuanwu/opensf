@@ -521,12 +521,12 @@ K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& alloc
 }
 
 #if !defined(K$AnsiStringTarget)
-ktl::StatusCode KString::Create(KString::SPtr& result, KAllocator& allocator, const UNICODE_STRING& source, std::uint8_t terminate)
+ktl::StatusCode KString::Create(KString::SPtr& result, KAllocator& allocator, const opensf::utf16::counted_string& source, std::uint8_t terminate)
 {
     return Create(result, allocator, KStringView(source), terminate);
 }
 
-KString::SPtr KString::Create(UNICODE_STRING& source, KAllocator& allocator, std::uint8_t terminate)
+KString::SPtr KString::Create(opensf::utf16::counted_string& source, KAllocator& allocator, std::uint8_t terminate)
 {
     if (!source.Length) { return nullptr; }
     return Create(KStringView(source), allocator, terminate);

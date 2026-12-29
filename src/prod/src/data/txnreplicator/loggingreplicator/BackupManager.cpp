@@ -946,7 +946,7 @@ ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::BackupSta
     KFinally([&] {checkpointManagerSPtr->ReleaseBackupAndCopyConsistencyLock(*lockTakerName); });
 
     status = StartDrainableBackupPhase();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         EventSource::Events->IBM_BackupAsyncFinishError(
             TracePartitionId,
@@ -1028,7 +1028,7 @@ ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::GetIncrem
     // #10635451: Not making this part drainable causes null reference since
     // log manager may be deleted while this function is running.
     status = StartDrainableBackupPhase();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         EventSource::Events->IBM_BackupAsyncFinishError(
             TracePartitionId,
@@ -1243,7 +1243,7 @@ ktl::Awaitable<ReplicatorBackup> BackupManager::BackupReplicatorAsync(
     BackupLogRecord::CSPtr lastCompletedBackupLogRecord = lastCompletedBackupLogRecordThreadSafeCache_.Get();
 
     status = StartDrainableBackupPhase();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         EventSource::Events->IBM_BackupAsyncFinishError(
             TracePartitionId,
@@ -1511,7 +1511,7 @@ Awaitable<NTSTATUS> BackupManager::ReplicateBackupLogRecordAsync(
 
     // Unlock must be called even if barrier replication failed. Otherwise close can get stuck.
     status = co_await ReplicateAndAwaitBarrierLogRecordAsync(backupId);    
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = co_await UnlockOnceApplyAndReplicationCompletesAsync(*backupLogRecord);
     }
@@ -1535,7 +1535,7 @@ Awaitable<NTSTATUS> BackupManager::ReplicateAndAwaitBarrierLogRecordAsync(
     while (true)
     {
         NTSTATUS status = checkpointManager->ReplicateBarrier(barrierRecordSPtr);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             break;
         }
@@ -1548,7 +1548,7 @@ Awaitable<NTSTATUS> BackupManager::ReplicateAndAwaitBarrierLogRecordAsync(
                 StartingBackoffInMilliSeconds * (++retryCount),
                 nullptr);
 
-            if (NT_SUCCESS(timerStatus) == false)
+            if (ktl::status::succeeded(timerStatus) == false)
             {
                 // If create timer failed, just return SF_STATUS_RECONFIGURATION_PENDING.
                 CO_RETURN_ON_FAILURE(status);
@@ -1690,7 +1690,7 @@ ktl::Awaitable<void> BackupManager::CreateRestoreTokenAsync(
         GetThisAllocator(),
         GetThisAllocationTag());
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         EventSource::Events->IBM_RestoreAsyncFinishError(
             TracePartitionId,

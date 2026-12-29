@@ -85,7 +85,7 @@ namespace Data
                 NTSTATUS status;
                 KSharedPtr<IComparer<TKey>> comparer;
                 status = DefaultComparer<TKey>::Create(allocator, comparer);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -125,7 +125,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -150,7 +150,7 @@ namespace Data
                 ASSERT_IFNOT(promotionProbability < 1, "Invalid promotion probability: {0}", promotionProbability);
 
                 typename Node::SPtr headNode = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Head, topLevel_);
-                if (!headNode || !NT_SUCCESS(headNode->Status()))
+                if (!headNode || !ktl::status::succeeded(headNode->Status()))
                 {
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                     return;
@@ -160,7 +160,7 @@ namespace Data
                 headNode = this->head_.Get();
 
                 typename Node::SPtr tailNode = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Tail, topLevel_);
-                if (!tailNode || !NT_SUCCESS(tailNode->Status()))
+                if (!tailNode || !ktl::status::succeeded(tailNode->Status()))
                 {
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                     return;
@@ -631,7 +631,7 @@ namespace Data
                         // Create the new node and initialize all the next pointers.
                         TValue value = valueFactory(key);
                         typename Node::SPtr newNode = _new(CONCURRENTSKIPLIST_TAG, this->GetThisAllocator()) Node(key, value, insertLevel);
-                        if (!newNode || !NT_SUCCESS(newNode->Status()))
+                        if (!newNode || !ktl::status::succeeded(newNode->Status()))
                         {
                             throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                         }

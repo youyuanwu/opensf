@@ -53,7 +53,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
         //
         status = LookupObjectNoLock(os,
                                     StreamId);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             //
             // Stream is already on the list which means that it is in
@@ -82,7 +82,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             }
 
             status = os->Status();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
                                     (ULONGLONG)this,
@@ -96,7 +96,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             // As part of creation, add to the global containers list
             //
             status = AddObjectNoLock(os, StreamId);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayStream", status,
                                     (ULONGLONG)this,
@@ -110,7 +110,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             // Activate the service wrapper processing queue
             //
             status = os->ActivateQueue();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 //
                 // In case of an error, pull this off the list
@@ -158,7 +158,7 @@ GlobalStreamsTable::FindOverlayStream(
         //
         status = LookupObjectNoLock(os,
                                     StreamId);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             os->IncrementOnListCount();            
         } else {
@@ -189,7 +189,7 @@ GlobalStreamsTable::ReleaseOverlayStream(
 
             status = RemoveObjectNoLock(os, overlayStream->GetStreamId());
 #if DBG
-            KAssert(NT_SUCCESS(status));
+            KAssert(ktl::status::succeeded(status));
             KAssert(os.RawPtr() == overlayStream.RawPtr());
 #else
             static_cast<void>(status);
@@ -258,7 +258,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
         //
         status = LookupObjectNoLock(oc,
                                     ContainerId);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             //
             // Container already exists
@@ -281,7 +281,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             }
 
             status = oc->Status();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
                                     (ULONGLONG)this,
@@ -295,7 +295,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             // As part of creation, add to the global containers list
             //
             status = AddObjectNoLock(oc, ContainerId);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgCheckpointWData(0, "CreateOrGetOverlayContainer", status,
                                     (ULONGLONG)this,
@@ -309,7 +309,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             // Activate the service wrapper processing queue
             //
             status = oc->ActivateQueue();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 //
                 // In case of an error, pull this off the list
@@ -358,7 +358,7 @@ GlobalContainersTable::ReleaseOverlayContainer(
 
             status = RemoveObjectNoLock(oc, overlayContainer->GetContainerId());
 #if DBG
-            KAssert(NT_SUCCESS(status));
+            KAssert(ktl::status::succeeded(status));
             KAssert(oc.RawPtr() == overlayContainer.RawPtr());
 #else
             static_cast<void>(status);
@@ -382,7 +382,7 @@ GlobalContainersTable::GetFirstContainer(
         PVOID index;
         
         status = GetFirstObjectNoLock(OC, key, index);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             OC->IncrementOnListCount();
         }

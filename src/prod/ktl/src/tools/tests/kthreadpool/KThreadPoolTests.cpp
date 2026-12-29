@@ -361,7 +361,7 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
     KAsyncEvent                     workItemProcessed;
     KAsyncEvent::WaitContext::SPtr  waitContext;
 
-    KInvariant(NT_SUCCESS(workItemProcessed.CreateWaitContext(KTL_TAG_TEST, allocator, waitContext)));
+    KInvariant(ktl::status::succeeded(workItemProcessed.CreateWaitContext(KTL_TAG_TEST, allocator, waitContext)));
 
     MyWorkItemType::WorkItemProcessor worker = [](KAsyncEvent& CompletionEvent)
     {
@@ -374,7 +374,7 @@ ktl::Awaitable<void> TestParameterizedWorkItemAsync(KtlSystem& System)
 
     threadPool.QueueWorkItem(workItem);
     NTSTATUS status = co_await waitContext->StartWaitUntilSetAsync(nullptr);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
     KInvariant(std::chrono::steady_clock::now() >= minEndTimeExpected);
 
     co_return;
@@ -474,14 +474,14 @@ KThreadPoolTest(
     KTestPrintf("KThreadPoolTest: START\n");
     
     status = KtlSystem::Initialize();
-    if (!NT_SUCCESS(status)) 
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     TestParameterizedWorkItem();
     status = KThreadPoolTestX(argc, args);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         {
             TestDetachThread();

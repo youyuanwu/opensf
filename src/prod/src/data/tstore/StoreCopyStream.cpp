@@ -34,7 +34,7 @@ NTSTATUS StoreCopyStream::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -475,7 +475,7 @@ ktl::Awaitable<KBlockFile::SPtr> StoreCopyStream::OpenFileAsync(__in KStringView
             GetThisAllocator(),
             STORE_COPY_STREAM_TAG);
 
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file {1}", filename.operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file {1}", filename.operator LPCWSTR());
     }
     catch (ktl::Exception const &)
     {
@@ -514,13 +514,13 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
         currentFileSPtr_ = co_await OpenFileAsync(*filenameSPtr);
         ktl::io::KFileStream::Create(currentFileStreamSPtr_, GetThisAllocator());
         NTSTATUS status = co_await currentFileStreamSPtr_->OpenAsync(*currentFileSPtr_);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to open file stream for file {1}", filename.operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to open file stream for file {1}", filename.operator LPCWSTR());
 
         // Send the start of file operation data.
         perfCounterWriter_.StartMeasurement();
         status = co_await currentFileStreamSPtr_->ReadAsync(*copyDataBufferSPtr_, bytesRead, 0, CopyChunkSize);
         perfCounterWriter_.StopMeasurement(bytesRead);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to read start of file stream for file {1}", filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to read start of file stream for file {1}", filenameSPtr->operator LPCWSTR());
 
         MemoryBuffer::SPtr streamSPtr = nullptr;
         status = MemoryBuffer::Create(*copyDataBufferSPtr_, GetThisAllocator(), streamSPtr);
@@ -529,10 +529,10 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
 
         auto filemetaDataSPtr = snapshotOfMetadataTableEnumeratorSPtr_->Current().Value;
         status = co_await streamSPtr->WriteAsync(filemetaDataSPtr->FileId);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to write file ID {1} for file {2} to in-memory stream", filemetaDataSPtr->FileId, filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to write file ID {1} for file {2} to in-memory stream", filemetaDataSPtr->FileId, filenameSPtr->operator LPCWSTR());
 
         status = co_await streamSPtr->WriteAsync(startMarker);
-        STORE_ASSERT(NT_SUCCESS(status), "Unable to write start marker {1} for file {2} to in-memory stream", startMarker, filenameSPtr->operator LPCWSTR());
+        STORE_ASSERT(ktl::status::succeeded(status), "Unable to write start marker {1} for file {2} to in-memory stream", startMarker, filenameSPtr->operator LPCWSTR());
 
         StoreEventSource::Events->StoreCopyStreamCopyStageCheckpointChunkStart(
             traceComponent_->PartitionId,
@@ -557,7 +557,7 @@ ktl::Awaitable<OperationData::CSPtr> StoreCopyStream::CreateCheckpointFileChunkO
     perfCounterWriter_.StartMeasurement();
     auto status = co_await currentFileStreamSPtr_->ReadAsync(*copyDataBufferSPtr_, bytesRead, 0, CopyChunkSize);
     perfCounterWriter_.StopMeasurement(bytesRead);
-    STORE_ASSERT(NT_SUCCESS(status), "Unable to read chunk of file stream for file {1}", filenameSPtr->operator LPCWSTR());
+    STORE_ASSERT(ktl::status::succeeded(status), "Unable to read chunk of file stream for file {1}", filenameSPtr->operator LPCWSTR());
 
     if (bytesRead > 0)
     {

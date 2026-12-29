@@ -262,7 +262,7 @@ private:
         if (logManager_.RawPtr() != nullptr) { return ErrorCodeValue::Success; }
 
         auto status = Data::Log::LogManager::Create(ktlSystem_.PagedAllocator(), logManager_);
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return localStore_->FromNtStatus("LogManager->Create", status); 
         }
@@ -324,7 +324,7 @@ private:
             *sharedLogSettings);
 
         status = SyncAwait(logManager_->OpenAsync(CancellationToken::None, sharedLogSettings));
-        if (NT_ERROR(status))
+        if (ktl::status::is_error(status))
         {
             return localStore_->FromNtStatus("LogManager->Open", status); 
         }
@@ -398,7 +398,7 @@ private:
                 localStore_->TraceId);
 
             auto status = SyncAwait(logManager_->CloseAsync(CancellationToken::None));
-            if (NT_ERROR(status))
+            if (ktl::status::is_error(status))
             {
                 localStore_->WriteWarning(
                     TraceComponent,

@@ -4,7 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <ntdef.h>
+#include <opensf/utf16_types.h>
 #include "KtlStatus.h"
 #include <GuidComparison.h>
 #include <limits.h>

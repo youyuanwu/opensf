@@ -28,7 +28,7 @@ MetadataTable::MetadataTable(
 {
     ULONG32Comparer::SPtr comparerSPtr;
     NTSTATUS status = ULONG32Comparer::Create(this->GetThisAllocator(), comparerSPtr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -69,7 +69,7 @@ MetadataTable::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }

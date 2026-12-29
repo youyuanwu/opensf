@@ -54,8 +54,8 @@ namespace Data
     }
 }
 
-#define CO_RETURN_VOID_ON_FAILURE(status) \
-    if (!NT_SUCCESS(status)) \
+#define CO_RETURN_VOID_ON_FAILURE(statusValue) \
+    if (!ktl::status::succeeded(statusValue)) \
     { \
         co_return; \
     } \
@@ -70,8 +70,8 @@ namespace Data
         status = e.GetStatus(); \
     } \
 
-#define ON_FAIL_RETURN_HR(status) \
-    if (!NT_SUCCESS(status))   \
+#define ON_FAIL_RETURN_HR(statusValue) \
+    if (!ktl::status::succeeded(statusValue))   \
     { \
-        return StatusConverter::ToHResult(status); \
+        return StatusConverter::ToHResult(statusValue); \
     } \

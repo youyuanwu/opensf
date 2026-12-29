@@ -28,14 +28,14 @@ KeyCheckpointFile::KeyCheckpointFile(
     StreamPool::StreamFactoryType fileStreamFactoryDelegate;
     fileStreamFactoryDelegate.Bind(this, &KeyCheckpointFile::CreateFileStreamAsync);
     NTSTATUS status = StreamPool::Create(fileStreamFactoryDelegate, GetThisAllocator(), streamPool_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
     }
 
     status = KeyCheckpointFileProperties::Create(GetThisAllocator(), propertiesSPtr_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
@@ -58,14 +58,14 @@ KeyCheckpointFile::KeyCheckpointFile(
     StreamPool::StreamFactoryType fileStreamFactoryDelegate;
     fileStreamFactoryDelegate.Bind(this, &KeyCheckpointFile::CreateFileStreamAsync);
     NTSTATUS status = StreamPool::Create(fileStreamFactoryDelegate, GetThisAllocator(), streamPool_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
     }
 
     status = KeyCheckpointFileProperties::Create(GetThisAllocator(), propertiesSPtr_);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
     }
@@ -95,7 +95,7 @@ KeyCheckpointFile::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -124,7 +124,7 @@ KeyCheckpointFile::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -269,7 +269,7 @@ ktl::Awaitable<void> KeyCheckpointFile::FlushAsync(
     BlockHandle::SPtr propertiesHandleSPtr = nullptr;
     FileBlock<KeyCheckpointFileProperties::SPtr>::SerializerFunc propfunc(propertiesSPtr_.RawPtr(), &KeyCheckpointFileProperties::Write);
     status = co_await FileBlock<KeyCheckpointFileProperties::SPtr>::WriteBlockAsync(*fileStreamSPtr, propfunc, GetThisAllocator(), ktl::CancellationToken::None, propertiesHandleSPtr);
-    STORE_ASSERT(NT_SUCCESS(status), "Failed to write file block for key checkpoint file properties. Status: {1}", status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Failed to write file block for key checkpoint file properties. Status: {1}", status);
 
     // Write the Footer.
     status = FileFooter::Create(*propertiesHandleSPtr, FileVersion, GetThisAllocator(), footerSPtr_);
@@ -278,11 +278,11 @@ ktl::Awaitable<void> KeyCheckpointFile::FlushAsync(
     BlockHandle::SPtr blockHandleSPtr = nullptr;
     FileBlock<FileFooter::SPtr>::SerializerFunc footerFunc(footerSPtr_.RawPtr(), &FileFooter::Write);
     status = co_await FileBlock<FileFooter::SPtr>::WriteBlockAsync(*fileStreamSPtr, footerFunc, GetThisAllocator(), ktl::CancellationToken::None, blockHandleSPtr);
-    STORE_ASSERT(NT_SUCCESS(status), "Failed to write block for file footer. Status: {1}", status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Failed to write block for file footer. Status: {1}", status);
 
     // Finally, flush to disk.
     status = co_await fileStreamSPtr->FlushAsync();
-    STORE_ASSERT(NT_SUCCESS(status), "Failed to write to disk. Status: {1}", status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Failed to write to disk. Status: {1}", status);
 }
 
 
@@ -300,7 +300,7 @@ ktl::Awaitable<void> KeyCheckpointFile::FlushMemoryBufferAsync(
     KBuffer::SPtr bufferSPtr = memoryBufferSPtr->GetBuffer(0);
     ULONG size = bufferSPtr->QuerySize();
     NTSTATUS status = co_await fileStreamSPtr->WriteAsync(*bufferSPtr, 0, size);
-    STORE_ASSERT(NT_SUCCESS(status), "Failed to write to file stream. Status: {1}", status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Failed to write to file stream. Status: {1}", status);
 
     // Reset the memory buffer.
     memoryBufferSPtr->Position = 0;
@@ -385,7 +385,7 @@ ktl::Awaitable<ktl::io::KFileStream::SPtr> KeyCheckpointFile::CreateFileStreamAs
     Diagnostics::Validate(status);
 
     status = co_await filestreamSPtr->OpenAsync(*fileSPtr_);
-    STORE_ASSERT(NT_SUCCESS(status), "Error opening filestream: {1}", status);
+    STORE_ASSERT(ktl::status::succeeded(status), "Error opening filestream: {1}", status);
 
     co_return filestreamSPtr;
 }

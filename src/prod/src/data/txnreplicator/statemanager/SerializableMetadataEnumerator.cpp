@@ -25,7 +25,7 @@ NTSTATUS SerializableMetadataEnumerator::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -58,7 +58,7 @@ SerializableMetadataEnumerator::SerializableMetadataEnumerator(
     , itemReader_(readBuffer, GetThisAllocator())
     , endPos_(readBuffer.QuerySize() - 1)
 {
-    if (NT_SUCCESS(itemReader_.Status()) == false)
+    if (ktl::status::succeeded(itemReader_.Status()) == false)
     {
         SetConstructorStatus(itemReader_.Status());
         return;

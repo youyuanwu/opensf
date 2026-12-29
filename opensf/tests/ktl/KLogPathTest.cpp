@@ -20,8 +20,8 @@ static void CheckLogPath(KAllocator& allocator)
     RvdLogId id(guid);
     KSynchronizer active, done;
     RvdLogManager::SPtr manager;
-    KInvariant(NT_SUCCESS(RvdLogManager::Create(KTL_TAG_TEST, allocator, manager)));
-    KInvariant(NT_SUCCESS(manager->Activate(nullptr, active)));
+    KInvariant(ktl::status::succeeded(RvdLogManager::Create(KTL_TAG_TEST, allocator, manager)));
+    KInvariant(ktl::status::succeeded(manager->Activate(nullptr, active)));
     guid.CreateNew();
     RvdLogStreamId streamId(guid);
     guid.CreateNew();
@@ -31,11 +31,11 @@ static void CheckLogPath(KAllocator& allocator)
     RvdLog::SPtr log;
     auto checkAndClose = [&] {
         std::wstring type;
-        KInvariant(NT_SUCCESS(log->QueryLogType(type)) && type == L"123456789012345");
+        KInvariant(ktl::status::succeeded(log->QueryLogType(type)) && type == L"123456789012345");
         KAsyncEvent closed;
         KAsyncEvent::WaitContext::SPtr wait;
-        KInvariant(NT_SUCCESS(closed.CreateWaitContext(KTL_TAG_TEST, allocator, wait)));
-        KInvariant(NT_SUCCESS(log->SetShutdownEvent(&closed)));
+        KInvariant(ktl::status::succeeded(closed.CreateWaitContext(KTL_TAG_TEST, allocator, wait)));
+        KInvariant(ktl::status::succeeded(log->SetShutdownEvent(&closed)));
         log.Reset();
         wait->StartWaitUntilSet(nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
@@ -43,7 +43,7 @@ static void CheckLogPath(KAllocator& allocator)
 
     {
         RvdLogManager::AsyncCreateLog::SPtr create;
-        KInvariant(NT_SUCCESS(manager->CreateAsyncCreateLogContext(create)));
+        KInvariant(ktl::status::succeeded(manager->CreateAsyncCreateLogContext(create)));
         for (auto invalid : {std::wstring{}, path + std::wstring(512, L'a'), path + std::wstring(1, L'\0')})
         {
             create->StartCreateLog(invalid, id, L"type", 32 * 1024 * 1024, 4, 1024 * 1024, log, nullptr, done);
@@ -62,17 +62,17 @@ static void CheckLogPath(KAllocator& allocator)
     {
         RvdLog::AsyncCreateLogStreamContext::SPtr create;
         RvdLogStream::SPtr stream;
-        KInvariant(NT_SUCCESS(log->CreateAsyncCreateLogStreamContext(create)));
+        KInvariant(ktl::status::succeeded(log->CreateAsyncCreateLogStreamContext(create)));
         create->StartCreateLogStream(streamId, streamType, stream, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
         RvdLogStream::AsyncWriteContext::SPtr write;
-        KInvariant(NT_SUCCESS(stream->CreateAsyncWriteContext(write)));
+        KInvariant(ktl::status::succeeded(stream->CreateAsyncWriteContext(write)));
         KBuffer::SPtr metadata;
         KIoBuffer::SPtr data;
         void* bytes;
-        KInvariant(NT_SUCCESS(KBuffer::Create(1, metadata, allocator)));
+        KInvariant(ktl::status::succeeded(KBuffer::Create(1, metadata, allocator)));
         *static_cast<UCHAR*>(metadata->GetBuffer()) = 42;
-        KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(4096, data, bytes, allocator)));
+        KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(4096, data, bytes, allocator)));
         std::memset(bytes, 0x5a, 4096);
         write->StartWrite(RvdLogAsn(7), 3, metadata, data, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
@@ -80,47 +80,47 @@ static void CheckLogPath(KAllocator& allocator)
     checkAndClose();
     {
         RvdLogManager::AsyncQueryLogId::SPtr query;
-        KInvariant(NT_SUCCESS(manager->CreateAsyncQueryLogIdContext(query)));
+        KInvariant(ktl::status::succeeded(manager->CreateAsyncQueryLogIdContext(query)));
         RvdLogId found;
         query->StartQueryLogId(path, found, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && found.Get() == id.Get());
         RvdLogManager::AsyncOpenLog::SPtr open;
-        KInvariant(NT_SUCCESS(manager->CreateAsyncOpenLogContext(open)));
+        KInvariant(ktl::status::succeeded(manager->CreateAsyncOpenLogContext(open)));
         open->StartOpenLog(path, log, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
     }
     {
         RvdLog::AsyncOpenLogStreamContext::SPtr open;
         RvdLogStream::SPtr stream;
-        KInvariant(NT_SUCCESS(log->CreateAsyncOpenLogStreamContext(open)));
+        KInvariant(ktl::status::succeeded(log->CreateAsyncOpenLogStreamContext(open)));
         open->StartOpenLogStream(streamId, stream, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
         RvdLogStream::AsyncReadContext::SPtr read;
-        KInvariant(NT_SUCCESS(stream->CreateAsyncReadContext(read)));
+        KInvariant(ktl::status::succeeded(stream->CreateAsyncReadContext(read)));
         KBuffer::SPtr metadata;
         KIoBuffer::SPtr data;
         ULONGLONG version = 0;
         read->StartRead(RvdLogAsn(7), &version, metadata, data, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && version == 3);
-        KInvariant(NT_SUCCESS(VerifyRecord(static_cast<UCHAR*>(metadata->GetBuffer()), metadata->QuerySize(), data)));
+        KInvariant(ktl::status::succeeded(VerifyRecord(static_cast<UCHAR*>(metadata->GetBuffer()), metadata->QuerySize(), data)));
         KInvariant(*static_cast<UCHAR const*>(data->First()->GetBuffer()) == 0x5a);
     }
     checkAndClose();
     {
         RvdLogManager::AsyncDeleteLog::SPtr remove;
-        KInvariant(NT_SUCCESS(manager->CreateAsyncDeleteLogContext(remove)));
+        KInvariant(ktl::status::succeeded(manager->CreateAsyncDeleteLogContext(remove)));
         remove->StartDeleteLog(path, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && !fs::exists(file));
     }
     KInvariant(manager->UnRegisterVerificationCallback(streamType));
     KInvariant(!manager->QueryVerificationCallback(streamType));
     manager->Deactivate();
-    KInvariant(NT_SUCCESS(active.WaitForCompletion()));
+    KInvariant(ktl::status::succeeded(active.WaitForCompletion()));
 }
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckLogPath(KtlSystem::GlobalNonPagedAllocator());
     KtlSystem::Shutdown();
 }

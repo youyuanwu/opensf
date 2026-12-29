@@ -84,13 +84,13 @@ Awaitable<NTSTATUS> KLogManager::CreateCopyLogAsync(
         aliasGuid);
 
     // Delete if alias resolved successfully
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = co_await physicalLogHandle_->DeleteLogicalLogAsync(
             aliasGuid,
             CancellationToken::None);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             EventSource::Events->KLMCreateCopyLog(
                 TracePartitionId,
@@ -208,7 +208,7 @@ Awaitable<void> KLogManager::DeleteLogFileAsync(
 
     status = co_await physicalLogHandle_->ResolveAliasAsync(alias, cancellationToken, logId);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         EventSource::Events->KLMDeleteLogFileFailed(
             TracePartitionId,
@@ -222,7 +222,7 @@ Awaitable<void> KLogManager::DeleteLogFileAsync(
 
     status = co_await physicalLogHandle_->DeleteLogicalLogAsync(logId, cancellationToken);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         EventSource::Events->KLMDeleteLogFileFailed(
             TracePartitionId,
@@ -281,7 +281,7 @@ Awaitable<NTSTATUS> KLogManager::InitializeAsync(KString const & dedicatedLogPat
             // Not copying directly to dedicatedLogPathSPtr since it is const
             KString::SPtr copyToKString;
             status = KString::Create(copyToKString, GetThisAllocator(), fabricHostApplicationDirectory.c_str(), TRUE);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 EventSource::Events->KLMError(
                     TracePartitionId,
@@ -451,7 +451,7 @@ Awaitable<NTSTATUS> KLogManager::OpenPhysicalLogHandleAsync()
                 physicalLogHandle_);            
         }
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             //
             // If the create log returns any error other than STATUS_OBJECT_NAME_COLLISION or an UnauthorizedAccessException
@@ -501,7 +501,7 @@ Awaitable<NTSTATUS> KLogManager::OpenPhysicalLogHandleAsync()
     }
 
     if(!ignoreErrors &&
-       !NT_SUCCESS(status))
+       !ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -552,14 +552,14 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
     Log::ILogicalLog::SPtr log = nullptr;
 
     // If recover log succeeded, open the log
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = co_await physicalLogHandle_->OpenLogicalLogAsync(
             currentLogId,
             cancellationToken,
             log);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             EventSource::Events->KLMError(
                 TracePartitionId,
@@ -645,7 +645,7 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
             cancellationToken,
             log);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             EventSource::Events->KLMError(
                 TracePartitionId,
@@ -713,7 +713,7 @@ Awaitable<NTSTATUS> KLogManager::RenameCopyLogAtomicallyAsync()
         *backupLogFileAlias,
         CancellationToken::None);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         EventSource::Events->KLMRenameCopyLogError(
             TracePartitionId,

@@ -45,7 +45,7 @@ NTSTATUS TransactionStateMachine::OnBeginAtomicOperationAddAsync() noexcept
         {
             NTSTATUS status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -107,7 +107,7 @@ NTSTATUS TransactionStateMachine::OnBeginRead() noexcept
         {
             NTSTATUS status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -141,7 +141,7 @@ NTSTATUS TransactionStateMachine::OnBeginCommit() noexcept
         {
             NTSTATUS status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -203,7 +203,7 @@ NTSTATUS TransactionStateMachine::OnUserBeginAbort() noexcept
         {
             NTSTATUS status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -224,7 +224,7 @@ NTSTATUS TransactionStateMachine::OnSystemInternallyAbort() noexcept
         {
             NTSTATUS status = ValidateStateCallerHoldsLock();
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }

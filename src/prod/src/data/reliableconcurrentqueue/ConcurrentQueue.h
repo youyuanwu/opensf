@@ -413,7 +413,7 @@ namespace Data
                             newSize = maxSegmentSize_;
 
                         NTSTATUS status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), newSize, newSegment);
-                        if (!NT_SUCCESS(status))
+                        if (!ktl::status::succeeded(status))
                         {
                             return status;
                         }
@@ -445,7 +445,7 @@ namespace Data
         {
             typename ConcurrentQueueSegment<TValue>::SPtr newSegment;
             NTSTATUS status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), startSegmentSize, newSegment);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;

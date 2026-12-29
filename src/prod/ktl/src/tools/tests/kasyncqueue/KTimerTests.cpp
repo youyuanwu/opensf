@@ -72,7 +72,7 @@ TestTimer::Create(TestTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
     }
 
     NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -134,7 +134,7 @@ BasicKTimerTest()
     {
         KTimer::SPtr                                testKTimer;
         status = KTimer::Create(testKTimer, allocator, KTL_TAG_TEST);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: KTimer::Create Failed: %i\n", __LINE__);
             return status;
@@ -146,7 +146,7 @@ BasicKTimerTest()
         completion.WaitForCompletion();
         auto elapsed = ElapsedMilliseconds(start);
         status = testKTimer->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: Timer Failed: %i\n", __LINE__);
             return status;
@@ -211,7 +211,7 @@ BasicKTimerTest()
         completion.WaitForCompletion();
         elapsed = ElapsedMilliseconds(start);
         status = testKTimer->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: Unexpected Status() - 0x%08X: %i\n", status, __LINE__);
             return status;
@@ -273,7 +273,7 @@ BasicKTimerTest()
         TestTimer::SPtr                         testTimer;
 
         status = TestTimer::Create(testTimer, allocator, KTL_TAG_TEST);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: TestTimer::Create Failed: %i\n", __LINE__);
             return status;
@@ -285,7 +285,7 @@ BasicKTimerTest()
         completion.WaitForCompletion();
         auto elapsed = ElapsedMilliseconds(start);
         status = testTimer->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("BasicKTimerTest: TestTimer Failed: %i\n", __LINE__);
             return status;
@@ -398,7 +398,7 @@ AdaptiveTimerTest()
         KTL_TAG_TEST
         );
 
-    if (!NT_SUCCESS(status ))
+    if (!ktl::status::succeeded(status ))
     {
         KTestPrintf("AdaptiveTimerTest: Allocate root timer failed. Status = 0x%08X: %i\n", status, __LINE__);
         return(status);
@@ -412,7 +412,7 @@ AdaptiveTimerTest()
 
     status = rootTimer->AllocateTimerInstance( testKTimer );
 
-    if (!NT_SUCCESS(status ))
+    if (!ktl::status::succeeded(status ))
     {
         KTestPrintf("AdaptiveTimerTest: Allocate instanse timer failed. Status = 0x%08X: %i\n", status, __LINE__);
         return(status);
@@ -427,7 +427,7 @@ AdaptiveTimerTest()
     testKTimer->StopTimer();
     testKTimer->Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTestPrintf("AdaptiveTimerTest:  Timer Failed: %i\n", __LINE__);
         return status;
@@ -486,7 +486,7 @@ AdaptiveTimerTest()
     testKTimer->StopTimer();
     testKTimer->Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTestPrintf("AdaptiveTimerTest:  Timer Failed: %i\n", __LINE__);
         return status;
@@ -522,7 +522,7 @@ AdaptiveTimerTest()
 
         // No StopTimer.
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTestPrintf("AdaptiveTimerTest:  Timer Failed: %i\n", __LINE__);
             return status;
@@ -563,7 +563,7 @@ KTimerTest(int argc, WCHAR* args[])
     static_cast<void>(args);
 
     NTSTATUS status = KtlSystem::Initialize();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTestPrintf("KtlSystem::Initialize failed: 0x%08X\n", status);
         return status;

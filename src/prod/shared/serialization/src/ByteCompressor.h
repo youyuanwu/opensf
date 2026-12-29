@@ -78,7 +78,7 @@ NTSTATUS ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStre
                    
     UCHAR byteValue = 0;
     status = stream->ReadRawBytes(1, &byteValue);
-    if (NT_ERROR(status))
+    if (ktl::status::is_error(status))
     {
         return status;
     }
@@ -110,7 +110,7 @@ NTSTATUS ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStre
         else
         {
             status = stream->ReadRawBytes(1, &byteValue);  
-            if (NT_ERROR(status))
+            if (ktl::status::is_error(status))
             {
                 return status;
             }  

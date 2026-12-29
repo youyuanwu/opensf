@@ -122,7 +122,7 @@ ktl::Awaitable<void> BackupLogFileAsyncEnumerator::CloseAsync()
     {
         NTSTATUS status = co_await fileStreamSPtr_->CloseAsync();
         ASSERT_IFNOT(
-            NT_SUCCESS(status),
+            ktl::status::succeeded(status),
             "BackupLogFileAsyncEnumerator: CloseAsync: Close file stream failed. Status: {0} FileName: {1}",
             status,
             static_cast<LPCWSTR>(fileName_));
@@ -256,7 +256,7 @@ BackupLogFileAsyncEnumerator::BackupLogFileAsyncEnumerator(
     , blockHandeCSPtr_(&blockHandle)
     , invalidLogRecords_(InvalidLogRecords::Create(GetThisAllocator()))
 {
-    if (NT_SUCCESS(invalidLogRecords_->Status()) == false)
+    if (ktl::status::succeeded(invalidLogRecords_->Status()) == false)
     {
         SetConstructorStatus(invalidLogRecords_->Status());
         return;

@@ -691,7 +691,7 @@ Task LogManager::PerformLogHeadTruncationAsync(__in PendingLogHeadTruncationCont
     status = co_await physicalLogWriter->TruncateLogHeadAsync(localContext->ProposedPosition);
 
     ASSERT_IFNOT(
-        NT_SUCCESS(status),
+        ktl::status::succeeded(status),
         "{0}: Failed to Truncate Log Head at {1} with NTSTATUS: {2:x}",
         TraceId,
         localContext->ProposedPosition,

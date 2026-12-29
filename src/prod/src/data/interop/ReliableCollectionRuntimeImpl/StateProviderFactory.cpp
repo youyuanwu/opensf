@@ -45,19 +45,19 @@ NTSTATUS StateProviderFactory::Create(
         GetThisAllocator(),
         *(factoryArguments.TypeName),
         stateProviderInfo);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return status;
 
     if (stateProviderInfo->Kind == StateProviderKind::Store)
     {
         status = storeFactory_->Create(factoryArguments, stateProvider);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
     }
     else if (stateProviderInfo->Kind == StateProviderKind::ConcurrentQueue)
     {
         status = rcqFactory_->Create(factoryArguments, stateProvider);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
     }
     else if (stateProviderInfo->Kind == StateProviderKind::ReliableDictionary_Compat)
@@ -69,7 +69,7 @@ NTSTATUS StateProviderFactory::Create(
         {
             // Create internal TStore component of ReliableDictionary
             status = storeFactory_->Create(factoryArguments, stateProvider);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
                 return status;
         }
         else
@@ -80,7 +80,7 @@ NTSTATUS StateProviderFactory::Create(
                 factoryArguments,
                 GetThisAllocator(),
                 compatRDStateProvider);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
                 return status;
 
             stateProvider = static_cast<TxnReplicator::IStateProvider2*>(compatRDStateProvider.RawPtr());
@@ -99,7 +99,7 @@ NTSTATUS StateProviderFactory::Create(
     if (stateProviderInfo->Lang != nullptr && stateProviderInfo->LangMetadata != nullptr)
     {
         status = stateProviderInfoCasted->SetLangTypeInfo(*(stateProviderInfo->Lang), *(stateProviderInfo->LangMetadata));
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
             return status;
     }
 

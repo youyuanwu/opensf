@@ -230,7 +230,7 @@ NTSTATUS TransportSendBufferNotification(__in PTRANSPORT_SENDTARGET const & Targ
 
     auto error = Target->SendOneWay(move(msg), TimeSpan::MaxValue);
     NTSTATUS status = error.ToHResult();
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //LINUXTODO consider support sending callback in IDatagramTransport
         if (messageSendingCallback)

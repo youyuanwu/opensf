@@ -32,7 +32,7 @@ KtlLogContainerUser::KtlLogContainerUser(
     status = DevIoControlUser::Create(_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -41,7 +41,7 @@ KtlLogContainerUser::KtlLogContainerUser(
     status = RequestMarshallerUser::Create(_Marshaller,
                                            GetThisAllocator(),
                                            GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -65,7 +65,7 @@ KtlLogContainerUser::DeleteObjectCompletion(
     
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, ParentAsync, 0, 0);          
     }
@@ -87,7 +87,7 @@ KtlLogContainerUser::~KtlLogContainerUser()
 
         status = _Marshaller->InitializeForDeleteObject(RequestMarshaller::LogContainer,
                                                         GetObjectId());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return;             
         }
@@ -147,10 +147,10 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
     ULONGLONG objectId;
     ULONG coreLoggerMetadataOverhead;
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = _Marshaller->InitializeForResponse(_DevIoCtl->GetOutBufferSize());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -160,7 +160,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
 
         status = _Marshaller->ReadObject(RequestMarshaller::LogStream,
                                          objectId);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -170,7 +170,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
 
         status = _Marshaller->ReadData<ULONG>(coreLoggerMetadataOverhead);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -179,7 +179,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
         }
 
         status = _LogStream->_InstrumentedComponent->SetComponentName(L"UserWrite", _LogStreamId.Get());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -269,7 +269,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _LogStream->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -288,7 +288,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::CreateLogStream);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -298,7 +298,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     
     status = _Marshaller->WriteKtlLogStreamId(_LogStreamId);
                                    
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -308,7 +308,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     
     status = _Marshaller->WriteKtlLogStreamType(_LogStreamType);
                                    
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -317,7 +317,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteData(_MaximumMetaDataLength);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -326,7 +326,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteData(_MaximumStreamSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -335,7 +335,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteData(_MaximumRecordSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -344,7 +344,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteData(_Flags);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -353,7 +353,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteString(_LogStreamAlias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -362,7 +362,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteString(_Path);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -371,7 +371,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     }
     
     status = _Marshaller->WriteKBuffer(_SecurityDescriptor);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -543,7 +543,7 @@ KtlLogContainerUser::CreateAsyncCreateLogStreamContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -553,7 +553,7 @@ KtlLogContainerUser::CreateAsyncCreateLogStreamContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                            GetThisAllocator(),
                                            GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -561,7 +561,7 @@ KtlLogContainerUser::CreateAsyncCreateLogStreamContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -584,7 +584,7 @@ KtlLogContainerUser::AsyncDeleteLogStreamContextUser::LogStreamDeleted(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -619,7 +619,7 @@ KtlLogContainerUser::AsyncDeleteLogStreamContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::DeleteLogStream);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -628,7 +628,7 @@ KtlLogContainerUser::AsyncDeleteLogStreamContextUser::OnStart(
     
     status = _Marshaller->WriteKtlLogStreamId(_LogStreamId);
                                    
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -708,7 +708,7 @@ KtlLogContainerUser::CreateAsyncDeleteLogStreamContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -716,7 +716,7 @@ KtlLogContainerUser::CreateAsyncDeleteLogStreamContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -724,7 +724,7 @@ KtlLogContainerUser::CreateAsyncDeleteLogStreamContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -753,10 +753,10 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
     ULONGLONG objectId;
     ULONG coreLoggerMetadataOverhead;
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = _Marshaller->InitializeForResponse(_DevIoCtl->GetOutBufferSize());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -766,7 +766,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
 
         status = _Marshaller->ReadObject(RequestMarshaller::LogStream,
                                          objectId);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -776,7 +776,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
 
         status = _Marshaller->ReadData<ULONG>(maximumMetaDataLength);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -786,7 +786,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
 
         status = _Marshaller->ReadData<ULONG>(coreLoggerMetadataOverhead);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -795,7 +795,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
         }
 
         status = _LogStream->_InstrumentedComponent->SetComponentName(L"UserWrite", _LogStreamId.Get());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _LogStream = nullptr;
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -846,7 +846,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::OnStart(
     }
     
     status = _LogStream->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -863,7 +863,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::OpenLogStream);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         Complete(status);
@@ -872,7 +872,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::OnStart(
     
     status = _Marshaller->WriteKtlLogStreamId(_LogStreamId);
                                    
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _LogStream = nullptr;
         Complete(status);
@@ -961,7 +961,7 @@ KtlLogContainerUser::CreateAsyncOpenLogStreamContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -969,7 +969,7 @@ KtlLogContainerUser::CreateAsyncOpenLogStreamContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -977,7 +977,7 @@ KtlLogContainerUser::CreateAsyncOpenLogStreamContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1002,7 +1002,7 @@ KtlLogContainerUser::AsyncAssignAliasContextUser::AliasAssigned(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }   
@@ -1037,7 +1037,7 @@ KtlLogContainerUser::AsyncAssignAliasContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::AssignAlias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1046,7 +1046,7 @@ KtlLogContainerUser::AsyncAssignAliasContextUser::OnStart(
     
     status = _Marshaller->WriteKtlLogStreamId(_LogStreamId);
                                    
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1054,7 +1054,7 @@ KtlLogContainerUser::AsyncAssignAliasContextUser::OnStart(
     }
     
     status = _Marshaller->WriteString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1139,7 +1139,7 @@ KtlLogContainerUser::CreateAsyncAssignAliasContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1147,7 +1147,7 @@ KtlLogContainerUser::CreateAsyncAssignAliasContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1155,7 +1155,7 @@ KtlLogContainerUser::CreateAsyncAssignAliasContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1181,7 +1181,7 @@ KtlLogContainerUser::AsyncRemoveAliasContextUser::AliasRemoved(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }   
@@ -1216,7 +1216,7 @@ KtlLogContainerUser::AsyncRemoveAliasContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::RemoveAlias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1224,7 +1224,7 @@ KtlLogContainerUser::AsyncRemoveAliasContextUser::OnStart(
     }
         
     status = _Marshaller->WriteString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1304,7 +1304,7 @@ KtlLogContainerUser::CreateAsyncRemoveAliasContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1312,7 +1312,7 @@ KtlLogContainerUser::CreateAsyncRemoveAliasContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1320,7 +1320,7 @@ KtlLogContainerUser::CreateAsyncRemoveAliasContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1347,10 +1347,10 @@ KtlLogContainerUser::AsyncResolveAliasContextUser::AliasResolved(
 
     _Alias = nullptr;
     
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = _Marshaller->InitializeForResponse(_DevIoCtl->GetOutBufferSize());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             Complete(status);
@@ -1358,7 +1358,7 @@ KtlLogContainerUser::AsyncResolveAliasContextUser::AliasResolved(
         }
         
         status = _Marshaller->ReadKtlLogStreamId(*_LogStreamId);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             Complete(status);
@@ -1403,7 +1403,7 @@ KtlLogContainerUser::AsyncResolveAliasContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::ResolveAlias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1411,7 +1411,7 @@ KtlLogContainerUser::AsyncResolveAliasContextUser::OnStart(
     }
         
     status = _Marshaller->WriteString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1497,7 +1497,7 @@ KtlLogContainerUser::CreateAsyncResolveAliasContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1505,7 +1505,7 @@ KtlLogContainerUser::CreateAsyncResolveAliasContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1513,7 +1513,7 @@ KtlLogContainerUser::CreateAsyncResolveAliasContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1539,10 +1539,10 @@ KtlLogContainerUser::AsyncEnumerateStreamsContextUser::StreamsEnumerated(
     
     NTSTATUS status = Async.Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = _Marshaller->InitializeForResponse(_DevIoCtl->GetOutBufferSize());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             Complete(status);
@@ -1550,7 +1550,7 @@ KtlLogContainerUser::AsyncEnumerateStreamsContextUser::StreamsEnumerated(
         }
         
         status = _Marshaller->ReadKtlLogStreamIdArray(*_LogStreamIdArray);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             Complete(status);
@@ -1589,7 +1589,7 @@ KtlLogContainerUser::AsyncEnumerateStreamsContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::EnumerateStreams);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1673,7 +1673,7 @@ KtlLogContainerUser::CreateAsyncEnumerateStreamsContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1681,7 +1681,7 @@ KtlLogContainerUser::CreateAsyncEnumerateStreamsContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1689,7 +1689,7 @@ KtlLogContainerUser::CreateAsyncEnumerateStreamsContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1715,7 +1715,7 @@ KtlLogContainerUser::StartClose(
     KtlLogContainerUser::AsyncCloseContextUser::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         closeContext->StartClose(ParentAsyncContext,
                                  CloseCallbackPtr);
@@ -1734,7 +1734,7 @@ KtlLogContainerUser::CloseAsync(
     KtlLogContainerUser::AsyncCloseContextUser::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -1765,7 +1765,7 @@ KtlLogContainerUser::AsyncCloseContextUser::CloseCompleted(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     } else {
@@ -1801,7 +1801,7 @@ KtlLogContainerUser::AsyncCloseContextUser::OnStart(
                                                     (ULONGLONG)this,
                                                     _LogContainer->GetObjectId(),
                                                     RequestMarshaller::CloseContainer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1880,7 +1880,7 @@ KtlLogContainerUser::CreateAsyncCloseContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1888,7 +1888,7 @@ KtlLogContainerUser::CreateAsyncCloseContext(
     status = RequestMarshallerUser::Create(context->_Marshaller,
                                           GetThisAllocator(),
                                           GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1896,7 +1896,7 @@ KtlLogContainerUser::CreateAsyncCloseContext(
     status = DevIoControlUser::Create(context->_DevIoCtl,
                                       GetThisAllocator(),
                                       GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }

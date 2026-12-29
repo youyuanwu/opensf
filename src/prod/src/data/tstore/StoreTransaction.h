@@ -46,7 +46,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -74,7 +74,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -149,7 +149,7 @@ namespace Data
                 {
                     NTSTATUS status = WriteSetStoreComponent<TKey, TValue>::Create(func, *keyComparerSPtr_, this->GetThisAllocator(), writeSetStoreComponentSPtr_);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         throw ktl::Exception(status);
                     }
@@ -208,7 +208,7 @@ namespace Data
                     }
                 }
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     lockManagerSPtr->ReleasePrimeLock(lockMode);
                     throw ktl::Exception(status);
@@ -304,7 +304,7 @@ namespace Data
                   }
                }
 
-               if (!NT_SUCCESS(status))
+               if (!ktl::status::succeeded(status))
                {
                   lockManagerSPtr->ReleaseLock(*acquiredLock);
                   acquiredLock->Close();

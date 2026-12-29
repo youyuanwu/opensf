@@ -6,7 +6,6 @@
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/NtStatusInterop.h"
 #include <ktl.h>
-#include <ntdef.h>
 #include <windows.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
@@ -29,7 +28,7 @@ namespace Common
         thisSPtr_ = shared_from_this();
 
         SfStatus status = StartKtlAsyncOperation(parentAsyncContext_, callback);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
             thisSPtr_ = nullptr;

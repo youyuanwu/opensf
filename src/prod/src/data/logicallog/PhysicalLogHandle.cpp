@@ -60,7 +60,7 @@ NTSTATUS PhysicalLogHandle::Create(
     }
 
     status = handle->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -87,7 +87,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::OpenAsync(__in CancellationToken const & 
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -125,7 +125,7 @@ Task PhysicalLogHandle::AbortTask()
     if (IsOpen())
     {
         NTSTATUS status = co_await CloseAsync(CancellationToken::None);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             if (status == STATUS_UNSUCCESSFUL && !IsOpen())
             {
@@ -161,7 +161,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::CloseAsync(__in CancellationToken const &
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -190,7 +190,7 @@ Task PhysicalLogHandle::CloseTask()
         *this,
         CancellationToken::None);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -302,7 +302,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
     KtlLogContainer::AsyncDeleteLogStreamContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncDeleteLogStreamContext(context);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -314,7 +314,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::DeleteLogicalLogOnlyAsync(
     }
 
     status = co_await context->DeleteLogStreamAsync(logicalLogId, nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteInfo(
             TraceComponent,
@@ -338,7 +338,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::AssignAliasAsync(
     KtlLogContainer::AsyncAssignAliasContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncAssignAliasContext(context);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -351,7 +351,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::AssignAliasAsync(
 
     auto aliasCSPtr = KString::CSPtr(&alias);
     status = co_await context->AssignAliasAsync(aliasCSPtr, logicalLogId, nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteWarning(
             TraceComponent,
@@ -376,7 +376,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::ResolveAliasAsync(
     KtlLogContainer::AsyncResolveAliasContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncResolveAliasContext(context);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -390,7 +390,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::ResolveAliasAsync(
     RvdLogStreamId id;
     auto aliasCSPtr = KString::CSPtr(&alias);
     status = co_await context->ResolveAliasAsync(aliasCSPtr, &id, nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteInfo(
             TraceComponent,
@@ -416,7 +416,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::RemoveAliasAsync(
     KtlLogContainer::AsyncRemoveAliasContext::SPtr context;
 
     status = owner_->underlyingContainer_->CreateAsyncRemoveAliasContext(context);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteError(
             TraceComponent,
@@ -429,7 +429,7 @@ Awaitable<NTSTATUS> PhysicalLogHandle::RemoveAliasAsync(
 
     auto aliasCSPtr = KString::CSPtr(&alias);
     status = co_await context->RemoveAliasAsync(aliasCSPtr, nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         WriteWarning(
             TraceComponent,

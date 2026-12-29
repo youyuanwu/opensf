@@ -16,25 +16,25 @@ using namespace Data::Utilities;
 
 const ULONG FileLogicalLog::readStreamListOffset_ = FIELD_OFFSET(FileLogicalLogReadStream, listEntry_);
 
-#define VERIFY_SUCCESS_ASSERT(status, msg) \
-    if (!NT_SUCCESS(status)) \
+#define VERIFY_SUCCESS_ASSERT(statusValue, msg) \
+    if (!ktl::status::succeeded(statusValue)) \
     { \
-        KDbgErrorWStatus(PtrToActivityId(this), msg, status); \
+        KDbgErrorWStatus(PtrToActivityId(this), msg, statusValue); \
         CODING_ERROR_ASSERT(FALSE); \
     }
 
-#define VERIFY_SUCCESS_RETURN(status, msg) \
-    if (!NT_SUCCESS(status)) \
+#define VERIFY_SUCCESS_RETURN(statusValue, msg) \
+    if (!ktl::status::succeeded(statusValue)) \
     { \
-        KDbgErrorWStatus(PtrToActivityId(this), msg, status); \
-        return status; \
+        KDbgErrorWStatus(PtrToActivityId(this), msg, statusValue); \
+        return statusValue; \
     }
 
-#define VERIFY_SUCCESS_CORETURN(status, msg) \
-    if (!NT_SUCCESS(status)) \
+#define VERIFY_SUCCESS_CORETURN(statusValue, msg) \
+    if (!ktl::status::succeeded(statusValue)) \
     { \
-        KDbgErrorWStatus(PtrToActivityId(this), msg, status); \
-        co_return status; \
+        KDbgErrorWStatus(PtrToActivityId(this), msg, statusValue); \
+        co_return statusValue; \
     }
 
 FAILABLE
@@ -45,7 +45,7 @@ FileLogicalLog::FileLogicalLog()
     ReaderWriterAsyncLock::SPtr lock;
 
     status = ReaderWriterAsyncLock::Create(GetThisAllocator(), GetThisAllocationTag(), lock);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "ReaderWriterAsyncLock::Create", status);
         SetConstructorStatus(status);
@@ -75,7 +75,7 @@ NTSTATUS FileLogicalLog::Create(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return status;
     }
@@ -279,7 +279,7 @@ Task FileLogicalLog::AbortTask()
     });
 
     status = co_await InternalFlushWithMarkerAsync();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "AbortTask_InternalFlushWithMarkerAsync", status);
     }
@@ -301,7 +301,7 @@ Task FileLogicalLog::AbortTask()
             KFinally([&] { readStream->Release(); });
             
             status = co_await readStream->CloseAsync();
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KDbgErrorWStatus(PtrToActivityId(this), "readStream->CloseAsync", status);
             }
@@ -310,7 +310,7 @@ Task FileLogicalLog::AbortTask()
 
     status = co_await writeStream_->CloseAsync();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "writeStream->CloseAsync", status);
     }

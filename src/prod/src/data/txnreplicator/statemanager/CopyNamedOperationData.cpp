@@ -43,7 +43,7 @@ NTSTATUS CopyNamedOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CSPtr(std::move(result)))->Status();
@@ -78,7 +78,7 @@ NTSTATUS CopyNamedOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CSPtr(std::move(result)))->Status();
@@ -135,7 +135,7 @@ NTSTATUS CopyNamedOperationData::DeserializeNativeContext(
     // #10156411: BinaryReader is not noexcept.
     // For now this is OK to assume binary reader only fails in OOM scenarios where we except the process to go down.
     BinaryReader binaryReader(*headerBufferSPtr, allocator);
-    if (NT_SUCCESS(binaryReader.Status()) == false)
+    if (ktl::status::succeeded(binaryReader.Status()) == false)
     {
         userOperationData = nullptr;
         return binaryReader.Status();
@@ -271,7 +271,7 @@ NTSTATUS CopyNamedOperationData::CreateNativeContext() noexcept
 
     // #10156411: BinaryWriter is not noexcept.
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
-    if (NT_SUCCESS(binaryWriter.Status()) == false)
+    if (ktl::status::succeeded(binaryWriter.Status()) == false)
     {
         return binaryWriter.Status();
     }
@@ -302,7 +302,7 @@ NTSTATUS CopyNamedOperationData::CreateManagedContext() noexcept
 
     // #10156411: BinaryWriter is not noexcept.
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
-    if (NT_SUCCESS(binaryWriter.Status()) == false)
+    if (ktl::status::succeeded(binaryWriter.Status()) == false)
     {
         return binaryWriter.Status();
     }
@@ -351,7 +351,7 @@ CopyNamedOperationData::CopyNamedOperationData(
     , userOperationDataCSPtr_(&userOperationData)
 {
     NTSTATUS status = Status();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         return;
     }

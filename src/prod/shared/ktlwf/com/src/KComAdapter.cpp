@@ -172,7 +172,7 @@ Ktl::Com::KFabricOperationDataArray::KFabricOperationDataArray(
     }
 
     NTSTATUS    status = Reserve(count);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -188,7 +188,7 @@ Ktl::Com::KFabricOperationDataArray::KFabricOperationDataArray(
             return;
         }
 
-        KInvariant(NT_SUCCESS(Append(std::move(currBuffer))));
+        KInvariant(ktl::status::succeeded(Append(std::move(currBuffer))));
     }
 }
 

@@ -32,7 +32,7 @@ NTSTATUS Factory::Create(
         allocator, 
         tmpStateManager);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         stateManager = tmpStateManager.RawPtr();
     }

@@ -61,7 +61,7 @@ ktl::Awaitable<void> MockStateManager::CommitAddAsync(__in TxnReplicator::Transa
     fileGuid.CreateNew();
     KString::SPtr fileName = nullptr;
     NTSTATUS status = KString::Create(fileName, GetThisAllocator(), KStringView::MaxGuidString);
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
     BOOLEAN result = fileName->FromGUID(fileGuid);
     KInvariant(result == TRUE);
 
@@ -75,7 +75,7 @@ ktl::Awaitable<void> MockStateManager::CommitAddAsync(__in TxnReplicator::Transa
 
     KWeakRef<ITransactionalReplicator>::SPtr tmpWRef;
     status = replicatorSPtr_->GetWeakIfRef(tmpWRef);
-    CODING_ERROR_ASSERT(NT_SUCCESS(status));
+    CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
     stateProviderSPtr_->Initialize(*tmpWRef, *currentFolderPath_, nullptr);
 
@@ -104,7 +104,7 @@ ktl::Awaitable<void> MockStateManager::AddAsync(
 
     KUri::CSPtr copyStateProviderName;
     NTSTATUS status = KUri::Create(const_cast<KUriView &>(stateProviderName), GetThisAllocator(), (KUri::SPtr&)copyStateProviderName);
-    CODING_ERROR_ASSERT(NT_SUCCESS(status));
+    CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
     KString::SPtr copystateProviderType = KString::Create(stateProviderType, GetThisAllocator());
 
@@ -152,7 +152,7 @@ KString::CSPtr MockStateManager::CreateFileString(__in KStringView const & name)
 #else
     NTSTATUS status = KString::Create(fileName, allocator, L"");
 #endif
-    CODING_ERROR_ASSERT(NT_SUCCESS(status));
+    CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
     BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
     CODING_ERROR_ASSERT(concatSuccess == TRUE);

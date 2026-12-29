@@ -144,7 +144,7 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsync(
     previousGetNextCallReturnedTime_ = Common::Stopwatch::Now();
 #endif
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         if (logRecordsToCopy_ != nullptr)
         {

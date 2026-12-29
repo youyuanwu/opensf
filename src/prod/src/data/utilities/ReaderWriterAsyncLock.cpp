@@ -46,7 +46,7 @@ ReaderWriterAsyncLock::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -71,7 +71,7 @@ ReaderWriterAsyncLock::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -92,7 +92,7 @@ void ReaderWriterAsyncLock::Close()
         {
             NTSTATUS status = waiters.Append(waitingWritersList_[i]);
 
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 throw ktl::Exception(status);
             }
@@ -105,7 +105,7 @@ void ReaderWriterAsyncLock::Close()
         {
             NTSTATUS status = waiters.Append(cachedWaitingReadersAcs);
 
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 throw ktl::Exception(status);
             }
@@ -291,7 +291,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(__in int timeou
             {
                 NTSTATUS status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, cachedWaitingReadersAcs);
 
-                if (NT_SUCCESS(status) == false)
+                if (ktl::status::succeeded(status) == false)
                 {
                     throw ktl::Exception(status);
                 }
@@ -325,7 +325,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(__in int timeo
 {
     KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingWriterAcs = nullptr;
     NTSTATUS status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, waitingWriterAcs);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         throw ktl::Exception(status);
     }
@@ -357,7 +357,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(__in int timeo
         else
         {
             status = waitingWritersList_.Append(waitingWriterAcs);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 throw ktl::Exception(status);
             }

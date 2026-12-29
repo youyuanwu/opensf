@@ -289,7 +289,7 @@ DevIoControlUser::Create(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -381,7 +381,7 @@ DevIoControlInprocUser::Execute(
                                              GetThisAllocator(),
                                              _AllocationTag);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, GetRequestId(), 0);
         return;
@@ -392,7 +392,7 @@ DevIoControlInprocUser::Execute(
                                               GetThisAllocator(),
                                               _AllocationTag);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, GetRequestId(), 0);
         return;
@@ -406,7 +406,7 @@ DevIoControlInprocUser::Execute(
                              _TransferKBuffer,
                              GetThisAllocator(),
                              _AllocationTag);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return;
     }
@@ -586,7 +586,7 @@ DevIoControlInprocKernel::Create(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -622,7 +622,7 @@ DevIoControlInprocKernel::CompleteRequest(
 
     _UserAsync->RequestUnmarkCancelable();
     
-    if (NT_SUCCESS(Status))
+    if (ktl::status::succeeded(Status))
     {
         requestBuffer = (RequestMarshaller::REQUEST_BUFFER*)_UserAsync->GetTransferBuffer();
         finalStatus = requestBuffer->FinalStatus;
@@ -636,7 +636,7 @@ DevIoControlInprocKernel::CompleteRequest(
 
             Status = _UserAsync->_OutKBuffer->SetSize(outSizeNeeded,
                                                       true);         // Preserve contents
-            if (NT_SUCCESS(Status))
+            if (ktl::status::succeeded(Status))
             {
                 KDbgCheckpointWData(0, "Retry IOCTL request", STATUS_SUCCESS, 0, (ULONGLONG)this, outSizeNeeded, 0);
                 _UserAsync->_OutBufferSize = outSizeNeeded;
@@ -658,7 +658,7 @@ DevIoControlInprocKernel::CompleteRequest(
             Status = finalStatus;
             _UserAsync->_OutBufferSize = OutBufferSize;
 
-            if ((NT_SUCCESS(Status)) && (_UserAsync->_OutKBuffer))
+            if ((ktl::status::succeeded(Status)) && (_UserAsync->_OutKBuffer))
             {
                 KMemCpySafe(
                     _UserAsync->_OutKBuffer->GetBuffer(), 
@@ -718,7 +718,7 @@ OpenCloseDriver::Create(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -727,7 +727,7 @@ OpenCloseDriver::Create(
     context->_FOT = nullptr;
     context->_Mode = OpenCloseUser::NotDefined;
                                     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -804,7 +804,7 @@ OpenCloseUser::Execute(
             status = FileObjectTable::Create(GetThisAllocator(),
                                              _AllocationTag,
                                              _FOT);
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 //
                 // Take refcount on the FOT, it will be released when

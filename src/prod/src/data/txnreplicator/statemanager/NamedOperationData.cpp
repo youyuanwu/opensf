@@ -35,7 +35,7 @@ NTSTATUS NamedOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CSPtr(std::move(result)))->Status();
@@ -71,7 +71,7 @@ NTSTATUS NamedOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CSPtr(std::move(result)))->Status();
@@ -131,7 +131,7 @@ NTSTATUS NamedOperationData::DeserializeNativeContext(
     // #10156411: BinaryReader is not noexcept.
     // For now this is OK to assume binary reader only fails in OOM scenarios where we except the process to go down.
     BinaryReader binaryReader(*headerBufferSPtr, allocator);
-    if (NT_SUCCESS(binaryReader.Status()) == false)
+    if (ktl::status::succeeded(binaryReader.Status()) == false)
     {
         userOperationData = nullptr;
         return binaryReader.Status();
@@ -193,7 +193,7 @@ NTSTATUS NamedOperationData::DeserializeManagedContext(
     // #10156411: BinaryReader is not noexcept.
     // For now this is OK to assume binary reader only fails in OOM scenarios where we except the process to go down.
     BinaryReader binaryReader(*headerBufferSPtr, allocator);
-    if (NT_SUCCESS(binaryReader.Status()) == false)
+    if (ktl::status::succeeded(binaryReader.Status()) == false)
     {
         userOperationData = nullptr;
         return binaryReader.Status();
@@ -261,7 +261,7 @@ NTSTATUS NamedOperationData::Serialize(
         status = CreateManagedContext(contextSPtr);
     }
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         return status;
     }
@@ -290,7 +290,7 @@ NTSTATUS NamedOperationData::CreateNativeContext(
 
     // #10156411: BinaryWriter is not noexcept.
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
-    if (NT_SUCCESS(binaryWriter.Status()) == false)
+    if (ktl::status::succeeded(binaryWriter.Status()) == false)
     {
         result = nullptr;
         return binaryWriter.Status();
@@ -327,7 +327,7 @@ NTSTATUS NamedOperationData::CreateManagedContext(
     // #10156411: BinaryWriter is not noexcept.
     // Dependency: Only fail if OOM.
     Utilities::BinaryWriter binaryWriter(GetThisAllocator());
-    if (NT_SUCCESS(binaryWriter.Status()) == false)
+    if (ktl::status::succeeded(binaryWriter.Status()) == false)
     {
         result = nullptr;
         return binaryWriter.Status();
@@ -379,7 +379,7 @@ NamedOperationData::NamedOperationData(
     , userOperationDataCSPtr_(userOperationData)
 {
     NTSTATUS status = Status();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         return;
     }

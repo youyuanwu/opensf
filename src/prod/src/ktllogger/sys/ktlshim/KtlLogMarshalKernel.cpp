@@ -44,7 +44,7 @@ RequestMarshallerKernel::Create(
     }
 
     status = requestMarshaller->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -101,7 +101,7 @@ RequestMarshallerKernel::InitializeRequestFromUser(
     _RequestId = _Request->RequestId;
     
     status = SetReadIndex(FIELD_OFFSET(REQUEST_BUFFER, Data));
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -127,7 +127,7 @@ RequestMarshallerKernel::InitializeRequestFromUser(
     {
         status = FOT->LookupObject(objectTypeAndId.ObjectId,
                                    Object);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -157,7 +157,7 @@ RequestMarshallerKernel::WriteObject(
     objectTypeAndId.ObjectId = ObjectId;
     
     status = WriteBytes((PUCHAR)&objectTypeAndId, sizeof(objectTypeAndId), sizeof(LONGLONG));
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -221,7 +221,7 @@ RequestMarshallerKernel::WriteKIoBufferPreAlloc(
     // Write KIoBuffer information
     //
     status = WriteData(offsetU);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -243,13 +243,13 @@ RequestMarshallerKernel::ReadKIoBufferElement(
     oldReadIndex = _ReadIndex;
     
     status = ReadData<ULONG>(size);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = ReadPVOID(pointer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -274,7 +274,7 @@ RequestMarshallerKernel::ReadKIoBufferElement(
                                             GetThisAllocator(),
                                             _AllocationTag);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -306,13 +306,13 @@ RequestMarshallerKernel::ReadKIoBuffer(
     status = KIoBuffer::CreateEmpty(IoBuffer,
                                     GetThisAllocator(),
                                     _AllocationTag);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
     
     status = ReadData<ULONG>(count);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         IoBuffer = nullptr;
         return(status);
@@ -322,7 +322,7 @@ RequestMarshallerKernel::ReadKIoBuffer(
     {
         status = ReadKIoBufferElement(ioBufferElement, IsReadOnly);
         
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             IoBuffer = nullptr;
             _ReadIndex = oldReadIndex;
@@ -352,7 +352,7 @@ RequestMarshallerKernel::FormatResponseToUser(
         //
         // Caller is expected to verify the outbuffer is large enough
         //
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
     }
 }
 
@@ -368,7 +368,7 @@ RequestMarshallerKernel::FormatCreateObjectResponseToUser(
     //
     // Caller is expected to verify the outbuffer is large enough
     //
-    KInvariant(NT_SUCCESS(status));
+    KInvariant(ktl::status::succeeded(status));
 }
 
 VOID
@@ -385,7 +385,7 @@ RequestMarshallerKernel::CreateLogManagerCompletion(
     ULONGLONG objectId;
 
     status = Status;
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(Status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -431,7 +431,7 @@ RequestMarshallerKernel::CreateLogManagerMethod(
     KInvariant(_ObjectTypeAndId.ObjectType == LogManager);
 
     status = VerifyOutBufferSize(RequestMarshaller::ObjectReturnBufferSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(RequestMarshaller::ObjectReturnBufferSize);
@@ -447,7 +447,7 @@ RequestMarshallerKernel::CreateLogManagerMethod(
     }
 
     status = logManager->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -456,7 +456,7 @@ RequestMarshallerKernel::CreateLogManagerMethod(
     status = FileObjectEntry::Create(GetThisAllocator(),
                                      GetThisAllocationTag(),
                                      _FileObjectEntry);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -470,7 +470,7 @@ RequestMarshallerKernel::CreateLogManagerMethod(
     //
     _ObjectCancelCallback = ObjectCancelCallback(this, &RequestMarshallerKernel::CreateLogManagerCancel);
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -484,7 +484,7 @@ RequestMarshallerKernel::CreateLogManagerMethod(
     status = _LogManager->StartOpenLogManager(nullptr,
                                              completion);
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         _LogManager = nullptr;
@@ -507,7 +507,7 @@ RequestMarshallerKernel::CreateObjectRequest(
     // return resize information. 
     //
     status = VerifyOutBufferSize(BaseReturnBufferSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(BaseReturnBufferSize);
@@ -515,7 +515,7 @@ RequestMarshallerKernel::CreateObjectRequest(
     }
     
     status = ReadObjectTypeAndId(_ObjectTypeAndId);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -548,7 +548,7 @@ RequestMarshallerKernel::DeleteObjectMethod(
 						(ULONGLONG)0);
 				
     status = _FOT->RemoveObject(_ParentObject.GetObjectId());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -588,7 +588,7 @@ RequestMarshallerKernel::CreateLogContainerCompletion(
     ULONGLONG objectId;
 
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -629,7 +629,7 @@ RequestMarshallerKernel::CreateLogContainerMethod(
     KtlLogManager::AsyncCreateLogContainer::SPtr context;
     
     status = VerifyOutBufferSize(RequestMarshaller::ObjectReturnBufferSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(RequestMarshaller::ObjectReturnBufferSize);
@@ -637,7 +637,7 @@ RequestMarshallerKernel::CreateLogContainerMethod(
     }
     
     status = _LogManager->CreateAsyncCreateLogContainerContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -646,7 +646,7 @@ RequestMarshallerKernel::CreateLogContainerMethod(
     status = FileObjectEntry::Create(GetThisAllocator(),
                                      GetThisAllocationTag(),
                                      _FileObjectEntry);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -660,7 +660,7 @@ RequestMarshallerKernel::CreateLogContainerMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -706,21 +706,21 @@ RequestMarshallerKernel::CreateLogContainerMarshall(
     KGuid guid;
 
     status = ReadGuid(_DiskId);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadString(_Path);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -728,28 +728,28 @@ RequestMarshallerKernel::CreateLogContainerMarshall(
     _LogContainerId = guid;
 
     status = ReadData<LONGLONG>(_LogSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<ULONG>(_MaximumNumberStreams);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<ULONG>(_MaximumRecordSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<DWORD>(_Flags);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -775,7 +775,7 @@ RequestMarshallerKernel::OpenLogContainerCompletion(
     ULONGLONG objectId;
 
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -818,7 +818,7 @@ RequestMarshallerKernel::OpenLogContainerMethod(
     KAsyncContextBase::CompletionCallback completion(this, &RequestMarshallerKernel::OpenLogContainerCompletion);
 
     status = VerifyOutBufferSize(RequestMarshaller::ObjectReturnBufferSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(RequestMarshaller::ObjectReturnBufferSize);
@@ -826,7 +826,7 @@ RequestMarshallerKernel::OpenLogContainerMethod(
     }
     
     status = _LogManager->CreateAsyncOpenLogContainerContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -835,7 +835,7 @@ RequestMarshallerKernel::OpenLogContainerMethod(
     status = FileObjectEntry::Create(GetThisAllocator(),
                                      GetThisAllocationTag(),
                                      _FileObjectEntry);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -849,7 +849,7 @@ RequestMarshallerKernel::OpenLogContainerMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -884,21 +884,21 @@ RequestMarshallerKernel::OpenLogContainerMarshall(
     KGuid guid;
     
     status = ReadGuid(_DiskId);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadString(_Path);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -925,7 +925,7 @@ RequestMarshallerKernel::DeleteLogContainerCompletion(
 
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -942,7 +942,7 @@ RequestMarshallerKernel::DeleteLogContainerMethod(
     KtlLogManager::AsyncDeleteLogContainer::SPtr context;
     
     status = _LogManager->CreateAsyncDeleteLogContainerContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -956,7 +956,7 @@ RequestMarshallerKernel::DeleteLogContainerMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -991,21 +991,21 @@ RequestMarshallerKernel::DeleteLogContainerMarshall(
     KGuid guid;
 
     status = ReadGuid(_DiskId);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadString(_Path);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1032,10 +1032,10 @@ RequestMarshallerKernel::EnumerateLogContainersCompletion(
 
     status = Async.Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = WriteKtlLogContainerIdArray(_LogIdArray);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         }
@@ -1055,7 +1055,7 @@ RequestMarshallerKernel::EnumerateLogContainersMethod(
     KtlLogManager::AsyncEnumerateLogContainers::SPtr context;
     
     status = _LogManager->CreateAsyncEnumerateLogContainersContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1069,7 +1069,7 @@ RequestMarshallerKernel::EnumerateLogContainersMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -1096,7 +1096,7 @@ RequestMarshallerKernel::EnumerateLogContainersMarshall(
     KGuid guid;
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1123,7 +1123,7 @@ RequestMarshallerKernel::ConfigureLogManagerCompletion(
     NTSTATUS status;
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -1131,7 +1131,7 @@ RequestMarshallerKernel::ConfigureLogManagerCompletion(
     }
 
     status = WriteData<ULONG>(_Result);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -1139,7 +1139,7 @@ RequestMarshallerKernel::ConfigureLogManagerCompletion(
     }
     
     status = WriteKBuffer(_OutBuffer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -1157,7 +1157,7 @@ RequestMarshallerKernel::ConfigureLogManagerMethod(
     KtlLogManager::AsyncConfigureContext::SPtr context;
 
     status = _LogManager->CreateAsyncConfigureContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1171,7 +1171,7 @@ RequestMarshallerKernel::ConfigureLogManagerMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed a this point
@@ -1200,7 +1200,7 @@ RequestMarshallerKernel::ConfigureLogManagerMarshall(
     outSizeNeeded = BaseReturnBufferSize + AlignmentNeeded(BaseReturnBufferSize, sizeof(ULONG)) + 2*sizeof(ULONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -1208,14 +1208,14 @@ RequestMarshallerKernel::ConfigureLogManagerMarshall(
     }
 
     status = ReadData<ULONG>(_Code);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }            
     
     status = ReadKBuffer(_InBuffer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1301,7 +1301,7 @@ RequestMarshallerKernel::CreateLogStreamCompletion(
         
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -1333,7 +1333,7 @@ RequestMarshallerKernel::CreateLogStreamCompletion(
 
     status = WriteData(_LogStream->_CoreLoggerMetadataOverhead);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif  
@@ -1354,7 +1354,7 @@ RequestMarshallerKernel::CreateLogStreamMethod()
                                  sizeof(ULONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -1362,7 +1362,7 @@ RequestMarshallerKernel::CreateLogStreamMethod()
     }
     
     status = _LogContainer->CreateAsyncCreateLogStreamContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1371,7 +1371,7 @@ RequestMarshallerKernel::CreateLogStreamMethod()
     status = FileObjectEntry::Create(GetThisAllocator(),
                                      GetThisAllocationTag(),
                                      _FileObjectEntry);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1392,7 +1392,7 @@ RequestMarshallerKernel::CreateLogStreamMethod()
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -1405,7 +1405,7 @@ RequestMarshallerKernel::CreateLogStreamMethod()
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -1436,7 +1436,7 @@ RequestMarshallerKernel::CreateLogStreamMarshall()
     KGuid guid;
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1444,7 +1444,7 @@ RequestMarshallerKernel::CreateLogStreamMarshall()
     _LogStreamId = guid;
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1452,49 +1452,49 @@ RequestMarshallerKernel::CreateLogStreamMarshall()
     _LogStreamType = guid;
 
     status = ReadData<ULONG>(_MaximumMetaDataLength);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<LONGLONG>(_MaximumStreamSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<ULONG>(_MaximumRecordSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<DWORD>(_Flags);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
     
     status = ReadString(_Path);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadKBuffer(_SecurityDescriptor);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1527,7 +1527,7 @@ RequestMarshallerKernel::DeleteLogStreamCompletion(
         
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -1543,7 +1543,7 @@ RequestMarshallerKernel::DeleteLogStreamMethod(
     KtlLogContainer::AsyncDeleteLogStreamContext::SPtr context;
 
     status = _LogContainer->CreateAsyncDeleteLogStreamContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1564,7 +1564,7 @@ RequestMarshallerKernel::DeleteLogStreamMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -1577,7 +1577,7 @@ RequestMarshallerKernel::DeleteLogStreamMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -1601,7 +1601,7 @@ RequestMarshallerKernel::DeleteLogStreamMarshall(
     KGuid guid;            
 
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1635,7 +1635,7 @@ RequestMarshallerKernel::OpenLogStreamCompletion(
     KInvariant(b);
         
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -1667,14 +1667,14 @@ RequestMarshallerKernel::OpenLogStreamCompletion(
         
     status = WriteData(_MaximumMetaDataLength);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
 
     status = WriteData(_LogStream->_CoreLoggerMetadataOverhead);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #endif  
     CompleteRequest(STATUS_SUCCESS);
 }
@@ -1692,7 +1692,7 @@ RequestMarshallerKernel::OpenLogStreamMethod(
                                  2*sizeof(ULONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -1700,7 +1700,7 @@ RequestMarshallerKernel::OpenLogStreamMethod(
     }
     
     status = _LogContainer->CreateAsyncOpenLogStreamContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1709,7 +1709,7 @@ RequestMarshallerKernel::OpenLogStreamMethod(
     status = FileObjectEntry::Create(GetThisAllocator(),
                                      GetThisAllocationTag(),
                                      _FileObjectEntry);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1729,7 +1729,7 @@ RequestMarshallerKernel::OpenLogStreamMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -1742,7 +1742,7 @@ RequestMarshallerKernel::OpenLogStreamMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -1769,7 +1769,7 @@ RequestMarshallerKernel::OpenLogStreamMarshall(
     KGuid guid;
     
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1803,7 +1803,7 @@ RequestMarshallerKernel::AssignAliasCompletion(
         
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -1820,7 +1820,7 @@ RequestMarshallerKernel::AssignAliasMethod(
     KAsyncContextBase::CompletionCallback completion(this, &RequestMarshallerKernel::AssignAliasCompletion);
 
     status = _LogContainer->CreateAsyncAssignAliasContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1841,7 +1841,7 @@ RequestMarshallerKernel::AssignAliasMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object may be closing at this point
@@ -1854,7 +1854,7 @@ RequestMarshallerKernel::AssignAliasMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -1879,7 +1879,7 @@ RequestMarshallerKernel::AssignAliasMarshall(
     KGuid guid;
         
     status = ReadGuid(guid);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1887,7 +1887,7 @@ RequestMarshallerKernel::AssignAliasMarshall(
     _LogStreamId = guid;
 
     status = ReadString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1919,7 +1919,7 @@ RequestMarshallerKernel::RemoveAliasCompletion(
         
     status = Async.Status();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -1936,7 +1936,7 @@ RequestMarshallerKernel::RemoveAliasMethod(
     KAsyncContextBase::CompletionCallback completion(this, &RequestMarshallerKernel::RemoveAliasCompletion);
     
     status = _LogContainer->CreateAsyncRemoveAliasContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -1957,7 +1957,7 @@ RequestMarshallerKernel::RemoveAliasMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File object is closing at this point
@@ -1970,7 +1970,7 @@ RequestMarshallerKernel::RemoveAliasMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -1992,7 +1992,7 @@ RequestMarshallerKernel::RemoveAliasMarshall(
     NTSTATUS status;
     
     status = ReadString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2024,7 +2024,7 @@ RequestMarshallerKernel::ResolveAliasCompletion(
     KInvariant(b);
         
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         CompleteRequest(status);
         return;
@@ -2032,7 +2032,7 @@ RequestMarshallerKernel::ResolveAliasCompletion(
 
     status = WriteKtlLogStreamId(_LogStreamId);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -2051,7 +2051,7 @@ RequestMarshallerKernel::ResolveAliasMethod(
                                  sizeof(KtlLogStreamId);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -2059,7 +2059,7 @@ RequestMarshallerKernel::ResolveAliasMethod(
     }
             
     status = _LogContainer->CreateAsyncResolveAliasContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2080,7 +2080,7 @@ RequestMarshallerKernel::ResolveAliasMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2093,7 +2093,7 @@ RequestMarshallerKernel::ResolveAliasMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -2117,7 +2117,7 @@ RequestMarshallerKernel::ResolveAliasMarshall(
     NTSTATUS status;
     
     status = ReadString(_Alias);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2148,7 +2148,7 @@ RequestMarshallerKernel::EnumerateStreamsCompletion(
     KInvariant(b);
         
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -2157,7 +2157,7 @@ RequestMarshallerKernel::EnumerateStreamsCompletion(
 
     status = WriteKtlLogStreamIdArray(_LogStreamIdArray);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -2173,7 +2173,7 @@ RequestMarshallerKernel::EnumerateStreamsMethod(
     KtlLogContainer::AsyncEnumerateStreamsContext::SPtr context;
             
     status = _LogContainer->CreateAsyncEnumerateStreamsContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2194,7 +2194,7 @@ RequestMarshallerKernel::EnumerateStreamsMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2207,7 +2207,7 @@ RequestMarshallerKernel::EnumerateStreamsMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogContainer->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or container closed before we got here
@@ -2248,7 +2248,7 @@ RequestMarshallerKernel::CloseContainerCompletion(
     NTSTATUS status;
 
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     } else {
@@ -2272,7 +2272,7 @@ RequestMarshallerKernel::CloseContainerMethod(
     KtlLogContainerKernel::AsyncCloseContextKernel::SPtr context;           
     
     status = _LogContainer->CreateAsyncCloseContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2287,7 +2287,7 @@ RequestMarshallerKernel::CloseContainerMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2406,7 +2406,7 @@ RequestMarshallerKernel::QueryRecordRangeCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -2415,21 +2415,21 @@ RequestMarshallerKernel::QueryRecordRangeCompletion(
 
     status = WriteData(_LowestAsn);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
             
     status = WriteData(_HighestAsn);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
             
     status = WriteData(_LogTruncationAsn);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -2449,7 +2449,7 @@ RequestMarshallerKernel::QueryRecordRangeMethod(
     outSizeNeeded += AlignmentNeeded(outSizeNeeded, sizeof(KtlLogAsn)) + sizeof(KtlLogAsn);
     outSizeNeeded += AlignmentNeeded(outSizeNeeded, sizeof(KtlLogAsn)) + sizeof(KtlLogAsn); 
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -2458,7 +2458,7 @@ RequestMarshallerKernel::QueryRecordRangeMethod(
 
     KtlLogStream::AsyncQueryRecordRangeContext::SPtr context;
     status = _LogStream->CreateAsyncQueryRecordRangeContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2479,7 +2479,7 @@ RequestMarshallerKernel::QueryRecordRangeMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2492,7 +2492,7 @@ RequestMarshallerKernel::QueryRecordRangeMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -2539,7 +2539,7 @@ RequestMarshallerKernel::QueryRecordCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -2548,28 +2548,28 @@ RequestMarshallerKernel::QueryRecordCompletion(
 
     status = WriteData(_Version);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
             
     status = WriteData(_Disposition);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
             
     status = WriteData(_IoBufferSize);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
             
     status = WriteData(_DebugInfo);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -2596,7 +2596,7 @@ RequestMarshallerKernel::QueryRecordMethod(
     outSizeNeeded += AlignmentNeeded(outSizeNeeded, sizeof(ULONGLONG)) + sizeof(ULONGLONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -2604,7 +2604,7 @@ RequestMarshallerKernel::QueryRecordMethod(
     }
     
     status = _LogStream->CreateAsyncQueryRecordContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2625,7 +2625,7 @@ RequestMarshallerKernel::QueryRecordMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2638,7 +2638,7 @@ RequestMarshallerKernel::QueryRecordMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -2666,7 +2666,7 @@ RequestMarshallerKernel::QueryRecordMarshall(
     NTSTATUS status;
 
     status = ReadData<KtlLogAsn>(_Asn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2697,7 +2697,7 @@ RequestMarshallerKernel::QueryRecordsCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -2706,7 +2706,7 @@ RequestMarshallerKernel::QueryRecordsCompletion(
 
     status = WriteRecordMetadataArray(_ResultsArray);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -2730,7 +2730,7 @@ RequestMarshallerKernel::QueryRecordsMethod(
     // TODO: Add a unit test case where a huge records array is returned
     
     status = _LogStream->CreateAsyncQueryRecordsContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2751,7 +2751,7 @@ RequestMarshallerKernel::QueryRecordsMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2764,7 +2764,7 @@ RequestMarshallerKernel::QueryRecordsMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -2790,14 +2790,14 @@ RequestMarshallerKernel::QueryRecordsMarshall(
     NTSTATUS status;
     
     status = ReadData<KtlLogAsn>(_LowestAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<KtlLogAsn>(_HighestAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -2834,7 +2834,7 @@ RequestMarshallerKernel::WriteCompletion(
         CompleteRequest(status);
     });
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, GetRequestId(), _ParentObject.GetObjectId());
         return;
@@ -2846,14 +2846,14 @@ RequestMarshallerKernel::WriteCompletion(
     if (_ObjectMethod == WriteAndReturnLogUsage)
     {
         status = WriteData<ULONGLONG>(_CurrentLogSize);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
             return;
         }
 
         status = WriteData<ULONGLONG>(_CurrentLogSpaceRemaining);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
             return;
@@ -2870,7 +2870,7 @@ RequestMarshallerKernel::WriteMethod(
     KtlLogStreamKernel::AsyncWriteContextKernel::SPtr contextKernel;
     
     status = _LogStream->CreateAsyncWriteContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
@@ -2890,7 +2890,7 @@ RequestMarshallerKernel::WriteMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -2903,7 +2903,7 @@ RequestMarshallerKernel::WriteMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled before we got here
@@ -2935,28 +2935,28 @@ RequestMarshallerKernel::WriteMarshall(
     NTSTATUS status;    
 
     status = ReadData<KtlLogAsn>(_RecordAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
     }
 
     status = ReadData<ULONGLONG>(_Version);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
     }
 
     status = ReadData<ULONG>(_MetaDataLength);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
     }
 
     status = ReadData<ULONGLONG>(_ReservationSpace);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
@@ -2964,7 +2964,7 @@ RequestMarshallerKernel::WriteMarshall(
 
     status = ReadKIoBuffer(_MetaDataBuffer,
                            true);           // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
@@ -2972,7 +2972,7 @@ RequestMarshallerKernel::WriteMarshall(
 
     status = ReadKIoBuffer(_IoBuffer,
                            true);           // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
         return(status);
@@ -2998,7 +2998,7 @@ RequestMarshallerKernel::ReservationCompletion(
 
     status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -3020,7 +3020,7 @@ RequestMarshallerKernel::ReservationMethod(
     KtlLogStream::AsyncReservationContext::SPtr context;
     
     status = _LogStream->CreateAsyncReservationContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3041,7 +3041,7 @@ RequestMarshallerKernel::ReservationMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -3054,7 +3054,7 @@ RequestMarshallerKernel::ReservationMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3079,7 +3079,7 @@ RequestMarshallerKernel::ReservationMarshall(
     NTSTATUS status;    
 
     status = ReadData<LONGLONG>(_ReservationDelta);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3110,7 +3110,7 @@ RequestMarshallerKernel::ReadCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -3119,21 +3119,21 @@ RequestMarshallerKernel::ReadCompletion(
 
     status = WriteData(_ActualAsn);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
 
     status = WriteData(_Version);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
 
     status = WriteData(_MetaDataLength);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -3141,7 +3141,7 @@ RequestMarshallerKernel::ReadCompletion(
     status = WriteKIoBufferPreAlloc(*_MetaDataBuffer,
                                     *_PreAllocMetaDataBuffer);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -3149,7 +3149,7 @@ RequestMarshallerKernel::ReadCompletion(
     status = WriteKIoBufferPreAlloc(*_IoBuffer,
                                     *_PreAllocIoBuffer);
 #if DBG
-    KAssert(NT_SUCCESS(status));
+    KAssert(ktl::status::succeeded(status));
 #else
     static_cast<void>(status);
 #endif
@@ -3173,7 +3173,7 @@ RequestMarshallerKernel::ReadMethod(
     outSizeNeeded += AlignmentNeeded(outSizeNeeded, sizeof(ULONG)) + sizeof(ULONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -3181,7 +3181,7 @@ RequestMarshallerKernel::ReadMethod(
     }
 
     status = _LogStream->CreateAsyncReadContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3202,7 +3202,7 @@ RequestMarshallerKernel::ReadMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -3215,7 +3215,7 @@ RequestMarshallerKernel::ReadMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3298,14 +3298,14 @@ RequestMarshallerKernel::ReadMarshall(
     NTSTATUS status;
     
     status = ReadReadType(_ReadType);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<KtlLogAsn>(_RecordAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3313,7 +3313,7 @@ RequestMarshallerKernel::ReadMarshall(
 
     status = ReadKIoBuffer(_PreAllocMetaDataBuffer,
                            false);                     // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3321,7 +3321,7 @@ RequestMarshallerKernel::ReadMarshall(
 
     status = ReadKIoBuffer(_PreAllocIoBuffer,
                            false);                      // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3352,7 +3352,7 @@ RequestMarshallerKernel::MultiRecordReadCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         CompleteRequest(status);
         return;
@@ -3376,7 +3376,7 @@ RequestMarshallerKernel::MultiRecordReadMethod(
     outSizeNeeded = BaseReturnBufferSize;
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -3384,7 +3384,7 @@ RequestMarshallerKernel::MultiRecordReadMethod(
     }
 
     status = _LogStream->CreateAsyncMultiRecordReadContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3405,7 +3405,7 @@ RequestMarshallerKernel::MultiRecordReadMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -3418,7 +3418,7 @@ RequestMarshallerKernel::MultiRecordReadMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3445,7 +3445,7 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
     NTSTATUS status;
     
     status = ReadData<KtlLogAsn>(_RecordAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3453,7 +3453,7 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
 
     status = ReadKIoBuffer(_MetaDataBuffer,
                            false);                     // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3461,7 +3461,7 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
 
     status = ReadKIoBuffer(_IoBuffer,
                            false);                      // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3486,7 +3486,7 @@ RequestMarshallerKernel::TruncateCompletion(
     NTSTATUS status;
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -3509,7 +3509,7 @@ RequestMarshallerKernel::TruncateMethod(
     KtlLogStreamKernel::AsyncTruncateContextKernel::SPtr contextKernel;           
     
     status = _LogStream->CreateAsyncTruncateContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3529,7 +3529,7 @@ RequestMarshallerKernel::TruncateMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -3542,7 +3542,7 @@ RequestMarshallerKernel::TruncateMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3567,14 +3567,14 @@ RequestMarshallerKernel::TruncateMarshall(
     NTSTATUS status;
                 
     status = ReadData<KtlLogAsn>(_TruncateAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<KtlLogAsn>(_PreferredTruncateAsn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3599,7 +3599,7 @@ RequestMarshallerKernel::WriteMetadataCompletion(
     NTSTATUS status;
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -3621,7 +3621,7 @@ RequestMarshallerKernel::WriteMetadataMethod(
     KtlLogStream::AsyncWriteMetadataContext::SPtr context;
 
     status = _LogStream->CreateAsyncWriteMetadataContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3642,7 +3642,7 @@ RequestMarshallerKernel::WriteMetadataMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle has been closed at this point
@@ -3655,7 +3655,7 @@ RequestMarshallerKernel::WriteMetadataMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3679,7 +3679,7 @@ RequestMarshallerKernel::WriteMetadataMarshall(
     
     status = ReadKIoBuffer(_MetaDataBuffer,
                            true);              // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3710,7 +3710,7 @@ RequestMarshallerKernel::ReadMetadataCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -3719,7 +3719,7 @@ RequestMarshallerKernel::ReadMetadataCompletion(
             
     status = WriteKIoBufferPreAlloc(*_MetaDataBuffer,
                                     *_PreAllocMetaDataBuffer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -3737,7 +3737,7 @@ RequestMarshallerKernel::ReadMetadataMethod(
     KtlLogStream::AsyncReadMetadataContext::SPtr context;
 
     status = _LogStream->CreateAsyncReadMetadataContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3758,7 +3758,7 @@ RequestMarshallerKernel::ReadMetadataMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed a this point
@@ -3771,7 +3771,7 @@ RequestMarshallerKernel::ReadMetadataMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3797,7 +3797,7 @@ RequestMarshallerKernel::ReadMetadataMarshall(
     outSizeNeeded = BaseReturnBufferSize + AlignmentNeeded(BaseReturnBufferSize, sizeof(ULONG)) + sizeof(ULONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -3806,7 +3806,7 @@ RequestMarshallerKernel::ReadMetadataMarshall(
 
     status = ReadKIoBuffer(_PreAllocMetaDataBuffer,
                            false);                  // IsReadOnly
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3837,7 +3837,7 @@ RequestMarshallerKernel::IoctlCompletion(
     KInvariant(b);
     
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -3845,7 +3845,7 @@ RequestMarshallerKernel::IoctlCompletion(
     }
 
     status = WriteData<ULONG>(_Result);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -3853,7 +3853,7 @@ RequestMarshallerKernel::IoctlCompletion(
     }
     
     status = WriteKBuffer(_OutBuffer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         CompleteRequest(status);
@@ -3871,7 +3871,7 @@ RequestMarshallerKernel::IoctlMethod(
     KtlLogStream::AsyncIoctlContext::SPtr context;
 
     status = _LogStream->CreateAsyncIoctlContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3892,7 +3892,7 @@ RequestMarshallerKernel::IoctlMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed a this point
@@ -3905,7 +3905,7 @@ RequestMarshallerKernel::IoctlMethod(
     // Include this on the list of contexts for a stream
     //
     status = _LogStream->AddActiveContext(contextKernel->_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // Request must have been cancelled or stream closed before we got here
@@ -3934,7 +3934,7 @@ RequestMarshallerKernel::IoctlMarshall(
     outSizeNeeded = BaseReturnBufferSize + AlignmentNeeded(BaseReturnBufferSize, sizeof(ULONG)) + 2*sizeof(ULONG);
     
     status = VerifyOutBufferSize(outSizeNeeded);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(outSizeNeeded);
@@ -3942,14 +3942,14 @@ RequestMarshallerKernel::IoctlMarshall(
     }
 
     status = ReadData<ULONG>(_ControlCode);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }            
     
     status = ReadKBuffer(_InBuffer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -3975,7 +3975,7 @@ RequestMarshallerKernel::CloseStreamCompletion(
     NTSTATUS status;
 
     status = Async.Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     } else {
@@ -3999,7 +3999,7 @@ RequestMarshallerKernel::CloseStreamMethod(
     KtlLogStreamKernel::AsyncCloseContextKernel::SPtr context;           
     
     status = _LogStream->CreateAsyncCloseContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -4014,7 +4014,7 @@ RequestMarshallerKernel::CloseStreamMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -4058,7 +4058,7 @@ RequestMarshallerKernel::StreamNotificationCompletion(
                         0,
                         0);
 #endif  
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, &Async, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
     }
@@ -4074,7 +4074,7 @@ RequestMarshallerKernel::StreamNotificationMethod(
     KtlLogStreamKernel::AsyncStreamNotificationContextKernel::SPtr contextKernel;
     
     status = _LogStream->CreateAsyncStreamNotificationContext(context);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -4094,7 +4094,7 @@ RequestMarshallerKernel::StreamNotificationMethod(
     _Context = up_cast<KAsyncContextBase>(context);
     
     status = _FOT->AddRequest(this);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // File handle is being closed at this point
@@ -4119,14 +4119,14 @@ RequestMarshallerKernel::StreamNotificationMarshall(
     NTSTATUS status;
                 
     status = ReadData<KtlLogStream::AsyncStreamNotificationContext::ThresholdTypeEnum>(_ThresholdType);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
     }
 
     status = ReadData<ULONGLONG>(_ThresholdValue);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -4257,7 +4257,7 @@ RequestMarshallerKernel::ObjectMethodRequest(
     // return resize information. 
     //
     status = VerifyOutBufferSize(BaseReturnBufferSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         SetOutBufferSizeNeeded(BaseReturnBufferSize);
@@ -4269,7 +4269,7 @@ RequestMarshallerKernel::ObjectMethodRequest(
                        sizeof(objectMethod),
                        sizeof(OBJECT_METHOD));
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
         return(status);
@@ -4357,7 +4357,7 @@ VOID RequestMarshallerKernel::FormatOutputBuffer(
     } else {    
         requestBuffer = (REQUEST_BUFFER*)(_Buffer);
 
-        if (NT_SUCCESS(Status))
+        if (ktl::status::succeeded(Status))
         {
             if (_WriteIndex > _MaxIndex)
             {
@@ -4520,7 +4520,7 @@ RequestMarshallerKernel::MarshallRequest(
     status = InitializeRequestFromUser(_FOT,
                                        _ParentObject);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         switch(_Request->RequestType)
         {
@@ -4557,7 +4557,7 @@ RequestMarshallerKernel::MarshallRequest(
     //
     KInvariant(status != STATUS_PENDING);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // On failure here just cause the request to be completed on
@@ -4657,14 +4657,14 @@ RequestMarshallerKernel::Cleanup(
 			nullptr,
 			nullptr);
 
-		if (!NT_SUCCESS(status))
+		if (!ktl::status::succeeded(status))
 		{
             KTraceFailedAsyncRequest(status, NULL, 0, 0);
 			return;
 		}
 
 		status =  ktl::SyncAwait(*awaiter);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, NULL, 0, 0);
         }
@@ -4750,7 +4750,7 @@ NTSTATUS KIoBufferElementKernel::Create(
     }
 
     status = ioBufferElement->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -4804,7 +4804,7 @@ NTSTATUS KIoBufferElementKernel::Create(
     //
     status = KtlLogMmProbeAndLockPagesNoException(ioBufferElement->_Mdl, UserMode, IsReadOnly ? IoReadAccess : IoWriteAccess);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status,
                                  NULL,
@@ -4840,7 +4840,7 @@ NTSTATUS KIoBufferElementKernel::Create(
     ioBufferElement->_FOT = &FOT;
     
     status = ioBufferElement->_FOT->AddIoBufferElement(*ioBufferElement);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory( 0, status, NULL, AllocationTag, ioBufferElement->_Size);
 #ifdef KDRIVER

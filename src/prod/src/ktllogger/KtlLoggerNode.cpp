@@ -106,7 +106,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     {
         owner_.ktlSystem_->Activate(static_cast<ULONG>(timeoutHelper_.GetRemainingTime().TotalPositiveMilliseconds()));
         status = owner_.ktlSystem_->Status();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             WriteError("KtlLoggerNode", "Line: {0}, Status {1}", __LINE__, status);
             TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
@@ -123,7 +123,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     // For UDRIVER, need to perform work done in PNP Device Add
     //
     status = FileObjectTable::CreateAndRegisterOverlayManager(owner_.GetAllocator(), KTL_TAG_TEST);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
 
@@ -142,7 +142,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         &owner_,
         ktlLoggerInitContext);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
 
@@ -679,7 +679,7 @@ NTSTATUS KtlLoggerNode::TryDeactivateKtlSystem(TimeSpan const timeout)
         
         ktlSystem_->Deactivate(static_cast<ULONG>(timeout.TotalPositiveMilliseconds()));
         status = ktlSystem_->Status();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             // TODO: Use fabric tracing ???
             KTraceFailedAsyncRequest(status, NULL, 0, 0);          

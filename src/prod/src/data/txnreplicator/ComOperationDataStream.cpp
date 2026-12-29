@@ -123,7 +123,7 @@ HRESULT ComOperationDataStream::EndGetNext(
                 GetThisAllocator(),
                 comPointer);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }

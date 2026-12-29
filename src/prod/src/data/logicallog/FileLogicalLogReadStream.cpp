@@ -55,7 +55,7 @@ NTSTATUS FileLogicalLogReadStream::Create(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return status;
     }
@@ -75,7 +75,7 @@ FileLogicalLogReadStream::FileLogicalLogReadStream(
     ReaderWriterAsyncLock::SPtr lock;
     
     status = ReaderWriterAsyncLock::Create(GetThisAllocator(), GetThisAllocationTag(), lock);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -98,7 +98,7 @@ NTSTATUS FileLogicalLogReadStream::InvalidateForWrite(
     NTSTATUS status;
     
     status = underlyingStream_->InvalidateForWrite(StreamOffset, Length);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->InvalidateForWrite", status);
         return status;
@@ -130,7 +130,7 @@ NTSTATUS FileLogicalLogReadStream::InvalidateForTruncate(__in LONGLONG StreamOff
     NTSTATUS status;
 
     status = underlyingStream_->InvalidateForTruncate(StreamOffset);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->InvalidateForWrite", status);
         return status;
@@ -160,7 +160,7 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::Initialize()
     if (!initialized_)
     {
         status = co_await underlyingStream_->OpenAsync(*logFile_);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->OpenAsync", status);
             co_return status;
@@ -200,7 +200,7 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::CloseAsync()
         fileLogicalLog_ = nullptr;
 
         status = co_await underlyingStream_->CloseAsync();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->CloseAsync", status);
             co_return status;
@@ -228,14 +228,14 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::ReadAsync(
     NTSTATUS status;
 
     status = co_await Initialize();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "Initialize", status);
         co_return status;
     }
     
     status = co_await underlyingStream_->ReadAsync(Buffer, BytesRead, Offset, Count);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->ReadAsync", status);
         co_return status;
@@ -259,14 +259,14 @@ ktl::Awaitable<NTSTATUS> FileLogicalLogReadStream::WriteAsync(
     NTSTATUS status;
 
     status = co_await Initialize();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "Initialize", status);
         co_return status;
     }
 
     status = co_await underlyingStream_->WriteAsync(Buffer, Offset, Count);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->WriteAsync", status);
         co_return status;
@@ -286,14 +286,14 @@ Awaitable<NTSTATUS> FileLogicalLogReadStream::FlushAsync()
     NTSTATUS status;
 
     status = co_await Initialize();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "Initialize", status);
         co_return status;
     }
 
     status = co_await underlyingStream_->FlushAsync();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "underlyingStream_->FlushAsync", status);
         co_return status;

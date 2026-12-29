@@ -37,7 +37,7 @@ NTSTATUS BackupMetadataFile::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (SPtr(std::move(result)))->Status();
@@ -113,45 +113,45 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::WriteAsync(
     BlockHandle::SPtr propertiesHandleSPtr = nullptr;
     FileBlock<BackupMetadataFileProperties::SPtr>::SerializerFunc propertiesSerializerFunction(backupMetadataFilePropertiesSPtr.RawPtr(), &BackupMetadataFileProperties::Write);
     status = co_await FileBlock<BlockHandle::SPtr>::WriteBlockAsync(*fileStreamSPtr, propertiesSerializerFunction, GetThisAllocator(), cancellationToken, propertiesHandleSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: WriteBlockAsync failed.", commonBackupId, status);
     }
     
     // Write the footer.
     status = FileFooter::Create(*propertiesHandleSPtr, Version, GetThisAllocator(), footerSPtr_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: Footer create failed.", commonBackupId, status);
     }
 
     BlockHandle::SPtr returnBlockHandle;
     FileBlock<FileFooter::SPtr>::SerializerFunc footerSerializerFunction(footerSPtr_.RawPtr(), &FileFooter::Write);
     status = co_await FileBlock<BlockHandle::SPtr>::WriteBlockAsync(*fileStreamSPtr, footerSerializerFunction, GetThisAllocator(), cancellationToken, returnBlockHandle);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: WriteBlockAsync for footer failed.", commonBackupId, status);
     }
 
     // Flush to underlying stream.
     status = co_await fileStreamSPtr->FlushAsync();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: WriteAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::WriteAsync: FlushAsync for footer failed.", commonBackupId, status);
     }
 
     // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
     // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
     status = co_await fileStreamSPtr->CloseAsync();
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0}: CreateAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: CreateAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
 
     co_return status;
 }
@@ -204,28 +204,28 @@ ktl::Awaitable<NTSTATUS> BackupMetadataFile::ReadAsync(
 
     // Read and validate the Footer section.  The footer is always at the end of the stream, minus space for the checksum.
     status = co_await this->ReadFooterAsync(*fileStreamSPtr, cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
         // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
         NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::ReadAsync: ReadFooterAsync failed.", commonReadId, status);
     }
 
     // Read and validate the properties section.
     status = co_await this->ReadPropertiesAsync(*fileStreamSPtr, cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         // Note: CloseAsync may fail in two situation, 1. OOM 2. Flush-on-close.
         // We always explicitly FlushAsync before close, so we can use assert (OOM) instead here instead of throwing
         NTSTATUS closeStatus = co_await fileStreamSPtr->CloseAsync();
-        ASSERT_IFNOT(NT_SUCCESS(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
+        ASSERT_IFNOT(ktl::status::succeeded(closeStatus), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, closeStatus);
         BM_TRACE_AND_CO_RETURN_ON_FAILURE(L"BackupMetadataFile::ReadAsync: ReadPropertiesAsync failed.", commonReadId, status);
     }
 
     status = co_await fileStreamSPtr->CloseAsync();
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: ReadAsync: FileStream CloseAsync failed. {1:x}", TraceId, status);
 
     co_return status;
 }

@@ -31,7 +31,7 @@ NTSTATUS MetadataOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (CSPtr(std::move(result)))->Status();
     }
@@ -67,7 +67,7 @@ NTSTATUS MetadataOperationData::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CSPtr(std::move(result)))->Status();

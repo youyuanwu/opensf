@@ -59,7 +59,7 @@ namespace Data
                     return STATUS_INSUFFICIENT_RESOURCES;
                 }
 
-                if (!NT_SUCCESS(output->Status())) { return output->Status(); }
+                if (!ktl::status::succeeded(output->Status())) { return output->Status(); }
                 result = std::move(output);
                 return STATUS_SUCCESS;
             }
@@ -157,7 +157,7 @@ namespace Data
                 KSharedPtr<ConcurrentHashTable<TKey, TValue>> hashTable = const_cast<ConcurrentHashTable<TKey, TValue> *>(this);
                 NTSTATUS status = Enumerator::Create(*hashTable, this->GetThisAllocator(), result);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     throw ktl::Exception(status);
                 }

@@ -33,7 +33,7 @@ NTSTATUS CheckpointManager::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -339,7 +339,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
             break;
         }
         
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await enumerator->CloseAsync();
 
@@ -359,7 +359,7 @@ Awaitable<void> CheckpointManager::RecoverCheckpointAsync(
             *serializableMetadata->TypeString,
             serializableMetadata->InitializationParameters.RawPtr(),
             stateProvider);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await enumerator->CloseAsync();
 
@@ -959,7 +959,7 @@ ktl::Awaitable<void> CheckpointManager::CloseEnumeratorAndThrowIfOnFailureAsync(
 {
     KShared$ApiEntry();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_await enumerator.CloseAsync();
         Helper::ThrowIfNecessary(
@@ -1078,7 +1078,7 @@ CheckpointManager::CheckpointManager(
 
     KString::SPtr tmp = nullptr;
     status = KString::Create(tmp, GetThisAllocator(), replicaFolderPath);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
@@ -1090,7 +1090,7 @@ CheckpointManager::CheckpointManager(
     backupCheckpointFilePath_ = GetCheckpointFilePath(BackupCheckpointPrefix);
 
     status = MoveManagedFileIfNecessary(workFolderPath);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;

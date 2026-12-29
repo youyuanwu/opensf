@@ -104,7 +104,7 @@ AsyncCallInAdapterBase::WaitCompleted()
         }
 
         NTSTATUS status = _WaitHandle->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return KComUtility::ToHRESULT(status);
         }
@@ -145,7 +145,7 @@ AsyncCallInAdapter::Create(__in KAllocator& Allocator, __out AsyncCallInAdapter:
     }
 
     NTSTATUS status = Adapter->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Adapter = nullptr;
         return status;

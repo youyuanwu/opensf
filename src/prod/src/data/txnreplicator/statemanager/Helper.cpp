@@ -131,7 +131,7 @@ void Helper::ThrowIfNecessary(
     __in std::wstring message,
     __in Component component)
 {
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         return;
     }

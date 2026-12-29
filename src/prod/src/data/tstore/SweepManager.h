@@ -36,7 +36,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                return status;
             }
@@ -260,7 +260,7 @@ namespace Data
             traceComponent_(&traceComponent)
          {
             NTSTATUS status = ktl::CancellationTokenSource::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), sweepTaskCancellationSourceSPtr_);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                this->SetConstructorStatus(status);
                return;

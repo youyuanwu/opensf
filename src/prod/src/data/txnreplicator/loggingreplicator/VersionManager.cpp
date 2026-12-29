@@ -22,7 +22,7 @@ VersionManager::VersionManager()
 {
     NotificationKeyComparer::SPtr comparerSPtr(nullptr);
     NTSTATUS status = NotificationKeyComparer::Create(GetThisAllocator(), comparerSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
@@ -37,7 +37,7 @@ VersionManager::VersionManager()
         comparerSPtr.RawPtr(),
         GetThisAllocator(), 
         registeredNotifications_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;

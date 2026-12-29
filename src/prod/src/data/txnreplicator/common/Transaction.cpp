@@ -37,7 +37,7 @@ Transaction::Transaction(
     , commitLatencyWatch_()
 {
     NTSTATUS status = replicator.GetWeakIfRef(transactionManagerForUnregistering_);
-    ASSERT_IFNOT(NT_SUCCESS(status) == true, "Could not get reference to replicator object: {0}", status);
+    ASSERT_IFNOT(ktl::status::succeeded(status) == true, "Could not get reference to replicator object: {0}", status);
 }
 
 Transaction::~Transaction()
@@ -136,7 +136,7 @@ NTSTATUS Transaction::Abort() noexcept
 {
     NTSTATUS status = StateMachine->OnUserBeginAbort();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -152,7 +152,7 @@ void Transaction::AbortBadTransaction() noexcept
     //Ignore any errors as this is best effort as user can be attempting to abort/commit/add operation
     NTSTATUS status = StateMachine->OnSystemInternallyAbort();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return;
     }
@@ -169,7 +169,7 @@ NTSTATUS Transaction::AbortDuringDispose() noexcept
             ITransactionManager::SPtr txMgr;
             NTSTATUS status = GetTransactionManager(txMgr);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -182,7 +182,7 @@ NTSTATUS Transaction::AbortDuringDispose() noexcept
 
     NTSTATUS status = StateMachine->OnUserDisposeBeginAbort(callback);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -197,7 +197,7 @@ Awaitable<NTSTATUS> Transaction::GetVisibilitySequenceNumberAsync(__out FABRIC_S
 {
     NTSTATUS status = StateMachine->OnBeginRead();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -213,7 +213,7 @@ Awaitable<NTSTATUS> Transaction::CommitAsync() noexcept
 {
     NTSTATUS status = StateMachine->OnBeginCommit();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -229,7 +229,7 @@ Awaitable<NTSTATUS> Transaction::CommitAsync(
 {
     NTSTATUS status = StateMachine->OnBeginCommit();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -248,7 +248,7 @@ NTSTATUS Transaction::PrivateAddOperation(
 {
     NTSTATUS result = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 
-    if (!NT_SUCCESS(result))
+    if (!ktl::status::succeeded(result))
     {
         return result;
     }
@@ -256,7 +256,7 @@ NTSTATUS Transaction::PrivateAddOperation(
     ITransactionManager::SPtr txMgr;
     result = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(result))
+    if (!ktl::status::succeeded(result))
     {
         return result;
     }
@@ -267,7 +267,7 @@ NTSTATUS Transaction::PrivateAddOperation(
             stateProviderId,
             TransactionId);
 
-        if (!NT_SUCCESS(result))
+        if (!ktl::status::succeeded(result))
         {
             return result;
         }
@@ -294,7 +294,7 @@ NTSTATUS Transaction::PrivateAddOperation(
             firstOperation_->StateProdiverId,
             firstOperation_->Context.RawPtr());
 
-        if (!NT_SUCCESS(result))
+        if (!ktl::status::succeeded(result))
         {
             return result;
         }
@@ -334,7 +334,7 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
     ITransactionManager::SPtr txMgr;
     NTSTATUS status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -348,7 +348,7 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
                 *firstOperation_->Context);
 
             ASSERT_IFNOT(
-                NT_SUCCESS(status),
+                ktl::status::succeeded(status),
                 "SingleOperationTransactionAbortUnlock is not expected to throw an exception for transaction {0}",
                 this->TransactionId);
         }
@@ -363,7 +363,7 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
         LONG64 lsn = 0;
         status = co_await txMgr->AbortTransactionAsync(*this, lsn);
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             StateMachine->OnAbortSuccessful();
             co_return status;
@@ -380,7 +380,7 @@ Awaitable<NTSTATUS> Transaction::AbortTransactionAsync() noexcept
         }
 
         status = co_await KTimer::StartTimerAsync(GetThisAllocator(), TRANSACTION_TAG, RetryDelayMilliseconds, nullptr);
-        TESTASSERT_IFNOT(NT_SUCCESS(status), "Failed to create a timer during abort delay");
+        TESTASSERT_IFNOT(ktl::status::succeeded(status), "Failed to create a timer during abort delay");
 
         RetryDelayMilliseconds *= 2;
     } while (true);
@@ -393,7 +393,7 @@ Awaitable<NTSTATUS> Transaction::PrivateGetVisibilitySequenceNumberAsync(__out L
     ITransactionManager::SPtr txMgr;
     NTSTATUS status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -414,7 +414,7 @@ Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
     ITransactionManager::SPtr txMgr;
     NTSTATUS status = GetTransactionManager(txMgr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -443,7 +443,7 @@ Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
                 status = co_await txMgr->CommitTransactionAsync(*this, lsn);
             }
 
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 StateMachine->OnCommitSuccessful();
                 co_return status;
@@ -476,7 +476,7 @@ Awaitable<NTSTATUS> Transaction::PrivateCommitAsync(
             }
 
             status = co_await KTimer::StartTimerAsync(GetThisAllocator(), TRANSACTION_TAG, RetryDelayMilliseconds, nullptr);
-            TESTASSERT_IFNOT(NT_SUCCESS(status), "Failed to create a timer during commit delay");
+            TESTASSERT_IFNOT(ktl::status::succeeded(status), "Failed to create a timer during commit delay");
 
             RetryDelayMilliseconds *= 2;
         } while (true);

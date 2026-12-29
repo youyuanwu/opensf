@@ -35,7 +35,7 @@ RequestMarshaller::SetWriteIndex(
             status = _KBuffer->SetSize(newSize,
                                           true,                        // PreserveOldContents
                                           _AllocationTag);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 return(status);
             }
@@ -86,7 +86,7 @@ RequestMarshaller::WriteBytes(
     oldWriteIndex = _WriteIndex;
     status = SetWriteIndex(nextWriteIndex);
     
-    if (NT_SUCCESS(status) && (nextWriteIndex <= _MaxIndex))
+    if (ktl::status::succeeded(status) && (nextWriteIndex <= _MaxIndex))
     {
         PUCHAR destination = static_cast<PUCHAR>(_Buffer) + (oldWriteIndex + alignmentNeeded);
         KMemCpySafe(destination, _MaxIndex - (oldWriteIndex + alignmentNeeded), Bytes, ByteCount);
@@ -109,7 +109,7 @@ RequestMarshaller::WriteKBuffer(
     if (Buffer)
     {
         status = WriteData(Buffer->QuerySize());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -119,13 +119,13 @@ RequestMarshaller::WriteKBuffer(
                             sizeof(ULONGLONG));
     } else {
         status = WriteData(0);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }       
     }
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WriteIndex = oldWriteIndex;
         return(status);
@@ -149,34 +149,34 @@ RequestMarshaller::WriteRecordMetadata(
     oldWriteIndex = _WriteIndex;
 
     status = WriteData(Record.Asn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = WriteData(Record.Version);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WriteIndex = oldWriteIndex;
         return(status);
     }
 
     status = WriteData(Record.Disposition);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WriteIndex = oldWriteIndex;
         return(status);
     }
 
     status = WriteData(Record.Size);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WriteIndex = oldWriteIndex;
         return(status);
     }
 
     status = WriteData(Record.Debug_LsnValue);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _WriteIndex = oldWriteIndex;
         return(status);
@@ -199,7 +199,7 @@ RequestMarshaller::WriteRecordMetadataArray(
 
     oldWriteIndex = _WriteIndex;
     status = WriteData<ULONG>(Array.Count());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -207,7 +207,7 @@ RequestMarshaller::WriteRecordMetadataArray(
     for (ULONG i = 0; (i < Array.Count()); i++)
     {
         status = WriteRecordMetadata(Array[i]);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
             return(status);
@@ -231,7 +231,7 @@ RequestMarshaller::WriteKtlLogContainerIdArray(
 
     oldWriteIndex = _WriteIndex;
     status = WriteData<ULONG>(Array.Count());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -239,7 +239,7 @@ RequestMarshaller::WriteKtlLogContainerIdArray(
     for (ULONG i = 0; (i < Array.Count()); i++)
     {
         status = WriteKtlLogContainerId(Array[i]);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
             return(status);
@@ -263,7 +263,7 @@ RequestMarshaller::WriteKtlLogStreamIdArray(
 
     oldWriteIndex = _WriteIndex;
     status = WriteData<ULONG>(Array.Count());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -271,7 +271,7 @@ RequestMarshaller::WriteKtlLogStreamIdArray(
     for (ULONG i = 0; (i < Array.Count()); i++)
     {
         status = WriteKtlLogStreamId(Array[i]);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
             return(status);
@@ -292,14 +292,14 @@ RequestMarshaller::WriteString(
     if (! String)
     {
         status = WriteData<ULONG>(0);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
     } else {
         oldWriteIndex = _WriteIndex;
         status = WriteData(String->Length()+1);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -308,14 +308,14 @@ RequestMarshaller::WriteString(
                             String->LengthInBytes(),
                             sizeof(WCHAR));
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
             return(status);
         }
 
         status = WriteData<USHORT>(0);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
             return(status);
@@ -403,7 +403,7 @@ RequestMarshaller::ReadKBuffer(
     oldReadIndex = _ReadIndex;
     
     status = ReadData<ULONG>(bufferSize);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -411,7 +411,7 @@ RequestMarshaller::ReadKBuffer(
     if (bufferSize != 0)
     {
         status = KBuffer::Create(bufferSize, Buffer, GetThisAllocator(), GetThisAllocationTag());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _ReadIndex = oldReadIndex;
             return(status);
@@ -420,7 +420,7 @@ RequestMarshaller::ReadKBuffer(
         status = ReadBytes((PUCHAR)Buffer->GetBuffer(),
                            bufferSize,
                            sizeof(ULONGLONG));
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _ReadIndex = oldReadIndex;
             return(status);
@@ -447,34 +447,34 @@ RequestMarshaller::ReadRecordMetadata(
     oldReadIndex = _ReadIndex;
 
     status = ReadData<KtlLogAsn>(Record.Asn);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = ReadData<ULONGLONG>(Record.Version);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
     }
 
     status = ReadRecordDisposition(Record.Disposition);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
     }
 
     status = ReadData<ULONG>(Record.Size);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
     }
 
     status = ReadData<LONGLONG>(Record.Debug_LsnValue);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -498,7 +498,7 @@ RequestMarshaller::ReadRecordMetadataArray(
 
     oldReadIndex = _ReadIndex;
     status = ReadData<ULONG>(recordCount);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -506,7 +506,7 @@ RequestMarshaller::ReadRecordMetadataArray(
     BOOLEAN b;
 
     status = Array.Reserve(recordCount);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -524,7 +524,7 @@ RequestMarshaller::ReadRecordMetadataArray(
     for (ULONG i = 0; (i < Array.Count()); i++)
     {
         status = ReadRecordMetadata(Array[i]);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _ReadIndex = oldReadIndex;
             return(status);
@@ -550,7 +550,7 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
 
     oldReadIndex = _ReadIndex;
     status = ReadData<ULONG>(recordCount);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -558,7 +558,7 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
     BOOLEAN b;
 
     status = Array.Reserve(recordCount);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -576,7 +576,7 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
     for (ULONG i = 0; (i < Array.Count()); i++)
     {
         status = ReadKtlLogContainerId(Array[i]);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _ReadIndex = oldReadIndex;
             return(status);
@@ -601,7 +601,7 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
 
     oldReadIndex = _ReadIndex;
     status = ReadData<ULONG>(recordCount);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -609,7 +609,7 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
     BOOLEAN b;
 
     status = Array.Reserve(recordCount);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -627,7 +627,7 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
     for (ULONG i = 0; (i < Array.Count()); i++)
     {
         status = ReadKtlLogStreamId(Array[i]);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _ReadIndex = oldReadIndex;
             return(status);
@@ -646,7 +646,7 @@ RequestMarshaller::ReadString(
     KString::SPtr str;
     
     status = ReadString(str);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -667,7 +667,7 @@ RequestMarshaller::ReadString(
     oldReadIndex = _ReadIndex;
 
     status = ReadData<ULONG>(length);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -689,7 +689,7 @@ RequestMarshaller::ReadString(
         status = ReadBytes((PUCHAR)((PVOID)*String),
                            length * sizeof(WCHAR),
                            sizeof(WCHAR));
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             String = nullptr;
             _ReadIndex = oldReadIndex;

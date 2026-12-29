@@ -441,7 +441,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
             status = ReadBytes((PUCHAR)(&u),
                              sizeof(ULONGLONG),
                              sizeof(ULONGLONG));
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 Pvoid = (PVOID)(u);
             }

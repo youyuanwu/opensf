@@ -128,7 +128,7 @@ Awaitable<NTSTATUS> MemoryLogManager::CreateLogFileAsync(
     MemoryLog::SPtr memoryLogSPtr;
     NTSTATUS status = MemoryLog::Create(*PartitionedReplicaIdentifier, GetThisAllocator(), memoryLogSPtr);
 
-    result = NT_SUCCESS(status) ? static_cast<ILogicalLog *>(memoryLogSPtr.RawPtr()) : nullptr;
+    result = ktl::status::succeeded(status) ? static_cast<ILogicalLog *>(memoryLogSPtr.RawPtr()) : nullptr;
 
     co_return status;
 }

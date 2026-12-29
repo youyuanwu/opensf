@@ -302,7 +302,7 @@ static void CheckDriverQueue(KtlSystem& system)
     auto& pool = system.DefaultThreadPool();
     KThreadPool::SPtr failed;
     failRegistration = pool.GetThreadCount() > 1 ? 2 : 1;
-    KInvariant(!NT_SUCCESS(KThreadPool::Create(failed, system.NonPagedAllocator(), KTL_TAG_TEST, 2)));
+    KInvariant(!ktl::status::succeeded(KThreadPool::Create(failed, system.NonPagedAllocator(), KTL_TAG_TEST, 2)));
     KInvariant(!failed && ports.size() == 1);
 
     KAutoResetEvent done;
@@ -322,7 +322,7 @@ static void CheckDriverQueue(KtlSystem& system)
         KInvariant(static_cast<NTSTATUS>(request->Internal) == STATUS_UNEXPECTED_IO_ERROR);
         static_cast<KAutoResetEvent*>(context)->SetEvent();
     };
-    KInvariant(NT_SUCCESS(pool.RegisterIoCompletionCallback(file, callback, &done, &registration)));
+    KInvariant(ktl::status::succeeded(pool.RegisterIoCompletionCallback(file, callback, &done, &registration)));
     HANDLE port;
     ULONG_PTR key;
     ULONG workers;
@@ -332,13 +332,13 @@ static void CheckDriverQueue(KtlSystem& system)
     request.Internal = STATUS_UNEXPECTED_IO_ERROR;
     KInvariant(KXMPostQueuedCompletionStatus(shared.Get(), port, 0, key, &request));
     KInvariant(done.WaitUntilSet(5000));
-    KInvariant(NT_SUCCESS(KXMCloseFile(shared.Get(), file)));
+    KInvariant(ktl::status::succeeded(KXMCloseFile(shared.Get(), file)));
     pool.UnregisterIoCompletionCallback(registration);
 }
 
 int main()
 {
-    KInvariant(NT_SUCCESS(KtlSystem::Initialize()));
+    KInvariant(ktl::status::succeeded(KtlSystem::Initialize()));
     CheckStandaloneQueue();
     CheckUserTransfers();
     CheckCompletionErrors();

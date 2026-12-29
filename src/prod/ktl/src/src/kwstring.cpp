@@ -60,11 +60,11 @@ KWString::KWString(KWString&& source) noexcept
 
 KWString::KWString(
     KAllocator&,
-    const UNICODE_STRING& Source
+    const opensf::utf16::counted_string& Source
     )
     : KWString()
 {
-    SetConstructorStatus(Assign(View(Source)));
+    SetConstructorStatus(Assign(opensf::utf16::as_view(Source)));
 }
 
 KWString::KWString(
@@ -125,10 +125,10 @@ KWString::operator=(KWString&& source) noexcept
 
 KWString&
 KWString::operator=(
-    const UNICODE_STRING& Source
+    const opensf::utf16::counted_string& Source
     )
 {
-    SetConstructorStatus(Assign(View(Source)));
+    SetConstructorStatus(Assign(opensf::utf16::as_view(Source)));
     return *this;
 }
 
@@ -222,7 +222,7 @@ KWString::Reserve(
 
 KWString&
 KWString::operator+=(
-    const UNICODE_STRING& Addend
+    const opensf::utf16::counted_string& Addend
     )
 
 /*++
@@ -243,7 +243,7 @@ Return Value:
 
 {
     if (ktl::status::succeeded(Status()) && Addend.Length) {
-        SetConstructorStatus(Assign(AsView(), View(Addend)));
+        SetConstructorStatus(Assign(AsView(), opensf::utf16::as_view(Addend)));
     }
     return *this;
 }
@@ -269,13 +269,13 @@ KWString::operator+=(
     return *this;
 }
 
-KWString::operator UNICODE_STRING*(
+KWString::operator opensf::utf16::counted_string*(
     )
 {
     return &_String;
 }
 
-KWString::operator UNICODE_STRING&(
+KWString::operator opensf::utf16::counted_string&(
     )
 {
     return _String;
@@ -308,11 +308,11 @@ static std::int32_t CompareViews(std::wstring_view left, std::wstring_view right
 
 std::int32_t
 KWString::CompareTo(
-    const UNICODE_STRING& Comparand,
+    const opensf::utf16::counted_string& Comparand,
     std::uint8_t CaseInsensitive
     ) const
 {
-    return CompareViews(AsView(), View(Comparand), CaseInsensitive);
+    return CompareViews(AsView(), opensf::utf16::as_view(Comparand), CaseInsensitive);
 }
 
 std::int32_t
@@ -374,7 +374,7 @@ KWString::Cleanup(
 
 ktl::StatusCode KWString::Assign(std::wstring_view first, std::wstring_view second)
 {
-    constexpr size_t maxChars = UINT16_MAX / sizeof(wchar_t) - 1;
+    constexpr size_t maxChars = opensf::utf16::max_counted_units - 1;
     if (first.size() > maxChars || second.size() > maxChars - first.size())
     {
         return ktl::status::integer_overflow;

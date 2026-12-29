@@ -121,7 +121,7 @@ Awaitable<bool> ParallelLogRecordsDispatcher::ProcessLoggedRecords()
 
             LoggedRecords::CSPtr loggedRecords = (*processingRecords_)[0];
 
-            if (NT_SUCCESS(loggedRecords->LogError))
+            if (ktl::status::succeeded(loggedRecords->LogError))
             {
                 // Copy from processingRecords_ to concurrent records until barrier
 

@@ -459,7 +459,7 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
                 status = recoveredRecords.Append(record);
 
                 ASSERT_IFNOT(
-                    NT_SUCCESS(status),
+                    ktl::status::succeeded(status),
                     "{0}: recoveredRecords.Append failed with {1:x}",
                     TraceId,
                     status);
@@ -478,14 +478,14 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
 
                     recoveryError_ = operationProcessorSPtr->ServiceError;
 
-                    if (NT_SUCCESS(recoveryError_))
+                    if (ktl::status::succeeded(recoveryError_))
                     {
                         recoveryError_ = operationProcessorSPtr->LogError;
                     }
 
                     // If there was an apply or unlock failure, report fault does not help during recovery because the replica is not opened yet.
                     // The only solution here is to fail OpenAsync
-                    if (!NT_SUCCESS(recoveryError_))
+                    if (!ktl::status::succeeded(recoveryError_))
                     {
                         EventSource::Events->RMRecoveryFailed(
                             TracePartitionId,
@@ -630,14 +630,14 @@ Awaitable<NTSTATUS> RecoveryManager::PerformRecoveryAsync(
 
     recoveryError_ = operationProcessorSPtr->ServiceError;
 
-    if (NT_SUCCESS(recoveryError_))
+    if (ktl::status::succeeded(recoveryError_))
     {
         recoveryError_ = operationProcessorSPtr->LogError;
     }
 
     // If there was an apply or unlock failure, report fault does not help during recovery because the replica is not opened yet.
     // The only solution here is to throw during OpenAsync
-    if (!NT_SUCCESS(recoveryError_))
+    if (!ktl::status::succeeded(recoveryError_))
     {
         EventSource::Events->RMRecoveryFailed(
             TracePartitionId,

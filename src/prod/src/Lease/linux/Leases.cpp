@@ -1733,7 +1733,7 @@ emptySet,
                 RemoteLeaseAgentContext
                 );
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 Release(RemoteLeaseAgentContext);
             }
@@ -2200,7 +2200,7 @@ Return Value:
         &WcharLength
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Str length check failed with ", Status);
         goto Error;
@@ -2211,7 +2211,7 @@ Return Value:
         1,
         &AppIdLength);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -2226,7 +2226,7 @@ Return Value:
         sizeof(WCHAR),
         &AppIdSize);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -2256,7 +2256,7 @@ Return Value:
         RemoteLeasingApplicationIdentifier
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Str copy failed with ", Status);
         goto Error;
@@ -2451,7 +2451,7 @@ Return Value:
         Status = STATUS_SUCCESS;
     }
     
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -2577,9 +2577,9 @@ Return Value:
         {
             auto local = relationship->LeasingApplicationContext;
             auto status = writeIdentifier(local->LeasingApplicationIdentifier, local->LeasingApplicationIdentifierByteCount);
-            if (!NT_SUCCESS(status)) return status;
+            if (!ktl::status::succeeded(status)) return status;
             status = writeIdentifier(relationship->RemoteLeasingApplicationIdentifier, relationship->RemoteLeasingApplicationIdentifierByteCount);
-            if (!NT_SUCCESS(status)) return status;
+            if (!ktl::status::succeeded(status)) return status;
         }
     }
     return remaining.empty() ? STATUS_SUCCESS : STATUS_DATA_ERROR;
@@ -2857,7 +2857,7 @@ Return Value:
         MsgExtSize,
         &LeaseMessageSize);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(
             NULL,
@@ -3008,7 +3008,7 @@ Return Value:
         LeaseMessageSubjectPendingListCount,
         LeaseMessageSubjectPendingListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectPendingListSize;
 
     //
@@ -3020,7 +3020,7 @@ Return Value:
         LeaseMessageSubjectFailedPendingListCount,
         LeaseMessageSubjectFailedPendingListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectFailedPendingListSize;
 
     //
@@ -3032,7 +3032,7 @@ Return Value:
         LeaseMessageMonitorFailedPendingListCount,
         LeaseMessageMonitorFailedPendingListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageMonitorFailedPendingListSize;
 
     //
@@ -3044,7 +3044,7 @@ Return Value:
         LeaseMessageSubjectPendingAcceptedListCount,
         LeaseMessageSubjectPendingAcceptedListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectPendingAcceptedListSize;
 
     //
@@ -3056,7 +3056,7 @@ Return Value:
         LeaseMessageSubjectFailedAcceptedListCount,
         LeaseMessageSubjectFailedAcceptedListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectFailedAcceptedListSize;
 
     //
@@ -3068,7 +3068,7 @@ Return Value:
         LeaseMessageMonitorFailedAcceptedListCount,
         LeaseMessageMonitorFailedAcceptedListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageMonitorFailedAcceptedListSize;
 
     //
@@ -3080,7 +3080,7 @@ Return Value:
         LeaseMessageSubjectPendingRejectedListCount,
         LeaseMessageSubjectPendingRejectedListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectPendingRejectedListSize;
     
     //
@@ -3092,7 +3092,7 @@ Return Value:
         LeaseMessageSubjectTerminatePendingListCount,
         LeaseMessageSubjectTerminatePendingListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectTerminatePendingListSize;
 
     //
@@ -3104,7 +3104,7 @@ Return Value:
         LeaseMessageSubjectTerminateAcceptedListCount,
         LeaseMessageSubjectTerminateAcceptedListSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageSubjectTerminateAcceptedListSize;
 
     Status = SerializeMessageListenEndPoint(
@@ -3114,7 +3114,7 @@ Return Value:
         StartBuffer,
         LeaseMessageListenEndpointSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
     StartBuffer += LeaseMessageListenEndpointSize;
 
     if (FORWARD_REQUEST == LeaseMessageType || FORWARD_RESPONSE == LeaseMessageType)
@@ -3126,7 +3126,7 @@ Return Value:
             StartBuffer,
             RemoteListenEndpointSize
             );
-        if (!NT_SUCCESS(Status)) goto Error;
+        if (!ktl::status::succeeded(Status)) goto Error;
         StartBuffer += RemoteListenEndpointSize;
     }
 
@@ -3135,7 +3135,7 @@ Return Value:
         StartBuffer,
         MsgExtSize
         );
-    if (!NT_SUCCESS(Status)) goto Error;
+    if (!ktl::status::succeeded(Status)) goto Error;
 
     //
     // Populate output arguments.
@@ -3277,7 +3277,7 @@ Return Value:
     // Check body descriptors.
     //
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectPendingListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3288,7 +3288,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectFailedPendingListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3299,7 +3299,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->MonitorFailedPendingListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3310,7 +3310,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectPendingAcceptedListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3321,7 +3321,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectFailedAcceptedListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3332,7 +3332,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->MonitorFailedAcceptedListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3343,7 +3343,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectPendingRejectedListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3354,7 +3354,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectTerminateAcceptedListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3365,7 +3365,7 @@ Return Value:
     }
 
     Status = IsValidBodyDescriptor(&LeaseMessageHeader->SubjectTerminatePendingListDescriptor, LeaseMessageHeader);
-    if (!NT_SUCCESS(Status)) 
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteInvalidMessageHeader(
             NULL,
@@ -3550,7 +3550,7 @@ DeserializeMessageListenEndPoint(
         ListenEndPointAddressSize / sizeof(WCHAR),
         address);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Str copy failed with ", Status);
         return Status;
@@ -3744,7 +3744,7 @@ Return Value:
         LeaseMessageHeader->SubjectPendingListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3758,7 +3758,7 @@ Return Value:
         LeaseMessageHeader->SubjectFailedPendingListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3772,7 +3772,7 @@ Return Value:
         LeaseMessageHeader->MonitorFailedPendingListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3786,7 +3786,7 @@ Return Value:
         LeaseMessageHeader->SubjectPendingAcceptedListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3800,7 +3800,7 @@ Return Value:
         LeaseMessageHeader->SubjectFailedAcceptedListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3814,7 +3814,7 @@ Return Value:
         LeaseMessageHeader->MonitorFailedAcceptedListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3828,7 +3828,7 @@ Return Value:
         LeaseMessageHeader->SubjectPendingRejectedListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3842,7 +3842,7 @@ Return Value:
         LeaseMessageHeader->SubjectTerminatePendingListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3856,7 +3856,7 @@ Return Value:
         LeaseMessageHeader->SubjectTerminateAcceptedListDescriptor.Size
         );
 
-    if (!NT_SUCCESS(Status)) {
+    if (!ktl::status::succeeded(Status)) {
 
         goto Error;
     }
@@ -3866,7 +3866,7 @@ Return Value:
         MessageListenEndPointStartBuffer,
         LeaseMessageHeader->MessageListenEndPointDescriptor.Size);
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         goto Error;
     }
@@ -3878,7 +3878,7 @@ Return Value:
             LeaseListenEndPointStartBuffer,
             LeaseMessageHeader->LeaseListenEndPointDescriptor.Size);
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             EventWriteLeaseDriverTextTraceError(NULL, L"Deserialize Lease EndPoint failed with ", Status);
             goto Error;
@@ -3892,7 +3892,7 @@ Return Value:
             MessageExtensionStartBuffer,
             IncomingMessageExtensionSize);
 
-        if (!NT_SUCCESS(Status))
+        if (!ktl::status::succeeded(Status))
         {
             goto Error;
         }
@@ -4734,7 +4734,7 @@ emptySet,
             RemoteLeaseAgentContext
             );
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             Release(RemoteLeaseAgentContext);
         }
@@ -5526,7 +5526,7 @@ emptySet,
             RemoteLeaseAgentContext
             );
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             Release(RemoteLeaseAgentContext);
         }
@@ -5762,7 +5762,7 @@ Return Value:
                     LeaseRelationshipIdentifier
                     );
 
-                if (!NT_SUCCESS(Status))
+                if (!ktl::status::succeeded(Status))
                 {
                     break;
                 }
@@ -5783,7 +5783,7 @@ Return Value:
             }
         }
 
-        if (!NT_SUCCESS(Status)) {
+        if (!ktl::status::succeeded(Status)) {
         
             //
             // Done.
@@ -5815,7 +5815,7 @@ Return Value:
                 isSubjectFailed
                 );
 
-            if (!NT_SUCCESS(Status)) {
+            if (!ktl::status::succeeded(Status)) {
                 
                 //
                 // Done.
@@ -5854,7 +5854,7 @@ Return Value:
         else leaseRelationshipIter++;
     }
     
-    if (NT_SUCCESS(Status) && TRUE == SendMsg)
+    if (ktl::status::succeeded(Status) && TRUE == SendMsg)
     {
         //
         // If there is no subject and monitor left or we need to terminate all without unregister delay
@@ -6255,7 +6255,7 @@ emptySet,
                 RemoteLeaseAgentContext
                 );
 
-            if (!NT_SUCCESS(Status))
+            if (!ktl::status::succeeded(Status))
             {
                 Release(RemoteLeaseAgentContext);
             }
@@ -6291,7 +6291,7 @@ GetListenEndPointSize(
         (size_t *)ListenEndpointAddressSize
         );
 
-    if (!NT_SUCCESS(Status))
+    if (!ktl::status::succeeded(Status))
     {
         // Lease message has not been allocated yet, just return the error status
         EventWriteLeaseDriverTextTraceError(NULL, L"Address lengh checked failed", Status);

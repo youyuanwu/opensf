@@ -173,7 +173,7 @@ namespace Data
                     fileStreamSPtr->SetPosition(offset);
 
                     status = co_await fileStreamSPtr->ReadAsync(*bufferSPtr, bytesRead, 0 , size);
-                    STORE_ASSERT(NT_SUCCESS(status), "Failed to read from file. status={1}", status);
+                    STORE_ASSERT(ktl::status::succeeded(status), "Failed to read from file. status={1}", status);
                     STORE_ASSERT(bytesRead == size, "Did not read correct number of bytes. bytesRead={1} expected={2}", bytesRead, size);
 
                     BinaryReader reader(*bufferSPtr, GetThisAllocator());
@@ -248,7 +248,7 @@ namespace Data
                     fileStreamSPtr->SetPosition(offset);
 
                     status = co_await fileStreamSPtr->ReadAsync(*bufferSPtr, bytesRead, 0, size);
-                    STORE_ASSERT(NT_SUCCESS(status), "Failed to read from file. status={1}", status);
+                    STORE_ASSERT(ktl::status::succeeded(status), "Failed to read from file. status={1}", status);
                     STORE_ASSERT(bytesRead == size, "Read incorrect number of bytes. bytesRead={1} size={2}", bytesRead, size);
 
                     // Read the checksum from memory.

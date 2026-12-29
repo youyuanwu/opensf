@@ -190,7 +190,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::BuildSecondaryInternalAsync()
     IOperationStream::SPtr copyStream = nullptr;
     NTSTATUS status = fabricReplicator_->GetCopyStream(copyStream);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LR_TRACE_EXCEPTION(
             L"SecondaryDrainManager::BuildSecondaryAsync_GetCopyStream",
@@ -201,7 +201,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::BuildSecondaryInternalAsync()
 
     status = co_await CopyOrBuildReplicaAsync(*copyStream);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LR_TRACE_EXCEPTION(
             L"SecondaryDrainManager::BuildSecondaryAsync_CopyOrBuildReplicaAsync",
@@ -215,7 +215,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::BuildSecondaryInternalAsync()
     IOperationStream::SPtr replicationStream = nullptr;
     status = fabricReplicator_->GetReplicationStream(replicationStream);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LR_TRACE_EXCEPTION(
             L"SecondaryDrainManager::BuildSecondaryAsync_GetReplicationStream",
@@ -226,7 +226,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::BuildSecondaryInternalAsync()
 
     status = co_await DrainReplicationStreamAsync(*replicationStream);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LR_TRACE_EXCEPTION(
             L"SecondaryDrainManager::BuildSecondaryAsync_DrainReplicationStreamAsync",
@@ -246,7 +246,7 @@ Task SecondaryDrainManager::BuildSecondaryAsync()
 
     NTSTATUS status = co_await BuildSecondaryInternalAsync();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         copyStreamDrainCompletionTcs_->TrySet();
         replicationStreamDrainCompletionTcs_->TrySet();
@@ -646,7 +646,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::DrainCopyStreamAsync(
 
             status = co_await drainTask;
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 // Do not return immediately here as we need to cancel checkpoint if needed
                 break;
@@ -726,7 +726,7 @@ Task SecondaryDrainManager::AwaitFlushingCopiedRecordTask(
 
     NTSTATUS status = co_await copiedRecordPtr->AwaitFlush();
 
-    if (NT_SUCCESS(status) && 
+    if (ktl::status::succeeded(status) &&
         transactionalReplicatorConfig_->EnableSecondaryCommitApplyAcknowledgement == true && 
         LogRecord::IsCommitLogRecord(*copiedRecordPtr))
     {
@@ -925,14 +925,14 @@ Task SecondaryDrainManager::AwaitFlushingReplicatedRecordTask(
 
     NTSTATUS status = co_await replicatedRecordPtr->AwaitFlush();
 
-    if (NT_SUCCESS(status) && 
+    if (ktl::status::succeeded(status) &&
         transactionalReplicatorConfig_->EnableSecondaryCommitApplyAcknowledgement == true && 
         LogRecord::IsCommitLogRecord(*replicatedRecordPtr))
     {
         status = co_await replicatedRecordPtr->AwaitApply();
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         acksPending = --acksOutstanding;
 
@@ -1316,7 +1316,7 @@ Awaitable<NTSTATUS> SecondaryDrainManager::TruncateTailIfNecessary(
         status = co_await copyStreamPtr->GetOperationAsync(operation);
     }
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         result = operation;
     }

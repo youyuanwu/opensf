@@ -49,7 +49,7 @@ NTSTATUS MetadataManager::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -150,7 +150,7 @@ Awaitable<void> MetadataManager::AcquireLockAndAddAsync(
     catch (Exception const & exception)
     {
         status = lockContextSPtr->ReleaseLock(Constants::InvalidTransactionId);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TRACE_ERRORS(
                 status,
@@ -526,7 +526,7 @@ __checkReturn Awaitable<NTSTATUS> MetadataManager::LockForReadAsync(
         if (lockExists == false)
         {
             status = StateManagerLockContext::Create(key, stateProviderId, *this, GetThisAllocator(), lockContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TRACE_ERRORS(
                     status,
@@ -561,7 +561,7 @@ __checkReturn Awaitable<NTSTATUS> MetadataManager::LockForReadAsync(
         // It can be solved by either ref counting or handling disposed exception, since this is a rare situation and ref counting
         // needs to be done every time. Gopalk has acked this recommendation.
         status = co_await lockContextSPtr->AcquireReadLockAsync(timeout, cancellationToken);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             break;
         }
@@ -620,7 +620,7 @@ __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
         if (lockExists == false)
         {
             status = StateManagerLockContext::Create(key, stateProviderId, *this, GetThisAllocator(), lockContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TRACE_ERRORS(
                     status,
@@ -652,7 +652,7 @@ __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
         {
             // It is safe to do this grantor count increment outside the lock since this transaction already holds this lock.
             status = lockContextSPtr->ReleaseLock(transaction.TransactionId);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TRACE_ERRORS(
                     status,
@@ -678,7 +678,7 @@ __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
         // It can be solved by either ref counting or handling disposed exception, since this is a rare situation and ref counting
         // needs to be done every time. Gopalk has acked this recommendation.
         status = co_await lockContextSPtr->AcquireWriteLockAsync(timeout, cancellationToken);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             lockContextSPtr->GrantorCount = lockContextSPtr->GrantorCount + incrementIndex;
             break;

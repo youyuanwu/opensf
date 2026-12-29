@@ -40,7 +40,7 @@ namespace TransactionalReplicatorTests
             KtlSystem* underlyingSystem;
             NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
 
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             underlyingSystem->SetStrictAllocationChecks(TRUE);
 
@@ -63,14 +63,14 @@ namespace TransactionalReplicatorTests
         // Serialize the undoperationdata.
         TestStateProvider::UndoOperationData::CSPtr undoOperationData;
         status = TestStateProvider::UndoOperationData::Create(*pid, value, version, allocator, undoOperationData);
-        expect(NT_SUCCESS(status)) << fatal;
+        expect(ktl::status::succeeded(status)) << fatal;
 
         // Deserialize
         OperationData const * operationData = dynamic_cast<OperationData const *>(undoOperationData.RawPtr());
 
         TestStateProvider::UndoOperationData::CSPtr outputOperationData;
         status = TestStateProvider::UndoOperationData::Create(*pid, operationData, allocator, outputOperationData);
-        expect(NT_SUCCESS(status)) << fatal;
+        expect(ktl::status::succeeded(status)) << fatal;
 
         expect(outputOperationData->Value->Compare(value) == 0) << fatal;
         expect(version == outputOperationData->Version) << fatal;
@@ -89,7 +89,7 @@ namespace TransactionalReplicatorTests
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem->SetStrictAllocationChecks(TRUE);
 
         KFinally([&] { KtlSystem::Shutdown(); });
@@ -98,7 +98,7 @@ namespace TransactionalReplicatorTests
 
             KString::SPtr inputString;
             status = KString::Create(inputString, allocator, L"");
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             Test_UndoOperationData(*inputString, 0, allocator);
         }
@@ -108,7 +108,7 @@ namespace TransactionalReplicatorTests
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem->SetStrictAllocationChecks(TRUE);
 
         KFinally([&] { KtlSystem::Shutdown(); });
@@ -120,7 +120,7 @@ namespace TransactionalReplicatorTests
                 inputString, 
                 allocator, 
                 L"I am a happy undo operation data. I am mischievous and proud of it");
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             Test_UndoOperationData(*inputString, 10000, allocator);
         }
@@ -130,7 +130,7 @@ namespace TransactionalReplicatorTests
     {
         KtlSystem* underlyingSystem;
         NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
-        CODING_ERROR_ASSERT(NT_SUCCESS(status));
+        CODING_ERROR_ASSERT(ktl::status::succeeded(status));
         underlyingSystem->SetStrictAllocationChecks(TRUE);
 
         KFinally([&] { KtlSystem::Shutdown(); });
@@ -180,7 +180,7 @@ namespace TransactionalReplicatorTests
                 L"One who pretends to know, never will. One who pretends to know, never will. One who pretends to know, never will." // 113 chars.
                 L"One who pretends to know, never will. One who pretends to know, never will. One who pretends to know, never will." // 113 chars.
                 L"One who pretends to know, never will. One who pretends to know, never will. One who pretends to know, never will."); // *39.
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             Test_UndoOperationData(*inputString, INT64_MAX, allocator);
         }

@@ -107,7 +107,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
-    "/compat/sdk/Overlapped.h",
+    "/compat/sdk/Overlapped.h", "/compat/sdk/ntstatus.h", "/compat/sdk/ntdef.h", "/Common/ntincludes.h",
     "/ktl/src/inc/knt.h", "/ktl/src/inc/ksemaphore.h", "/ktl/src/inc/kthread.h", "/ktl/src/inc/kspinlock.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
@@ -121,7 +121,7 @@ NATIVE_VALUES = (
     "/Common/BigInteger.cpp", "/Common/DateTime.cpp", "/Common/FabricConstants.cpp",
     "/Common/LargeInteger.cpp", "/Common/Random.cpp", "/Common/SequenceNumber.cpp",
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
-    "/common/NativeValues.Test.cpp",
+    "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 
 
@@ -237,8 +237,6 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
-        if source.name != "KStatusInterop.cpp":
-            forbidden += ("/compat/sdk/ntstatus.h",)
         if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
             if target in KTL_TARGETS:

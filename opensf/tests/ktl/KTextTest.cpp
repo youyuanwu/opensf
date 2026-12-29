@@ -44,10 +44,10 @@ static void CheckFile(KAllocator& allocator, std::string_view bytes, NTSTATUS ex
     KTextFile::SPtr file;
     auto status = KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator);
     KInvariant(status == expected);
-    if (!NT_SUCCESS(status)) { KInvariant(!file); return; }
+    if (!ktl::status::succeeded(status)) { KInvariant(!file); return; }
     std::wstring line;
-    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line == L"A\U0001f30d");
-    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line == L"end");
+    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"A\U0001f30d");
+    KInvariant(ktl::status::succeeded(file->ReadLine(line)) && line == L"end");
     KInvariant(file->EndOfFile());
 }
 
@@ -147,7 +147,7 @@ static void CheckArguments(KAllocator& allocator)
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckUnicode();
     CheckEnvironment();
     CheckBoundedText();

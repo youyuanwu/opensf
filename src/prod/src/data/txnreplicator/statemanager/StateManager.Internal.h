@@ -17,7 +17,7 @@
 inline bool NEXT_EXIST(__in NTSTATUS status) noexcept
 {
     ASSERT_IFNOT(
-        NT_SUCCESS(status) || status == STATUS_NO_MORE_ENTRIES,
+        ktl::status::succeeded(status) || status == STATUS_NO_MORE_ENTRIES,
         "StateManager: NEXT_EXIST should be either success or no more entries. Status: {0}",
         status);
 

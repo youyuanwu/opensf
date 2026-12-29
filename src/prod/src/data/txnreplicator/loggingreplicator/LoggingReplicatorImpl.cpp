@@ -364,7 +364,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformRecoveryAsync(__in RecoveryInf
     roleContextDrainState_->OnRecoveryCompleted();
 
     ASSERT_IFNOT(
-        NT_SUCCESS(recoveryManager_->RecoveryError),
+        ktl::status::succeeded(recoveryManager_->RecoveryError),
         "{0}: Recovery error must be null. It is {1:x}",
         TraceId,
         recoveryManager_->RecoveryError);
@@ -886,7 +886,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeActiveSecondaryAsync(StateManag
         TraceId);
 
     ASSERT_IFNOT(
-        NT_SUCCESS(recoveryManager_->RecoveryError),
+        ktl::status::succeeded(recoveryManager_->RecoveryError),
         "{0}: Recovery error must be null. It is {1:x}",
         TraceId,
         recoveryManager_->RecoveryError);
@@ -900,7 +900,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeActiveSecondaryAsync(StateManag
 
     status = co_await logRecordsDispatcher_->DrainAndPauseDispatchAsync();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         logRecordsDispatcher_->ContinueDispatch();
         co_return status;
@@ -908,7 +908,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeActiveSecondaryAsync(StateManag
 
     status = co_await stateManagerBecomeSecondaryDelegate(FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY, CancellationToken::None);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         operationProcessor_->ProcessServiceError(
             L"BecomeActiveSecondary on StateManager",
@@ -933,7 +933,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeIdleSecondaryAsync() noexcept
         TraceId);
 
     ASSERT_IFNOT(
-        NT_SUCCESS(recoveryManager_->RecoveryError),
+        ktl::status::succeeded(recoveryManager_->RecoveryError),
         "{0}: Recovery error must be null. It is {1:x}",
         TraceId,
         recoveryManager_->RecoveryError);
@@ -981,7 +981,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeNoneAsync() noexcept
     }
 
     status = backupManager_->DeletePersistedState();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         LR_TRACE_UNEXPECTEDEXCEPTION_STATUS(L"BackupManager::DeletePersistedState", status);
     }
@@ -1001,7 +1001,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore)
         TraceId);
 
     ASSERT_IFNOT(
-        NT_SUCCESS(recoveryManager_->RecoveryError),
+        ktl::status::succeeded(recoveryManager_->RecoveryError),
         "{0}: Recovery error must be null. It is {1:x}",
         TraceId,
         recoveryManager_->RecoveryError);
@@ -1154,7 +1154,7 @@ Task LoggingReplicatorImpl::AbortPendingTransactionsOrAddBarrierOnBecomingPrimar
                 false,
                 endRecord);
 
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
 
                 ASSERT_IFNOT(
@@ -1222,7 +1222,7 @@ Task LoggingReplicatorImpl::AbortPendingTransactionsOrAddBarrierOnBecomingPrimar
         {
             status = co_await ReplicateBarrierIfPrimaryStatusIsBelowEstablishedAsync();
 
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 break;
             }
@@ -1802,7 +1802,7 @@ void LoggingReplicatorImpl::WakeupWaitingStreams(
 
                 NTSTATUS status = streams->Append(stream);
                 ASSERT_IFNOT(
-                    NT_SUCCESS(status),
+                    ktl::status::succeeded(status),
                     "{0}: failed to append to stream array",
                     TraceId);
 
@@ -1974,7 +1974,7 @@ void LoggingReplicatorImpl::CreateOperationProcessor()
         {
             NTSTATUS status = operationProcessor_->RegisterTransactionChangeHandler(*eventHandler);
             ASSERT_IFNOT(
-                NT_SUCCESS(status),
+                ktl::status::succeeded(status),
                 "{0}: RegisterTransactionChangeHandler from cache failed with status {1}",
                 TraceId,
                 status);

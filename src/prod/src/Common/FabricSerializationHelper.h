@@ -52,7 +52,7 @@ struct FabricSerializationStatus
     static constexpr Common::SfStatus ScopeEnd = K_STATUS_SCOPE_END;
     static constexpr Common::SfStatus InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
 
-    static constexpr bool IsError(Common::SfStatus status) { return NT_ERROR(status); }
+    static constexpr bool IsError(Common::SfStatus status) { return ktl::status::is_error(status); }
 };
 
 template <class T>
@@ -305,12 +305,12 @@ public:
 
             _status = field.Next(arrayPair.key, arrayPair.value);
 
-            if (NT_SUCCESS(_status))
+            if (ktl::status::succeeded(_status))
             {
                 items.push_back(arrayPair);
             }
 
-        } while (NT_SUCCESS(_status));
+        } while (ktl::status::succeeded(_status));
 
         return this->Write(items);
     }
@@ -488,7 +488,7 @@ public:
 
             _status = this->stream_->ReadPointer(&pointer, activator);
             
-            if (NT_SUCCESS(_status))
+            if (ktl::status::succeeded(_status))
             {
                 object = std::shared_ptr<T>(static_cast<T*>(pointer));
             }
@@ -502,7 +502,7 @@ public:
 
             _status = this->stream_->ReadPointer(&pointer, activator);
 
-            if (NT_SUCCESS(_status))
+            if (ktl::status::succeeded(_status))
             {
                 if (pointer != nullptr)
                 {
@@ -528,7 +528,7 @@ public:
             activator = DefaultActivator < PointerWrapper<bool> >;
         }
         _status = this->stream_->ReadPointer(&pointer, activator);
-        if (NT_SUCCESS(_status))
+        if (ktl::status::succeeded(_status))
         {
             if (pointer != nullptr)
             {
@@ -553,7 +553,7 @@ public:
     {
         Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
 
-        if (NT_ERROR(_status))
+        if (ktl::status::is_error(_status))
         {
             return _status;
         }
@@ -562,7 +562,7 @@ public:
         {
             _status = this->Write(field[i]);
 
-            if (NT_ERROR(_status))
+            if (ktl::status::is_error(_status))
             {
                 return _status;
             }
@@ -576,7 +576,7 @@ public:
     {
         Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
 
-        if (NT_ERROR(_status))
+        if (ktl::status::is_error(_status))
         {
             return _status;
         }
@@ -585,7 +585,7 @@ public:
         {
             _status = this->Write(field[i]);
 
-            if (NT_ERROR(_status))
+            if (ktl::status::is_error(_status))
             {
                 return _status;
             }
@@ -609,7 +609,7 @@ public:
         {
             _status = this->Read(field[i]);
 
-            if (NT_ERROR(_status))
+            if (ktl::status::is_error(_status))
             {
                 return _status;
             }
@@ -633,7 +633,7 @@ public:
         {
             _status = this->Read(field[i]);
 
-            if (NT_ERROR(_status))
+            if (ktl::status::is_error(_status))
             {
                 return _status;
             }
@@ -697,7 +697,7 @@ public:
     {
         Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
 
-        if (NT_ERROR(_status))
+        if (ktl::status::is_error(_status))
         {
             return _status;
         }
@@ -706,7 +706,7 @@ public:
         {
             _status = this->Write(field[i]);
 
-            if (NT_ERROR(_status))
+            if (ktl::status::is_error(_status))
             {
                 return _status;
             }
@@ -729,7 +729,7 @@ public:
         {
             _status = this->Read(field[i]);
 
-            if (NT_ERROR(_status))
+            if (ktl::status::is_error(_status))
             {
                 return _status;
             }
@@ -754,7 +754,7 @@ public:
         {
             field.resize(size);
         }
-        else if (NT_SUCCESS(_status) && K_STATUS_SCOPE_END != _status)
+        else if (ktl::status::succeeded(_status) && K_STATUS_SCOPE_END != _status)
         {
             field = L"";
             return STATUS_SUCCESS;
@@ -799,7 +799,7 @@ public:
         {
             field.resize(size);
         }
-        else if (NT_SUCCESS(_status) && K_STATUS_SCOPE_END != _status)
+        else if (ktl::status::succeeded(_status) && K_STATUS_SCOPE_END != _status)
         {
             field.clear();
             return STATUS_SUCCESS;
@@ -830,7 +830,7 @@ public:
         {
             field.resize(size);
         }
-        else if (NT_SUCCESS(_status) && K_STATUS_SCOPE_END != _status)
+        else if (ktl::status::succeeded(_status) && K_STATUS_SCOPE_END != _status)
         {
             field.resize(size);
 
@@ -845,7 +845,7 @@ public:
 
         _status = ArrayUtility<T>::ReadArray(this->stream_, field.data(), size);
 
-        if (NT_ERROR(_status))
+        if (ktl::status::is_error(_status))
         {
             return _status;
         }
@@ -872,7 +872,7 @@ public:
             CheckStatus(field.Reserve(size));
             ASSERT_IFNOT(true == field.SetCount(size), "Setting the size of the array to the reserved size failed");
         }
-        else if (NT_SUCCESS(_status) && K_STATUS_SCOPE_END != _status)
+        else if (ktl::status::succeeded(_status) && K_STATUS_SCOPE_END != _status)
         {
             ASSERT_IFNOT(true == field.SetCount(size), "Reducing the size of the array failed.");
 
@@ -887,7 +887,7 @@ public:
 
         _status = ArrayUtility<T>::ReadArray(this->stream_, field.Data(), size);
 
-        if (NT_ERROR(_status))
+        if (ktl::status::is_error(_status))
         {
             return _status;
         }

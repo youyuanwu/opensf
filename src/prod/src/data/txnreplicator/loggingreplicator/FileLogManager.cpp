@@ -34,7 +34,7 @@ KString::SPtr FileLogManager::GetFullPathToLog(
     status = KString::Create(fullFileName, allocator, L"");
 #endif
     ASSERT_IFNOT(
-        NT_SUCCESS(status), 
+        ktl::status::succeeded(status),
         "Failed to create prefix with {0:x}",
         status);
 
@@ -294,7 +294,7 @@ Awaitable<NTSTATUS> FileLogManager::RenameCopyLogAtomicallyAsync()
 
     status = co_await CloseCurrentLogAsync();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         EventSource::Events->FileLogManagerRenameCopyLogAtomicallyException(
             TracePartitionId,
@@ -348,7 +348,7 @@ Awaitable<NTSTATUS> FileLogManager::RenameCopyLogAtomicallyAsync()
 
     status = co_await CreateLogFileAsync(false, CancellationToken::None, logicalLog_);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         EventSource::Events->FileLogManagerRenameCopyLogAtomicallyException(
             TracePartitionId,

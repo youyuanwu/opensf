@@ -76,7 +76,7 @@ namespace TxnReplicator
                 {
                     status = ValidateStateCallerHoldsLock();
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         return status;
                     }
@@ -107,7 +107,7 @@ namespace TxnReplicator
                 {
                     status = ValidateStateCallerHoldsLock();
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         return status;
                     }

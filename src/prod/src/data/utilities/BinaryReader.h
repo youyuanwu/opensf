@@ -104,7 +104,7 @@ namespace Data
             {
                 byte numArray[sizeof(LONG32)];
                 NTSTATUS status = memChannel_.Read(sizeof(LONG32), numArray);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -120,7 +120,7 @@ namespace Data
             {
                 byte numArray[sizeof(LONG64)];
                 NTSTATUS status = memChannel_.Read(sizeof(LONG64), numArray);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }

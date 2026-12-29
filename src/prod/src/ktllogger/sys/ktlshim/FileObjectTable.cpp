@@ -42,7 +42,7 @@ NTSTATUS FileObjectEntry::Create(
     }
 
     status = fileObjectEntry->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -67,7 +67,7 @@ FileObjectTable::FileObjectTable(
         return;
     }
 
-    if (! NT_SUCCESS(_LookupKey->Status()))
+    if (! ktl::status::succeeded(_LookupKey->Status()))
     {
         SetConstructorStatus(_LookupKey->Status());     
     }        
@@ -98,7 +98,7 @@ FileObjectTable::Create(
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
 
-    if (! NT_SUCCESS(fot->Status()))
+    if (! ktl::status::succeeded(fot->Status()))
     {
         return(fot->Status());
     }
@@ -473,7 +473,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
         return(STATUS_SUCCESS);
     }
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0);
         return(status);
@@ -486,7 +486,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
     status = overlayManager->StartServiceOpen(NULL,       // ParentAsync
                                               serviceSync.OpenCompletionCallback(),
                                               NULL);      // GlobalContextOverride
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
         return(status);
@@ -494,7 +494,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
 
     KInvariant(! overlayManager->GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned());
     status = serviceSync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
         return(status);
@@ -525,7 +525,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
         KAsyncEvent::WaitContext::SPtr waitContext;
 
         status = overlayManager->CreateOpenWaitContext(waitContext);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             co_return status;
         }
@@ -537,7 +537,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
         co_return status;
     }
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -550,7 +550,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
         awaiter,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
         co_return status;
@@ -620,7 +620,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
                                     AllocationTag
                                     );
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)&Allocator.GetKtlSystem(), (ULONGLONG)0);
         return(status);
@@ -636,7 +636,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
         //
         status = Allocator.GetKtlSystem().RegisterGlobalObject(OVERLAY_MANAGER,
                                                                *overlayManager);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             overlayManager = nullptr;
             LookupOverlayManager(Allocator, overlayManager);
@@ -658,7 +658,7 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
     //
     status = Allocator.GetKtlSystem().RegisterGlobalObject(OVERLAY_MANAGER,
                                                            *overlayManager);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         overlayManager = nullptr;
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
@@ -726,13 +726,13 @@ NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
         KServiceSynchronizer        serviceSync;
         status = overlayManager->StartServiceClose(NULL,       // ParentAsync
                                                   serviceSync.CloseCompletionCallback());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
         }
 
         status = serviceSync.WaitForCompletion();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
         }
@@ -805,7 +805,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
             nullptr,
             nullptr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, NULL, 0, 0);
             co_return status;
@@ -813,7 +813,7 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
 
         status =  co_await *awaiter;
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)overlayManager.RawPtr(), (ULONGLONG)0);
         }

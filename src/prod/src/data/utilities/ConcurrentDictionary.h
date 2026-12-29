@@ -76,7 +76,7 @@ namespace Data
                 NTSTATUS status;
                 KSharedPtr<IComparer<TKey>> keyComparer;
                 status = DefaultKeyComparer::Create(allocator, keyComparer);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -111,7 +111,7 @@ namespace Data
                 NTSTATUS status;
                 KSharedPtr<IComparer<TKey>> keyComparer;
                 status = DefaultKeyComparer::Create(allocator, keyComparer);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -161,7 +161,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -199,14 +199,14 @@ namespace Data
                 NTSTATUS status;
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> skiplistEnumerator;
                 status = ConcurrentSkipList<TKey, TValue>::Enumerator::Create(skipList_, skiplistEnumerator);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return nullptr;
                 }
 
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> output;
                 status = Enumerator::Create(skiplistEnumerator, this->GetThisAllocator(), output);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return nullptr;
                 }

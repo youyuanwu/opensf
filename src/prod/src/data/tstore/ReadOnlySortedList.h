@@ -37,7 +37,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -86,7 +86,7 @@ namespace Data
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> enumeratorSPtr;
                 auto readOnlySortedList = const_cast<ReadOnlySortedList<TKey, TValue> *>(this);
                 status = ReadOnlySortedList<TKey, TValue>::Enumerator::Create(*readOnlySortedList, enumeratorSPtr);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return nullptr;
                 }
@@ -100,7 +100,7 @@ namespace Data
                 KSharedPtr<IFilterableEnumerator<TKey>> enumeratorSPtr;
                 auto readOnlySortedList = const_cast<ReadOnlySortedList<TKey, TValue> *>(this);
                 status = ReadOnlySortedList<TKey, TValue>::KeysEnumerator::Create(*readOnlySortedList, enumeratorSPtr);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return nullptr;
                 }

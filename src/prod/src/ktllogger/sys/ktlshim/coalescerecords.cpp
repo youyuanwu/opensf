@@ -50,7 +50,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
             ULONGLONG version;
 
             Status = _CoalesceRecords->FindDataInFlushingRecords(_RecordAsn, _ReadType, version, *_MetaDataBuffer, *_IoBuffer);
-            if (NT_SUCCESS(Status))
+            if (ktl::status::succeeded(Status))
             {
                 if (_ActualRecordAsn != NULL)
                 {
@@ -110,7 +110,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
     _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -210,7 +210,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::AsyncReadContextCoales
     NTSTATUS status;
 
     status = CR._AlwaysSetEvent.CreateWaitContext(GetThisAllocationTag(), GetThisAllocator(), _WaitContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -232,7 +232,7 @@ OverlayStream::CoalesceRecords::CreateAsyncReadContext(
     Context = nullptr;
 
     status = _OverlayStream->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -247,7 +247,7 @@ OverlayStream::CoalesceRecords::CreateAsyncReadContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -329,7 +329,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
     
     KInvariant((_AppendState == AppendState::AppendWritingDirectly) || (_CoalesceRecords->IsCurrentlyExecuting(*this)));
 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _AppendState, 0);
         // Fall through and let the individual states handle errors
@@ -352,7 +352,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
             _LLSource.Initialize(coreLoggerOffset, coreLoggerOffset, *_RecordMetadataBuffer, _RecordIoBuffer.RawPtr());
             Status = _LLSource.InitializeExisting(false);
 
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 //
                 // This async has an error, complete it and kick off next one
@@ -427,7 +427,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 
                 Status = _CoalesceRecords->Initialize();
 
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     //
                     // If we hit an error then fail the async and start the next one
@@ -575,7 +575,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
                     Status = _CoalesceRecords->ExtendDestinationIoBuffer(*_CoalesceIoBuffer,
                                                                          _KIoBufferAllocationOffset,
                                                                          sizeToAssign);
-                    if (! NT_SUCCESS(Status))
+                    if (! ktl::status::succeeded(Status))
                     {
                         KTraceFailedAsyncRequest(Status, this, _KIoBufferAllocationOffset, sizeToAssign);
                         flushingRecordsContext->CompleteFlushingAsyncs(Status);
@@ -655,7 +655,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
                 _AppendState = AppendState::AppendFlushInProgress;
 
                 Status = _CoalesceRecords->PrepareRecordForWrite();
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     //
                     // There was an error getting the coalesce buffer ready, fail this and all async flushing
@@ -872,7 +872,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
                         (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->StreamOffset : 0,
                         (ULONGLONG)_CoalesceRecords->GetDestinationStreamBlockHeader() ? _CoalesceRecords->GetDestinationStreamBlockHeader()->HighestOperationId : 0);
     
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _FlushState, _CoalesceRecords->GetReserveToUse());
     }
@@ -924,7 +924,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
             _FlushState = FlushState::FlushWaitForFlush;
 
             Status = _CoalesceRecords->PrepareRecordForWrite();
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {                
                 KTraceFailedAsyncRequest(Status, this, _FlushState, 0);
 
@@ -1071,7 +1071,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
     KInvariant((_AppendState == AppendState::AppendInitial) || (_FlushState == FlushState::FlushInitial));
     _RequestRefAcquired = false;
     KFinally([&] {
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             if (_DestagingWriteContext)
             {
@@ -1090,7 +1090,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
         _LLSource.Initialize(coreLoggerOffset, coreLoggerOffset, *_RecordMetadataBuffer, _RecordIoBuffer.RawPtr());
         status = _LLSource.InitializeExisting(false);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             //
             // This async has an error, complete it and kick off next one
@@ -1114,7 +1114,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
         }
         
         status = _OverlayStream->TryAcquireRequestRef();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return;
         }
@@ -1207,7 +1207,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AsyncAppendOrFlushCon
     NTSTATUS status;
 
     status = _DedicatedLogStream->CreateAsyncWriteContext(_DedicatedWrite);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(GetActivityId(), status, this, 0, 0);
         SetConstructorStatus(status);
@@ -1215,14 +1215,14 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AsyncAppendOrFlushCon
     }
     
     status = _DedicatedLogStream->CreateUpdateReservationContext(_DedicatedReservation);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(GetActivityId(), status, this, 0, 0);
         SetConstructorStatus(status);
     }
 
     status = _AsyncEvent.CreateWaitContext(GetThisAllocationTag(), GetThisAllocator(), _WaitContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(GetActivityId(), status, this, 0, 0);
         SetConstructorStatus(status);
@@ -1259,7 +1259,7 @@ OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1312,7 +1312,7 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
     // flush. It is released when the flush completes.
     //
     status = _OverlayStream->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // If this fails then we are closing
@@ -1367,7 +1367,7 @@ OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
     KFinally([&] { _OverlayStream->ReleaseRequestRef();  });
     NTSTATUS status = Async.Status();
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         //
         // If this fails then keep going
@@ -1411,7 +1411,7 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
     // then there is nothing to do here
     //
     NTSTATUS acquireStatus = overlayStream->TryAcquireRequestRef();
-    if (! NT_SUCCESS(acquireStatus))
+    if (! ktl::status::succeeded(acquireStatus))
     {
         KDbgCheckpointWDataInformational(overlayStream->GetActivityId(),
                             "OverlayStream::CoalesceRecords::PeriodicTimerCompletion timer die", acquireStatus,
@@ -1707,7 +1707,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnStart(
     _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -1739,7 +1739,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::AsyncFlushAllRecor
     _CoalesceRecords = &CR;
 
     status = _CoalesceRecords->CreateFlushingRecordsWaitContext(_FlushingRecordsWait);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -1765,7 +1765,7 @@ OverlayStream::CoalesceRecords::CreateAsyncFlushAllRecordsForClose(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1940,7 +1940,7 @@ NTSTATUS OverlayStream::CoalesceRecords::Initialize(
     KInvariant(_IoBufferX == nullptr);
 
     status = CreateAsyncFlushingRecordsContext(flushingRecordsContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, 0, 0);
         return(status);
@@ -1955,14 +1955,14 @@ NTSTATUS OverlayStream::CoalesceRecords::Initialize(
         return STATUS_INTEGER_OVERFLOW;
     }
     status = KBuffer::Create(result, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, _MetadataBufferSize, 0);
         return(status);
     }
 
     status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, _MetadataBufferSize, 0);
         return(status);
@@ -2047,21 +2047,21 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     Clear();
 
     status = CreateAsyncAppendOrFlushContext(_CloseFlushContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = CreateAsyncAppendOrFlushContext(_PeriodicFlushContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = CreateAsyncFlushAllRecordsForClose(_FlushAllRecordsForClose);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -2070,7 +2070,7 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     _PeriodicFlushOnCompletion = 0;
     _PeriodicFlushInProgress = 0;
     status = KTimer::Create(_FlushTimer, GetThisAllocator(), GetThisAllocationTag());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -2106,7 +2106,7 @@ OverlayStream::CreateCoalesceRecords(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2175,7 +2175,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
             //
             // Complete with whatever status we got
             //
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 _CoalesceRecords->AddReserveToUse(_ReserveToUse);
             }
@@ -2219,7 +2219,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnStart(
     _RequestRefAcquired = false;
 
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         CompleteFlushingAsyncs(status);
         Complete(status);
@@ -2264,7 +2264,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::AsyncFlushingRecord
     NTSTATUS status;
     
     status = _DedicatedLogStream->CreateAsyncWriteContext(_DedicatedWrite);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(OS.GetActivityId(), status, this, 0, 0);
         SetConstructorStatus(status);
@@ -2322,7 +2322,7 @@ NTSTATUS OverlayStream::CoalesceRecords::CreateAsyncFlushingRecordsContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -2361,7 +2361,7 @@ void OverlayStream::CoalesceRecords::RemoveFlushingRecordsContext(
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext* p;
     K_LOCK_BLOCK(_FRListLock)
     {
-        if (NT_SUCCESS(FlushingRecordsContext.Status()))
+        if (ktl::status::succeeded(FlushingRecordsContext.Status()))
         {
             p =_FlushingRecords.Remove(&FlushingRecordsContext);
             KInvariant(p != NULL);
@@ -2395,7 +2395,7 @@ void OverlayStream::CoalesceRecords::RemoveAllFailedFlushingRecordsContext(
             while ((flushingRecordsContext != NULL) && (_FailedFlushingRecordCount > 0))
             {
                 nextFlushingRecordsContext = _FlushingRecords.Successor(flushingRecordsContext);
-                if (! NT_SUCCESS(flushingRecordsContext->Status()))
+                if (! ktl::status::succeeded(flushingRecordsContext->Status()))
                 {
                     _FlushingRecords.Remove(flushingRecordsContext);
                     flushingRecordsContext->Release();
@@ -2456,7 +2456,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
             ULONG oldMetadataSize = _LLDestination.GetMetadataBufferSize();
             KBuffer::SPtr metadataBuffer;
             status = KBuffer::Create(oldMetadataSize, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, oldMetadataSize, RecordAsn.Get());
                 return(status);
@@ -2471,7 +2471,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
             PVOID lastBufferElementPtr;
 
             status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, sizeof(KIoBuffer), RecordAsn.Get());
                 return(status);
@@ -2485,7 +2485,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 oldIoBuffer = _LLDestination.GetIoBuffer();
 
                 status = KIoBufferElement::CreateNew(lastBlockSize, lastBufferElement, lastBufferElementPtr, GetThisAllocator(), GetThisAllocationTag());
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
                     KTraceOutOfMemory(_OverlayStream->GetActivityId(), status, this, lastBlockSize, RecordAsn.Get());
                     return(status);
@@ -2494,7 +2494,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 if (trimmedIoBufferSize > lastBlockSize)
                 {
                     status = ioBuffer->AddIoBufferReference(*oldIoBuffer, 0, (trimmedIoBufferSize - lastBlockSize), GetThisAllocationTag());
-                    if (! NT_SUCCESS(status))
+                    if (! ktl::status::succeeded(status))
                     {
                         KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), RecordAsn.Get(), 0);
                         return(status);
@@ -2506,7 +2506,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 KInvariant(b);
 
                 status = ioBuffer->AddIoBufferElementReference(*lastBufferElement, 0, lastBlockSize, GetThisAllocationTag());
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
                     KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), RecordAsn.Get(), 0);
                     return(status);
@@ -2530,7 +2530,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 dataSizeRead,
                 ioDataOffset);
 
-            KInvariant(NT_SUCCESS(status));
+            KInvariant(ktl::status::succeeded(status));
 
 
             LLRecordObject llCopy;
@@ -2579,7 +2579,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 // copy is made when crossing the user/kernel boundary.
                 //
                 status = flushingRecordsContext->GetIoBuffer()->CreateAlias(IoBuffer);
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
                     return(status);
                 }               
@@ -2631,7 +2631,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                 // copy is made when crossing the user/kernel boundary.
                 //
                 status = independentWriteContext->GetIoBuffer()->CreateAlias(IoBuffer);
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
                     return(status);
                 }               
@@ -2684,7 +2684,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
                     // copy is made when crossing the user/kernel boundary.
                     //
                     status = waitingWriteContext->GetIoBuffer()->CreateAlias(IoBuffer);
-                    if (! NT_SUCCESS(status))
+                    if (! ktl::status::succeeded(status))
                     {
                         return(status);
                     }               

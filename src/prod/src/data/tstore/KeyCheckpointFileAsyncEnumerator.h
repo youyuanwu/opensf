@@ -43,7 +43,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -222,7 +222,7 @@ namespace Data
                 ULONG bytesRead = 0;
     
                 status = co_await fileStreamSPtr_->ReadAsync(*memoryStreamSPtr_, bytesRead, startPosition, chunkSize);
-                STORE_ASSERT(NT_SUCCESS(status), "Failed to read from filestream. status={1}", status);
+                STORE_ASSERT(ktl::status::succeeded(status), "Failed to read from filestream. status={1}", status);
                 STORE_ASSERT(bytesRead == chunkSize, "bytesRead={1} != chunkSize={2}", bytesRead, chunkSize);
 
                 //need sharedreader because the while loop may adjust the br buffer which requires reader to be recreated.
@@ -247,7 +247,7 @@ namespace Data
                         memoryStreamSPtr_->SetSize(chunkSize + remainingBlockSize, true);
                         bytesRead = 0;
                         status = co_await fileStreamSPtr_->ReadAsync(*memoryStreamSPtr_, bytesRead, chunkSize, remainingBlockSize);
-                        STORE_ASSERT(NT_SUCCESS(status), "Failed to read from filestream. status={1}", status);
+                        STORE_ASSERT(ktl::status::succeeded(status), "Failed to read from filestream. status={1}", status);
                         STORE_ASSERT(bytesRead == remainingBlockSize, "bytesRead={1} != remainingBlockSize={2}", bytesRead, remainingBlockSize);
                         chunkSize = chunkSize + remainingBlockSize;
 

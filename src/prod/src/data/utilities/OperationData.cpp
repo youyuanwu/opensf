@@ -12,7 +12,7 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::Utilities;
 
-ULONG32 NULL_OPERATION_DATA_COUNT = MAXULONG;
+ULONG32 NULL_OPERATION_DATA_COUNT = UINT32_MAX;
 
 OperationData::OperationData() = default;
 OperationData::~OperationData() = default;
@@ -89,7 +89,7 @@ void OperationData::Serialize(
     }
 
     // Ensure maximum number of buffers is less than the MAXULONG as this is used for encoding an empty buffer
-    ASSERT_IFNOT(toSerialize->BufferCount < MAXULONG, "Buffer count should be less than MAXULONG");
+    ASSERT_IFNOT(toSerialize->BufferCount < UINT32_MAX, "Buffer count should be less than MAXULONG");
 
     binaryWriter.Write(toSerialize->BufferCount);
 
@@ -175,7 +175,7 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
         KBuffer::SPtr emptyBuffer;
 
         NTSTATUS status = KBuffer::Create(0, emptyBuffer, allocator);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             throw Exception(status);
         }
@@ -203,7 +203,7 @@ KBuffer::CSPtr OperationData::DeSerializeBytes(
         allocator,
         BINARYREADER_TAG);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         throw Exception(status);
     }
@@ -230,7 +230,7 @@ LONG64 OperationData::GetOperationSize(
 
 void OperationData::Append(__in KBuffer const & buffer)
 {
-    ASSERT_IFNOT(BufferCount + 1 < MAXULONG, "Invalid buffer count: {0}", BufferCount);
+    ASSERT_IFNOT(BufferCount + 1 < UINT32_MAX, "Invalid buffer count: {0}", BufferCount);
 
     try { buffers_.emplace_back(&buffer); }
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
@@ -239,7 +239,7 @@ void OperationData::Append(__in KBuffer const & buffer)
 void OperationData::Append(__in OperationData const & operationData)
 {
     ASSERT_IFNOT(
-        operationData.BufferCount < MAXULONG - BufferCount,
+        operationData.BufferCount < UINT32_MAX - BufferCount,
         "Invalid total buffer count: {0}", 
         BufferCount + operationData.BufferCount);
 
@@ -254,7 +254,7 @@ void OperationData::Append(__in OperationData const & operationData)
 
 void OperationData::InsertAt0(__in KBuffer const & buffer)
 {
-    ASSERT_IFNOT(BufferCount + 1 < MAXULONG, "Invalid buffer count: {0}", BufferCount);
+    ASSERT_IFNOT(BufferCount + 1 < UINT32_MAX, "Invalid buffer count: {0}", BufferCount);
 
     try { buffers_.emplace(buffers_.begin(), &buffer); }
     catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }

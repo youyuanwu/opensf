@@ -124,13 +124,13 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
   	// FabricSerializer::Serialize(IFabricSerializable const * serializable, IFabricSerializableStreamUPtr & streamUPtr ...)
     KBuffer::SPtr bytes;
     NTSTATUS status = KBuffer::Create(0, bytes, Common::GetSFDefaultPagedKAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = FabricSerializer::Serialize(&storeData, *bytes);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
     }
@@ -151,13 +151,13 @@ Common::ErrorCode ReplicatedStoreWrapper::Update(
     ASSERT_IFNOT(tx, "{0}: Update: tx should exist", storeData.TraceId);
     KBuffer::SPtr bytes;
     NTSTATUS status = KBuffer::Create(0, bytes, Common::GetSFDefaultPagedKAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = FabricSerializer::Serialize(&storeData, *bytes);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
     }

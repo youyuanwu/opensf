@@ -206,7 +206,7 @@ namespace Data
                     }
 
                     status = output->Status();
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         return status;
                     }
@@ -252,7 +252,7 @@ namespace Data
                 }
 
                 NTSTATUS status = queue_->Enqueue(key);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     throw ktl::Exception(status);
                 }
@@ -274,7 +274,7 @@ namespace Data
                     // we need to remove that specific key instead of dequeue
                     // This unfortunately introduces "gaps" which we'll need to handle as well
                     NTSTATUS status = queue_->Remove(key);
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         throw ktl::Exception(status);
                     }
@@ -290,7 +290,7 @@ namespace Data
                     UpdateId(key);
 
                     NTSTATUS status = queue_->Enqueue(key);
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         throw ktl::Exception(status);
                     }
@@ -315,7 +315,7 @@ namespace Data
                         // Dequeue that haven't yet been applied (otherwise it would have a valid version sequence number)
                         // Abort the dequeue by enqueuing the ID
                         NTSTATUS status = queue_->Enqueue(key);
-                        if (!NT_SUCCESS(status))
+                        if (!ktl::status::succeeded(status))
                         {
                             throw ktl::Exception(status);
                         }
@@ -334,7 +334,7 @@ namespace Data
             {
                 typename QueueTransaction::SPtr ptr;
                 NTSTATUS status = QueueTransaction::Create(this, id, transaction, owner, container, keyComparer, *this->TraceComponent, this->GetThisAllocator(), ptr);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -397,7 +397,7 @@ namespace Data
             KSharedPtr<TStoreTests::TestStateSerializer<LONG64>> keySerializerSPtr = nullptr;
             status = TStoreTests::TestStateSerializer<LONG64>::Create(allocator, keySerializerSPtr);
             
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -410,7 +410,7 @@ namespace Data
             }
 
             status = output->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -456,7 +456,7 @@ namespace Data
             LONG64 current;
             bool succeeded;
             NTSTATUS status = queue_->TryDequeue(current, succeeded);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 throw ktl::Exception(status);
             }
@@ -512,14 +512,14 @@ namespace Data
         {
             NTSTATUS status;
             status = ConcurrentQueue<LONG64>::Create(this->GetThisAllocator(), QUEUE_SEGMENT_START_SIZE, QUEUE_SEGMENT_MAX_SIZE, queue_);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;
             }
 
             status = DictionaryChangeForwarder::Create(this->GetThisAllocator(), this, dictionaryChangeForwarder_);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 this->SetConstructorStatus(status);
                 return;

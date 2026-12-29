@@ -26,7 +26,7 @@ Abstract:
 #include "KMemChannelTests.h"
 #include <CommandLineParser.h>
 
-#define RETURN_ON_FAIL(x)  if (!NT_SUCCESS(x)) { return x; }
+#define RETURN_ON_FAIL(x)  if (!ktl::status::succeeded(x)) { return x; }
 
 // Bugs: Fix seek + subsequent rewrite in middle
 //
@@ -98,7 +98,7 @@ NTSTATUS Test1()
     for (int i = 0; i < 1000; i++)
     {
         NTSTATUS Res = RandomReadWrite();
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("FAIL: Test1() random iteration %d\n", i);
             return Res;
@@ -271,7 +271,7 @@ NTSTATUS Test3()
         ULONG MaxGrowBy2 = BoundedRandNz(128, 1200);
 
         NTSTATUS Result = Test3_b(InitSize, MinGrowBy, MaxGrowBy, InitSize2, MinGrowBy2, MaxGrowBy2, Limit);
-        if (!NT_SUCCESS(Result))
+        if (!ktl::status::succeeded(Result))
         {
             KTestPrintf("Failure in Test3()\n");
             return Result;
@@ -297,7 +297,7 @@ NTSTATUS Test4_b(unsigned NUM_ELEMENTS, unsigned channelSize)
 
     ULONG Ch1Size = Ch1.Size();
     NTSTATUS status = Ch2.TakeBlocks(Ch1);
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
 
 
     for (ULONG i = 0; i < NUM_ELEMENTS; i++)
@@ -359,7 +359,7 @@ NTSTATUS Test4()
         ULONG ChSize = BoundedRandNz(256);
 
         Res = Test4_b(i, ChSize);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("Failure\n");
             return Res;
@@ -392,7 +392,7 @@ NTSTATUS Test5()
 
     ULONG Test = 1000;
     Res = Ch.SetCursor(0, KMemChannel::eFromBegin);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -406,7 +406,7 @@ NTSTATUS Test5()
     }
 
     Res = Ch.Read(sizeof(ULONG), &Test);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -428,7 +428,7 @@ NTSTATUS Test5()
 
     Test = 0;
     Res = Ch.Read(sizeof(ULONG), &Test);
-    if (!NT_SUCCESS(Test))
+    if (!ktl::status::succeeded(Test))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -449,7 +449,7 @@ NTSTATUS Test5()
     // Seek to end
 
     Res = Ch.SetCursor(0, KMemChannel::eBeforeEnd);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -464,7 +464,7 @@ NTSTATUS Test5()
 
     Test = 199;
     Res = Ch.Write(sizeof(ULONG), &Test);
-    if (!NT_SUCCESS(Test))
+    if (!ktl::status::succeeded(Test))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -478,7 +478,7 @@ NTSTATUS Test5()
     }
 
     Res = Ch.SetCursor(4, KMemChannel::eBeforeEnd);
-    if (!NT_SUCCESS(Test))
+    if (!ktl::status::succeeded(Test))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -492,7 +492,7 @@ NTSTATUS Test5()
     }
 
     Res = Ch.Read(sizeof(ULONG), &Test);
-    if (!NT_SUCCESS(Test))
+    if (!ktl::status::succeeded(Test))
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -524,7 +524,7 @@ NTSTATUS Test5()
     {
         ULONG Test1 = 0;
         Res = Ch.Read(sizeof(ULONG), &Test1);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("Failed to read element %d\n", i);
         }
@@ -575,7 +575,7 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
         ULONG SeekPos = ArrayPos * sizeof(ULONG);
 
         Res = Ch.SetCursor(SeekPos, KMemChannel::eFromBegin);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("Failed to seek\n");
             return STATUS_UNSUCCESSFUL;
@@ -585,7 +585,7 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
         ULONG Val = BoundedRandNz(10000);
 
         Res = Ch.Write(sizeof(ULONG), &Val);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("Failed to write\n");
             return STATUS_UNSUCCESSFUL;
@@ -605,7 +605,7 @@ NTSTATUS Test6b(ULONG ChannelCfg, ULONG Limit)
         ULONG SeekPos = i * sizeof(ULONG);
 
         Res = Ch.SetCursor(SeekPos, KMemChannel::eFromBegin);
-        if (!NT_SUCCESS(Res))
+        if (!ktl::status::succeeded(Res))
         {
             KTestPrintf("Failed to seek\n");
             return STATUS_UNSUCCESSFUL;
@@ -638,7 +638,7 @@ NTSTATUS Test6()
         {
             KTestPrintf("Iteration cfg = %d Limit = %d\n", Cfg, Limit);
             NTSTATUS Result = Test6b(Cfg, Limit);
-            if (!NT_SUCCESS(Result))
+            if (!ktl::status::succeeded(Result))
             {
                 return Result;
             }
@@ -670,7 +670,7 @@ NTSTATUS Test8()
         char            data[100];
 
         NTSTATUS    status = ch.Write(sizeof(data), &data[0]);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
 
         status = ch.Write(1, &data[0]);
         KInvariant(status == STATUS_INSUFFICIENT_RESOURCES);
@@ -705,7 +705,7 @@ NTSTATUS Test8()
         KInvariant(ch.Status() == STATUS_SUCCESS);
         ch.SetReadFullRequired(true);
         status = ch.Write(50, &data[0]);
-        KInvariant(NT_SUCCESS(status));
+        KInvariant(ktl::status::succeeded(status));
         status = ch.Read(51, &data[0]);
         KInvariant(status == K_STATUS_COULD_NOT_READ_STREAM);
         status = ch.Read(1, &data[0]);
@@ -728,7 +728,7 @@ NTSTATUS TestSequence()
     KTestPrintf("Test1()\n");
 
     Result = Test1();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test1()\n");
         return Result;
@@ -737,7 +737,7 @@ NTSTATUS TestSequence()
     KTestPrintf("Test2()\n");
 
     Result = Test2();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test2()\n");
         return Result;
@@ -745,7 +745,7 @@ NTSTATUS TestSequence()
     KTestPrintf("Test3()\n");
 
     Result = Test3();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test3()\n");
         return Result;
@@ -754,7 +754,7 @@ NTSTATUS TestSequence()
     KTestPrintf("Test4()\n");
 
     Result = Test4();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test4()\n");
         return Result;
@@ -762,7 +762,7 @@ NTSTATUS TestSequence()
 
     KTestPrintf("Test5()\n");
     Result = Test5();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test5()\n");
         return Result;
@@ -770,7 +770,7 @@ NTSTATUS TestSequence()
 
     KTestPrintf("Test6()\n");
     Result = Test6();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test6()\n");
         return Result;
@@ -778,7 +778,7 @@ NTSTATUS TestSequence()
 
     KTestPrintf("Test7()\n");
     Result = Test7();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test7()\n");
         return Result;
@@ -786,7 +786,7 @@ NTSTATUS TestSequence()
 
     KTestPrintf("Test8()\n");
     Result = Test8();
-    if (!NT_SUCCESS(Result))
+    if (!ktl::status::succeeded(Result))
     {
         KTestPrintf("FAIL: Test8()\n");
         return Result;
@@ -819,7 +819,7 @@ KMemChannelTest(
     static_cast<void>(args);
 
     NTSTATUS status = KtlTraceRegister();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
@@ -829,7 +829,7 @@ KMemChannelTest(
 
     KTestPrintf("Starting KMemChannelTest test");
 
-    KFatal(NT_SUCCESS(KtlSystem::Initialize()));
+    KFatal(ktl::status::succeeded(KtlSystem::Initialize()));
 
     NTSTATUS Result = TestSequence();
 
@@ -845,6 +845,6 @@ KMemChannelTest(
 #if CONSOLE_TEST
 int main()
 {
-    return NT_SUCCESS(KMemChannelTest(0, nullptr)) ? 0 : 1;
+    return ktl::status::succeeded(KMemChannelTest(0, nullptr)) ? 0 : 1;
 }
 #endif

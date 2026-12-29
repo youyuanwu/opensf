@@ -31,7 +31,7 @@ namespace TxnReplicator
                 tag, 
                 result);
             
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 throw ktl::Exception(status);
             }

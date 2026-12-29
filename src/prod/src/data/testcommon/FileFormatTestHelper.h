@@ -32,13 +32,13 @@ namespace Data
                     allocator,
                     FAKEFILE_TAG);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     co_return status;
                 }
 
                 status = ktl::io::KFileStream::Create(fakeStream, allocator, FAKEFILE_TAG);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     co_return status;
                 }
@@ -66,13 +66,13 @@ namespace Data
                     FAKEFILE_TAG);
 
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     co_return status;
                 }
 
                 status = ktl::io::KFileStream::Create(fakeStream, allocator, FAKEFILE_TAG);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     co_return status;
                 }

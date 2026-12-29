@@ -115,7 +115,7 @@ ServiceOpenCloseAdapter::Create(
     }
 
     NTSTATUS status = Adapter->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Adapter = nullptr;
         return status;

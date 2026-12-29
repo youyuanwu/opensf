@@ -22,7 +22,7 @@ MemoryLog::MemoryLog(__in Data::Utilities::PartitionedReplicaId const & traceId)
 {
     NTSTATUS status = ConcurrentHashTable<ULONG, KBuffer::SPtr>::Create(K_DefaultHashFunction, 32, this->GetThisAllocator(), chunksSPtr_);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
@@ -31,7 +31,7 @@ MemoryLog::MemoryLog(__in Data::Utilities::PartitionedReplicaId const & traceId)
     KBuffer::SPtr newChunk = nullptr;
     status = KBuffer::Create(static_cast<ULONG>(ChunkSize), newChunk, GetThisAllocator(), MEMORYLOGMANAGER_TAG);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         this->SetConstructorStatus(status);
         return;
@@ -62,7 +62,7 @@ NTSTATUS MemoryLog::Create(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -143,7 +143,7 @@ NTSTATUS MemoryLog::CreateReadStream(__out ILogicalLogReadStream::SPtr& Stream, 
     ReadStream::SPtr stream = nullptr;
     NTSTATUS status = ReadStream::Create(*this, GetThisAllocator(), stream);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }

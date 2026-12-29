@@ -16,13 +16,13 @@ Data::Utilities::AcquireLock(__in ULONG allocationTag, __in KAllocator& allocato
     KAsyncEvent::WaitContext::SPtr lockWaitContext;
 
     status = lock.CreateWaitContext(allocationTag, allocator, lockWaitContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
 
     status = co_await lockWaitContext->StartWaitUntilSetAsync(nullptr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }

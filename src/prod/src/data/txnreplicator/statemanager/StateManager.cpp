@@ -44,7 +44,7 @@ NTSTATUS StateManager::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (SPtr(std::move(result)))->Status();
@@ -89,14 +89,14 @@ Awaitable<NTSTATUS> StateManager::OpenAsync(
 
     // Save open parameters in a member variable.
     NTSTATUS status = OpenParameters::Create(completeCheckpoint, cleanupRestore, GetThisAllocator(), openParametersSPtr_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         co_return status;
     }
 
     kservice::OpenAwaiter::SPtr openAwaiter;
     status = kservice::OpenAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, openAwaiter);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         co_return status;
     }
@@ -192,14 +192,14 @@ Awaitable<NTSTATUS> StateManager::CloseAsync(__in CancellationToken & cancellati
     kservice::CloseAwaiter::SPtr closeAwaiter;
     NTSTATUS status = kservice::CloseAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, closeAwaiter);
     ASSERT_IFNOT(
-        NT_SUCCESS(status),
+        ktl::status::succeeded(status),
         "{0}: CloseAsync: CloseAwaiter creation failed. Status: {1}",
         TraceId,
         status);
 
     status = co_await *closeAwaiter;
     ASSERT_IFNOT(
-        NT_SUCCESS(status),
+        ktl::status::succeeded(status),
         "{0}: CloseAsync: SM.CloseAsync returned unsuccessful status. Status: {1}",
         TraceId,
         status);
@@ -247,7 +247,7 @@ NTSTATUS StateManager::Get(
     {
         Metadata::SPtr metadataSPtr = nullptr;
         status = metadataManagerSPtr_->TryGetMetadata(*copyName, false, metadataSPtr) ? STATUS_SUCCESS : SF_STATUS_NAME_DOES_NOT_EXIST;
-        stateProvider = NT_SUCCESS(status) ? metadataSPtr->StateProvider : nullptr;
+        stateProvider = ktl::status::succeeded(status) ? metadataSPtr->StateProvider : nullptr;
     }
     catch (Exception & exception)
     {
@@ -353,7 +353,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
     status = Get(*copyStateProviderName, stateProvider);
 
     // If Get returns NTSTATUS error code, the return value is not STATUS_SUCCESS or SF_STATUS_NAME_DOES_NOT_EXIST.
-    if (NT_SUCCESS(status) == false && status != SF_STATUS_NAME_DOES_NOT_EXIST)
+    if (ktl::status::succeeded(status) == false && status != SF_STATUS_NAME_DOES_NOT_EXIST)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -364,7 +364,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
             transaction.TransactionId,
             status);
         NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"GetOrAddAsync: StateManagerLockContext::ReleaseLock",
@@ -377,7 +377,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
     // If it exists, add the read lock context, stateProvider must be not null
     // Note: Preethas, use remove lock context instead of releasing the lock on catch as it is consistent with the rest of the code
     // since remove lock context on LR's ILockcontext has never been used/tested, do it in the next release, this is the safer option for now.
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = StateManagerTransactionContext::Create(
             transaction.TransactionId,
@@ -385,7 +385,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
             OperationType::Read,
             GetThisAllocator(),
             parentLockContextSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             // If Create failed, release the read lock first then return NTSTATUS error code, otherwise lock leak
             // #9019333, Add tests for the case, TransactionContext Create failed after getting the read/write lock
@@ -398,7 +398,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
                 transaction.TransactionId,
                 status);
             NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-            if (NT_SUCCESS(releaseLockStatus) == false)
+            if (ktl::status::succeeded(releaseLockStatus) == false)
             {
                 TraceError(
                     L"GetOrAddAsync: StateManagerLockContext::ReleaseLock",
@@ -411,7 +411,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
         LockContext & lockContext = static_cast<LockContext &>(*parentLockContextSPtr);
 
         status = transaction.AddLockContext(lockContext);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             StateManagerEventSource::Events->ISPM_ApiError(
                 TracePartitionId,
@@ -422,7 +422,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
                 transaction.TransactionId,
                 status);
             NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-            if (NT_SUCCESS(releaseLockStatus) == false)
+            if (ktl::status::succeeded(releaseLockStatus) == false)
             {
                 TraceError(
                     L"GetOrAddAsync: StateManagerLockContext::ReleaseLock",
@@ -445,7 +445,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
 
     // Release the read lock
     status = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(
             L"GetOrAddAsync: StateManagerLockContext::ReleaseLock",
@@ -462,7 +462,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
         timeout,
         cancellationToken,
         smLockContextSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -481,7 +481,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
         OperationType::Add,
         GetThisAllocator(),
         parentLockContextSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         // If TransactionContext Create failed, release the write lock first then return NTSTATUS error code, otherwise lock leak
         // #9019333, Add tests for the case, TransactionContext Create failed after getting the read/write lock
@@ -494,7 +494,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
             transaction.TransactionId,
             status);
         NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"GetOrAddAsync: StateManagerLockContext::ReleaseLock",
@@ -508,7 +508,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
     LockContext & lockContext = static_cast<LockContext &>(*parentLockContextSPtr);
 
     status = transaction.AddLockContext(lockContext);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -519,7 +519,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
             transaction.TransactionId,
             status);
         NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"GetOrAddAsync: StateManagerLockContext::ReleaseLock",
@@ -548,7 +548,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
     // RDBug 10617854: Get might return SF_STATUS_NOT_READY when multiple GetOrAddAsync tasks run
     // into race condition.
     // If Get returns NTSTATUS error code, the return value is not STATUS_SUCCESS or SF_STATUS_NAME_DOES_NOT_EXIST.
-    if (NT_SUCCESS(status) == false && status != SF_STATUS_NAME_DOES_NOT_EXIST)
+    if (ktl::status::succeeded(status) == false && status != SF_STATUS_NAME_DOES_NOT_EXIST)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -562,7 +562,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
         CO_RETURN_ON_FAILURE(status);
     }
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         alreadyExist = true;
         co_return STATUS_SUCCESS;
@@ -575,7 +575,7 @@ Awaitable<NTSTATUS> StateManager::GetOrAddAsync(
         *copyTypeName, 
         initializationParameters,
         stateProviderSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -728,7 +728,7 @@ Awaitable<NTSTATUS> StateManager::AddAsync(
         OperationType::Add, 
         GetThisAllocator(), 
         parentLockContextSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -742,7 +742,7 @@ Awaitable<NTSTATUS> StateManager::AddAsync(
         // If TransactionContext Create failed, release the write lock first then return NTSTATUS error code, otherwise lock leak
         // #9019333, Add tests for the case, TransactionContext Create failed after getting the read/write lock
         NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"AddAsync: StateManagerLockContext::ReleaseLock",
@@ -754,7 +754,7 @@ Awaitable<NTSTATUS> StateManager::AddAsync(
     
     LockContext & lockContext = static_cast<LockContext &>(*parentLockContextSPtr);
     status = transaction.AddLockContext(lockContext);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -765,7 +765,7 @@ Awaitable<NTSTATUS> StateManager::AddAsync(
             transaction.TransactionId,
             status);
         NTSTATUS releaseLockStatus = smLockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"AddAsync: StateManagerLockContext::ReleaseLock",
@@ -939,7 +939,7 @@ Awaitable<NTSTATUS> StateManager::BeginTransactionAsync(
         if (operationContext != nullptr)
         {
             status = NamedOperationContext::Create(operationContext, stateProviderId, GetThisAllocator(), namedOperationContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TraceError(L"BeginTransactionAsync: NamedOperationContext::Create", status);
                 co_return status;
@@ -953,7 +953,7 @@ Awaitable<NTSTATUS> StateManager::BeginTransactionAsync(
             GetThisAllocator(),
             metaData,
             namedOperationDataCSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"BeginTransactionAsync: NamedOperationData::Create", status);
             co_return status;
@@ -1002,7 +1002,7 @@ NTSTATUS StateManager::BeginTransaction(
         if (operationContext != nullptr)
         {
             status = NamedOperationContext::Create(operationContext, stateProviderId, GetThisAllocator(), namedOperationContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TraceError(L"BeginTransactionAsync: NamedOperationContext", status);
                 return status;
@@ -1016,7 +1016,7 @@ NTSTATUS StateManager::BeginTransaction(
             GetThisAllocator(),
             metaData,
             namedOperationDataCSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"BeginTransactionAsync: NamedOperationData", status);
             return status;
@@ -1062,7 +1062,7 @@ NTSTATUS StateManager::AddOperation(
         if (operationContext != nullptr)
         {
             status = NamedOperationContext::Create(operationContext, stateProviderId, GetThisAllocator(), namedOperationContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TraceError(L"AddOperation: NamedOperationContext::Create", status);
                 return status;
@@ -1076,7 +1076,7 @@ NTSTATUS StateManager::AddOperation(
             GetThisAllocator(),
             metaData,
             namedOperationDataCSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"AddOperation: NamedOperationData::Create", status);
             return status;
@@ -1126,7 +1126,7 @@ Awaitable<NTSTATUS> StateManager::AddOperationAsync(
         if (operationContext != nullptr)
         {
             status = NamedOperationContext::Create(operationContext, stateProviderId, GetThisAllocator(), namedOperationContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TraceError(L"AddOperationAsync: NamedOperationContext", status);
                 co_return status;
@@ -1140,7 +1140,7 @@ Awaitable<NTSTATUS> StateManager::AddOperationAsync(
             GetThisAllocator(),
             metaData,
             namedOperationDataCSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"AddOperationAsync: NamedOperationData", status);
             co_return status;
@@ -1192,7 +1192,7 @@ Awaitable<NTSTATUS> StateManager::AddOperationAsync(
         if (operationContext != nullptr)
         {
             status = NamedOperationContext::Create(operationContext, stateProviderId, GetThisAllocator(), namedOperationContextSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TraceError(L"AddOperationAsync: NamedOperationContext", status);
                 co_return status;
@@ -1206,7 +1206,7 @@ Awaitable<NTSTATUS> StateManager::AddOperationAsync(
             GetThisAllocator(),
             metaData,
             namedOperationDataCSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"AddOperationAsync: NamedOperationData", status);
             co_return status;
@@ -1268,7 +1268,7 @@ Awaitable<NTSTATUS> StateManager::ApplyAsync(
             ASSERT_IFNOT(roleType != ApplyContext::PRIMARY, "{0}: Unexpected Primary role type encountered during apply", TraceId);
 
             NTSTATUS status = NamedOperationData::Create(GetThisAllocator(), metadataPtr, namedOperationDataSPtr);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 TraceError(L"ApplyAsync: NamedOperationData::Create", status);
                 co_return status;
@@ -1363,7 +1363,7 @@ NTSTATUS StateManager::PrepareCheckpoint(
     }
 
     status = PrepareCheckpointOnStateProviders(checkpointLSN);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"PrepareCheckpoint: ISP2.PrepareCheckpoint", status);
         return status;
@@ -1390,7 +1390,7 @@ Awaitable<NTSTATUS> StateManager::PerformCheckpointAsync(
         checkpointManagerSPtr_->PrepareCheckpointLSN);
 
     status = co_await this->PerformCheckpointOnStateProvidersAsync(cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"PerformCheckpointAsync: ISP2.PerformCheckpointAsync", status);
         co_return status;
@@ -1434,7 +1434,7 @@ Awaitable<NTSTATUS> StateManager::CompleteCheckpointAsync(
     // Note that we are taking a dependency on the fact that calling MoveFileEx with WriteThrough will flush the entire metadata log for the drive.
     // By taking this dependency, we do not have to use write-through on the state provider's replace file in CompleteCheckpoint.
     status = co_await this->CompleteCheckpointOnStateProvidersAsync(cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"CompleteCheckpointAsync: ISP2.CompleteCheckpointAsync", status);
         co_return status;
@@ -1544,7 +1544,7 @@ ktl::Awaitable<NTSTATUS> StateManager::RestoreCheckpointAsync(
 
     // re-initialize
     status = MetadataManager::Create(*PartitionedReplicaIdentifier, GetThisAllocator(), metadataManagerSPtr_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"RestoreCheckpointAsync: MetadataManager::Create", status);
         co_return status;
@@ -1581,7 +1581,7 @@ ktl::Awaitable<NTSTATUS> StateManager::RestoreCheckpointAsync(
     CO_RETURN_ON_FAILURE(status);
 
     status = co_await this->RestoreStateProvidersAsync(backupDirectory, cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"RestoreCheckpointAsync: RestoreStateProvidersAsync", status);
         AbortStateProviders();
@@ -1589,7 +1589,7 @@ ktl::Awaitable<NTSTATUS> StateManager::RestoreCheckpointAsync(
     }
 
     status = co_await this->RecoverStateProvidersAsync(cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"RestoreCheckpointAsync: RecoverStateProvidersAsync", status);
         AbortStateProviders();
@@ -2713,7 +2713,7 @@ NTSTATUS StateManager::UnlockOnLocalState(__in NamedOperationContext const & nam
         transactionContext.TransactionId);
 
     NTSTATUS status = metadataManagerSPtr_->Unlock(transactionContext);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TRACE_ERRORS(
             status,
@@ -2965,7 +2965,7 @@ Task StateManager::OnServiceOpenAsync() noexcept
 
     // Open the state providers.
     status = co_await this->OpenStateProvidersAsync(CancellationToken::None);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"OpenAsync: State Provider open.", status);
         openParametersSPtr_ = nullptr;
@@ -2977,7 +2977,7 @@ Task StateManager::OnServiceOpenAsync() noexcept
     if (openParametersSPtr_->CompleteCheckpoint)
     {
         status = co_await this->CompleteCheckpointOnStateProvidersAsync(CancellationToken::None);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"OnServiceOpenAsync: ApiDispatcher::CompleteCheckpointAsync.", status);
             AbortStateProviders();
@@ -2989,7 +2989,7 @@ Task StateManager::OnServiceOpenAsync() noexcept
 
     // Recover the state providers.
     status = co_await this->RecoverStateProvidersAsync(CancellationToken::None);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"OnServiceOpenAsync: ApiDispatcher::RecoverCheckpointAsync.", status);
         AbortStateProviders();
@@ -3015,7 +3015,7 @@ Task StateManager::OnServiceCloseAsync() noexcept
     
     NTSTATUS status = co_await this->CloseStateProvidersAsync(CancellationToken::None);
     ASSERT_IFNOT(
-        NT_SUCCESS(status),
+        ktl::status::succeeded(status),
         "{0}: CloseStateProvidersAsync has failed with {1}",
         TraceId,
         status);
@@ -3119,7 +3119,7 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
     // Open all active and deleted state providers.
     std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"OpenStateProvidersAsync: GetInMemoryMetadataArray.", status);
         co_return status;
@@ -3127,7 +3127,7 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
 
     std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"OpenStateProvidersAsync: GetDeletedMetadataArray.", status);
         co_return status;
@@ -3151,7 +3151,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
         static_cast<int>(newRole));
 
     status = co_await this->AcquireChangeRoleLockAsync();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"ChangeRoleOnStateProvidersAsync: AcquireChangeRoleLockAsync.", status);
         co_return status;
@@ -3161,14 +3161,14 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
 
     std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"ChangeRoleOnStateProvidersAsync: GetInMemoryMetadataArray.", status);
         co_return status;
     }
 
     status = co_await apiDispatcher_->ChangeRoleAsync(activeStateProviders, newRole, cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"ChangeRoleOnStateProvidersAsync: ChangeRoleAsync.", status);
         co_return status;
@@ -3188,7 +3188,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
         static_cast<int>(FABRIC_REPLICA_ROLE_NONE));
 
     status = co_await this->AcquireChangeRoleLockAsync();
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"ChangeRoleToNoneOnDeletedStateProvidersAsync: AcquireChangeRoleLockAsync.", status);
         co_return status;
@@ -3198,7 +3198,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
 
     std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"ChangeRoleToNoneOnDeletedStateProvidersAsync: GetDeletedMetadataArray.", status);
         co_return status;
@@ -3208,7 +3208,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
         deletedStateProviders,
         FABRIC_REPLICA_ROLE_NONE, 
         cancellationToken);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"ChangeRoleToNoneOnDeletedStateProvidersAsync: ChangeRoleAsync.", status);
         co_return status;
@@ -3249,7 +3249,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     // Stage 1. Get state providers to be closed (Active and deleted)
     std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->Dispatch_CloseAsync(
             TracePartitionId,
@@ -3263,7 +3263,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
 
     std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->Dispatch_CloseAsync(
             TracePartitionId,
@@ -3283,7 +3283,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
 
     // Stage 3: Await all in flight closes.
     status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
-    ASSERT_IFNOT(NT_SUCCESS(status), "{0} ApiDispatcher::CloseAsync failed with status {1}", TraceId, status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "{0} ApiDispatcher::CloseAsync failed with status {1}", TraceId, status);
 
     StateManagerEventSource::Events->Dispatch_CloseAsync(
         TracePartitionId,
@@ -3313,7 +3313,7 @@ void StateManager::AbortStateProviders() noexcept
     {
         std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
-        ASSERT_IFNOT(NT_SUCCESS(status), "{0}: AbortStateProviders: GetInMemoryMetadataArray failed. Status {1}.", TraceId, status);
+        ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: AbortStateProviders: GetInMemoryMetadataArray failed. Status {1}.", TraceId, status);
 
         apiDispatcher_->Abort(activeStateProviders, 0, static_cast<ULONG>(activeStateProviders.size()));
         activeCount = activeStateProviders.size();
@@ -3323,7 +3323,7 @@ void StateManager::AbortStateProviders() noexcept
     {
         std::vector<Metadata::CSPtr> deletedStateProviders;
         status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
-        ASSERT_IFNOT(NT_SUCCESS(status), "{0}: AbortStateProviders: GetDeletedMetadataArray failed. Status {1}.", TraceId, status);
+        ASSERT_IFNOT(ktl::status::succeeded(status), "{0}: AbortStateProviders: GetDeletedMetadataArray failed. Status {1}.", TraceId, status);
 
         apiDispatcher_->Abort(deletedStateProviders, 0, static_cast<ULONG>(deletedStateProviders.size()));
         deletedCount = deletedStateProviders.size();
@@ -3348,7 +3348,7 @@ Awaitable<NTSTATUS> StateManager::RecoverStateProvidersAsync(
 
     std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"RecoverStateProvidersAsync: GetInMemoryMetadataArray", status);
         co_return status;
@@ -3660,7 +3660,7 @@ Awaitable<void> StateManager::CopyToLocalStateAsync(
                     ApiDispatcher::FailureAction::AbortStateProvider,
                     cancellationToken);
                 ASSERT_IFNOT(
-                    NT_SUCCESS(status), 
+                    ktl::status::succeeded(status),
                     "{0}: ApiDispatcher::CloseAsync returned failed status even though FaultAction = AbortStateProvider: {1}",
                     TraceId, 
                     status)
@@ -3801,7 +3801,7 @@ NTSTATUS StateManager::GetChildren(
             treeEntries.pop_front();
             KArray<StateProviderInfo> childrenInfoArray = stateProvider->GetChildren(stateProvider->GetName());
             status = childrenInfoArray.Status();
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 StateManagerEventSource::Events->Error(
                     TracePartitionId,
@@ -3827,7 +3827,7 @@ NTSTATUS StateManager::GetChildren(
                     *childInfo.TypeName,
                     childInfo.InitializationParameters.RawPtr(),
                     entry);
-                if (NT_SUCCESS(status) == false)
+                if (ktl::status::succeeded(status) == false)
                 {
                     StateManagerEventSource::Events->Error(
                         TracePartitionId,
@@ -3941,7 +3941,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
 
         StateManagerTransactionContext::SPtr transactionLockContextSPtr = nullptr;
         status = StateManagerTransactionContext::Create(transaction.TransactionId, *lockContextSPtr, OperationType::Add, GetThisAllocator(), transactionLockContextSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             StateManagerEventSource::Events->ISPM_ApiError(
                 TracePartitionId,
@@ -3954,7 +3954,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
 
             // #9019333, Add tests for the case, StateManagerTransactionContext Create failed after getting the read/write lock
             NTSTATUS releaseLockStatus = lockContextSPtr->ReleaseLock(transaction.TransactionId);
-            if (NT_SUCCESS(releaseLockStatus) == false)
+            if (ktl::status::succeeded(releaseLockStatus) == false)
             {
                 TraceError(
                     L"AddAsync: (Single) StateManagerLockContext::ReleaseLock",
@@ -3965,7 +3965,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
         }
 
         status = transaction.AddLockContext(*transactionLockContextSPtr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             StateManagerEventSource::Events->ISPM_ApiError(
                 TracePartitionId,
@@ -3976,7 +3976,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
                 transaction.TransactionId,
                 status);
             NTSTATUS releaseLockStatus = lockContextSPtr->ReleaseLock(transaction.TransactionId);
-            if (NT_SUCCESS(releaseLockStatus) == false)
+            if (ktl::status::succeeded(releaseLockStatus) == false)
             {
                 TraceError(
                     L"AddAsync: (Single) StateManagerLockContext::ReleaseLock",
@@ -3989,7 +3989,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
 
     MetadataOperationData::CSPtr metadataOperationDataCSPtr = nullptr;
     status = MetadataOperationData::Create(stateProviderId, stateProviderName, ApplyType::Insert, GetThisAllocator(), metadataOperationDataCSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -4012,7 +4012,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
         serializationMode_,
         GetThisAllocator(), 
         redoOperationDataCSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -4038,7 +4038,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::AddSingleAsync(
         true,
         GetThisAllocator(),
         metadataSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -4152,7 +4152,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::RemoveSingleAsync(
     // Register the lock with the replicator.
     StateManagerTransactionContext::SPtr transactionLockContextSPtr = nullptr;
     status = StateManagerTransactionContext::Create(transaction.TransactionId, *lockContextSPtr, OperationType::Remove, GetThisAllocator(), transactionLockContextSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -4165,7 +4165,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::RemoveSingleAsync(
 
         // #9019333, Add tests for the case, StateManagerTransactionContext Create failed after getting the read/write lock
         NTSTATUS releaseLockStatus = lockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"RemoveAsync: (Single) StateManagerLockContext::ReleaseLock",
@@ -4176,7 +4176,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::RemoveSingleAsync(
     }
 
     status = transaction.AddLockContext(*transactionLockContextSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -4187,7 +4187,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::RemoveSingleAsync(
             transaction.TransactionId,
             status);
         NTSTATUS releaseLockStatus = lockContextSPtr->ReleaseLock(transaction.TransactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"RemoveAsync: (Single) StateManagerLockContext::ReleaseLock",
@@ -4262,7 +4262,7 @@ __checkReturn Awaitable<NTSTATUS> StateManager::RemoveSingleAsync(
         ApplyType::Delete, 
         GetThisAllocator(), 
         metadataOperationDataCSPtr);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISPM_ApiError(
             TracePartitionId,
@@ -4308,7 +4308,7 @@ Awaitable<NTSTATUS> StateManager::ReplicateAsync(
     while (cancellationToken.IsCancellationRequested == false)
     {
         status = transaction.AddOperation(&metadataOperationData, nullptr, redoOperationData, StateManagerId, nullptr);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             // Success.
             co_return status;
@@ -4354,7 +4354,7 @@ Awaitable<NTSTATUS> StateManager::ReplicateAsync(
             GetThisAllocationTag(), 
             exponentialBackoff, 
             nullptr);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             TraceError(L"ReplicateAsync: StartTimerAsync", status);
             co_return status;
@@ -4369,10 +4369,10 @@ void StateManager::ReleaseLockAndThrowIfOnFailure(
     __in StateManagerLockContext& stateManagerLockContext,
     __in NTSTATUS status) const
 {
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         NTSTATUS releaseLockStatus = stateManagerLockContext.ReleaseLock(transactionId);
-        if (NT_SUCCESS(releaseLockStatus) == false)
+        if (ktl::status::succeeded(releaseLockStatus) == false)
         {
             TraceError(
                 L"ReleaseLockAndThrowIfOnFailure: StateManagerLockContext::ReleaseLock",
@@ -4507,7 +4507,7 @@ __checkReturn NTSTATUS StateManager::CheckIfReadable(__in KUriView const & state
     FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus;
     NTSTATUS status = partitionSPtr_->GetReadStatus(&readStatus);
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->Error(
             TracePartitionId,
@@ -4554,7 +4554,7 @@ NTSTATUS StateManager::CheckIfWritable(
 {
     FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus;
     NTSTATUS status = partitionSPtr_->GetWriteStatus(&writeStatus);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->Error(
             TracePartitionId,
@@ -4675,7 +4675,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
         THROW_ON_FAILURE(status);
 
         status = co_await apiDispatcher_->RecoverCheckpointAsync(*stateProviderMetadataSPtr, CancellationToken::None);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await this->CloseOpenedStateProviderOnFailureAsync(
                 *stateProviderMetadataSPtr);
@@ -4683,7 +4683,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
         }
 
         status = co_await this->AcquireChangeRoleLockAsync();
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await this->CloseOpenedStateProviderOnFailureAsync(
                 *stateProviderMetadataSPtr);
@@ -4712,7 +4712,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
                 *stateProviderMetadataSPtr, 
                 FABRIC_REPLICA_ROLE_IDLE_SECONDARY, 
                 CancellationToken::None);
-            if (NT_SUCCESS(status) == false)
+            if (ktl::status::succeeded(status) == false)
             {
                 co_await this->CloseOpenedStateProviderOnFailureAsync(
                     *stateProviderMetadataSPtr);
@@ -4734,7 +4734,7 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
         }
 
         // IF ChangeRoleAsync call on state provider failed, Close it if necessary and throw exception.
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_await this->CloseOpenedStateProviderOnFailureAsync(
                 *stateProviderMetadataSPtr);
@@ -4870,7 +4870,7 @@ KString::CSPtr StateManager::CreateStateProviderWorkDirectory(__in FABRIC_STATE_
     }
 
     status = Helper::CreateFolder(*stateProviderWorkDirectory);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         wstring message = Common::wformatString(
             "State Provider folder could not be created. SPID: {0} Folder Path: {1} Status: {2}",
@@ -5160,7 +5160,7 @@ Awaitable<void> StateManager::CleanUpMetadataAsync(
                     ApiDispatcher::FailureAction::AbortStateProvider,
                     cancellationToken);
                 ASSERT_IFNOT(
-                    NT_SUCCESS(status),
+                    ktl::status::succeeded(status),
                     "{0}: ApiDispatcher::CloseAsync returned failed status even though FaultAction = AbortStateProvider: {1}",
                     TraceId,
                     status);
@@ -5305,7 +5305,7 @@ ktl::Awaitable<void> StateManager::CloseOpenedStateProviderOnFailureAsync(
         ApiDispatcher::FailureAction::AbortStateProvider,
         CancellationToken::None);
     ASSERT_IFNOT(
-        NT_SUCCESS(closeStatus),
+        ktl::status::succeeded(closeStatus),
         "{0}: ApiDispatcher::CloseAsync returned failed status even though FaultAction = AbortStateProvider: {1}, SPId: {2}",
         TraceId,
         closeStatus,
@@ -5320,7 +5320,7 @@ ktl::Awaitable<void> StateManager::CloseOpenedStateProviderOnFailureAsync(
     KUriView & tmpUriView = const_cast<KUriView &>(uriView);
     KUri::CSPtr copyStateProviderName;
     NTSTATUS status = KUri::Create(tmpUriView, GetThisAllocator(), (KUri::SPtr&)copyStateProviderName);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->Error(
             TracePartitionId,
@@ -5340,7 +5340,7 @@ NTSTATUS StateManager::Copy(
 {
     KString::SPtr copyString;
     NTSTATUS status = KString::Create(copyString, GetThisAllocator(), stringView);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->Error(
             TracePartitionId,
@@ -5402,7 +5402,7 @@ Awaitable<NTSTATUS> StateManager::SetCurrentStateAsync(
 
     CopyNamedOperationData::CSPtr namedOperationData;
     status = CopyNamedOperationData::Create(GetThisAllocator(), data, namedOperationData);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         TraceError(L"SetCurrentStateAsync: Create NamedOperationData.", status);
         co_return status;
@@ -5621,7 +5621,7 @@ FAILABLE StateManager::StateManager(
     if (hasPersistedState)
     {
         status = Helper::CreateFolder(*workDirectoryPath_);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             SetConstructorStatus(status);
             return;
@@ -5629,7 +5629,7 @@ FAILABLE StateManager::StateManager(
     }
 
     status = MetadataManager::Create(*(this->PartitionedReplicaIdentifier), GetThisAllocator(), metadataManagerSPtr_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
@@ -5644,14 +5644,14 @@ FAILABLE StateManager::StateManager(
         GetThisAllocator(),
         checkpointManagerSPtr_);
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;
     }
 
     status = ReaderWriterAsyncLock::Create(GetThisAllocator(), GetThisAllocationTag(), changeRoleLockSPtr_);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         SetConstructorStatus(status);
         return;

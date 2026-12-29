@@ -32,7 +32,7 @@ void StateMachineBase::ActivateStateMachine()
     }
 
     _spDequeueOp = nullptr;
-    if (!NT_SUCCESS(_spQueue->CreateDequeueOperation(/*out*/_spDequeueOp)))
+    if (!ktl::status::succeeded(_spQueue->CreateDequeueOperation(/*out*/_spDequeueOp)))
     {
         KInvariant(false);
     }

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlSF.Common.h"
-#include <ntdef.h>
 #include <windows.h>
 #include "Common/CommonConfig.h"
 #include <ktl.h>
@@ -35,7 +34,7 @@ namespace Common
                     KtlSystemBase* newSys = new KtlSystemBase(thisSystemGuid, CommonConfig::GetConfig().KtlSystemThreadLimit);
                     KInvariant(newSys != nullptr);
                     newSys->Activate(30 * 1000);                // Allow a long time to activate
-                    KInvariant(NT_SUCCESS(newSys->Status()));
+                    KInvariant(ktl::status::succeeded(newSys->Status()));
 
                     newSys->SetStrictAllocationChecks(false);   // assume process unload as shutdown
 

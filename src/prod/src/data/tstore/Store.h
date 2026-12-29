@@ -76,7 +76,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -536,7 +536,7 @@ namespace Data
 
                     KSharedPtr<InsertedVersionedItem<TValue>> insertedVersion = nullptr;
                     status = InsertedVersionedItem<TValue>::Create(this->GetThisAllocator(), insertedVersion);
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         throw ktl::Exception(status);
                     }
@@ -1530,7 +1530,7 @@ namespace Data
 
                 KString::SPtr tmp = nullptr;
                 NTSTATUS status = KString::Create(tmp, this->GetThisAllocator(), workFolder);
-                if (NT_SUCCESS(status) == false)
+                if (ktl::status::succeeded(status) == false)
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1542,14 +1542,14 @@ namespace Data
                 bkpMetadataFilePath_ = GetCheckpointFilePath(BkpDiskMetadataFileName);
 
                 status = LockManager::Create(this->GetThisAllocator(), lockManager_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
                 }
 
                 status = SnapshotContainer<TKey, TValue>::Create(*valueConverterSPtr_, *traceComponent_, this->GetThisAllocator(), snapshotContainerSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1568,7 +1568,7 @@ namespace Data
                     differentialStoreComponentSPtr);
 
                 differentialStoreComponentSPtr_.Put(std::move(differentialStoreComponentSPtr));
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1579,14 +1579,14 @@ namespace Data
                     *traceComponent_,
                     this->GetThisAllocator(),
                     consolidationManagerSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
                 }
 
                 status = SweepManager<TKey, TValue>::Create(*this, *consolidationManagerSPtr_, *traceComponent_, this->GetThisAllocator(), sweepManagerSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1595,7 +1595,7 @@ namespace Data
                 KeySizeEstimator::SPtr estimatorSPtr = nullptr;
                 status = KeySizeEstimator::Create(this->GetThisAllocator(), estimatorSPtr);
                 keySizeEstimatorSPtr_.Put(std::move(estimatorSPtr));
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1603,7 +1603,7 @@ namespace Data
 
                 mergeHelperSPtr_ = nullptr;
                 status = MergeHelper::Create(this->GetThisAllocator(), mergeHelperSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1619,7 +1619,7 @@ namespace Data
                     *txnComparer,
                     this->GetThisAllocator(),
                     inflightReadWriteStoreTransactionsSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1627,7 +1627,7 @@ namespace Data
 
                 KSharedPtr<MetadataTable> currentMetadataTableSPtr = nullptr;
                 status = MetadataTable::Create(this->GetThisAllocator(), currentMetadataTableSPtr);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1637,7 +1637,7 @@ namespace Data
 
                 KSharedPtr<FileMetaDataComparer> fileMetaDataComparer = nullptr;
                 status = FileMetaDataComparer::Create(this->GetThisAllocator(), fileMetaDataComparer);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1652,14 +1652,14 @@ namespace Data
                     this->GetThisAllocator(),
                     filesToBeDeletedSPtr_);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
                 }
 
                 status = ReaderWriterAsyncLock::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), metadataTableLockSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1667,7 +1667,7 @@ namespace Data
 
                 consolidationTcsSPtr_.Put(nullptr);
                 status = ktl::CancellationTokenSource::Create(this->GetThisAllocator(), this->GetThisAllocationTag(), consolidationTaskCancellationSourceSPtr_);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     this->SetConstructorStatus(status);
                     return;
@@ -1685,7 +1685,7 @@ namespace Data
                 NTSTATUS status = ktl::kservice::OpenAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, openAwaiter);
                 Diagnostics::Validate(status);
                 status = co_await *openAwaiter;
-                STORE_ASSERT(NT_SUCCESS(status), "Unsuccessful open. Status: {1}", status);
+                STORE_ASSERT(ktl::status::succeeded(status), "Unsuccessful open. Status: {1}", status);
 
                 StoreEventSource::Events->StoreOpenAsyncApi(traceComponent_->PartitionId, traceComponent_->TraceTag, L"completed");
             }
@@ -1750,7 +1750,7 @@ namespace Data
                 status = ktl::kservice::CloseAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, closeAwaiter);
                 Diagnostics::Validate(status);
                 status = co_await *closeAwaiter;
-                STORE_ASSERT(NT_SUCCESS(status), "Unsuccessful close. Status: {1}", status);
+                STORE_ASSERT(ktl::status::succeeded(status), "Unsuccessful close. Status: {1}", status);
 
                 StoreEventSource::Events->StoreCloseAsyncApi(
                     traceComponent_->PartitionId, traceComponent_->TraceTag,
@@ -2626,7 +2626,7 @@ namespace Data
                 __in KStringView const & typeInfo)  override
             {
                 NTSTATUS status = KString::Create(lang_, GetThisAllocator(), lang);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -3688,7 +3688,7 @@ namespace Data
                             this->GetThisAllocator(),
                             readResultSPtr);
 
-                        if (!NT_SUCCESS(status))
+                        if (!ktl::status::succeeded(status))
                         {
                             throw ktl::Exception(status);
                         }
@@ -4463,7 +4463,7 @@ namespace Data
                         this->GetThisAllocationTag(),
                         exponentialBackoff,
                         nullptr);
-                    STORE_ASSERT(NT_SUCCESS(status), "Unsuccessfully started timer: Status {1}", status);
+                    STORE_ASSERT(ktl::status::succeeded(status), "Unsuccessfully started timer: Status {1}", status);
 
                     cancellationToken.ThrowIfCancellationRequested();
                 }
@@ -4487,7 +4487,7 @@ namespace Data
                     FALSE,
                     this->GetThisAllocator(),
                     recoveryComponentSPtr);
-                Diagnostics::Validate(NT_SUCCESS(status));
+                Diagnostics::Validate(ktl::status::succeeded(status));
 
                 STORE_ASSERT(isClosing_ == false, "Store should not be closing during recovery");
 
@@ -5196,7 +5196,7 @@ namespace Data
 
                 FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus;
                 auto status = partition->GetWriteStatus(&writeStatus);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
                 STORE_ASSERT(writeStatus != FABRIC_SERVICE_PARTITION_ACCESS_STATUS_INVALID, "invalid partition status");
 
@@ -5219,7 +5219,7 @@ namespace Data
 
                 FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus;
                 auto status = partition->GetReadStatus(&readStatus);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
                 STORE_ASSERT(readStatus != FABRIC_SERVICE_PARTITION_ACCESS_STATUS_INVALID, "invalid partition status");
 

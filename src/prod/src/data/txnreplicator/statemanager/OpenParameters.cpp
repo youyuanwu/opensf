@@ -26,7 +26,7 @@ NTSTATUS OpenParameters::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (NT_SUCCESS(result->Status()) == false)
+    if (ktl::status::succeeded(result->Status()) == false)
     {
         return (CSPtr(std::move(result)))->Status();
     }

@@ -34,7 +34,7 @@ LockManager::Create(
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -49,7 +49,7 @@ ktl::Awaitable<void> LockManager::OpenAsync() noexcept
     NTSTATUS status = ktl::kservice::OpenAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, openAwaiter);
     THROW_ON_FAILURE(status);
     status = co_await *openAwaiter;
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unsucessful open. Status: {1}", status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unsucessful open. Status: {1}", status);
 }
 
 ktl::Awaitable<void> LockManager::CloseAsync() noexcept
@@ -64,7 +64,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     NTSTATUS status = ktl::kservice::CloseAwaiter::Create(GetThisAllocator(), GetThisAllocationTag(), *this, closeAwaiter);
     THROW_ON_FAILURE(status);
     status = co_await *closeAwaiter;
-    ASSERT_IFNOT(NT_SUCCESS(status), "Unsuccessful close. Status: {0}", status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Unsuccessful close. Status: {0}", status);
 }
 
  ktl::Awaitable<void> LockManager::AcquirePrimeLockAsync(
@@ -293,7 +293,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
                  lockHashTableSPtr->DecrementEmptyLocksCount();
              }
 
-             ASSERT_IFNOT(NT_SUCCESS(status), "Failed to append to granted list. status={0}", status);
+             ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to append to granted list. status={0}", status);
 
              //
              // Set the lock resource granted lock status.
@@ -347,7 +347,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           status = LockControlBlock::Create(*this, owner, resourceNameHash, mode, timeout, LockStatus::Pending, isUpgrade, GetThisAllocator(), lockControlBlockSPtr);
           THROW_ON_FAILURE(status);
           status = resource.Enqueue(lockControlBlockSPtr);
-          ASSERT_IFNOT(NT_SUCCESS(status), "Failed to enqueue lock request. status={0}", status);
+          ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to enqueue lock request. status={0}", status);
 
           //
           // Set the waiting completion task source on the lock control block.
@@ -607,7 +607,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           // This waiter has successfully waited for the lock.
           //
           NTSTATUS status = resource.AddGranted(lockControlBlockSPtr);
-          KInvariant(NT_SUCCESS(status));
+          KInvariant(ktl::status::succeeded(status));
 
           // Since there was a waiter that has moved to granted, the total number of lock clients remains unchanged
 
@@ -1006,13 +1006,13 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      {
          LockHashTable::SPtr lockHashTableSPtr = nullptr;
          NTSTATUS status = LockHashTable::Create(GetThisAllocator(), lockHashTableSPtr);
-         KInvariant(NT_SUCCESS(status));
+         KInvariant(ktl::status::succeeded(status));
 
          lockHashTables_[index] = std::move(lockHashTableSPtr);
      }
 
      NTSTATUS status = ReaderWriterAsyncLock::Create(GetThisAllocator(), KTL_TAG_TEST, tableLockSPtr_);
-     KInvariant(NT_SUCCESS(status));
+     KInvariant(ktl::status::succeeded(status));
 
      //
      // Set the status of this lock manager to be open for business.

@@ -57,7 +57,7 @@ TransactionBase::TransactionBase(
     THROW_ON_CONSTRUCTOR_FAILURE(lockContexts_);
 
     NTSTATUS status = replicator.GetWeakIfRef(transactionManager_);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Could not get reference to replicator object: {0}", status);
+    ASSERT_IFNOT(ktl::status::succeeded(status), "Could not get reference to replicator object: {0}", status);
 }
 
 TransactionBase::~TransactionBase()

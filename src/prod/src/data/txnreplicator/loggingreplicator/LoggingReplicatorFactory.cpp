@@ -50,7 +50,7 @@ ILoggingReplicator::SPtr Factory::Create(
         stateProvider);
     
     ASSERT_IFNOT(
-        NT_SUCCESS(result->Status()),
+        ktl::status::succeeded(result->Status()),
         "{0}: Failed to create LoggingReplicatorImpl with {1:x}",
         traceId.TraceId,
         result->Status());

@@ -53,7 +53,7 @@ NTSTATUS ApiDispatcher::CreateStateProvider(
 
     status = stateProviderFactorySPtr_->Create(factoryArguments, stateProviderSPtr);
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         StateManagerEventSource::Events->ISP2_Factory_ApiError(
             TracePartitionId,
@@ -193,7 +193,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
             metadata.StateProviderId);
     }
 
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         if (failureAction == FailureAction::AbortStateProvider)
         {
@@ -345,7 +345,7 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
     // Even if one of the sync paths of OpenAsync failed, we need to ensure that all existing Awaitables are co_awaited.
     // We expect the KThreadPool and scheduler to ensure the optimal number of Awaitables execute asynchronously.
     status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         ASSERT_IFNOT(
             awaitableArray.size() <= metadataArray.size(),
@@ -359,7 +359,7 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
         for (ULONG index = 0; index < awaitableArray.size(); index++)
         {
             NTSTATUS awaitableStatus = co_await awaitableArray[index];
-            if (NT_SUCCESS(awaitableStatus))
+            if (ktl::status::succeeded(awaitableStatus))
             {
                 Abort(*metadataArray[index]);
             }
@@ -424,7 +424,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
     status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
     ASSERT_IFNOT(
-        NT_SUCCESS(status),
+        ktl::status::succeeded(status),
         "{0} ApiDispatcher::CloseAsync failed even though FailureAction is AbortStateProvider. Status: {1}",
         TraceId,
         status);
@@ -503,7 +503,7 @@ NTSTATUS ApiDispatcher::PrepareCheckpoint(
     {
         // Rule: Abort cannot throw.
         status = PrepareCheckpoint(*current, checkpointLSN);
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             return status;
         }

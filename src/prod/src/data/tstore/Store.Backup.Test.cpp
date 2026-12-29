@@ -57,7 +57,7 @@ namespace TStoreTests
 #else
             NTSTATUS status = KString::Create(backupDirectory, allocator, L"");
 #endif
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             BOOLEAN concatSuccess = backupDirectory->Concat(currentDirectory.c_str());
             CODING_ERROR_ASSERT(concatSuccess == TRUE);
@@ -110,7 +110,7 @@ namespace TStoreTests
             KString::SPtr value;
             auto str = Common::wformatString("{0}", seed);
             auto status = KString::Create(value, GetAllocator(), str.c_str());
-            CODING_ERROR_ASSERT(NT_SUCCESS(status));
+            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
             return value;
         }
 
@@ -244,7 +244,7 @@ namespace TStoreTests
                 {
                     KString::SPtr backupSPtr;
                     NTSTATUS status = KString::Create(backupSPtr, GetAllocator(), *backupDirectorySPtr);
-                    CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                    CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                     auto concatSuccess = backupSPtr->Concat(Common::Path::GetPathSeparatorWstr().c_str());
                     CODING_ERROR_ASSERT(concatSuccess == TRUE);
                     concatSuccess = backupSPtr->Concat(*ToString(i));
@@ -258,7 +258,7 @@ namespace TStoreTests
             {
                 KString::SPtr backupSPtr;
                 NTSTATUS status = KString::Create(backupSPtr, GetAllocator(), *backupDirectorySPtr);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                CODING_ERROR_ASSERT(ktl::status::succeeded(status));
                 auto concatSuccess = backupSPtr->Concat(Common::Path::GetPathSeparatorWstr().c_str());
                 CODING_ERROR_ASSERT(concatSuccess == TRUE);
                 concatSuccess = backupSPtr->Concat(*ToString(backupId));

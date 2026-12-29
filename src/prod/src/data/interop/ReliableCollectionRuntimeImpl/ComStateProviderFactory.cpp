@@ -19,7 +19,7 @@ HRESULT ComStateProviderFactory::Create(
     NTSTATUS status;
     StateProviderFactory::SPtr factory;
     status = StateProviderFactory::Create(allocator, factory);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     ComStateProviderFactory * pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) ComStateProviderFactory(*factory);
@@ -41,7 +41,7 @@ HRESULT ComStateProviderFactory::Create(
     KUriView nameUri(factoryArguments->name);
     KUri::CSPtr nameCSPtr;
     NTSTATUS status = KUri::Create(const_cast<KUriView &>(nameUri), GetThisAllocator(), (KUri::SPtr&)nameCSPtr);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     KGuid partitionGuid(factoryArguments->partitionId);
@@ -62,7 +62,7 @@ HRESULT ComStateProviderFactory::Create(
 
             KBuffer::SPtr buffer;
             status = KBuffer::Create(bufferSize, buffer, GetThisAllocator());
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
                 return StatusConverter::ToHResult(status);
 
             BYTE * pointer = static_cast<BYTE *>(buffer->GetBuffer());
@@ -76,7 +76,7 @@ HRESULT ComStateProviderFactory::Create(
     Data::StateManager::FactoryArguments factoryArg(*nameCSPtr, factoryArguments->stateProviderId, *typeString, partitionGuid, factoryArguments->replicaId, initializationParameters.RawPtr());
 
     status = innerFactory_->Create(factoryArg, outStateProvider);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
         return StatusConverter::ToHResult(status);
 
     *stateProvider = outStateProvider.Detach();

@@ -16,5 +16,5 @@ namespace Data
 
 #define AsyncLockBlock(lock) \
     NTSTATUS __lockStatus = co_await Data::Utilities::AcquireLock(GetThisAllocationTag(), GetThisAllocator(), lock); \
-    if (!NT_SUCCESS(__lockStatus)) { co_return __lockStatus; } \
+    if (!ktl::status::succeeded(__lockStatus)) { co_return __lockStatus; } \
     KFinally([&] { lock.SetEvent(); });

@@ -33,7 +33,7 @@ KtlLogContainerKernel::KtlLogContainerKernel(
     _IsClosed = false;
 
     status = CreateAsyncCloseContext(_AutoCloseContext);
-    if ( ! NT_SUCCESS(status))
+    if ( ! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
         return;
@@ -182,7 +182,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateCompletion);
 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         Complete(Status);
@@ -218,7 +218,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
             }
             
             Status = _LogStream->Status();
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 Complete(Status);               
@@ -226,7 +226,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
             }   
 
             Status = _LogStream->_WriteIC->SetComponentName(L"KernelWrite", _LogStreamId.Get());
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 Complete(Status);               
@@ -236,7 +236,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
             OverlayLog::AsyncCreateLogStreamContext::SPtr asyncCreateLogStreamContext;
 
             Status = _LogContainer->_BaseLogContainer->CreateAsyncCreateLogStreamContext(asyncCreateLogStreamContext);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 Complete(Status);               
@@ -252,7 +252,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
             {
                 Status = _LogContainer->_BaseLogContainer->GetOverlayManager()->MapPathToDiskId(*_Path,
                                                                                                 diskId);
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     Complete(Status);               
@@ -322,7 +322,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     NTSTATUS status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -555,7 +555,7 @@ KtlLogContainerKernel::CreateAsyncCreateLogStreamContext(
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -623,7 +623,7 @@ KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -633,7 +633,7 @@ KtlLogContainerKernel::AsyncDeleteLogStreamContextKernel::OnStart(
 #endif
     
     status = _LogContainer->_BaseLogContainer->CreateAsyncDeleteLogStreamContext(_BaseAsyncDeleteLogStream);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {       
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -722,7 +722,7 @@ KtlLogContainerKernel::CreateAsyncDeleteLogStreamContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -773,7 +773,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::LogStreamOpened(
     
     NTSTATUS status = Async.Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         _LogStream->_BaseLogStream->AddKtlLogStream(*_LogStream);
         
@@ -799,7 +799,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -822,7 +822,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnStart(
     }
 
     status = _LogStream->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -830,7 +830,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnStart(
     }   
 
     status = _LogStream->_WriteIC->SetComponentName(L"KernelWrite", _LogStreamId.Get());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -840,7 +840,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnStart(
     OverlayLog::AsyncOpenLogStreamContext::SPtr asyncOpenLogStream;
     
     status = _LogContainer->_BaseLogContainer->CreateAsyncOpenLogStreamContext(asyncOpenLogStream);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -934,7 +934,7 @@ KtlLogContainerKernel::CreateAsyncOpenLogStreamContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -988,7 +988,7 @@ KtlLogContainerKernel::AsyncCloseContextKernel::FSMContinue(
                         _State, (ULONGLONG)this, 0, 0);
     
     
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         _State = CompletedWithError;
@@ -1058,7 +1058,7 @@ KtlLogContainerKernel::AsyncCloseContextKernel::FSMContinue(
             _State = CloseOverlayLog;
 
             Status = _LogContainer->_BaseLogContainer->GetOverlayManager()->CreateAsyncCloseLogContext(_BaseAsyncCloseLog);
-            if (!NT_SUCCESS(Status))
+            if (!ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);                
                 _State = CompletedWithError;
@@ -1197,7 +1197,7 @@ KtlLogContainerKernel::CreateAsyncCloseContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1205,7 +1205,7 @@ KtlLogContainerKernel::CreateAsyncCloseContext(
     status = _ContextList.CreateWaitContext(GetThisAllocator(),
                                             GetThisAllocationTag(),
                                             context->_WaitContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1226,7 +1226,7 @@ KtlLogContainerKernel::StartClose(
     KtlLogContainerKernel::AsyncCloseContextKernel::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         closeContext->_LogContainer = this;
         closeContext->StartClose(ParentAsyncContext,
@@ -1255,7 +1255,7 @@ KtlLogContainerKernel::CloseAsync(
     KtlLogContainerKernel::AsyncCloseContextKernel::SPtr closeContext;
 
     status = CreateAsyncCloseContext(closeContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -1301,7 +1301,7 @@ KtlLogContainerKernel::AsyncAssignAliasContextKernel::AliasAssigned(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }   
@@ -1318,7 +1318,7 @@ KtlLogContainerKernel::AsyncAssignAliasContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1423,13 +1423,13 @@ KtlLogContainerKernel::CreateAsyncAssignAliasContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = _BaseLogContainer->CreateAsyncAliasOperationContext(context->_AsyncAliasOperation);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1480,7 +1480,7 @@ KtlLogContainerKernel::AsyncRemoveAliasContextKernel::AliasRemoved(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }   
@@ -1500,7 +1500,7 @@ KtlLogContainerKernel::AsyncRemoveAliasContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     NTSTATUS status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1583,13 +1583,13 @@ KtlLogContainerKernel::CreateAsyncRemoveAliasContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     status = _BaseLogContainer->CreateAsyncAliasOperationContext(context->_AsyncAliasOperation);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1638,7 +1638,7 @@ KtlLogContainerKernel::AsyncResolveAliasContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1648,7 +1648,7 @@ KtlLogContainerKernel::AsyncResolveAliasContextKernel::OnStart(
 #endif  
     
     status = _LogContainer->_BaseLogContainer->LookupAlias(*_Alias, *_LogStreamId);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         if (status == STATUS_NOT_FOUND)
         {
@@ -1733,7 +1733,7 @@ KtlLogContainerKernel::CreateAsyncResolveAliasContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -1781,7 +1781,7 @@ VOID KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::Completion(
     
     NTSTATUS status = Async.Status();
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }   
@@ -1798,7 +1798,7 @@ KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::OnStart(
 #ifdef UPASSTHROUGH
     _IsOnActiveList = false;
     status = _LogContainer->AddActiveContext(_ActiveContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -1810,7 +1810,7 @@ KtlLogContainerKernel::AsyncEnumerateStreamsContextKernel::OnStart(
     OverlayLog::AsyncEnumerateStreamsContextOverlay::SPtr asyncEnumerateStreamsContext;
 
     status = _LogContainer->_BaseLogContainer->CreateAsyncEnumerateStreamsContext(asyncEnumerateStreamsContext);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);               
@@ -1890,7 +1890,7 @@ KtlLogContainerKernel::CreateAsyncEnumerateStreamsContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }

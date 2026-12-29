@@ -41,12 +41,12 @@ ContainerAliasToStreamTable::Clear()
     
     K_LOCK_BLOCK(GetLock())
     {
-        while (NT_SUCCESS(status))
+        while (ktl::status::succeeded(status))
         {
             PVOID index;
             
             status = GetFirstObjectNoLock(aliasEntry, alias, index);
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 RemoveObjectNoLock(aliasEntry, alias);
             }
@@ -86,12 +86,12 @@ ContainerStreamToAliasTable::Clear()
     
     K_LOCK_BLOCK(GetLock())
     {
-        while (NT_SUCCESS(status))
+        while (ktl::status::succeeded(status))
         {
             PVOID index;
             
             status = GetFirstObjectNoLock(aliasEntry, streamId, index);
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 RemoveObjectNoLock(aliasEntry, streamId);
             }
@@ -114,7 +114,7 @@ OverlayLog::LookupAlias(
     {
         status = _AliasToStreamTable.LookupObjectNoLock(aliasEntry,
                                                         alias);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             LogStreamId = aliasEntry->GetStreamId();
         }
@@ -143,7 +143,7 @@ OverlayLog::AddOrUpdateAlias(
     }
 
     status = aliasToStreamEntry->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -157,7 +157,7 @@ OverlayLog::AddOrUpdateAlias(
     }
 
     status = streamToAliasEntry->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -172,7 +172,7 @@ OverlayLog::AddOrUpdateAlias(
 
         status = _AliasToStreamTable.AddOrUpdateObjectNoLock(aliasToStreamEntry,
                                                              alias);
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             status = _StreamToAliasTable.AddOrUpdateObjectNoLock(streamToAliasEntry,
                                                                  LogStreamId);
@@ -199,7 +199,7 @@ OverlayLog::RemoveAliasByAliasNoLock(
 	status = _AliasToStreamTable.RemoveObjectNoLock(aliasToStreamEntry,
 													alias);
 
-	if (! NT_SUCCESS(status))
+	if (! ktl::status::succeeded(status))
 	{
 		return(status);
 	}
@@ -252,7 +252,7 @@ OverlayLog::RemoveAliasByStreamId(
         status = _StreamToAliasTable.RemoveObjectNoLock(streamToAliasEntry,
                                                         StreamId);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -288,7 +288,7 @@ VOID OverlayLog::AliasOperationContext::FSMContinue(
     KStringView const emptyAlias(L"");
     KStringView const * alias = NULL;
 
-    if (! NT_SUCCESS(Status))
+    if (! ktl::status::succeeded(Status))
     {
         KTraceFailedAsyncRequest(Status, this, _State, 0);
         _State = CompletedWithError;
@@ -307,7 +307,7 @@ VOID OverlayLog::AliasOperationContext::FSMContinue(
                                                      _StreamId);
             
             
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 //
                 // Alias not found
@@ -337,7 +337,7 @@ VOID OverlayLog::AliasOperationContext::FSMContinue(
             //
             Status = _OverlayLog->_StreamsTable.FindOverlayStream(_StreamId,
                                                                   osfs);
-            if (! NT_SUCCESS(Status))
+            if (! ktl::status::succeeded(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _State = CompletedWithError;
@@ -358,7 +358,7 @@ VOID OverlayLog::AliasOperationContext::FSMContinue(
                 Status = _OverlayLog->RemoveAliasByStreamId(_StreamId);
 
 
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     //
                     // StreamId not found
@@ -371,7 +371,7 @@ VOID OverlayLog::AliasOperationContext::FSMContinue(
                 //
                 Status = _OverlayLog->AddOrUpdateAlias(*_Alias,
                                                        _StreamId);
-                if (! NT_SUCCESS(Status))
+                if (! ktl::status::succeeded(Status))
                 {
                     KTraceFailedAsyncRequest(Status, this, _State, 0);
                     _State = CompletedWithError;
@@ -484,7 +484,7 @@ OverlayLog::AliasOperationContext::AliasOperationContext(
     NTSTATUS status;
     
     status = _OverlayLog->_LCMBInfo->CreateAsyncUpdateEntryContext(_UpdateLCMBEntry);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
     }
@@ -512,7 +512,7 @@ OverlayLog::CreateAsyncAliasOperationContext(
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }

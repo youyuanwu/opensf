@@ -71,9 +71,9 @@ static void CheckIpcWorkerShutdown()
     for (int i = 0; i < 2; ++i)
     {
         KAWIpcServer::SPtr server;
-        KInvariant(NT_SUCCESS(KAWIpcServer::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, server)));
-        KInvariant(NT_SUCCESS(ktl::SyncAwait(server->OpenAsync(address))));
-        KInvariant(NT_SUCCESS(ktl::SyncAwait(server->CloseAsync())));
+        KInvariant(ktl::status::succeeded(KAWIpcServer::Create(KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, server)));
+        KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->OpenAsync(address))));
+        KInvariant(ktl::status::succeeded(ktl::SyncAwait(server->CloseAsync())));
     }
 }
 
@@ -124,7 +124,7 @@ static void CheckWorkerAffinity()
     for (ULONG limit : {0u, 1u})
     {
         KThreadPool::SPtr pool;
-        KInvariant(NT_SUCCESS(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
+        KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
         ULONG count = (limit || first == last) ? 1 : 2;
         KInvariant(pool->GetThreadCount() == count);
         std::latch ready(count);
@@ -149,7 +149,7 @@ static void CheckWorkerAffinity()
 static void CheckQueueDrain()
 {
     KThreadPool::SPtr pool;
-    KInvariant(NT_SUCCESS(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
+    KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
 
     struct Batch : KThreadPool::WorkItem
     {
@@ -239,7 +239,7 @@ static void CheckLockHandoff(KtlSystem& system)
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     CheckLocks();
     CheckEvents();
     // Change only the affinity of a temporary pool creator.

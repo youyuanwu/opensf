@@ -40,7 +40,7 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
 
     KIoBuffer::SPtr storage;
     void* data;
-    KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(count * block, storage, data, allocator)));
+    KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(count * block, storage, data, allocator)));
     auto bytes = static_cast<unsigned char*>(data);
     std::array<KSynchronizer, count> done;
     for (ULONG i = 0; i < count; ++i)
@@ -148,9 +148,9 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
     KIoBuffer::SPtr buffers;
     void* first;
     void* second;
-    KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(block, buffers, first, allocator)));
+    KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(block, buffers, first, allocator)));
     KIoBufferElement::SPtr element;
-    KInvariant(NT_SUCCESS(KIoBufferElement::CreateNew(block, element, second, allocator)));
+    KInvariant(ktl::status::succeeded(KIoBufferElement::CreateNew(block, element, second, allocator)));
     buffers->AddIoBufferElement(*element);
     std::memset(first, 0x25, block);
     std::memset(second, 0x42, block);
@@ -189,7 +189,7 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
 
 int main()
 {
-    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    if (!ktl::status::succeeded(KtlSystem::Initialize())) { return 1; }
     char directory[] = "ktl-block-XXXXXX";
     KInvariant(mkdtemp(directory));
     KFinally([&] { fs::remove_all(directory); });

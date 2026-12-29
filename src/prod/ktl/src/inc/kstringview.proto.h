@@ -146,14 +146,10 @@ public:
 #if !defined(K$AnsiStringTarget)
     // KStringView
     //
-    // Constructs from an external UNICODE_STRING.  This will convert the byte-oriented count to
-    // the character-oriented count in KStringView.
-    //
-    // If the last character is null, then the internal buffer size will be adjusted to not
-    // include it, since nulls are not maintained by KStringView.
+    // The descriptor counts bytes; KStringView counts UTF-16 code units.
     //
     K$KStringView(
-        const UNICODE_STRING& Src
+        const opensf::utf16::counted_string& Src
         )
     {
         Zero();
@@ -684,37 +680,20 @@ public:
 
 
 #if !defined(K$AnsiStringTarget)
-    // IsUNICODE_STRINGCompatible - Validates that the current state can be represented by a UNICODE_STRING
-    // structure
-    //
-    //  Returns TRUE if compatible
     std::uint8_t
     IsUNICODE_STRINGCompatible() const
     {
-        return (_LenInChars <= ((std::uint32_t)UINT16_MAX * K$CHARSIZE)) &&
-               (_BufLenInChars <= ((std::uint32_t)UINT16_MAX * K$CHARSIZE));
+        return _LenInChars <= opensf::utf16::max_counted_units &&
+               _BufLenInChars <= opensf::utf16::max_counted_units;
     }
 
-    // ToUNICODE_STRING - Return an UNICODE_STRING referencing this instances state
-    //
-    // NOTE: Warning: Only works if Length() <= 32K -
-    //
-    UNICODE_STRING
+    // Borrow the buffer only when both byte counts fit the descriptor.
+    opensf::utf16::counted_string
     ToUNICODE_STRING() const
     {
-        UNICODE_STRING temp;
-
-        if (!IsUNICODE_STRINGCompatible())
-        {
-            temp.Buffer = nullptr;
-            temp.Length = temp.MaximumLength = 0;
-            return temp;
-        }
-
-        temp.Buffer = _Buffer;
-        temp.Length = (std::uint16_t)_LenInChars * K$CHARSIZE;
-        temp.MaximumLength = (std::uint16_t)_BufLenInChars * K$CHARSIZE;
-        return temp;
+        if (!IsUNICODE_STRINGCompatible()) { return {}; }
+        return {static_cast<std::uint16_t>(_LenInChars * K$CHARSIZE),
+                static_cast<std::uint16_t>(_BufLenInChars * K$CHARSIZE), _Buffer};
     }
 #endif
 
@@ -2575,7 +2554,7 @@ public:
     Create(
         KString::SPtr& String,
         KAllocator& Alloc,
-        UNICODE_STRING const & ToCopy,
+        opensf::utf16::counted_string const & ToCopy,
         std::uint8_t IncludeNullTerminator = true
         );
 
@@ -2584,7 +2563,7 @@ public:
     //
     static K$KString::SPtr
     Create(
-        UNICODE_STRING& Src,
+        opensf::utf16::counted_string& Src,
         KAllocator& Alloc,
         std::uint8_t IncludeNullTerminator = true
         );

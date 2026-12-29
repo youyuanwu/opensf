@@ -56,7 +56,7 @@ NTSTATUS MemoryBuffer::Create(__in KAllocator & allocator, __out SPtr & result)
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -77,7 +77,7 @@ NTSTATUS MemoryBuffer::Create(__in ULONG capacity, __in KAllocator & allocator, 
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -98,7 +98,7 @@ NTSTATUS MemoryBuffer::Create(__in KBuffer & buffer, __in KAllocator & allocator
     }
 
     status = output->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -166,7 +166,7 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(
     {
         KBuffer::SPtr chunkSPtr;
         NTSTATUS status = KBuffer::CreateOrCopyFrom(chunkSPtr, *sourceBufferCSPtr, offsetIntoBuffer, count, GetThisAllocator());
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             co_return status;
         }
@@ -197,7 +197,7 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(__in byte value)
 {
     KBuffer::SPtr sourceBufferSPtr;
     NTSTATUS status = KBuffer::Create(sizeof(byte), sourceBufferSPtr, GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -212,7 +212,7 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(__in ULONG32 value)
 {
     KBuffer::SPtr sourceBufferSPtr;
     NTSTATUS status = KBuffer::Create(sizeof(ULONG32), sourceBufferSPtr, GetThisAllocator());
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }

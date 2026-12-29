@@ -294,7 +294,7 @@ LONG64 PhysicalLogWriter::InsertBufferedRecord(__in LogRecord & logRecord)
     K_LOCK_BLOCK(flushLock_)
     {
         // If we are closing, fail the insert by invoking the callback with an exception
-        if (!NT_SUCCESS(closedError_.load()))
+        if (!ktl::status::succeeded(closedError_.load()))
         {
             LoggedRecords::SPtr failedRecords = LoggedRecords::Create(logRecord, closedError_.load(), GetThisAllocator());
             ProcessFlushedRecords(*failedRecords);
@@ -384,7 +384,7 @@ Awaitable<void> PhysicalLogWriter::FlushAsync(KStringView const initiator)
                 bufferedRecordsBytes_.store(0);
                 isFlushing = true;
                 isFlushTask =
-                    NT_SUCCESS(loggingError_.load()) ?
+                    ktl::status::succeeded(loggingError_.load()) ?
                     true :
                     false;
 
@@ -580,7 +580,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
     do
     {
         ASSERT_IFNOT(
-            NT_SUCCESS(loggingError_.load()),
+            ktl::status::succeeded(loggingError_.load()),
             "{0}:FlushTask | Unexpected logging exception before starting FlushTask",
             TraceId);
 
@@ -632,7 +632,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
                     (*operationData)[j]->QuerySize(),
                     CancellationToken());
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     goto FlushComplete;
                 }
@@ -643,7 +643,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
         flushWatch.Start();
         status = co_await logicalLogStream_->FlushWithMarkerAsync(CancellationToken());
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             goto FlushComplete;
         }
@@ -687,7 +687,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
         }
     
     FlushComplete:
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             loggingError_.store(status);
 
@@ -701,7 +701,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
 
         KSharedArray<AwaitableCompletionSource<void>::SPtr>::SPtr flushedTasks = flushingTasks;
 
-        if (NT_SUCCESS(loggingError_.load()))
+        if (ktl::status::succeeded(loggingError_.load()))
         {
             LoggedRecords::SPtr flushedRecords = LoggedRecords::Create(*flushingRecords_, GetThisAllocator());
 
@@ -720,7 +720,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
 
         WakeupFlushWaiters(flushedTasks.RawPtr());
 
-        if (isFlushTask && !NT_SUCCESS(loggingError_.load()))
+        if (isFlushTask && !ktl::status::succeeded(loggingError_.load()))
         {
             FailedFlushTask(flushingTasks);
             isFlushTask = false;
@@ -734,7 +734,7 @@ Task PhysicalLogWriter::FlushTask(__in AwaitableCompletionSource<void> & initiat
 void PhysicalLogWriter::FailedFlushTask(__inout KSharedArray<AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks)
 {
     ASSERT_IF(
-        NT_SUCCESS(loggingError_.load()),
+        ktl::status::succeeded(loggingError_.load()),
         "{0}:FailedFlushTask | Logging error must be set",
         TraceId);
 

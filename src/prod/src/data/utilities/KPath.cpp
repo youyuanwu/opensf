@@ -126,7 +126,7 @@ NTSTATUS KPath::RemoveGlobalDosDevicesNamespaceIfExist(
             allocator,
             directoryPath.SubString(prefixLength, dirLength - prefixLength));
 
-        result = NT_SUCCESS(status) ? std::move(newPath.RawPtr()) : nullptr;
+        result = ktl::status::succeeded(status) ? std::move(newPath.RawPtr()) : nullptr;
         return status;
     }
 

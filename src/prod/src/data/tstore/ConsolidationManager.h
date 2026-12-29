@@ -43,7 +43,7 @@ namespace Data
                 }
 
                 status = output->Status();
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -1181,7 +1181,7 @@ namespace Data
         {
            KSharedPtr<AggregatedStoreComponent<TKey, TValue>> aggregatedStoreComponentSPtr = nullptr;
            NTSTATUS status = AggregatedStoreComponent<TKey, TValue>::Create(*consolidationProviderSPtr_->KeyComparerSPtr, traceComponent, this->GetThisAllocator(), aggregatedStoreComponentSPtr);
-           if (!NT_SUCCESS(status))
+           if (!ktl::status::succeeded(status))
            {
               this->SetConstructorStatus(status);
               return;

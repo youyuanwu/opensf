@@ -19,11 +19,11 @@ namespace
 
         SnapshotFixture()
         {
-            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
             auto& allocator = system->NonPagedAllocator();
             partition.CreateNew();
             auto trace = Data::Utilities::PartitionedReplicaId::Create(partition, 1, allocator);
-            expect(NT_SUCCESS(MetadataManager::Create(*trace, allocator, manager))) << fatal;
+            expect(ktl::status::succeeded(MetadataManager::Create(*trace, allocator, manager))) << fatal;
         }
 
         ~SnapshotFixture()
@@ -37,12 +37,12 @@ namespace
             auto& allocator = system->NonPagedAllocator();
             KUri::CSPtr name;
             KString::SPtr type;
-            expect(NT_SUCCESS(KUri::Create(KUriView(uri), allocator, name))) << fatal;
-            expect(NT_SUCCESS(KString::Create(type, allocator, L"TestStateProvider"))) << fatal;
+            expect(ktl::status::succeeded(KUri::Create(KUriView(uri), allocator, name))) << fatal;
+            expect(ktl::status::succeeded(KString::Create(type, allocator, L"TestStateProvider"))) << fatal;
             FactoryArguments args(*name, id, *type, partition, 1);
             auto provider = TxnReplicator::TestCommon::TestStateProvider::Create(args, allocator);
             Metadata::SPtr metadata;
-            expect(NT_SUCCESS(Metadata::Create(*name, *type, *provider, nullptr, id, 0,
+            expect(ktl::status::succeeded(Metadata::Create(*name, *type, *provider, nullptr, id, 0,
                 mode, transient, allocator, metadata))) << fatal;
             return metadata;
         }
@@ -63,7 +63,7 @@ namespace
             Common::Directory::Create(folder);
             KFinally([&] { expect(Common::Directory::Delete(folder, true).IsSuccess()); });
             CheckpointManager::SPtr checkpoint;
-            expect(NT_SUCCESS(CheckpointManager::Create(*trace, *dispatcher, KStringView(folder.c_str()),
+            expect(ktl::status::succeeded(CheckpointManager::Create(*trace, *dispatcher, KStringView(folder.c_str()),
                 KStringView(folder.c_str()), SerializationMode::Native, allocator, checkpoint))) << fatal;
             CheckpointManager::RecoveredMetadata result(std::in_place);
             auto recover = [&] {
@@ -87,9 +87,9 @@ namespace
             Common::Directory::Create(folder);
             KFinally([&] { expect(Common::Directory::Delete(folder, true).IsSuccess()); });
             KString::SPtr path;
-            expect(NT_SUCCESS(KString::Create(path, allocator, folder.c_str()))) << fatal;
+            expect(ktl::status::succeeded(KString::Create(path, allocator, folder.c_str()))) << fatal;
             CheckpointManager::SPtr checkpoint;
-            expect(NT_SUCCESS(CheckpointManager::Create(*trace, *dispatcher, *path, *path,
+            expect(ktl::status::succeeded(CheckpointManager::Create(*trace, *dispatcher, *path, *path,
                 SerializationMode::Native, allocator, checkpoint))) << fatal;
             auto active = fixture.Create(L"fabric:/store", 1, MetadataMode::Active);
             auto deleted = fixture.Create(L"fabric:/store/child", 2, MetadataMode::DelayDelete);
@@ -107,7 +107,7 @@ namespace
             ktl::SyncAwait(checkpoint->RestoreCheckpointAsync(*path, token));
 
             MetadataManager::SPtr restored;
-            expect(NT_SUCCESS(MetadataManager::Create(*trace, allocator, restored))) << fatal;
+            expect(ktl::status::succeeded(MetadataManager::Create(*trace, allocator, restored))) << fatal;
             KFinally([&] { restored->Dispose(); });
             CheckpointManager::RecoveredMetadata result;
             ktl::SyncAwait(checkpoint->RecoverCheckpointAsync(*restored, result, token));
@@ -125,7 +125,7 @@ namespace
             SnapshotFixture fixture;
             auto& allocator = fixture.system->NonPagedAllocator();
             CheckpointFileBlocks::SPtr blocks;
-            expect(NT_SUCCESS(CheckpointFileBlocks::Create({0x8000, 0x12345678}, allocator, blocks))) << fatal;
+            expect(ktl::status::succeeded(CheckpointFileBlocks::Create({0x8000, 0x12345678}, allocator, blocks))) << fatal;
             Data::Utilities::BinaryWriter writer(allocator);
             blocks->Write(writer);
             constexpr BYTE expected[] = {2, 0, 0, 0, 0, 0x80, 0, 0, 0x78, 0x56, 0x34, 0x12};
@@ -144,17 +144,17 @@ namespace
             KFinally([&] { expect(Common::Directory::Delete(folder, true).IsSuccess()); });
             KUri::CSPtr name;
             KString::SPtr type;
-            expect(NT_SUCCESS(KUri::Create(KUriView(L"fabric:/checkpoint"), allocator, name))) << fatal;
-            expect(NT_SUCCESS(KString::Create(type, allocator, L"TestStateProvider"))) << fatal;
+            expect(ktl::status::succeeded(KUri::Create(KUriView(L"fabric:/checkpoint"), allocator, name))) << fatal;
+            expect(ktl::status::succeeded(KString::Create(type, allocator, L"TestStateProvider"))) << fatal;
             auto parameters = OperationData::Create(allocator);
             KBuffer::SPtr payload;
-            expect(NT_SUCCESS(KBuffer::Create(32 * 1024, payload, allocator))) << fatal;
+            expect(ktl::status::succeeded(KBuffer::Create(32 * 1024, payload, allocator))) << fatal;
             std::memset(payload->GetBuffer(), 0x5a, payload->QuerySize());
             parameters->Append(*payload);
             SerializableMetadata::CSPtr first, second;
-            expect(NT_SUCCESS(SerializableMetadata::Create(*name, *type, 5, 0, 10, -1, MetadataMode::Active,
+            expect(ktl::status::succeeded(SerializableMetadata::Create(*name, *type, 5, 0, 10, -1, MetadataMode::Active,
                 allocator, parameters.RawPtr(), first))) << fatal;
-            expect(NT_SUCCESS(SerializableMetadata::Create(*name, *type, 3, 5, 3, 7, MetadataMode::DelayDelete,
+            expect(ktl::status::succeeded(SerializableMetadata::Create(*name, *type, 3, 5, 3, 7, MetadataMode::DelayDelete,
                 allocator, nullptr, second))) << fatal;
             std::array records{first, second};
             for (auto mode : {SerializationMode::Native, SerializationMode::Managed})
@@ -162,7 +162,7 @@ namespace
                 auto path = Common::Path::Combine(folder, mode == SerializationMode::Native ? L"native.cpt" : L"managed.cpt");
                 KWString fileName(allocator, path.c_str());
                 CheckpointFile::SPtr file;
-                expect(NT_SUCCESS(CheckpointFile::Create(*trace, fileName, allocator, file))) << fatal;
+                expect(ktl::status::succeeded(CheckpointFile::Create(*trace, fileName, allocator, file))) << fatal;
                 auto const& token = ktl::CancellationToken::None;
                 ktl::SyncAwait(file->WriteAsync(records, mode, false, 42, token));
                 ktl::SyncAwait(file->ReadAsync(token));
@@ -190,14 +190,14 @@ namespace
             expect(fixture.manager->TryAdd(*active->Name, *active)) << fatal;
 
             std::vector<Metadata::CSPtr> snapshot;
-            expect(NT_SUCCESS(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::All, snapshot))) << fatal;
+            expect(ktl::status::succeeded(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::All, snapshot))) << fatal;
             expect(snapshot.size() == 2);
-            expect(NT_SUCCESS(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::Active, snapshot))) << fatal;
+            expect(ktl::status::succeeded(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::Active, snapshot))) << fatal;
             expect(snapshot.size() == 1 && snapshot[0].RawPtr() == active.RawPtr());
-            expect(NT_SUCCESS(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::Transient, snapshot))) << fatal;
+            expect(ktl::status::succeeded(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::Transient, snapshot))) << fatal;
             expect(snapshot.size() == 1 && snapshot[0].RawPtr() == pending.RawPtr());
             pending->TransientCreate = false;
-            expect(NT_SUCCESS(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::Transient, snapshot))) << fatal;
+            expect(ktl::status::succeeded(fixture.manager->GetInMemoryMetadataArray(StateProviderFilterMode::Transient, snapshot))) << fatal;
             expect(snapshot.empty());
         };
 
@@ -208,8 +208,8 @@ namespace
             expect(fixture.manager->AddDeleted(4, *fixture.Create(L"fabric:/stale", 4, MetadataMode::FalseProgress))) << fatal;
             std::vector<Metadata::SPtr> writable;
             std::vector<Metadata::CSPtr> snapshot;
-            expect(NT_SUCCESS(fixture.manager->GetDeletedMetadataArray(writable))) << fatal;
-            expect(NT_SUCCESS(fixture.manager->GetDeletedConstMetadataArray(snapshot))) << fatal;
+            expect(ktl::status::succeeded(fixture.manager->GetDeletedMetadataArray(writable))) << fatal;
+            expect(ktl::status::succeeded(fixture.manager->GetDeletedConstMetadataArray(snapshot))) << fatal;
             fixture.manager->Dispose();
             fixture.manager.Reset();
 

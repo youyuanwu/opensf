@@ -43,7 +43,7 @@ RequestMarshallerUser::Create(
     }
 
     status = requestMarshaller->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -55,7 +55,7 @@ RequestMarshallerUser::Create(
                              requestMarshaller->_InKBuffer,
                              Allocator,
                              AllocationTag);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -64,7 +64,7 @@ RequestMarshallerUser::Create(
                              requestMarshaller->_OutKBuffer,
                              Allocator,
                              AllocationTag);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -101,7 +101,7 @@ RequestMarshallerUser::InitializeRequest(
     _MaxIndex = _InKBuffer->QuerySize();
     
     status = SetWriteIndex(FIELD_OFFSET(REQUEST_BUFFER, Data));
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -138,7 +138,7 @@ RequestMarshallerUser::InitializeForCreateObject(
     
     status = InitializeRequest(CreateObjectRequest, REQUEST_VERSION_1, 0, NullObject, OBJECTID_NULL);
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -149,7 +149,7 @@ RequestMarshallerUser::InitializeForCreateObject(
     status = WriteBytes((PUCHAR)(&objectTypeAndId),
                         sizeof(objectTypeAndId),
                         sizeof(LONGLONG));
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -183,7 +183,7 @@ RequestMarshallerUser::InitializeForObjectMethod(
                                ObjectType,
                                ObjectId);
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -191,7 +191,7 @@ RequestMarshallerUser::InitializeForObjectMethod(
     status = WriteBytes((PUCHAR)(&ObjectMethod),
                         sizeof(ObjectMethod),
                         sizeof(OBJECT_METHOD));
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -213,7 +213,7 @@ RequestMarshallerUser::InitializeForDeleteObject(
                                ObjectType,
                                ObjectId);
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -257,7 +257,7 @@ RequestMarshallerUser::InitializeForResponse(
     }
         
     status = SetReadIndex(FIELD_OFFSET(RequestMarshaller::REQUEST_BUFFER, Data));
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -276,7 +276,7 @@ RequestMarshallerUser::ReadObject(
     OBJECT_TYPEANDID objectTypeAndId;
     
     status = ReadObjectTypeAndId(objectTypeAndId);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);             
     }
@@ -309,7 +309,7 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
     // ULONG - updated size
     //
     status = ReadData<ULONG>(Size);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -327,7 +327,7 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
     status = KIoBuffer::CreateEmpty(IoBuffer,
                                     GetThisAllocator(),
                                     _AllocationTag);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         _ReadIndex = oldReadIndex;
         return(status);
@@ -341,7 +341,7 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
                                                GetThisAllocator(),
                                                _AllocationTag);
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         IoBuffer = nullptr;
         _ReadIndex = oldReadIndex;
@@ -367,7 +367,7 @@ RequestMarshallerUser::WriteKIoBufferElement(
     oldWriteIndex = _WriteIndex;
     
     status = WriteData(IoBufferElement.QuerySize());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -384,7 +384,7 @@ RequestMarshallerUser::WriteKIoBufferElement(
     status = WritePVOID((PVOID)(IoBufferElement.GetBuffer()));
 #endif
     
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         _WriteIndex = oldWriteIndex;
         return(status);
@@ -417,7 +417,7 @@ RequestMarshallerUser::WriteKIoBuffer(
     //
 
     status = WriteData(IoBuffer.QueryNumberOfIoBufferElements());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
@@ -428,7 +428,7 @@ RequestMarshallerUser::WriteKIoBuffer(
     {
         status = WriteKIoBufferElement(*ioBufferElement, MakeReadOnly);
         
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _WriteIndex = oldWriteIndex;
             return(status);

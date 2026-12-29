@@ -24,7 +24,7 @@ NTSTATUS NamedOperationDataStream::Create(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (!NT_SUCCESS(result->Status()))
+    if (!ktl::status::succeeded(result->Status()))
     {
         return (SPtr(std::move(result)))->Status();
     }
@@ -37,7 +37,7 @@ void NamedOperationDataStream::Add(
     __in OperationDataStream & operationDataStream)
 {
     NTSTATUS status = operationDataStreamCollection_.Append(StateProviderDataStream(stateProviderInfo, operationDataStream));
-    if (NT_SUCCESS(status) == false)
+    if (ktl::status::succeeded(status) == false)
     {
         Helper::ThrowIfNecessary(
             status,
@@ -68,7 +68,7 @@ ktl::Awaitable<NTSTATUS> NamedOperationDataStream::GetNextAsync(
         Utilities::OperationData::CSPtr operationData;
         status = co_await namedOperationDataStream.OperationDataStream->GetNextAsync(cancellationToken, operationData);
 
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             co_return status;
         }
@@ -87,7 +87,7 @@ ktl::Awaitable<NTSTATUS> NamedOperationDataStream::GetNextAsync(
             *operationData,
             namedOperationData);
 
-        if (NT_SUCCESS(status) == false)
+        if (ktl::status::succeeded(status) == false)
         {
             Helper::TraceErrors(
                 status,
