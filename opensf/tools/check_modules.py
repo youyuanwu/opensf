@@ -183,6 +183,8 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/FabricEnvironment.cpp.o", "/TraceEvent.cpp.o", "/TraceSession.cpp.o",
+    "/WinFabLayoutSpecification.cpp.o", "/WinFabRunLayoutSpecification.cpp.o",
     "/StackTrace.Linux.cpp.o", "/StackTrace.Test.cpp.o", "/componentroot.cpp.o",
     "/ProcessHandle.cpp.o", "/JobHandle.cpp.o", "/TokenHandle.cpp.o", "/ImpersonationContext.cpp.o",
     "/ProcessWait.Linux.cpp.o", "/ImageBuilderProcesses.cpp.o", "/ImageBuilderProcesses.Linux.cpp.o",
@@ -429,6 +431,7 @@ def main():
         if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
             forbidden += ("/compat/sdk/SocketRecords.h",)
         if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp",
+                                       "/Common/RegistryKeyLinux.cpp",
                                        "/Common/Throw.cpp", "/retail/native/FabricGateway/Main.cpp",
                                        "/Common/ProcessUtility.Linux.cpp", "/DnsService/src/Utility.cpp")):
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")

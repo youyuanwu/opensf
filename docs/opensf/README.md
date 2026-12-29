@@ -852,7 +852,10 @@ without pulling in the environment APIs and text tracing. `Common/Environment.h`
 does not require SDK headers on Linux. Its unsuffixed variable lookup, update
 and expansion methods forward to the existing `W` entry points. Read SF
 environment blocks as NUL-separated UTF-16 strings, not with the host
-library's `wcslen`. Use
+library's `wcslen`. `FabricEnvironment.h`, `RegistryKey.h` and `TraceSession.h`
+also work without SDK headers on Linux. For file-backed numeric settings,
+convert SF strings to UTF-8 before calling the C library. `RegistryKey` reads
+decimal values; `FabricEnvironment` detects the base from the prefix. Use
 `Common/PlatformString.h` for `StringT`, `StringLiteralT` and `GlobalStringT`
 without the rest of `Common/Utility.h`.
 

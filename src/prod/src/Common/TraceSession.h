@@ -8,11 +8,14 @@
 #include <memory>
 #include <string>
 #include <vector>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
 namespace Common
 {
 #ifndef PLATFORM_UNIX
@@ -53,9 +56,9 @@ namespace Common
 
         TraceSession();
 
-        HRESULT TraceResult(
+        SfResult TraceResult(
             std::wstring const & method,
-            HRESULT exitCode);
+            SfResult exitCode);
 
 #ifndef PLATFORM_UNIX
         struct DataCollectorSetInfo
@@ -89,7 +92,7 @@ namespace Common
 
         int TraceSession::TraceSessionFilePathCompare(std::wstring const & a, std::wstring const & b);
 #else
-        HRESULT StartLinuxTraceSessions(int linuxTraceDiskBufferSizeInMB, bool keepExistingSFSession);
+        SfResult StartLinuxTraceSessions(int linuxTraceDiskBufferSizeInMB, bool keepExistingSFSession);
 #endif
     private:
 #ifndef PLATFORM_UNIX
