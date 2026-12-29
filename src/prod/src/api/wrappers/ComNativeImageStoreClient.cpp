@@ -9,7 +9,6 @@
 #include "Common/ComponentRoot.h"
 #include "Common/FabricSerialization.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ProgressUnitType.h"
 #include "ServiceModel/StringList.h"

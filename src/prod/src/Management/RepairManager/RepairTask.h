@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TextTraceComponent.h"
+
 namespace Management
 {
     namespace RepairManager

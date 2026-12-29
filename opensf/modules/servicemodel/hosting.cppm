@@ -1,5 +1,6 @@
 module;
 
+#include "Common/TextTraceWriter.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "Common/Environment.h"
 #include "ServiceModel/CodePackageIdentifier.h"
@@ -9,6 +10,7 @@ module;
 export module opensf.servicemodel.hosting;
 
 // Parse the delayed variadic writer while its argument conversions are visible.
+template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;
 template void Common::TextWriter::Write<std::wstring const &>(Common::StringLiteral, std::wstring const &);
 template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
 template void Common::TraceNoise(Common::TraceTaskCodes::Enum, Common::StringLiteral,

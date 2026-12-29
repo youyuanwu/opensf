@@ -252,6 +252,17 @@ the serializer operations in their interfaces rather than making importers
 parse template bodies with missing declarations. See the
 [endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
 
+JSON model headers use `Common/JsonReaderHelper.h` for the visitors.
+`opensf.common.json.interfaces` supplies the reader and writer interfaces
+and token enum without exposing COM implementation headers. Keep the
+concrete reader and writer in `Common/JsonBackend.cpp` and the low-level
+JSON tests. The reader borrows the input bytes for the duration of parsing;
+the writer publishes bytes only after a complete document is available.
+
+For COM pointer aliases and reference parameters, include
+`Common/ComPointerFwd.h`. Include `Common/ComPointer.h` for owned members
+and `Common/ComUnknownBase.h` for `make_com` and COM interface lists.
+
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
 uses `<iosfwd>` to declare a string return type, while

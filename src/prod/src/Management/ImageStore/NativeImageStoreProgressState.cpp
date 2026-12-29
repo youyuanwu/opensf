@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ImageStoreTypes.h"
+#include "Common/TracePointer.h"
 
 import std;
 import opensf.common.tracing;

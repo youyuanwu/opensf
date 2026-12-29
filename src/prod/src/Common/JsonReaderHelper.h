@@ -19,8 +19,6 @@
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
-#include "Common/JsonInterface.h"
-#include "Common/JsonReader.h"
 #include "Common/JsonReaderWriter.h"
 #include "Common/LargeInteger.h"
 #include "Common/NamingUri.h"
@@ -1546,9 +1544,8 @@ namespace Common
     template<typename T>
     ErrorCode JsonHelper::Deserialize(T &object, __in ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags)
     {
-        JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
-        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
+        auto jsonReader = CreateJsonReader(*bytesUPtr);
+        JsonReaderVisitor readerVisitor(jsonReader.get(), serializerFlags);
 
         HRESULT hr = readerVisitor.Deserialize(object);
         if (FAILED(hr))
@@ -1565,9 +1562,8 @@ namespace Common
         __in ByteBufferUPtr const &bytesUPtr,
         JsonSerializerFlags serializerFlags)
     {
-        JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
-        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
+        auto jsonReader = CreateJsonReader(*bytesUPtr);
+        JsonReaderVisitor readerVisitor(jsonReader.get(), serializerFlags);
 
         HRESULT hr = jsonReader->Read();
         if (FAILED(hr))

@@ -21,8 +21,7 @@
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
-#include "Common/JsonInterface.h"
-#include "Common/JsonReader.h"
+#include "Common/JsonBackend.h"
 #include "Common/LargeInteger.h"
 #include "Common/ParameterValidator.h"
 #include "Common/Serializable.h"
@@ -536,9 +535,9 @@ namespace Common
         template<typename T>
         static ErrorCode Serialize(T &object, __out_opt ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
-            ComPointer<JsonWriter> jsonWriter = make_com<JsonWriter>();
-            ByteBufferUPtr bufferUPtr = make_unique<ByteBuffer>();
-            JsonWriterVisitor visitor(jsonWriter.GetRawPointer(), serializerFlags);
+            JsonOutput output;
+            auto bufferUPtr = std::make_unique<ByteBuffer>();
+            JsonWriterVisitor visitor(output.Writer(), serializerFlags);
 
             HRESULT hr = object.ToJson(visitor);
             if (FAILED(hr))
@@ -546,7 +545,7 @@ namespace Common
                 return ErrorCodeValue::SerializationError;
             }
 
-            hr = jsonWriter->GetBytes(*bufferUPtr.get());
+            hr = output.GetBytes(*bufferUPtr);
             if (FAILED(hr))
             {
                 return ErrorCodeValue::SerializationError;
@@ -559,12 +558,12 @@ namespace Common
         template<typename T>
         static ErrorCode Serialize(std::vector<T> &objectArray, __out_opt ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
-            ComPointer<JsonWriter> jsonWriter = make_com<JsonWriter>();
-            ByteBufferUPtr bufferUPtr = make_unique<ByteBuffer>();
-            JsonWriterVisitor visitor(jsonWriter.GetRawPointer(), serializerFlags);
+            JsonOutput output;
+            auto bufferUPtr = std::make_unique<ByteBuffer>();
+            JsonWriterVisitor visitor(output.Writer(), serializerFlags);
             HRESULT hr;
 
-            jsonWriter->ArrayStart();
+            output.Writer()->ArrayStart();
             for (typename std::vector<T>::iterator itr = objectArray.begin(); itr != objectArray.end(); ++itr)
             {
                 hr = itr->ToJson(visitor);
@@ -573,9 +572,9 @@ namespace Common
                     return ErrorCodeValue::SerializationError;
                 }
             }
-            jsonWriter->ArrayEnd();
+            output.Writer()->ArrayEnd();
 
-            hr = jsonWriter->GetBytes(*bufferUPtr.get());
+            hr = output.GetBytes(*bufferUPtr);
             if (FAILED(hr))
             {
                 return ErrorCodeValue::SerializationError;

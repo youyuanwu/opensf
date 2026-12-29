@@ -6,7 +6,6 @@
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
 #include "Common/TextTraceComponent.h"

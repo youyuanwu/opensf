@@ -6,7 +6,6 @@
 #include "Common/ISizeEstimator.h"
 #include "Common/IntegerTypes.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/HealthInformation.h"

@@ -5,6 +5,7 @@
 
 #pragma once
 #include <memory>
+#include "Common/TextTraceWriter.h"
 
 namespace Query
 {

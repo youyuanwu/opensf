@@ -68,6 +68,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
+    "opensf_common_json_interfaces_module",
     "objects_KmUnitUser",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
@@ -157,6 +158,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
+    "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
@@ -325,6 +327,12 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
+            forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
+            if target != "opensf_common_json_interfaces_module":
+                forbidden += ("/Common/JsonInterface.h",)
+        if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
+            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
         if not source.as_posix().endswith(WINCRYPT_ADAPTERS):

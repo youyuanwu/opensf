@@ -7,7 +7,6 @@
 #include "Common/CryptoUtility.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceGroup.ReplicatorSettings.h"

@@ -2340,6 +2340,16 @@ namespace Common
     static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "JSonSerializationTestSuite/IncompleteWriterPreservesOutput"_test = []
+        {
+            struct IncompleteObject
+            {
+                HRESULT ToJson(JsonWriterVisitor & writer) { return writer.StartObject(nullptr); }
+            } object;
+            auto bytes = std::make_unique<ByteBuffer>(1, 0x42);
+            expect(JsonHelper::Serialize(object, bytes).IsError(ErrorCodeValue::SerializationError));
+            expect(bytes && *bytes == ByteBuffer{0x42});
+        };
         "JSonSerializationTestSuite/StringTerminatorOverflow"_test = []
         {
             struct Reader

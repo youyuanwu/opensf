@@ -5,6 +5,7 @@ module;
 #include <set>
 #include <unordered_set>
 #include "../common/AsyncCallback.h"
+#include "Common/TraceEvent.h"
 #include "ServiceModel/HealthQueryTypes.h"
 #include "ServiceModel/HealthState.h"
 #include "Common/ParameterValidator.h"

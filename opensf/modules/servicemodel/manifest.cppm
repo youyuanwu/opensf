@@ -9,6 +9,7 @@ module;
 #include "Common/FileWriter.h"
 #include "Common/FormatHandler.h"
 #include "Common/StringCollection.h"
+#include "Common/TraceEvent.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/DeploymentTypes.h"
 #include "ServiceModel/ApplicationTypeQueryContinuationToken.h"

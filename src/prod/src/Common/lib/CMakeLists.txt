@@ -97,6 +97,7 @@ set( LINUX_SOURCES
   ../JobQueuePerfCounters.cpp
   ../JobQueueConfigSettingsHolder.cpp
   ../JobQueueDequePolicyHelper.cpp
+  ../JsonBackend.cpp
   ../KtlSF.Common.cpp
   ../KtlAwaitableProxyAsyncOperation.cpp
   ../KtlProxyAsyncOperation.cpp
@@ -251,7 +252,7 @@ add_library(${lib_Common} STATIC $<TARGET_OBJECTS:objects_Common> $<TARGET_OBJEC
 if(BUILD_SF_NATIVE)
     find_package(magic_enum CONFIG REQUIRED)
     add_library(SfFormatting OBJECT)
-    target_link_libraries(SfFormatting PRIVATE magic_enum::magic_enum)
+    target_link_libraries(SfFormatting PUBLIC opensf::common_json_interfaces_module PRIVATE magic_enum::magic_enum)
     # The interface produces a compiler-specific .pcm alongside the object.
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # KTL still requires delayed parsing; its modules instantiate the exported operations.
@@ -345,6 +346,7 @@ if(BUILD_SF_NATIVE)
         ../IpAddressPrefix.cpp
         ../IpUtility.cpp
         ../JobQueuePerfCounters.cpp
+        ../JsonBackend.cpp
         ../LargeInteger.cpp
         ../LinkableAsyncOperation.cpp
         ../LinuxPackageManagerType.cpp

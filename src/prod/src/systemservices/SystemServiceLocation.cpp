@@ -5,7 +5,6 @@
 
 #include "ServiceMessageTypes.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "ExtractedEndpointList.h"
 
 import std;

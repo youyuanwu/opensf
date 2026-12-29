@@ -58,6 +58,7 @@ target_compile_options(OpenSFTimerService PRIVATE -fno-delayed-template-parsing)
 target_link_libraries(OpenSFTimerService PRIVATE opensf::asio_module Threads::Threads)
 add_subdirectory(os)
 opensf_sdk_module(com opensf::com)
+opensf_sdk_module(common.json.interfaces)
 opensf_sdk_module(win32types)
 include(cmake/FabricTypes.cmake)
 opensf_sdk_module(fabrictypes)
@@ -75,7 +76,7 @@ target_sources(SfComponentModules PUBLIC FILE_SET CXX_MODULES
 target_compile_options(SfComponentModules PRIVATE -fno-delayed-template-parsing)
 # The legacy network serializer and DDK AVL wrapper require MSVC delayed parsing.
 target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
-target_link_libraries(SfComponentModules PRIVATE opensf::asio_module)
+target_link_libraries(SfComponentModules PRIVATE opensf::asio_module opensf::common_json_interfaces_module)
 opensf_import_fabric_types(SfComponentModules)
 
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
