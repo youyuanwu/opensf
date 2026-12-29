@@ -4,9 +4,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <opensf/guid.h>
 #include <opensf/utf16_types.h>
 #include "KtlStatus.h"
-#include <GuidComparison.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -699,7 +699,7 @@ K_DefaultHashFunction(const std::int64_t& Key)
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const GUID& Key)
+K_DefaultHashFunction(const opensf::guid& Key)
 {
     auto words = std::bit_cast<std::array<std::uint32_t, 4>>(Key);
     return words[0] ^ words[1] ^ words[2] ^ words[3];

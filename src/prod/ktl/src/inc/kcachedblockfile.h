@@ -28,7 +28,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
     FAILABLE
     KCachedBlockFile(
-        const GUID& FileId,
+        const opensf::guid& FileId,
         KBlockFile& File,
         KReadCache& ReadCache,
         std::uint8_t NoCachingOnWrite,
@@ -273,7 +273,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         static
         ktl::StatusCode
         Create(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             KBlockFile& File,
             KReadCache& ReadCache,
             KCachedBlockFile::SPtr& CachedFile,
@@ -296,7 +296,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
         void
         QueryFileId(
-            GUID& FileId
+            opensf::guid& FileId
             );
 
         ktl::StatusCode
@@ -432,14 +432,14 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
         ktl::StatusCode
         Initialize(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             KBlockFile& File,
             KReadCache& ReadCache,
             std::uint8_t NoCachingOnWrite,
             std::uint32_t AllocationTag
             );
 
-        GUID _FileId;
+        opensf::guid _FileId;
         KBlockFile::SPtr _File;
         KReadCache::SPtr _ReadCache;
         KRangeLock::SPtr _RangeLock;

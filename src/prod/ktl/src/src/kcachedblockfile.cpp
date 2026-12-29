@@ -27,7 +27,7 @@ Revision History:
 KCachedBlockFile::~KCachedBlockFile() = default;
 
 KCachedBlockFile::KCachedBlockFile(
-   const GUID& FileId,
+   const opensf::guid& FileId,
     KBlockFile& File,
     KReadCache& ReadCache,
     std::uint8_t NoCachingOnWrite,
@@ -39,7 +39,7 @@ KCachedBlockFile::KCachedBlockFile(
 
 ktl::StatusCode
 KCachedBlockFile::Create(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     KBlockFile& File,
     KReadCache& ReadCache,
     KCachedBlockFile::SPtr& CachedFile,
@@ -121,7 +121,7 @@ KCachedBlockFile::IsWriteThrough(
 
 void
 KCachedBlockFile::QueryFileId(
-    GUID& FileId
+    opensf::guid& FileId
     )
 {
     FileId = _FileId;
@@ -872,7 +872,7 @@ Return Value:
 
 ktl::StatusCode
 KCachedBlockFile::Initialize(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     KBlockFile& File,
     KReadCache& ReadCache,
     std::uint8_t NoCachingOnWrite,

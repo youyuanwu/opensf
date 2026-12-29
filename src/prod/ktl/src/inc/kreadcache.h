@@ -60,7 +60,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 void
                 InitializeForRegister(
                     KReadCache& ReadCache,
-                    const GUID& FileId,
+                    const opensf::guid& FileId,
                     std::uint64_t FileOffset
                     );
 
@@ -80,7 +80,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 friend class CacheItem;
 
                 KReadCache* _ReadCache;
-                GUID _FileId;
+                opensf::guid _FileId;
                 std::uint64_t _FileOffset;
                 CacheItem* _Item;
 
@@ -117,14 +117,14 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
         ktl::StatusCode
         Add(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             std::uint64_t FileOffset,
             KIoBufferElement& IoBufferElement
             );
 
         std::uint8_t
         Query(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             std::uint64_t FileOffset,
             std::uint64_t& ActualFileOffset,
             KIoBufferElement::SPtr& IoBufferElement
@@ -132,14 +132,14 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
         std::uint8_t
         QueryEqualOrNext(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             std::uint64_t FileOffset,
             std::uint64_t& CacheItemFileOffset
             );
 
         void
         RemoveRange(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             std::uint64_t FileOffset,
             std::uint64_t Length
             );
@@ -153,7 +153,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
         void
         RegisterForEviction(
             RegisterForEvictionContext& Async,
-            const GUID& FileId,
+            const opensf::guid& FileId,
             std::uint64_t FileOffset,
             KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* const ParentAsync = NULL
@@ -180,14 +180,14 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 NOFAIL
                 CacheItem(
                     KReadCache& ReadCache,
-                    const GUID& FileId,
+                    const opensf::guid& FileId,
                     std::uint64_t FileOffset,
                     KIoBufferElement& IoBufferElement
                     );
 
                 NOFAIL
                 CacheItem(
-                    const GUID& FileId,
+                    const opensf::guid& FileId,
                     std::uint64_t FileOffset,
                     std::uint64_t Length
                     );
@@ -232,14 +232,14 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 void
                 Initialize(
                     KReadCache& ReadCache,
-                    const GUID& FileId,
+                    const opensf::guid& FileId,
                     std::uint64_t FileOffset,
                     KIoBufferElement& IoBufferElement
                     );
 
                 void
                 Initialize(
-                    const GUID& FileId,
+                    const opensf::guid& FileId,
                     std::uint64_t FileOffset,
                     std::uint64_t Length
                     );
@@ -247,7 +247,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
                 friend KReadCache;
 
                 KReadCache* _ReadCache;
-                GUID _FileId;
+                opensf::guid _FileId;
                 std::uint64_t _FileOffset;
                 std::uint64_t _Length;
                 KIoBufferElement::SPtr _IoBufferElement;
@@ -283,7 +283,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
 
         void
         RemoveRangeHelper(
-            const GUID& FileId,
+            const opensf::guid& FileId,
             std::uint64_t FileOffset,
             std::uint64_t Length,
             CacheItemList& DeleteList

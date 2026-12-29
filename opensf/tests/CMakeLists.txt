@@ -49,6 +49,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
+set_property(TARGET OpenSF.Utf16.Test SerializationRoundTrip PROPERTY OPENSF_SDK_FREE TRUE)
+set_property(TARGET SerializationRoundTrip PROPERTY INCLUDE_DIRECTORIES
+    "$<TARGET_PROPERTY:objects_serialization,INCLUDE_DIRECTORIES>")
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
 target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")

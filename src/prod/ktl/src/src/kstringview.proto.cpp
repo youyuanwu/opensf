@@ -53,7 +53,7 @@ const std::uint32_t K$KStringView::MaxLength;
 //
 std::uint8_t
 K$KStringView::ToGUID(
-    GUID& Dest
+    opensf::guid& Dest
     ) const
 {
     if (IsNull() || _LenInChars != GuidLengthInChars) { return false; }
@@ -126,7 +126,7 @@ K$KStringView::UnencodeEscapeChars()
 //
 std::uint8_t
 K$KStringView::FromGUID(
-    const GUID& Src,
+    const opensf::guid& Src,
     std::uint8_t DoAppend
     )
 {

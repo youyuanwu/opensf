@@ -3,7 +3,6 @@
 // Source and binary contracts for the Linux build of the Fabric SDK.
 // No Windows system calls are provided here.
 #include <FabricAbi.h>
-#include <GuidComparison.h>
 #include <HandleValues.h>
 #include <sal.h>
 #include <winerror.h>
@@ -11,10 +10,16 @@
 
 #ifdef __cplusplus
 #define EXTERN_C extern "C"
+#define REFGUID const GUID &
+extern "C++" inline int IsEqualGUID(REFGUID left, REFGUID right)
+{
+    return left == right;
+}
 #define REFIID const IID &
 #define REFCLSID const CLSID &
 #else
 #define EXTERN_C extern
+#define REFGUID const GUID *
 #define REFIID const IID *
 #define REFCLSID const CLSID *
 #endif

@@ -212,7 +212,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::OnStart(
     //
     // Validate log stream id is not null
     //
-    if (IsEqualGUID(_LogStreamId.Get(),guidNull))
+    if (_LogStreamId.Get() == guidNull)
     {
         status = STATUS_INVALID_PARAMETER;
         KTraceFailedAsyncRequest(status, this, 0, 0);

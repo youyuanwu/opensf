@@ -39,7 +39,7 @@ Revision History:
 
 namespace
 {
-    auto section_name(const GUID& id)
+    auto section_name(const opensf::guid& id)
     {
         constexpr std::string_view prefix = KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi;
         auto guid = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);

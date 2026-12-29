@@ -58,13 +58,13 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         
         ktl::StatusCode SetComponentName(
             std::wstring_view ComponentPrefix,
-            GUID Guid
+            opensf::guid Guid
             );
 
         ktl::StatusCode SetComponentName(
             std::wstring_view ComponentPrefix,
-            GUID Guid1,
-            GUID Guid2
+            opensf::guid Guid1,
+            opensf::guid Guid2
             );
 
         inline void SetReportFrequency(

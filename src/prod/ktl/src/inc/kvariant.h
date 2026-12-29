@@ -12,7 +12,7 @@ class KVariant
     struct Error { ktl::StatusCode status; };
     using Dom = KSharedPtr<KIMutableDomNode>;
     using Value = std::variant<std::monostate, Error, std::uint8_t, std::int32_t, std::uint32_t, std::int64_t, std::uint64_t,
-                               GUID, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
+                               opensf::guid, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
     Value _value;
 
 public:
@@ -32,7 +32,7 @@ public:
     KVariant(std::uint32_t value) : _value(value) {}
     KVariant(std::int64_t value) : _value(value) {}
     KVariant(std::uint64_t value) : _value(value) {}
-    KVariant(GUID value) : _value(value) {}
+    KVariant(opensf::guid value) : _value(value) {}
     KVariant(KMemRef value) : _value(value) {}
     KVariant(KDateTime value) : _value(value) {}
     KVariant(KDuration value) : _value(value) {}
@@ -88,7 +88,7 @@ public:
     std::uint8_t Convert(std::uint64_t& value) const;
     std::uint8_t Convert(std::int32_t& value) const;
     std::uint8_t Convert(std::uint32_t& value) const;
-    std::uint8_t Convert(GUID& value) const;
+    std::uint8_t Convert(opensf::guid& value) const;
     std::uint8_t Convert(KDateTime& value) const;
     std::uint8_t Convert(KDuration& value) const;
     std::uint8_t Convert(KAllocator& allocator, KUri::SPtr& uri) const;
@@ -99,8 +99,8 @@ public:
     operator std::uint32_t() const { return Get<std::uint32_t>(); }
     operator std::int64_t() const;
     operator std::uint64_t() const { return Get<std::uint64_t>(); }
-    operator GUID() const { return Get<GUID>(); }
-    operator GUID*() { return &std::get<GUID>(_value); }
+    operator opensf::guid() const { return Get<opensf::guid>(); }
+    operator opensf::guid*() { return &std::get<opensf::guid>(_value); }
     operator KMemRef() const { return Get<KMemRef>(); }
     operator wchar_t*() const;
     operator const wchar_t*() const { return operator wchar_t*(); }

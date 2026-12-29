@@ -231,7 +231,7 @@ Return Value:
 
 ktl::StatusCode
 KReadCache::Add(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     KIoBufferElement& IoBufferElement
     )
@@ -302,7 +302,7 @@ Return Value:
 
 std::uint8_t
 KReadCache::Query(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     std::uint64_t& ActualFileOffset,
     KIoBufferElement::SPtr& IoBufferElement
@@ -376,7 +376,7 @@ Return Value:
 
 std::uint8_t
 KReadCache::QueryEqualOrNext(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     std::uint64_t& CacheItemFileOffset
     )
@@ -427,7 +427,7 @@ Return Value:
 
 void
 KReadCache::RemoveRange(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     std::uint64_t Length
     )
@@ -507,7 +507,7 @@ Return Value:
 void
 KReadCache::RegisterForEviction(
     RegisterForEvictionContext& Async,
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync
@@ -731,7 +731,7 @@ Return Value:
 
 void
 KReadCache::RemoveRangeHelper(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     std::uint64_t Length,
     CacheItemList& DeleteList
@@ -827,7 +827,7 @@ KReadCache::RegisterForEvictionContext::Initialize(
 void
 KReadCache::RegisterForEvictionContext::InitializeForRegister(
     KReadCache& ReadCache,
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset
     )
 {
@@ -929,7 +929,7 @@ KReadCache::CacheItem::~CacheItem(
 
 KReadCache::CacheItem::CacheItem(
     KReadCache& ReadCache,
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     KIoBufferElement& IoBufferElement
     ) : _EvictionNotificationList(FIELD_OFFSET(RegisterForEvictionContext, RegisterForEvictionListEntry))
@@ -938,7 +938,7 @@ KReadCache::CacheItem::CacheItem(
 }
 
 KReadCache::CacheItem::CacheItem(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     std::uint64_t Length
     ) : _EvictionNotificationList(FIELD_OFFSET(RegisterForEvictionContext, RegisterForEvictionListEntry))
@@ -1195,7 +1195,7 @@ Return Value:
     // Compare the GUIDs first.
     //
 
-    r = memcmp(&First._FileId, &Second._FileId, sizeof(GUID));
+    r = memcmp(&First._FileId, &Second._FileId, sizeof(opensf::guid));
 
     if (r) {
         return r;
@@ -1262,7 +1262,7 @@ Return Value:
 void
 KReadCache::CacheItem::Initialize(
     KReadCache& ReadCache,
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     KIoBufferElement& IoBufferElement
     )
@@ -1285,7 +1285,7 @@ KReadCache::CacheItem::Initialize(
 
 void
 KReadCache::CacheItem::Initialize(
-    const GUID& FileId,
+    const opensf::guid& FileId,
     std::uint64_t FileOffset,
     std::uint64_t Length
     )

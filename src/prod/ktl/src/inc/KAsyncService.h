@@ -418,7 +418,7 @@ public:
     ktl::StatusCode
     WaitForCompletion(
         std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
-        PBOOLEAN IsCompleted = nullptr);
+        std::uint8_t* IsCompleted = nullptr);
 
     void
     Reset();

@@ -11,31 +11,31 @@ namespace Serialization
 {
     __interface IFabricStream : public IKBase
     {
-        virtual NTSTATUS WriteBytes(ULONG size, VOID const * source) = 0;
+        virtual ktl::StatusCode WriteBytes(std::uint32_t size, void const * source) = 0;
 
-        virtual NTSTATUS WriteBytesNoCopy(ULONG size, VOID const * source) = 0;
+        virtual ktl::StatusCode WriteBytesNoCopy(std::uint32_t size, void const * source) = 0;
 
-        virtual NTSTATUS ReadBytes(ULONG size, /* size elements */ VOID * destination) = 0;
+        virtual ktl::StatusCode ReadBytes(std::uint32_t size, /* size elements */ void * destination) = 0;
 
-        virtual NTSTATUS ReadBytesNoCopy(ULONG index, FabricIOBuffer & buffer);
+        virtual ktl::StatusCode ReadBytesNoCopy(std::uint32_t index, FabricIOBuffer & buffer);
 
-        virtual NTSTATUS GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData) = 0;
+        virtual ktl::StatusCode GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData) = 0;
 
-        virtual NTSTATUS GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const = 0;
+        virtual ktl::StatusCode GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const = 0;
 
-        virtual NTSTATUS Seek(ULONG position) = 0;
+        virtual ktl::StatusCode Seek(std::uint32_t position) = 0;
 
-        virtual NTSTATUS SeekToEnd() = 0;
+        virtual ktl::StatusCode SeekToEnd() = 0;
 
-        virtual ULONG get_Position() const = 0;
+        virtual std::uint32_t get_Position() const = 0;
 
         // Returns the current size of the stream, i.e. the total max bytes 
         // written so far, irrespective of internal allocation sizes.
-        virtual ULONG Size() const = 0;
+        virtual std::uint32_t Size() const = 0;
 
-        virtual NTSTATUS AddCompletionCallback(FabricCompletionCallback completionCallback, VOID * state) = 0;
+        virtual ktl::StatusCode AddCompletionCallback(FabricCompletionCallback completionCallback, void * state) = 0;
 
-        virtual NTSTATUS InvokeCompletionCallbacks() = 0;
+        virtual ktl::StatusCode InvokeCompletionCallbacks() = 0;
     };
 
     typedef KUniquePtr<IFabricStream, IKBaseDeleter<IFabricStream>> IFabricStreamUPtr;

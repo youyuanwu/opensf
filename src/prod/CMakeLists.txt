@@ -226,12 +226,15 @@ if(BUILD_SF_NATIVE)
     set(lib_TokenValidationService TokenValidationService)
     set(lib_ResourceManager ResourceManager)
     set(lib_CentralSecretService CentralSecretService)
+
+    add_subdirectory(shared/serialization)
+    target_include_directories(objects_serialization PRIVATE ktl/src/inc ktl/src/linuxinc)
+
     include_directories(. src shared shared/serialization/inc
         src/prebuilt/sdk src/prebuilt/internal "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
         ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
 
-    add_subdirectory(shared/serialization)
     add_subdirectory(src/Common/lib)
     add_subdirectory(src/ServiceModel/lib)
     add_subdirectory(src/Transport/lib)

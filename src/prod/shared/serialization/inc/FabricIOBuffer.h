@@ -15,15 +15,15 @@ namespace Serialization
         {
         }
 
-        FabricIOBuffer(UCHAR * Buffer, ULONG Length)
+        FabricIOBuffer(std::uint8_t * Buffer, std::uint32_t Length)
             : buffer(Buffer)
             , length(Length)
         {
         }
 
 
-        UCHAR * buffer;
-        ULONG length;
+        std::uint8_t * buffer;
+        std::uint32_t length;
 
         void Clear()
         {

@@ -17,14 +17,14 @@ __interface IKBase
     //    STATUS_INSUFFICIENT_RESOURCES
     //    STATUS_NOINTERFACE
     //
-    NTSTATUS QueryInterface(
-         GUID&  InterfaceId,
-        VOID **Interface
+    ktl::StatusCode QueryInterface(
+         opensf::guid&  InterfaceId,
+        void **Interface
         );
 
 
-    LONG AddRef();
-    LONG Release();
+    std::int32_t AddRef();
+    std::int32_t Release();
 };
 
 //

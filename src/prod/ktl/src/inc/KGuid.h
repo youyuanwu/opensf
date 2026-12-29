@@ -16,9 +16,10 @@
 
 #pragma once
 
-#include <cstring>
+#include <cstdint>
+#include <opensf/guid.h>
 
-struct KGuid : public GUID
+struct KGuid : public opensf::guid
 {
     KGuid(std::uint8_t Zero = true)
     {
@@ -54,45 +55,33 @@ struct KGuid : public GUID
         this->Data4[7] = Data11;
     }
 
-    KGuid(const GUID& Right)
-    {
-        KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
-    }
+    KGuid(const opensf::guid& Right) : opensf::guid(Right) {}
 
-    KGuid(const KGuid& Right)
-    {
-        KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
-    }
+    KGuid(const KGuid& Right) : opensf::guid(Right) {}
 
-    KGuid& operator=(const GUID& Right)
+    KGuid& operator=(const opensf::guid& Right)
     {
-        if (this != &Right)
-        {
-            KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
-        }
+        Set(Right);
         return *this;
     }
 
     KGuid& operator=(const KGuid& Right)
     {
-        if (this != &Right)
-        {
-            KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
-        }
+        Set(Right);
         return *this;
     }
 
-    std::uint8_t operator==(const GUID& Right) const
+    std::uint8_t operator==(const opensf::guid& Right) const
     {
-        return std::memcmp(this, &Right, sizeof(GUID)) == 0;
+        return static_cast<opensf::guid const&>(*this) == Right;
     }
 
     std::uint8_t operator==(const KGuid& Right) const
     {
-        return *this == static_cast<GUID const&>(Right);
+        return *this == static_cast<opensf::guid const&>(Right);
     }
 
-    std::uint8_t operator!=(const GUID& Right) const
+    std::uint8_t operator!=(const opensf::guid& Right) const
     {
         return !(*this == Right);
     }
@@ -104,20 +93,17 @@ struct KGuid : public GUID
 
     std::uint8_t IsNull() const
     {
-        return *this == GUID{};
+        return *this == opensf::guid{};
     }
 
     void SetToNull()
     {
-        static_cast<GUID&>(*this) = {};
+        Set({});
     }
 
-    void Set(const GUID& Right)
+    void Set(const opensf::guid& Right)
     {
-        if (this != &Right)
-        {
-            KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
-        }
+        static_cast<opensf::guid&>(*this) = Right;
     }
 
     void CreateNew();
@@ -125,4 +111,4 @@ struct KGuid : public GUID
 
 typedef KGuid* PKGuid;
 
-static_assert(sizeof(GUID) == sizeof(KGuid), "KGuid and GUID sizes mismatch");
+static_assert(sizeof(opensf::guid) == sizeof(KGuid) && alignof(opensf::guid) == alignof(KGuid));

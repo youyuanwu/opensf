@@ -35,7 +35,7 @@ KtlSysBasePageAlignedAllocator::~KtlSysBasePageAlignedAllocator()
 //** KtlSystemBase Implementation
 std::atomic<std::int32_t> KtlSystemBase::CountOfSystemInstances{0};
 
-KtlSystemBase::KtlSystemBase(const GUID& InstanceId, std::uint32_t ThreadPoolThreadLimit)
+KtlSystemBase::KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit)
     :   _InstanceId(InstanceId),
         _ObjectCompare(&ObjectEntryKey::Compare),
         _ObjectTable(FIELD_OFFSET(ObjectEntryKey, TableEntry), _ObjectCompare)
@@ -273,7 +273,7 @@ KtlSystemBase::Deactivate(std::uint32_t MaxDeactiveDurationInMsecs)
     }
 }
 
-GUID
+opensf::guid
 KtlSystemBase::GetInstanceId()
 {
     return _InstanceId;
@@ -609,7 +609,7 @@ KtlSystemBase::GetKtlSystemBases()
     return *result;
 }
 
-KtlSystemBase* KtlSystemBase::TryFindKtlSystem(GUID& ForId)
+KtlSystemBase* KtlSystemBase::TryFindKtlSystem(opensf::guid& ForId)
 {
     K_LOCK_BLOCK(gs_GlobalLock)
     {

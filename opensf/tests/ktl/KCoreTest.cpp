@@ -5,11 +5,19 @@
 #include <thread>
 #include <unistd.h>
 #include <KtlAbi.h>
+#ifdef GUID_DEFINED
+#error Native KTL ABI must not import the SDK
+#endif
+#include <FabricAbi.h>
+
+static_assert(std::is_same_v<opensf::guid, GUID> && std::is_same_v<opensf::guid, IID>);
+static_assert(std::is_same_v<decltype(GUID{} == GUID{}), int>);
+extern "C" const IID IID_IUnknown;
 
 // SDK records still define these aliases, but native KTL headers must not use them.
 #pragma GCC poison PVOID PUCHAR PULONG PCHAR PSTR LPCSTR PWSTR PWCHAR LPCWSTR PCWSTR LPWSTR
 #pragma GCC poison ULONG_PTR PULONG_PTR INT_PTR LPDWORD LPOVERLAPPED
-#pragma GCC poison HANDLE OVERLAPPED
+#pragma GCC poison HANDLE OVERLAPPED PBOOLEAN GUID IID REFGUID IsEqualGUID
 #pragma GCC poison NTSTATUS NT_SUCCESS NT_ERROR
 #pragma GCC poison UNICODE_STRING PUNICODE_STRING EVENT_TYPE NotificationEvent SynchronizationEvent
 #include <ktl.h>
@@ -111,6 +119,18 @@ static void CheckCallbacks(KAllocator& allocator)
 
 static void CheckGuidStrings(KAllocator& allocator)
 {
+    constexpr opensf::guid unknown{0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
+    KInvariant(IID_IUnknown == unknown);
+    KGuid copy(IID_IUnknown);
+    static_assert(std::is_same_v<decltype(copy == unknown), std::uint8_t>);
+    KInvariant(copy == unknown && !copy.IsNull());
+    copy.Data4[7] ^= 1;
+    KInvariant(copy != unknown && static_cast<opensf::guid const&>(copy) != unknown);
+    copy.SetToNull();
+    KInvariant(copy.IsNull());
+    copy = unknown;
+    KInvariant(copy == unknown);
+
     KGuid guid(0x0123abcd, 0x45ef, 0x6789, 0x80, 0x09, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45);
     constexpr WCHAR expected[] = L"{0123abcd-45ef-6789-8009-abcdef012345}";
     KWString text(allocator, guid);

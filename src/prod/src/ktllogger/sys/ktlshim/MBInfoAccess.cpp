@@ -2400,7 +2400,7 @@ SharedLCMBInfoAccess::LCSectionAsync::FSMContinue(
                     return;
                 }
 
-                if (! IsEqualGUID(entry->LogStreamId.Get(), nullGUID))
+                if (entry->LogStreamId.Get() != nullGUID)
                 {
                     //
                     // Since there is an entry in the table, go ahead
@@ -3345,7 +3345,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryFSM(
             SharedLCEntry* entry = &section->Entries[sectionIndex];
 
             KInvariant(entry->Index == _EntryIndex);
-            KInvariant(IsEqualGUID(entry->LogStreamId.Get(), _StreamId.Get()));
+            KInvariant(entry->LogStreamId.Get() == _StreamId.Get());
 
             if (_RemoveEntry)
             {

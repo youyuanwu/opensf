@@ -53,7 +53,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
                 void
                 InitializeForAcquire(
                     KRangeLock& RangeLock,
-                    const GUID* Id,
+                    const opensf::guid* Id,
                     std::uint64_t Offset,
                     std::uint64_t Length
                     );
@@ -88,7 +88,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
                 friend class KRangeLock;
 
                 KRangeLock* _RangeLock;
-                GUID _Id;
+                opensf::guid _Id;
                 std::uint64_t _Offset;
                 std::uint64_t _LengthDesired;
                 std::uint64_t _LengthAcquired;
@@ -126,7 +126,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
             std::uint64_t Length,
             KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* const ParentAsync = NULL,
-            const GUID* Id = NULL
+            const opensf::guid* Id = NULL
             );
 
         void

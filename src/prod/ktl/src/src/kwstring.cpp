@@ -28,7 +28,7 @@ Revision History:
 
 static wchar_t gs_Null = 0;
 
-static auto guid_text(const GUID& guid)
+static auto guid_text(const opensf::guid& guid)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(guid);
     std::array<wchar_t, KStringView::GuidLengthInChars> wide;
@@ -78,7 +78,7 @@ KWString::KWString(
 
 KWString::KWString(
     KAllocator&,
-    const GUID& Guid
+    const opensf::guid& Guid
     )
     : KWString()
 {
@@ -154,7 +154,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    const GUID& Guid
+    const opensf::guid& Guid
     )
 {
     SetConstructorStatus(InitializeFromGuid(Guid));
@@ -261,7 +261,7 @@ KWString::operator+=(
 
 KWString&
 KWString::operator+=(
-    const GUID& Guid
+    const opensf::guid& Guid
     )
 {
     auto text = guid_text(Guid);
@@ -326,7 +326,7 @@ KWString::CompareTo(
 
 ktl::StatusCode
 KWString::ExtractGuidSuffix(
-    GUID& Guid
+    opensf::guid& Guid
     )
 
 /*++
@@ -396,7 +396,7 @@ ktl::StatusCode KWString::Assign(std::wstring_view first, std::wstring_view seco
 
 ktl::StatusCode
 KWString::InitializeFromGuid(
-    const GUID& Guid
+    const opensf::guid& Guid
     )
 
 /*++

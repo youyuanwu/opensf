@@ -51,7 +51,7 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString(
             KAllocator& Allocator,
-            const GUID& Guid
+            const opensf::guid& Guid
             );
 
         FAILABLE
@@ -109,7 +109,7 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator=(
-            const GUID& Guid
+            const opensf::guid& Guid
             );
 
         FAILABLE
@@ -139,7 +139,7 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator+=(
-            const GUID& Guid
+            const opensf::guid& Guid
             );
 
         operator opensf::utf16::counted_string*(
@@ -211,7 +211,7 @@ class KWString : public KObject<KWString> {
 
         ktl::StatusCode
         ExtractGuidSuffix(
-            GUID& Guid
+            opensf::guid& Guid
             );
 
         // Serialization/Deserialization Helpers
@@ -277,7 +277,7 @@ class KWString : public KObject<KWString> {
 
         ktl::StatusCode
         InitializeFromGuid(
-            const GUID& Guid
+            const opensf::guid& Guid
             );
 
         ktl::StatusCode

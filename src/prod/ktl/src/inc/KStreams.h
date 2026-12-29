@@ -38,7 +38,7 @@ public:
     ktl::StatusCode Put(std::uint64_t Value) = 0;
 
     virtual
-    ktl::StatusCode Put(GUID& Value) = 0;
+    ktl::StatusCode Put(opensf::guid& Value) = 0;
 
     virtual
     ktl::StatusCode Put(/* null-terminated */ wchar_t const * Value) = 0;

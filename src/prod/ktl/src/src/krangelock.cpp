@@ -175,7 +175,7 @@ KRangeLock::AcquireRange(
     std::uint64_t Length,
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync,
-    const GUID* Id
+    const opensf::guid* Id
     )
 
 /*++
@@ -303,7 +303,7 @@ KRangeLock::AcquireContext::Initialize(
     )
 {
     _RangeLock = NULL;
-    std::memset(&_Id, 0, sizeof(GUID));
+    std::memset(&_Id, 0, sizeof(opensf::guid));
     _Offset = 0;
     _LengthDesired = 0;
     _LengthAcquired = 0;
@@ -312,7 +312,7 @@ KRangeLock::AcquireContext::Initialize(
 void
 KRangeLock::AcquireContext::InitializeForAcquire(
     KRangeLock& RangeLock,
-    const GUID* Id,
+    const opensf::guid* Id,
     std::uint64_t Offset,
     std::uint64_t Length
     )
@@ -321,7 +321,7 @@ KRangeLock::AcquireContext::InitializeForAcquire(
     if (Id) {
         _Id = *Id;
     } else {
-        std::memset(&_Id, 0, sizeof(GUID));
+        std::memset(&_Id, 0, sizeof(opensf::guid));
     }
     _Offset = Offset;
     _LengthDesired = Length;
@@ -442,7 +442,7 @@ Return Value:
 {
     std::int32_t r;
 
-    r = memcmp(&First._Id, &Second._Id, sizeof(GUID));
+    r = memcmp(&First._Id, &Second._Id, sizeof(opensf::guid));
 
     if (r) {
         return r;

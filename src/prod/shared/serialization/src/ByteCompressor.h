@@ -17,17 +17,17 @@ class ByteCompressor
 public:
 
     template <class T>
-    static ULONG CompressValue(T value, UCHAR * buffer, bool isSigned);
+    static std::uint32_t CompressValue(T value, std::uint8_t * buffer, bool isSigned);
     
     template <class T>
-    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead);
+    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead);
 };
 
 template <class T>
-ULONG ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(sizeof(T)) bytes */ UCHAR * buffer, bool isSigned)
+std::uint32_t ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(sizeof(T)) bytes */ std::uint8_t * buffer, bool isSigned)
 {
-    const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
-    ULONG index = Size - 1;
+    const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
+    std::uint32_t index = Size - 1;
 
     if (value == 0)
     {
@@ -40,14 +40,14 @@ ULONG ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(sizeof(T)) 
     {
         target = ~target;
     }
-    UCHAR signBit = (UCHAR)(target & MASK_NEGATIVE);
+    std::uint8_t signBit = (std::uint8_t)(target & MASK_NEGATIVE);
 
     T temp = value;   
     bool isFirst = true;    
 
     for (;;)
     { 
-        UCHAR b = (MASK_7BIT & temp); // grab
+        std::uint8_t b = (MASK_7BIT & temp); // grab
 
         if (!isFirst)
         {
@@ -71,12 +71,12 @@ ULONG ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(sizeof(T)) 
 }           
 
 template <class T>
-NTSTATUS ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead)
+ktl::StatusCode ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead)
 {       
-    NTSTATUS status = STATUS_SUCCESS;
-    const ULONG maxSize = MAX_COMPRESSION_SIZE(sizeof(T));
+    ktl::StatusCode status = STATUS_SUCCESS;
+    const std::uint32_t maxSize = MAX_COMPRESSION_SIZE(sizeof(T));
                    
-    UCHAR byteValue = 0;
+    std::uint8_t byteValue = 0;
     status = stream->ReadRawBytes(1, &byteValue);
     if (ktl::status::is_error(status))
     {
@@ -89,9 +89,9 @@ NTSTATUS ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStre
         value = ~value;
     }   
     
-    for (ULONG readSize = 1; readSize <= maxSize; ++readSize)
+    for (std::uint32_t readSize = 1; readSize <= maxSize; ++readSize)
     {
-        UCHAR b = (byteValue & MASK_7BIT);
+        std::uint8_t b = (byteValue & MASK_7BIT);
 
         value <<= 7; // make room for data
         value |= b; // take only the data portion
@@ -125,7 +125,7 @@ class SignedByteCompressor
 public:
 
     template <class T>
-    static ULONG Compress(T t, UCHAR * buffer)
+    static std::uint32_t Compress(T t, std::uint8_t * buffer)
     {
         // Don't compress BOOL, CHAR, UCHAR
         static_assert(sizeof(T) >= 2, "Values under 2 bytes cannot be compressed");
@@ -134,7 +134,7 @@ public:
     }
 
     template <class T>
-    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
+    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
     {
         return ByteCompressor::ReadAndUncompress<T>(stream, value, true);
     }    
@@ -145,7 +145,7 @@ class UnsignedByteCompressor
 public:
 
     template <class T>
-    static ULONG Compress(T t, UCHAR * buffer)
+    static std::uint32_t Compress(T t, std::uint8_t * buffer)
     {
         // Don't compress BOOL, CHAR, UCHAR
         static_assert(sizeof(T) >= 2, "Values under 2 bytes cannot be compressed");
@@ -154,7 +154,7 @@ public:
     }
 
     template <class T>
-    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
+    static ktl::StatusCode ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
     {
         return ByteCompressor::ReadAndUncompress<T>(stream, value, false);
     }

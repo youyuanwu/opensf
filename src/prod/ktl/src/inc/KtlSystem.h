@@ -53,7 +53,7 @@ class KtlSystemBase : public KtlSystem
 public:
     // BUG, richhas, xxxxx, allow the various heaps to be limited in size; default to unlimited
     // BUG, richhas, xxxxx, allow the various thread pool threads to be limited; default to thread pool limits
-    FAILABLE KtlSystemBase(const GUID& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
+    FAILABLE KtlSystemBase(const opensf::guid& InstanceId, std::uint32_t ThreadPoolThreadLimit = 0);
 
     ~KtlSystemBase();
 
@@ -63,7 +63,7 @@ public:
     void
     Deactivate(std::uint32_t MaxDeactiveDurationInMsecs) override;
 
-    GUID
+    opensf::guid
     GetInstanceId() override;
 
     KAllocator&
@@ -111,7 +111,7 @@ public:
     GetKtlSystemBases();
 
     // Returns nullptr if not found. NOTE: If non-nullptr returned, it is up to the application to keep that pointer valid
-    static KtlSystemBase* TryFindKtlSystem(GUID& ForId);
+    static KtlSystemBase* TryFindKtlSystem(opensf::guid& ForId);
 
     static void
     DebugOutputKtlSystemBases();
@@ -235,7 +235,7 @@ private:
     std::mutex                       _ThisLock;
     KListEntry                      _KtlSystemsListEntry;
     std::uint8_t volatile                _IsActive;
-    const GUID                      _InstanceId;
+    const opensf::guid                      _InstanceId;
     std::uint8_t                         _IsSystemThreadPoolDefault;
 
     std::uint8_t                         _AllocationChecksOn;
@@ -336,7 +336,7 @@ public:
 
     FAILABLE
     KtlSystemChild(
-        GUID& InstanceId,
+        opensf::guid& InstanceId,
         ShutdownCallback Callback
         ) : KtlSystemBase(InstanceId), _ShutdownCallback(Callback)
     {

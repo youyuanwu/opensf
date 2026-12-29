@@ -8,10 +8,10 @@ namespace
     struct VersionedRecord : Serialization::FabricSerializable
     {
         bool extended = false;
-        LONG known = 0;
-        LONG extra = 0;
+        std::int32_t known = 0;
+        std::int32_t extra = 0;
 
-        NTSTATUS Write(Serialization::IFabricSerializableStream* stream) override
+        ktl::StatusCode Write(Serialization::IFabricSerializableStream* stream) override
         {
             auto status = stream->WriteStartType();
             if (ktl::status::succeeded(status)) { status = stream->WriteInt32(known); }
@@ -19,7 +19,7 @@ namespace
             return ktl::status::succeeded(status) ? stream->WriteEndType() : status;
         }
 
-        NTSTATUS Read(Serialization::IFabricSerializableStream* stream) override
+        ktl::StatusCode Read(Serialization::IFabricSerializableStream* stream) override
         {
             auto status = stream->ReadStartType();
             if (ktl::status::succeeded(status)) { status = stream->ReadInt32(known); }
@@ -42,7 +42,7 @@ namespace
         Serialization::IFabricStream* raw = nullptr;
         if (!ktl::status::succeeded(Serialization::FabricStream::Create(&raw))) { return false; }
         Serialization::IFabricStreamUPtr stream(raw);
-        UCHAR data[129]{};
+        std::uint8_t data[129]{};
         if (!ktl::status::succeeded(stream->WriteBytes(sizeof(data), data))) { return false; }
         unsigned callbacks = 0;
         for (unsigned i = 0; i < 20; ++i)
@@ -88,19 +88,21 @@ namespace
 int main()
 {
     Serialization::IFabricSerializableStream* rawStream = nullptr;
-    NTSTATUS status = Serialization::FabricSerializableStream::Create(&rawStream);
+    ktl::StatusCode status = Serialization::FabricSerializableStream::Create(&rawStream);
     if (!ktl::status::succeeded(status))
     {
-        std::fprintf(stderr, "Unable to create serialization stream: %#x\n", static_cast<ULONG>(status));
+        std::fprintf(stderr, "Unable to create serialization stream: %#x\n", static_cast<unsigned>(status));
         return 1;
     }
 
     Serialization::IFabricSerializableStreamUPtr stream(rawStream);
-    GUID empty{};
-    WCHAR text[] = L"SF\U0001F30D";
-    static_assert(sizeof(WCHAR) == 2);
+    opensf::guid empty{};
+    constexpr opensf::guid nonempty{0x0123abcd, 0x45ef, 0x6789, {0x80, 9, 0xab, 0xcd, 0xef, 1, 0x23, 0x45}};
+    opensf::utf16::code_unit text[] = L"SF\U0001F30D";
+    static_assert(sizeof(opensf::utf16::code_unit) == 2);
     if (!ktl::status::succeeded(stream->WriteInt32(-12345)) ||
         !ktl::status::succeeded(stream->WriteGuid(empty)) ||
+        !ktl::status::succeeded(stream->WriteGuid(nonempty)) ||
         !ktl::status::succeeded(stream->WriteString(text, std::size(text) - 1)) ||
         !ktl::status::succeeded(stream->SeekToBegin()))
     {
@@ -108,16 +110,17 @@ int main()
         return 1;
     }
 
-    LONG value = 0;
-    GUID guid{1, 2, 3, {4}};
-    WCHAR result[std::size(text)] = {};
-    ULONG count = std::size(result);
+    std::int32_t value = 0;
+    opensf::guid guid{1, 2, 3, {4}};
+    opensf::utf16::code_unit result[std::size(text)] = {};
+    std::uint32_t count = std::size(result);
     if (!ktl::status::succeeded(stream->ReadInt32(value)) || value != -12345 ||
-        !ktl::status::succeeded(stream->ReadGuid(guid)) || memcmp(&guid, &empty, sizeof(guid)) != 0 ||
+        !ktl::status::succeeded(stream->ReadGuid(guid)) || guid != empty ||
+        !ktl::status::succeeded(stream->ReadGuid(guid)) || guid != nonempty ||
         !ktl::status::succeeded(stream->ReadString(result, count)) || count != std::size(text) - 1 ||
         memcmp(text, result, sizeof(text)) != 0)
     {
-        std::fprintf(stderr, "Integer, empty GUID or UTF-16 string did not round trip\n");
+        std::fprintf(stderr, "Integer, GUID or UTF-16 string did not round trip\n");
         return 1;
     }
     VersionedRecord newer, older, restored;

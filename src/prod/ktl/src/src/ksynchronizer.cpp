@@ -57,7 +57,7 @@ KSynchronizer::operator KAsyncContextBase::CompletionCallback()
 ktl::StatusCode
 KSynchronizer::WaitForCompletion(
     std::uint32_t TimeoutInMilliseconds,
-    PBOOLEAN IsCompleted
+    std::uint8_t* IsCompleted
     )
 {
     std::uint8_t b = _Event.WaitUntilSet(TimeoutInMilliseconds);

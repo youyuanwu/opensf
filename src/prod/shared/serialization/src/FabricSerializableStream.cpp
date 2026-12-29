@@ -41,20 +41,20 @@ struct BlittableValueTester<bool>
 };
 
 template <>
-struct BlittableValueTester<GUID>
+struct BlittableValueTester<opensf::guid>
 {
-    static bool IsEmpty(GUID field, FabricSerializationTypes::Enum &)
+    static bool IsEmpty(opensf::guid field, FabricSerializationTypes::Enum &)
     {
-        return ((KGuid() == field) == true);
+        return field == opensf::guid{};
     }
 
-    static void MakeEmpty(GUID & field, FabricSerializationTypes::Enum)
+    static void MakeEmpty(opensf::guid & field, FabricSerializationTypes::Enum)
     {
         field = {};
     }
 };
 
-NTSTATUS FabricSerializableStream::Create(IFabricSerializableStream ** outPtr, IFabricStreamUPtr && stream)
+ktl::StatusCode FabricSerializableStream::Create(IFabricSerializableStream ** outPtr, IFabricStreamUPtr && stream)
 {
     FabricSerializableStream * ptr = nullptr;
     *outPtr = nullptr;
@@ -73,7 +73,7 @@ NTSTATUS FabricSerializableStream::Create(IFabricSerializableStream ** outPtr, I
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    NTSTATUS status = ptr->Status();
+    ktl::StatusCode status = ptr->Status();
 
     if (ktl::status::succeeded(status))
     {
@@ -95,7 +95,7 @@ FabricSerializableStream::FabricSerializableStream()
     , _RefCount(1)
 {
     IFabricStream * streamPtr = nullptr;
-    NTSTATUS status = FabricStream::Create(&streamPtr);
+    ktl::StatusCode status = FabricStream::Create(&streamPtr);
 
     if (ktl::status::is_error(status))
     {
@@ -131,9 +131,9 @@ FabricSerializableStream::~FabricSerializableStream()
     // Unique pointer takes care of _stream
 }
 
-NTSTATUS FabricSerializableStream::QueryInterface(
-     GUID &,
-    VOID **Interface
+ktl::StatusCode FabricSerializableStream::QueryInterface(
+     opensf::guid &,
+    void **Interface
     )
 {
     *Interface = nullptr;
@@ -141,19 +141,19 @@ NTSTATUS FabricSerializableStream::QueryInterface(
     return STATUS_SUCCESS;
 }
 
-ULONG FabricSerializableStream::Size() const
+std::uint32_t FabricSerializableStream::Size() const
 {
     return _stream->Size();
 }
 
-LONG FabricSerializableStream::AddRef()
+std::int32_t FabricSerializableStream::AddRef()
 {
     return ++_RefCount;
 }
 
-LONG FabricSerializableStream::Release()
+std::int32_t FabricSerializableStream::Release()
 {
-    LONG result = --_RefCount;
+    std::int32_t result = --_RefCount;
 
     assert(result >= 0);
 
@@ -165,14 +165,14 @@ LONG FabricSerializableStream::Release()
     return result;
 }
 
-NTSTATUS FabricSerializableStream::WriteStartType()
+ktl::StatusCode FabricSerializableStream::WriteStartType()
 {
     return this->WriteMetadata(FabricSerializationTypes::ScopeBegin);
 }
 
-NTSTATUS FabricSerializableStream::WriteEndType(FabricCompletionCallback completionCallback, VOID * state)
+ktl::StatusCode FabricSerializableStream::WriteEndType(FabricCompletionCallback completionCallback, void * state)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     if (completionCallback != nullptr)
     {
@@ -196,7 +196,7 @@ NTSTATUS FabricSerializableStream::WriteEndType(FabricCompletionCallback complet
     FabricIOBuffer buffer;
     status = context->object_->GetUnknownData(context->currentScope_, buffer);
 
-    if (status == (NTSTATUS)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
+    if (status == (ktl::StatusCode)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
     {
         status = STATUS_SUCCESS;
     }
@@ -224,11 +224,11 @@ NTSTATUS FabricSerializableStream::WriteEndType(FabricCompletionCallback complet
     return this->WriteMetadata(FabricSerializationTypes::ScopeEnd);
 }
 
-NTSTATUS FabricSerializableStream::ReadStartType()
+ktl::StatusCode FabricSerializableStream::ReadStartType()
 {
     FabricSerializationTypes::Enum metadata;
 
-    NTSTATUS status = this->ReadMetadata(metadata);
+    ktl::StatusCode status = this->ReadMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -255,11 +255,11 @@ NTSTATUS FabricSerializableStream::ReadStartType()
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadEndType()
+ktl::StatusCode FabricSerializableStream::ReadEndType()
 {
     FabricSerializationTypes::Enum metadata;
 
-    NTSTATUS status = this->ReadMetadata(metadata);
+    ktl::StatusCode status = this->ReadMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -315,9 +315,9 @@ NTSTATUS FabricSerializableStream::ReadEndType()
     return K_STATUS_SCOPE_END;
 }
 
-NTSTATUS FabricSerializableStream::WriteSerializable(IFabricSerializable * object)
+ktl::StatusCode FabricSerializableStream::WriteSerializable(IFabricSerializable * object)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (object == nullptr)
     {
@@ -343,7 +343,7 @@ NTSTATUS FabricSerializableStream::WriteSerializable(IFabricSerializable * objec
     std::memset(&header, 0, sizeof(header));
 
     // reserve the header spot and flags
-    ULONG headerPosition = this->_stream->get_Position();
+    std::uint32_t headerPosition = this->_stream->get_Position();
     status = this->_stream->WriteBytes(sizeof(ObjectHeader), &header);
 
     if (ktl::status::is_error(status))
@@ -447,9 +447,9 @@ NTSTATUS FabricSerializableStream::WriteSerializable(IFabricSerializable * objec
     return this->_stream->SeekToEnd();
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializable(IFabricSerializable * object)
+ktl::StatusCode FabricSerializableStream::ReadSerializable(IFabricSerializable * object)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (object == nullptr)
     {
@@ -482,7 +482,7 @@ NTSTATUS FabricSerializableStream::ReadSerializable(IFabricSerializable * object
         return K_STATUS_UNEXPECTED_METADATA_READ;
     }
 
-    ULONG headerPosition = this->_stream->get_Position();
+    std::uint32_t headerPosition = this->_stream->get_Position();
 
     ObjectHeader header;
     FabricTypeInformation typeInfo = {0};
@@ -510,7 +510,7 @@ NTSTATUS FabricSerializableStream::ReadSerializable(IFabricSerializable * object
             return K_STATUS_INVALID_STREAM_FORMAT;
         }
 
-        ULONG position =  this->_stream->get_Position();
+        std::uint32_t position =  this->_stream->get_Position();
 
         status = this->_stream->Seek(position + typeInfo.length);
 
@@ -527,7 +527,7 @@ NTSTATUS FabricSerializableStream::ReadSerializable(IFabricSerializable * object
     return this->ReadSerializableInternal(object, context);
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable ** pointer, FabricActivatorFunction activator)
+ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable ** pointer, FabricActivatorFunction activator)
 {
     if (pointer == nullptr)
     {
@@ -542,7 +542,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable
     }
 
     IFabricSerializable * object = nullptr;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     FabricSerializationTypes::Enum readMetadata;
 
@@ -570,7 +570,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable
         return K_STATUS_UNEXPECTED_METADATA_READ;
     }
 
-    ULONG headerPosition = this->_stream->get_Position();
+    std::uint32_t headerPosition = this->_stream->get_Position();
 
     ObjectHeader header;
     FabricTypeInformation typeInfo = {0};
@@ -601,16 +601,16 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable
             return K_STATUS_INVALID_STREAM_FORMAT;
         }
 
-        UCHAR temporaryBuffer[4];
-        std::unique_ptr<UCHAR[]> temporaryBufferUPtr;
-        UCHAR* bufferPtr;
+        std::uint8_t temporaryBuffer[4];
+        std::unique_ptr<std::uint8_t[]> temporaryBufferUPtr;
+        std::uint8_t* bufferPtr;
         if (typeInfo.length <= sizeof(temporaryBuffer))
         {
             bufferPtr = temporaryBuffer;
         }
         else
         {
-            temporaryBufferUPtr.reset(new (std::nothrow) UCHAR[typeInfo.length]);
+            temporaryBufferUPtr.reset(new (std::nothrow) std::uint8_t[typeInfo.length]);
             bufferPtr = temporaryBufferUPtr.get();
             if (!bufferPtr)
             {
@@ -649,9 +649,9 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable
     return this->ReadSerializableInternal(object, context);
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializableInternal(IFabricSerializable * object,  ObjectContext context)
+ktl::StatusCode FabricSerializableStream::ReadSerializableInternal(IFabricSerializable * object,  ObjectContext context)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (object == nullptr)
     {
@@ -716,7 +716,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableInternal(IFabricSerializable 
         return status;
     }
 
-    ULONG extraBytes = 0;
+    std::uint32_t extraBytes = 0;
     extraBytes = context.header_.size - (this->_stream->get_Position() - context.headerPosition_);
     if (extraBytes != 0)
     {
@@ -726,7 +726,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableInternal(IFabricSerializable 
     return status;
 }
 
-NTSTATUS FabricSerializableStream::WriteSerializableArray(/* count elements */ IFabricSerializable ** field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteSerializableArray(/* count elements */ IFabricSerializable ** field, std::uint32_t count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(FabricSerializationTypes::Object);
 
@@ -735,7 +735,7 @@ NTSTATUS FabricSerializableStream::WriteSerializableArray(/* count elements */ I
         return this->WriteMetadata(FabricSerializationTypes::MakeEmpty(metadata));
     }
 
-    NTSTATUS status = this->WriteMetadata(metadata);
+    ktl::StatusCode status = this->WriteMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -749,7 +749,7 @@ NTSTATUS FabricSerializableStream::WriteSerializableArray(/* count elements */ I
         return status;
     }
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         status = this->WriteSerializable(field[i]);
 
@@ -762,22 +762,22 @@ NTSTATUS FabricSerializableStream::WriteSerializableArray(/* count elements */ I
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializableArray(IFabricSerializable ** field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadSerializableArray(IFabricSerializable ** field, std::uint32_t & count)
 {
     return this->ReadSerializableArrayInternal(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializable ** field, ULONG & count, bool noRead)
+ktl::StatusCode FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializable ** field, std::uint32_t & count, bool noRead)
 {
-    size_t typeSize = sizeof(ULONG) + 1; // size of length field + 1
+    size_t typeSize = sizeof(std::uint32_t) + 1; // size of length field + 1
 
     if ((field != nullptr) && ((*field) != nullptr))
     {
         FabricTypeInformation typeInfo = {};
-        NTSTATUS status = (**field).GetTypeInformation(typeInfo);
+        ktl::StatusCode status = (**field).GetTypeInformation(typeInfo);
         if (ktl::status::succeeded(status) && (typeInfo.length > 0))
         {
-            typeSize = sizeof(ULONG) + typeInfo.length; // size of length field + object size
+            typeSize = sizeof(std::uint32_t) + typeInfo.length; // size of length field + object size
         }
     }
 
@@ -789,7 +789,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializ
     FabricSerializationTypes::Enum baseMetadata = FabricSerializationTypes::Object;
     FabricSerializationTypes::Enum readMetadata = FabricSerializationTypes::Object;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
 
     if (ktl::status::is_error(status))
     {
@@ -825,7 +825,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializ
         return STATUS_SUCCESS;
     }
 
-    ULONG readItemCount;
+    std::uint32_t readItemCount;
     status = this->ReadUInt32WithNoMetaData(readItemCount);
 
     if (ktl::status::is_error(status))
@@ -853,7 +853,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializ
 
     count = readItemCount;
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         if (!noRead)
         {
@@ -873,247 +873,247 @@ NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializ
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadRawBytes(ULONG size, /* size elements */ VOID * destination)
+ktl::StatusCode FabricSerializableStream::ReadRawBytes(std::uint32_t size, /* size elements */ void * destination)
 {
     return this->_stream->ReadBytes(size, destination);
 }
 
-NTSTATUS FabricSerializableStream::WriteRawBytes(ULONG size, void const* source)
+ktl::StatusCode FabricSerializableStream::WriteRawBytes(std::uint32_t size, void const* source)
 {
     return _stream->WriteBytes(size, source);
 }
 
-NTSTATUS FabricSerializableStream::WriteBool(bool field)
+ktl::StatusCode FabricSerializableStream::WriteBool(bool field)
 {
     return this->WriteBlittableValue<bool, FabricSerializationTypes::Bool>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadBool(bool & field)
+ktl::StatusCode FabricSerializableStream::ReadBool(bool & field)
 {
     return this->ReadBlittableValue<bool, FabricSerializationTypes::Bool>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteBoolArray(bool * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteBoolArray(bool * field, std::uint32_t count)
 {
     return this->WriteBlittableArray<bool, FabricSerializationTypes::Bool>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadBoolArray(bool * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadBoolArray(bool * field, std::uint32_t & count)
 {
     return this->ReadBlittableArray<bool, FabricSerializationTypes::Bool>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteChar(CHAR field)
+ktl::StatusCode FabricSerializableStream::WriteChar(char field)
 {
-    return this->WriteBlittableValue<CHAR, FabricSerializationTypes::Char>(field);
+    return this->WriteBlittableValue<char, FabricSerializationTypes::Char>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadChar(CHAR & field)
+ktl::StatusCode FabricSerializableStream::ReadChar(char & field)
 {
-    return this->ReadBlittableValue<CHAR, FabricSerializationTypes::Char>(field);
+    return this->ReadBlittableValue<char, FabricSerializationTypes::Char>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteCharArray(CHAR * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteCharArray(char * field, std::uint32_t count)
 {
-    return this->WriteBlittableArray<CHAR, FabricSerializationTypes::Char>(field, count);
+    return this->WriteBlittableArray<char, FabricSerializationTypes::Char>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadCharArray(CHAR * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadCharArray(char * field, std::uint32_t & count)
 {
-    return this->ReadBlittableArray<CHAR, FabricSerializationTypes::Char>(field, count);
+    return this->ReadBlittableArray<char, FabricSerializationTypes::Char>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUChar(UCHAR field)
+ktl::StatusCode FabricSerializableStream::WriteUChar(std::uint8_t field)
 {
-    return this->WriteBlittableValue<UCHAR, FabricSerializationTypes::UChar>(field);
+    return this->WriteBlittableValue<std::uint8_t, FabricSerializationTypes::UChar>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUChar(UCHAR & field)
+ktl::StatusCode FabricSerializableStream::ReadUChar(std::uint8_t & field)
 {
-    return this->ReadBlittableValue<UCHAR, FabricSerializationTypes::UChar>(field);
+    return this->ReadBlittableValue<std::uint8_t, FabricSerializationTypes::UChar>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteUCharArray(UCHAR * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteUCharArray(std::uint8_t * field, std::uint32_t count)
 {
-    return this->WriteBlittableArray<UCHAR, FabricSerializationTypes::UChar>(field, count);
+    return this->WriteBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadUCharArray(UCHAR * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadUCharArray(std::uint8_t * field, std::uint32_t & count)
 {
-    return this->ReadBlittableArray<UCHAR, FabricSerializationTypes::UChar>(field, count);
+    return this->ReadBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteShort(SHORT field)
+ktl::StatusCode FabricSerializableStream::WriteShort(std::int16_t field)
 {
-    return this->WriteCompressableValue<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field);
+    return this->WriteCompressableValue<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadShort(SHORT & field)
+ktl::StatusCode FabricSerializableStream::ReadShort(std::int16_t & field)
 {
-    return this->ReadCompressableValue<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field);
+    return this->ReadCompressableValue<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteShortArray(SHORT * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteShortArray(std::int16_t * field, std::uint32_t count)
 {
-    return this->WriteCompressableArray<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
+    return this->WriteCompressableArray<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadShortArray(SHORT * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadShortArray(std::int16_t * field, std::uint32_t & count)
 {
-    return this->ReadCompressableArray<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
+    return this->ReadCompressableArray<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUShort(USHORT field)
+ktl::StatusCode FabricSerializableStream::WriteUShort(std::uint16_t field)
 {
-    return this->WriteCompressableValue<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
+    return this->WriteCompressableValue<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUShort(USHORT & field)
+ktl::StatusCode FabricSerializableStream::ReadUShort(std::uint16_t & field)
 {
-    return this->ReadCompressableValue<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
+    return this->ReadCompressableValue<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteUShortArray(USHORT * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteUShortArray(std::uint16_t * field, std::uint32_t count)
 {
-    return this->WriteCompressableArray<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
+    return this->WriteCompressableArray<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadUShortArray(USHORT * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadUShortArray(std::uint16_t * field, std::uint32_t & count)
 {
-    return this->ReadCompressableArray<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
+    return this->ReadCompressableArray<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteInt32(LONG field)
+ktl::StatusCode FabricSerializableStream::WriteInt32(std::int32_t field)
 {
-    return this->WriteCompressableValue<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
+    return this->WriteCompressableValue<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadInt32(LONG & field)
+ktl::StatusCode FabricSerializableStream::ReadInt32(std::int32_t & field)
 {
-    return this->ReadCompressableValue<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
+    return this->ReadCompressableValue<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteInt32Array(LONG * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteInt32Array(std::int32_t * field, std::uint32_t count)
 {
-    return this->WriteCompressableArray<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
+    return this->WriteCompressableArray<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadInt32Array(LONG * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadInt32Array(std::int32_t * field, std::uint32_t & count)
 {
-    return this->ReadCompressableArray<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
+    return this->ReadCompressableArray<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt32(ULONG field)
+ktl::StatusCode FabricSerializableStream::WriteUInt32(std::uint32_t field)
 {
-    return this->WriteCompressableValue<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
+    return this->WriteCompressableValue<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt32(ULONG & field)
+ktl::StatusCode FabricSerializableStream::ReadUInt32(std::uint32_t & field)
 {
-    return this->ReadCompressableValue<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
+    return this->ReadCompressableValue<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt32Array(ULONG * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteUInt32Array(std::uint32_t * field, std::uint32_t count)
 {
-    return this->WriteCompressableArray<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
+    return this->WriteCompressableArray<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt32Array(ULONG * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadUInt32Array(std::uint32_t * field, std::uint32_t & count)
 {
-    return this->ReadCompressableArray<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
+    return this->ReadCompressableArray<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteInt64(LONG64 field)
+ktl::StatusCode FabricSerializableStream::WriteInt64(std::int64_t field)
 {
-    return this->WriteCompressableValue<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
+    return this->WriteCompressableValue<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadInt64(LONG64 & field)
+ktl::StatusCode FabricSerializableStream::ReadInt64(std::int64_t & field)
 {
-    return this->ReadCompressableValue<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
+    return this->ReadCompressableValue<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteInt64Array(LONG64 * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteInt64Array(std::int64_t * field, std::uint32_t count)
 {
-    return this->WriteCompressableArray<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
+    return this->WriteCompressableArray<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadInt64Array(LONG64 * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadInt64Array(std::int64_t * field, std::uint32_t & count)
 {
-    return this->ReadCompressableArray<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
+    return this->ReadCompressableArray<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt64(ULONG64 field)
+ktl::StatusCode FabricSerializableStream::WriteUInt64(std::uint64_t field)
 {
-    return this->WriteCompressableValue<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
+    return this->WriteCompressableValue<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt64(ULONG64 & field)
+ktl::StatusCode FabricSerializableStream::ReadUInt64(std::uint64_t & field)
 {
-    return this->ReadCompressableValue<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
+    return this->ReadCompressableValue<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt64Array(ULONG64 * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteUInt64Array(std::uint64_t * field, std::uint32_t count)
 {
-    return this->WriteCompressableArray<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
+    return this->WriteCompressableArray<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt64Array(ULONG64 * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadUInt64Array(std::uint64_t * field, std::uint32_t & count)
 {
-    return this->ReadCompressableArray<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
+    return this->ReadCompressableArray<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteGuid(GUID field)
+ktl::StatusCode FabricSerializableStream::WriteGuid(opensf::guid field)
 {
-    return this->WriteBlittableValue<GUID, FabricSerializationTypes::Guid>(field);
+    return this->WriteBlittableValue<opensf::guid, FabricSerializationTypes::Guid>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadGuid(GUID & field)
+ktl::StatusCode FabricSerializableStream::ReadGuid(opensf::guid & field)
 {
-    return this->ReadBlittableValue<GUID, FabricSerializationTypes::Guid>(field);
+    return this->ReadBlittableValue<opensf::guid, FabricSerializationTypes::Guid>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteGuidArray(GUID * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteGuidArray(opensf::guid * field, std::uint32_t count)
 {
-    return this->WriteBlittableArray<GUID, FabricSerializationTypes::Guid>(field, count);
+    return this->WriteBlittableArray<opensf::guid, FabricSerializationTypes::Guid>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadGuidArray(GUID * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadGuidArray(opensf::guid * field, std::uint32_t & count)
 {
-    return this->ReadBlittableArray<GUID, FabricSerializationTypes::Guid>(field, count);
+    return this->ReadBlittableArray<opensf::guid, FabricSerializationTypes::Guid>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteDouble(DOUBLE field)
+ktl::StatusCode FabricSerializableStream::WriteDouble(double field)
 {
-    return this->WriteBlittableValue<DOUBLE, FabricSerializationTypes::Double>(field);
+    return this->WriteBlittableValue<double, FabricSerializationTypes::Double>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadDouble(DOUBLE & field)
+ktl::StatusCode FabricSerializableStream::ReadDouble(double & field)
 {
-    return this->ReadBlittableValue<DOUBLE, FabricSerializationTypes::Double>(field);
+    return this->ReadBlittableValue<double, FabricSerializationTypes::Double>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteDoubleArray(DOUBLE * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteDoubleArray(double * field, std::uint32_t count)
 {
-    return this->WriteBlittableArray<DOUBLE, FabricSerializationTypes::Double>(field, count);
+    return this->WriteBlittableArray<double, FabricSerializationTypes::Double>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadDoubleArray(DOUBLE * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadDoubleArray(double * field, std::uint32_t & count)
 {
-    return this->ReadBlittableArray<DOUBLE, FabricSerializationTypes::Double>(field, count);
+    return this->ReadBlittableArray<double, FabricSerializationTypes::Double>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteString(WCHAR * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteString(opensf::utf16::code_unit * field, std::uint32_t count)
 {
-    return this->WriteBlittableArray<WCHAR, FabricSerializationTypes::WString>(field, count);
+    return this->WriteBlittableArray<opensf::utf16::code_unit, FabricSerializationTypes::WString>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadString(WCHAR * field, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadString(opensf::utf16::code_unit * field, std::uint32_t & count)
 {
-    return this->ReadBlittableArray<WCHAR, FabricSerializationTypes::WString>(field, count);
+    return this->ReadBlittableArray<opensf::utf16::code_unit, FabricSerializationTypes::WString>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WritePointer(IFabricSerializable * field)
+ktl::StatusCode FabricSerializableStream::WritePointer(IFabricSerializable * field)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::Pointer;
 
@@ -1122,7 +1122,7 @@ NTSTATUS FabricSerializableStream::WritePointer(IFabricSerializable * field)
         return this->WriteMetadata(FabricSerializationTypes::MakeEmpty(metadata));
     }
 
-    NTSTATUS status = this->WriteMetadata(metadata);
+    ktl::StatusCode status = this->WriteMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1134,12 +1134,12 @@ NTSTATUS FabricSerializableStream::WritePointer(IFabricSerializable * field)
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadPointer(IFabricSerializable ** field, FabricActivatorFunction activator)
+ktl::StatusCode FabricSerializableStream::ReadPointer(IFabricSerializable ** field, FabricActivatorFunction activator)
 {
     FabricSerializationTypes::Enum baseMetadata = FabricSerializationTypes::Pointer;
     FabricSerializationTypes::Enum readMetadata = FabricSerializationTypes::Pointer;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1180,7 +1180,7 @@ NTSTATUS FabricSerializableStream::ReadPointer(IFabricSerializable ** field, Fab
     return status;
 }
 
-NTSTATUS FabricSerializableStream::WritePointerArray(/* count elements */ IFabricSerializable ** field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WritePointerArray(/* count elements */ IFabricSerializable ** field, std::uint32_t count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(FabricSerializationTypes::Pointer);
 
@@ -1189,7 +1189,7 @@ NTSTATUS FabricSerializableStream::WritePointerArray(/* count elements */ IFabri
         return this->WriteMetadata(FabricSerializationTypes::MakeEmpty(metadata));
     }
 
-    NTSTATUS status = this->WriteMetadata(metadata);
+    ktl::StatusCode status = this->WriteMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1203,7 +1203,7 @@ NTSTATUS FabricSerializableStream::WritePointerArray(/* count elements */ IFabri
         return status;
     }
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         if (field[i] == nullptr)
         {
@@ -1230,12 +1230,12 @@ NTSTATUS FabricSerializableStream::WritePointerArray(/* count elements */ IFabri
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadPointerArray(IFabricSerializable ** field, FabricActivatorFunction activator, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadPointerArray(IFabricSerializable ** field, FabricActivatorFunction activator, std::uint32_t & count)
 {
     return this->ReadPointerArrayInternal(field, activator, count);
 }
 
-NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable ** field, FabricActivatorFunction activator, ULONG & count, bool noRead)
+ktl::StatusCode FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable ** field, FabricActivatorFunction activator, std::uint32_t & count, bool noRead)
 {
     if ((0 < _stream->Size()) && (_stream->Size() < (sizeof(void*) * count)))
     {
@@ -1245,7 +1245,7 @@ NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable 
     FabricSerializationTypes::Enum baseMetadata = FabricSerializationTypes::Pointer;
     FabricSerializationTypes::Enum readMetadata = FabricSerializationTypes::Pointer;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
     if (ktl::status::is_error(status))
     {
         return status;
@@ -1280,7 +1280,7 @@ NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable 
         return STATUS_SUCCESS;
     }
 
-    ULONG readItemCount;
+    std::uint32_t readItemCount;
     status = this->ReadUInt32WithNoMetaData(readItemCount);
 
     if (ktl::status::is_error(status))
@@ -1308,7 +1308,7 @@ NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable 
 
     count = readItemCount;
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         FabricSerializationTypes::Enum pointerMetadata;
         status = this->ReadMetadata(pointerMetadata);
@@ -1346,13 +1346,13 @@ NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable 
     return status;
 }
 
-NTSTATUS FabricSerializableStream::WriteByteArrayNoCopy(FabricIOBuffer const * buffers, ULONG count, ULONG)
+ktl::StatusCode FabricSerializableStream::WriteByteArrayNoCopy(FabricIOBuffer const * buffers, std::uint32_t count, std::uint32_t)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::ByteArrayNoCopy;
 
     ObjectContext * contextPtr = nullptr;
 
-    NTSTATUS status = this->CurrentObjectContext(&contextPtr);
+    ktl::StatusCode status = this->CurrentObjectContext(&contextPtr);
 
     if (ktl::status::is_error(status))
     {
@@ -1382,12 +1382,12 @@ NTSTATUS FabricSerializableStream::WriteByteArrayNoCopy(FabricIOBuffer const * b
         return status;
     }
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         // TODO: increment index, do we need interlocked or is volatile good enough since this should be single threaded?
         //LONG index = InterLockedIncrement(&this->_noCopyIndex);
 
-        LONG index = this->_noCopyIndex;
+        std::int32_t index = this->_noCopyIndex;
         ++this->_noCopyIndex;
 
         status = this->WriteUInt32WithNoMetaData(index);
@@ -1408,11 +1408,11 @@ NTSTATUS FabricSerializableStream::WriteByteArrayNoCopy(FabricIOBuffer const * b
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * bytes, ULONG & count)
+ktl::StatusCode FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * bytes, std::uint32_t & count)
 {
     FabricSerializationTypes::Enum readMetadata;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1442,7 +1442,7 @@ NTSTATUS FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * bytes, U
         return K_STATUS_UNEXPECTED_METADATA_READ;
     }
 
-    ULONG readCount;
+    std::uint32_t readCount;
     status = this->ReadUInt32WithNoMetaData(readCount);
 
     if (ktl::status::is_error(status))
@@ -1466,9 +1466,9 @@ NTSTATUS FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * bytes, U
 
     count = readCount;
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
-        ULONG index;
+        std::uint32_t index;
         status = this->ReadUInt32WithNoMetaData(index);
 
         if (ktl::status::is_error(status))
@@ -1487,47 +1487,47 @@ NTSTATUS FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * bytes, U
     return status;
 }
 
-NTSTATUS FabricSerializableStream::SeekToBegin()
+ktl::StatusCode FabricSerializableStream::SeekToBegin()
 {
     return this->_stream->Seek(0);
 }
 
-NTSTATUS FabricSerializableStream::SeekToEnd()
+ktl::StatusCode FabricSerializableStream::SeekToEnd()
 {
     return this->_stream->SeekToEnd();
 }
 
-NTSTATUS FabricSerializableStream::Seek(ULONG offset)
+ktl::StatusCode FabricSerializableStream::Seek(std::uint32_t offset)
 {
     return this->_stream->Seek(offset);
 }
 
-ULONG FabricSerializableStream::Position() const
+std::uint32_t FabricSerializableStream::Position() const
 {
     return _stream->get_Position();
 }
 
-NTSTATUS FabricSerializableStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
+ktl::StatusCode FabricSerializableStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
 {
     return this->_stream->GetNextBuffer(buffer, isExtensionData);
 }
 
-NTSTATUS FabricSerializableStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const
+ktl::StatusCode FabricSerializableStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const
 {
     return _stream->GetAllBuffers(bufferArray, count);
 }
 
-NTSTATUS FabricSerializableStream::InvokeCallbacks()
+ktl::StatusCode FabricSerializableStream::InvokeCallbacks()
 {
     return this->_stream->InvokeCompletionCallbacks();
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt32WithNoMetaData(ULONG value)
+ktl::StatusCode FabricSerializableStream::WriteUInt32WithNoMetaData(std::uint32_t value)
 {
-    const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(ULONG));
-    UCHAR buffer[Size];
+    const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(std::uint32_t));
+    std::uint8_t buffer[Size];
 
-    ULONG compressedBytesCount = UnsignedByteCompressor::Compress<ULONG>(value, buffer);
+    std::uint32_t compressedBytesCount = UnsignedByteCompressor::Compress<std::uint32_t>(value, buffer);
 
     if (compressedBytesCount == 0)
     {
@@ -1539,21 +1539,21 @@ NTSTATUS FabricSerializableStream::WriteUInt32WithNoMetaData(ULONG value)
     return this->_stream->WriteBytes(compressedBytesCount, buffer + Size - compressedBytesCount);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt32WithNoMetaData(ULONG & value)
+ktl::StatusCode FabricSerializableStream::ReadUInt32WithNoMetaData(std::uint32_t & value)
 { 
-    return UnsignedByteCompressor::ReadAndUncompress<ULONG>(this, value);     
+    return UnsignedByteCompressor::ReadAndUncompress<std::uint32_t>(this, value);
 }
 
-NTSTATUS FabricSerializableStream::WriteMetadata(FabricSerializationTypes::Enum value)
+ktl::StatusCode FabricSerializableStream::WriteMetadata(FabricSerializationTypes::Enum value)
 {
     return this->_stream->WriteBytes(sizeof(value), &value);
 }
 
-NTSTATUS FabricSerializableStream::ReadMetadata(FabricSerializationTypes::Enum & value)
+ktl::StatusCode FabricSerializableStream::ReadMetadata(FabricSerializationTypes::Enum & value)
 {
-    ULONG position = this->_stream->get_Position();
+    std::uint32_t position = this->_stream->get_Position();
 
-    NTSTATUS status = this->_stream->ReadBytes(sizeof(value), &value);
+    ktl::StatusCode status = this->_stream->ReadBytes(sizeof(value), &value);
 
     if (ktl::status::succeeded(status))
     {
@@ -1568,18 +1568,18 @@ NTSTATUS FabricSerializableStream::ReadMetadata(FabricSerializationTypes::Enum &
     return status;
 }
 
-NTSTATUS FabricSerializableStream::SeekToLastMetadataPosition()
+ktl::StatusCode FabricSerializableStream::SeekToLastMetadataPosition()
 {
     return this->_stream->Seek(this->_lastMetadataPosition);
 }
 
-NTSTATUS FabricSerializableStream::SkipCompressedValue(ULONG maxedSkippedBytes)
+ktl::StatusCode FabricSerializableStream::SkipCompressedValue(std::uint32_t maxedSkippedBytes)
 {       
-    UCHAR byteTemp = 0;
+    std::uint8_t byteTemp = 0;
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    for (ULONG i = 0; i < maxedSkippedBytes; ++i)
+    for (std::uint32_t i = 0; i < maxedSkippedBytes; ++i)
     {
         status = this->_stream->ReadBytes(1, &byteTemp);
 
@@ -1599,16 +1599,16 @@ NTSTATUS FabricSerializableStream::SkipCompressedValue(ULONG maxedSkippedBytes)
     return K_STATUS_INVALID_STREAM_FORMAT;
 }
 
-NTSTATUS FabricSerializableStream::ReadUnknownData()
+ktl::StatusCode FabricSerializableStream::ReadUnknownData()
 {
     // This method will read unknown data like real data and simply blit the contents when ScopeEnd is found.
 
     FabricSerializationTypes::Enum expectedMetaData = FabricSerializationTypes::ScopeEnd;
     FabricSerializationTypes::Enum readMetadata = FabricSerializationTypes::ScopeEnd;
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
-    ULONG positionOfStart = this->_stream->get_Position();
+    std::uint32_t positionOfStart = this->_stream->get_Position();
 
     status = this->ReadMetadata(readMetadata);
 
@@ -1662,8 +1662,8 @@ NTSTATUS FabricSerializableStream::ReadUnknownData()
         status = this->ReadMetadata(readMetadata);
     }
 
-    ULONG positionOfEnd = this->_stream->get_Position();
-    ULONG sizeOfUnknownData = positionOfEnd - positionOfStart - (sizeof(FabricSerializationTypes::ScopeEnd)); // Do not include the scope ending
+    std::uint32_t positionOfEnd = this->_stream->get_Position();
+    std::uint32_t sizeOfUnknownData = positionOfEnd - positionOfStart - (sizeof(FabricSerializationTypes::ScopeEnd)); // Do not include the scope ending
 
     status = this->_stream->Seek(positionOfStart);
 
@@ -1677,7 +1677,7 @@ NTSTATUS FabricSerializableStream::ReadUnknownData()
         return K_STATUS_INVALID_STREAM_FORMAT;
     }
 
-    std::unique_ptr<UCHAR[]> unknownDataBufferUPtr(new (std::nothrow) UCHAR[sizeOfUnknownData]);
+    std::unique_ptr<std::uint8_t[]> unknownDataBufferUPtr(new (std::nothrow) std::uint8_t[sizeOfUnknownData]);
     if (!unknownDataBufferUPtr)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -1705,9 +1705,9 @@ NTSTATUS FabricSerializableStream::ReadUnknownData()
     return context->object_->SetUnknownData(context->currentScope_, buffer);
 }
 
-NTSTATUS FabricSerializableStream::ReadUnknownDataSingleValue(FabricSerializationTypes::Enum readMetadata)
+ktl::StatusCode FabricSerializableStream::ReadUnknownDataSingleValue(FabricSerializationTypes::Enum readMetadata)
 {
-    NTSTATUS status = K_STATUS_UNEXPECTED_METADATA_READ;
+    ktl::StatusCode status = K_STATUS_UNEXPECTED_METADATA_READ;
 
     if (FabricSerializationTypes::Bool == readMetadata)
     {
@@ -1716,52 +1716,52 @@ NTSTATUS FabricSerializableStream::ReadUnknownDataSingleValue(FabricSerializatio
     }
     else if (FabricSerializationTypes::Char == readMetadata)
     {
-        CHAR temp;
+        char temp;
         status = this->ReadChar(temp);
     }
     else if (FabricSerializationTypes::UChar == readMetadata)
     {
-        UCHAR temp;
+        std::uint8_t temp;
         status = this->ReadUChar(temp);
     }
     else if (FabricSerializationTypes::Short == readMetadata)
     {
-        SHORT temp;
+        std::int16_t temp;
         status = this->ReadShort(temp);
     }
     else if (FabricSerializationTypes::UShort == readMetadata)
     {
-        USHORT temp;
+        std::uint16_t temp;
         status = this->ReadUShort(temp);
     }
     else if (FabricSerializationTypes::Int32 == readMetadata)
     {
-        LONG temp;
+        std::int32_t temp;
         status = this->ReadInt32(temp);
     }
     else if (FabricSerializationTypes::UInt32 == readMetadata)
     {
-        ULONG temp;
+        std::uint32_t temp;
         status = this->ReadUInt32(temp);
     }
     else if (FabricSerializationTypes::Int64 == readMetadata)
     {
-        LONG64 temp;
+        std::int64_t temp;
         status = this->ReadInt64(temp);
     }
     else if (FabricSerializationTypes::UInt64 == readMetadata)
     {
-        ULONG64 temp;
+        std::uint64_t temp;
         status = this->ReadUInt64(temp);
     }
     else if (FabricSerializationTypes::Guid == readMetadata)
     {
-        GUID temp;
+        opensf::guid temp;
         status = this->ReadGuid(temp);
     }
     else if (FabricSerializationTypes::Double == readMetadata)
     {
-        DOUBLE temp;
+        double temp;
         status = this->ReadDouble(temp);
     }
     else if (FabricSerializationTypes::Pointer == readMetadata)
@@ -1782,10 +1782,10 @@ NTSTATUS FabricSerializableStream::ReadUnknownDataSingleValue(FabricSerializatio
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadUnknownDataArray(FabricSerializationTypes::Enum readMetadata)
+ktl::StatusCode FabricSerializableStream::ReadUnknownDataArray(FabricSerializationTypes::Enum readMetadata)
 {
-    NTSTATUS status = K_STATUS_UNEXPECTED_METADATA_READ;
-    ULONG count = 0;
+    ktl::StatusCode status = K_STATUS_UNEXPECTED_METADATA_READ;
+    std::uint32_t count = 0;
 
     if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Bool))
     {
@@ -1793,47 +1793,47 @@ NTSTATUS FabricSerializableStream::ReadUnknownDataArray(FabricSerializationTypes
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Char))
     {
-        status = this->ReadBlittableArray<CHAR, FabricSerializationTypes::Char>(nullptr, count, true);
+        status = this->ReadBlittableArray<char, FabricSerializationTypes::Char>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::UChar))
     {
-        status = this->ReadBlittableArray<UCHAR, FabricSerializationTypes::UChar>(nullptr, count, true);
+        status = this->ReadBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Short))
     {
-        status = this->ReadCompressableArray<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(nullptr, count, true);
+        status = this->ReadCompressableArray<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::UShort))
     {
-        status = this->ReadCompressableArray<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(nullptr, count, true);
+        status = this->ReadCompressableArray<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Int32))
     {
-        status = this->ReadCompressableArray<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(nullptr, count, true);
+        status = this->ReadCompressableArray<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::UInt32))
     {
-        status = this->ReadCompressableArray<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(nullptr, count, true);
+        status = this->ReadCompressableArray<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Int64))
     {
-        status = this->ReadCompressableArray<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(nullptr, count, true);
+        status = this->ReadCompressableArray<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::UInt64))
     {
-        status = this->ReadCompressableArray<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(nullptr, count, true);
+        status = this->ReadCompressableArray<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Double))
     {
-        status = this->ReadBlittableArray<DOUBLE, FabricSerializationTypes::Double>(nullptr, count, true);
+        status = this->ReadBlittableArray<double, FabricSerializationTypes::Double>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Guid))
     {
-        status = this->ReadBlittableArray<GUID, FabricSerializationTypes::Guid>(nullptr, count, true);
+        status = this->ReadBlittableArray<opensf::guid, FabricSerializationTypes::Guid>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::WString))
     {
-        status = this->ReadBlittableArray<WCHAR, FabricSerializationTypes::WString>(nullptr, count, true);
+        status = this->ReadBlittableArray<opensf::utf16::code_unit, FabricSerializationTypes::WString>(nullptr, count, true);
     }
     else if (FabricSerializationTypes::IsOfBaseType(readMetadata, FabricSerializationTypes::Pointer))
     {
@@ -1851,11 +1851,11 @@ NTSTATUS FabricSerializableStream::ReadUnknownDataArray(FabricSerializationTypes
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadUnknownObject()
+ktl::StatusCode FabricSerializableStream::ReadUnknownObject()
 {
     FabricSerializationTypes::Enum readMetadata;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1867,7 +1867,7 @@ NTSTATUS FabricSerializableStream::ReadUnknownObject()
         return K_STATUS_UNEXPECTED_METADATA_READ;
     }
 
-    ULONG headerPosition = this->_stream->get_Position();
+    std::uint32_t headerPosition = this->_stream->get_Position();
 
     ObjectHeader header;
 
@@ -1888,7 +1888,7 @@ NTSTATUS FabricSerializableStream::ReadUnknownObject()
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-NTSTATUS FabricSerializableStream::WriteBlittableValue(T field)
+ktl::StatusCode FabricSerializableStream::WriteBlittableValue(T field)
 {
     FabricSerializationTypes::Enum metadata = ST;
 
@@ -1897,7 +1897,7 @@ NTSTATUS FabricSerializableStream::WriteBlittableValue(T field)
         return this->WriteMetadata(FabricSerializationTypes::MakeEmpty(metadata));
     }
 
-    NTSTATUS status = this->WriteMetadata(metadata);
+    ktl::StatusCode status = this->WriteMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1908,12 +1908,12 @@ NTSTATUS FabricSerializableStream::WriteBlittableValue(T field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-NTSTATUS FabricSerializableStream::ReadBlittableValue(T & field)
+ktl::StatusCode FabricSerializableStream::ReadBlittableValue(T & field)
 {
     FabricSerializationTypes::Enum baseMetadata = ST;
     FabricSerializationTypes::Enum readMetadata = ST;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1954,7 +1954,7 @@ NTSTATUS FabricSerializableStream::ReadBlittableValue(T & field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-NTSTATUS FabricSerializableStream::WriteBlittableArray(T * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteBlittableArray(T * field, std::uint32_t count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(ST);
 
@@ -1964,7 +1964,7 @@ NTSTATUS FabricSerializableStream::WriteBlittableArray(T * field, ULONG count)
         return this->WriteMetadata(metadata);
     }
 
-    NTSTATUS status = this->WriteMetadata(metadata);
+    ktl::StatusCode status = this->WriteMetadata(metadata);
 
     if (ktl::status::is_error(status))
     {
@@ -1982,7 +1982,7 @@ NTSTATUS FabricSerializableStream::WriteBlittableArray(T * field, ULONG count)
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, bool noRead)
+ktl::StatusCode FabricSerializableStream::ReadBlittableArray(T * field, std::uint32_t & count, bool noRead)
 {
     if ((0 < _stream->Size()) && (_stream->Size() < (sizeof(T) * count)))
     {
@@ -1992,7 +1992,7 @@ NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, 
     FabricSerializationTypes::Enum baseMetadata = ST;
     FabricSerializationTypes::Enum readMetadata = ST;
 
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
 
     if (ktl::status::is_error(status))
     {
@@ -2028,7 +2028,7 @@ NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, 
         return STATUS_SUCCESS;
     }
 
-    ULONG readItemCount;
+    std::uint32_t readItemCount;
     status = this->ReadUInt32WithNoMetaData(readItemCount);
 
     if (ktl::status::is_error(status))
@@ -2059,7 +2059,7 @@ NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, 
 
     if (noRead)
     {
-        ULONG position = this->_stream->get_Position();
+        std::uint32_t position = this->_stream->get_Position();
 
         return this->_stream->Seek(position + (sizeof(T) * readItemCount));
     }
@@ -2068,15 +2068,15 @@ NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, 
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-NTSTATUS FabricSerializableStream::WriteCompressableValue(T field)
+ktl::StatusCode FabricSerializableStream::WriteCompressableValue(T field)
 {
-    const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
+    const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
 
     FabricSerializationTypes::Enum metadata = ST;
-    UCHAR buffer[Size];
-    NTSTATUS status;
+    std::uint8_t buffer[Size];
+    ktl::StatusCode status;
 
-    ULONG compressedByteCount = Compressor::Compress(field, buffer);
+    std::uint32_t compressedByteCount = Compressor::Compress(field, buffer);
 
     if (compressedByteCount == 0)
     {
@@ -2099,12 +2099,12 @@ NTSTATUS FabricSerializableStream::WriteCompressableValue(T field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-NTSTATUS FabricSerializableStream::ReadCompressableValue(T & field)
+ktl::StatusCode FabricSerializableStream::ReadCompressableValue(T & field)
 {
     FabricSerializationTypes::Enum baseMetadata = ST;
     FabricSerializationTypes::Enum readMetadata = ST;
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = this->ReadMetadata(readMetadata);
 
@@ -2146,13 +2146,13 @@ NTSTATUS FabricSerializableStream::ReadCompressableValue(T & field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-NTSTATUS FabricSerializableStream::WriteCompressableArray(T * field, ULONG count)
+ktl::StatusCode FabricSerializableStream::WriteCompressableArray(T * field, std::uint32_t count)
 {
-    const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
+    const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
 
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(ST);
-    UCHAR buffer[Size];
-    NTSTATUS status;
+    std::uint8_t buffer[Size];
+    ktl::StatusCode status;
 
     if (count == 0)
     {
@@ -2178,9 +2178,9 @@ NTSTATUS FabricSerializableStream::WriteCompressableArray(T * field, ULONG count
         return status;
     }
 
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
-        ULONG compressedByteCount = Compressor::Compress(*(field + i), buffer);
+        std::uint32_t compressedByteCount = Compressor::Compress(*(field + i), buffer);
 
         if (compressedByteCount == 0)
         {
@@ -2205,7 +2205,7 @@ NTSTATUS FabricSerializableStream::WriteCompressableArray(T * field, ULONG count
 #pragma warning (disable : 6001) // "field" may not be set with some successful return values
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & count, bool noRead)
+ktl::StatusCode FabricSerializableStream::ReadCompressableArray(T * field, std::uint32_t & count, bool noRead)
 {
     // The following checking is NOT as strict as "(0 < _stream->Size()) && (_stream->Size() < (sizeof(T)*count))",
     // because the compression rate can be as large as sizeof(T) / sizeof(UCHAR)
@@ -2217,9 +2217,9 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
     FabricSerializationTypes::Enum baseMetadata = ST;
     FabricSerializationTypes::Enum readMetadata = ST;
 
-    const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
+    const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
     
-    NTSTATUS status = this->ReadMetadata(readMetadata);
+    ktl::StatusCode status = this->ReadMetadata(readMetadata);
     if (ktl::status::is_error(status))
     {
         return status;
@@ -2254,7 +2254,7 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
         return STATUS_SUCCESS;
     }
 
-    ULONG readItemCount;
+    std::uint32_t readItemCount;
     status = this->ReadUInt32WithNoMetaData(readItemCount);
 
     if (ktl::status::is_error(status))
@@ -2286,9 +2286,9 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
 
     count = readItemCount;
 
-    for (ULONG i = 0; i < readItemCount; ++i)
+    for (std::uint32_t i = 0; i < readItemCount; ++i)
     {
-        ULONG readBytes = Size;   
+        std::uint32_t readBytes = Size;
         if (noRead) 
         {
             status = this->SkipCompressedValue(readBytes);
@@ -2310,14 +2310,14 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
 
 #pragma pop
 
-NTSTATUS FabricSerializableStream::PushObject(IFabricSerializable * object)
+ktl::StatusCode FabricSerializableStream::PushObject(IFabricSerializable * object)
 {
     try { _objectStack.emplace_back(object); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializableStream::PopObject(IFabricSerializable ** object)
+ktl::StatusCode FabricSerializableStream::PopObject(IFabricSerializable ** object)
 {
     if (_objectStack.empty())
     {
@@ -2330,7 +2330,7 @@ NTSTATUS FabricSerializableStream::PopObject(IFabricSerializable ** object)
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializableStream::CurrentObjectContext(ObjectContext ** context)
+ktl::StatusCode FabricSerializableStream::CurrentObjectContext(ObjectContext ** context)
 {
     if (_objectStack.empty())
     {
@@ -2342,23 +2342,23 @@ NTSTATUS FabricSerializableStream::CurrentObjectContext(ObjectContext ** context
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializableStream::WriteUnknownDataInExtraScopes()
+ktl::StatusCode FabricSerializableStream::WriteUnknownDataInExtraScopes()
 {
     // Write more unknown data
     ObjectContext * context;
-    NTSTATUS status = this->CurrentObjectContext(&context);
+    ktl::StatusCode status = this->CurrentObjectContext(&context);
 
     if (ktl::status::is_error(status))
     {
         return status;
     }
 
-    while (status != (NTSTATUS)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
+    while (status != (ktl::StatusCode)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
     {
         FabricIOBuffer buffer;
         status = context->object_->GetUnknownData(context->currentScope_, buffer);
 
-        if (status != (NTSTATUS)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
+        if (status != (ktl::StatusCode)K_STATUS_NO_MORE_UNKNOWN_BUFFERS)
         {
             if (ktl::status::is_error(status))
             {

@@ -1123,8 +1123,10 @@ providers and tests. There are no per-target allowances. The diagnostic
 
 The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
-consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
-type identities and layouts. These headers do not provide an OS runtime.
+consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
+types, including `GUID`, `IID` and `CLSID` aliases for the native
+[GUID record](../../opensf/include/opensf/guid.h). These headers do not
+provide an OS runtime.
 Keep `windows.h` independent of file and process records. Only Common's
 `File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`
 and `Common::SeekOrigin` for file operations and `KIoBufferElement::PageAccess`
@@ -1228,7 +1230,9 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-for status codes, counted UTF-16 and GUID comparisons.
+for status codes, counted UTF-16 and `opensf::guid`. The native GUID
+retains the `_GUID` tag, 16-byte layout and comparison overloads, so
+`KGuid` and SDK callers share the same base record without conversion.
 Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
 `windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger.
 Use C++ references and pointers instead of SAL annotations. Document
@@ -1291,12 +1295,20 @@ KTL sends Linux events directly to LTTng using the original event groups.
 The registered trace callback is independent of that filter. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
-Native KTL targets do not inherit `compat/sdk`. Only targets still consuming
-`ktl.h` opt in through `KtlSdkHeaders`. Put SDK-independent core sources in
-`objects_ktlnative`, shared by both KTL archives, and native file operations
-in `objects_ktlfile`, used only by `ktlfull`. `check_modules.py` rejects SDK
-include paths, headers and module mappings in both targets, `opensf_utf16`,
-its standalone test, `SfWideString` and the LTTng provider.
+Native KTL targets do not inherit `compat/sdk`. The full library, logger
+and tests still opt in through `KtlSdkHeaders`. Both archives share the
+SDK-free `objects_ktlcore` and `objects_ktlnative` targets. Native file
+operations in `objects_ktlfile` are used only by `ktlfull`.
+`check_modules.py` rejects SDK include paths, headers and module mappings
+in all three targets, `opensf_utf16`, its standalone test, `SfWideString`
+and the LTTng provider.
+
+The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
+and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)
+also compile with `KTL_CORE_LIB` and no SDK include path. Keep their
+interfaces in terms of `ktl::StatusCode`, fixed-width integers,
+`opensf::guid` and `opensf::utf16::code_unit`. The stream writes the
+object representation of GUIDs and UTF-16 arrays directly.
 
 Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
 drains during shutdown share a single deadline. `KDateTime::Now()` uses

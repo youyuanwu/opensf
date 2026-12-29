@@ -347,7 +347,7 @@ public:
     Deactivate(std::uint32_t MaxDeactiveDurationInMsecs) = 0;
 
     // Return the unique ID of a KtlSystem instance
-    virtual GUID
+    virtual opensf::guid
     GetInstanceId() = 0;
 
     virtual KThreadPool&

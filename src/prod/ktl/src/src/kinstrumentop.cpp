@@ -103,7 +103,7 @@ namespace
         try
         {
             auto name = Utf16To8(prefix);
-            for (auto id : std::array<GUID, sizeof...(Ids)>{ids...})
+            for (auto id : std::array<opensf::guid, sizeof...(Ids)>{ids...})
             {
                 auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
                 std::format_to(std::back_inserter(name), ":{}", std::string_view(text.data(), text.size()));
@@ -121,12 +121,12 @@ ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view compo
     return component_name(_ComponentName, component);
 }
 
-ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, GUID id)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, opensf::guid id)
 {
     return component_name(_ComponentName, prefix, id);
 }
 
-ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, GUID first, GUID second)
+ktl::StatusCode KInstrumentedComponent::SetComponentName(std::wstring_view prefix, opensf::guid first, opensf::guid second)
 {
     return component_name(_ComponentName, prefix, first, second);
 }

@@ -108,7 +108,7 @@ target_link_libraries(opensf_utf16 PUBLIC SfWideString PkgConfig::ICU_UC)
 add_library(objects_ktlnative OBJECT ../KtlTrackedMutex.cpp ../KtlUtf.cpp)
 target_link_libraries(objects_ktlnative PRIVATE opensf::utf16 Threads::Threads)
 add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
-target_link_libraries(objects_ktlcore PRIVATE KtlSdkHeaders PkgConfig::ICU_UC)
+target_link_libraries(objects_ktlcore PRIVATE PkgConfig::ICU_UC)
 target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
 add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlnative> $<TARGET_OBJECTS:objects_ktlcore>)
 

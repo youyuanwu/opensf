@@ -2055,7 +2055,7 @@ public:
     //
     std::uint8_t
     ToGUID(
-        GUID& Dest
+        opensf::guid& Dest
         ) const;
 
 
@@ -2076,7 +2076,7 @@ public:
     //
     std::uint8_t
     FromGUID(
-        const GUID& Src,
+        const opensf::guid& Src,
         std::uint8_t DoAppend = false
         );
 

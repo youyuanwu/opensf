@@ -28,15 +28,15 @@ namespace Serialization
 
         bool operator==(FabricSerializable const & serializable) const;
 
-        virtual NTSTATUS GetTypeInformation(FabricTypeInformation & typeInformation) const;
+        virtual ktl::StatusCode GetTypeInformation(FabricTypeInformation & typeInformation) const;
 
-        virtual NTSTATUS Write(IFabricSerializableStream * stream);
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream);
 
-        virtual NTSTATUS Read(IFabricSerializableStream * stream);
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream);
 
-        virtual NTSTATUS GetUnknownData(ULONG scope, FabricIOBuffer & data);
+        virtual ktl::StatusCode GetUnknownData(std::uint32_t scope, FabricIOBuffer & data);
 
-        virtual NTSTATUS SetUnknownData(ULONG scope, FabricIOBuffer buffer);
+        virtual ktl::StatusCode SetUnknownData(std::uint32_t scope, FabricIOBuffer buffer);
 
         virtual void ClearUnknownData()
         {
@@ -45,7 +45,7 @@ namespace Serialization
 
     private:
 
-        using Scopes = std::vector<std::vector<UCHAR>>;
+        using Scopes = std::vector<std::vector<std::uint8_t>>;
         std::unique_ptr<Scopes> unknownScopeData_;
     };
 }

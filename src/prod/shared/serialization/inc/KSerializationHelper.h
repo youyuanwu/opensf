@@ -7,7 +7,6 @@
 
 #include "IFabricSerializableStream.h"
 #include <cassert>
-#include <winerror.h>
 
 template<class T> struct ArrayUtility;
 
@@ -45,7 +44,7 @@ namespace Serialization
         }
 
         template<class T>
-        NTSTATUS Write(T & object)
+        ktl::StatusCode Write(T & object)
         {
             __if_exists(T::GetTypeInformation)
             {
@@ -58,7 +57,7 @@ namespace Serialization
         }
 
         template<class T>
-        NTSTATUS Read(T & object)
+        ktl::StatusCode Read(T & object)
         {
             __if_exists(T::GetTypeInformation)
             {
@@ -70,24 +69,24 @@ namespace Serialization
             }
         }
 
-        NTSTATUS Write(IFabricSerializable * object)
+        ktl::StatusCode Write(IFabricSerializable * object)
         {
             return this->stream_->WritePointer(object);
         }
 
-        NTSTATUS Read(IFabricSerializable ** object, FabricActivatorFunction activator)
+        ktl::StatusCode Read(IFabricSerializable ** object, FabricActivatorFunction activator)
         {
             return this->stream_->ReadPointer(object, activator);
         }
 
         template <class T>
-        NTSTATUS Write(KUniquePtr<T> & object)
+        ktl::StatusCode Write(KUniquePtr<T> & object)
         {
             return this->stream_->WritePointer(object.get());
         }
 
         template <class T>
-        NTSTATUS Read(KUniquePtr<T> & object, FabricActivatorFunction activator = nullptr)
+        ktl::StatusCode Read(KUniquePtr<T> & object, FabricActivatorFunction activator = nullptr)
         {
             IFabricSerializable * pointer = nullptr;
 
@@ -96,7 +95,7 @@ namespace Serialization
                 activator = DefaultActivator<T>;
             }
 
-            NTSTATUS status = this->stream_->ReadPointer(&pointer, activator);
+            ktl::StatusCode status = this->stream_->ReadPointer(&pointer, activator);
 
             KUniquePtr<T> decoded(static_cast<T*>(pointer));
             if (status == STATUS_SUCCESS) { object = std::move(decoded); }
@@ -104,37 +103,39 @@ namespace Serialization
             return status;
         }
 
-        NTSTATUS Write(IFabricSerializable & object)
+        ktl::StatusCode Write(IFabricSerializable & object)
         {
             return this->stream_->WriteSerializable(&object);
         }
 
-        NTSTATUS Read(IFabricSerializable & object)
+        ktl::StatusCode Read(IFabricSerializable & object)
         {
             return this->stream_->ReadSerializable(&object);
         }
 
 #ifndef KTL_CORE_LIB
-        NTSTATUS Write(KWString & field)
+        ktl::StatusCode Write(KWString & field)
         { 
             auto& text = static_cast<opensf::utf16::counted_string&>(field);
             return this->stream_->WriteString(text.Buffer, text.Length / sizeof(wchar_t));
         }
 
-        NTSTATUS Read(KWString & field)
+        ktl::StatusCode Read(KWString & field)
         {
             field = KWString();
 
-            ULONG size = 0;
-            std::unique_ptr<WCHAR[]> buffer;
+            std::uint32_t size = 0;
+            std::unique_ptr<opensf::utf16::code_unit[]> buffer;
 
-            NTSTATUS status = this->stream_->ReadString(nullptr, size);
+            ktl::StatusCode status = this->stream_->ReadString(nullptr, size);
 
             if (K_STATUS_BUFFER_TOO_SMALL == status)
             {
-                if (size == UINT32_MAX) return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+                // Preserve the HRESULT returned by this overload, not STATUS_INTEGER_OVERFLOW.
+                constexpr auto arithmeticOverflow = static_cast<ktl::StatusCode>(0x80070216u);
+                if (size == UINT32_MAX) return arithmeticOverflow;
 
-                buffer.reset(new (std::nothrow) WCHAR[size + 1]);
+                buffer.reset(new (std::nothrow) opensf::utf16::code_unit[size + 1]);
 
                 if (buffer == nullptr)
                 {
@@ -174,24 +175,24 @@ namespace Serialization
 #endif
 
         template <class T>
-        NTSTATUS Write(KArray<KUniquePtr<T>> & field)
+        ktl::StatusCode Write(KArray<KUniquePtr<T>> & field)
         {
             if (field.IsEmpty()) { return stream_->WritePointerArray(nullptr, 0); }
             std::unique_ptr<IFabricSerializable*[]> pointers(new (std::nothrow) IFabricSerializable*[field.Count()]);
             if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
-            for (ULONG i = 0; i < field.Count(); ++i) { pointers[i] = field[i].get(); }
+            for (std::uint32_t i = 0; i < field.Count(); ++i) { pointers[i] = field[i].get(); }
             return stream_->WritePointerArray(pointers.get(), field.Count());
         }
 
         template <class T>
-        NTSTATUS Read(KArray<KUniquePtr<T>> & field, FabricActivatorFunction activator = nullptr)
+        ktl::StatusCode Read(KArray<KUniquePtr<T>> & field, FabricActivatorFunction activator = nullptr)
         {
             if (activator == nullptr)
             {
                 activator = DefaultActivator<T>;
             }
 
-            ULONG size = 0;
+            std::uint32_t size = 0;
             auto status = stream_->ReadPointerArray(nullptr, activator, size);
             if (status == STATUS_SUCCESS) { field.Clear(); }
             if (status != K_STATUS_BUFFER_TOO_SMALL) { return status; }
@@ -202,22 +203,22 @@ namespace Serialization
             if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
             status = stream_->ReadPointerArray(pointers.get(), activator, size);
             // The stream transfers each activated object even if a later read fails.
-            for (ULONG i = 0; i < decoded.Count(); ++i) { decoded[i].reset(static_cast<T*>(pointers[i])); }
+            for (std::uint32_t i = 0; i < decoded.Count(); ++i) { decoded[i].reset(static_cast<T*>(pointers[i])); }
             if (status == STATUS_SUCCESS) { field = std::move(decoded); }
             return status;
         }
 
         template <class T>
-        NTSTATUS Write(KArray<T> & field)
+        ktl::StatusCode Write(KArray<T> & field)
         {
             return ArrayUtility<T>::WriteArray(this->stream_, field.Data(), field.Count());
         }
 
         template <class T>
-        NTSTATUS Read(KArray<T> & field)
+        ktl::StatusCode Read(KArray<T> & field)
         {
-            ULONG size = field.Max();
-            NTSTATUS status = ArrayUtility<T>::ReadArray(this->stream_, field.Data(), size);
+            std::uint32_t size = field.Max();
+            ktl::StatusCode status = ArrayUtility<T>::ReadArray(this->stream_, field.Data(), size);
 
             if (K_STATUS_BUFFER_TOO_SMALL == status)
             {
@@ -231,9 +232,8 @@ namespace Serialization
             }
             else if (ktl::status::succeeded(status))
             {
-                BOOL setCountBool = false;
-                setCountBool = field.SetCount(size);
-                assert(setCountBool == true);
+                bool setCount = field.SetCount(size);
+                assert(setCount);
 
                 return STATUS_SUCCESS;
             }
@@ -254,61 +254,61 @@ namespace Serialization
             return status;
         }
 
-        NTSTATUS WriteStartType() { return this->stream_->WriteStartType(); };
+        ktl::StatusCode WriteStartType() { return this->stream_->WriteStartType(); };
 
-        NTSTATUS WriteEndType(FabricCompletionCallback callback = nullptr, VOID * state = nullptr) { return this->stream_->WriteEndType(callback, state); };
+        ktl::StatusCode WriteEndType(FabricCompletionCallback callback = nullptr, void * state = nullptr) { return this->stream_->WriteEndType(callback, state); };
 
-        NTSTATUS Write(bool field) { return this->stream_->WriteBool(field); };
+        ktl::StatusCode Write(bool field) { return this->stream_->WriteBool(field); };
 
-        NTSTATUS Write(CHAR field) { return this->stream_->WriteChar(field); };
+        ktl::StatusCode Write(char field) { return this->stream_->WriteChar(field); };
 
-        NTSTATUS Write(UCHAR field) { return this->stream_->WriteUChar(field); };
+        ktl::StatusCode Write(std::uint8_t field) { return this->stream_->WriteUChar(field); };
 
-        NTSTATUS Write(SHORT field) { return this->stream_->WriteShort(field); };
+        ktl::StatusCode Write(std::int16_t field) { return this->stream_->WriteShort(field); };
 
-        NTSTATUS Write(USHORT field) { return this->stream_->WriteUShort(field); };
+        ktl::StatusCode Write(std::uint16_t field) { return this->stream_->WriteUShort(field); };
 
-        NTSTATUS Write(LONG field) { return this->stream_->WriteInt32(field); };
+        ktl::StatusCode Write(std::int32_t field) { return this->stream_->WriteInt32(field); };
 
-        NTSTATUS Write(ULONG field) { return this->stream_->WriteUInt32(field); };
+        ktl::StatusCode Write(std::uint32_t field) { return this->stream_->WriteUInt32(field); };
 
-        NTSTATUS Write(LONG64 field) { return this->stream_->WriteInt64(field); };
+        ktl::StatusCode Write(std::int64_t field) { return this->stream_->WriteInt64(field); };
 
-        NTSTATUS Write(ULONG64 field) { return this->stream_->WriteUInt64(field); };
+        ktl::StatusCode Write(std::uint64_t field) { return this->stream_->WriteUInt64(field); };
 
-        NTSTATUS Write(GUID field) { return this->stream_->WriteGuid(field); };
+        ktl::StatusCode Write(opensf::guid field) { return this->stream_->WriteGuid(field); };
 
-        NTSTATUS Write(KGuid field) { return this->stream_->WriteGuid(field); };
+        ktl::StatusCode Write(KGuid field) { return this->stream_->WriteGuid(field); };
 
-        NTSTATUS Write(DOUBLE field) { return this->stream_->WriteDouble(field); };
+        ktl::StatusCode Write(double field) { return this->stream_->WriteDouble(field); };
 
-        NTSTATUS ReadStartType() { return this->stream_->ReadStartType(); };
+        ktl::StatusCode ReadStartType() { return this->stream_->ReadStartType(); };
 
-        NTSTATUS ReadEndType() { return this->stream_->ReadEndType(); };
+        ktl::StatusCode ReadEndType() { return this->stream_->ReadEndType(); };
 
-        NTSTATUS Read(bool & field) { return this->stream_->ReadBool(field); };
+        ktl::StatusCode Read(bool & field) { return this->stream_->ReadBool(field); };
 
-        NTSTATUS Read(CHAR & field) { return this->stream_->ReadChar(field); };
+        ktl::StatusCode Read(char & field) { return this->stream_->ReadChar(field); };
 
-        NTSTATUS Read(UCHAR & field) { return this->stream_->ReadUChar(field); };
+        ktl::StatusCode Read(std::uint8_t & field) { return this->stream_->ReadUChar(field); };
 
-        NTSTATUS Read(SHORT & field) { return this->stream_->ReadShort(field); };
+        ktl::StatusCode Read(std::int16_t & field) { return this->stream_->ReadShort(field); };
 
-        NTSTATUS Read(USHORT & field) { return this->stream_->ReadUShort(field); };
+        ktl::StatusCode Read(std::uint16_t & field) { return this->stream_->ReadUShort(field); };
 
-        NTSTATUS Read(LONG & field) { return this->stream_->ReadInt32(field); };
+        ktl::StatusCode Read(std::int32_t & field) { return this->stream_->ReadInt32(field); };
 
-        NTSTATUS Read(ULONG & field) { return this->stream_->ReadUInt32(field); };
+        ktl::StatusCode Read(std::uint32_t & field) { return this->stream_->ReadUInt32(field); };
 
-        NTSTATUS Read(LONG64 & field) { return this->stream_->ReadInt64(field); };
+        ktl::StatusCode Read(std::int64_t & field) { return this->stream_->ReadInt64(field); };
 
-        NTSTATUS Read(ULONG64 & field) { return this->stream_->ReadUInt64(field); };
+        ktl::StatusCode Read(std::uint64_t & field) { return this->stream_->ReadUInt64(field); };
 
-        NTSTATUS Read(GUID & field) { return this->stream_->ReadGuid(field); };
+        ktl::StatusCode Read(opensf::guid & field) { return this->stream_->ReadGuid(field); };
 
-        NTSTATUS Read(KGuid & field) { return this->stream_->ReadGuid(field); };
+        ktl::StatusCode Read(KGuid & field) { return this->stream_->ReadGuid(field); };
 
-        NTSTATUS Read(DOUBLE & field) { return this->stream_->ReadDouble(field); };
+        ktl::StatusCode Read(double & field) { return this->stream_->ReadDouble(field); };
 
     private:
 
@@ -340,9 +340,9 @@ namespace Serialization
 
 
     #define K_FIELDS_01(ARG0) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -356,9 +356,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -374,9 +374,9 @@ namespace Serialization
 
 
     #define K_FIELDS_02(ARG0, ARG1) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -393,9 +393,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -414,9 +414,9 @@ namespace Serialization
 
 
     #define K_FIELDS_03(ARG0, ARG1, ARG2) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -436,9 +436,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -460,9 +460,9 @@ namespace Serialization
 
 
     #define K_FIELDS_04(ARG0, ARG1, ARG2, ARG3) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -485,9 +485,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -512,9 +512,9 @@ namespace Serialization
 
 
     #define K_FIELDS_05(ARG0, ARG1, ARG2, ARG3, ARG4) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -540,9 +540,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -570,9 +570,9 @@ namespace Serialization
 
 
     #define K_FIELDS_06(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -601,9 +601,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -634,9 +634,9 @@ namespace Serialization
 
 
     #define K_FIELDS_07(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -668,9 +668,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -704,9 +704,9 @@ namespace Serialization
 
 
     #define K_FIELDS_08(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -741,9 +741,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -780,9 +780,9 @@ namespace Serialization
 
 
     #define K_FIELDS_09(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -820,9 +820,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -862,9 +862,9 @@ namespace Serialization
 
 
     #define K_FIELDS_10(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -905,9 +905,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -950,9 +950,9 @@ namespace Serialization
 
 
     #define K_FIELDS_11(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -996,9 +996,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1044,9 +1044,9 @@ namespace Serialization
 
 
     #define K_FIELDS_12(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1093,9 +1093,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1144,9 +1144,9 @@ namespace Serialization
 
 
     #define K_FIELDS_13(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1196,9 +1196,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1250,9 +1250,9 @@ namespace Serialization
 
 
     #define K_FIELDS_14(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1305,9 +1305,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1362,9 +1362,9 @@ namespace Serialization
 
 
     #define K_FIELDS_15(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1420,9 +1420,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1480,9 +1480,9 @@ namespace Serialization
 
 
     #define K_FIELDS_16(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1541,9 +1541,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1604,9 +1604,9 @@ namespace Serialization
 
 
     #define K_FIELDS_17(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1668,9 +1668,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1734,9 +1734,9 @@ namespace Serialization
 
 
     #define K_FIELDS_18(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1801,9 +1801,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1870,9 +1870,9 @@ namespace Serialization
 
 
     #define K_FIELDS_19(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -1940,9 +1940,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2012,9 +2012,9 @@ namespace Serialization
 
 
     #define K_FIELDS_20(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2085,9 +2085,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2160,9 +2160,9 @@ namespace Serialization
 
 
     #define K_FIELDS_21(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2236,9 +2236,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2314,9 +2314,9 @@ namespace Serialization
 
 
     #define K_FIELDS_22(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2393,9 +2393,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2474,9 +2474,9 @@ namespace Serialization
 
 
     #define K_FIELDS_23(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2556,9 +2556,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2640,9 +2640,9 @@ namespace Serialization
 
 
     #define K_FIELDS_24(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2725,9 +2725,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2812,9 +2812,9 @@ namespace Serialization
 
 
     #define K_FIELDS_25(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24) \
-        virtual NTSTATUS Write(IFabricSerializableStream * stream)       \
+        virtual ktl::StatusCode Write(IFabricSerializableStream * stream)       \
         {                                                           \
-            NTSTATUS status = __super::Write(stream);               \
+            ktl::StatusCode status = __super::Write(stream);        \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \
@@ -2900,9 +2900,9 @@ namespace Serialization
             return streamHelper.WriteEndType();                     \
         }                                                           \
                                                                     \
-        virtual NTSTATUS Read(IFabricSerializableStream * stream)        \
+        virtual ktl::StatusCode Read(IFabricSerializableStream * stream) \
         {                                                           \
-            NTSTATUS status = __super::Read(stream);                \
+            ktl::StatusCode status = __super::Read(stream);         \
             CheckStatus(status);                                    \
                                                                     \
             KSerializationHelper streamHelper(stream);              \

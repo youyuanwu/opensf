@@ -133,7 +133,7 @@ private:        // KIOutoutStream
     Put(std::uint64_t Value) override;
 
     ktl::StatusCode
-    Put(GUID& Value) override;
+    Put(opensf::guid& Value) override;
 
     ktl::StatusCode
     Put(/* null-terminated */ const wchar_t* Value) override;
@@ -2368,7 +2368,7 @@ DomNode::ParserHookBase::AddContent(
         case KVariant::KVariantType::Type_GUID:
         {
             KStringView     input(ContentText, ContentLength, ContentLength);
-            GUID            value;
+            opensf::guid            value;
 
             if (!input.ToGUID(value))
             {
@@ -3442,7 +3442,7 @@ UnicodeOutputStreamImp::Put(std::uint64_t Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(GUID& Value)
+UnicodeOutputStreamImp::Put(opensf::guid& Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(39);
     if (!ktl::status::succeeded(status))

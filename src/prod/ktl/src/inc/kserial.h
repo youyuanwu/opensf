@@ -229,7 +229,7 @@ operator << (
 struct KMessageGUID
 {
     KGuid _GuidVal;
-    KMessageGUID(const GUID& Src) { _GuidVal = Src; }
+    KMessageGUID(const opensf::guid& Src) { _GuidVal = Src; }
 };
 
 
@@ -344,7 +344,7 @@ struct KInChannel : public KObject<KInChannel>
     //
     ktl::StatusCode
     ReadMessageId(
-        GUID& Id
+        opensf::guid& Id
         ) const;
 
 	KAllocator&
@@ -1509,7 +1509,7 @@ public:
     template <class T>
     void
     SetType(
-        GUID& MessageTypeId
+        opensf::guid& MessageTypeId
         )
     {
         _MessageTypeId = MessageTypeId;
@@ -1529,7 +1529,7 @@ public:
     template <class T>
     void
     SetSharedType(
-        GUID& MessageTypeId
+        opensf::guid& MessageTypeId
         )
     {
         SetType<T>(MessageTypeId);
@@ -1539,7 +1539,7 @@ public:
     //
     // Unique id of the user-defined type.
     //
-    GUID _MessageTypeId;
+    opensf::guid _MessageTypeId;
 
     //
     // Type-erased serialization function pointers to a user-defined type.
@@ -1579,7 +1579,7 @@ public:
     template <class T>
     ktl::StatusCode
     Put(
-        GUID& MessageTypeId,
+        opensf::guid& MessageTypeId,
         void* UserContext,
         std::uint8_t ForceUpdate = true
         )
@@ -1602,7 +1602,7 @@ public:
     template <class T>
     ktl::StatusCode
     PutSharedType(
-        GUID& MessageTypeId,
+        opensf::guid& MessageTypeId,
         void* UserContext,
         std::uint8_t ForceUpdate = true
         )
@@ -1624,7 +1624,7 @@ public:
 
     ktl::StatusCode
     Get(
-        const GUID& MessageTypeId,
+        const opensf::guid& MessageTypeId,
         KMessageTypeInfo::SPtr& Entry
         )
     {
@@ -1639,7 +1639,7 @@ public:
 
     ktl::StatusCode
     Remove(
-        GUID& MessageTypeId
+        opensf::guid& MessageTypeId
         )
     {
         K_LOCK_BLOCK(_TableLock)
@@ -1656,13 +1656,13 @@ private:
         std::uint32_t HashTableSize
         );
 
-    ktl::StatusCode Register(GUID const& id, KMessageTypeInfo::SPtr entry, bool replace);
+    ktl::StatusCode Register(opensf::guid const& id, KMessageTypeInfo::SPtr entry, bool replace);
     struct Hash
     {
-        size_t operator()(GUID const& id) const { return K_DefaultHashFunction(id); }
+        size_t operator()(opensf::guid const& id) const { return K_DefaultHashFunction(id); }
     };
     const std::uint32_t _AllocationTag;
-    std::unordered_map<GUID, KMessageTypeInfo::SPtr, Hash> _TypeTable;
+    std::unordered_map<opensf::guid, KMessageTypeInfo::SPtr, Hash> _TypeTable;
     std::mutex _TableLock;
 };
 

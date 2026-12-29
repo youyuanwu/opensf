@@ -404,7 +404,7 @@ KMemChannel& operator <<(
             break;
 
         case KVariant::Type_GUID:
-            Ch << GUID(Var);
+            Ch << opensf::guid(Var);
             break;
 
         case KVariant::Type_KString_SPtr:
@@ -470,8 +470,8 @@ KMemChannel& operator >>(
 
         case KVariant::Type_GUID:
         {
-            GUID Guid;
-            std::memset(&Guid, 0, sizeof(GUID));
+            opensf::guid Guid;
+            std::memset(&Guid, 0, sizeof(opensf::guid));
             In >> Guid;
             Var = Guid;
             break;
@@ -964,7 +964,7 @@ _KTransferAgent::GetMessageId(
     //
     _Data.ResetCursor();
     std::uint32_t Size = _Data.Size();
-    if (Size < sizeof(GUID))
+    if (Size < sizeof(opensf::guid))
     {
         // This should not have happened.
         // Something went wrong well before this.
@@ -975,8 +975,8 @@ _KTransferAgent::GetMessageId(
     // Read the GUID
     //
     std::uint32_t TotalRead = 0;
-    Result = _Data.Read(sizeof(GUID), &MsgId, &TotalRead);
-    if (TotalRead != sizeof(GUID))
+    Result = _Data.Read(sizeof(opensf::guid), &MsgId, &TotalRead);
+    if (TotalRead != sizeof(opensf::guid))
     {
         return ktl::status::internal_error;
     }
@@ -1170,7 +1170,7 @@ KMessageTypeInfoTable::KMessageTypeInfoTable(
     catch (std::bad_alloc const&) { SetConstructorStatus(ktl::status::insufficient_resources); }
 }
 
-ktl::StatusCode KMessageTypeInfoTable::Register(GUID const& id, KMessageTypeInfo::SPtr entry, bool replace)
+ktl::StatusCode KMessageTypeInfoTable::Register(opensf::guid const& id, KMessageTypeInfo::SPtr entry, bool replace)
 {
     K_LOCK_BLOCK(_TableLock)
     {

@@ -140,7 +140,7 @@ KVariant KVariant::Create(KStringView text, KVariantType type, KAllocator& alloc
     case Type_ULONGLONG: { std::uint64_t v; if (text.ToULONGLONG(v)) { return v; } break; }
     case Type_LONG: { std::int32_t v; if (text.ToLONG(v)) { return v; } break; }
     case Type_ULONG: { std::uint32_t v; if (text.ToULONG(v)) { return v; } break; }
-    case Type_GUID: { GUID v; if (text.ToGUID(v)) { return v; } break; }
+    case Type_GUID: { opensf::guid v; if (text.ToGUID(v)) { return v; } break; }
     default: return Failure(ktl::status::not_supported);
     }
     return Failure(ktl::status::object_type_mismatch);
@@ -165,7 +165,7 @@ std::uint8_t KVariant::ToString(KAllocator& allocator, KString::SPtr& result) co
     }
     case Type_GUID:
         result = KString::Create(allocator, KStringView::MaxGuidString);
-        return result && result->FromGUID(Get<GUID>());
+        return result && result->FromGUID(Get<opensf::guid>());
     case Type_LONG:
     case Type_ULONG:
     case Type_LONGLONG:
@@ -212,9 +212,9 @@ std::uint8_t KVariant::Convert(std::uint32_t& value) const { return ConvertNumbe
 std::uint8_t KVariant::Convert(std::int64_t& value) const { return ConvertNumber(value); }
 std::uint8_t KVariant::Convert(std::uint64_t& value) const { return ConvertNumber(value); }
 
-std::uint8_t KVariant::Convert(GUID& value) const
+std::uint8_t KVariant::Convert(opensf::guid& value) const
 {
-    if (auto guid = std::get_if<GUID>(&_value)) { value = *guid; return true; }
+    if (auto guid = std::get_if<opensf::guid>(&_value)) { value = *guid; return true; }
     auto text = std::get_if<KString::SPtr>(&_value);
     return text && *text && (*text)->ToGUID(value);
 }
