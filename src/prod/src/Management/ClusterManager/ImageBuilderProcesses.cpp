@@ -10,7 +10,7 @@ using namespace std;
 
 namespace
 {
-    void Terminate(HANDLE process, DWORD exitCode)
+    void Terminate(NativeHandle process, Win32ULong exitCode)
     {
         auto error = ProcessUtility::TryTerminateProcess(process, exitCode);
         if (!error.IsSuccess())
@@ -38,7 +38,7 @@ void ImageBuilderProcesses::Disable()
     active_.clear();
 }
 
-void ImageBuilderProcesses::Abort(HANDLE process)
+void ImageBuilderProcesses::Abort(NativeHandle process)
 {
     lock_guard guard(lock_);
     if (erase(active_, process)) Terminate(process, AbortedExitCode);

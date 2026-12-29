@@ -34,8 +34,8 @@ namespace DNS
 #endif
 
     void ExecuteCommandLine(
-        __in std::string const & cmdline, 
-        __out std::string& output, 
-        __in ULONG timeoutInSec,
-        __in IDnsTracer& tracer);
+        std::string const & cmdline,
+        std::string & output,
+        ULONG timeoutInSec,
+        IDnsTracer & tracer);
 }

@@ -183,6 +183,9 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/ProcessHandle.cpp.o", "/JobHandle.cpp.o", "/TokenHandle.cpp.o", "/ImpersonationContext.cpp.o",
+    "/ProcessWait.Linux.cpp.o", "/ImageBuilderProcesses.cpp.o", "/ImageBuilderProcesses.Linux.cpp.o",
+    "/ImageBuilderProcesses.Linux.Test.cpp.o",
     "/ErrorCodeDetails.cpp.o",
     "/FileChangeMonitor.Linux.cpp.o", "/FileChangeMonitor.Test.cpp.o",
     "/CachedFile.cpp.o", "/CachedFile.Test.cpp.o", "/MonitoredConfigSettingsConfigStore.cpp.o",
@@ -424,7 +427,8 @@ def main():
             forbidden += ("/compat/sdk/windows.h",)
         if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
             forbidden += ("/compat/sdk/SocketRecords.h",)
-        if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp")):
+        if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp",
+                                       "/Common/ProcessUtility.Linux.cpp", "/DnsService/src/Utility.cpp")):
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if target == "Lease.Test":
             forbidden += ("/Common/Endpoint.h",)

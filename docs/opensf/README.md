@@ -1615,6 +1615,12 @@ before destroying or replacing it.
 stacks across copies and moves, reset and cancellation races, and independent
 timer expiration while another hook is blocked.
 
+`Common::NativeHandle` is an opaque pointer on Linux and `HANDLE` on
+Windows. `Handle`, `ProcessHandle`, `JobHandle`, `TokenHandle`, `ProcessWait`
+and `ProcessUtility` can be included without `windows.h` on Linux. The
+unsuffixed `CreateProcess` and `GetCommandLine` methods forward to the
+existing `W` entry points.
+
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment
 block to `posix_spawn` without a shell. An empty block means an empty child

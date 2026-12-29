@@ -15,7 +15,6 @@
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "Common/WaitHandle.h"
-#include "Common/ProcessUtility.h"
 #include "Common/ProcessTerminationService.h"
 #include "FabricGateway/FabricGateway.h"
 #include "FabricGatewayResource.h"

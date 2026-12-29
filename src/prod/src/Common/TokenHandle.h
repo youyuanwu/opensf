@@ -6,8 +6,8 @@
 #pragma once
 
 #include <memory>
-#include <windows.h>
 #include "Common/HandleBase.h"
+#include "Common/NativeHandle.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -16,15 +16,15 @@ namespace Common
     typedef std::unique_ptr<TokenHandle> TokenHandleUPtr;
     typedef std::shared_ptr<TokenHandle> TokenHandleSPtr;
 
-    class TokenHandle : public HandleBase<HANDLE>
+    class TokenHandle : public HandleBase<NativeHandle>
     {
         DENY_COPY(TokenHandle)
 
     public:
-        explicit TokenHandle(HANDLE hValue);
+        explicit TokenHandle(NativeHandle hValue);
         virtual ~TokenHandle();
-        static TokenHandleSPtr CreateSPtr(HANDLE hValue);
-        static TokenHandleUPtr CreateUPtr(HANDLE hValue);
-        static void Cleanup(HANDLE hValue);
+        static TokenHandleSPtr CreateSPtr(NativeHandle hValue);
+        static TokenHandleUPtr CreateUPtr(NativeHandle hValue);
+        static void Cleanup(NativeHandle hValue);
     };
 }

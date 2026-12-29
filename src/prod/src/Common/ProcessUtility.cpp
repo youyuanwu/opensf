@@ -67,7 +67,7 @@ DWORD ProcessUtility::GetThreadId()
     return ProcessInfo::CurrentThreadId();
 }
 
-ErrorCode ProcessUtility::CreateProcess(
+ErrorCode ProcessUtility::CreateProcessW(
     wstring const & commandLine,
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
@@ -76,7 +76,7 @@ ErrorCode ProcessUtility::CreateProcess(
     __out HandleUPtr & threadHandle)
 {
     pid_t processId = 0;
-    return CreateProcess(
+    return CreateProcessW(
         commandLine,
         workingDirectory,
         environmentBlock,
@@ -160,7 +160,7 @@ ErrorCode ProcessUtility::ParseCommandLine(wstring const & commandLine, wstring 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-wstring ProcessUtility::GetCommandLine(wstring const & exePath, wstring const & arguments)
+wstring ProcessUtility::GetCommandLineW(wstring const & exePath, wstring const & arguments)
 {
     wstring commandLine = L"";
 

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/TokenHandle.h"
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/HandleBase.h"
 #include "Common/TraceTaskCodes.h"
@@ -16,7 +15,7 @@ import opensf.common.tracing;
 using namespace std;
 using namespace Common;
 
-TokenHandle::TokenHandle(HANDLE hValue)
+TokenHandle::TokenHandle(NativeHandle hValue)
     : HandleBase(hValue)
 {
 }
@@ -26,7 +25,7 @@ TokenHandle::~TokenHandle()
     Cleanup(Value);
 }
 
-TokenHandleSPtr TokenHandle::CreateSPtr(HANDLE hValue)
+TokenHandleSPtr TokenHandle::CreateSPtr(NativeHandle hValue)
 {
     try
     {
@@ -39,7 +38,7 @@ TokenHandleSPtr TokenHandle::CreateSPtr(HANDLE hValue)
     }
 }
 
-TokenHandleUPtr TokenHandle::CreateUPtr(HANDLE hValue)
+TokenHandleUPtr TokenHandle::CreateUPtr(NativeHandle hValue)
 {
     try
     {
@@ -52,7 +51,7 @@ TokenHandleUPtr TokenHandle::CreateUPtr(HANDLE hValue)
     }
 }
 
-void TokenHandle::Cleanup(HANDLE hValue)
+void TokenHandle::Cleanup(NativeHandle hValue)
 {
 #if !defined(PLATFORM_UNIX)
     auto success = ::CloseHandle(hValue);
