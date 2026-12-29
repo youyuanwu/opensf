@@ -2024,13 +2024,13 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_ = make_shared<TestFM>();
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBAutoscaling::TestSetup()
     {
         fm_->Load();
 
-        return TRUE;
+        return true;
     }
 }

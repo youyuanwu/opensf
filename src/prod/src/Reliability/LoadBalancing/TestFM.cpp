@@ -25,7 +25,7 @@ TestFM::TestFM()
 
 void TestFM::ProcessFailoverUnitMovements(map<Guid, FailoverUnitMovement> && moveActions, Reliability::LoadBalancingComponent::DecisionToken && dToken)
 {
-    UNREFERENCED_PARAMETER(dToken);
+    (void)dToken;
 
     ++numberOfUpdatesFromPLB_;
 
@@ -393,17 +393,17 @@ AsyncOperationSPtr TestFM::DummyHealthReportingTransport::BeginReport(
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
 {
-    UNREFERENCED_PARAMETER(message);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)message;
+    (void)timeout;
 
     return make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
 }
 
 ErrorCode TestFM::DummyHealthReportingTransport::EndReport(
     AsyncOperationSPtr const& operation,
-    __out Transport::MessageUPtr & reply)
+    Transport::MessageUPtr & reply)
 {
-    UNREFERENCED_PARAMETER(reply);
+    (void)reply;
 
     return CompletedAsyncOperation::End(operation);
 }

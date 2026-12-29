@@ -104,7 +104,7 @@ void FailoverUnitMessageTask<T>::CheckFailoverUnit(
     LockedFailoverUnitPtr & lockedFailoverUnit,
     vector<StateMachineActionUPtr> & actions)
 {
-    UNREFERENCED_PARAMETER(actions);
+    (void)actions;
 
     if (lockedFailoverUnit)
     {

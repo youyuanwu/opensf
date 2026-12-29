@@ -179,6 +179,7 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/JobQueueConfigSettingsHolder.cpp.o", "/JobQueue.Test.cpp.o", "/AsyncWorkJobQueue.Test.cpp.o",
     "/FabricClientImpl.ClientAsyncOperationBase.cpp.o", "/ServiceAddressTracker.cpp.o",
     "/LruClientCacheManager.cpp.o", "/IpcHealthReportingClient.cpp.o",
     "/servicemodel/naming.cppm.o", "/servicemodel/failover.cppm.o", "/servicemodel/queryresults.cppm.o",
@@ -383,6 +384,9 @@ def main():
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):
             forbidden += ("/Transport/TransportSecurity.h",)
+        if source.name in ("JobQueue.Test.cpp", "AsyncWorkJobQueue.Test.cpp", "JobQueueConfigSettingsHolder.cpp",
+                           "ComProxyFabricTransportMessageHandler.cpp"):
+            forbidden += ("/Common/ProcessUtility.h", "/Common/Environment.h")
         if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
                 "/servicemodel/events.cppm"):
             forbidden += ("/compat/sdk/windows.h",)

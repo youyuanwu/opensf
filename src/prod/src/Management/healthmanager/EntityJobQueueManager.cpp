@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "HealthJobTypes.h"
+#include "Common/JobQueueThreads.h"
 
 import std;
 import opensf.common.tracing;
@@ -191,7 +192,7 @@ EntityJobQueueManager::EntityJobQueueManager(
 {
     if (maxThreadCount_ == 0)
     {
-        maxThreadCount_ = Environment::GetNumberOfProcessors();
+        maxThreadCount_ = JobQueueThreads::DefaultCount();
     }
 
     HealthManagerReplica::WriteInfo(

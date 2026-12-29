@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ClusterReplicaTypes.h"
+#include "Common/Environment.h"
 
 import std;
 import opensf.common.tracing;

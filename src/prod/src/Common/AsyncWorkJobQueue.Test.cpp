@@ -5,7 +5,6 @@
 
 #include "Common/AsyncWorkJobQueue.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncWorkJobItem.h"
 #include "Common/AsyncWorkJobItemState.h"
@@ -187,7 +186,7 @@ namespace Common
     protected:
         void StartWork(
             AsyncWorkReadyToCompleteCallback const & completeCallback,
-            __out bool & completedSync) override
+            bool & completedSync) override
         {
             completedSync = this->ExpectedCompletedSync;
 

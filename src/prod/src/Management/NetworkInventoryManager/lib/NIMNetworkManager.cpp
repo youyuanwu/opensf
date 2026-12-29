@@ -426,8 +426,8 @@ ErrorCode NetworkManager::NetworkRemoveAsync(
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::Success);
 
-    UNREFERENCED_PARAMETER(request);
-    UNREFERENCED_PARAMETER(reply);
+    (void)request;
+    (void)reply;
 
     NodeInfoSPtr nodeInfo;
 
@@ -902,7 +902,7 @@ Common::AsyncOperationSPtr NetworkManager::BeginUpdatePersistentData(
         *this, request, timeout,
         [this](std::vector<NIMNetworkNodeAllocationStoreDataSPtr> & request, std::shared_ptr<ErrorCode> & reply, AsyncOperationSPtr const & thisSPtr) -> ErrorCode
         {
-            UNREFERENCED_PARAMETER(reply);
+            (void)reply;
             WriteNoise(NIMNetworkManagerProvider, "NetworkManager::BeginUpdatePersistentData: ending.");
             return this->UpdatePersistentDataAsync(request, thisSPtr);
         },

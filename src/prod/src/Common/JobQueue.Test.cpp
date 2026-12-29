@@ -5,7 +5,6 @@
 
 #include "Common/JobQueue.h"
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Config.h"
@@ -261,8 +260,8 @@ namespace Common
     {
     public:
         AsyncJobItem(
-            __in IAsyncJobQueue & jobQueue,
-            __in atomic_long & activeJobCounter,
+            IAsyncJobQueue & jobQueue,
+            atomic_long & activeJobCounter,
             int delayMillis)
             : jobQueue_(jobQueue)
             , activeJobCounter_(activeJobCounter)

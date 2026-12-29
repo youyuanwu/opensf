@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/File.h"
 #include "TestabilitySubsystem.h"
 #include "Common/ExclusiveFile.h"
 #include "TestabilityConfig.h"
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "client/ClientServerTransport/ServiceMessageTypes.h"
 #include "client/ClientServerTransport/QueryMessageTypes.h"
-#include "Common/File.h"
 #include "Common/ProcessTerminationService.h"
 #include "client/ClientServerTransport/QueryTcpMessage.h"
 

@@ -10,6 +10,7 @@
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "Common/BatchJobQueue.h"
 #include "Common/ScopedHeap.h"
+#include "Common/TimeSpan.h"
 #include "Transport/Message.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"

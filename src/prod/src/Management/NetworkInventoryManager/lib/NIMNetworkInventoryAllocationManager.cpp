@@ -729,7 +729,7 @@ std::vector<ModelV2::NetworkResourceDescriptionQueryResult> NetworkInventoryAllo
 std::vector<ServiceModel::NetworkApplicationQueryResult> NetworkInventoryAllocationManager::GetNetworkApplicationList(
     const std::wstring & networkName)
 {
-    UNREFERENCED_PARAMETER(networkName);
+    (void)networkName;
     std::vector<ServiceModel::NetworkApplicationQueryResult> applicationList;
 
     NetworkManagerSPtr networkMgr;
@@ -826,7 +826,7 @@ ErrorCode NetworkInventoryAllocationManager::NetworkEnumerateAsync(
     NetworkEnumerateRequestMessage & request,
     Common::AsyncOperationSPtr const & operation)
 {
-    UNREFERENCED_PARAMETER(request);
+    (void)request;
 
     ErrorCode error(ErrorCodeValue::Success);
     std::vector<NetworkDefinitionSPtr> networkList;

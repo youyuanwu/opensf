@@ -785,7 +785,7 @@ ErrorCode NetworkInventoryService::GetDeployedNetworkList(
     ServiceModel::QueryResult & queryResult,
     Common::ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(queryArgs);
+    (void)queryArgs;
     ErrorCode error = ErrorCodeValue::Success;
 
     WriteNoise(NIMNetworkInventoryProvider, "Processing GetDeployedNetworkList: id={0}",

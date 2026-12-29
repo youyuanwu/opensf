@@ -1633,6 +1633,13 @@ Win32 work handles. Its system and dedicated I/O workers use `thread_local`
 state for nested work. Detaching a system worker requeues pending local work
 before the caller can block.
 
+Keep `JobQueue`, `BatchJobQueue` and `AsyncWorkJobQueue` independent of
+`Environment.h` and `ProcessUtility.h`. The compiled
+[queue thread helpers](../../src/prod/src/Common/JobQueueThreads.h) use
+`opensf.os.system` for the processor count when the configured thread limit
+is zero and `opensf.os.process` for the thread ID in queue traces. The
+processor count is not the worker pool size.
+
 Each dedicated KTL pool owns a queue of work items, I/O completions and
 worker-stop messages. Workers drain nested work before taking the next
 global message. Without `/dev/sfkxm`, the queue is an in-process FIFO.

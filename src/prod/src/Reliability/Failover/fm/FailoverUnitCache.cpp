@@ -47,7 +47,7 @@ public:
 
     virtual void Process(FailoverManager const& fm, FailoverUnit const& failoverUnit)
     {
-        UNREFERENCED_PARAMETER(fm);
+        (void)fm;
 
         if (failoverUnit.HealthSequence >= ackedSequence_ &&
             failoverUnit.HealthSequence < initialSequence_)
@@ -57,13 +57,13 @@ public:
         }
     }
 
-    virtual void Merge(BackgroundThreadContext const & context) { UNREFERENCED_PARAMETER(context); }
+    virtual void Merge(BackgroundThreadContext const & context) { (void)context; }
 
     virtual bool ReadyToComplete() { return true; }
 
     virtual void Complete(FailoverManager & fm, bool isContextCompleted, bool isEnumerationAborted)
     {
-        UNREFERENCED_PARAMETER(isEnumerationAborted);
+        (void)isEnumerationAborted;
 
         if (isContextCompleted)
         {
@@ -109,7 +109,7 @@ LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext()
     return failoverUnit;
 }
 
-LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(__out bool & result, FailoverUnitId & failoverUnitId)
+LockedFailoverUnitPtr FailoverUnitCache::Visitor::MoveNext(bool & result, FailoverUnitId & failoverUnitId)
 {
     size_t index;
     while ((index = static_cast<size_t>(++index_)) < shuffleTable_.size())
@@ -256,9 +256,9 @@ FABRIC_SEQUENCE_NUMBER FailoverUnitCache::GetHealthSequence()
 
 void FailoverUnitCache::PreUpdateFailoverUnit(
     LockedFailoverUnitPtr & failoverUnit,
-    __out PersistenceState::Enum & persistenceState,
-    __out bool & shouldUpdateLookupVersion,
-    __out bool & shouldReportHealth)
+    PersistenceState::Enum & persistenceState,
+    bool & shouldUpdateLookupVersion,
+    bool & shouldReportHealth)
 {
     persistenceState = failoverUnit->PersistenceState;
 
@@ -364,7 +364,7 @@ ErrorCode FailoverUnitCache::PostUpdateFailoverUnit(
     bool shouldUpdateLookupVersion,
     bool shouldReportHealth,
     ErrorCode error,
-    __out int64 & plbDuration)
+    int64 & plbDuration)
 {
     if (shouldReportHealth)
     {
@@ -630,14 +630,14 @@ bool FailoverUnitCache::TryProcessTaskAsync(FailoverUnitId failoverUnitId, Dynam
 
 bool FailoverUnitCache::TryGetLockedFailoverUnit(
     FailoverUnitId const& failoverUnitId,
-    __out LockedFailoverUnitPtr & failoverUnit) const
+    LockedFailoverUnitPtr & failoverUnit) const
 {
     return TryGetLockedFailoverUnit(failoverUnitId, failoverUnit, FailoverConfig::GetConfig().LockAcquireTimeout, false);
 }
 
 bool FailoverUnitCache::TryGetLockedFailoverUnit(
     FailoverUnitId const& failoverUnitId,
-    __out LockedFailoverUnitPtr & failoverUnit,
+    LockedFailoverUnitPtr & failoverUnit,
     TimeSpan timeout,
     bool executeStateMachine) const
 {

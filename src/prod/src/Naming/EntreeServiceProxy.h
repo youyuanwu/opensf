@@ -50,7 +50,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            __out Transport::MessageUPtr &);
+            Transport::MessageUPtr &);
 
         void OnConnectionAccepted(Transport::ISendTarget const &);
         void OnConnectionFault(Transport::ISendTarget const &, Common::ErrorCode const &);
@@ -68,8 +68,8 @@ namespace Naming
 
         Common::ErrorCode EndAuthenticate(
             Common::AsyncOperationSPtr const& operation,
-            __out Common::TimeSpan &expirationTime,
-            __out std::vector<ServiceModel::Claim> &claimsList);
+            Common::TimeSpan &expirationTime,
+            std::vector<ServiceModel::Claim> &claimsList);
 
         // HealthReportingTransport
         Common::AsyncOperationSPtr BeginReport(
@@ -79,7 +79,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndReport(
             Common::AsyncOperationSPtr const &,
-            __out Transport::MessageUPtr &);
+            Transport::MessageUPtr &);
 
     protected:
   	        Common::ErrorCode OnOpen(); 	
@@ -123,14 +123,14 @@ namespace Naming
         void AddRoleBasedAccessControlHandlers();
 
         void ClaimsHandler(
-            __in Api::IClaimsTokenAuthenticator *tokenAuthenticator,
+            Api::IClaimsTokenAuthenticator *tokenAuthenticator,
             std::wstring const& token, 
             Transport::SecurityContextSPtr const& context);
 
         Api::IClaimsTokenAuthenticator* CreateClaimsTokenAuthenticator();
         
         void OnAuthenticateComplete(
-            __in Api::IClaimsTokenAuthenticator *tokenAuthenticator,
+            Api::IClaimsTokenAuthenticator *tokenAuthenticator,
             Common::AsyncOperationSPtr const& operation, 
             Transport::SecurityContextSPtr const& context);
 

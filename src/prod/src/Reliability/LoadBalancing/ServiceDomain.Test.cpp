@@ -2109,14 +2109,14 @@ namespace PlacementAndLoadBalancingUnitTest
     {
         fm_ = make_shared<TestFM>();
 
-        return TRUE;
+        return true;
     }
 
     bool TestServiceDomain::TestSetup()
     {
         fm_->Load();
 
-        return TRUE;
+        return true;
     }
 
     bool TestServiceDomain::ClassCleanup()
@@ -2126,7 +2126,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Dispose PLB
         fm_->PLBTestHelper.Dispose();
 
-        return TRUE;
+        return true;
     }
 
 }

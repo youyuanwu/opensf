@@ -13984,14 +13984,14 @@ namespace PlacementAndLoadBalancingUnitTest
         upgradingFlag_.SetUpgrading(true);
         swappingPrimaryFlag_.SetSwappingPrimary(true);
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBPlacement::TestSetup()
     {
         fm_->Load();
 
-        return TRUE;
+        return true;
     }
 
     bool TestPLBPlacement::ClassCleanup()
@@ -14001,7 +14001,7 @@ namespace PlacementAndLoadBalancingUnitTest
         // Dispose PLB
         fm_->PLBTestHelper.Dispose();
 
-        return TRUE;
+        return true;
     }
 
     void TestPLBPlacement::PlacementOnNodeWithShouldDisapperLoadTestHelper(wstring const& testName, bool featureSwitch)

@@ -5,6 +5,7 @@
 #include <spawn.h>
 #include <sys/wait.h>
 #include "Common/Directory.h"
+#include "Common/Environment.h"
 #include "Common/FileChangeMonitor.h"
 #include "Common/TestPortHelper.h"
 #include "FabricNode/fabricnode.h"

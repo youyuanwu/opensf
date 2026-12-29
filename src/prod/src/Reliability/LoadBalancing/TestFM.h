@@ -32,7 +32,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
             virtual Common::ErrorCode EndReport(
                 Common::AsyncOperationSPtr const& operation,
-                __out Transport::MessageUPtr & reply) override;
+                Transport::MessageUPtr & reply) override;
         };
 
         __declspec (property(get = get_MoveActions)) std::map<Common::Guid, Reliability::LoadBalancingComponent::FailoverUnitMovement> const& MoveActions;
