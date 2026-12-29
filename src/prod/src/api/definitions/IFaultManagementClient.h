@@ -23,7 +23,7 @@ namespace Api
             Common::AsyncOperationSPtr const &,
             std::wstring const & nodeName,
             std::wstring const & instanceId,
-            __out IRestartNodeResultPtr &result) = 0;
+            IRestartNodeResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginStartNode(
             Management::FaultAnalysisService::StartNodeDescriptionUsingNodeName const & description,
@@ -33,7 +33,7 @@ namespace Api
         virtual Common::ErrorCode EndStartNode(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::StartNodeDescriptionUsingNodeName const & description,
-            __out IStartNodeResultPtr &result) = 0;
+            IStartNodeResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginStopNode(
             Management::FaultAnalysisService::StopNodeDescriptionUsingNodeName const & description,
@@ -43,7 +43,7 @@ namespace Api
         virtual Common::ErrorCode EndStopNode(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::StopNodeDescriptionUsingNodeName const & description,
-            __out IStopNodeResultPtr &result) = 0;
+            IStopNodeResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginRestartDeployedCodePackage(
             Management::FaultAnalysisService::RestartDeployedCodePackageDescriptionUsingNodeName const & description,
@@ -53,7 +53,7 @@ namespace Api
         virtual Common::ErrorCode EndRestartDeployedCodePackage(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::RestartDeployedCodePackageDescriptionUsingNodeName const & description,
-            __out IRestartDeployedCodePackageResultPtr &result) = 0;
+            IRestartDeployedCodePackageResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginMovePrimary(
             Management::FaultAnalysisService::MovePrimaryDescriptionUsingNodeName const & description,
@@ -63,7 +63,7 @@ namespace Api
         virtual Common::ErrorCode EndMovePrimary(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::MovePrimaryDescriptionUsingNodeName const & description,
-            __out IMovePrimaryResultPtr &result) = 0;
+            IMovePrimaryResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginMoveSecondary(
             Management::FaultAnalysisService::MoveSecondaryDescriptionUsingNodeName const & description,
@@ -73,12 +73,12 @@ namespace Api
         virtual Common::ErrorCode EndMoveSecondary(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::MoveSecondaryDescriptionUsingNodeName const & description,
-            __out IMoveSecondaryResultPtr &result) = 0;
+            IMoveSecondaryResultPtr &result) = 0;
         
         virtual Common::AsyncOperationSPtr BeginStopNodeInternal(
             std::wstring const & nodeName,
             std::wstring const & instanceId,
-            DWORD durationInSeconds,
+            Common::Win32ULong durationInSeconds,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent) = 0;        

@@ -10,6 +10,7 @@
 #include "Transport/ActionHeader.h"
 #include "Transport/MessageHeaderTrace.h"
 #include "Transport/TcpTransportUtility.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/UnreliableTransport.h"
 #include "ReplicationFromHeader.h"
 #include "ReplicationAckMessageBody.h"

@@ -77,7 +77,7 @@ void ServiceTypeUpdateProcessor::ProcessServiceTypeDisabled(
     uint64 sequenceNumber,
     ServicePackageActivationContext const& activationContext)
 {
-    UNREFERENCED_PARAMETER(activationContext);
+    (void)activationContext;
 
     ProcessServiceTypeUpdate(
         ServiceTypeUpdateKind::Disabled,
@@ -90,7 +90,7 @@ void ServiceTypeUpdateProcessor::ProcessServiceTypeEnabled(
     uint64 sequenceNumber,
     ServicePackageActivationContext const& activationContext)
 {
-    UNREFERENCED_PARAMETER(activationContext);
+    (void)activationContext;
 
     ProcessServiceTypeUpdate(
         ServiceTypeUpdateKind::Enabled,

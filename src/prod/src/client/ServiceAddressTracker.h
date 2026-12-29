@@ -12,7 +12,7 @@ namespace Client
         DENY_COPY(ServiceAddressTracker);
     public:
         ServiceAddressTracker(
-            __in FabricClientImpl & client,
+            FabricClientImpl & client,
             Common::NamingUri const & name,
             Naming::PartitionKey const & partitionKey,
             Common::NamingUri && requestDataName);
@@ -36,10 +36,10 @@ namespace Client
         Common::ErrorCode AddRequest(
             Api::ServicePartitionResolutionChangeCallback const &handler,
             Transport::FabricActivityHeader const & activityHeader,
-            __out LONGLONG & handlerId);
+            int64 & handlerId);
 
         // Remove handler if it exists
-        bool TryRemoveRequest(LONGLONG handlerId);
+        bool TryRemoveRequest(int64 handlerId);
 
         // Create a request for updates to be sent to the gateway
         // to get newer information.
@@ -66,7 +66,7 @@ namespace Client
                 
         void Cancel();
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         void WriteToEtw(uint16 contextSequenceId) const;
 

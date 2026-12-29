@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Transport/TransportFwd.h"
+#include "Transport/ClaimsHandlers.h"
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include <windows.h>
 #include "Common/StopwatchTime.h"
@@ -20,9 +20,6 @@ namespace Common
 
 namespace Transport
 {
-    class ClaimsRetrievalMetadata;
-    typedef std::shared_ptr<ClaimsRetrievalMetadata> ClaimsRetrievalMetadataSPtr;
-
     class TransportSecurity : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
     {
         friend class TcpDatagramTransport;
@@ -89,8 +86,8 @@ namespace Transport
         static Common::ErrorCode RegisterWindowsFabricSpn();
         static Common::ErrorCode UnregisterWindowsFabricSpn();
 
-        typedef std::function<void(std::wstring const & claims, SecurityContextSPtr const & context)> ClaimsHandler;
-        typedef std::function<void(ClaimsRetrievalMetadataSPtr const &, SecurityContextSPtr const & context)> ClaimsRetrievalHandler;
+        using ClaimsHandler = Transport::ClaimsHandler;
+        using ClaimsRetrievalHandler = Transport::ClaimsRetrievalHandler;
 
         void SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&);
         void SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler);

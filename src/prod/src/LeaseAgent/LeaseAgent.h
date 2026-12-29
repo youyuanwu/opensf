@@ -13,8 +13,9 @@
 #include "Common/RootedObject.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/Timer.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 #include "Transport/TcpTransportUtility.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/TransportFwd.h"
 #if !defined(PLATFORM_UNIX)
 #include <schannel.h>
 #endif

@@ -20,7 +20,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("CacheManager.UpdateServiceTableEntryAsyncOperation");
 
 LruClientCacheManager::UpdateServiceTableEntryAsyncOperation::UpdateServiceTableEntryAsyncOperation(
-    __in LruClientCacheManager & owner,
+    LruClientCacheManager & owner,
     NamingUri const & name,
     ServiceTableEntrySPtr const & ste,
     GenerationNumber const & generation,
@@ -37,7 +37,7 @@ LruClientCacheManager::UpdateServiceTableEntryAsyncOperation::UpdateServiceTable
 
 ErrorCode LruClientCacheManager::UpdateServiceTableEntryAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    __out ServiceNotificationResultSPtr & result)
+    ServiceNotificationResultSPtr & result)
 {
     auto casted = AsyncOperation::End<UpdateServiceTableEntryAsyncOperation>(operation);
 

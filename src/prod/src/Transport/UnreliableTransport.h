@@ -69,10 +69,10 @@ namespace Transport
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
         void SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&) override;
-        void SetClaimsRetrievalHandler(TransportSecurity::ClaimsRetrievalHandler const &) override;
+        void SetClaimsRetrievalHandler(ClaimsRetrievalHandler const &) override;
         void RemoveClaimsRetrievalHandler() override;
 
-        void SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler) override;
+        void SetClaimsHandler(ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
         void SetMaxIncomingFrameSize(uint32) override;

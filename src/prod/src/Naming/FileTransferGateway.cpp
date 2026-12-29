@@ -17,7 +17,6 @@
 #include "Transport/Demuxer.h"
 #include "Transport/RequestReply.h"
 #include "Transport/DuplexRequestReply.h"
-#include "Transport/TransportSecurity.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/ReplicationConfigTypes.h"

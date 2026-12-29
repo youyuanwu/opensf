@@ -72,7 +72,7 @@ namespace Client
         void SetNotificationHandler(Transport::DuplexRequestReply::NotificationHandler const & handler, bool);
         void RemoveNotificationHandler();
 
-        void SetClaimsRetrievalHandler(Transport::TransportSecurity::ClaimsRetrievalHandler const &) override { }
+        void SetClaimsRetrievalHandler(Transport::ClaimsRetrievalHandler const &) override { }
         void RemoveClaimsRetrievalHandler() override { }
 
     protected:

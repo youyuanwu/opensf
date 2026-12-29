@@ -436,7 +436,7 @@ void FailoverUnit::FinishDeactivationInfoUpdate(Replica & replica, FailoverUnitE
 void FailoverUnit::FinishBuildIdleReplica(
     Replica & replica,
     FailoverUnitEntityExecutionContext & executionContext,
-    __out bool & sendToFM)
+    bool & sendToFM)
 {
     auto & queue = executionContext.Queue;
 

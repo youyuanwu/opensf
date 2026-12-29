@@ -19,7 +19,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetStagingLocation(
             Common::AsyncOperationSPtr const &operation,
-            __out std::wstring & stagingLocationShare) = 0; 
+            std::wstring & stagingLocationShare) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpload(            
             Common::Guid const & targetPartitionId,
@@ -52,24 +52,24 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndCheckExistence(
             Common::AsyncOperationSPtr const &operation,
-            __out bool & result) = 0;
+            bool & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginListFiles(
             Common::Guid const & targetPartitionId,
             std::wstring const & storeRelativePath,
             std::wstring const & continuationToken,
-            BOOLEAN const & shouldIncludeDetail,
-            BOOLEAN const & isRecursive,
+            unsigned char const & shouldIncludeDetail,
+            unsigned char const & isRecursive,
             bool isPaging,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const &callback,
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndListFiles(
             Common::AsyncOperationSPtr const &operation,
-            __out std::vector<Management::FileStoreService::StoreFileInfo> & availableFiles,
-            __out std::vector<Management::FileStoreService::StoreFolderInfo> & availableFolders,
-            __out std::vector<std::wstring> & availableShares,
-            __inout std::wstring & continuationToken) = 0;
+            std::vector<Management::FileStoreService::StoreFileInfo> & availableFiles,
+            std::vector<Management::FileStoreService::StoreFolderInfo> & availableFolders,
+            std::vector<std::wstring> & availableShares,
+            std::wstring & continuationToken) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDelete(                  
             Common::Guid const & targetPartitionId,
@@ -88,7 +88,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndInternalGetStoreLocation(
             Common::AsyncOperationSPtr const &operation,
-            __out std::wstring & storeLocationShare) = 0;
+            std::wstring & storeLocationShare) = 0;
 
         virtual Common::AsyncOperationSPtr BeginInternalGetStoreLocations(            
             Common::Guid const & targetPartitionId,
@@ -97,7 +97,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndInternalGetStoreLocations(
             Common::AsyncOperationSPtr const &operation,
-            __out std::vector<std::wstring> & secondaryShares) = 0;
+            std::vector<std::wstring> & secondaryShares) = 0;
 
         virtual Common::AsyncOperationSPtr BeginInternalListFile(
             Common::NamingUri const & serviceName,
@@ -108,10 +108,10 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndInternalListFile(
             Common::AsyncOperationSPtr const &operation,
-            __out bool & isPresent,
-            __out Management::FileStoreService::FileState::Enum & currentState, 
-            __out Management::FileStoreService::StoreFileVersion & currentVersion,
-            __out std::wstring & storeShareLocation) = 0;
+            bool & isPresent,
+            Management::FileStoreService::FileState::Enum & currentState,
+            Management::FileStoreService::StoreFileVersion & currentVersion,
+            std::wstring & storeShareLocation) = 0;
 
         virtual Common::AsyncOperationSPtr BeginListUploadSession(
             Common::Guid const & targetPartitionId,
@@ -122,7 +122,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndListUploadSession(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::FileStoreService::UploadSession & uploadSession) = 0;
+            Management::FileStoreService::UploadSession & uploadSession) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCreateUploadSession(
             Common::Guid const & targetPartitionId,
@@ -149,8 +149,8 @@ namespace Api
 
         virtual Common::AsyncOperationSPtr BeginUploadChunkContent(
             Common::Guid const & targetPartitionId,
-            __inout Transport::MessageUPtr &chunkContentMessage,
-            __inout Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
+            Transport::MessageUPtr &chunkContentMessage,
+            Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) = 0;

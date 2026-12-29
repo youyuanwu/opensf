@@ -18,7 +18,7 @@ namespace Client
 
     public:
         UpdateCacheEntryAsyncOperation(
-            __in LruClientCacheManager &,
+            LruClientCacheManager &,
             Common::NamingUri const &,
             Naming::ResolvedServicePartitionSPtr const &,
             Transport::FabricActivityHeader const &,

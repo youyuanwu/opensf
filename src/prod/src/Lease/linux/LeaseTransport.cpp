@@ -7,6 +7,7 @@
 #include "Common/Global.h"
 #include "Common/Socket.h"
 #include "LeaseTypes.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 #include "Transport/TcpTransportUtility.h"
 #include <sys/epoll.h>
 #include "Common/EventLoop.h"

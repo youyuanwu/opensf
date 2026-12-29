@@ -531,6 +531,13 @@ Keep the focused connection, buffer and
 security declarations separate; packet framing does not require the socket
 implementation or the full security context.
 
+Use [ClaimsHandlers.h](../../src/prod/src/Transport/ClaimsHandlers.h)
+for the datagram claims callbacks. `IDatagramTransport` only needs forward
+declarations of `TransportSecurity` and `SecuritySettings`. Include their
+definitions where code constructs or accesses them, not in shared transport
+bundles. `check_modules.py` checks the datagram interface, client transports,
+replication demuxer and failover messages for these transitive dependencies.
+
 For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).

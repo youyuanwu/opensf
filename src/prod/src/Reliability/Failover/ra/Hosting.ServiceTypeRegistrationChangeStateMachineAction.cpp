@@ -30,7 +30,7 @@ void ServiceTypeRegistrationChangeStateMachineAction::OnPerformAction(
     EntityEntryBaseSPtr const & entity,
     ReconfigurationAgent& reconfigurationAgent)
 {
-    UNREFERENCED_PARAMETER(entity);
+    (void)entity;
 
     auto & hosting = reconfigurationAgent.HostingAdapterObj;
     if (isAdd_)

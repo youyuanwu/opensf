@@ -20,7 +20,7 @@ using namespace ClientServerTransport;
 StringLiteral const TraceComponent("CacheManager.GetPsdAsyncOperation");
 
 LruClientCacheManager::GetPsdAsyncOperation::GetPsdAsyncOperation(
-    __in LruClientCacheManager & owner,
+    LruClientCacheManager & owner,
     NamingUri const & name,
     FabricActivityHeader const & activityHeader,
     TimeSpan const timeout,
@@ -33,7 +33,7 @@ LruClientCacheManager::GetPsdAsyncOperation::GetPsdAsyncOperation(
 
 ErrorCode LruClientCacheManager::GetPsdAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    __out PartitionedServiceDescriptor & result)
+    PartitionedServiceDescriptor & result)
 {
     auto casted = AsyncOperation::End<GetPsdAsyncOperation>(operation);
 

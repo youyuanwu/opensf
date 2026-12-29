@@ -56,7 +56,7 @@ namespace Client
 
             virtual Common::ErrorCode EndReport(
                 Common::AsyncOperationSPtr const & operation,
-                __out Transport::MessageUPtr & reply);
+                Transport::MessageUPtr & reply);
 
         private:
             IpcHealthReportingClient const & owner_;

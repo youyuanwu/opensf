@@ -13,22 +13,22 @@ namespace Client
     {
     public:
         GetServiceDescriptionAsyncOperation(
-            __in FabricClientImpl &client,
+            FabricClientImpl &client,
             Common::NamingUri const &associatedName,
             bool fetchCached,
-            __in Transport::FabricActivityHeader && activityId,
+            Transport::FabricActivityHeader && activityId,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const& callback,
             Common::AsyncOperationSPtr const& parent,
-            __in_opt Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
+            Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
 
         static Common::ErrorCode EndGetServiceGroupDescription(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out Naming::ServiceGroupDescriptor &result);
+            Naming::ServiceGroupDescriptor &result);
 
         static Common::ErrorCode EndGetServiceDescription(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out Naming::PartitionedServiceDescriptor &result);
+            Naming::PartitionedServiceDescriptor &result);
 
     protected:
         void OnStartOperation(Common::AsyncOperationSPtr const & thisSPtr);

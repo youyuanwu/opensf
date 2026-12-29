@@ -30,6 +30,6 @@ namespace Api
 
         virtual Common::ErrorCode EndGetAcl(
             Common::AsyncOperationSPtr const & operation,
-            _Out_ AccessControl::FabricAcl & result) = 0;
+            AccessControl::FabricAcl & result) = 0;
     };
 }

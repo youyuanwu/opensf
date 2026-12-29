@@ -9,6 +9,7 @@
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/TcpSendTarget.h"
 #include "Transport/ListenSocket.h"
 #include "Transport/AcceptThrottle.h"
@@ -1711,7 +1712,7 @@ void TcpDatagramTransport::SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&
     security_->SetClaimsRetrievalMetadata(move(metadata));
 }
 
-void TcpDatagramTransport::SetClaimsRetrievalHandler(TransportSecurity::ClaimsRetrievalHandler const & handler)
+void TcpDatagramTransport::SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler)
 {
     AcquireWriteLock grab(lock_);
 
@@ -1726,7 +1727,7 @@ void TcpDatagramTransport::RemoveClaimsRetrievalHandler()
     security_->RemoveClaimsRetrievalHandler();
 }
 
-void TcpDatagramTransport::SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler)
+void TcpDatagramTransport::SetClaimsHandler(ClaimsHandler const & handler)
 {
     AcquireWriteLock grab(lock_);
 

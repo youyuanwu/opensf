@@ -9,6 +9,7 @@
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/TcpSendBuffer.h"
 #include "Transport/PerfCounters.h"

@@ -7,6 +7,7 @@
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/TcpSendTarget.h"
 #include "Transport/AcceptThrottle.h"
 #include "Transport/LTBufferFactory.h"

@@ -94,7 +94,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetApplicationManifest(
             Common::AsyncOperationSPtr const &,
-            __inout std::wstring &clusterManifest) = 0;
+            std::wstring &clusterManifest) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpdateApplicationUpgrade(
             Management::ClusterManager::ApplicationUpgradeUpdateDescription const &,
@@ -148,7 +148,7 @@ namespace Api
                 Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            __out std::wstring & result) = 0;
+            std::wstring & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginInvokeContainerApi(
             std::wstring const & nodeName,
@@ -162,6 +162,6 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndInvokeContainerApi(
             Common::AsyncOperationSPtr const &,
-            __out std::wstring &containerInfo) = 0;
+            std::wstring &containerInfo) = 0;
     };
 }

@@ -17,13 +17,13 @@ namespace Client
     using namespace ClientServerTransport;
 
     FabricClientImpl::RequestReplyAsyncOperation::RequestReplyAsyncOperation(
-        __in FabricClientImpl & client,
-        __in NamingUri const& associatedName,
-        __in_opt ClientServerRequestMessageUPtr && message,
-        __in TimeSpan timeout,
-        __in AsyncCallback const& callback,
-        __in AsyncOperationSPtr const& parent,
-        __in_opt ErrorCode && passThroughError)
+        FabricClientImpl & client,
+        NamingUri const& associatedName,
+        ClientServerRequestMessageUPtr && message,
+        TimeSpan timeout,
+        AsyncCallback const& callback,
+        AsyncOperationSPtr const& parent,
+        ErrorCode && passThroughError)
         : ClientAsyncOperationBase(
             client, 
             message ? Transport::FabricActivityHeader(message->ActivityId) : FabricActivityHeader(Guid::Empty()),
@@ -43,7 +43,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::RequestReplyAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out ClientServerReplyMessageUPtr & reply)
+        ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<RequestReplyAsyncOperation>(asyncOperation); 
 
@@ -57,8 +57,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::RequestReplyAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out ClientServerReplyMessageUPtr & reply,
-        __out Common::ActivityId & activityId)
+        ClientServerReplyMessageUPtr & reply,
+        Common::ActivityId & activityId)
     {
         auto casted = AsyncOperation::End<RequestReplyAsyncOperation>(asyncOperation); 
 
@@ -73,9 +73,9 @@ namespace Client
 
     ErrorCode FabricClientImpl::RequestReplyAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out ClientServerReplyMessageUPtr & reply,
-        __out NamingUri & associatedName,
-        __out FabricActivityHeader & activityHeader)
+        ClientServerReplyMessageUPtr & reply,
+        NamingUri & associatedName,
+        FabricActivityHeader & activityHeader)
     {
         auto casted = AsyncOperation::End<RequestReplyAsyncOperation>(asyncOperation); 
 

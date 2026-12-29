@@ -17,7 +17,7 @@ export module opensf.failover.messages;
 // Parse the delayed message constructors with the serializers visible.
 template Transport::MessageUPtr Reliability::RSMessage::CreateMessage(Reliability::NodeUpMessageBody const &, bool) const;
 template Transport::MessageUPtr Reliability::RSMessage::CreateMessage(Reliability::LFUMMessageBody const &, bool) const;
-template NTSTATUS Transport::MessageHeaders::Add(Transport::FabricActivityHeader const &);
+template Common::SfStatus Transport::MessageHeaders::Add(Transport::FabricActivityHeader const &);
 template bool Transport::MessageHeaders::TryReadFirst(Transport::FabricActivityHeader &);
 
 export namespace Transport

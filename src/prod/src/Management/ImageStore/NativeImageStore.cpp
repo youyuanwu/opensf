@@ -8,6 +8,7 @@
 #include "Common/WaitHandle.h"
 #include "ServiceModel/ServiceTypeIdentifier.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 
 import std;
 import opensf.common.tracing;

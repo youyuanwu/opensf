@@ -114,8 +114,8 @@ void FMServiceLookupTable::RemoveEntry(FailoverUnit const& failoverUnit)
 void FMServiceLookupTable::GetUpdatesCallerHoldingLock(
     size_t pageSizeLimit,
     VersionRangeCollection const& knownVersionRangeCollection,
-    __out vector<ServiceTableEntry> & entriesToUpdate,
-    __out VersionRangeCollection & versionRangesToUpdate) const
+    vector<ServiceTableEntry> & entriesToUpdate,
+    VersionRangeCollection & versionRangesToUpdate) const
 {
     versionRangesToUpdate = versionRangeCollection_;
 
@@ -137,9 +137,9 @@ bool FMServiceLookupTable::GetUpdates(
     GenerationNumber const& generation,
     vector<ConsistencyUnitId> const& consistencyUnitIds,
     VersionRangeCollection && knownVersionRangeCollection,
-    __out vector<ServiceTableEntry> & entriesToUpdate,
-    __out VersionRangeCollection & versionRangesToUpdate,
-    __out int64 & endVersion) const
+    vector<ServiceTableEntry> & entriesToUpdate,
+    VersionRangeCollection & versionRangesToUpdate,
+    int64 & endVersion) const
 {
     AcquireReadLock grab(LockObject);
 
@@ -181,7 +181,7 @@ void FMServiceLookupTable::StartBroadcastTimer()
     broadcastTimer_->Change(FailoverConfig::GetConfig().ServiceLocationBroadcastInterval);
 }
 
-bool FMServiceLookupTable::TryGetServiceTableUpdateMessageBody(__out ServiceTableUpdateMessageBody & body)
+bool FMServiceLookupTable::TryGetServiceTableUpdateMessageBody(ServiceTableUpdateMessageBody & body)
 {
     AcquireWriteLock grab(LockObject);
 

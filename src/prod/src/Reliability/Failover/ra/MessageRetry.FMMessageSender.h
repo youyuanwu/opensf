@@ -24,8 +24,8 @@ namespace Reliability
 
                 void Send(
                     std::wstring const & activityId,
-                    __inout std::vector<Communication::FMMessageDescription> & messages,
-                    __inout Diagnostics::FMMessageRetryPerformanceData & perfData);
+                    std::vector<Communication::FMMessageDescription> & messages,
+                    Diagnostics::FMMessageRetryPerformanceData & perfData);
 
             private:
                 Node::PendingReplicaUploadStateProcessor const & pendingReplicaUploadState_;

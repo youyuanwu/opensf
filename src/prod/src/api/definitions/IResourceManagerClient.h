@@ -20,7 +20,7 @@ namespace Api
 
         virtual Common::ErrorCode EndClaimResource(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::ResourceManager::ResourceMetadata & metadata) = 0;
+            Management::ResourceManager::ResourceMetadata & metadata) = 0;
 
         virtual Common::AsyncOperationSPtr BeginReleaseResource(
             Management::ResourceManager::Claim const & claim,

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ServiceModel/transport/SecuritySettings.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent

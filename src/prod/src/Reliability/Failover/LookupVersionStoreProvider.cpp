@@ -111,7 +111,7 @@ LookupVersionStoreProvider::LookupVersionStoreProvider(wstring const & traceId)
 
 void LookupVersionStoreProvider::AddOutputState(SerializableWithActivationList & output, NodeInstance const* target)
 {
-    UNREFERENCED_PARAMETER(target);
+    (void)target;
 
     AcquireReadLock grab(lock_);
     output.Add(make_unique<LookupVersionGlobalState>(state_));
@@ -119,7 +119,7 @@ void LookupVersionStoreProvider::AddOutputState(SerializableWithActivationList &
 
 void LookupVersionStoreProvider::ProcessInputState(SerializableWithActivation const & input, NodeInstance const & from)
 {
-    UNREFERENCED_PARAMETER(from);
+    (void)from;
 
     AcquireWriteLock grab(lock_);
     if (state_.Update(dynamic_cast<LookupVersionGlobalState const &>(input)))

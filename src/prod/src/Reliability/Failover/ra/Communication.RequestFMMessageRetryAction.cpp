@@ -24,12 +24,12 @@ void RequestFMMessageRetryAction::OnPerformAction(
     Infrastructure::EntityEntryBaseSPtr const & entity,
     ReconfigurationAgent & ra) 
 {
-    UNREFERENCED_PARAMETER(entity);
+    (void)entity;
     ra.GetFMMessageRetryComponent(target_).Request(activityId);
 }
 
 void RequestFMMessageRetryAction::OnCancelAction(
         ReconfigurationAgent & ra) 
 {
-    UNREFERENCED_PARAMETER(ra);
+    (void)ra;
 }

@@ -241,7 +241,7 @@ void ClientServerTcpTransport::RemoveNotificationHandler()
     requestReply_->RemoveNotificationHandler();
 }
 
-void ClientServerTcpTransport::SetClaimsRetrievalHandler(TransportSecurity::ClaimsRetrievalHandler const & handler)
+void ClientServerTcpTransport::SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler)
 {
     transport_->SetClaimsRetrievalHandler(handler);
 }

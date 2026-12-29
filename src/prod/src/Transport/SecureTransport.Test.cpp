@@ -10,6 +10,7 @@
 #include "Transport/Demuxer.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/SecurityUtil.h"
 #include "Transport/TcpSendTarget.h"

@@ -11,12 +11,12 @@ namespace Client
     {
     public:
         DeleteServiceAsyncOperation(
-            __in FabricClientImpl &client,
+            FabricClientImpl &client,
             ServiceModel::DeleteServiceDescription const & description,
-            __in Common::TimeSpan timeout,
+            Common::TimeSpan timeout,
             Common::AsyncCallback const& callback,
             Common::AsyncOperationSPtr const& parent,
-            __in_opt Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
+            Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation);

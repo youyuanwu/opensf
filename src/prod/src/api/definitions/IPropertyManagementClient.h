@@ -45,7 +45,7 @@ namespace Api
 
         virtual Common::ErrorCode EndNameExists(
             Common::AsyncOperationSPtr const & operation, 
-            __out bool & doesExist) = 0;
+            bool & doesExist) = 0;
 
         virtual Common::AsyncOperationSPtr BeginEnumerateSubNames(
             Common::NamingUri const & name,
@@ -57,7 +57,7 @@ namespace Api
 
         virtual Common::ErrorCode EndEnumerateSubNames(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::EnumerateSubNamesResult & result) = 0;
+            Naming::EnumerateSubNamesResult & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginEnumerateProperties(
             Common::NamingUri const & name,
@@ -69,7 +69,7 @@ namespace Api
 
         virtual Common::ErrorCode EndEnumerateProperties(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::EnumeratePropertiesResult & result) = 0;
+            Naming::EnumeratePropertiesResult & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetPropertyMetadata(
             Common::NamingUri const & name,
@@ -80,7 +80,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetPropertyMetadata(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::NamePropertyMetadataResult & result) = 0;
+            Naming::NamePropertyMetadataResult & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetProperty(
             Common::NamingUri const & name,
@@ -91,7 +91,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetProperty(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::NamePropertyResult & result) = 0;
+            Naming::NamePropertyResult & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginSubmitPropertyBatch(
             Naming::NamePropertyOperationBatch && batch,
@@ -101,11 +101,11 @@ namespace Api
         
         virtual Common::ErrorCode EndSubmitPropertyBatch(
             Common::AsyncOperationSPtr const & operation,
-            __inout IPropertyBatchResultPtr & result) = 0;
+            IPropertyBatchResultPtr & result) = 0;
 
         virtual Common::ErrorCode EndSubmitPropertyBatch(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::NamePropertyOperationBatchResult & result) = 0;
+            Naming::NamePropertyOperationBatchResult & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeleteProperty(
             Common::NamingUri const & name,

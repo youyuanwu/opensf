@@ -7,6 +7,7 @@
 #include "Common/NtStatusInterop.h"
 #include "Transport/EventTypes.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/ClientRoleHeader.h"
 
 import std;

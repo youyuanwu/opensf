@@ -11,13 +11,13 @@ namespace Client
     {
     public:
         ForwardToServiceAsyncOperation(
-            __in FabricClientImpl & client,
+            FabricClientImpl & client,
             ClientServerRequestMessageUPtr && message,
             Common::NamingUri const & name,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent,
-            __in_opt Common::ErrorCode && = Common::ErrorCode::Success());
+            Common::ErrorCode && = Common::ErrorCode::Success());
 
         __declspec(property(get=get_Action)) std::wstring const & Action;
         std::wstring const & get_Action() const { return action_; }
@@ -25,14 +25,14 @@ namespace Client
         __declspec(property(get=get_Name)) Common::NamingUri const & Name;
         Common::NamingUri const & get_Name() const { return name_; }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, __out ClientServerReplyMessageUPtr &);
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, __out ClientServerReplyMessageUPtr &, __out Common::ActivityId & activityId);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, ClientServerReplyMessageUPtr &);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const &, ClientServerReplyMessageUPtr &, Common::ActivityId & activityId);
 
     protected:
         void OnStartOperation(Common::AsyncOperationSPtr const &);
 
     private:
-        static Common::ErrorCode InternalEnd(Common::AsyncOperationSPtr const &, __out ClientServerReplyMessageUPtr &, __out Common::ActivityId & activityId);
+        static Common::ErrorCode InternalEnd(Common::AsyncOperationSPtr const &, ClientServerReplyMessageUPtr &, Common::ActivityId & activityId);
         void OnForwardToServiceComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         ClientServerRequestMessageUPtr message_;

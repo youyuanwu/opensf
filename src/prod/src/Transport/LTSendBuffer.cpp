@@ -8,6 +8,7 @@
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
+#include "Transport/TransportSecurity.h"
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/LTFrameHeader.h"
 #include "Transport/LTMessageHeader.h"

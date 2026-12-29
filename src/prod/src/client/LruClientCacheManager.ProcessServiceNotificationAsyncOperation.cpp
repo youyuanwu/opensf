@@ -20,8 +20,8 @@ using namespace Naming;
 StringLiteral const TraceComponent("CacheManager.ProcessServiceNotificationAsyncOperation");
 
 LruClientCacheManager::ProcessServiceNotificationAsyncOperation::ProcessServiceNotificationAsyncOperation(
-    __in LruClientCacheManager & owner,
-    __in ServiceNotification & notification,
+    LruClientCacheManager & owner,
+    ServiceNotification & notification,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -44,7 +44,7 @@ LruClientCacheManager::ProcessServiceNotificationAsyncOperation::ProcessServiceN
 
 ErrorCode LruClientCacheManager::ProcessServiceNotificationAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    __out vector<ServiceNotificationResultSPtr> & results)
+    vector<ServiceNotificationResultSPtr> & results)
 {
     auto casted = AsyncOperation::End<ProcessServiceNotificationAsyncOperation>(operation);
 
@@ -58,7 +58,7 @@ ErrorCode LruClientCacheManager::ProcessServiceNotificationAsyncOperation::End(
     return casted->Error;
 }
 
-void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::InitializeStes(__in ServiceNotification & notification)
+void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::InitializeStes(ServiceNotification & notification)
 {
     auto partitions = notification.TakePartitions();
 
@@ -88,7 +88,7 @@ void LruClientCacheManager::ProcessServiceNotificationAsyncOperation::UpdateCach
     }
     else
     {
-        pendingCount_.store(static_cast<LONG>(steNotifications_.size()));
+        pendingCount_.store(static_cast<int32>(steNotifications_.size()));
 
         for (auto const & pair : steNotifications_)
         {

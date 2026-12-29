@@ -5,13 +5,15 @@
 
 #pragma once
 
+namespace Common { class File; }
+
 namespace Client
 {
     class FabricClientImpl::CreateContainerAppAsyncOperation : public FabricClientImpl::ClientAsyncOperationBase
     {
     public:
         CreateContainerAppAsyncOperation(
-            __in FabricClientImpl &client,
+            FabricClientImpl &client,
             std::wstring const &deploymentName,
             std::wstring const &composeFilePath,
             std::wstring const &overridesFilepath,

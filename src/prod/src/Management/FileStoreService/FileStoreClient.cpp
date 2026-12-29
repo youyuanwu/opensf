@@ -5,6 +5,7 @@
 
 #include "FileClientTypes.h"
 #include "ServiceModel/FabricClientSettings.h"
+#include "ServiceModel/transport/SecuritySettings.h"
 #include "api/definitions/IClientFactory.h"
 #include "api/definitions/IClientSettings.h"
 #include "api/definitions/IFileStoreServiceClient.h"

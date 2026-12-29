@@ -27,7 +27,7 @@ namespace Naming
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
         {
-            UNREFERENCED_PARAMETER(retryInterval);
+            (void)retryInterval;
 
             return transport_.BeginRouteRequest(std::move(message), NodeId::MinNodeId, 0, true, timeout, callback, parent);
         }
@@ -46,7 +46,7 @@ namespace Naming
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent) const
         {
-            UNREFERENCED_PARAMETER(retryInterval);
+            (void)retryInterval;
 
             return transport_.BeginRouteRequest(std::move(message), target.Id, target.InstanceId, useExactRouting, timeout, callback, parent); 
         }

@@ -13,7 +13,6 @@ import opensf.servicemodel.naming;
 #include "Transport/Demuxer.h"
 #include "Transport/RequestReply.h"
 #include "Transport/DuplexRequestReply.h"
-#include "Transport/TransportSecurity.h"
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include "ServiceModel/ClientServerMessageBody.h"
 #endif

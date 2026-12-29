@@ -30,9 +30,9 @@ namespace Client
 
         void AddAndPostUpdate(
             Api::ServicePartitionResolutionChangeCallback const& handler,
-            __out LONGLONG & handlerId);
+            int64 & handlerId);
 
-        bool TryRemove(LONGLONG handlerId);
+        bool TryRemove(int64 handlerId);
 
         void PostUpdate(Naming::ResolvedServicePartitionSPtr const & update, bool cacheUpdate);
         void PostUpdate(Naming::AddressDetectionFailureSPtr const & update, bool cacheUpdate);
@@ -40,10 +40,10 @@ namespace Client
         struct HandlerIdWrapper
         {
         public:
-            explicit HandlerIdWrapper(LONGLONG id) : Id(id) {}
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            explicit HandlerIdWrapper(int64 id) : Id(id) {}
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             void WriteToEtw(uint16 contextSequenceId) const;
-            LONGLONG Id;
+            int64 Id;
         };
 
         struct HandlerNotification
@@ -60,7 +60,7 @@ namespace Client
             HandlerNotification(
                 Api::ServicePartitionResolutionChangeCallback const & callback,
                 Naming::ResolvedServicePartitionSPtr const & result, 
-                LONGLONG handlerId)
+                int64 handlerId)
                 : Callback(callback)
                 , resultSPtr_(result)
                 , handlerId_(handlerId)
@@ -71,7 +71,7 @@ namespace Client
             HandlerNotification(
                 Api::ServicePartitionResolutionChangeCallback const & callback,
                 Naming::AddressDetectionFailureSPtr const & error, 
-                LONGLONG handlerId)
+                int64 handlerId)
                 : Callback(callback)
                 , failureSPtr_(error)
                 , handlerId_(handlerId)
@@ -109,20 +109,20 @@ namespace Client
                 handlerId_ = -1;
             }
 
-            __declspec(property(get=get_HandlerId)) LONGLONG HandlerId;
-            LONGLONG get_HandlerId() { return handlerId_; }
+            __declspec(property(get=get_HandlerId)) int64 HandlerId;
+            int64 get_HandlerId() { return handlerId_; }
 
             Api::ServicePartitionResolutionChangeCallback Callback;
             Naming::ResolvedServicePartitionSPtr resultSPtr_;
             Naming::AddressDetectionFailureSPtr failureSPtr_;
-            LONGLONG handlerId_;
+            int64 handlerId_;
         };
 
-        bool TryGetNotification(__out HandlerNotification & notification);
+        bool TryGetNotification(HandlerNotification & notification);
 
         void Cancel();
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
@@ -130,8 +130,8 @@ namespace Client
         
         // Map that keeps track of the address change handler for each request, 
         // by the handlerId
-        typedef std::pair<LONGLONG, Api::ServicePartitionResolutionChangeCallback> NotificationRequest;
-        typedef std::map<LONGLONG, Api::ServicePartitionResolutionChangeCallback> NotificationRequestMap;
+        typedef std::pair<int64, Api::ServicePartitionResolutionChangeCallback> NotificationRequest;
+        typedef std::map<int64, Api::ServicePartitionResolutionChangeCallback> NotificationRequestMap;
         NotificationRequestMap handlers_;
         // Keep the handlers in a duplicate list for easy tracing
         std::vector<HandlerIdWrapper> handlerList_;

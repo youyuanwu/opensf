@@ -31,8 +31,8 @@ FMMessageSender::FMMessageSender(
 
 void FMMessageSender::Send(
     std::wstring const & activityId,
-    __inout std::vector<FMMessageDescription> & messages,
-    __inout Diagnostics::FMMessageRetryPerformanceData & perfData)
+    std::vector<FMMessageDescription> & messages,
+    Diagnostics::FMMessageRetryPerformanceData & perfData)
 {
     perfData.OnMessageSendStart();
 

@@ -36,14 +36,14 @@ namespace Reliability
 
                 int GetCount(Common::StopwatchTime now) override
                 {
-                    UNREFERENCED_PARAMETER(now);
+                    (void)now;
                     return config_->GetValue();
                 }
 
                 void Update(int count, Common::StopwatchTime now) override
                 {
-                    UNREFERENCED_PARAMETER(count);
-                    UNREFERENCED_PARAMETER(now);
+                    (void)count;
+                    (void)now;
                 }
 
             private:

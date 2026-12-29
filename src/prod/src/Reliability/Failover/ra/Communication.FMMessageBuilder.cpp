@@ -43,14 +43,14 @@ void FMMessageBuilder::Send(
         break;
 
     case FMMessageStage::None: 
-        __fallthrough;
+        [[fallthrough]];
     default: 
         Assert::TestAssert("Unknown message stage at fm message builder {0}", static_cast<int>(message.FMMessageStage));
     }
 }
 
 void FMMessageBuilder::TakeEntriesInReplicaUpMessage(
-    __out Infrastructure::EntityEntryBaseSet & entries)
+    Infrastructure::EntityEntryBaseSet & entries)
 {
     entries = move(replicaUpMessageEntities_);
 }

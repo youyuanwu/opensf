@@ -14,8 +14,8 @@ namespace Api
         virtual ~ITestClient() {};
 
         virtual Common::ErrorCode GetNthNamingPartitionId(
-            ULONG n,
-            __inout Reliability::ConsistencyUnitId &partitionId) = 0;
+            Common::Win32ULong n,
+            Reliability::ConsistencyUnitId &partitionId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginResolvePartition(
             Reliability::ConsistencyUnitId const& partitionId,
@@ -25,11 +25,11 @@ namespace Api
 
         virtual Common::ErrorCode EndResolvePartition(
             Common::AsyncOperationSPtr const & operation,
-            __inout IResolvedServicePartitionResultPtr &result) = 0;
+            IResolvedServicePartitionResultPtr &result) = 0;
 
         virtual Common::ErrorCode EndResolvePartition(
             Common::AsyncOperationSPtr const & operation,
-            __inout Naming::ResolvedServicePartitionSPtr &result) = 0;
+            Naming::ResolvedServicePartitionSPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginResolveNameOwner(
             Common::NamingUri const& name,
@@ -39,7 +39,7 @@ namespace Api
 
         virtual Common::ErrorCode EndResolveNameOwner(
             Common::AsyncOperationSPtr const & operation,
-            __inout IResolvedServicePartitionResultPtr &result) = 0;
+            IResolvedServicePartitionResultPtr &result) = 0;
 
         virtual Common::ErrorCode NodeIdFromNameOwnerAddress(
             std::wstring const& address,
@@ -50,6 +50,6 @@ namespace Api
             Federation::NodeId & federationNodeId) = 0;
 
         virtual Common::ErrorCode GetCurrentGatewayAddress(
-            __inout std::wstring &result) = 0;
+            std::wstring &result) = 0;
     };
 }

@@ -15,18 +15,18 @@ namespace Client
         PropertyBatchResult(Naming::NamePropertyOperationBatchResult &&);
         virtual ~PropertyBatchResult() {};
 
-        ULONG GetFailedOperationIndexInRequest();
+        Common::Win32ULong GetFailedOperationIndexInRequest();
 
         Common::ErrorCode GetError();
 
         Common::ErrorCode GetProperty(
-            __in ULONG operationIndexInRequest, 
-            __out Naming::NamePropertyResult &);
+            Common::Win32ULong operationIndexInRequest,
+            Naming::NamePropertyResult &);
 
     private:
-        std::map<ULONG, Naming::NamePropertyResult> properties_;
-        std::vector<ULONG> propertiesNotFound_;
-        ULONG failedOperationIndex_;
+        std::map<Common::Win32ULong, Naming::NamePropertyResult> properties_;
+        std::vector<Common::Win32ULong> propertiesNotFound_;
+        Common::Win32ULong failedOperationIndex_;
         Common::ErrorCode error_;
     };
 }

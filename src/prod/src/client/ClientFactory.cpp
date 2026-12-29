@@ -38,9 +38,9 @@ ClientFactory::~ClientFactory()
 }
 
 ErrorCode ClientFactory::CreateClientFactory(
-    USHORT connectionStringSize,
-    __deref_in_ecount(connectionStringSize) LPCWSTR const *connectionStrings,
-    __out IClientFactoryPtr &clientFactoryPtr)
+    uint16 connectionStringSize,
+    wchar_t const * const *connectionStrings,
+    IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(
         connectionStringSize,
@@ -51,11 +51,11 @@ ErrorCode ClientFactory::CreateClientFactory(
 }
 
 ErrorCode ClientFactory::CreateClientFactory(
-    USHORT connectionStringSize,
-    __deref_in_ecount(connectionStringSize) LPCWSTR const *connectionStrings,
+    uint16 connectionStringSize,
+    wchar_t const * const *connectionStrings,
     IServiceNotificationEventHandlerPtr const & notificationHandler,
     IClientConnectionEventHandlerPtr const & connectionHandler,
-    __out IClientFactoryPtr &clientFactoryPtr)
+    IClientFactoryPtr &clientFactoryPtr)
 {
     if (connectionStringSize == 0 || connectionStrings == NULL)
     {
@@ -80,14 +80,14 @@ ErrorCode ClientFactory::CreateClientFactory(
 
 ErrorCode ClientFactory::CreateClientFactory(
     std::vector<std::wstring> &&connectionStringList,
-    __out IClientFactoryPtr &clientFactoryPtr)
+    IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(make_shared<FabricClientImpl>(move(connectionStringList)), clientFactoryPtr);
 }
 
 ErrorCode ClientFactory::CreateClientFactory(
     FabricClientImplSPtr const & fabricClientImpl,
-    __out IClientFactoryPtr & clientFactoryPtr)
+    IClientFactoryPtr & clientFactoryPtr)
 {
     shared_ptr<ClientFactory> clientFactorySPtr(new ClientFactory(fabricClientImpl));
 
@@ -98,7 +98,7 @@ ErrorCode ClientFactory::CreateClientFactory(
 
 ErrorCode ClientFactory::CreateLocalClientFactory(
     FabricNodeConfigSPtr const& config,
-    __out IClientFactoryPtr &clientFactoryPtr)
+    IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateLocalClientFactory(config, RoleMask::None, clientFactoryPtr);
 }
@@ -106,7 +106,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
 ErrorCode ClientFactory::CreateLocalClientFactory(
     FabricNodeConfigSPtr const& config,
     RoleMask::Enum role,
-    __out IClientFactoryPtr &clientFactoryPtr)
+    IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(make_shared<FabricClientImpl>(config, role), clientFactoryPtr);
 }
@@ -116,7 +116,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
     RoleMask::Enum clientRole,
     IServiceNotificationEventHandlerPtr const & notificationHandler,
     IClientConnectionEventHandlerPtr const & connectionHandler,
-    __out Api::IClientFactoryPtr &clientFactoryPtr)
+    Api::IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(
         make_shared<FabricClientImpl>(
@@ -130,7 +130,7 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
 ErrorCode ClientFactory::CreateLocalClientFactory(
     IServiceNotificationEventHandlerPtr const & notificationHandler,
     INamingMessageProcessorSPtr const & namingMessageProcessor,
-    __out Api::IClientFactoryPtr &clientFactoryPtr)
+    Api::IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(
         make_shared<FabricClientImpl>(
@@ -144,15 +144,15 @@ ErrorCode ClientFactory::CreateLocalClientFactory(
     FabricNodeConfigSPtr const& config,
     RoleMask::Enum clientRole,
     bool isClientRoleAuthorized,
-    __out IClientFactoryPtr &clientFactoryPtr)
+    IClientFactoryPtr &clientFactoryPtr)
 {
     return CreateClientFactory(make_shared<FabricClientImpl>(config, clientRole, isClientRoleAuthorized), clientFactoryPtr);
 }
 
 ErrorCode ClientFactory::ParseConnectionStringsParameter(
-    USHORT connectionStringsSize,
-    LPCWSTR const *connectionStrings,
-    __inout std::vector<std::wstring> & connectionStringList)
+    uint16 connectionStringsSize,
+    wchar_t const * const *connectionStrings,
+    std::vector<std::wstring> & connectionStringList)
 {
     if (connectionStrings == NULL)
     {
@@ -208,7 +208,7 @@ ErrorCode ClientFactory::ValidateFabricClient()
     return ErrorCode::Success();
 }
 
-ErrorCode ClientFactory::CreateQueryClient(__out IQueryClientPtr &queryClientPtr)
+ErrorCode ClientFactory::CreateQueryClient(IQueryClientPtr &queryClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -221,7 +221,7 @@ ErrorCode ClientFactory::CreateQueryClient(__out IQueryClientPtr &queryClientPtr
     return error;
 }
 
-ErrorCode ClientFactory::CreateSettingsClient(__out IClientSettingsPtr &clientSettingsPtr)
+ErrorCode ClientFactory::CreateSettingsClient(IClientSettingsPtr &clientSettingsPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -234,7 +234,7 @@ ErrorCode ClientFactory::CreateSettingsClient(__out IClientSettingsPtr &clientSe
     return error;
 }
 
-ErrorCode ClientFactory::CreateServiceManagementClient(__out IServiceManagementClientPtr &servicemgmtPtr)
+ErrorCode ClientFactory::CreateServiceManagementClient(IServiceManagementClientPtr &servicemgmtPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -246,7 +246,7 @@ ErrorCode ClientFactory::CreateServiceManagementClient(__out IServiceManagementC
     return error;
 }
 
-ErrorCode ClientFactory::CreateApplicationManagementClient(__out IApplicationManagementClientPtr &applicationmgmtPtr)
+ErrorCode ClientFactory::CreateApplicationManagementClient(IApplicationManagementClientPtr &applicationmgmtPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -259,7 +259,7 @@ ErrorCode ClientFactory::CreateApplicationManagementClient(__out IApplicationMan
     return error;
 }
 
-ErrorCode ClientFactory::CreateClusterManagementClient(__out Api::IClusterManagementClientPtr &clustermgmtPtr)
+ErrorCode ClientFactory::CreateClusterManagementClient(Api::IClusterManagementClientPtr &clustermgmtPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -272,7 +272,7 @@ ErrorCode ClientFactory::CreateClusterManagementClient(__out Api::IClusterManage
     return error;
 }
 
-ErrorCode ClientFactory::CreateHealthClient(__out IHealthClientPtr &healthClientPtr)
+ErrorCode ClientFactory::CreateHealthClient(IHealthClientPtr &healthClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -285,7 +285,7 @@ ErrorCode ClientFactory::CreateHealthClient(__out IHealthClientPtr &healthClient
     return error;
 }
 
-ErrorCode ClientFactory::CreatePropertyManagementClient(__out IPropertyManagementClientPtr &propertyMgmtClientPtr)
+ErrorCode ClientFactory::CreatePropertyManagementClient(IPropertyManagementClientPtr &propertyMgmtClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -298,7 +298,7 @@ ErrorCode ClientFactory::CreatePropertyManagementClient(__out IPropertyManagemen
     return error;
 }
 
-ErrorCode ClientFactory::CreateServiceGroupManagementClient(__out IServiceGroupManagementClientPtr &serviceGroupMgmtClientPtr)
+ErrorCode ClientFactory::CreateServiceGroupManagementClient(IServiceGroupManagementClientPtr &serviceGroupMgmtClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -311,7 +311,7 @@ ErrorCode ClientFactory::CreateServiceGroupManagementClient(__out IServiceGroupM
     return error;
 }
 
-ErrorCode ClientFactory::CreateInfrastructureServiceClient(__out IInfrastructureServiceClientPtr &infraClientPtr)
+ErrorCode ClientFactory::CreateInfrastructureServiceClient(IInfrastructureServiceClientPtr &infraClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -324,7 +324,7 @@ ErrorCode ClientFactory::CreateInfrastructureServiceClient(__out IInfrastructure
     return error;
 }
 
-ErrorCode ClientFactory::CreateInternalInfrastructureServiceClient(__out IInternalInfrastructureServiceClientPtr &infraClientPtr)
+ErrorCode ClientFactory::CreateInternalInfrastructureServiceClient(IInternalInfrastructureServiceClientPtr &infraClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -337,7 +337,7 @@ ErrorCode ClientFactory::CreateInternalInfrastructureServiceClient(__out IIntern
     return error;
 }
 
-ErrorCode ClientFactory::CreateTestManagementClient(__out ITestManagementClientPtr &testManagementClientPtr)
+ErrorCode ClientFactory::CreateTestManagementClient(ITestManagementClientPtr &testManagementClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -350,7 +350,7 @@ ErrorCode ClientFactory::CreateTestManagementClient(__out ITestManagementClientP
     return error;
 }
 
-ErrorCode ClientFactory::CreateTestManagementClientInternal(__out ITestManagementClientInternalPtr &testManagementClientInternalPtr)
+ErrorCode ClientFactory::CreateTestManagementClientInternal(ITestManagementClientInternalPtr &testManagementClientInternalPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -363,7 +363,7 @@ ErrorCode ClientFactory::CreateTestManagementClientInternal(__out ITestManagemen
     return error;
 }
 
-ErrorCode ClientFactory::CreateFaultManagementClient(__out IFaultManagementClientPtr &faultManagementClientPtr)
+ErrorCode ClientFactory::CreateFaultManagementClient(IFaultManagementClientPtr &faultManagementClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -376,7 +376,7 @@ ErrorCode ClientFactory::CreateFaultManagementClient(__out IFaultManagementClien
     return error;
 }
 
-ErrorCode ClientFactory::CreateImageStoreClient(__out IImageStoreClientPtr & fileImageStoreClientPtr)
+ErrorCode ClientFactory::CreateImageStoreClient(IImageStoreClientPtr & fileImageStoreClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -389,7 +389,7 @@ ErrorCode ClientFactory::CreateImageStoreClient(__out IImageStoreClientPtr & fil
     return error;
 }
 
-ErrorCode ClientFactory::CreateFileStoreServiceClient(__out IFileStoreServiceClientPtr & fileStoreServiceClientPtr)
+ErrorCode ClientFactory::CreateFileStoreServiceClient(IFileStoreServiceClientPtr & fileStoreServiceClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -402,7 +402,7 @@ ErrorCode ClientFactory::CreateFileStoreServiceClient(__out IFileStoreServiceCli
     return error;
 }
 
-ErrorCode ClientFactory::CreateInternalFileStoreServiceClient(__out IInternalFileStoreServiceClientPtr & fileStoreServiceClientPtr)
+ErrorCode ClientFactory::CreateInternalFileStoreServiceClient(IInternalFileStoreServiceClientPtr & fileStoreServiceClientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -415,7 +415,7 @@ ErrorCode ClientFactory::CreateInternalFileStoreServiceClient(__out IInternalFil
     return error;
 }
 
-ErrorCode ClientFactory::CreateTestClient(__out ITestClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateTestClient(ITestClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -428,7 +428,7 @@ ErrorCode ClientFactory::CreateTestClient(__out ITestClientPtr &clientPtr)
     return error;
 }
 
-ErrorCode ClientFactory::CreateInternalTokenValidationServiceClient(__out IInternalTokenValidationServiceClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateInternalTokenValidationServiceClient(IInternalTokenValidationServiceClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -441,7 +441,6 @@ ErrorCode ClientFactory::CreateInternalTokenValidationServiceClient(__out IInter
     return error;
 }
 
-_Use_decl_annotations_
 ErrorCode ClientFactory::CreateAccessControlClient(IAccessControlClientPtr & clientPtr)
 {
     auto error = ValidateFabricClient();
@@ -455,7 +454,7 @@ ErrorCode ClientFactory::CreateAccessControlClient(IAccessControlClientPtr & cli
     return error;
 }
 
-ErrorCode ClientFactory::CreateRepairManagementClient(__out IRepairManagementClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateRepairManagementClient(IRepairManagementClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -468,7 +467,7 @@ ErrorCode ClientFactory::CreateRepairManagementClient(__out IRepairManagementCli
     return error;
 }
 
-ErrorCode ClientFactory::CreateComposeManagementClient(__out IComposeManagementClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateComposeManagementClient(IComposeManagementClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -481,7 +480,7 @@ ErrorCode ClientFactory::CreateComposeManagementClient(__out IComposeManagementC
     return error;
 }
 
-ErrorCode ClientFactory::CreateResourceManagementClient(__out IResourceManagementClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateResourceManagementClient(IResourceManagementClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -494,7 +493,7 @@ ErrorCode ClientFactory::CreateResourceManagementClient(__out IResourceManagemen
     return error;
 }
 
-ErrorCode ClientFactory::CreateSecretStoreClient(__out ISecretStoreClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateSecretStoreClient(ISecretStoreClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -507,7 +506,7 @@ ErrorCode ClientFactory::CreateSecretStoreClient(__out ISecretStoreClientPtr &cl
     return error;
 }
 
-ErrorCode ClientFactory::CreateResourceManagerClient(__out IResourceManagerClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateResourceManagerClient(IResourceManagerClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -520,7 +519,7 @@ ErrorCode ClientFactory::CreateResourceManagerClient(__out IResourceManagerClien
     return error;
 }
 
-ErrorCode ClientFactory::CreateNetworkManagementClient(__out INetworkManagementClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateNetworkManagementClient(INetworkManagementClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())
@@ -533,7 +532,7 @@ ErrorCode ClientFactory::CreateNetworkManagementClient(__out INetworkManagementC
     return error;
 }
 
-ErrorCode ClientFactory::CreateGatewayResourceManagerClient(__out IGatewayResourceManagerClientPtr &clientPtr)
+ErrorCode ClientFactory::CreateGatewayResourceManagerClient(IGatewayResourceManagerClientPtr &clientPtr)
 {
     auto error = ValidateFabricClient();
     if (error.IsSuccess())

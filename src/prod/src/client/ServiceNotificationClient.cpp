@@ -73,7 +73,7 @@ class ServiceNotificationClient::GatewaySynchronizationContext
     : public Common::TextTraceComponent<Common::TraceTaskCodes::Client>        
 {
 public:
-    GatewaySynchronizationContext(__in ServiceNotificationClient & owner)
+    GatewaySynchronizationContext(ServiceNotificationClient & owner)
         : owner_(owner)
         , undeletedVersionsByCuid_()
         , undeletedPartitionsByVersion_()
@@ -437,7 +437,7 @@ class ServiceNotificationClient::RequestAsyncOperationBase
 public:
 
     RequestAsyncOperationBase(
-        __in ServiceNotificationClient & owner,
+        ServiceNotificationClient & owner,
         ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -537,7 +537,7 @@ class ServiceNotificationClient::SynchronizeSessionAsyncOperation : public Reque
 {
 public:
     SynchronizeSessionAsyncOperation(
-        __in ServiceNotificationClient & owner,
+        ServiceNotificationClient & owner,
         GatewayDescription const & connectedGateway,
         Common::ActivityId const & activityId,
         AsyncCallback const & callback,
@@ -555,8 +555,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        __out GatewayDescription & targetConnectedGateway,
-        __out GatewayDescription & actualConnectedGateway)
+        GatewayDescription & targetConnectedGateway,
+        GatewayDescription & actualConnectedGateway)
     {
         auto casted = AsyncOperation::End<SynchronizeSessionAsyncOperation>(operation);
 
@@ -766,7 +766,7 @@ private:
         {
             AcquireExclusiveLock lock(synchronizationPagesLock_);
 
-            pendingSynchronizationPageCount_.store(static_cast<LONG>(synchronizationPages_.size()));
+            pendingSynchronizationPageCount_.store(static_cast<int32>(synchronizationPages_.size()));
 
             for (auto const & it : synchronizationPages_)
             {
@@ -944,7 +944,7 @@ class ServiceNotificationClient::FilterAsyncOperationBase : public RequestAsyncO
 {
 public:
     FilterAsyncOperationBase(
-        __in ServiceNotificationClient & owner,
+        ServiceNotificationClient & owner,
         Common::ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1003,7 +1003,7 @@ class ServiceNotificationClient::RegisterFilterAsyncOperation : public FilterAsy
 {
 public:
     RegisterFilterAsyncOperation(
-        __in ServiceNotificationClient & owner,
+        ServiceNotificationClient & owner,
         Common::ActivityId const & activityId,
         ServiceNotificationFilterSPtr const & filter,
         TimeSpan const timeout,
@@ -1015,7 +1015,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out uint64 & filterId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, uint64 & filterId)
     {
         auto casted = AsyncOperation::End<RegisterFilterAsyncOperation>(operation);
 
@@ -1115,7 +1115,7 @@ class ServiceNotificationClient::UnregisterFilterAsyncOperation : public FilterA
 {
 public:
     UnregisterFilterAsyncOperation(
-        __in ServiceNotificationClient & owner,
+        ServiceNotificationClient & owner,
         Common::ActivityId const & activityId,
         uint64 filterId,
         TimeSpan const timeout,
@@ -1214,9 +1214,9 @@ class ServiceNotificationClient::ProcessNotificationAsyncOperation : public Asyn
 {
 public:
     ProcessNotificationAsyncOperation(
-        __in ServiceNotificationClient & owner,
-        __in Message & request,
-        __in ReceiverContextUPtr & receiverContext,
+        ServiceNotificationClient & owner,
+        Message & request,
+        ReceiverContextUPtr & receiverContext,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -1328,8 +1328,8 @@ private:
 ServiceNotificationClient::ServiceNotificationClient(
     wstring const & clientId,
     INotificationClientSettingsUPtr && settings,
-    __in ClientConnectionManager & clientConnection,
-    __in INotificationClientCache & clientCache,
+    ClientConnectionManager & clientConnection,
+    INotificationClientCache & clientCache,
     NotificationHandler const & handler,
     ComponentRoot const & root)
     : RootedObject(root)
@@ -1375,7 +1375,7 @@ ErrorCode ServiceNotificationClient::OnOpen()
         {
             // intentional no-op
         },
-        [this, root](ClientConnectionManager::HandlerId, shared_ptr<ClaimsRetrievalMetadata> const &, __out wstring &)
+        [this, root](ClientConnectionManager::HandlerId, shared_ptr<ClaimsRetrievalMetadata> const &, wstring &)
         {
             return ErrorCodeValue::NotImplemented;
         });
@@ -1432,7 +1432,7 @@ AsyncOperationSPtr ServiceNotificationClient::BeginRegisterFilter(
 
 ErrorCode ServiceNotificationClient::EndRegisterFilter(
     AsyncOperationSPtr const & operation,
-    __out uint64 & filterId)
+    uint64 & filterId)
 {
     return RegisterFilterAsyncOperation::End(operation, filterId);
 }
@@ -1687,7 +1687,7 @@ vector<ServiceNotificationResultSPtr> ServiceNotificationClient::ComputeAccepted
 }
 
 void ServiceNotificationClient::TryAcceptNotification(
-    __in vector<ServiceNotificationResultSPtr> & updates,
+    vector<ServiceNotificationResultSPtr> & updates,
     ServiceNotificationPageId const & pageId,
     ServiceNotificationResultSPtr const & notificationResult)
 {
@@ -1778,8 +1778,8 @@ void ServiceNotificationClient::PostNotifications(
 }
 
 void ServiceNotificationClient::OnNotificationReceived(
-    __in Message & request,
-    __in ReceiverContextUPtr & receiverContext)
+    Message & request,
+    ReceiverContextUPtr & receiverContext)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessNotificationAsyncOperation>(
         *this,

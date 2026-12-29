@@ -90,7 +90,7 @@ public:
         TryComplete(operation->Parent, error);
     }
 
-    static ErrorCode End(AsyncOperationSPtr const &operation, __out MessageUPtr &reply)
+    static ErrorCode End(AsyncOperationSPtr const &operation, MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<NotificationRequestAsyncOperation>(operation);
         if (casted->Error.IsSuccess())

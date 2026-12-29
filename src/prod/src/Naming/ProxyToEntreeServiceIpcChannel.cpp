@@ -277,7 +277,7 @@ AsyncOperationSPtr ProxyToEntreeServiceIpcChannel::BeginSendToEntreeService(
 
 ErrorCode ProxyToEntreeServiceIpcChannel::EndSendToEntreeService(
     AsyncOperationSPtr const &operation,
-    __out MessageUPtr &reply)
+    MessageUPtr &reply)
 {
     return EndRequest(
         operation,

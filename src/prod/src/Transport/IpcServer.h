@@ -5,6 +5,8 @@
 
 #pragma once
 
+namespace Common { class Thumbprint; }
+
 namespace Transport
 {
     class IpcServer : public Common::FabricComponent, public Common::TextTraceComponent<Common::TraceTaskCodes::IPC>

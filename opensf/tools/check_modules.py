@@ -173,7 +173,14 @@ NATIVE_VALUES = (
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
-SDK_HEADER_FREE_OBJECTS = (
+DATAGRAM_INTERFACE_OBJECTS = (
+    "/IDatagramTransport.cpp.o", "/UnreliableTransport.cpp.o",
+    "/ClientServerTcpTransport.cpp.o", "/ClientServerPassThroughTransport.cpp.o",
+    "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
+)
+SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/FabricClientImpl.ClientAsyncOperationBase.cpp.o", "/ServiceAddressTracker.cpp.o",
+    "/LruClientCacheManager.cpp.o", "/IpcHealthReportingClient.cpp.o",
     "/servicemodel/naming.cppm.o", "/servicemodel/failover.cppm.o", "/servicemodel/queryresults.cppm.o",
     "/servicemodel/management.cppm.o", "/RepairTask.cpp.o", "/Serializer.Test.cpp.o",
     "/StateMachine.cpp.o", "/StateMachine.Test.cpp.o", "/AsyncOperationWorkJobItem.cpp.o",
@@ -372,6 +379,10 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
+            forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
+        if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):
+            forbidden += ("/Transport/TransportSecurity.h",)
         if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
                 "/servicemodel/events.cppm"):
             forbidden += ("/compat/sdk/windows.h",)

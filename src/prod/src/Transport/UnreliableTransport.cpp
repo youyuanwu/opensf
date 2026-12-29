@@ -216,7 +216,7 @@ void UnreliableTransport::SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata && 
     innerTransport_->SetClaimsRetrievalMetadata(move(metadata));
 }
 
-void UnreliableTransport::SetClaimsRetrievalHandler(TransportSecurity::ClaimsRetrievalHandler const & handler)
+void UnreliableTransport::SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler)
 {
     innerTransport_->SetClaimsRetrievalHandler(handler);
 }
@@ -226,7 +226,7 @@ void UnreliableTransport::RemoveClaimsRetrievalHandler()
     innerTransport_->RemoveClaimsRetrievalHandler();
 }
 
-void UnreliableTransport::SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler)
+void UnreliableTransport::SetClaimsHandler(ClaimsHandler const & handler)
 {
     innerTransport_->SetClaimsHandler(handler);
 }

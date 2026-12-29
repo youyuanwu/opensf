@@ -7,7 +7,7 @@
 
 #include "Transport/ISendTarget.h"
 #include "Transport/Actor.h"
-#include "Transport/TransportSecurity.h"
+#include "Transport/ClaimsHandlers.h"
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/EventArgs.h"
 #include "Common/Event.h"
@@ -129,10 +129,10 @@ namespace Transport
         virtual Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) = 0;
 
         virtual void SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata && handler) = 0;
-        virtual void SetClaimsRetrievalHandler(TransportSecurity::ClaimsRetrievalHandler const & handler) = 0;
+        virtual void SetClaimsRetrievalHandler(ClaimsRetrievalHandler const & handler) = 0;
         virtual void RemoveClaimsRetrievalHandler() = 0;
 
-        virtual void SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler) = 0;
+        virtual void SetClaimsHandler(ClaimsHandler const & handler) = 0;
         virtual void RemoveClaimsHandler() = 0;
 
         // For DOS attack alleviation 

@@ -16,6 +16,7 @@
 #include "Federation/FederationConfig.h"
 #include "Transport/SecurityUtil.h"
 #include "Transport/TransportConfig.h"
+#include "Transport/TransportSecurity.h"
 
 import std;
 import opensf.os.error;

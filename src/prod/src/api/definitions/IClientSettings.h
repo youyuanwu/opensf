@@ -16,7 +16,7 @@ namespace Api
             Transport::SecuritySettings && securitySettings) = 0;
 
         virtual Common::ErrorCode SetKeepAlive(
-            ULONG keepAliveIntervalInSeconds) = 0;
+            Common::Win32ULong keepAliveIntervalInSeconds) = 0;
 
         virtual ServiceModel::FabricClientSettings GetSettings() = 0;
 

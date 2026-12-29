@@ -77,7 +77,7 @@ FabricClientInternalSettings::FabricClientInternalSettings(
 
 FabricClientInternalSettings::FabricClientInternalSettings(
     std::wstring const & traceId,
-    ULONG keepAliveIntervalInSeconds)
+    Common::Win32ULong keepAliveIntervalInSeconds)
     : useConfigValues_(true)
     , traceId_(traceId)
     , isStale_(false)
@@ -102,17 +102,17 @@ FabricClientInternalSettings::~FabricClientInternalSettings()
 {
 }
 
-ULONG FabricClientInternalSettings::get_KeepAliveIntervalInSeconds() const
+Common::Win32ULong FabricClientInternalSettings::get_KeepAliveIntervalInSeconds() const
 {
     if (useKeepAliveConfigValue_)
     {
-        return static_cast<ULONG>(ClientConfig::GetConfig().KeepAliveIntervalInSeconds);
+        return static_cast<Common::Win32ULong>(ClientConfig::GetConfig().KeepAliveIntervalInSeconds);
     }
 
     return keepAliveIntervalInSeconds_;
 }
 
-ULONG FabricClientInternalSettings::get_ConnectionIdleTimeoutInSeconds() const
+Common::Win32ULong FabricClientInternalSettings::get_ConnectionIdleTimeoutInSeconds() const
 {
     return connectionIdleTimeoutInSeconds_;
 }
@@ -127,7 +127,7 @@ TimeSpan const FabricClientInternalSettings::get_ConnectionIdleTimeout() const
     return TimeSpan::FromSeconds(this->get_ConnectionIdleTimeoutInSeconds());
 }
 
-ULONG FabricClientInternalSettings::get_PartitionLocationCacheLimit() const
+Common::Win32ULong FabricClientInternalSettings::get_PartitionLocationCacheLimit() const
 {
     if (useConfigValues_)
     {
@@ -192,7 +192,7 @@ TimeSpan const FabricClientInternalSettings::get_HealthReportRetrySendInterval()
     return healthReportRetrySendInterval_;
 }
 
-ULONG FabricClientInternalSettings::get_PartitionLocationCacheBucketCount() const
+Common::Win32ULong FabricClientInternalSettings::get_PartitionLocationCacheBucketCount() const
 {
     return partitionLocationCacheBucketCount_;
 }
@@ -218,15 +218,15 @@ ServiceModel::FabricClientSettings FabricClientInternalSettings::GetSettings() c
         this->ClientFriendlyName,
         this->PartitionLocationCacheLimit,
         this->KeepAliveIntervalInSeconds,
-        static_cast<ULONG>(this->ServiceChangePollInterval.TotalSeconds()),
-        static_cast<ULONG>(this->ConnectionInitializationTimeout.TotalSeconds()),
-        static_cast<ULONG>(this->HealthOperationTimeout.TotalSeconds()),
-        static_cast<ULONG>(this->HealthReportSendInterval.TotalSeconds()),
-        static_cast<ULONG>(this->HealthReportRetrySendInterval.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->ServiceChangePollInterval.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->ConnectionInitializationTimeout.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->HealthOperationTimeout.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->HealthReportSendInterval.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->HealthReportRetrySendInterval.TotalSeconds()),
         this->PartitionLocationCacheBucketCount,
-        static_cast<ULONG>(this->NotificationGatewayConnectionTimeout.TotalSeconds()),
-        static_cast<ULONG>(this->NotificationCacheUpdateTimeout.TotalSeconds()),
-        static_cast<ULONG>(this->AuthTokenBufferSize),
+        static_cast<Common::Win32ULong>(this->NotificationGatewayConnectionTimeout.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->NotificationCacheUpdateTimeout.TotalSeconds()),
+        static_cast<Common::Win32ULong>(this->AuthTokenBufferSize),
         this->ConnectionIdleTimeoutInSeconds);
 }
 
