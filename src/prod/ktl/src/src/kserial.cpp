@@ -479,8 +479,7 @@ KMemChannel& operator >>(
 
         case KVariant::Type_KString_SPtr:
         {
-            UNICODE_STRING Str;
-            RtlInitUnicodeString(&Str, NULL);
+            UNICODE_STRING Str{};
             PUNICODE_STRING PStr = &Str;
             In >> PStr;     // BUGBUG: Don't know if this succeeded
             Var = KVariant::Create(*PStr, In.Allocator()    );

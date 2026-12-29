@@ -8,6 +8,9 @@
 #include <ktrace.h>
 #include <CommandLineParser.h>
 
+import opensf.os.environment;
+import opensf.os.system;
+
 using namespace std::literals;
 
 static void CheckUnicode()
@@ -85,27 +88,18 @@ static void CheckFileReads(KAllocator& allocator)
 
 static void CheckEnvironment()
 {
-    KInvariant(setenv("OPENSF_KTL_TEXT", "A\xf0\x9f\x8c\x8d", 1) == 0);
-    char bytes[6]{};
-    KInvariant(GetEnvironmentVariableA("OPENSF_KTL_TEXT", nullptr, 0) == sizeof(bytes));
-    KInvariant(GetEnvironmentVariableA("OPENSF_KTL_TEXT", bytes, sizeof(bytes)) == 5);
-    KInvariant(bytes == "A\xf0\x9f\x8c\x8d"sv);
-    WCHAR buffer[6] = L"!";
-    KInvariant(GetEnvironmentVariableW(L"OPENSF_KTL_TEXT", buffer, 3) == 4 && buffer[0] == L'!');
-    KInvariant(GetEnvironmentVariableW(L"OPENSF_KTL_TEXT", buffer, 4) == 3);
-    KInvariant(buffer == L"A\U0001f30d"sv);
-    KInvariant(ExpandEnvironmentStringsW(L"[%OPENSF_KTL_TEXT%]", buffer, 6) == 6);
-    KInvariant(buffer == L"[A\U0001f30d]"sv);
-    KInvariant(unsetenv("OPENSF_KTL_TEXT") == 0);
-    KInvariant(ExpandEnvironmentStringsA("x%OPENSF_KTL_TEXT%y%z", bytes, sizeof(bytes)) == 4);
-    KInvariant(bytes == "xyz"sv);
+    namespace os = opensf::os;
+    KInvariant(!os::setenv("OPENSF_KTL_TEXT", Utf16To8(L"A\U0001f30d")));
+    auto value = os::getenv("OPENSF_KTL_TEXT");
+    KInvariant(value && Utf8To16(*value) == L"A\U0001f30d");
+    auto expanded = os::expand_environment("[%OPENSF_KTL_TEXT%]");
+    KInvariant(expanded && Utf8To16(*expanded) == L"[A\U0001f30d]");
+    KInvariant(!os::unsetenv("OPENSF_KTL_TEXT"));
+    auto missing = os::expand_environment("x%OPENSF_KTL_TEXT%y%z");
+    KInvariant(missing && *missing == "xyz");
 
-    auto expected = Utf8To16(std::filesystem::read_symlink("/proc/self/exe").native());
-    std::wstring path(expected.size() + 1, L'?');
-    KInvariant(GetModuleFileNameW(nullptr, path.data(), path.size()) == expected.size());
-    KInvariant(path.back() == 0 && path.c_str() == std::wstring_view(expected));
-    KInvariant(GetModuleFileNameW(nullptr, buffer, 6) == 6 && buffer[5] == 0);
-    KInvariant(GetLastError() == ERROR_INSUFFICIENT_BUFFER);
+    auto path = os::executable_path();
+    KInvariant(path && *path == std::filesystem::read_symlink("/proc/self/exe"));
 }
 
 static void CheckBoundedText()

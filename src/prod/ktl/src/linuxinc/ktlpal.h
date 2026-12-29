@@ -20,11 +20,6 @@
 #include "KtlAbi.h"
 #include "KInterlocked.h"
 
-extern "C" {
-LONGLONG InterlockedAdd64(volatile LONGLONG *, LONGLONG);
-ULONG RtlNtStatusToDosError(NTSTATUS);
-}
-
 /* ---- From WTypes.h, or sspicli.h, sspi.h ----*/
 #define SEC_FAR
 typedef WCHAR SEC_WCHAR;
@@ -455,54 +450,7 @@ typedef struct _FILE_ZERO_DATA_INFORMATION {
 
 } FILE_ZERO_DATA_INFORMATION, *PFILE_ZERO_DATA_INFORMATION;
 
-#define BIT_NUMBER ULONG
-#define BITMAP_ELEMENT ULONG
-#define PBITMAP_ELEMENT PULONG
-#define PSBITMAP_ELEMENT PLONG
-#define BITMAP_ELEMENT_BITS     32
-#define BITMAP_ELEMENT_SHIFT    5
-#define BITMAP_ELEMENT_MASK     31
-#define BITMAP_SHIFT_BASE       1
-
 #define RtlFillMemory(Destination,Length,Fill) memset((Destination),(Fill),(Length))
-
-VOID
-ORClearBits (
-    __in PRTL_BITMAP BitMapHeader,
-    __in BIT_NUMBER StartingIndex,
-    __in BIT_NUMBER NumberToClear
-);
-
-VOID
-ORSetBits (
-        __in PRTL_BITMAP BitMapHeader,
-        __in UINT32 StartingIndex,
-        __in UINT32 NumberToSet
-);
-
-#define RtlClearBits         ORClearBits
-#define RtlSetBits           ORSetBits
-
-#define RtlCheckBit(BMH,BP) (((((PLONG)(BMH)->Buffer)[(BP) / 32]) >> ((BP) % 32)) & 0x1)
-
-BIT_NUMBER
-RtlNumberOfSetBits (
-        _In_ PRTL_BITMAP BitMapHeader
-);
-
-BOOLEAN
-RtlAreBitsClear (
-        IN PRTL_BITMAP BitMapHeader,
-        IN BIT_NUMBER StartingIndex,
-        IN BIT_NUMBER Length
-);
-
-BOOLEAN
-RtlAreBitsSet (
-        IN PRTL_BITMAP BitMapHeader,
-        IN BIT_NUMBER StartingIndex,
-        IN BIT_NUMBER Length
-);
 
 #define RPC_NT_STRING_TOO_LONG           ((NTSTATUS)0xC002002CL)
 

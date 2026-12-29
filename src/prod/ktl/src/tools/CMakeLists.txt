@@ -47,7 +47,8 @@ if (BUILD_SF_NATIVE)
     endforeach()
     # Exercise the public thread and event names after ktl.h removes private PAL macros.
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
-    target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser})
+    set_target_properties(KTextTest PROPERTIES CXX_SCAN_FOR_MODULES ON)
+    target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
     target_include_directories(KLogPathTest PRIVATE ../logger/inc)
     target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS

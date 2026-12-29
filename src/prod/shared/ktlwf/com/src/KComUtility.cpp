@@ -39,14 +39,9 @@ KComUtility::ToHRESULT(NTSTATUS FromNtStatus)
             case STATUS_INVALID_PARAMETER:
                 return E_INVALIDARG;
         }
-		
-        DWORD error = RtlNtStatusToDosError(FromNtStatus);    // Try to go from Ntstatus to Win32
 
-        if (error != ERROR_MR_MID_NOT_FOUND) 
-        {
-            // Switch over from Win32 to the corresponding HRESULT.
-           return HRESULT_FROM_WIN32(error);
-        }
+        // The Linux COM boundary passes unmapped failure codes through unchanged.
+        return static_cast<HRESULT>(FromNtStatus);
     }
 
     return HRESULT_FROM_NT(FromNtStatus);

@@ -395,7 +395,12 @@ static void CheckAllocators(KtlSystem& system)
     KInvariant(reinterpret_cast<uintptr_t>(buffer) % size == 0);
     auto bytes = static_cast<unsigned char*>(buffer);
     KInvariant(std::all_of(bytes, bytes + size, [](auto byte) { return byte == 0; }));
+    KInvariant(element->SetPageAccess(0) == STATUS_INVALID_PARAMETER);
+    KInvariant(NT_SUCCESS(element->SetPageAccess(PAGE_NOACCESS)));
+    KInvariant(NT_SUCCESS(element->SetPageAccess(PAGE_READWRITE)));
+    bytes[0] = 42;
     KInvariant(NT_SUCCESS(element->SetPageAccess(PAGE_READONLY)));
+    KInvariant(bytes[0] == 42);
     element.Reset();
     KInvariant(pages.GetAllocsRemaining() == pagesBefore);
 }

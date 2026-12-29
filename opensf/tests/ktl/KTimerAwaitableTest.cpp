@@ -3,6 +3,7 @@
 #include <thread>
 #include <utility>
 #include <vector>
+#include <unistd.h>
 
 #define KCo$ForceTaskFrameAllocationFailure
 #define KCo$ForceAwaitableTFrameAllocationFailure
@@ -48,9 +49,15 @@ struct FrameRecorder final : ktl::ExceptionDebugInfoProvider
     std::vector<DWORD64> frames;
     void AcquireLock() noexcept override {}
     void ReleaseLock() noexcept override {}
-    BOOL UnsafeSymInitialize(HANDLE, PCSTR, BOOL) noexcept override { return TRUE; }
-    BOOL UnsafeSymFromAddr(HANDLE, DWORD64 address, PDWORD64, PSYMBOL_INFO) noexcept override
+    HANDLE process = nullptr;
+    BOOL UnsafeSymInitialize(HANDLE id, PCSTR, BOOL) noexcept override
     {
+        process = id;
+        return TRUE;
+    }
+    BOOL UnsafeSymFromAddr(HANDLE id, DWORD64 address, PDWORD64, PSYMBOL_INFO) noexcept override
+    {
+        KInvariant(id == process);
         frames.push_back(address);
         return FALSE;
     }
@@ -74,8 +81,11 @@ static bool CheckExceptionCopy()
     Exception moved(std::move(original));
     formatted = formatted && moved.ToString(text);
     Exception::ClearDebugInfoProvider();
+    ULONG position = 0;
+    formatted = formatted && moved.ToString(text) && text.Search(KStringViewA(" Line(0)"), position);
     auto inner = moved.GetInnerException<Exception>();
-    return formatted && !frames.empty() && recorder.frames == frames &&
+    return formatted && recorder.process == reinterpret_cast<HANDLE>(getpid()) &&
+        !frames.empty() && recorder.frames == frames &&
         moved.GetStatus() == STATUS_CANCELLED && inner && inner->GetStatus() == STATUS_INVALID_PARAMETER;
 }
 

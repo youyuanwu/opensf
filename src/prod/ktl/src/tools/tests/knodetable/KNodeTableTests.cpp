@@ -345,6 +345,6 @@ main(int argc, char* args[])
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-    return RtlNtStatusToDosError(KNodeTableTest(0, NULL));
+    return KNodeTableTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }
 #endif

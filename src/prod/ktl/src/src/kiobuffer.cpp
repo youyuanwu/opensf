@@ -23,6 +23,7 @@ Revision History:
 --*/
 
 #include <cstring>
+#include <sys/mman.h>
 #include <ktl.h>
 
 #include <ktrace.h>
@@ -89,8 +90,7 @@ KIoBufferElement::~KIoBufferElement(
         // The allocator must be able to write to the pages when reclaiming them.
         if (_PageAccessChanged)
         {
-            DWORD oldPageProtection;
-            KInvariant(VirtualProtect((PVOID)GetBuffer(), QuerySize(), PAGE_READWRITE, &oldPageProtection));
+            KInvariant(NT_SUCCESS(SetPageAccess(PAGE_READWRITE)));
         }
         PageAlignedFree(_Buffer, _Size);
         _FreeBuffer = FALSE;
@@ -372,19 +372,23 @@ KIoBufferElement::SetPageAccess(
     __in DWORD ProtectFlag
 )
 {
-    BOOL b;
-    DWORD oldPageProtection;
-
     if (! _FreeBuffer)
     {
         return(STATUS_INVALID_PARAMETER);
     }
-    
-    b = VirtualProtect((PVOID)GetBuffer(),
-                       QuerySize(),
-                       ProtectFlag,
-                       &oldPageProtection);
-    if (! b)
+
+    int protection;
+    switch (ProtectFlag)
+    {
+        case PAGE_NOACCESS:          protection = PROT_NONE; break;
+        case PAGE_READONLY:          protection = PROT_READ; break;
+        case PAGE_READWRITE:         protection = PROT_READ | PROT_WRITE; break;
+        case PAGE_EXECUTE:           protection = PROT_EXEC; break;
+        case PAGE_EXECUTE_READ:      protection = PROT_EXEC | PROT_READ; break;
+        case PAGE_EXECUTE_READWRITE: protection = PROT_EXEC | PROT_READ | PROT_WRITE; break;
+        default: return STATUS_INVALID_PARAMETER;
+    }
+    if (::mprotect(_Buffer, _Size, protection) != 0)
     {
         return(STATUS_UNSUCCESSFUL);
     }

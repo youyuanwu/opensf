@@ -16,15 +16,14 @@
 #include "KTpl.h"
 #include <algorithm>
 
-#if defined(OPENSF_OS_DIAGNOSTICS)
+#include <cstdlib>
+#include <cstring>
+#include <execinfo.h>
+
 import opensf.os.diagnostics;
-#endif
+import opensf.os.process;
 
 #if defined(K_UseResumable)
-
-#if defined(_MSC_VER)
-#pragma comment(lib, "Dbghelp.lib")
-#endif
 
 using namespace ktl;
 
@@ -43,20 +42,31 @@ public:
 	}
 
 	// Assumes AcquireLock() was called
-	BOOL UnsafeSymInitialize(_In_ HANDLE hProcess, _In_opt_ PCSTR UserSearchPath, _In_ BOOL fInvadeProcess) noexcept override
+	BOOL UnsafeSymInitialize(HANDLE, PCSTR, BOOL) noexcept override
 	{
-		return ::SymInitialize(hProcess, UserSearchPath, fInvadeProcess);
+		return TRUE;
 	}
 
-	BOOL UnsafeSymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol) noexcept override
+	BOOL UnsafeSymFromAddr(HANDLE, DWORD64 Address, PDWORD64, PSYMBOL_INFO Symbol) noexcept override
 	{
-		return ::SymFromAddr(hProcess, Address, Displacement, Symbol);
+		auto frame = reinterpret_cast<void*>(Address);
+		auto names = ::backtrace_symbols(&frame, 1);
+		KFinally([&] { std::free(names); });
+		if (!names || !names[0] || !Symbol->MaxNameLen) return FALSE;
+		auto length = std::min<size_t>(std::strlen(names[0]), Symbol->MaxNameLen - 1);
+		std::memcpy(Symbol->Name, names[0], length);
+		Symbol->Name[length] = '\0';
+		Symbol->NameLen = static_cast<ULONG>(length);
+		return TRUE;
 	}
 
 	// Assumes AcquireLock() was called
-	BOOL UnsafeSymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64) noexcept override
+	BOOL UnsafeSymGetLineFromAddr64(HANDLE, DWORD64, PDWORD, PIMAGEHLP_LINE64 Line64) noexcept override
 	{
-		return ::SymGetLineFromAddr64(hProcess, qwAddr, pdwDisplacement, Line64);
+		// backtrace_symbols includes the module name but not source locations.
+		Line64->FileName = nullptr;
+		Line64->LineNumber = 0;
+		return TRUE;
 	}
 };
 
@@ -82,7 +92,8 @@ void Exception::InitSymbols() noexcept
 		provider->AcquireLock();
 		KFinally([provider]() { provider->ReleaseLock(); });
 
-		g_InfoProvider->UnsafeSymInitialize(GetCurrentProcess(), NULL, TRUE);
+		auto process = reinterpret_cast<HANDLE>(opensf::os::process_id());
+		provider->UnsafeSymInitialize(process, nullptr, TRUE);
     }
 }
 
@@ -113,15 +124,9 @@ void Exception::ClearDebugInfoProvider() noexcept
 
 void Exception::CaptureStack() noexcept
 {
-#if defined(OPENSF_OS_DIAGNOSTICS)
     void* buffer[_maxStackItems + 2];
     auto frames = opensf::os::capture_stack(buffer, 1);
     SaveStackTrace(frames.data(), static_cast<USHORT>(frames.size()));
-#else
-    void* buffer[_maxStackItems];
-    auto count = ::CaptureStackBackTrace(1, _maxStackItems, buffer, nullptr);
-    SaveStackTrace(buffer, count);
-#endif
 }
 
 void Exception::SaveStackTrace(void* const* frames, USHORT count) noexcept
@@ -136,7 +141,7 @@ bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) 
     Result.Clear();
     InitSymbols();
 
-    HANDLE          process = GetCurrentProcess();
+    auto process = reinterpret_cast<HANDLE>(opensf::os::process_id());
     const int       maxSymbolSize = 256;
     union
     {
@@ -191,7 +196,7 @@ bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) 
                     continue;
                 }
 
-                if (!Result.Concat(imageHelp.FileName))
+                if (imageHelp.FileName && !Result.Concat(imageHelp.FileName))
                 {
                     return false;
                 }

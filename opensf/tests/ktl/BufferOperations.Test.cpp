@@ -156,6 +156,14 @@ namespace
             });
         };
 
+        "BufferOperations/ComStatusPreservesUnmappedFailures"_test = []
+        {
+            using Ktl::Com::KComUtility;
+            expect(KComUtility::ToHRESULT(STATUS_CANCELLED) == E_ABORT);
+            expect(KComUtility::ToHRESULT(STATUS_ACCESS_VIOLATION) == static_cast<HRESULT>(STATUS_ACCESS_VIOLATION));
+            expect(KComUtility::ToHRESULT(STATUS_PENDING) == HRESULT_FROM_NT(STATUS_PENDING));
+        };
+
         "BufferOperations/ComProxyOwnsCopiesAndAcceptsEmptySegments"_test = []
         {
             WithAllocator([](KAllocator & allocator) {

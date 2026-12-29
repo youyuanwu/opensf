@@ -1189,12 +1189,14 @@ wire format and the SDK's COM types and calling conventions intact.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check matches undefined symbols in native objects (including
-tests) against functions defined by `ktlpal.cpp` and `KtlEnvironment.cpp`.
-CI rejects new backend functions and new source/function pairs. Compare
+tests) against functions defined by `ktlpal.cpp`. The remaining backend
+supports the KXM device, completion ports and their per-thread state.
+CI rejects new backend functions and new source/function pairs, as well as
+new aliases and inline helpers in `paldef.h` and `KInterlocked.h`. Compare
 `--snapshot` with [ktl_shims.txt](../../opensf/tools/ktl_shims.txt) and
-remove entries as callers migrate. Check inline helpers separately:
-`KInterlocked.h` calls, including coroutine fences in `KAsyncContext.h`,
-do not create undefined references to either backend.
+remove entries as callers migrate. Review callers of inline helpers separately:
+coroutine fences in `KAsyncContext.h`, for example, do not create undefined
+references to the backend.
 
 KTL sends Linux events directly to LTTng using the original event groups.
 The registered trace callback is independent of that filter. Console
