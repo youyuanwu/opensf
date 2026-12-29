@@ -5,226 +5,173 @@
 
 #pragma once
 
-#include <utility>
-#if __has_include(<IntrusiveLinks.h>)
-#include <IntrusiveLinks.h>
-#else
-#include <wdm.h>
-#endif
-#include "Common/macro.h"
-
-//#define CXL_NEED_NT_LIST 1
-//#include "VsStuff.h"
-
+#include <cstddef>
 #include <iterator>
-//#include <ntrtl_x.h>
-
-// wrapper around nt LIST_ENTRY based lists
-//
-// see IntrusiveList.Test.cpp for usage example
-//
-// allocation and deallocation is responsibility of the caller
+#include <type_traits>
+#include <utility>
 
 namespace Common
 {
     class FormatOptions;
     class TextWriter;
+    template<class T> class TextWritableCollection;
+}
 
-    namespace intrusive
+namespace Common::intrusive
+{
+    struct list_entry
     {
-        struct list_entry : public LIST_ENTRY 
-        {
-            list_entry(bool head = false): head_(head) { Blink = Flink = nullptr; }
-            bool inserted() const { return Blink != nullptr; }
-            void clear() { Blink = nullptr; }
+        bool inserted() const { return previous_ != nullptr; }
 
-            bool is_head() const { return head_; }
+    private:
+        template<class, class> friend class list;
+        list_entry* next_ = nullptr;
+        list_entry* previous_ = nullptr;
+        // Only the sentinel has no owner while linked. Storing the owner also
+        // avoids computing member offsets from a null pointer.
+        void* owner_ = nullptr;
+    };
+
+    namespace detail
+    {
+        template<class T> struct base_adapter
+        {
+            static list_entry& hook(T* value) { return *value; }
+        };
+    }
+
+    template<class T, list_entry T::*Hook> struct member_hook
+    {
+        static list_entry& hook(T* value) { return value->*Hook; }
+    };
+
+    // Nodes and their lifetimes belong to the caller.
+    template<class T, class A = detail::base_adapter<T>>
+    class list
+    {
+    public:
+        template<bool Const>
+        class basic_iterator
+        {
+        public:
+            using iterator_category = std::bidirectional_iterator_tag;
+            using value_type = T;
+            using difference_type = std::ptrdiff_t;
+            using pointer = std::conditional_t<Const, T const*, T*>;
+            using reference = std::conditional_t<Const, T const&, T&>;
+
+            basic_iterator() = default;
+            basic_iterator(list_entry const* entry) : entry_(entry) {}
+            template<bool Other> requires (Const && !Other)
+            basic_iterator(basic_iterator<Other> const& other) : entry_(other.entry_) {}
+
+            basic_iterator& operator++() { entry_ = entry_->next_; return *this; }
+            basic_iterator& operator--() { entry_ = entry_->previous_; return *this; }
+            basic_iterator operator++(int) { auto old = *this; ++*this; return old; }
+            basic_iterator operator--(int) { auto old = *this; --*this; return old; }
+            reference operator*() const { return *operator->(); }
+            pointer operator->() const { return static_cast<pointer>(entry_->owner_); }
+            bool operator==(basic_iterator const&) const = default;
+            bool at_end() const { return !entry_ || !entry_->owner_; }
+
         private:
-            bool head_;
+            template<bool> friend class basic_iterator;
+            list_entry const* entry_ = nullptr;
         };
 
-        namespace detail
+        using iterator = basic_iterator<false>;
+        using const_iterator = basic_iterator<true>;
+
+        list() { reset_head(); }
+        list(list const&) = delete;
+        list& operator=(list const&) = delete;
+
+        bool empty() const { return head_.next_ == &head_; }
+        iterator begin() { return head_.next_; }
+        iterator end() { return &head_; }
+        const_iterator begin() const { return head_.next_; }
+        const_iterator end() const { return &head_; }
+        const_iterator cbegin() const { return begin(); }
+        const_iterator cend() const { return end(); }
+
+        T& front() { return *begin(); }
+        T const& front() const { return *begin(); }
+        T& back() { return *iterator(head_.previous_); }
+        T const& back() const { return *const_iterator(head_.previous_); }
+
+        void push_back(T* value) { insert_before(&head_, value); }
+        void push_front(T* value) { insert_before(head_.next_, value); }
+        T* pop_back() { return pop(head_.previous_); }
+        T* pop_front() { return pop(head_.next_); }
+
+        static bool erase(T* value)
         {
-            template <class T> struct base_adapter
-            {
-                static T const * get(LIST_ENTRY const *p) { return static_cast<T const *>( p ); }
-                static T* get(LIST_ENTRY *p) { return static_cast<T*>( p ); }
-                static LIST_ENTRY & hook(T *p) { return *p; }
-                static LIST_ENTRY const & hook(T const *p) { return *p; }
-            };
+            auto& entry = A::hook(value);
+            bool last = entry.previous_ == entry.next_;
+            entry.previous_->next_ = entry.next_;
+            entry.next_->previous_ = entry.previous_;
+            // A BiqueRange can still traverse forward through a popped buffer.
+            entry.previous_ = nullptr;
+            return last;
         }
 
-        template <class T, list_entry T::*Hook> struct member_hook
+        static T* get_next(T* value)
         {
-            static list_entry & hook(T *p) { return p->*Hook; }
-            static list_entry const & hook(T const *p) { return p->*Hook; }
+            auto next = A::hook(value).next_;
+            return next ? static_cast<T*>(next->owner_) : nullptr;
+        }
 
-            static T * get(LIST_ENTRY *p)
-            {
-                return reinterpret_cast<T*> ( 
-                    reinterpret_cast<::byte*>(p) - reinterpret_cast<::byte*>( &hook((T*)0) ) );
-            }
-            static T const * get(LIST_ENTRY const *p)
-            {
-                return reinterpret_cast<T const *> ( 
-                    reinterpret_cast<::byte const *>(p) - reinterpret_cast<::byte const*>( &hook((T const*)0) ) );
-            }
-        };
-
-        template <class T, class A = detail::base_adapter<T> > class list 
+        void detach_chain()
         {
-            DENY_COPY(list); // intrusive list cannot be copied
-        public:
-            struct const_iterator : public std::iterator<std::bidirectional_iterator_tag, T>
-            {
-                const_iterator() : pos_(nullptr) {}
-                const_iterator (LIST_ENTRY const * value) : pos_(A::get(value)) {}
-                const_iterator & operator ++ () { pos_ = A::get(A::hook(pos_).Flink); return *this; }
-                const_iterator & operator -- () { pos_ = A::get(A::hook(pos_).Blink); return *this; }
-                T const & operator * () const { return *pos_; }
-                T const * operator -> () const { return pos_; }
-                bool operator == (const_iterator const & rhs) const { return pos_ == rhs.pos_; }
-                bool operator != (const_iterator const & rhs) const { return pos_ != rhs.pos_; }
+            if (empty()) return;
+            head_.next_->previous_ = nullptr;
+            head_.previous_->next_ = nullptr;
+            reset_head();
+        }
 
-                bool at_end() const { return A::hook(pos_).is_head(); }
+        void swap(list& other)
+        {
+            if (this == &other) return;
+            std::swap(head_, other.head_);
+            rebind_head(other.head_);
+            other.rebind_head(head_);
+        }
 
-            protected:
-                T const * pos_;
-            };
-            struct iterator : public const_iterator
-            {
-                iterator() = default;
-                iterator (LIST_ENTRY * value) : const_iterator(value) {}
-                iterator & operator ++ () { this->pos_ = A::get(A::hook(this->pos_).Flink); return *this; }
-                iterator & operator -- () { this->pos_ = A::get(A::hook(this->pos_).Blink); return *this; }
-                T & operator * () const { return *const_cast<T*>(this->pos_); }
-                T * operator -> () const { return &**this; }
-                bool operator == (iterator const & rhs) const { return this->pos_ == rhs.pos_; }
-                bool operator != (iterator const & rhs) const { return this->pos_ != rhs.pos_; }
-            };
+        void WriteTo(TextWriter& w, FormatOptions const&) const
+        {
+            w.Write(TextWritableCollection<list>(*this));
+        }
 
-            list () : head_(true) { InitializeListHead(&head_); }
-            bool empty () { return IsListEmpty(&head_) != 0; }
-            bool empty () const { return IsListEmpty(&head_) != 0; }
+    private:
+        void reset_head() { head_.next_ = head_.previous_ = &head_; }
 
-            iterator begin() { return next(); }
-            iterator end() { return iterator(&head_); }
+        void rebind_head(list_entry const& oldHead)
+        {
+            if (head_.next_ == &oldHead) return reset_head();
+            head_.next_->previous_ = head_.previous_->next_ = &head_;
+        }
 
-            // for each will always bind to const versions
-            //const_iterator begin() const { return next(); }
-            //const_iterator end() const { return const_iterator(&head_); }
+        static void insert_before(list_entry* before, T* value)
+        {
+            auto& entry = A::hook(value);
+            entry.owner_ = value;
+            entry.next_ = before;
+            entry.previous_ = before->previous_;
+            before->previous_->next_ = &entry;
+            before->previous_ = &entry;
+        }
 
-            const_iterator cbegin() const { return next(); }
-            const_iterator cend() const { return const_iterator(&head_); }
+        T* pop(list_entry* entry)
+        {
+            if (entry == &head_) return nullptr;
+            auto value = static_cast<T*>(entry->owner_);
+            erase(value);
+            return value;
+        }
 
-            T & front() { return *begin(); }
-            T const & front() const { return *begin(); }
+        list_entry head_;
+    };
 
-            T & back() { return *prev(); }
-            T const & back() const { return *prev(); }
-
-            static bool erase(T* value) 
-            { 
-                bool wasEmpty = RemoveEntryList(&A::hook(value)) != 0; 
-                static_cast<list_entry&>(A::hook(value)).clear();
-                return wasEmpty;
-            } 
-
-            // giving an element T will return a pointer to the next element
-            // or nullptr if T was the last element
-            static T* get_next(T* value)
-            {
-                LIST_ENTRY* next_entry = A::hook(value).Flink;
-
-                if (static_cast<list_entry*>(next_entry)->is_head())
-                    return nullptr;
-
-                return A::get(next_entry);
-            }
-
-            T* pop_back () 
-            { 
-                PLIST_ENTRY result = RemoveTailList(&head_);
-                return result == &head_ ? nullptr : A::get(result); 
-            }
-
-            T* pop_front () 
-            { 
-                PLIST_ENTRY result = RemoveHeadList(&head_);
-                return result == &head_ ? nullptr : A::get(result); 
-            }
-
-            void push_back(T* value) { InsertTailList(&head_, &A::hook(value)); }
-            void push_front(T* value) { InsertHeadList(&head_, &A::hook(value)); }
-
-            void WriteTo(TextWriter & w, FormatOptions const&) const
-            {
-                w.Write(TextWritableCollection<list<T, A>>(*this));
-            }
-
-            void swap(list & other)
-            {
-                if (empty())
-                {
-                    if (!other.empty())
-                    {
-                        InitializeFrom(other);
-                    }
-                }
-                else
-                {
-                    if (other.empty())
-                    {
-                        other.InitializeFrom(*this);
-                    }
-                    else
-                    {
-                        SwapNonEmpty(other);
-                    }
-                } 
-            }
-
-        private:
-            const_iterator next() const { return head_.Flink; }
-            const_iterator prev() const { return head_.Blink; }
-
-            iterator next() { return head_.Flink; }
-            iterator prev() { return head_.Blink; }
-
-            void SwapNonEmpty(list & other)
-            { 
-                using std::swap;
-
-                // swap Blink of "front" entry
-                PLIST_ENTRY thisFront = head_.Flink;
-                PLIST_ENTRY otherFront = other.head_.Flink;
-                swap(thisFront->Blink, otherFront->Blink);
-
-                // swap Flink of "back" entry
-                PLIST_ENTRY thisBack = head_.Blink;
-                PLIST_ENTRY otherBack = other.head_.Blink;
-                swap(thisBack->Flink, otherBack->Flink);
-
-                swap(head_, other.head_);
-            }
-            
-            void InitializeFrom(list & other)
-            {                
-                PLIST_ENTRY otherFront = other.head_.Flink;
-                otherFront->Blink = &head_;
-
-                PLIST_ENTRY otherBack = other.head_.Blink;
-                otherBack->Flink = &head_;
-              
-                head_ = other.head_;
-                InitializeListHead(&(other.head_));
-            } 
-
-        private:
-            list_entry head_;
-        };
-
-        template <class T, class A> 
-        void swap(list<T,A> & a, list<T,A> & b) { a.swap(b); }
-    }
+    template<class T, class A>
+    void swap(list<T, A>& a, list<T, A>& b) { a.swap(b); }
 }

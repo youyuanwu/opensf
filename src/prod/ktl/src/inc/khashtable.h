@@ -431,7 +431,7 @@ public:
     VOID
     Clear()
     {
-        PLIST_ENTRY Entry;
+        KListLink* Entry;
 
         if (_Table)
         {

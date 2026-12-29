@@ -347,6 +347,45 @@ static void CheckMetadata(KAllocator& allocator)
     KInvariant(first->GetName().Name == second->GetName().Name);
 }
 
+static void CheckNodeLists(KAllocator& allocator)
+{
+    struct Node { KListEntry first, second; } a, b, c;
+    KNodeList<Node> queue(offsetof(Node, second)), tail(offsetof(Node, second));
+    KNodeList<Node> other(offsetof(Node, first));
+    other.InsertHead(&a);
+    queue.AppendTail(&a);
+    tail.AppendTail(&c);
+    tail.InsertBefore(&b, &c);
+    queue.AppendTail(tail);
+    KInvariant(tail.IsEmpty() && queue.Count() == 3);
+    KInvariant(queue.Successor(&a) == &b && queue.Predecessor(&c) == &b);
+    KInvariant(queue.Remove(&b) == &b && queue.Remove(&b) == nullptr);
+    queue.InsertAfter(&b, &a);
+    auto moved = std::move(queue);
+    KInvariant(queue.IsEmpty() && moved.PeekHead() == &a && moved.PeekTail() == &c);
+    moved.AppendTail(moved);
+    KInvariant(moved.Count() == 3 && moved.RemoveTail() == &c);
+    moved.Reset();
+    KInvariant(!moved.IsOnList(&a) && !a.second.Flink && !a.second.Blink);
+    KInvariant(other.RemoveHead() == &a && other.RemoveHead() == nullptr);
+
+    struct SharedNode final : KShared<SharedNode> { KListEntry link; };
+    KSharedPtr<SharedNode> node = _new(KTL_TAG_TEST, allocator) SharedNode();
+    KInvariant(node != nullptr);
+    KNodeListShared<SharedNode> first(offsetof(SharedNode, link));
+    {
+        KNodeListShared<SharedNode> second(offsetof(SharedNode, link));
+        first.InsertHead(node);
+        second.AppendTail(first);
+        KInvariant(first.IsEmpty() && second.PeekHead() == node.RawPtr() && node->GetRefCount() == 2);
+        auto taken = second.RemoveTail();
+        KInvariant(second.IsEmpty() && taken.RawPtr() == node.RawPtr() && node->GetRefCount() == 2);
+        second.AppendTail(std::move(taken));
+        KInvariant(!taken && node->GetRefCount() == 2);
+    }
+    KInvariant(node->GetRefCount() == 1 && !node->link.Flink && !node->link.Blink);
+}
+
 static void CheckQueues()
 {
     KQueue<int> pending;
@@ -557,6 +596,7 @@ int main()
     CheckChannelBlocks(system.NonPagedAllocator());
     CheckArrayAndStringSizes(system.NonPagedAllocator());
     CheckMetadata(system.NonPagedAllocator());
+    CheckNodeLists(system.NonPagedAllocator());
     CheckQueues();
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());

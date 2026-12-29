@@ -992,8 +992,11 @@ Resource registrations that need only `IDS_*` constants should include
 `inc/resourceids.h`, not the `LoadStringResource` declaration in
 `resources/Resources.h`.
 Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
-The queue keeps its last Bique reference when recycling a buffer. Common
-threadpool callbacks count active work with a scope guard so an exception
+The queue keeps its last Bique reference when recycling a buffer. Common's
+intrusive lists use caller-owned hooks. Popping a buffer clears its backward
+link but preserves forward traversal for outstanding `BiqueRange` readers.
+Moving the chain into a range detaches both ends from the list sentinel.
+Common threadpool callbacks count active work with a scope guard so an exception
 also releases the count. Performance counters use `std::atomic_ref` over
 the integer registered with perflib. Use `Value` or the counter methods
 for concurrent access, not `RawValue`.
@@ -1391,6 +1394,12 @@ Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable
 path adapters delegate to `opensf.os.environment` and `opensf.os.system`.
 Run `KText` for conversion, file, trace, argument and buffer-size regressions.
+
+KTL lists do not depend on SDK list records or `IntrusiveLinks.h`. Use
+`KListEntry` for embedded links; both pointers must be null on destruction.
+`KNodeList` borrows its nodes and `KNodeListShared` holds one reference per
+node until removal or reset. Appending another list transfers all its links
+without allocating or changing reference counts.
 
 Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:

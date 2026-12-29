@@ -7,7 +7,6 @@
 #include <ntstatus.h>
 #include <winbase.h>
 #include <windef.h>
-#include <IntrusiveLinks.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -18,6 +18,7 @@
 #pragma once
 
 #include <kspinlock.h>
+#include <KLinkList.h>
 #include <atomic>
 #include <memory>
 
@@ -69,11 +70,11 @@ struct SharedForwarder
     }
 
 #if DBG
-    static void AddTrackedSPtr(T& t, LIST_ENTRY* Linkage)
+    static void AddTrackedSPtr(T& t, LinkListEntry* Linkage)
     {
         return t.AddTrackedSPtr(Linkage);
     }
-    static void RemoveTrackedSPtr(T& t, LIST_ENTRY* Linkage)
+    static void RemoveTrackedSPtr(T& t, LinkListEntry* Linkage)
     {
         return t.RemoveTrackedSPtr(Linkage);
     }
@@ -96,11 +97,11 @@ struct SharedForwarder<T, std::enable_if_t<isSharedInterface<T>::value && !isSha
     }
 
 #if DBG
-    static void AddTrackedSPtr(T& t, LIST_ENTRY* Linkage)
+    static void AddTrackedSPtr(T& t, LinkListEntry* Linkage)
     {
         return t.KIfAddTrackedSPtr(Linkage);
     }
-    static void RemoveTrackedSPtr(T& t, LIST_ENTRY* Linkage)
+    static void RemoveTrackedSPtr(T& t, LinkListEntry* Linkage)
     {
         return t.KIfRemoveTrackedSPtr(Linkage);
 }
@@ -291,13 +292,13 @@ private:
     }
 
 #if DBG
-    __forceinline void AddTrackedSPtr(LIST_ENTRY* Linkage)
+    __forceinline void AddTrackedSPtr(LinkListEntry* Linkage)
     {
         using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::AddTrackedSPtr((NonConstT&)*_Proxy, Linkage);
     }
 
-    __forceinline void RemoveTrackedSPtr(LIST_ENTRY* Linkage)
+    __forceinline void RemoveTrackedSPtr(LinkListEntry* Linkage)
     {
         using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::RemoveTrackedSPtr((NonConstT&)*_Proxy, Linkage);
@@ -312,8 +313,8 @@ private:
     // It is useful for tracking ref count leaks.
     //
 
-    PVOID _AllocationAddress;
-    LIST_ENTRY _Linkage;
+    PVOID _AllocationAddress = nullptr;
+    LinkListEntry _Linkage;
 
     #define ADD_REF() \
         AddRef(),\
@@ -341,11 +342,6 @@ template <class T> inline
 KSharedPtr<T>::KSharedPtr()
 {
     _Proxy = nullptr;
-
-#if DBG
-    _Linkage.Flink = _Linkage.Blink = nullptr;
-    _AllocationAddress = nullptr;
-#endif
 }
 
 template <class T> inline
@@ -354,10 +350,6 @@ KSharedPtr<T>::KSharedPtr(
     )
 {
     _Proxy = Obj;
-#if DBG
-    _Linkage.Flink = _Linkage.Blink = nullptr;
-    _AllocationAddress = nullptr;
-#endif
     if (_Proxy)
     {
         ADD_REF();
@@ -370,11 +362,6 @@ KSharedPtr<T>::KSharedPtr(
     )
 {
     _Proxy = Src._Proxy;
-
-#if DBG
-    _Linkage.Flink = _Linkage.Blink = nullptr;
-    _AllocationAddress = nullptr;
-#endif
     if (_Proxy)
     {
         ADD_REF();
@@ -395,9 +382,6 @@ KSharedPtr<T>::KSharedPtr(
          _AllocationAddress = Src._AllocationAddress;
          Src.RemoveTrackedSPtr(&Src._Linkage);
          AddTrackedSPtr(&_Linkage);
-    } else {
-        _Linkage.Flink = _Linkage.Blink = nullptr;
-        _AllocationAddress = nullptr;
     }
 #endif
     Src._Proxy = nullptr;
@@ -734,20 +718,18 @@ public:
 
 #if DBG
 
-    VOID AddTrackedSPtr(__inout PLIST_ENTRY SptrLinkage)
+    VOID AddTrackedSPtr(__inout LinkListEntry* SptrLinkage)
     {
         _ListLock.Acquire();
-        InsertTailList(&_SharedPtrList, SptrLinkage);
+        _SharedPtrList.InsertBottom(*SptrLinkage);
         _ListLock.Release();
     }
 
-    VOID RemoveTrackedSPtr(__inout PLIST_ENTRY SptrLinkage)
+    VOID RemoveTrackedSPtr(__inout LinkListEntry* SptrLinkage)
     {
         _ListLock.Acquire();
-        RemoveEntryList(SptrLinkage);
+        SptrLinkage->Remove();
         _ListLock.Release();
-
-        SptrLinkage->Flink = SptrLinkage->Blink = nullptr;
     }
 
 #endif
@@ -757,12 +739,7 @@ protected:
     //
     // Hide ctor and dtor so that standalone KSharedBase cannot be constructed or destroyed.
     //
-    NOFAIL KSharedBase() : _RefCount(0)
-    {
-        #if DBG
-        InitializeListHead(&_SharedPtrList);
-        #endif
-    }
+    NOFAIL KSharedBase() : _RefCount(0) {}
 
     ~KSharedBase() { KAssert(!_RefCount); }
 
@@ -776,7 +753,7 @@ protected:
     //
     // The list of KSharedPtr objects that reference this object.
     //
-    LIST_ENTRY _SharedPtrList;
+    LinkListHeader _SharedPtrList;
     KSpinLock _ListLock;
 
     #endif
@@ -1161,11 +1138,11 @@ private:
             virtual LONG if_name##_KIfRelease() = 0; \
             __forceinline LONG KIfRelease() {return if_name##_KIfRelease();} \
             \
-            virtual VOID if_name##_KIfAddTrackedSPtr(PLIST_ENTRY SptrLinkage) = 0; \
-            __forceinline VOID KIfAddTrackedSPtr(PLIST_ENTRY SptrLinkage) {if_name##_KIfAddTrackedSPtr(SptrLinkage);} \
+            virtual VOID if_name##_KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
+            __forceinline VOID KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfAddTrackedSPtr(SptrLinkage);} \
             \
-           virtual VOID if_name##_KIfRemoveTrackedSPtr(PLIST_ENTRY SptrLinkage) = 0; \
-            __forceinline VOID KIfRemoveTrackedSPtr(PLIST_ENTRY SptrLinkage) {if_name##_KIfRemoveTrackedSPtr(SptrLinkage);} \
+            virtual VOID if_name##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
+            __forceinline VOID KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfRemoveTrackedSPtr(SptrLinkage);} \
         public: \
             const static BOOLEAN KIsSharedInterface = TRUE;\
             typedef KSharedPtr<if_name> SPtr; \
@@ -1206,11 +1183,11 @@ private:
             { \
                 return KSharedBase::Release(); \
             } \
-            VOID IfName##_KIfAddTrackedSPtr(PLIST_ENTRY SptrLinkage) override \
+            VOID IfName##_KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) override \
             { \
                 return KSharedBase::AddTrackedSPtr(SptrLinkage); \
             } \
-            VOID IfName##_KIfRemoveTrackedSPtr(PLIST_ENTRY SptrLinkage) override \
+            VOID IfName##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) override \
             { \
                 return KSharedBase::RemoveTrackedSPtr(SptrLinkage); \
             } \

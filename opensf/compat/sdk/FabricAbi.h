@@ -176,11 +176,6 @@ typedef WCHAR OLECHAR;
 typedef OLECHAR *LPOLESTR;
 typedef const OLECHAR *LPCOLESTR;
 typedef WCHAR *BSTR;
-typedef struct _LIST_ENTRY
-{
-    struct _LIST_ENTRY *Flink;
-    struct _LIST_ENTRY *Blink;
-} LIST_ENTRY, *PLIST_ENTRY;
 typedef LPVOID HKEY;
 typedef LPVOID PSECURITY_DESCRIPTOR;
 

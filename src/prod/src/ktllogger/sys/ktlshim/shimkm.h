@@ -5,10 +5,6 @@
 
 #pragma once
 
-#if defined(PLATFORM_UNIX)
-#undef IsListEmpty
-#endif
-
 class FileObjectTable;
 
 class KtlLogManagerKernel;

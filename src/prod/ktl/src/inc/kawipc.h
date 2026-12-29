@@ -1453,7 +1453,7 @@ class KAWIpcKIoBufferElement : public KIoBufferElement
         
     private:
         KAWIpcPageAlignedHeap::SPtr _Heap;
-        LIST_ENTRY _FreeListEntry;
+        KListLink _FreeListEntry;
         BOOLEAN _ReleaseActivity;
 };
 

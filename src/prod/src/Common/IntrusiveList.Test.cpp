@@ -20,7 +20,7 @@ namespace Common
     class IntrusiveListTest
     {
     protected:
-        class Item : public LIST_ENTRY
+        class Item : public intrusive::list_entry
         {
         public:
             Item(char value) : value_(value) {}
@@ -74,6 +74,21 @@ namespace Common
         Trace.WriteInfo(TraceType, "{0}", x);
         Trace.WriteInfo(TraceType, "{0}", y);
         Trace.WriteInfo(TraceType, "{0}", z);
+
+        expect(!x.begin().at_end() && x.end().at_end()) << fatal;
+        expect(x.get_next(&a) == &b && x.get_next(&c) == nullptr) << fatal;
+        expect(!y.erase(&b) && !b.hook1.inserted() && b.hook2.inserted()) << fatal;
+        expect(y.get_next(&c) == &a) << fatal;
+        y.push_front(&b);
+        auto const & view = y;
+        auto last = view.end();
+        --last;
+        expect(&view.front() == &b && &*last == &a) << fatal;
+        expect(y.pop_front() == &b && !b.hook1.inserted()) << fatal;
+        expect(y.pop_back() == &a && y.erase(&c) && y.empty()) << fatal;
+        expect(y.pop_front() == nullptr && y.pop_back() == nullptr) << fatal;
+        expect(z.pop_front() == &b && !b.hook2.inserted()) << fatal;
+        expect(x.pop_front() == &a && !a.inserted()) << fatal;
     }
 
     void Cases::SwapTest()
