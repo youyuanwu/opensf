@@ -1239,19 +1239,22 @@ the weak `IID_IUnknown` symbol.
 symbol without relying on the SDK's Unicode macro.
 Use standard fixed-width limits instead of adding Windows limit macros.
 Use `void*` for opaque context pointers, typed pointers for buffers and
-`std::uintptr_t` for pointer-sized completion keys. Leave the shared KXM
-kernel records in `KUShared.h` unchanged when updating the user-side APIs.
+`std::uintptr_t` for pointer-sized completion keys. Preserve the layout of
+the shared KXM records and the ioctl numbers when updating user-side APIs.
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
 SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
-Keep the KXM driver interface
-independent of KTL: `KXMApi.h` gets its handle and timeout sentinels from
-`HandleValues.h`, and the user-space side of `KUShared.h` includes
-`Overlapped.h` for the complete `OVERLAPPED` record. KTL callback
-declarations and synchronous Common file APIs need only opaque pointers.
+Keep `KXMApi.h`, `KUShared.h` and SDK handle sentinels inside the KXM
+adapter and its driver tests. `KThreadPool` uses `ktl::CompletionQueue` for
+work, stop messages and I/O. Its callback takes an opaque `ktl::IoRequest*`
+with the original C++ type identity. The SDK-free
+[request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
+is embedded at the start of each block-file packet, so completion returns
+the original packet without another allocation. Only the driver interface
+needs the `OVERLAPPED` typedef.
 
 Use `std::atomic` for owned counters and `std::atomic_ref` for existing
 shared-memory slots. Keep KTL's sequentially consistent ordering unless a
@@ -1429,7 +1432,10 @@ It retries interruptions at the same offset and advances partial transfers
 by bytes, not whole buffers. The KXM adapter maps errors to `NTSTATUS` and
 posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
-borrowed KXM token, not a POSIX descriptor. Use a filesystem supporting
+borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)
+owns that token and binds a replacement to the same port and key before
+releasing the old token. `LinuxBlockFile` owns the POSIX descriptor across
+the switch to filesystem I/O. Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`

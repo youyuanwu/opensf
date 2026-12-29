@@ -70,7 +70,7 @@ public:
 
     void
     QueryDeviceHandle(
-        HANDLE& Handle
+        void*& Handle
         ) override;
 
     NTSTATUS
@@ -1614,7 +1614,7 @@ Return Value:
 
 void
 KDiskBlockDevice::QueryDeviceHandle(
-    HANDLE& Handle
+    void*& Handle
     )
 
 /*++
@@ -1625,7 +1625,7 @@ Routine Description:
 
 Arguments:
 
-    Handle - Returns the HANDLE of the device
+    Handle - Returns the borrowed KXM token of the device
 
 Return Value:
 

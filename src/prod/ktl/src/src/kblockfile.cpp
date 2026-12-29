@@ -494,7 +494,7 @@ class KBlockFileStandard : public KBlockFile {
 
         void
         QueryFileHandle(
-            HANDLE& Handle
+            void*& Handle
             ) override;
 
         std::uint8_t
@@ -849,10 +849,10 @@ class KBlockFileStandard : public KBlockFile {
         //
         static const std::uint32_t MaxIoSize = 0x100000; // 1 MB
         static const std::uint32_t MaxBlocksPerIo = MaxIoSize / BlockSize;
-        static_assert(MaxBlocksPerIo <= KXM_MAX_FILE_SG);
+        static_assert(MaxBlocksPerIo <= ktl::KxmFile::MaxFragments);
 
         struct IoPacket {
-            OVERLAPPED Overlapped;
+            ktl::IoRequest Request;
             KListEntry ListEntry;
             KBlockFileStandard* File;
             IoPriority Priority;
@@ -864,7 +864,7 @@ class KBlockFileStandard : public KBlockFile {
             std::uint32_t RemainingLength;
             void* Buffer;
             std::uint32_t NumAlignedBuffers;
-            KXMFileOffset AlignedBuffers[MaxBlocksPerIo];
+            ktl::KxmFile::Fragment AlignedBuffers[MaxBlocksPerIo];
             std::uint32_t NumTransferPackets;
             
             TransferStandard* TransferPackets[MaxBlocksPerIo];
@@ -933,7 +933,7 @@ class KBlockFileStandard : public KBlockFile {
         void
         IoCompletionRoutineUserMode(
             void* File,
-            OVERLAPPED* Overlapped,
+            ktl::IoRequest* Request,
             std::uint32_t Win32ErrorCode,
             std::uint32_t BytesTransferred
             );
@@ -1256,7 +1256,7 @@ KBlockFileStandard::QueryFileSize(
 
 void
 KBlockFileStandard::QueryFileHandle(
-    HANDLE& Handle
+    void*& Handle
     )
 {
     Handle = _Backend.CompletionHandle();
@@ -3892,7 +3892,7 @@ void
 KBlockFileStandard::SendIoPacket(IoPacket* Packet)
 {
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
-    auto& completion = Packet->Overlapped;
+    auto& completion = Packet->Request;
     NTSTATUS status = STATUS_INVALID_PARAMETER;
     if (Packet->Buffer && !(reinterpret_cast<uintptr_t>(Packet->Buffer) % _PageSize) &&
         !(Packet->Length % _PageSize))
@@ -3907,7 +3907,7 @@ KBlockFileStandard::SendIoPacket(IoPacket* Packet)
     }
     if (status != STATUS_PENDING)
     {
-        completion.Internal = status;
+        completion.SetStatus(status);
         IoCompletionRoutineUserMode(this, &completion, 0, 0);
     }
 }
@@ -3916,7 +3916,7 @@ KBlockFileStandard::SendIoPacket(IoPacket* Packet)
 void
 KBlockFileStandard::IoCompletionRoutineUserMode(
     void*,
-    OVERLAPPED* Overlapped,
+    ktl::IoRequest* Request,
     std::uint32_t,
     std::uint32_t
     )
@@ -3931,7 +3931,7 @@ Arguments:
 
     File        - Supplies a pointer to the KBlockFileStandard object.
 
-    Overlapped  - Supplies the overlapped packet.
+    Request     - Supplies the original request embedded in the packet.
 
 Return Value:
 
@@ -3940,10 +3940,10 @@ Return Value:
 --*/
 
 {
-    static_assert(std::is_standard_layout_v<IoPacket> && offsetof(IoPacket, Overlapped) == 0);
-    auto ioPacket = reinterpret_cast<IoPacket*>(Overlapped);
+    static_assert(std::is_standard_layout_v<IoPacket> && offsetof(IoPacket, Request) == 0);
+    auto ioPacket = reinterpret_cast<IoPacket*>(Request);
     KBlockFileStandard* file = ioPacket->File;
-    NTSTATUS status = (NTSTATUS) Overlapped->Internal;
+    NTSTATUS status = Request->Status();
 
     KNodeList<TransferStandard> transferList(FIELD_OFFSET(TransferStandard, ListEntryCompletion));
     TransferStandard* transfer;

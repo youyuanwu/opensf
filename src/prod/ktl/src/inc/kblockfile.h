@@ -192,7 +192,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         virtual
         void
         QueryFileHandle(
-            HANDLE& Handle
+            void*& Handle
             ) = 0;
 
         virtual

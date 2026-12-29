@@ -340,7 +340,7 @@ Task KFileStream::OpenTask()
 {
     NTSTATUS status;
 
-    HANDLE fileHandle;
+    void* fileHandle;
     _File->QueryFileHandle(fileHandle);
 
     KDbgPrintfInformational(

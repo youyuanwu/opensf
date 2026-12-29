@@ -4,9 +4,11 @@
 #include <deque>
 #include <expected>
 #include <mutex>
+#include <optional>
 #include <system_error>
 #include <variant>
 #include <ktl.h>
+#include "KxmDevice.h"
 
 namespace ktl
 {
@@ -15,9 +17,9 @@ namespace ktl
     struct IoCompletion
     {
         std::uintptr_t Key;
-        OVERLAPPED* Request;
+        IoRequest* Request;
         std::uint32_t Bytes;
-        std::uint32_t Error = NO_ERROR;
+        std::uint32_t Error = 0;
     };
 
     using Completion = std::variant<KThreadPool::WorkItem*, IoCompletion, StopWorker>;
@@ -25,8 +27,8 @@ namespace ktl
     namespace kxm
     {
         // A failed I/O is still a dequeued event. Only a failed wait has no event.
-        std::expected<IoCompletion, std::error_code> Take(HANDLE device, HANDLE port, std::uint32_t timeout);
-        std::error_code Post(HANDLE device, HANDLE port, std::uint32_t bytes, std::uintptr_t key, OVERLAPPED* request);
+        std::expected<IoCompletion, std::error_code> Take(void* device, void* port, std::uint32_t timeout);
+        std::error_code Post(void* device, void* port, std::uint32_t bytes, std::uintptr_t key, IoRequest* request);
     }
 
     class UserCompletionQueue final
@@ -57,5 +59,24 @@ namespace ktl
         std::condition_variable ready_;
         std::mutex mutex_;
         std::deque<Completion> messages_;
+    };
+
+    class CompletionQueue final
+    {
+    public:
+        bool Open(std::uint32_t workers);
+        ~CompletionQueue();
+        bool Bind(void* file, void* registration);
+        bool RegisterWorker();
+        void UnregisterWorker();
+        bool Post(KThreadPool::WorkItem& work);
+        bool StopWorker();
+        Completion Take();
+
+    private:
+        KxmDevice device_;
+        std::optional<UserCompletionQueue> local_;
+        void* driver_ = nullptr;
+        std::uint32_t workers_ = 0;
     };
 }

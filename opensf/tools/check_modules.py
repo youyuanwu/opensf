@@ -107,6 +107,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
+    "/compat/sdk/Overlapped.h",
     "/ktl/src/inc/knt.h", "/ktl/src/inc/ksemaphore.h", "/ktl/src/inc/kthread.h", "/ktl/src/inc/kspinlock.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
@@ -172,11 +173,6 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if "/compat/sdk/FileRecords.h" in record and not any(
                     path.endswith(("/Common/File.h", "/Common/Directory.h")) for path in dependencies):
                 yield f"{obj}: file records outside Common file and directory APIs"
-            if "/compat/sdk/Overlapped.h" in record and "/kxm/common/KUShared.h" not in record:
-                yield f"{obj}: complete OVERLAPPED record outside KXM"
-            if (target in KTL_TARGETS and "/compat/sdk/HandleValues.h" in record
-                    and "/kxm/user/inc/KXMApi.h" not in record):
-                yield f"{obj}: SDK handle sentinels outside KXM"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
             uses_pal = False
@@ -241,6 +237,12 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
+            forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
+            if target in KTL_TARGETS:
+                forbidden += ("/compat/sdk/HandleValues.h",)
+            if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
+                forbidden += ("/kxm/common/KxmRequest.h",)
         if target in KTL_TARGETS or target in KTL_CONSUMERS:
             forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h",
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")

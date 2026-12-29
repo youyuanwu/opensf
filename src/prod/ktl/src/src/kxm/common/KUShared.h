@@ -13,8 +13,11 @@ Abstract:
 
 #pragma once
 
+#include "KxmRequest.h"
+
 #ifndef __KERNEL__
-#include <Overlapped.h>
+#include <FabricAbi.h>
+typedef struct _OVERLAPPED OVERLAPPED, *LPOVERLAPPED;
 #endif
 
 ////////////////////////////////////////////////////////////////////////////
@@ -147,10 +150,6 @@ typedef struct _KXMCompletionPortExecuteCmd
 #define NUM_CACHE_LIST_BUCKETS      9
 #define MAX_FILE_NAME_LEN           512
 
-//
-// Note that KXM_MAX_FILE_SG must equal KBlockFile::MaxBlocksPerIo
-//
-#define KXM_MAX_FILE_SG             256
 #define KXM_MAX_FILE_SG_ON_STACK    16
 
 typedef enum _FileMode
@@ -195,13 +194,6 @@ typedef enum
     WriteKXMFile 
 }FileExecuteCommand;
 
-
-typedef struct _KXMFileOffset
-{
-    unsigned long long UserAddress;
-    unsigned long long PhysicalAddress;
-    unsigned long long NumPages;
-}KXMFileOffset;
 
 typedef struct _KXMFileExecuteCmd
 {

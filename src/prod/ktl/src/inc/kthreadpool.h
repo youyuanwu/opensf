@@ -40,6 +40,10 @@ Notes:
 
 --*/
 
+// Preserve the callback ABI without exposing the driver's request layout.
+struct _OVERLAPPED;
+namespace ktl { using IoRequest = ::_OVERLAPPED; }
+
 class KThreadPool : public KObject<KThreadPool>, public KShared<KThreadPool> 
 {
     K_FORCE_SHARED_WITH_INHERITANCE(KThreadPool);
@@ -138,7 +142,7 @@ public:
         void
         (*IoCompletionCallback)(
             void* Context,
-            OVERLAPPED* Overlapped,
+            ktl::IoRequest* Request,
             std::uint32_t Win32ErrorCode,
             std::uint32_t BytesTransferred
             );
@@ -146,7 +150,7 @@ public:
         virtual
         NTSTATUS
         RegisterIoCompletionCallback(
-            HANDLE Handle,
+            void* Handle,
             IoCompletionCallback CompletionCallback,
             void* Context,
             void** RegistrationContext

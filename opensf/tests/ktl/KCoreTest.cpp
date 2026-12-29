@@ -9,6 +9,7 @@
 // SDK records still define these aliases, but native KTL headers must not use them.
 #pragma GCC poison PVOID PUCHAR PULONG PCHAR PSTR LPCSTR PWSTR PWCHAR LPCWSTR PCWSTR LPWSTR
 #pragma GCC poison ULONG_PTR PULONG_PTR INT_PTR LPDWORD LPOVERLAPPED
+#pragma GCC poison HANDLE OVERLAPPED
 #include <ktl.h>
 #include <ktrace.h>
 #include <kPriorityQueue.h>

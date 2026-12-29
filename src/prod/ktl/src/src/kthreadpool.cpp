@@ -30,7 +30,6 @@ Revision History:
 #include <chrono>
 #include <climits>
 #include <memory>
-#include <optional>
 #include <semaphore>
 #include <thread>
 #include <ktl.h>
@@ -38,7 +37,6 @@ Revision History:
 
 #include <sched.h>
 #include <KxmCompletionQueue.h>
-#include <KxmDevice.h>
 
 #pragma region ** KThreadPool common and default implementation
 KThreadPool::KThreadPool()
@@ -69,7 +67,7 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
  
 NTSTATUS
 KThreadPool::RegisterIoCompletionCallback(
-    HANDLE Handle,
+    void* Handle,
     IoCompletionCallback CompletionCallback,
     void* Context,
     void** RegistrationContext
@@ -233,80 +231,6 @@ Return Value:
 #pragma region ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
 namespace
 {
-    class CompletionQueue
-    {
-    public:
-        bool Open(std::uint32_t workers)
-        {
-            workers_ = workers;
-            if (device_.Get() == KXM_USER_EMULATION_FD)
-            {
-                try { local_.emplace(); }
-                catch (std::bad_alloc const&) { return false; }
-                catch (std::system_error const&) { return false; }
-                return true;
-            }
-            driver_ = KXMCreateIoCompletionPort(device_.Get(), INVALID_HANDLE_VALUE, nullptr, 0, workers);
-            return driver_ && driver_ != INVALID_HANDLE_VALUE;
-        }
-
-        ~CompletionQueue()
-        {
-            if (driver_ && driver_ != INVALID_HANDLE_VALUE)
-            {
-                KInvariant(KXMCloseIoCompletionPort(device_.Get(), driver_));
-            }
-        }
-
-        bool Bind(HANDLE file, void* registration)
-        {
-            HANDLE port = local_ ? &*local_ : driver_;
-            return KXMCreateIoCompletionPort(device_.Get(), file, port,
-                reinterpret_cast<std::uintptr_t>(registration), workers_) == port;
-        }
-
-        bool RegisterWorker()
-        {
-            return local_ || KXMRegisterCompletionThread(device_.Get(), driver_);
-        }
-
-        void UnregisterWorker()
-        {
-            if (!local_) { KXMUnregisterCompletionThread(device_.Get(), driver_); }
-        }
-
-        bool Post(KThreadPool::WorkItem& work)
-        {
-            if (local_) { return local_->Post(&work); }
-            return !ktl::kxm::Post(device_.Get(), driver_, 0, reinterpret_cast<std::uintptr_t>(&work), nullptr);
-        }
-
-        bool StopWorker()
-        {
-            if (local_) { return local_->Post(ktl::StopWorker{}); }
-            return !ktl::kxm::Post(device_.Get(), driver_, 0, 0, nullptr);
-        }
-
-        ktl::Completion Take()
-        {
-            if (local_) { return local_->Take(); }
-
-            // Only the driver encodes work and shutdown in the key of a null request.
-            auto io = ktl::kxm::Take(device_.Get(), driver_, INFINITE);
-            KInvariant(io.has_value());
-            if (io->Request) { return *io; }
-            KInvariant(!io->Error);
-            if (!io->Key) { return ktl::StopWorker{}; }
-            return reinterpret_cast<KThreadPool::WorkItem*>(io->Key);
-        }
-
-    private:
-        ktl::KxmDevice device_;
-        std::optional<ktl::UserCompletionQueue> local_;
-        HANDLE driver_ = nullptr;
-        std::uint32_t workers_ = 0;
-    };
-
     class WorkerAffinity
     {
     public:
@@ -354,7 +278,7 @@ public:
 
         NTSTATUS
         RegisterIoCompletionCallback(
-            HANDLE Handle,
+            void* Handle,
             IoCompletionCallback CompletionCallback,
             void* Context,
             void** RegistrationContext
@@ -430,7 +354,7 @@ private:
         void*                Context;
     };
 
-    CompletionQueue _Completions;
+    ktl::CompletionQueue _Completions;
     KNodeList<HandleRegistrationContext> _HandleRegistrationList;
 };
 
@@ -645,7 +569,7 @@ Return Value:
  
 NTSTATUS
 KThreadPoolStandard::RegisterIoCompletionCallback(
-    HANDLE Handle,
+    void* Handle,
     IoCompletionCallback CompletionCallback,
     void* Context,
     void** RegistrationContext

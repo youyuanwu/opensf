@@ -9,8 +9,10 @@
 #include <unistd.h>
 #include <vector>
 #include <ktl.h>
+#include <KXMApi.h>
 #include <KxmCompletionQueue.h>
 #include <KxmDevice.h>
+#include <KxmFile.h>
 
 import opensf.os.error;
 
@@ -107,6 +109,13 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, void* argument)
         auto& port = ports.at(cmd.Handle);
         KInvariant(port.workers == 0 && port.events.empty());
         ports.erase(cmd.Handle);
+        cmd.Status = STATUS_SUCCESS;
+        return 0;
+    }
+    if (request == KXM_ASSOCIATE_FILE_WITH_COMP_PORT)
+    {
+        auto& cmd = *static_cast<KXMAssociationCommand*>(argument);
+        KInvariant(cmd.Handle == fileDescriptor && ports.contains(cmd.CPortHandle));
         cmd.Status = STATUS_SUCCESS;
         return 0;
     }
@@ -261,6 +270,33 @@ static void CheckFileStatus()
     KInvariant(KXMCloseFile(shared.Get(), file) == STATUS_SUCCESS);
 }
 
+static void CheckFileRebind()
+{
+    ktl::CompletionQueue queue;
+    ktl::KxmFile file;
+    KInvariant(queue.Open(1) && queue.RegisterWorker());
+    KInvariant(file.Open(device, "test", ktl::KxmFile::Access::Direct, false));
+    auto original = file.Token();
+    int registration = 0;
+    KInvariant(queue.Bind(original, &registration));
+    ktl::IoRequest request{};
+    std::vector<std::byte> data(getpagesize());
+    ktl::KxmFile::Fragment fragment{reinterpret_cast<std::uintptr_t>(data.data()), 0x100002000ULL, 1};
+    KInvariant(file.Submit(true, 0x100002000ULL, {&fragment, 1}, request) == STATUS_DISK_FULL);
+    KInvariant(request.OffsetHigh == 1 && request.Offset == 0x2000);
+
+    // A failed replacement must not detach the old file or lose its registration.
+    KInvariant(file.UseFileSystem(-1) == STATUS_UNSUCCESSFUL);
+    KInvariant(file.Token() == original && !file.UsesFileSystem());
+    KInvariant(file.UseFileSystem(device) == STATUS_SUCCESS && file.UsesFileSystem());
+    KInvariant(file.Submit(false, 0, {&fragment, 1}, request) == STATUS_PENDING);
+    auto completion = std::get<ktl::IoCompletion>(queue.Take());
+    KInvariant(completion.Key == reinterpret_cast<std::uintptr_t>(&registration));
+    KInvariant(completion.Request == &request && request.Status() == STATUS_INTERNAL_ERROR);
+    KInvariant(file.Close() && !file.Close() && file.Flush() == STATUS_INVALID_HANDLE);
+    queue.UnregisterWorker();
+}
+
 static void CheckDriverQueue(KtlSystem& system)
 {
     auto& pool = system.DefaultThreadPool();
@@ -307,6 +343,7 @@ int main()
     CheckUserTransfers();
     CheckCompletionErrors();
     CheckFileStatus();
+    CheckFileRebind();
     CheckDriverQueue(KtlSystem::GetDefaultKtlSystem());
     KtlSystem::Shutdown();
     KInvariant(ports.empty() && fcntl(device, F_GETFD) == -1 && errno == EBADF);

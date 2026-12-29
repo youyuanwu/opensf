@@ -115,7 +115,7 @@ public:
     virtual
     void
     QueryDeviceHandle(
-        HANDLE& Handle
+        void*& Handle
         ) = 0;
 
     virtual

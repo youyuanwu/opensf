@@ -5,6 +5,7 @@
 #include <limits>
 #include <linux/fs.h>
 #include <mutex>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "LinuxBlockFile.h"
@@ -45,13 +46,6 @@ namespace
         }
         return STATUS_SUCCESS;
     }
-
-    NTSTATUS SubmitFragments(HANDLE device, HANDLE file, KBlockFile::TransferType type,
-                             std::span<KXMFileOffset> fragments, OVERLAPPED& completion)
-    {
-        auto submit = type == KBlockFile::eWrite ? KXMWriteFileGatherAsync : KXMReadFileScatterAsync;
-        return submit(device, file, fragments.data(), static_cast<int>(fragments.size()), &completion);
-    }
 }
 
 namespace ktl
@@ -81,20 +75,15 @@ namespace ktl
         fd_ = open(path.c_str(), flags, S_IRWXU);
         if (fd_ < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
 
-        writeThrough_ = writeThrough;
-        std::uint32_t mode = sparse || (options & KBlockFile::eAlwaysUseFileSystem) ? KXMFLAG_USE_FILESYSTEM_ONLY : 0;
-        if (!mode && (options & KBlockFile::eAvoidUseFileSystem)) { mode = KXMFLAG_AVOID_FILESYSTEM; }
-        auto handle = KXMCreateFile(device_.Get(), fd_, path.c_str(), nullptr, false,
-                                    writeThrough ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
-        if (handle == INVALID_HANDLE_VALUE)
+        auto access = KxmFile::Access::Automatic;
+        if (sparse || (options & KBlockFile::eAlwaysUseFileSystem)) { access = KxmFile::Access::FileSystem; }
+        else if (options & KBlockFile::eAvoidUseFileSystem) { access = KxmFile::Access::Direct; }
+        if (!file_.Open(fd_, path.c_str(), access, writeThrough))
         {
             close(fd_);
             fd_ = -1;
             return STATUS_UNSUCCESSFUL;
         }
-        file_ = handle;
-        // KXM can fall back to filesystem I/O when the block device is inaccessible.
-        filesystem_ = (mode & KXMFLAG_USE_FILESYSTEM_ONLY) != 0;
         std::int64_t eof;
         status = GetEndOfFile(eof);
         if (!NT_SUCCESS(status)) { return status; }
@@ -105,38 +94,11 @@ namespace ktl
 
     void LinuxBlockFile::Close()
     {
-        if (auto handle = file_.exchange(nullptr))
+        if (file_.Close())
         {
-            KXMCloseFile(device_.Get(), handle);
             close(fd_);
             fd_ = -1;
         }
-    }
-
-    NTSTATUS LinuxBlockFile::UseFileSystem()
-    {
-        auto old = CompletionHandle();
-        if (!old) { return STATUS_INVALID_HANDLE; }
-        if (filesystem_) { return STATUS_SUCCESS; }
-
-        HANDLE port;
-        std::uintptr_t key;
-        std::uint32_t threads;
-        KXMGetCompletionPortInfo(old, port, key, threads);
-        std::uint32_t mode = KXMFLAG_USE_FILESYSTEM_ONLY;
-        auto replacement = KXMCreateFile(device_.Get(), fd_, nullptr, nullptr, false,
-                                         writeThrough_ ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
-        if (replacement == INVALID_HANDLE_VALUE) { return STATUS_UNSUCCESSFUL; }
-        auto registered = KXMCreateIoCompletionPort(device_.Get(), replacement, port, key, threads);
-        if (!registered || registered == INVALID_HANDLE_VALUE)
-        {
-            KXMCloseFile(device_.Get(), replacement);
-            return STATUS_UNSUCCESSFUL;
-        }
-        file_ = replacement;
-        filesystem_ = true;
-        KXMCloseFile(device_.Get(), old);
-        return STATUS_SUCCESS;
     }
 
     NTSTATUS LinuxBlockFile::GetEndOfFile(std::int64_t& size)
@@ -182,12 +144,6 @@ namespace ktl
         return SetEndOfFile(end);
     }
 
-    NTSTATUS LinuxBlockFile::Flush()
-    {
-        auto handle = CompletionHandle();
-        return handle ? KXMFlushBuffersFile(device_.Get(), handle) : STATUS_INVALID_HANDLE;
-    }
-
     NTSTATUS LinuxBlockFile::Trim(std::uint64_t start, std::uint64_t end)
     {
         if (start >= end || end > maxOffset) { return STATUS_INVALID_PARAMETER; }
@@ -220,7 +176,7 @@ namespace ktl
 
     NTSTATUS LinuxBlockFile::RefreshMapping(std::uint64_t size)
     {
-        if (filesystem_) { return STATUS_SUCCESS; }
+        if (file_.UsesFileSystem()) { return STATUS_SUCCESS; }
         std::vector<fiemap_extent> extents;
         auto status = ForEachExtent(fd_, 0, size, [&](const fiemap_extent& extent) -> NTSTATUS {
             if (extent.fe_flags & (FIEMAP_EXTENT_NOT_ALIGNED | FIEMAP_EXTENT_DELALLOC | FIEMAP_EXTENT_UNKNOWN))
@@ -247,10 +203,11 @@ namespace ktl
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS LinuxBlockFile::SubmitDirect(HANDLE handle, KBlockFile::TransferType type, std::uint64_t offset,
-                                         std::span<KXMFileOffset> buffers, OVERLAPPED& completion)
+    NTSTATUS LinuxBlockFile::SubmitDirect(KBlockFile::TransferType type, std::uint64_t offset,
+                                         std::span<KxmFile::Fragment> buffers, IoRequest& completion)
     {
-        std::array<KXMFileOffset, KXM_MAX_FILE_SG> fragments;
+        const auto start = offset;
+        std::array<KxmFile::Fragment, KxmFile::MaxFragments> fragments;
         size_t used = 0;
         const auto page = static_cast<unsigned>(::getpagesize());
         std::shared_lock lock(mappingLock_);
@@ -273,18 +230,15 @@ namespace ktl
             }
         }
         lock.unlock();
-        return SubmitFragments(device_.Get(), handle, type, std::span(fragments).first(used), completion);
+        return file_.Submit(type == KBlockFile::eWrite, start, std::span(fragments).first(used), completion);
     }
 
     NTSTATUS LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
-                                   std::span<KXMFileOffset> buffers, OVERLAPPED& completion)
+                                   std::span<KxmFile::Fragment> buffers, IoRequest& completion)
     {
-        auto handle = CompletionHandle();
-        if (!handle) { return STATUS_INVALID_HANDLE; }
-        if (buffers.empty() || buffers.size() > KXM_MAX_FILE_SG) { return STATUS_INVALID_PARAMETER; }
-        completion.Offset = static_cast<std::uint32_t>(offset);
-        completion.OffsetHigh = static_cast<std::uint32_t>(offset >> 32);
-        if (filesystem_) { return SubmitFragments(device_.Get(), handle, type, buffers, completion); }
-        return SubmitDirect(handle, type, offset, buffers, completion);
+        if (!CompletionHandle()) { return STATUS_INVALID_HANDLE; }
+        if (buffers.empty() || buffers.size() > KxmFile::MaxFragments) { return STATUS_INVALID_PARAMETER; }
+        if (file_.UsesFileSystem()) { return file_.Submit(type == KBlockFile::eWrite, offset, buffers, completion); }
+        return SubmitDirect(type, offset, buffers, completion);
     }
 }
