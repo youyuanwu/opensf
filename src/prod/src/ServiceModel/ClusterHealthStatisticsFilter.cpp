@@ -40,7 +40,7 @@ ClusterHealthStatisticsFilter::~ClusterHealthStatisticsFilter()
 
 ErrorCode ClusterHealthStatisticsFilter::FromPublicApi(FABRIC_CLUSTER_HEALTH_STATISTICS_FILTER const & publicFilter)
 {
-    SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics);
+    SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics == 1);
     includeSystemApplicationHealthStatistics_ = (publicFilter.IncludeSystemApplicationHealthStatistics == true);
     return ErrorCode::Success();
 }

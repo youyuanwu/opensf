@@ -65,23 +65,23 @@ namespace Management
                 Common::AsyncOperationSPtr const &parent);
             virtual Common::ErrorCode EndCheckExistence(
                 Common::AsyncOperationSPtr const &operation,
-                __out bool & result);
+                bool & result);
 
             virtual Common::AsyncOperationSPtr BeginList(
                 std::wstring const & storeRelativePath,
                 std::wstring const & continuationToken,
-                BOOLEAN const & shouldIncludeDetails,
-                BOOLEAN const & isRecursive,
+                bool shouldIncludeDetails,
+                bool isRecursive,
                 bool isPaging,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const &callback,
                 Common::AsyncOperationSPtr const &parent) override;
             virtual Common::ErrorCode EndList(
                 Common::AsyncOperationSPtr const &operation,
-                __out StoreFileInfoMap & availableFiles,
-                __out std::vector<StoreFolderInfo> & availableFolders,
-                __out std::vector<std::wstring> & availableShares,
-                __out std::wstring & continuationToken) override;
+                StoreFileInfoMap & availableFiles,
+                std::vector<StoreFolderInfo> & availableFolders,
+                std::vector<std::wstring> & availableShares,
+                std::wstring & continuationToken) override;
 
             virtual Common::AsyncOperationSPtr BeginDelete(
                 std::wstring const & storeRelativePath,
@@ -99,7 +99,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
             virtual Common::ErrorCode EndListUploadSession(
                 Common::AsyncOperationSPtr const & operation,
-                __out UploadSession & uploadSession);
+                UploadSession & uploadSession);
 
             virtual Common::AsyncOperationSPtr BeginCreateUploadSession(
                 std::wstring const & storeRelativePath,
@@ -123,8 +123,8 @@ namespace Management
                 Common::AsyncOperationSPtr const & operation) override;
 
             virtual Common::AsyncOperationSPtr BeginUploadChunkContent(
-                __inout Transport::MessageUPtr &chunkContentMessage,
-                __inout Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
+                Transport::MessageUPtr &chunkContentMessage,
+                Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent) override;

@@ -21,7 +21,7 @@ namespace Reliability
            
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                unsigned char & isStateChanged);
+                bool & isStateChanged);
 
         protected:
             virtual void OnStart(Common::AsyncOperationSPtr const & thisSPtr);
@@ -31,7 +31,7 @@ namespace Reliability
             void FinishOnDataLoss(Common::AsyncOperationSPtr const & asyncOperation, Common::ApiMonitoring::ApiCallDescriptionSPtr callDesc);
 
             Replicator & parent_;
-            unsigned char isStateChanged_;
+            bool isStateChanged_;
             Common::ApiMonitoring::ApiNameDescription apiNameDesc_;
         };
     } // end namespace ReplicationComponent

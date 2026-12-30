@@ -333,7 +333,7 @@ Common::ErrorCode IImageStore::DownloadContent(
     vector<wstring> localObjects;
     vector<shared_ptr<vector<wstring>>> skipFiles;
     vector<CopyFlag::Enum> flags;
-    vector<unsigned char> checkMarkFiles;
+    vector<bool> checkMarkFiles;
 
     remoteObjects.push_back(remoteObject);
     localObjects.push_back(localObject);
@@ -860,7 +860,7 @@ ErrorCode IImageStore::CopyObjects(
     vector<wstring> const & destinationTags,
     vector<shared_ptr<vector<wstring>>> const & skipFiles,
     vector<CopyFlag::Enum> const & flags, 
-    vector<unsigned char> const & checkMarkFiles,
+    vector<bool> const & checkMarkFiles,
     Common::TimeSpan const timeout)
 {
     ASSERT_IFNOT(

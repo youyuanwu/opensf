@@ -36,7 +36,7 @@ namespace Reliability
 
         if (isStateChanged != NULL) 
         { 
-            *isStateChanged = asyncOperation->isStateChanged_; 
+            *isStateChanged = asyncOperation->isStateChanged_ ? TRUE : FALSE;
         }
 
         return asyncOperation->Result;

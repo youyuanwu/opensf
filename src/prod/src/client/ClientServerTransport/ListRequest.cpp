@@ -33,8 +33,8 @@ ListRequest::ListRequest(std::wstring const & storeRelativePath)
 
 ListRequest::ListRequest(
     std::wstring const & storeRelativePath,
-    unsigned char const & shouldIncludeDetails,
-    unsigned char const & isRecursive)
+    bool shouldIncludeDetails,
+    bool isRecursive)
     : storeRelativePath_(storeRelativePath)
     , shouldIncludeDetails_(shouldIncludeDetails)
     , isRecursive_(isRecursive)
@@ -45,8 +45,8 @@ ListRequest::ListRequest(
 
 ListRequest::ListRequest(
     wstring const & storeRelativePath,
-    unsigned char const & shouldIncludeDetails,
-    unsigned char const & isRecursive,
+    bool shouldIncludeDetails,
+    bool isRecursive,
     wstring const & continuationToken,
     bool isPaging)
     : storeRelativePath_(storeRelativePath)

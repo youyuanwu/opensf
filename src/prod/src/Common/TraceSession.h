@@ -145,7 +145,7 @@ namespace Common
         std::vector<DataCollectorSetInfo> dataCollectorSets;
         std::wstring testKeyword_;
         std::wstring tracePath_;
-        BOOLEAN enableCircularTraceSession_;
+        bool enableCircularTraceSession_;
 #endif
     };
 }

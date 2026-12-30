@@ -165,7 +165,7 @@ HRESULT ComNativeImageStoreClient::CopyContent(
         this->GetTimeSpan(timeoutMilliseconds),
         shared_ptr<vector<wstring>>(new vector<wstring>(nativeSkipFiles)),
         Management::ImageStore::CopyFlag::FromPublicApi(copyFlag),
-        checkMarkFile);
+        checkMarkFile != FALSE);
     
     if (!error.IsSuccess())
     {
@@ -324,7 +324,7 @@ HRESULT ComNativeImageStoreClient::ListContentWithDetails(
     Management::FileStoreService::StoreContentInfo content;
     auto error = client_->ListContent(
         location,
-        isRecursive,
+        isRecursive != FALSE,
         this->GetTimeSpan(timeoutMilliseconds),
         content);
 

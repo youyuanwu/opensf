@@ -762,11 +762,16 @@ HRESULT ComKeyValueStoreReplica::Contains(
         return ComUtility::OnPublicApiReturn(E_INVALIDARG); 
     }
 
-    IKeyValueStoreItemResultPtr resultImpl;
+    bool contains = false;
     auto error = impl_->Contains(
         GetTransactionBase(transaction),
         keyStr,
-        *result);
+        contains);
+
+    if (error.IsSuccess())
+    {
+        *result = contains ? TRUE : FALSE;
+    }
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }

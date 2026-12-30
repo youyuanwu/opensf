@@ -20,13 +20,13 @@ namespace Management
 
             ListRequest(
                 std::wstring const & storeRelativePath,
-                unsigned char const & shouldIncludeDetails,
-                unsigned char const & isRecursive);
+                bool shouldIncludeDetails,
+                bool isRecursive);
 
             ListRequest(
                 std::wstring const & storeRelativePath,
-                unsigned char const & shouldIncludeDetails,
-                unsigned char const & isRecursive,
+                bool shouldIncludeDetails,
+                bool isRecursive,
                 std::wstring const & continuationToken,
                 bool isPaging);
 
@@ -34,11 +34,11 @@ namespace Management
             inline std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
 
            
-            __declspec(property(get = get_ShouldIncludeDetails)) unsigned char const & ShouldIncludeDetails;
-            inline unsigned char const & get_ShouldIncludeDetails() const { return shouldIncludeDetails_; }
+            __declspec(property(get = get_ShouldIncludeDetails)) bool ShouldIncludeDetails;
+            inline bool get_ShouldIncludeDetails() const { return shouldIncludeDetails_ != 0; }
 
-            __declspec(property(get = get_IsRecursive)) unsigned char const & IsRecursive;
-            inline unsigned char const & get_IsRecursive() const { return isRecursive_; }
+            __declspec(property(get = get_IsRecursive)) bool IsRecursive;
+            inline bool get_IsRecursive() const { return isRecursive_ != 0; }
 
             __declspec(property(get = get_ContinuationToken)) std::wstring const & ContinuationToken;
             inline std::wstring const & get_ContinuationToken() const { return continuationToken_; }
@@ -50,6 +50,7 @@ namespace Management
 
         private:
             std::wstring storeRelativePath_;
+            // These two fields use the byte wire tag, not the bool tag used by isPaging_.
             unsigned char shouldIncludeDetails_;
             unsigned char isRecursive_;
             std::wstring continuationToken_;

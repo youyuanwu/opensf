@@ -367,12 +367,12 @@ ErrorCode FabricEnvironment::GetFabricLogRoot(wchar_t const * machineName, wstri
     return GetRegistryKeyHelper(FabricConstants::FabricLogRootRegKeyName, FabricLogRootEnvironmentVariable, ErrorCodeValue::FabricLogRootNotFound, machineName, fabricLogRoot);
 }
 
-ErrorCode FabricEnvironment::GetEnableCircularTraceSession(unsigned char & enableCircularTraceSession)
+ErrorCode FabricEnvironment::GetEnableCircularTraceSession(bool & enableCircularTraceSession)
 {
     return GetEnableCircularTraceSession(nullptr, enableCircularTraceSession);
 }
 
-ErrorCode FabricEnvironment::GetEnableCircularTraceSession(wchar_t const * machineName, unsigned char & enableCircularTraceSession)
+ErrorCode FabricEnvironment::GetEnableCircularTraceSession(wchar_t const * machineName, bool & enableCircularTraceSession)
 {
     // Default to false and ignore if not present
     Win32ULong val = 0;
@@ -646,12 +646,12 @@ ErrorCode FabricEnvironment::SetFabricLogRoot(const wstring & fabricLogRoot, wch
     return SetRegistryKeyHelper(FabricConstants::FabricLogRootRegKeyName, fabricLogRoot, machineName);
 }
 
-ErrorCode FabricEnvironment::SetEnableCircularTraceSession(unsigned char enableCircularTraceSession, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetEnableCircularTraceSession(bool enableCircularTraceSession, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::EnableCircularTraceSessionRegKeyName, enableCircularTraceSession, machineName);
 }
 
-ErrorCode FabricEnvironment::SetEnableUnsupportedPreviewFeatures(unsigned char enableUnsupportedPreviewFeatures, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetEnableUnsupportedPreviewFeatures(bool enableUnsupportedPreviewFeatures, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::EnableUnsupportedPreviewFeaturesRegKeyName, enableUnsupportedPreviewFeatures, machineName);
 }
@@ -665,7 +665,7 @@ ErrorCode FabricEnvironment::GetEnableUnsupportedPreviewFeatures(bool & enableUn
     return err;
 }
 
-ErrorCode FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(unsigned char isSFVolumeDiskServiceEnabled, wchar_t const * machineName)
+ErrorCode FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(bool isSFVolumeDiskServiceEnabled, wchar_t const * machineName)
 {
     return SetRegistryKeyHelper(FabricConstants::IsSFVolumeDiskServiceEnabledRegKeyName, isSFVolumeDiskServiceEnabled, machineName);
 }

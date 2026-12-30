@@ -32,22 +32,9 @@ FabricDeploymentSpecification::FabricDeploymentSpecification(wstring const & dat
 {    
 }
 
-FabricDeploymentSpecification::FabricDeploymentSpecification(FabricDeploymentSpecification const & other)
-    : dataRoot_(other.dataRoot_),
-    logRoot_(other.logRoot_)
-{
-}
+FabricDeploymentSpecification::FabricDeploymentSpecification(FabricDeploymentSpecification const &) = default;
 
-FabricDeploymentSpecification& FabricDeploymentSpecification::operator =(FabricDeploymentSpecification const & other)
-{
-    if (this != &other)
-    {
-        dataRoot_ = other.dataRoot_;
-        logRoot_ = other.logRoot_;
-    }
-
-    return *this;
-}
+FabricDeploymentSpecification & FabricDeploymentSpecification::operator=(FabricDeploymentSpecification const &) = default;
 
 void FabricDeploymentSpecification::set_DataRoot(wstring const & value) 
 { 

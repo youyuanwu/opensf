@@ -72,7 +72,7 @@ ErrorCode FileImageStore::OnDownloadFromStore(
 
     vector<wstring> remoteFileNames;
     vector<wstring> localFileNames;    
-    vector<unsigned char> checkMakeFiles;
+    vector<bool> checkMakeFiles;
     vector<shared_ptr<vector<wstring>>> skipFiles;
 
     for(size_t i = 0; i < remoteObjects.size(); i++)
@@ -133,7 +133,7 @@ ErrorCode FileImageStore::OnUploadToStore(
 
     vector<wstring> remoteFileNames;
     vector<wstring> localFileNames;
-    vector<unsigned char> checkMakeFiles;
+    vector<bool> checkMakeFiles;
     vector<shared_ptr<vector<wstring>>> skipFiles;
 
     for(size_t i = 0; i < remoteObjects.size(); i++)

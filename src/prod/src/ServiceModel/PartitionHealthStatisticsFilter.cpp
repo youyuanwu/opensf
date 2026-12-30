@@ -41,7 +41,7 @@ PartitionHealthStatisticsFilter::~PartitionHealthStatisticsFilter()
 
 ErrorCode PartitionHealthStatisticsFilter::FromPublicApi(FABRIC_PARTITION_HEALTH_STATISTICS_FILTER const & publicFilter)
 {
-    SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics);
+    SetExcludeHealthStatistics(publicFilter.ExcludeHealthStatistics == 1);
 
     return ErrorCode::Success();
 }

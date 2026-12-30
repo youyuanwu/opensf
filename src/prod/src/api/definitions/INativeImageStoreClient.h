@@ -45,14 +45,14 @@ namespace Api
             Common::TimeSpan const timeout,
             std::shared_ptr<std::vector<std::wstring>> const &skipFiles,
             Management::ImageStore::CopyFlag::Enum const & copyFlag,
-            BOOLEAN const & checkMarkFile) = 0;
+            bool checkMarkFile) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCopyContent(
             std::wstring const & remoteSource,
             std::wstring const & remoteDestination,
             std::shared_ptr<std::vector<std::wstring>> const & skipFiles,
             Management::ImageStore::CopyFlag::Enum copyFlag,
-            BOOLEAN checkMarkFile,
+            bool checkMarkFile,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const &) = 0;
@@ -75,18 +75,18 @@ namespace Api
         
         virtual Common::ErrorCode ListContent(
             std::wstring const & remoteLocation,
-            BOOLEAN const & isRecursive,
+            bool isRecursive,
             Common::TimeSpan const timeout,
-            __out Management::FileStoreService::StoreContentInfo & result) = 0;
+            Management::FileStoreService::StoreContentInfo & result) = 0;
 
         virtual Common::ErrorCode ListPagedContent(
             Management::ImageStore::ImageStoreListDescription const & listDescription,
             Common::TimeSpan const timeout,
-            __out Management::FileStoreService::StorePagedContentInfo & result) = 0;
+            Management::FileStoreService::StorePagedContentInfo & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginListContent(
             std::wstring const & remoteLocation,
-            BOOLEAN const & isRecursive,        
+            bool isRecursive,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const &) = 0;
@@ -108,7 +108,7 @@ namespace Api
         virtual Common::ErrorCode DoesContentExist(
             std::wstring const & remoteLocation,
             Common::TimeSpan const timeout,
-            __out bool & result) = 0;
+            bool & result) = 0;
 
         virtual Common::ErrorCode DeleteContent(
             std::wstring const & remoteLocation,

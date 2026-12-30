@@ -526,7 +526,7 @@ AsyncOperationSPtr Replicator::BeginOnDataLoss(
 
 ErrorCode Replicator::EndOnDataLoss(
     Common::AsyncOperationSPtr const & asyncOperation, 
-    unsigned char & isStateChanged)
+    bool & isStateChanged)
 {
     return OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
 }

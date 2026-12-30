@@ -32,7 +32,7 @@ namespace ServiceModel
         std::wstring InfrastructureManifestLocation;
         std::wstring TargetVersion;
         std::wstring NodeName;
-        unsigned char RemoveNodeState;
+        bool RemoveNodeState;
         std::wstring UpgradeEntryPointExe;
         std::wstring UpgradeEntryPointExeParameters;
         std::wstring UndoUpgradeEntryPointExe;

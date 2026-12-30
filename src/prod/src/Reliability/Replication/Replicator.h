@@ -162,7 +162,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const & state);
             Common::ErrorCode EndOnDataLoss(
                 Common::AsyncOperationSPtr const &, 
-                unsigned char & isStateChanged);
+                bool & isStateChanged);
 
             // *****************************
             // IFabricStateReplicator methods

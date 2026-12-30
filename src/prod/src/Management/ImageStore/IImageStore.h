@@ -121,7 +121,7 @@ namespace Management
                 std::vector<std::wstring> const & localObjects,
                 std::vector<std::shared_ptr<std::vector<std::wstring>>> const & skipFiles,
                 std::vector<CopyFlag::Enum> const & flags,
-                std::vector<unsigned char> const & checkMarkFiles,
+                std::vector<bool> const & checkMarkFiles,
                 Common::TimeSpan const timeout);
 
             Common::ErrorCode DeleteObjects(

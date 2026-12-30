@@ -9646,8 +9646,8 @@ namespace Client
         Guid const & targetPartitionId,
         wstring const & storeRelativePath,
         wstring const & continuationToken,
-        unsigned char const & shouldIncludeDetails,
-        unsigned char const & isRecursive,
+        bool shouldIncludeDetails,
+        bool isRecursive,
         bool isPaging,
         TimeSpan const timeout,
         AsyncCallback const &callback,
@@ -9659,7 +9659,7 @@ namespace Client
         {
             message = FileStoreServiceTcpMessage::GetList(std::make_unique<ListRequest>(storeRelativePath, shouldIncludeDetails, isRecursive, continuationToken, isPaging));
             message->Headers.Replace(PartitionTargetHeader(targetPartitionId));
-            Trace.BeginListFiles(TraceContext, message->ActivityId, storeRelativePath, continuationToken, isRecursive ? true : false, isPaging, targetPartitionId);
+            Trace.BeginListFiles(TraceContext, message->ActivityId, storeRelativePath, continuationToken, isRecursive, isPaging, targetPartitionId);
         }
 
         return AsyncOperation::CreateAndStart<ForwardToServiceAsyncOperation>(
