@@ -6,7 +6,7 @@
 #include <HandleValues.h>
 #include "Common/ComStringResult.h"
 import opensf.fabrictypes.internal;
-import opensf.api.imagestore;
+import opensf.fabricimagestore.internal;
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/FabricSerialization.h"

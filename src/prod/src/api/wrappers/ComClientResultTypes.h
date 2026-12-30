@@ -4,4 +4,4 @@
 #include "Common/ScopedHeap.h"
 
 import opensf.fabrictypes;
-import opensf.api.clientresults;
+import opensf.fabricclient;

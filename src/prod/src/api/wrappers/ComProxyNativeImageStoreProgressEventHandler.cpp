@@ -7,7 +7,7 @@
 #include <winerror.h>
 #include "Common/ComPointer.h"
 import opensf.fabrictypes.internal;
-import opensf.api.imagestore;
+import opensf.fabricimagestore.internal;
 #include "Common/ComponentRoot.h"
 #include "Common/ErrorCode.h"
 #include "Common/TimeSpan.h"

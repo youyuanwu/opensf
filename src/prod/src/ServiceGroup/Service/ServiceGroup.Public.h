@@ -11,8 +11,7 @@
 #include <sal.h>
 #include <winerror.h>
 
-import opensf.fabrictypes.internal;
-import opensf.servicegroup.contracts;
+import opensf.fabricruntime.internal;
 #else
 #include "FabricCommon.h"
 #include "FabricRuntime.h"

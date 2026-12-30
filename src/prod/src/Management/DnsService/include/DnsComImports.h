@@ -6,5 +6,5 @@
 #include "ComUnknown.h"
 #include "ComPointer.h"
 
-import opensf.fabrictypes;
-import opensf.dns.contracts;
+import opensf.fabricclient.internal;
+import opensf.fabricruntime;

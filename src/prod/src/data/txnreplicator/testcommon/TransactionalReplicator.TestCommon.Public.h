@@ -8,7 +8,7 @@
 #include <KComAdapter.h>
 #ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
 import opensf.fabrictypes.internal;
-import opensf.storage.contracts;
+import opensf.fabricruntime.internal;
 #endif
 #include "ProviderTestTypes.h"
 #include "TestAsyncOnDataLossContext.h"

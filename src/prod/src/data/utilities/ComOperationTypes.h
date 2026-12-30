@@ -1,7 +1,7 @@
 #pragma once
 
 #ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #else
 #include <FabricRuntime.h>
 #endif

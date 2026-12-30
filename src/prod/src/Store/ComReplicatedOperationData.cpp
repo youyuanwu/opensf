@@ -7,7 +7,7 @@
 #include <Unknwn.h>
 #include <winerror.h>
 import opensf.fabrictypes;
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
 #include "Common/FabricSerializer.h"

@@ -1,8 +1,11 @@
-#include "ServiceModel/PublicFabricTypes.h"
-#include <FabricCommon.h>
+#include <Unknwn.h>
+#include <winerror.h>
 
+import std;
 import boost.ut;
 import opensf.com;
+import opensf.fabricclient;
+import opensf.fabricruntime;
 
 namespace
 {
@@ -18,7 +21,7 @@ namespace
         bool invoked = false;
     };
 
-    struct DECLSPEC_UUID("05053534-5bae-4c2e-8708-a94abe76653f") IExtendedResult : IFabricStringResult
+    struct __declspec(uuid("05053534-5bae-4c2e-8708-a94abe76653f")) IExtendedResult : IFabricStringResult
     {
         virtual ULONG STDMETHODCALLTYPE Length() = 0;
     };
@@ -33,6 +36,16 @@ namespace
 int main()
 {
     using namespace boost::ut;
+
+    "ClientAndRuntimeShareCommonInterfacesAndMidlIds"_test = []
+    {
+        using Factory = HRESULT(IID const &, void **);
+        static_assert(std::is_same_v<decltype(FabricCreateRuntime), Factory>);
+        static_assert(std::is_same_v<decltype(FabricCreateLocalClient), Factory>);
+        expect(__uuidof(IFabricStringResult) == IID_IFabricStringResult);
+        expect(__uuidof(IFabricRuntime) == IID_IFabricRuntime);
+        expect(__uuidof(IFabricClientSettings) == IID_IFabricClientSettings);
+    };
 
     "VersionedInterfaceSharesItsBase"_test = []
     {

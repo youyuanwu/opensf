@@ -8,7 +8,7 @@
 #include <Unknwn.h>
 #include <sal.h>
 import opensf.fabrictypes.internal;
-import opensf.storage.contracts;
+import opensf.fabricruntime.internal;
 #include "Reliability/Replication/IReplicatorFactory.h"
 #include "Reliability/Replication/IOperationDataFactory.h"
 #include "data/logicallog/LogTypes.h"

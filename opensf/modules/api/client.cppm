@@ -25,7 +25,7 @@ module;
 #include "Management/RepairManager/UpdateRepairTaskHealthPolicyMessageBody.h"
 
 export module opensf.api.client;
-export import opensf.api.clientresults;
+export import opensf.fabricclient;
 
 export using ::IFabricComposeDeploymentUpgradeProgressResult;
 export using ::IFabricGetAclResult;

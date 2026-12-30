@@ -6,7 +6,7 @@
 #include <sal.h>
 #include "Common/ComPointer.h"
 import opensf.fabrictypes.internal;
-import opensf.storage.contracts;
+import opensf.fabricruntime.internal;
 #include <FabricAsyncContextBase.h>
 #include <SfStatus.h>
 #include "api/definitions/IDataLossHandler.h"

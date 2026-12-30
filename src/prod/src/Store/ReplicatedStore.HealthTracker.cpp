@@ -6,7 +6,7 @@
 #include <sal.h>
 #include <Unknwn.h>
 #include <winerror.h>
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComponentConfig.h"
 #include "Common/FabricSerializer.h"

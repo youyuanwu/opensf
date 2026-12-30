@@ -39,25 +39,6 @@ function(opensf_export_fabric_types target header)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 endfunction()
 
-# MIDL headers include their siblings with quotes. Present the original COM headers
-# next to the two import wrappers so those includes use the same types as C++ code.
-function(opensf_prepare_sdk_imports)
-    set(dir "${CMAKE_BINARY_DIR}/opensf/sdk-imports")
-    file(MAKE_DIRECTORY "${dir}")
-    file(GLOB headers CONFIGURE_DEPENDS
-        "${PROJECT_SOURCE_DIR}/src/prebuilt/sdk/Fabric*.h"
-        "${PROJECT_SOURCE_DIR}/src/prebuilt/internal/Fabric*.h")
-    foreach(header IN LISTS headers)
-        get_filename_component(name "${header}" NAME)
-        if(name STREQUAL "FabricTypes.h")
-            set(header "${PROJECT_SOURCE_DIR}/src/ServiceModel/PublicFabricTypes.h")
-        elseif(name STREQUAL "FabricTypes_.h")
-            set(header "${PROJECT_SOURCE_DIR}/src/ServiceModel/InternalFabricTypes.h")
-        endif()
-        file(CREATE_LINK "${header}" "${dir}/${name}" SYMBOLIC)
-    endforeach()
-endfunction()
-
 function(opensf_import_fabric_types target)
     get_target_property(modules_only ${target} OPENSF_SDK_MODULES_ONLY)
     get_target_property(internal_types ${target} OPENSF_SDK_INTERNAL_TYPES_ONLY)
@@ -66,7 +47,7 @@ function(opensf_import_fabric_types target)
     elseif(modules_only)
         target_link_libraries(${target} PRIVATE opensf::fabrictypes_module opensf::win32types_module)
     else()
-        target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module opensf::win32types_module)
+        target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module opensf::win32types_module opensf_fabric_idl)
         target_include_directories(${target} BEFORE PRIVATE
             "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_BINARY_DIR}/opensf/sdk-imports>")
     endif()

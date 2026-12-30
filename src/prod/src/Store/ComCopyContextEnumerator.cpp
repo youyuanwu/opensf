@@ -7,7 +7,7 @@
 #include <Unknwn.h>
 #include <winerror.h>
 import opensf.fabrictypes;
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #include "Common/ActivityId.h"
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/FabricSerializer.h"

@@ -7,7 +7,7 @@
 #include <Unknwn.h>
 #include <winerror.h>
 import opensf.fabrictypes;
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Directory.h"

@@ -9,7 +9,7 @@
 #include <Unknwn.h>
 #include <winerror.h>
 import opensf.fabrictypes;
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComUtility.h"

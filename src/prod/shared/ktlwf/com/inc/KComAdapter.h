@@ -10,7 +10,7 @@
 #include <Unknwn.h>
 #include <sal.h>
 import opensf.fabrictypes;
-import opensf.storage.operations;
+import opensf.fabricruntime;
 #else
 #include <FabricRuntime_.h>
 #endif

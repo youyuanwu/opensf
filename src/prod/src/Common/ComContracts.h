@@ -4,7 +4,7 @@
 #include <Unknwn.h>
 #include <sal.h>
 #include <winerror.h>
-import opensf.common.contracts;
+import opensf.fabriccommon;
 #else
 #include <FabricCommon.h>
 #endif

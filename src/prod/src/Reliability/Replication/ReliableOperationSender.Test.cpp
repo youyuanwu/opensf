@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <Unknwn.h>
 #include "SenderTypes.h"
 #include "OperationTypes.h"
 #include "Common/Random.h"

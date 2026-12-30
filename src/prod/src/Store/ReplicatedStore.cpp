@@ -7,7 +7,7 @@
 #include <Unknwn.h>
 #include <winerror.h>
 import opensf.fabrictypes.internal;
-import opensf.storage.contracts;
+import opensf.fabricruntime.internal;
 #include "TransactionTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComUnknownBase.h"

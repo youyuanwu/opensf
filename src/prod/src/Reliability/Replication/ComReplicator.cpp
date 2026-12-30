@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ReplicatorTypes.h"
 #include "ComReplicatorTypes.h"
+#include "ReplicatorTypes.h"
 #include "SettingsTypes.h"
 #include "TransportTypes.h"
 #include "Common/StringResource.h"

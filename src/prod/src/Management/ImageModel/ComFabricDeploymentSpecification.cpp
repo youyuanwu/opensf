@@ -11,7 +11,7 @@ module;
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
-import opensf.imagemodel.contracts;
+import opensf.fabriccommon.internal;
 
 import std;
 import opensf.common.tracing;
