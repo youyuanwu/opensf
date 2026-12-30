@@ -31,6 +31,8 @@ export namespace opensf::win32
     inline constexpr auto GenericWrite = GENERIC_WRITE;
     inline constexpr auto GenericExecute = GENERIC_EXECUTE;
     inline constexpr auto FileGenericRead = FILE_GENERIC_READ;
+    inline constexpr auto FileReadData = FILE_READ_DATA;
+    inline constexpr auto FileWriteData = FILE_WRITE_DATA;
     inline constexpr auto FileAllAccess = FILE_ALL_ACCESS;
     inline constexpr auto FileTraverse = FILE_TRAVERSE;
     inline constexpr auto Synchronize = SYNCHRONIZE;

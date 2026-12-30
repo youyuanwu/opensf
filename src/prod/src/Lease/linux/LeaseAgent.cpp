@@ -41,9 +41,9 @@ Parameters Description:
     PVOID IterRemoteLeaseAgent = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext = NULL;
 
-    UNREFERENCED_PARAMETER(Dpc);
-    UNREFERENCED_PARAMETER(SystemArgument1);
-    UNREFERENCED_PARAMETER(SystemArgument2);
+    static_cast<void>(Dpc);
+    static_cast<void>(SystemArgument1);
+    static_cast<void>(SystemArgument2);
 
     if (NULL == LeaseAgentContext)
     {
@@ -83,7 +83,7 @@ Parameters Description:
             0,
             0,
             STATUS_SUCCESS,
-            TRUE,
+            true,
             0,
             NULL,
             NULL,
@@ -102,12 +102,12 @@ Parameters Description:
             TerminateAllLeaseRelationships(
                 RemoteLeaseAgentContext,
                 LeasingApplicationContext,
-                TRUE
+                true
                 );
         }
     }
 
-    LeaseAgentContext->IsInDelayTimer = FALSE;
+    LeaseAgentContext->IsInDelayTimer = false;
 
     SetLeaseAgentFailed(LeaseAgentContext);
 
@@ -221,7 +221,7 @@ Return Value:
     CreateTimer(LeaseAgentContext->DelayedLeaseFailureTimer, DelayedLeaseFailureTimer, LeaseAgentContext);
     //jc KeInitializeTimer(&LeaseAgentContext->DelayedLeaseFailureTimer);
 
-    LeaseAgentContext->IsInDelayTimer = FALSE;
+    LeaseAgentContext->IsInDelayTimer = false;
 
     return STATUS_SUCCESS;
 
@@ -270,7 +270,7 @@ BOOLEAN IsBlockTransport(/*from*/PTRANSPORT_LISTEN_ENDPOINT targetEndpoint, /*to
     PTRANSPORT_BLOCKING_TEST_DESCRIPTOR descriptor = NULL;
     PDRIVER_CONTEXT DriverContext = LeaseLayerDriverGetContext();
 
-    BOOLEAN toBlock = FALSE;
+    BOOLEAN toBlock = false;
 
     KeAcquireSpinLockAtDpcLevel(&DriverContext->TransportBehaviorTableAccessSpinLock);
 
@@ -290,7 +290,7 @@ BOOLEAN IsBlockTransport(/*from*/PTRANSPORT_LISTEN_ENDPOINT targetEndpoint, /*to
 
         if (messageTypeMatch && addressMatch)
         {
-            toBlock = TRUE;
+            toBlock = true;
             break;
         }
     }
@@ -434,7 +434,7 @@ Return Value:
     TransportAbort(LeaseAgentContext);
     TransportRelease(LeaseAgentContext->Transport);
 
-    if (TRUE == LeaseAgentContext->IsInDelayTimer)
+    if (true == LeaseAgentContext->IsInDelayTimer)
     {
         DequeueDelayedLeaseFailureTimer(LeaseAgentContext);
     }
@@ -570,15 +570,15 @@ Return Value:
     //
     RemoteLeaseAgentContext->LeaseAgentContext = LeaseAgentContext;
 
-    RemoteLeaseAgentContext->IsActive = TRUE;
+    RemoteLeaseAgentContext->IsActive = true;
 
-    RemoteLeaseAgentContext->IsInTwoWayTermination = FALSE;
+    RemoteLeaseAgentContext->IsInTwoWayTermination = false;
 
-    RemoteLeaseAgentContext->IsInArbitrationNeutral = FALSE;
+    RemoteLeaseAgentContext->IsInArbitrationNeutral = false;
 
-    RemoteLeaseAgentContext->InPing = FALSE;
+    RemoteLeaseAgentContext->InPing = false;
 
-    RemoteLeaseAgentContext->RenewedBefore = FALSE;
+    RemoteLeaseAgentContext->RenewedBefore = false;
 
     EventWriteRemoteLeaseAgentCreated(
         NULL,
@@ -708,7 +708,7 @@ RemoteLeaseAgentDisconnect(
 
     if (RemoteLeaseAgentContext->PartnerTarget != NULL) 
     {
-        if (TRUE == AbortConnections)
+        if (true == AbortConnections)
         {
             TransportAbortConnections(RemoteLeaseAgentContext->PartnerTarget);
         }
@@ -751,7 +751,7 @@ Return Value:
     //
     // Deref send target
     //
-    RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, TRUE);
+    RemoteLeaseAgentDisconnect(RemoteLeaseAgentContext, true);
 
     //
     // Clear lists. 
@@ -940,8 +940,8 @@ Return Value:
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierMonitor = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
-    BOOLEAN Inserted = TRUE;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Inserted = true;
+    BOOLEAN Deleted = false;
 
     //
     // Iterate over subject failed pending list.
@@ -1007,7 +1007,7 @@ Return Value:
                         0,
                         0,
                         STATUS_SUCCESS,
-                        TRUE,
+                        true,
                         0,
                         NULL,
                         NULL,
@@ -1051,7 +1051,7 @@ Return Value:
         // the subject will resend it at a later time.
         //
         OutgoingSubjectTerminateFailedAcceptedList.insert(LeaseRelationshipIdentifier);
-        Inserted = TRUE;
+        Inserted = true;
         if (!Inserted) {
 
             EventWriteAllocateFail5(
@@ -1097,7 +1097,7 @@ Return Value:
 
 {
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierPending = NULL;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Deleted = false;
     LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable = IsSubjectFailedList ?
         RemoteLeaseAgentContext->SubjectFailedPendingHashTable :
         RemoteLeaseAgentContext->SubjectTerminatePendingHashTable;
@@ -1209,8 +1209,8 @@ Return Value:
 {
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierMonitor = NULL;
-    BOOLEAN Inserted = TRUE;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Inserted = true;
+    BOOLEAN Deleted = false;
 
     //
     // Iterate over the subject pending list.
@@ -1400,8 +1400,8 @@ Return Value:
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierExistent = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubject = NULL;
-    BOOLEAN Inserted = TRUE;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Inserted = true;
+    BOOLEAN Deleted = false;
 
     //
     // Iterate over the monitor failed list.
@@ -1477,7 +1477,7 @@ Return Value:
                         0,
                         0,
                         STATUS_SUCCESS,
-                        TRUE,
+                        true,
                         0,
                         NULL,
                         NULL,
@@ -1558,7 +1558,7 @@ Return Value:
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubject = NULL;
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierSubjectPending = NULL;
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = NULL;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Deleted = false;
 
     //
     // Iterate over the subject pending accepted list.
@@ -1615,7 +1615,7 @@ Return Value:
                     0,
                     0,
                     STATUS_SUCCESS,
-                    FALSE,
+                    false,
                     0,
                     NULL,
                     NULL,
@@ -1726,7 +1726,7 @@ Return Value:
                     0,
                     0,
                     STATUS_SUCCESS,
-                    TRUE,
+                    true,
                     0,
                     NULL,
                     NULL,
@@ -1874,13 +1874,13 @@ Return Value:
     ProcessSubjectTerminateFailedAcceptedList(
         RemoteLeaseAgentContext,
         SubjectFailedAcceptedList,
-        TRUE
+        true
         );
 
     ProcessSubjectTerminateFailedAcceptedList(
         RemoteLeaseAgentContext,
         SubjectTerminateAcceptedList,
-        FALSE
+        false
         );
 
     ProcessMonitorFailedAcceptedList(
@@ -1954,14 +1954,14 @@ Return Value:
     ProcessSubjectTerminateFailedPendingList(
         RemoteLeaseAgentContext, 
         SubjectTerminatePendingList,
-        FALSE,
+        false,
         OutgoingSubjectTerminateAcceptedList
         );    
 
     ProcessSubjectTerminateFailedPendingList(
         RemoteLeaseAgentContext, 
         SubjectFailedPendingList,
-        TRUE,
+        true,
         OutgoingSubjectFailedAcceptedList
         );
 
@@ -2324,7 +2324,7 @@ Return Value:
     LARGE_INTEGER TerminateExpiration;
     LARGE_INTEGER OutgoingMsgId;
     LARGE_INTEGER PreArbitrationMonitorTime;
-    BOOLEAN IsRenewRequest = FALSE;
+    BOOLEAN IsRenewRequest = false;
 
     PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierReverse = NULL;
 
@@ -2427,7 +2427,7 @@ Return Value:
                     &RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectTimer
                     );
 
-                RemoteLeaseAgentContext->InPing = FALSE;
+                RemoteLeaseAgentContext->InPing = false;
 
             }
 
@@ -2512,7 +2512,7 @@ LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
                     TerminateExpiration,
                     DURATION_MAX_VALUE,
                     DURATION_MAX_VALUE,
-                    FALSE,
+                    false,
                     &ResponseBuffer,
                     &ResponseBufferSize
                     );
@@ -2558,7 +2558,7 @@ LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
 
             if (SubjectPendingList.empty())
             {
-                IsRenewRequest = TRUE;
+                IsRenewRequest = true;
             }
 
             //
@@ -2588,8 +2588,8 @@ LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
                 );
 
             if (SUSPENDED == RemoteLeaseAgentContext->State && 
-                TRUE == RemoteLeaseAgentContext->IsInTwoWayTermination &&
-                TRUE == IsRenewRequest)
+                true == RemoteLeaseAgentContext->IsInTwoWayTermination &&
+                true == IsRenewRequest)
             {
                 //
                 // RLA has sent out failed termination request, ignore the incoming renew request
@@ -2658,7 +2658,7 @@ LEASE_RELATIONSHIP_IDENTIFIER_SET emptySet;
                 //
                 // Set the renew timer.
                 //
-                SetRenewTimer(RemoteLeaseAgentContext, FALSE, 0);
+                SetRenewTimer(RemoteLeaseAgentContext, false, 0);
             }
 
             //
@@ -2682,7 +2682,7 @@ emptySet,
                 Expiration,
                 LeaseSuspendDuration,
                 ArbitrationDuration,
-                FALSE,
+                false,
                 &ResponseBuffer,
                 &ResponseBufferSize
                 );
@@ -2831,7 +2831,7 @@ emptySet,
                 Expiration,
                 LeaseSuspendDuration,
                 ArbitrationDuration,
-                FALSE,
+                false,
                 &ResponseBuffer,
                 &ResponseBufferSize
                 );
@@ -2898,7 +2898,7 @@ emptySet,
                     //
                     // check if the termination request is due to subject failed
                     //
-                    if (TRUE == IsTwoWayTermination &&
+                    if (true == IsTwoWayTermination &&
                         RemoteLeaseAgentContext->SubjectHashTable.empty())
                     {
                         EventWriteReceivedTwoWayTermination(
@@ -3013,7 +3013,7 @@ emptySet,
         //
         // If any non-pinged response received, set to renewed to true.
         //
-        RemoteLeaseAgentContext->RenewedBefore = TRUE;
+        RemoteLeaseAgentContext->RenewedBefore = true;
 
         //
         // The subject state has to be ACTIVE; otherwise, assert.
@@ -3091,7 +3091,7 @@ emptySet,
                 //
                 // Set renew timer.
                 //
-                SetRenewTimer(RemoteLeaseAgentContext, FALSE, 0);
+                SetRenewTimer(RemoteLeaseAgentContext, false, 0);
 
                 //
                 // For the scenario that renew was retried, the pre-arbitration subject timer might be set. If retry succeeded, clear the pre-arbitration subject timer.
@@ -3106,7 +3106,7 @@ emptySet,
     }
     else
     {
-        LAssert(FALSE);
+        LAssert(false);
     }
     
 Done:
@@ -3189,7 +3189,7 @@ Return Value:
             RemoteLeaseAgentContextMatch->RemoteLeaseAgentIdentifier))
         {
 
-            if (TRUE == RemoteLeaseAgentContext->IsActive)
+            if (true == RemoteLeaseAgentContext->IsActive)
             {
                 EventWriteFindActiveRLAInTable(
                     NULL,
@@ -3253,7 +3253,7 @@ NULL if no remote lease agent was found.
             //
             // Search for arbitration neutral remote lease agent
             //
-            if (RemoteLeaseAgentContext->IsInArbitrationNeutral == TRUE)
+            if (RemoteLeaseAgentContext->IsInArbitrationNeutral == true)
             {
                 EventWriteArbitrationNeutralRemoteLeaseAgentFound(
                     NULL,
@@ -3307,14 +3307,14 @@ Return Value:
         LeaseMessageHeader->RemoteLeaseAgentInstance,
         RemoteLeaseAgentContext->RemoteLeaseAgentInstance))
     {
-        return TRUE;
+        return true;
     }
 
     if (IS_LARGE_INTEGER_GREATER_THAN_LARGE_INTEGER(
         LeaseMessageHeader->RemoteLeaseAgentInstance,
         RemoteLeaseAgentContext->RemoteLeaseAgentInstance))
     {
-        return FALSE;
+        return false;
     }
 
     //in case that remote side lease agent instance is equal, compare the lease instance
@@ -3324,20 +3324,20 @@ Return Value:
             LeaseMessageHeader->LeaseInstance,
             RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorIdentifier))
         {
-            return TRUE;
+            return true;
         }
 
         if (IS_LARGE_INTEGER_GREATER_THAN_LARGE_INTEGER(
             LeaseMessageHeader->LeaseInstance,
             RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorIdentifier))
         {
-            return FALSE;
+            return false;
         }
 
         if (LEASE_STATE_EXPIRED <= RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectState ||
             LEASE_STATE_EXPIRED <= RemoteLeaseAgentContext->LeaseRelationshipContext->MonitorState)
         {
-            return TRUE;
+            return true;
         }
 
         //
@@ -3350,7 +3350,7 @@ Return Value:
             IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext))
             )
         {
-            return TRUE;
+            return true;
         }
     }
     else if (IsReceivedResponse(LeaseMessageHeader->MessageType))
@@ -3373,7 +3373,7 @@ Return Value:
                 RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectIdentifier.QuadPart
                 );
 
-            return TRUE;
+            return true;
         }
     }
     else
@@ -3381,7 +3381,7 @@ Return Value:
         LAssert(PING_REQUEST == LeaseMessageHeader->MessageType || PING_RESPONSE == LeaseMessageHeader->MessageType);
     }
 
-    return FALSE;
+    return false;
 
 }
 NTSTATUS
@@ -3416,9 +3416,9 @@ Return Value:
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextIter = NULL;
     PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContextExistent = NULL;
-    BOOLEAN Inserted = FALSE;
-    BOOLEAN Found = FALSE;
-    BOOLEAN IsStaleMessage = FALSE;
+    BOOLEAN Inserted = false;
+    BOOLEAN Found = false;
+    BOOLEAN IsStaleMessage = false;
 
     //
     // Check the lease agent state.
@@ -3543,7 +3543,7 @@ Return Value:
                 RemoteLeaseAgentContextIter,
                 LeaseMessageHeader);
 
-            if (TRUE == IsStaleMessage)
+            if (true == IsStaleMessage)
             {
                 // stale message trace
                 if (LeaseMessageHeader->MessageType == PING_REQUEST || LeaseMessageHeader->MessageType == PING_RESPONSE)
@@ -3630,7 +3630,7 @@ Return Value:
                     RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectState != LEASE_STATE_EXPIRED ||
                     RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorState != LEASE_STATE_EXPIRED)
                 {
-                    RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, TRUE);
+                    RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, true);
 
                     EventWriteDisconnectFailedRemoteLA(
                         NULL,
@@ -3668,7 +3668,7 @@ Return Value:
             }
             else if (IsRemoteLeaseAgentOrphaned(RemoteLeaseAgentContextIter))
             {
-                RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, FALSE);
+                RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, false);
 
                 EventWriteDisconnectFailedRemoteLA(
                     NULL,
@@ -3694,7 +3694,7 @@ Return Value:
             {
                 // current Active RLA is failed or orphaned
                 // the Found status will be false
-                RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, FALSE);
+                RemoteLeaseAgentDisconnect(RemoteLeaseAgentContextIter, false);
 
                 EventWriteDisconnectFailedRemoteLA(
                     NULL,
@@ -3710,7 +3710,7 @@ Return Value:
             else
             {
                 // current Active RLA is usable
-                Found = TRUE;
+                Found = true;
             } 
         }
 
@@ -3841,7 +3841,7 @@ Return Value:
 
             if (NULL != RemoteLeaseAgentContextIter)
             {
-if (RemoteLeaseAgentContextIter->IsActive == TRUE)
+if (RemoteLeaseAgentContextIter->IsActive == true)
 {
 LeaseTrace::WriteInfo(
 "RemoteLeaseAgentDeactivate", "{0}, instance={1}, subject={2}, monitor={3}",
@@ -3851,7 +3851,7 @@ RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectIdentifier.QuadPar
 RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorIdentifier.QuadPart);
 
 RemoteLeaseAgentContextIter->
-IsActive = FALSE;
+IsActive = false;
 }
 
 SetRemoteLeaseAgentFailed(RemoteLeaseAgentContextIter);
@@ -4386,9 +4386,9 @@ Return Value:
             //
             SetRemoteLeaseAgentState(RemoteLeaseAgentContext, OPEN);
 
-            if (TRUE == RemoteLeaseAgentContext->IsInTwoWayTermination)
+            if (true == RemoteLeaseAgentContext->IsInTwoWayTermination)
             {
-                RemoteLeaseAgentContext->IsInTwoWayTermination = FALSE;
+                RemoteLeaseAgentContext->IsInTwoWayTermination = false;
             }
         }
     }
@@ -4471,7 +4471,7 @@ TerminateReverseLease(
             //
             LeaseRelationshipIdentifierSubject = *IterSubject;
 
-            Status = TerminateSubjectLease(RemoteLeaseAgentContext, LeaseRelationshipIdentifierSubject, FALSE);
+            Status = TerminateSubjectLease(RemoteLeaseAgentContext, LeaseRelationshipIdentifierSubject, false);
         }
 
         SwitchLeaseRelationshipLeasingApplicationIdentifiers(LeaseRelationshipIdentifierIncoming);
@@ -4483,7 +4483,7 @@ TerminateReverseLease(
 
     }
 
-    TerminateSubjectLeaseSendMessage(RemoteLeaseAgentContext, FALSE);
+    TerminateSubjectLeaseSendMessage(RemoteLeaseAgentContext, false);
 
     return Status;
 }
@@ -4783,10 +4783,10 @@ Routine Description:
     }
 
     if (!ForwardMsgBuf || MsgSourceSocketAddressSize > RelayMsgSize)
-        return STATUS_DATA_ERROR;
+        return LeaseDataError;
     ULONG prefixSize = RelayMsgSize - MsgSourceSocketAddressSize;
     if (LeaseMessageHeader->MessageListenEndPointDescriptor.StartOffset > prefixSize)
-        return STATUS_DATA_ERROR;
+        return LeaseDataError;
 
     Status = RtlULongAdd(
         RelayMsgSize,

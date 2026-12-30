@@ -655,10 +655,10 @@ that disposal waits for the last shared transport message.
 Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. `LeaseAgent.h` imports [opensf.lease.types](../../opensf/modules/lease/types.cppm)
 for the driver endpoint, lease durations and ABI types. The module
-uses the same tagged declarations as the driver. Keep `leaselayerinc.h`
-and `leaselayerpublic.h` out of ordinary consumers, including Federation
-and management code. Only the types provider, driver, API adapters and
-driver tests need textual driver headers.
+uses the same tagged declarations as the driver. The driver, its adapters
+and tests import [opensf.lease.api](../../opensf/modules/lease/api.cppm)
+for callbacks and entry points. Only this provider includes `leaselayerpublic.h`.
+Keep Federation and management code on the types-only interface.
 The private LeaseAgent [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
@@ -1300,10 +1300,10 @@ providers and tests. There are no per-target allowances. The diagnostic
 `--snapshot-pal-headers` output should be empty.
 
 The native build gives the Linux [SDK include directory](../../opensf/compat/sdk)
-only to ABI module providers, generated C interface IDs and Lease driver and API
-adapters. Use `opensf_module` for ordinary interfaces and `opensf_sdk_module`
-only for providers that need the private SDK include path. In mixed Lease
-targets the path is scoped to individual sources. `check_modules.py` rejects
+only to ABI module providers and generated C interface IDs. No native `.cpp`
+file needs this directory. Use `opensf_module` for ordinary interfaces and
+`opensf_sdk_module` only for providers that need the private SDK include path.
+`check_modules.py` rejects
 unused SDK include paths and checks direct and transitive headers for every
 compilation of each source. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
@@ -1311,7 +1311,7 @@ types, including `GUID`, `IID` and `CLSID` aliases for the native
 provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
 from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
 `check_modules.py` rejects `windows.h` outside RPC consumers, the public
-Lease API and the Win32 record provider. Import
+Lease API module and the Win32 record provider. Import
 `opensf.win32.scalars` for ABI aliases and `opensf.win32.errors` for typed
 error codes. `opensf::win32::FromWin32` and `FromNt` preserve the SDK's
 HRESULT encodings. Use `Common::NtStatusInterop`

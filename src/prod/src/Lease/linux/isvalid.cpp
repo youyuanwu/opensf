@@ -31,7 +31,7 @@ Return Value:
 
 {
     UserModeProcessHandle;
-    return TRUE;
+    return true;
 //    PEPROCESS ProcessHandle = NULL;
 //    PEPROCESS CurrentProcessHandle = NULL;
 //
@@ -106,24 +106,24 @@ IsValidListenEndpoint(
 
     if (listenEndpoint->Port == 0)
     {
-        return FALSE;
+        return false;
     }
 
     if ((listenEndpoint->ResolveType != AF_UNSPEC) &&
         (listenEndpoint->ResolveType != AF_INET) &&
         (listenEndpoint->ResolveType != AF_INET6))
     {
-        return FALSE;
+        return false;
     }
 
     if (listenEndpoint->Address[0] == L'\0')
     {
         // Empty address string
-        return FALSE;
+        return false;
     }
 
     // Look for the null terminator in the address string
-    for (terminatorIndex = 1; terminatorIndex < ENDPOINT_ADDR_CCH_MAX; ++ terminatorIndex)
+    for (terminatorIndex = 1; terminatorIndex < opensf::lease::MaxAddressLength; ++ terminatorIndex)
     {
         if (listenEndpoint->Address[terminatorIndex] == L'\0')
         {
@@ -131,12 +131,12 @@ IsValidListenEndpoint(
         }
     }
 
-    if (terminatorIndex == ENDPOINT_ADDR_CCH_MAX)
+    if (terminatorIndex == opensf::lease::MaxAddressLength)
     {
-        return FALSE;
+        return false;
     }
 
-    for (terminatorIndex = 0; terminatorIndex < ENDPOINT_ADDR_CCH_MAX; ++terminatorIndex)
+    for (terminatorIndex = 0; terminatorIndex < opensf::lease::MaxAddressLength; ++terminatorIndex)
     {
         if (listenEndpoint->SspiTarget[terminatorIndex] == L'\0')
         {
@@ -144,7 +144,7 @@ IsValidListenEndpoint(
         }
     }
 
-    return terminatorIndex != ENDPOINT_ADDR_CCH_MAX;
+    return terminatorIndex != opensf::lease::MaxAddressLength;
 }
 
 BOOLEAN
@@ -171,7 +171,7 @@ Return Value:
 {
     if (0 >= Duration) {
 
-        return FALSE;
+        return false;
     }
 
     if (Duration == DURATION_MAX_VALUE) {
@@ -179,7 +179,7 @@ Return Value:
         //
         // We use this for terminate messages.
         //
-        return TRUE;
+        return true;
     }
 
     //
@@ -188,9 +188,9 @@ Return Value:
     //
     if (Duration > DURATION_MAX_VALUE / 2) {
 
-        return FALSE;
+        return false;
     }
 
-    return TRUE;
+    return true;
 }
 

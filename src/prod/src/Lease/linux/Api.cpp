@@ -27,7 +27,7 @@ namespace
     Global<LEASING_APPLICATION_REF_COUNT_HASH_TABLE> LeasingApplicationRefCountHashTable = make_global<LEASING_APPLICATION_REF_COUNT_HASH_TABLE>(); 
 
     Global<RwLock> LeaseLayerLock = make_global<RwLock>();
-    volatile BOOLEAN IsInitializeCalled = FALSE;
+    volatile BOOLEAN IsInitializeCalled = false;
     // Global<LEASING_APPLICATION_HANDLE_MAP> leaseAppWriteMap = make_global<LEASING_APPLICATION_HANDLE_MAP>();
     // bool shouldStartCleanup = true;
     // Global<RwLock> leaseAppWriteMapLock = make_global<RwLock>();
@@ -274,7 +274,7 @@ BOOL ReadFromLeaseApplicationExpirationTTLFile(HANDLE handle, PLONGLONG ttl)
 }
 */
 
-BOOL WINAPI
+BOOL __cdecl
 AddRef(
     PLEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount
     )
@@ -301,7 +301,7 @@ Return Value:
         //
         // The leasing application has been closed already.
         // 
-        return FALSE;
+        return false;
     }
 
     LeasingApplicationRefCount->Count++;
@@ -311,10 +311,10 @@ Return Value:
         1,
         LeasingApplicationRefCount->Count);
 
-    return TRUE;
+    return true;
 }
 
-VOID WINAPI
+VOID __cdecl
 ReleaseRef(
     PLEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount
     )
@@ -356,7 +356,7 @@ Return Value:
     }
 }
 
-BOOL WINAPI
+BOOL __cdecl
 CloseRef(
     PLEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount
     )
@@ -387,12 +387,12 @@ Return Value:
         LONGLONG(LeasingApplicationRefCount->LeasingApplicationHandle),
         LeasingApplicationRefCount->Count);
 
-    LeasingApplicationRefCount->IsClosed = TRUE;
+    LeasingApplicationRefCount->IsClosed = true;
 
     return (0 == LeasingApplicationRefCount->Count);
 }
 
-BOOL WINAPI RegisterLeasingApplicationForRefCounting(
+BOOL __cdecl RegisterLeasingApplicationForRefCounting(
     POVERLAPPED_LEASE_LAYER_EXTENSION Overlapped,
     HANDLE LeasingApplicationHandle)
 
@@ -415,19 +415,19 @@ Return Value:
 
 {
     LEASING_APPLICATION_REF_COUNT LeasingApplicationRefCount{};
-    BOOL HashTableRegistrationSuccess = FALSE;
+    BOOL HashTableRegistrationSuccess = false;
 
     //
     // Check arguments.
     //
     if (NULL == Overlapped) {
-        return FALSE;
+        return false;
     }
 
     if (NULL == LeasingApplicationHandle || 
-        INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
+        opensf::win32::InvalidHandleValue == LeasingApplicationHandle) {
 
-        return FALSE;
+        return false;
     }
 
     LeaseLayerEvents.RegisterForRefCount(LONGLONG(LeasingApplicationHandle));
@@ -454,7 +454,7 @@ Return Value:
                     )
                 );
 
-            HashTableRegistrationSuccess = TRUE;
+            HashTableRegistrationSuccess = true;
         }
         catch(...) {
         
@@ -467,7 +467,7 @@ Return Value:
     return HashTableRegistrationSuccess;
 }
 
-BOOL WINAPI
+BOOL __cdecl
 UnregisterLeasingApplicationFromRefCounting(
     HANDLE LeasingApplicationHandle
     )
@@ -493,9 +493,9 @@ Return Value:
     // Check arguments.
     //
     if (NULL == LeasingApplicationHandle || 
-        INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
+        opensf::win32::InvalidHandleValue == LeasingApplicationHandle) {
 
-        return FALSE;
+        return false;
     }
 
     LeaseLayerEvents.UnregisterFromRefCount(LONGLONG(LeasingApplicationHandle));
@@ -513,7 +513,7 @@ Return Value:
         ASSERT_IFNOT(IsFound != LeasingApplicationRefCountHashTable->end(), 
             "UnregisterLeasingApplicationFromRefCounting leasing application {0} is not in the refcount hash table ",
             LeasingApplicationHandle);
-        ASSERT_IFNOT(TRUE == IsFound->second.IsClosed, "leasing application is not closed ");
+        ASSERT_IFNOT(true == IsFound->second.IsClosed, "leasing application is not closed ");
 
         //
         // Close event.
@@ -528,10 +528,10 @@ Return Value:
 
     }
 
-    return TRUE;
+    return true;
 }
 
-BOOL WINAPI
+BOOL __cdecl
 UnregisterLeasingApplicationWaitForZeroRefCount(
     HANDLE LeasingApplicationHandle
     )
@@ -553,17 +553,17 @@ Return Value:
 --*/
 
 {
-    BOOL IsZeroRefCount = FALSE;
-    BOOL RetVal = FALSE;
+    BOOL IsZeroRefCount = false;
+    BOOL RetVal = false;
     shared_ptr<ManualResetEvent> CloseRefCountEvent;
 
     //
     // Check arguments.
     //
     if (NULL == LeasingApplicationHandle || 
-        INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
+        opensf::win32::InvalidHandleValue == LeasingApplicationHandle) {
 
-        opensf::os::set_last_error(ERROR_INVALID_HANDLE);
+        opensf::os::set_last_error(opensf::win32::InvalidHandle);
         
         return RetVal;
     }
@@ -601,7 +601,7 @@ Return Value:
     //
     if (!IsZeroRefCount) {
 
-        ASSERT_IFNOT(TRUE == RetVal, 
+        ASSERT_IFNOT(true == RetVal,
             "UnregisterLeasingApplicationWaitForZeroRefCount leasing application {0} is not in the refcount hash table", 
             LeasingApplicationHandle);
         auto closed = CloseRefCountEvent->WaitOne(TimeSpan::FromSeconds(30));
@@ -611,7 +611,7 @@ Return Value:
     return RetVal;
 }
 
-BOOL WINAPI
+BOOL __cdecl
 LeasingApplicationChangeRefCount(
     POVERLAPPED_LEASE_LAYER_EXTENSION Overlapped,
     HANDLE LeasingApplicationHandle,
@@ -637,22 +637,22 @@ Return Value:
 --*/
 
 {
-    BOOL RefCountIncreased = TRUE;
+    BOOL RefCountIncreased = true;
 
     //
     // Check arguments.
     //
     if (NULL == Overlapped) {
         LeaseLayerEvents.ChangeRefCountNullOverlapped(LONGLONG(0), IsIncrement);
-        return FALSE;
+        return false;
     }
 
     if (NULL == LeasingApplicationHandle || 
-        INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
+        opensf::win32::InvalidHandleValue == LeasingApplicationHandle) {
 
         LeaseLayerEvents.ChangeRefCountInvalidHandle(LONGLONG(LeasingApplicationHandle), IsIncrement);
 
-        return FALSE;
+        return false;
     }
 
     {
@@ -668,7 +668,7 @@ Return Value:
         if (IsFound == LeasingApplicationRefCountHashTable->end()) {
 
             LeaseLayerEvents.ChangeRefCountNotFound(LONGLONG(LeasingApplicationHandle), IsIncrement);
-            RefCountIncreased = FALSE;
+            RefCountIncreased = false;
 
         }
 //TODO shuxu check this to see if it is needed
@@ -716,7 +716,7 @@ CrashLeasingApplication()
         );
 }
 
-BOOL WINAPI
+BOOL __cdecl
 InternalRegisterLeasingApplication(
     POVERLAPPED_LEASE_LAYER_EXTENSION OverlappedDeviceIoctlRegister
     )
@@ -757,15 +757,15 @@ Return Value:
 
     // The Linux driver returns STATUS_PENDING directly, which NT_SUCCESS accepts.
     if (!ktl::status::succeeded(DeviceIoctlReturn)) {
-        return FALSE;
+        return false;
     }
 
     Common::Assert::SetCrashLeasingApplicationCallback(CrashLeasingApplication);
 
-    return TRUE;
+    return true;
 }
 
-HANDLE WINAPI 
+HANDLE __cdecl
 CreateLeaseAgent(
     PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
     PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
@@ -820,7 +820,7 @@ Return Value:
     //
     if (NULL == SocketAddress || NULL == LeaseConfigDurations) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
         return NULL;
     }
@@ -860,7 +860,7 @@ Return Value:
         if (BytesReturned != 0 && DeviceIoctlOutputBuffer.KernelModeVersion != LEASE_DRIVER_VERSION)
         {
             LeaseLayerEvents.UserKernelVersionMismatch(LEASE_DRIVER_VERSION, DeviceIoctlOutputBuffer.KernelModeVersion);
-            opensf::os::set_last_error(ERROR_REVISION_MISMATCH);
+            opensf::os::set_last_error(opensf::win32::RevisionMismatch);
         }
 
         ASSERT_IFNOT(NULL == DeviceIoctlOutputBuffer.LeaseAgentHandle, "CreateLeaseAgent LeaseAgentHandle is not NULL ");
@@ -880,7 +880,7 @@ Return Value:
     return DeviceIoctlOutputBuffer.LeaseAgentHandle;
 }
 
-BOOL WINAPI
+BOOL __cdecl
 CloseLeaseAgentInternal(
     PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
     BOOL CleanUpImmideately
@@ -919,7 +919,7 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -927,9 +927,9 @@ Return Value:
     //
     if (NULL == SocketAddress) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -947,7 +947,7 @@ Return Value:
             sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL),
             NULL,
             0,
-            &BytesReturned))? TRUE : FALSE;
+            &BytesReturned));
     }
     else {
         return ktl::status::succeeded(DeviceIoControl(
@@ -956,13 +956,13 @@ Return Value:
             sizeof(CLOSE_LEASE_AGENT_BUFFER_DEVICE_IOCTL),
             NULL,
             0,
-            &BytesReturned))? TRUE : FALSE;
+            &BytesReturned));
     }
 }
 
 
 
-BOOL WINAPI 
+BOOL __cdecl
 CloseLeaseAgent(
     PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
@@ -986,10 +986,10 @@ Return Value:
 --*/
 
 {
-    return CloseLeaseAgentInternal(SocketAddress,TRUE);
+    return CloseLeaseAgentInternal(SocketAddress,true);
 }
 
-BOOL WINAPI
+BOOL __cdecl
 FaultLeaseAgent(
     PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
@@ -1016,7 +1016,7 @@ Return Value:
     return CloseLeaseAgent(SocketAddress);
 }
 
-BOOL WINAPI
+BOOL __cdecl
 BlockLeaseAgent(
     PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
@@ -1040,10 +1040,10 @@ Return Value:
 --*/
 
 {
-    return CloseLeaseAgentInternal(SocketAddress, FALSE);
+    return CloseLeaseAgentInternal(SocketAddress, false);
 }
 
-VOID WINAPI
+VOID __cdecl
 DefaultLeasingApplicationLeaseEstablished(
     HANDLE Lease,
     LPCWSTR RemoteLeasingApplicationIdentifier,
@@ -1075,12 +1075,12 @@ Return Value:
     //
     // Does nothing.
     //
-    UNREFERENCED_PARAMETER(Lease);
-    UNREFERENCED_PARAMETER(RemoteLeasingApplicationIdentifier);
-    UNREFERENCED_PARAMETER(Context);
+    static_cast<void>(Lease);
+    static_cast<void>(RemoteLeasingApplicationIdentifier);
+    static_cast<void>(Context);
 }
 
-HANDLE WINAPI 
+HANDLE __cdecl
 RegisterLeasingApplication(
     PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
     LPCWSTR LeasingApplicationIdentifier,
@@ -1131,7 +1131,7 @@ Return Value:
 --*/
 
 {
-    BOOL RefCountRegistered = FALSE;
+    BOOL RefCountRegistered = false;
     DWORD BytesReturned = 0;
     HANDLE LeaseAgent = NULL;
 
@@ -1160,7 +1160,7 @@ Return Value:
             if (!IsInitializeCalled)
             {
                 InitializeLeaseLayer();
-                IsInitializeCalled = TRUE;
+                IsInitializeCalled = true;
             }
         }
     }
@@ -1175,12 +1175,12 @@ Return Value:
     //
     if (NULL == SocketAddress ||
         NULL == LeasingApplicationIdentifier ||
-        INVALID_HANDLE_VALUE == LeasingApplicationIdentifier ||
+        opensf::win32::InvalidHandleValue == LeasingApplicationIdentifier ||
         NULL == LeasingApplicationExpired ||
         NULL == RemoteLeasingApplicationExpired ||
         !CopyToFixedBuffer(DeviceIoctlCreateInputBuffer.LeasingApplicationIdentifier, LeasingApplicationIdentifier))
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return NULL;
     }
 
@@ -1297,14 +1297,14 @@ Error:
         //
         UnregisterLeasingApplication(
             DeviceIoctlCreateOutputBuffer.LeasingApplicationHandle,
-            FALSE
+            false
             );
     }
 
     return NULL;
 }
 
-BOOL WINAPI 
+BOOL __cdecl
 UnregisterLeasingApplication(
     HANDLE LeasingApplicationHandle,
     BOOL IsDelayed
@@ -1339,18 +1339,18 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
     // Check arguments.
     //
     if (NULL == LeasingApplicationHandle || 
-        INVALID_HANDLE_VALUE == LeasingApplicationHandle) {
+        opensf::win32::InvalidHandleValue == LeasingApplicationHandle) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1358,16 +1358,16 @@ Return Value:
     //
     if (!UnregisterLeasingApplicationWaitForZeroRefCount(LeasingApplicationHandle)) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
-        return FALSE;
+        return false;
     }
 
     //
     // Unregister the leasing application form the ref counting hash table.
     //
     auto boolRetval = UnregisterLeasingApplicationFromRefCounting(LeasingApplicationHandle);
-    ASSERT_IFNOT(TRUE == boolRetval, "UnregisterLeasingApplication FromRefCounting failed");
+    ASSERT_IFNOT(true == boolRetval, "UnregisterLeasingApplication FromRefCounting failed");
 
     //
     // Initialize device IOCTL input buffer.
@@ -1386,10 +1386,10 @@ Return Value:
         0,
         &BytesReturned);
 
-    return ktl::status::succeeded(DeviceIoControlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoControlReturn);
 }
 
-HANDLE WINAPI 
+HANDLE __cdecl
 EstablishLease(
     HANDLE LeasingApplication,
     LPCWSTR RemoteApplicationIdentifier,
@@ -1441,12 +1441,12 @@ Return Value:
     //
     if (NULL == LeasingApplication ||
         NULL == RemoteSocketAddress ||
-        INVALID_HANDLE_VALUE == LeasingApplication ||
+        opensf::win32::InvalidHandleValue == LeasingApplication ||
         NULL == RemoteApplicationIdentifier ||
         !CopyToFixedBuffer(DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier, RemoteApplicationIdentifier)
         ) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
         return NULL;
     }
@@ -1495,7 +1495,7 @@ Return Value:
     return DeviceIoctlEstablishOutputBuffer.LeaseHandle;
 }
  
-BOOL WINAPI 
+BOOL __cdecl
 TerminateLease(
     HANDLE LeasingApplication,
     HANDLE Lease,
@@ -1530,19 +1530,19 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
     // Check arguments.
     //
     if (NULL == Lease ||
-        INVALID_HANDLE_VALUE == Lease ||
+        opensf::win32::InvalidHandleValue == Lease ||
         !CopyToFixedBuffer(DeviceIoctlInputBuffer.RemoteLeasingApplicationIdentifier, RemoteApplicationIdentifier)
         )
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
 
     //
@@ -1561,10 +1561,10 @@ Return Value:
         sizeof(TERMINATE_LEASE_BUFFER_DEVICE_IOCTL),
         NULL,
         0,
-        &BytesReturned))? TRUE : FALSE;
+        &BytesReturned));
 }
 
-BOOL WINAPI 
+BOOL __cdecl
 GetLeasingApplicationExpirationTime(
     HANDLE LeasingApplication,
     LONG RequestTimeToLiveMilliseconds,
@@ -1611,14 +1611,14 @@ Return Value:
             if (!IsInitializeCalled)
             {
                 InitializeLeaseLayer();
-                IsInitializeCalled = TRUE;
+                IsInitializeCalled = true;
             }
         }
     }
 
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1627,12 +1627,12 @@ Return Value:
     if (NULL == RemainingTimeToLiveMilliseconds ||
         NULL == KernelCurrentTime ||
         NULL == LeasingApplication ||
-        INVALID_HANDLE_VALUE == LeasingApplication
+        opensf::win32::InvalidHandleValue == LeasingApplication
         ) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1670,14 +1670,14 @@ Return Value:
             "GetLeasingApplicationExpirationTime IOCTL return size is wrong ");
         ASSERT_IFNOT(0 <= *RemainingTimeToLiveMilliseconds, "GetLeasingApplicationExpirationTime RemainingTimeToLiveMilliseconds < 0 ");
 
-        return TRUE;
+        return true;
     }
 
-    return FALSE;
+    return false;
 }
 
 
-BOOL WINAPI 
+BOOL __cdecl
 SetGlobalLeaseExpirationTime(
     HANDLE LeasingApplication,
     LONGLONG ExpireTime
@@ -1712,7 +1712,7 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1720,12 +1720,12 @@ Return Value:
     //
     if (NULL == ExpireTime ||
         NULL == LeasingApplication ||
-        INVALID_HANDLE_VALUE == LeasingApplication
+        opensf::win32::InvalidHandleValue == LeasingApplication
         ) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1744,10 +1744,10 @@ Return Value:
         0,
         &BytesReturned);
 
-    return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn);
 }
 
-BOOL WINAPI
+BOOL __cdecl
 GetRemoteLeaseExpirationTime(
     HANDLE LeasingApplication,
     LPCWSTR RemoteApplicationIdentifier,
@@ -1785,10 +1785,10 @@ GetRemoteLeaseExpirationTime(
     *MonitorExpireTTL = DeviceIoctlGetRemoteExpirationTimeOutputBuffer.MonitorExpireTTL;
     *SubjectExpireTTL = DeviceIoctlGetRemoteExpirationTimeOutputBuffer.SubjectExpireTTL;
 
-    return ktl::status::succeeded(DeviceIoctlReturn) ? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn);
 }
 
-BOOL WINAPI
+BOOL __cdecl
 CompleteArbitrationSuccessProcessing(
     HANDLE localApplicationHandle,
     LONGLONG localInstance,
@@ -1833,22 +1833,22 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
     // Check arguments.
     //
     if (NULL == localApplicationHandle ||
-        INVALID_HANDLE_VALUE == localApplicationHandle ||
+        opensf::win32::InvalidHandleValue == localApplicationHandle ||
         0 > localInstance ||
         0 > remoteInstance ||
         0 > remoteTTL ||
         NULL == remoteSocketAddress) {
 
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1872,10 +1872,10 @@ Return Value:
         sizeof(ARBITRATION_RESULT_INPUT_BUFFER),
         NULL,
         0,
-        &BytesReturned))? TRUE : FALSE;
+        &BytesReturned));
 }
 
-BOOL WINAPI
+BOOL __cdecl
 CompleteRemoteCertificateVerification(
     HANDLE LeasingApplication,
     PVOID RemoteCertVerifyCallbackOperation,
@@ -1910,7 +1910,7 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized())
     {
-        return FALSE;
+        return false;
     }
 
     //
@@ -1918,8 +1918,8 @@ Return Value:
     //
     if (NULL == RemoteCertVerifyCallbackOperation)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
 
     //
@@ -1940,10 +1940,10 @@ Return Value:
         0,
         &BytesReturned);
 
-    return ktl::status::succeeded(status)? TRUE : FALSE;
+    return ktl::status::succeeded(status);
 }
 
-BOOL WINAPI 
+BOOL __cdecl
 UpdateSecuritySettings(
     HANDLE LeasingApplication,
     Transport::SecuritySettings const* securitySettings)
@@ -1958,16 +1958,16 @@ UpdateSecuritySettings(
     //
     if (!IsLeaseLayerInitialized()) {
 
-        return FALSE;
+        return false;
     }
 
     //
     // Check arguments.
     //
-    if (NULL == LeasingApplication || INVALID_HANDLE_VALUE == LeasingApplication)
+    if (NULL == LeasingApplication || opensf::win32::InvalidHandleValue == LeasingApplication)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
 
     //
@@ -1987,10 +1987,10 @@ UpdateSecuritySettings(
         0,
         &BytesReturned);
 
-    return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
+    return ktl::status::succeeded(DeviceIoctlReturn);
 }
 
-BOOL WINAPI 
+BOOL __cdecl
 SetListenerSecurityDescriptor(
     HANDLE LeaseAgentHandle,
     PSECURITY_DESCRIPTOR selfRelativeSecurityDescriptor
@@ -2066,7 +2066,7 @@ Return Value:
 }
 
 
-BOOL WINAPI 
+BOOL __cdecl
 BlockLeaseConnection(
     PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
     PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
@@ -2100,7 +2100,7 @@ Return Value:
     //
     if (!IsLeaseLayerInitialized())
     {
-        return FALSE;
+        return false;
     }
 
     //
@@ -2108,8 +2108,8 @@ Return Value:
     //
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
 
     //
@@ -2137,12 +2137,12 @@ Return Value:
         sizeof(BLOCK_LEASE_CONNECTION_BUFFER_DEVICE_IOCTL),
         NULL,
         0,
-        &BytesReturned))? TRUE : FALSE;
+        &BytesReturned));
 
 
 }
 
-BOOL WINAPI
+BOOL __cdecl
 UpdateLeaseDuration(
     HANDLE LeaseAgentHandle,
     PLEASE_CONFIG_DURATIONS LeaseDurations
@@ -2159,16 +2159,16 @@ Return Value:
 --*/
 
 {
-    BOOL ret = FALSE;
+    BOOL ret = false;
     if (!IsLeaseLayerInitialized())
     {
         return ret;
     }
 
     if (NULL == LeaseAgentHandle || 
-        INVALID_HANDLE_VALUE == LeaseAgentHandle)
+        opensf::win32::InvalidHandleValue == LeaseAgentHandle)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
         return ret;
     }
 
@@ -2192,11 +2192,11 @@ Return Value:
         sizeof(UPDATE_LEASE_DURATION_INPUT_BUFFER),
         NULL, 
         0,
-        &BytesReturned))? TRUE : FALSE;
+        &BytesReturned));
 
 }
 
-LONG WINAPI 
+LONG __cdecl
 QueryLeaseDuration(
     PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
     PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
@@ -2213,13 +2213,13 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 
     if (!IsLeaseLayerInitialized())
     {
-        return FALSE;
+        return false;
     }
 
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
 
     DeviceIoctlQueryDurationInputBuffer.LocalSocketAddress = *LocalSocketAddress;
@@ -2249,7 +2249,7 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 
 }
 
-BOOL WINAPI
+BOOL __cdecl
 addLeaseBehavior(
 PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
 BOOL FromAny,
@@ -2286,7 +2286,7 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (!IsLeaseLayerInitialized())
     {
-        return FALSE;
+        return false;
     }
 
     //
@@ -2294,8 +2294,8 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (NULL == LocalSocketAddress || NULL == RemoteSocketAddress)
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
 
     //
@@ -2303,8 +2303,8 @@ Call GetLastError to retrieve the actual error that occured.
     //
     if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
     DeviceIoctlInputBuffer.LocalSocketAddress = *LocalSocketAddress;
     DeviceIoctlInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
@@ -2326,7 +2326,7 @@ Call GetLastError to retrieve the actual error that occured.
         );
 }
 
-BOOL WINAPI
+BOOL __cdecl
 removeLeaseBehavior(
 std::wstring alias
 )
@@ -2352,8 +2352,8 @@ Call GetLastError to retrieve the actual error that occured.
 
     if (alias.size() >= std::size(DeviceIoctlInputBuffer.Alias))
     {
-        opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
-        return FALSE;
+        opensf::os::set_last_error(opensf::win32::InvalidParameter);
+        return false;
     }
     std::ranges::copy(alias, DeviceIoctlInputBuffer.Alias);
 
@@ -2364,7 +2364,7 @@ Call GetLastError to retrieve the actual error that occured.
             if (!IsInitializeCalled)
             {
                 InitializeLeaseLayer();
-                IsInitializeCalled = TRUE;
+                IsInitializeCalled = true;
             }
         }
     }

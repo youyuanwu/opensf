@@ -47,6 +47,7 @@ export namespace opensf::win32
     inline constexpr auto PathNotFound = ERROR_PATH_NOT_FOUND;
     inline constexpr auto ProcessAborted = ERROR_PROCESS_ABORTED;
     inline constexpr auto Retry = ERROR_RETRY;
+    inline constexpr auto RevisionMismatch = ERROR_REVISION_MISMATCH;
     inline constexpr auto SharingViolation = ERROR_SHARING_VIOLATION;
     inline constexpr auto Timeout = ERROR_TIMEOUT;
     inline constexpr auto UnhandledException = ERROR_UNHANDLED_EXCEPTION;

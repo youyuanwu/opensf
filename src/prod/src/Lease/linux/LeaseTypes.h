@@ -7,7 +7,7 @@
 #include "Common/TimerQueue.h"
 #include "Common/TraceEventWriter.h"
 #include "Transport/DatagramTypes.h"
-#include "leaselayerpublic.h"
+import opensf.win32.errors;
 #include "leaselayerio.h"
 #include "Api.h"
 #include "LeaseTransport.h"

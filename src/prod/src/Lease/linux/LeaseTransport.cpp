@@ -238,7 +238,7 @@ NTSTATUS TransportSendBufferNotification(PTRANSPORT_SENDTARGET const & Target, P
     {
         //LINUXTODO consider support sending callback in IDatagramTransport
         if (messageSendingCallback)
-        Threadpool::Post([=] { messageSendingCallback(sendingCallbackState, TRUE); });
+        Threadpool::Post([=] { messageSendingCallback(sendingCallbackState, true); });
     }
 
     return status;

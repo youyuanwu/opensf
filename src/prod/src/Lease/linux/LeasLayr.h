@@ -24,29 +24,25 @@
 
 #include "leaselayerio.h"
 //#include "leaselayertrace.h"
-#include "leaselayerinc.h"
 
 #include "Transport/DatagramTypes.h"
 
 //
 // Lease Layer Trace Provider.
 //
-DEFINE_GUID(GUID_TRACE_PROVIDER_LEASELAYER, 
-        0x3f68b79e, 0xa1cf, 0x4b10, 0x8c, 0xfd, 0x3d, 0xfe, 0x32, 0x2f, 0x07, 0xcb);
+extern "C" const GUID GUID_TRACE_PROVIDER_LEASELAYER;
 // {3F68B79E-A1CF-4B10-8CFD-3DFE322F07CB}
 
 //
 // Lease Layer WMI Provider.
 //
-DEFINE_GUID (GUID_WMI_PROVIDER_LEASELAYER,
-        0xB85B7C50, 0x6A01, 0x11d2, 0xB8, 0x41, 0x00, 0xC0, 0x4F, 0xAD, 0x51, 0x71);
+extern "C" const GUID GUID_WMI_PROVIDER_LEASELAYER;
 //{B85B7C50-6A01-11d2-B841-00C04FAD5171}
 
 //
 // Lease Layer WMI event identifier.
 //
-DEFINE_GUID (LEASELAYER_WMI_NOTIFICATION_EVENT,
-        0x1cdaff1, 0xc901, 0x45b4, 0xb3, 0x59, 0xb5, 0x54, 0x27, 0x25, 0xe2, 0x9c);
+extern "C" const GUID LEASELAYER_WMI_NOTIFICATION_EVENT;
 // {01CDAFF1-C901-45b4-B359-B5542725E29C}
 
 //
@@ -115,7 +111,7 @@ DEFINE_GUID (LEASELAYER_WMI_NOTIFICATION_EVENT,
 #define LEASE_PROTOCOL_MINOR_VERSION 1
 #define MILLISECOND_TO_NANOSECOND_FACTOR 10000 //This is wrong, should be named as something like "TickPerMillisecond", LINUXTODO, replace all of them with TICK_PER_MILLISECOND
 #define TICK_PER_MILLISECOND 10000
-#define DURATION_MAX_VALUE (MAXLONG - 1)
+#define DURATION_MAX_VALUE (opensf::lease::MaxLong - 1)
 #define ARBITRATION_TIMEOUT_PERCENTAGE 1
 #define RENEW_RETRY_INTERVAL_PERCENTAGE 5
 #define RENEW_RETRY_INTERVAL_PERCENTAGE_LOW 3
@@ -719,7 +715,7 @@ typedef void * PTRANSPORT_SECURITY_DESCRIPTOR;
 typedef void * PDEVICE_OBJECT;
 //typedef void * PTRANSPORT_LISTEN_ENDPOINT;
 //typedef void * PLEASE_CONFIG_DURATIONS;
-#define IsSecurityProviderSsl(a) FALSE
+#define IsSecurityProviderSsl(a) false
 //LeaseTransport.cpp
 #define TransportCreateSecurityDescriptor(a,b,c) 0
 #define TransportSecurityDescriptorRelease(a)
@@ -746,15 +742,8 @@ LeaseTrace::WriteInfo("TerminateMonitorLeaseSubFailed", "{0}, {1}, {2}, {3}", b,
 LeaseTrace::WriteInfo("TerminateMonitorLeaseSubTerminated", "{0}, {1}, {2}, {3}", b,c,d,e)
 
 
-//status
-
-#define STATUS_INVALID_DEVICE_REQUEST _HRESULT_TYPEDEF_(0xC0000010L)
-#define STATUS_REVISION_MISMATCH _HRESULT_TYPEDEF_(0xC0000059L)
-#define STATUS_RETRY _HRESULT_TYPEDEF_(0xC000022DL)
-#define STATUS_DATA_ERROR _HRESULT_TYPEDEF_(0x80093005L)
-#define STATUS_SHARING_VIOLATION _HRESULT_TYPEDEF_(0xC0000043L)
-#define STATUS_OBJECTID_EXISTS _HRESULT_TYPEDEF_(0xC000022BL)
-#define STATUS_CANCELLED _HRESULT_TYPEDEF_(0xC0000120L)
+// Malformed Lease messages use a different value than KTL's STATUS_DATA_ERROR.
+inline constexpr NTSTATUS LeaseDataError = static_cast<NTSTATUS>(0x80093005u);
 
 //
 // Maintenance thread context.
@@ -1355,7 +1344,7 @@ typedef struct _LEASING_APPLICATION_CONTEXT {
     IsArbitrationEnabled(0),
     UnregisterTimerDpc(0),
     LeaseAgentContext(NULL),
-    IsBeingUnregistered(FALSE),
+    IsBeingUnregistered(false),
     LeasingApplicationExpiryTimeout(0)
     {
         GlobalLeaseExpireTime.QuadPart = 0;
@@ -1459,7 +1448,7 @@ typedef struct _REMOTE_LEASE_AGENT_CONTEXT {
     // 
     // Remote lease agent identifier (tracing).
     //
-    WCHAR RemoteLeaseAgentIdentifier[LEASE_AGENT_ID_CCH_MAX];
+    WCHAR RemoteLeaseAgentIdentifier[opensf::lease::MaxAgentIdLength];
     //
     // The remote socket address of the remote lease agent.
     //
@@ -2326,7 +2315,7 @@ typedef struct _TRANSPORT_BLOCKING_TEST_DESCRIPTOR {
     BOOLEAN ToAny;
     LEASE_BLOCKING_ACTION_TYPE BlockingType;
     LARGE_INTEGER Instance;
-    WCHAR Alias[TEST_TRANSPORT_ALIAS_LENGTH];
+    WCHAR Alias[opensf::lease::TransportAliasLength];
 } TRANSPORT_BLOCKING_TEST_DESCRIPTOR, *PTRANSPORT_BLOCKING_TEST_DESCRIPTOR;
 
 VOID
@@ -2345,7 +2334,7 @@ LeaseLayerEvtIoDeviceControl (
     );
 
 PDRIVER_CONTEXT LeaseLayerDriverGetContext();
-BOOL WINAPI
+BOOL __cdecl
 LeasingApplicationChangeRefCount(
         POVERLAPPED_LEASE_LAYER_EXTENSION Overlapped,
 HANDLE LeasingApplicationHandle,

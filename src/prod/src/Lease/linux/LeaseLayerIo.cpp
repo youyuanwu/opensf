@@ -76,10 +76,10 @@ NTSTATUS DeviceIoControl(
         switch (status)
         {
         case STATUS_INVALID_PARAMETER:
-            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            opensf::os::set_last_error(opensf::win32::InvalidParameter);
             break;
         case (NTSTATUS)STATUS_INVALID_HANDLE:
-            opensf::os::set_last_error(ERROR_INVALID_HANDLE);
+            opensf::os::set_last_error(opensf::win32::InvalidHandle);
             break;
         }
     }

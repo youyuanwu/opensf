@@ -119,9 +119,9 @@ Return Value:
     PLEASING_APPLICATION_CONTEXT LeasingApplicationContext = (PLEASING_APPLICATION_CONTEXT)DeferredContext;
     PLEASE_AGENT_CONTEXT LeaseAgentContext;
 
-    UNREFERENCED_PARAMETER(Dpc);
-    UNREFERENCED_PARAMETER(SystemArgument1);
-    UNREFERENCED_PARAMETER(SystemArgument2);
+    static_cast<void>(Dpc);
+    static_cast<void>(SystemArgument1);
+    static_cast<void>(SystemArgument2);
 
     if (NULL == LeasingApplicationContext)
     {
@@ -150,7 +150,7 @@ Return Value:
         UnregisterApplication(
             LeaseAgentContext, 
             LeasingApplicationContext,
-            TRUE
+            true
             );
     }
     
@@ -207,7 +207,7 @@ Return Value:
     //
     Status = RtlStringCchLengthW(
         LeasingApplicationIdentifier,
-        MAX_PATH + 1,
+        opensf::win32::MaxPath + 1,
         &WcharLength
         );
 
@@ -307,7 +307,7 @@ Return Value:
     // Initialize Unregister timer.
     //
     CreateTimer(LeasingApplicationContext->UnregisterTimer, UnregisterExpireTimer, LeasingApplicationContext);
-    LeasingApplicationContext->IsBeingUnregistered = FALSE;
+    LeasingApplicationContext->IsBeingUnregistered = false;
 
     return LeasingApplicationContext;
 
@@ -510,7 +510,7 @@ Return Value:
             0,
             0,
             STATUS_SUCCESS,
-            TRUE,
+            true,
             0,
             NULL,
             NULL,
@@ -593,7 +593,7 @@ Return Value:
     NTSTATUS Status = STATUS_SUCCESS;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBuffer = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER EventBufferExistent = NULL;
-    BOOLEAN Inserted = FALSE;
+    BOOLEAN Inserted = false;
 
     //
     // Create event in the leasing application.
@@ -619,11 +619,11 @@ Return Value:
                 );
         if(LeasingApplicationContext->LeasingApplicationEventQueue.end() == existingIter){
             LeasingApplicationContext->LeasingApplicationEventQueue.push_back(EventBuffer);
-            Inserted = TRUE;
+            Inserted = true;
             EventBufferExistent = EventBuffer;
         }
         else {
-            Inserted = FALSE;
+            Inserted = false;
             EventBufferExistent = *existingIter;
         }
 
@@ -729,8 +729,8 @@ Return Value:
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
     PVOID IterLeaseEventBuffer = NULL;
-    BOOLEAN Deleted = FALSE;
-    BOOLEAN HighPriority = FALSE;
+    BOOLEAN Deleted = false;
+    BOOLEAN HighPriority = false;
 
     //
     // This routine is called only when we know we have a delayed request available.
@@ -843,7 +843,7 @@ Return Value:
 
 {
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER LeaseEventBuffer = NULL;
-    BOOLEAN Deleted = FALSE;
+    BOOLEAN Deleted = false;
 
     //
     // Retrieve the first unused buffer.
@@ -919,7 +919,7 @@ EnqueueLeasingApplicationAllLeaseEvents(
     )
 {
     ULONG index = 0;
-    BOOLEAN enqueued = FALSE;
+    BOOLEAN enqueued = false;
 
     for (;index < EVENT_COUNT; index++)
     {
@@ -997,7 +997,7 @@ Return Value:
     NTSTATUS Status = STATUS_UNSUCCESSFUL;
     PREQUEST_CONTEXT ReqContext = NULL;
     PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER RegisterLeasingApplicationOutputBuffer = NULL;
-    BOOLEAN CompleteRequest = FALSE;
+    BOOLEAN CompleteRequest = false;
     KIRQL OldIrql;
     size_t Length = 0;
         
@@ -1026,12 +1026,12 @@ Return Value:
             //
             // Mark the fact that the request is to be completed.
             //
-            ReqContext->IsCompleted = TRUE;
+            ReqContext->IsCompleted = true;
             
             //
             // This request will be completed shortly.
             //
-            CompleteRequest = TRUE;
+            CompleteRequest = true;
         }
     }
     
@@ -1047,14 +1047,14 @@ Return Value:
         //jc
         //LINUXTODO, consider facking an InternalRegisterLeasingApplication here
         //instead of relying on the same DelayedRequest for all callbacks
-if (LeasingApplicationChangeRefCount(&LeasingApplicationContext->Callbacks, LeasingApplicationHandle, TRUE)) {
+if (LeasingApplicationChangeRefCount(&LeasingApplicationContext->Callbacks, LeasingApplicationHandle, true)) {
 
         auto context = LeasingApplicationContext->Callbacks.CallbackContext;
 
         if (LEASING_APPLICATION_EXPIRED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.LeasingApplicationExpired;
-            Threadpool::Post([callback, context,LeasingApplicationContext,LeasingApplicationHandle] { callback(context);  auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
+            Threadpool::Post([callback, context,LeasingApplicationContext,LeasingApplicationHandle] { callback(context);  auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+ASSERT_IF(false == Decremented, "Failed to decrement ref count");});
         }
         else if(LEASING_APPLICATION_LEASE_ESTABLISHED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.LeasingApplicationLeaseEstablished;
@@ -1062,8 +1062,8 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
             Threadpool::Post([callback, context, LeaseHandle, remoteLeasingApplicationIdentifier,LeasingApplicationContext,LeasingApplicationHandle]
             {
                 callback(LeaseHandle, remoteLeasingApplicationIdentifier.c_str(), context);
-                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-                ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");
+                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+                ASSERT_IF(false == Decremented, "Failed to decrement ref count");
             });
         }
         else if(LEASING_APPLICATION_ARBITRATE == EventType){
@@ -1072,20 +1072,20 @@ ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
             Threadpool::Post([callback, LeasingApplicationHandle, LeaseAgentInstance, LocalTTL, remoteSocketAddress, RemoteLeaseAgentInstance, RemoteTTL, remoteVersion, monitorLeaseInstance, subjectLeaseInstance, remoteArbitrationDurationUpperBound, RemoteLeasingApplicationIdentifier, context, LeasingApplicationContext] () mutable
             {
                 callback(LeasingApplicationHandle, LeaseAgentInstance, LocalTTL, &remoteSocketAddress, RemoteLeaseAgentInstance, RemoteTTL, remoteVersion, monitorLeaseInstance, subjectLeaseInstance, remoteArbitrationDurationUpperBound, RemoteLeasingApplicationIdentifier, context);
-                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-                ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");
+                auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+                ASSERT_IF(false == Decremented, "Failed to decrement ref count");
             });
         }
         else if(REMOTE_LEASING_APPLICATION_EXPIRED == EventType){
             auto callback = LeasingApplicationContext->Callbacks.RemoteLeasingApplicationExpired;
             std::wstring remoteLeasingApplicationIdentifier(RemoteLeasingApplicationIdentifier); //LINUXTODO, avoid copying this everytime?
             Threadpool::Post([callback, context, remoteLeasingApplicationIdentifier,LeasingApplicationContext,LeasingApplicationHandle] { callback(remoteLeasingApplicationIdentifier.c_str(), context);
-            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-            ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");});
+            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+            ASSERT_IF(false == Decremented, "Failed to decrement ref count");});
         }
         else if(LEASING_APPLICATION_NONE == EventType){
-            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, FALSE);
-            ASSERT_IF(FALSE == Decremented, "Failed to decrement ref count");
+            auto Decremented = LeasingApplicationChangeRefCount( &LeasingApplicationContext->Callbacks,  LeasingApplicationHandle, false);
+            ASSERT_IF(false == Decremented, "Failed to decrement ref count");
         }
         else
         {
@@ -1241,7 +1241,7 @@ Return Value:
         LeaseEventBuffer = DequeueLeasingApplicationLeaseEvent(
             LeasingApplicationContext, 
             EventType, 
-            FALSE
+            false
             );
 
         if (NULL == LeaseEventBuffer)

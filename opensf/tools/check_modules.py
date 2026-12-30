@@ -34,7 +34,7 @@ SDK_MODULE_SOURCES = {
     str(OPENSF_ROOT / "modules" / (name + ".cppm"))
     for name in (
         "com", "common/com",
-        "common/json/interfaces", "common/xml/interfaces", "data/runtime", "lease/types",
+        "common/json/interfaces", "common/xml/interfaces", "data/runtime", "lease/types", "lease/api",
         "win32types", "win32/certificates", "win32/errors",
         "win32/records", "win32/scalars", "win32/security",
     )
@@ -97,6 +97,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     "opensf_common_json_interfaces_module", "opensf_common_com_module", "opensf_lease_types_module",
+    "opensf_lease_api_module",
     "opensf_common_com_config_module", "opensf_common_xml_interfaces_module", "opensf_data_runtime_module",
     "opensf_win32_scalars_module", "opensf_win32_errors_module", "opensf_win32_records_module",
     "opensf_win32_security_module", "opensf_win32_certificates_module",
@@ -210,6 +211,7 @@ SDK_IMPORTS = {
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/sdk-imports/FabricTypes_.h",),
     "opensf.lease.types": ("/LeaseAgent/LeaseAgent.h", "/Lease/LeaseLayerTestCommon.h"),
+    "opensf.lease.api": ("/Lease/linux/LeaseTypes.h", "/LeaseAgent/DummyLeaseDriver.h"),
     "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
     "opensf.replication.operations": ("/Replication/OperationTypes.h",),
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
@@ -304,6 +306,8 @@ def check_map(build, obj, tracked_imports, target, module_files):
             yield f"{obj}: public IDL depends on internal SDK declarations"
     if internal and target in ("OpenSF.Com.Test", "objects_kcomadapter", "SfStoreRuntime"):
         yield f"{obj}: public COM consumer depends on internal IDL: {sorted(internal)}"
+    if "opensf.lease.api" in files and target not in ("objects_Lease", "objects_LeaseAgent", "Lease.Test"):
+        yield f"{obj}: use opensf.lease.types outside the driver and Lease API adapters"
     if "opensf.fabricruntime.internal" in files and target in (
             "objects_store", "objects_txnreplicator_common",
             "objects_txnreplicator_testcommon", "txnreplicator.test", "objects_data_utilities"):
@@ -402,22 +406,19 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: expected MIDL headers {expected}, found {raw}"
             if not midl and "/sdk-imports/" in record:
                 yield f"{obj}: SDK overlay dependency outside an IDL provider"
-            lease_api = (target == "objects_Lease"
-                         or (target == "objects_LeaseAgent" and source.endswith((
-                             "/DummyLeaseDriver.cpp", "/LeaseAgent.cpp", "/LeasePartner.cpp")))
-                         or (target == "Lease.Test" and source.endswith((
-                             "/LeaseLayerApi.Test.cpp", "/LeaseWire.Linux.Test.cpp"))))
-            lease_api = lease_api and "/Lease/inc/public/leaselayerpublic.h" in record
-            if not lease_api and target != "opensf_lease_types_module":
-                forbidden += ("/Lease/inc/public/leaselayerinc.h", "/Lease/inc/public/leaselayerpublic.h")
+            if target != "opensf_lease_api_module":
+                forbidden += ("/Lease/inc/public/leaselayerpublic.h",)
+                if target != "opensf_lease_types_module":
+                    forbidden += ("/Lease/inc/public/leaselayerinc.h",)
+            if target != "objects_Lease" and not source.endswith("/lease/LeaseWire.Linux.Test.cpp"):
+                forbidden += ("/Lease/linux/leaselayerio.h", "/Lease/linux/LeasLayr.h")
             if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
-                if not lease_api and target != "opensf_win32_records_module":
+                if target not in ("opensf_lease_api_module", "opensf_win32_records_module"):
                     yield f"{obj}: windows.h outside RPC, lease and the record provider"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
-            if ("/compat/sdk/winnt.h" in record and target != "opensf_win32_security_module"
-                    and "/Lease/linux/leaselayerio.h" not in record):
-                yield f"{obj}: winnt.h outside the security provider and lease driver"
+            if "/compat/sdk/winnt.h" in record and target != "opensf_win32_security_module":
+                yield f"{obj}: winnt.h outside the security provider"
             iid = target in ("objects_FabricUUID", "objects_InternalFabricUUID") and source.endswith("_i.c")
             if ("/compat/sdk/rpc.h" in record or "/compat/sdk/rpcndr.h" in record) and not (midl or iid):
                 yield f"{obj}: RPC headers outside SDK providers and MIDL IID definitions"
@@ -426,7 +427,7 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: wtypes.h outside generated SDK types and record provider"
             uses_pal = False
             uses_sdk = False
-            sdk_header_free = not (midl or iid or lease_api or source in SDK_MODULE_SOURCES)
+            sdk_header_free = not (midl or iid or source in SDK_MODULE_SOURCES)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:

@@ -53,6 +53,7 @@ include(cmake/FabricIdl.cmake)
 opensf_sdk_module(common.com opensf::fabriccommon_module opensf::win32_errors_module opensf::win32_scalars_module)
 opensf_module(common.com.config opensf::fabriccommon_internal_module opensf::common_com_module)
 opensf_sdk_module(lease.types)
+opensf_sdk_module(lease.api opensf::lease_types_module opensf::win32_scalars_module)
 
 add_library(SfComponentModules STATIC)
 set_target_properties(SfComponentModules PROPERTIES
