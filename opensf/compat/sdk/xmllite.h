@@ -9,7 +9,6 @@
 #include <sal.h>
 #include <xmlnodetype.h>
 
-typedef IUnknown IXmlReaderInput;
 typedef IUnknown IXmlWriterOutput;
 
 extern "C" HRESULT STDMETHODCALLTYPE CreateXmlReader(_In_ REFIID riid, _In_ LPCWSTR ppwszFileName, _Outptr_ void **ppvObject,

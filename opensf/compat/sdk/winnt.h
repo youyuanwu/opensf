@@ -15,7 +15,6 @@
 #define READ_CONTROL (0x00020000L)
 #define WRITE_DAC (0x00040000L)
 #define STANDARD_RIGHTS_READ (READ_CONTROL)
-#define STANDARD_RIGHTS_WRITE (READ_CONTROL)
 #define GENERIC_EXECUTE (0x20000000L)
 #define GENERIC_ALL (0x10000000L)
 #define SID_SUBAUTH_ARRAY_DOMAIN 0
@@ -42,7 +41,7 @@ typedef DWORD ACCESS_MASK;
 typedef struct _SID_IDENTIFIER_AUTHORITY
 {
     BYTE Value[6];
-} SID_IDENTIFIER_AUTHORITY, *PSID_IDENTIFIER_AUTHORITY;
+} SID_IDENTIFIER_AUTHORITY;
 typedef struct _LSID
 {
     UCHAR Revision;
@@ -56,7 +55,7 @@ typedef struct _SID
     BYTE SubAuthorityCount;
     SID_IDENTIFIER_AUTHORITY IdentifierAuthority;
     DWORD SubAuthority[1];
-} SID, *PISID;
+} SID;
 typedef enum _SID_NAME_USE
 {
     SidTypeUser = 1,
@@ -69,7 +68,7 @@ typedef enum _SID_NAME_USE
     SidTypeUnknown,
     SidTypeComputer,
     SidTypeLabel
-} SID_NAME_USE, *PSID_NAME_USE;
+} SID_NAME_USE;
 typedef enum
 {
     WinNullSid = 0,
@@ -177,7 +176,7 @@ typedef struct _ACL
     WORD Sbz2;
 } ACL;
 typedef ACL *PACL;
-typedef WORD SECURITY_DESCRIPTOR_CONTROL, *PSECURITY_DESCRIPTOR_CONTROL;
+typedef WORD SECURITY_DESCRIPTOR_CONTROL;
 typedef struct _SECURITY_DESCRIPTOR
 {
     BYTE Revision;
@@ -187,4 +186,4 @@ typedef struct _SECURITY_DESCRIPTOR
     PSID Group;
     PACL Sacl;
     PACL Dacl;
-} SECURITY_DESCRIPTOR, *PISECURITY_DESCRIPTOR;
+} SECURITY_DESCRIPTOR;

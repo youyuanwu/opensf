@@ -1303,9 +1303,20 @@ The native build gives the Linux [SDK include directory](../../opensf/compat/sdk
 only to ABI module providers and generated C interface IDs. No native `.cpp`
 file needs this directory. Use `opensf_module` for ordinary interfaces and
 `opensf_sdk_module` only for providers that need the private SDK include path.
-`check_modules.py` rejects
-unused SDK include paths and checks direct and transitive headers for every
-compilation of each source. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
+`check_modules.py` rejects unused SDK include paths and checks direct and
+transitive headers for every compilation of each source.
+
+Run `python3 opensf/tools/check_sdk.py` after configuring `linux-dev`. The
+[SDK audit](../../opensf/tools/check_sdk.py) preprocesses the providers and
+IID definitions using their actual compiler flags. It checks macro expansions
+and conditional tests in temporary header copies, including empty SAL macros.
+For top-level types, functions and variables it looks for another occurrence
+of the name in a preprocessed translation unit. This is a cleanup signal,
+not an ABI check: keep record fields, enum values and COM method order intact
+even when individual members have no callers. The compatibility headers are
+private to this build, not a standalone Windows SDK.
+
+[FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
