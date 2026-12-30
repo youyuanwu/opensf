@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Common/ComUnknownBase.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/BatchJobQueue.h"
@@ -16,3 +15,4 @@
 #include "ServiceCommunicationTransportSettings.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListenerFactory.h"
+#include "Common/ComBaseImports.h"

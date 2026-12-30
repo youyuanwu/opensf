@@ -1,7 +1,6 @@
 module;
 
 #include <vector>
-#include <windows.h>
 #include "Common/Global.h"
 #include "Common/macro.h"
 #include "Common/Path.h"
@@ -14,6 +13,7 @@ module;
 #include "Management/ImageModel/FabricDeploymentSpecification.h"
 
 export module opensf.imagemodel;
+import opensf.win32.scalars;
 
 export namespace Management::ImageModel
 {
@@ -25,10 +25,10 @@ export namespace Management::ImageModel
     using ::Management::ImageModel::WinFabRunLayoutSpecification;
     using ::Management::ImageModel::FabricDeploymentSpecification;
 
-    HRESULT CreateBuildLayoutSpecification(REFIID riid, void ** result);
-    HRESULT CreateStoreLayoutSpecification(REFIID riid, void ** result);
-    HRESULT CreateRunLayoutSpecification(REFIID riid, void ** result);
-    HRESULT CreateWinFabStoreLayoutSpecification(REFIID riid, void ** result);
-    HRESULT CreateWinFabRunLayoutSpecification(REFIID riid, void ** result);
-    HRESULT CreateFabricDeploymentSpecification(REFIID riid, void ** result);
+    HRESULT CreateBuildLayoutSpecification(IID const & riid, void ** result);
+    HRESULT CreateStoreLayoutSpecification(IID const & riid, void ** result);
+    HRESULT CreateRunLayoutSpecification(IID const & riid, void ** result);
+    HRESULT CreateWinFabStoreLayoutSpecification(IID const & riid, void ** result);
+    HRESULT CreateWinFabRunLayoutSpecification(IID const & riid, void ** result);
+    HRESULT CreateFabricDeploymentSpecification(IID const & riid, void ** result);
 }

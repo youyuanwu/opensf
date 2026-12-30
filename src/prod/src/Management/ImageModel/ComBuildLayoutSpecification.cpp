@@ -5,8 +5,7 @@
 
 module;
 
-#include "Common/ComStringResult.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
@@ -112,7 +111,7 @@ HRESULT Management::ImageModel::CreateBuildLayoutSpecification(
     /* [retval][out] */ void **buildLayoutSpecification)
 {
     ComPointer<ComBuildLayoutSpecification> comBuildLayoutSpecificationCPtr = make_com<ComBuildLayoutSpecification>();
-    return comBuildLayoutSpecificationCPtr->QueryInterface(riid, (LPVOID*)buildLayoutSpecification);
+    return comBuildLayoutSpecificationCPtr->QueryInterface(riid, buildLayoutSpecification);
 }
 
 ComBuildLayoutSpecification::ComBuildLayoutSpecification()

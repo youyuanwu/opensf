@@ -1,6 +1,8 @@
-#include <opensf/stateless_service.h>
-
 import boost.ut;
+import std;
+import opensf.fabricruntime;
+import opensf.runtime;
+import opensf.win32.scalars;
 
 namespace
 {
@@ -8,9 +10,9 @@ namespace
 
     struct Partition final : implements<IFabricStatelessServicePartition>
     {
-        HRESULT STDMETHODCALLTYPE GetPartitionInfo(FABRIC_SERVICE_PARTITION_INFORMATION const **) override { return E_NOTIMPL; }
-        HRESULT STDMETHODCALLTYPE ReportLoad(ULONG, FABRIC_LOAD_METRIC const *) override { return E_NOTIMPL; }
-        HRESULT STDMETHODCALLTYPE ReportFault(FABRIC_FAULT_TYPE) override { return E_NOTIMPL; }
+        HRESULT __cdecl GetPartitionInfo(FABRIC_SERVICE_PARTITION_INFORMATION const **) override { return Common::HResultValues::NotImplemented; }
+        HRESULT __cdecl ReportLoad(ULONG, FABRIC_LOAD_METRIC const *) override { return Common::HResultValues::NotImplemented; }
+        HRESULT __cdecl ReportFault(FABRIC_FAULT_TYPE) override { return Common::HResultValues::NotImplemented; }
     };
 
     struct Service
@@ -19,7 +21,7 @@ namespace
 
         exec::task<std::string> open(stateless_partition partition)
         {
-            if (!partition || info.initialization_data.at(0) != 42) { throw hresult_error(E_INVALIDARG); }
+            if (!partition || info.initialization_data.at(0) != 42) { throw hresult_error(Common::HResultValues::InvalidArgument); }
             co_return info.service_name + "/" + std::to_string(info.id);
         }
         exec::task<void> close() { co_return; }
@@ -41,18 +43,18 @@ namespace
             com_ptr<IFabricStatelessServiceInstance> service;
             ::byte data = 42;
             wchar_t name[] = L"fabric:/\U0001f30d";
-            expect(eq(factory->CreateInstance(L"Other", name, 1, &data, {}, 7, service.put()), E_INVALIDARG));
-            expect(fatal(eq(factory->CreateInstance(L"Type", name, 1, &data, {}, 7, service.put()), S_OK)));
+            expect(eq(factory->CreateInstance(L"Other", name, 1, &data, {}, 7, service.put()), Common::HResultValues::InvalidArgument));
+            expect(fatal(eq(factory->CreateInstance(L"Type", name, 1, &data, {}, 7, service.put()), Common::HResultValues::Success)));
             name[0] = L'?';
             data = 0;
             com_ptr<IFabricAsyncOperationContext> context;
-            expect(fatal(eq(service->BeginOpen(make<Partition>().get(), nullptr, context.put()), S_OK)));
+            expect(fatal(eq(service->BeginOpen(make<Partition>().get(), nullptr, context.put()), Common::HResultValues::Success)));
             expect(!context->CompletedSynchronously());
             loop.finish();
             loop.run();
-            expect(eq(service->EndClose(context.get()), E_INVALIDARG));
+            expect(eq(service->EndClose(context.get()), Common::HResultValues::InvalidArgument));
             com_ptr<IFabricStringResult> address;
-            expect(fatal(eq(service->EndOpen(context.get(), address.put()), S_OK)));
+            expect(fatal(eq(service->EndOpen(context.get(), address.put()), Common::HResultValues::Success)));
             context.reset();
             service.reset();
             constexpr wchar_t expected[] = L"fabric:/\U0001f30d/7";

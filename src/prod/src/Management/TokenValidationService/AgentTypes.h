@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Common/ComContracts.h"
 import opensf.fabrictokenvalidationservice.internal;
 #include "Management/Common/ServiceAgentTypes.h"
 #include "ServiceModel/ManagementTypes.h"

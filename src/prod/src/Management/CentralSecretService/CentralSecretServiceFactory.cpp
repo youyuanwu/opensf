@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
 #include "SecretReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 

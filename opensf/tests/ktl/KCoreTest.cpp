@@ -8,7 +8,7 @@
 #ifdef GUID_DEFINED
 #error Native KTL ABI must not import the SDK
 #endif
-#include <FabricAbi.h>
+import opensf.win32.scalars;
 
 static_assert(std::is_same_v<opensf::guid, GUID> && std::is_same_v<opensf::guid, IID>);
 static_assert(std::is_same_v<decltype(GUID{} == GUID{}), int>);

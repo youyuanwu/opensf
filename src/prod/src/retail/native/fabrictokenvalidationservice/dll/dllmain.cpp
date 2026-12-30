@@ -3,15 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
 import opensf.fabrictokenvalidationservice.internal;
-#include "Common/ComUnknownBase.h"
 #include "Common/SecurityConfig.h"
 #include "Common/ScopedHeap.h"
+#include "Common/ComBaseImports.h"
 #include "api/wrappers/ComStringMapResult.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/TraceTextFileSink.h"
 #include "api/definitions/InterfacePointers.h"

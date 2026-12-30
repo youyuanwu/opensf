@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <cstring>
-#include <winerror.h>
 #include "Common/CommonConfig.h"
 #include "Common/AsyncOperation.h"
 #include "Common/StopwatchTime.h"
@@ -26,6 +25,7 @@
 #endif
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -35,8 +35,8 @@ using namespace std;
 StringLiteral const TraceTag("FabricGateway");
 
 const unsigned int ExitCodeOpenTimeout = ErrorCodeValue::Timeout & 0x0000FFFF;
-const unsigned int ExitCodeUnhandledException = ERROR_UNHANDLED_EXCEPTION;
-const unsigned int ExitCodeSynchronizeAccessFailed = ERROR_ACCESS_DENIED;
+const unsigned int ExitCodeUnhandledException = opensf::win32::UnhandledException;
+const unsigned int ExitCodeSynchronizeAccessFailed = opensf::win32::AccessDenied;
 
 GatewaySPtr gatewaySPtr;
 RealConsole console;
@@ -157,7 +157,7 @@ BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
         return FALSE;
     }
     CloseGateway();
-    ProcessTerminationService::ExitWithCode(ERROR_CONTROL_C_EXIT);
+    ProcessTerminationService::ExitWithCode(opensf::win32::ControlCExit);
 }
 #endif
 

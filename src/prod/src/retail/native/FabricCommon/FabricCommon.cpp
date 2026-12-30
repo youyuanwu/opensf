@@ -3,12 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <ComMethods.h>
-#include <winerror.h>
 #include "Common/CabOperations.h"
 #include "Common/CommonConfig.h"
-#include "Common/ComStringResult.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
 #include "Common/DllConfig.h"
@@ -21,8 +17,10 @@
 #include "Common/StringUtility.h"
 #include "Common/StructuredTrace.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "Common/ComBaseImports.h"
 
 import std;
+import opensf.win32.scalars;
 import opensf.fabriccommon.internal;
 import opensf.common.tracing;
 import opensf.fabriccommon.configloader;

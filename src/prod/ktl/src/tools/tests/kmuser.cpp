@@ -4,15 +4,16 @@
 #endif
 #include <ktl.h>
 #include <ktrace.h>
-#include <winerror.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+import opensf.win32.errors;
+
 template<size_t N>
 static DWORD CopyTestField(WCHAR (&field)[N], PCWSTR value)
 {
-    if (!value) return ERROR_INVALID_PARAMETER;
+    if (!value) return opensf::win32::InvalidParameter;
     size_t i = 0;
     while (i + 1 < N && value[i])
     {
@@ -20,7 +21,7 @@ static DWORD CopyTestField(WCHAR (&field)[N], PCWSTR value)
         ++i;
     }
     field[i] = L'\0';
-    return value[i] ? ERROR_INSUFFICIENT_BUFFER : ERROR_SUCCESS;
+    return value[i] ? opensf::win32::InsufficientBuffer : opensf::win32::Success;
 }
 
 extern "C" {
@@ -29,7 +30,7 @@ extern "C" {
     QueryNumberOfTests(ULONG& numberOfTests)
     {
         numberOfTests = ARRAY_SIZE(gs_KuTestCases);
-        return ERROR_SUCCESS;
+        return opensf::win32::Success;
     }
 
     DWORD
@@ -44,11 +45,11 @@ extern "C" {
             auto const & test = gs_KuTestCases[i];
             id.Id = i;
             auto error = CopyTestField(id.Name, test.TestCaseName);
-            if (error == ERROR_SUCCESS) error = CopyTestField(id.Categories, test.Categories);
-            if (error == ERROR_SUCCESS) error = CopyTestField(id.Help, test.Help);
-            if (error != ERROR_SUCCESS) return error;
+            if (error == opensf::win32::Success) error = CopyTestField(id.Categories, test.Categories);
+            if (error == opensf::win32::Success) error = CopyTestField(id.Help, test.Help);
+            if (error != opensf::win32::Success) return error;
         }
-        return ERROR_SUCCESS;
+        return opensf::win32::Success;
     }
 
     NTSTATUS

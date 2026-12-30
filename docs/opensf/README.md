@@ -428,8 +428,9 @@ The native ImageModel library and tests also build without PCHs.
 [opensf.imagemodel](../../opensf/modules/imagemodel.cppm) exposes the layout
 types shared with legacy header users and six COM factories. The concrete
 COM classes live in the factory implementation units, not in the interface.
-These units import `opensf.fabriccommon.internal`
-for layout interfaces and IIDs. The path builders do not import COM contracts.
+These units use `Common/ComBaseImports.h` and import `opensf.fabriccommon.internal`
+for layout interfaces and IIDs. The layout module imports `opensf.win32.scalars`
+for the factory signatures. The path builders do not import COM contracts.
 The [file and folder naming rules](../../opensf/modules/imagemodel/names.cppm) and
 [FabricCommon configuration loader](../../opensf/modules/fabriccommon/configloader.cppm)
 are private modules of their respective targets. Both targets that compile
@@ -1298,16 +1299,17 @@ commands and Ninja dependencies of every native object, including module
 providers and tests. There are no per-target allowances. The diagnostic
 `--snapshot-pal-headers` output should be empty.
 
-The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
-required by the generated MIDL headers, C interface IDs and existing SDK
-consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
+The native build permits Linux [SDK headers](../../opensf/compat/sdk) only
+in the listed module providers, generated C interface IDs and Lease driver
+and API adapters. `check_modules.py` rejects direct and transitive SDK headers
+in all other sources, including new targets and each compilation of shared
+test sources. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime. `Unknwn.h` gets the COM method macros and `REFIID`
 from [ComMethods.h](../../opensf/compat/sdk/ComMethods.h) without `windows.h`.
 `check_modules.py` rejects `windows.h` outside RPC consumers, the public
-lease API and the listed COM and file/path adapters. This includes transitive
-dependencies and every compilation of shared test sources. Import
+Lease API and the file record and storage path providers. Import
 `opensf.win32.scalars` for ABI aliases and `opensf.win32.errors` for typed
 error codes. `opensf::win32::FromWin32` and `FromNt` preserve the SDK's
 HRESULT encodings. Use `Common::NtStatusInterop`
@@ -1531,8 +1533,9 @@ mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, both SF logger
 shims and their tests, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
 guards the standalone UTF-16, timer awaitable, threading, volume namespace,
-block file and log path tests. Only the legacy KTL test harness and SDK
-interop tests use `KtlSdkHeaders`.
+block file and log path tests. The KTL test harness and SDK interop tests
+import `opensf.win32.scalars`, `opensf.win32.errors` or `opensf.win32.records`
+as needed, without adding the SDK include directory.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)

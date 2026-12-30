@@ -7,8 +7,6 @@
 #include "client/ClientConfig.h"
 #include "Common/WaitHandle.h"
 #include "api/wrappers/FabricClientTypes.h"
-#include <ComMethods.h>
-#include <winerror.h>
 import opensf.fabricruntime;
 import opensf.fabricimagestore.internal;
 import opensf.fabrictokenvalidationservice.internal;

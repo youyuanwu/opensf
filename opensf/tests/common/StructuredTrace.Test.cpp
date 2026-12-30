@@ -1,4 +1,3 @@
-#include <winerror.h>
 #include "Common/TraceDescriptors.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceSinkFilter.h"
@@ -46,7 +45,7 @@ int main()
             {reinterpret_cast<uintptr_t>(bytes.data() + 1), maxPayload - 1, 0}};
         FABRIC_ETW_TRACE_EVENT_PAYLOAD payload{&event, {3, fields}, nullptr};
         records.clear();
-        expect(WriteManagedStructuredTrace(&payload) == S_OK) << fatal;
+        expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::Success) << fatal;
         expect(records.size() == 1u) << fatal;
         auto const & actual = records.front().event;
         expect(actual.Id == 17 && actual.Version == 2 && actual.Channel == 3);
@@ -54,7 +53,7 @@ int main()
         expect(actual.Keyword == 0x8000000100000001ULL && records.front().bytes == bytes);
 
         ++fields[2].Size;
-        expect(WriteManagedStructuredTrace(&payload) == S_OK);
+        expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::Success);
         expect(records.size() == 1u);
     };
 
@@ -62,14 +61,14 @@ int main()
     {
         TraceEventDescriptor event{};
         FABRIC_ETW_TRACE_EVENT_PAYLOAD payload{};
-        expect(WriteManagedStructuredTrace(nullptr) == E_POINTER);
-        expect(WriteManagedStructuredTrace(&payload) == E_POINTER);
+        expect(WriteManagedStructuredTrace(nullptr) == Common::HResultValues::ArgumentNull);
+        expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::ArgumentNull);
         payload.EventDescriptor = &event;
         records.clear();
-        expect(WriteManagedStructuredTrace(&payload) == S_OK);
+        expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::Success);
         expect(records.size() == 1u && records.front().bytes.empty());
         payload.EventDataDescriptorList.Count = 1;
-        expect(WriteManagedStructuredTrace(&payload) == E_POINTER);
+        expect(WriteManagedStructuredTrace(&payload) == Common::HResultValues::ArgumentNull);
     };
 
     "NativeQueryTraceSplitsKeywordsWithoutChangingThePayload"_test = []

@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
 import opensf.fabricruntime;
 #include "MessageTypes.h"
 #include "ServiceAdminTypes.h"
@@ -13,7 +11,7 @@ import opensf.fabricruntime;
 #include "Common/TimedAsyncOperation.h"
 #include "ktllogger/KtlLoggerPointers.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
 #include "api/wrappers/ComStatefulServiceFactory.h"
 #include "Constants.h"
 #include "GatewayManagerWrapper.h"

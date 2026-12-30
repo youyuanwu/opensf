@@ -1,5 +1,5 @@
 #pragma once
 
-#include "Common/ComContracts.h"
-#include "Common/ComUnknownBase.h"
+#include "Common/ComBaseImports.h"
+import opensf.win32.scalars;
 #include "api/wrappers/FabricClientDeclarations.h"

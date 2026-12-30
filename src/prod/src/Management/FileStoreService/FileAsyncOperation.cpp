@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "FileOperationTypes.h"
-#include <winerror.h>
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace std;
@@ -350,7 +350,7 @@ ErrorCode FileAsyncOperation::TryScheduleRetry(AsyncOperationSPtr const & thisSP
 
 bool FileAsyncOperation::IsSharingViolationError(Common::ErrorCode const& error)
 {
-    if (error.IsWin32Error(ERROR_SHARING_VIOLATION) || error.IsError(ErrorCodeValue::SharingAccessLockViolation))
+    if (error.IsWin32Error(opensf::win32::SharingViolation) || error.IsError(ErrorCodeValue::SharingAccessLockViolation))
     {
         return true;
     }

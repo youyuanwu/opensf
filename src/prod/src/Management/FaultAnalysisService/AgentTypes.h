@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Common/ComContracts.h"
 import opensf.fabricfaultanalysisservice.internal;
 #include "Management/Common/ServiceAgentTypes.h"
 #include "query/HandlerTypes.h"

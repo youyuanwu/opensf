@@ -11,9 +11,10 @@ import subprocess
 import sys
 
 
-PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
-SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
-PREBUILT = Path(__file__).resolve().parents[2] / "src/prod/src/prebuilt"
+OPENSF_ROOT = Path(__file__).resolve().parents[1]
+PAL_ROOT = OPENSF_ROOT.parent / "src/prod/src/pal"
+SDK_ABI = OPENSF_ROOT / "compat/sdk"
+PREBUILT = OPENSF_ROOT.parent / "src/prod/src/prebuilt"
 IDL_HEADERS = {
     "opensf." + path.stem.rstrip("_").lower() + (".internal" if path.stem.endswith("_") else ""): path.name
     for directory in ("sdk", "internal") for path in (PREBUILT / directory).glob("Fabric*.h")
@@ -29,6 +30,16 @@ TYPE_PROVIDERS = {
     "opensf_fabrictypes_internal_module": "FabricTypes_.h",
 }
 PROVIDER_HEADERS = {target: IDL_HEADERS[name] for target, name in IDL_PROVIDERS.items()} | TYPE_PROVIDERS
+SDK_MODULE_SOURCES = {
+    str(OPENSF_ROOT / "modules" / (name + ".cppm"))
+    for name in (
+        "async", "client", "com", "runtime", "common/com", "common/com/config", "common/components",
+        "common/json/interfaces", "common/xml/interfaces", "data/paths", "data/runtime", "fabricclient/callbacks",
+        "fabricruntime/settings", "lease/types", "servicemodel/events", "servicemodel/replication",
+        "servicemodel/security", "store/runtime", "win32types", "win32/certificates", "win32/errors",
+        "win32/records", "win32/scalars", "win32/security",
+    )
+}
 MIDL_HEADERS = tuple("/" + header for header in PROVIDER_HEADERS.values())
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in PROVIDER_HEADERS.values())
@@ -55,22 +66,6 @@ SDK_INTERNAL_TYPES_ONLY_TARGETS = {
     "objects_ReliableConcurrentQueue", "objects_ReliableCollectionProviders",
 }
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS | SDK_INTERNAL_TYPES_ONLY_TARGETS
-SDK_HEADER_FREE_CONSUMERS = {
-    "objects_Common", "Common.Test", "SfFormatting",
-    "objects_DnsService", "FabricDnsService", "OpenSF.DnsWire.Test", "OpenSF.DnsUdp.Test",
-    "objects_ServiceGroup", "ServiceGroup.Test", "objects_store", "objects_kcomadapter",
-    "objects_data_utilities", "objects_txnreplicator_common", "objects_LoggingReplicator",
-    "objects_TransactionalReplicator", "objects_ReliableCollectionRuntimeImpl",
-    "objects_data_testcommon", "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
-    "objects_Failover", "objects_FailoverCommon", "SfFailoverModules", "objects_FailoverFM", "FM.Test",
-    "objects_FailoverRA", "SfRAModules", "RA.Test", "objects_replication", "SfReplicationModules", "Replication.Test",
-    "objects_SystemServices", "objects_Communication", "objects_HealthManager", "objects_NetworkInventoryManager",
-    "objects_ManagementSubsystem", "ClusterManager.SingleNode.Test", "OpenSF.ManagementSubsystem.Test",
-    "objects_Testability", "Testability.Test", "FabricNode.TestHost", "FabricTypeHost",
-    "objects_LoadBalancingCommon", "objects_LoadBalancing",
-    "SfLoadBalancingModules", "LoadBalancing.Test",
-    "objects_ApiWrappers", "SfApiModules", "OpenSF.ComTransaction.Test",
-}
 STATE_MANAGER_CORE_TARGETS = {"objects_statemanager_native", "objects_statemanager_metadata"}
 LOGGING_CORE_TARGETS = {"objects_LoggingReplicatorNative", "objects_LoggingReplicatorLog"}
 STORAGE_ADAPTERS = {
@@ -263,113 +258,8 @@ NATIVE_REPLICA_TARGETS = {
 TRANSACTION_RUNTIME_FIXTURES = {
     "TestAsyncOnDataLossContext.cpp", "TestComProxyDataLossHandler.cpp", "TestComStateProviderFactory.cpp",
 }
-FILE_STORE_RECORD_ADAPTERS = {"FileAsyncOperation.cpp", "ImpersonatedSMBCopyContext.cpp", "Utility.cpp"}
-SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
-    "/ComUnknownBase.cpp.o", "/ComUtility.cpp.o", "/ComPointer.Test.cpp.o", "/ComUnknownBase.Test.cpp.o",
-    "/TestStateProvider.Test.cpp.o", "/ktl/MetadataSnapshots.Test.cpp.o", "/IOMonitor.Test.cpp.o",
-    "/KtlLoggerConfig.cpp.o", "/store/NativeSettings.Test.cpp.o", "/FauxStore.cpp.o",
-    "/filestore/NativeRecords.Test.cpp.o", "/NativeImageStore.cpp.o", "/ImageStoreFactory.cpp.o",
-    "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
-    "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
-    "/KtlProxyAsyncOperation.cpp.o", "/KtlProxyAsyncOperation.Test.cpp.o", "/CertDirMonitor.Test.cpp.o",
-    "/AsyncExclusiveLock.test.cpp.o", "/ExpiringSet.Test.cpp.o", "/IntrusiveList.Test.cpp.o",
-    "/LruCache.test.cpp.o", "/LruCacheWaiterList.test.cpp.o", "/ReaderQueue.Test.cpp.o",
-    "/Threadpool.Test.cpp.o", "/Timer.Test.cpp.o", "/FabricSerializationHelper.test.cpp.o",
-    "/MockFabricClientImpl.cpp.o", "/TestClientFactory.cpp.o", "/CopyType.cpp.o",
-    "/EseReplicatedStoreRepairPolicy.cpp.o", "/TSComponent.cpp.o", "/TSEnumerationBase.cpp.o",
-    "/TSEnumeration.cpp.o", "/TSTransaction.cpp.o",
-    "/SecurityPrincipalHelper.cpp.o", "/FabricClientImpl.cpp.o",
-    "/ApplicationUpgradeProgressResult.cpp.o", "/UpgradeProgressResult.cpp.o",
-    "/AzureImageStore.cpp.o", "/FileImageStore.cpp.o", "/ImageStoreAccessDescription.cpp.o",
-    "/NativeImageStoreProgressState.cpp.o", "/ImageStoreUtility.cpp.o", "/ImageStoreUtility.Test.cpp.o",
-    "/AccountHelper.cpp.o", "/AccountHelper.Test.cpp.o", "/SecurityConfig.Certificates.cpp.o",
-    "/CentralSecretServiceConfig.cpp.o", "/servicemodel/manifest.cppm.o",
-    "/FabricEnvironment.cpp.o", "/TraceEvent.cpp.o", "/TraceSession.cpp.o",
-    "/WinFabLayoutSpecification.cpp.o", "/WinFabRunLayoutSpecification.cpp.o",
-    "/StackTrace.Linux.cpp.o", "/StackTrace.Test.cpp.o", "/componentroot.cpp.o",
-    "/ProcessHandle.cpp.o", "/JobHandle.cpp.o", "/TokenHandle.cpp.o", "/ImpersonationContext.cpp.o",
-    "/ProcessWait.Linux.cpp.o", "/ImageBuilderProcesses.cpp.o", "/ImageBuilderProcesses.Linux.cpp.o",
-    "/ImageBuilderProcesses.Linux.Test.cpp.o",
-    "/ErrorCodeDetails.cpp.o",
-    "/FileChangeMonitor.Linux.cpp.o", "/FileChangeMonitor.Test.cpp.o",
-    "/CachedFile.cpp.o", "/CachedFile.Test.cpp.o", "/MonitoredConfigSettingsConfigStore.cpp.o",
-    "/UnreliableTransportHelper.cpp.o", "/servicemodel/deployment.cppm.o",
-    "/Socket.cpp.o", "/IpAddressPrefix.cpp.o", "/IpUtility.Test.cpp.o",
-    "/gateway/FabricGateway.Test.cpp.o",
-    "/Environment.cpp.o", "/Environment.Linux.cpp.o", "/Environment.Test.cpp.o",
-    "/ContainerEnvironment.cpp.o", "/FileConfigStore.cpp.o", "/FileReaderWriterLock.Linux.cpp.o",
-    "/EventLoop.cpp.o", "/MutexHandle.cpp.o", "/NamingUri.Test.cpp.o",
-    "/RouterTestHelper.cpp.o", "/EseStoreTestHelper.cpp.o", "/servicemodel/hosting.cppm.o",
-    "/FileWriter.cpp.o", "/CertDirMonitor.Linux.cpp.o", "/TraceManifestGenerator.cpp.o",
-    "/File.test.cpp.o", "/FileLock.Test.cpp.o", "/LongPath.Test.cpp.o", "/TextTraceWriter.Test.cpp.o",
-    "/FabricClientImpl.CreateContainerAppAsyncOperation.cpp.o", "/FileStreamFullCopyContext.cpp.o",
-    "/FileSender.cpp.o", "/FileReceiver.cpp.o", "/FileTransferClient.cpp.o", "/FileTransferGateway.cpp.o",
-    "/StorageFile.cpp.o",
-    "/Path.Test.cpp.o", "/FileLock.Linux.cpp.o", "/CabOperations.cpp.o", "/Storage.LocalStoreAdapter.cpp.o",
-    "/BuildLayoutSpecification.cpp.o", "/StoreLayoutSpecification.cpp.o", "/RunLayoutSpecification.cpp.o",
-    "/FabricDeploymentSpecification.cpp.o", "/ImageModelUtility.cpp.o",
-    "/servicemodel/configstores.cppm.o", "/servicemodel/upgrades.cppm.o",
-    "/ProcessInfo.cpp.o", "/RwLock.cpp.o", "/ThreadErrorMessages.cpp.o", "/CodePackageIdentifier.cpp.o",
-    "/JobQueueConfigSettingsHolder.cpp.o", "/JobQueue.Test.cpp.o", "/AsyncWorkJobQueue.Test.cpp.o",
-    "/FabricClientImpl.ClientAsyncOperationBase.cpp.o", "/ServiceAddressTracker.cpp.o",
-    "/LruClientCacheManager.cpp.o", "/IpcHealthReportingClient.cpp.o",
-    "/servicemodel/naming.cppm.o", "/servicemodel/failover.cppm.o", "/servicemodel/queryresults.cppm.o",
-    "/servicemodel/management.cppm.o", "/RepairTask.cpp.o", "/Serializer.Test.cpp.o",
-    "/StateMachine.cpp.o", "/StateMachine.Test.cpp.o", "/AsyncOperationWorkJobItem.cpp.o",
-    "/FabricNodeConfig.Test.cpp.o", "/LinkableAsyncOperation.Test.cpp.o",
-    "/EntityStateFlags.cpp.o", "/HealthEventStoreData.cpp.o", "/ReportRequestContext.cpp.o",
-    "/SequenceStreamRequestContext.cpp.o", "/SequenceStreamStoreData.cpp.o",
-    "/ClusterAttributesStoreData.cpp.o", "/DeployedApplicationAttributesStoreData.cpp.o",
-    "/DeployedServicePackageAttributesStoreData.cpp.o", "/NodeAttributesStoreData.cpp.o",
-    "/PartitionAttributesStoreData.cpp.o", "/ReplicaAttributesStoreData.cpp.o", "/ServiceAttributesStoreData.cpp.o",
-    "/ClearComposeDeploymentUpgradeContextAsyncOperation.cpp.o", "/ClearSingleInstanceDeploymentUpgradeContextAsyncOperation.cpp.o",
-    "/ContainerGroupAppTypeNameVersionGenerator.cpp.o", "/DockerComposeAppTypeNameVersionGenerator.cpp.o",
-    "/DeleteSingleInstanceDeploymentContextAsyncOperation.cpp.o", "/ReplaceSingleInstanceDeploymentContextAsyncOperation.cpp.o",
-    "/InfrastructureTaskContext.cpp.o", "/MigrateDataAsyncOperation.cpp.o",
-    "/ProcessApplicationTypeContextAsyncOperation.cpp.o", "/ServiceContext.cpp.o",
-    "/ApiMonitoring.ApiNameDescription.cpp.o", "/AsyncFabricComponent.cpp.o",
-    "/FabricComponent.cpp.o", "/FabricComponentState.cpp.o", "/threadpool/Work.cpp.o",
-    "/repair/records.cppm.o", "/RepairImpactDescriptionBase.cpp.o",
-    "/RepairResourceIdentifierBase.cpp.o", "/RepairTargetDescriptionBase.cpp.o",
-    "/NodeRepairImpactDescription.cpp.o", "/NodeRepairTargetDescription.cpp.o",
-    "/KeyValueStoreTransaction.cpp.o", "/KeyValueStoreEnumeratorBase.cpp.o",
-    "/KeyValueStoreItemEnumerator.cpp.o", "/KeyValueStoreItemMetadataEnumerator.cpp.o",
-    "/Guid.cpp.o", "/WaitHandle.cpp.o", "/TraceConsoleSink.cpp.o", "/NamingServiceCuidCollection.cpp.o",
-    "/ManagementConfig.cpp.o", "/Bique.Test.cpp.o", "/IntrusivePtr.Test.cpp.o",
-    "/ServiceLookupTable.cpp.o", "/CachedServiceTableEntry.cpp.o", "/MatchedServiceTableEntry.cpp.o",
-    "/common/serialization.cppm.o", "/FabricSerializer.cpp.o", "/Uri.cpp.o",
-    "/VersionRange.cpp.o", "/VersionRangeCollection.cpp.o", "/MigrationInitData.cpp.o",
-    "/servicemodel/faultanalysis.cppm.o", "/servicemodel/chaos.cppm.o",
-    "/servicemodel/health.cppm.o", "/servicemodel/query.cppm.o", "/servicemodel/modelv2.cppm.o",
-    "/common/json.cppm.o", "/BackupRestoreData.cpp.o",
-    "/NamingUri.cpp.o", "/Uri.Parser.cpp.o", "/naming/broadcast.cppm.o", "/naming/hierarchy.cppm.o",
-    "/FabricCodeVersion.cpp.o", "/FabricConfigVersion.cpp.o", "/FabricVersion.cpp.o",
-    "/FabricVersionInstance.cpp.o", "/CallSystemServiceResult.cpp.o",
-    "/common/ErrorCodeModule.Test.cpp.o", "/serialization/AccessControl.Test.cpp.o",
-    "/replication/diagnostics.cppm.o", "/replication/events.cppm.o", "/store/events.cppm.o",
-    "/store/records.cppm.o", "/ReplicatedStoreEventSource.cpp.o", "/KeyValueStoreItemResult.cpp.o",
-    "/KeyValueStoreItemMetadataResult.cpp.o", "/KeyValueStoreQueryResultWrapper.cpp.o",
-    "/FullCopyMode.cpp.o", "/StoreBackupOption.cpp.o", "/QueryAddressGenerator.cpp.o",
-    "/SecurityConfig.cpp.o", "/X509FindType.cpp.o", "/X509Identity.cpp.o", "/X509PubKey.cpp.o",
-    "/ThumbprintSet.cpp.o", "/DnsValidateName.cpp.o",
-    "/CommonConfig.cpp.o", "/ComponentConfig.cpp.o", "/Config.cpp.o", "/ConfigEntryBase.cpp.o",
-    "/ConfigEntryUpgradePolicy.cpp.o", "/ConfigEventSource.cpp.o", "/ConfigStore.cpp.o",
-    "/X509StoreLocation.cpp.o", "/ConfigSettingsConfigStore.cpp.o", "/ConfigOverrideDescription.cpp.o",
-    "/ConfigParameter.cpp.o", "/ConfigSection.cpp.o", "/ConfigSettings.cpp.o",
-    "/ConfigParameterOverride.cpp.o", "/ConfigSectionOverride.cpp.o", "/ConfigSettingsOverride.cpp.o",
-    "/common/tracing.cppm.o", "/StructuredTrace.Linux.cpp.o", "/TraceEventContext.cpp.o",
-    "/TraceKeywords.cpp.o", "/TraceSinkFilter.cpp.o",
-    "/data/diagnostics.cppm.o", "/PerformanceCounterAverageTimerData.cpp.o",
-    "/PerformanceCounterDefinition.cpp.o", "/PerformanceCounterSet.cpp.o",
-    "/PerformanceCounterSetDefinition.cpp.o", "/PerformanceCounterSetInstance.cpp.o",
-    "/PerformanceCounterSetInstanceType.cpp.o", "/PerformanceCounterType.cpp.o",
-    "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
-    "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
-)
 WINDOWS_ADAPTERS = (
     "/opensf/modules/win32/records.cppm", "/opensf/modules/data/paths.cppm",
-    "/opensf/tests/common/CommonPrimitives.Test.cpp",
-    "/opensf/modules/com.cppm", "/opensf/modules/imagemodel.cppm",
 )
 FILE_ADAPTERS = (
     "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
@@ -521,26 +411,20 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 forbidden += ("/Lease/inc/public/leaselayerinc.h", "/Lease/inc/public/leaselayerpublic.h")
             if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
                 if not lease_api and not source.endswith(WINDOWS_ADAPTERS):
-                    yield f"{obj}: windows.h outside RPC, lease, COM and file/path adapters"
+                    yield f"{obj}: windows.h outside RPC, lease and file/path adapters"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
             if ("/compat/sdk/winnt.h" in record and target != "opensf_win32_security_module"
                     and "/Lease/linux/leaselayerio.h" not in record):
                 yield f"{obj}: winnt.h outside the security provider and lease driver"
-            if ("/compat/sdk/rpc.h" in record or "/compat/sdk/rpcndr.h" in record) and not (
-                    midl or source.endswith("_i.c")):
+            iid = target in ("objects_FabricUUID", "objects_InternalFabricUUID") and source.endswith("_i.c")
+            if ("/compat/sdk/rpc.h" in record or "/compat/sdk/rpcndr.h" in record) and not (midl or iid):
                 yield f"{obj}: RPC headers outside SDK providers and MIDL IID definitions"
             if ("/compat/sdk/wtypes.h" in record and target not in TYPE_PROVIDERS
                     and target != "opensf_win32_records_module"):
                 yield f"{obj}: wtypes.h outside generated SDK types and record provider"
             uses_pal = False
-            sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
-                               or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target in SDK_HEADER_FREE_CONSUMERS
-                               or native_replication(target, source))
-            if target in ("objects_LeaseAgent", "Lease.Test") and not lease_api:
-                sdk_header_free = True
-            if target == "objects_FileStoreService" and Path(source).name not in FILE_STORE_RECORD_ADAPTERS:
-                sdk_header_free = not source.endswith("/FileStoreServiceFactory.cpp")
+            sdk_header_free = not (midl or iid or lease_api or source in SDK_MODULE_SOURCES)
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -599,7 +483,7 @@ def main():
             errors.append(f"{obj}: SDK overlay must be private to IDL providers")
         if any(arg.rstrip("/").endswith(("/prebuilt/sdk", "/prebuilt/internal")) for arg in shlex.split(command)):
             errors.append(f"{obj}: raw MIDL include directory in native compiler command")
-        if target in SDK_HEADER_FREE_TARGETS and "compat/sdk" in command:
+        if (target in SDK_HEADER_FREE_TARGETS or "/ktl/src/tools/" in obj) and "compat/sdk" in command:
             errors.append(f"{obj}: SDK include directory in native compiler command")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
@@ -791,8 +675,6 @@ def main():
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
             if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
                 forbidden += ("/kxm/common/KxmRequest.h",)
-        if target == "objects_KmUnitUser":
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target in LOGGING_CORE_TARGETS:

@@ -23,6 +23,8 @@
 #include "../../imagebuilder/NativeImageBuilder.h"
 
 import boost.ut;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 import opensf.common.tracing;
 
 namespace FabricNodeTests
@@ -263,7 +265,7 @@ namespace FabricNodeTests
         auto open = Wait([&](AsyncCallback const & callback) {
             return logger->BeginOpen(TimeSpan::FromSeconds(10), callback, root->CreateAsyncOperationRoot());
         });
-        expect(logger->EndOpen(open).ToHResult() == HRESULT_FROM_NT(STATUS_INVALID_PARAMETER));
+        expect(logger->EndOpen(open).ToHResult() == opensf::win32::FromNt(STATUS_INVALID_PARAMETER));
     }
 
     static void SingleNodeLoopback()

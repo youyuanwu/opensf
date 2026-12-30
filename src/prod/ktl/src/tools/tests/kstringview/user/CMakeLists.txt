@@ -5,8 +5,6 @@ set ( SOURCES
     ../../kmuser.cpp
 )
 
-add_compile_options(-rdynamic)
-
 add_definitions(-DBOOST_TEST_ENABLED)
 add_definitions(-DNO_INLINE_EVENTDESCCREATE)
 

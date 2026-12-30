@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "ImageStoreTypes.h"
-#include <winerror.h>
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "Common/ExclusiveFile.h"
@@ -13,6 +12,7 @@
 #include "Common/FileWriterLock.h"
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace std;
@@ -1085,8 +1085,8 @@ ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile,
 
 ErrorCode IImageStore::ReplaceErrorCode(ErrorCode const & errorCode)
 {
-    if (errorCode.IsError(ErrorCode::FromWin32Error(ERROR_FILE_NOT_FOUND).ReadValue()) ||
-        errorCode.IsError(ErrorCode::FromWin32Error(ERROR_PATH_NOT_FOUND).ReadValue()))
+    if (errorCode.IsError(ErrorCode::FromWin32Error(opensf::win32::FileNotFound).ReadValue()) ||
+        errorCode.IsError(ErrorCode::FromWin32Error(opensf::win32::PathNotFound).ReadValue()))
     {
         return ErrorCodeValue::FileNotFound;
     }

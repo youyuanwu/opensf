@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ComMethods.h>
+#include "Common/ComBaseImports.h"
 #include "FabricClientTypes.h"
-#include "Common/ComUnknownBase.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/FileWriter.h"

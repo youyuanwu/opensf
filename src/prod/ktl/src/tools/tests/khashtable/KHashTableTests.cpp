@@ -732,22 +732,22 @@ MoveTest()
     ULONG Key = 32;
 
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(), L"ABC"));
-    KInvariant(Result == S_OK);
+    KInvariant(Result == ktl::status::success);
 
     Key = 55;
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(),L"DEF"));
-    KInvariant(Result == S_OK);
+    KInvariant(Result == ktl::status::success);
 
     Key = 1;
     Result =  Tbl.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(),L"GH"));
-    KInvariant(Result == S_OK);
+    KInvariant(Result == ktl::status::success);
 
     ULONG getKey;
     KWString getValue(KtlSystem::GlobalNonPagedAllocator(), L"temp");
     Tbl.Reset();
 
     Result = Tbl.Next(getKey, getValue);
-    KInvariant(Result == S_OK);
+    KInvariant(Result == ktl::status::success);
 
     // Part 1 : Move constructor test
     KHashTable<ULONG, KWString> MovedTbl(std::move(Tbl));
@@ -763,7 +763,7 @@ MoveTest()
     KInvariant(MovedTbl.Count() == 3);
     // Any existing new table enumerators must return the next item if available
     Result = MovedTbl.Next(getKey, getValue);
-    KInvariant(Result == S_OK);
+    KInvariant(Result == ktl::status::success);
 
     // Part 2 : Move assignment operator test
     Key = 999;

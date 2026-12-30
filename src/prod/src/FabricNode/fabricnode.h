@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/ComContracts.h"
 import opensf.fabricclient;
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"

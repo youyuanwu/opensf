@@ -1,6 +1,5 @@
 #include <cstdio>
 #include <cstdint>
-#include <winerror.h>
 
 #include "Common/File.h"
 #include "Common/Guid.h"
@@ -10,6 +9,8 @@
 #include "retail/native/ShutdownSignal.h"
 
 import std;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 import opensf.fabricruntime.internal;
 import opensf.common.formatting;
 import opensf.net;
@@ -36,11 +37,11 @@ namespace
         if (item)
         {
             auto bytes = item->value();
-            if (bytes.size() != sizeof(value)) { throw opensf::hresult_error(E_UNEXPECTED); }
+            if (bytes.size() != sizeof(value)) { throw opensf::hresult_error(opensf::win32::Unexpected); }
             std::memcpy(&value, bytes.data(), sizeof(value));
         }
         if (!increment) { co_return value; }
-        if (value == UINT64_MAX) { throw opensf::hresult_error(E_UNEXPECTED); }
+        if (value == UINT64_MAX) { throw opensf::hresult_error(opensf::win32::Unexpected); }
         ++value;
         auto bytes = std::as_bytes(std::span(&value, 1));
         if (item) { tx.update(Key, bytes, item->sequence_number()); }

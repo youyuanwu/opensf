@@ -1,14 +1,14 @@
 #pragma once
 
 import opensf.fabrictypes.internal;
-#include "Common/ComContracts.h"
+import opensf.common.com;
+import opensf.win32.scalars;
 import opensf.fabricruntime;
 #include "Common/ComponentConfig.h"
 #include "Common/Path.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "Common/AsyncFabricComponent.h"
 #include "Common/Atomics.h"
-#include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Event.h"
 #include "Common/ProcessWait.h"

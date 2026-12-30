@@ -12,6 +12,7 @@
 #include "TestNodeWrapper.h"
 
 import boost.ut;
+import opensf.win32.scalars;
 import opensf.common.tracing;
 
 using boost::ut::expect;

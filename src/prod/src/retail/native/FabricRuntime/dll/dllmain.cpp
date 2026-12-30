@@ -3,16 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime.internal;
 #include "Common/FabricEnvironment.h"
 #include "Hosting2/ApplicationHostTypes.h"
 #include "Hosting2/ApplicationHostContainer.h"
 #include "Hosting2/LeaseMonitor.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/Environment.h"
 #include "Common/Global.h"

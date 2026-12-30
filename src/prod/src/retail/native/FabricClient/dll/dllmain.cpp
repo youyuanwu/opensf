@@ -5,16 +5,16 @@
 
 #include "api/wrappers/FabricClientTypes.h"
 #include "Naming/GatewayClientTypes.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/Environment.h"
+#include "Common/ScopedHeap.h"
 #include "ServiceModel/FabricClientSettings.h"
 #include "ServiceModel/UpgradeTypes.h"
 #include "api/wrappers/ComClientSettingsResult.h"
 #include "api/wrappers/ComGetRollingUpgradeMonitoringPolicyResult.h"
 
 import std;
+import opensf.win32.scalars;
 import opensf.fabricclient.callbacks;
 
 using namespace Api;

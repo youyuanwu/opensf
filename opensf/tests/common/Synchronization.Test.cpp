@@ -1,9 +1,9 @@
 #include "Common/Atomics.h"
 #include "Common/Win32Types.h"
 #include "Transport/SecurityStatus.h"
-#include <FabricAbi.h>
 
 import std;
+import opensf.win32.scalars;
 import boost.ut;
 
 static_assert(std::is_same_v<Common::atomic_long::value_type, LONG>);

@@ -5,9 +5,9 @@
 
 #include "FileClientTypes.h"
 #include "Common/AccessToken.h"
-#include <winerror.h>
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace std;
@@ -284,8 +284,8 @@ ErrorCode ImpersonatedSMBCopyContext::ImpersonateAndCopyFile(
 bool ImpersonatedSMBCopyContext::IsRetryableError(ErrorCode const & error)
 {
     if (IsRetryableNetworkError(error) ||
-        error.IsWin32Error(ERROR_PATH_NOT_FOUND) ||
-        error.IsWin32Error(ERROR_SHARING_VIOLATION))
+        error.IsWin32Error(opensf::win32::PathNotFound) ||
+        error.IsWin32Error(opensf::win32::SharingViolation))
     {
         return true;
     }
@@ -295,9 +295,9 @@ bool ImpersonatedSMBCopyContext::IsRetryableError(ErrorCode const & error)
 
 bool ImpersonatedSMBCopyContext::IsRetryableNetworkError(ErrorCode const & error)
 {
-    if (error.IsWin32Error(ERROR_BAD_NETPATH) ||
-        error.IsWin32Error(ERROR_BAD_NET_NAME) ||
-        error.IsWin32Error(ERROR_NETNAME_DELETED))
+    if (error.IsWin32Error(opensf::win32::BadNetPath) ||
+        error.IsWin32Error(opensf::win32::BadNetName) ||
+        error.IsWin32Error(opensf::win32::NetNameDeleted))
     {
         return true;
     }

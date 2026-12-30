@@ -8,13 +8,19 @@ export module opensf.win32.errors;
 export namespace opensf::win32
 {
     inline constexpr auto Success = ERROR_SUCCESS;
+    inline constexpr auto Ok = S_OK;
     inline constexpr auto AccessDenied = ERROR_ACCESS_DENIED;
+    inline constexpr auto AlreadyAssigned = ERROR_ALREADY_ASSIGNED;
     inline constexpr auto AlreadyExists = ERROR_ALREADY_EXISTS;
     inline constexpr auto ArithmeticOverflow = ERROR_ARITHMETIC_OVERFLOW;
     inline constexpr auto AssertionFailure = ERROR_ASSERTION_FAILURE;
+    inline constexpr auto BadNetName = ERROR_BAD_NET_NAME;
+    inline constexpr auto BadNetPath = ERROR_BAD_NETPATH;
     inline constexpr auto BadPathname = ERROR_BAD_PATHNAME;
     inline constexpr auto BufferOverflow = ERROR_BUFFER_OVERFLOW;
     inline constexpr auto Busy = ERROR_BUSY;
+    inline constexpr auto ClusterIncompatibleVersions = ERROR_CLUSTER_INCOMPATIBLE_VERSIONS;
+    inline constexpr auto ControlCExit = ERROR_CONTROL_C_EXIT;
     inline constexpr auto Directory = ERROR_DIRECTORY;
     inline constexpr auto DirNotEmpty = ERROR_DIR_NOT_EMPTY;
     inline constexpr auto DiskFull = ERROR_DISK_FULL;
@@ -26,9 +32,11 @@ export namespace opensf::win32
     inline constexpr auto InvalidHandle = ERROR_INVALID_HANDLE;
     inline constexpr auto InvalidName = ERROR_INVALID_NAME;
     inline constexpr auto InvalidParameter = ERROR_INVALID_PARAMETER;
+    inline constexpr auto IoDevice = ERROR_IO_DEVICE;
     inline constexpr auto IoPending = ERROR_IO_PENDING;
     inline constexpr auto MoreData = ERROR_MORE_DATA;
     inline constexpr auto NegativeSeek = ERROR_NEGATIVE_SEEK;
+    inline constexpr auto NetNameDeleted = ERROR_NETNAME_DELETED;
     inline constexpr auto NoAccess = ERROR_NOACCESS;
     inline constexpr auto NoMoreFiles = ERROR_NO_MORE_FILES;
     inline constexpr auto NotEnoughMemory = ERROR_NOT_ENOUGH_MEMORY;
@@ -38,6 +46,8 @@ export namespace opensf::win32
     inline constexpr auto PathNotFound = ERROR_PATH_NOT_FOUND;
     inline constexpr auto ProcessAborted = ERROR_PROCESS_ABORTED;
     inline constexpr auto SharingViolation = ERROR_SHARING_VIOLATION;
+    inline constexpr auto Timeout = ERROR_TIMEOUT;
+    inline constexpr auto UnhandledException = ERROR_UNHANDLED_EXCEPTION;
     inline constexpr auto WriteFault = ERROR_WRITE_FAULT;
     inline constexpr auto SocketFault = WSAEFAULT;
     inline constexpr auto SocketInterrupted = WSAEINTR;

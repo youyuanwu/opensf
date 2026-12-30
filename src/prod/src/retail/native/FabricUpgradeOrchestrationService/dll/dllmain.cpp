@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <Unknwn.h>
 import opensf.fabricupgradeorchestrationservice.internal;
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/TraceTextFileSink.h"
+#include "Common/ComBaseImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IUpgradeOrchestrationServiceAgentFactory.h"
 #include "api/wrappers/ComUpgradeOrchestrationServiceAgentFactory.h"

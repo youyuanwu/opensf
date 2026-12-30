@@ -25,6 +25,7 @@ if(BUILD_SF_NATIVE)
     add_library(SfImageModelModules OBJECT)
     set_property(TARGET SfImageModelModules objects_ImageModel PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET SfImageModelModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
+    target_link_libraries(SfImageModelModules PRIVATE opensf::win32_scalars_module)
     target_sources(SfImageModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/imagemodel.cppm")

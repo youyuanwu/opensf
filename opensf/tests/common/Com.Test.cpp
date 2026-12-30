@@ -1,7 +1,5 @@
-#include <Unknwn.h>
-#include <winerror.h>
-
 import std;
+import opensf.win32.scalars;
 import boost.ut;
 import opensf.com;
 import opensf.fabricclient;
@@ -14,8 +12,8 @@ namespace
         explicit Result(int & destroyed) : destroyed_(destroyed) {}
         ~Result() override { ++destroyed_; }
 
-        LPCWSTR STDMETHODCALLTYPE get_String() override { return invoked ? L"done" : L"waiting"; }
-        void STDMETHODCALLTYPE Invoke(IFabricAsyncOperationContext *) override { invoked = true; }
+        LPCWSTR __cdecl get_String() override { return invoked ? L"done" : L"waiting"; }
+        void __cdecl Invoke(IFabricAsyncOperationContext *) override { invoked = true; }
 
         int & destroyed_;
         bool invoked = false;
@@ -23,13 +21,13 @@ namespace
 
     struct __declspec(uuid("05053534-5bae-4c2e-8708-a94abe76653f")) IExtendedResult : IFabricStringResult
     {
-        virtual ULONG STDMETHODCALLTYPE Length() = 0;
+        virtual ULONG __cdecl Length() = 0;
     };
 
     struct ExtendedResult final : opensf::implements<IExtendedResult, IFabricStringResult>
     {
-        LPCWSTR STDMETHODCALLTYPE get_String() override { return L"done"; }
-        ULONG STDMETHODCALLTYPE Length() override { return 4; }
+        LPCWSTR __cdecl get_String() override { return L"done"; }
+        ULONG __cdecl Length() override { return 4; }
     };
 }
 
@@ -53,7 +51,7 @@ int main()
         auto base = extended.as<IFabricStringResult>();
         expect(base.get() == static_cast<IFabricStringResult *>(extended.get()));
         opensf::com_ptr<IFabricStringResult> copy;
-        expect(fatal(eq(base.copy_to(copy.put()), S_OK)));
+        expect(fatal(eq(base.copy_to(copy.put()), Common::HResultValues::Success)));
         extended.reset();
         base.reset();
         auto queried = copy.try_as<IExtendedResult>();
@@ -68,7 +66,7 @@ int main()
         int destroyed = 0;
         auto result = opensf::make<Result>(destroyed);
         opensf::com_ptr<IFabricAsyncOperationCallback> callback;
-        expect(fatal(eq(result->QueryInterface(IID_IFabricAsyncOperationCallback, callback.put_void()), S_OK)));
+        expect(fatal(eq(result->QueryInterface(IID_IFabricAsyncOperationCallback, callback.put_void()), Common::HResultValues::Success)));
         expect(callback.as<IUnknown>().get() == result.as<IUnknown>().get());
         expect(callback.as<IFabricStringResult>().get() == result.get());
 
@@ -85,9 +83,9 @@ int main()
         int destroyed = 0;
         auto result = opensf::make<Result>(destroyed);
         void * raw = result.get();
-        expect(eq(result->QueryInterface(IID_IFabricStringListResult, &raw), E_NOINTERFACE));
+        expect(eq(result->QueryInterface(IID_IFabricStringListResult, &raw), opensf::no_interface));
         expect(raw == nullptr);
-        expect(eq(result->QueryInterface(IID_IFabricStringResult, nullptr), E_POINTER));
+        expect(eq(result->QueryInterface(IID_IFabricStringResult, nullptr), Common::HResultValues::ArgumentNull));
         expect(!result.try_as<IFabricStringListResult>());
         try
         {
@@ -96,10 +94,10 @@ int main()
         }
         catch (opensf::hresult_error const & error)
         {
-            expect(eq(error.code(), E_NOINTERFACE));
+            expect(eq(error.code(), opensf::no_interface));
         }
         opensf::com_ptr<IUnknown> empty;
-        expect(eq(empty.query_to(result), E_POINTER));
+        expect(eq(empty.query_to(result), Common::HResultValues::ArgumentNull));
         expect(!result);
         expect(eq(destroyed, 1));
     };
@@ -113,7 +111,7 @@ int main()
         expect(self->invoked);
         self.reset();
         callback.copy_from(callback.get());
-        expect(fatal(eq(callback.query_to(callback), S_OK)));
+        expect(fatal(eq(callback.query_to(callback), Common::HResultValues::Success)));
         auto copy = callback;
         opensf::com_ptr<IUnknown> moved = std::move(copy);
         expect(!copy);

@@ -6,8 +6,6 @@
 module;
 
 #include "Common/AssertWF.h"
-#include "Common/ComConfigStore.h"
-#include "Common/ComStringResult.h"
 #include "Common/ConfigEventSource.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "Common/Directory.h"
@@ -20,10 +18,14 @@ module;
 #include "Common/Utility.h"
 #include "Federation/Constants.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "Common/ComBaseImports.h"
 
 module opensf.fabriccommon.configloader;
 
 import std;
+import opensf.win32.scalars;
+import opensf.common.com.config;
+import opensf.fabriccommon.internal;
 import opensf.fabrictypes.internal;
 import opensf.common.strings;
 import opensf.common.tracing;

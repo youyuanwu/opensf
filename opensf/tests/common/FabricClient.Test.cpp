@@ -1,9 +1,8 @@
 #include <CLI/CLI.hpp>
-#include <HandleValues.h>
-#include <ComMethods.h>
-#include <winerror.h>
 
 import boost.ut;
+import opensf.win32.errors;
+import opensf.win32.scalars;
 import opensf.fabricclient;
 import opensf.client;
 
@@ -16,7 +15,7 @@ namespace
     {
         explicit Result(int & destroyed) : destroyed_(destroyed) { item.NodeName = L"Node0"; }
         ~Result() override { ++destroyed_; }
-        FABRIC_NODE_QUERY_RESULT_LIST const * STDMETHODCALLTYPE get_NodeList() override { return &list; }
+        FABRIC_NODE_QUERY_RESULT_LIST const * __cdecl get_NodeList() override { return &list; }
 
         int & destroyed_;
         FABRIC_NODE_QUERY_RESULT_ITEM item{};
@@ -76,7 +75,7 @@ int main(int argc, char ** argv)
     "InvalidDurationsFailAtStartWithoutWrapping"_test = []
     {
         fabric_client client(gateway);
-        for (auto timeout : {-1ms, std::chrono::milliseconds(INFINITE), std::chrono::milliseconds::max()})
+        for (auto timeout : {-1ms, std::chrono::milliseconds(opensf::win32::Infinite), std::chrono::milliseconds::max()})
         {
             auto sender = client.get_nodes(timeout);
             try
@@ -86,7 +85,7 @@ int main(int argc, char ** argv)
             }
             catch (hresult_error const & error)
             {
-                expect(eq(error.code(), E_INVALIDARG));
+                expect(eq(error.code(), Common::HResultValues::InvalidArgument));
             }
         }
     };

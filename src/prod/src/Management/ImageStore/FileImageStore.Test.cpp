@@ -9,7 +9,6 @@
 #include "Common/Config.h"
 #include "Common/WaitHandle.h"
 #include <kfinally.h>
-#include <winerror.h>
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #include <unistd.h>
@@ -18,6 +17,7 @@
 #define ONE_MEGABYTE 1024 * 1024
 
 import std;
+import opensf.win32.errors;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -887,7 +887,7 @@ void Cases::TestParallelDownloadArchive()
                     false, // local store layout only
                     true); // check for archive
 
-                retry = (error.IsWin32Error(ERROR_SHARING_VIOLATION) || error.IsError(ErrorCodeValue::OperationFailed) || error.IsError(ErrorCodeValue::SharingAccessLockViolation));
+                retry = (error.IsWin32Error(opensf::win32::SharingViolation) || error.IsError(ErrorCodeValue::OperationFailed) || error.IsError(ErrorCodeValue::SharingAccessLockViolation));
 
                 if (retry)
                 {

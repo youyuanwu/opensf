@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <Unknwn.h>
-#include <winerror.h>
 import opensf.fabricruntime.internal;
 #include "Management/FileStoreService/FileReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"

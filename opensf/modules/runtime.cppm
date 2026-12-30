@@ -6,6 +6,12 @@ module;
 export module opensf.runtime;
 export import opensf.async;
 
+export namespace opensf::detail
+{
+    using ::opensf::detail::construct_service;
+    using ::opensf::detail::stateless_factory;
+}
+
 export namespace opensf
 {
     using ::opensf::key_value_item;

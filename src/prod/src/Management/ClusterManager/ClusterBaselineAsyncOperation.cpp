@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
 #include "RolloutOperationTypes.h"
 #include "Common/FabricEnvironment.h"
 #include "ProcessFabricProvisionContextAsyncOperation.h"
@@ -15,6 +14,7 @@
 #include "../ImageStore/ImageStoreFactory.h"
 
 import std;
+import opensf.win32.errors;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -173,7 +173,7 @@ ErrorCode ClusterBaselineAsyncOperation::InitializeMsiPath()
     {
         msiPath_ = Path::Combine(dataRoot_, fileEnumerator->GetCurrentPath());
     }
-    else if (error.IsWin32Error(ERROR_FILE_NOT_FOUND))
+    else if (error.IsWin32Error(opensf::win32::FileNotFound))
     {
         WriteInfo(
             TraceComponent,

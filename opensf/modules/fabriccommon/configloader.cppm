@@ -5,8 +5,6 @@
 
 module;
 
-#include <ComMethods.h>
-#include <sal.h>
 #include "Common/ConfigSettings.h"
 #include "Common/ConfigStore.h"
 #include "Common/RwLock.h"
@@ -14,6 +12,7 @@ module;
 export module opensf.fabriccommon.configloader;
 
 import opensf.fabriccommon.internal;
+import opensf.win32.scalars;
 
 export namespace Common
 {
@@ -29,7 +28,7 @@ export namespace Common
 
         static HRESULT FabricGetConfigStore(
             HMODULE dllModule,
-            /* [in] */ REFIID riid,
+            /* [in] */ IID const & riid,
             /* [in] */ IFabricConfigStoreUpdateHandler *updateHandler,
             /* [out, retval] */ void ** configStore);
 

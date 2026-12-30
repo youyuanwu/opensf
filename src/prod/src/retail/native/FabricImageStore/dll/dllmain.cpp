@@ -3,20 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <ComMethods.h>
-#include <winerror.h>
-#include <Unknwn.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabricimagestore.internal;
 #include "Management/ImageStore/NativeStoreTypes.h"
 #include "Naming/GatewayClientTypes.h"
-#include "Common/ComUtility.h"
-#include "Common/ComStringResult.h"
 #include "Common/DllConfig.h"
 #include "api/wrappers/ComNativeImageStoreClient.h"
 #include "api/wrappers/ComProxyNativeImageStoreProgressEventHandler.h"
 
 import std;
+import opensf.win32.scalars;
 import opensf.common.tracing;
 
 using namespace Api;

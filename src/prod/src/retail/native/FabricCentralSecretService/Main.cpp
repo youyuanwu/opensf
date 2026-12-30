@@ -2,8 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include <Unknwn.h>
-#include <winerror.h>
 import opensf.fabricruntime.internal;
 #include "Management/CentralSecretService/SecretReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
