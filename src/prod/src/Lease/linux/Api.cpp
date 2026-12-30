@@ -718,7 +718,7 @@ CrashLeasingApplication()
 
 BOOL WINAPI
 InternalRegisterLeasingApplication(
-    __in POVERLAPPED_LEASE_LAYER_EXTENSION OverlappedDeviceIoctlRegister
+    POVERLAPPED_LEASE_LAYER_EXTENSION OverlappedDeviceIoctlRegister
     )
 /*
 Routine Description:
@@ -767,14 +767,14 @@ Return Value:
 
 HANDLE WINAPI 
 CreateLeaseAgent(
-    __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-    __in PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
-    __in LONG LeaseSuspendDurationMilliseconds,
-    __in LONG ArbitrationDurationMilliseconds,
-    __in LONG NumberOfLeaseRetry,
-    __in LONG StartOfLeaseRetry,
+    PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+    PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
+    LONG LeaseSuspendDurationMilliseconds,
+    LONG ArbitrationDurationMilliseconds,
+    LONG NumberOfLeaseRetry,
+    LONG StartOfLeaseRetry,
     Transport::SecuritySettings const* securitySettings,
-    __inout_opt PLONGLONG Instance
+    PLONGLONG Instance
     )
 
 /*++
@@ -882,8 +882,8 @@ Return Value:
 
 BOOL WINAPI
 CloseLeaseAgentInternal(
-    __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-    __in BOOL CleanUpImmideately
+    PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+    BOOL CleanUpImmideately
     )
 
 /*++
@@ -964,7 +964,7 @@ Return Value:
 
 BOOL WINAPI 
 CloseLeaseAgent(
-    __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress
+    PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
 
 /*++
@@ -991,7 +991,7 @@ Return Value:
 
 BOOL WINAPI
 FaultLeaseAgent(
-    __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress
+    PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
     
 
@@ -1018,7 +1018,7 @@ Return Value:
 
 BOOL WINAPI
 BlockLeaseAgent(
-    __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress
+    PTRANSPORT_LISTEN_ENDPOINT SocketAddress
     )
 
 /*++
@@ -1045,9 +1045,9 @@ Return Value:
 
 VOID WINAPI
 DefaultLeasingApplicationLeaseEstablished(
-    __in HANDLE Lease,
-    __in LPCWSTR RemoteLeasingApplicationIdentifier,
-    __in PVOID Context
+    HANDLE Lease,
+    LPCWSTR RemoteLeasingApplicationIdentifier,
+    PVOID Context
     )
 
 /*++
@@ -1082,22 +1082,22 @@ Return Value:
 
 HANDLE WINAPI 
 RegisterLeasingApplication(
-    __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-    __in LPCWSTR LeasingApplicationIdentifier,
-    __in PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
-    __in LONG LeaseSuspendDurationMilliseconds,
-    __in LONG ArbitrationDurationMilliseconds,
-    __in LONG NumOfLeaseRetry,
-    __in LONG StartOfLeaseRetry,
+    PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+    LPCWSTR LeasingApplicationIdentifier,
+    PLEASE_CONFIG_DURATIONS LeaseConfigDurations,
+    LONG LeaseSuspendDurationMilliseconds,
+    LONG ArbitrationDurationMilliseconds,
+    LONG NumOfLeaseRetry,
+    LONG StartOfLeaseRetry,
     void const* securitySettings,
-    __in LONG LeasingAppExpiryTimeoutMilliseconds,
-    __in LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-    __in REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-    __in_opt LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-    __in_opt LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-    __in_opt PVOID CallbackContext,
-    __out_opt PLONGLONG Instance,
-    __out_opt PHANDLE leaseAgentHandle
+    LONG LeasingAppExpiryTimeoutMilliseconds,
+    LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+    REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+    LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+    LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+    PVOID CallbackContext,
+    PLONGLONG Instance,
+    PHANDLE leaseAgentHandle
     )
 
 /*++
@@ -1306,8 +1306,8 @@ Error:
 
 BOOL WINAPI 
 UnregisterLeasingApplication(
-    __in HANDLE LeasingApplicationHandle,
-    __in BOOL IsDelayed
+    HANDLE LeasingApplicationHandle,
+    BOOL IsDelayed
     )
 
 /*++
@@ -1389,15 +1389,14 @@ Return Value:
     return ktl::status::succeeded(DeviceIoControlReturn)? TRUE : FALSE;
 }
 
-__success(return != NULL)
 HANDLE WINAPI 
 EstablishLease(
-    __in HANDLE LeasingApplication,
-    __in LPCWSTR RemoteApplicationIdentifier,
-    __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    __in LONGLONG RemoteLeaseAgentInstance,
-    __in LEASE_DURATION_TYPE LeaseDurationType,
-    __out PBOOL IsEstablished
+    HANDLE LeasingApplication,
+    LPCWSTR RemoteApplicationIdentifier,
+    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    LONGLONG RemoteLeaseAgentInstance,
+    LEASE_DURATION_TYPE LeaseDurationType,
+    PBOOL IsEstablished
     )
 
 /*++
@@ -1498,9 +1497,9 @@ Return Value:
  
 BOOL WINAPI 
 TerminateLease(
-    __in HANDLE LeasingApplication,
-    __in HANDLE Lease,
-    __in LPCWSTR RemoteApplicationIdentifier
+    HANDLE LeasingApplication,
+    HANDLE Lease,
+    LPCWSTR RemoteApplicationIdentifier
     )
 
 /*++
@@ -1565,13 +1564,12 @@ Return Value:
         &BytesReturned))? TRUE : FALSE;
 }
 
-__success(return == TRUE)
 BOOL WINAPI 
 GetLeasingApplicationExpirationTime(
-    __in HANDLE LeasingApplication,
-    __in LONG RequestTimeToLiveMilliseconds,
-    __out PLONG RemainingTimeToLiveMilliseconds,
-    __out PLONGLONG KernelCurrentTime
+    HANDLE LeasingApplication,
+    LONG RequestTimeToLiveMilliseconds,
+    PLONG RemainingTimeToLiveMilliseconds,
+    PLONGLONG KernelCurrentTime
     )
 
 /*++
@@ -1681,8 +1679,8 @@ Return Value:
 
 BOOL WINAPI 
 SetGlobalLeaseExpirationTime(
-    __in HANDLE LeasingApplication,
-    __in LONGLONG ExpireTime
+    HANDLE LeasingApplication,
+    LONGLONG ExpireTime
     )
 
 /*++
@@ -1751,10 +1749,10 @@ Return Value:
 
 BOOL WINAPI
 GetRemoteLeaseExpirationTime(
-    __in HANDLE LeasingApplication,
-    __in LPCWSTR RemoteApplicationIdentifier,
-    __out PLONG MonitorExpireTTL,
-    __out PLONG SubjectExpireTTL
+    HANDLE LeasingApplication,
+    LPCWSTR RemoteApplicationIdentifier,
+    PLONG MonitorExpireTTL,
+    PLONG SubjectExpireTTL
     )
 {
     DWORD BytesReturned = 0;
@@ -1792,13 +1790,13 @@ GetRemoteLeaseExpirationTime(
 
 BOOL WINAPI
 CompleteArbitrationSuccessProcessing(
-    __in HANDLE localApplicationHandle,
-    __in LONGLONG localInstance,
-    __in PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-    __in LONGLONG remoteInstance,
-    __in LONG localTTL,
-    __in LONG remoteTTL,
-    __in BOOL isDelayed
+    HANDLE localApplicationHandle,
+    LONGLONG localInstance,
+    PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+    LONGLONG remoteInstance,
+    LONG localTTL,
+    LONG remoteTTL,
+    BOOL isDelayed
     )
 
 /*++
@@ -1879,9 +1877,9 @@ Return Value:
 
 BOOL WINAPI
 CompleteRemoteCertificateVerification(
-    __in HANDLE LeasingApplication,
-    __in PVOID RemoteCertVerifyCallbackOperation,
-    __in NTSTATUS verifyResult
+    HANDLE LeasingApplication,
+    PVOID RemoteCertVerifyCallbackOperation,
+    NTSTATUS verifyResult
     )
 
 /*++
@@ -1992,7 +1990,6 @@ UpdateSecuritySettings(
     return ktl::status::succeeded(DeviceIoctlReturn)? TRUE : FALSE;
 }
 
-_Use_decl_annotations_
 BOOL WINAPI 
 SetListenerSecurityDescriptor(
     HANDLE LeaseAgentHandle,
@@ -2071,9 +2068,9 @@ Return Value:
 
 BOOL WINAPI 
 BlockLeaseConnection(
-    __in PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
-    __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    __in BOOL IsBlocking
+    PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
+    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    BOOL IsBlocking
     )
 /*++
  
@@ -2147,8 +2144,8 @@ Return Value:
 
 BOOL WINAPI
 UpdateLeaseDuration(
-    __in HANDLE LeaseAgentHandle,
-    __in PLEASE_CONFIG_DURATIONS LeaseDurations
+    HANDLE LeaseAgentHandle,
+    PLEASE_CONFIG_DURATIONS LeaseDurations
     )
 /*++
 Routine Description:
@@ -2201,8 +2198,8 @@ Return Value:
 
 LONG WINAPI 
 QueryLeaseDuration(
-    __in PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
-    __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+    PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
+    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
     )
 /*++
 Routine Description: Retrieve the existing lease relationship duration from driver
@@ -2254,12 +2251,12 @@ Routine Description: Retrieve the existing lease relationship duration from driv
 
 BOOL WINAPI
 addLeaseBehavior(
-__in PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
-__in BOOL FromAny,
-__in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-__in BOOL ToAny,
-__in LEASE_BLOCKING_ACTION_TYPE BlockingType,
-__in std::wstring alias
+PTRANSPORT_LISTEN_ENDPOINT LocalSocketAddress,
+BOOL FromAny,
+PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+BOOL ToAny,
+LEASE_BLOCKING_ACTION_TYPE BlockingType,
+std::wstring alias
 )
 /*++
 
@@ -2331,7 +2328,7 @@ Call GetLastError to retrieve the actual error that occured.
 
 BOOL WINAPI
 removeLeaseBehavior(
-__in std::wstring alias
+std::wstring alias
 )
 /*++
 

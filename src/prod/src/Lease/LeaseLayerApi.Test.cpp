@@ -24,7 +24,7 @@ namespace LeaseLayerApiTest
  
     VOID WINAPI
     LeasingApplicationExpiredCallback(
-        __in PVOID context
+        PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Application \"{0}\" has expired\n",
@@ -33,9 +33,9 @@ namespace LeaseLayerApiTest
 
     VOID WINAPI
     LeasingApplicationLeaseEstablishedCallback(
-        __in HANDLE lease,
-        __in LPCWSTR remoteLeasingApplicationIdentifier,
-        __in PVOID context
+        HANDLE lease,
+        LPCWSTR remoteLeasingApplicationIdentifier,
+        PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Lease {0} between application \"{1}\" and remote application \"{2}\" has been established\n",
@@ -47,8 +47,8 @@ namespace LeaseLayerApiTest
 
     VOID WINAPI 
     RemoteLeasingApplicationExpiredCallback(
-        __in LPCWSTR RemoteLeasingApplicationIdentifier,
-        __in PVOID context
+        LPCWSTR RemoteLeasingApplicationIdentifier,
+        PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Remote application \"{0}\" has expired for application \"{1}\"\n",
@@ -59,18 +59,18 @@ namespace LeaseLayerApiTest
 
     VOID WINAPI 
     LeasingApplicationArbitrateCallback(
-        __in HANDLE localApplicationHandle,
-        __in LONGLONG localInstance,
-        __in LONG localTTL,
-        __in PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-        __in LONGLONG remoteInstance,
-        __in LONG remoteTTL,
-        __in USHORT remoteVersion,
-        __in LONGLONG monitorLeaseInstance,
-        __in LONGLONG subjectLeaseInstance,
-        __in LONG remoteArbitrationDurationUpperBound,
-        __in LPCWSTR RemoteLeasingApplicationIdentifier,
-        __in PVOID context
+        HANDLE localApplicationHandle,
+        LONGLONG localInstance,
+        LONG localTTL,
+        PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+        LONGLONG remoteInstance,
+        LONG remoteTTL,
+        USHORT remoteVersion,
+        LONGLONG monitorLeaseInstance,
+        LONGLONG subjectLeaseInstance,
+        LONG remoteArbitrationDurationUpperBound,
+        LPCWSTR RemoteLeasingApplicationIdentifier,
+        PVOID context
     )
     {
         UNREFERENCED_PARAMETER(localTTL);
@@ -91,10 +91,10 @@ namespace LeaseLayerApiTest
 
     VOID WINAPI 
     RemoteCertificateVerifyCallback(
-        __in DWORD cbCertificate,
-        __in PBYTE pbCertificate,
-        __in PVOID certVerifyCallbackOperation,
-        __in PVOID context
+        DWORD cbCertificate,
+        PBYTE pbCertificate,
+        PVOID certVerifyCallbackOperation,
+        PVOID context
         )
     {
         UNREFERENCED_PARAMETER(cbCertificate);
@@ -107,10 +107,10 @@ namespace LeaseLayerApiTest
 
     VOID WINAPI
     HealthReportCallback(
-            __in int reportCode,
-            __in LPCWSTR dynamicProperty,
-            __in LPCWSTR extraDescription,
-            __in PVOID context
+            int reportCode,
+            LPCWSTR dynamicProperty,
+            LPCWSTR extraDescription,
+            PVOID context
         )
     {
         UNREFERENCED_PARAMETER(reportCode);
@@ -153,46 +153,46 @@ namespace LeaseLayerApiTest
 
         // Helpers to print last error
         HANDLE WINAPI RegisterLeasingApplicationLogErrorOnError(
-            __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-            __in LPCWSTR LeasingApplicationIdentifier,
-            __in LONG LeaseTimeToLiveMilliseconds,
-            __in LONG LeaseSuspendDurationMilliseconds,
-            __in LONG ArbitrationDurationMilliseconds,
-            __in LONG NumOfLeaseRetry,
-            __in LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-            __in REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-            __in_opt LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-            __in_opt LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-            __in_opt HEALTH_REPORT_CALLBACK HealthReportCallback,
-            __in_opt PVOID CallbackContext
+            PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+            LPCWSTR LeasingApplicationIdentifier,
+            LONG LeaseTimeToLiveMilliseconds,
+            LONG LeaseSuspendDurationMilliseconds,
+            LONG ArbitrationDurationMilliseconds,
+            LONG NumOfLeaseRetry,
+            LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+            REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+            LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+            LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+            HEALTH_REPORT_CALLBACK HealthReportCallback,
+            PVOID CallbackContext
         );
 
         HANDLE WINAPI EstablishLeaseLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in LPCWSTR RemoteApplicationIdentifier,
-            __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+            HANDLE LeasingApplication,
+            LPCWSTR RemoteApplicationIdentifier,
+            PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
             );
 
         BOOL WINAPI GetLeasingApplicationExpirationTimeLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __out PLONG RemainingTimeToLiveMilliseconds,
-            __out PLONGLONG KernelCurrentTime
+            HANDLE LeasingApplication,
+            PLONG RemainingTimeToLiveMilliseconds,
+            PLONGLONG KernelCurrentTime
             );
 
         BOOL WINAPI GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in LONG RequestTTL,
-            __out PLONG RemainingTimeToLiveMilliseconds,
-            __out PLONGLONG KernelCurrentTime
+            HANDLE LeasingApplication,
+            LONG RequestTTL,
+            PLONG RemainingTimeToLiveMilliseconds,
+            PLONGLONG KernelCurrentTime
             );
 
         BOOL WINAPI TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in HANDLE Lease,
-            __in LPCWSTR RemoteApplicationIdentifier
+            HANDLE LeasingApplication,
+            HANDLE Lease,
+            LPCWSTR RemoteApplicationIdentifier
             );
 
-        BOOL WINAPI TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(__in HANDLE LeasingApplicationHandle);
+        BOOL WINAPI TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(HANDLE LeasingApplicationHandle);
 
         template <typename T>
         T ProcessResult(T result, T errorValue, wchar_t const * comment)
@@ -221,18 +221,18 @@ namespace LeaseLayerApiTest
 
     
     HANDLE WINAPI TestLeaseLayerApi::RegisterLeasingApplicationLogErrorOnError(
-        __in PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-        __in LPCWSTR LeasingApplicationIdentifier,
-        __in LONG LeaseTimeToLiveMilliseconds,
-        __in LONG LeaseSuspendDurationMilliseconds,
-        __in LONG ArbitrationDurationMilliseconds,
-        __in LONG NumOfLeaseRetry,
-        __in LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-        __in REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-        __in_opt LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-        __in_opt LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-        __in_opt HEALTH_REPORT_CALLBACK HealthReportCallback,
-        __in_opt PVOID CallbackContext
+        PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+        LPCWSTR LeasingApplicationIdentifier,
+        LONG LeaseTimeToLiveMilliseconds,
+        LONG LeaseSuspendDurationMilliseconds,
+        LONG ArbitrationDurationMilliseconds,
+        LONG NumOfLeaseRetry,
+        LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+        REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+        LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+        LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+        HEALTH_REPORT_CALLBACK HealthReportCallback,
+        PVOID CallbackContext
         )
     {
         BOOL SecurityEnable = FALSE;
@@ -280,9 +280,9 @@ namespace LeaseLayerApiTest
     }
   
     HANDLE WINAPI TestLeaseLayerApi::EstablishLeaseLogErrorOnError(
-        __in HANDLE LeasingApplication,
-        __in LPCWSTR RemoteApplicationIdentifier,
-        __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+        HANDLE LeasingApplication,
+        LPCWSTR RemoteApplicationIdentifier,
+        PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
     )
     {
         int isEstablished(0);
@@ -299,9 +299,9 @@ namespace LeaseLayerApiTest
 
     BOOL WINAPI 
     TestLeaseLayerApi:: GetLeasingApplicationExpirationTimeLogErrorOnError(
-        __in HANDLE LeasingApplication,
-        __out PLONG RemainingTimeToLiveMilliseconds,
-        __out PLONGLONG KernelCurrentTime
+        HANDLE LeasingApplication,
+        PLONG RemainingTimeToLiveMilliseconds,
+        PLONGLONG KernelCurrentTime
         )
     {
         LONG ConfigApplicationLeasingDuration = 1000;
@@ -316,10 +316,10 @@ namespace LeaseLayerApiTest
 
     BOOL WINAPI
         TestLeaseLayerApi::GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
-            __in HANDLE LeasingApplication,
-            __in LONG RequestTTL,
-            __out PLONG RemainingTimeToLiveMilliseconds,
-            __out PLONGLONG KernelCurrentTime
+            HANDLE LeasingApplication,
+            LONG RequestTTL,
+            PLONG RemainingTimeToLiveMilliseconds,
+            PLONGLONG KernelCurrentTime
         )
     {
         BOOL result = GetLeasingApplicationExpirationTime(
@@ -1159,9 +1159,9 @@ namespace LeaseLayerApiTest
     }
 
     BOOL WINAPI TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
-        __in HANDLE LeasingApplication,
-        __in HANDLE Lease,
-        __in LPCWSTR RemoteApplicationIdentifier
+        HANDLE LeasingApplication,
+        HANDLE Lease,
+        LPCWSTR RemoteApplicationIdentifier
         )
     {    
         BOOL result = TerminateLease(LeasingApplication, Lease, RemoteApplicationIdentifier);
@@ -1170,7 +1170,7 @@ namespace LeaseLayerApiTest
     }
 
     BOOL WINAPI TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(
-        __in HANDLE LeasingApplicationHandle
+        HANDLE LeasingApplicationHandle
         )
     {
         // 'false' indicates that the unregister/clean-up will not be delayed in kernel
