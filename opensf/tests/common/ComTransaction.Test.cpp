@@ -1,4 +1,5 @@
-#include <FabricRuntime.h>
+#include <winerror.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComPointer.h"
 #include "Common/Guid.h"
@@ -47,7 +48,7 @@ namespace
         {
             ++ends;
             sequence = 0x100000007LL;
-            return Common::AsyncOperation::End<PendingCommit>(operation)->Error;
+            return Common::AsyncOperation::End<PendingCommit>(operation)->get_Error();
         }
 
         void Rollback() override { ++rollbacks; }
@@ -78,7 +79,7 @@ int main()
         expect(eq(transaction->BeginCommit(1234, nullptr, context.InitializationAddress()), S_OK)) << fatal;
         expect(eq(context->Cancel(), S_OK)) << fatal;
         expect(!context->IsCompleted());
-        expect(!native->pending->IsCancelRequested);
+        expect(!native->pending->get_IsCancelRequested());
         auto pending = std::move(native->pending);
         expect(pending->TryComplete(pending)) << fatal;
         expect(context->IsCompleted()) << fatal;

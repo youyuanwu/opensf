@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "RuntimeTypes.h"
-#include "ComProxyStatefulServicePartition.h"
 
 import std;
 import opensf.common.tracing;

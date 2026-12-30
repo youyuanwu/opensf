@@ -447,18 +447,18 @@ namespace ReplicationUnitTest
         {
             if (it->first <= applyWatchMustBeStoppedAfter)
             {
-                expect(it->second.first.IsRunning == false) << fatal;
-                expect(it->second.second.IsRunning == false) << fatal;
+                expect(it->second.first.get_IsRunning() == false) << fatal;
+                expect(it->second.second.get_IsRunning() == false) << fatal;
             }
             else if (it->first <= receiveWatchMustBeStoppedAfter)
             {
-                expect(it->second.first.IsRunning == false) << fatal;
-                expect(it->second.second.IsRunning == true) << fatal;
+                expect(it->second.first.get_IsRunning() == false) << fatal;
+                expect(it->second.second.get_IsRunning() == true) << fatal;
             }
             else
             {
-                expect(it->second.first.IsRunning == true) << fatal;
-                expect(it->second.second.IsRunning == true) << fatal;
+                expect(it->second.first.get_IsRunning() == true) << fatal;
+                expect(it->second.second.get_IsRunning() == true) << fatal;
             }
 
             ++it;

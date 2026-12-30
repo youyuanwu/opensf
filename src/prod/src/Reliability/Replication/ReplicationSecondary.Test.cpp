@@ -2357,7 +2357,7 @@ namespace ReplicationUnitTest
 
     bool TestSecondary::Setup()
     {
-        return TRUE;
+        return true;
     }
 
     REConfigSPtr TestSecondary::CreateGenericConfig()

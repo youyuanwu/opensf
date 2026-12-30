@@ -15,7 +15,9 @@
 #include "Common/FabricSerializer.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringUtility.h"
+#ifndef OPENSF_IMPORT_SERVICE_GROUP
 #include "FabricRuntime_.h"
+#endif
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ServiceGroup.Serialization.h"
@@ -339,7 +341,7 @@ STDMETHODIMP CStatelessServiceUnit::BeginClose(
 
         }
         contextDone->set_Callback(callback);
-        contextDone->set_CompletedSynchronously(TRUE);
+        contextDone->set_CompletedSynchronously(true);
         contextDone->set_IsCompleted();
         *context = contextDone;
         return hr;
@@ -429,7 +431,7 @@ STDMETHODIMP_(void) CStatelessServiceUnit::Abort()
 
     innerStatelessServiceInstance_->Abort();
    
-    opened_ = FALSE;
+    opened_ = false;
 }
 
 //

@@ -12,8 +12,7 @@
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
+#include "ServiceGroup.Public.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 
 namespace ServiceGroup

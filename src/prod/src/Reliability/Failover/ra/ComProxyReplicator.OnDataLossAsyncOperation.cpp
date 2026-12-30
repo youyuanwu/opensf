@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include "Common/ComProxyAsyncOperation.h"
+#include <winerror.h>
+#include "Common/AsyncOperation.h"
 
 import std;
 import opensf.failover.ra.com;
@@ -42,9 +42,9 @@ HRESULT ComProxyReplicator::OnDataLossAsyncOperation::EndComAsyncOperation(IFabr
     return hr;
 }
 
-ErrorCode ComProxyReplicator::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, __out bool & isStateChanged)
+ErrorCode ComProxyReplicator::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, bool & isStateChanged)
 {
     auto thisPtr = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
     isStateChanged = thisPtr->isStateChanged_;
-    return thisPtr->Error;
+    return thisPtr->get_Error();
 }

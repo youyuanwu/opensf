@@ -81,7 +81,8 @@ REQUIRED_TARGETS = {
     "objects_TcpServiceCommunication", "SfTcpProtocol", "TcpServiceCommunication.Test",
     "Hosting2", "Hosting2.Test", "objects_ApiWrappers", "SfApiModules",
     "SfComponentModules", "SfHostingGuest", "SfHostingNetwork", "FabricHost",
-    "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
+    "objects_DnsServiceConfig", "SfDnsContracts", "FabricDnsService",
+    "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
     "objects_replication", "SfReplicationModules", "Replication.Test", "objects_store", "SfStoreRuntime",
@@ -97,7 +98,7 @@ REQUIRED_TARGETS = {
     "objects_ManagementRepairManager", "objects_TestHooks", "objects_AadWrapperServer",
     "objects_NetworkInventoryManager", "objects_DnsService", "objects_ResourceManager",
     "objects_CentralSecretService",
-    "objects_ServiceGroup", "ServiceGroup.Test", "Lease.Test", "SfTestHost", "SfServiceHost",
+    "objects_ServiceGroup", "SfServiceGroupContracts", "ServiceGroup.Test", "Lease.Test", "SfTestHost", "SfServiceHost",
     "objects_Communication", "objects_FabricGateway", "objects_FabricNode",
     "objects_ManagementCommon", "objects_ManagementSubsystem", "ClusterManager.SingleNode.Test",
     "objects_FaultAnalysisService", "objects_UpgradeOrchestrationService",
@@ -163,13 +164,22 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
+    "opensf.api.agents": ("/api/wrappers/ComAgentTypes.h",),
     "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
+    "opensf.api.store": (),
+    "opensf.api.transactions": (),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
+    "opensf.dns.contracts": ("/DnsService/include/DnsComImports.h",),
+    "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
     "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+    "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
+    "opensf.replication.operations": ("/Replication/OperationTypes.h",),
+    "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
+    "opensf.servicegroup.contracts": (),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
 NATIVE_VALUES = (
@@ -187,10 +197,13 @@ LINUX_CERTIFICATE_OBJECTS = (
     "/SubjectName.cpp.o", "/Thumbprint.cpp.o", "/objects_Common.dir/__/Types.cpp.o",
     "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
 )
-REPLICATION_ADAPTERS = (
-    "ComFromBytesOperation.cpp", "ComOperation.cpp", "ComOperationDataAsyncEnumerator.cpp",
-    "ComOperationStream.", "ComProxy", "ComReplicator.", "ComReplicatorFactory.cpp", "ComUserDataOperation.cpp",
-    "CopyContextReceiver.cpp", "EnumOperators.cpp", "operations.cppm",
+REPLICATION_CONTRACT_ADAPTERS = (
+    "ComOperationDataAsyncEnumerator.cpp", "ComOperationStream.", "ComProxyAsyncEnumOperation.cpp",
+    "ComProxyStateProvider.cpp", "ComReplicator.", "ComReplicatorFactory.cpp", "EnumOperators.cpp",
+)
+REPLICATION_ADAPTERS = REPLICATION_CONTRACT_ADAPTERS + (
+    "ComFromBytesOperation.cpp", "ComOperation.cpp", "ComProxyStatefulServicePartition.cpp",
+    "ComUserDataOperation.cpp", "CopyContextReceiver.cpp",
 )
 STORE_RUNTIME_ADAPTERS = {
     "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
@@ -355,9 +368,19 @@ def check_map(build, obj, sdk_imports, target):
     mapping = map_path.read_text().splitlines()
     files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
                  for line in mapping if line.startswith("-fmodule-file="))
+    if target == "objects_DnsService" and "opensf.dns.contracts" in files and not (
+            "/Fabric/" in obj or obj.endswith(("/DnsHealthMonitor.cpp.o", "/DnsService.cpp.o"))):
+        yield f"{obj}: DNS network code depends on Fabric COM contracts"
     if obj.endswith(("/NativeQueueTransport.Test.cpp.o", "/Replicator.ChangeRoleAsyncOperation.cpp.o",
                      "/replication/engine.cppm.o")) and "opensf.replication.operations" in files:
         yield f"{obj}: native replication interfaces depend on COM operations"
+    if "opensf.replication.contracts" in files:
+        adapter = target == "objects_replication" and Path(obj).name.startswith(REPLICATION_CONTRACT_ADAPTERS)
+        fixture = target == "Replication.Test" and obj.endswith((
+            "/ComTestStateProvider.cpp.o", "/ComProxyTestReplicator.cpp.o",
+            "/PublicApi.Test.cpp.o", "/ReplicatorSettings.Test.cpp.o"))
+        if not (adapter or fixture):
+            yield f"{obj}: unexpected dependency on internal replication contracts"
     if obj.endswith("/filestore/NativeRecords.Test.cpp.o") and "opensf.store.runtime" in files:
         yield f"{obj}: FileStore records depend on the Store runtime module"
     if "opensf.store.runtime" in files and obj.endswith((
@@ -498,13 +521,33 @@ def main():
         source = Path(entry["directory"]) / entry["file"]
         if target in ("objects_ApiWrappers", "SfApiModules"):
             forbidden += ("/FabricServiceCommunication_.h", "/FabricTransport_.h")
+        if obj in sdk_imports["opensf.api.agents"]:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
+                          "/FabricContainerActivatorService_.h", "/FabricFaultAnalysisService_.h",
+                          "/FabricGatewayResourceManager_.h", "/FabricInfrastructureService_.h",
+                          "/FabricTokenValidationService_.h", "/FabricUpgradeOrchestrationService_.h")
         if obj in sdk_imports["opensf.api.clientresults"]:
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricClient.h", "/FabricClient_.h")
+        if obj in sdk_imports["opensf.api.store"] or obj in sdk_imports["opensf.api.transactions"]:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
+                          "/FabricCommon.h", "/FabricRuntime.h", "/FabricRuntime_.h")
+        if source.as_posix().endswith(("/api/store.cppm", "/api/transactions.cppm")):
+            forbidden += ("/ktl.h", "/FabricClient.h", "/FabricClient_.h")
+            if source.name == "transactions.cppm":
+                forbidden += ("/FabricRuntime_.h",)
         if source.as_posix().endswith("/api/clientresults.cppm"):
             forbidden += ("/FabricClient_.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if target in ("objects_FailoverRA", "RA.Test"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
+        if target == "objects_FailoverRA":
+            if source.as_posix().endswith("/failover/ra/contracts.cppm"):
+                forbidden += ("/ktl.h", "/Failover/ra/ProxyTypes.h")
+            else:
+                forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
+                              "/FabricRuntime.h", "/FabricRuntime_.h")
+            if not source.as_posix().endswith("/failover/ra/com.cppm"):
+                forbidden += ("/Common/ComProxyAsyncOperation.h",)
         if (target in ("objects_ImageStore", "ImageStore.Test", "objects_FileStoreService", "objects_Client")
                 or source.as_posix().endswith(("/node/services.cppm", "/ClusterBaselineAsyncOperation.cpp"))):
             forbidden += ("/Common/SecurityDescriptor.h", "/Common/ProfileHandle.h")
@@ -526,12 +569,18 @@ def main():
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
             forbidden += ("/Common/CryptoUtility.h",)
-        if native_replication(target, source.as_posix()):
+        native_replication_source = native_replication(target, source.as_posix())
+        if target in ("objects_replication", "Replication.Test") or native_replication_source:
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
+                          "/FabricRuntime.h", "/FabricRuntime_.h", "/Replication/ComReplicator.h",
+                          "/Replication/ComOperation.h", "/Replication/ComOperationStream.h")
+        if native_replication_source:
             forbidden += ("/Replication/RuntimeTypes.h", "/Replication/OperationTypes.h",
-                          "/Replication/ComOperation.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
-        if obj.endswith(("/replication/operations.cppm.o", "/replication/proxies.cppm.o")):
-            forbidden += ("/FabricRuntime_.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
+        if target == "SfReplicationModules":
+            forbidden += ("/ktl.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
+            if source.name != "contracts.cppm":
+                forbidden += ("/FabricRuntime_.h", "/Replication/ComReplicator.h")
         if target == "SfStoreRuntime":
             forbidden += ("/FabricRuntime_.h", "/Store/ReplicatedStoreTypes.h", "/Store/TSSettingsTypes.h")
         native_replica = target in NATIVE_REPLICA_TARGETS and source.name not in (
@@ -652,8 +701,17 @@ def main():
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
+        if target in ("objects_DnsService", "FabricDnsService", "objects_ServiceGroup", "ServiceGroup.Test"):
+            forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h", "/FabricCommon_.h",
+                          "/FabricRuntime.h", "/FabricRuntime_.h", "/FabricClient.h", "/FabricClient_.h")
+        if target in ("objects_ServiceGroup", "ServiceGroup.Test") and obj not in sdk_imports["opensf.servicegroup.contracts"]:
+            forbidden += ("/ServiceGroup/Service/ServiceGroup.Public.h",)
+        if target == "SfServiceGroupContracts":
+            forbidden += ("/ktl.h", "/FabricClient.h", "/FabricClient_.h")
         if target == "objects_DnsService" and source.parent.name in ("DnsParser", "Transport"):
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
+            forbidden += ("/compat/sdk/sal.h",)
+        if target == "SfDnsContracts":
+            forbidden += ("/ktl.h", "/FabricRuntime_.h", "/FabricCommon_.h")
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

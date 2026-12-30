@@ -52,25 +52,25 @@ namespace ReplicationUnitTest
         __out ::IFabricReplicator **replicator,
         __out ::IFabricStateReplicator **stateReplicator)
     {
-        UNREFERENCED_PARAMETER(replicatorSettings);
-        UNREFERENCED_PARAMETER(replicator);
-        UNREFERENCED_PARAMETER(stateProvider);
-        UNREFERENCED_PARAMETER(stateReplicator);
+        (void)replicatorSettings;
+        (void)replicator;
+        (void)stateProvider;
+        (void)stateReplicator;
 
         return E_FAIL;
     }
 
     HRESULT ComTestStatefulServicePartition::ReportLoad(ULONG metricCount, FABRIC_LOAD_METRIC const *metrics)
     {
-        UNREFERENCED_PARAMETER(metricCount);
-        UNREFERENCED_PARAMETER(metrics);
+        (void)metricCount;
+        (void)metrics;
 
         return E_FAIL;
     }
 
     HRESULT ComTestStatefulServicePartition::ReportFault(FABRIC_FAULT_TYPE faultType)
     {
-        UNREFERENCED_PARAMETER(faultType);
+        (void)faultType;
 
         return E_NOTIMPL;
     }

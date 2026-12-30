@@ -22,8 +22,8 @@ void FabricAsyncOperationContext::Create(
 FabricAsyncOperationContext::FabricAsyncOperationContext(
     __in IFabricAsyncOperationCallback* pCallback
     ) : _spCallback(pCallback),
-    _fIsCompleted(FALSE),
-    _fCompletedSync(FALSE)
+    _fIsCompleted(false),
+    _fCompletedSync(false)
 {
 }
 

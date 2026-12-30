@@ -1119,7 +1119,7 @@ namespace ReplicationUnitTest
 
     bool TestReplicateCopyOperations::Setup()
     {
-        return TRUE;
+        return true;
     }
 
     REConfigSPtr TestReplicateCopyOperations::CreateGenericConfig()

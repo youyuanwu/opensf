@@ -7,6 +7,7 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.replication.contracts;
 
 using Common::TextWriter;
 

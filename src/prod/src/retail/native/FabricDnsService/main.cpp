@@ -22,7 +22,7 @@ BOOLEAN FailFastHandler(
     __in ULONG line
 )
 {
-    UNREFERENCED_PARAMETER(condition);
+    (void)condition;
 
     g_pTracer->Trace(DnsTraceLevel_Error, 
         "DNS FailFastHandler condition {0} line {1}:{2}",
@@ -35,8 +35,8 @@ BOOLEAN FailFastHandler(
 
 int main(int argc, char** argv)
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(argv);
+    (void)argc;
+    (void)argv;
 
     KtlSystem* pKtlSystem = &Common::GetSFDefaultKtlSystem();
     if (pKtlSystem == nullptr)

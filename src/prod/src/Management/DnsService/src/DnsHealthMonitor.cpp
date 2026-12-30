@@ -6,6 +6,7 @@
 #include "Common/IpUtility.h"
 #include "Common/StringUtility.h"
 #include "DnsServiceTypes.h"
+#include "DnsComImports.h"
 #include "DnsHealthMonitor.h"
 
 import std;
@@ -147,9 +148,9 @@ void DnsHealthMonitor::CheckEnvironment()
     FABRIC_HEALTH_INFORMATION info;
     info.SourceId = SourceId;
     info.Property = PropertyEnvironment;
-    info.RemoveWhenExpired = FALSE;
-    info.TimeToLiveSeconds = FABRIC_HEALTH_REPORT_INFINITE_TTL;
-    info.SequenceNumber = FABRIC_AUTO_SEQUENCE_NUMBER;
+    info.RemoveWhenExpired = false;
+    info.TimeToLiveSeconds = opensf::dns::health_report_infinite_ttl;
+    info.SequenceNumber = opensf::dns::auto_sequence_number;
 
     if (found)
     {

@@ -14,7 +14,7 @@ using namespace ServiceGroup;
 CBaseServiceUnit::CBaseServiceUnit(__in FABRIC_PARTITION_ID partitionId) : 
     partitionId_(Common::Guid(partitionId))
 {
-    opened_ = FALSE;
+    opened_ = false;
     outerServiceGroupReport_ = NULL;
 }
 

@@ -7,8 +7,6 @@
 
 #include "RuntimeTypes.h"
 #include "Common/Atomics.h"
-#include "ComProxyAsyncEnumOperation.h"
-#include "ComProxyStateProvider.h"
 
 namespace ReplicationUnitTest
 {

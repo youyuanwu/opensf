@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/StringUtility.h"
@@ -12,10 +11,6 @@
 #include "resources/Resources.h"
 #include "Common/Guid.h"
 #include "Common/AsyncOperationFwd.h"
-#include "api/definitions/IKeyValueStoreReplicaFactory.h"
-#include "api/definitions/ISecondaryEventHandler.h"
-#include "api/wrappers/ComProxySecondaryEventHandler.h"
-#include "api/wrappers/ComKeyValueStoreReplicaFactory.h"
 
 import std;
 import opensf.common.tracing;
@@ -41,21 +36,21 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
 }
 
 /* [entry] */ HRESULT ComKeyValueStoreReplicaFactory::FabricCreateKeyValueStoreReplica( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in LPCWSTR storeName,
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR storeName,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
-    /* [in] */ __RPC__in FABRIC_URI serviceName,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    /* [in] */ __RPC__in const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsPublicSettings,
+    /* [in] */ FABRIC_URI serviceName,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsPublicSettings,
     /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
-    /* [in] */ __RPC__in void *localStoreSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [in] */ void *localStoreSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
     /* [in] */ IClientFactoryPtr const & clientFactory,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [retval][out] */ void **keyValueStore)
 {
-    UNREFERENCED_PARAMETER(riid);
+    (void)riid;
 
     if (storeName == NULL || keyValueStore == NULL) 
     {
@@ -114,16 +109,16 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
 }
 
 /* [entry] */ HRESULT ComKeyValueStoreReplicaFactory::FabricCreateKeyValueStoreReplica_V2( 
-    /* [in] */ __RPC__in REFIID riid,
+    /* [in] */ REFIID riid,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_REPLICA_ID replicaId,
-    /* [in] */ __RPC__in const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *storeSettings,
-    /* [in] */ __RPC__in const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    /* [in] */ __RPC__in_opt IFabricStoreEventHandler *storeEventHandler,
-    /* [in] */ __RPC__in_opt IFabricSecondaryEventHandler *secondaryEventHandler,
-    /* [retval][out] */ __RPC__deref_out_opt void **keyValueStore)
+    /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *storeSettings,
+    /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
+    /* [in] */ IFabricStoreEventHandler *storeEventHandler,
+    /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+    /* [retval][out] */ void **keyValueStore)
 {
-    UNREFERENCED_PARAMETER(riid);
+    (void)riid;
 
     if (keyValueStore == NULL) 
     {
@@ -174,7 +169,7 @@ ComKeyValueStoreReplicaFactory::~ComKeyValueStoreReplicaFactory()
 
 HRESULT ComKeyValueStoreReplicaFactory::GetValidatedSettings(
     const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-    __out FABRIC_REPLICATOR_SETTINGS & result)
+    FABRIC_REPLICATOR_SETTINGS & result)
 {
     if (replicatorSettings != NULL)
     {

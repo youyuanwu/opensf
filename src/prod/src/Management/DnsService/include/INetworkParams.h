@@ -7,7 +7,7 @@
 
 namespace DNS
 {
-    interface INetworkParams
+    struct INetworkParams
     {
         K_SHARED_INTERFACE(INetworkParams);
 

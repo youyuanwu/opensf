@@ -242,14 +242,14 @@ namespace ReplicationUnitTest
                     newProgress,
                     [&error, &stateProviderProxy, &updateEpochEvent](AsyncOperationSPtr const & asyncOperation)
                     {
-                        if (!asyncOperation->CompletedSynchronously)
+                        if (!asyncOperation->get_CompletedSynchronously())
                         {
                             error = stateProviderProxy.EndUpdateEpoch(asyncOperation);
                             updateEpochEvent.Set();
                         }
                     },
                     NULL);
-                if (inner->CompletedSynchronously)
+                if (inner->get_CompletedSynchronously())
                 {
                     error = stateProviderProxy.EndUpdateEpoch(inner);
                     updateEpochEvent.Set();
@@ -897,7 +897,7 @@ namespace ReplicationUnitTest
                 {
                     ErrorCode error = wrapper.GetPrimary()->EndReplicate(expectedSequenceNumber, operation);
 
-                    expect(true == operation->CompletedSynchronously) << fatal;
+                    expect(true == operation->get_CompletedSynchronously()) << fatal;
                     expect(ErrorCodeValue::REOperationTooLarge == error.ReadValue()) << fatal;
     
                     replicateDoneEvent.Set();
@@ -1435,6 +1435,6 @@ namespace ReplicationUnitTest
 
     bool TestPublicApi::Setup()
     {
-        return TRUE;
+        return true;
     }
 }

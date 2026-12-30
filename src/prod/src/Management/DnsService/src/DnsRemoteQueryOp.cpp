@@ -323,8 +323,8 @@ void DnsRemoteQueryOp::OnRemoteDnsQueryCompleted(
     __in ULONG bytesRead
 )
 {
-    UNREFERENCED_PARAMETER(status);
-    UNREFERENCED_PARAMETER(buffer);
+    (void)status;
+    (void)buffer;
 
     _numberOfBytesInBuffer = bytesRead;
 

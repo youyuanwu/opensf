@@ -59,10 +59,10 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationCallback *callback,
             __out IFabricAsyncOperationContext **context) 
         {
-             UNREFERENCED_PARAMETER(openMode);
-             UNREFERENCED_PARAMETER(partition);
-             UNREFERENCED_PARAMETER(callback);
-             UNREFERENCED_PARAMETER(context);
+             (void)openMode;
+             (void)partition;
+             (void)callback;
+             (void)context;
              return E_NOTIMPL;
         }
 
@@ -71,8 +71,8 @@ namespace ServiceGroupTests
             __out IFabricReplicator **replicator
             ) 
         {
-             UNREFERENCED_PARAMETER(context);
-             UNREFERENCED_PARAMETER(replicator);
+             (void)context;
+             (void)replicator;
              return E_NOTIMPL;
         }
 
@@ -81,9 +81,9 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationCallback *callback,
             __out IFabricAsyncOperationContext **context) 
         {
-             UNREFERENCED_PARAMETER(newRole);
-             UNREFERENCED_PARAMETER(callback);
-             UNREFERENCED_PARAMETER(context);
+             (void)newRole;
+             (void)callback;
+             (void)context;
              return E_NOTIMPL;
         }
         
@@ -91,8 +91,8 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationContext *context,
             __out IFabricStringResult **serviceAddress)
         {
-            UNREFERENCED_PARAMETER(context);
-            UNREFERENCED_PARAMETER(serviceAddress);
+            (void)context;
+            (void)serviceAddress;
             return E_NOTIMPL;
         }
 
@@ -100,15 +100,15 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationCallback *callback,
             __out IFabricAsyncOperationContext **context) 
         {
-             UNREFERENCED_PARAMETER(callback);
-             UNREFERENCED_PARAMETER(context);
+             (void)callback;
+             (void)context;
              return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE EndClose( 
             __in IFabricAsyncOperationContext *context) 
         {
-             UNREFERENCED_PARAMETER(context);
+             (void)context;
              return E_NOTIMPL;
         }
 
@@ -142,9 +142,9 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationCallback *callback,
             __out IFabricAsyncOperationContext **context) 
         {
-             UNREFERENCED_PARAMETER(partition);
-             UNREFERENCED_PARAMETER(callback);
-             UNREFERENCED_PARAMETER(context);
+             (void)partition;
+             (void)callback;
+             (void)context;
              return E_NOTIMPL;
         }
 
@@ -152,8 +152,8 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationContext *context,
             __out IFabricStringResult **serviceAddress) 
         {
-             UNREFERENCED_PARAMETER(context);
-             UNREFERENCED_PARAMETER(serviceAddress);
+             (void)context;
+             (void)serviceAddress;
              return E_NOTIMPL;
         }
 
@@ -161,15 +161,15 @@ namespace ServiceGroupTests
             __in IFabricAsyncOperationCallback *callback,
             __out IFabricAsyncOperationContext **context) 
         {
-             UNREFERENCED_PARAMETER(callback);
-             UNREFERENCED_PARAMETER(context);
+             (void)callback;
+             (void)context;
              return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE EndClose( 
             __in IFabricAsyncOperationContext *context) 
         {
-             UNREFERENCED_PARAMETER(context);
+             (void)context;
              return E_NOTIMPL;
         }
 
@@ -211,11 +211,11 @@ namespace ServiceGroupTests
             __in FABRIC_INSTANCE_ID instanceId,
             __out IFabricStatelessServiceInstance **serviceInstance)
          {
-             UNREFERENCED_PARAMETER(serviceName);
-             UNREFERENCED_PARAMETER(initializationDataLength);
-             UNREFERENCED_PARAMETER(initializationData);
-             UNREFERENCED_PARAMETER(partitionId);
-             UNREFERENCED_PARAMETER(instanceId);
+             (void)serviceName;
+             (void)initializationDataLength;
+             (void)initializationData;
+             (void)partitionId;
+             (void)instanceId;
 
              if (wstring(serviceType) == wstring(L"E_FAIL"))
              {
@@ -240,11 +240,11 @@ namespace ServiceGroupTests
             __in FABRIC_REPLICA_ID replicaId,
             __out IFabricStatefulServiceReplica **serviceReplica)
          {
-             UNREFERENCED_PARAMETER(serviceName);
-             UNREFERENCED_PARAMETER(initializationDataLength);
-             UNREFERENCED_PARAMETER(initializationData);
-             UNREFERENCED_PARAMETER(partitionId);
-             UNREFERENCED_PARAMETER(replicaId);
+             (void)serviceName;
+             (void)initializationDataLength;
+             (void)initializationData;
+             (void)partitionId;
+             (void)replicaId;
 
              if (wstring(serviceType) == wstring(L"E_FAIL"))
              {

@@ -5,13 +5,12 @@
 
 module;
 
-#include <FabricRuntime.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IStoreItemMetadata.h"
 #include "api/definitions/IStoreItem.h"
-#include "api/wrappers/ComKeyValueStoreItemResult.h"
 
 module opensf.api.store;
 
@@ -86,5 +85,5 @@ const FABRIC_KEY_VALUE_STORE_ITEM * ComKeyValueStoreNotification::get_Item( void
 
 BOOLEAN ComKeyValueStoreNotification::IsDelete()
 {
-    return impl_->IsDelete() ? TRUE : FALSE;
+    return impl_->IsDelete();
 }

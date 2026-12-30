@@ -188,7 +188,7 @@ CIncomingOperationExtendedBuffer::CIncomingOperationExtendedBuffer(void)
     innerOperation_ = NULL;
     operationMetadata_.Type = FABRIC_OPERATION_TYPE_NORMAL;
     operationMetadata_.SequenceNumber = 1;
-    operationMetadata_.AtomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
+    operationMetadata_.AtomicGroupId = InvalidAtomicGroupId;
     operationMetadata_.Reserved = NULL;
 }
 

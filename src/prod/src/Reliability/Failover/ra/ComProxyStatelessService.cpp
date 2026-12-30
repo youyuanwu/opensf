@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include "Common/ComProxyAsyncOperation.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComPointer.h"
 
 import std;
 import opensf.failover.ra.com;
@@ -19,7 +19,7 @@ AsyncOperationSPtr ComProxyStatelessService::BeginOpen(ComPointer<::IFabricState
     return AsyncOperation::CreateAndStart<OpenAsyncOperation>(partition, *this, callback, parent);
 }
 
-ErrorCode ComProxyStatelessService::EndOpen(AsyncOperationSPtr const & asyncOperation, __out std::wstring & serviceLocation)
+ErrorCode ComProxyStatelessService::EndOpen(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OpenAsyncOperation::End(asyncOperation, serviceLocation);

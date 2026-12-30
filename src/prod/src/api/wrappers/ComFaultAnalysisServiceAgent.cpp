@@ -5,10 +5,7 @@
 
 module;
 
-#include <FabricFaultAnalysisService_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
-#include "Common/ComStringResult.h"
+#include "api/wrappers/ComAgentTypes.h"
 #include "api/definitions/IFaultAnalysisServiceAgent.h"
 
 module opensf.api.agents;

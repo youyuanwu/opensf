@@ -423,7 +423,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAb
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -608,7 +608,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAb
 {
     ASSERT_IFNOT(context_.FailoverUnitProxy, "FailoverUnitProxy is invalid");
 
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -735,7 +735,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoAbortReplicator(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -799,7 +799,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetStatus(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -825,7 +825,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetStatusIfDataLoss(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -844,14 +844,14 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorGetQuery(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
-    UNREFERENCED_PARAMETER(isCompletedSynchronously);
+    (void)thisSPtr;
+    (void)isCompletedSynchronously;
     Assert::CodingError("DoReplicatorGetQuery should be handled in sub class");
 }
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorUpdateConfiguration(UpdateConfigurationReason::Enum reason, AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
     isCompletedSynchronously = true;
     return context_.FailoverUnitProxy->UpdateConfiguration(context_.Body, reason);
 }
@@ -913,7 +913,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorCancelCatchupReplicas(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -978,7 +978,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReplicatorRemoveIdleReplica(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -1107,7 +1107,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::Fini
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReconfigurationStarting(Common::AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;
@@ -1123,7 +1123,7 @@ ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoRe
 
 ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorAsyncOperation::DoReconfigurationEnding(Common::AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     // Synchronous operation, so always completed synchronously
     isCompletedSynchronously = true;

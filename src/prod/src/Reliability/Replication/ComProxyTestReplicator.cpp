@@ -50,7 +50,7 @@ namespace ReplicationUnitTest
                 *outpartition,
                 provider.GetRawPointer(),
                 NULL /*replicatorSettings*/,
-                hasPersistedState ? TRUE : FALSE,
+                hasPersistedState,
                 move(healthClient),
                 replicator.InitializationAddress());
             expect(SUCCEEDED(hr)) << "Factory.CreateReplicator succeeded" << fatal;
@@ -62,8 +62,8 @@ namespace ReplicationUnitTest
                 *outpartition,
                 provider.GetRawPointer(),
                 NULL /*replicatorSettings*/,
-                hasPersistedState ? TRUE : FALSE,
-                batchEnabled ? TRUE : FALSE,
+                hasPersistedState,
+                batchEnabled,
                 move(healthClient),
                 replicator.InitializationAddress());
             expect(SUCCEEDED(hr)) << "Factory.CreateReplicatorV1Plus succeeded" << fatal;
@@ -128,7 +128,7 @@ namespace ReplicationUnitTest
         {
             auto casted = AsyncOperation::End<OpenAsyncOperation>(asyncOperation);
             replicationEndpoint = move(casted->replicationEndpoint_);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -207,7 +207,7 @@ namespace ReplicationUnitTest
             Common::AsyncOperationSPtr const & asyncOperation)
         {
             auto casted = AsyncOperation::End<CloseAsyncOperation>(asyncOperation);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -273,7 +273,7 @@ namespace ReplicationUnitTest
             Common::AsyncOperationSPtr const & asyncOperation)
         {
             auto casted = AsyncOperation::End<ChangeRoleAsyncOperation>(asyncOperation);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -342,7 +342,7 @@ namespace ReplicationUnitTest
             AsyncOperationSPtr const & asyncOperation)
         {
             auto casted = AsyncOperation::End<UpdateEpochAsyncOperation>(asyncOperation);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -416,7 +416,7 @@ namespace ReplicationUnitTest
         {
             auto casted = AsyncOperation::End<ReplicateAsyncOperation>(asyncOperation);
             sequenceNumber = casted->sequenceNumber_;
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -472,7 +472,7 @@ namespace ReplicationUnitTest
             AsyncOperationSPtr const & asyncOperation)
         {
             auto casted = AsyncOperation::End<ReplicateBatchAsyncOperation>(asyncOperation);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -619,7 +619,7 @@ namespace ReplicationUnitTest
             auto casted = AsyncOperation::End<GetOperationAsyncOperation>(asyncOperation);
             std::swap(op, casted->opPointer_);
             std::swap(purpose, casted->purpose_);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -665,7 +665,7 @@ namespace ReplicationUnitTest
             auto casted = AsyncOperation::End<GetBatchOperationAsyncOperation>(asyncOperation);
             std::swap(op, casted->batchOpPointer_);
             std::swap(purpose, casted->purpose_);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -700,7 +700,7 @@ namespace ReplicationUnitTest
                 streamPurpose,
                 [root, stream, streamPurpose, this](AsyncOperationSPtr const& asyncOp)->void 
                 { 
-                    if (!asyncOp->CompletedSynchronously && 
+                    if (!asyncOp->get_CompletedSynchronously() &&
                        FinishGetOperation(asyncOp, root))
                     {
                         StartOperationPump(stream, streamPurpose, root);
@@ -708,7 +708,7 @@ namespace ReplicationUnitTest
                 }, 
                 AsyncOperationSPtr());
 
-            if (!op->CompletedSynchronously)
+            if (!op->get_CompletedSynchronously())
             {
                 // Callback will be executed
                 break;
@@ -733,14 +733,14 @@ namespace ReplicationUnitTest
                 streamPurpose,
                 [root, batchStream, streamPurpose, this](AsyncOperationSPtr const& asyncOp)->void 
                 { 
-                    if (!asyncOp->CompletedSynchronously && FinishGetBatchOperation(asyncOp))
+                    if (!asyncOp->get_CompletedSynchronously() && FinishGetBatchOperation(asyncOp))
                     {
                         StartBatchOperationPump(batchStream, streamPurpose, root);
                     }
                 }, 
                 AsyncOperationSPtr());
 
-            if (!op->CompletedSynchronously)
+            if (!op->get_CompletedSynchronously())
             {
                 // Callback will be executed
                 break;
@@ -1026,7 +1026,7 @@ namespace ReplicationUnitTest
         static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation)
         {
             auto casted = AsyncOperation::End<CatchUpAsyncOperation>(asyncOperation);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -1082,7 +1082,7 @@ namespace ReplicationUnitTest
         static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation)
         {
             auto casted = AsyncOperation::End<BuildIdleAsyncOperation>(asyncOperation);
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -1199,7 +1199,7 @@ namespace ReplicationUnitTest
         {
             auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
             isStateChanged = casted->isStateChanged_;
-            return casted->Error;
+            return casted->get_Error();
         }
 
     protected:
@@ -1217,7 +1217,7 @@ namespace ReplicationUnitTest
             hr = repl_->EndOnDataLoss(context, &stateChanged);
             if(SUCCEEDED(hr))
             {
-                isStateChanged_ = (stateChanged == TRUE) ? true : false;
+                isStateChanged_ = stateChanged == 1;
             }
 
             return hr;

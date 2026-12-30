@@ -3,15 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/AsyncOperationFwd.h"
-#include "api/definitions/IStoreEventHandler.h"
-#include "api/wrappers/ComStoreEventHandler.h"
 
-import std;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;

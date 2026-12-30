@@ -42,14 +42,14 @@ FabricDnsService::FabricDnsService(
     __in FABRIC_REPLICA_ID replicaId
 ) : _tracer(tracer)
 {
-    UNREFERENCED_PARAMETER(serviceTypeName);
-    UNREFERENCED_PARAMETER(serviceName);
-    UNREFERENCED_PARAMETER(initializationDataLength);
-    UNREFERENCED_PARAMETER(initializationData);
-    UNREFERENCED_PARAMETER(partitionId);
-    UNREFERENCED_PARAMETER(replicaId);
+    (void)serviceTypeName;
+    (void)serviceName;
+    (void)initializationDataLength;
+    (void)initializationData;
+    (void)partitionId;
+    (void)replicaId;
 
-    if (STATUS_SUCCESS != KString::Create(/*out*/_spServiceName, GetThisAllocator(), serviceName, TRUE/*appendnull*/))
+    if (STATUS_SUCCESS != KString::Create(/*out*/_spServiceName, GetThisAllocator(), serviceName, true/*appendnull*/))
     {
         KInvariant(false);
     }
@@ -66,7 +66,7 @@ HRESULT FabricDnsService::BeginOpen(
     __out IFabricAsyncOperationContext** context
 )
 {
-    UNREFERENCED_PARAMETER(partition);
+    (void)partition;
 
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService BeginOpen called");
 
@@ -139,7 +139,7 @@ HRESULT FabricDnsService::BeginOpen(
     ComPointer<IFabricAsyncOperationContext> spOut = _spOpenOperationContext.RawPtr();
     *context = spOut.Detach();
 
-    _spOpenOperationContext->SetCompleted(TRUE);
+    _spOpenOperationContext->SetCompleted(true);
     callback->Invoke(_spOpenOperationContext.RawPtr());
 
     return S_OK;
@@ -152,7 +152,7 @@ HRESULT FabricDnsService::EndOpen(
 {
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService EndOpen called");
 
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     LPCWSTR wszIpAddress = L"127.0.0.1";
     ComPointer<IFabricNodeContextResult2> spContext;
@@ -215,7 +215,7 @@ HRESULT FabricDnsService::EndClose(
 {
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService EndClose called");
 
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     return S_OK;
 }
@@ -259,7 +259,7 @@ void FabricDnsService::OnCloseCompleted(
     __in NTSTATUS status
 )
 {
-    UNREFERENCED_PARAMETER(status);
+    (void)status;
 
     _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService OnCloseCompleted called");
 
@@ -275,7 +275,7 @@ void FabricDnsService::OnCloseCompleted(
 
         _tracer.Trace(DnsTraceLevel_Info, "FabricDnsService OnCloseCompleted invoking close completed callback.");
 
-        _spCloseOperationContext->SetCompleted(TRUE);
+        _spCloseOperationContext->SetCompleted(true);
         spCallback->Invoke(_spCloseOperationContext.RawPtr());
     }
 }

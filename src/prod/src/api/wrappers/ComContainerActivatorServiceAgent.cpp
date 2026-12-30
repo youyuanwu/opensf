@@ -3,17 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricContainerActivatorService_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
-#include "Common/ComStringResult.h"
+#include "api/wrappers/ComAgentTypes.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "api/definitions/IContainerActivatorServiceAgent.h"
-#include "api/wrappers/ComContainerActivatorServiceAgent.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.api.agents;
+
+#include "api/wrappers/ComContainerActivatorServiceAgent.h"
 
 using namespace std;
 using namespace Common;
@@ -60,7 +58,7 @@ HRESULT STDMETHODCALLTYPE ComContainerActivatorServiceAgent::ProcessContainerEve
 HRESULT STDMETHODCALLTYPE ComContainerActivatorServiceAgent::RegisterContainerActivatorService(
     IFabricContainerActivatorService * activatorService)
 {
-    UNREFERENCED_PARAMETER(activatorService);
+    (void)activatorService;
 
     return ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }

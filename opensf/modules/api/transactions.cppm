@@ -6,12 +6,26 @@
 module;
 
 #include <FabricRuntime.h>
+#include "Common/ComAsyncOperationContext.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/Guid.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/ITransactionBase.h"
 
 export module opensf.api.transactions;
+
+export using ::IFabricAsyncOperationContext;
+export using ::IFabricTransaction;
+export using ::IFabricTransactionBase;
+export using ::IID_IFabricTransactionBase;
+
+using ::IFabricAsyncOperationCallback;
+using ::IID_IFabricTransaction;
+
+namespace Common
+{
+    using ::Common::ComAsyncOperationContext;
+}
 
 export namespace Api
 {

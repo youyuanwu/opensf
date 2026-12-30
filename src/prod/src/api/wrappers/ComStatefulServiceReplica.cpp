@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
-#include "Common/ComStringResult.h"
-#include "api/definitions/IStatefulServiceReplica.h"
-#include "api/wrappers/ComStatefulServiceReplicaStatusResult.h"
-#include "api/wrappers/ComStatefulServiceReplica.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;
@@ -43,7 +39,7 @@ class ComStatefulServiceReplica::OpenOperationContext :
         ComAsyncOperationContext)
 
     public:
-        OpenOperationContext(__in ComStatefulServiceReplica & owner) 
+        OpenOperationContext(ComStatefulServiceReplica & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             openMode_(),
@@ -56,10 +52,10 @@ class ComStatefulServiceReplica::OpenOperationContext :
         }
 
         HRESULT Initialize(
-            __in ComponentRootSPtr const & rootSPtr,
-            __in FABRIC_REPLICA_OPEN_MODE openMode,
-            __in IFabricStatefulServicePartition *partition,
-            __in IFabricAsyncOperationCallback * callback)
+            ComponentRootSPtr const & rootSPtr,
+            FABRIC_REPLICA_OPEN_MODE openMode,
+            IFabricStatefulServicePartition *partition,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -72,12 +68,12 @@ class ComStatefulServiceReplica::OpenOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricReplicator **replicator)
+        static HRESULT End(IFabricAsyncOperationContext * context, IFabricReplicator **replicator)
         {
             if (context == NULL || replicator == NULL) { return E_POINTER; }
 
             ComPointer<OpenOperationContext> thisOperation(context, CLSID_ComStatefulServiceReplica_OpenOperationContext);
-            auto hr = thisOperation->Result;
+            auto hr = thisOperation->get_Result();
             if (SUCCEEDED(hr))
             {
                 ASSERT_IF(thisOperation->replicator_.GetRawPointer() == NULL, "The replicator must be non null.");
@@ -102,13 +98,13 @@ class ComStatefulServiceReplica::OpenOperationContext :
     private:
         void FinishOpen(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
         {
-            if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+            if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
             {
                 return;
             }
 
             auto error = owner_.impl_->EndOpen(operation, replicator_);
-            TryComplete(operation->Parent, error.ToHResult());
+            TryComplete(operation->get_State(), error.ToHResult());
         }
 
     private:
@@ -139,7 +135,7 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
         ComAsyncOperationContext)
 
     public:
-        ChangeRoleOperationContext(__in ComStatefulServiceReplica & owner) 
+        ChangeRoleOperationContext(ComStatefulServiceReplica & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             newRole_(),
@@ -152,9 +148,9 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
         }
 
         HRESULT Initialize(
-            __in ComponentRootSPtr const & rootSPtr,
-            __in FABRIC_REPLICA_ROLE newRole,
-            __in IFabricAsyncOperationCallback * callback)
+            ComponentRootSPtr const & rootSPtr,
+            FABRIC_REPLICA_ROLE newRole,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -163,12 +159,12 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
+        static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
         {
             if (context == NULL || serviceAddress == NULL) { return E_POINTER; }
 
             ComPointer<ChangeRoleOperationContext> thisOperation(context, CLSID_ComStatefulServiceReplica_ChangeRoleOperationContext);
-            auto hr = thisOperation->Result;
+            auto hr = thisOperation->get_Result();
             
             if (SUCCEEDED(hr))
             {
@@ -193,13 +189,13 @@ class ComStatefulServiceReplica::ChangeRoleOperationContext :
     private:
         void FinishOpen(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
         {
-            if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+            if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
             {
                 return;
             }
 
             auto error = owner_.impl_->EndChangeRole(operation, serviceAddress_);
-            TryComplete(operation->Parent, error.ToHResult());
+            TryComplete(operation->get_State(), error.ToHResult());
         }
 
     private:
@@ -228,7 +224,7 @@ class ComStatefulServiceReplica::CloseOperationContext :
         ComAsyncOperationContext)
 
     public:
-        CloseOperationContext(__in ComStatefulServiceReplica & owner) 
+        CloseOperationContext(ComStatefulServiceReplica & owner)
             : ComAsyncOperationContext(),
             owner_(owner)
         {
@@ -239,8 +235,8 @@ class ComStatefulServiceReplica::CloseOperationContext :
         }
 
         HRESULT Initialize(
-            __in ComponentRootSPtr const & rootSPtr,
-            __in IFabricAsyncOperationCallback * callback)
+            ComponentRootSPtr const & rootSPtr,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -248,12 +244,12 @@ class ComStatefulServiceReplica::CloseOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context)
+        static HRESULT End(IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
             ComPointer<CloseOperationContext> thisOperation(context, CLSID_ComStatefulServiceReplica_CloseOperationContext);
-            return thisOperation->Result;
+            return thisOperation->get_Result();
         }
 
     protected:
@@ -269,13 +265,13 @@ class ComStatefulServiceReplica::CloseOperationContext :
     private:
         void FinishOpen(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
         {
-            if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+            if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
             {
                 return;
             }
 
             auto error = owner_.impl_->EndClose(operation);
-            TryComplete(operation->Parent, error.ToHResult());
+            TryComplete(operation->get_State(), error.ToHResult());
         }
 
     private:

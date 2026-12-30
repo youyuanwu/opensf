@@ -5,7 +5,7 @@
 
 module;
 
-#include <FabricRuntime.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
 #include "api/definitions/InterfacePointers.h"
@@ -97,7 +97,7 @@ HRESULT ComStoreItemEnumerator::TryMoveNext(BOOLEAN * success)
 
     if (error.IsSuccess())
     {
-        *success = (hasNext ? TRUE : FALSE);
+        *success = hasNext;
     }
 
     return error.ToHResult();

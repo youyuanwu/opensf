@@ -116,7 +116,7 @@ namespace Common
 
                     static ErrorCode End(AsyncOperationSPtr const & operationSPtr)
                     {
-                        return (*AsyncOperation::End<ReaderContext>(operationSPtr)).Error;
+                        return AsyncOperation::End<ReaderContext>(operationSPtr)->get_Error();
                     }
                     
                 private:

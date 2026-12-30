@@ -294,7 +294,7 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
                         KInvariant(false);
                     }
 
-                    NTSTATUS status = htTxt.Put(spKey, true, TRUE);
+                    NTSTATUS status = htTxt.Put(spKey, true, true);
                     if (status != STATUS_SUCCESS && status != STATUS_OBJECT_NAME_EXISTS)
                     {
                         _tracer.Trace(DnsTraceLevel_Error, "DnsResolveOp Failed to put item to the hashtable");
@@ -317,7 +317,7 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
                             KInvariant(false);
                         }
 
-                        NTSTATUS status = htA.Put(address, true, TRUE);
+                        NTSTATUS status = htA.Put(address, true, true);
                         if (status != STATUS_SUCCESS && status != STATUS_OBJECT_NAME_EXISTS)
                         {
                             _tracer.Trace(DnsTraceLevel_Error, "DnsResolveOp Failed to put item to the hashtable");
@@ -345,7 +345,7 @@ void DnsResolveOp::OnStateEnter_AggregateResults()
                             KInvariant(false);
                         }
 
-                        NTSTATUS status = htSrv.Put(port, true, TRUE);
+                        NTSTATUS status = htSrv.Put(port, true, true);
                         if (status != STATUS_SUCCESS && status != STATUS_OBJECT_NAME_EXISTS)
                         {
                             _tracer.Trace(DnsTraceLevel_Error, "DnsResolveOp Failed to put item to the hashtable");
@@ -416,7 +416,7 @@ void DnsResolveOp::OnFabricResolveCompleted(
             if (status != STATUS_SUCCESS)
             {
                 spAnswerArray = _new(TAG, GetThisAllocator()) KSharedArray<DnsAnswer::SPtr>();
-                status = _htAnswers.Put(spQuestion, spAnswerArray, TRUE/*forceUpdate*/);
+                status = _htAnswers.Put(spQuestion, spAnswerArray, true/*forceUpdate*/);
                 if (status != STATUS_SUCCESS)
                 {
                     KInvariant(false);

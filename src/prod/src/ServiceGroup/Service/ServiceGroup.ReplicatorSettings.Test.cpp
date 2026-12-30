@@ -113,8 +113,8 @@ namespace ServiceGroupTests
             __in LPCWSTR sectionName,
             __out const FABRIC_CONFIGURATION_SECTION **bufferedValue)
         {
-            UNREFERENCED_PARAMETER(sectionName);
-            UNREFERENCED_PARAMETER(bufferedValue);
+            (void)sectionName;
+            (void)bufferedValue;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -198,8 +198,8 @@ namespace ServiceGroupTests
             __in LPCWSTR encryptedValue,
             __out IFabricStringResult ** decryptedValue)
         {
-            UNREFERENCED_PARAMETER(encryptedValue);
-            UNREFERENCED_PARAMETER(decryptedValue);
+            (void)encryptedValue;
+            (void)decryptedValue;
             // The value returned by GetValue method is always unencrypted.
             // So no implementation of DecryptValue is provided.
             return E_NOTIMPL;
@@ -297,29 +297,29 @@ namespace ServiceGroupTests
             __in LPCWSTR serviceEndpointResourceName,
             __out const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION **bufferedValue)
         {
-            UNREFERENCED_PARAMETER(serviceEndpointResourceName);
-            UNREFERENCED_PARAMETER(bufferedValue);
+            (void)serviceEndpointResourceName;
+            (void)bufferedValue;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE GetCodePackageNames( 
             __out IFabricStringListResult **names)
         {
-            UNREFERENCED_PARAMETER(names);
+            (void)names;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE GetConfigurationPackageNames( 
             __out IFabricStringListResult **names)
         {
-            UNREFERENCED_PARAMETER(names);
+            (void)names;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE GetDataPackageNames( 
             __out IFabricStringListResult **names)
         {
-            UNREFERENCED_PARAMETER(names);
+            (void)names;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -327,8 +327,8 @@ namespace ServiceGroupTests
             __in LPCWSTR codePackageName,
             __out IFabricCodePackage **codePackage)
         {
-            UNREFERENCED_PARAMETER(codePackageName);
-            UNREFERENCED_PARAMETER(codePackage);
+            (void)codePackageName;
+            (void)codePackage;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -336,8 +336,8 @@ namespace ServiceGroupTests
             __in LPCWSTR configPackageName,
             __out IFabricConfigurationPackage **configPackage)
         {
-            UNREFERENCED_PARAMETER(configPackageName);
-            UNREFERENCED_PARAMETER(configPackage);
+            (void)configPackageName;
+            (void)configPackage;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -345,8 +345,8 @@ namespace ServiceGroupTests
             __in LPCWSTR dataPackageName,
             __out IFabricDataPackage **dataPackage)
         {
-            UNREFERENCED_PARAMETER(dataPackageName);
-            UNREFERENCED_PARAMETER(dataPackage);
+            (void)dataPackageName;
+            (void)dataPackage;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -354,15 +354,15 @@ namespace ServiceGroupTests
             __in IFabricCodePackageChangeHandler *callback,
             __out LONGLONG *callbackHandle)
         {
-            UNREFERENCED_PARAMETER(callback);
-            UNREFERENCED_PARAMETER(callbackHandle);
+            (void)callback;
+            (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE UnregisterCodePackageChangeHandler( 
             __in LONGLONG callbackHandle)
         {
-            UNREFERENCED_PARAMETER(callbackHandle);
+            (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -370,15 +370,15 @@ namespace ServiceGroupTests
             __in IFabricConfigurationPackageChangeHandler *callback,
             __out LONGLONG *callbackHandle)
         {
-            UNREFERENCED_PARAMETER(callback);
-            UNREFERENCED_PARAMETER(callbackHandle);
+            (void)callback;
+            (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE UnregisterConfigurationPackageChangeHandler( 
             __in LONGLONG callbackHandle)
         {
-            UNREFERENCED_PARAMETER(callbackHandle);
+            (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
@@ -386,15 +386,15 @@ namespace ServiceGroupTests
             __in IFabricDataPackageChangeHandler *callback,
             __out LONGLONG *callbackHandle)
         {
-            UNREFERENCED_PARAMETER(callback);
-            UNREFERENCED_PARAMETER(callbackHandle);
+            (void)callback;
+            (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE UnregisterDataPackageChangeHandler( 
             __in LONGLONG callbackHandle)
         {
-            UNREFERENCED_PARAMETER(callbackHandle);
+            (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
 
@@ -800,12 +800,12 @@ namespace ServiceGroupTests
         expect(31 == publicApiValue->InitialReplicationQueueSize) << fatal;
         expect(60 == publicApiValue->MaxCopyQueueSize) << fatal;
         expect(61 == publicApiValue->MaxReplicationQueueSize) << fatal;
-        expect(TRUE == publicApiValue->RequireServiceAck) << fatal;
+        expect(true == publicApiValue->RequireServiceAck) << fatal;
         expect(70 == publicApiValue->RetryIntervalMilliseconds) << fatal;
-        expect(TRUE == publicEx1ApiValue->SecondaryClearAcknowledgedOperations) << fatal;
+        expect(true == publicEx1ApiValue->SecondaryClearAcknowledgedOperations) << fatal;
         expect(1024 == publicEx1ApiValue->MaxReplicationQueueMemorySize) << fatal;
         expect(9999 == publicEx1ApiValue->MaxReplicationMessageSize) << fatal;
-        expect(FALSE == publicEx2ApiValue->UseStreamFaultsAndEndOfStreamOperationAck) << fatal;
+        expect(false == publicEx2ApiValue->UseStreamFaultsAndEndOfStreamOperationAck) << fatal;
         expect(1024 == publicEx3ApiValue->MaxSecondaryReplicationQueueMemorySize) << fatal;
         expect(33 == publicEx3ApiValue->InitialSecondaryReplicationQueueSize) << fatal;
         expect(63 == publicEx3ApiValue->MaxSecondaryReplicationQueueSize) << fatal;

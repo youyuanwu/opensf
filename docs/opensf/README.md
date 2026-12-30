@@ -2687,7 +2687,10 @@ to parse that constructor in the provider. It is not a public callback API.
 
 The [agent module](../../opensf/modules/api/agents.cppm) owns the shared
 system-service proxy template, six concrete proxies and five agent wrappers.
-Factories return the generated COM interfaces. The container activator agent
+Use `ComAgentTypes.h` for pointer declarations needed before the module
+declaration. The module supplies the generated interfaces, IIDs and Common
+COM helpers; keep the service SDK headers out of agents, proxies and factories.
+The container activator agent
 remains header-defined for its separate native entry point. `ApiWrappers.h`
 preserves the previous `Common` namespace visibility for legacy PCH consumers
 only; do not include it from migrated code.
@@ -2705,14 +2708,18 @@ public items and nested strings in its own scoped heap. Empty lists have
 zero items and a null buffer.
 
 The private [store module](../../opensf/modules/api/store.cppm) owns the
-replica, copy, item, metadata and notification enumerators, notification
-wrapper and backup and data-loss proxies. Only the existing COM interfaces
-cross the callback boundary. The [proxy helpers](../../opensf/modules/api/proxies.cppm)
+Store result wrappers, stateful replica and factory declarations, copy,
+item, metadata and notification enumerators, and backup and data-loss proxies.
+Keep the versioned enumerator and replica IIDs private to its implementation
+units. Only the existing COM interfaces cross the callback boundary.
+The [proxy helpers](../../opensf/modules/api/proxies.cppm)
 retain the COM reference and return a rooted native interface. Where a
 native wrapper can round-trip, check its class ID before creating a proxy.
 
-The [transaction module](../../opensf/modules/api/transactions.cppm) keeps
-the concrete wrappers private. The replica and
+The [transaction module](../../opensf/modules/api/transactions.cppm) uses
+only the public runtime header and keeps the concrete wrappers private.
+`check_modules.py` rejects generated runtime, RPC, Windows and SAL headers
+in consumers and implementation units of both modules. The replica and
 [transaction regression](../../opensf/tests/common/ComTransaction.Test.cpp)
 use the same factory and unwrapping operations. `Cancel` on a pending commit
 does not cancel replication or roll back the transaction; callers must still
@@ -2832,6 +2839,14 @@ opening a socket. Each TXT chunk carries at most 255 octets, excluding
 its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
+The DNS resolver, health reporting and `FabricDnsService` host use
+`DnsComImports.h` to import [opensf.dns.contracts](../../opensf/modules/dns/contracts.cppm).
+Only the provider reads the generated client and runtime headers. Resolution
+needs `IInternalFabricServiceManagementClient2`; the runtime API is public.
+Keep `DnsServiceTypes.h` on forward declarations so the network operations
+do not import the COM module. UDP reads use `KtlSystem::InfiniteTime` to
+disable the timer.
+
 DNS listeners own `asio::ip::udp::socket` instances and share their manager's
 `io_context`. The existing epoll loop borrows descriptors for nonblocking
 I/O; no second event loop is needed. `OpenSF.DnsUdp.Test` exercises UDP
@@ -2893,6 +2908,14 @@ and termination; `ProcessWait` reaps children even after a timeout.
 Despite the suite name, these tests do not boot a FabricNode.
 
 ## Service groups
+
+`objects_ServiceGroup` and `ServiceGroup.Test` use
+[opensf.servicegroup.contracts](../../opensf/modules/servicegroup/contracts.cppm)
+through `ServiceGroup.Public.h`. The module owns the public and internal
+runtime interfaces and IIDs; it needs neither FabricClient nor KTL.
+`SfServiceGroupContracts` sets `OPENSF_IMPORT_SERVICE_GROUP` only for its
+direct consumers. External users of `ServiceGroup.InternalPublic.h` retain
+the SDK header path and the same factory declaration and class IDs.
 
 `ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
 sources and direct counter headers for performance registrations.
@@ -3089,7 +3112,16 @@ The [RA interfaces](../../opensf/modules/failover/ra) share scheduling,
 retry, lifecycle, diagnostics and storage contracts with the tests. The
 agent and proxy implementations have separate private interfaces. The
 proxy COM operations and action compatibility table are private to their
-module fragments. Keep event registration in `Infrastructure.EventSource.cpp`
+module fragments. Only [opensf.failover.ra.contracts](../../opensf/modules/failover/ra/contracts.cppm)
+includes the generated public and internal runtime headers in `objects_FailoverRA`.
+It owns the COM proxy and partition declarations and parses templates eagerly.
+Keep KTL-dependent replica data and the nested async operations in
+`opensf.failover.ra.com`, which re-exports the contracts. `ProxyTypes.h`
+imports the contracts through `ComProxyTypes.h` without the async operations.
+`Common/ComProxyAsyncOperation.h` needs only forward declarations of the
+Fabric callback and context; its implementation includes `FabricCommon.h`.
+
+Keep event registration in `Infrastructure.EventSource.cpp`
 and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
 `FailoverUnitType`, which is persisted in the local failover unit map.
 
@@ -3183,8 +3215,17 @@ independent of concrete COM operations. Import `opensf.replication.operations`
 only in implementations that construct or access operations. Both modules
 use the public `FabricRuntime.h`, not `FabricRuntime_.h`. The operations
 module exposes `opensf::invalid_atomic_group_id` for operation metadata.
-`check_modules.py` rejects SDK headers across the native engine except for
-COM adapters, copy context enumeration and operation validation.
+
+`RuntimeTypes.h` imports the public proxy interfaces and `OperationTypes.h`
+adds the concrete operations. For the COM replicator, batch streams and async
+contexts, `ComReplicatorTypes.h` adds
+[opensf.replication.contracts](../../opensf/modules/replication/contracts.cppm).
+Only this module in `SfReplicationModules` includes `FabricRuntime_.h`.
+The transactional replicator's COM adapters include their own runtime headers
+instead of depending on the replication engine's modules.
+`check_modules.py` rejects generated runtime and RPC headers in
+`objects_replication` and `Replication.Test`, and limits internal contracts
+to the adapters and fixtures that need them.
 `NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
 messages without either runtime header or the operations module.
 

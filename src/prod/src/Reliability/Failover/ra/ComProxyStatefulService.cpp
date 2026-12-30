@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComProxyAsyncOperation.h"
+#include <winerror.h>
+#include "Common/AsyncOperation.h"
+#include "Common/ComPointer.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -58,7 +59,7 @@ AsyncOperationSPtr ComProxyStatefulService::BeginOpen(
     return AsyncOperation::CreateAndStart<OpenAsyncOperation>(openMode, partition, *this, callback, parent);
 }
 
-ErrorCode ComProxyStatefulService::EndOpen(AsyncOperationSPtr const & asyncOperation, __out ComProxyReplicatorUPtr & replication)
+ErrorCode ComProxyStatefulService::EndOpen(AsyncOperationSPtr const & asyncOperation, ComProxyReplicatorUPtr & replication)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OpenAsyncOperation::End(asyncOperation, replication);
@@ -69,7 +70,7 @@ AsyncOperationSPtr ComProxyStatefulService::BeginChangeRole(::FABRIC_REPLICA_ROL
     return AsyncOperation::CreateAndStart<ChangeRoleAsyncOperation>(newRole, *this, callback, parent);
 }
 
-ErrorCode ComProxyStatefulService::EndChangeRole(AsyncOperationSPtr const & asyncOperation, __out std::wstring & serviceLocation)
+ErrorCode ComProxyStatefulService::EndChangeRole(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return ChangeRoleAsyncOperation::End(asyncOperation, serviceLocation);
@@ -91,7 +92,7 @@ void ComProxyStatefulService::Abort()
     service_->Abort();
 }
 
-ErrorCode ComProxyStatefulService::GetQueryResult(__out ReplicaStatusQueryResultSPtr & result)
+ErrorCode ComProxyStatefulService::GetQueryResult(ReplicaStatusQueryResultSPtr & result)
 {
     HRESULT hr = E_NOINTERFACE;
 

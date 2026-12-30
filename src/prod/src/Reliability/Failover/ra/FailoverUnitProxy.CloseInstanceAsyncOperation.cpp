@@ -6,9 +6,7 @@
 #include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
-#include <FabricRuntime.h>
 #include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
 #include "FailoverUnitProxyStates.h"
 
 import std;

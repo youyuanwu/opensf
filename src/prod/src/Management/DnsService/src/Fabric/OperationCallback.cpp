@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "DnsServiceTypes.h"
+#include "DnsComImports.h"
 #include "OperationCallback.h"
 
 import std;

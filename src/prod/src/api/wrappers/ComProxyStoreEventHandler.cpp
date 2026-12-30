@@ -5,14 +5,12 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "api/definitions/IStoreEventHandler.h"
-#include "api/wrappers/ComStoreEventHandler.h"
 
 module opensf.api.store;
 
@@ -38,12 +36,12 @@ namespace Api
         void OnDataLoss(void);
 
         Common::AsyncOperationSPtr BeginOnDataLoss(
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & state);
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & state);
 
         Common::ErrorCode EndOnDataLoss(
-            __in Common::AsyncOperationSPtr const & asyncOperation,
-            __out bool & isStateChanged);
+            Common::AsyncOperationSPtr const & asyncOperation,
+            bool & isStateChanged);
 
     private:
         class OnDataLossAsyncOperation;
@@ -68,9 +66,9 @@ namespace Api
 
     public:
         OnDataLossAsyncOperation(
-            __in IFabricStoreEventHandler2 & comImpl,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent)
+            IFabricStoreEventHandler2 & comImpl,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent)
             : Common::ComProxyAsyncOperation(callback, parent)
             , comImpl_(comImpl)
             , status_(false)
@@ -81,12 +79,12 @@ namespace Api
         {
             OnDataLossAsyncOperation* onDataLossAsyncOperationPtr = AsyncOperation::End<OnDataLossAsyncOperation>(operation);
 
-            if (onDataLossAsyncOperationPtr->Error.IsSuccess())
+            if (onDataLossAsyncOperationPtr->get_Error().IsSuccess())
             {
                 status = onDataLossAsyncOperationPtr->status_;
             }
 
-            return onDataLossAsyncOperationPtr->Error;
+            return onDataLossAsyncOperationPtr->get_Error();
         }
 
         virtual ~OnDataLossAsyncOperation()
@@ -103,7 +101,7 @@ namespace Api
 
         HRESULT EndComAsyncOperation(IFabricAsyncOperationContext * context)
         {
-            BOOLEAN userStatus = FALSE;
+            BOOLEAN userStatus = false;
             HRESULT hr = comImpl_.EndOnDataLoss(context, &userStatus);
 
             if (SUCCEEDED(hr))
@@ -162,8 +160,8 @@ namespace Api
     }
 
     Common::AsyncOperationSPtr ComProxyStoreEventHandler::BeginOnDataLoss(
-        __in Common::AsyncCallback const & callback,
-        __in Common::AsyncOperationSPtr const & state)
+        Common::AsyncCallback const & callback,
+        Common::AsyncOperationSPtr const & state)
     {
         ASSERT_IFNOT((comImpl_.GetRawPointer() == NULL) != (comImpl2_.GetRawPointer() == NULL), "Only one must be implemented.");
 
@@ -183,8 +181,8 @@ namespace Api
     }
 
     Common::ErrorCode ComProxyStoreEventHandler::EndOnDataLoss(
-        __in Common::AsyncOperationSPtr const & operation,
-        __out bool & status)
+        Common::AsyncOperationSPtr const & operation,
+        bool & status)
     {
         ASSERT_IFNOT((comImpl_.GetRawPointer() == NULL) != (comImpl2_.GetRawPointer() == NULL), "Only one must be implemented.");
 
@@ -205,11 +203,11 @@ namespace Api
 Api::IStoreEventHandlerPtr Api::GetStoreEventHandler(IFabricStoreEventHandler * handler)
 {
     return UnwrapOrCreateProxy<IStoreEventHandler, ComStoreEventHandler, ComProxyStoreEventHandler>(
-        handler, CLSID_ComStoreEventHandler);
+        handler, StoreEventHandlerId);
 }
 
 Api::IStoreEventHandlerPtr Api::GetStoreEventHandler(IFabricStoreEventHandler2 * handler)
 {
     return UnwrapOrCreateProxy<IStoreEventHandler, ComStoreEventHandler, ComProxyStoreEventHandler>(
-        handler, CLSID_ComStoreEventHandler);
+        handler, StoreEventHandlerId);
 }

@@ -31,7 +31,7 @@ void FabricAsyncOperationCallback::Invoke(
     __in IFabricAsyncOperationContext *context
     )
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     _event.Set();
 }

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include "RuntimeTypes.h"
-#include "ComOperation.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.replication.events;
+import opensf.replication.operations;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -56,10 +56,10 @@ ULONGLONG ComOperation::get_DataSize()
 // The operation is committed, but not completed.
  TimeSpan ComOperation::Commit()
 {
-    if (commitTime_.Ticks == 0)
+    if (commitTime_.get_Ticks() == 0)
         commitTime_ = Stopwatch::Now();
     
-    auto timeSpan = TimeSpan::FromTicks(commitTime_.Ticks - enqueueTime_.Ticks);
+    auto timeSpan = TimeSpan::FromTicks(commitTime_.get_Ticks() - enqueueTime_.get_Ticks());
 
     OperationQueueEventSource::Events->OperationCommit(
         metadata_.SequenceNumber,
@@ -73,10 +73,10 @@ ULONGLONG ComOperation::get_DataSize()
 // until Cleanup is called.
 TimeSpan ComOperation::Complete()
 {
-    if (completeTime_.Ticks == 0)
+    if (completeTime_.get_Ticks() == 0)
         completeTime_ = Stopwatch::Now();
 
-    auto timeSpan = TimeSpan::FromTicks(completeTime_.Ticks - enqueueTime_.Ticks);
+    auto timeSpan = TimeSpan::FromTicks(completeTime_.get_Ticks() - enqueueTime_.get_Ticks());
 
     OperationQueueEventSource::Events->OperationComplete(
         metadata_.SequenceNumber,
@@ -90,10 +90,10 @@ TimeSpan ComOperation::Complete()
 // that is holding it.
 TimeSpan ComOperation::Cleanup()
 {
-    if (cleanupTime_.Ticks == 0)
+    if (cleanupTime_.get_Ticks() == 0)
         cleanupTime_ = Stopwatch::Now();
 
-    auto timeSpan = TimeSpan::FromTicks(cleanupTime_.Ticks - enqueueTime_.Ticks);
+    auto timeSpan = TimeSpan::FromTicks(cleanupTime_.get_Ticks() - enqueueTime_.get_Ticks());
 
     OperationQueueEventSource::Events->OperationCleanup(
         metadata_.SequenceNumber,

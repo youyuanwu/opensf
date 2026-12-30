@@ -103,7 +103,7 @@ CAtomicGroupAsyncOperationContext::CAtomicGroupAsyncOperationContext(void)
 
     systemContext_ = NULL;
     sequenceNumber_ = -1;
-    atomicGroupId_ = FABRIC_INVALID_ATOMIC_GROUP_ID;
+    atomicGroupId_ = InvalidAtomicGroupId;
     operationType_ = FABRIC_OPERATION_TYPE_INVALID;
 }
 
@@ -278,8 +278,8 @@ CUpdateEpochOperation::CUpdateEpochOperation(void)
 
     errorCode_ = S_OK;
     operationMetadata_.Type = FABRIC_OPERATION_TYPE_INVALID;
-    operationMetadata_.SequenceNumber = FABRIC_INVALID_SEQUENCE_NUMBER;
-    operationMetadata_.AtomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
+    operationMetadata_.SequenceNumber = InvalidSequenceNumber;
+    operationMetadata_.AtomicGroupId = InvalidAtomicGroupId;
     operationMetadata_.Reserved = NULL;
 }
 
@@ -298,8 +298,8 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE CUpdateEpochOperation::get_M
 
 STDMETHODIMP CUpdateEpochOperation::GetData(__out ULONG* count, __out const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
-    UNREFERENCED_PARAMETER(count);
-    UNREFERENCED_PARAMETER(buffers);
+    (void)count;
+    (void)buffers;
 
     Common::Assert::CodingError("Unexpected call");
 }

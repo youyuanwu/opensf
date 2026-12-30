@@ -1690,7 +1690,7 @@ ErrorCode FailoverUnitProxy::EndClose(AsyncOperationSPtr const & asyncOperation)
 
 void FailoverUnitProxy::WriteTo(TextWriter& writer, FormatOptions const &options) const
 {
-    UNREFERENCED_PARAMETER(options);
+    (void)options;
 
     writer.Write("{0} {1} [ReplicatorState = {2}] [ReplicaState = {3}] {4} {5} {6} {7} {8}",
         failoverUnitDescription_,

@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTokenValidationService_.h>
-#include "Common/ComUnknownBase.h"
-#include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComAgentTypes.h"
 #include "api/definitions/ITokenValidationServiceAgentFactory.h"
 #include "api/wrappers/ComTokenValidationServiceAgentFactory.h"
 
@@ -35,7 +33,6 @@ HRESULT ComTokenValidationServiceAgentFactory::CreateFabricTokenValidationServic
     /* [out, retval] */ __RPC__deref_out_opt void ** fabricTokenValidationServiceAgent)
 {
     if (riid != IID_IFabricTokenValidationServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
-    UNREFERENCED_PARAMETER(riid);
     if (fabricTokenValidationServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
 
     ITokenValidationServiceAgentPtr agentPtr;

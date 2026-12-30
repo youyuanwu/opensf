@@ -10,7 +10,7 @@ namespace DNS
 {
     typedef KDelegate<void(__in NTSTATUS)> DnsServiceCallback;
 
-    interface IDnsService
+    struct IDnsService
     {
         K_SHARED_INTERFACE(IDnsService);
 

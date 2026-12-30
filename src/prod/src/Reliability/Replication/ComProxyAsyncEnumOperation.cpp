@@ -5,10 +5,10 @@
 
 #include "RuntimeTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
-#include "ComProxyAsyncEnumOperation.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.replication.contracts;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -89,12 +89,12 @@ public:
         __out ComPointer<IFabricOperationData> & operation)
     {
         auto casted = AsyncOperation::End<GetNextAsyncOperation>(asyncOperation);
-        if (casted->Error.IsSuccess())
+        if (casted->get_Error().IsSuccess())
         {
             isLast = casted->isLast_;
             std::swap(operation, casted->opPointer_);
         }
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:
@@ -155,7 +155,7 @@ public:
     {
         auto casted = AsyncOperation::End<GetNextEmptyAsyncOperation>(asyncOperation);
         isLast = true;
-        return casted->Error;
+        return casted->get_Error();
     }
 
 protected:

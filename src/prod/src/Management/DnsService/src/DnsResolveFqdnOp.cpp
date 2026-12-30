@@ -243,7 +243,7 @@ void DnsResolveFqdnOp::OnDnsRemoteQueryCompleted(
     __in_opt PVOID context
 )
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     bool fSuccess = false;
     if (_dnsParser.Deserialize(/*out*/_spMessage, buffer, numberOfBytesInBuffer))

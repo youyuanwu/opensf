@@ -113,7 +113,7 @@ void DnsExchangeOp::OnStateEnter_ReadQuestion()
 
     AcquireActivities();
     UdpReadOpCompletedCallback readOpCallback(this, &DnsExchangeOp::OnUdpReadCompleted);
-    _udpServer.ReadAsync(*_spBuffer, *_spAddressFrom, readOpCallback, INFINITE);
+    _udpServer.ReadAsync(*_spBuffer, *_spAddressFrom, readOpCallback, KtlSystem::InfiniteTime);
 }
 
 void DnsExchangeOp::OnStateEnter_ReadQuestionSucceeded()
@@ -397,8 +397,8 @@ void DnsExchangeOp::OnDnsRemoteQueryCompleted(
     __in_opt PVOID context
 )
 {
-    UNREFERENCED_PARAMETER(buffer);
-    UNREFERENCED_PARAMETER(context);
+    (void)buffer;
+    (void)context;
     _bytesWrittenToBuffer = numberOfBytesInBuffer;
     (_bytesWrittenToBuffer > 0) ? ChangeStateAsync(true) : ChangeStateAsync(false);
 }

@@ -3,12 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
 #include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "api/definitions/InterfacePointers.h"
-#include "api/definitions/ISecondaryEventHandler.h"
-#include "api/wrappers/ComProxySecondaryEventHandler.h"
 
 import opensf.api.store;
 

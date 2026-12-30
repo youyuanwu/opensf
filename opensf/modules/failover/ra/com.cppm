@@ -5,8 +5,6 @@
 
 module;
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
 #include "Common/ComProxyAsyncOperation.h"
 #include "Reliability/Failover/FailoverPointers.h"
 #include "Reliability/Failover/common/ReplicaTypes.h"
@@ -14,9 +12,7 @@ module;
 #include "ServiceModel/ReplicaStatusQueryResult.h"
 #include "ServiceModel/ReplicatorStatusQueryResult.h"
 #include "Reliability/Failover/ra/FailoverUnitProxy.ConfigurationUtility.h"
-#include "Reliability/Failover/ra/ComProxyReplicator.h"
-#include "Reliability/Failover/ra/ComProxyStatefulService.h"
-#include "Reliability/Failover/ra/ComProxyStatelessService.h"
+#include "Reliability/Failover/ra/ComProxyTypes.h"
 
 namespace Reliability::ReconfigurationAgentComponent
 {
@@ -324,11 +320,17 @@ namespace Reliability::ReconfigurationAgentComponent
 }
 
 export module opensf.failover.ra.com;
+export import opensf.failover.ra.contracts;
 
 // Parse the delayed libc++ bodies used by AsyncOperation::CreateAndStart here.
 template std::function<void(Common::AsyncOperationSPtr const &)>::function(Common::AsyncCallback const &);
 template std::weak_ptr<Common::AsyncOperation> &
     std::weak_ptr<Common::AsyncOperation>::operator=(Common::AsyncOperationSPtr const &) noexcept;
+
+export namespace Common
+{
+    using ::Common::ComProxyAsyncOperation;
+}
 
 export namespace ServiceModel
 {
@@ -344,10 +346,6 @@ export namespace Reliability
 
     namespace ReconfigurationAgentComponent
     {
-        using ::Reliability::ReconfigurationAgentComponent::ComProxyReplicator;
-        using ::Reliability::ReconfigurationAgentComponent::ComProxyReplicatorUPtr;
-        using ::Reliability::ReconfigurationAgentComponent::ComProxyStatefulService;
-        using ::Reliability::ReconfigurationAgentComponent::ComProxyStatelessService;
         using ::Reliability::ReconfigurationAgentComponent::ReplicaConfiguration;
     }
 }

@@ -6,14 +6,13 @@
 #include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
-#include <FabricRuntime.h>
 #include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
 #include "ProxyMessageStage.h"
 #include "FailoverUnitProxyStates.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.failover.ra.contracts;
 import opensf.failover.ra.events;
 import opensf.failover.ra.proxy;
 
@@ -127,7 +126,7 @@ void FailoverUnitProxy::OpenInstanceAsyncOperation::OnGetFactoryAndCreateInstanc
     }
 }
 
-ProxyErrorCode FailoverUnitProxy::OpenInstanceAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, __out std::wstring & serviceLocation)
+ProxyErrorCode FailoverUnitProxy::OpenInstanceAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
 {
     auto thisPtr = AsyncOperation::End<FailoverUnitProxy::OpenInstanceAsyncOperation>(asyncOperation);
     serviceLocation.swap(thisPtr->serviceLocation_);

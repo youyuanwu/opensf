@@ -13,7 +13,6 @@
 #include "QueryTypes.h"
 #include "ServiceModel/reliability/replication/ComReplicatorSettingsResult.h"
 #include "api/wrappers/ComGetReplicatorStatusResult.h"
-#include "ComOperationStream.h"
 #include "ComReplicator.BuildIdleReplicaOperation.h"
 #include "ComReplicator.CatchupReplicaSetOperation.h"
 #include "ComReplicator.ChangeRoleOperation.h"
@@ -161,7 +160,7 @@ namespace Reliability
             ComPointer<IFabricStateProvider> stateProviderPointer;
             stateProviderPointer.SetAndAddRef(stateProvider);
 
-            bool persistedState = (hasPersistedState == TRUE) ? true : false;
+            bool persistedState = hasPersistedState == 1;
             ReplicatorSPtr replicatorSPtr = std::make_shared<Replicator>(
                 move(config), 
                 replicaId,
@@ -190,7 +189,7 @@ namespace Reliability
         IReplicatorHealthClientSPtr && healthClient,
         IFabricStateReplicator **replicator)
     {
-        UNREFERENCED_PARAMETER(batchEnabled);
+        (void)batchEnabled;
 
         {
             if (replicator == NULL || 
@@ -206,7 +205,7 @@ namespace Reliability
             ComPointer<IFabricStateProvider> stateProviderPointer;
             stateProviderPointer.SetAndAddRef(stateProvider);
 
-            bool persistedState = (hasPersistedState == TRUE) ? true : false;
+            bool persistedState = hasPersistedState == 1;
             ReplicatorSPtr replicatorSPtr = std::make_shared<Replicator>(
                 move(config), 
                 replicaId,
@@ -1014,16 +1013,16 @@ namespace Reliability
         /* [in] */ IFabricAsyncOperationCallback * callback,
         /* [out, retval] */ IFabricAsyncOperationContext ** context)
     {
-        UNREFERENCED_PARAMETER(batchOperationData);
-        UNREFERENCED_PARAMETER(callback);
-        UNREFERENCED_PARAMETER(context);
+        (void)batchOperationData;
+        (void)callback;
+        (void)context;
         return ComUtility::OnPublicApiReturn(E_NOTIMPL);
     }
 
     HRESULT ComReplicator::EndReplicateBatch(
         /* [in] */ IFabricAsyncOperationContext * context)
     {
-        UNREFERENCED_PARAMETER(context);
+        (void)context;
         return ComUtility::OnPublicApiReturn(E_NOTIMPL);
     }
 
@@ -1031,15 +1030,15 @@ namespace Reliability
         /* [in] */ BOOLEAN alwaysReserveWhenPrimary,
         /* [out, retval] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber)
     {
-        UNREFERENCED_PARAMETER(alwaysReserveWhenPrimary);
-        UNREFERENCED_PARAMETER(sequenceNumber);
+        (void)alwaysReserveWhenPrimary;
+        (void)sequenceNumber;
         return ComUtility::OnPublicApiReturn(E_NOTIMPL);
     }
 
     HRESULT ComReplicator::GetBatchReplicationStream(
         /* [out, retval] */ IFabricBatchOperationStream **batchStream)
     {
-        UNREFERENCED_PARAMETER(batchStream);
+        (void)batchStream;
         return ComUtility::OnPublicApiReturn(E_NOTIMPL);
     }
 
