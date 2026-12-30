@@ -29,29 +29,29 @@ namespace ReplicationUnitTest
             FABRIC_EPOCH const & epoch,
             FABRIC_REPLICA_ROLE role,
             bool hasPersistedState,
-            __out ReplicatorSPtr & replicator,
-            __out ComPointer<ComTestStateProvider> & stateProvider);
+            ReplicatorSPtr & replicator,
+            ComPointer<ComTestStateProvider> & stateProvider);
 
-        static void ChangeRole(__in Replicator & repl, FABRIC_EPOCH const & epoch, FABRIC_REPLICA_ROLE newRole);
+        static void ChangeRole(Replicator & repl, FABRIC_EPOCH const & epoch, FABRIC_REPLICA_ROLE newRole);
 
-        static void Catchup(__in Replicator & repl);
+        static void Catchup(Replicator & repl);
 
-        static void Open(__in Replicator & repl);
+        static void Open(Replicator & repl);
 
-        static void Close(__in Replicator & repl);
+        static void Close(Replicator & repl);
 
     protected:        
         TestChangeRole();
         bool Setup();
 
-        static void StartCopyOperationPump(__in Replicator & repl);
+        static void StartCopyOperationPump(Replicator & repl);
 
-        static void StartReplicationOperationPump(__in Replicator & repl);
+        static void StartReplicationOperationPump(Replicator & repl);
 
-        static void StartGetOperation(__in Replicator & repl, OperationStreamSPtr const & stream);
+        static void StartGetOperation(Replicator & repl, OperationStreamSPtr const & stream);
 
         static bool EndGetOperation(
-            __in Replicator & repl,
+            Replicator & repl,
             AsyncOperationSPtr const & asyncOp,
             OperationStreamSPtr const & stream);
 
@@ -61,31 +61,31 @@ namespace ReplicationUnitTest
             FABRIC_REPLICA_ID replicaId,
             wstring const & endpoint,
             FABRIC_REPLICA_ROLE role,
-            __in vector<ReplicaInformation> & replicas,
+            vector<ReplicaInformation> & replicas,
             FABRIC_SEQUENCE_NUMBER progressLSN = Constants::InvalidLSN);
 
-        static void Copy(__in Replicator & repl, vector<ReplicaInformation> const & replicas);
+        static void Copy(Replicator & repl, vector<ReplicaInformation> const & replicas);
 
-        static void Replicate(__in Replicator & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber);
-        static void Replicate(__in Replicator & repl, const ErrorCode expectedErrorCode);
+        static void Replicate(Replicator & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber);
+        static void Replicate(Replicator & repl, const ErrorCode expectedErrorCode);
 
         static void StartReplicate(
-            __in Replicator & repl,
-            __in ManualResetEvent & replicateDoneEvent,
-            __in DateTime & replicateDoneTime,
+            Replicator & repl,
+            ManualResetEvent & replicateDoneEvent,
+            DateTime & replicateDoneTime,
             FABRIC_SEQUENCE_NUMBER expectedSequenceNumber);
 
         static void EndReplicate(
-            __in ManualResetEvent & replicateDoneEvent,
+            ManualResetEvent & replicateDoneEvent,
             DateTime const & replicateDoneTime,
             DateTime const & compareTime);
 
         static void UpdateCatchUpReplicaSetConfiguration(
-            __in Replicator & repl,
+            Replicator & repl,
             vector<ReplicaInformation> const & replicas);
 
         static void CheckProgressVector(
-            __in ComPointer<ComTestStateProvider> & sp,
+            ComPointer<ComTestStateProvider> & sp,
             wstring const & expectedProgressVector);
 
         static void ReplicatorUpdateEpoch(

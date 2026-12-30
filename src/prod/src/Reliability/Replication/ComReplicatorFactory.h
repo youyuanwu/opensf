@@ -23,24 +23,24 @@ namespace Reliability
             
             HRESULT CreateReplicator(
                 FABRIC_REPLICA_ID replicaId,
-                __in IFabricStatefulServicePartition * partition,
-                __in IFabricStateProvider * stateProvider,
-                __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+                IFabricStatefulServicePartition * partition,
+                IFabricStateProvider * stateProvider,
+                FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
                 BOOLEAN hasPersistedState,
-                __in IReplicatorHealthClientSPtr && healthClient,
-                __out IFabricStateReplicator **stateReplicator);
+                IReplicatorHealthClientSPtr && healthClient,
+                IFabricStateReplicator **stateReplicator);
 
             HRESULT CreateReplicatorV1Plus(
                 FABRIC_REPLICA_ID replicaId,
-                __in IFabricStatefulServicePartition * partition,
-                __in IFabricStateProvider * stateProvider,
-                __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+                IFabricStatefulServicePartition * partition,
+                IFabricStateProvider * stateProvider,
+                FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
                 BOOLEAN hasPersistedState,
                 BOOLEAN batchEnabled,
-                __in IReplicatorHealthClientSPtr && healthClient,
-                __out IFabricStateReplicator **stateReplicator);
+                IReplicatorHealthClientSPtr && healthClient,
+                IFabricStateReplicator **stateReplicator);
 
-            void Test_GetFactoryDetails(__out std::vector<std::wstring> & replicatorAddresses);
+            void Test_GetFactoryDetails(std::vector<std::wstring> & replicatorAddresses);
 
         protected:
             virtual Common::ErrorCode OnOpen();
@@ -49,12 +49,12 @@ namespace Reliability
 
         private:
             HRESULT CreateReplicatorConfigAndTransport(
-                __in Common::Guid const & partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in BOOLEAN hasPersistedState,
-                __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-                __out std::shared_ptr<REInternalSettings> & config,
-                __out ReplicationTransportSPtr & transport);
+                Common::Guid const & partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                BOOLEAN hasPersistedState,
+                FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+                std::shared_ptr<REInternalSettings> & config,
+                ReplicationTransportSPtr & transport);
 
             bool IsPowerOf2(int value) { return 0 == (value & (value-1)); }
 

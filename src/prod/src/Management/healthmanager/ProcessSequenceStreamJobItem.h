@@ -18,7 +18,7 @@ namespace Management
             
         public:
              ProcessSequenceStreamJobItem(
-                 __in HealthEntityCache<TEntityId> & healthEntityCache,
+                 HealthEntityCache<TEntityId> & healthEntityCache,
                  SequenceStreamRequestContext && context);
 
              virtual HealthJobItemKind::Enum get_Type() const override { return HealthJobItemKind::ProcessSequenceStream; }

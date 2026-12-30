@@ -25,7 +25,7 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::CatchupReplicaSetOperation::End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
         ComPointer<CatchupReplicaSetOperation> asyncOperation(

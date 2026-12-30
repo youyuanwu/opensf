@@ -24,8 +24,8 @@ using namespace Management::HealthManager;
 StringLiteral const TraceComponent("DeleteApplicationContextAsyncOperation");
 
 DeleteApplicationContextAsyncOperation::DeleteApplicationContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationContext & context,
+    RolloutManager & rolloutManager,
+    ApplicationContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -44,9 +44,9 @@ DeleteApplicationContextAsyncOperation::DeleteApplicationContextAsyncOperation(
 }
 
 DeleteApplicationContextAsyncOperation::DeleteApplicationContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationContext & context,
-    __in bool keepContextAlive,
+    RolloutManager & rolloutManager,
+    ApplicationContext & context,
+    bool keepContextAlive,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -226,7 +226,7 @@ void DeleteApplicationContextAsyncOperation::OnDeleteServiceDnsNameComplete(
 }
 
 Common::ErrorCode DeleteApplicationContextAsyncOperation::ReadServiceContexts(
-    __inout std::vector<ServiceContext> & serviceContexts)
+    std::vector<ServiceContext> & serviceContexts)
 {
     auto storeTx = this->CreateTransaction();
 

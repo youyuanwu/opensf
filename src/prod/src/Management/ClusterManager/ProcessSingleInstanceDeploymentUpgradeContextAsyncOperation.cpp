@@ -27,8 +27,8 @@ private:
 
 public:
     InnerApplicationUpgradeAsyncOperation(
-        __in RolloutManager & rolloutManager,
-        __in ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation & owner,
+        RolloutManager & rolloutManager,
+        ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
         : ProcessApplicationUpgradeContextAsyncOperation(
@@ -184,10 +184,10 @@ private:
 
     ErrorCode EndLoadApplicationDescriptions(
         AsyncOperationSPtr const & operation,
-        __out vector<ServiceModelServiceManifestDescription> & serviceManifest,
-        __out wstring &applicationManifest,
-        __out ApplicationHealthPolicy &applicationHealthPolicy,
-        __out map<wstring, wstring> &defaultParamList)
+        vector<ServiceModelServiceManifestDescription> & serviceManifest,
+        wstring &applicationManifest,
+        ApplicationHealthPolicy &applicationHealthPolicy,
+        map<wstring, wstring> &defaultParamList)
     {
         ErrorCode error;
         if (owner_.context_.DeploymentType == DeploymentType::Enum::V2Application)
@@ -306,7 +306,7 @@ class ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::InnerApplicat
 {
 public:
     InnerInitilizeUpgradeAsyncOperation(
-        __in ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::InnerApplicationUpgradeAsyncOperation & owner,
+        ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::InnerApplicationUpgradeAsyncOperation & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
     : ProcessApplicationUpgradeContextAsyncOperation::InitializeUpgradeAsyncOperation(owner, callback, parent)
@@ -432,9 +432,9 @@ class ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::InnerUnprovis
 {
 public:
     InnerUnprovisionAsyncOperation(
-        __in ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation & owner,
-        __in RolloutManager & rolloutManager,
-        __in ApplicationTypeContext & applicationTypeContext,
+        ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation & owner,
+        RolloutManager & rolloutManager,
+        ApplicationTypeContext & applicationTypeContext,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parents)
@@ -483,8 +483,8 @@ private:
 //    c. Application upgrade
 // 2. Unprovision current application type
 ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation::ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in SingleInstanceDeploymentUpgradeContext & context,
+    RolloutManager & rolloutManager,
+    SingleInstanceDeploymentUpgradeContext & context,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessRolloutContextAsyncOperationBase(

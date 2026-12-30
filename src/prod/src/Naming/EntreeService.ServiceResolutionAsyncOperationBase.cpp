@@ -22,7 +22,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.ServiceResolution");
 
     EntreeService::ServiceResolutionAsyncOperationBase::ServiceResolutionAsyncOperationBase(
-        __in GatewayProperties & properties,
+        GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 
@@ -51,7 +51,7 @@ namespace Naming
 
     ErrorCode EntreeService::ServiceResolutionAsyncOperationBase::GetCurrentUserCuidToResolve(
         ServiceResolutionRequestData const & request,
-        __out VersionedCuid & previous)
+        VersionedCuid & previous)
     {
         ConsistencyUnitId cuid;
         if (psd_->TryGetCuid(request.Key, cuid))

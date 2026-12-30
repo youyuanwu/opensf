@@ -30,23 +30,23 @@ namespace Reliability
             virtual ~ComOperationStream() {}
                         
             virtual HRESULT STDMETHODCALLTYPE BeginGetOperation(
-                /* [in] */ __in IFabricAsyncOperationCallback * callback,
-                /* [out, retval] */ __out IFabricAsyncOperationContext ** context);
+                /* [in] */ IFabricAsyncOperationCallback * callback,
+                /* [out, retval] */ IFabricAsyncOperationContext ** context);
 
             virtual HRESULT STDMETHODCALLTYPE EndGetOperation(
-                /* [in] */ __in IFabricAsyncOperationContext * context,
-                /* [out, retval] */ __out IFabricOperation ** operation);
+                /* [in] */ IFabricAsyncOperationContext * context,
+                /* [out, retval] */ IFabricOperation ** operation);
 
             virtual HRESULT STDMETHODCALLTYPE BeginGetBatchOperation(
-                /* [in] */ __in IFabricAsyncOperationCallback * callback,
-                /* [out, retval] */ __out IFabricAsyncOperationContext ** context);
+                /* [in] */ IFabricAsyncOperationCallback * callback,
+                /* [out, retval] */ IFabricAsyncOperationContext ** context);
 
             virtual HRESULT STDMETHODCALLTYPE EndGetBatchOperation(
-                /* [in] */ __in IFabricAsyncOperationContext * context,
-                /* [out, retval] */ __out IFabricBatchOperation ** batchOperation);
+                /* [in] */ IFabricAsyncOperationContext * context,
+                /* [out, retval] */ IFabricBatchOperation ** batchOperation);
             
             virtual HRESULT STDMETHODCALLTYPE ReportFault(
-                /* [in] */ __in FABRIC_FAULT_TYPE faultType);
+                /* [in] */ FABRIC_FAULT_TYPE faultType);
         private:
             class GetOperationOperation;
 

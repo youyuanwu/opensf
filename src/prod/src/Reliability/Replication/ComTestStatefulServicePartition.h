@@ -28,10 +28,10 @@ namespace ReplicationUnitTest
         HRESULT __stdcall GetReadStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS *readStatus);
         HRESULT __stdcall GetWriteStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS *writeStatus);
         HRESULT __stdcall CreateReplicator(
-            __in ::IFabricStateProvider *stateProvider,
-            __in_opt ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-            __out ::IFabricReplicator **replicator,
-            __out ::IFabricStateReplicator **stateReplicator);
+            ::IFabricStateProvider *stateProvider,
+            ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+            ::IFabricReplicator **replicator,
+            ::IFabricStateReplicator **stateReplicator);
         HRESULT __stdcall ReportLoad(ULONG metricCount, FABRIC_LOAD_METRIC const *metrics);
         HRESULT __stdcall ReportFault(FABRIC_FAULT_TYPE faultType);
         void SetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS readStatus);

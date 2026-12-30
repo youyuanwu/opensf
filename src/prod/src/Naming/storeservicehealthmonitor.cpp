@@ -247,7 +247,7 @@ StoreServiceHealthMonitor::StoreServiceHealthMonitor(
     ComponentRoot const & root,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    __in FederationWrapper & federation)
+    FederationWrapper & federation)
     : RootedObject(root)
     , Store::PartitionedReplicaTraceComponent<Common::TraceTaskCodes::NamingStoreService>(partitionId, replicaId)
     , federation_(federation)

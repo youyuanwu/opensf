@@ -28,7 +28,7 @@ namespace Reliability
             IFabricStateProvider * const get_InnerStateProvider() const { return stateProvider_.GetRawPointer(); }
 
             Common::ErrorCode GetLastCommittedSequenceNumber( 
-                __out FABRIC_SEQUENCE_NUMBER & sequenceNumber) const;
+                FABRIC_SEQUENCE_NUMBER & sequenceNumber) const;
 
             Common::AsyncOperationSPtr BeginUpdateEpoch( 
                 FABRIC_EPOCH const & epoch,
@@ -40,12 +40,12 @@ namespace Reliability
                 Common::AsyncOperationSPtr const & asyncOperation) const;
 
             Common::ErrorCode GetCopyContext(
-                __out ComProxyAsyncEnumOperationData & asyncEnumOperationData) const;
+                ComProxyAsyncEnumOperationData & asyncEnumOperationData) const;
 
             Common::ErrorCode GetCopyOperations(
                 Common::ComPointer<IFabricOperationDataStream> && context, 
                 FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-                __out ComProxyAsyncEnumOperationData & asyncEnumOperationData) const;
+                ComProxyAsyncEnumOperationData & asyncEnumOperationData) const;
 
             Common::AsyncOperationSPtr BeginOnDataLoss(
                 Common::AsyncCallback const & callback,

@@ -22,7 +22,7 @@ StringLiteral const HealthEntityCacheCleanupTimerTag("HealthCleanupCacheTimer");
 template <class TEntityId>
 HealthEntityCache<TEntityId>::HealthEntityCache(
     Common::ComponentRoot const & root,
-    __in HealthManagerReplica & healthManagerReplica)
+    HealthManagerReplica & healthManagerReplica)
     : RootedObject(root)
     , healthManagerReplica_(healthManagerReplica)
     , entities_()
@@ -156,7 +156,7 @@ void HealthEntityCache<TEntityId>::AddEntityCallerHoldsLock(
 
 template <class TEntityId>
 void HealthEntityCache<TEntityId>::LoadEntitiesAttributes(
-    __in Common::ActivityId & activityId)
+    Common::ActivityId & activityId)
 {
     // Read all attributes for this entity type and build the entities for them.
     // Note that this operation is read only, so it performs no cleanup for expired entries
@@ -619,7 +619,7 @@ void HealthEntityCache<TEntityId>::CleanupEntitiesTimerCallback()
 template <class TEntityId>
 Common::ErrorCode HealthEntityCache<TEntityId>::TryReserveCleanupJobIfNotThrottled(
     Common::ActivityId const & activityId,
-    __in HealthEntitySPtr & entity,
+    HealthEntitySPtr & entity,
     int rejectedCount) const
 {
     if (rejectedCount > 0)
@@ -643,7 +643,7 @@ HealthEntitySPtr HealthEntityCache<TEntityId>::GetEntity(
 template <class TEntityId>
 bool HealthEntityCache<TEntityId>::TryGetEntityCallerHoldsLock(
     TEntityId const & entityId,
-    __out HealthEntitySPtr & entity) const
+    HealthEntitySPtr & entity) const
 {
     auto it = entities_.find(entityId);
     if (it == entities_.end())
@@ -697,7 +697,7 @@ template <class TEntityId>
 void HealthEntityCache<TEntityId>::GetExistingOrCreateEntityCallerHoldsLock(
     TEntityId const & entityId,
     ReportRequestContext const & context,
-    __out HealthEntitySPtr & entity)
+    HealthEntitySPtr & entity)
 {
     auto it = entities_.find(entityId);
     if (it == entities_.end())
@@ -803,7 +803,7 @@ void HealthEntityCache<TEntityId>::AddReport(
 template <class TEntityId>
 Common::ErrorCode HealthEntityCache<TEntityId>::ProcessQuery(
     TEntityId const & entityId,
-    __in QueryRequestContext & context) const
+    QueryRequestContext & context) const
 {
     HMEvents::Trace->QueryReceived(context);
     HealthEntitySPtr entity;
@@ -1014,7 +1014,7 @@ void HealthEntityCache<TEntityId>::StartProcessSequenceStream(
 
 template <class TEntityId>
 void HealthEntityCache<TEntityId>::EndProcessSequenceStream(
-    __in IHealthJobItem & jobItem,
+    IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     OnPersistSequenceStreamCompleted(jobItem, operation);
@@ -1025,7 +1025,7 @@ Common::ErrorCode HealthEntityCache<TEntityId>::GetSequenceStreamProgress(
     std::wstring const & sourceId,
     FABRIC_INSTANCE_ID instance,
     bool getHighestLsn,
-    __inout SequenceStreamResult & sequenceStreamResult)
+    SequenceStreamResult & sequenceStreamResult)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -1161,7 +1161,7 @@ template <class TEntityId>
 ErrorCode HealthEntityCache<TEntityId>::PreparePersistSequenceStreamTx(
     Store::ReplicaActivityId const & replicaActivityId,
     bool updateExisting,
-    __out Store::IStoreBase::TransactionSPtr & tx)
+    Store::IStoreBase::TransactionSPtr & tx)
 {
     ASSERT_IFNOT(pendingSequenceStream_, "{0}: pending sequence stream should exist", replicaActivityId.TraceId);
 
@@ -1198,11 +1198,11 @@ void HealthEntityCache<TEntityId>::StartPersistSequenceStream(
     ASSERT_IFNOT(pendingSequenceStream_, "{0}: pending sequence stream should exist", context);
     auto error = healthManagerReplica_.StartCommitJobItem(
         jobItem,
-        [updateExisting, this](ReplicaActivityId const & replicaActivityId, __out Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
+        [updateExisting, this](ReplicaActivityId const & replicaActivityId, Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
         {
             return this->PreparePersistSequenceStreamTx(replicaActivityId, updateExisting, tx);
         },
-            [this](__in IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
+            [this](IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
         {
             this->OnPersistSequenceStreamCompleted(jobItem, operation);
         },
@@ -1221,7 +1221,7 @@ void HealthEntityCache<TEntityId>::StartPersistSequenceStream(
 
 template <class TEntityId>
 void HealthEntityCache<TEntityId>::OnPersistSequenceStreamCompleted(
-    __in IHealthJobItem & jobItem,
+    IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     ASSERT_IFNOT(pendingSequenceStream_, "{0}: pending sequence stream should exist", jobItem);
@@ -1252,7 +1252,7 @@ void HealthEntityCache<TEntityId>::OnPersistSequenceStreamCompleted(
 template <class TEntityId>
 Common::ErrorCode HealthEntityCache<TEntityId>::GetEntities(
     Common::ActivityId const & activityId,
-    __inout std::vector<HealthEntitySPtr> & entities) const
+    std::vector<HealthEntitySPtr> & entities) const
 {
     return HealthEntityCache<TEntityId>::GetEntitiesByName(activityId, nullptr, entities);
 }
@@ -1261,7 +1261,7 @@ template <class TEntityId>
 Common::ErrorCode HealthEntityCache<TEntityId>::GetEntitiesByName(
     Common::ActivityId const & activityId,
     TEntityId const * name,
-    __inout std::vector<HealthEntitySPtr> & entities) const
+    std::vector<HealthEntitySPtr> & entities) const
 {
     ErrorCode error(ErrorCodeValue::Success);
     entities.clear();
@@ -1319,7 +1319,7 @@ template <class TEntityId>
 Common::ErrorCode HealthEntityCache<TEntityId>::GetEntities(
     Common::ActivityId const & activityId,
     TEntityId const & continuationToken,
-    __inout std::vector<HealthEntitySPtr> & entities) const
+    std::vector<HealthEntitySPtr> & entities) const
 {
     ErrorCode error(ErrorCodeValue::Success);
     entities.clear();

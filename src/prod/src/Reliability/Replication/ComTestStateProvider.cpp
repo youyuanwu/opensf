@@ -80,7 +80,7 @@ namespace ReplicationUnitTest
 
     HRESULT ComTestStateProvider::CreateOperation(
         bool lastOp,
-        __out Common::ComPointer<IFabricOperationData> & op) const
+        Common::ComPointer<IFabricOperationData> & op) const
     {
         if (!lastOp)
         {
@@ -281,7 +281,7 @@ namespace ReplicationUnitTest
 
     public:
         explicit ComGetNextOperation(
-            __in ComPointer<ComTestAsyncEnumOperationData> enumerator)
+            ComPointer<ComTestAsyncEnumOperationData> enumerator)
             :
             comOperationPointer_(),
             comEnumeratorPointer_(enumerator)
@@ -291,7 +291,7 @@ namespace ReplicationUnitTest
         virtual ~ComGetNextOperation() { }
 
         HRESULT Initialize(
-            __in IFabricAsyncOperationCallback * inCallback)
+            IFabricAsyncOperationCallback * inCallback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(comEnumeratorPointer_->rootSPtr_, inCallback);
             if (FAILED(hr)) { return hr; }
@@ -299,8 +299,8 @@ namespace ReplicationUnitTest
         }
 
         static HRESULT End(
-            __in IFabricAsyncOperationContext * context, 
-            __out IFabricOperationData ** operation)
+            IFabricAsyncOperationContext * context,
+            IFabricOperationData ** operation)
         {
             if (context == NULL) { return E_INVALIDARG; }
             if (operation == NULL) { return E_INVALIDARG; }

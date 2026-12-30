@@ -32,10 +32,10 @@ class ServiceRoutingAgent::Impl
 {
 public:
     Impl(
-        __in IpcServer & ipcServer,
-        __in FederationSubsystem & federation, 
-        __in IHostingSubsystem & hosting, 
-        __in IGateway & naming, 
+        IpcServer & ipcServer,
+        FederationSubsystem & federation,
+        IHostingSubsystem & hosting,
+        IGateway & naming,
         ComponentRoot const & root)
         : RootedObject(root)
         , NodeTraceComponent(federation.Instance)
@@ -198,7 +198,7 @@ private:
         virtual void OnStart(AsyncOperationSPtr const &);
 
     private:
-        ErrorCode GetHostId(ServiceTypeIdentifier const &, __out wstring & clientId);
+        ErrorCode GetHostId(ServiceTypeIdentifier const &, wstring & clientId);
         void OnForwardToServiceComplete(AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         RequestReceiverContextUPtr receiverContext_;
@@ -226,7 +226,7 @@ private:
     
     ErrorCode EndRouteGatewayMessage(
         AsyncOperationSPtr const &, 
-        _Out_ Transport::MessageUPtr & );
+        Transport::MessageUPtr & );
 
     IpcServer & ipcServer_;
     FederationSubsystem & federation_;
@@ -273,7 +273,7 @@ ErrorCode ServiceRoutingAgent::Impl::Open()
         {
             return BeginRouteGatewayMessage(message, timeout, callback, parent);
         },
-        [this, root](AsyncOperationSPtr const& operation, _Out_ MessageUPtr & reply)
+        [this, root](AsyncOperationSPtr const& operation, MessageUPtr & reply)
         {
             return EndRouteGatewayMessage(operation, reply);
         });
@@ -627,7 +627,7 @@ void ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::OnStart(AsyncOperat
 
 ErrorCode ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::GetHostId(
     ServiceTypeIdentifier const & serviceTypeId,
-    __out wstring & hostId)
+    wstring & hostId)
 {
     auto error = owner_.hosting_.GetHostId(
         VersionedServiceTypeIdentifier(serviceTypeId, ServicePackageVersionInstance()),
@@ -683,10 +683,10 @@ void ServiceRoutingAgent::Impl::NodeToServiceAsyncOperation::OnForwardToServiceC
 // *** Public ServiceRoutingAgent
 
 ServiceRoutingAgent::ServiceRoutingAgent(
-    __in IpcServer & ipcServer,
-    __in FederationSubsystem & federation,
-    __in IHostingSubsystem & hosting,
-    __in IGateway & naming,
+    IpcServer & ipcServer,
+    FederationSubsystem & federation,
+    IHostingSubsystem & hosting,
+    IGateway & naming,
     ComponentRoot const & root)
     : implUPtr_(make_unique<Impl>(
         ipcServer,
@@ -698,10 +698,10 @@ ServiceRoutingAgent::ServiceRoutingAgent(
 }
 
 ServiceRoutingAgentUPtr ServiceRoutingAgent::Create(
-    __in IpcServer & ipcServer,
-    __in FederationSubsystem & federation,
-    __in IHostingSubsystem & hosting,
-    __in IGateway & naming,
+    IpcServer & ipcServer,
+    FederationSubsystem & federation,
+    IHostingSubsystem & hosting,
+    IGateway & naming,
     ComponentRoot const & root)
 {
     return unique_ptr<ServiceRoutingAgent>(new ServiceRoutingAgent(ipcServer, federation, hosting, naming, root));

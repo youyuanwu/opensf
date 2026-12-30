@@ -23,7 +23,7 @@ namespace Naming
     StringLiteral const TraceComponent("ResolveNameLocation");
 
     ResolveNameLocationAsyncOperation::ResolveNameLocationAsyncOperation(
-        __in ServiceResolver & serviceResolver,
+        ServiceResolver & serviceResolver,
         NamingUri const & toResolve,
         Reliability::CacheMode::Enum refreshMode,
         ServiceLocationVersion const & previousVersionUsed,
@@ -68,8 +68,8 @@ namespace Naming
 
     ErrorCode ResolveNameLocationAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        __out SystemServiceLocation & locationResult,
-        __out ServiceLocationVersion & partitionLocationVersionUsed)
+        SystemServiceLocation & locationResult,
+        ServiceLocationVersion & partitionLocationVersionUsed)
     {
         auto casted = AsyncOperation::End<ResolveNameLocationAsyncOperation>(asyncOperation);
         locationResult = casted->serviceLocationResult_;

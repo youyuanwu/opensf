@@ -16,7 +16,7 @@ using namespace Management::HealthManager;
 
 template <class TEntityId>
 ProcessSequenceStreamJobItem<TEntityId>::ProcessSequenceStreamJobItem(
-    __in HealthEntityCache<TEntityId> & healthEntityCache,
+    HealthEntityCache<TEntityId> & healthEntityCache,
     SequenceStreamRequestContext && context)
     : IHealthJobItem(HealthEntityKind::FromHealthInformationKind(context.Kind))
     , context_(move(context))

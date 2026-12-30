@@ -20,7 +20,7 @@ StringLiteral const TraceComponent("DeployedServicePackageEntity");
 
 DeployedServicePackageEntity::DeployedServicePackageEntity(
     AttributesStoreDataSPtr && attributes,
-    __in HealthManagerReplica & healthManagerReplica,
+    HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes),
@@ -56,7 +56,7 @@ bool DeployedServicePackageEntity::get_HasHierarchySystemReport() const
 Common::ErrorCode DeployedServicePackageEntity::HasAttributeMatchCallerHoldsLock(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & hasMatch) const
+    bool & hasMatch) const
 {
     auto error = this->InternalAttributes->HasAttributeMatch(attributeName, attributeValue, /*out*/hasMatch);
     if (!error.IsError(ErrorCodeValue::InvalidArgument))
@@ -115,8 +115,8 @@ void DeployedServicePackageEntity::OnEntityReadyToAcceptRequests(
 Common::ErrorCode DeployedServicePackageEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState, unhealthyEvaluations);
@@ -125,7 +125,7 @@ Common::ErrorCode DeployedServicePackageEntity::EvaluateHealth(
 }
 
 Common::ErrorCode DeployedServicePackageEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    __in QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     if (!context.ApplicationPolicy)
     {
@@ -155,7 +155,7 @@ Common::ErrorCode DeployedServicePackageEntity::UpdateContextHealthPoliciesCalle
 }
 
 Common::ErrorCode DeployedServicePackageEntity::SetDetailQueryResult(
-    __in QueryRequestContext & context,
+    QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)

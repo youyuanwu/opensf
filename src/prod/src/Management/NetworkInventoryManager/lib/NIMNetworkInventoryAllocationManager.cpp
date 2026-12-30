@@ -25,9 +25,9 @@ public:
     }
 
     PublishNetworkMappingJobItem(
-        __in NetworkInventoryAllocationManager * owner,
-        __in const Federation::NodeInstance nodeInstance,
-        __in PublishNetworkTablesRequestMessage & publishRequest,
+        NetworkInventoryAllocationManager * owner,
+        const Federation::NodeInstance nodeInstance,
+        PublishNetworkTablesRequestMessage & publishRequest,
         TimeSpan const & workTimeout)
         : AsyncWorkJobItem(workTimeout)
         , owner_(owner)
@@ -78,7 +78,7 @@ public:
 protected:
     virtual void StartWork(
         AsyncWorkReadyToCompleteCallback const & completeCallback,
-        __out bool & completedSync) override
+        bool & completedSync) override
     {
         completedSync = false;
 
@@ -135,7 +135,7 @@ class NetworkInventoryAllocationManager::InvokeActionAsyncOperation : public Asy
 public:
 
     InvokeActionAsyncOperation(
-        __in NetworkInventoryAllocationManager & owner,
+        NetworkInventoryAllocationManager & owner,
         TRequest & request,
         TimeSpan const timeout,
         InvokeMethod<TRequest> const & invokeMethod,
@@ -150,7 +150,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation,
-        __out std::shared_ptr<TReply> & reply)
+        std::shared_ptr<TReply> & reply)
     {
         auto thisPtr = AsyncOperation::End<InvokeActionAsyncOperation>(operation);
         reply = move(thisPtr->reply_);
@@ -197,7 +197,7 @@ class NetworkInventoryAllocationManager::AssociateApplicationAsyncOperation
 
 public:
     AssociateApplicationAsyncOperation(
-        __in NetworkInventoryAllocationManager & owner,
+        NetworkInventoryAllocationManager & owner,
         std::wstring const & networkName,
         std::wstring const & applicationName,
         bool isAssociation,
@@ -1008,7 +1008,7 @@ Common::AsyncOperationSPtr NetworkInventoryAllocationManager::BeginNetworkCreate
 
 Common::ErrorCode NetworkInventoryAllocationManager::EndNetworkCreate(
     Common::AsyncOperationSPtr const & operation,
-    __out std::shared_ptr<NetworkCreateResponseMessage> & reply)
+    std::shared_ptr<NetworkCreateResponseMessage> & reply)
 {
     return NetworkInventoryAllocationManager::InvokeActionAsyncOperation<NetworkCreateRequestMessage, NetworkCreateResponseMessage>::End(
         operation,
@@ -1033,7 +1033,7 @@ Common::AsyncOperationSPtr NetworkInventoryAllocationManager::BeginNetworkRemove
 
 Common::ErrorCode NetworkInventoryAllocationManager::EndNetworkRemove(
     Common::AsyncOperationSPtr const & operation,
-    __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
+    std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
 {
     return NetworkInventoryAllocationManager::InvokeActionAsyncOperation<NetworkRemoveRequestMessage, NetworkErrorCodeResponseMessage>::End(
         operation,
@@ -1057,7 +1057,7 @@ Common::AsyncOperationSPtr NetworkInventoryAllocationManager::BeginNetworkNodeRe
 
 Common::ErrorCode NetworkInventoryAllocationManager::EndNetworkNodeRemove(
     Common::AsyncOperationSPtr const & operation,
-    __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
+    std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
 {
     return NetworkInventoryAllocationManager::InvokeActionAsyncOperation<NetworkRemoveRequestMessage, NetworkErrorCodeResponseMessage>::End(
         operation,
@@ -1081,7 +1081,7 @@ Common::AsyncOperationSPtr NetworkInventoryAllocationManager::BeginNetworkEnumer
 
 Common::ErrorCode NetworkInventoryAllocationManager::EndNetworkEnumerate(
     Common::AsyncOperationSPtr const & operation,
-    __out std::shared_ptr<NetworkEnumerateResponseMessage> & reply)
+    std::shared_ptr<NetworkEnumerateResponseMessage> & reply)
 {
     return NetworkInventoryAllocationManager::InvokeActionAsyncOperation<NetworkEnumerateRequestMessage, NetworkEnumerateResponseMessage>::End(
         operation,
@@ -1131,7 +1131,7 @@ Common::AsyncOperationSPtr NetworkInventoryAllocationManager::BeginAcquireEntryB
 
 Common::ErrorCode NetworkInventoryAllocationManager::EndAcquireEntryBlock(
     Common::AsyncOperationSPtr const & operation,
-    __out std::shared_ptr<NetworkAllocationResponseMessage> & reply)
+    std::shared_ptr<NetworkAllocationResponseMessage> & reply)
 {
     return NetworkInventoryAllocationManager::InvokeActionAsyncOperation<NetworkAllocationRequestMessage, NetworkAllocationResponseMessage>::End(
         operation,

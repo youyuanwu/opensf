@@ -20,10 +20,10 @@ using namespace ServiceModel;
 
 Common::ErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    __out FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
-    __out ProxyActionsListTypes::Enum & actionsList,
-    __out ServiceModel::ReplicatorStatusQueryResultSPtr & replicatorResult,
-    __out ServiceModel::DeployedServiceReplicaDetailQueryResult & fupQueryResult)
+    FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
+    ProxyActionsListTypes::Enum & actionsList,
+    ServiceModel::ReplicatorStatusQueryResultSPtr & replicatorResult,
+    ServiceModel::DeployedServiceReplicaDetailQueryResult & fupQueryResult)
 {
     auto thisPtr = AsyncOperation::End<ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAsyncOperation>(asyncOperation);
 
@@ -46,7 +46,7 @@ Common::ErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAs
     return thisPtr->Error;
 }
 
-ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAsyncOperation::DoReplicatorGetQuery(AsyncOperationSPtr const & thisSPtr, __out bool & isCompletedSynchronously)
+ProxyErrorCode ReconfigurationAgentProxy::ActionListExecutorReplicatorQueryAsyncOperation::DoReplicatorGetQuery(AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously)
 {
     (void)thisSPtr;
 

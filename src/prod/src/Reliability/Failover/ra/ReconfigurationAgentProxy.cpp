@@ -311,7 +311,7 @@ void ReconfigurationAgentProxy::ProcessRequest(
 
 // Message handlers
 void ReconfigurationAgentProxy::ReplicaOpenMessageHandler
-    (FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply, __out bool & isRemoveFailoverUnitProxy)
+    (FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply, bool & isRemoveFailoverUnitProxy)
 {
     reply = nullptr;
     isRemoveFailoverUnitProxy = false;
@@ -462,7 +462,7 @@ void ReconfigurationAgentProxy::ReplicaOpenMessageHandler
 }
 
 void ReconfigurationAgentProxy::ReplicaCloseMessageHandler(
-    FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply, __out bool & isRemoveFailoverUnitProxy)
+    FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply, bool & isRemoveFailoverUnitProxy)
 {
     reply = nullptr;
     isRemoveFailoverUnitProxy = false;
@@ -583,7 +583,7 @@ void ReconfigurationAgentProxy::ReplicaCloseMessageHandler(
 }
 
 void ReconfigurationAgentProxy::StatefulServiceReopenMessageHandler(
-    FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply, __out bool & isRemoveFailoverUnitProxy)
+    FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply, bool & isRemoveFailoverUnitProxy)
 {
     isRemoveFailoverUnitProxy = false;
     reply = nullptr;
@@ -771,7 +771,7 @@ namespace
 }
 
 
-void ReconfigurationAgentProxy::UpdateConfigurationMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply)
+void ReconfigurationAgentProxy::UpdateConfigurationMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply)
 { 
     reply = nullptr;
     ProxyActionsListTypes::Enum actionsList = ProxyActionsListTypes::Empty;
@@ -987,7 +987,7 @@ void ReconfigurationAgentProxy::UpdateConfigurationMessageHandler(FailoverUnitPr
         [this](AsyncOperationSPtr const & operation) { FinishUpdateConfigurationMessageHandling(operation); });
 }
 
-void ReconfigurationAgentProxy::ReplicatorBuildIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply)
+void ReconfigurationAgentProxy::ReplicatorBuildIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply)
 { 
     reply = nullptr;
     ProxyActionsListTypes::Enum actionsList = ProxyActionsListTypes::ReplicatorBuildIdleReplica;
@@ -1015,7 +1015,7 @@ void ReconfigurationAgentProxy::ReplicatorBuildIdleReplicaMessageHandler(Failove
         [this](AsyncOperationSPtr const & operation) { FinishReplicatorBuildIdleReplicaMessageHandling(operation); });
 }
 
-void ReconfigurationAgentProxy::ReplicatorRemoveIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply)
+void ReconfigurationAgentProxy::ReplicatorRemoveIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply)
 { 
     reply = nullptr;
     ProxyActionsListTypes::Enum actionsList = ProxyActionsListTypes::ReplicatorRemoveIdleReplica;
@@ -1043,7 +1043,7 @@ void ReconfigurationAgentProxy::ReplicatorRemoveIdleReplicaMessageHandler(Failov
         [this](AsyncOperationSPtr const & operation) { FinishReplicatorRemoveIdleReplicaMessageHandling(operation); });
 }
 
-void ReconfigurationAgentProxy::ReplicatorGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply)
+void ReconfigurationAgentProxy::ReplicatorGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply)
 { 
     reply = nullptr;
     ProxyActionsListTypes::Enum actionsList = ProxyActionsListTypes::ReplicatorGetStatus;
@@ -1099,7 +1099,7 @@ Transport::MessageUPtr CreateQuerySuccessReplyMessage(ProxyRequestMessageBody co
     return RAMessage::GetRAPQueryReply().CreateMessage(replyBody, req.FailoverUnitDescription.FailoverUnitId.Guid);
 }
 
-void ReconfigurationAgentProxy::QueryMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out Transport::MessageUPtr & reply)
+void ReconfigurationAgentProxy::QueryMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply)
 {
     reply = nullptr;
     ErrorCode error;
@@ -1156,7 +1156,7 @@ void ReconfigurationAgentProxy::QueryMessageHandler(FailoverUnitProxyContext<Pro
     }
 }
 
-void ReconfigurationAgentProxy::ReplicatorUpdateEpochAndGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply)
+void ReconfigurationAgentProxy::ReplicatorUpdateEpochAndGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply)
 { 
     reply = nullptr;
     ProxyActionsListTypes::Enum actionsList = ProxyActionsListTypes::ReplicatorUpdateEpochAndGetStatus;
@@ -1204,7 +1204,7 @@ void ReconfigurationAgentProxy::ReplicatorUpdateEpochAndGetStatusMessageHandler(
         [this](AsyncOperationSPtr const & operation) { FinishReplicatorUpdateEpochAndGetStatusMessageHandling(operation); });
 }
 
-void ReconfigurationAgentProxy::CancelCatchupReplicaSetMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out MessageUPtr & reply)
+void ReconfigurationAgentProxy::CancelCatchupReplicaSetMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, MessageUPtr & reply)
 {
     reply = nullptr;
     ProxyActionsListTypes::Enum actionsList;
@@ -1244,7 +1244,7 @@ void ReconfigurationAgentProxy::CancelCatchupReplicaSetMessageHandler(FailoverUn
         [this](AsyncOperationSPtr const & operation) { FinishCancelCatchupReplicaSetMessageHandling(operation); });
 }
 
-void ReconfigurationAgentProxy::UpdateServiceDescriptionMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out Transport::MessageUPtr & reply)
+void ReconfigurationAgentProxy::UpdateServiceDescriptionMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply)
 {
     auto const & body = msgContext.Body;
     auto actionsList = ProxyActionsListTypes::UpdateServiceDescription;
@@ -1289,7 +1289,7 @@ void ReconfigurationAgentProxy::UpdateServiceDescriptionMessageHandler(FailoverU
         [this](AsyncOperationSPtr const & operation) { FinishUpdateServiceDescriptionMessageHandling(operation); });
 }
 
-void ReconfigurationAgentProxy::ReplicaEndpointUpdatedReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out Transport::MessageUPtr & )
+void ReconfigurationAgentProxy::ReplicaEndpointUpdatedReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & )
 {
     LockedFailoverUnitProxyPtr lockedFailoverUnitProxyPtr(msgContext.FailoverUnitProxy);
 
@@ -1302,7 +1302,7 @@ void ReconfigurationAgentProxy::ReplicaEndpointUpdatedReplyMessageHandler(Failov
     lockedFailoverUnitProxyPtr->ProcessReplicaEndpointUpdatedReply(msgContext.Body.LocalReplicaDescription);
 }
 
-void ReconfigurationAgentProxy::ReadWriteStatusRevokedNotificationReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, __out Transport::MessageUPtr & )
+void ReconfigurationAgentProxy::ReadWriteStatusRevokedNotificationReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & )
 {
     LockedFailoverUnitProxyPtr lockedFailoverUnitProxyPtr(msgContext.FailoverUnitProxy);
 

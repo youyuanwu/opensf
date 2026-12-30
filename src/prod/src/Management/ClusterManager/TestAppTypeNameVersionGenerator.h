@@ -23,8 +23,8 @@ namespace Management
             virtual Common::ErrorCode GetTypeNameAndVersion(
                 Store::StoreTransaction const &,
                 Common::NamingUri const & appName,
-                __out ServiceModelTypeName &typeName,
-                __out ServiceModelVersion &typeVersion)
+                ServiceModelTypeName &typeName,
+                ServiceModelVersion &typeVersion)
             {
                 std::wstring appNameStr = appName.ToString();
                 auto typeNameIter = mockTypeNames_.find(appNameStr);
@@ -43,7 +43,7 @@ namespace Management
                 Store::StoreTransaction const &,
                 std::wstring const &deploymentName,
                 ServiceModelVersion const &,
-                __out ServiceModelVersion &typeVersion)
+                ServiceModelVersion &typeVersion)
             {
                 std::wstring appName = Common::NamingUri(deploymentName).ToString();
                 auto typeVersionIter = mockTypeVersions_.find(appName);

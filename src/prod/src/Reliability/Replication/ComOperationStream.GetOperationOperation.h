@@ -26,17 +26,17 @@ namespace Reliability
                 ComAsyncOperationContext)
 
         public:
-            explicit GetOperationOperation(__in OperationStream & operationStream);
+            explicit GetOperationOperation(OperationStream & operationStream);
 
             virtual ~GetOperationOperation() { }
 
             HRESULT STDMETHODCALLTYPE Initialize(
                 Common::ComponentRootSPtr const & rootSPtr,
-                __in_opt IFabricAsyncOperationCallback * callback);
+                IFabricAsyncOperationCallback * callback);
 
             static HRESULT End(
-                __in IFabricAsyncOperationContext * context, 
-                __out IFabricOperation ** operation);
+                IFabricAsyncOperationContext * context,
+                IFabricOperation ** operation);
 
         protected:
             virtual void OnStart(

@@ -18,7 +18,7 @@ namespace Management
         public:
             ApplicationEntity(
                 AttributesStoreDataSPtr && attributes,
-                __in HealthManagerReplica & healthManagerReplica,
+                HealthManagerReplica & healthManagerReplica,
                 HealthEntityState::Enum entityState);
 
             virtual ~ApplicationEntity();
@@ -45,8 +45,8 @@ namespace Management
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const *policy,
                 std::vector<std::wstring> const & upgradeDomains,
-                __inout bool & healthy,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                bool & healthy,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             Common::ErrorCode EvaluateFilteredHealth(
                 Common::ActivityId const & activityId,
@@ -54,9 +54,9 @@ namespace Management
                 std::vector<std::wstring> const & upgradeDomains,
                 ServiceModel::ServiceHealthStateFilterList const & serviceFilters,
                 ServiceModel::DeployedApplicationHealthStateFilterList const & deployedApplicationFilters,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout ServiceModel::ServiceHealthStateChunkList & services,
-                __inout ServiceModel::DeployedApplicationHealthStateChunkList & deployedApplications);
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                ServiceModel::ServiceHealthStateChunkList & services,
+                ServiceModel::DeployedApplicationHealthStateChunkList & deployedApplications);
 
             // When isDeployedChildrenPrecedent is one, the deployed application is evluated first such that if service unhealthy evaluations are triggered by Hosting reporting unhealthy events, we will see deployed view still. This is turned on for mesh application/code package because the deployed ones are more helpful.
             Common::ErrorCode EvaluateHealth(
@@ -64,14 +64,14 @@ namespace Management
                 ServiceModel::ApplicationHealthPolicySPtr const & appHealthPolicy,
                 std::vector<std::wstring> const & upgradeDomains,
                 HealthStatisticsUPtr const & healthStats,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
                 bool isDeployedChildrenPrecedent = false);
 
             Common::ErrorCode GetApplicationHealthPolicy(
-                __inout std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy);
+                std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy);
 
-            Common::ErrorCode GetApplicationTypeName(__inout std::wstring & appTypeName) const;
+            Common::ErrorCode GetApplicationTypeName(std::wstring & appTypeName) const;
             bool NeedsApplicationTypeName() const;
 
             HEALTH_ENTITY_TEMPLATED_METHODS_DECLARATIONS( ApplicationAttributesStoreData )
@@ -79,16 +79,16 @@ namespace Management
         protected:
 
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                __in QueryRequestContext & context);
+                QueryRequestContext & context);
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                __in QueryRequestContext & context,
+                QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations);
 
             virtual Common::ErrorCode SetChildrenAggregatedHealthQueryResult(
-                __in QueryRequestContext & context);
+                QueryRequestContext & context);
 
             bool CleanupChildren();
 
@@ -96,35 +96,35 @@ namespace Management
 
         private:
             Common::ErrorCode GetServicesAggregatedHealthStates(
-                __in QueryRequestContext & context);
+                QueryRequestContext & context);
 
             // Gets all deployed applications on all nodes for a given application
             Common::ErrorCode GetDeployedApplicationsAggregatedHealthStates(
-                __in QueryRequestContext & context);
+                QueryRequestContext & context);
 
             void EvaluateServiceChunks(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 ServiceModel::ServiceHealthStateFilterList const & serviceFilters,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout ServiceModel::ServiceHealthStateChunkList & childrenHealthStates);
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                ServiceModel::ServiceHealthStateChunkList & childrenHealthStates);
 
             void EvaluateServices(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> const & servicesFilter,
                 HealthStatisticsUPtr const & healthStats,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                __inout std::vector<ServiceModel::ServiceAggregatedHealthState> & childrenHealthStates);
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                std::vector<ServiceModel::ServiceAggregatedHealthState> & childrenHealthStates);
 
             void EvaluateDeployedApplicationChunks(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 std::vector<std::wstring> const & upgradeDomains,
                 ServiceModel::DeployedApplicationHealthStateFilterList const & deployedApplicationFilters,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout ServiceModel::DeployedApplicationHealthStateChunkList & childrenHealthStates);
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                ServiceModel::DeployedApplicationHealthStateChunkList & childrenHealthStates);
 
             void EvaluateDeployedApplications(
                 Common::ActivityId const & activityId,
@@ -132,9 +132,9 @@ namespace Management
                 std::vector<std::wstring> const & upgradeDomains,
                 std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> const & deployedApplicationsFilter,
                 HealthStatisticsUPtr const & healthStats,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                __inout std::vector<ServiceModel::DeployedApplicationAggregatedHealthState> & deployedApplicationHealthStates);
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                std::vector<ServiceModel::DeployedApplicationAggregatedHealthState> & deployedApplicationHealthStates);
 
         private:
             ApplicationHealthId entityId_;

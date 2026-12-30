@@ -18,7 +18,7 @@ namespace Management
         public:
             DeployedServicePackageEntity(
                 AttributesStoreDataSPtr && attributes,
-                __in HealthManagerReplica & healthManagerReplica,
+                HealthManagerReplica & healthManagerReplica,
                 HealthEntityState::Enum entityState);
 
             virtual ~DeployedServicePackageEntity();
@@ -31,8 +31,8 @@ namespace Management
             Common::ErrorCode EvaluateHealth(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
-                __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-                __inout std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                FABRIC_HEALTH_STATE & aggregatedHealthState,
+                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             HEALTH_ENTITY_TEMPLATED_METHODS_DECLARATIONS( DeployedServicePackageAttributesStoreData )
 
@@ -42,7 +42,7 @@ namespace Management
             virtual Common::ErrorCode HasAttributeMatchCallerHoldsLock(
                 std::wstring const & attributeName,
                 std::wstring const & attributeValue,
-                __out bool & hasMatch) const;
+                bool & hasMatch) const;
 
             virtual void UpdateParents(Common::ActivityId const & activityId) override;
             virtual bool DeleteDueToParentsCallerHoldsLock() const override;
@@ -50,10 +50,10 @@ namespace Management
             virtual void OnEntityReadyToAcceptRequests(Common::ActivityId const & activityId);
 
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                __in QueryRequestContext & context);
+                QueryRequestContext & context);
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                __in QueryRequestContext & context,
+                QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations);

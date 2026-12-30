@@ -24,7 +24,7 @@ class ProcessFabricUpgradeContextAsyncOperation::InitializeUpgradeAsyncOperation
 {
 public:
     InitializeUpgradeAsyncOperation(
-        __in ProcessFabricUpgradeContextAsyncOperation & owner,
+        ProcessFabricUpgradeContextAsyncOperation & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -143,8 +143,8 @@ private:
 //
 
 ProcessFabricUpgradeContextAsyncOperation::ProcessFabricUpgradeContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in FabricUpgradeContext & upgradeContext,
+    RolloutManager & rolloutManager,
+    FabricUpgradeContext & upgradeContext,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessUpgradeContextAsyncOperationBase(
@@ -179,7 +179,7 @@ TimeSpan ProcessFabricUpgradeContextAsyncOperation::GetHealthCheckInterval()
 }
 
 ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadRollforwardMessageBody(
-    __out UpgradeFabricRequestMessageBody & requestBody)
+    UpgradeFabricRequestMessageBody & requestBody)
 {
     auto upgradeType = this->UpgradeContext.UpgradeDescription.UpgradeType;
 
@@ -221,7 +221,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadRollforwardMessageBody(
 }
 
 ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadRollbackMessageBody(
-    __out UpgradeFabricRequestMessageBody & requestBody)
+    UpgradeFabricRequestMessageBody & requestBody)
 {
     return LoadMessageBody(
         this->UpgradeContext.CurrentVersion,
@@ -499,8 +499,8 @@ AsyncOperationSPtr ProcessFabricUpgradeContextAsyncOperation::BeginUpdateHealthP
 
 ErrorCode ProcessFabricUpgradeContextAsyncOperation::EvaluateHealth(
     AsyncOperationSPtr const & thisSPtr,
-    __out bool & isHealthy, 
-    __out std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    bool & isHealthy,
+    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     ClusterUpgradeStateSnapshot invalidSnapshot;
     bool enableDeltas = this->UpgradeContext.UpgradeDescription.EnableDeltaHealthEvaluation;
@@ -523,8 +523,8 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::EvaluateHealth(
 }
 
 ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadVerifiedUpgradeDomains(
-    __in StoreTransaction & storeTx,
-    __out std::vector<std::wstring> & verifiedDomains)
+    StoreTransaction & storeTx,
+    std::vector<std::wstring> & verifiedDomains)
 {
     auto storeData = make_unique<StoreDataVerifiedFabricUpgradeDomains>();
     auto error = storeTx.ReadExact(*storeData);
@@ -538,7 +538,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadVerifiedUpgradeDomains(
 }
 
 ErrorCode ProcessFabricUpgradeContextAsyncOperation::UpdateVerifiedUpgradeDomains(
-    __in StoreTransaction & storeTx,
+    StoreTransaction & storeTx,
     std::vector<std::wstring> && verifiedDomains)
 {
     auto storeData = make_unique<StoreDataVerifiedFabricUpgradeDomains>(move(verifiedDomains));
@@ -975,7 +975,7 @@ ErrorCode ProcessFabricUpgradeContextAsyncOperation::LoadMessageBody(
     bool isMonitored,
     bool isManual,
     bool isRollback,
-    __out UpgradeFabricRequestMessageBody & requestMessage)
+    UpgradeFabricRequestMessageBody & requestMessage)
 {
     auto sequenceNumber = this->UpgradeContext.SequenceNumber;
 

@@ -25,8 +25,8 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::OnDataLossOperation::End(
-        __in IFabricAsyncOperationContext * context,
-        __out BOOLEAN * isStateChanged)
+        IFabricAsyncOperationContext * context,
+        BOOLEAN * isStateChanged)
     {
         if (context == NULL) { return E_POINTER; }
         ComPointer<OnDataLossOperation> asyncOperation(

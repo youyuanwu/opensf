@@ -23,8 +23,8 @@ using namespace Reliability;
 StringLiteral const TraceComponent("ApplicationContextAsyncOperation");
 
 ProcessApplicationContextAsyncOperation::ProcessApplicationContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationContext & context,
+    RolloutManager & rolloutManager,
+    ApplicationContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -468,7 +468,7 @@ void ProcessApplicationContextAsyncOperation::OnCreateServicesComplete(
 }
 
 void ProcessApplicationContextAsyncOperation::OnReportApplicationPolicyComplete(
-    __in ApplicationContext & context,
+    ApplicationContext & context,
     AsyncOperationSPtr const & thisSPtr, 
     ErrorCode const & error)
 {

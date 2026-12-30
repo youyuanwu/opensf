@@ -38,17 +38,17 @@ namespace Reliability
 
             void ProcessActions(Common::AsyncOperationSPtr const & thisSPtr, int nextStep);
 
-            void DoCloseInstance(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, __out bool & isCompletedSynchronously);
+            void DoCloseInstance(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously);
             void CloseInstanceCompletedCallback(int const nextStep, Common::AsyncOperationSPtr const & closeInstanceAsyncOperation);
             void FinishCloseInstance(Common::AsyncOperationSPtr const & closeInstanceAsyncOperation);
 
-            void DoCloseReplica(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, __out bool & isCompletedSynchronously);
+            void DoCloseReplica(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously);
             void CloseReplicaCompletedCallback(int const nextStep, Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
             void FinishCloseReplica(Common::AsyncOperationSPtr const & closeReplicaAsyncOperation);
 
-            void DoAbortReplicator(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, __out bool & isCompletedSynchronously);
+            void DoAbortReplicator(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously);
             
-            void DoCloseReplicator(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, __out bool & isCompletedSynchronously);
+            void DoCloseReplicator(Common::AsyncOperationSPtr const & thisSPtr, int const nextStep, bool & isCompletedSynchronously);
             void CloseReplicatorCompletedCallback(int const nextStep, Common::AsyncOperationSPtr const & closeReplicatorAsyncOperation);
             void FinishCloseReplicator(Common::AsyncOperationSPtr const & closeReplicatorAsyncOperation);
 

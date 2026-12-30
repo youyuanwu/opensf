@@ -23,13 +23,13 @@ namespace Reliability
                 Common::ComPointer<::IFabricStatefulServicePartition> const & partition,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & parent);
-            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation, __out ComProxyReplicatorUPtr & replication);
+            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation, ComProxyReplicatorUPtr & replication);
 
             Common::AsyncOperationSPtr BeginChangeRole(
                 ::FABRIC_REPLICA_ROLE newRole,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & parent);       
-            Common::ErrorCode EndChangeRole(Common::AsyncOperationSPtr const & asyncOperation, __out std::wstring & serviceLocation);
+            Common::ErrorCode EndChangeRole(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
 
             Common::AsyncOperationSPtr BeginClose(
                 Common::AsyncCallback const & callback, 
@@ -38,7 +38,7 @@ namespace Reliability
 
             void Abort();
 
-            Common::ErrorCode GetQueryResult(__out ServiceModel::ReplicaStatusQueryResultSPtr & result);
+            Common::ErrorCode GetQueryResult(ServiceModel::ReplicaStatusQueryResultSPtr & result);
             void UpdateInitializationData(std::vector<byte> const &);
 
         private:

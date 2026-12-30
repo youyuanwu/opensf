@@ -151,9 +151,9 @@ namespace Naming
         {
         public:
             EntreeServiceWrapper(
-                __in Federation::IRouter & innerRingCommunication,
-                __in Reliability::ServiceResolver & fmClient,
-                __in Reliability::ServiceAdminClient & adminClient,
+                Federation::IRouter & innerRingCommunication,
+                Reliability::ServiceResolver & fmClient,
+                Reliability::ServiceAdminClient & adminClient,
                 Federation::NodeInstance const & instance,
                 FabricNodeConfigSPtr const & nodeConfig,
                 wstring const & listenAddress,
@@ -358,51 +358,51 @@ namespace Naming
         ServiceDescription CreateServiceDescription(NamingUri const &, int partitionCount, int replicaCount, int minWrite, bool isStateful = true);
 
         void SynchronousCreateName(
-            __in  FabricClientImpl&,
+            FabricClientImpl&,
             NamingUri const &,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success,
             TimeSpan timeout = TimeSpan::FromSeconds(5));
 
         void SynchronousCreateName(
-            __in  IPropertyManagementClientPtr&,
+            IPropertyManagementClientPtr&,
             NamingUri const &,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success,
             TimeSpan timeout = TimeSpan::FromSeconds(5));
 
         void SynchronousCreateNameWithRetries(
-            __in FabricClientImpl &,
+            FabricClientImpl &,
             NamingUri const &,
             int retries);
 
         void SynchronousDeleteName(
-            __in FabricClientImpl &,
+            FabricClientImpl &,
             NamingUri const &,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
         void SynchronousNameExists(
-            __in FabricClientImpl &,
+            FabricClientImpl &,
             NamingUri const &,
             bool,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
         void SynchronousCreateService(
-            __in FabricClientImpl &,
+            FabricClientImpl &,
             PartitionedServiceDescriptor const &,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
         void SynchronousDeleteService(
-            __in FabricClientImpl &, 
+            FabricClientImpl &,
             NamingUri const &, 
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
         void SynchronousSubmitPropertyBatch(
-            __in FabricClientImpl&,
+            FabricClientImpl&,
             NamePropertyOperationBatch &&,
             NamePropertyOperationBatchResult const &,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
 
         void SynchronousEnumerateSubNames(
-            __in FabricClientImpl &,            
+            FabricClientImpl &,
             NamingUri const &,
             EnumerateSubNamesToken const & token,
             ErrorCodeValue::Enum expected = ErrorCodeValue::Success);
@@ -1071,7 +1071,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateName(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & nameToTest,
         ErrorCodeValue::Enum expected,
         TimeSpan timeout)
@@ -1100,7 +1100,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateName(
-        __in IPropertyManagementClientPtr & client,
+        IPropertyManagementClientPtr & client,
         NamingUri const & nameToTest,
         ErrorCodeValue::Enum expected,
         TimeSpan timeout)
@@ -1129,7 +1129,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousDeleteName(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & nameToTest,
         ErrorCodeValue::Enum expected)
     {
@@ -1155,7 +1155,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousNameExists(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & nameToTest,
         bool shouldExist,
         ErrorCodeValue::Enum expected)
@@ -1194,7 +1194,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateService(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         PartitionedServiceDescriptor const & psd,
         ErrorCodeValue::Enum expected)
     {
@@ -1218,7 +1218,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousDeleteService(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & nameToTest,
         ErrorCodeValue::Enum expected)
     {
@@ -1241,7 +1241,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousSubmitPropertyBatch(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamePropertyOperationBatch && batch,
         NamePropertyOperationBatchResult const & expectedResult,
         ErrorCodeValue::Enum expected)
@@ -1300,7 +1300,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousEnumerateSubNames(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & nameToTest,
         EnumerateSubNamesToken const & token,
         ErrorCodeValue::Enum expected)
@@ -1332,7 +1332,7 @@ namespace Naming
     }
 
     void ClientAndEntreeCommunicationTest::SynchronousCreateNameWithRetries(
-        __in FabricClientImpl & client,
+        FabricClientImpl & client,
         NamingUri const & nameToTest,
         int retries)
     {

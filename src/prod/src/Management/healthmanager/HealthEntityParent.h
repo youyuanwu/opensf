@@ -37,7 +37,7 @@ namespace Management
             virtual Common::ErrorCode HasAttributeMatch(
                 std::wstring const & attributeName,
                 std::wstring const & attributeValue,
-                __out bool & hasMatch) const;
+                bool & hasMatch) const;
             
             // Check to determine whether the attributes or the parent must be updated.
             // If parent needs to be changed, take the parent cache lock and update it.

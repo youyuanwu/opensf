@@ -61,7 +61,7 @@ class TestabilitySubsystem::TestabilitySubsystemRequestHandler :
 {
 public:
     TestabilitySubsystemRequestHandler(
-        __in TestabilitySubsystem& owner,
+        TestabilitySubsystem& owner,
         QueryNames::Enum queryName,
         QueryArgumentMap const & queryArgs,
         ActivityId const & activityId,
@@ -81,7 +81,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation,
-        __out Transport::MessageUPtr &reply)
+        Transport::MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<TestabilitySubsystemRequestHandler>(asyncOperation);
         if (casted->reply_)
@@ -285,8 +285,8 @@ class TestabilitySubsystem::TestabilitySubsystemQueryMessageHandler :
 public:
 
     TestabilitySubsystemQueryMessageHandler(
-        __in TestabilitySubsystem & owner,
-        __in Query::QueryMessageHandlerUPtr & queryMessageHandler,
+        TestabilitySubsystem & owner,
+        Query::QueryMessageHandlerUPtr & queryMessageHandler,
         MessageUPtr && request,
         RequestReceiverContextUPtr && requestContext,
         TimeSpan const timeout,
@@ -329,8 +329,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation,
-        __out MessageUPtr & reply,
-        __out RequestReceiverContextUPtr & requestContext)
+        MessageUPtr & reply,
+        RequestReceiverContextUPtr & requestContext)
     {
         auto casted = AsyncOperation::End<TestabilitySubsystemQueryMessageHandler>(asyncOperation);
 
@@ -469,10 +469,10 @@ ITestabilitySubsystemSPtr Testability::TestabilitySubsystemFactory(
 }
 
 TestabilitySubsystem::TestabilitySubsystem(
-    __in ComponentRoot const & root,
-    __in Federation::FederationSubsystem & federation,
-    __in FabricNodeConfigSPtr nodeConfig,
-    __in Hosting2::IHostingSubsystemWPtr hostingSubSytem)
+    ComponentRoot const & root,
+    Federation::FederationSubsystem & federation,
+    FabricNodeConfigSPtr nodeConfig,
+    Hosting2::IHostingSubsystemWPtr hostingSubSytem)
     : RootedObject(root)
     , federation_(federation)
     , nodeConfig_(nodeConfig)
@@ -510,7 +510,7 @@ AsyncOperationSPtr TestabilitySubsystem::BeginTestabilityOperation(
 
 ErrorCode TestabilitySubsystem::EndTestabilityOperation(
     AsyncOperationSPtr const &operation,
-    __out MessageUPtr & reply)
+    MessageUPtr & reply)
 {
     return TestabilitySubsystemRequestHandler::End(operation, reply);
 }
@@ -566,7 +566,7 @@ ErrorCode TestabilitySubsystem::OnOpen()
     {
         return this->BeginTestabilityOperation(queryName, queryArgs, activityId, timeout, callback, parent);
     },
-        [this](Common::AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         return this->EndTestabilityOperation(operation, reply);
     });
@@ -719,8 +719,8 @@ void TestabilitySubsystem::OnProcessRequestComplete(
 
 ErrorCode TestabilitySubsystem::EndProcessRequest(
     AsyncOperationSPtr const & asyncOperation,
-    __out Transport::MessageUPtr & reply,
-    __out Federation::RequestReceiverContextUPtr & requestContext)
+    Transport::MessageUPtr & reply,
+    Federation::RequestReceiverContextUPtr & requestContext)
 {
     return TestabilitySubsystemQueryMessageHandler::End(
         asyncOperation,
@@ -750,7 +750,7 @@ AsyncOperationSPtr TestabilitySubsystem::BeginProcessRequest(
 ErrorCode TestabilitySubsystem::AddUnreliableTransportBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     return unreliableTx_->AddUnreliableTransportBehavior(queryArgument, activityId, queryResult);
 }
@@ -758,7 +758,7 @@ ErrorCode TestabilitySubsystem::AddUnreliableTransportBehavior(
 ErrorCode TestabilitySubsystem::RemoveUnreliableTransportBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     return unreliableTx_->RemoveUnreliableTransportBehavior(queryArgument, activityId, queryResult);
 }
@@ -766,7 +766,7 @@ ErrorCode TestabilitySubsystem::RemoveUnreliableTransportBehavior(
 ErrorCode TestabilitySubsystem::GetTransportBehaviors(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     return unreliableTx_->GetTransportBehaviors(queryArgument, activityId, queryResult);
 }
@@ -774,7 +774,7 @@ ErrorCode TestabilitySubsystem::GetTransportBehaviors(
 ErrorCode TestabilitySubsystem::AddUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     return unreliableLease_->AddUnreliableLeaseBehavior(queryArgument, activityId, queryResult);
 }
@@ -782,7 +782,7 @@ ErrorCode TestabilitySubsystem::AddUnreliableLeaseBehavior(
 ErrorCode TestabilitySubsystem::RemoveUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     return unreliableLease_->RemoveUnreliableLeaseBehavior(queryArgument, activityId, queryResult);
 }

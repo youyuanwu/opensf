@@ -21,7 +21,7 @@ const LONG CacheCount = 8;
 
 EntityCacheManager::EntityCacheManager(
     Common::ComponentRoot const & root,
-    __in HealthManagerReplica & healthManagerReplica)
+    HealthManagerReplica & healthManagerReplica)
     : RootedObject(root)
     , healthManagerReplica_(healthManagerReplica)
     , loadingCacheCount_(CacheCount)
@@ -363,7 +363,7 @@ Common::ErrorCode EntityCacheManager::GetSequenceStreamProgress(
     SequenceStreamId const & sequenceStreamId,
     FABRIC_INSTANCE_ID instance,
     bool getHighestLsn,
-    __inout SequenceStreamResult & sequenceStreamResult)
+    SequenceStreamResult & sequenceStreamResult)
 {
     if (!IsReady())
     {
@@ -438,8 +438,8 @@ Common::ErrorCode EntityCacheManager::AcceptSequenceStream(
 
 void EntityCacheManager::TryAccept(
     std::vector<ReportRequestContext> && contexts,
-    __in std::vector<ReportRequestContext> & acceptedReports,
-    __in std::vector<ReportRequestContext> & rejectedReports)
+    std::vector<ReportRequestContext> & acceptedReports,
+    std::vector<ReportRequestContext> & rejectedReports)
 {
     for (auto && context : contexts)
     {

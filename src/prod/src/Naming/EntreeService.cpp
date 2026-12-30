@@ -111,9 +111,9 @@ namespace Naming
     const GatewayEventSource Events;
 
     EntreeService::EntreeService(
-        __in IRouter & innerRingCommunication,
-        __in ServiceResolver & fmClient,
-        __in Reliability::ServiceAdminClient & adminClient,
+        IRouter & innerRingCommunication,
+        ServiceResolver & fmClient,
+        Reliability::ServiceAdminClient & adminClient,
         IGatewayManagerSPtr const &gatewayManager,
         NodeInstance const & instance,
         wstring const & listenAddress,
@@ -549,8 +549,8 @@ namespace Naming
 
     template <class TAsyncOperation>
     AsyncOperationSPtr EntreeService::CreateHandler(
-        __in GatewayProperties & properties,
-        __in Transport::MessageUPtr & request,
+        GatewayProperties & properties,
+        Transport::MessageUPtr & request,
         Common::TimeSpan timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent)
@@ -595,7 +595,7 @@ namespace Naming
 
     ErrorCode EntreeService::EndProcessRequest(
         AsyncOperationSPtr const & operation,
-        __out MessageUPtr & reply)
+        MessageUPtr & reply)
     {
         auto error = RequestAsyncOperationBase::End(operation, /*out*/reply);
         return NamingErrorCategories::ToClientError(move(error));
@@ -752,7 +752,7 @@ namespace Naming
 
     ErrorCode EntreeService::EndDispatchGatewayMessage(
         AsyncOperationSPtr const& operation,
-        __out MessageUPtr & replyMessage)
+        MessageUPtr & replyMessage)
     {
         return ProcessGatewayMessageAsyncOperation::End(operation, replyMessage);
     }
@@ -777,7 +777,7 @@ namespace Naming
 
     ErrorCode EntreeService::EndProcessQuery(
         AsyncOperationSPtr const & operation,
-        _Out_ MessageUPtr & reply)
+        MessageUPtr & reply)
     {
         return ProcessQueryAsyncOperation::End(operation, reply);
     }
@@ -796,7 +796,7 @@ namespace Naming
 
     ErrorCode EntreeService::EndGetQueryListOperation(
         AsyncOperationSPtr const & operation,
-        __out MessageUPtr & reply)
+        MessageUPtr & reply)
     {
         return GetQueryListAsyncOperation::End(operation, reply);
     }
@@ -819,7 +819,7 @@ namespace Naming
 
     ErrorCode EntreeService::EndGetApplicationNameOperation(
         AsyncOperationSPtr const & operation,
-        __out MessageUPtr & reply)
+        MessageUPtr & reply)
     {
         return GetApplicationNameAsyncOperation::End(operation, reply);
     }
@@ -948,7 +948,7 @@ namespace Naming
 
     ErrorCode EntreeService::EndForwardMessage(
         AsyncOperationSPtr const & asyncOperation,
-        _Out_ MessageUPtr & reply)
+        MessageUPtr & reply)
     {
         ErrorCode error = RequestAsyncOperationBase::End(asyncOperation, /*out*/reply);
         return error;
@@ -967,7 +967,7 @@ namespace Naming
 
     Common::ErrorCode EntreeService::EndReport(
         Common::AsyncOperationSPtr const & operation,
-        __out Transport::MessageUPtr & reply)
+        Transport::MessageUPtr & reply)
     {
         return RequestAsyncOperationBase::End(operation, /*out*/reply);
     }
@@ -977,13 +977,13 @@ namespace Naming
         queryMessageHandler_->RegisterQueryForwardHandler(
             [this](wstring const & childAddressSegment, wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         { return this->BeginForwardMessage(childAddressSegment, childAddressSegmentMetadata, message, timeout, callback, parent); },
-        [this](AsyncOperationSPtr const & asyncOperation, __out MessageUPtr & reply)
+        [this](AsyncOperationSPtr const & asyncOperation, MessageUPtr & reply)
         { return this->EndForwardMessage(asyncOperation, reply); });
 
         queryMessageHandler_->RegisterQueryHandler(
             [this](QueryNames::Enum queryName, QueryArgumentMap const & queryArgs, ActivityId const & activityId, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         { return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent); },
-        [this](AsyncOperationSPtr const & asyncOperation, __out MessageUPtr & reply)
+        [this](AsyncOperationSPtr const & asyncOperation, MessageUPtr & reply)
         { return this->EndProcessQuery(asyncOperation, reply); });
     }
 
@@ -1093,7 +1093,7 @@ namespace Naming
                 {
                     return this->BeginProcessRequest(move(message), timeout, callback, parent);
                 },
-                [this, selfRoot, propertiesCopy](AsyncOperationSPtr const &operation, __out MessageUPtr &reply)
+                [this, selfRoot, propertiesCopy](AsyncOperationSPtr const &operation, MessageUPtr &reply)
                 {
                     return this->EndProcessRequest(operation, reply);
                 });

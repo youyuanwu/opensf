@@ -25,7 +25,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("CreateSystemService");
 
 EntreeService::CreateSystemServiceAsyncOperation::CreateSystemServiceAsyncOperation(
-    __in GatewayProperties & properties,
+    GatewayProperties & properties,
     MessageUPtr && request,
     TimeSpan const timeout,
     AsyncCallback const & callback,

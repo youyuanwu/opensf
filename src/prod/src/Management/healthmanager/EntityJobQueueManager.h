@@ -85,7 +85,7 @@ namespace Management
                 // Update order based on new priority. The items are shifter up, starting with 
                 // the item at the position of the prev.
                 // The rest of the items are not touched.
-                void IncreasePriority(__in SortedJobItems & prev);
+                void IncreasePriority(SortedJobItems & prev);
                 
             private:
                 int GetLeft(int i) const { return 2 * i + 1; }
@@ -119,7 +119,7 @@ namespace Management
         public:
             EntityJobQueueManager(
                 Store::PartitionedReplicaId const & partitionedReplicaId,
-                __in HealthManagerReplica & healthManagerReplica,
+                HealthManagerReplica & healthManagerReplica,
                 int maxThreadCount);
 
             virtual ~EntityJobQueueManager();
@@ -129,10 +129,10 @@ namespace Management
             void AddWork(IHealthJobItemSPtr && jobItem);
 
             void OnWorkComplete(
-                __in IHealthJobItem & jobItem,
+                IHealthJobItem & jobItem,
                 Common::ErrorCode const & error);
             
-            void OnAsyncWorkStarted(__in IHealthJobItem & jobItem);
+            void OnAsyncWorkStarted(IHealthJobItem & jobItem);
 
             void OnAsyncWorkCompleted(
                 IHealthJobItemSPtr const & jobItem,
@@ -157,7 +157,7 @@ namespace Management
                 SortedJobItemsUPtr const & mapEntry);
 
             void EnqueueFromWorkList(
-                __inout SortedJobItemsRPtr pendingWorkList);
+                SortedJobItemsRPtr pendingWorkList);
 
             IHealthJobItemSPtr GetTopToExecute(SortedJobItems const & list);
 

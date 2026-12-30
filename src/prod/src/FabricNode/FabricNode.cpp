@@ -635,7 +635,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const& operation, __out FabricNodeSPtr & fabricNode)
+    static ErrorCode End(AsyncOperationSPtr const& operation, FabricNodeSPtr & fabricNode)
     {
         auto thisPtr = AsyncOperation::End<CreateAndOpenAsyncOperation>(operation);
         fabricNode = std::move(AsyncOperation::Get<CreateAndOpenAsyncOperation>(operation)->fabricNode_);
@@ -2627,7 +2627,7 @@ AsyncOperationSPtr FabricNode::BeginClose(
     return AsyncFabricComponent::BeginClose(timeout, callback, parent);
 }
 
-ErrorCode FabricNode::EndCreateAndOpen(AsyncOperationSPtr const & operation, __out FabricNodeSPtr & fabricNode)
+ErrorCode FabricNode::EndCreateAndOpen(AsyncOperationSPtr const & operation, FabricNodeSPtr & fabricNode)
 {
     return CreateAndOpenAsyncOperation::End(operation, fabricNode);
 }

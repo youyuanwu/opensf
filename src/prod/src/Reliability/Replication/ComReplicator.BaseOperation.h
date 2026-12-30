@@ -25,7 +25,7 @@ namespace Reliability
 
             HRESULT STDMETHODCALLTYPE Initialize(
                 Common::ComponentRootSPtr const & rootSPtr,
-                __in_opt IFabricAsyncOperationCallback * callback);
+                IFabricAsyncOperationCallback * callback);
 
         private:
             Replicator & replicator_;

@@ -38,7 +38,7 @@ GlobalWString ClusterBaselineAsyncOperation::PackageFilenamePattern = make_globa
 GlobalWString ClusterBaselineAsyncOperation::TargetClusterManifestFilename = make_global<wstring>(L"ClusterManifest.baseline.xml");
 
 ClusterBaselineAsyncOperation::ClusterBaselineAsyncOperation(
-    __in RolloutManager & rolloutManager,
+    RolloutManager & rolloutManager,
     Common::ActivityId const & activityId,
     TimeSpan const timeout,
     AsyncCallback const & callback,

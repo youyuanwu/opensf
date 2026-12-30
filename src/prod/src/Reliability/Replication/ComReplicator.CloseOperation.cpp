@@ -23,7 +23,7 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::CloseOperation::End(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         if(context == NULL) { return E_POINTER; }
         ComPointer<ComReplicator::CloseOperation> asyncOperation(

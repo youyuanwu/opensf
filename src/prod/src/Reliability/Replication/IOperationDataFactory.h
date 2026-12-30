@@ -15,9 +15,9 @@ namespace Reliability
         struct IOperationDataFactory : public IUnknown
         {
             virtual HRESULT STDMETHODCALLTYPE CreateOperationData(
-                __in ULONG * segmentSizes,
-                __in ULONG segmentSizesCount,
-                __out ::IFabricOperationData ** operationData) = 0;
+                ULONG * segmentSizes,
+                ULONG segmentSizesCount,
+                ::IFabricOperationData ** operationData) = 0;
         };
     }
 }
