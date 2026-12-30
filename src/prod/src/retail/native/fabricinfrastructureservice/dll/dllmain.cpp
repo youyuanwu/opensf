@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+#include <sal.h>
+#include <Unknwn.h>
+import opensf.fabricinfrastructureservice.internal;
+#else
 #include <FabricInfrastructureService_.h>
+#endif
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
 #include "Common/DllConfig.h"

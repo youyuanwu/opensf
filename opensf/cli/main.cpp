@@ -5,17 +5,18 @@
 #include <map>
 #include <string_view>
 #include <sys/file.h>
+#include <winerror.h>
 
 #include "Common/ComAsyncOperationWaiter.h"
 #include "Common/ComPointer.h"
 #include "Common/Guid.h"
 #include "Common/StringUtility.h"
 #include "Common/TimeoutHelper.h"
-#include "FabricClient.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "ServiceModel/DeploymentStatus.h"
 
 import std;
+import opensf.fabricclient;
 import opensf.common.tracing;
 
 namespace

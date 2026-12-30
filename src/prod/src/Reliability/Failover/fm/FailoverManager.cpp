@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include <winerror.h>
 #include "ManagerTypes.h"
 #include "ApplicationTypes.h"
 #include "CacheTypes.h"
@@ -47,6 +47,7 @@
 #include "TraceEnums.h"
 
 import std;
+import opensf.fabricruntime;
 import opensf.common.tracing;
 import opensf.failover.fm.events;
 
@@ -1483,10 +1484,8 @@ MessageUPtr FailoverManager::RecoverPartitionsMessageHandler(Message & request)
     ErrorCode error = InBuildFailoverUnitCacheObj.RecoverPartitions();
 
     ErrorCode e = RecoverPartitions(
-        [](FailoverUnit const& failoverUnit) -> bool
+        [](FailoverUnit const&) -> bool
         {
-            UNREFERENCED_PARAMETER(failoverUnit);
-
             return true;
         });
 

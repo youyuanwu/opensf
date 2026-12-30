@@ -1,6 +1,6 @@
 #include <cstdio>
 #include <cstdint>
-#include <FabricRuntime_.h>
+#include <winerror.h>
 
 #include "Common/File.h"
 #include "Common/Guid.h"
@@ -10,6 +10,7 @@
 #include "retail/native/ShutdownSignal.h"
 
 import std;
+import opensf.fabricruntime.internal;
 import opensf.common.formatting;
 import opensf.net;
 import opensf.runtime;

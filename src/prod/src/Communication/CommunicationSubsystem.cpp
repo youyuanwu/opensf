@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricClient.h>
+#include <sal.h>
 #include "ServiceModel/ReplicationConfigTypes.h"
 #include "CommunicationSubsystem.h"
 #include "Constants.h"
@@ -21,6 +21,7 @@
 #include "systemservices/ServiceRoutingAgent.h"
 
 import std;
+import opensf.fabricclient;
 import opensf.common.tracing;
 
 using namespace std;

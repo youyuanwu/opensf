@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
+#include <winerror.h>
 #include "Common/ComPointer.h"
 #include "Common/Config.h"
 
 import boost.ut;
+import opensf.fabriccommon.internal;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.imagemodel;

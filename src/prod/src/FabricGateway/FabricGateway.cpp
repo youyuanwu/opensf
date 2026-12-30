@@ -8,7 +8,6 @@
 #include "Common/SecurityConfig.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Environment.h"
-#include "FabricClient.h"
 #include "Naming/GatewayProxyTypes.h"
 #include "Federation/NodeTraceComponent.h"
 #include "ServiceModel/ServiceModelConfig.h"
@@ -35,6 +34,7 @@
 #endif
 
 import std;
+import opensf.fabricclient;
 import opensf.common.tracing;
 
 using namespace std;
@@ -597,7 +597,6 @@ void Gateway::OnAbort()
     }
 }
 
-_Use_decl_annotations_
 ErrorCode Gateway::CreateSecuritySettings(SecuritySettings &serverSecuritySettings)
 {
     auto const & securityConfig = SecurityConfig::GetConfig();

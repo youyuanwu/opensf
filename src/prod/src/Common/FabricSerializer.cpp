@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricSerializer.h"
-#include <FabricTypes.h>
 #include <ktl.h>
 #include <KtlStatus.h>
 #include <stddef.h>
@@ -22,6 +21,7 @@
 #include "KtlSF.Common.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.formatting;
 
 Common::SfStatus FabricSerializationHelper::Write(Common::Guid & value) { return Write(value.guid); }

@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
 #include "Common/ErrorCode.h"
 #include "StoreBackupOption.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace std;

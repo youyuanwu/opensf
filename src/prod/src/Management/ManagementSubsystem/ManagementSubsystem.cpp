@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include <sal.h>
+#include <winerror.h>
+import opensf.fabricruntime;
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"

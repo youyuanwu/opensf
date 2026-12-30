@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
+#include <sal.h>
+#include <ComMethods.h>
+#include <winerror.h>
 #include "Common/CabOperations.h"
 #include "Common/CommonConfig.h"
 #include "Common/ComStringResult.h"
@@ -23,6 +24,7 @@
 #include "ServiceModel/federation/NodeId.h"
 
 import std;
+import opensf.fabriccommon.internal;
 import opensf.common.tracing;
 import opensf.fabriccommon.configloader;
 import opensf.imagemodel;

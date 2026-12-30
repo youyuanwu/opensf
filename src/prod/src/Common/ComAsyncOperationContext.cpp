@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ComAsyncOperationContext.h"
-#include <FabricTypes.h>
 #include <stddef.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -16,6 +15,7 @@
 #include "Common/StringLiteral.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 namespace Common

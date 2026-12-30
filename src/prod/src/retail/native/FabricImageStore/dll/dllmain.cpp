@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricImageStore_.h>
+#include <sal.h>
+#include <ComMethods.h>
+#include <winerror.h>
+import opensf.fabricimagestore.internal;
 #include "Management/ImageStore/NativeStoreTypes.h"
 #include "Naming/GatewayClientTypes.h"
 #include "Common/ComUtility.h"

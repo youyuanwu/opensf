@@ -12,7 +12,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <FabricTypes_.h>
 #include <fcntl.h>
 #include <grp.h>
 #include <netdb.h>
@@ -43,6 +42,7 @@
 #include "Common/TimeSpan.h"
 
 import std;
+import opensf.fabrictypes.internal;
 import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;

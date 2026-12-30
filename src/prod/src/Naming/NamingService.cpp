@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include <sal.h>
+import opensf.fabricruntime;
 #include "MessageTypes.h"
 #include "ServiceAdminTypes.h"
 #include "StoreServiceFactoryTypes.h"

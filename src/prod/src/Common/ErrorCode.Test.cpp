@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/ErrorCode.h"
 #include <stddef.h>
 #include <winerror.h>
@@ -22,6 +21,7 @@
 
 import std;
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.os.error;
 

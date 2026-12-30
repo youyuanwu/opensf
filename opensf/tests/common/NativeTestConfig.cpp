@@ -1,6 +1,7 @@
 #include <memory>
 #include <string>
-#include <FabricCommon_.h>
+#include <ComMethods.h>
+#include <winerror.h>
 #include "Common/ComConfigStore.h"
 #include "Common/ComPointer.h"
 #include "Common/ComStringResult.h"
@@ -10,6 +11,8 @@
 #include "Common/File.h"
 #include "Common/FileConfigStore.h"
 #include "Common/Global.h"
+
+import opensf.fabriccommon.internal;
 
 using namespace Common;
 

@@ -5,7 +5,6 @@
 
 #include "Common/X509FindValue.h"
 #include "Common/NtStatusInterop.h"
-#include <FabricTypes.h>
 #include <KtlStatus.h>
 #include <wincrypt.h>
 #include "Common/CommonName.h"
@@ -20,6 +19,7 @@
 #include "Common/X509FindType.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.strings;
 import opensf.common.tracing;
 

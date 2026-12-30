@@ -1,7 +1,10 @@
 #include <CLI/CLI.hpp>
-#include <FabricClient.h>
+#include <HandleValues.h>
+#include <ComMethods.h>
+#include <winerror.h>
 
 import boost.ut;
+import opensf.fabricclient;
 import opensf.client;
 
 namespace

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
+import opensf.fabrictypes;
 #include "Common/Global.h"
 #include "Common/Guid.h"
 #include "Common/LargeInteger.h"

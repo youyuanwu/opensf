@@ -1,10 +1,11 @@
-#include <FabricCommon_.h>
+#include <winerror.h>
 #include "Common/TraceDescriptors.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceSinkFilter.h"
 
 import std;
 import boost.ut;
+import opensf.fabriccommon.internal;
 
 namespace
 {

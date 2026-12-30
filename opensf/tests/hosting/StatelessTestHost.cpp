@@ -5,9 +5,10 @@
 #include "Common/WaitHandle.h"
 #include "Transport/MessageTypes.h"
 #include "Transport/DatagramTypes.h"
-#include <FabricRuntime.h>
+#include <winerror.h>
 
 import std;
+import opensf.fabricruntime;
 import opensf.common.tracing;
 
 namespace

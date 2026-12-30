@@ -3,7 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+#include <sal.h>
+#include <Unknwn.h>
+import opensf.fabrictransport.internal;
+#else
 #include <FabricTransport_.h>
+#endif
 #include "Communication/TcpServiceCommunication/FactoryTypes.h"
 #include "api/wrappers/ComFabricTransportClientFactory.h"
 #include "api/wrappers/ComFabricTransportListenerFactory.h"

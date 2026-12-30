@@ -848,6 +848,11 @@ import opensf.fabricruntime;
 import opensf.fabricclient;
 ```
 
+In native `.cpp` files, use these imports rather than including MIDL headers
+through the compatibility overlay. Place imports with the other module imports
+unless a local header needs the declarations first. An internal module such as
+`opensf.fabricruntime.internal` also re-exports its public counterpart.
+
 Each MIDL header has a checked-in interface under `opensf/modules`.
 `FabricRuntime.h` maps to [opensf.fabricruntime](../../opensf/modules/fabricruntime.cppm)
 and `FabricRuntime_.h` to [opensf.fabricruntime.internal](../../opensf/modules/fabricruntime/internal.cppm).

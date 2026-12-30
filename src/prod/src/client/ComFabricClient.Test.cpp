@@ -7,9 +7,11 @@
 #include "client/ClientConfig.h"
 #include "Common/WaitHandle.h"
 #include "api/wrappers/FabricClientTypes.h"
-#include <FabricRuntime.h>
-#include <FabricImageStore_.h>
-#include <FabricTokenValidationService_.h>
+#include <ComMethods.h>
+#include <winerror.h>
+import opensf.fabricruntime;
+import opensf.fabricimagestore.internal;
+import opensf.fabrictokenvalidationservice.internal;
 #include "ServiceModel/ProgressUnitType.h"
 #include "ServiceModel/QueryResultTypes.h"
 #include "api/definitions/INativeImageStoreProgressEventHandler.h"

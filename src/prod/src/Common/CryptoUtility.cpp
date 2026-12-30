@@ -11,7 +11,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
-#include <FabricTypes.h>
 #include <ktl.h>
 #include <openssl/types.h>
 #include <openssl/x509_vfy.h>
@@ -51,6 +50,7 @@
 #include "Common/X509StoreLocation.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.tracing;

@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
+#include <winerror.h>
 #include <sal.h>
 #include "Common/CommonConfig.h"
 #include "Common/ComStringResult.h"
@@ -15,6 +14,7 @@
 #include "Common/ThreadErrorMessages.h"
 
 import std;
+import opensf.fabriccommon.internal;
 import opensf.common.tracing;
 
 using namespace Common;

@@ -1,6 +1,8 @@
-#include <FabricCommon.h>
+#include <ComMethods.h>
+#include <winerror.h>
 
 import boost.ut;
+import opensf.fabriccommon;
 import opensf.async;
 
 namespace

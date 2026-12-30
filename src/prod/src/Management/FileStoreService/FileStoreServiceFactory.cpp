@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include <Unknwn.h>
 #include "FileReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 
 import std;
+import opensf.fabricruntime;
 import opensf.common.tracing;
 
 using namespace std;

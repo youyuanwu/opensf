@@ -2,8 +2,9 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include <Unknwn.h>
+#include <winerror.h>
+import opensf.fabricruntime.internal;
 #include "Management/CentralSecretService/SecretReplicaTypes.h"
 #include "Management/Common/ServiceFactoryTypes.h"
 #include "Hosting2/ApplicationHostContainer.h"

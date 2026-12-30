@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/ActivityId.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
@@ -17,6 +16,7 @@
 #include "FileStreamFullCopyContext.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace Common;

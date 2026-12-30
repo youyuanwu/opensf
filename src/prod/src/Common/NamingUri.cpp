@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/NamingUri.h"
-#include <FabricTypes.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonConfig.h"
@@ -16,6 +15,7 @@
 #include "resources/Resources.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.strings;
 import opensf.common.tracing;
 

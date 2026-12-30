@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricClient.h>
+#include <ComMethods.h>
 #include "FabricClientTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/Directory.h"
@@ -12,6 +12,7 @@
 #include "Common/Path.h"
 
 import boost.ut;
+import opensf.fabricclient;
 import opensf.common.tracing;
 
 using boost::ut::expect;

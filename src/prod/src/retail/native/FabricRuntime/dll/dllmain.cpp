@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime_.h>
+#include <sal.h>
+#include <Unknwn.h>
+#include <winerror.h>
+import opensf.fabricruntime.internal;
 #include "Common/FabricEnvironment.h"
 #include "Hosting2/ApplicationHostTypes.h"
 #include "Hosting2/ApplicationHostContainer.h"
