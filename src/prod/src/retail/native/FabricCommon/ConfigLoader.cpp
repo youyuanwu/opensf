@@ -5,7 +5,6 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/AssertWF.h"
 #include "Common/ComConfigStore.h"
 #include "Common/ComStringResult.h"
@@ -25,6 +24,7 @@ module;
 module opensf.fabriccommon.configloader;
 
 import std;
+import opensf.fabrictypes.internal;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.servicemodel.configstores;

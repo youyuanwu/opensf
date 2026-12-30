@@ -257,7 +257,7 @@ ErrorCode CentralSecretServiceFactory::CreateReplica(
     FABRIC_REPLICA_ID replicaId,
     __out IStatefulServiceReplicaPtr & serviceReplica)
 {
-    UNREFERENCED_PARAMETER(initializationData);
+    (void)initializationData;
 
     ASSERT_IF(
         serviceType != ServiceModel::ServiceTypeIdentifier::CentralSecretServiceTypeId->ServiceTypeName,

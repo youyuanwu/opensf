@@ -244,7 +244,7 @@ namespace ClientTest
         }
 
         expect(!borrowed.expired()) << fatal;
-        BOOLEAN more = TRUE;
+        BOOLEAN more = true;
         expect(handler->notifications->TryMoveNext(&more) == S_OK) << fatal;
         expect(!more);
         handler->notifications->Reset();
@@ -253,7 +253,7 @@ namespace ClientTest
 
         ComPointer<IFabricKeyValueStoreItemEnumerator> items;
         ComPointer<IFabricKeyValueStoreItemMetadataEnumerator> metadata;
-        expect(handler->copy->EnumerateByKey2(L"orders", FALSE, items.InitializationAddress()) == S_OK) << fatal;
+        expect(handler->copy->EnumerateByKey2(L"orders", false, items.InitializationAddress()) == S_OK) << fatal;
         expect(handler->copy->EnumerateMetadataByKey(L"stock", metadata.InitializationAddress()) == S_OK) << fatal;
         handler->copy.Release();
         expect(items->MoveNext() == FABRIC_E_ENUMERATION_COMPLETED);
@@ -266,12 +266,12 @@ namespace ClientTest
         expect(metadata2.GetRawPointer() != nullptr) << fatal;
         items.Release();
         metadata.Release();
-        more = TRUE;
+        more = true;
         expect(items2->TryMoveNext(&more) == S_OK) << fatal;
         expect(!more);
         items2.Release();
         expect(!borrowed.expired());
-        more = TRUE;
+        more = true;
         expect(metadata2->TryMoveNext(&more) == S_OK) << fatal;
         expect(!more);
         metadata2.Release();

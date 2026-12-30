@@ -6,12 +6,12 @@
 #include <map>
 #include "Common/Global.h"
 #include "Common/macro.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/Query/QueryNames.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "QuerySpecificationId.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.query.specifications;
 

@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/Guid.h"
 
+import opensf.fabrictypes;
 import opensf.failover.ra.proxy;
 
 using namespace Reliability;

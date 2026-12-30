@@ -156,7 +156,7 @@ namespace FabricNodeTests
 
         Api::IApplicationManagementClientPtr apps;
         expect(factory->CreateApplicationManagementClient(apps).IsSuccess()) << fatal;
-        FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION description = { L"TestPackage", FALSE, nullptr };
+        FABRIC_PROVISION_APPLICATION_TYPE_DESCRIPTION description = { L"TestPackage", false, nullptr };
         Management::ClusterManager::ProvisionApplicationTypeDescription provision;
         expect(provision.FromPublicApi(description).IsSuccess()) << fatal;
         auto provisionType = [&] {

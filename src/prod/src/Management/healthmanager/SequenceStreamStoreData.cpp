@@ -5,9 +5,9 @@
 
 #include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.healthmanager.entities;
 

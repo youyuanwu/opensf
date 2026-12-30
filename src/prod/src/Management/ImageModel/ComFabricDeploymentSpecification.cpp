@@ -5,12 +5,12 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ComStringResult.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/StringUtility.h"
 
 module opensf.imagemodel;
+import opensf.fabrictypes.internal;
 import opensf.fabriccommon.internal;
 
 import std;

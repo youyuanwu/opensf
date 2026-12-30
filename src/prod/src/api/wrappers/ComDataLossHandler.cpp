@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.api.store;
 
 using namespace std;

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <winerror.h>
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
 #include "Common/ComPointer.h"
@@ -14,6 +13,7 @@
 #include "ReplicaOpenMode.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.formatting;
 import opensf.failover.ra.contracts;
 import opensf.failover.ra.proxy;

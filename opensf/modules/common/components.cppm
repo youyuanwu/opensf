@@ -1,5 +1,6 @@
 module;
 
+#include <HandleValues.h>
 #include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"

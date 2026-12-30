@@ -11,7 +11,7 @@
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
+import opensf.fabrictypes.internal;
 #include "Common/FabricSerialization.h"
 #include "ServiceModel/QueryArgumentMap.h"
 

@@ -5,9 +5,9 @@
 
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.failover.replicas;
 import opensf.failover.requests;

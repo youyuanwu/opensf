@@ -1,7 +1,12 @@
 #pragma once
 
 #include "RuntimeTypes.h"
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
+#include "Common/ComContracts.h"
+import opensf.fabricruntime.internal;
+#else
 #include <FabricRuntime_.h>
+#endif
 #include <KUnknown.h>
 #include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"

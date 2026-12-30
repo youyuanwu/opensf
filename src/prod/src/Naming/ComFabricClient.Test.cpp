@@ -281,7 +281,7 @@ namespace Naming
         stateful.Correlations = NULL;
         stateful.MetricCount = 0;
         stateful.Metrics = NULL;
-        stateful.HasPersistedState = TRUE;
+        stateful.HasPersistedState = true;
 
         partition.PartitionCount = 3;
         partition.LowKey = 0;
@@ -472,7 +472,7 @@ namespace Naming
         stateful.Correlations = NULL;
         stateful.MetricCount = 0;
         stateful.Metrics = NULL;
-        stateful.HasPersistedState = TRUE;
+        stateful.HasPersistedState = true;
 
         {
             Trace.WriteInfo("ComFabricClientTestSource", "At least one partition name must be defined: test should fail");
@@ -774,7 +774,7 @@ namespace Naming
         invalidName = L"fabric://EnumerateProperties";
         ExpectInvalidNameUriError([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
             {
-                return propertyClient->BeginEnumerateProperties(invalidName.c_str(), FALSE, NULL, timeout, callback, context);
+                return propertyClient->BeginEnumerateProperties(invalidName.c_str(), false, NULL, timeout, callback, context);
             });
 
         // ---------------------------------------------------------------------
@@ -809,7 +809,7 @@ namespace Naming
         stateful.Correlations = NULL;
         stateful.MetricCount = 0;
         stateful.Metrics = NULL;
-        stateful.HasPersistedState = TRUE;
+        stateful.HasPersistedState = true;
         
         ExpectInvalidNameUriError([&](DWORD timeout, IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) -> HRESULT
             {

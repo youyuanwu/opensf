@@ -6,10 +6,9 @@
 #pragma once
 #if KTL_USER_MODE
 
-#ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include <Unknwn.h>
 #include <sal.h>
-import opensf.fabrictypes;
 import opensf.fabricruntime;
 #else
 #include <FabricRuntime_.h>

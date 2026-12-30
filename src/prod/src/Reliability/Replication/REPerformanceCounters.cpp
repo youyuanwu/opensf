@@ -6,7 +6,7 @@
 #include "Common/PerformanceCounterSet.h"
 #include "Common/PerformanceProviderDefinition.h"
 #include "Common/SequenceNumber.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "ReplicationPointers.h"
 #include "REPerformanceCounters.h"
 

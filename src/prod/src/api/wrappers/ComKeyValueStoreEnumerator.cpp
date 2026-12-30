@@ -5,7 +5,6 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/StringUtility.h"
 #include "api/definitions/InterfacePointers.h"
@@ -14,6 +13,7 @@ module;
 module opensf.api.store;
 
 import std;
+import opensf.fabrictypes;
 
 namespace Api
 {

@@ -5,7 +5,12 @@
 
 #pragma once
 
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
+#include "Common/ComContracts.h"
+import opensf.fabricclient;
+#else
 #include <FabricClient.h>
+#endif
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "Communication/CommunicationSubsystem.h"

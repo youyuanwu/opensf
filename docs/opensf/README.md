@@ -826,10 +826,11 @@ contract.
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
-In module-enabled implementations, prefer `import opensf.fabrictypes;`
-for the [exported SDK declarations](../../opensf/modules/fabrictypes.cppm).
-For shared headers, use `ServiceModel/PublicFabricTypes.h` or
-`ServiceModel/InternalFabricTypes.h`. On native targets these import only
+In native `.cpp` files, use `import opensf.fabrictypes;` for the
+[public SDK declarations](../../opensf/modules/fabrictypes.cppm) or
+`import opensf.fabrictypes.internal;` for internal types.
+Reserve `ServiceModel/PublicFabricTypes.h` and
+`ServiceModel/InternalFabricTypes.h` for shared headers. On native targets these import only
 the SDK type modules; the internal module re-exports the public types.
 Keep `IUnknown` out of the type providers. In a source that also needs
 `<Unknwn.h>` (including through `Common/ComPointer.h`), include it **before**
@@ -874,9 +875,11 @@ MIDL headers use quoted sibling includes. [FabricIdl.cmake](../../opensf/cmake/F
 links the corresponding targets and prepares the C++-only `opensf/sdk-imports`
 overlay in the build tree. `midl-FabricRuntime.h` links to the original, while `FabricRuntime.h`
 imports the compiled module and supplies legacy macros. This also redirects
-includes inside global module fragments. Enable module scanning even for
-sources that import only through a header. Non-module builds retain the SDK
-headers.
+includes inside global module fragments. `check_modules.py` rejects COM
+overlay headers in native `.cpp` dependencies, including transitive includes.
+In shared COM headers, use `OPENSF_IMPORT_FABRIC_TYPES` to select the module
+import and keep the SDK include for non-module builds. Enable module scanning
+even for sources that import only through a header.
 
 For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
 `opensf.fabrictypes` for the SDK result structures. The heap header does
@@ -1264,10 +1267,8 @@ dependencies and every compilation of shared test sources. For SDK error
 constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
 for KTL status conversions.
 
-Set `OPENSF_IMPORT_COMMON_CONTRACTS` on native
-sources that use Common's COM helper headers. `Common/ComContracts.h` imports
-`opensf.fabriccommon` for
-async callbacks, contexts and string results. Only the configuration, error
+`Common/ComContracts.h` imports `opensf.fabriccommon` for async callbacks,
+contexts and string results on native targets. Only the configuration, error
 and string-map adapters need `Common/InternalComContracts.h`. The headers
 retain their SDK includes for callers outside these module-enabled targets.
 
@@ -3401,8 +3402,9 @@ parameters. `ITransactionalReplicatorFactory.cpp` builds in the native core;
 `opensf.fabricruntime.internal`
 for the internal state provider, partition and replicator interfaces.
 KComAdapter, the Store copy path and the secondary pump use only
-`opensf.fabricruntime`. Set `OPENSF_IMPORT_STORAGE_OPERATIONS` when
-using `KComAdapter.h` or `ComOperationTypes.h` from these native targets.
+`opensf.fabricruntime`. `KComAdapter.h` and `ComOperationTypes.h` select
+the public module automatically on native targets. Test fixtures that need
+internal configuration interfaces import `opensf.fabricruntime.internal` separately.
 Use `opensf::invalid_sequence_number` for the SDK sentinel, not the
 replication engine's invalid LSN.
 The factory's persisted-state parameter remains a byte to match the COM

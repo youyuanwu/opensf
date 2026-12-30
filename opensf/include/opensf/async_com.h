@@ -5,7 +5,12 @@
 #include <optional>
 #include <stdexec/execution.hpp>
 #include <opensf/com.h>
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
+#include <HandleValues.h>
+import opensf.fabriccommon;
+#else
 #include <FabricCommon.h>
+#endif
 
 namespace opensf::detail
 {

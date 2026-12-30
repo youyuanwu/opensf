@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncOperation.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.failover.ra.com;
 
 using namespace Common;

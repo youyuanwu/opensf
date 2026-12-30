@@ -35,8 +35,8 @@ HRESULT ComStatelessServiceFactory::CreateInstance(
     /* [in] */ FABRIC_INSTANCE_ID instanceId,
     /* [retval][out] */ IFabricStatelessServiceInstance **serviceInstance)
 {
-    UNREFERENCED_PARAMETER(initializationDataLength);
-    UNREFERENCED_PARAMETER(initializationData);
+    (void)initializationDataLength;
+    (void)initializationData;
 
     wstring serviceTypeStr(serviceType);
     wstring serviceNameStr(serviceName);

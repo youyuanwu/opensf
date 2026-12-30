@@ -6,9 +6,9 @@
 #include <winerror.h>
 #include "Common/AsyncOperation.h"
 #include "Common/ComPointer.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.failover.ra.com;
 
 using namespace std;

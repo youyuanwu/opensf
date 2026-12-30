@@ -22,6 +22,9 @@ IDL_HEADERS = {
 IDL_PROVIDERS = {name.replace(".", "_") + "_module": name for name in IDL_HEADERS}
 INTERNAL_IDL = {name for name in IDL_HEADERS if name.endswith(".internal")}
 IDL_WRAPPERS = tuple("/sdk-imports/" + header for header in IDL_HEADERS.values())
+TYPE_INCLUDE = re.compile(
+    r'^\s*#\s*include\s*[<"](?:ServiceModel/)?(?:PublicFabricTypes|InternalFabricTypes|FabricTypes_?)\.h[>"]',
+    re.MULTILINE)
 RAW_IDL_HEADERS = tuple("/prebuilt/" + directory + "/" + header
                         for directory in ("sdk", "internal") for header in IDL_HEADERS.values())
 TYPE_PROVIDERS = {
@@ -237,10 +240,8 @@ COM_HEADER_FREE_TARGETS = {
     "txnreplicator.test", "opensf_common_json_interfaces_module", "SfFormatting", "objects_ImageModel",
     "OpenSF.Com.Test",
 }
-GENERATED_COM_HEADERS = (
-    "/compat/sdk/rpc.h", "/compat/sdk/rpcndr.h", "/FabricCommon.h", "/FabricCommon_.h",
-    "/FabricRuntime.h", "/FabricRuntime_.h", "/FabricClient.h", "/FabricClient_.h", "/FabricImageStore_.h",
-)
+GENERATED_COM_HEADERS = ("/compat/sdk/rpc.h", "/compat/sdk/rpcndr.h") + tuple(
+    "/" + header for header in IDL_HEADERS.values())
 NATIVE_REPLICA_TARGETS = {
     "objects_StoreService", "objects_HealthManager", "objects_ClusterManager",
     "objects_ManagementRepairManager", "objects_CentralSecretService",
@@ -600,9 +601,10 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target, module_files))
         source = Path(entry["directory"]) / entry["file"]
-        if target in COM_HEADER_FREE_TARGETS or (
-                target == "objects_ApiWrappers" and source.suffix == ".cpp"):
+        if source.suffix == ".cpp" or target in COM_HEADER_FREE_TARGETS:
             forbidden += GENERATED_COM_HEADERS
+        if source.suffix == ".cpp" and TYPE_INCLUDE.search(source.read_text(encoding="utf-8-sig", errors="replace")):
+            errors.append(f"{obj}: import opensf.fabrictypes or opensf.fabrictypes.internal directly")
         if target in IDL_PROVIDERS:
             forbidden += ("/ktl.h", "/KComAdapter.h", "/Common/ComPointer.h")
         if target in ("objects_ApiWrappers", "SfApiModules"):

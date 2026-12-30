@@ -96,8 +96,6 @@ if(BUILD_SF_NATIVE)
         "${store_modules}/records.cppm")
     set_property(TARGET objects_store SfStoreRuntime PROPERTY CXX_COMPILER_LAUNCHER "")
     target_link_libraries(objects_store PRIVATE SfServiceModelModules SfStoreRuntime)
-    set_source_files_properties(../ComCopyContextEnumerator.cpp ../ComCopyOperationEnumerator.cpp
-        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
     target_sources(objects_store PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${store_interfaces})

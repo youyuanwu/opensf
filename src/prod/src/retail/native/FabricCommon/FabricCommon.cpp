@@ -16,7 +16,6 @@
 #include "Common/Expression.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
-#include "Common/FileVersion.h"
 #include "Common/ParameterValidator.h"
 #include "Common/Path.h"
 #include "Common/StringUtility.h"
@@ -557,7 +556,7 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
     TRY_COM_PARSE_PUBLIC_STRING(pattern)
 
-    auto subdirectories = Directory::GetSubDirectories(parsed_path, parsed_pattern, getFullPath == TRUE, topDirectoryOnly == TRUE);
+    auto subdirectories = Directory::GetSubDirectories(parsed_path, parsed_pattern, getFullPath == 1, topDirectoryOnly == 1);
 
     return ComStringCollectionResult::ReturnStringCollectionResult(std::move(subdirectories), result);
 }
@@ -574,7 +573,7 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
     TRY_COM_PARSE_PUBLIC_STRING(pattern)
 
-    auto files = Directory::GetFiles(parsed_path, parsed_pattern, getFullPath == TRUE, topDirectoryOnly == TRUE);
+    auto files = Directory::GetFiles(parsed_path, parsed_pattern, getFullPath == 1, topDirectoryOnly == 1);
 
     return ComStringCollectionResult::ReturnStringCollectionResult(std::move(files), result);
 }
@@ -589,7 +588,7 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(src)
     TRY_COM_PARSE_PUBLIC_FILEPATH(des)
 
-    auto error = Directory::Copy(parsed_src, parsed_des, overwrite == TRUE);
+    auto error = Directory::Copy(parsed_src, parsed_des, overwrite == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -604,7 +603,7 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(src)
     TRY_COM_PARSE_PUBLIC_FILEPATH(des)
 
-    auto error = Directory::Rename(parsed_src, parsed_des, overwrite == TRUE);
+    auto error = Directory::Rename(parsed_src, parsed_des, overwrite == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -631,7 +630,7 @@ void EnsureDllModule()
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    auto error = Directory::Delete(parsed_path, recursive == TRUE, deleteReadOnlyFiles == TRUE);
+    auto error = Directory::Delete(parsed_path, recursive == 1, deleteReadOnlyFiles == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -644,7 +643,7 @@ void EnsureDllModule()
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
 
-    *result = (Directory::IsSymbolicLink(parsed_path) ? TRUE : FALSE);
+    *result = Directory::IsSymbolicLink(parsed_path);
 
     return ComUtility::OnPublicApiReturn(S_OK);
 }
@@ -692,7 +691,7 @@ void EnsureDllModule()
     TRY_COM_PARSE_PUBLIC_FILEPATH(src)
     TRY_COM_PARSE_PUBLIC_FILEPATH(des)
 
-    auto error = File::Copy(parsed_src, parsed_des, overwrite == TRUE);
+    auto error = File::Copy(parsed_src, parsed_des, overwrite == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -732,7 +731,7 @@ void EnsureDllModule()
 
     TRY_COM_PARSE_PUBLIC_FILEPATH(path)
     
-    auto error = File::Delete2(parsed_path, deleteReadonly == TRUE);
+    auto error = File::Delete2(parsed_path, deleteReadonly == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -765,7 +764,7 @@ void EnsureDllModule()
         parsed_lpReplacedFileName,
         parsed_lpReplacementFileName,
         parsed_lpBackupFileName,
-        bIgnoreMergeErrors == TRUE);
+        bIgnoreMergeErrors == 1);
 
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
@@ -822,6 +821,8 @@ void EnsureDllModule()
 }
 
 #if !defined(PLATFORM_UNIX)
+#include "Common/FileVersion.h"
+
 /* [entry] */ HRESULT FabricFileGetVersionInfo(
     /* [in] */ __RPC__in LPCWSTR path,
     /* [out] */ __RPC__deref_out_opt IFabricStringResult **versionResult)
@@ -895,7 +896,7 @@ void EnsureDllModule()
         parsed_nodeName, 
         nodeId, 
         parsed_rolesForWhichToUseV1Generator, 
-        useV2NodeIdGenerator == TRUE, 
+        useV2NodeIdGenerator == 1,
         parsed_nodeIdGeneratorVersion);
 
     if (error.IsSuccess())
@@ -928,7 +929,7 @@ void EnsureDllModule()
         vectorFilters.push_back(token);
     }
 
-    auto error = CabOperations::ExtractFiltered(parsed_cabPath, parsed_extractPath, vectorFilters, inclusive == TRUE);
+    auto error = CabOperations::ExtractFiltered(parsed_cabPath, parsed_extractPath, vectorFilters, inclusive == 1);
 
     return ComUtility::OnPublicApiReturn((HRESULT)error);
 }
@@ -1133,7 +1134,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetEnableUnsupportedPreviewFeatures(enableUnsupportedPreviewFeatures != FALSE, machineName);
+    ErrorCode error = FabricEnvironment::SetEnableUnsupportedPreviewFeatures(enableUnsupportedPreviewFeatures != 0, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1149,7 +1150,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(isSFVolumeDiskServiceEnabled != FALSE, machineName);
+    ErrorCode error = FabricEnvironment::SetIsSFVolumeDiskServiceEnabled(isSFVolumeDiskServiceEnabled != 0, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1165,7 +1166,7 @@ void EnsureDllModule()
 {
     Common::DllConfig::GetConfig();
 
-    ErrorCode error = FabricEnvironment::SetEnableCircularTraceSession(enableCircularTraceSession != FALSE, machineName);
+    ErrorCode error = FabricEnvironment::SetEnableCircularTraceSession(enableCircularTraceSession != 0, machineName);
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
@@ -1183,7 +1184,7 @@ void EnsureDllModule()
 
     bool enabled = false;
     ErrorCode error = FabricEnvironment::GetEnableCircularTraceSession(machineName, enabled);
-    *enableCircularTraceSession = enabled ? TRUE : FALSE;
+    *enableCircularTraceSession = enabled;
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 

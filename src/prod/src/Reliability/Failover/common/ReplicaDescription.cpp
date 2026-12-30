@@ -6,7 +6,7 @@
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "ServiceModel/federation/NodeInstance.h"
 #include "ServiceModel/ServicePackageVersionInstance.h"
 #include "ReplicaRole.h"

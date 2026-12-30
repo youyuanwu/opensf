@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/StringUtility.h"
@@ -13,6 +12,7 @@
 #include "Common/AsyncOperationFwd.h"
 
 import std;
+import opensf.fabrictypes.internal;
 import opensf.common.tracing;
 import opensf.api.proxies;
 import opensf.api.store;

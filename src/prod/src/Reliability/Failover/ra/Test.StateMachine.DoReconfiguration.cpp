@@ -6,10 +6,10 @@
 #include <iostream>
 #include "Common/ConfigEntry.h"
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "FailoverUnitReconfigurationStage.h"
 
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.failover.ra.scenarios;
 

@@ -6,8 +6,7 @@
 #pragma once
 
 #include <KComAdapter.h>
-#ifdef OPENSF_IMPORT_STORAGE_OPERATIONS
-import opensf.fabrictypes.internal;
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
 import opensf.fabricruntime.internal;
 #endif
 #include "ProviderTestTypes.h"

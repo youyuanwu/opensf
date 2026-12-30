@@ -5,11 +5,11 @@
 
 #include <map>
 #include "Common/Global.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/Query/QueryNames.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.query.specifications;
 

@@ -5,7 +5,7 @@
 
 #include "Common/AssertWF.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "ReplicaStatus.h"
 
 import std;

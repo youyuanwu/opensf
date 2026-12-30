@@ -68,10 +68,10 @@ HRESULT TestComStatefulServicePartition::CreateReplicator(
     __out ::IFabricReplicator **replicator,
     __out ::IFabricStateReplicator **stateReplicator)
 {
-    UNREFERENCED_PARAMETER(stateProvider);
-    UNREFERENCED_PARAMETER(ReplicatorSettings);
-    UNREFERENCED_PARAMETER(replicator);
-    UNREFERENCED_PARAMETER(stateReplicator);
+    (void)stateProvider;
+    (void)ReplicatorSettings;
+    (void)replicator;
+    (void)stateReplicator;
     CODING_ERROR_ASSERT(false);
     return STATUS_SUCCESS;
 }
@@ -80,15 +80,15 @@ HRESULT TestComStatefulServicePartition::ReportLoad(
     __in ULONG MetricCount,
     __in_ecount(MetricCount) const FABRIC_LOAD_METRIC* Metrics)
 {
-    UNREFERENCED_PARAMETER(MetricCount);
-    UNREFERENCED_PARAMETER(Metrics);
+    (void)MetricCount;
+    (void)Metrics;
     CODING_ERROR_ASSERT(false);
     return STATUS_SUCCESS;
 }
         
 HRESULT TestComStatefulServicePartition::ReportFault(__in FABRIC_FAULT_TYPE FaultType)
 {
-    UNREFERENCED_PARAMETER(FaultType);
+    (void)FaultType;
     return STATUS_SUCCESS;
 }
 

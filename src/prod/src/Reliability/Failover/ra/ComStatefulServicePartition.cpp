@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <winerror.h>
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ComPointer.h"
 #include "Common/ComUtility.h"
 #include "Common/Guid.h"
@@ -14,6 +13,7 @@
 #include "AccessStatusType.h"
 
 import std;
+import opensf.fabrictypes.internal;
 import opensf.common.formatting;
 import opensf.failover.ra.contracts;
 import opensf.failover.ra.events;

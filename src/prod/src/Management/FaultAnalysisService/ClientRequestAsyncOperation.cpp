@@ -165,7 +165,7 @@ ErrorCode ClientRequestAsyncOperation::End(
 
 void ClientRequestAsyncOperation::OnTimeout(AsyncOperationSPtr const & thisSPtr)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     this->CancelRetryTimer();
 }
@@ -202,8 +202,8 @@ AsyncOperationSPtr ClientRequestAsyncOperation::BeginAcceptRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)clientRequest;
+    (void)timeout;
 
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(error_, callback, root);
 }

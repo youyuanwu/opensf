@@ -47,7 +47,7 @@ void ConfigurationPackageChangeHandler::OnPackageAdded(
     __in IFabricCodePackageActivationContext *source,
     __in IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(source);
+    (void)source;
 
     HRESULT hr;
     Common::ScopedHeap heap;
@@ -116,8 +116,8 @@ void ConfigurationPackageChangeHandler::OnPackageRemoved(
     __in IFabricCodePackageActivationContext *source,
     __in IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(source);
-    UNREFERENCED_PARAMETER(configPackage);
+    (void)source;
+    (void)configPackage;
 }
 
 void ConfigurationPackageChangeHandler::OnPackageModified(
@@ -125,7 +125,7 @@ void ConfigurationPackageChangeHandler::OnPackageModified(
     __in IFabricConfigurationPackage *previousConfigPackage,
     __in IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(previousConfigPackage);
+    (void)previousConfigPackage;
 
     OnPackageAdded(source, configPackage);
 }

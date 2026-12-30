@@ -13,7 +13,7 @@ namespace
     void WithAllocator(auto test)
     {
         KtlSystem * system = nullptr;
-        expect(ktl::status::succeeded(KtlSystem::Initialize(FALSE, &system))) << fatal;
+        expect(ktl::status::succeeded(KtlSystem::Initialize(false, &system))) << fatal;
         KFinally([&] { system->Shutdown(); });
         test(system->NonPagedAllocator());
     }

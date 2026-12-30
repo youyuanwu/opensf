@@ -203,7 +203,7 @@ HRESULT StateProvider::Test_GetInjectedFault(wstring const & tag)
 // OnDataLoss Operation
 //
 StateProvider::AsyncOnDataLossContextImpl::AsyncOnDataLossContextImpl() 
-    : isStateChanged_(FALSE)
+    : isStateChanged_(false)
 {
 }
 
@@ -235,10 +235,7 @@ Task StateProvider::AsyncOnDataLossContextImpl::DoWork()
 
     if (ktl::status::succeeded(status))
     {
-        isStateChanged_ =
-            result ?
-            TRUE :
-            FALSE;
+        isStateChanged_ = result;
     }
 
     Complete(status);

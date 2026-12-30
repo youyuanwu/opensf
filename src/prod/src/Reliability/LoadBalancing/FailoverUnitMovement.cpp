@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/Guid.h"
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
@@ -12,6 +11,7 @@
 #include "FailoverUnitMovement.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.formatting;
 
 using namespace std;

@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef OPENSF_IMPORT_COMMON_CONTRACTS
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
 #include "Common/ComContracts.h"
 import opensf.fabriccommon.internal;
 #else

@@ -74,7 +74,7 @@ BOOL APIENTRY DllMain(
     
     Api::INativeImageStoreClientPtr implPtr;
     error = Management::ImageStore::NativeImageStore::CreateNativeImageStoreClient(
-		isInternal == TRUE,
+		isInternal == 1,
         dir,         
         factoryPtr,
         implPtr);
@@ -109,7 +109,7 @@ BOOL APIENTRY DllMain(
 
     Api::INativeImageStoreClientPtr implPtr;
     error = Management::ImageStore::NativeImageStore::CreateNativeImageStoreClient(
-		isInternal == TRUE,
+		isInternal == 1,
         dir, 
         factoryPtr,
         implPtr);
@@ -155,7 +155,7 @@ HRESULT TryExtractApplicationPackage(
 
     if (error.IsSuccess())
     {
-        *archiveExists = result ? TRUE : FALSE;
+        *archiveExists = result;
     }
 
     return Common::ComUtility::OnPublicApiReturn(std::move(error));
@@ -176,7 +176,7 @@ HRESULT GenerateSfpkg(
     auto error = Management::ImageStore::ImageStoreUtility::GenerateSfpkg(
         parsed_appPackageRootDirectory,
         parsed_destinationDirectory,
-        (applyCompression == TRUE),
+        (applyCompression == 1),
         parsed_sfPkgName,
         result);
     if (!error.IsSuccess()) { return Common::ComUtility::OnPublicApiReturn(std::move(error)); }

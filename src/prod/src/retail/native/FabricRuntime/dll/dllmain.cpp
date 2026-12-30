@@ -620,7 +620,7 @@ void GetReliableCollectionMockApiTable(ReliableCollectionApis* reliableCollectio
 
 extern "C" HRESULT FabricGetReliableCollectionApiTable(uint16_t apiVersion, ReliableCollectionApis* reliableCollectionApis)
 {
-    UNREFERENCED_PARAMETER(apiVersion);
+    (void)apiVersion;
     std::wstring env;
 
     if (apiVersion > 0x100)

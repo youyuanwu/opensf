@@ -1,5 +1,4 @@
 #include <winerror.h>
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComPointer.h"
 #include "Common/Guid.h"
@@ -9,6 +8,7 @@
 #include "api/definitions/ITransaction.h"
 
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.api.transactions;
 
 namespace

@@ -736,8 +736,8 @@ AsyncOperationSPtr TestHelper::DummyHealthReportingTransport::BeginReport(
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)
 {
-    UNREFERENCED_PARAMETER(message);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)message;
+    (void)timeout;
 
     return make_shared<CompletedAsyncOperation>(ErrorCodeValue::OperationCanceled, callback, parent);
 }
@@ -746,7 +746,7 @@ ErrorCode TestHelper::DummyHealthReportingTransport::EndReport(
     AsyncOperationSPtr const& operation,
     __out Transport::MessageUPtr & reply)
 {
-    UNREFERENCED_PARAMETER(reply);
+    (void)reply;
 
     return CompletedAsyncOperation::End(operation);
 }

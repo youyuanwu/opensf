@@ -232,8 +232,8 @@ int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
 int main(int argc, char* argv[])
 {
 #endif
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(argv);
+    (void)argc;
+    (void)argv;
 
     CommonConfig::GetConfig(); // load configuration
 

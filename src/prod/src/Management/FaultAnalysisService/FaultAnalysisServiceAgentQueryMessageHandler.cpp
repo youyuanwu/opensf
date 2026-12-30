@@ -42,7 +42,7 @@ AsyncOperationSPtr FaultAnalysisServiceAgentQueryMessageHandler::BeginAcceptRequ
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
+    (void)clientRequest;
     return queryMessageHandler_->BeginProcessQueryMessage(Request, timespan, callback, parent);
 }
 

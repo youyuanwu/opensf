@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/InternalComContracts.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include <map>
 #include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"
 #include "api/wrappers/ComStringMapResult.h"
 
 import std;
+import opensf.fabrictypes.internal;
 
 using namespace Api;
 using namespace Common;

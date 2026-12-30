@@ -2,9 +2,9 @@
 #include <ostream>
 #include <vector>
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import boost.ut;
+import opensf.fabrictypes.internal;
 import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.security;

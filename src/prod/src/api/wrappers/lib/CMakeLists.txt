@@ -178,8 +178,6 @@ if(BUILD_SF_NATIVE)
         opensf::fabricgatewayresourcemanager_internal_module opensf::fabricinfrastructureservice_internal_module
         opensf::fabrictokenvalidationservice_internal_module opensf::fabricupgradeorchestrationservice_internal_module)
     target_link_libraries(objects_ApiWrappers PRIVATE ${api_contracts})
-    set_source_files_properties(../ComFabricClient.cpp ../ComNativeImageStoreClient.cpp ../ComStringMapResult.cpp
-        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/agents.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"

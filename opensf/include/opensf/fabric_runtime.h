@@ -5,7 +5,11 @@
 #include <opensf/async_com.h>
 #include <opensf/stateful_service.h>
 #include <opensf/stateless_service.h>
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
+import opensf.fabricruntime;
+#else
 #include <FabricRuntime.h>
+#endif
 
 namespace opensf
 {

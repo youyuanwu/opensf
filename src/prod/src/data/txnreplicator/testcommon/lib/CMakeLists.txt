@@ -22,7 +22,6 @@ include_directories("..")
 add_library(objects_txnreplicator_testcommon OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
-    target_compile_definitions(objects_txnreplicator_testcommon PRIVATE OPENSF_IMPORT_STORAGE_OPERATIONS)
     set_target_properties(objects_txnreplicator_testcommon PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
 else()

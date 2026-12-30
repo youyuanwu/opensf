@@ -131,7 +131,7 @@ ErrorCode ProcessQueryAsyncOperation::End(Common::AsyncOperationSPtr const & asy
 
 void ProcessQueryAsyncOperation::OnTimeout(AsyncOperationSPtr const & thisSPtr)
 {
-    UNREFERENCED_PARAMETER(thisSPtr);
+    (void)thisSPtr;
 
     this->CancelRetryTimer();
 }

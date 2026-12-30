@@ -1,6 +1,11 @@
 #pragma once
 
+#ifdef OPENSF_IMPORT_FABRIC_TYPES
+#include "Common/ComContracts.h"
+import opensf.fabricruntime;
+#else
 #include <FabricRuntime.h>
+#endif
 #include "Common/ComponentRoot.h"
 #include "Common/NamingUri.h"
 #include "Common/RootedObject.h"

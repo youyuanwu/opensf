@@ -226,7 +226,7 @@ protected:
         {
             FABRIC_CANCEL_TEST_COMMAND_DESCRIPTION publicDescription = {0};
             publicDescription.OperationId = body.Description.get_OperationId().AsGUID();
-            publicDescription.Force = body.Description.get_Force() ? TRUE : FALSE;
+            publicDescription.Force = body.Description.get_Force();
 
             auto operation = this->Service.BeginCancelTestCommand(
                 &publicDescription,
@@ -1236,7 +1236,7 @@ AsyncOperationSPtr FaultAnalysisServiceAgent::BeginGetStoppedNodeList(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(activityId);
+    (void)activityId;
 
     return (*servicePtr_.get()).BeginGetStoppedNodeList(
         //        &commandListDescription,

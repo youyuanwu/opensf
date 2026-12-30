@@ -5,7 +5,6 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IStoreItemMetadataEnumerator.h"
@@ -15,6 +14,7 @@ module;
 module opensf.api.store;
 
 import std;
+import opensf.fabrictypes;
 
 namespace Api
 {

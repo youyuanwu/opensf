@@ -6,7 +6,7 @@
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+import opensf.fabrictypes;
 #include "FailoverUnitReconfigurationStage.h"
 
 import std;
