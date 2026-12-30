@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <ktl.h>
 #include <KTpl.h> 
 

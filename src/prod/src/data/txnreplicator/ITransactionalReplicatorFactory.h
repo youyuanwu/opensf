@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <cstdint>
+#include "Common/Win32Types.h"
+
 struct IFabricCodePackageActivationContext;
 struct IFabricDataLossHandler;
 struct IFabricPrimaryReplicator;
@@ -23,37 +26,37 @@ namespace TxnReplicator
 
         ITransactionalReplicatorFactory();
 
-        virtual HRESULT CreateReplicator(
-            __in FABRIC_REPLICA_ID replicaId,
-            __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-            __in IFabricStatefulServicePartition * partition,
-            __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-            __in_opt TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-            __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,                                          
-            __in IFabricCodePackageActivationContext & codePackage,
-            __in BOOLEAN hasPersistedState,
-            __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            __in IFabricStateProvider2Factory * factory,
-            __in IFabricDataLossHandler * userDataLossHandler,
-            __out IFabricPrimaryReplicator ** primaryReplicator,
-            __out PHANDLE transactionalReplicatorHandle) = 0;
+        virtual Common::SfResult CreateReplicator(
+            FABRIC_REPLICA_ID replicaId,
+            Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+            IFabricStatefulServicePartition * partition,
+            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+            TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+            KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+            IFabricCodePackageActivationContext & codePackage,
+            std::uint8_t hasPersistedState,
+            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            IFabricStateProvider2Factory * factory,
+            IFabricDataLossHandler * userDataLossHandler,
+            IFabricPrimaryReplicator ** primaryReplicator,
+            void ** transactionalReplicatorHandle) = 0;
 
-        virtual HRESULT CreateReplicator(
-            __in FABRIC_REPLICA_ID replicaId,
-            __in Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-            __in IFabricStatefulServicePartition * partition,
-            __in_opt FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-            __in_opt TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-            __in_opt KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,                                          
-            __in IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
-            __in BOOLEAN hasPersistedState,
-            __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            __in IFabricStateProvider2Factory * factory,
-            __in IFabricDataLossHandler * userDataLossHandler,
-            __out IFabricPrimaryReplicator ** primaryReplicator,
-            __out PHANDLE transactionalReplicatorHandle) = 0;
+        virtual Common::SfResult CreateReplicator(
+            FABRIC_REPLICA_ID replicaId,
+            Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+            IFabricStatefulServicePartition * partition,
+            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+            TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+            KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+            IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
+            std::uint8_t hasPersistedState,
+            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            IFabricStateProvider2Factory * factory,
+            IFabricDataLossHandler * userDataLossHandler,
+            IFabricPrimaryReplicator ** primaryReplicator,
+            void ** transactionalReplicatorHandle) = 0;
 
-        virtual Common::ErrorCode Open(__in KtlSystem & ktlSystem, __in Data::Log::LogManager & logManager) = 0;
+        virtual Common::ErrorCode Open(KtlSystem & ktlSystem, Data::Log::LogManager & logManager) = 0;
 
         virtual ~ITransactionalReplicatorFactory();
     };

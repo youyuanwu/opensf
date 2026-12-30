@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ComReplicatorTypes.h"
+#include <ktl.h>
+#include "common/SettingsTypes.h"
+#include "common/TRInternalSettings.h"
+#include "common/IOMonitor.h"
+#include "Reliability/Replication/IReplicatorHealthClient.h"
 #include "Common/ConfigSettingsConfigStore.h"
 #include "TestHeaders.h"
 #include "Common/Config.h"
@@ -17,9 +21,7 @@ namespace TransactionalReplicatorTests
 {
     using namespace std;
     using namespace ktl;
-    using namespace Data::LoggingReplicator;
     using namespace TxnReplicator;
-    using namespace TxnReplicator::TestCommon;
     using namespace Data::Utilities;
     using namespace Common;
 
@@ -47,9 +49,9 @@ namespace TransactionalReplicatorTests
         void EndTest();
 
         void ConfigureSettings(
-            __in ULONG count = 5,
-            __in ULONG timeThresholdInSeconds = 1,
-            __in ULONG healthReportTTL = 1)
+            std::uint32_t count = 5,
+            std::uint32_t timeThresholdInSeconds = 1,
+            std::uint32_t healthReportTTL = 1)
         {
             timeThresholdSeconds_ = timeThresholdInSeconds;
 
@@ -63,7 +65,7 @@ namespace TransactionalReplicatorTests
         }
 
         void Initialize(
-            __in KAllocator & allocator)
+            KAllocator & allocator)
         {
             prId_ = PartitionedReplicaId::Create(pId_, rId_, allocator);
 
@@ -111,7 +113,7 @@ namespace TransactionalReplicatorTests
             Common::Random random;
 
             KTimer::SPtr localTimer;
-            NTSTATUS status = KTimer::Create(localTimer, underlyingSystem_->NonPagedAllocator(), KTL_TAG_TEST);
+            ktl::StatusCode status = KTimer::Create(localTimer, underlyingSystem_->NonPagedAllocator(), KTL_TAG_TEST);
             ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to initialize timer");
 
             for (int i = 0; i < count; i++)
@@ -131,7 +133,7 @@ namespace TransactionalReplicatorTests
         TRANSACTIONAL_REPLICATOR_SETTINGS txrSettings_;
 
         IOMonitor::SPtr ioTracker_;
-        ULONG timeThresholdSeconds_;
+        std::uint32_t timeThresholdSeconds_;
 
         KGuid pId_;
         ::FABRIC_REPLICA_ID rId_;
@@ -142,11 +144,11 @@ namespace TransactionalReplicatorTests
         KtlSystem * CreateKtlSystem()
         {
             KtlSystem* underlyingSystem;
-            NTSTATUS status = KtlSystem::Initialize(FALSE, &underlyingSystem);
+            ktl::StatusCode status = KtlSystem::Initialize(false, &underlyingSystem);
 
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            underlyingSystem->SetStrictAllocationChecks(TRUE);
+            underlyingSystem->SetStrictAllocationChecks(true);
 
             return underlyingSystem;
         }
@@ -176,7 +178,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN("Verify_HealthReport")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
 
             // Count = 5, Time Threshold = 1s
             Initialize(allocator);
@@ -205,7 +207,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN("Verify_NoHealthReport")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
 
             // Count = 5, Time Threshold = 1s
             Initialize(allocator);
@@ -233,7 +235,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN("Verify_Null_IReplicatorHealthClient_NoHealthReport")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
 
             // Count = 5, Time Threshold = 1s
             // Set IReplicatorHealthClientSPtr to nullptr
@@ -255,7 +257,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN("Verify_DisabledViaConfig_NoHealthReport")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
 
             // Count = 0, Time Threshold = 1s
             ConfigureSettings(0, 1, 15);
@@ -284,7 +286,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN("Verify_DynamicConfigUpdate_HealthReport")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
             
             ConfigSettings settings;
             auto configStore = make_shared<ConfigSettingsConfigStore>(settings);
@@ -326,7 +328,7 @@ namespace TransactionalReplicatorTests
     {
         TR_TEST_TRACE_BEGIN("Verify_HealthReport_Stress")
         {
-            UNREFERENCED_PARAMETER(allocator);
+            (void)allocator;
 
             // Count = 20, Time Threshold = 1s
             ConfigureSettings(20, 1);

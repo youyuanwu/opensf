@@ -3294,6 +3294,12 @@ Monitoring and counter registration use public type modules;
 live configuration, while the conversion to configuration structs stays
 in the settings implementation.
 
+`data/txnreplicator/FactoryTypes.h` uses forward declarations for the factory
+parameters. `ITransactionalReplicatorFactory.cpp` builds in the native core;
+`ReplicatorTypes.h` adds the generated runtime interfaces for the adapters.
+The factory's persisted-state parameter remains a byte to match the COM
+override. Use `bool` for internal flags.
+
 `BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
 conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
 for UTF-16. Neither includes the terminator. `ReadByBytes` and `WriteInBytes`
@@ -3316,11 +3322,17 @@ the replication interfaces. No state manager object includes SDK headers.
 TStore collections, versioned items, checkpoints, copying and counter
 registration build in `objects_TStoreCore` without SDK headers. The store
 and queue providers instantiate the recovery templates separately.
-`StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
-Reliable Collections keeps the C ABI in `RuntimeApiTypes.h` and the callbacks
-in `RuntimeTypes.h`. Its native providers and UTF-16 metadata codec do not
-include either. `ProviderMetadata` in `tstore.test` checks compact metadata,
-managed type names and conversion to and from the C ABI.
+`StoreTestTypes.h` adds mocks and native partition fixtures to `StoreTypes.h`
+without SDK headers. Only COM tests need `ComTestPartitionTypes.h`.
+
+Reliable Collections keeps the C ABI in `RuntimeApiTypes.h`. The API tables
+need neither KTL nor COM. `RuntimeTypes.h` adds providers and callbacks;
+`ComRuntimeTypes.h` adds the COM state provider factory, configuration
+handler and replicator settings results. Only those adapters and replicator
+creation use generated runtime headers. The native providers and UTF-16
+metadata codec do not include the C ABI. `ProviderMetadata` in `tstore.test`
+checks compact metadata, managed type names and conversion to and from
+the C ABI.
 
 `OperationData` owns a vector of shared buffer references. Creating it from
 a span or slice copies the references, not the payload. The replication

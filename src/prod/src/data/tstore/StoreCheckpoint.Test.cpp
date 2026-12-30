@@ -22,7 +22,7 @@ inline bool StringEquals(KString::SPtr & one, KString::SPtr & two)
 
 namespace TStoreTests
 {
-    class StoreCheckpointTests : public TStoreTestBase<LONG64, KString::SPtr, LongComparer, TestStateSerializer<LONG64>, StringStateSerializer>
+    class StoreCheckpointTests : public TStoreTestBase<std::int64_t, KString::SPtr, LongComparer, TestStateSerializer<std::int64_t>, StringStateSerializer>
     {
     public:
         StoreCheckpointTests()
@@ -36,7 +36,7 @@ namespace TStoreTests
             Cleanup();
         }
 
-        KString::SPtr GetStringValue(__in LPCWSTR value)
+        KString::SPtr GetStringValue(wchar_t const * value)
         {
             KString::SPtr result;
             auto status = KString::Create(result, GetAllocator(), value);
@@ -45,12 +45,12 @@ namespace TStoreTests
             return result;
         }
 
-        KString::SPtr GenerateString(__in LONG64 seed)
+        KString::SPtr GenerateString(std::int64_t seed)
         {
             return GetStringValue(Common::wformatString("value{0}", seed).c_str());
         }
 
-        ktl::Awaitable<void> AddKeyAsync(__in LONG64 key, __in KString::SPtr value)
+        ktl::Awaitable<void> AddKeyAsync(std::int64_t key, KString::SPtr value)
         {
             auto txn = CreateWriteTransaction();
             co_await Store->AddAsync(*txn->StoreTransactionSPtr, key, value, DefaultTimeout, CancellationToken::None);
@@ -58,7 +58,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> UpdateKeyAsync(__in LONG64 key, __in KString::SPtr updateValue)
+        ktl::Awaitable<void> UpdateKeyAsync(std::int64_t key, KString::SPtr updateValue)
         {
             auto txn = CreateWriteTransaction();
             bool result = co_await Store->ConditionalUpdateAsync(*txn->StoreTransactionSPtr, key, updateValue, DefaultTimeout, CancellationToken::None);
@@ -67,7 +67,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> RemoveKeyAsync(__in LONG64 key)
+        ktl::Awaitable<void> RemoveKeyAsync(std::int64_t key)
         {
             auto txn = CreateWriteTransaction();
             bool result = co_await Store->ConditionalRemoveAsync(*txn->StoreTransactionSPtr, key, DefaultTimeout, CancellationToken::None);
@@ -83,7 +83,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> VerifyKeyExistsAsync(__in LONG64 key, __in KString::SPtr expectedValue)
+        ktl::Awaitable<void> VerifyKeyExistsAsync(std::int64_t key, KString::SPtr expectedValue)
         {
             co_await static_cast<TStoreTestBase *>(this)->VerifyKeyExistsAsync(
                 *Store, key, nullptr, expectedValue, StringEquals);
@@ -91,21 +91,21 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> VerifyKeysExistAsync(
-            __in LONG64 startKey, 
-            __in LONG64 count,
-            __in ktl::AwaitableCompletionSource<bool> & signalStart,
-            __in bool mustHaveKey)
+            std::int64_t startKey,
+            std::int64_t count,
+            ktl::AwaitableCompletionSource<bool> & signalStart,
+            bool mustHaveKey)
         {
             auto txn = CreateWriteTransaction();
             co_await CorHelper::ThreadPoolThread(GetAllocator().GetKtlSystem().DefaultThreadPool()); // Move to background thread
 
             co_await signalStart.GetAwaitable();
 
-            for (LONG64 key = startKey; key < startKey + count; key++)
+            for (std::int64_t key = startKey; key < startKey + count; key++)
             {
                 KString::SPtr expectedValue = GenerateString(key);
                 
-                KeyValuePair<LONG64, KString::SPtr> actual(-1, nullptr);
+                KeyValuePair<std::int64_t, KString::SPtr> actual(-1, nullptr);
                 bool exists = co_await Store->ConditionalGetAsync(*txn->StoreTransactionSPtr, key, DefaultTimeout, actual, ktl::CancellationToken::None);
                 CODING_ERROR_ASSERT(exists || mustHaveKey == exists);
 
@@ -120,25 +120,25 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> AddAndCheckpointAsync(
-            __in LONG64 count,
-            __in LONG64 startKey,
-            __in LONG64 endKey,
-            __in ktl::AwaitableCompletionSource<bool> & signalStart)
+            std::int64_t count,
+            std::int64_t startKey,
+            std::int64_t endKey,
+            ktl::AwaitableCompletionSource<bool> & signalStart)
         {
-            LONG64 numKeys = endKey - startKey;
-            LONG64 keysPerCheckpoint = numKeys / count;
+            std::int64_t numKeys = endKey - startKey;
+            std::int64_t keysPerCheckpoint = numKeys / count;
 
             co_await CorHelper::ThreadPoolThread(GetAllocator().GetKtlSystem().DefaultThreadPool()); // Move to background thread
 
             co_await signalStart.GetAwaitable();
 
-            for (ULONG32 i = 0; i < count; i++)
+            for (std::uint32_t i = 0; i < count; i++)
             {
                 {
                     auto txn = CreateWriteTransaction();
-                    LONG64 batchStart = startKey + i * keysPerCheckpoint;
-                    LONG64 batchEnd = i + 1 == count ? endKey : batchStart + keysPerCheckpoint;
-                    for (LONG64 key = batchStart; key < batchEnd; key++)
+                    std::int64_t batchStart = startKey + i * keysPerCheckpoint;
+                    std::int64_t batchEnd = i + 1 == count ? endKey : batchStart + keysPerCheckpoint;
+                    for (std::int64_t key = batchStart; key < batchEnd; key++)
                     {
                         co_await Store->AddAsync(*txn->StoreTransactionSPtr, key, GenerateString(key), DefaultTimeout, ktl::CancellationToken::None);
                     }
@@ -146,19 +146,19 @@ namespace TStoreTests
                     co_await txn->CommitAsync();
                 }
 
-                LONG64 checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
+                std::int64_t checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
                 Store->PrepareCheckpoint(checkpointLSN);
                 co_await Store->PerformCheckpointAsync(ktl::CancellationToken::None);
                 co_await Store->CompleteCheckpointAsync(ktl::CancellationToken::None);
             }
         }
 
-        ktl::Awaitable<void> PopulateConsolidatedAndDifferentialAsync(__in LONG64 consolidatedCount, __in LONG64 differentialCount, bool isUpdate)
+        ktl::Awaitable<void> PopulateConsolidatedAndDifferentialAsync(std::int64_t consolidatedCount, std::int64_t differentialCount, bool isUpdate)
         {
-            LONG64 highestConsolidatedValue = 2 * consolidatedCount;
-            LONG64 highestDifferentialValue = 2 * differentialCount;
+            std::int64_t highestConsolidatedValue = 2 * consolidatedCount;
+            std::int64_t highestDifferentialValue = 2 * differentialCount;
 
-            for (LONG64 i = highestConsolidatedValue - 1; i >= 0; i -= 2) // Consolidated, all odd keys
+            for (std::int64_t i = highestConsolidatedValue - 1; i >= 0; i -= 2) // Consolidated, all odd keys
             {
                 co_await AddKeyAsync(i, GenerateString(i));
                 if (isUpdate)
@@ -169,7 +169,7 @@ namespace TStoreTests
 
             co_await CheckpointAsync();
 
-            for (LONG64 i = 0; i < highestDifferentialValue; i += 2) // Differential, all even keys
+            for (std::int64_t i = 0; i < highestDifferentialValue; i += 2) // Differential, all even keys
             {
                 co_await AddKeyAsync(i, GenerateString(i));
                 if (isUpdate)
@@ -181,12 +181,12 @@ namespace TStoreTests
             co_await CheckpointAndRecoverAsync();
 
             // TODO: Verify checkpoint file size
-            for (LONG64 i = highestConsolidatedValue - 1; i >= 0; i -= 2)
+            for (std::int64_t i = highestConsolidatedValue - 1; i >= 0; i -= 2)
             {
                 co_await VerifyKeyExistsInStoresAsync(i, nullptr, GenerateString(i), StringEquals);
             }
 
-            for (LONG64 i = 0; i < highestDifferentialValue; i += 2)
+            for (std::int64_t i = 0; i < highestDifferentialValue; i += 2)
             {
                 co_await VerifyKeyExistsInStoresAsync(i, nullptr, GenerateString(i), StringEquals);
             }
@@ -194,7 +194,7 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> DoOperationAsync(__in LONG64 key, __in ULONG32 cyclePosition)
+        ktl::Awaitable<void> DoOperationAsync(std::int64_t key, std::uint32_t cyclePosition)
         {
             auto value = GenerateString(key);
             switch (cyclePosition % 3)
@@ -214,28 +214,28 @@ namespace TStoreTests
             co_return;
         }
 
-        ktl::Awaitable<void> TwoDeltaTestAsync(__in ULONG32 numVersionsFirstDifferential, __in ULONG32 numVersionsSecondDifferential, __in ULONG32 numIterations = 9)
+        ktl::Awaitable<void> TwoDeltaTestAsync(std::uint32_t numVersionsFirstDifferential, std::uint32_t numVersionsSecondDifferential, std::uint32_t numIterations = 9)
         {
-            LONG64 checkpointLSN = 1;
+            std::int64_t checkpointLSN = 1;
 
-            for (LONG64 i = 0; i < numIterations; i++)
+            for (std::int64_t i = 0; i < numIterations; i++)
             {
-                ULONG32 numOperationsCompleted = 0;
+                std::uint32_t numOperationsCompleted = 0;
 
-                for (ULONG32 j = 0; j < numVersionsFirstDifferential; j++)
+                for (std::uint32_t j = 0; j < numVersionsFirstDifferential; j++)
                 {
                     co_await DoOperationAsync(i, numOperationsCompleted++);
                 }
                 
                 checkpointLSN++;
 
-                for (ULONG32 j = 0; j < Stores->Count(); j++)
+                for (std::uint32_t j = 0; j < Stores->Count(); j++)
                 {
                     auto store = (*Stores)[j];
                     store->PrepareCheckpoint(checkpointLSN);
                 }
 
-                for (ULONG32 j = 0; j < numVersionsSecondDifferential; j++)
+                for (std::uint32_t j = 0; j < numVersionsSecondDifferential; j++)
                 {
                     co_await DoOperationAsync(i, numOperationsCompleted++);
                 }
@@ -279,7 +279,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
@@ -293,7 +293,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointRemove_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
@@ -306,7 +306,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointUpdateRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
             KString::SPtr updatedValue = GetStringValue(L"update");
 
@@ -319,7 +319,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> EmptyCheckpoint_AfterNotEmptyCheckpoint_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
@@ -333,12 +333,12 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddUpdateRemoveCheckpoint_MultipleTimes_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
         
-            for (ULONG32 i = 0; i < 81; i++)
+            for (std::uint32_t i = 0; i < 81; i++)
             {
                 switch (i % 3)
                 {
@@ -359,7 +359,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddUpdateCheckpointRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
             KString::SPtr updatedValue = GetStringValue(L"update");
 
@@ -375,7 +375,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddRemoveCheckpoint_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
@@ -390,7 +390,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointRemoveCheckpoint_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
@@ -406,7 +406,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointRemoveCheckpointAddCheckpoint_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value1 = GetStringValue(L"value 1");
             KString::SPtr value2 = GetStringValue(L"value 2");
 
@@ -425,7 +425,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointReadCheckpointRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
@@ -443,7 +443,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointReadUpdateCheckpointRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value1 = GetStringValue(L"value1");
             KString::SPtr value2 = GetStringValue(L"value2");
 
@@ -463,7 +463,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddCheckpointCloseOpenReadUpdateCheckpointCloseOpenRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value1 = GetStringValue(L"value1");
             KString::SPtr value2 = GetStringValue(L"value2");
 
@@ -484,13 +484,13 @@ namespace TStoreTests
         ktl::Awaitable<void> Checkpoint_ZeroLSNPrepare_ShouldSucceed_Test()
         {
             auto checkpointLSN = 0;
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 store->PrepareCheckpoint(checkpointLSN);
             }
 
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 co_await store->PerformCheckpointAsync(CancellationToken::None);
@@ -506,8 +506,8 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_DuringApply_ShouldSucceed_Test()
         {
-            LONG64 key1 = 17;
-            LONG64 key2 = 18;
+            std::int64_t key1 = 17;
+            std::int64_t key2 = 18;
             KString::SPtr value1 = GetStringValue(L"value 1");
             KString::SPtr value2 = GetStringValue(L"value 2");
 
@@ -515,7 +515,7 @@ namespace TStoreTests
 
             // Start checkpoint
             auto checkpointLSN = 1;
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 store->PrepareCheckpoint(checkpointLSN);
@@ -525,7 +525,7 @@ namespace TStoreTests
             co_await AddKeyAsync(key2, value2);
         
             // Finish checkpoint
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 co_await store->PerformCheckpointAsync(CancellationToken::None);
@@ -544,13 +544,13 @@ namespace TStoreTests
 
         ktl::Awaitable<void> AddPrepareRead_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key, value);
 
             auto checkpointLSN = 1;
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 store->PrepareCheckpoint(checkpointLSN);
@@ -563,14 +563,14 @@ namespace TStoreTests
 
         ktl::Awaitable<void> PreparePreparePerform_ShouldSucceed_Test()
         {
-            LONG64 key1 = 17;
-            LONG64 key2 = 18;
+            std::int64_t key1 = 17;
+            std::int64_t key2 = 18;
             KString::SPtr value = GetStringValue(L"value");
 
             co_await AddKeyAsync(key1, value);
 
             auto checkpointLSN = 1;
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 store->PrepareCheckpoint(checkpointLSN);
@@ -579,7 +579,7 @@ namespace TStoreTests
             co_await AddKeyAsync(key2, value);
 
             checkpointLSN = 2;
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 store->PrepareCheckpoint(checkpointLSN);
@@ -588,7 +588,7 @@ namespace TStoreTests
             co_await VerifyKeyExistsInStoresAsync(key1, nullptr, value, StringEquals);
             co_await VerifyKeyExistsInStoresAsync(key2, nullptr, value, StringEquals);
 
-            for (ULONG32 i = 0; i < Stores->Count(); i++)
+            for (std::uint32_t i = 0; i < Stores->Count(); i++)
             {
                 auto store = (*Stores)[i];
                 co_await store->PerformCheckpointAsync(CancellationToken::None);
@@ -606,7 +606,7 @@ namespace TStoreTests
             KString::SPtr value = GetStringValue(L"value");
 
             auto checkpointLSN = 1;
-            for (ULONG32 i = 0; i < 2; i++)
+            for (std::uint32_t i = 0; i < 2; i++)
             {
                 auto key = i;
                 co_await AddKeyAsync(key, value);
@@ -616,7 +616,7 @@ namespace TStoreTests
                 co_await VerifyKeyExistsInStoresAsync(key, nullptr, value, StringEquals);
 
                 checkpointLSN++;
-                for (ULONG32 j = 0; j < Stores->Count(); j++)
+                for (std::uint32_t j = 0; j < Stores->Count(); j++)
                 {
                     auto store = (*Stores)[j];
                     store->PrepareCheckpoint(checkpointLSN);
@@ -638,12 +638,12 @@ namespace TStoreTests
             Store->EnableBackgroundConsolidation = false;
             Store->ConsolidationManagerSPtr->NumberOfDeltasToBeConsolidated = 6;
 
-            for (LONG64 startKey = 0; startKey < 1000; startKey += 100)
+            for (std::int64_t startKey = 0; startKey < 1000; startKey += 100)
             {
                 {
                     auto txn = CreateWriteTransaction();
 
-                    for (LONG64 key = startKey; key < startKey + 100; key++)
+                    for (std::int64_t key = startKey; key < startKey + 100; key++)
                     {
                         co_await Store->AddAsync(*txn->StoreTransactionSPtr, key, GenerateString(key), DefaultTimeout, ktl::CancellationToken::None);
                     }
@@ -657,15 +657,15 @@ namespace TStoreTests
                 }
             }
         
-            LONG64 checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
+            std::int64_t checkpointLSN = Replicator->IncrementAndGetCommitSequenceNumber();
             Store->PrepareCheckpoint(checkpointLSN);
 
             ktl::AwaitableCompletionSource<bool>::SPtr signalSPtr = nullptr;
-            NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(GetAllocator(), ALLOC_TAG, signalSPtr);
+            ktl::StatusCode status = ktl::AwaitableCompletionSource<bool>::Create(GetAllocator(), ALLOC_TAG, signalSPtr);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KSharedArray<ktl::Awaitable<void>>::SPtr tasks = _new(ALLOC_TAG, GetAllocator()) KSharedArray<ktl::Awaitable<void>>();
-            for (ULONG32 t = 0; t < 20; t++)
+            for (std::uint32_t t = 0; t < 20; t++)
             {
                 tasks->Append(VerifyKeysExistAsync(t * 50, 50, *signalSPtr, true));
             }
@@ -685,12 +685,12 @@ namespace TStoreTests
             Store->EnableBackgroundConsolidation = false;
             Store->ConsolidationManagerSPtr->NumberOfDeltasToBeConsolidated = 6;
 
-            for (LONG64 startKey = 0; startKey < 1000; startKey += 100)
+            for (std::int64_t startKey = 0; startKey < 1000; startKey += 100)
             {
                 {
                     auto txn = CreateWriteTransaction();
 
-                    for (LONG64 key = startKey; key < startKey + 100; key++)
+                    for (std::int64_t key = startKey; key < startKey + 100; key++)
                     {
                         co_await Store->AddAsync(*txn->StoreTransactionSPtr, key, GenerateString(key), DefaultTimeout, ktl::CancellationToken::None);
                     }
@@ -705,13 +705,13 @@ namespace TStoreTests
             }
         
             ktl::AwaitableCompletionSource<bool>::SPtr signalSPtr = nullptr;
-            NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(GetAllocator(), ALLOC_TAG, signalSPtr);
+            ktl::StatusCode status = ktl::AwaitableCompletionSource<bool>::Create(GetAllocator(), ALLOC_TAG, signalSPtr);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             KSharedArray<ktl::Awaitable<void>>::SPtr tasks = _new(ALLOC_TAG, GetAllocator()) KSharedArray<ktl::Awaitable<void>>();
 
             // Reads a total of 1200 items. 200 of which are from the checkpoint task and may not exist
-            for (ULONG32 t = 0; t < 20; t++)
+            for (std::uint32_t t = 0; t < 20; t++)
             {
                 tasks->Append(VerifyKeysExistAsync(t * 60, 60, *signalSPtr, false));
             }
@@ -728,7 +728,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_EmptyDifferentialState_ShouldSucceed_Test()
         {
-            LONG64 key = 17;
+            std::int64_t key = 17;
             KString::SPtr value = GetStringValue(L"value");
         
             co_await AddKeyAsync(key, value);
@@ -748,9 +748,9 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Delete_ShouldSucceed_Test()
         {
-            LONG64 numItems = 100; // TODO: managed has this at 1024
+            std::int64_t numItems = 100; // TODO: managed has this at 1024
 
-            for (LONG64 i = numItems - 1; i >= 0; i--)
+            for (std::int64_t i = numItems - 1; i >= 0; i--)
             {
                 co_await AddKeyAsync(i, GenerateString(i));
             }
@@ -758,7 +758,7 @@ namespace TStoreTests
             co_await CheckpointAsync(); // Consolidate
 
             // Create a reverse differential state
-            for (LONG64 i = 0; i < numItems; i++)
+            for (std::int64_t i = 0; i < numItems; i++)
             {
                 co_await RemoveKeyAsync(i);
             }
@@ -771,10 +771,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_Add_Update_UpdateRepeated_ShouldSucceed_Test()
         {
-            LONG64 numItems = 100; // TODO: Managed has this at 1024
-            ULONG32 numUpdateIterations = 8;
+            std::int64_t numItems = 100; // TODO: Managed has this at 1024
+            std::uint32_t numUpdateIterations = 8;
 
-            for (LONG64 i = numItems - 1; i >= 0; i--)
+            for (std::int64_t i = numItems - 1; i >= 0; i--)
             {
                 co_await AddKeyAsync(i, GenerateString(i));
             }
@@ -782,16 +782,16 @@ namespace TStoreTests
             co_await CheckpointAsync(); // Consolidate
 
             // Create a reverse differential state
-            for (LONG64 i = 0; i < numItems; i++)
+            for (std::int64_t i = 0; i < numItems; i++)
             {
                 co_await UpdateKeyAsync(i, GenerateString(i));
             }
 
             co_await CheckpointAsync();
 
-            for (ULONG32 i = 0; i < numUpdateIterations; i++)
+            for (std::uint32_t i = 0; i < numUpdateIterations; i++)
             {
-                for (LONG64 j = 0; j < numItems; j++)
+                for (std::int64_t j = 0; j < numItems; j++)
                 {
                     co_await UpdateKeyAsync(j, GenerateString(j));
                 }
@@ -805,10 +805,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_DifferentialAndConsolidated_SameCount_WithIntersection_DifferentialAndConsolidatedPopulatedInReverseOrder_AddPartialUpdate_ShouldSucceed_Test()
         {
-            LONG64 numItems = 100; // TODO: Managed has this at 1024
-            ULONG32 numUpdateIterations = 8;
+            std::int64_t numItems = 100; // TODO: Managed has this at 1024
+            std::uint32_t numUpdateIterations = 8;
 
-            for (LONG64 i = numItems - 1; i >= 0; i--)
+            for (std::int64_t i = numItems - 1; i >= 0; i--)
             {
                 co_await AddKeyAsync(i, GenerateString(i));
             }
@@ -816,17 +816,17 @@ namespace TStoreTests
             co_await CheckpointAsync(); // Consolidate
 
             // Create a reverse differential state
-            for (LONG64 i = 0; i < numItems; i++)
+            for (std::int64_t i = 0; i < numItems; i++)
             {
                 co_await UpdateKeyAsync(i, GenerateString(i));
             }
 
             co_await CheckpointAsync();
 
-            for (ULONG32 i = 0; i < numUpdateIterations; i++)
+            for (std::uint32_t i = 0; i < numUpdateIterations; i++)
             {
                 // Lower half
-                for (LONG64 j = 0; j < numItems/2; j++)
+                for (std::int64_t j = 0; j < numItems/2; j++)
                 {
                     co_await UpdateKeyAsync(j, GenerateString(j));
                 }
@@ -834,7 +834,7 @@ namespace TStoreTests
                 co_await CheckpointAsync();
             
                 // Upper half
-                for (LONG64 j = numItems/2; j < numItems; j++)
+                for (std::int64_t j = numItems/2; j < numItems; j++)
                 {
                     co_await UpdateKeyAsync(j, GenerateString(j));
                 }
@@ -927,7 +927,7 @@ namespace TStoreTests
         ktl::Awaitable<void> Add100Checkpoint_WithValueRecovery_ShouldSucceed_Test()
     {
         Store->ShouldLoadValuesOnRecovery = true;
-        for (LONG64 i = 0; i < 100; i++)
+        for (std::int64_t i = 0; i < 100; i++)
         {
             auto key = i;
             auto value = GenerateString(i);
@@ -937,7 +937,7 @@ namespace TStoreTests
         co_await CheckpointAndRecoverAsync();
 
         VerifyCountInAllStores(100);
-        for (LONG64 i = 0; i < 100; i++)
+        for (std::int64_t i = 0; i < 100; i++)
         {
             auto key = i;
             auto expectedValue = GenerateString(i);
@@ -951,7 +951,7 @@ namespace TStoreTests
         Store->ShouldLoadValuesOnRecovery = true;
         Store->MaxNumberOfInflightValueRecoveryTasks = 10;
 
-        for (LONG64 i = 0; i < 100; i++)
+        for (std::int64_t i = 0; i < 100; i++)
         {
             auto key = i;
             auto value = GenerateString(i);
@@ -961,7 +961,7 @@ namespace TStoreTests
         co_await CheckpointAndRecoverAsync();
 
         VerifyCountInAllStores(100);
-        for (LONG64 i = 0; i < 100; i++)
+        for (std::int64_t i = 0; i < 100; i++)
         {
             auto key = i;
             auto expectedValue = GenerateString(i);
@@ -972,7 +972,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Add1000Checkpoint_ShouldSucceed_Test()
         {
-            for (LONG64 i = 0; i < 1000; i++)
+            for (std::int64_t i = 0; i < 1000; i++)
             {
                 auto key = i;
                 auto value = GenerateString(i);
@@ -983,7 +983,7 @@ namespace TStoreTests
 
             //TODO: Verify checkpoint file size
             VerifyCountInAllStores(1000);
-            for (LONG64 i = 0; i < 1000; i++)
+            for (std::int64_t i = 0; i < 1000; i++)
             {
                 auto key = i;
                 auto expectedValue = GenerateString(i);

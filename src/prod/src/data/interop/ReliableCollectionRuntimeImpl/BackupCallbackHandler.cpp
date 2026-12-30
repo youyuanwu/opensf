@@ -38,9 +38,8 @@ HRESULT BackupCallbackHandler::Create(
 
 ktl::Awaitable<bool> BackupCallbackHandler::UploadBackupAsync(
     __in TxnReplicator::BackupInfo backupInfo,
-    __in ktl::CancellationToken const & cancellationToken)
+    ktl::CancellationToken const &)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
     ktl::Awaitable<bool> awaitable;
     NTSTATUS status = STATUS_SUCCESS;
     

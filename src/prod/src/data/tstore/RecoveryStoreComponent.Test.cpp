@@ -22,9 +22,9 @@ namespace TStoreTests
     public:
         RecoveryStoreComponentTest()
         {
-            NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
+            ktl::StatusCode status = KtlSystem::Initialize(false, &ktlSystem_);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-            ktlSystem_->SetStrictAllocationChecks(TRUE);
+            ktlSystem_->SetStrictAllocationChecks(true);
         }
 
         ~RecoveryStoreComponentTest()
@@ -45,7 +45,7 @@ namespace TStoreTests
             int stateProviderId = 1;
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
-            NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
+            ktl::StatusCode status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
@@ -56,50 +56,50 @@ namespace TStoreTests
             KString::SPtr workingDirectorySPtr;
 
 #if !defined(PLATFORM_UNIX)
-            NTSTATUS status = KString::Create(workingDirectorySPtr, GetAllocator(), L"\\??\\");
+            ktl::StatusCode status = KString::Create(workingDirectorySPtr, GetAllocator(), L"\\??\\");
 #else
-            NTSTATUS status = KString::Create(workingDirectorySPtr, GetAllocator(), L"");
+            ktl::StatusCode status = KString::Create(workingDirectorySPtr, GetAllocator(), L"");
 #endif
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
-            BOOLEAN concatSuccess = workingDirectorySPtr->Concat(currentDirectory.c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            bool concatSuccess = workingDirectorySPtr->Concat(currentDirectory.c_str());
+            CODING_ERROR_ASSERT(concatSuccess);
 
             return workingDirectorySPtr;
         }
 
-        KString::SPtr CreateFileString(__in KStringView const & name)
+        KString::SPtr CreateFileString(KStringView const & name)
         {
             KString::SPtr fileName = GetWorkingDirectory();
 
-            BOOLEAN concatSuccess = fileName->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            bool concatSuccess = fileName->Concat(Common::Path::GetPathSeparatorWstr().c_str());
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = fileName->Concat(name);
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             return fileName.RawPtr();
         }
 
-        KSharedPtr<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> GetEnumerator(
-           __in KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>> const & items)
+        KSharedPtr<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> GetEnumerator(
+           KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>> const & items)
         {
-           KSharedPtr<ArrayKeyVersionedItemEnumerator<int, ULONG32>> arrayEnumeratorSPtr = nullptr;
-           NTSTATUS status = ArrayKeyVersionedItemEnumerator<int, ULONG32>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
+           KSharedPtr<ArrayKeyVersionedItemEnumerator<int, std::uint32_t>> arrayEnumeratorSPtr = nullptr;
+           ktl::StatusCode status = ArrayKeyVersionedItemEnumerator<int, std::uint32_t>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-           KSharedPtr<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> enumeratorSPtr =
-              static_cast<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>> *>(arrayEnumeratorSPtr.RawPtr());
+           KSharedPtr<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> enumeratorSPtr =
+              static_cast<IEnumerator<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>> *>(arrayEnumeratorSPtr.RawPtr());
 
            CODING_ERROR_ASSERT(enumeratorSPtr != nullptr);
            return enumeratorSPtr;
         }
 
         void CreateRecoveryStoreComponent(
-            __in MetadataTable & metadataTable,
-            __out RecoveryStoreComponent<int, ULONG32>::SPtr & result)
+            MetadataTable & metadataTable,
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr & result)
         {
             auto workingDirectorySPtr = GetWorkingDirectory();
             auto traceId = CreateTraceComponent();
@@ -110,41 +110,41 @@ namespace TStoreTests
             TestStateSerializer<int>::SPtr keySerializerSPtr;
             TestStateSerializer<int>::Create(GetAllocator(), keySerializerSPtr);
 
-            NTSTATUS status = RecoveryStoreComponent<int, ULONG32>::Create(
+            ktl::StatusCode status = RecoveryStoreComponent<int, std::uint32_t>::Create(
                 metadataTable,
                 *workingDirectorySPtr,
                 *traceId,
                 *(keyComparerSPtr.DownCast<IComparer<int>>()),
                 *keySerializerSPtr,
-                FALSE,
+                false,
                 GetAllocator(),
                 result);
             Diagnostics::Validate(ktl::status::succeeded(status));
         }
 
-        KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> GenerateCheckpointData(
-            __in ULONG32 count,
-            __in ULONG32 keySeedStart = 0,
-            __in ULONG32 sequenceNumberStart = 0)
+        KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> GenerateCheckpointData(
+            std::uint32_t count,
+            std::uint32_t keySeedStart = 0,
+            std::uint32_t sequenceNumberStart = 0)
         {
-            KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> itemsArray =
-                _new(TEST_TAG, GetAllocator()) KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>();
+            KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> itemsArray =
+                _new(TEST_TAG, GetAllocator()) KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>();
 
-            for (ULONG32 i = 0; i < count; i++)
+            for (std::uint32_t i = 0; i < count; i++)
             {
                 int key = i + keySeedStart;
-                LONG64 sequenceNumber = i + sequenceNumberStart;
+                std::int64_t sequenceNumber = i + sequenceNumberStart;
 
-                InsertedVersionedItem<ULONG32>::SPtr valueSPtr = nullptr;
-                NTSTATUS status = InsertedVersionedItem<ULONG32>::Create(GetAllocator(), valueSPtr);
+                InsertedVersionedItem<std::uint32_t>::SPtr valueSPtr = nullptr;
+                ktl::StatusCode status = InsertedVersionedItem<std::uint32_t>::Create(GetAllocator(), valueSPtr);
                 CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-                valueSPtr->SetValue(static_cast<ULONG32>(sequenceNumber));
-                valueSPtr->SetValueSize(sizeof(ULONG32));
+                valueSPtr->SetValue(static_cast<std::uint32_t>(sequenceNumber));
+                valueSPtr->SetValueSize(sizeof(std::uint32_t));
                 valueSPtr->SetVersionSequenceNumber(sequenceNumber);
-                KSharedPtr<VersionedItem<ULONG32>> item(&(*valueSPtr));
+                KSharedPtr<VersionedItem<std::uint32_t>> item(&(*valueSPtr));
 
-                KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>> pair(key, item);
+                KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>> pair(key, item);
                 itemsArray->Append(pair);
             }
 
@@ -152,11 +152,11 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<CheckpointFile::SPtr> CreateCheckpointFileAsync(
-            __in KStringView & filename, 
-            __in ULONG32 fileId,
-            __in ULONG32 numItems, 
-            __in ULONG32 keySeedStart = 0,
-            __in ULONG32 sequenceNumberStart = 0)
+            KStringView & filename,
+            std::uint32_t fileId,
+            std::uint32_t numItems,
+            std::uint32_t keySeedStart = 0,
+            std::uint32_t sequenceNumberStart = 0)
         {
             KString::SPtr filepath = CreateFileString(filename);
             
@@ -165,14 +165,14 @@ namespace TStoreTests
             TestStateSerializer<int>::SPtr keySerializerSPtr;
             TestStateSerializer<int>::Create(GetAllocator(), keySerializerSPtr);
 
-            TestStateSerializer<ULONG32>::SPtr valueSerializerSPtr;
-            TestStateSerializer<ULONG32>::Create(GetAllocator(), valueSerializerSPtr);
+            TestStateSerializer<std::uint32_t>::SPtr valueSerializerSPtr;
+            TestStateSerializer<std::uint32_t>::Create(GetAllocator(), valueSerializerSPtr);
             
-            KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>>> checkpointFileData = GenerateCheckpointData(numItems, keySeedStart, sequenceNumberStart);
-            KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<ULONG32>>>> const> items = checkpointFileData.RawPtr();
+            KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>>> checkpointFileData = GenerateCheckpointData(numItems, keySeedStart, sequenceNumberStart);
+            KSharedPtr<KSharedArray<KeyValuePair<int, KSharedPtr<VersionedItem<std::uint32_t>>>> const> items = checkpointFileData.RawPtr();
 
             StorePerformanceCountersSPtr perfCounters = nullptr;
-            auto checkpointFileSPtr = co_await CheckpointFile::CreateAsync<int, ULONG32>(
+            auto checkpointFileSPtr = co_await CheckpointFile::CreateAsync<int, std::uint32_t>(
                 fileId, 
                 *filepath, 
                 *(GetEnumerator(*items)),
@@ -194,7 +194,7 @@ namespace TStoreTests
         {
             MetadataTable::SPtr metadataTableSPtr;
             MetadataTable::Create(GetAllocator(), metadataTableSPtr);
-            RecoveryStoreComponent<int, ULONG32>::SPtr recoveryStoreComponentSPtr;
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr recoveryStoreComponentSPtr;
             CreateRecoveryStoreComponent(*metadataTableSPtr, recoveryStoreComponentSPtr);
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
             co_await metadataTableSPtr->CloseAsync();
@@ -218,7 +218,7 @@ namespace TStoreTests
 
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 1, *fileMetadataSPtr);
 
-            RecoveryStoreComponent<int, ULONG32>::SPtr recoveryStoreComponentSPtr;
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr recoveryStoreComponentSPtr;
             CreateRecoveryStoreComponent(*metadataTableSPtr, recoveryStoreComponentSPtr);
 
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
@@ -244,7 +244,7 @@ namespace TStoreTests
 
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 1, *fileMetadataSPtr);
 
-            RecoveryStoreComponent<int, ULONG32>::SPtr recoveryStoreComponentSPtr;
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr recoveryStoreComponentSPtr;
             CreateRecoveryStoreComponent(*metadataTableSPtr, recoveryStoreComponentSPtr);
 
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
@@ -279,7 +279,7 @@ namespace TStoreTests
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 1, *file1MetadataSPtr);
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 2, *file2MetadataSPtr);
 
-            RecoveryStoreComponent<int, ULONG32>::SPtr recoveryStoreComponentSPtr;
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr recoveryStoreComponentSPtr;
             CreateRecoveryStoreComponent(*metadataTableSPtr, recoveryStoreComponentSPtr);
 
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
@@ -314,7 +314,7 @@ namespace TStoreTests
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 1, *file1MetadataSPtr);
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 2, *file2MetadataSPtr);
 
-            RecoveryStoreComponent<int, ULONG32>::SPtr recoveryStoreComponentSPtr;
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr recoveryStoreComponentSPtr;
             CreateRecoveryStoreComponent(*metadataTableSPtr, recoveryStoreComponentSPtr);
 
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
@@ -329,8 +329,8 @@ namespace TStoreTests
             KString::Create(checkpointFileName, GetAllocator(), L"Enumerate_MetadataTableSingleEntry_ShouldSucceed");
 
             // Create checkpoint file and immediately close since recovery will re-open it
-            constexpr ULONG32 itemCount = 100;
-            constexpr ULONG32 firstValue = 1000;
+            constexpr std::uint32_t itemCount = 100;
+            constexpr std::uint32_t firstValue = 1000;
             auto checkpointFileSPtr = co_await CreateCheckpointFileAsync(*checkpointFileName, 1, itemCount, 0, firstValue);
             co_await checkpointFileSPtr->CloseAsync();
             checkpointFileSPtr = nullptr;
@@ -343,17 +343,17 @@ namespace TStoreTests
 
             MetadataManager::AddFile(*(metadataTableSPtr->Table), 1, *fileMetadataSPtr);
 
-            RecoveryStoreComponent<int, ULONG32>::SPtr recoveryStoreComponentSPtr;
+            RecoveryStoreComponent<int, std::uint32_t>::SPtr recoveryStoreComponentSPtr;
             CreateRecoveryStoreComponent(*metadataTableSPtr, recoveryStoreComponentSPtr);
 
             co_await recoveryStoreComponentSPtr->RecoverAsync(CancellationToken::None);
 
             auto enumeratorSPtr = recoveryStoreComponentSPtr->GetEnumerable();
-            TestStateSerializer<ULONG32>::SPtr serializer;
-            auto status = TestStateSerializer<ULONG32>::Create(GetAllocator(), serializer);
+            TestStateSerializer<std::uint32_t>::SPtr serializer;
+            auto status = TestStateSerializer<std::uint32_t>::Create(GetAllocator(), serializer);
             expect(ktl::status::succeeded(status)) << fatal;
 
-            ULONG32 count = 0;
+            std::uint32_t count = 0;
             while (enumeratorSPtr->MoveNext())
             {
                 auto current = enumeratorSPtr->Current();

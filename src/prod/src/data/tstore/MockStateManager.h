@@ -16,38 +16,38 @@ namespace TStoreTests
 
     public:
         static SPtr Create(
-            __in KAllocator & allocator,
-            __in TxnReplicator::ITransactionalReplicator& replicator,
-            __in Data::StateManager::IStateProvider2Factory& factory);
+            KAllocator & allocator,
+            TxnReplicator::ITransactionalReplicator& replicator,
+            Data::StateManager::IStateProvider2Factory& factory);
 
         TxnReplicator::Transaction::SPtr CreateTransaction();
 
-        ktl::Awaitable<void> CommitAddAsync(__in TxnReplicator::Transaction& txn);
-        ktl::Awaitable<void> CommitRemoveAsync(__in TxnReplicator::Transaction& txn);
+        ktl::Awaitable<void> CommitAddAsync(TxnReplicator::Transaction& txn);
+        ktl::Awaitable<void> CommitRemoveAsync(TxnReplicator::Transaction& txn);
 
         ktl::Awaitable<void> AddAsync(
-            __in TxnReplicator::Transaction & transaction,
-            __in KUriView const & stateProviderName,
-            __in KStringView const & stateProvider,
-            __in_opt Data::Utilities::OperationData const * const initializationParameters,
-            __in Common::TimeSpan const & timeout,
-            __in ktl::CancellationToken const & cancellationToken);
+            TxnReplicator::Transaction & transaction,
+            KUriView const & stateProviderName,
+            KStringView const & stateProvider,
+            Data::Utilities::OperationData const * const initializationParameters,
+            Common::TimeSpan const & timeout,
+            ktl::CancellationToken const & cancellationToken);
 
         ktl::Awaitable<void> RemoveAsync(
-            __in TxnReplicator::Transaction & transaction,
-            __in KUriView const & stateProviderName,
-            __in Common::TimeSpan const & timeout,
-            __in ktl::CancellationToken const & cancellationToken);
+            TxnReplicator::Transaction & transaction,
+            KUriView const & stateProviderName,
+            Common::TimeSpan const & timeout,
+            ktl::CancellationToken const & cancellationToken);
 
         ktl::Awaitable<void> CloseAsync();
 
     private:
 
-        KString::CSPtr CreateFileString(__in KStringView const & name);
+        KString::CSPtr CreateFileString(KStringView const & name);
 
         MockStateManager(
-            __in TxnReplicator::ITransactionalReplicator& replicator,
-            __in Data::StateManager::IStateProvider2Factory& factory);
+            TxnReplicator::ITransactionalReplicator& replicator,
+            Data::StateManager::IStateProvider2Factory& factory);
 
         KUriView stateProviderName_ = L"fabric:/TemporaryName";
         Data::Utilities::OperationData const * initializationParameters;

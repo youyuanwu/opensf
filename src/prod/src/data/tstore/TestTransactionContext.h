@@ -13,17 +13,17 @@ namespace TStoreTests
       TestTransactionContext();
 
       TestTransactionContext(
-         __in LONG64 seqeunceNumber,
-         __in_opt Data::Utilities::OperationData const * const metadata,
-         __in_opt Data::Utilities::OperationData const * const undo,
-         __in_opt Data::Utilities::OperationData const * const redo,
-         __in_opt TxnReplicator::OperationContext const * const operationContext,
-         __in_opt LONG64 stateProviderId);
+         std::int64_t seqeunceNumber,
+         Data::Utilities::OperationData const * const metadata,
+         Data::Utilities::OperationData const * const undo,
+         Data::Utilities::OperationData const * const redo,
+         TxnReplicator::OperationContext const * const operationContext,
+         std::int64_t stateProviderId);
 
       ~TestTransactionContext();
 
-      __declspec(property(get = get_SequenceNumber)) LONG64 SequenceNumber;
-      LONG64 get_SequenceNumber() const
+      __declspec(property(get = get_SequenceNumber)) std::int64_t SequenceNumber;
+      std::int64_t get_SequenceNumber() const
       {
          return sequenceNumber_;
       }
@@ -52,23 +52,23 @@ namespace TStoreTests
          return operationContext_;
       }
 
-      void put_OperationContext(__in TxnReplicator::OperationContext::CSPtr value)
+      void put_OperationContext(TxnReplicator::OperationContext::CSPtr value)
       {
          operationContext_ = value;
       }
 
-      __declspec(property(get = get_StateproviderId)) LONG64 StateproviderId;
-      LONG64 get_StateproviderId() const
+      __declspec(property(get = get_StateproviderId)) std::int64_t StateproviderId;
+      std::int64_t get_StateproviderId() const
       {
          return stateproviderId_;
       }
 
    private:
-      LONG64 sequenceNumber_ = INT64_MIN;
+      std::int64_t sequenceNumber_ = INT64_MIN;
       Data::Utilities::OperationData::CSPtr metaData_;
       Data::Utilities::OperationData::CSPtr undo_;
       Data::Utilities::OperationData::CSPtr redo_;
       TxnReplicator::OperationContext::CSPtr operationContext_;
-      LONG64 stateproviderId_;
+      std::int64_t stateproviderId_;
    };
 }

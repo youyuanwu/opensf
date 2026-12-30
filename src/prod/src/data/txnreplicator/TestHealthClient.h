@@ -18,18 +18,12 @@ namespace TransactionalReplicatorTests
         }
 
         Common::ErrorCode ReportReplicatorHealth(
-            Common::SystemHealthReportCode::Enum reportCode,
-            std::wstring const & dynamicProperty,
-            std::wstring const & extraDescription,
-            FABRIC_SEQUENCE_NUMBER sequenceNumber,
-            Common::TimeSpan const & timeToLive)
+            Common::SystemHealthReportCode::Enum,
+            std::wstring const &,
+            std::wstring const &,
+            FABRIC_SEQUENCE_NUMBER,
+            Common::TimeSpan const &) override
         {
-            UNREFERENCED_PARAMETER(reportCode);
-            UNREFERENCED_PARAMETER(dynamicProperty);
-            UNREFERENCED_PARAMETER(extraDescription);
-            UNREFERENCED_PARAMETER(sequenceNumber);
-            UNREFERENCED_PARAMETER(timeToLive);
-
             numberOfReportsSent_ += 1;
 
             if (!expectReports_)

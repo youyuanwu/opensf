@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
-
-import std;
-import opensf.common.tracing;
+#include "RuntimeApiTypes.h"
+#include <ktl.h>
+#include <KTpl.h>
 
 extern "C" void CancellationTokenSource_Cancel(
     CancellationTokenSourceHandle cts)

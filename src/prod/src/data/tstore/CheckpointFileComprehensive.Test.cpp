@@ -16,9 +16,9 @@ namespace TStoreTests
     public:
         CheckpointFileComprehensiveTest()
         {
-            NTSTATUS status = KtlSystem::Initialize(FALSE, &ktlSystem_);
+            ktl::StatusCode status = KtlSystem::Initialize(false, &ktlSystem_);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
-            ktlSystem_->SetStrictAllocationChecks(TRUE);
+            ktlSystem_->SetStrictAllocationChecks(true);
         }
 
         ~CheckpointFileComprehensiveTest()
@@ -41,27 +41,27 @@ namespace TStoreTests
             return random;
         }
 
-        KString::SPtr CreateFileString(__in KStringView const & name, __in KAllocator & allocator)
+        KString::SPtr CreateFileString(KStringView const & name, KAllocator & allocator)
         {
             KString::SPtr fileName;
 
             auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
 #if !defined(PLATFORM_UNIX)
-            NTSTATUS status = KString::Create(fileName, allocator, L"\\??\\");
+            ktl::StatusCode status = KString::Create(fileName, allocator, L"\\??\\");
 #else
-            NTSTATUS status = KString::Create(fileName, allocator, L"");
+            ktl::StatusCode status = KString::Create(fileName, allocator, L"");
 #endif
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-            BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            bool concatSuccess = fileName->Concat(currentDirectory.c_str());
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = fileName->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             concatSuccess = fileName->Concat(name);
-            CODING_ERROR_ASSERT(concatSuccess == TRUE);
+            CODING_ERROR_ASSERT(concatSuccess);
 
             return fileName.RawPtr();
         }
@@ -83,23 +83,23 @@ namespace TStoreTests
             int stateProviderId = 1;
             
             StoreTraceComponent::SPtr traceComponent = nullptr;
-            NTSTATUS status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
+            ktl::StatusCode status = StoreTraceComponent::Create(guid, replicaId, stateProviderId, GetAllocator(), traceComponent);
             CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
             return traceComponent;
         }
 
-        bool BufferEquals(__in ULONG32 size, __in KBuffer::SPtr const & one, __in KBuffer::SPtr const & two)
+        bool BufferEquals(std::uint32_t size, KBuffer::SPtr const & one, KBuffer::SPtr const & two)
         {
             if (one == nullptr || two == nullptr)
             {
                 return one == two;
             }
 
-            auto oneBytes = (byte *)one->GetBuffer();
-            auto twoBytes = (byte *)two->GetBuffer();
+            auto oneBytes = static_cast<std::uint8_t *>(one->GetBuffer());
+            auto twoBytes = static_cast<std::uint8_t *>(two->GetBuffer());
 
-            for (ULONG32 i = 0; i < size; i++)
+            for (std::uint32_t i = 0; i < size; i++)
             {
                 if (oneBytes[i] != twoBytes[i])
                 {
@@ -109,26 +109,26 @@ namespace TStoreTests
             return true;
         }
 
-        KBuffer::SPtr CreateBuffer(__in ULONG size, __in UCHAR storeValue=0)
+        KBuffer::SPtr CreateBuffer(std::uint32_t size, std::uint8_t storeValue=0)
         {
             KBuffer::SPtr bufferSPtr = nullptr;
             KBuffer::Create(size, bufferSPtr, GetAllocator());
             char* buffer = static_cast<char*>(bufferSPtr->GetBuffer());
-            for (ULONG i = 0; i < size; i++)
+            for (std::uint32_t i = 0; i < size; i++)
             {
                 buffer[i] = storeValue;
             }
             return bufferSPtr;
         }
 
-        KBuffer::SPtr CreateRandomBuffer(__in ULONG size, __in Common::Random random)
+        KBuffer::SPtr CreateRandomBuffer(std::uint32_t size, Common::Random random)
         {
             KBuffer::SPtr bufferSPtr = nullptr;
             KBuffer::Create(size, bufferSPtr, GetAllocator());
-            UCHAR* buffer = static_cast<UCHAR*>(bufferSPtr->GetBuffer());
-            for (ULONG i = 0; i < size; i++)
+            std::uint8_t* buffer = static_cast<std::uint8_t*>(bufferSPtr->GetBuffer());
+            for (std::uint32_t i = 0; i < size; i++)
             {
-                buffer[i] = static_cast<UCHAR>(random.Next(UCHAR_MAX));
+                buffer[i] = static_cast<std::uint8_t>(random.Next(UCHAR_MAX));
             }
             return bufferSPtr;
         }
@@ -141,9 +141,9 @@ namespace TStoreTests
         }
 
         VersionedItem<KBuffer::SPtr>::SPtr CreateInsertedVersionedItem(
-            __in KBuffer::SPtr const & valueBufferSPtr,
-            __in ULONG32 valueSize,
-            __in ULONG32 versionSequenceNumber = -1)
+            KBuffer::SPtr const & valueBufferSPtr,
+            std::uint32_t valueSize,
+            std::uint32_t versionSequenceNumber = -1)
         {
             InsertedVersionedItem<KBuffer::SPtr>::SPtr itemSPtr;
             InsertedVersionedItem<KBuffer::SPtr>::Create(GetAllocator(), itemSPtr);
@@ -154,7 +154,7 @@ namespace TStoreTests
             return itemSPtr.DownCast<VersionedItem<KBuffer::SPtr>>();
         }
 
-        VersionedItem<KBuffer::SPtr>::SPtr CreateDeletedVersionedItem(__in ULONG32 versionSequenceNumber = -1)
+        VersionedItem<KBuffer::SPtr>::SPtr CreateDeletedVersionedItem(std::uint32_t versionSequenceNumber = -1)
         {
             DeletedVersionedItem<KBuffer::SPtr>::SPtr itemSPtr;
             DeletedVersionedItem<KBuffer::SPtr>::Create(GetAllocator(), itemSPtr);
@@ -162,16 +162,16 @@ namespace TStoreTests
             return itemSPtr.DownCast<VersionedItem<KBuffer::SPtr>>();
         }
 
-        KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr> MakeKeyValuePair(__in KBuffer::SPtr const & key, __in VersionedItem<KBuffer::SPtr>::SPtr value)
+        KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr> MakeKeyValuePair(KBuffer::SPtr const & key, VersionedItem<KBuffer::SPtr>::SPtr value)
         {
             return KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>(key, value);
         }
 
-        KSharedArray<KBuffer::SPtr>::SPtr CreateKeysArrayFromItems(__in KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items)
+        KSharedArray<KBuffer::SPtr>::SPtr CreateKeysArrayFromItems(KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items)
         {
             KSharedArray<KBuffer::SPtr>::SPtr keysSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<KBuffer::SPtr>();
 
-            for (ULONG32 i = 0; i < items->Count(); i++)
+            for (std::uint32_t i = 0; i < items->Count(); i++)
             {
                 keysSPtr->Append((*items)[i].Key);
             }
@@ -179,7 +179,7 @@ namespace TStoreTests
             return keysSPtr;
         }
 
-        ktl::Awaitable<KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>::SPtr> ReadItemsFromEnumeratorAsync(__in KeyCheckpointFileAsyncEnumerator<KBuffer::SPtr, KBuffer::SPtr>::SPtr const & enumeratorSPtr)
+        ktl::Awaitable<KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>::SPtr> ReadItemsFromEnumeratorAsync(KeyCheckpointFileAsyncEnumerator<KBuffer::SPtr, KBuffer::SPtr>::SPtr const & enumeratorSPtr)
         {
             KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>::SPtr resultSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<KeyData<KBuffer::SPtr, KBuffer::SPtr>::SPtr>();
             while (co_await enumeratorSPtr->MoveNextAsync(CancellationToken::None))
@@ -193,10 +193,10 @@ namespace TStoreTests
 #pragma region Checkpoint File Utilities
 
         KSharedPtr<IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>> GetEnumerator(
-           __in KSharedArray<KeyValuePair<KSharedPtr<KBuffer>, KSharedPtr<VersionedItem<KSharedPtr<KBuffer>>>>> const & items)
+           KSharedArray<KeyValuePair<KSharedPtr<KBuffer>, KSharedPtr<VersionedItem<KSharedPtr<KBuffer>>>>> const & items)
         {
            KSharedPtr<ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>> arrayEnumeratorSPtr = nullptr;
-           NTSTATUS status = ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
+           ktl::StatusCode status = ArrayKeyVersionedItemEnumerator<KBuffer::SPtr, KBuffer::SPtr>::Create(items, GetAllocator(), arrayEnumeratorSPtr);
            CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
            KSharedPtr<IEnumerator<KeyValuePair<KBuffer::SPtr, KSharedPtr<VersionedItem<KBuffer::SPtr>>>>> enumeratorSPtr = 
@@ -207,9 +207,9 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<CheckpointFile::SPtr> CreateCheckpointFileAsync(
-           __in KStringView & filepath,
-           __in KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items,
-           __in ULONG32 fileId = 1)
+           KStringView & filepath,
+           KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & items,
+           std::uint32_t fileId = 1)
         {
            auto bufferSerializerSPtr = CreateBufferSerializer();
            StorePerformanceCountersSPtr perfCounters = nullptr;
@@ -226,7 +226,7 @@ namespace TStoreTests
               true);
         }
 
-        ktl::Awaitable<CheckpointFile::SPtr> OpenCheckpointFileAsync(__in KStringView const & filepath)
+        ktl::Awaitable<CheckpointFile::SPtr> OpenCheckpointFileAsync(KStringView const & filepath)
         {
             KStringView path = const_cast<KStringView &>(filepath);
             co_return co_await CheckpointFile::OpenAsync(
@@ -237,21 +237,21 @@ namespace TStoreTests
             );
         }
 
-        ktl::Awaitable<void> CleanupCheckpointFileAsync(__in CheckpointFile::SPtr const & checkpointFileSPtr)
+        ktl::Awaitable<void> CleanupCheckpointFileAsync(CheckpointFile::SPtr const & checkpointFileSPtr)
         {
             co_await checkpointFileSPtr->CloseAsync();
             auto keyCheckpointNameSPtr = checkpointFileSPtr->KeyCheckpointFileNameSPtr;
             auto valueCheckpointNameSPtr = checkpointFileSPtr->ValueCheckpointFileNameSPtr;
-            Common::File::Delete(checkpointFileSPtr->KeyCheckpointFileNameSPtr->operator LPCWSTR());
-            Common::File::Delete(checkpointFileSPtr->ValueCheckpointFileNameSPtr->operator LPCWSTR());
+            Common::File::Delete(checkpointFileSPtr->KeyCheckpointFileNameSPtr->operator wchar_t const *());
+            Common::File::Delete(checkpointFileSPtr->ValueCheckpointFileNameSPtr->operator wchar_t const *());
             co_return;
         }
 #pragma endregion
 
-        ktl::Awaitable<void> CheckpointCreateAndOpenTestAsync(__in KStringView const & filename, __in ULONG32 numItems, __in ULONG32 keySize, __in ULONG32 valueSize)
+        ktl::Awaitable<void> CheckpointCreateAndOpenTestAsync(KStringView const & filename, std::uint32_t numItems, std::uint32_t keySize, std::uint32_t valueSize)
         {
-            ULONG32 fileId = 7;
-            ULONG32 versionSequenceNumber = 87;
+            std::uint32_t fileId = 7;
+            std::uint32_t versionSequenceNumber = 87;
 
             auto testKeySPtr = CreateBuffer(keySize, UCHAR_MAX);
             auto testValueSPtr = CreateBuffer(valueSize);
@@ -260,7 +260,7 @@ namespace TStoreTests
             auto bufferSerializerSPtr = CreateBufferSerializer();
             
             auto itemsSPtr = CreateEmptyArray();
-            for (ULONG32 i = 0; i < numItems; i++)
+            for (std::uint32_t i = 0; i < numItems; i++)
             {
                 auto key = testKeySPtr;
                 auto insertedItem = CreateInsertedVersionedItem(testValueSPtr, 0, versionSequenceNumber);
@@ -272,7 +272,7 @@ namespace TStoreTests
             ASSERT_IFNOT(createdCheckpointFileSPtr->KeyCount == numItems, "Checkpoint file should have {0} keys", numItems);
             ASSERT_IFNOT(createdCheckpointFileSPtr->ValueCount == numItems, "Checkpoint file should have {0} values", numItems);
 
-            for (ULONG32 i = 0; i < itemsSPtr->Count(); i++)
+            for (std::uint32_t i = 0; i < itemsSPtr->Count(); i++)
             {
                 auto item = (*itemsSPtr)[i];
                 auto result = co_await createdCheckpointFileSPtr->ReadValueAsync<KBuffer::SPtr>(*item.Value, *bufferSerializerSPtr);
@@ -294,7 +294,7 @@ namespace TStoreTests
                 CODING_ERROR_ASSERT(expectedKeyEnumerableSPtr->Count() == numItems);
 
                 bool isKeySuccess = false;
-                for (ULONG32 i = 0; i < expectedKeyEnumerableSPtr->Count(); i++)
+                for (std::uint32_t i = 0; i < expectedKeyEnumerableSPtr->Count(); i++)
                 {
                     auto key = (*expectedKeyEnumerableSPtr)[i];
                     isKeySuccess = BufferEquals(keySize, key, keyResult);
@@ -319,15 +319,15 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> ValidateCheckpointFileAsync(
-            __in KStringView const & filepath,
-            __in KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & itemsSPtr,
-            __in KSharedArray<ULONG32>::SPtr const & keySizesSPtr,
-            __in KSharedArray<ULONG32>::SPtr const & valueSizesSPtr)
+            KStringView const & filepath,
+            KSharedArray<KeyValuePair<KBuffer::SPtr, VersionedItem<KBuffer::SPtr>::SPtr>>::SPtr const & itemsSPtr,
+            KSharedArray<std::uint32_t>::SPtr const & keySizesSPtr,
+            KSharedArray<std::uint32_t>::SPtr const & valueSizesSPtr)
         {
             auto bufferSerializerSPtr = CreateBufferSerializer();
             auto checkpointFileSPtr = co_await OpenCheckpointFileAsync(filepath);
 
-            for (ULONG i = 0; i < itemsSPtr->Count(); i++)
+            for (std::uint32_t i = 0; i < itemsSPtr->Count(); i++)
             {
                 auto item = (*itemsSPtr)[i];
                 if (item.Value->GetRecordKind() != RecordKind::DeletedVersion)
@@ -340,7 +340,7 @@ namespace TStoreTests
             auto enumeratorSPtr = checkpointFileSPtr->GetAsyncEnumerator<KBuffer::SPtr, KBuffer::SPtr>(*bufferSerializerSPtr);
             auto readItemsSPtr = co_await ReadItemsFromEnumeratorAsync(enumeratorSPtr);
 
-            for (ULONG32 j = 0; j < readItemsSPtr->Count(); j++)
+            for (std::uint32_t j = 0; j < readItemsSPtr->Count(); j++)
             {
                 auto expectedItem = (*itemsSPtr)[j];
                 auto actualItemSPtr = (*readItemsSPtr)[j];
@@ -380,8 +380,8 @@ namespace TStoreTests
             auto filepath = CreateFileString(filename, GetAllocator());
 
             auto createdCheckpointFileSPtr = co_await CreateCheckpointFileAsync(*filepath, itemsSPtr);
-            ASSERT_IFNOT(Common::File::Exists(createdCheckpointFileSPtr->KeyCheckpointFileNameSPtr->operator LPCWSTR()), "Key checkpoint file does not exist");
-            ASSERT_IFNOT(Common::File::Exists(createdCheckpointFileSPtr->ValueCheckpointFileNameSPtr->operator LPCWSTR()), "Value checkpoint file does not exist");
+            ASSERT_IFNOT(Common::File::Exists(createdCheckpointFileSPtr->KeyCheckpointFileNameSPtr->operator wchar_t const *()), "Key checkpoint file does not exist");
+            ASSERT_IFNOT(Common::File::Exists(createdCheckpointFileSPtr->ValueCheckpointFileNameSPtr->operator wchar_t const *()), "Value checkpoint file does not exist");
             ASSERT_IFNOT(createdCheckpointFileSPtr->KeyCount == 0, "Empty checkpoint should have no keys");
             ASSERT_IFNOT(createdCheckpointFileSPtr->ValueCount == 0, "Empty checkpoint should have no values");
             co_await createdCheckpointFileSPtr->CloseAsync();
@@ -397,10 +397,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_OneInsertedItemSmallerThanSingleBlock_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = (1024 * 4) - 10;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = (1024 * 4) - 10;
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -412,10 +412,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_OneInsertedItemLargerThanSingleBlock_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = (1024 * 4) + 10;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = (1024 * 4) + 10;
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -427,10 +427,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_OneInsertedItemExactlyOneBlock_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = (1024 * 4);
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = (1024 * 4);
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -442,10 +442,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_OneInsertedItemExactlyTwoBlocks_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = (1024 * 4) * 2;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = (1024 * 4) * 2;
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -457,10 +457,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_OneInsertedItemLargerThanTwoBlocks_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = ((1024 * 4) * 2) + 10;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = ((1024 * 4) * 2) + 10;
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -472,10 +472,10 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_TwoInsertedItemsExactlyTwoBlocks_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = (1024 * 4) * 2;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = (1024 * 4) * 2;
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -487,12 +487,12 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_ManyInsertedItemsExactlyTwoBlocks_ShouldSucceed_Test()
         {
-            ULONG32 numItems = 10; // TODO: Managed has this at 512, but it takes way too long right now
+            std::uint32_t numItems = 10; // TODO: Managed has this at 512, but it takes way too long right now
 
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = (1024 * 4) * 2;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = (1024 * 4) * 2;
+            std::uint32_t serializerOverhead = 4;
 
             auto keySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + keyMetadataSize + blockChecksumSize);
             auto valueSize = expectedBlockSize;
@@ -504,19 +504,19 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeAndNoStraddlingBoundaries_ShouldSucceed_Test()
         {
-            ULONG32 keyMetadataSize = 40;
-            ULONG32 blockChecksumSize = 8;
-            ULONG32 expectedBlockSize = 1024;
-            ULONG32 serializerOverhead = 4;
+            std::uint32_t keyMetadataSize = 40;
+            std::uint32_t blockChecksumSize = 8;
+            std::uint32_t expectedBlockSize = 1024;
+            std::uint32_t serializerOverhead = 4;
 
             auto firstKeySize = expectedBlockSize - (KeyChunkMetadata::Size + serializerOverhead + blockChecksumSize + keyMetadataSize);
             auto otherKeySize = expectedBlockSize - (serializerOverhead + keyMetadataSize);
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
 
-            for (UCHAR count = 0; count < 64; count++)
+            for (std::uint8_t count = 0; count < 64; count++)
             {
                 auto keySize = (count % 4 == 0) ? firstKeySize : otherKeySize;
                 auto key = CreateBuffer(keySize, count);
@@ -542,13 +542,13 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_KeysWithIndividualRecordsSmallerThanBlockSizeButStraddle_ShouldSucceed_Test()
         {
-            ULONG32 keySize = 3 * 1024;
+            std::uint32_t keySize = 3 * 1024;
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
 
-            for (UCHAR count = 0; count < 20; count++)
+            for (std::uint8_t count = 0; count < 20; count++)
             {
                 auto key = CreateBuffer(keySize, count);
                 auto valueBufferSPtr = CreateBuffer(1020);
@@ -572,13 +572,13 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_KeysWithIndvidualRecordsBiggerThanBlockSize_ShouldSucceed_Test()
         {
-            ULONG32 keySize = 5 * 1024;
+            std::uint32_t keySize = 5 * 1024;
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
 
-            for (UCHAR count = 0; count < 20; count++)
+            for (std::uint8_t count = 0; count < 20; count++)
             {
                 auto key = CreateBuffer(keySize, count);
                 auto valueBufferSPtr = CreateBuffer(1020);
@@ -605,10 +605,10 @@ namespace TStoreTests
             auto random = GetRandom();
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
 
-            for (ULONG32 count = 0; count < 50; count++)
+            for (std::uint32_t count = 0; count < 50; count++)
             {
                 auto keySize = random.Next(16, 5 * 1024);
                 auto key = CreateRandomBuffer(keySize, random);
@@ -644,10 +644,10 @@ namespace TStoreTests
             auto random = GetRandom();
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
 
-            for (ULONG32 count = 0; count < 50; count++)
+            for (std::uint32_t count = 0; count < 50; count++)
             {
                 auto keySize = random.Next(16, 5 * 1024);
                 auto key = CreateRandomBuffer(keySize, random);
@@ -685,8 +685,8 @@ namespace TStoreTests
             auto random = GetRandom();
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
         
             // Create the first item
             auto firstKey = CreateRandomBuffer(16, random);
@@ -716,8 +716,8 @@ namespace TStoreTests
             auto random = GetRandom();
 
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
         
             // Create the first item
             auto firstKey = CreateRandomBuffer(16, random);
@@ -745,11 +745,11 @@ namespace TStoreTests
         ktl::Awaitable<void> Checkpoint_InconsistentValueSerialization_ShouldSucceed_Test()
         {
             auto itemsSPtr = CreateEmptyArray();
-            KSharedArray<ULONG32>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
-            KSharedArray<ULONG32>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<ULONG32>();
+            KSharedArray<std::uint32_t>::SPtr keySizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
+            KSharedArray<std::uint32_t>::SPtr valueSizesSPtr = _new(TEST_TAG, GetAllocator()) KSharedArray<std::uint32_t>();
         
             // 2K but claims to be bigger (3K)
-            ULONG32 firstValueSize = (2 * 1024) - sizeof(ULONG32);
+            std::uint32_t firstValueSize = (2 * 1024) - sizeof(std::uint32_t);
             auto firstKey = CreateBuffer(16);
             auto firstValue = CreateInsertedVersionedItem(CreateBuffer(firstValueSize), 3 * 1024);
             keySizesSPtr->Append(16);
@@ -757,7 +757,7 @@ namespace TStoreTests
             itemsSPtr->Append(MakeKeyValuePair(firstKey, firstValue));
         
             // 1K but claims to be smaller (16 bytes)
-            ULONG32 secondValueSize = (1 * 1024) - sizeof(ULONG32);
+            std::uint32_t secondValueSize = (1 * 1024) - sizeof(std::uint32_t);
             auto secondKey = CreateBuffer(16);
             auto secondValue = CreateInsertedVersionedItem(CreateBuffer(secondValueSize), 16);
             keySizesSPtr->Append(16);
@@ -765,7 +765,7 @@ namespace TStoreTests
             itemsSPtr->Append(MakeKeyValuePair(secondKey, secondValue));
 
             // 5K but claims to be smaller (16 bytes)
-            ULONG32 thirdValueSize = (1 * 1024) - sizeof(ULONG32);
+            std::uint32_t thirdValueSize = (1 * 1024) - sizeof(std::uint32_t);
             auto thirdKey = CreateBuffer(16);
             auto thirdValue = CreateInsertedVersionedItem(CreateBuffer(thirdValueSize), 16);
             keySizesSPtr->Append(16);
@@ -783,7 +783,7 @@ namespace TStoreTests
 
         ktl::Awaitable<void> Checkpoint_OneSmallDeletedItem_ReadAsync_ShouldFail_Test()
         {
-            ULONG32 fileId = 7;
+            std::uint32_t fileId = 7;
             KStringView filename = L"Checkpoint_OneSmallDeletedItem_ShouldSucceed";
             auto filepathSPtr = CreateFileString(filename, GetAllocator());
 

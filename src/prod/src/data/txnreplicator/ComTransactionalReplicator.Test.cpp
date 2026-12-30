@@ -6,6 +6,7 @@
 #include "ComReplicatorTypes.h"
 #include "ktllogger/SharedLogSettings.h"
 #include "TestHeaders.h"
+#include "data/testcommon/ComTestPartitionTypes.h"
 #include "testcommon/TransactionalReplicator.TestCommon.Public.h"
 #include <SfStatus.h>
 

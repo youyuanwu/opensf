@@ -9,11 +9,11 @@ set( LINUX_SOURCES
     ../ComStateProvider.cpp
     ../ComTransactionalReplicator.cpp
     ../ComTransactionalReplicatorFactory.cpp
-    ../ITransactionalReplicatorFactory.cpp
     ../RuntimeFolders.cpp
 )
 if(NOT BUILD_SF_NATIVE)
-    list(APPEND LINUX_SOURCES ../TransactionalReplicator.cpp ../TransactionalReplicatorSettings.Test.cpp)
+    list(APPEND LINUX_SOURCES ../ITransactionalReplicatorFactory.cpp
+        ../TransactionalReplicator.cpp ../TransactionalReplicatorSettings.Test.cpp)
 endif()
 
 include_directories("..")
@@ -23,7 +23,8 @@ include_directories("../../../ktllogger/sys/inc")
 add_library(objects_TransactionalReplicator OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
-    opensf_storage_policy_objects(objects_TransactionalReplicatorCore ../TransactionalReplicator.cpp)
+    opensf_storage_policy_objects(objects_TransactionalReplicatorCore
+        ../ITransactionalReplicatorFactory.cpp ../TransactionalReplicator.cpp)
     opensf_replicator_includes(objects_TransactionalReplicatorCore)
     set_target_properties(objects_TransactionalReplicator PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)

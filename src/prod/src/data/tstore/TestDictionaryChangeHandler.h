@@ -20,13 +20,13 @@ namespace TStoreTests
     public:
 
     public:
-        static NTSTATUS Create(
-            __in IComparer<TKey> & keyComparer,
-            __in IComparer<TValue> & valueComparer,
-            __in KAllocator & allocator, 
-            __out SPtr & result)
+        static ktl::StatusCode Create(
+            IComparer<TKey> & keyComparer,
+            IComparer<TValue> & valueComparer,
+            KAllocator & allocator,
+            SPtr & result)
         {
-            NTSTATUS status;
+            ktl::StatusCode status;
 
             SPtr output = _new(TEST_DICTIONARYCHANGEHANDLER_TAG, allocator) TestDictionaryChangeHandler(keyComparer, valueComparer);
 
@@ -47,13 +47,13 @@ namespace TStoreTests
 
     public: // IDictionaryChangeHandler methods
         ktl::Awaitable<void> OnAddedAsync(
-            __in TxnReplicator::TransactionBase const& replicatorTransaction,
-            __in TKey key,
-            __in TValue value,
-            __in LONG64 sequenceNumber,
-            __in bool isPrimary) noexcept override
+            TxnReplicator::TransactionBase const& replicatorTransaction,
+            TKey key,
+            TValue value,
+            std::int64_t sequenceNumber,
+            bool isPrimary) noexcept override
         {
-            UNREFERENCED_PARAMETER(isPrimary);
+            (void)isPrimary;
 
             Notification n;
             n.Operation = StoreModificationType::Add;
@@ -66,13 +66,13 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> OnUpdatedAsync(
-            __in TxnReplicator::TransactionBase const& replicatorTransaction,
-            __in TKey key,
-            __in TValue value,
-            __in LONG64 sequenceNumber,
-            __in bool isPrimary) noexcept override
+            TxnReplicator::TransactionBase const& replicatorTransaction,
+            TKey key,
+            TValue value,
+            std::int64_t sequenceNumber,
+            bool isPrimary) noexcept override
         {
-            UNREFERENCED_PARAMETER(isPrimary);
+            (void)isPrimary;
 
             Notification n;
             n.Operation = StoreModificationType::Update;
@@ -85,13 +85,13 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> OnRemovedAsync(
-            __in TxnReplicator::TransactionBase const& replicatorTransaction,
-            __in TKey key,
-            __in LONG64 sequenceNumber,
-            __in bool isPrimary) noexcept override
+            TxnReplicator::TransactionBase const& replicatorTransaction,
+            TKey key,
+            std::int64_t sequenceNumber,
+            bool isPrimary) noexcept override
         {
-            UNREFERENCED_PARAMETER(sequenceNumber);
-            UNREFERENCED_PARAMETER(isPrimary);
+            (void)sequenceNumber;
+            (void)isPrimary;
 
             Notification n;
             n.Operation = StoreModificationType::Remove;
@@ -103,25 +103,25 @@ namespace TStoreTests
             co_await suspend_never();
         }
 
-        ktl::Awaitable<void> OnRebuiltAsync(__in Data::IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>> & enumerableState) noexcept override
+        ktl::Awaitable<void> OnRebuiltAsync(Data::IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept override
         {
             rebuildCallCount_++;
 
-            typename Sort<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>::ComparisonFunctionType compareFunc;
+            typename Sort<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>::ComparisonFunctionType compareFunc;
             compareFunc.Bind(this, &TestDictionaryChangeHandler::KeyValueCompareFunc);
-            Sort<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>::QuickSort(true, compareFunc, expectedItemsSPtr_);
+            Sort<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>::QuickSort(true, compareFunc, expectedItemsSPtr_);
 
             // Need to verify immediately because the enumerator is invalidated after this function ends
-            ULONG count = 0;
+            std::uint32_t count = 0;
 
             while (co_await enumerableState.MoveNextAsync(ktl::CancellationToken::None) != false)
             {
 
-                KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> current = enumerableState.GetCurrent();
-                KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> expectedItem = (*expectedItemsSPtr_)[count];
+                KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> current = enumerableState.GetCurrent();
+                KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> expectedItem = (*expectedItemsSPtr_)[count];
                 
-                LONG64 currentLSN = current.Value.Key;
-                LONG64 expectedLSN = expectedItem.Value.Key;
+                std::int64_t currentLSN = current.Value.Key;
+                std::int64_t expectedLSN = expectedItem.Value.Key;
                 TValue currentValue = current.Value.Value;
                 TValue expectedValue = expectedItem.Value.Value;
                 
@@ -138,10 +138,10 @@ namespace TStoreTests
 
     public:
         void AddToExpected(
-            __in StoreModificationType::Enum operation,
-            __in TKey key,
-            __in TValue value,
-            __in LONG64 sequenceNumber)
+            StoreModificationType::Enum operation,
+            TKey key,
+            TValue value,
+            std::int64_t sequenceNumber)
         {
             Notification n;
             n.Operation = operation;
@@ -152,14 +152,14 @@ namespace TStoreTests
             expectedNotifications_->Append(n);
         }
 
-        void AddToExpectedRebuild(__in TKey key, __in TValue value, __in LONG64 sequenceNumber)
+        void AddToExpectedRebuild(TKey key, TValue value, std::int64_t sequenceNumber)
         {
-            KeyValuePair<LONG64, TValue> item(sequenceNumber, value);
-            KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> pair(key, item);
+            KeyValuePair<std::int64_t, TValue> item(sequenceNumber, value);
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> pair(key, item);
             expectedItemsSPtr_->Append(pair);
         }
 
-        byte RebuildCallCount()
+        std::uint8_t RebuildCallCount()
         {
             return rebuildCallCount_;
         }
@@ -169,7 +169,7 @@ namespace TStoreTests
             rebuildCallCount_ = 0;
         }
 
-        void Validate(__in_opt bool testSequenceNumbers = true)
+        void Validate(bool testSequenceNumbers = true)
         {
             Validate(*expectedNotifications_, *actualNotifications_, testSequenceNumbers);
         }
@@ -181,25 +181,25 @@ namespace TStoreTests
             StoreModificationType::Enum Operation;
             TKey Key;
             TValue Value;
-            LONG64 SequenceNumber;
+            std::int64_t SequenceNumber;
         };
 
     private:
-        LONG32 KeyValueCompareFunc(
-            __in KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> const & itemOne, 
-            __in KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> const & itemTwo)
+        std::int32_t KeyValueCompareFunc(
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> const & itemOne,
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> const & itemTwo)
         {
             return keyComparerSPtr_->Compare(itemOne.Key, itemTwo.Key);
         }
 
         void Validate(
-            __in KSharedArray<Notification> & expected,
-            __in KSharedArray<Notification> & actual,
-            __in_opt bool testSequenceNumbers = true)
+            KSharedArray<Notification> & expected,
+            KSharedArray<Notification> & actual,
+            bool testSequenceNumbers = true)
         {
             CODING_ERROR_ASSERT(actual.Count() == expected.Count());
 
-            for (ULONG32 i = 0; i < expected.Count(); i++)
+            for (std::uint32_t i = 0; i < expected.Count(); i++)
             {
                 auto expectedNotification = expected[i];
                 auto actualNotification = actual[i];
@@ -212,25 +212,25 @@ namespace TStoreTests
         }
 
     private:
-        TestDictionaryChangeHandler(__in IComparer<TKey> & keyComparer, __in IComparer<TValue> & valueComparer);
+        TestDictionaryChangeHandler(IComparer<TKey> & keyComparer, IComparer<TValue> & valueComparer);
         KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
         KSharedPtr<IComparer<TValue>> valueComparerSPtr_;
         
         KSharedPtr<KSharedArray<Notification>> expectedNotifications_;
         KSharedPtr<KSharedArray<Notification>> actualNotifications_;
 
-        KSharedPtr<KSharedArray<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>> expectedItemsSPtr_;
-        byte rebuildCallCount_ = 0;
+        KSharedPtr<KSharedArray<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>> expectedItemsSPtr_;
+        std::uint8_t rebuildCallCount_ = 0;
     };
     
     template<typename TKey, typename TValue>
-    TestDictionaryChangeHandler<TKey, TValue>::TestDictionaryChangeHandler(__in IComparer<TKey> & keyComparer, __in IComparer<TValue> & valueComparer) :
+    TestDictionaryChangeHandler<TKey, TValue>::TestDictionaryChangeHandler(IComparer<TKey> & keyComparer, IComparer<TValue> & valueComparer) :
         keyComparerSPtr_(&keyComparer),
         valueComparerSPtr_(&valueComparer)
     {
         expectedNotifications_ = _new(TEST_DICTIONARYCHANGEHANDLER_TAG, this->GetThisAllocator()) KSharedArray<Notification>();
         actualNotifications_ = _new(TEST_DICTIONARYCHANGEHANDLER_TAG, this->GetThisAllocator()) KSharedArray<Notification>();
-        expectedItemsSPtr_ = _new(TEST_DICTIONARYCHANGEHANDLER_TAG, this->GetThisAllocator()) KSharedArray<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>();
+        expectedItemsSPtr_ = _new(TEST_DICTIONARYCHANGEHANDLER_TAG, this->GetThisAllocator()) KSharedArray<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>();
     }
 
     template<typename TKey, typename TValue>

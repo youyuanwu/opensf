@@ -6,4 +6,4 @@
 #pragma once
 
 #include "../txnreplicator/common/TransactionalReplicator.Common.Public.h"
-#include "TestPartitionTypes.h"
+#include "ComTestPartitionTypes.h"

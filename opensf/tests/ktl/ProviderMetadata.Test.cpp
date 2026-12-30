@@ -1,4 +1,6 @@
 #include "data/interop/ReliableCollectionRuntimeImpl/RuntimeApiTypes.h"
+#include "data/txnreplicator/statemanager/MetadataTypes.h"
+#include "data/common/DataCommon.h"
 #include "data/interop/ReliableCollectionRuntimeImpl/StateProviderInfo.h"
 
 import std;

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "RuntimeTypes.h"
+#include "ComRuntimeTypes.h"
 
 // External dependencies
 // Test headers

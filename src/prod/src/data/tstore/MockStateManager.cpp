@@ -14,8 +14,8 @@ using namespace TStoreTests;
 
 
 MockStateManager::MockStateManager(
-    __in TxnReplicator::ITransactionalReplicator& replicator,
-    __in Data::StateManager::IStateProvider2Factory& factory)
+    TxnReplicator::ITransactionalReplicator& replicator,
+    Data::StateManager::IStateProvider2Factory& factory)
     : stateProviderSPtr_(nullptr),
     spFactorySPtr_(&factory),
     initializationParameters(nullptr),
@@ -29,9 +29,9 @@ MockStateManager::~MockStateManager()
 
 
 MockStateManager::SPtr MockStateManager::Create(
-    __in KAllocator & allocator,
-    __in TxnReplicator::ITransactionalReplicator & replicator,
-    __in Data::StateManager::IStateProvider2Factory& factory)
+    KAllocator & allocator,
+    TxnReplicator::ITransactionalReplicator & replicator,
+    Data::StateManager::IStateProvider2Factory& factory)
 {
     SPtr result = _new(MOCK_SP_TAG, allocator) MockStateManager(replicator, factory);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -45,13 +45,13 @@ TxnReplicator::Transaction::SPtr MockStateManager::CreateTransaction()
     return TxnReplicator::Transaction::CreateTransaction(*replicatorSPtr_, GetThisAllocator());
 }
 
-ktl::Awaitable<void> MockStateManager::CommitRemoveAsync(__in TxnReplicator::Transaction& txn)
+ktl::Awaitable<void> MockStateManager::CommitRemoveAsync(TxnReplicator::Transaction& txn)
 {
     co_await suspend_never();
     txn.Dispose();
 }
 
-ktl::Awaitable<void> MockStateManager::CommitAddAsync(__in TxnReplicator::Transaction& txn)
+ktl::Awaitable<void> MockStateManager::CommitAddAsync(TxnReplicator::Transaction& txn)
 {
     KInvariant(stateProviderSPtr_ != nullptr);
     KInvariant(initializationParameters != nullptr);
@@ -60,14 +60,14 @@ ktl::Awaitable<void> MockStateManager::CommitAddAsync(__in TxnReplicator::Transa
     KGuid fileGuid;
     fileGuid.CreateNew();
     KString::SPtr fileName = nullptr;
-    NTSTATUS status = KString::Create(fileName, GetThisAllocator(), KStringView::MaxGuidString);
+    ktl::StatusCode status = KString::Create(fileName, GetThisAllocator(), KStringView::MaxGuidString);
     KInvariant(ktl::status::succeeded(status));
-    BOOLEAN result = fileName->FromGUID(fileGuid);
-    KInvariant(result == TRUE);
+    bool result = fileName->FromGUID(fileGuid);
+    KInvariant(result);
 
     const KStringView fName(*fileName);
     auto currentFolderPath_ = CreateFileString(fName);
-    Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath_->operator LPCWSTR());
+    Common::ErrorCode errorCode = Common::Directory::Create2(currentFolderPath_->operator wchar_t const *());
     if (errorCode.IsSuccess() == false)
     {
         throw ktl::Exception(errorCode.ToHResult());
@@ -86,24 +86,24 @@ ktl::Awaitable<void> MockStateManager::CommitAddAsync(__in TxnReplicator::Transa
 }
 
 ktl::Awaitable<void> MockStateManager::AddAsync(
-    __in TxnReplicator::Transaction & transaction,
-    __in KUriView const & stateProviderName,
-    __in KStringView const & stateProviderType,
-    __in_opt Data::Utilities::OperationData const * const initializationParam,
-    __in Common::TimeSpan const & timeout,
-    __in CancellationToken const & cancellationToken)
+    TxnReplicator::Transaction & transaction,
+    KUriView const & stateProviderName,
+    KStringView const & stateProviderType,
+    Data::Utilities::OperationData const * const initializationParam,
+    Common::TimeSpan const & timeout,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(transaction);
-    UNREFERENCED_PARAMETER(timeout);
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)transaction;
+    (void)timeout;
+    (void)cancellationToken;
 
     KGuid partitionId;
     partitionId.CreateNew();
-    LONG64 replicaId = 0;
+    std::int64_t replicaId = 0;
     FABRIC_STATE_PROVIDER_ID stateProviderId = 5;
 
     KUri::CSPtr copyStateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUriView &>(stateProviderName), GetThisAllocator(), (KUri::SPtr&)copyStateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUriView &>(stateProviderName), GetThisAllocator(), (KUri::SPtr&)copyStateProviderName);
     CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
     KString::SPtr copystateProviderType = KString::Create(stateProviderType, GetThisAllocator());
@@ -121,13 +121,13 @@ ktl::Awaitable<void> MockStateManager::AddAsync(
 }
 
 ktl::Awaitable<void> MockStateManager::RemoveAsync(
-    __in Transaction & transaction,
-    __in KUriView const & stateProviderName,
-    __in Common::TimeSpan const & timeout,
-    __in CancellationToken const & cancellationToken)
+    Transaction & transaction,
+    KUriView const & stateProviderName,
+    Common::TimeSpan const & timeout,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(timeout);
-    UNREFERENCED_PARAMETER(stateProviderName);
+    (void)timeout;
+    (void)stateProviderName;
 
     co_await stateProviderSPtr_->PrepareForRemoveAsync(transaction, cancellationToken);
     co_return;
@@ -140,7 +140,7 @@ ktl::Awaitable<void> TStoreTests::MockStateManager::CloseAsync()
     stateProviderSPtr_ = nullptr;
 }
 
-KString::CSPtr MockStateManager::CreateFileString(__in KStringView const & name)
+KString::CSPtr MockStateManager::CreateFileString(KStringView const & name)
 {
     KString::SPtr fileName;
     KAllocator& allocator = GetThisAllocator();
@@ -148,20 +148,20 @@ KString::CSPtr MockStateManager::CreateFileString(__in KStringView const & name)
     auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
 #if !defined(PLATFORM_UNIX)
-    NTSTATUS status = KString::Create(fileName, allocator, L"\\??\\");
+    ktl::StatusCode status = KString::Create(fileName, allocator, L"\\??\\");
 #else
-    NTSTATUS status = KString::Create(fileName, allocator, L"");
+    ktl::StatusCode status = KString::Create(fileName, allocator, L"");
 #endif
     CODING_ERROR_ASSERT(ktl::status::succeeded(status));
 
-    BOOLEAN concatSuccess = fileName->Concat(currentDirectory.c_str());
-    CODING_ERROR_ASSERT(concatSuccess == TRUE);
+    bool concatSuccess = fileName->Concat(currentDirectory.c_str());
+    CODING_ERROR_ASSERT(concatSuccess);
 
     concatSuccess = fileName->Concat(Common::Path::GetPathSeparatorWstr().c_str());
-    CODING_ERROR_ASSERT(concatSuccess == TRUE);
+    CODING_ERROR_ASSERT(concatSuccess);
 
     concatSuccess = fileName->Concat(name);
-    CODING_ERROR_ASSERT(concatSuccess == TRUE);
+    CODING_ERROR_ASSERT(concatSuccess);
 
     return fileName.RawPtr();
 }
