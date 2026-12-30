@@ -7,6 +7,14 @@
 
 #include "Common/Types.h"
 
+#ifndef OPENSF_IMPORT_SERVICE_GROUP
+namespace ServiceGroup
+{
+    static const FABRIC_ATOMIC_GROUP_ID InvalidAtomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
+    static const FABRIC_SEQUENCE_NUMBER InvalidSequenceNumber = FABRIC_INVALID_SEQUENCE_NUMBER;
+}
+#endif
+
 //
 // Constants.
 //

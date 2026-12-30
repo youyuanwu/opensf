@@ -2909,6 +2909,14 @@ Despite the suite name, these tests do not boot a FabricNode.
 
 ## Service groups
 
+`objects_ServiceGroup` and `ServiceGroup.Test` use
+[opensf.servicegroup.contracts](../../opensf/modules/servicegroup/contracts.cppm)
+through `ServiceGroup.Public.h`. The module owns the public and internal
+runtime interfaces and IIDs; it needs neither FabricClient nor KTL.
+`SfServiceGroupContracts` sets `OPENSF_IMPORT_SERVICE_GROUP` only for its
+direct consumers. External users of `ServiceGroup.InternalPublic.h` retain
+the SDK header path and the same factory declaration and class IDs.
+
 `ServiceGroup` uses `Common/TraceEventWriter.h` for the structured event
 sources and direct counter headers for performance registrations.
 `ServiceGroup.Test` runs both inherited suites: factory

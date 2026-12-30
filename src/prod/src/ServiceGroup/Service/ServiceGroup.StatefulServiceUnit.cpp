@@ -46,14 +46,14 @@ CStatefulServiceUnit::CStatefulServiceUnit(__in FABRIC_PARTITION_ID partitionId,
     serviceEndpoint_ = NULL;
     currentReplicaRole_ = FABRIC_REPLICA_ROLE_UNKNOWN;
     proposedReplicaRole_ = FABRIC_REPLICA_ROLE_UNKNOWN;
-    outerStateReplicatorDestructed_ = FALSE;
+    outerStateReplicatorDestructed_ = false;
     copyOperationStream_ = NULL;
-    copyStreamDrainingStarted_ = FALSE;
+    copyStreamDrainingStarted_ = false;
     replicationOperationStream_ = NULL;
-    replicationStreamDrainingStarted_ = FALSE;
+    replicationStreamDrainingStarted_ = false;
     outerServiceGroupPartition_ = NULL;
-    isClosing_ = FALSE;
-    isFaulted_ = FALSE;
+    isClosing_ = false;
+    isFaulted_ = false;
 }
 
 CStatefulServiceUnit::~CStatefulServiceUnit(void)
@@ -175,7 +175,7 @@ STDMETHODIMP CStatefulServiceUnit::FinalDestruct(void)
         {
             outerAtomicGroupStateReplicator_->Release();
         }
-        outerStateReplicatorDestructed_ = TRUE;
+        outerStateReplicatorDestructed_ = true;
     }
     if (NULL != copyOperationStream_)
     {
@@ -303,7 +303,7 @@ void CStatefulServiceUnit::FixUpFailedOpen(void)
             innerAtomicGroupStateProvider_->Release();
             innerAtomicGroupStateProvider_ = NULL;
         }
-        outerStateReplicatorDestructed_ = TRUE;
+        outerStateReplicatorDestructed_ = true;
 }
 
 STDMETHODIMP CStatefulServiceUnit::EndOpen(
@@ -408,7 +408,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginChangeRole(
 
         }
         contextDone->set_Callback(callback);
-        contextDone->set_CompletedSynchronously(TRUE);
+        contextDone->set_CompletedSynchronously(true);
         contextDone->set_IsCompleted();
         *context = contextDone;
         return hr;
@@ -550,7 +550,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginClose(
 
         }
         contextDone->set_Callback(callback);
-        contextDone->set_CompletedSynchronously(TRUE);
+        contextDone->set_CompletedSynchronously(true);
         contextDone->set_IsCompleted();
         *context = contextDone;
         return hr;
@@ -639,7 +639,7 @@ STDMETHODIMP_(void) CStatefulServiceUnit::Abort()
 
     innerStatefulServiceReplica_->Abort();
 
-    opened_ = FALSE;
+    opened_ = false;
 }
 
 //
@@ -1240,10 +1240,10 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicate(
     }
     HRESULT hr = extendedBufferOperation->FinalConstruct(
         FABRIC_OPERATION_TYPE_NORMAL,
-        FABRIC_INVALID_ATOMIC_GROUP_ID,
+        InvalidAtomicGroupId,
         operationData,
         partitionId_,
-        TRUE
+        true
         );
     if (FAILED(hr))
     {
@@ -1382,7 +1382,7 @@ STDMETHODIMP CStatefulServiceUnit::EndReplicate(__in IFabricAsyncOperationContex
         partitionId_,
         replicaId_,
         hr,
-        NULL == sequenceNumber ? FABRIC_INVALID_SEQUENCE_NUMBER : *sequenceNumber
+        NULL == sequenceNumber ? InvalidSequenceNumber : *sequenceNumber
         );
 
     return Common::ComUtility::OnPublicApiReturn(hr);
@@ -1395,7 +1395,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(__out IFabricOperationStream** 
         return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    BOOLEAN startCopyStream = FALSE;
+    BOOLEAN startCopyStream = false;
     {
         Common::AcquireWriteLock lockReplicator(lock_);
 
@@ -1460,7 +1460,7 @@ STDMETHODIMP CStatefulServiceUnit::GetCopyStream(__out IFabricOperationStream** 
         {
             copyOperationStream_->AddRef();
             *operationStream = copyOperationStream_;
-            copyStreamDrainingStarted_ = TRUE;
+            copyStreamDrainingStarted_ = true;
         }
         else
         {
@@ -1490,7 +1490,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(__out IFabricOperationSt
         return Common::ComUtility::OnPublicApiReturn(E_POINTER);
     }
 
-    BOOLEAN startReplicationStream = FALSE;
+    BOOLEAN startReplicationStream = false;
     {
         Common::AcquireWriteLock lockReplicator(lock_);
 
@@ -1550,7 +1550,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(__out IFabricOperationSt
         {
             replicationOperationStream_->AddRef();
             *operationStream = replicationOperationStream_;
-            replicationStreamDrainingStarted_ = TRUE;
+            replicationStreamDrainingStarted_ = true;
         }
         else
         {
@@ -1565,7 +1565,7 @@ STDMETHODIMP CStatefulServiceUnit::GetReplicationStream(__out IFabricOperationSt
 
 STDMETHODIMP CStatefulServiceUnit::UpdateReplicatorSettings(__in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
 {
-    UNREFERENCED_PARAMETER(replicatorSettings);
+    (void)replicatorSettings;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
@@ -1581,8 +1581,8 @@ STDMETHODIMP CStatefulServiceUnit::ReserveSequenceNumber(
     __in BOOLEAN alwaysReserveWhenPrimary,
     __out FABRIC_SEQUENCE_NUMBER * sequenceNumber)
 {
-    UNREFERENCED_PARAMETER(alwaysReserveWhenPrimary);
-    UNREFERENCED_PARAMETER(sequenceNumber);
+    (void)alwaysReserveWhenPrimary;
+    (void)sequenceNumber;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
@@ -1592,27 +1592,27 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateBatch(
     __out IFabricAsyncOperationContext** context
     )
 {
-    UNREFERENCED_PARAMETER(operationData);
-    UNREFERENCED_PARAMETER(callback);
-    UNREFERENCED_PARAMETER(context);
+    (void)operationData;
+    (void)callback;
+    (void)context;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
 STDMETHODIMP CStatefulServiceUnit::EndReplicateBatch(__in IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
 STDMETHODIMP CStatefulServiceUnit::GetBatchReplicationStream(__out IFabricBatchOperationStream** operationStream)
 {
-    UNREFERENCED_PARAMETER(operationStream);
+    (void)operationStream;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
 STDMETHODIMP CStatefulServiceUnit::GetReplicationQueueCounters(__out FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS* counters)
 {
-    UNREFERENCED_PARAMETER(counters);
+    (void)counters;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 //
@@ -1689,17 +1689,17 @@ HRESULT CStatefulServiceUnit::ClearOperationStreams(void)
 
     if (NULL != copyOperationStream_)
     {
-        copyOperationStream_->ForceDrain(S_OK, FALSE);
+        copyOperationStream_->ForceDrain(S_OK, false);
         copyOperationStream_->Release();
         copyOperationStream_ = NULL;
-        copyStreamDrainingStarted_ = FALSE;
+        copyStreamDrainingStarted_ = false;
     }
     if (NULL != replicationOperationStream_)
     {
-        replicationOperationStream_->ForceDrain(S_OK, FALSE);
+        replicationOperationStream_->ForceDrain(S_OK, false);
         replicationOperationStream_->Release();
         replicationOperationStream_ = NULL;
-        replicationStreamDrainingStarted_ = FALSE;
+        replicationStreamDrainingStarted_ = false;
     }
     return S_OK;
 }
@@ -1774,7 +1774,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
         return E_FAIL;
     }
 
-    copyOperationStream_ = new (std::nothrow) COperationStream(partitionId_, TRUE);
+    copyOperationStream_ = new (std::nothrow) COperationStream(partitionId_, true);
     if (NULL == copyOperationStream_)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_18_StatefulServiceGroupMember(
@@ -1802,7 +1802,7 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
         return hr;
     }
 
-    replicationOperationStream_ = new (std::nothrow) COperationStream(partitionId_, FALSE);
+    replicationOperationStream_ = new (std::nothrow) COperationStream(partitionId_, false);
     if (NULL == replicationOperationStream_)
     {
         ServiceGroupStatefulMemberEventSource::GetEvents().Error_20_StatefulServiceGroupMember(
@@ -1851,8 +1851,8 @@ HRESULT CStatefulServiceUnit::StartOperationStreams(void)
         hr = EnqueueCopyOperation(NULL);
         if (SUCCEEDED(hr))
         {
-            copyStreamDrainingStarted_ = TRUE;
-            copyOperationStream_->ForceDrain(S_OK, FALSE);
+            copyStreamDrainingStarted_ = true;
+            copyOperationStream_->ForceDrain(S_OK, false);
         }
     }
 
@@ -2347,7 +2347,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupOperation(
         atomicGroupId,
         operationData,
         partitionId_,
-        TRUE
+        true
         );
     if (FAILED(hr))
     {
@@ -2474,7 +2474,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupCommit(
         commitAtomicGroupOperation->Release();
         return Common::ComUtility::OnPublicApiReturn(E_OUTOFMEMORY);
     }
-    HRESULT hr = commitAtomicGroupOperation->FinalConstruct(FABRIC_OPERATION_TYPE_COMMIT_ATOMIC_GROUP, atomicGroupId, NULL, partitionId_, TRUE);
+    HRESULT hr = commitAtomicGroupOperation->FinalConstruct(FABRIC_OPERATION_TYPE_COMMIT_ATOMIC_GROUP, atomicGroupId, NULL, partitionId_, true);
     if (FAILED(hr))
     {
         commitAtomicGroupOperation->Release();
@@ -2595,7 +2595,7 @@ STDMETHODIMP CStatefulServiceUnit::BeginReplicateAtomicGroupRollback(
         return Common::ComUtility::OnPublicApiReturn(E_OUTOFMEMORY);
     }
 
-    HRESULT hr = rollbackAtomicGroupOperation->FinalConstruct(FABRIC_OPERATION_TYPE_ROLLBACK_ATOMIC_GROUP, atomicGroupId, NULL, partitionId_, TRUE);
+    HRESULT hr = rollbackAtomicGroupOperation->FinalConstruct(FABRIC_OPERATION_TYPE_ROLLBACK_ATOMIC_GROUP, atomicGroupId, NULL, partitionId_, true);
     if (FAILED(hr))
     {
         rollbackAtomicGroupOperation->Release();
@@ -3030,7 +3030,7 @@ HRESULT CStatefulServiceUnit::UpdateOperationStreams(__in BOOLEAN isClosing, __i
             );
 
         Common::AcquireWriteLock lockReplicator(lock_);
-        isClosing_ = TRUE;
+        isClosing_ = true;
     }
     if (FAILED(hrCopyDrain))
     {
@@ -3064,15 +3064,15 @@ void CStatefulServiceUnit::InternalTerminateOperationStreams(__in BOOLEAN forceD
     
     {
         Common::AcquireWriteLock lockReplicator(lock_);
-        isFaulted_ = TRUE;
+        isFaulted_ = true;
 
         if (forceDrainStream)
         {
             //
             // On fault don't wait for null dispatch.
             //
-            BOOLEAN waitForNullDispatchOnReplicationStream = FALSE;
-            BOOLEAN waitForNullDispatchOnCopyStream = FALSE;
+            BOOLEAN waitForNullDispatchOnReplicationStream = false;
+            BOOLEAN waitForNullDispatchOnCopyStream = false;
             if (!isReportFault)
             {
                 //

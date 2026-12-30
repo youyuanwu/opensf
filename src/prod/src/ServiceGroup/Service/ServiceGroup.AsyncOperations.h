@@ -14,8 +14,7 @@
 #include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/WaitHandle.h"
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
+#include "ServiceGroup.Public.h"
 
 namespace ServiceGroup
 {

@@ -98,7 +98,7 @@ REQUIRED_TARGETS = {
     "objects_ManagementRepairManager", "objects_TestHooks", "objects_AadWrapperServer",
     "objects_NetworkInventoryManager", "objects_DnsService", "objects_ResourceManager",
     "objects_CentralSecretService",
-    "objects_ServiceGroup", "ServiceGroup.Test", "Lease.Test", "SfTestHost", "SfServiceHost",
+    "objects_ServiceGroup", "SfServiceGroupContracts", "ServiceGroup.Test", "Lease.Test", "SfTestHost", "SfServiceHost",
     "objects_Communication", "objects_FabricGateway", "objects_FabricNode",
     "objects_ManagementCommon", "objects_ManagementSubsystem", "ClusterManager.SingleNode.Test",
     "objects_FaultAnalysisService", "objects_UpgradeOrchestrationService",
@@ -179,6 +179,7 @@ SDK_IMPORTS = {
     "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
     "opensf.replication.operations": ("/Replication/OperationTypes.h",),
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
+    "opensf.servicegroup.contracts": (),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
 NATIVE_VALUES = (
@@ -700,9 +701,13 @@ def main():
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
-        if target in ("objects_DnsService", "FabricDnsService"):
+        if target in ("objects_DnsService", "FabricDnsService", "objects_ServiceGroup", "ServiceGroup.Test"):
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h", "/FabricCommon_.h",
                           "/FabricRuntime.h", "/FabricRuntime_.h", "/FabricClient.h", "/FabricClient_.h")
+        if target in ("objects_ServiceGroup", "ServiceGroup.Test") and obj not in sdk_imports["opensf.servicegroup.contracts"]:
+            forbidden += ("/ServiceGroup/Service/ServiceGroup.Public.h",)
+        if target == "SfServiceGroupContracts":
+            forbidden += ("/ktl.h", "/FabricClient.h", "/FabricClient_.h")
         if target == "objects_DnsService" and source.parent.name in ("DnsParser", "Transport"):
             forbidden += ("/compat/sdk/sal.h",)
         if target == "SfDnsContracts":

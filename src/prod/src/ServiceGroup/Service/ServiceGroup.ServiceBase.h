@@ -13,9 +13,7 @@
 #include "Common/RwLock.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
-#include "FabricClient.h"
+#include "ServiceGroup.Public.h"
 
 namespace ServiceGroup
 {

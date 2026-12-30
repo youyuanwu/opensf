@@ -63,7 +63,7 @@ STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
 {
     HRESULT hr = S_OK;
 
-    UNREFERENCED_PARAMETER(partitionId);
+    (void)partitionId;
 
     ASSERT_IF(NULL == serviceInstance, "Unexpected service instance");
     ASSERT_IF(NULL == serviceType, "Unexpected service type");
@@ -627,7 +627,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportLoad(__in FABRIC_PARTITION_ID partiti
 
 STDMETHODIMP CStatelessServiceGroup::ReportFault(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_FAULT_TYPE faultType)
 {
-    UNREFERENCED_PARAMETER(partitionId);
+    (void)partitionId;
 
     HRESULT hr = ReportFault(faultType);
     if (FAILED(hr))
@@ -639,7 +639,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportFault(__in FABRIC_PARTITION_ID partit
 
 STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_MOVE_COST moveCost)
 {
-    UNREFERENCED_PARAMETER(partitionId);
+    (void)partitionId;
 
     HRESULT hr = ReportMoveCost(moveCost);
     if (FAILED(hr))
@@ -815,7 +815,7 @@ STDMETHODIMP CStatelessServiceGroup::BeginClose(
 
 STDMETHODIMP CStatelessServiceGroup::EndClose(__in IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     ServiceGroupStatelessEventSource::GetEvents().Info_0_StatelessServiceGroupClose(
         partitionIdString_,

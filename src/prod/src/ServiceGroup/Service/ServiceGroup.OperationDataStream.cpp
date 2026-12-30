@@ -20,8 +20,8 @@ COperationDataStream::COperationDataStream(const Common::Guid& partitionId) : pa
 {
     WriteNoise(TraceSubComponentStatefulServiceMemberCopyContextProcessing, "this={0} partitionId={1} - ctor", this, partitionId_);
 
-    lastOperationDataSeen_ = FALSE;
-    lastOperationDataDispatched_ = FALSE;
+    lastOperationDataSeen_ = false;
+    lastOperationDataDispatched_ = false;
     errorCode_ = S_OK;
 }
 
@@ -93,7 +93,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
             );
 
         asyncContext->set_OperationData(S_OK, NULL);
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -115,7 +115,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
             partitionId_
             );
 
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -151,7 +151,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
             );
 
         asyncContext->set_OperationData(S_OK, operationCompleted);
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -169,7 +169,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
             partitionId_
             );
         
-        lastOperationDataDispatched_ = TRUE;
+        lastOperationDataDispatched_ = true;
         waitLastOperationDataDispatched_.Set();
 
         //
@@ -186,7 +186,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
             operationCompleted
             );
 
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -226,7 +226,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(__in IFabricAsyncOperationCallba
     // Waiter is set up to be completed asynchronously.
     //
     asyncContext->AddRef();
-    asyncContext->set_CompletedSynchronously(FALSE);
+    asyncContext->set_CompletedSynchronously(false);
     *context = asyncContext;
 
     //
@@ -355,9 +355,9 @@ HRESULT COperationDataStream::EnqueueOperationData(
             operationDataCompleted = operationData;
             if (lastOperationDataSeen_)
             {
-                ASSERT_IF(TRUE == lastOperationDataDispatched_, "Last operationData should not have been dispatched");
+                ASSERT_IF(true == lastOperationDataDispatched_, "Last operationData should not have been dispatched");
 
-                lastOperationDataDispatched_ = TRUE;
+                lastOperationDataDispatched_ = true;
                 waitersCompleted = std::move(operationDataWaiters_);
             }
             else
@@ -507,9 +507,9 @@ HRESULT COperationDataStream::ForceDrain(__in HRESULT errorCode)
         }
         operationDataQueue_.clear();
         waitersCompleted = std::move(operationDataWaiters_);
-        lastOperationDataSeen_ = TRUE;
+        lastOperationDataSeen_ = true;
         errorCode_ = errorCode;
-        lastOperationDataDispatched_ = TRUE;
+        lastOperationDataDispatched_ = true;
         waitLastOperationDataDispatched_.Set();
     }
 
@@ -557,7 +557,7 @@ void COperationDataStream::CompleteWaiterOnThreadPool(
     __in CGetOperationDataAsyncOperationContext* contextCompleted, 
     __in IFabricOperationData* operationCompleted)
 {
-    BOOL threadPoolPostSuccess = TRUE;
+    BOOL threadPoolPostSuccess = true;
     try
     {
         Common::Threadpool::Post
@@ -570,7 +570,7 @@ void COperationDataStream::CompleteWaiterOnThreadPool(
     }
     catch (std::bad_alloc const &)
     {
-        threadPoolPostSuccess = FALSE;
+        threadPoolPostSuccess = false;
     }
     
     if (!threadPoolPostSuccess)

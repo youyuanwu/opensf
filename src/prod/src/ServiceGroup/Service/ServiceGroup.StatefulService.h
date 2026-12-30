@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.PerformanceCounters.h"
 #include "ServiceGroup.OperationDataStream.h"
@@ -54,7 +55,7 @@ namespace ServiceGroup
         ParticipantState()
         {
             replicating = replicated = 0;
-            createdSequenceNumber = _I64_MAX;
+            createdSequenceNumber = INT64_MAX;
         }
 
     public:
@@ -87,8 +88,8 @@ namespace ServiceGroup
             status = AtomicGroupStatus::IN_FLIGHT;
             replicating = replicated = 0;
             terminator.assign(Common::Guid::Empty());
-            createdSequenceNumber = _I64_MAX;
-            terminationFailed = FALSE;
+            createdSequenceNumber = INT64_MAX;
+            terminationFailed = false;
         }
 
     public:

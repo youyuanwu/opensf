@@ -24,8 +24,8 @@ COperationStream::COperationStream(__in const Common::Guid& partitionId, __in BO
         partitionId_
         );
 
-    lastOperationSeen_ = FALSE;
-    lastOperationDispatched_ = FALSE;
+    lastOperationSeen_ = false;
+    lastOperationDispatched_ = false;
     operationUpdateEpoch_ = NULL;
     errorCode_ = S_OK;
     isCopyStream_ = isCopyStream;
@@ -112,7 +112,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallb
             GetStreamName()
             );
 
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -149,7 +149,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallb
             );
 
         asyncContext->set_Operation(S_OK, operationCompleted);
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -184,7 +184,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallb
             GetStreamName()
             );
         
-        lastOperationDispatched_ = TRUE;
+        lastOperationDispatched_ = true;
         waitLastOperationDispatched_.Set();
 
         //
@@ -202,7 +202,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallb
             GetStreamName()
             );
 
-        asyncContext->set_CompletedSynchronously(TRUE);
+        asyncContext->set_CompletedSynchronously(true);
         asyncContext->set_IsCompleted();
         if (NULL != callback)
         {
@@ -244,7 +244,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(__in IFabricAsyncOperationCallb
     // Waiter is set up to be completed asynchronously.
     //
     asyncContext->AddRef();
-    asyncContext->set_CompletedSynchronously(FALSE);
+    asyncContext->set_CompletedSynchronously(false);
     *context = asyncContext;
 
     //
@@ -304,7 +304,7 @@ STDMETHODIMP COperationStream::EndGetOperation(__in IFabricAsyncOperationContext
 
 HRESULT COperationStream::ReportFault(__in FABRIC_FAULT_TYPE faultType)
 {
-    UNREFERENCED_PARAMETER(faultType);
+    (void)faultType;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
 }
 
@@ -366,7 +366,7 @@ HRESULT COperationStream::EnqueueOperation(__in_opt IFabricOperation* operation)
         if (NULL == operationMetadata)
         {
             ASSERT_IFNOT(NULL == operation, "Unexpected operation");
-            lastOperationSeen_ = TRUE;
+            lastOperationSeen_ = true;
         }
         else
         {
@@ -414,9 +414,9 @@ HRESULT COperationStream::EnqueueOperation(__in_opt IFabricOperation* operation)
             operationCompleted = operation;
             if (lastOperationSeen_)
             {
-                ASSERT_IF(TRUE == lastOperationDispatched_, "Last operation should not have been dispatched");
+                ASSERT_IF(true == lastOperationDispatched_, "Last operation should not have been dispatched");
 
-                lastOperationDispatched_ = TRUE;
+                lastOperationDispatched_ = true;
                 waitersCompleted = std::move(operationWaiters_);
 
                 if (NULL != operationUpdateEpoch_)
@@ -599,7 +599,7 @@ HRESULT COperationStream::ForceDrain(__in HRESULT errorCode, __in BOOLEAN waitFo
         }
         operationQueue_.clear();
         waitersCompleted = std::move(operationWaiters_);
-        lastOperationSeen_ = TRUE;
+        lastOperationSeen_ = true;
         errorCode_ = errorCode;
         if (!waitForNullDispatch || !waitersCompleted.empty())
         {
@@ -607,7 +607,7 @@ HRESULT COperationStream::ForceDrain(__in HRESULT errorCode, __in BOOLEAN waitFo
             // If waitersCompleted is not empty, the last operation (NULL) will be dispatched to these waiters.
             // Otherwise, the next GetNextOperation will dispatch NULL and set the event.
             //
-            lastOperationDispatched_ = TRUE;
+            lastOperationDispatched_ = true;
             waitLastOperationDispatched_.Set();
         }
         if (NULL != operationUpdateEpoch_)
@@ -639,7 +639,7 @@ HRESULT COperationStream::ForceDrain(__in HRESULT errorCode, __in BOOLEAN waitFo
 
 HRESULT COperationStream::Drain(void)
 {
-    BOOLEAN lastOperationDispatched = FALSE;
+    BOOLEAN lastOperationDispatched = false;
     size_t count = 0;
     {
         Common::AcquireExclusiveLock lockOperationQueue(operationLock_);
@@ -713,7 +713,7 @@ HRESULT COperationStream::EnqueueUpdateEpochOperation(__in IOperationBarrier* op
 {
     ASSERT_IF(NULL == operation, "Unexpected update epoch operation");
     ASSERT_IF(NULL != operationUpdateEpoch_, "Unexpected existent update epoch operation");
-    ASSERT_IF(TRUE == isCopyStream_, "Unexpected update epoch operation in copy stream");
+    ASSERT_IF(true == isCopyStream_, "Unexpected update epoch operation in copy stream");
 
     ServiceGroupReplicationEventSource::GetEvents().Info_8_OperationStream_StatefulServiceMember(
         isCopyStream_ ? TraceCopyProcessingTask : TraceReplicationProcessingTask,

@@ -124,7 +124,7 @@ STDMETHODIMP CStatefulServiceGroupFactory::CreateReplica(
 {
     HRESULT hr = S_OK;
 
-    UNREFERENCED_PARAMETER(partitionId);
+    (void)partitionId;
 
     ASSERT_IF(NULL == serviceReplica, "Unexpected service replica");
     ASSERT_IF(NULL == serviceType, "Unexpected service type");
@@ -254,24 +254,24 @@ CStatefulServiceGroup::CStatefulServiceGroup(FABRIC_REPLICA_ID replicaId)
     outerStateReplicator_ = NULL;
     outerReplicator_ = NULL;
     sequenceAtomicGroupId_ = 0;
-    hasPersistedState_ = FALSE;
-    outerStateReplicatorDestructed_ = FALSE;
+    hasPersistedState_ = false;
+    outerStateReplicatorDestructed_ = false;
     replicationOperationStreamCallback_ = NULL;
     copyOperationStreamCallback_ = NULL;
     outerReplicationOperationStream_ = NULL;
     outerCopyOperationStream_ = NULL;
     lastCopyOperationCount_ = 0;
-    replicationStreamDrainingStarted_ = FALSE;
-    copyStreamDrainingStarted_ = FALSE;
-    streamsEnding_ = FALSE;
-    lastCommittedLSN_ = FABRIC_INVALID_SEQUENCE_NUMBER;
-    isAtomicGroupCopied_ = FALSE;
+    replicationStreamDrainingStarted_ = false;
+    copyStreamDrainingStarted_ = false;
+    streamsEnding_ = false;
+    lastCommittedLSN_ = InvalidSequenceNumber;
+    isAtomicGroupCopied_ = false;
     currentEpoch_.DataLossNumber = currentEpoch_.ConfigurationNumber = -1;
-    previousEpochLsn_ = _I64_MIN;
+    previousEpochLsn_ = INT64_MIN;
     activationContext_ = NULL;
     configurationChangedCallbackHandle_ = - 1;
-    useReplicatorSettingsFromConfigPackage_ = FALSE;
-    isReplicaFaulted_ = FALSE;
+    useReplicatorSettingsFromConfigPackage_ = false;
+    isReplicaFaulted_ = false;
 }
 
 CStatefulServiceGroup::~CStatefulServiceGroup(void)
@@ -302,7 +302,7 @@ STDMETHODIMP CStatefulServiceGroup::FinalConstruct(
     __in LPCWSTR serviceTypeName
     )
 {
-    UNREFERENCED_PARAMETER(statelessServiceFactories);
+    (void)statelessServiceFactories;
 
     HRESULT hr = S_OK;
 
@@ -389,7 +389,7 @@ STDMETHODIMP CStatefulServiceGroup::FinalConstruct(
             break;
         }
 
-        try { innerStatefulServiceUnitsCopyCompletion_.insert(PartitionId_CopyCompletion_Pair(partitionId, (BOOLEAN)FALSE)); }
+        try { innerStatefulServiceUnitsCopyCompletion_.insert(PartitionId_CopyCompletion_Pair(partitionId, (BOOLEAN)false)); }
         catch (std::bad_alloc const &) { hr = E_OUTOFMEMORY; }
         catch (...) { hr = E_FAIL; }
         if (FAILED(hr))
@@ -485,7 +485,7 @@ STDMETHODIMP CStatefulServiceGroup::FinalDestruct(void)
         {
             outerReplicator_->Release();
         }
-        outerStateReplicatorDestructed_ = TRUE;
+        outerStateReplicatorDestructed_ = true;
     }
     if (NULL != outerStatefulServicePartition_)
     {
@@ -693,8 +693,8 @@ STDMETHODIMP CStatefulServiceGroup::CreateReplicator(
     // The replicator settings are ignored since only the default replicator settings can be used for service groups.
     // The state provider is ignored since it is kept by the service group unit.
     //
-    UNREFERENCED_PARAMETER(stateProvider);
-    UNREFERENCED_PARAMETER(replicatorSettings);
+    (void)stateProvider;
+    (void)replicatorSettings;
 
     WriteNoise(
         TraceSubComponentStatefulServiceGroup, 
@@ -1198,7 +1198,7 @@ HRESULT CStatefulServiceGroup::DoClose(__in IFabricAsyncOperationCallback* callb
     // Create rollback operation
     //
     CCompositeAsyncOperationAsync * mRollbackAsyncOperation = NULL;
-    hr = CreateRollbackAtomicGroupsOperation(_I64_MAX, parentOperation, &mRollbackAsyncOperation);
+    hr = CreateRollbackAtomicGroupsOperation(INT64_MAX, parentOperation, &mRollbackAsyncOperation);
     if (FAILED(hr))
     {
         parentOperation->Release();
@@ -1371,7 +1371,7 @@ HRESULT CStatefulServiceGroup::DoChangeRole(
     //
     // On change role from primary or active secondary, rollback atomic groups
     //
-    BOOLEAN mustRollback = FALSE;
+    BOOLEAN mustRollback = false;
 
     //
     // Create change role operation
@@ -1525,26 +1525,26 @@ HRESULT CStatefulServiceGroup::DoChangeRole(
                 //
                 // Rollback and discard remaining atomic groups.
                 //
-                mustRollback = TRUE;
+                mustRollback = true;
             }
             if (FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY == currentReplicaRole_ && FABRIC_REPLICA_ROLE_NONE == newReplicaRole)
             {
                 //
                 // Rollback and discard remaining atomic groups.
                 //
-                mustRollback = TRUE;
+                mustRollback = true;
             }
         }
         if (FABRIC_REPLICA_ROLE_PRIMARY == newReplicaRole)
         {
-            UpdateLastCommittedLSN(FABRIC_INVALID_SEQUENCE_NUMBER);
+            UpdateLastCommittedLSN(InvalidSequenceNumber);
         }
     }
 
     CCompositeAsyncOperationAsync* mRollbackOperation = NULL;
     if (mustRollback)
     {
-        hr = CreateRollbackAtomicGroupsOperation(_I64_MAX, parentOperation, &mRollbackOperation);
+        hr = CreateRollbackAtomicGroupsOperation(INT64_MAX, parentOperation, &mRollbackOperation);
         if (FAILED(hr))
         {
             mChangeRoleOperation->Release();
@@ -1696,7 +1696,7 @@ HRESULT CStatefulServiceGroup::DoUpdateEpoch(
     {
         if (currentEpoch_.DataLossNumber == epoch.DataLossNumber && 
             currentEpoch_.ConfigurationNumber == epoch.ConfigurationNumber &&
-            _I64_MIN != previousEpochLsn_)
+            INT64_MIN != previousEpochLsn_)
         {
             ServiceGroupStatefulEventSource::GetEvents().Info_2_StatefulServiceGroupUpdateEpoch(
                 partitionIdString_,
@@ -1709,7 +1709,7 @@ HRESULT CStatefulServiceGroup::DoUpdateEpoch(
            ASSERT_IF(previousEpochLsn_ > previousEpochLastSequenceNumber, "Unexpected sequence number");
         }
         if (currentEpoch_.DataLossNumber < epoch.DataLossNumber || currentEpoch_.ConfigurationNumber < epoch.ConfigurationNumber ||
-            (_I64_MIN != previousEpochLsn_ && previousEpochLastSequenceNumber != previousEpochLsn_))
+            (INT64_MIN != previousEpochLsn_ && previousEpochLastSequenceNumber != previousEpochLsn_))
         {
             ServiceGroupStatefulEventSource::GetEvents().Info_3_StatefulServiceGroupUpdateEpoch(
                 partitionIdString_,
@@ -1984,7 +1984,7 @@ HRESULT CStatefulServiceGroup::DoOnDataLoss(__in IFabricAsyncOperationCallback* 
 HRESULT CStatefulServiceGroup::GetCopyContextEnumerators(__out std::map<Common::Guid, IFabricOperationDataStream*>& copyContextEnumerators)
 {
     HRESULT hr = S_OK;
-    BOOLEAN allEmpty = TRUE;
+    BOOLEAN allEmpty = true;
 
     //
     // Retrieves all the copy contexts enumerators from the service group members. Called for persisted services on secondary
@@ -2058,7 +2058,7 @@ HRESULT CStatefulServiceGroup::GetCopyContextEnumerators(__out std::map<Common::
             copyContextEnum = wrapper;
             wrapper = NULL;
 
-            allEmpty = FALSE;
+            allEmpty = false;
         }
 
         try
@@ -2166,7 +2166,7 @@ HRESULT CStatefulServiceGroup::GetCopyStateEnumerators(
     )
 {
     HRESULT hr = S_OK;
-    BOOLEAN hasSequenceNumberChanged = FALSE;
+    BOOLEAN hasSequenceNumberChanged = false;
 
     Common::Guid empty = Common::Guid::Empty();
     CAtomicGroupStateOperationDataAsyncEnumerator* atomicGroupStateEnumerator = new (std::nothrow) CAtomicGroupStateOperationDataAsyncEnumerator();
@@ -2199,7 +2199,7 @@ HRESULT CStatefulServiceGroup::GetCopyStateEnumerators(
                 );
         
             uptoSequenceNumber = lastCommittedLSN_;
-            hasSequenceNumberChanged = TRUE;
+            hasSequenceNumberChanged = true;
         }
         if (uptoSequenceNumber < previousEpochLsn_)
         {
@@ -2212,7 +2212,7 @@ HRESULT CStatefulServiceGroup::GetCopyStateEnumerators(
                 );
         
             uptoSequenceNumber = previousEpochLsn_;
-            hasSequenceNumberChanged = TRUE;
+            hasSequenceNumberChanged = true;
         }
         if (!hasSequenceNumberChanged)
         {
@@ -2785,7 +2785,7 @@ void CStatefulServiceGroup::FixUpFailedOpen(void)
     outerReplicator_ = NULL;
     outerStateReplicator_->Release();
     outerStateReplicator_ = NULL;
-    outerStateReplicatorDestructed_ = TRUE;
+    outerStateReplicatorDestructed_ = true;
 
     atomicGroupStateReplicatorCounters_.reset();
 }
@@ -3023,7 +3023,7 @@ STDMETHODIMP_(void) CStatefulServiceGroup::Abort()
         ROLE_TEXT(currentReplicaRole_)
         );
 
-    InternalAbort(partitionId_.AsGUID(), FALSE);
+    InternalAbort(partitionId_.AsGUID(), false);
 
     if (FABRIC_REPLICA_ROLE_PRIMARY != currentReplicaRole_)
     {
@@ -3178,7 +3178,7 @@ STDMETHODIMP CStatefulServiceGroup::GetCopyStream(__out IFabricOperationStream**
             return Common::ErrorCodeValue::ObjectClosed;
         }
 
-        copyStreamDrainingStarted_ = TRUE;
+        copyStreamDrainingStarted_ = true;
     }
 
     ServiceGroupReplicationEventSource::GetEvents().Info_1_StatefulServiceGroupCopyProcessing(
@@ -3192,7 +3192,7 @@ STDMETHODIMP CStatefulServiceGroup::GetCopyStream(__out IFabricOperationStream**
     // system copy operation stream. Once started, it is the responsibility of the service
     // to drain it. The drain is started only once.
     //
-    return DrainOperationStream(TRUE);
+    return DrainOperationStream(true);
 }
 
 STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationStream**)
@@ -3233,7 +3233,7 @@ STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationS
             return Common::ErrorCodeValue::ObjectClosed;
         }
 
-        replicationStreamDrainingStarted_ = TRUE;
+        replicationStreamDrainingStarted_ = true;
     }
 
     ServiceGroupReplicationEventSource::GetEvents().Info_1_StatefulServiceGroupReplicationProcessing(
@@ -3272,7 +3272,7 @@ STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationS
                 // Check whether the replica has been faulted, if so there is no need to start draining.
                 // This is an optimization, the pump will stop if there is a fault after an operation has been retrieved.
                 //
-                BOOLEAN drain = TRUE;
+                BOOLEAN drain = true;
                 {
                     Common::AcquireReadLock lock(this->lockFaultReplica_);
                     drain = !this->isReplicaFaulted_;
@@ -3280,7 +3280,7 @@ STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationS
 
                 if (drain)
                 {
-                    HRESULT hr = this->DrainOperationStream(FALSE);
+                    HRESULT hr = this->DrainOperationStream(false);
                     ASSERT_IF(FAILED(hr), SERVICE_REPLICA_DOWN);
                 }
                 else
@@ -3301,7 +3301,7 @@ STDMETHODIMP CStatefulServiceGroup::GetReplicationStream(__out IFabricOperationS
 
 STDMETHODIMP CStatefulServiceGroup::UpdateReplicatorSettings(__in FABRIC_REPLICATOR_SETTINGS const * replicatorSettings)
 {
-    UNREFERENCED_PARAMETER(replicatorSettings);
+    (void)replicatorSettings;
     return E_NOTIMPL;
 }
 
@@ -3314,7 +3314,7 @@ HRESULT CStatefulServiceGroup::DrainOperationStream(__in BOOLEAN isCopy)
 {
     HRESULT hr = S_OK;
     IFabricAsyncOperationContext* context = NULL;
-    BOOLEAN completedSynchronously = TRUE;
+    BOOLEAN completedSynchronously = true;
     //
     // Loop until operations stop completing synchronously or last operation is retrieved.
     //
@@ -3531,7 +3531,7 @@ HRESULT CStatefulServiceGroup::StartOperationStreams(void)
         return hr;
     }
 
-    replicationOperationStreamCallback_ = new (std::nothrow) COperationStreamCallback(this, FALSE);
+    replicationOperationStreamCallback_ = new (std::nothrow) COperationStreamCallback(this, false);
     if (NULL == replicationOperationStreamCallback_)
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_3_StatefulServiceGroupOperationStreams(
@@ -3547,7 +3547,7 @@ HRESULT CStatefulServiceGroup::StartOperationStreams(void)
         return E_OUTOFMEMORY;
     }
 
-    copyOperationStreamCallback_ = new (std::nothrow) COperationStreamCallback(this, TRUE);
+    copyOperationStreamCallback_ = new (std::nothrow) COperationStreamCallback(this, true);
     if (NULL == copyOperationStreamCallback_)
     {
         ServiceGroupReplicationEventSource::GetEvents().Error_4_StatefulServiceGroupOperationStreams(
@@ -3609,14 +3609,14 @@ HRESULT CStatefulServiceGroup::StartOperationStreams(void)
             replicaId_
             );
 
-        isAtomicGroupCopied_ = TRUE;
+        isAtomicGroupCopied_ = true;
         lastCopyOperationDispatched_.Set();
-        copyStreamDrainingStarted_ = TRUE;
+        copyStreamDrainingStarted_ = true;
         lastCopyOperationCount_ = innerStatefulServiceUnits_.size() + 1;
         atomicGroupCopyDoneSignal_.Set();
     }
 
-    streamsEnding_ = FALSE;
+    streamsEnding_ = false;
     return S_OK;
 }
 
@@ -3699,7 +3699,7 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
 
             for (iterate = innerStatefulServiceUnits_.begin(); innerStatefulServiceUnits_.end() != iterate; iterate++)
             {
-                hr = iterate->second->ForceDrainReplicationStream(TRUE == innerStatefulServiceUnitsCopyCompletion_[iterate->first]);
+                hr = iterate->second->ForceDrainReplicationStream(true == innerStatefulServiceUnitsCopyCompletion_[iterate->first]);
                 ASSERT_IF(FAILED(hr), "Unexpected error");
             }
         }
@@ -3786,7 +3786,7 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
                     copyCompletionIterator_->first
                     );
 
-                innerStatefulServiceUnitsCopyCompletion_[copyCompletionIterator_->first] = (BOOLEAN)TRUE;
+                innerStatefulServiceUnitsCopyCompletion_[copyCompletionIterator_->first] = (BOOLEAN)true;
                 copyCompletionIterator_++;
             }
             else
@@ -3891,7 +3891,7 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
                     lastCommittedLSN_
                     );
 
-                isAtomicGroupCopied_ = TRUE;
+                isAtomicGroupCopied_ = true;
 
                 ServiceGroupReplicationEventSource::GetEvents().Info_13_StatefulServiceGroupCopyProcessing(
                     partitionIdString_,
@@ -3948,7 +3948,7 @@ HRESULT CStatefulServiceGroup::CompleteSingleCopyOperation(
         return HR_STOP_OPERATION_PUMP;
     }
 
-    HRESULT hr = incomingOperationExtendedBuffer->FinalConstruct(operationType, FABRIC_INVALID_ATOMIC_GROUP_ID, operation);
+    HRESULT hr = incomingOperationExtendedBuffer->FinalConstruct(operationType, InvalidAtomicGroupId, operation);
     operation->Release();
     if (FAILED(hr))
     {
@@ -4158,7 +4158,7 @@ HRESULT CStatefulServiceGroup::CompleteReplicationOperation(
 
     IFabricOperation* operation = NULL;
     FABRIC_OPERATION_TYPE operationType = FABRIC_OPERATION_TYPE_INVALID;
-    FABRIC_ATOMIC_GROUP_ID atomicGroupId = FABRIC_INVALID_ATOMIC_GROUP_ID;
+    FABRIC_ATOMIC_GROUP_ID atomicGroupId = InvalidAtomicGroupId;
     FABRIC_PARTITION_ID partitionId;
     PartitionId_StatefulServiceUnit_Iterator iterate;
 
@@ -4219,7 +4219,7 @@ HRESULT CStatefulServiceGroup::CompleteReplicationOperation(
         return HR_STOP_OPERATION_PUMP;
     }
 
-    ASSERT_IF(FALSE == isAtomicGroupCopied_, "Atomic group state has not been seen");
+    ASSERT_IF(false == isAtomicGroupCopied_, "Atomic group state has not been seen");
 
     ULONG bufferCount = 0;
     FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = NULL;
@@ -4304,7 +4304,7 @@ HRESULT CStatefulServiceGroup::CompleteReplicationOperation(
     }
     else
     {
-        UpdateLastCommittedLSN(FABRIC_INVALID_SEQUENCE_NUMBER);
+        UpdateLastCommittedLSN(InvalidSequenceNumber);
     }
 
     if (IsServiceGroupRelatedOperation(partitionId))
@@ -4395,7 +4395,7 @@ HRESULT CStatefulServiceGroup::CompleteSingleReplicationOperation(
         return HR_STOP_OPERATION_PUMP;
     }
 
-    HRESULT hr = incomingOperationExtendedBuffer->FinalConstruct(operationType, FABRIC_INVALID_ATOMIC_GROUP_ID, operation);
+    HRESULT hr = incomingOperationExtendedBuffer->FinalConstruct(operationType, InvalidAtomicGroupId, operation);
     operation->Release();
     if (FAILED(hr))
     {
@@ -4506,8 +4506,8 @@ STDMETHODIMP CStatefulServiceGroup::GetLastCommittedSequenceNumber(__out FABRIC_
     }
 
     HRESULT hr = E_FAIL;
-    FABRIC_SEQUENCE_NUMBER innerSequenceNumber = _I64_MIN;
-    FABRIC_SEQUENCE_NUMBER maxSequenceNumber = _I64_MIN;
+    FABRIC_SEQUENCE_NUMBER innerSequenceNumber = INT64_MIN;
+    FABRIC_SEQUENCE_NUMBER maxSequenceNumber = INT64_MIN;
 
     ServiceGroupStatefulEventSource::GetEvents().Info_7_StatefulServiceGroup(
         partitionIdString_,
@@ -5006,10 +5006,10 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupCommit(
     __out IFabricAsyncOperationContext** context
     )
 {
-    UNREFERENCED_PARAMETER(atomicGroupId);
-    UNREFERENCED_PARAMETER(callback);
-    UNREFERENCED_PARAMETER(commitSequenceNumber);
-    UNREFERENCED_PARAMETER(context);
+    (void)atomicGroupId;
+    (void)callback;
+    (void)commitSequenceNumber;
+    (void)context;
 
     Common::Assert::CodingError("Unexpected call");
 }
@@ -5057,7 +5057,7 @@ STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupCommit(__in IFabricAs
             UpdateLastCommittedLSN(operationSequenceNumber);
         }
         {
-            hr = DoAtomicGroupCommitRollback(TRUE, atomicGroupId, operationSequenceNumber);
+            hr = DoAtomicGroupCommitRollback(true, atomicGroupId, operationSequenceNumber);
             ASSERT_IF(FAILED(hr), SERVICE_REPLICA_DOWN);
         }
     }
@@ -5099,10 +5099,10 @@ STDMETHODIMP CStatefulServiceGroup::BeginReplicateAtomicGroupRollback(
     __out IFabricAsyncOperationContext** context
     )
 {
-    UNREFERENCED_PARAMETER(atomicGroupId);
-    UNREFERENCED_PARAMETER(callback);
-    UNREFERENCED_PARAMETER(rollbackSequenceNumber);
-    UNREFERENCED_PARAMETER(context);
+    (void)atomicGroupId;
+    (void)callback;
+    (void)rollbackSequenceNumber;
+    (void)context;
 
     Common::Assert::CodingError("Unexpected call");
 }
@@ -5150,7 +5150,7 @@ STDMETHODIMP CStatefulServiceGroup::EndReplicateAtomicGroupRollback(__in IFabric
             UpdateLastCommittedLSN(operationSequenceNumber);
         }
         {
-            hr = DoAtomicGroupCommitRollback(FALSE, atomicGroupId, operationSequenceNumber);
+            hr = DoAtomicGroupCommitRollback(false, atomicGroupId, operationSequenceNumber);
             ASSERT_IF(FAILED(hr), SERVICE_REPLICA_DOWN);
         }
     }
@@ -5615,7 +5615,7 @@ HRESULT CStatefulServiceGroup::RefreshAtomicGroup(
                     //
                     if (participant == iterateAtomicGroup->second.terminator)
                     {
-                        if (TRUE == iterateAtomicGroup->second.terminationFailed)
+                        if (true == iterateAtomicGroup->second.terminationFailed)
                         {
                             //
                             // Check that a previous failed rollback is not converted to a commit and vice versa
@@ -5958,7 +5958,7 @@ HRESULT CStatefulServiceGroup::ErrorFixupAtomicGroup(__in FABRIC_ATOMIC_GROUP_ID
 
     if (AtomicGroupStatus::COMMITTING == iterateAtomicGroup->second.status || AtomicGroupStatus::ROLLING_BACK == iterateAtomicGroup->second.status)
     {
-        iterateAtomicGroup->second.terminationFailed = TRUE;
+        iterateAtomicGroup->second.terminationFailed = true;
     }
     iterateParticipant->second.replicating--;
     if (0 == iterateParticipant->second.replicating && 0 == iterateParticipant->second.replicated)
@@ -6017,7 +6017,7 @@ HRESULT CStatefulServiceGroup::CreateRollbackAtomicGroupsOperation(
 
     Common::AcquireReadLock lockAtomicGroups(lockAtomicGroups_);
 
-    BOOLEAN hasChildren = FALSE;
+    BOOLEAN hasChildren = false;
 
     for (AtomicGroup_AtomicState_Iterator it = begin(atomicGroups_); it != end(atomicGroups_); ++it)
     {
@@ -6041,9 +6041,9 @@ HRESULT CStatefulServiceGroup::CreateRollbackAtomicGroupsOperation(
 
             CCompositeAsyncOperationAsync * sRollbackOperation = NULL;
             hr = CreateAtomicGroupCommitRollbackOperation(
-                FALSE,                      // rollback
+                false,                      // rollback
                 it->first,                  // atomic group id
-                FABRIC_INVALID_SEQUENCE_NUMBER,    // rollback is local
+                InvalidSequenceNumber,    // rollback is local
                 mRollbackOperation,         // parent operation
                 &sRollbackOperation         // new operation
                 );
@@ -6059,7 +6059,7 @@ HRESULT CStatefulServiceGroup::CreateRollbackAtomicGroupsOperation(
                 break;
             }
 
-            hasChildren = TRUE;
+            hasChildren = true;
         }
     }
 
@@ -6094,7 +6094,7 @@ HRESULT CStatefulServiceGroup::RemoveAtomicGroup(__in FABRIC_ATOMIC_GROUP_ID ato
     AtomicGroup_AtomicState_Iterator lookupAtomicGroupState = atomicGroups_.find(atomicGroupId);
     ASSERT_IF(atomicGroups_.end() == lookupAtomicGroupState, "Atomic group does not exist");
 
-    if (TRUE == lookupAtomicGroupState->second.terminationFailed)
+    if (true == lookupAtomicGroupState->second.terminationFailed)
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_31_StatefulServiceGroupAtomicGroupReplicationProcessing(
             partitionIdString_,
@@ -6143,7 +6143,7 @@ void CStatefulServiceGroup::UpdateLastCommittedLSN(__in LONGLONG lsn)
 
         lastCommittedLSN_ = lsn;
     }
-    if (FABRIC_INVALID_SEQUENCE_NUMBER != lastCommittedLSN_ && FABRIC_INVALID_SEQUENCE_NUMBER == lsn)
+    if (InvalidSequenceNumber != lastCommittedLSN_ && InvalidSequenceNumber == lsn)
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_34_StatefulServiceGroupAtomicGroupReplicationProcessing(
             partitionIdString_,
@@ -6169,7 +6169,7 @@ void CStatefulServiceGroup::SetAtomicGroupSequenceNumber(
     Participant_ParticipantState_Iterator iterateParticipant = iterateAtomicGroup->second.participants.find(participant);
     ASSERT_IF(iterateAtomicGroup->second.participants.end() == iterateParticipant, "Unknown participant");
 
-    if (_I64_MAX == iterateAtomicGroup->second.createdSequenceNumber)
+    if (INT64_MAX == iterateAtomicGroup->second.createdSequenceNumber)
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_35_StatefulServiceGroupAtomicGroupReplicationProcessing(
             partitionIdString_,
@@ -6190,7 +6190,7 @@ void CStatefulServiceGroup::SetAtomicGroupSequenceNumber(
         innerStatefulServiceUnits_[participant]->get_ServiceName()
         );
 
-    ASSERT_IF(_I64_MAX != iterateParticipant->second.createdSequenceNumber, "Incorrect participant");
+    ASSERT_IF(INT64_MAX != iterateParticipant->second.createdSequenceNumber, "Incorrect participant");
     iterateParticipant->second.createdSequenceNumber = sequenceNumber;
 }
 
@@ -6253,7 +6253,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportFault(__in FABRIC_PARTITION_ID partiti
 
                 if (FABRIC_FAULT_TYPE_PERMANENT == faultType)
                 {
-                    this->InternalAbort(partitionId, TRUE);
+                    this->InternalAbort(partitionId, true);
                 }
 
                 this->Release();
@@ -6269,7 +6269,7 @@ STDMETHODIMP CStatefulServiceGroup::ReportFault(__in FABRIC_PARTITION_ID partiti
 
 STDMETHODIMP CStatefulServiceGroup::ReportMoveCost(__in FABRIC_PARTITION_ID partitionId, __in FABRIC_MOVE_COST moveCost)
 {
-    UNREFERENCED_PARAMETER(partitionId);
+    (void)partitionId;
 
     HRESULT hr = ReportMoveCost(moveCost);
     if (FAILED(hr))
@@ -6380,8 +6380,8 @@ void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageRemoved(
     __in IFabricCodePackageActivationContext *source,
     __in IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(source);
-    UNREFERENCED_PARAMETER(configPackage);
+    (void)source;
+    (void)configPackage;
 }
 
 void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageModified( 
@@ -6389,7 +6389,7 @@ void STDMETHODCALLTYPE CStatefulServiceGroup::OnPackageModified(
     __in IFabricConfigurationPackage *previousConfigPackage,
     __in IFabricConfigurationPackage *configPackage)
 {
-    UNREFERENCED_PARAMETER(previousConfigPackage);
+    (void)previousConfigPackage;
 
     this->OnPackageAdded(source, configPackage);
 }
@@ -6462,7 +6462,7 @@ void CStatefulServiceGroup::InternalAbort(__in FABRIC_PARTITION_ID partitionId, 
     // innerStatefulServiceUnits_ needs to be accessed under lock_ but InternalAbort must not be called under this lock.
     //
     Common::Guid serviceMemberId = Common::Guid::Empty();
-    BOOLEAN done = FALSE;
+    BOOLEAN done = false;
     while (!done)
     {
         CStatefulServiceUnit* serviceMember = NULL;
@@ -6489,7 +6489,7 @@ void CStatefulServiceGroup::InternalAbort(__in FABRIC_PARTITION_ID partitionId, 
                 //
                 // The service may have been destructed in the meantime, this can happen even if the previous service member is not the last one.
                 //
-                done = TRUE;
+                done = true;
             }
             else
             {
@@ -6507,7 +6507,7 @@ void CStatefulServiceGroup::InternalAbort(__in FABRIC_PARTITION_ID partitionId, 
             // Call InternalTerminateOperationStreams outside the lock to prevent lock inversion.
             //
 
-            BOOLEAN forceDrainStreams = FALSE;
+            BOOLEAN forceDrainStreams = false;
             if (isReportFault)
             {
                 //
@@ -6520,7 +6520,7 @@ void CStatefulServiceGroup::InternalAbort(__in FABRIC_PARTITION_ID partitionId, 
                 //
                 // On abort always force drains the streams.
                 //
-                forceDrainStreams = TRUE;
+                forceDrainStreams = true;
             }
 
             serviceMember->InternalTerminateOperationStreams(forceDrainStreams, isReportFault);
@@ -6577,7 +6577,7 @@ CAtomicGroupStateOperationDataAsyncEnumerator::CAtomicGroupStateOperationDataAsy
     WriteNoise(TraceSubComponentAtomicGroupStateOperationDataAsyncEnumerator, "this={0} - ctor", this);
 
     operationData_ = NULL;
-    done_ = FALSE;
+    done_ = false;
 }
 
 CAtomicGroupStateOperationDataAsyncEnumerator::~CAtomicGroupStateOperationDataAsyncEnumerator(void)
@@ -6632,7 +6632,7 @@ STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::BeginGetNext(
 
     asyncContext->set_Callback(callback);
     asyncContext->set_IsCompleted();
-    asyncContext->set_CompletedSynchronously(TRUE);
+    asyncContext->set_CompletedSynchronously(true);
     callback->Invoke(asyncContext);
     *context = asyncContext;
     return S_OK;
@@ -6678,7 +6678,7 @@ STDMETHODIMP CAtomicGroupStateOperationDataAsyncEnumerator::EndGetNext(
             this
             );
 
-        done_ = TRUE;
+        done_ = true;
         operationData_->AddRef();
         *operationData = operationData_;
     }
@@ -6778,9 +6778,9 @@ CCopyContextStreamDispatcher::~CCopyContextStreamDispatcher()
 HRESULT CCopyContextStreamDispatcher::Dispatch()
 {
     HRESULT hr = S_OK;
-    BOOLEAN completedSynchronously = FALSE;
+    BOOLEAN completedSynchronously = false;
     IFabricAsyncOperationContext* context = NULL;
-    BOOLEAN isLast = FALSE;            
+    BOOLEAN isLast = false;
 
     while (SUCCEEDED(hr) && !isLast)
     {
@@ -6828,7 +6828,7 @@ void STDMETHODCALLTYPE CCopyContextStreamDispatcher::Invoke(
 {
     if (!context->CompletedSynchronously())
     {
-        BOOLEAN isLast = FALSE;
+        BOOLEAN isLast = false;
         HRESULT hr = DispatchOperationData(context, &isLast);
         if (SUCCEEDED(hr) && !isLast)
         {
@@ -6907,11 +6907,11 @@ HRESULT CCopyContextStreamDispatcher::DispatchOperationData(
         ServiceGroupReplicationEventSource::GetEvents().Info_2_CopyContextStreamDispatcher(reinterpret_cast<uintptr_t>(this));
 
         FinishDispatch(S_OK);
-        *isLast = TRUE;
+        *isLast = true;
         return S_OK;
     }
 
-    *isLast = FALSE;
+    *isLast = false;
 
     ULONG bufferCount = 0;
     FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = NULL;
@@ -7001,7 +7001,7 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
     HRESULT hrUpdateOperationStreams = S_OK;
     BOOLEAN isClosing = (CLOSE == reason) || (ABORT == reason);
     BOOLEAN doNotFail = (isClosing || (FABRIC_REPLICA_ROLE_NONE == newReplicaRole));
-    BOOLEAN oom = FALSE;
+    BOOLEAN oom = false;
     //
     // Request that each service member update its operation streams.
     //
@@ -7014,7 +7014,7 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
             //
             // Track E_OUTOFMEMORY separately from other HRESULTs. Close and ChangeRole on None can fail on OOM.
             //
-            oom = TRUE;
+            oom = true;
         }
         if (FAILED(hr) && SUCCEEDED(hrUpdateOperationStreams))
         {
@@ -7032,12 +7032,12 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
         
         return hrUpdateOperationStreams;
     }
-    if ((TRUE == oom) && (ABORT != reason))
+    if ((true == oom) && (ABORT != reason))
     {
         //
         // If we seem E_OUTOFMEMORY during close or change role to none, we return the error to indicate that the streams have not drained successfully. 
         //
-        ASSERT_IFNOT(TRUE == doNotFail, "Unexpected error propagation. UpdateOperationStreams should already have returned.");
+        ASSERT_IFNOT(true == doNotFail, "Unexpected error propagation. UpdateOperationStreams should already have returned.");
         ServiceGroupReplicationEventSource::GetEvents().Info_4_StatefulServiceGroupOperationStreams(
             partitionIdString_,
             reinterpret_cast<uintptr_t>(this),
@@ -7056,14 +7056,14 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
             replicaId_
             );
 
-        BOOL copyStreamDrainingStarted = FALSE;
-        BOOL replicationStreamDrainingStarted = FALSE;
+        BOOL copyStreamDrainingStarted = false;
+        BOOL replicationStreamDrainingStarted = false;
         {
             Common::AcquireWriteLock lockReplicator(lock_);
             
             copyStreamDrainingStarted = copyStreamDrainingStarted_;
             replicationStreamDrainingStarted = replicationStreamDrainingStarted_;
-            streamsEnding_ = TRUE;
+            streamsEnding_ = true;
         }
 
         //
@@ -7121,7 +7121,7 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
         {
             copyOperationStreamCallback_->Release();
             copyOperationStreamCallback_ = NULL;
-            copyStreamDrainingStarted_ = FALSE;
+            copyStreamDrainingStarted_ = false;
             
             outerCopyOperationStream_->Release();
             outerCopyOperationStream_ = NULL;
@@ -7130,7 +7130,7 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
         {
             replicationOperationStreamCallback_->Release();
             replicationOperationStreamCallback_ = NULL;
-            replicationStreamDrainingStarted_ = FALSE;
+            replicationStreamDrainingStarted_ = false;
             
             outerReplicationOperationStream_->Release();
             outerReplicationOperationStream_ = NULL;
@@ -7141,7 +7141,7 @@ HRESULT CStatefulServiceGroup::UpdateOperationStreams(__in UpdateOperationStream
 
 HRESULT CStatefulServiceGroup::GetReplicatorSettingsFromActivationContext(__in ServiceGroup::ReplicatorSettings & replicatorSettings)
 {
-    useReplicatorSettingsFromConfigPackage_ = FALSE;
+    useReplicatorSettingsFromConfigPackage_ = false;
 
     if (activationContext_ == NULL)
     {
@@ -7177,7 +7177,7 @@ HRESULT CStatefulServiceGroup::GetReplicatorSettingsFromActivationContext(__in S
         }
 
         // this indicates that we need to listen for config change events after the replicator has been created
-        useReplicatorSettingsFromConfigPackage_ = TRUE;
+        useReplicatorSettingsFromConfigPackage_ = true;
 
         hr = replicatorSettings.ReadFromConfigurationPackage(configPackage, activationContext_);
 
@@ -7292,8 +7292,8 @@ CStatefulCompositeUndoProgressOperation::~CStatefulCompositeUndoProgressOperatio
 STDMETHODIMP CStatefulCompositeUndoProgressOperation::Begin(void)
 {
     HRESULT hr = E_FAIL;
-    FABRIC_SEQUENCE_NUMBER innerSequenceNumber = _I64_MIN;
-    FABRIC_SEQUENCE_NUMBER minSequenceNumber = _I64_MAX;
+    FABRIC_SEQUENCE_NUMBER innerSequenceNumber = INT64_MIN;
+    FABRIC_SEQUENCE_NUMBER minSequenceNumber = INT64_MAX;
     ULONG atLeastTwoChanges = 0;
 
     for (std::vector<CStatefulServiceUnit*>::iterator iterate = statefulServiceUnits_.begin(); statefulServiceUnits_.end() != iterate; iterate++)
@@ -7315,7 +7315,7 @@ STDMETHODIMP CStatefulCompositeUndoProgressOperation::Begin(void)
             errorCode_ = hr;
             return hr;
         }
-        if (FABRIC_INVALID_SEQUENCE_NUMBER != innerSequenceNumber && 0 != innerSequenceNumber)
+        if (InvalidSequenceNumber != innerSequenceNumber && 0 != innerSequenceNumber)
         {
             if (minSequenceNumber > innerSequenceNumber)
             {

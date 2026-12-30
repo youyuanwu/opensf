@@ -7,7 +7,7 @@
 
 #include <cstring>
 #include "Common/ComUnknownBase.h"
-#include "FabricRuntime.h"
+#include "ServiceGroup.Public.h"
 #include "ServiceGroup.Constants.h"
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 

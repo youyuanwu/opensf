@@ -24,7 +24,7 @@ COperationContext::COperationContext(void)
 {
     WriteNoise(TraceSubComponentOperationContext, "this={0} - ctor", this);
 
-    completedSynchronously_ = FALSE;
+    completedSynchronously_ = false;
     state_ = NULL;
     errorCode_ = S_OK;
 }
@@ -124,7 +124,7 @@ STDMETHODIMP COperationContext::Wait(__in DWORD dwMilliseconds)
 //
 void STDMETHODCALLTYPE COperationContext::Invoke(__in IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 }
 
 //
@@ -306,7 +306,7 @@ CBaseAsyncOperation::CBaseAsyncOperation(__in_opt CBaseAsyncOperation* parent)
 {
     parentOperation_ = parent;
     errorCode_ = S_OK;
-    startedSuccessfully_ = FALSE;
+    startedSuccessfully_ = false;
 }
 
 CBaseAsyncOperation::~CBaseAsyncOperation(void)
@@ -337,7 +337,7 @@ STDMETHODIMP CBaseAsyncOperation::End(void)
 
 STDMETHODIMP CBaseAsyncOperation::Complete(__in_opt IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     CBaseAsyncOperation::set_IsCompleted();
     return errorCode_;
@@ -633,7 +633,7 @@ STDMETHODIMP CStatefulOpenOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -698,7 +698,7 @@ CStatefulAsyncOperationAsync::~CStatefulAsyncOperationAsync(void)
 //
 STDMETHODIMP CStatefulAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     HRESULT hr = errorCode_;
     if (NULL != parentOperation_)
@@ -750,7 +750,7 @@ STDMETHODIMP CStatefulCloseOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -817,7 +817,7 @@ STDMETHODIMP CStatefulChangeRoleOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -920,7 +920,7 @@ CStatelessAsyncOperationAsync::~CStatelessAsyncOperationAsync(void)
 //
 STDMETHODIMP CStatelessAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     HRESULT hr = errorCode_;
     COperationContext::set_IsCompleted();  
@@ -980,7 +980,7 @@ STDMETHODIMP CStatelessOpenOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -1069,7 +1069,7 @@ STDMETHODIMP CStatelessCloseOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -1305,7 +1305,7 @@ CStateProviderAsyncOperationAsync::~CStateProviderAsyncOperationAsync(void)
 
 STDMETHODIMP CStateProviderAsyncOperationAsync::Complete(__in_opt IFabricAsyncOperationContext* context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 
     HRESULT hr = errorCode_;   
     if (NULL != parentOperation_)
@@ -1357,7 +1357,7 @@ STDMETHODIMP CStatefulOnDataLossOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -1417,13 +1417,13 @@ STDMETHODIMP CStatefulCompositeOnDataLossOperation::get_IsStateChanged(__out BOO
         return E_POINTER;
     }
 
-    *isStateChanged = FALSE;
+    *isStateChanged = false;
 
     HRESULT hr = E_FAIL;
     std::list<CBaseAsyncOperation*>::iterator iterateList;
     for (iterateList = asyncOperations_.begin(); asyncOperations_.end() != iterateList; iterateList++)
     {
-        BOOLEAN innerIsStateChanged = FALSE;
+        BOOLEAN innerIsStateChanged = false;
         hr = ((CStatefulOnDataLossOperation*)(*iterateList))->get_IsStateChanged(&innerIsStateChanged);
         if (FAILED(hr))
         {
@@ -1431,7 +1431,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossOperation::get_IsStateChanged(__out BOO
         }
         if (innerIsStateChanged)
         {
-            *isStateChanged = TRUE;
+            *isStateChanged = true;
             break;
         }
     }
@@ -1490,7 +1490,7 @@ STDMETHODIMP CEmptyOperationDataAsyncEnumerator::BeginGetNext(
 
     asyncContext->set_Callback(callback);
     asyncContext->set_IsCompleted();
-    asyncContext->set_CompletedSynchronously(TRUE);
+    asyncContext->set_CompletedSynchronously(true);
     callback->Invoke(asyncContext);
     *context = asyncContext;
     return S_OK;
@@ -1675,7 +1675,7 @@ STDMETHODIMP CAtomicGroupUndoProgressOperation::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -1732,7 +1732,7 @@ STDMETHODIMP CUpdateEpochOperationAsync::Begin(void)
         return errorCode_;
     }
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;
@@ -1824,14 +1824,14 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
     {
         ServiceGroupReplicationEventSource::GetEvents().Info_0_CopyOperationDataAsyncEnumerator(reinterpret_cast<uintptr_t>(this));
 
-        outerCallbackContext->set_CompletedSynchronously(TRUE);
+        outerCallbackContext->set_CompletedSynchronously(true);
         outerCallbackContext->set_IsCompleted();
         *context = outerCallbackContext;
         return S_OK;
     }
 
     outerCallbackContext->set_Callback(callback);
-    outerCallbackContext->set_CompletedSynchronously(FALSE);
+    outerCallbackContext->set_CompletedSynchronously(false);
 
     IFabricAsyncOperationContext* serviceContext = NULL;
     hr = enumeratorIterator_->second->BeginGetNext(outerCallbackContext, &serviceContext);
@@ -1858,7 +1858,7 @@ HRESULT CCopyOperationDataAsyncEnumerator::BeginGetNext(
             );
 
         outerCallbackContext->set_OperationContext(serviceContext);
-        outerCallbackContext->set_CompletedSynchronously(TRUE);
+        outerCallbackContext->set_CompletedSynchronously(true);
         outerCallbackContext->set_IsCompleted();
     }
     else
@@ -1962,7 +1962,7 @@ BOOLEAN CCopyOperationDataAsyncEnumerator::IsEmptyOperationData(
 {
     if (NULL == operationData)
     {
-        return TRUE;
+        return true;
     }
 
     ULONG bufferCount = 0;
@@ -1976,7 +1976,7 @@ BOOLEAN CCopyOperationDataAsyncEnumerator::IsEmptyOperationData(
         (0 < bufferCount && NULL != replicaBuffers),
         "bufferData and lengthData dont match");
 
-    return (0 == bufferCount) ? TRUE : FALSE;
+    return 0 == bufferCount;
 }
 
 HRESULT CCopyOperationDataAsyncEnumerator::GetExtendedOperationDataBuffer(
@@ -2001,10 +2001,10 @@ HRESULT CCopyOperationDataAsyncEnumerator::GetExtendedOperationDataBuffer(
 
     hr = pExtOperationData->FinalConstruct(
         FABRIC_OPERATION_TYPE_NORMAL,
-        FABRIC_INVALID_ATOMIC_GROUP_ID,
+        InvalidAtomicGroupId,
         operationData,
         partitionId,
-        TRUE
+        true
         );
 
     if (FAILED(hr))
@@ -2231,7 +2231,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted
     HRESULT hr = S_OK;
     if (0 == --count_)
     {
-        BOOLEAN fDone = FALSE;
+        BOOLEAN fDone = false;
         while (!fDone)
         {
             if (CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Open == phase_)
@@ -2541,7 +2541,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
     HRESULT hr = S_OK;
     if (0 == --count_)
     {
-        BOOLEAN fDone = FALSE;
+        BOOLEAN fDone = false;
         while (!fDone)
         {
             if (CStatefulCompositeOnDataLossUndoAsyncOperationAsync::DataLoss == phase_)
@@ -2571,7 +2571,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
                         partitionId_
                         );
 
-                    BOOLEAN isStateChanged = FALSE;
+                    BOOLEAN isStateChanged = false;
                     dataLossOperationAsync_->get_IsStateChanged(&isStateChanged);
                     if (NULL != undoOperationAsync_ && isStateChanged)
                     {
@@ -2943,7 +2943,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::End(voi
 STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsCompleted(void)
 {
     HRESULT hr = S_OK;
-    BOOLEAN fDone = FALSE;
+    BOOLEAN fDone = false;
 
     if (0 == --count_)
     {
@@ -3152,7 +3152,7 @@ STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::End(void)
 STDMETHODIMP CStatelessCompositeOpenCloseAsyncOperationAsync::set_IsCompleted(void)
 {
     HRESULT hr = S_OK;
-    BOOLEAN fDone = FALSE;
+    BOOLEAN fDone = false;
     while (!fDone)
     {
         if (CStatelessCompositeOpenCloseAsyncOperationAsync::Open == phase_)
@@ -3326,7 +3326,7 @@ STDMETHODIMP CAtomicGroupCommitRollbackOperationAsync::Begin(void)
     }
     ASSERT_IF(FAILED(errorCode_), SERVICE_REPLICA_DOWN);
 
-    startedSuccessfully_ = TRUE;
+    startedSuccessfully_ = true;
 
     ASSERT_IF(NULL == context, "Unexpected context");
     HRESULT hr = S_OK;

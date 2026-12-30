@@ -5,8 +5,7 @@
 
 #pragma once
 
-#include "FabricCommon.h"
-#include "FabricRuntime.h"
+#include "ServiceGroup.Public.h"
 
 namespace ServiceGroup
 {

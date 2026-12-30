@@ -145,7 +145,7 @@ HRESULT ReplicatorSettings::ReadFromConfigurationPackage(__in IFabricConfigurati
 		if (hasValue)
 		{
 			flags_ |= FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK;
-			if (useStreamFaultsAndEndOfStreamOperationAck_ == TRUE)
+			if (useStreamFaultsAndEndOfStreamOperationAck_ == true)
 			{
 				// NOTE : This config is NOT YET SUPPORTED by service groups. Fail the call as a result with a trace.
 				WriteError(
@@ -492,7 +492,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	__out bool & hasValue)
 {
 	LPCWSTR configValue = nullptr;
-	BOOLEAN isEncrypted = FALSE;
+	BOOLEAN isEncrypted = false;
 
 	HRESULT hr = configPackage->GetValue(ReplicatorSettingsNames::ReplicatorSettings.c_str(), name.c_str(), &isEncrypted, &configValue);
 
@@ -502,7 +502,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 		return ErrorCode::Success();
 	}
 
-	ASSERT_IF(isEncrypted == TRUE, "ReplicatorSettings value cannot be encrypted");
+	ASSERT_IF(isEncrypted == true, "ReplicatorSettings value cannot be encrypted");
 
 	if (FAILED(hr))
 	{
@@ -551,7 +551,7 @@ ErrorCode ServiceGroup::ReplicatorSettings::ReadSettingsValue(
 
     for (size_t ix = 0; ix < configValues->Count; ++ix)
     {
-        ASSERT_IF(configValues->Items[ix].IsEncrypted == TRUE, "ReplicatorSettings value cannot be encrypted");
+        ASSERT_IF(configValues->Items[ix].IsEncrypted == true, "ReplicatorSettings value cannot be encrypted");
 
         wstring parameterNameWithoutPrefix = wstring(configValues->Items[ix].Name).substr(paramPrefix.size());
         values.insert(std::pair<wstring, wstring>(parameterNameWithoutPrefix, wstring(configValues->Items[ix].Value)));
@@ -575,7 +575,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 	if (!error.IsSuccess()) { return error; }
 	if (!hasValue) { return error; }
 
-	__int64 rawValue = 0;
+	int64 rawValue = 0;
 	if (!TryParseInt64(configValue, rawValue))
 	{
 		ServiceGroupStatefulEventSource::GetEvents().Error_2_StatefulServiceGroupPackage(
@@ -612,7 +612,7 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 {
 	wstring configValue;
 	hasValue = false;
-	value = FALSE;
+	value = false;
 
 	ErrorCode error = ReadSettingsValue(configPackage, name, configValue, hasValue);
 	if (!error.IsSuccess()) { return error; }
@@ -623,12 +623,12 @@ Common::ErrorCode ReplicatorSettings::ReadSettingsValue(
 
 	if (configValue == L"true")
 	{
-		value = TRUE;
+		value = true;
 		hasValue = true;
 	}
 	else if (configValue == L"false")
 	{
-		value = FALSE;
+		value = false;
 		hasValue = true;
 	}
 	else
