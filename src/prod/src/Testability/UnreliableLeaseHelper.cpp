@@ -7,9 +7,9 @@
 #include "UnreliableLeaseHelper.h"
 #include "Common/Global.h"
 #include "Common/StringUtility.h"
-#include <FabricAbi.h>
-#include "Lease/inc/public/leaselayerinc.h"
-#ifndef PLATFORM_UNIX
+#ifdef PLATFORM_UNIX
+import opensf.lease.types;
+#else
 #include "LeaseAgent/LeaseAgent.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #endif

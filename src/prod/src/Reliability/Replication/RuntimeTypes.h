@@ -1,11 +1,8 @@
 #pragma once
 
 import opensf.fabrictypes.internal;
-#include <sal.h>
+#include "Common/ComBaseImports.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Stopwatch.h"
 #include "Common/VariableArgument.h"

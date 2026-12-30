@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
+#include "Common/HResultImports.h"
 #include "ManagerTypes.h"
 #include "ApplicationTypes.h"
 #include "CacheTypes.h"

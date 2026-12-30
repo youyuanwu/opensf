@@ -17,12 +17,12 @@
 #include "Transport/TcpTransportUtility.h"
 #include "Transport/TransportFwd.h"
 #if defined(PLATFORM_UNIX)
-#include <sal.h>
+import opensf.lease.types;
 #else
 #include <schannel.h>
+#include "Lease/inc/public/leaselayerinc.h"
 #endif
 #include "LeaseAgentInstance.h"
-#include "Lease/inc/public/leaselayerinc.h"
 
 // TODO: LeaseAgent and LeasePartner Source Code will be moving to ~src\Lease\Api directory later.
 
@@ -118,14 +118,12 @@ namespace LeaseWrapper
 
         Common::ErrorCode SetSecurity(Transport::SecuritySettings const & securitySettings);
 
-        _Success_(return)
         static bool InitializeListenEndpoint(
-            _Inout_opt_ LeaseAgent* leaseAgent,
+            LeaseAgent* leaseAgent,
             std::wstring const & localLeaseAddress,
-            _Out_ TRANSPORT_LISTEN_ENDPOINT & endPoint);
+            TRANSPORT_LISTEN_ENDPOINT & endPoint);
 
-        _Success_(return)
-        bool InitializeListenEndpoint(std::wstring const & localLeaseAddress, _Out_ TRANSPORT_LISTEN_ENDPOINT & endPoint);
+        bool InitializeListenEndpoint(std::wstring const & localLeaseAddress, TRANSPORT_LISTEN_ENDPOINT & endPoint);
 
         void InitializeLeaseConfigDurations(LEASE_CONFIG_DURATIONS & durations);
 
@@ -152,7 +150,7 @@ namespace LeaseWrapper
             Common::AsyncCallback const & callback, 
             Common::AsyncOperationSPtr const & context);
 
-        static Common::ErrorCode EndEstablish(__in Common::AsyncOperationSPtr const & operation);
+        static Common::ErrorCode EndEstablish(Common::AsyncOperationSPtr const & operation);
 
         void Terminate(std::wstring const & remoteLeasingApplicationId);
 
@@ -184,7 +182,7 @@ namespace LeaseWrapper
 
         void RetryEstablish(LeasePartnerSPtr const & leaseParnter, LEASE_DURATION_TYPE leaseTimeoutType);
 
-        void CompleteArbitrationSuccessProcessing(LONGLONG localInstance, __in LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, Common::TimeSpan localTTL, Common::TimeSpan remoteTTL, BOOL isDelayed);
+        void CompleteArbitrationSuccessProcessing(LONGLONG localInstance, LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, Common::TimeSpan localTTL, Common::TimeSpan remoteTTL, BOOL isDelayed);
         // Chl = caller holding lock
 
         BOOL CompleteRemoteCertificateVerification(PVOID RemoteCertVerifyCallbackOperation, NTSTATUS verifyResult);
@@ -234,7 +232,7 @@ namespace LeaseWrapper
         // Wrappers around lease functions to call dummy or real lease agents dependign upon config.
         HANDLE RegisterLeasingApplication(Transport::SecuritySettings const & securitySettings);
         void UnregisterLeasingApplication(HANDLE handle, std::wstring const & leasingApplicationId, BOOL isDelayed);
-        BOOL CompleteArbitrationSuccessProcessing(HANDLE appHandle, LONGLONG localInstance, __in LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, LONG localTTL, LONG remoteTTL, BOOL isDelayed);
+        BOOL CompleteArbitrationSuccessProcessing(HANDLE appHandle, LONGLONG localInstance, LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, LONG localTTL, LONG remoteTTL, BOOL isDelayed);
 
         // For security
         BOOL UpdateCertificate();

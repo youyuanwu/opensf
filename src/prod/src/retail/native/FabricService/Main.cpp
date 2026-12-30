@@ -39,7 +39,7 @@ const unsigned int ExitCodeVersionNotMatch = ERROR_CLUSTER_INCOMPATIBLE_VERSIONS
 FabricNodeSPtr fabricNodeSPtr;
 RealConsole console;
 
-void TraceErrorAndExitProcess(string const error, UINT exitCode)
+void TraceErrorAndExitProcess(string const error, unsigned int exitCode)
 {
     console.WriteLine(error);
 
@@ -225,7 +225,7 @@ void terminatewithtrace()
 #endif
 
 #if !defined(PLATFORM_UNIX)
-int __cdecl wmain(int argc, __in_ecount(argc) wchar_t* argv[])
+int __cdecl wmain(int argc, wchar_t* argv[])
 {
     HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
 #else

@@ -5,7 +5,7 @@
 
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
-#include "Common/ComPointer.h"
+import opensf.common.com;
 #include "FailoverUnitProxyStates.h"
 
 import std;

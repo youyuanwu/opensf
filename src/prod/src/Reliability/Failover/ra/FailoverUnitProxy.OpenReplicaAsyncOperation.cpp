@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <winerror.h>
+#include "Common/ComBaseImports.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
-#include "Common/ComPointer.h"
 #include "Reliability/Failover/common/ReplicaRole.h"
 #include "ProxyMessageStage.h"
 #include "FailoverUnitProxyStates.h"

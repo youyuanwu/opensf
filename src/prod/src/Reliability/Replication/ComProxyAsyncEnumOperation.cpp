@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "RuntimeTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
 
 import std;
 import opensf.common.tracing;
@@ -73,7 +72,7 @@ class ComProxyAsyncEnumOperationData::GetNextAsyncOperation :
 {
 public:
     GetNextAsyncOperation(
-        __in ComProxyAsyncEnumOperationData & enumerator,
+        ComProxyAsyncEnumOperationData & enumerator,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         :   ComProxyAsyncOperation(callback, parent, true),
@@ -85,8 +84,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation, 
-        __out bool & isLast, 
-        __out ComPointer<IFabricOperationData> & operation)
+        bool & isLast,
+        ComPointer<IFabricOperationData> & operation)
     {
         auto casted = AsyncOperation::End<GetNextAsyncOperation>(asyncOperation);
         if (casted->get_Error().IsSuccess())
@@ -104,14 +103,14 @@ protected:
     }
 
     virtual HRESULT BeginComAsyncOperation(
-        __in IFabricAsyncOperationCallback * callback, 
-        __out IFabricAsyncOperationContext ** context)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** context)
     {
         return enumerator_.asyncEnumOperationData_->BeginGetNext(callback, context);
     }
      
     virtual HRESULT EndComAsyncOperation(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         HRESULT hr = enumerator_.asyncEnumOperationData_->EndGetNext(
             context, 
@@ -151,7 +150,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation, 
-        __out bool & isLast)
+        bool & isLast)
     {
         auto casted = AsyncOperation::End<GetNextEmptyAsyncOperation>(asyncOperation);
         isLast = true;
@@ -186,8 +185,8 @@ Common::AsyncOperationSPtr ComProxyAsyncEnumOperationData::BeginGetNext(
 
 Common::ErrorCode ComProxyAsyncEnumOperationData::EndGetNext(
     Common::AsyncOperationSPtr const & asyncOperation,
-    __out bool & isLast,
-    __out ComPointer<IFabricOperationData> & operation)
+    bool & isLast,
+    ComPointer<IFabricOperationData> & operation)
 {
     if (asyncEnumOperationData_.GetRawPointer())
     {

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <Unknwn.h>
 #include "SenderTypes.h"
 #include "OperationTypes.h"
 #include "Common/WaitHandle.h"
@@ -73,8 +72,8 @@ namespace ReplicationUnitTest
         }
 
         void TestGetCopyProgress(
-            __in CopyAsyncOperation * copyOp,
-            __out FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount)
+            CopyAsyncOperation * copyOp,
+            FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount)
         {
             FABRIC_SEQUENCE_NUMBER copyReceivedLSN;
             FABRIC_SEQUENCE_NUMBER copyAppliedLSN;

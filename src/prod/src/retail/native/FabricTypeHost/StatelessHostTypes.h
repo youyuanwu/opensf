@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Common/ComContracts.h"
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime.internal;
-#include "Common/ComCompletedAsyncOperationContext.h"
-#include "Common/ComStringResult.h"
+#include "Common/ComponentRoot.h"
 #include "Common/FabricComponent.h"
 #include "Common/Guid.h"
 #include "Common/Serializable.h"

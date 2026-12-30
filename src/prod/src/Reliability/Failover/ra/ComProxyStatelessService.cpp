@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncOperation.h"
-#include "Common/ComPointer.h"
+import opensf.common.com;
 
 import std;
 import opensf.failover.ra.com;

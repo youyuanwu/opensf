@@ -6,7 +6,7 @@
 #pragma once
 
 #include <utility>
-#include "Common/ComPointer.h"
+#include "Common/ComPointerFwd.h"
 
 namespace Common
 {

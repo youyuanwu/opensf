@@ -1,7 +1,8 @@
 module;
 
-#include "Common/ComUnknownBase.h"
+#include "Common/ComUnknownBaseDeclaration.h"
 #include "Common/ComAsyncOperationContext.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
 #include "Common/ComComponentRoot.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComStringResult.h"
@@ -34,6 +35,7 @@ export namespace Common
 {
     using ::Common::ComAsyncOperationContext;
     using ::Common::ComAsyncOperationContextCPtr;
+    using ::Common::ComCompletedAsyncOperationContext;
     using ::Common::ComComponentRoot;
     using ::Common::ComPointer;
     using ::Common::ComProxyAsyncOperation;
@@ -41,5 +43,9 @@ export namespace Common
     using ::Common::ComStringResult;
     using ::Common::ComUnknownBase;
     using ::Common::ComUtility;
-    using ::Common::make_com;
+}
+
+// Qualified friend declarations need the factory templates, not a using-declaration.
+export extern "C++" {
+#include "Common/ComUnknownBase.h"
 }

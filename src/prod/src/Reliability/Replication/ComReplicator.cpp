@@ -138,8 +138,8 @@ namespace Reliability
     HRESULT ComReplicator::CreateReplicator(
         FABRIC_REPLICA_ID replicaId,
         Common::Guid const & partitionId,
-        __in IFabricStatefulServicePartition * partition,
-        __in IFabricStateProvider * stateProvider,
+        IFabricStatefulServicePartition * partition,
+        IFabricStateProvider * stateProvider,
         BOOLEAN hasPersistedState,
         REInternalSettingsSPtr && config, 
         ReplicationTransportSPtr && transport,
@@ -173,15 +173,16 @@ namespace Reliability
                 move(healthClient));
 
             ComPointer<ComReplicator> replicatorCPtr = make_com<ComReplicator>(*replicatorSPtr.get());
-            return ComUtility::OnPublicApiReturn(replicatorCPtr->QueryInterface(::IID_IFabricStateReplicator, (LPVOID*)replicator));
+            return ComUtility::OnPublicApiReturn(replicatorCPtr->QueryInterface(
+                ::IID_IFabricStateReplicator, reinterpret_cast<void **>(replicator)));
         }
     }
 
     HRESULT ComReplicator::CreateReplicatorV1Plus(
         FABRIC_REPLICA_ID replicaId,
         Common::Guid const & partitionId,
-        __in IFabricStatefulServicePartition * partition,
-        __in IFabricStateProvider * stateProvider,
+        IFabricStatefulServicePartition * partition,
+        IFabricStateProvider * stateProvider,
         BOOLEAN hasPersistedState,
         REInternalSettingsSPtr && config, 
         BOOLEAN batchEnabled,
@@ -218,7 +219,8 @@ namespace Reliability
                 move(healthClient));
 
             ComPointer<ComReplicator> replicatorCPtr = make_com<ComReplicator>(*replicatorSPtr.get());
-            return ComUtility::OnPublicApiReturn(replicatorCPtr->QueryInterface(::IID_IFabricStateReplicator, (LPVOID*)replicator));
+            return ComUtility::OnPublicApiReturn(replicatorCPtr->QueryInterface(
+                ::IID_IFabricStateReplicator, reinterpret_cast<void **>(replicator)));
         }
     }
 
@@ -233,7 +235,7 @@ namespace Reliability
     {
         if (replicator_.Version > Replicator::V1)
         {
-            return ComUtility::OnPublicApiReturn(E_ACCESSDENIED);
+            return ComUtility::OnPublicApiReturn(HResultValues::AccessDenied);
         }
 
         if (context == NULL || callback == NULL || operationData == NULL || sequenceNumber == NULL) 
@@ -1083,9 +1085,9 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::CreateOperationData(
-        __in ULONG * segmentSizes,
-        __in ULONG segmentSizesCount,
-        __out ::IFabricOperationData ** operationData)
+        ULONG * segmentSizes,
+        ULONG segmentSizesCount,
+        ::IFabricOperationData ** operationData)
     {
         if (!operationData)
         {

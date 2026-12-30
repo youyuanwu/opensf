@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Common/ComContracts.h"
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime;
 #include "Common/ComponentRoot.h"
 #include "Common/NamingUri.h"

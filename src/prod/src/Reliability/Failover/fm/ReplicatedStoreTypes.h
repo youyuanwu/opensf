@@ -1,7 +1,8 @@
 #pragma once
 
+#include "Common/ErrorCode.h"
+import opensf.common.com;
 #include "Common/ActivityId.h"
-#include "Common/ComPointer.h"
 #include "StoreTypes.h"
 #include "api/definitions/InterfacePointers.h"
 

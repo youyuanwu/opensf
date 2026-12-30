@@ -90,6 +90,7 @@ if(BUILD_SF_NATIVE)
             "${replication_modules}/events.cppm"
             "${replication_modules}/operations.cppm"
             "${replication_modules}/proxies.cppm")
+    target_link_libraries(SfReplicationModules PRIVATE opensf::common_com_module)
     target_link_libraries(objects_replication PRIVATE SfReplicationModules)
     target_sources(objects_replication PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"

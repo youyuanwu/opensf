@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/ComPointer.h"
+import opensf.common.com;
 
 namespace Reliability
 {

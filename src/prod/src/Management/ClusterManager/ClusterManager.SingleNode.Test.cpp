@@ -14,6 +14,7 @@
 
 import std;
 import boost.ut;
+import opensf.common.com;
 import opensf.common.tracing;
 
 using boost::ut::expect;
@@ -49,11 +50,11 @@ protected:
 
     void SetupImageBuilderProxyTestHelper(
         NamingUri const & appName,
-        __out ServiceModelApplicationId &,
-        __out ServiceModelVersion & expectedAppTypeVersion,
-        __out vector<StoreDataServicePackage> &,
-        __out vector<StoreDataServiceTemplate> &,
-        __out vector<PartitionedServiceDescriptor> &);
+        ServiceModelApplicationId &,
+        ServiceModelVersion & expectedAppTypeVersion,
+        vector<StoreDataServicePackage> &,
+        vector<StoreDataServiceTemplate> &,
+        vector<PartitionedServiceDescriptor> &);
 
     void ImageBuilderProxyTestHelper(
         NamingUri const & appName,
@@ -121,8 +122,8 @@ protected:
     shared_ptr<TInternalUpdateDescription> CreateUpdateDescriptionFromPublic(
         LPCWSTR name,
         DWORD flags,
-        __in Random &,
-        __inout map<DWORD, int> & expectedValues,
+        Random &,
+        map<DWORD, int> & expectedValues,
         ErrorCodeValue::Enum const expectedError = ErrorCodeValue::Success);
 
     template <class TUpdateDescription>
@@ -1749,11 +1750,11 @@ static const boost::ut::suite<"ClusterManagerTestSuite"> tests = []
 
 void ClusterManagerTest::SetupImageBuilderProxyTestHelper(
     NamingUri const & appName,
-    __out ServiceModelApplicationId & appId,
-    __out ServiceModelVersion & expectedAppTypeVersion,
-    __out vector<StoreDataServicePackage> & expectedPackages,
-    __out vector<StoreDataServiceTemplate> & expectedTemplates,
-    __out vector<PartitionedServiceDescriptor> & expectedDefaultServices)
+    ServiceModelApplicationId & appId,
+    ServiceModelVersion & expectedAppTypeVersion,
+    vector<StoreDataServicePackage> & expectedPackages,
+    vector<StoreDataServiceTemplate> & expectedTemplates,
+    vector<PartitionedServiceDescriptor> & expectedDefaultServices)
 {
     appId = ServiceModelApplicationId(L"TestApplicationType_App0");
 
@@ -3576,8 +3577,8 @@ template <class TPublicUpdateDescription, class TPublicHealthPolicy, class TInte
 shared_ptr<TInternalUpdateDescription> ClusterManagerTest::CreateUpdateDescriptionFromPublic(
     LPCWSTR name,
     DWORD flags,
-    __in Random & rand,
-    __inout map<DWORD, int> & expectedValues,
+    Random & rand,
+    map<DWORD, int> & expectedValues,
     ErrorCodeValue::Enum expectedError)
 {
     TPublicUpdateDescription publicDescription;

@@ -19,6 +19,7 @@ using Common::ComAsyncOperationContext;
 using Common::ComAsyncOperationContextCPtr;
 using Common::ComPointer;
 using Common::ErrorCode;
+using Common::HResultValues;
 using Common::make_com;
 using Common::ComUtility;
 
@@ -62,7 +63,7 @@ public:
     virtual ~GetNextOperation() {}
 
     HRESULT Initialize(
-        __in IFabricAsyncOperationCallback * inCallback)
+        IFabricAsyncOperationCallback * inCallback)
     {
         {
             Common::AcquireExclusiveLock lock(this->enumerator_.lock_);
@@ -71,7 +72,7 @@ public:
             {
                 // The copy process encountered an error;
                 // let the state provider know by completing with error
-                return ComUtility::OnPublicApiReturn(E_ABORT);
+                return ComUtility::OnPublicApiReturn(HResultValues::OperationCanceled);
             }
         }
 
@@ -80,8 +81,8 @@ public:
     }
 
     static HRESULT End(
-        __in IFabricAsyncOperationContext * context, 
-        __out IFabricOperationData ** operationData)
+        IFabricAsyncOperationContext * context,
+        IFabricOperationData ** operationData)
     {
         if (context == NULL || operationData == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
         
@@ -102,7 +103,7 @@ protected:
             {
                 // The copy encountered an error, so
                 // let the state provider know by cancelling this operation
-                this->TryComplete(proxySPtr, E_ABORT);
+                this->TryComplete(proxySPtr, HResultValues::OperationCanceled);
 
                 return;
             }
@@ -141,7 +142,7 @@ private:
         {
             if (enumerator_.errorsEncountered_)
             {
-                this->TryComplete(asyncOperation->get_State(), E_ABORT);
+                this->TryComplete(asyncOperation->get_State(), HResultValues::OperationCanceled);
 
                 return;
             }

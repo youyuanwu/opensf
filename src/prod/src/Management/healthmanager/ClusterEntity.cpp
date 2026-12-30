@@ -30,7 +30,7 @@ class ClusterEntity::UpdateClusterHealthPolicyAsyncOperation : public AsyncOpera
     DENY_COPY(UpdateClusterHealthPolicyAsyncOperation)
 public:
      UpdateClusterHealthPolicyAsyncOperation(
-        __in ClusterEntity & owner,
+        ClusterEntity & owner,
         Common::ActivityId const & activityId,
         ServiceModel::ClusterHealthPolicySPtr const & healthPolicy,
         ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradeHealthPolicy,
@@ -133,7 +133,7 @@ private:
 
 ClusterEntity::ClusterEntity(
     AttributesStoreDataSPtr && attributes,
-    __in HealthManagerReplica & healthManagerReplica,
+    HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes),
@@ -181,7 +181,7 @@ Common::ErrorCode ClusterEntity::EndUpdateClusterHealthPolicy(
 }
 
 Common::ErrorCode ClusterEntity::GetClusterHealthPolicy(
-    __inout ServiceModel::ClusterHealthPolicySPtr & healthPolicy)
+    ServiceModel::ClusterHealthPolicySPtr & healthPolicy)
 {
     auto attributes = this->GetAttributesCopy();
     auto & castedAttributes = GetCastedAttributes(attributes);
@@ -208,7 +208,7 @@ Common::ErrorCode ClusterEntity::GetClusterHealthPolicy(
 }
 
 Common::ErrorCode ClusterEntity::GetClusterUpgradeHealthPolicy(
-    __inout ServiceModel::ClusterUpgradeHealthPolicySPtr & upgradeHealthPolicy)
+    ServiceModel::ClusterUpgradeHealthPolicySPtr & upgradeHealthPolicy)
 {
     auto attributes = this->GetAttributesCopy();
     auto & castedAttributes = GetCastedAttributes(attributes);
@@ -235,8 +235,8 @@ Common::ErrorCode ClusterEntity::GetClusterUpgradeHealthPolicy(
 }
 
 Common::ErrorCode ClusterEntity::GetClusterAndApplicationHealthPoliciesIfNotSet(
-    __inout ServiceModel::ClusterHealthPolicySPtr & healthPolicy,
-    __inout ServiceModel::ApplicationHealthPolicyMapSPtr & applicationHealthPolicies)
+    ServiceModel::ClusterHealthPolicySPtr & healthPolicy,
+    ServiceModel::ApplicationHealthPolicyMapSPtr & applicationHealthPolicies)
 {
     if (healthPolicy && applicationHealthPolicies)
     {
@@ -284,7 +284,7 @@ Common::ErrorCode ClusterEntity::GetClusterAndApplicationHealthPoliciesIfNotSet(
 
 
 Common::ErrorCode ClusterEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    __inout QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     if (!context.ClusterPolicy || !context.ApplicationHealthPolicies)
     {
@@ -326,7 +326,7 @@ Common::ErrorCode ClusterEntity::UpdateContextHealthPoliciesCallerHoldsLock(
 
 Common::ErrorCode ClusterEntity::GetClusterUpgradeSnapshot(
     Common::ActivityId const & activityId,
-    __inout ClusterUpgradeStateSnapshot & snapshot)
+    ClusterUpgradeStateSnapshot & snapshot)
 {
     std::vector<HealthEntitySPtr> nodes;
     ErrorCode error = HealthManagerReplicaObj.EntityManager->Nodes.GetEntities(activityId, nodes);
@@ -382,7 +382,7 @@ Common::ErrorCode ClusterEntity::GetClusterUpgradeSnapshot(
 Common::ErrorCode ClusterEntity::AppendToClusterUpgradeSnapshot(
     Common::ActivityId const & activityId,
     std::vector<std::wstring> const & upgradeDomains,
-    __inout ClusterUpgradeStateSnapshot & snapshot)
+    ClusterUpgradeStateSnapshot & snapshot)
 {
     // Determine the UDs that don't have a baseline
     std::map<wstring, HealthCount> nodesPerUd;
@@ -454,9 +454,9 @@ Common::ErrorCode ClusterEntity::EvaluateHealth(
     ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradePolicy,
     ServiceModel::ApplicationHealthPolicyMapSPtr const & appHealthPolicyMap,
     ClusterUpgradeStateSnapshot const & baseline,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-    __inout std::vector<std::wstring> & applicationsWithoutAppType)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    std::vector<std::wstring> & applicationsWithoutAppType)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -492,7 +492,7 @@ Common::ErrorCode ClusterEntity::EvaluateHealth(
 }
 
 ErrorCode ClusterEntity::GetNodesAggregatedHealthStates(
-    __inout QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     ASSERT_IFNOT(context.ClusterPolicy, "{0}: health policy not set", context);
 
@@ -594,8 +594,8 @@ ErrorCode ClusterEntity::EvaluateNodesForClusterUpgrade(
     ServiceModel::ClusterUpgradeHealthPolicySPtr const & upgradePolicy,
     std::vector<std::wstring> const & upgradeDomains,
     ClusterUpgradeStateSnapshot const & baseline,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ServiceModel::HealthEvaluationList & unhealthyEvaluations)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ServiceModel::HealthEvaluationList & unhealthyEvaluations)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -860,8 +860,8 @@ ErrorCode ClusterEntity::EvaluateNodeChunks(
     Common::ActivityId const & activityId,
     ServiceModel::ClusterHealthPolicy const & healthPolicy,
     ServiceModel::NodeHealthStateFilterList const & nodeFilters,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ServiceModel::NodeHealthStateChunkList & childrenHealthStates)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ServiceModel::NodeHealthStateChunkList & childrenHealthStates)
 {
     std::vector<HealthEntitySPtr> nodes;
     ErrorCode error = HealthManagerReplicaObj.EntityManager->Nodes.GetEntities(activityId, nodes);
@@ -870,7 +870,7 @@ ErrorCode ClusterEntity::EvaluateNodeChunks(
     bool canImpactAggregatedHealth = (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR);
 
     HealthCount nodesHealthCount;
-    ULONG totalCount = 0;
+    uint32 totalCount = 0;
     for (auto it = nodes.begin(); it != nodes.end(); ++it)
     {
         auto node = NodesCache::GetCastedEntityPtr(*it);
@@ -937,9 +937,9 @@ ErrorCode ClusterEntity::EvaluateNodes(
     ServiceModel::ClusterHealthPolicy const & healthPolicy,
     ServiceModel::NodeHealthStatesFilterUPtr const & nodesFilter,
     HealthStatisticsUPtr const & healthStats,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-    __inout std::vector<NodeAggregatedHealthState> & childrenHealthStates)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    std::vector<NodeAggregatedHealthState> & childrenHealthStates)
 {
     std::vector<HealthEntitySPtr> nodes;
     ErrorCode error = HealthManagerReplicaObj.EntityManager->Nodes.GetEntities(activityId, nodes);
@@ -1027,9 +1027,9 @@ ErrorCode ClusterEntity::EvaluateApplicationsForClusterUpgrade(
     ServiceModel::ClusterHealthPolicy const & healthPolicy,
     ServiceModel::ApplicationHealthPolicyMap const & applicationHealthPolicies,
     std::vector<std::wstring> const & upgradeDomains,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-    __inout std::vector<std::wstring> & applicationsWithoutAppType)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    std::vector<std::wstring> & applicationsWithoutAppType)
 {
     vector<HealthEntitySPtr> applications;
     ErrorCode error = HealthManagerReplicaObj.EntityManager->Applications.GetEntities(activityId, applications);
@@ -1167,8 +1167,8 @@ ErrorCode ClusterEntity::EvaluateApplicationChunks(
     ServiceModel::ClusterHealthPolicy const & healthPolicy,
     ServiceModel::ApplicationHealthPolicyMap const & applicationHealthPolicies,
     ServiceModel::ApplicationHealthStateFilterList const & applicationFilters,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ApplicationHealthStateChunkList & childrenHealthStates)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ApplicationHealthStateChunkList & childrenHealthStates)
 {
     vector<HealthEntitySPtr> applications;
     auto error = HealthManagerReplicaObj.EntityManager->Applications.GetEntities(activityId, applications);
@@ -1190,7 +1190,7 @@ ErrorCode ClusterEntity::EvaluateApplicationChunks(
     }
 
     std::vector<std::wstring> upgradeDomains;
-    ULONG totalCount = 0;
+    uint32 totalCount = 0;
     for (auto it = applications.begin(); it != applications.end(); ++it)
     {
         FABRIC_HEALTH_STATE healthState = FABRIC_HEALTH_STATE_UNKNOWN;
@@ -1349,9 +1349,9 @@ ErrorCode ClusterEntity::EvaluateApplications(
     ServiceModel::ApplicationHealthStatesFilterUPtr const & applicationsFilter,
     HealthStatisticsUPtr const & healthStats,
     ServiceModel::ClusterHealthStatisticsFilterUPtr const & healthStatsFilter,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __inout ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-    __inout std::vector<ApplicationAggregatedHealthState> & childrenHealthStates)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    std::vector<ApplicationAggregatedHealthState> & childrenHealthStates)
 {
     vector<HealthEntitySPtr> applications;
     auto error = HealthManagerReplicaObj.EntityManager->Applications.GetEntities(activityId, applications);
@@ -1506,10 +1506,10 @@ ErrorCode ClusterEntity::EvaluateApplications(
 Common::ErrorCode ClusterEntity::ComputeApplicationsHealth(
     Common::ActivityId const & activityId,
     std::vector<HealthEvaluation> && systemAppUnhealthyChildren,
-    __inout FABRIC_HEALTH_STATE & aggregatedHealthState,
-    __in GroupHealthStateCount & applicationsHealthCount,
-    __in std::map<wstring, GroupHealthStateCount> & appsPerAppType,
-    __inout ServiceModel::HealthEvaluationList & unhealthyEvaluations)
+    FABRIC_HEALTH_STATE & aggregatedHealthState,
+    GroupHealthStateCount & applicationsHealthCount,
+    std::map<wstring, GroupHealthStateCount> & appsPerAppType,
+    ServiceModel::HealthEvaluationList & unhealthyEvaluations)
 {
     FABRIC_HEALTH_EVALUATION_KIND evaluationKind = FABRIC_HEALTH_EVALUATION_KIND_INVALID;
     if (!systemAppUnhealthyChildren.empty())
@@ -1588,7 +1588,7 @@ Common::ErrorCode ClusterEntity::ComputeApplicationsHealth(
 }
 
 ErrorCode ClusterEntity::GetApplicationsAggregatedHealthStates(
-    __inout QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     vector<HealthEntitySPtr> applications;
     ErrorCode error(ErrorCodeValue::Success);
@@ -1749,7 +1749,7 @@ ErrorCode ClusterEntity::GetApplicationUnhealthyEvaluations(
 }
 
 ErrorCode ClusterEntity::GetDeployedApplicationsOnNodeAggregatedHealthStates(
-    __inout QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     // In ProcessInnerQueryRequestAsyncOperation, we've already checked that nodeName is provided for context.Filters.
 
@@ -1886,11 +1886,11 @@ Common::ErrorCode ClusterEntity::ComputeClusterHealthWithoutEvents(
     ServiceModel::NodeHealthStatesFilterUPtr const & nodesFilter,
     ServiceModel::ApplicationHealthStatesFilterUPtr const & applicationsFilter,
     ClusterHealthStatisticsFilterUPtr const & healthStatsFilter,
-    __inout ServiceModel::NodeAggregatedHealthStateList & nodeHealthStates,
-    __inout ServiceModel::ApplicationAggregatedHealthStateList & applicationHealthStates,
-    __inout CachedClusterHealthSPtr & partialClusterHealth,
-    __inout bool & cached,
-    __inout Common::TimeSpan & elapsed)
+    ServiceModel::NodeAggregatedHealthStateList & nodeHealthStates,
+    ServiceModel::ApplicationAggregatedHealthStateList & applicationHealthStates,
+    CachedClusterHealthSPtr & partialClusterHealth,
+    bool & cached,
+    Common::TimeSpan & elapsed)
 {
     HealthStatisticsUPtr healthStats;
     if (!healthStatsFilter || !healthStatsFilter->ExcludeHealthStatistics)
@@ -1998,7 +1998,7 @@ Common::ErrorCode ClusterEntity::ComputeClusterHealthWithoutEvents(
 }
 
 Common::ErrorCode ClusterEntity::ComputeDetailQueryResult(
-    __inout QueryRequestContext & context,
+    QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     ServiceModel::HealthEvaluationList && eventsUnhealthyEvaluations)
@@ -2136,7 +2136,7 @@ Common::ErrorCode ClusterEntity::ComputeDetailQueryResult(
 }
 
 Common::ErrorCode ClusterEntity::ComputeQueryEntityHealthStateChunkResult(
-    __inout QueryRequestContext & context,
+    QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -2205,7 +2205,7 @@ Common::ErrorCode ClusterEntity::ComputeQueryEntityHealthStateChunkResult(
 }
 
 Common::ErrorCode ClusterEntity::SetDetailQueryResult(
-    __inout QueryRequestContext & context,
+    QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     ServiceModel::HealthEvaluationList && unhealthyEvaluations)
@@ -2225,7 +2225,7 @@ Common::ErrorCode ClusterEntity::SetDetailQueryResult(
 }
 
 Common::ErrorCode ClusterEntity::SetChildrenAggregatedHealthQueryResult(
-    __inout QueryRequestContext & context)
+    QueryRequestContext & context)
 {
     switch (context.ChildrenKind)
     {

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "RuntimeTypes.h"
-#include "Common/ComProxyAsyncOperation.h"
 
 import std;
 import opensf.common.tracing;
@@ -66,7 +65,7 @@ ComProxyStateProvider & ComProxyStateProvider ::operator=(ComProxyStateProvider 
 }
 
 Common::ErrorCode ComProxyStateProvider::GetLastCommittedSequenceNumber( 
-    __out FABRIC_SEQUENCE_NUMBER & sequenceNumber) const
+    FABRIC_SEQUENCE_NUMBER & sequenceNumber) const
 {
     HRESULT result = stateProvider_->GetLastCommittedSequenceNumber(&sequenceNumber);
     if (SUCCEEDED(result))
@@ -112,14 +111,14 @@ protected:
     }
 
     virtual HRESULT BeginComAsyncOperation(
-        __in IFabricAsyncOperationCallback * callback, 
-        __out IFabricAsyncOperationContext ** context)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** context)
     {
         return parent_.stateProvider_->BeginUpdateEpoch(&epoch_, previousEpochLastSequenceNumber_, callback, context);
     }
      
     virtual HRESULT EndComAsyncOperation(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         HRESULT hr = parent_.stateProvider_->EndUpdateEpoch(
             context);
@@ -154,7 +153,7 @@ Common::ErrorCode ComProxyStateProvider::EndUpdateEpoch(
 }
 
 Common::ErrorCode ComProxyStateProvider::GetCopyContext(
-    __out ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
+    ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
 {
     ASSERT_IF(stateProvider_.GetRawPointer() == nullptr, "State provider should have a valid pointer");
     Common::ComPointer<IFabricOperationDataStream> enumerator;
@@ -176,7 +175,7 @@ Common::ErrorCode ComProxyStateProvider::GetCopyContext(
 Common::ErrorCode ComProxyStateProvider::GetCopyOperations(
     ComPointer<IFabricOperationDataStream> && context, 
     FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    __out ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
+    ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
 {
     ASSERT_IF(stateProvider_.GetRawPointer() == nullptr, "State provider should have a valid pointer");
     Common::ComPointer<IFabricOperationDataStream> enumerator;
@@ -237,14 +236,14 @@ protected:
     }
 
     virtual HRESULT BeginComAsyncOperation(
-        __in IFabricAsyncOperationCallback * callback, 
-        __out IFabricAsyncOperationContext ** context)
+        IFabricAsyncOperationCallback * callback,
+        IFabricAsyncOperationContext ** context)
     {
         return parent_.stateProvider_->BeginOnDataLoss(callback, context);
     }
      
     virtual HRESULT EndComAsyncOperation(
-        __in IFabricAsyncOperationContext * context)
+        IFabricAsyncOperationContext * context)
     {
         HRESULT hr = parent_.stateProvider_->EndOnDataLoss(
             context,

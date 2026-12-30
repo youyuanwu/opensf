@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <Unknwn.h>
 #include "PrimaryTypes.h"
 #include "SecondaryTypes.h"
 #include "TransportTypes.h"
@@ -79,7 +78,7 @@ namespace ReplicationUnitTest
 
         ReplicationEndpointId const & get_ReplicationEndpointId() const { return endpointUniqueId_; }
 
-        virtual void ProcessMessage(__in Transport::Message & message, __out Transport::ReceiverContextUPtr &);
+        virtual void ProcessMessage(Transport::Message & message, Transport::ReceiverContextUPtr &);
 
         class PrimaryReplicatorWrapper : public PrimaryReplicator
         {
@@ -98,9 +97,9 @@ namespace ReplicationUnitTest
 
             virtual ~PrimaryReplicatorWrapper() {}
             virtual void ReplicationAckMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader, PrimaryReplicatorWPtr primaryWPtr);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader, PrimaryReplicatorWPtr primaryWPtr);
             virtual void CopyContextMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
             void AddExpectedAck(int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
             {
@@ -120,7 +119,7 @@ namespace ReplicationUnitTest
             typedef map<int64, AckReplCopyPair> AckReplCopyMap;
 
             static void AddAckCallerHoldsLock(
-                __in AckReplCopyMap & ackMap, int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN);
+                AckReplCopyMap & ackMap, int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN);
 
             static void DumpAckTable(AckReplCopyMap const & mapToDump);
 
@@ -211,7 +210,7 @@ namespace ReplicationUnitTest
 
         ReplicationEndpointId const & get_ReplicationEndpointId() const { return endpointUniqueId_; }
 
-        virtual void ProcessMessage(__in Transport::Message & message, __out Transport::ReceiverContextUPtr &);
+        virtual void ProcessMessage(Transport::Message & message, Transport::ReceiverContextUPtr &);
 
         class SecondaryReplicatorWrapper : public SecondaryReplicator
         {
@@ -235,19 +234,19 @@ namespace ReplicationUnitTest
             void SetMessageReceivedCallback(MessageReceivedCallback callback) { callback_ = callback; }
             
             virtual void ReplicationOperationMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
             virtual void CopyOperationMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
             virtual void StartCopyMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
             virtual void CopyContextAckMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
             virtual void RequestAckMessageHandler(
-                __in Transport::Message & message, ReplicationFromHeader const & fromHeader);
+                Transport::Message & message, ReplicationFromHeader const & fromHeader);
 
             void CheckMessages();
 
@@ -339,7 +338,7 @@ namespace ReplicationUnitTest
             FABRIC_EPOCH const & epoch,
             bool hasPersistedState,
             Common::Guid partitionId,
-            __out PrimaryReplicatorHelperSPtr & primary);
+            PrimaryReplicatorHelperSPtr & primary);
         void CreateSecondary(
             int64 primaryId,
             uint index,
@@ -348,8 +347,8 @@ namespace ReplicationUnitTest
             bool dropReplicationAcks,
             bool hasPersistedState,
             Common::Guid partitionId,
-            __out int64 & secondaryId,
-            __out SecondaryReplicatorHelperSPtr & secondary);
+            int64 & secondaryId,
+            SecondaryReplicatorHelperSPtr & secondary);
         void CreateConfiguration(
             int numberSecondaries,
             int numberIdles, 
@@ -358,20 +357,20 @@ namespace ReplicationUnitTest
             int64 numberOfCopyContextOps,
             bool hasPersistedState,
             Common::Guid partitionId,
-            __out PrimaryReplicatorHelperSPtr & primary,
-            __out vector<SecondaryReplicatorHelperSPtr> & secondaries,
-            __out vector<int64> & secondaryIds,
+            PrimaryReplicatorHelperSPtr & primary,
+            vector<SecondaryReplicatorHelperSPtr> & secondaries,
+            vector<int64> & secondaryIds,
             bool dropReplicationAcks = false);
         void PromoteIdlesToSecondaries(
             int currentNumberSecondaries,
             int newNumberSecondaries,
-            __in PrimaryReplicatorHelperSPtr const & primary,
-            __in vector<SecondaryReplicatorHelperSPtr> & secondaries,
+            PrimaryReplicatorHelperSPtr const & primary,
+            vector<SecondaryReplicatorHelperSPtr> & secondaries,
             vector<int64> const & secondaryIds);
         void BuildIdles(
             int64 startReplSeq,
-            __in PrimaryReplicatorHelperSPtr & primary,
-            __in vector<SecondaryReplicatorHelperSPtr> & secondaries,
+            PrimaryReplicatorHelperSPtr & primary,
+            vector<SecondaryReplicatorHelperSPtr> & secondaries,
             vector<int64> const & secondaryIds,
             int64 numberOfCopyOps,
             int64 numberOfCopyContextOps);
@@ -382,28 +381,28 @@ namespace ReplicationUnitTest
             PrimaryReplicatorHelperSPtr const & primary,
             bool hasPersistedState,
             Common::Guid partitionId,
-            __out SecondaryReplicatorHelperSPtr & secondary,
-            __out int64 & secondaryId,
-            __in ManualResetEvent & copyDoneEvent);
+            SecondaryReplicatorHelperSPtr & secondary,
+            int64 & secondaryId,
+            ManualResetEvent & copyDoneEvent);
         void EndAddIdleCopyNotFinished(
-            __in SecondaryReplicatorHelperSPtr & secondary,
-            __in ManualResetEvent & copyDoneEvent);
+            SecondaryReplicatorHelperSPtr & secondary,
+            ManualResetEvent & copyDoneEvent);
             
-        static void Replicate(__in PrimaryReplicatorHelper & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber, uint numberOfOperations = 1);
+        static void Replicate(PrimaryReplicatorHelper & repl, FABRIC_SEQUENCE_NUMBER expectedSequenceNumber, uint numberOfOperations = 1);
         static void WaitForProgress(
-            __in PrimaryReplicatorHelper & repl, FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode, bool expectTimeout = false);
+            PrimaryReplicatorHelper & repl, FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode, bool expectTimeout = false);
 
         static void CheckMessages(
             FABRIC_REPLICA_ID id,
-            __in vector<wstring> & expectedMessages, 
-            __in vector<wstring> & receivedMessages);
+            vector<wstring> & expectedMessages,
+            vector<wstring> & receivedMessages);
         static void AddReceivedMessage(
-            __in vector<wstring> & receivedMessages,
+            vector<wstring> & receivedMessages,
             wstring const & content);
 
     private:
 
-        void Copy(__in PrimaryReplicatorHelper & repl, vector<ReplicaInformation> const & replicas);
+        void Copy(PrimaryReplicatorHelper & repl, vector<ReplicaInformation> const & replicas);
 
         wstring operationList_;
         ManualResetEvent event_;
@@ -1178,7 +1177,7 @@ namespace ReplicationUnitTest
     int64 PrimaryReplicatorHelper::PrimaryReplicaId = 1;
     
     void PrimaryReplicatorHelper::ProcessMessage(
-        __in Transport::Message & message, __out Transport::ReceiverContextUPtr &) 
+        Transport::Message & message, Transport::ReceiverContextUPtr &)
     {
         wstring const & action = message.Action;
         if (action != ReplicationTransport::ReplicationAckAction &&
@@ -1263,7 +1262,7 @@ namespace ReplicationUnitTest
     }
 
     void PrimaryReplicatorHelper::PrimaryReplicatorWrapper::ReplicationAckMessageHandler(
-        __in Transport::Message & message, ReplicationFromHeader const & fromHeader, PrimaryReplicatorWPtr primary)
+        Transport::Message & message, ReplicationFromHeader const & fromHeader, PrimaryReplicatorWPtr primary)
     {
         FABRIC_SEQUENCE_NUMBER replRLSN;
         FABRIC_SEQUENCE_NUMBER replQLSN;
@@ -1281,7 +1280,7 @@ namespace ReplicationUnitTest
     }
 
     void PrimaryReplicatorHelper::PrimaryReplicatorWrapper::CopyContextMessageHandler(
-        __in Transport::Message & message, ReplicationFromHeader const & fromHeader)
+        Transport::Message & message, ReplicationFromHeader const & fromHeader)
     {
         CopyContextOperationHeader header;
         wstring received;
@@ -1352,7 +1351,7 @@ namespace ReplicationUnitTest
     }
 
     void PrimaryReplicatorHelper::PrimaryReplicatorWrapper::AddAckCallerHoldsLock(
-        __in AckReplCopyMap & ackMap, int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
+        AckReplCopyMap & ackMap, int64 secondaryId, FABRIC_SEQUENCE_NUMBER replLSN, FABRIC_SEQUENCE_NUMBER copyLSN)
     {
         auto it = ackMap.find(secondaryId);
         if (it == ackMap.end())
@@ -1505,7 +1504,7 @@ namespace ReplicationUnitTest
     }
         
     void SecondaryReplicatorHelper::ProcessMessage(
-        __in Transport::Message & message, __out Transport::ReceiverContextUPtr &) 
+        Transport::Message & message, Transport::ReceiverContextUPtr &)
     {
         wstring const & action = message.Action;
         ReplicationFromHeader fromHeader;
@@ -1607,7 +1606,7 @@ namespace ReplicationUnitTest
     }
 
      void SecondaryReplicatorHelper::SecondaryReplicatorWrapper::ReplicationOperationMessageHandler(
-        __in Transport::Message & message, 
+        Transport::Message & message,
         ReplicationFromHeader const & fromHeader)
     {
         vector<const_buffer> msgBuffers;
@@ -1651,7 +1650,7 @@ namespace ReplicationUnitTest
     }
 
      void SecondaryReplicatorHelper::SecondaryReplicatorWrapper::StartCopyMessageHandler(
-        __in Transport::Message & message, 
+        Transport::Message & message,
         ReplicationFromHeader const & fromHeader)
      {
         wstring received;
@@ -1683,7 +1682,7 @@ namespace ReplicationUnitTest
      }
 
     void SecondaryReplicatorHelper::SecondaryReplicatorWrapper::CopyContextAckMessageHandler(
-        __in Transport::Message & message, 
+        Transport::Message & message,
         ReplicationFromHeader const & fromHeader)
      {
         FABRIC_SEQUENCE_NUMBER lsn;
@@ -1696,7 +1695,7 @@ namespace ReplicationUnitTest
      }
 
     void SecondaryReplicatorHelper::SecondaryReplicatorWrapper::RequestAckMessageHandler(
-        __in Transport::Message & message, 
+        Transport::Message & message,
         ReplicationFromHeader const & fromHeader)
      {
         wstring received;
@@ -1711,7 +1710,7 @@ namespace ReplicationUnitTest
      }
 
      void SecondaryReplicatorHelper::SecondaryReplicatorWrapper::CopyOperationMessageHandler(
-        __in Transport::Message & message, 
+        Transport::Message & message,
         ReplicationFromHeader const & fromHeader)
     {
          vector<const_buffer> msgBuffers;
@@ -1805,8 +1804,8 @@ namespace ReplicationUnitTest
     **********************************/
     void ReplicatorTestWrapper::CheckMessages(
         FABRIC_REPLICA_ID id,
-        __in vector<wstring> & expectedMessages,
-        __in vector<wstring> & receivedMessages)
+        vector<wstring> & expectedMessages,
+        vector<wstring> & receivedMessages)
     {
         // Wait for the messages to be received
         int tryCount = 5;
@@ -1852,7 +1851,7 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorTestWrapper::AddReceivedMessage(
-        __in vector<wstring> & receivedMessages, 
+        vector<wstring> & receivedMessages,
         wstring const & content)
     {
         // Ignore duplicate messages, 
@@ -1871,7 +1870,7 @@ namespace ReplicationUnitTest
         FABRIC_EPOCH const & epoch,
         bool hasPersistedState,
         Common::Guid partitionId,
-        __out PrimaryReplicatorHelperSPtr & primary)
+        PrimaryReplicatorHelperSPtr & primary)
     {
         REConfigSPtr primaryConfig = TestReplicateCopyOperations::CreateGenericConfig();
         // Minimize the retry interval
@@ -1898,8 +1897,8 @@ namespace ReplicationUnitTest
         bool dropReplicationAcks,
         bool hasPersistedState,
         Common::Guid partitionId,
-        __out int64 & secondaryId,
-        __out SecondaryReplicatorHelperSPtr & secondary)
+        int64 & secondaryId,
+        SecondaryReplicatorHelperSPtr & secondary)
     {
         REConfigSPtr config = TestReplicateCopyOperations::CreateGenericConfig();
         
@@ -1927,9 +1926,9 @@ namespace ReplicationUnitTest
         int64 numberOfCopyContextOps,
         bool hasPersistedState,
         Common::Guid partitionId,
-        __out PrimaryReplicatorHelperSPtr & primary,
-        __out vector<SecondaryReplicatorHelperSPtr> & secondaries,
-        __out vector<int64> & secondaryIds,
+        PrimaryReplicatorHelperSPtr & primary,
+        vector<SecondaryReplicatorHelperSPtr> & secondaries,
+        vector<int64> & secondaryIds,
         bool dropReplicationAcks)
     {
         CreatePrimary(numberOfCopyOps, numberOfCopyContextOps, dropReplicationAcks, epoch, hasPersistedState, partitionId, primary);
@@ -1964,8 +1963,8 @@ namespace ReplicationUnitTest
     void ReplicatorTestWrapper::PromoteIdlesToSecondaries(
         int currentNumberSecondaries,
         int newNumberSecondaries,
-        __in PrimaryReplicatorHelperSPtr const & primary,
-        __in vector<SecondaryReplicatorHelperSPtr> & secondaries,
+        PrimaryReplicatorHelperSPtr const & primary,
+        vector<SecondaryReplicatorHelperSPtr> & secondaries,
         vector<int64> const & secondaryIds)
     {
         ReplicaInformationVector replicas;
@@ -2004,8 +2003,8 @@ namespace ReplicationUnitTest
 
     void ReplicatorTestWrapper::BuildIdles(
         int64 startReplSeq,
-        __in PrimaryReplicatorHelperSPtr & primary,
-        __in vector<SecondaryReplicatorHelperSPtr> & secondaries,
+        PrimaryReplicatorHelperSPtr & primary,
+        vector<SecondaryReplicatorHelperSPtr> & secondaries,
         vector<int64> const & secondaryIds,
         int64 numberOfCopyOps,
         int64 numberOfCopyContextOps)
@@ -2052,9 +2051,9 @@ namespace ReplicationUnitTest
         PrimaryReplicatorHelperSPtr const & primary,
         bool hasPersistedState,
         Common::Guid partitionId,
-        __out SecondaryReplicatorHelperSPtr & secondary,
-        __out int64 & secondaryId,
-        __in ManualResetEvent & copyDoneEvent)
+        SecondaryReplicatorHelperSPtr & secondary,
+        int64 & secondaryId,
+        ManualResetEvent & copyDoneEvent)
     {
         CreateSecondary(primary->PrimaryId, index, numberOfCopyOps, numberOfCopyContextOps, false, hasPersistedState, partitionId, secondaryId, secondary);
       
@@ -2102,8 +2101,8 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorTestWrapper::EndAddIdleCopyNotFinished(
-        __in SecondaryReplicatorHelperSPtr & secondary,
-        __in ManualResetEvent & copyDoneEvent)
+        SecondaryReplicatorHelperSPtr & secondary,
+        ManualResetEvent & copyDoneEvent)
     {
         secondary->Replicator.SetDropCopyAcks(false);
         // The primary should retry sending copy operations
@@ -2112,7 +2111,7 @@ namespace ReplicationUnitTest
     }
     
      void ReplicatorTestWrapper::WaitForProgress(
-        __in PrimaryReplicatorHelper & repl, FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode, bool expectTimeout)
+        PrimaryReplicatorHelper & repl, FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode, bool expectTimeout)
     {
         ManualResetEvent completeEvent;
         AsyncOperationSPtr asyncOp;
@@ -2150,7 +2149,7 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorTestWrapper::Replicate(
-        __in PrimaryReplicatorHelper & repl, 
+        PrimaryReplicatorHelper & repl,
         FABRIC_SEQUENCE_NUMBER startExpectedSequenceNumber,
         uint numberOfOperations)
     {
@@ -2186,7 +2185,7 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorTestWrapper::Copy(
-        __in PrimaryReplicatorHelper & repl,
+        PrimaryReplicatorHelper & repl,
         vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;

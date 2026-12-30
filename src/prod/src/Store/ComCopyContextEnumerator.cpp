@@ -10,6 +10,7 @@ import opensf.fabrictypes;
 import opensf.fabricruntime;
 #include "Common/ActivityId.h"
 #include "Common/ComAsyncOperationContext.h"
+#include "Common/ComUnknownBase.h"
 #include "Common/KtlFabricSerializer.h"
 #include "Common/RetailSerialization.h"
 #include "Common/TextTraceComponent.h"

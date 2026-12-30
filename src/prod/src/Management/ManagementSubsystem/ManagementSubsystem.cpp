@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include <winerror.h>
-#include <Unknwn.h>
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime;
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"
@@ -19,7 +17,6 @@ import opensf.fabricruntime;
 #include "client/ClientApiTypes.h"
 #include "api/definitions/IClientFactory.h"
 #include "api/definitions/IUpgradeProgressResult.h"
-#include "Common/ComUnknownBase.h"
 #include "api/wrappers/ComStatefulServiceFactory.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
 #include "client/ClientServerTransport/CreateComposeDeploymentRequestHeader.h"
@@ -1171,8 +1168,8 @@ namespace Management
             }
         }
 
-        _Requires_lock_held_(timerLock_)
-            void TryCancelTimer(TimerSPtr const& retryTimerSPtr)
+        // Caller holds timerLock_.
+        void TryCancelTimer(TimerSPtr const& retryTimerSPtr)
         {
             if (retryTimerSPtr.get() != nullptr)
             {
@@ -2099,7 +2096,7 @@ namespace Management
         }
     }
 
-    void ManagementSubsystem::AddInfrastructureServiceDescription(wstring const & serviceName, __in vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddInfrastructureServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2173,7 +2170,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddTokenValidationServiceDescription(wstring const & serviceName, __in vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddTokenValidationServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2222,7 +2219,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddDnsServiceDescription(wstring const & serviceName, __in vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddDnsServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2269,7 +2266,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddResourceMonitorServiceDescription(wstring const & serviceName, __in vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddResourceMonitorServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2316,7 +2313,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddLocalSecretServiceDescription(wstring const & serviceName, __in vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddLocalSecretServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2358,7 +2355,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddGatewayResourceManagerServiceDescription(wstring const & serviceName, __in vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddGatewayResourceManagerServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
     {
         GatewayResourceManagerConfig const & serviceConfig = GatewayResourceManagerConfig::GetConfig();
         if ((serviceConfig.MinReplicaSetSize <= 0) || (serviceConfig.MinReplicaSetSize > serviceConfig.TargetReplicaSetSize))

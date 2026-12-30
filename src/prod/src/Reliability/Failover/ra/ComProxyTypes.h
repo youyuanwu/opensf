@@ -1,6 +1,4 @@
 #pragma once
 
-#include <sal.h>
-#include "Common/ComPointer.h"
-
+import opensf.common.com;
 import opensf.failover.ra.contracts;

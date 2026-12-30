@@ -11,6 +11,7 @@ import opensf.fabricruntime;
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComUnknownBase.h"
 #include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/KtlFabricSerializer.h"

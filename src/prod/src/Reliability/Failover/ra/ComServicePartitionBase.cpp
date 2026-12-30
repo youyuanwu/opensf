@@ -4,8 +4,7 @@
 // ------------------------------------------------------------
 
 #include <climits>
-#include <winerror.h>
-#include "Common/ComUtility.h"
+#include "Common/ComBaseImports.h"
 #include "Common/RwLock.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"

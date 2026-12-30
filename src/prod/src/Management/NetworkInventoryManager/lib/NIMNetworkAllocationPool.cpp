@@ -1,5 +1,4 @@
 #include "Common/DateTime.h"
-#include <winerror.h>
 #include "Common/StringCollection.h"
 #include "Common/RwLock.h"
 #include "Transport/MessageTypes.h"
@@ -8,6 +7,7 @@
 
 import std;
 import opensf.asio;
+import opensf.common.components;
 import opensf.common.tracing;
 
 using namespace std;
@@ -200,7 +200,7 @@ ErrorCode NIMIPv4AllocationPool::GetScalarFromIpAddress(const std::wstring ipStr
         }
     }
 
-    auto error = ErrorCode::FromWin32Error(WSAEINVAL);
+    auto error = ErrorCode::FromWin32Error(opensf::abi::SocketInvalidArgument);
     WriteError(NIMNetworkAllocationPoolProvider, "GetScalarFromIpAddress: could not convert IP string: [{0}], error: {1}",
         ipStr, error);
     return error;

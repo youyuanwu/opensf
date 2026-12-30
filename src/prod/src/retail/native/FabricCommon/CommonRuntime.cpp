@@ -7,6 +7,7 @@
 #include <sal.h>
 #include "Common/CommonConfig.h"
 #include "Common/ComStringResult.h"
+#include "Common/ComUnknownBase.h"
 #include "Common/CryptoUtility.h"
 #include "Common/DllConfig.h"
 #include "Common/ParameterValidator.h"

@@ -56,7 +56,12 @@ SDK_INTERNAL_TYPES_ONLY_TARGETS = {
 }
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS | SDK_INTERNAL_TYPES_ONLY_TARGETS
 SDK_HEADER_FREE_CONSUMERS = {
-    "RA.Test", "objects_LoadBalancingCommon", "objects_LoadBalancing",
+    "objects_Failover", "objects_FailoverCommon", "SfFailoverModules", "objects_FailoverFM", "FM.Test",
+    "objects_FailoverRA", "SfRAModules", "RA.Test", "objects_replication", "SfReplicationModules", "Replication.Test",
+    "objects_SystemServices", "objects_Communication", "objects_HealthManager", "objects_NetworkInventoryManager",
+    "objects_ManagementSubsystem", "ClusterManager.SingleNode.Test", "OpenSF.ManagementSubsystem.Test",
+    "objects_Testability", "Testability.Test", "FabricNode.TestHost", "FabricTypeHost",
+    "objects_LoadBalancingCommon", "objects_LoadBalancing",
     "SfLoadBalancingModules", "LoadBalancing.Test",
     "objects_ApiWrappers", "SfApiModules", "OpenSF.ComTransaction.Test",
 }
@@ -91,7 +96,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
-    "opensf_common_json_interfaces_module", "opensf_common_com_module",
+    "opensf_common_json_interfaces_module", "opensf_common_com_module", "opensf_lease_types_module",
     "objects_KmUnitUser",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test", *IDL_PROVIDERS,
@@ -197,6 +202,7 @@ SDK_IMPORTS = {
     "opensf.fabrictypes": ("/sdk-imports/FabricTypes.h", "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/sdk-imports/FabricTypes_.h",),
+    "opensf.lease.types": ("/LeaseAgent/LeaseAgent.h", "/Lease/LeaseLayerTestCommon.h"),
     "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
     "opensf.replication.operations": ("/Replication/OperationTypes.h",),
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
@@ -503,9 +509,15 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
                 yield f"{obj}: expected MIDL headers {expected}, found {raw}"
             if not midl and "/sdk-imports/" in record:
                 yield f"{obj}: SDK overlay dependency outside an IDL provider"
+            lease_api = (target == "objects_Lease"
+                         or (target == "objects_LeaseAgent" and source.endswith((
+                             "/DummyLeaseDriver.cpp", "/LeaseAgent.cpp", "/LeasePartner.cpp")))
+                         or (target == "Lease.Test" and source.endswith((
+                             "/LeaseLayerApi.Test.cpp", "/LeaseWire.Linux.Test.cpp"))))
+            lease_api = lease_api and "/Lease/inc/public/leaselayerpublic.h" in record
+            if not lease_api and target != "opensf_lease_types_module":
+                forbidden += ("/Lease/inc/public/leaselayerinc.h", "/Lease/inc/public/leaselayerpublic.h")
             if "/compat/sdk/windows.h" in record and "/compat/sdk/rpc.h" not in record:
-                lease_api = (target in ("objects_Lease", "objects_LeaseAgent", "Lease.Test")
-                             and "/Lease/inc/public/leaselayerpublic.h" in record)
                 if not lease_api and not source.endswith(WINDOWS_ADAPTERS):
                     yield f"{obj}: windows.h outside RPC, lease, COM and file/path adapters"
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
@@ -525,9 +537,8 @@ def check_dependencies(build, objects, pal_counts, native_values, serialization_
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
                                or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target in SDK_HEADER_FREE_CONSUMERS
                                or native_replication(target, source))
-            if target == "objects_SystemServices":
-                # Only the routing agent and resolver use Federation's lease ABI.
-                sdk_header_free = not obj.endswith(("/ServiceRoutingAgent.cpp.o", "/SystemServiceResolver.cpp.o"))
+            if target in ("objects_LeaseAgent", "Lease.Test") and not lease_api:
+                sdk_header_free = True
             if target == "objects_store" and Path(source).name not in STORE_RUNTIME_ADAPTERS:
                 sdk_header_free = True
             if target in TEST_SDK_ADAPTERS and Path(source).name not in TEST_SDK_ADAPTERS[target]:
@@ -622,7 +633,8 @@ def main():
         if target == "opensf_common_com_module":
             forbidden += ("/ktl.h", "/Common/InternalComContracts.h", "/compat/sdk/windows.h")
         if obj in tracked_imports["opensf.common.com"]:
-            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h", "/Common/ComUtility.h",
+            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h", "/Common/ComUnknownBaseDeclaration.h",
+                          "/Common/ComUtility.h", "/Common/ComCompletedAsyncOperationContext.h",
                           "/Common/ComAsyncOperationContext.h", "/Common/ComProxyAsyncOperation.h",
                           "/Common/ComComponentRoot.h", "/Common/ComStringResult.h")
         if target in ("objects_ApiWrappers", "SfApiModules"):
@@ -650,8 +662,7 @@ def main():
             else:
                 forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/FabricCommon.h",
                               "/FabricRuntime.h", "/FabricRuntime_.h")
-            if not source.as_posix().endswith("/failover/ra/com.cppm"):
-                forbidden += ("/Common/ComProxyAsyncOperation.h",)
+            forbidden += ("/Common/ComProxyAsyncOperation.h",)
         if (target in ("objects_ImageStore", "ImageStore.Test", "objects_FileStoreService", "objects_Client")
                 or source.as_posix().endswith(("/node/services.cppm", "/ClusterBaselineAsyncOperation.cpp"))):
             forbidden += ("/Common/SecurityDescriptor.h", "/Common/ProfileHandle.h")

@@ -304,10 +304,13 @@ use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_I
 opts a field into JSON numbers.
 
 Import [opensf.common.com](../../opensf/modules/common/com.cppm) for the native
-`Common::ComPointer`, `ComUnknownBase`, `ComUtility`, `make_com`, async bases
-and string results. Link `opensf::common_com_module`. The provider uses the
+`Common::ComPointer`, `ComUnknownBase`, `ComUtility`, `make_com`, async bases,
+`ComCompletedAsyncOperationContext` and string results. Link
+`opensf::common_com_module`. The provider uses the
 original declarations, including `IUnknown` from `Unknwn.h`, so ownership
-and interface identity are shared with header-based callers. This is distinct
+and interface identity are shared with header-based callers. It exports the
+`make_com` templates directly with C++ linkage so that replication operations
+can grant them access to private constructors. This is distinct
 from `opensf.com`, the standalone SDK smart-pointer API.
 
 Use `Common/ComPointerFwd.h` for pointer aliases and reference parameters.
@@ -644,7 +647,13 @@ that a split header is reassembled without copying the remaining body and
 that disposal waits for the last shared transport message.
 
 Native `LeaseAgent` uses direct Common and Transport dependencies instead
-of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
+of a PCH. `LeaseAgent.h` imports [opensf.lease.types](../../opensf/modules/lease/types.cppm)
+for the driver endpoint, lease durations and ABI types. The module
+uses the same tagged declarations as the driver. Keep `leaselayerinc.h`
+and `leaselayerpublic.h` out of ordinary consumers, including Federation
+and management code. Only the types provider, driver, API adapters and
+driver tests need textual driver headers.
+The private LeaseAgent [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
 CMake selects the Windows disk-probe heartbeat or the Linux in-process
@@ -3155,6 +3164,9 @@ Agent (RA), shared failover and subsystem sources. The build also produces
 packages are needed.
 
 All native targets under `Reliability` build without a precompiled header.
+Failover, FM, RA and Replication use `opensf.common.com` for native COM
+ownership. Their production and test targets are checked for transitive
+SDK compatibility headers by `check_modules.py`.
 `objects_Failover` scans the 14 subsystem and resolver sources. Import
 `opensf.failover.notifications` for cached and matched service table
 entries. `ResolverTypes.h` provides the resolver and federation contracts;
@@ -3209,13 +3221,13 @@ retry, lifecycle, diagnostics and storage contracts with the tests. The
 agent and proxy implementations have separate private interfaces. The
 proxy COM operations and action compatibility table are private to their
 module fragments. Only [opensf.failover.ra.contracts](../../opensf/modules/failover/ra/contracts.cppm)
-includes the generated public and internal runtime headers in `objects_FailoverRA`.
+imports `opensf.fabricruntime.internal` in `objects_FailoverRA`.
 It owns the COM proxy and partition declarations and parses templates eagerly.
 Keep KTL-dependent replica data and the nested async operations in
 `opensf.failover.ra.com`, which re-exports the contracts. `ProxyTypes.h`
 imports the contracts through `ComProxyTypes.h` without the async operations.
-`Common/ComProxyAsyncOperation.h` needs only forward declarations of the
-Fabric callback and context; its implementation includes `FabricCommon.h`.
+Use `ComProxyAsyncOperation` from `opensf.common.com` rather than including
+its implementation header in the proxy module.
 
 Keep event registration in `Infrastructure.EventSource.cpp`
 and `ProxyEventSource.cpp`, and preserve the explicit state labels, especially
@@ -3322,9 +3334,9 @@ contexts, `ComReplicatorTypes.h` adds
 Only this module in `SfReplicationModules` needs `opensf.fabricruntime.internal`.
 The transactional replicator's COM adapters import the same IDL module
 without depending on the replication engine's modules.
-`check_modules.py` rejects generated runtime and RPC headers in
-`objects_replication` and `Replication.Test`, and limits internal contracts
-to the adapters and fixtures that need them.
+`check_modules.py` also checks `SfReplicationModules` for SDK compatibility
+headers and limits internal contracts to the adapters and fixtures that
+need them.
 `NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
 messages without either runtime header or the operations module.
 

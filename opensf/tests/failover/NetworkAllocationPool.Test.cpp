@@ -1,4 +1,3 @@
-#include <winerror.h>
 #include "Common/DateTime.h"
 #include "Common/StringCollection.h"
 #include "Common/RwLock.h"
@@ -8,6 +7,7 @@
 
 import std;
 import boost.ut;
+import opensf.common.components;
 
 namespace
 {
@@ -37,7 +37,7 @@ namespace
             {
                 unsigned value = 42;
                 auto error = NIMIPv4AllocationPool::GetScalarFromIpAddress(text, value);
-                expect(error.IsWin32Error(WSAEINVAL));
+                expect(error.IsWin32Error(opensf::abi::SocketInvalidArgument));
                 expect(eq(value, 42u));
             }
         };

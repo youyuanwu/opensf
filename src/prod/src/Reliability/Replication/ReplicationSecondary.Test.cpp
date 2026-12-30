@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <Unknwn.h>
 #include "SecondaryTypes.h"
 #include "OperationTypes.h"
 #include "Common/Random.h"
@@ -916,13 +915,13 @@ namespace ReplicationUnitTest
             bool isCopy,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             OperationAckCallback ackCallback,
-            __out ComOperationCPtr & operation,
+            ComOperationCPtr & operation,
             FABRIC_SEQUENCE_NUMBER lastOperationInBatch,
             bool isLast,
             FABRIC_EPOCH const & opEpoch = Constants::InvalidEpoch);
         
         void GetFinalState(
-            __out wstring & state);
+            wstring & state);
         void Close(bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void Close(ErrorCodeValue::Enum expectedErrorCodeValue, bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
         void StartClose(ErrorCodeValue::Enum expectedErrorCodeValue, bool waitForOperationsToDrain, bool closeEventsBeforeClose = false);
@@ -1502,7 +1501,7 @@ namespace ReplicationUnitTest
         bool isCopy,
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         OperationAckCallback ackCallback,
-        __out ComOperationCPtr & operation,
+        ComOperationCPtr & operation,
         FABRIC_SEQUENCE_NUMBER lastOperationInBatch,
         bool isLast,
         FABRIC_EPOCH const & opEpoch
@@ -1587,7 +1586,7 @@ namespace ReplicationUnitTest
     }
 
     void ReplicatorWrapper::GetFinalState(
-        __out wstring & state)
+        wstring & state)
     {
         FABRIC_SEQUENCE_NUMBER replRLSN;
         FABRIC_SEQUENCE_NUMBER replQLSN;

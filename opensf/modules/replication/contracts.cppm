@@ -1,10 +1,9 @@
 module;
 
-#include "Common/ComContracts.h"
+#include "Common/ComBaseImports.h"
 import opensf.fabricruntime.internal;
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComCompletedAsyncOperationContext.h"
-#include "Common/ComStringResult.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
 #include "Common/Guid.h"
 #include "Reliability/Replication/ReplicationPointers.h"
 #include "Reliability/Replication/IOperationDataFactory.h"
