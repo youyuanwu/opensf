@@ -34,7 +34,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
             Common::ErrorCode EndGetStagingLocation(
                 Common::AsyncOperationSPtr const & operation,
-                __out StagingLocationInfo & stagingLocationInfo);
+                StagingLocationInfo & stagingLocationInfo);
 
         private:
             void StartRefresh(uint64 const currentSequenceNumber);

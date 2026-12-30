@@ -132,7 +132,7 @@ private:
 };
 
 FileCopyAsyncOperation::FileCopyAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     wstring const & sourceStoreRelativePath,
     StoreFileVersion const & sourceFileVersion,
     wstring const & destinationStoreRelativePath,

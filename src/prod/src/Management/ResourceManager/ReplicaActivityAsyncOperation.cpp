@@ -36,8 +36,8 @@ ReplicaActivityAsyncOperation<TReceiverContext>::ReplicaActivityAsyncOperation(
 template<typename TReceiverContext>
 ErrorCode ReplicaActivityAsyncOperation<TReceiverContext>::End(
     AsyncOperationSPtr const & asyncOperation,
-    __out MessageUPtr & replyMsg,
-    __out TReceiverContextUPtr & receiverContext)
+    MessageUPtr & replyMsg,
+    TReceiverContextUPtr & receiverContext)
 {
     auto casted = AsyncOperation::End<ReplicaActivityAsyncOperation<TReceiverContext>>(asyncOperation);
 

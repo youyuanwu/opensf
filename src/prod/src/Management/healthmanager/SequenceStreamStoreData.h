@@ -51,7 +51,7 @@ namespace Management
             FABRIC_SEQUENCE_NUMBER get_HighestLsn() const { return highestLsn_; }
             void set_HighestLsn(FABRIC_SEQUENCE_NUMBER value) { highestLsn_ = value; }
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_05(sourceId_, instance_, upToLsn_, invalidateLsn_, invalidateTime_);

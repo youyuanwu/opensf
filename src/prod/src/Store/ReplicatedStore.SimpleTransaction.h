@@ -13,7 +13,7 @@ namespace Store
 
     public:
         SimpleTransaction(
-            __in SimpleTransactionGroup &,
+            SimpleTransactionGroup &,
             std::shared_ptr<TransactionReplicator> const &,
             Common::ActivityId const &);
 
@@ -23,7 +23,7 @@ namespace Store
         
         bool get_IsEnumerationSupported() const override { return false; };
 
-        Common::ErrorCode TryGetInnerTransaction(__out TransactionSPtr &) override;
+        Common::ErrorCode TryGetInnerTransaction(TransactionSPtr &) override;
         bool TryReleaseInnerTransaction() override;
 
         void OnRollback() override;
@@ -50,7 +50,7 @@ namespace Store
 
         Common::ErrorCode EndCommit(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber) override;
+            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber) override;
 
         void AddToParent(Common::AsyncOperationSPtr const & pendingReplication);
 

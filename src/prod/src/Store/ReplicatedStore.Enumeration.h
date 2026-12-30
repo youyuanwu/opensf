@@ -21,13 +21,13 @@ namespace Store
         virtual ~Enumeration();
 
         virtual Common::ErrorCode MoveNext();
-        virtual Common::ErrorCode CurrentOperationLSN(__out _int64 & lsn);
-        virtual Common::ErrorCode CurrentLastModifiedFILETIME(__out FILETIME & fileTime);
-        virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(__out FILETIME & fileTime);
-        virtual Common::ErrorCode CurrentType(__out std::wstring & buffer);
-        virtual Common::ErrorCode CurrentKey(__out std::wstring & buffer);
-        virtual Common::ErrorCode CurrentValue(__out std::vector<byte> & buffer);
-        virtual Common::ErrorCode CurrentValueSize(__out size_t & size);
+        virtual Common::ErrorCode CurrentOperationLSN(int64 & lsn);
+        virtual Common::ErrorCode CurrentLastModifiedFILETIME(FILETIME & fileTime);
+        virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(FILETIME & fileTime);
+        virtual Common::ErrorCode CurrentType(std::wstring & buffer);
+        virtual Common::ErrorCode CurrentKey(std::wstring & buffer);
+        virtual Common::ErrorCode CurrentValue(std::vector<byte> & buffer);
+        virtual Common::ErrorCode CurrentValueSize(size_t & size);
 
     private:
         typedef std::function<Common::ErrorCode(void)> EnumerationOperationFunc;
@@ -40,7 +40,7 @@ namespace Store
         void TracePerfDetails(std::shared_ptr<ReplicatedStore::TransactionBase> const & txSPtr);
 
         Common::ErrorCode CheckAndPerform(EnumerationOperationFunc const &, size_t opIndex);
-        Common::ErrorCode CheckReadAccess(__out std::shared_ptr<ReplicatedStore::TransactionBase> &);
+        Common::ErrorCode CheckReadAccess(std::shared_ptr<ReplicatedStore::TransactionBase> &);
         void AbortOnError(std::shared_ptr<ReplicatedStore::TransactionBase> const &, Common::ErrorCode const &);
 
         std::weak_ptr<ReplicatedStore::TransactionBase> txWPtr_;

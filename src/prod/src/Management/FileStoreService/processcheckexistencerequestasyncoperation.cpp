@@ -22,7 +22,7 @@ StringLiteral const TraceComponent("ProcessCheckExistenceRequestAsyncOperation")
 GlobalWString ProcessCheckExistenceRequestAsyncOperation::DirectoryMarkerFileName = make_global<wstring>(L"_.dir");
 
 ProcessCheckExistenceRequestAsyncOperation::ProcessCheckExistenceRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     ImageStoreBaseRequest && checkExistenceRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -73,7 +73,7 @@ AsyncOperationSPtr ProcessCheckExistenceRequestAsyncOperation::BeginOperation(
 }
 
 ErrorCode ProcessCheckExistenceRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = CompletedAsyncOperation::End(asyncOperation);

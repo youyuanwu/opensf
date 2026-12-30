@@ -50,7 +50,7 @@ wstring const SecretMetadataDataItem::get_LatestVersion() const
     return version;
 }
 
-void SecretMetadataDataItem::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void SecretMetadataDataItem::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecretMetadata:{0}", this->Name);
 }

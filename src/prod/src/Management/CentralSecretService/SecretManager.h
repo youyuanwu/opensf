@@ -36,7 +36,7 @@ namespace Management
 
             Common::ErrorCode EndGetSecrets(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out std::vector<Secret> & secrets);
+                std::vector<Secret> & secrets);
 
             Common::AsyncOperationSPtr BeginSetSecrets(
                 std::vector<Secret> const & secrets,
@@ -47,7 +47,7 @@ namespace Management
 
             Common::ErrorCode EndSetSecrects(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out std::vector<Secret> & secrets);
+                std::vector<Secret> & secrets);
 
             Common::AsyncOperationSPtr BeginRemoveSecrets(
                 std::vector<SecretReference> const & secretReferences,
@@ -58,7 +58,7 @@ namespace Management
 
             Common::ErrorCode EndRemoveSecrets(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out std::vector<SecretReference> & secretReferences);
+                std::vector<SecretReference> & secretReferences);
 
             Common::AsyncOperationSPtr BeginGetSecretVersions(
                 std::vector<SecretReference> const & secretReferences,
@@ -69,12 +69,12 @@ namespace Management
 
             Common::ErrorCode EndGetSecretVersions(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out std::vector<SecretReference> & secretReferences);
+                std::vector<SecretReference> & secretReferences);
 
             static std::wstring ToResourceName(Secret const & secret);
             static std::wstring ToResourceName(SecretReference const & secretRef);
 
-            static Common::ErrorCode FromResourceName(__in std::wstring const & resourceName, __out SecretReference & secretRef);
+            static Common::ErrorCode FromResourceName(std::wstring const & resourceName, SecretReference & secretRef);
 
         private:
             Crypto const crypto_;

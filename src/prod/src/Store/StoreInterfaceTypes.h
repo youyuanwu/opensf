@@ -1,10 +1,9 @@
 #pragma once
 
 #include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
 #include "Common/ActivityId.h"
-#include "Common/ComPointer.h"
+#include "Common/ByteBufferTypes.h"
+#include "Common/ComPointerFwd.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/ComponentRoot.h"
 #include "Common/DateTime.h"
@@ -18,6 +17,10 @@
 #include "ServiceModel/store/RestoreSettings.h"
 #include "../../test/TestHooks/TestHookContext.h"
 #include "api/definitions/InterfacePointers.h"
+
+struct IFabricReplicator;
+struct IFabricStatefulServicePartition;
+
 #include "api/definitions/IStatefulServiceReplica.h"
 
 namespace Reliability::ReplicationComponent

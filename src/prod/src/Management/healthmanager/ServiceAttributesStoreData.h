@@ -52,7 +52,7 @@ namespace Management
             std::wstring const & get_ServiceTypeName() const { return serviceTypeName_; }
             void set_TypeServiceName(std::wstring const & value) { serviceTypeName_ = value; attributeFlags_.SetServiceTypeName(); }
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_06(serviceId_, instanceId_, applicationName_, serviceTypeName_, stateFlags_, attributeFlags_);

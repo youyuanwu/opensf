@@ -12,7 +12,7 @@ namespace Store
         DENY_COPY(ScopedActiveFlag);
 
     private:
-        ScopedActiveFlag(__in Common::atomic_bool & activeFlag)
+        ScopedActiveFlag(Common::atomic_bool & activeFlag)
             : isFirst_(!activeFlag.exchange(true))
             , activeFlag_(activeFlag)
         {
@@ -28,7 +28,7 @@ namespace Store
             }
         }
 
-        static bool TryAcquire(__in Common::atomic_bool & activeFlag, __out std::shared_ptr<ScopedActiveFlag> & scopedFlag)
+        static bool TryAcquire(Common::atomic_bool & activeFlag, std::shared_ptr<ScopedActiveFlag> & scopedFlag)
         {
             scopedFlag = std::shared_ptr<ScopedActiveFlag>(new ScopedActiveFlag(activeFlag));
 

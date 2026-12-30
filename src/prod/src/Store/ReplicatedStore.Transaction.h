@@ -13,7 +13,7 @@ namespace Store
 
     public:
         Transaction(
-            __in Store::ReplicatedStore &,
+            Store::ReplicatedStore &,
             std::shared_ptr<TransactionReplicator> const &,
             TransactionSPtr const & innerTransactionSPtr,
             IReplicatedStoreTxEventHandlerWPtr const &,
@@ -29,7 +29,7 @@ namespace Store
 
         bool get_IsEnumerationSupported() const override { return true; };
 
-        Common::ErrorCode TryGetInnerTransaction(__out TransactionSPtr &) override;
+        Common::ErrorCode TryGetInnerTransaction(TransactionSPtr &) override;
         bool TryReleaseInnerTransaction() override;
 
         void OnRollback() override;
@@ -52,7 +52,7 @@ namespace Store
 
         Common::ErrorCode EndCommit(
             Common::AsyncOperationSPtr const &,
-            __out ::FABRIC_SEQUENCE_NUMBER &) override;
+            ::FABRIC_SEQUENCE_NUMBER &) override;
 
     protected:
 

@@ -20,7 +20,7 @@ namespace Management
             ReportRequestContext(
                 Store::ReplicaActivityId const & replicaActivityId,
                 Common::AsyncOperationSPtr const & owner,
-                __in IReportRequestContextProcessor & requestProcessor,
+                IReportRequestContextProcessor & requestProcessor,
                 uint64 requestId,
                 ServiceModel::HealthReport && reportEntry,
                 FABRIC_SEQUENCE_NUMBER sequenceStreamFromLsn,
@@ -65,7 +65,7 @@ namespace Management
             template<class TEntityId>
             TEntityId GetEntityId() const;
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
         protected:

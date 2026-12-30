@@ -20,7 +20,7 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("ProcessInternalListRequestAsyncOperation");
 
 ProcessInternalListRequestAsyncOperation::ProcessInternalListRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     ListRequest && listRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -57,7 +57,7 @@ AsyncOperationSPtr ProcessInternalListRequestAsyncOperation::BeginOperation(
 }
 
 ErrorCode ProcessInternalListRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = CompletedAsyncOperation::End(asyncOperation);

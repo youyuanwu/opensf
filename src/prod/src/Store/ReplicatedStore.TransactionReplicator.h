@@ -23,9 +23,9 @@ namespace Store
 
     public:
         TransactionReplicator(
-            __in ReplicatedStore & replicatedStore,
-            __in Common::ComPointer<IFabricStateReplicator> const& innerReplicator,
-            __in Common::ComPointer<IFabricInternalStateReplicator> const& innerInternalReplicator);
+            ReplicatedStore & replicatedStore,
+            Common::ComPointer<IFabricStateReplicator> const& innerReplicator,
+            Common::ComPointer<IFabricInternalStateReplicator> const& innerInternalReplicator);
 
         virtual ~TransactionReplicator();
 
@@ -42,25 +42,25 @@ namespace Store
         bool IsThrottleNeeded();
 
         Common::AsyncOperationSPtr BeginReplicate(
-            __in Store::ReplicatedStore::Transaction &,
-            __in Common::TimeSpan const timeout,
+            Store::ReplicatedStore::Transaction &,
+            Common::TimeSpan const timeout,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         Common::AsyncOperationSPtr BeginReplicate(
-            __in Store::ReplicatedStore::SimpleTransactionGroup &,
+            Store::ReplicatedStore::SimpleTransactionGroup &,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         Common::AsyncOperationSPtr BeginReplicate(
-            __in Store::ReplicatedStore::SimpleTransaction &,
-            __in Common::TimeSpan const timeout,
+            Store::ReplicatedStore::SimpleTransaction &,
+            Common::TimeSpan const timeout,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         Common::AsyncOperationSPtr BeginReplicate(
-            __in Common::ErrorCode const & creationError,
-            __in Store::ReplicaActivityId const & activityId,
+            Common::ErrorCode const & creationError,
+            Store::ReplicaActivityId const & activityId,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
-        Common::ErrorCode EndReplicate(Common::AsyncOperationSPtr const &, __out ::FABRIC_SEQUENCE_NUMBER &);
+        Common::ErrorCode EndReplicate(Common::AsyncOperationSPtr const &, ::FABRIC_SEQUENCE_NUMBER &);
 
         void Cleanup();
 
@@ -79,9 +79,9 @@ namespace Store
         void DrainReadyCommits(::FABRIC_SEQUENCE_NUMBER currentLsn, Common::ErrorCode const &);
         void FlushCommits();
         void ApplyReadyCommits(
-            __in std::queue<ReplicationAsyncOperationSPtr> &, 
+            std::queue<ReplicationAsyncOperationSPtr> &,
             ::FABRIC_SEQUENCE_NUMBER currentLsn,
-            __in Common::ErrorCode &);
+            Common::ErrorCode &);
         Common::ErrorCode StartLocalCommit(ReplicationAsyncOperationSPtr const &);
         void OnCommitComplete(Common::AsyncOperationSPtr const &);
         
@@ -92,8 +92,8 @@ namespace Store
         bool IsThrottleNeededInternalCallerHoldsLock();
         void ScheduleThrottleNotificationCallerHoldsLock(bool enableThrottle);
 
-        bool ShouldScheduleThrottleNotification(__out bool & enableThrottle);
-        bool ShouldScheduleThrottleNotificationCallerHoldsLock(__out bool & enableThrottle);
+        bool ShouldScheduleThrottleNotification(bool & enableThrottle);
+        bool ShouldScheduleThrottleNotificationCallerHoldsLock(bool & enableThrottle);
 
         Common::ErrorCode InitializeThrottleCallerHoldsLock();
 
@@ -118,10 +118,10 @@ namespace Store
         ThrottleStateMachineUPtr thStateMachineUPtr_;
 
         // Counters used for calculating Throttle 
-        ULONGLONG thLastUpdatedReplicationQueueOperationCount_;
-        ULONGLONG thLastUpdatedReplicationQueueSizeBytes_;
-        ULONGLONG thPendingReplicationQueueOperationCount_;
-        ULONGLONG thPendingReplicationQueueSizeBytes_;
+        uint64 thLastUpdatedReplicationQueueOperationCount_;
+        uint64 thLastUpdatedReplicationQueueSizeBytes_;
+        uint64 thPendingReplicationQueueOperationCount_;
+        uint64 thPendingReplicationQueueSizeBytes_;
 
         // Last notified state of throttle to the user
         bool thShouldThrottle_;

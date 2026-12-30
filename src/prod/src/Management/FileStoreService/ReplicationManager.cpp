@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FileReplicaTypes.h"
+#include "NativeReplicaTypes.h"
 #include "api/definitions/IInternalFileStoreServiceClient.h"
 #include "api/definitions/IStoreItemMetadata.h"
 #include "api/definitions/IStoreItem.h"
@@ -22,7 +22,6 @@ using namespace Store;
 using namespace Management::FileStoreService;
 using namespace Serialization;
 using namespace Api;
-using namespace Naming;
 
 StringLiteral const TraceComponent("ReplicationManager");
 
@@ -113,7 +112,7 @@ bool ReplicationManager::ProcessCopyNotification(IStoreItemEnumeratorPtr const &
         }
 
         FileMetadata metadata;
-        vector<BYTE> data = storeItem->GetValue();
+        vector<unsigned char> data = storeItem->GetValue();
         error = FabricSerializer::Deserialize(metadata, data);
 
         ASSERT_IFNOT(error.IsSuccess(), "Deserialization of metadata object should succeed. Error:{0}", error);
@@ -202,7 +201,7 @@ bool ReplicationManager::ProcessReplicationNotification(IStoreNotificationEnumer
         if (!shouldDelete)
         {
             FileMetadata metadata;
-            vector<BYTE> data = storeItem->GetValue();
+            vector<unsigned char> data = storeItem->GetValue();
             error = FabricSerializer::Deserialize(metadata, data);
 
             ASSERT_IFNOT(error.IsSuccess(), "Deserialization of metadata object should succeed. Error:{0}", error);
@@ -540,10 +539,10 @@ void ReplicationManager::TryRefreshShareLocations(wstring const & relativeStoreP
 //
 ErrorCode ReplicationManager::IsFilePresentInPrimary(
     std::wstring const & relativeStorePath,
-    __out bool & isPresent,
-    __out FileState::Enum & fileState,
-    __out StoreFileVersion & currentFileVersion,
-    __out std::wstring & primaryStoreShare) const
+    bool & isPresent,
+    FileState::Enum & fileState,
+    StoreFileVersion & currentFileVersion,
+    std::wstring & primaryStoreShare) const
 {
     ManualResetEvent operationCompleted;
     ErrorCode error;
@@ -624,8 +623,8 @@ ErrorCode ReplicationManager::EnsurePrimaryStoreShareLocation()
 void ReplicationManager::GetReplicationFileAction(
     FileState::Enum fileState, 
     wstring const & key, 
-    __out bool & shouldCopy, 
-    __out bool & shouldDelete)
+    bool & shouldCopy,
+    bool & shouldDelete)
 {
     switch (fileState)
     {

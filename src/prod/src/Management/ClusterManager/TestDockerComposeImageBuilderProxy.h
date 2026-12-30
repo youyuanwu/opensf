@@ -63,12 +63,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeDeploymentType(
                 Common::AsyncOperationSPtr const &operation,
-                __out std::vector<ServiceModelServiceManifestDescription> &,
-                __out std::wstring &,
-                __out std::wstring &,
-                __out ServiceModel::ApplicationHealthPolicy &,
-                __out std::map<std::wstring, std::wstring> &,
-                __out std::wstring &) override;
+                std::vector<ServiceModelServiceManifestDescription> &,
+                std::wstring &,
+                std::wstring &,
+                ServiceModel::ApplicationHealthPolicy &,
+                std::map<std::wstring, std::wstring> &,
+                std::wstring &) override;
 
             virtual Common::AsyncOperationSPtr BeginBuildComposeApplicationTypeForUpgrade(
                 Common::ActivityId const &,
@@ -87,12 +87,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeApplicationTypeForUpgrade(
                 Common::AsyncOperationSPtr const &,
-                __out std::vector<ServiceModelServiceManifestDescription> &,
-                __out std::wstring & applicationManifestId,
-                __out std::wstring & applicationManifestContent,
-                __out ServiceModel::ApplicationHealthPolicy &,
-                __out std::map<std::wstring, std::wstring> &,
-                __out std::wstring &mergedComposeFile) override;
+                std::vector<ServiceModelServiceManifestDescription> &,
+                std::wstring & applicationManifestId,
+                std::wstring & applicationManifestContent,
+                ServiceModel::ApplicationHealthPolicy &,
+                std::map<std::wstring, std::wstring> &,
+                std::wstring &mergedComposeFile) override;
 
         private:
             std::unordered_map<std::wstring, std::wstring> mockAppBuildPaths_; // <appname, appBuildPath>

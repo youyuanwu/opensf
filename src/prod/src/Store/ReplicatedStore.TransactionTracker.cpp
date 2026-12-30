@@ -16,7 +16,7 @@ using namespace Store;
 
 StringLiteral const TraceComponent("TransactionTracker");
 
-ReplicatedStore::TransactionTracker::TransactionTracker(__in ReplicatedStore & store)
+ReplicatedStore::TransactionTracker::TransactionTracker(ReplicatedStore & store)
     : PartitionedReplicaTraceComponent(store.PartitionedReplicaId)
     , replicatedStore_(store)
     , outstandingTxs_()

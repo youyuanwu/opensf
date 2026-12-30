@@ -18,7 +18,7 @@ namespace Store
         int64 RefreshAndGetCurrentStoreTime();
         virtual std::wstring const & get_Type() const;
         virtual std::wstring ConstructKey() const;
-        virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const ;
+        virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const ;
 
         FABRIC_FIELDS_01(logicalTimeStamp_);
     private:
@@ -30,7 +30,7 @@ namespace Store
     {
         DENY_COPY(FabricTimeController);
     public:
-        FabricTimeController(__in ReplicatedStore & replicatedStore);
+        FabricTimeController(ReplicatedStore & replicatedStore);
         virtual ~FabricTimeController();
         int64 GetCurrentStoreTime();
         void RefreshAndPersist();

@@ -98,7 +98,7 @@ void SecretManager::GetSecretVersionsAsyncOperation::OnStart(AsyncOperationSPtr 
 
 ErrorCode SecretManager::GetSecretVersionsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    __out vector<SecretReference> & secretReferences)
+    vector<SecretReference> & secretReferences)
 {
     auto listVersionsOperationSPtr = AsyncOperation::End<SecretManager::GetSecretVersionsAsyncOperation>(operationSPtr);
 

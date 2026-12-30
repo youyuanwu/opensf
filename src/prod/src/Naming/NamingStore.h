@@ -14,8 +14,8 @@ namespace Naming
 
     public:
         NamingStore(
-            __in Store::IReplicatedStore &, 
-            __in StoreServiceProperties & properties, 
+            Store::IReplicatedStore &,
+            StoreServiceProperties & properties,
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId);
 
@@ -54,7 +54,7 @@ namespace Naming
             TransactionSPtr const &,
             std::wstring const & storeType,
             std::wstring storeName,
-            _int64 currentSequenceNumber);
+            int64 currentSequenceNumber);
 
         Common::ErrorCode TrySeekToDataItem(
             std::wstring const & type, 
@@ -65,16 +65,16 @@ namespace Naming
             TransactionSPtr const &,
             std::wstring const & type,
             std::wstring const & key,
-            __out _int64 &);
+            int64 &);
 
         Common::ErrorCode TryGetCurrentSequenceNumber(
             TransactionSPtr const &,
             std::wstring const & type, 
             std::wstring const & key,
-            __out _int64 &,
-            __out EnumerationSPtr &);                    
+            int64 &,
+            EnumerationSPtr &);
 
-        Common::ErrorCode GetCurrentProgress(__out _int64 &);
+        Common::ErrorCode GetCurrentProgress(int64 &);
 
         template <class T>
         Common::ErrorCode TryWriteData(
@@ -82,7 +82,7 @@ namespace Naming
             T const & data,
             std::wstring const & type,
             std::wstring const & key,
-            _int64 currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified);
+            int64 currentSequenceNumber = Store::ILocalStore::OperationNumberUnspecified);
 
         template <class T>
         Common::ErrorCode TryWriteDataAndGetCurrentSequenceNumber(
@@ -90,18 +90,18 @@ namespace Naming
             T const & data,
             std::wstring const & type,
             std::wstring const & key,
-            __inout _int64 & currentSequenceNumber);
+            int64 & currentSequenceNumber);
 
         template <class T>
         Common::ErrorCode TryReadData(
             TransactionSPtr const & txSPtr,
             std::wstring const & type,
             std::wstring const & key,
-            __out T & data,
-            __out _int64 & currentSequenceNumber);
+            T & data,
+            int64 & currentSequenceNumber);
 
         template <class T>
-        Common::ErrorCode ReadCurrentData(EnumerationSPtr const & enumSPtr, __out T & result);
+        Common::ErrorCode ReadCurrentData(EnumerationSPtr const & enumSPtr, T & result);
 
         static Common::AsyncOperationSPtr BeginCommit(
             TransactionSPtr &&, 
@@ -109,7 +109,7 @@ namespace Naming
             Common::AsyncCallback const &, 
             Common::AsyncOperationSPtr const &);
         static Common::ErrorCode EndCommit(Common::AsyncOperationSPtr const &);
-        static Common::ErrorCode EndCommit(Common::AsyncOperationSPtr const &, __out FABRIC_SEQUENCE_NUMBER &);
+        static Common::ErrorCode EndCommit(Common::AsyncOperationSPtr const &, FABRIC_SEQUENCE_NUMBER &);
 
         static void CommitReadOnly(TransactionSPtr &&);
 
@@ -172,14 +172,14 @@ namespace Naming
             std::wstring const & storeType,
             std::wstring const & storeKey,
             size_t operationIndex,
-            __out NamePropertyResult & property);
+            NamePropertyResult & property);
 
         Common::ErrorCode ReadProperty(
             Common::NamingUri const &,
             EnumerationSPtr const & enumSPtr,
             NamePropertyOperationType::Enum,
             size_t operationIndex,
-            __out NamePropertyResult & property);
+            NamePropertyResult & property);
 
     private:
         class CommitAsyncOperation;

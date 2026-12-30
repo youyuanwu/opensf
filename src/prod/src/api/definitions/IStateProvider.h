@@ -22,7 +22,7 @@ namespace Api
             Common::AsyncOperationSPtr const & asyncOperation) = 0;
 
         virtual Common::ErrorCode GetLastCommittedSequenceNumber( 
-            __out FABRIC_SEQUENCE_NUMBER & sequenceNumber) = 0;
+            FABRIC_SEQUENCE_NUMBER & sequenceNumber) = 0;
 
         virtual Common::AsyncOperationSPtr BeginOnDataLoss(
             Common::AsyncCallback const & callback,
@@ -30,11 +30,11 @@ namespace Api
 
         virtual Common::ErrorCode EndOnDataLoss(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out bool & isStateChanged) = 0;
+            bool & isStateChanged) = 0;
 
         // TODO: change from ComPointer to IOperationDataStreamPtr
         virtual Common::ErrorCode GetCopyContext(
-            __out Common::ComPointer<::IFabricOperationDataStream> & copyContextStream) = 0;
+            Common::ComPointer<::IFabricOperationDataStream> & copyContextStream) = 0;
 
         // TODO: change from ComPointer to IOperationDataStreamPtr
         virtual Common::ErrorCode GetCopyState(

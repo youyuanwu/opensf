@@ -5,6 +5,7 @@
 
 #include "FileClientTypes.h"
 #include "Common/AccessToken.h"
+#include <winerror.h>
 
 import std;
 import opensf.common.tracing;

@@ -15,7 +15,7 @@ namespace Management
 
         public:
             FileCopyAsyncOperation(
-                __in RequestManager & requestManager /*RequestManager is the parents*/,
+                RequestManager & requestManager /*RequestManager is the parents*/,
                 std::wstring const & sourceStoreRelativePath,
                 StoreFileVersion const & sourceFileVersion,
                 std::wstring const & destinationStoreRelativePath,

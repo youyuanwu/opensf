@@ -29,7 +29,7 @@ namespace Store
     { 
     }
 
-    ErrorCode ReplicatedStore::StateMachine::StartTransactionEvent(__out ReplicatedStoreState::Enum & stateResult)
+    ErrorCode ReplicatedStore::StateMachine::StartTransactionEvent(ReplicatedStoreState::Enum & stateResult)
     {
         ErrorCode errorResult;
 
@@ -369,7 +369,7 @@ namespace Store
         state_ = newState;
     }
 
-    LONG ReplicatedStore::StateMachine::DecrementTransactionCount()
+    Common::Win32Long ReplicatedStore::StateMachine::DecrementTransactionCount()
     {
         --transactionCount_;
 

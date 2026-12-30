@@ -13,7 +13,6 @@ import opensf.common.tracing;
 using namespace std;
 using namespace Common;
 using namespace Federation;
-using namespace Naming;
 using namespace Reliability;
 using namespace ServiceModel;
 using namespace Transport;
@@ -686,15 +685,15 @@ bool RequestManager::IsDataLossExpected()
 }
 
 AsyncOperationSPtr RequestManager::BeginOnDataLoss(
-    __in AsyncCallback const & callback,
-    __in AsyncOperationSPtr const & parent)
+    AsyncCallback const & callback,
+    AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, parent);
 }
 
 ErrorCode RequestManager::EndOnDataLoss(
-    __in AsyncOperationSPtr const & operation,
-    __out bool & isStateChanged)
+    AsyncOperationSPtr const & operation,
+    bool & isStateChanged)
 {
     {
         AcquireReadLock lock(recoveryOperationLock_);
@@ -1570,7 +1569,7 @@ void RequestManager::OnProcessRequestComplete(AsyncOperationSPtr const & operati
     }
 }
 
-bool RequestManager::ValidateClientMessage(__in Transport::MessageUPtr & message, __out wstring & rejectReason)
+bool RequestManager::ValidateClientMessage(Transport::MessageUPtr & message, wstring & rejectReason)
 {
     bool success = true;
 

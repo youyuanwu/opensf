@@ -77,12 +77,12 @@ namespace Management
             inline std::unique_ptr<Management::FileStoreService::UploadSessionMap> const & get_UploadSessionMap() const { return uploadSessionMap_; }
 
             Common::AsyncOperationSPtr BeginOnDataLoss(
-                __in Common::AsyncCallback const &,
-                __in Common::AsyncOperationSPtr const &);
+                Common::AsyncCallback const &,
+                Common::AsyncOperationSPtr const &);
 
             Common::ErrorCode EndOnDataLoss(
-                __in Common::AsyncOperationSPtr const &,
-                __out bool & isStateChanged);
+                Common::AsyncOperationSPtr const &,
+                bool & isStateChanged);
 
             bool IsDataLossExpected();
 
@@ -107,7 +107,7 @@ namespace Management
                 std::wstring const &,
                 int64);
 
-            bool ValidateClientMessage(__in Transport::MessageUPtr & message, __out std::wstring & rejectReason);
+            bool ValidateClientMessage(Transport::MessageUPtr & message, std::wstring & rejectReason);
             bool IsChunkAction(std::wstring const& action);
 
             std::wstring localStagingLocation_;

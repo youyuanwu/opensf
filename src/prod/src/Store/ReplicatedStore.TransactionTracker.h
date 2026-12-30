@@ -10,7 +10,7 @@ namespace Store
     class ReplicatedStore::TransactionTracker : public PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>
     {
     public:
-        TransactionTracker(__in ReplicatedStore &);
+        TransactionTracker(ReplicatedStore &);
 
         bool TryAdd(TransactionBaseSPtr const &);
         void Remove(TransactionBase const &);

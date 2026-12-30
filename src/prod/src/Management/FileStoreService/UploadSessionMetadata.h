@@ -34,9 +34,9 @@ namespace Management
             __declspec(property(get = get_LastModifiedTime)) Common::DateTime const & LastModifiedTime;
             Common::DateTime const & get_LastModifiedTime() const { return lastModifiedTime_; }
           
-            void GetNextExpectedRanges(__out std::vector<UploadSessionInfo::ChunkRangePair> & nextExpectedRanges);
-            Common::ErrorCode GetSortedStagingLocation(__out std::vector<std::wstring> & sortedStagingLocation);
-            void GetStagingLocation(__out std::vector<std::wstring> & stagingLocation);
+            void GetNextExpectedRanges(std::vector<UploadSessionInfo::ChunkRangePair> & nextExpectedRanges);
+            Common::ErrorCode GetSortedStagingLocation(std::vector<std::wstring> & sortedStagingLocation);
+            void GetStagingLocation(std::vector<std::wstring> & stagingLocation);
             Common::ErrorCode AddRange(uint64 startPosition, uint64 endPosition, std::wstring const & stagingLocation);
             Common::ErrorCode CheckRange(uint64 startPosition, uint64 endPosition);
 

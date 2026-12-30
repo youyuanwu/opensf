@@ -57,11 +57,11 @@ ErrorCode TestDockerComposeImageBuilderProxy::ValidateComposeFile(
     ServiceModelVersion const &applicationTypeVersion,
     TimeSpan const &timeout)
 {
-    UNREFERENCED_PARAMETER(composeFile);
-    UNREFERENCED_PARAMETER(appName);
-    UNREFERENCED_PARAMETER(applicationTypeName);
-    UNREFERENCED_PARAMETER(applicationTypeVersion);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)composeFile;
+    (void)appName;
+    (void)applicationTypeName;
+    (void)applicationTypeVersion;
+    (void)timeout;
 
     return ErrorCodeValue::Success;
 }
@@ -80,12 +80,12 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeDeployme
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(composeFile);
-    UNREFERENCED_PARAMETER(overridesFile);
-    UNREFERENCED_PARAMETER(registryUserName);
-    UNREFERENCED_PARAMETER(registryPassword);
-    UNREFERENCED_PARAMETER(isPasswordEncrypted);
-    UNREFERENCED_PARAMETER(appName);
+    (void)composeFile;
+    (void)overridesFile;
+    (void)registryUserName;
+    (void)registryPassword;
+    (void)isPasswordEncrypted;
+    (void)appName;
 
     auto buildPathIter = mockAppBuildPaths_.find(appName.ToString());
     ASSERT_IF(buildPathIter == mockAppBuildPaths_.end(), "Mock AppBuildPaths does not contain entry {0}", appName);
@@ -99,7 +99,7 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeDeployme
         wstring(),
         typeName,
         typeVersion,
-        [this](wstring const & details) { UNREFERENCED_PARAMETER(details); },
+        [this](wstring const & details) { (void)details; },
         timeout,
         callback,
         parent);
@@ -107,12 +107,12 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeDeployme
 
 ErrorCode TestDockerComposeImageBuilderProxy::EndBuildComposeDeploymentType(
     AsyncOperationSPtr const & operation,
-    __out vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    __out wstring &,
-    __out wstring & applicationManifestContent,
-    __out ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    __out map<wstring, wstring> & defaultParamList,
-    __out wstring &mergedComposeFile)
+    vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    wstring &,
+    wstring & applicationManifestContent,
+    ServiceModel::ApplicationHealthPolicy & healthPolicy,
+    map<wstring, wstring> & defaultParamList,
+    wstring &mergedComposeFile)
 {
     mergedComposeFile = L"dummy file";
     wstring dummyApplicationManifestId;
@@ -135,7 +135,7 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeApplicat
     Common::AsyncCallback const & callback,
     Common::AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(currentTypeVersion);
+    (void)currentTypeVersion;
 
     return this->BeginBuildComposeDeploymentType(
         activityId,
@@ -154,12 +154,12 @@ AsyncOperationSPtr TestDockerComposeImageBuilderProxy::BeginBuildComposeApplicat
 
 ErrorCode TestDockerComposeImageBuilderProxy::EndBuildComposeApplicationTypeForUpgrade(
     AsyncOperationSPtr const & operation,
-    __out vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    __out wstring & applicationManifestId,
-    __out wstring & applicationManifestContent,
-    __out ApplicationHealthPolicy & healthPolicy,
-    __out map<wstring, wstring> & defaultParamList,
-    __out wstring & mergedComposeFile)
+    vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    wstring & applicationManifestId,
+    wstring & applicationManifestContent,
+    ApplicationHealthPolicy & healthPolicy,
+    map<wstring, wstring> & defaultParamList,
+    wstring & mergedComposeFile)
 {
     return this->EndBuildComposeDeploymentType(
         operation,

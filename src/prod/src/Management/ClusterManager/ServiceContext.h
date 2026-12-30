@@ -82,7 +82,7 @@ namespace Management
             static Common::ErrorCode ReadApplicationServices(
                 Store::StoreTransaction const &, 
                 ServiceModelApplicationId const &, 
-                __out std::vector<ServiceContext> &);
+                std::vector<ServiceContext> &);
 
             static ServiceModelServiceName GetRelativeServiceName(std::wstring const & appName, std::wstring const & absoluteServiceName);
             // Performance optimization:

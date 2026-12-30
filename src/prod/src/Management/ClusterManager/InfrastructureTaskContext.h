@@ -51,8 +51,8 @@ namespace Management
 
             void OnFailRolloutContext() override { } // no-op
 
-            Common::ErrorCode TryAcceptStartTask(InfrastructureTaskDescription const &, __out bool & taskComplete, __out bool & shouldCommit);
-            Common::ErrorCode TryAcceptFinishTask(TaskInstance const &, __out bool & taskComplete, __out bool & shouldCommit);
+            Common::ErrorCode TryAcceptStartTask(InfrastructureTaskDescription const &, bool & taskComplete, bool & shouldCommit);
+            Common::ErrorCode TryAcceptFinishTask(TaskInstance const &, bool & taskComplete, bool & shouldCommit);
             void UpdateState(InfrastructureTaskState::Enum state);
 
             void UpdateHealthCheckElapsedTime(Common::TimeSpan const elapsed);

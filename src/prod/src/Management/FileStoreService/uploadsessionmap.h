@@ -16,22 +16,22 @@ namespace Management
 
         public:
             UploadSessionMap(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 Common::ComponentRootSPtr const & root);
 
             ~UploadSessionMap();
 
             Common::ErrorCode GetUploadSessionMapEntry(
                 std::wstring const & storeRelativePath,
-                __out std::vector<Management::FileStoreService::UploadSessionMetadataSPtr> & sessions);
+                std::vector<Management::FileStoreService::UploadSessionMetadataSPtr> & sessions);
 
             Common::ErrorCode GetUploadSessionMapEntry(
                 Common::Guid const & sessionId,
-                __out Management::FileStoreService::UploadSessionMetadataSPtr & session);
+                Management::FileStoreService::UploadSessionMetadataSPtr & session);
 
             Common::ErrorCode DeleteUploadSessionMapEntry(
                 Common::Guid const & sessionId, 
-                __out std::vector<std::wstring> & stagingLocation);
+                std::vector<std::wstring> & stagingLocation);
 
             Common::ErrorCode CreateUploadSessionMapEntry(
                 std::wstring const & storeRelativePath,

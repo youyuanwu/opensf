@@ -17,7 +17,7 @@ namespace Management
 
         public:
             ProcessCommitUploadSessionRequestAsyncOperation(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 UploadSessionRequest && request,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -30,7 +30,7 @@ namespace Management
             __declspec(property(get = get_SessionId)) Common::Guid const & SessionId;
             Common::Guid const & get_SessionId() const { return sessionId_; }
 
-            virtual void WriteTrace(__in Common::ErrorCode const &error) override;
+            virtual void WriteTrace(Common::ErrorCode const &error) override;
 
         protected:
 
@@ -39,7 +39,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                __out Transport::MessageUPtr & reply,
+                Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);
 
             Common::ErrorCode ValidateRequest();

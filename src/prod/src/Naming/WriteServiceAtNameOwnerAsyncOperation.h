@@ -14,7 +14,7 @@ namespace Naming
     public:
         WriteServiceAtNameOwnerAsyncOperation(
             Common::NamingUri const & name,
-            __in NamingStore & store,
+            NamingStore & store,
             bool isCreationComplete,
             bool shouldUpdatePsd,
             PartitionedServiceDescriptor const & psd,
@@ -24,7 +24,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
 
         static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation);
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, __out FABRIC_SEQUENCE_NUMBER &);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, FABRIC_SEQUENCE_NUMBER &);
 
     protected:
         void OnStart(Common::AsyncOperationSPtr const & thisSPtr);

@@ -119,14 +119,14 @@ namespace Store
 
         bool GetIsActivePrimary() const override { return this->IsActivePrimary; }
 
-        void TryFaultStreamAndStopSecondaryPump(Common::ErrorCode const & fatalError, __in FABRIC_FAULT_TYPE faultType);
+        void TryFaultStreamAndStopSecondaryPump(Common::ErrorCode const & fatalError, FABRIC_FAULT_TYPE faultType);
         void ReportTransientFault(Common::ErrorCode const & fatalError);
         void ReportPermanentFault(Common::ErrorCode const & fatalError);
         void ReportFault(Common::ErrorCode const & fatalError, FABRIC_FAULT_TYPE faultType);
 
         bool TryAcquireActiveBackupState(
-            __in StoreBackupRequester::Enum backupRequester,
-            __out ScopedActiveBackupStateSPtr & scopedBackupState);
+            StoreBackupRequester::Enum backupRequester,
+            ScopedActiveBackupStateSPtr & scopedBackupState);
 
         Common::ErrorCode BackupLocal(std::wstring const & dir);
         Common::ErrorCode RestoreLocal(std::wstring const & dir, RestoreSettings const & = RestoreSettings());
@@ -144,8 +144,8 @@ namespace Store
         Common::ErrorCode BackupLocalImpl(
             std::wstring const & dir, 
             StoreBackupOption::Enum backupOption,
-            __out Common::Guid & backupChainFullBackupGuid,
-            __out ULONG & backupIndex);
+            Common::Guid & backupChainFullBackupGuid,
+            Common::Win32ULong & backupIndex);
 
         Common::AsyncOperationSPtr BeginBackupLocal(
             std::wstring const & backupDirectory,
@@ -164,7 +164,7 @@ namespace Store
             Common::AsyncOperationSPtr const & parent,
             Common::ErrorCode createError = Common::ErrorCodeValue::Success);
 
-        Common::ErrorCode EndBackupLocal(__in Common::AsyncOperationSPtr const & operation) override;
+        Common::ErrorCode EndBackupLocal(Common::AsyncOperationSPtr const & operation) override;
 
         Common::AsyncOperationSPtr BeginRestoreLocal(
             std::wstring const & backupDirectory,
@@ -172,24 +172,24 @@ namespace Store
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) override;
 
-        Common::ErrorCode EndRestoreLocal(__in Common::AsyncOperationSPtr const & operation) override;
+        Common::ErrorCode EndRestoreLocal(Common::AsyncOperationSPtr const & operation) override;
 
         Common::ErrorCode DisableIncrementalBackup();
-        Common::ErrorCode SetIncrementalBackupState(Common::Guid const & backupChainfullBackupGuid, ULONG const & prevBackupIndex);
+        Common::ErrorCode SetIncrementalBackupState(Common::Guid const & backupChainfullBackupGuid, Common::Win32ULong const & prevBackupIndex);
 
         // *********
         // TestHooks
         // *********
 
         void Test_SetTargetCopyOperationSize(size_t);
-        Common::ErrorCode Test_ValidateAndMergeBackupChain(std::wstring const & restoreDir, __out std::wstring & mergedRestoreDir);
+        Common::ErrorCode Test_ValidateAndMergeBackupChain(std::wstring const & restoreDir, std::wstring & mergedRestoreDir);
         void Test_SetDatalossCallbackActive(bool value) { this->isDatalossCallbackActive_.store(value); }
         void Test_SetLogTruncationTestMode(bool value) { test_IsLogTruncationTestMode_ = value; }
         void Test_IncrementLogTruncationTimerFireCount();
         bool Test_IsLogTruncationTimerSet() { return logTruncationTimer_ != nullptr; }
         long Test_GetLogTruncationTimerFireCount() { return test_LogTruncationTimerFireCount_; }
         void Test_SetSecondaryPumpEnabled(bool value) { test_SecondaryPumpEnabled_ = value; };
-        void Test_TryFaultStreamAndStopSecondaryPump(__in FABRIC_FAULT_TYPE faultType);
+        void Test_TryFaultStreamAndStopSecondaryPump(FABRIC_FAULT_TYPE faultType);
         void Test_SetStartFabricTimerWithCancelWait(bool value) { test_StartFabricTimerWithCancelWait_ = value; };
         bool Test_GetCopyStreamComplete();
         void Test_SetCopyStreamComplete(bool);
@@ -237,7 +237,7 @@ namespace Store
 
         virtual Common::ErrorCode CreateLocalStoreFromFullCopyData() = 0;
         virtual Common::ErrorCode MarkPartialCopyLocalStoreComplete() = 0;
-        virtual Common::ErrorCode TryRecoverPartialCopyLocalStore(__out ILocalStoreUPtr &) = 0;
+        virtual Common::ErrorCode TryRecoverPartialCopyLocalStore(ILocalStoreUPtr &) = 0;
 
         virtual Common::ErrorCode DeleteFullCopyDatabases() = 0;
         virtual Common::ErrorCode DeletePartialCopyDatabases() = 0;
@@ -249,7 +249,7 @@ namespace Store
 
         virtual bool ShouldRestartOnWriteError(Common::ErrorCode const &) = 0;
 
-        virtual Common::ErrorCode CheckPreOpenLocalStoreHealth(__out bool & reportedHealth) 
+        virtual Common::ErrorCode CheckPreOpenLocalStoreHealth(bool & reportedHealth)
         { 
             reportedHealth = false; 
             return Common::ErrorCodeValue::Success; 
@@ -268,7 +268,7 @@ namespace Store
         // across replica boundaries
         //
         virtual Common::ErrorCode CreateTransaction(
-            __out TransactionSPtr & transactionSPtr);
+            TransactionSPtr & transactionSPtr);
 
         // Overload specific to ReplicatedStore.
         // Supports plumbing of Id from application
@@ -276,29 +276,29 @@ namespace Store
         //
         virtual Common::ErrorCode CreateTransaction(
             Common::ActivityId const & activityId,
-            __out TransactionSPtr & transactionSPtr);
+            TransactionSPtr & transactionSPtr);
 
         virtual Common::ErrorCode CreateTransaction(
             Common::ActivityId const & activityId,
             TransactionSettings const &,
-            __out TransactionSPtr & transactionSPtr);
+            TransactionSPtr & transactionSPtr);
 
         // ************************
         // IReplicatedStore methods
         // ************************
 
         virtual Common::ErrorCode CreateSimpleTransaction(
-            __out TransactionSPtr & transactionSPtr);
+            TransactionSPtr & transactionSPtr);
 
         virtual Common::ErrorCode CreateSimpleTransaction(
             Common::ActivityId const & activityId,
-            __out TransactionSPtr & transactionSPtr);
+            TransactionSPtr & transactionSPtr);
 
         virtual Common::ErrorCode Insert(
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            __in void const * value,
+            void const * value,
             size_t valueSizeInBytes);
 
         //Internal method, not from public Interface
@@ -306,7 +306,7 @@ namespace Store
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            __in void const * value,
+            void const * value,
             size_t valueSizeInBytes);
 
         virtual Common::ErrorCode Update(
@@ -315,7 +315,7 @@ namespace Store
             std::wstring const & key,
             ::FABRIC_SEQUENCE_NUMBER checkOperationNumber,
             std::wstring const & newKey,
-            __in_opt void const * newValue,
+            void const * newValue,
             size_t valueSizeInBytes);
 
         //Internal method, not from public Interface
@@ -325,7 +325,7 @@ namespace Store
             std::wstring const & key,
             ::FABRIC_SEQUENCE_NUMBER checkOperationNumber,
             std::wstring const & newKey,
-            __in_opt void const * newValue,
+            void const * newValue,
             size_t valueSizeInBytes);
 
         virtual Common::ErrorCode Delete(
@@ -347,25 +347,25 @@ namespace Store
         virtual FILETIME GetStoreUtcFILETIME();
 
         virtual Common::ErrorCode CreateEnumerationByTypeAndKey(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & keyStart,
-            __out EnumerationSPtr & enumerationSPtr);
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & keyStart,
+            EnumerationSPtr & enumerationSPtr);
 
         virtual Common::ErrorCode InternalCreateEnumerationByTypeAndKey(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & keyStart,
-            __out EnumerationSPtr & enumerationSPtr);
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & keyStart,
+            EnumerationSPtr & enumerationSPtr);
 
         virtual Common::ErrorCode InternalReadExact(
-            __in TransactionSPtr const & tx,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __out std::vector<byte> & value,
-            __out __int64 & operationLsn);
+            TransactionSPtr const & tx,
+            std::wstring const & type,
+            std::wstring const & key,
+            std::vector<byte> & value,
+            int64 & operationLsn);
 
-        virtual Common::ErrorCode GetCurrentEpoch(__out FABRIC_EPOCH & epoch) const override;
+        virtual Common::ErrorCode GetCurrentEpoch(FABRIC_EPOCH & epoch) const override;
 
         FABRIC_EPOCH GetCachedCurrentEpoch() const;
         void UpdateCachedCurrentEpoch(FABRIC_EPOCH const & epoch);
@@ -387,27 +387,27 @@ namespace Store
         //
 
         Common::AsyncOperationSPtr BeginOpen(
-            __in ::FABRIC_REPLICA_OPEN_MODE openMode,
-            __in Common::ComPointer<IFabricStatefulServicePartition> const & partition,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent) override;
+            ::FABRIC_REPLICA_OPEN_MODE openMode,
+            Common::ComPointer<IFabricStatefulServicePartition> const & partition,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndOpen(
-            __in Common::AsyncOperationSPtr const & operation,
-            __out Common::ComPointer<::IFabricReplicator> & replicator) override;
+            Common::AsyncOperationSPtr const & operation,
+            Common::ComPointer<::IFabricReplicator> & replicator) override;
 
         Common::AsyncOperationSPtr BeginChangeRole(
-            __in ::FABRIC_REPLICA_ROLE newRole,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent) override;
+            ::FABRIC_REPLICA_ROLE newRole,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndChangeRole(
-            __in Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & serviceLocation) override;
+            Common::AsyncOperationSPtr const & operation,
+            std::wstring & serviceLocation) override;
 
         Common::AsyncOperationSPtr BeginClose(
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent) override;
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndClose(
-            __in Common::AsyncOperationSPtr const & operation) override;
+            Common::AsyncOperationSPtr const & operation) override;
 
         void Abort() override;
 
@@ -433,17 +433,17 @@ namespace Store
             Common::AsyncOperationSPtr const & asyncOperation) override;
 
         Common::ErrorCode GetLastCommittedSequenceNumber(
-            __out FABRIC_SEQUENCE_NUMBER & sequenceNumber) override;
+            FABRIC_SEQUENCE_NUMBER & sequenceNumber) override;
 
         Common::AsyncOperationSPtr BeginOnDataLoss(
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & state) override;
         Common::ErrorCode EndOnDataLoss(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out bool & isStateChanged) override;
+            bool & isStateChanged) override;
 
         Common::ErrorCode GetCopyContext(
-            __out Common::ComPointer<::IFabricOperationDataStream> & copyContextStream) override;
+            Common::ComPointer<::IFabricOperationDataStream> & copyContextStream) override;
 
         Common::ErrorCode GetCopyState(
             ::FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
@@ -454,7 +454,7 @@ namespace Store
         // Logical Timer support
         // ********************
 
-        virtual Common::ErrorCode ReplicatedStore::GetCurrentStoreTime(__out int64 &);
+        virtual Common::ErrorCode ReplicatedStore::GetCurrentStoreTime(int64 &);
 
         // *********************
         // Repair Policy support
@@ -469,7 +469,7 @@ namespace Store
         // Query
         //
 
-        Common::ErrorCode GetQueryStatus(__out Api::IStatefulServiceReplicaStatusResultPtr &) override;
+        Common::ErrorCode GetQueryStatus(Api::IStatefulServiceReplicaStatusResultPtr &) override;
         void SetQueryStatusDetails(std::wstring const &) override;
         void SetMigrationQueryResult(std::unique_ptr<MigrationQueryResult> &&) override;
 
@@ -502,20 +502,20 @@ namespace Store
         static bool IsStoreMetadataType(std::wstring const & type);
         static std::wstring CreateTombstoneKey1(std::wstring const & type, std::wstring const & key);
 
-        bool TryParseTombstoneKey1(std::wstring const & key, __out std::wstring & dataType, __out std::wstring & dataKey);
+        bool TryParseTombstoneKey1(std::wstring const & key, std::wstring & dataType, std::wstring & dataKey);
         void UpdatePendingTransactions(int pendingTransactionCount) { pendingTransactions_ = pendingTransactionCount; }
 
-        Common::ErrorCode CreateLocalStoreTransaction(__out TransactionSPtr &);
-        Common::ErrorCode CreateLocalStoreTransaction(ILocalStoreUPtr const &, __out TransactionSPtr &);
+        Common::ErrorCode CreateLocalStoreTransaction(TransactionSPtr &);
+        Common::ErrorCode CreateLocalStoreTransaction(ILocalStoreUPtr const &, TransactionSPtr &);
 
-        Common::ErrorCode GetTombstoneLowWatermark(__out TombstoneLowWatermarkData &);
-        Common::ErrorCode GetTombstoneLowWatermark(TransactionSPtr const &, __out TombstoneLowWatermarkData &);
+        Common::ErrorCode GetTombstoneLowWatermark(TombstoneLowWatermarkData &);
+        Common::ErrorCode GetTombstoneLowWatermark(TransactionSPtr const &, TombstoneLowWatermarkData &);
 
         Common::ErrorCode GetProgressVector(
             ILocalStoreUPtr const & localStoreOverride,
             DataSerializerUPtr const & dataSerializerOverride,
             ::FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-            __out std::vector<ProgressVectorEntry> &);
+            std::vector<ProgressVectorEntry> &);
 
         class Enumeration;
         class Transaction;
@@ -565,13 +565,13 @@ namespace Store
         Common::ErrorCode CheckWriteAccess(TransactionSPtr const &, std::wstring const & type);
         Common::ErrorCode CheckReadAccess(TransactionSPtr const &, std::wstring const & type);
         Common::ErrorCode CheckTypeAccess(std::wstring const &);
-        Common::ErrorCode DataExists(TransactionSPtr const &, std::wstring const & type, std::wstring const & key, __out ::FABRIC_SEQUENCE_NUMBER & operationLSN);
+        Common::ErrorCode DataExists(TransactionSPtr const &, std::wstring const & type, std::wstring const & key, ::FABRIC_SEQUENCE_NUMBER & operationLSN);
 
-        Common::ErrorCode InnerGetCurrentProgress(TransactionSPtr const &, __out ::FABRIC_SEQUENCE_NUMBER & operationLSN);
+        Common::ErrorCode InnerGetCurrentProgress(TransactionSPtr const &, ::FABRIC_SEQUENCE_NUMBER & operationLSN);
         Common::ErrorCode InnerGetCurrentEpoch(
             TransactionSPtr const &,
             std::unique_ptr<Store::DataSerializer> const &,
-            __out FABRIC_EPOCH & epoch) const;
+            FABRIC_EPOCH & epoch) const;
         Common::ErrorCode InnerLoadCachedCurrentEpoch();
         Common::ErrorCode InnerLoadCachedCurrentEpoch(TransactionSPtr &&);
         Common::ErrorCode LoadCachedCurrentEpoch();
@@ -582,26 +582,26 @@ namespace Store
         Common::ErrorCode CleanupTombstones1(
             TransactionSPtr const & txSPtr, 
             EnumerationSPtr const & enumSPtr,
-            __out size_t & removedCount,
-            __out FABRIC_SEQUENCE_NUMBER & lastRemovedLsn);
+            size_t & removedCount,
+            FABRIC_SEQUENCE_NUMBER & lastRemovedLsn);
         Common::ErrorCode CleanupTombstones2(
             TransactionSPtr const & txSPtr, 
             EnumerationSPtr const & enumSPtr,
-            __out size_t & removedCount,
-            __out FABRIC_SEQUENCE_NUMBER & lastRemovedLsn);
+            size_t & removedCount,
+            FABRIC_SEQUENCE_NUMBER & lastRemovedLsn);
         Common::ErrorCode UpdateTombstone1(
             TransactionSPtr const &, 
             std::wstring const & type, 
             std::wstring const & key, 
             ::FABRIC_SEQUENCE_NUMBER operationLSN, 
-            __out bool & countTombstone);
+            bool & countTombstone);
         Common::ErrorCode UpdateTombstone1(
             TransactionSPtr const &, 
             std::wstring const & type, 
             std::wstring const & key, 
             ::FABRIC_SEQUENCE_NUMBER operationLSN, 
-            __out bool & countTombstone,
-            __out std::wstring & tombstoneKey);
+            bool & countTombstone,
+            std::wstring & tombstoneKey);
         Common::ErrorCode UpdateTombstone2(
             TransactionSPtr const &, 
             std::wstring const & type, 
@@ -614,14 +614,14 @@ namespace Store
             std::wstring const & key, 
             ::FABRIC_SEQUENCE_NUMBER operationLSN, 
             size_t index,
-            __out std::wstring & tombstoneKey);
+            std::wstring & tombstoneKey);
         Common::ErrorCode FinalizeTombstone(
             TransactionSPtr const & txSPtr,
             std::wstring const & type,
             std::wstring const & key,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             size_t tombstoneIndex,
-            __out bool & shouldCountTombstone);
+            bool & shouldCountTombstone);
 
         EnumerationSPtr CreateEnumerationByKey(
             TransactionSPtr const & transaction,
@@ -677,7 +677,7 @@ namespace Store
 
         Common::ErrorCode AttachOrCreateSimpleTransactionGroup(
             Common::ActivityId const & activityId, 
-            __out std::shared_ptr<ReplicatedStore::TransactionBase> &);
+            std::shared_ptr<ReplicatedStore::TransactionBase> &);
 
         void SimpleTransactionGroupTimerCallback();
         void OnRollbackSimpleTransactionGroup(SimpleTransactionGroup * group);
@@ -702,10 +702,10 @@ namespace Store
         void UpdateTombstonePerfCounter();
 
         Common::ErrorCode TryLoadFullCopyLocalStore();
-        Common::ErrorCode GetLocalStoreForFullCopy(__inout ILocalStoreUPtr &);
-        Common::ErrorCode GetLocalStoreForPartialCopy(__inout ILocalStoreUPtr &);
+        Common::ErrorCode GetLocalStoreForFullCopy(ILocalStoreUPtr &);
+        Common::ErrorCode GetLocalStoreForPartialCopy(ILocalStoreUPtr &);
         Common::ErrorCode GetLocalStoreForCopy(
-            __inout ILocalStoreUPtr &,
+            ILocalStoreUPtr &,
             std::wstring const & copyTag,
             std::function<ILocalStoreUPtr(void)> const &);
 
@@ -714,7 +714,7 @@ namespace Store
         Common::ErrorCode RebuildFileStreamToNewLocalStore(std::wstring const & srcRestoreDirectory);
         Common::ErrorCode FinishFullCopy(ILocalStoreUPtr &&);
         Common::ErrorCode FinishFullCopy_CallerHoldsLock(ILocalStoreUPtr &&);
-        Common::ErrorCode FinishPartialCopy(__in SecondaryPump &, ILocalStoreUPtr &&);
+        Common::ErrorCode FinishPartialCopy(SecondaryPump &, ILocalStoreUPtr &&);
         Common::ErrorCode CleanupPartialCopy(ILocalStoreUPtr &&);
         Common::ErrorCode RecoverPartialCopy();
 
@@ -732,36 +732,36 @@ namespace Store
             std::wstring const & dir, 
             StoreBackupType::Enum const & backupType,
             Common::Guid const & backupChainGuid,
-            ULONG & backupIndex);
+            Common::Win32ULong & backupIndex);
 
-		void GetBackupFiles(__in std::wstring const & restoreDir, __out std::unordered_set<std::wstring> & backupFiles);
+		void GetBackupFiles(std::wstring const & restoreDir, std::unordered_set<std::wstring> & backupFiles);
 
         Common::ErrorCode ValidateBackupChain(
-            __in std::wstring const & restoreDir, 
-            __out std::map<ULONG, std::wstring> & backupChainOrderedDirList);
+            std::wstring const & restoreDir,
+            std::map<Common::Win32ULong, std::wstring> & backupChainOrderedDirList);
 
-		Common::ErrorCode ValidateBackupInfo(__in std::wstring const & dataFileName, __in BackupRestoreData const & restoreData);
-		Common::ErrorCode ValidateBackupFiles(__in std::wstring const & restoreDir, __in BackupRestoreData const & restoreData);
+		Common::ErrorCode ValidateBackupInfo(std::wstring const & dataFileName, BackupRestoreData const & restoreData);
+		Common::ErrorCode ValidateBackupFiles(std::wstring const & restoreDir, BackupRestoreData const & restoreData);
 
-        Common::ErrorCode ValidateAndMergeBackupChain(std::wstring const & restoreDir, __out std::wstring & mergedRestoreDir);
-        Common::ErrorCode ReadAndValidateRestoreData(std::wstring const & dir, bool validateBackupInfo, __out BackupRestoreData & restoreData);
-        Common::ErrorCode GetCurrentPartitionInfo(__out ServiceModel::ServicePartitionInformation &);
+        Common::ErrorCode ValidateAndMergeBackupChain(std::wstring const & restoreDir, std::wstring & mergedRestoreDir);
+        Common::ErrorCode ReadAndValidateRestoreData(std::wstring const & dir, bool validateBackupInfo, BackupRestoreData & restoreData);
+        Common::ErrorCode GetCurrentPartitionInfo(ServiceModel::ServicePartitionInformation &);
 
         Common::ErrorCode GetIncrementalBackupState(
-            __in TransactionSPtr & txSPtr, 
-            __out bool & allowed,
-            __out Common::Guid & backupChainfullBackupGuid,
-            __out ULONG & prevBackupIndex);
+            TransactionSPtr & txSPtr,
+            bool & allowed,
+            Common::Guid & backupChainfullBackupGuid,
+            Common::Win32ULong & prevBackupIndex);
 
-        Common::ErrorCode SetIncrementalBackupState(bool allow, Common::Guid const & backupChainfullBackupGuid, ULONG const & prevBackupIndex);
+        Common::ErrorCode SetIncrementalBackupState(bool allow, Common::Guid const & backupChainfullBackupGuid, Common::Win32ULong const & prevBackupIndex);
         Common::ErrorCode InlineReopen();
 
-		Common::ErrorCode DisableIncrementalBackup(__in TransactionSPtr & txSPtr);
+		Common::ErrorCode DisableIncrementalBackup(TransactionSPtr & txSPtr);
 		Common::ErrorCode SetIncrementalBackupState(
-			__in TransactionSPtr & txSPtr,
+			TransactionSPtr & txSPtr,
 			bool allow, 
 			Common::Guid const & backupChainfullBackupGuid, 
-			ULONG const & prevBackupIndex);
+			Common::Win32ULong const & prevBackupIndex);
 
         void LogTruncationTimerCallback();
         void LogTruncationCallback(Common::AsyncOperationSPtr const & asyncOp);
@@ -769,7 +769,7 @@ namespace Store
         void TryStartLogTruncationTimer(::FABRIC_REPLICA_ROLE newRole);
         void TryStopLogTruncationTimer();
 
-        void OnWriteError(__in ReplicatedStore::TransactionBase &, Common::ErrorCode const &);
+        void OnWriteError(ReplicatedStore::TransactionBase &, Common::ErrorCode const &);
 
     private:
 

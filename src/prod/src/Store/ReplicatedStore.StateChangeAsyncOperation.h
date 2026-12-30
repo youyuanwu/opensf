@@ -28,7 +28,7 @@ namespace Store
             this->TryComplete(this->shared_from_this(), error);
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, __out Store::ReplicatedStoreState::Enum & result)
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, Store::ReplicatedStoreState::Enum & result)
         {
             auto casted = AsyncOperation::End<StateChangeAsyncOperation>(operation);
             if (casted->Error.IsSuccess())

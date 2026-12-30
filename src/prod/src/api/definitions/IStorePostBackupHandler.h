@@ -13,12 +13,12 @@ namespace Api
         virtual ~IStorePostBackupHandler() {};
 
         virtual Common::AsyncOperationSPtr BeginPostBackup(
-            __in FABRIC_STORE_BACKUP_INFO const & info,
-            __in Common::AsyncCallback const & callback,
-            __in Common::AsyncOperationSPtr const & parent) = 0;
+            FABRIC_STORE_BACKUP_INFO const & info,
+            Common::AsyncCallback const & callback,
+            Common::AsyncOperationSPtr const & parent) = 0;
 
         virtual Common::ErrorCode EndPostBackup(
-            __in Common::AsyncOperationSPtr const & operation, 
-            __out bool & status) = 0;
+            Common::AsyncOperationSPtr const & operation,
+            bool & status) = 0;
     };
 }

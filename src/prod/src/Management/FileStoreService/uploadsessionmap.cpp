@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "FileReplicaTypes.h"
+#include "NativeReplicaTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -15,7 +15,7 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("UploadSessionMap");
 
 UploadSessionMap::UploadSessionMap(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     Common::ComponentRootSPtr const & root)
     : ReplicaActivityTraceComponent(requestManager.ReplicaObj.PartitionedReplicaId, Common::ActivityId(Guid::NewGuid()))
     , root_(root)
@@ -94,7 +94,7 @@ ErrorCode UploadSessionMap::CreateUploadSessionMapEntry(
 
 ErrorCode UploadSessionMap::DeleteUploadSessionMapEntry(
     Common::Guid const & sessionId,
-    __out std::vector<std::wstring> & stagingLocation)
+    std::vector<std::wstring> & stagingLocation)
 {
     Common::AcquireWriteLock grab(this->lock_);
 

@@ -254,7 +254,7 @@ ErrorCode FileStoreServiceFactory::CreateReplica(
     std::vector<::byte> const & initializationData,
     Common::Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    __out Api::IStatefulServiceReplicaPtr & serviceReplica)
+    Api::IStatefulServiceReplicaPtr & serviceReplica)
 {
     ASSERT_IF(
         serviceType != ServiceModel::ServiceTypeIdentifier::FileStoreServiceTypeId->ServiceTypeName, 

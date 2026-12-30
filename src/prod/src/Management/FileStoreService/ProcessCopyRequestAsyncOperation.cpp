@@ -18,7 +18,7 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("ProcessCopyRequestAsyncOperation");
 
 ProcessCopyRequestAsyncOperation::ProcessCopyRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     CopyRequest && copyRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -74,7 +74,7 @@ AsyncOperationSPtr ProcessCopyRequestAsyncOperation::BeginOperation(
 }
 
 ErrorCode ProcessCopyRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = FileAsyncOperation::End(asyncOperation);

@@ -1282,6 +1282,12 @@ the exact C++ types on LP64 and Windows, not just the 32-bit width. For
 `INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
 describe 64-bit native `long` on Linux.
 
+Use `bool` for native flags and convert `BOOLEAN` at COM entry points.
+Keep existing byte fields in serialized records and structured trace schemas:
+SF encodes `bool` and `unsigned char` differently. For example, `ListRequest`
+exposes Boolean accessors but preserves the byte tags for its detail and
+recursion flags.
+
 Use [ByteBufferTypes.h](../../src/prod/src/Common/ByteBufferTypes.h) for
 `Common::ByteBuffer` and its pointer aliases. Include `Common/ByteBuffer.h`
 for `ByteBuffer2` and OpenSSL BIO conversions. Neither needs Windows headers.
@@ -2795,7 +2801,10 @@ Keep factory dependencies out of record and request headers.
 
 [`opensf.filestore.metadata`](../../opensf/modules/filestore/metadata.cppm)
 exports copy and staging metadata. `FileShareTypes.h` contains file access
-and SMB dependencies shared by the client and replica.
+and SMB dependencies shared by the client and replica. Use `FileRecordTypes.h`
+for stored records, `NativeReplicaTypes.h` for request handling and
+`FileReplicaTypes.h` only for the COM factory and service host. File clients
+do not need the Store transaction templates.
 [`opensf.repair.records`](../../opensf/modules/repair/records.cppm) exports
 node impact, its text writer, and repair history with the task-state flag
 operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes
@@ -3201,7 +3210,12 @@ the state machine and replication trace writers. `ReplicatedStoreEventSource.cpp
 owns all 31 registrations.
 
 `Store/StoreInterfaceTypes.h` provides the local and replicated store contracts
-without either concrete engine. For TStore adapters use `TSComponentTypes.h`
+without either concrete engine or the generated runtime headers. Use
+`StoreDataTypes.h` for records and transactions. `KeyValueReplicaBaseTypes.h`
+declares the settings used by reference or pointer; `KeyValueReplicaTypes.h`
+also includes the concrete settings. Native replica consumers import
+`opensf.store.runtime` for COM pointer members. Keep `FabricRuntime_.h` in
+the adapters that call internal interfaces. For TStore adapters use `TSComponentTypes.h`
 for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
 `TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
 These three bundles work without SDK headers. Use `Common::SfStatus` for

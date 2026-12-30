@@ -86,7 +86,8 @@ REQUIRED_TARGETS = {
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
-    "objects_replication", "SfReplicationModules", "Replication.Test", "objects_store", "objects_store_repairpolicy",
+    "objects_replication", "SfReplicationModules", "Replication.Test", "objects_store", "SfStoreRuntime",
+    "objects_store_repairpolicy",
     "objects_NamingCommon", "objects_StoreService", "objects_EntreeService", "Naming.Test",
     "objects_ClientServerTransport", "objects_Client", "Client.Test",
     "objects_Query", "objects_HealthManager", "objects_ClusterManager",
@@ -191,7 +192,16 @@ REPLICATION_ADAPTERS = (
     "ComOperationStream.", "ComProxy", "ComReplicator.", "ComReplicatorFactory.cpp", "ComUserDataOperation.cpp",
     "CopyContextReceiver.cpp", "EnumOperators.cpp", "operations.cppm",
 )
+STORE_RUNTIME_ADAPTERS = {
+    "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
+    "EseLocalStoreSettings.cpp", "KeyValueStoreReplica.cpp", "KeyValueStoreReplicaFactory.cpp",
+    "ReplicatedStore.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
+    "ReplicatedStore.TransactionReplicator.cpp", "StoreFactory.cpp", "TSChangeHandler.cpp",
+    "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSReplicatedStoreSettings.cpp", "TSUnitTestStore.cpp",
+}
+FILE_STORE_RECORD_ADAPTERS = {"FileAsyncOperation.cpp", "ImpersonatedSMBCopyContext.cpp", "Utility.cpp"}
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/filestore/NativeRecords.Test.cpp.o", "/NativeImageStore.cpp.o", "/ImageStoreFactory.cpp.o",
     "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
     "/Zip/Zip_Linux.cpp.o", "/StringResource.cpp.o", "/StringUtility.cpp.o", "/KtlSF.Common.cpp.o",
     "/KtlProxyAsyncOperation.cpp.o", "/KtlProxyAsyncOperation.Test.cpp.o", "/CertDirMonitor.Test.cpp.o",
@@ -335,6 +345,8 @@ def check_map(build, obj, sdk_imports, target):
     if obj.endswith(("/NativeQueueTransport.Test.cpp.o", "/Replicator.ChangeRoleAsyncOperation.cpp.o",
                      "/replication/engine.cppm.o")) and "opensf.replication.operations" in files:
         yield f"{obj}: native replication interfaces depend on COM operations"
+    if obj.endswith("/filestore/NativeRecords.Test.cpp.o") and "opensf.store.runtime" in files:
+        yield f"{obj}: FileStore records depend on the Store runtime module"
     if target in SDK_HEADER_FREE_TARGETS:
         allowed = set() if target in SDK_FREE_TARGETS else {"opensf.fabrictypes", "opensf.win32types"}
         if target in SDK_INTERNAL_TYPES_ONLY_TARGETS:
@@ -398,6 +410,10 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if target == "objects_SystemServices":
                 # Only the routing agent and resolver use Federation's lease ABI.
                 sdk_header_free = not obj.endswith(("/ServiceRoutingAgent.cpp.o", "/SystemServiceResolver.cpp.o"))
+            if target == "objects_store" and Path(source).name not in STORE_RUNTIME_ADAPTERS:
+                sdk_header_free = True
+            if target == "objects_FileStoreService" and Path(source).name not in FILE_STORE_RECORD_ADAPTERS:
+                sdk_header_free = not source.endswith("/FileStoreServiceFactory.cpp")
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -486,6 +502,15 @@ def main():
                           "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
         if obj.endswith(("/replication/operations.cppm.o", "/replication/proxies.cppm.o")):
             forbidden += ("/FabricRuntime_.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
+        if target == "SfStoreRuntime":
+            forbidden += ("/FabricRuntime_.h", "/Store/ReplicatedStoreTypes.h", "/Store/TSSettingsTypes.h")
+        if target == "objects_FileStoreService" and source.name != "FileStoreServiceFactory.cpp":
+            forbidden += ("/FabricRuntime.h", "/FabricRuntime_.h", "/Store/KeyValueReplicaTypes.h",
+                          "/FileStoreService/FileReplicaTypes.h", "/FileStoreService/FileStoreServiceFactory.h")
+        if target in ("objects_FileStoreService", "objects_ImageStore") and source.name in (
+                "FileStoreClient.cpp", "InternalFileStoreClient.cpp", "ImpersonatedSMBCopyContext.cpp",
+                "PartitionContext.cpp", "Utility.cpp", "NativeImageStore.cpp", "ImageStoreFactory.cpp"):
+            forbidden += ("/Store/StoreInterfaceTypes.h", "/Store/StoreTransactionTemplate.h")
         if obj.endswith("/servicemodel/manifest.cppm.o"):
             forbidden += ("/Common/CryptoUtility.h", "/Common/CryptoUtility.Linux.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):

@@ -45,7 +45,7 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & operation,
-        __out UploadSessionInfo & uploadSession)
+        UploadSessionInfo & uploadSession)
     {
         auto casted = AsyncOperation::End<ListUploadSessionBySessionIdAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -120,7 +120,7 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & operation,
-        __out std::vector<UploadSessionInfo> & uploadSessions)
+        std::vector<UploadSessionInfo> & uploadSessions)
     {
         auto casted = AsyncOperation::End<ListUploadSessionByRelativePathAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -168,7 +168,7 @@ private:
 };
 
 ProcessListUploadSessionRequestAsyncOperation::ProcessListUploadSessionRequestAsyncOperation(
-    __in RequestManager & requestManager,
+    RequestManager & requestManager,
     UploadSessionRequest && request,
     Transport::IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -220,7 +220,7 @@ AsyncOperationSPtr ProcessListUploadSessionRequestAsyncOperation::BeginOperation
 }
 
 ErrorCode ProcessListUploadSessionRequestAsyncOperation::EndOperation(
-    __out Transport::MessageUPtr & reply,
+    Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     ErrorCode errorCode;

@@ -5,6 +5,7 @@
 
 #include <queue>
 #include <unordered_map>
+#include <FabricRuntime.h>
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComUtility.h"

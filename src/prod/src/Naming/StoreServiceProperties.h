@@ -14,15 +14,15 @@ namespace Naming
     public:
         StoreServiceProperties(
             Federation::NodeInstance const & nodeInstance,
-            __in INamingStoreServiceRouter & router,
-            __in Reliability::ServiceAdminClient & adminClient,
-            __in Reliability::ServiceResolver & resolver,
-            __in NameRequestInstanceTracker & authorityOwnerRequestTracker,
-            __in NameRequestInstanceTracker & nameOwnerRequestTracker,
-            __in NamePropertyRequestInstanceTracker & propertyRequestTracker,
-            __in Naming::PsdCache & psdCache,
+            INamingStoreServiceRouter & router,
+            Reliability::ServiceAdminClient & adminClient,
+            Reliability::ServiceResolver & resolver,
+            NameRequestInstanceTracker & authorityOwnerRequestTracker,
+            NameRequestInstanceTracker & nameOwnerRequestTracker,
+            NamePropertyRequestInstanceTracker & propertyRequestTracker,
+            Naming::PsdCache & psdCache,
             StoreServiceEventSource const & trace,
-            __in StoreServiceHealthMonitor & healthMonitor)
+            StoreServiceHealthMonitor & healthMonitor)
             : nodeInstance_(nodeInstance)
             , router_(router)
             , adminClient_(adminClient)

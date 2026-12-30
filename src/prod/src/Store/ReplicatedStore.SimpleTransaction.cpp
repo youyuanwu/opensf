@@ -18,7 +18,7 @@ namespace Store
     StringLiteral const TraceComponent("SimpleTransaction");
 
     ReplicatedStore::SimpleTransaction::SimpleTransaction(
-        __in SimpleTransactionGroup & parent,
+        SimpleTransactionGroup & parent,
         std::shared_ptr<TransactionReplicator> const & txReplicator,
         Common::ActivityId const & activityId)
         : ReplicatedStore::TransactionBase(parent.ReplicatedStore, txReplicator, activityId)
@@ -44,7 +44,7 @@ namespace Store
         this->OnDtor();
     }
 
-    ErrorCode ReplicatedStore::SimpleTransaction::TryGetInnerTransaction(__out TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::SimpleTransaction::TryGetInnerTransaction(TransactionSPtr & txSPtr)
     {
         return parent_.TryGetInnerTransactionCallerHoldsLock(txSPtr);
     }
@@ -92,7 +92,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::SimpleTransaction::EndCommit(
         AsyncOperationSPtr const & operation,
-        __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+        ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
     {
         WriteNoise(
             TraceComponent, 

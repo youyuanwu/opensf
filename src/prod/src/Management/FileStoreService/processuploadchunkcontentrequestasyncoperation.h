@@ -16,7 +16,7 @@ namespace Management
 
         public:
             ProcessUploadChunkContentRequestAsyncOperation(
-                __in RequestManager & requestManager,
+                RequestManager & requestManager,
                 UploadChunkContentRequest && uploadChunkContentRequest,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -50,12 +50,12 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                __out Transport::MessageUPtr & reply,
+                Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);
 
             Common::ErrorCode ValidateRequest();
 
-            void OnRequestCompleted(__inout Common::ErrorCode & error) override;
+            void OnRequestCompleted(Common::ErrorCode & error) override;
         private:
 
             class UploadChunkContentAsyncOperation;

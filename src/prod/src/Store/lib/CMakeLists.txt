@@ -83,18 +83,23 @@ include_directories("..")
 add_library(objects_store OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set(store_modules "${CMAKE_SOURCE_DIR}/opensf/modules/store")
+    add_library(SfStoreRuntime OBJECT)
+    target_sources(SfStoreRuntime PUBLIC FILE_SET CXX_MODULES
+        BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
+        FILES "${store_modules}/runtime.cppm")
     set(store_interfaces
         "${store_modules}/config.cppm"
         "${store_modules}/diagnostics.cppm"
         "${store_modules}/events.cppm"
         "${store_modules}/lifecycle.cppm"
         "${store_modules}/records.cppm")
-    set_property(TARGET objects_store PROPERTY CXX_COMPILER_LAUNCHER "")
-    target_link_libraries(objects_store PRIVATE SfServiceModelModules)
+    set_property(TARGET objects_store SfStoreRuntime PROPERTY CXX_COMPILER_LAUNCHER "")
+    target_link_libraries(objects_store PRIVATE SfServiceModelModules SfStoreRuntime)
     target_sources(objects_store PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES ${store_interfaces})
     set_source_files_properties("${store_modules}/config.cppm" "${store_modules}/events.cppm"
+        "${store_modules}/runtime.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_store PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(../ReplicaActivityId.cpp ../StoreData.cpp)
@@ -102,6 +107,9 @@ else()
     add_precompiled_header(objects_store ../stdafx.h)
 endif()
 add_library(${lib_Store} STATIC $<TARGET_OBJECTS:objects_store>)
+if(BUILD_SF_NATIVE)
+    target_link_libraries(${lib_Store} PRIVATE SfStoreRuntime)
+endif()
 
 
 set_target_properties(${lib_Store} PROPERTIES 

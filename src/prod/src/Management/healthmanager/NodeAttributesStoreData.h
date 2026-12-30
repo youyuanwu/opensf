@@ -66,7 +66,7 @@ namespace Management
             std::wstring const & get_FaultDomain() const { return faultDomain_; }
             void set_FaultDomain(std::wstring const & value) { faultDomain_ = value; attributeFlags_.SetFaultDomain();}
 
-            virtual void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_08(nodeId_, nodeInstanceId_, nodeName_, ipAddressOrFqdn_, upgradeDomain_, faultDomain_, stateFlags_, attributeFlags_);

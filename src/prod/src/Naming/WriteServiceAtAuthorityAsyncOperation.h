@@ -14,7 +14,7 @@ namespace Naming
     public:
         WriteServiceAtAuthorityAsyncOperation(
             Common::NamingUri const & name,
-            __in NamingStore & store,
+            NamingStore & store,
             bool isCreationComplete,
             PartitionedServiceDescriptor const & psd,
             Transport::FabricActivityHeader const & activityHeader,

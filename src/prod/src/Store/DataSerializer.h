@@ -15,7 +15,7 @@ namespace Store
     public:
         DataSerializer(
             Store::PartitionedReplicaId const & partitionedReplicaId,
-            __in ILocalStore & store) 
+            ILocalStore & store)
             : PartitionedReplicaTraceComponent(partitionedReplicaId)
             , store_(store)
         { 
@@ -33,12 +33,12 @@ namespace Store
             ILocalStore::TransactionSPtr const & txSPtr,
             std::wstring const & type,
             std::wstring const & key,
-            __out T & result);
+            T & result);
 
         template <class T>
         Common::ErrorCode ReadCurrentData(
             ILocalStore::EnumerationSPtr const & enumSPtr, 
-            __out T & result);
+            T & result);
 
     private:
         ILocalStore & store_;
@@ -105,7 +105,7 @@ namespace Store
         ILocalStore::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        __out T & result)
+        T & result)
     {
         ILocalStore::EnumerationSPtr enumSPtr;
         Common::ErrorCode error = store_.CreateEnumerationByTypeAndKey(txSPtr, type, key, enumSPtr);
@@ -143,7 +143,7 @@ namespace Store
     template <class T>
     Common::ErrorCode DataSerializer::ReadCurrentData(
         ILocalStore::EnumerationSPtr const & enumSPtr, 
-        __out T & result)
+        T & result)
     {
         std::vector<byte> buffer;
         Common::ErrorCode error = enumSPtr->CurrentValue(buffer);

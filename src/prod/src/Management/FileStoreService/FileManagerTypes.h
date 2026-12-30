@@ -1,0 +1,15 @@
+#pragma once
+
+#include "Common/PerformanceCounterAverageTimerData.h"
+#include "Common/WaitHandle.h"
+#include "FileRecordTypes.h"
+#include "systemservices/RoutingTypes.h"
+#include "FileShareTypes.h"
+#include "Common/JobQueue.h"
+#include "Common/StateMachine.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "FileStoreService.PerformanceCounters.h"
+#include "StoreTransactionAsyncOperation.h"
+#include "RequestManager.h"
+#include "ReplicationManager.h"
