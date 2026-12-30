@@ -5,13 +5,10 @@
 
 module;
 
-#include <FabricServiceCommunication_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/TimeSpan.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComProxyAsyncOperation.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
-#include "Common/ScopedHeap.h"
 #include "Transport/Message.h"
 #include "api/wrappers/TcpServiceMessageHeaders.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"
@@ -74,7 +71,7 @@ class ComProxyServiceCommunicationMessageHandler::ProcessRequestAsyncOperation :
 
 public:
     ProcessRequestAsyncOperation(
-        __in IFabricCommunicationMessageHandler & comImpl,
+        IFabricCommunicationMessageHandler & comImpl,
         wstring const & clientId,
         MessageUPtr && request,
         TimeSpan const & timeout,

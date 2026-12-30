@@ -5,8 +5,7 @@
 
 module;
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IServiceConnectionEventHandler.h"
 

@@ -1,9 +1,6 @@
 module;
 
-#include <vector>
-#include <FabricServiceCommunication_.h>
-#include <FabricTransport_.h>
-#include "Common/ComPointer.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/wrappers/TransportCallbacks.h"
 namespace Common { template<class T, class R> class BatchJobQueue; }

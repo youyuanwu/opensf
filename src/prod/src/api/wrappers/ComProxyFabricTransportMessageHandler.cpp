@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComProxyAsyncOperation.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "Common/BatchJobQueue.h"
-#include "Common/ScopedHeap.h"
-#include "Common/TimeSpan.h"
 #include "Transport/Message.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"
@@ -30,7 +27,7 @@ class ComProxyFabricTransportMessageHandler::ProcessRequestAsyncOperation : publ
 
 public:
     ProcessRequestAsyncOperation(
-        __in IFabricTransportMessageHandler & comImpl,
+        IFabricTransportMessageHandler & comImpl,
         wstring const & clientId,
         MessageUPtr && request,
         TimeSpan const & timeout,

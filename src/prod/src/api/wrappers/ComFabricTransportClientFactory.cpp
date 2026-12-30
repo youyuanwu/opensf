@@ -3,14 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/StringUtility.h"
 #include "Communication/TcpServiceCommunication/ServiceCommunicationTransportSettings.h"
 #include "api/definitions/IServiceCommunicationClientFactory.h"
 #include "Common/BatchJobQueue.h"
-#include "Common/Global.h"
 #include "Communication/TcpServiceCommunication/ServiceCommunicationClientFactory.h"
 #include "api/wrappers/ComFabricTransportClient.h"
 #include "api/wrappers/ComFabricTransportClientFactory.h"
@@ -23,7 +21,7 @@ using namespace Common;
 using namespace Api;
 using namespace Communication::TcpServiceCommunication;
 
-ComFabricTransportClientFactory::ComFabricTransportClientFactory( /* [in] */ __RPC__in  IFabricTransportMessageDisposer *disposeProcessor)
+ComFabricTransportClientFactory::ComFabricTransportClientFactory( /* [in] */ IFabricTransportMessageDisposer *disposeProcessor)
 {
     auto root = make_shared<ComponentRoot>();
     this->comDisposerImpl_.SetAndAddRef(disposeProcessor);
@@ -44,7 +42,7 @@ ComFabricTransportClientFactory::~ComFabricTransportClientFactory()
 {
 }
 
-ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTransportClientFactory(/* [in] */ __RPC__in  IFabricTransportMessageDisposer *disposeProcessor)
+ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTransportClientFactory(/* [in] */ IFabricTransportMessageDisposer *disposeProcessor)
 {
     static auto factory = make_global<ComFabricTransportClientFactory>(disposeProcessor);
     return *factory;
@@ -52,12 +50,12 @@ ComFabricTransportClientFactory& ComFabricTransportClientFactory::GetComFabricTr
 
 
 /* [entry] */ HRESULT ComFabricTransportClientFactory::CreateFabricTransportClient(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in  LPCWSTR connectionAddress,
-    /* [in] */ __RPC__in const FABRIC_TRANSPORT_SETTINGS *settings,
-    /* [in] */ __RPC__in IFabricTransportCallbackMessageHandler *notificationHandler,
-    /* [in] */ __RPC__in IFabricTransportClientEventHandler *connectionEventHandler,
-    /* [out, retval] */ __RPC__deref_out_opt IFabricTransportClient ** client)
+    /* [in] */ REFIID riid,
+    /* [in] */ LPCWSTR connectionAddress,
+    /* [in] */ const FABRIC_TRANSPORT_SETTINGS *settings,
+    /* [in] */ IFabricTransportCallbackMessageHandler *notificationHandler,
+    /* [in] */ IFabricTransportClientEventHandler *connectionEventHandler,
+    /* [out, retval] */ IFabricTransportClient ** client)
 {
 
     if (riid != IID_IFabricTransportClient)

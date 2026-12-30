@@ -165,6 +165,7 @@ SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h
 SDK_IMPORTS = {
     "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
+    "opensf.fabricruntime.contracts": ("/Common/ComImports.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
@@ -429,6 +430,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 sdk_header_free = True
             if target in TEST_SDK_ADAPTERS and Path(source).name not in TEST_SDK_ADAPTERS[target]:
                 sdk_header_free = True
+            if target in ("objects_ApiWrappers", "SfApiModules") and "/Common/ComImports.h" in record:
+                sdk_header_free = True
             if target == "objects_FileStoreService" and Path(source).name not in FILE_STORE_RECORD_ADAPTERS:
                 sdk_header_free = not source.endswith("/FileStoreServiceFactory.cpp")
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
@@ -493,6 +496,8 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if target in ("objects_ApiWrappers", "SfApiModules"):
+            forbidden += ("/FabricServiceCommunication_.h", "/FabricTransport_.h")
         if obj in sdk_imports["opensf.api.clientresults"]:
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricClient.h", "/FabricClient_.h")

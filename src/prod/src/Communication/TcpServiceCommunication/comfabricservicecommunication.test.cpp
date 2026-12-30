@@ -280,17 +280,21 @@ namespace Communication
                 false,
                 nullptr,
                 nullptr);
+            ComPointer<IFabricCommunicationMessageSender> sender(client, IID_IFabricCommunicationMessageSender);
+            expect(client.IsSameComObject(sender)) << fatal;
+            client.Release();
+
             auto message = CreateSendMessage(2);
             DWORD timeoutMilliseconds = 5000;
             //Send Messages
-            auto hr = client->BeginRequest(
+            auto hr = sender->BeginRequest(
                 message.GetRawPointer(),
                 /* [in] */  timeoutMilliseconds,
                 /* [in] */ waiter.GetRawPointer(),
                 context.InitializationAddress());
             expect(SUCCEEDED(hr)) << fatal;
             expect(waiter->WaitOne(15000)) << fatal;
-            hr = client->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
+            hr = sender->EndRequest(context.GetRawPointer(), reply.InitializationAddress());
             expect(SUCCEEDED(hr)) << fatal;
             auto buffer = reply->Get_Headers();
             expect(buffer->BufferSize == 5) << fatal;

@@ -5,11 +5,8 @@
 
 module;
 
-#include <FabricTransport_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/TimeSpan.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
 #include "api/definitions/IServiceCommunicationClient.h"
 
 module opensf.api.communication;
@@ -33,7 +30,7 @@ namespace Api
             ComAsyncOperationContext)
 
     public:
-        ComFabricTransportCloseAsyncOperation(__in IServiceCommunicationClientPtr & impl)
+        ComFabricTransportCloseAsyncOperation(IServiceCommunicationClientPtr & impl)
             : ComAsyncOperationContext()
             , impl_(impl)
             , timeout_()
@@ -41,11 +38,11 @@ namespace Api
         }
 
         HRESULT Initialize(
-            __in DWORD timeoutInMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback,
+            DWORD timeoutInMilliSeconds,
+            IFabricAsyncOperationCallback * callback,
             Common::ComponentRootSPtr const & rootSPtr);
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context);
+        static HRESULT End(IFabricAsyncOperationContext * context);
 
     protected:
         virtual void OnStart(Common::AsyncOperationSPtr const & proxySPtr);
@@ -66,14 +63,14 @@ using namespace Common;
 using namespace Api;
 
 HRESULT ComFabricTransportCloseAsyncOperation::Initialize(
-    __in DWORD timeoutInMilliSeconds,
-    __in IFabricAsyncOperationCallback * callback,
+    DWORD timeoutInMilliSeconds,
+    IFabricAsyncOperationCallback * callback,
     Common::ComponentRootSPtr const & rootSPtr)
 {
     HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
     if (FAILED(hr)) { return hr; }
 
-    if (timeoutInMilliSeconds == INFINITE)
+    if (timeoutInMilliSeconds == opensf::abi::Infinite)
     {
         timeout_ = TimeSpan::MaxValue;
     }
@@ -85,7 +82,7 @@ HRESULT ComFabricTransportCloseAsyncOperation::Initialize(
     return hr;
 }
 
-HRESULT ComFabricTransportCloseAsyncOperation::End(__in IFabricAsyncOperationContext * context)
+HRESULT ComFabricTransportCloseAsyncOperation::End(IFabricAsyncOperationContext * context)
 {
     if (context == NULL) { return E_POINTER; }
 

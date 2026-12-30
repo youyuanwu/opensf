@@ -5,13 +5,10 @@
 
 module;
 
-#include <FabricServiceCommunication_.h>
-#include "Common/ComUnknownBase.h"
-#include "Common/TimeSpan.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
 #include "api/definitions/ICommunicationMessageSender.h"
-#include "Common/ScopedHeap.h"
 #include "Transport/Message.h"
 #include "api/wrappers/TcpServiceMessageHeaders.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"
@@ -36,7 +33,7 @@ namespace Api
             ComAsyncOperationContext)
 
     public:
-        ComFabricSendRequestAsyncOperation(__in ICommunicationMessageSenderPtr & impl)
+        ComFabricSendRequestAsyncOperation(ICommunicationMessageSenderPtr & impl)
             : ComAsyncOperationContext()
             , impl_(impl)
             , request_()
@@ -46,12 +43,12 @@ namespace Api
         }
 
         HRESULT Initialize(
-            __in IFabricServiceCommunicationMessage *request,
-            __in DWORD timeoutInMilliSeconds,
-            __in IFabricAsyncOperationCallback * callback,
+            IFabricServiceCommunicationMessage *request,
+            DWORD timeoutInMilliSeconds,
+            IFabricAsyncOperationCallback * callback,
             Common::ComponentRootSPtr const & rootSPtr);
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context, __out IFabricServiceCommunicationMessage **reply);
+        static HRESULT End(IFabricAsyncOperationContext * context, IFabricServiceCommunicationMessage **reply);
 
     protected:
         virtual void OnStart(Common::AsyncOperationSPtr const & proxySPtr);
@@ -75,15 +72,15 @@ using namespace Api;
 using namespace Transport;
 
 HRESULT ComFabricSendRequestAsyncOperation::Initialize(
-    __in IFabricServiceCommunicationMessage *request,
-    __in DWORD timeoutInMilliSeconds,
-    __in IFabricAsyncOperationCallback * callback,
+    IFabricServiceCommunicationMessage *request,
+    DWORD timeoutInMilliSeconds,
+    IFabricAsyncOperationCallback * callback,
     Common::ComponentRootSPtr const & rootSPtr)
 {
     HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
     if (FAILED(hr)) { return hr; }
 
-    if (timeoutInMilliSeconds == INFINITE)
+    if (timeoutInMilliSeconds == opensf::abi::Infinite)
     {
         timeout_ = TimeSpan::MaxValue;
     }
@@ -98,7 +95,7 @@ HRESULT ComFabricSendRequestAsyncOperation::Initialize(
     return hr;
 }
 
-HRESULT ComFabricSendRequestAsyncOperation::End(__in IFabricAsyncOperationContext * context, __out IFabricServiceCommunicationMessage **reply)
+HRESULT ComFabricSendRequestAsyncOperation::End(IFabricAsyncOperationContext * context, IFabricServiceCommunicationMessage **reply)
 {
     if (context == NULL) { return E_POINTER; }
 

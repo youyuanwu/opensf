@@ -593,14 +593,18 @@ Keeping the field macros in the implementation unit avoids exposing delayed
 KTL templates to clients and listeners. A missing client ID leaves the
 caller's fallback unchanged, and a missing async flag means one-way delivery.
 
-The COM adapters for both stacks use
-[opensf.api.communication](../../opensf/modules/api/communication.cppm).
-`SfApiModules` exposes the four factories to the tests without including
-their RPC-annotated headers there. Import `opensf.fabricruntime.contracts`
-for SDK transport settings and use `Common/ComImports.h` for COM implementations.
-It owns the request, open and close contexts, six callback proxies and the
-batch disposal operation. The message wrappers keep their existing wire
-headers and COM identities. `FragmentedHeaderAndSharedBodyLifetime` checks
+The [opensf.api.communication](../../opensf/modules/api/communication.cppm)
+module owns the request, open and close contexts, six callback proxies and the
+batch disposal operation. `SfApiModules` exposes the four factories to tests.
+Use `Common/ComImports.h` for the adapters: it imports the generated interfaces
+and IIDs from `opensf.fabricruntime.contracts` and the async bases and string
+results from `opensf.common.components`. Include `Transport/ComponentImports.h`
+first when using messages or transport settings. `check_modules.py` rejects
+generated transport and service communication headers in both API targets
+and SDK headers in their `ComImports.h` consumers.
+
+The service communication loopback test queries the message sender and uses
+it after releasing the client reference. `FragmentedHeaderAndSharedBodyLifetime` checks
 that a split header is reassembled without copying the remaining body and
 that disposal waits for the last shared transport message.
 

@@ -14,12 +14,12 @@ namespace Api
         virtual ~ComFabricServiceCommunicationClientFactory();
 
         /* [entry] */ HRESULT CreateFabricServiceCommunicationClient(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [in] */ __RPC__in  LPCWSTR connectionAddress,
-            /* [in] */ __RPC__in const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
-            /* [in] */ __RPC__in IFabricCommunicationMessageHandler *notificationHandler,
-            /* [in] */ __RPC__in IFabricServiceConnectionEventHandler *connectionEventHandler,
-            /* [out, retval] */ __RPC__deref_out_opt IFabricServiceCommunicationClient ** client);
+            /* [in] */ REFIID riid,
+            /* [in] */ LPCWSTR connectionAddress,
+            /* [in] */ const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
+            /* [in] */ IFabricCommunicationMessageHandler *notificationHandler,
+            /* [in] */ IFabricServiceConnectionEventHandler *connectionEventHandler,
+            /* [out, retval] */ IFabricServiceCommunicationClient ** client);
 
     private:
         IServiceCommunicationClientFactoryPtr impl_;
