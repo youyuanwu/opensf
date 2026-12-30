@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <deque>
 #include <KtlStatus.h>
 #include <sys/socket.h>
 #if !defined(PLATFORM_UNIX)

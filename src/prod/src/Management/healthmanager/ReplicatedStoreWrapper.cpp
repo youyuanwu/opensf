@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "HealthReplicaTypes.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/NtStatusInterop.h"
 
 import std;
@@ -121,7 +122,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
     ASSERT_IFNOT(tx, "{0}: Insert: tx should exist", storeData.TraceId);
     
     // TODO: consider using the following to avoid copying when replicated store supports it
-  	// FabricSerializer::Serialize(IFabricSerializable const * serializable, IFabricSerializableStreamUPtr & streamUPtr ...)
+    // KtlFabricSerializer::Serialize(IFabricSerializable const * serializable, IFabricSerializableStreamUPtr & streamUPtr ...)
     KBuffer::SPtr bytes;
     NTSTATUS status = KBuffer::Create(0, bytes, Common::GetSFDefaultPagedKAllocator());
     if (!ktl::status::succeeded(status))
@@ -129,7 +130,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
-    status = FabricSerializer::Serialize(&storeData, *bytes);
+    status = KtlFabricSerializer::Serialize(&storeData, *bytes);
     if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);
@@ -156,7 +157,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Update(
         return Common::NtStatusInterop::ToErrorCode(status);
     }
 
-    status = FabricSerializer::Serialize(&storeData, *bytes);
+    status = KtlFabricSerializer::Serialize(&storeData, *bytes);
     if (!ktl::status::succeeded(status))
     {
         return Common::NtStatusInterop::ToErrorCode(status);

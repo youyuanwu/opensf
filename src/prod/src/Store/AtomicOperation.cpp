@@ -7,7 +7,7 @@
 #include "Common/DateTime.h"
 #include "Common/EnumTrace.h"
 #include "Common/ErrorCode.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/Guid.h"
 #include "Common/Utility.h"
 #include "Common/VariableArgument.h"

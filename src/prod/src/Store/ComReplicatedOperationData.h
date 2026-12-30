@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "serialization/inc/Serialization.h"
+
 namespace Store
 {
     class ComReplicatedOperationData : 

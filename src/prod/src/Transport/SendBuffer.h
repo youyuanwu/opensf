@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <unordered_set>
+
 namespace Transport
 {
     class SendBuffer

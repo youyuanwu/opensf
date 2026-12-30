@@ -35,7 +35,6 @@ add_library(objects_Query OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     set_target_properties(objects_Query PROPERTIES
         CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../QueryAddress.cpp ../QueryAddresses.cpp ../QueryAddressGenerator.cpp)
     target_sources(objects_Query PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/query/address.cppm"

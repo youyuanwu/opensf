@@ -349,7 +349,7 @@ if(BUILD_SF_NATIVE)
         ../InProcessApplicationHostProxy.cpp ../MultiCodePackageApplicationHostProxy.cpp
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(
+    opensf_eager_sources(
         ../ApplicationHostContext.cpp
         ../CleanupContainerCertificateExportRequest.cpp
         ../ConfigureContainerCertificateExportReply.cpp

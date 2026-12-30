@@ -5,6 +5,8 @@
 
 #pragma once
 
+class KBuffer;
+
 namespace Store
 {
     template <class TReplicatedStore>
@@ -148,7 +150,7 @@ namespace Store
 
         std::vector<TStoreData> tempResults;
         IStoreBase::EnumerationSPtr enumSPtr;
-        ErrorCode error = store_->CreateEnumerationByTypeAndKey(
+        Common::ErrorCode error = store_->CreateEnumerationByTypeAndKey(
             txSPtr_,
             type, 
             keyPrefix, 
@@ -169,7 +171,7 @@ namespace Store
 
                 if (error.IsSuccess())
                 {
-                    if (type == existingType && StringUtility::StartsWith(existingKey, keyPrefix))
+                    if (type == existingType && Common::StringUtility::StartsWith(existingKey, keyPrefix))
                     {
                         std::vector<byte> data;
                         error = enumSPtr->CurrentValue(data);
@@ -180,7 +182,7 @@ namespace Store
                         }
 
                         TStoreData obj;
-                        error = FabricSerializer::Deserialize(obj, data);
+                        error = Common::FabricSerializer::Deserialize(obj, data);
                         if (!error.IsSuccess())
                         {
                             break;
@@ -200,15 +202,15 @@ namespace Store
                     }
                     else
                     {
-                        error = ErrorCodeValue::EnumerationCompleted;
+                        error = Common::ErrorCodeValue::EnumerationCompleted;
                         break;
                     }
                 }
             }
 
-            if (error.IsError(ErrorCodeValue::EnumerationCompleted))
+            if (error.IsError(Common::ErrorCodeValue::EnumerationCompleted))
             {
-                error = ErrorCodeValue::Success;
+                error = Common::ErrorCodeValue::Success;
             }
         }
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseAgent/LeaseAgent.h"
+#include <kstatus.h>
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/SecurityConfig.h"
 #include "Common/Stopwatch.h"

@@ -11,6 +11,7 @@
 #include <memory>
 #include <vector>
 #include <stddef.h>
+#include "Common/AssertWF.h"
 #include "Common/EventArgs.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"

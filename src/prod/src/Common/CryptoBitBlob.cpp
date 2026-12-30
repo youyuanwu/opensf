@@ -6,7 +6,6 @@
 
 #include "Common/CryptoBitBlob.h"
 #include <limits>
-#include <ktl.h>
 #include <wincrypt.h>
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
@@ -36,7 +35,10 @@ CryptoBitBlob::CryptoBitBlob(ByteBuffer && data) : data_(move(data))
 CryptoBitBlob::CryptoBitBlob(CRYPT_BIT_BLOB const & blob) : unusedBits_(blob.cUnusedBits)
 {
     data_.resize(blob.cbData);
-    KMemCpySafe(data_.data(), data_.size(), blob.pbData, blob.cbData);
+    if (blob.cbData != 0)
+    {
+        std::memcpy(data_.data(), blob.pbData, blob.cbData);
+    }
 }
 
 bool CryptoBitBlob::operator == (CryptoBitBlob const & rhs) const

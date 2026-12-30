@@ -472,7 +472,7 @@ def check_map(build, obj, tracked_imports, target, module_files):
                 yield f"{obj}: missing compiled interface for {name}"
 
 
-def check_dependencies(build, objects, pal_counts, native_values, snapshot):
+def check_dependencies(build, objects, pal_counts, native_values, serialization_importers, snapshot):
     pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
     abi_prefixes = (str(SDK_ABI) + "/", os.path.relpath(SDK_ABI, build) + "/")
     # Bound both Ninja's command line and the dependency listing held in memory.
@@ -488,6 +488,11 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, source, forbidden = objects[obj]
+            if obj in serialization_importers and (
+                    "/Common/FabricSerialization.h" not in record or target in (
+                        "objects_Common", "OpenSF.SerializationFields.Test") or obj.endswith((
+                            "/Uri.Test.cpp.o", "/NamingUri.Test.cpp.o", "/VersionRangeCollection.test.cpp.o"))):
+                forbidden += ("/ktl.h", "/linuxinc/kstatus.h")
             raw = [Path(path.strip()).name for path in dependencies if "/sdk-imports/midl-" in path]
             midl = PROVIDER_HEADERS.get(target)
             expected = ["midl-" + midl] if midl else []
@@ -594,11 +599,11 @@ def main():
         if ".modmap" in command:
             scanned += 1
             errors.extend(check_map(build, obj, tracked_imports, target, module_files))
-        imports_serialization = obj in tracked_imports["opensf.common.serialization"]
-        if "-DOPENSF_IMPORT_SERIALIZATION" in command and not imports_serialization:
-            errors.append(f"{obj}: serialization opt-in without an opensf.common.serialization import")
-        if imports_serialization:
-            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h", "/linuxinc/kstatus.h")
+        if obj not in tracked_imports["opensf.common.serialization"]:
+            forbidden += ("/Common/FabricSerialization.h", "/Common/FabricSerializer.h")
+        if not obj.endswith(("/common/serialization.cppm.o", "/FabricSerializer.cpp.o",
+                             "/FabricSerializationHelper.test.cpp.o", "/serialization/HeaderFields.cpp.o")):
+            forbidden += ("/Common/FabricSerializationHelper.h", "/Common/FabricSerializerImpl.h")
         if obj.endswith("/common/serialization.cppm.o"):
             forbidden += ("/kserial.h",)
         source = Path(entry["directory"]) / entry["file"]
@@ -816,7 +821,8 @@ def main():
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
     pal_counts = Counter()
-    errors.extend(check_dependencies(build, objects, pal_counts, native_values, args.snapshot_pal_headers))
+    errors.extend(check_dependencies(build, objects, pal_counts, native_values,
+                                     tracked_imports["opensf.common.serialization"], args.snapshot_pal_headers))
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1

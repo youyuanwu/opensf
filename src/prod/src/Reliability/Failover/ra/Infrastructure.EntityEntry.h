@@ -13,6 +13,8 @@ namespace Reliability
     {
         namespace Infrastructure
         {
+            template<typename T> class ScheduleAndExecuteEntityJobItemAsyncOperation;
+
             /*
                 The generic entity entry
 

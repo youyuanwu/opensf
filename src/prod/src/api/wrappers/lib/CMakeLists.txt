@@ -188,6 +188,14 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(${eager_modules} ../ComFabricClient.cpp
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_ApiWrappers PROPERTY CXX_SCAN_FOR_MODULES ON)
+    opensf_eager_sources(
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/client.cppm"
+        ../ComGetRepairListResult.cpp ../ComInfrastructureServiceAgent.cpp
+        ../ComNativeImageStoreClient.cpp ../ComProxyClientConnectionEventHandler.cpp
+        ../ComProxyFaultAnalysisService.cpp ../ComProxyStatelessServiceFactory.cpp
+        ../ComProxyContainerActivatorService.cpp ../ComStatefulServiceFactory.cpp
+        ../ComStatelessServiceFactory.cpp ../ComContainerActivatorServiceAgent.cpp
+        ../LocationChangeCallbackAdapter.cpp ../comproxyupgradeorchestrationservice.cpp)
     set_source_files_properties(../ComFabricClientFASResource.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_ApiWrappers PRIVATE
         ../ComUpgradeOrchestrationServiceAgentFactory.cpp

@@ -1,6 +1,7 @@
 module;
 
-#include "Common/FabricSerializer.h"
+#include "Common/FabricSerializerImpl.h"
+#include "Common/FabricSerializationHelper.h"
 
 export module opensf.common.serialization;
 
@@ -25,6 +26,7 @@ export namespace Serialization
     using ::Serialization::FabricSerializable;
     using ::Serialization::IFabricSerializable;
     using ::Serialization::IFabricSerializableStream;
+    using ::Serialization::FabricActivatorFunction;
     using ::Serialization::FabricTypeInformation;
 }
 

@@ -38,6 +38,7 @@ import opensf.fabricruntime.internal;
 #include "RepairPolicy/RepairDescription.h"
 #include "RepairPolicy/IRepairPolicy.h"
 #include "RepairPolicy/EseReplicatedStoreRepairPolicy.h"
+#include "Common/KtlFabricSerializer.h"
 #include "DataSerializer.h"
 #include "StoreData.h"
 #include "LocalStoreIncrementalBackupData.h"
@@ -6198,7 +6199,7 @@ namespace Store
 			std::move(backupFiles));
 
         KBuffer::SPtr bufferSPtr;
-        error = FabricSerializer::Serialize(&restoreData, bufferSPtr);
+        error = KtlFabricSerializer::Serialize(&restoreData, bufferSPtr);
 
         if (!error.IsSuccess())
         {

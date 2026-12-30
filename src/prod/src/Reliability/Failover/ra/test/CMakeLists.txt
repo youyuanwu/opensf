@@ -106,10 +106,6 @@ set(RA_TEST_SOURCES
 )
 
 if(BUILD_SF_NATIVE)
-    opensf_import_serialization(
-        ../Test.StateMachine.UpdateserviceDescription.cpp
-        ../Test.StateMachine.ReconfigurationHealthReport.cpp
-        ../Test.Unit.Proxy.OperationManager.cpp)
     add_sf_test(RA.Test ${RA_TEST_SOURCES} CONFIG ../RA.Test.exe.cfg
         RESCAN Failover FailoverFM ResourceMonitorConfig ${SF_FAILOVER_TEST_ARCHIVES})
     set(ra_testing "${CMAKE_SOURCE_DIR}/opensf/modules/failover/ra/testing.cppm")

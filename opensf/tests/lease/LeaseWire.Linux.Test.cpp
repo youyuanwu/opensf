@@ -1,5 +1,6 @@
 #include "Lease/linux/LeaseTypes.h"
 #include <cerrno>
+#include <kfinally.h>
 
 import std;
 import boost.ut;
@@ -64,7 +65,7 @@ namespace
             LEASE_RELATIONSHIP_IDENTIFIER_SET input, output;
             auto item = LeaseRelationshipIdentifierConstructor(L"a", L"bb");
             expect(item != nullptr) << fatal;
-            KFinally([&] {
+            auto cleanup = __MakeKFinally([&] {
                 LeaseRelationshipIdentifierDestructor(item);
                 for (auto id : output) LeaseRelationshipIdentifierDestructor(id);
             });

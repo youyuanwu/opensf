@@ -215,7 +215,7 @@ namespace Communication
             expect(clientId == L"legacy-target");
             expect(!Protocol::IsAsyncOperation(message.Headers));
 
-            auto stream = FabricSerializer::CreateSerializableStream();
+            auto stream = KtlFabricSerializer::CreateSerializableStream();
             expect(Protocol::SerializeServiceLocation(*stream, L"service,Connect") >= 0) << fatal;
             expect(Protocol::SerializeClientId(*stream, L"worker") >= 0) << fatal;
             expect(message.Headers.Add(*stream, false) >= 0) << fatal;

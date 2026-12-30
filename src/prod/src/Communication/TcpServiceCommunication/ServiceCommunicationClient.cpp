@@ -398,7 +398,7 @@ void  ServiceCommunicationClient::OnDisconnect(ErrorCode const & error)
 
 KBuffer::SPtr ServiceCommunicationClient::CreateSharedHeaders()
 {
-    auto sharedStream = FabricSerializer::CreateSerializableStream();
+    auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
     auto status = MessageHeaders::Serialize(*sharedStream, (ActorHeader(Actor::ServiceCommunicationActor)));
     ASSERT_IFNOT(status >= 0, "Failed to serialize ServiceCommunicationActor");
     status = MessageHeaders::Serialize(*sharedStream, ActionHeader(Constants::FabricServiceCommunicationAction));
@@ -410,7 +410,7 @@ KBuffer::SPtr ServiceCommunicationClient::CreateSharedHeaders()
     ASSERT_IFNOT(status >= 0, "Failed to serialize TcpClientIdHeader");
 
     KBuffer::SPtr buffer;
-    status = FabricSerializer::CreateKBufferFromStream(*sharedStream, buffer);
+    status = KtlFabricSerializer::CreateKBufferFromStream(*sharedStream, buffer);
     ASSERT_IFNOT(status >= 0, "Failed to create kbuffer from stream");
 
     return buffer;

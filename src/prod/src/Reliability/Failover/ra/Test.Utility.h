@@ -10,6 +10,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/WaitHandle.h"
+#include "Test.Utility.Verify.h"
 
 // Defines for things specific to this test dll
 namespace Reliability

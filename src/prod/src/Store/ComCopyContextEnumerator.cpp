@@ -10,7 +10,7 @@ import opensf.fabrictypes;
 import opensf.fabricruntime;
 #include "Common/ActivityId.h"
 #include "Common/ComAsyncOperationContext.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/RetailSerialization.h"
 #include "Common/TextTraceComponent.h"
 #include "PartitionedReplicaId.h"
@@ -182,7 +182,7 @@ namespace Store
                 owner_.lastOperationLSN_,
                 owner_.ReplicaId);
 
-            error = FabricSerializer::Serialize(&copyContextData, serializedStreamUPtr);
+            error = KtlFabricSerializer::Serialize(&copyContextData, serializedStreamUPtr);
         }
 
         if (error.IsSuccess())

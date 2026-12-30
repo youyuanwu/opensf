@@ -6,7 +6,7 @@
 #pragma once
 
 import opensf.fabrictypes;
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 
 // This header file contains Serialization for idl types
 

@@ -12,7 +12,6 @@ add_library(objects_Testability OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_Testability PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../UnreliableLeaseHelper.cpp)
 else()
     target_sources(objects_Testability PRIVATE ../stdafx.cpp)
     add_precompiled_header(objects_Testability ../stdafx.h)

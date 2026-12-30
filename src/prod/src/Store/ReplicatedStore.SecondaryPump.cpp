@@ -15,6 +15,7 @@ import opensf.fabricruntime;
 #include "Common/ComUtility.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/Path.h"
 #include "Common/ReaderQueue.h"
 #include "Common/Stopwatch.h"
@@ -723,7 +724,7 @@ namespace Store
         }
 
         CopyOperation copyOperation;
-        error = FabricSerializer::Deserialize(copyOperation, totalSize, buffers);
+        error = KtlFabricSerializer::Deserialize(copyOperation, totalSize, buffers);
 
         if (!error.IsSuccess())
         {
@@ -907,7 +908,7 @@ namespace Store
         }
 
         AtomicOperation atomicOperation;
-        error = FabricSerializer::Deserialize(atomicOperation, totalSize, buffers);
+        error = KtlFabricSerializer::Deserialize(atomicOperation, totalSize, buffers);
 
         if (!error.IsSuccess())
         {

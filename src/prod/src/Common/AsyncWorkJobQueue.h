@@ -444,7 +444,7 @@ namespace Common
             }
 
             sequenceNumber = JobTraits<T>::GetSequenceNumber(item);
-            auto result = pendingProcessItems_.insert(make_pair(sequenceNumber, std::move(item)));
+            auto result = pendingProcessItems_.insert(std::make_pair(sequenceNumber, std::move(item)));
             ASSERT_IFNOT(result.second, "{0}: error inserting job item {1} in the pending items", name_, sequenceNumber);
             Trace.WriteNoise("JobQueue", name_, "Select item {0} (fifo={1}): {2}", sequenceNumber, fifo, *this);
 

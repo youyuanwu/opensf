@@ -511,7 +511,7 @@ namespace Management
         {
             auto tx = hm.StoreWrapper.CreateTransaction(activityId);
 
-            vector<EntityHealthEventStoreData<TEntityId>> events;
+            std::vector<EntityHealthEventStoreData<TEntityId>> events;
             auto error = hm.StoreWrapper.ReadPrefix<EntityHealthEventStoreData<TEntityId>>(
                 tx,
                 EntityHealthEventStoreData<TEntityId>::GeneratePrefix(entityIdString),
@@ -523,7 +523,7 @@ namespace Management
             {
                 for (auto it = events.begin(); it != events.end(); ++it)
                 {
-                    healthEvents.push_back(std::make_unique<EntityHealthEventStoreData<TEntityId>>(move(*it)));
+                    healthEvents.push_back(std::make_unique<EntityHealthEventStoreData<TEntityId>>(std::move(*it)));
                 }
             }
 

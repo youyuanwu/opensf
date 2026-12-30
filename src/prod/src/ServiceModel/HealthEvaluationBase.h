@@ -112,7 +112,7 @@ namespace ServiceModel
 
         static HealthEvaluationBaseSPtr CreateSPtr()
         {
-            return make_shared<HealthEvaluationBase>(FABRIC_HEALTH_EVALUATION_KIND_INVALID);
+            return std::make_shared<HealthEvaluationBase>(FABRIC_HEALTH_EVALUATION_KIND_INVALID);
         }
     };
 

@@ -73,7 +73,6 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfFederationRanges PROPERTY OPENSF_EAGER_TEMPLATES ON)
     set_property(TARGET objects_Federation PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_Federation PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(../NodeIdRange.cpp ../TimeRange.cpp)
     set_source_files_properties(../IMessageFilter.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_Federation PRIVATE FILE_SET CXX_MODULES

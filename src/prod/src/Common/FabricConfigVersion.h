@@ -7,7 +7,7 @@
 
 #include <string>
 #include "Common/ErrorCode.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
 
 namespace Common

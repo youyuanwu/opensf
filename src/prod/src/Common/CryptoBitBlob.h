@@ -10,7 +10,7 @@
 #include "Common/ByteBuffer.h"
 #include "Common/CertificateTypes.h"
 #include "Common/ErrorCode.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/IntegerTypes.h"
 
 struct _CRYPT_BIT_BLOB;

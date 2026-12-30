@@ -116,7 +116,7 @@ namespace TestHooks
             return true;
         }
 
-        Common::ExclusiveLock lock_;
+        mutable Common::ExclusiveLock lock_;
         NodeServiceEntityMap map_;
     };
 }

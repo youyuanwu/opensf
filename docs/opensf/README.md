@@ -239,29 +239,34 @@ Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
 buffers in `FabricSerializer.cpp`. It does not require a template instantiation
 per record. Keep the serializer and `Common/Serialization.h` byte streams
 independent of Windows and RPC headers.
-Value headers that define `FABRIC_FIELDS_*` should include
+
+Value headers that define `FABRIC_FIELDS_*` include
 [`Common/FabricSerialization.h`](../../src/prod/src/Common/FabricSerialization.h).
-It defaults to the header implementation. For implementations that do not
-otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
-the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
-This enables module scanning and eager template parsing, and sets
-`OPENSF_IMPORT_SERIALIZATION` only for those sources. The wrapper imports
-the helper and stream types and includes the field macros. Keep KTL buffer
-and stream implementations on the header path. Sources that import
-`opensf.common.serialization` directly without the wrapper need no opt-in.
+It always imports the module and supplies the field macros. This includes
+`Uri`, the Fabric version types and version ranges. There is no per-source
+serialization switch. On a target that still uses delayed template parsing,
+use `opensf_eager_sources(../MyValue.cpp)` for native template consumers.
+
+[`Common/FabricSerializer.h`](../../src/prod/src/Common/FabricSerializer.h)
+provides the byte-buffer API and size estimation macros without KTL headers.
+For `KBuffer`, owned streams and scatter/gather buffers, include
+[`Common/KtlFabricSerializer.h`](../../src/prod/src/Common/KtlFabricSerializer.h)
+and use `Common::KtlFabricSerializer`. It exposes the original overloads without
+wrapping the buffers or changing their ownership. Keep `FabricSerializerImpl.h`
+and `FabricSerializationHelper.h` private to the provider, implementation
+and raw-header reference tests.
+
 `Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
 KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
 check and KTL scope-end value so an absent trailing field keeps its default.
-`check_modules.py` checks that each opt-in actually imports the module and
-rejects transitive `ktl.h`, `FabricSerializationHelper.h` and KTL status
-headers on both direct and header-based importers.
+`check_modules.py` verifies the field header's module dependency, rejects
+raw implementation headers outside that boundary and keeps direct importers
+and Common value types free of KTL headers.
 
 The provider excludes KTL's legacy network serializer (`kserial.h`) so Clang
 can parse the field helpers eagerly. It exports `ArrayPair` for
 `DEFINE_USER_MAP_UTILITY` without instantiating each key/value combination.
-Include template prerequisites before the value header, for example
-`Common/TraceEventContext.h` for `Common/flags.h`.
 `OpenSF.SerializationFields.Test` compares the bytes from header-based and
 module-based records, including maps and records with missing trailing fields.
 
@@ -497,8 +502,7 @@ for the network strings without the SDK conversion declarations.
 The version implementations import
 [opensf.servicemodel.upgrades](../../opensf/modules/servicemodel/upgrades.cppm)
 for the existing rollout, application and service package version classes.
-They no longer include the serialization field macros, so they do not need
-`opensf_import_serialization`.
+They do not need the serialization field macros.
 
 [opensf.servicemodel.failover](../../opensf/modules/servicemodel/failover.cppm) covers
 the failover models, including service descriptions, scaling policies, safety

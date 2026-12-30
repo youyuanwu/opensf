@@ -6,7 +6,7 @@ import opensf.fabrictypes;
 #include "ReplicationPointers.h"
 #include "Constants.h"
 #include "EndpointTypes.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/RetailSerialization.h"
 #include "Common/TraceEventWriter.h"
 #include "Transport/DatagramTypes.h"

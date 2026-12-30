@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Common/WaitHandle.h"
+#include "serialization/inc/FabricIOBuffer.h"
 
 namespace Store
 {

@@ -7,6 +7,8 @@
 
 namespace Reliability
 {
+    template<typename TBody> struct BodyTypeTraits;
+
     namespace ReconfigurationAgentComponent
     {
         namespace Infrastructure

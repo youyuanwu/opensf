@@ -9,6 +9,7 @@
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/FabricSerialization.h"
 #include "Common/FormatHandler.h"
+#include "Common/TraceEventContext.h"
 #endif
 #include "Common/IntegerTypes.h"
 

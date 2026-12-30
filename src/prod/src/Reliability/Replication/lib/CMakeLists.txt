@@ -102,17 +102,6 @@ if(BUILD_SF_NATIVE)
         "${replication_modules}/proxies.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_replication PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(
-        ../AckSender.cpp
-        ../ApiMonitoringWrapper.cpp
-        ../BatchedHealthReporter.cpp
-        ../ComOperationStream.cpp
-        ../ComOperationStream.GetOperationOperation.cpp
-        ../CopyAsyncOperation.cpp
-        ../CopyContextReceiver.cpp
-        ../CopySender.cpp
-        ../ReliableOperationSender.cpp
-        ../ReplicationEndpointId.cpp)
 else()
     add_precompiled_header(objects_replication ../stdafx.h)
 endif()

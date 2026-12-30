@@ -12,7 +12,7 @@ import opensf.fabricruntime.internal;
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/JobQueue.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
@@ -1164,7 +1164,7 @@ namespace Store
         stopwatch.Start();
 
         Serialization::IFabricSerializableStreamUPtr serializedStreamUPtr;
-        FabricSerializer::Serialize(&atomicOperation, serializedStreamUPtr, txSettings_.SerializationBlockSize);
+        KtlFabricSerializer::Serialize(&atomicOperation, serializedStreamUPtr, txSettings_.SerializationBlockSize);
 
         stopwatch.Stop();
 

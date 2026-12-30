@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerializer.h"
+#include "Common/FabricSerializerImpl.h"
 #include <ktl.h>
 #include <KtlStatus.h>
 #include <stddef.h>
@@ -13,8 +13,10 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerializationStatus.h"
 #include "Common/Guid.h"
 #include "Common/LargeInteger.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/SizeEstimatorHelper.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"

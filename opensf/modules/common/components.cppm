@@ -4,7 +4,7 @@ module;
 #include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/CommonConfig.h"
 #include "Common/SynchronizedMap.h"
 #include "Common/ConfigSettings.h"
@@ -232,6 +232,7 @@ export namespace Common
     using ::Common::FabricNodeConfig;
     using ::Common::FabricNodeConfigSPtr;
     using ::Common::FabricSerializer;
+    using ::Common::KtlFabricSerializer;
     using ::Common::FabricVersion;
     using ::Common::FabricVersionInstance;
     using ::Common::FifoLifo;

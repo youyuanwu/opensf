@@ -447,7 +447,7 @@ namespace Transport
     static void SerializeOnce_SingleThread() // Serialize headers once, copy to messages without buffer merging
     {
         // create a stream object to add all shared headers
-        auto sharedStream = FabricSerializer::CreateSerializableStream();
+        auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
 
         wstring testAction = L"SerializeOnce";
         auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
@@ -530,7 +530,7 @@ namespace Transport
             202);
 
         // create a stream object to add all shared headers
-        auto sharedStream = FabricSerializer::CreateSerializableStream();
+        auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
         {
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
             expect(status >= 0) << fatal;
@@ -637,7 +637,7 @@ namespace Transport
         KBuffer::SPtr sharedHeaders;
         {
             // create a stream object to add all shared headers
-            auto sharedStream = FabricSerializer::CreateSerializableStream();
+            auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
             expect(status >= 0) << fatal;
@@ -651,7 +651,7 @@ namespace Transport
             status = MessageHeaders::Serialize(*sharedStream, eh3);
             expect(status >= 0) << fatal;
 
-            status = FabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
+            status = KtlFabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
             expect(status >= 0) << fatal;
         }
 
@@ -703,7 +703,7 @@ namespace Transport
         KBuffer::SPtr sharedHeaders;
         {
             // create a stream object to add all shared headers
-            auto sharedStream = FabricSerializer::CreateSerializableStream();
+            auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
             expect(status >= 0) << fatal;
@@ -717,7 +717,7 @@ namespace Transport
             status = MessageHeaders::Serialize(*sharedStream, eh3);
             expect(status >= 0) << fatal;
 
-            status = FabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
+            status = KtlFabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
             expect(status >= 0) << fatal;
         }
 
@@ -814,7 +814,7 @@ namespace Transport
             // below does not have to be the same as the messages that use it.
 
             // create a stream object to add all shared headers
-            auto sharedStream = FabricSerializer::CreateSerializableStream();
+            auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
             expect(status >= 0) << fatal;
@@ -874,7 +874,7 @@ namespace Transport
             // below does not have to be the same as the messages that use it.
 
             // create a stream object to add all shared headers
-            auto sharedStream = FabricSerializer::CreateSerializableStream();
+            auto sharedStream = KtlFabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
             expect(status >= 0) << fatal;

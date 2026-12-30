@@ -53,7 +53,6 @@ add_library(objects_FailoverCommon OBJECT ${LINUX_SOURCES})
 if(BUILD_SF_NATIVE)
     add_library(SfFailoverModules OBJECT)
     set_property(TARGET objects_FailoverCommon PROPERTY CXX_SCAN_FOR_MODULES ON)
-    opensf_import_serialization(ReplicaDescription.cpp RSMessage.cpp)
     set_property(TARGET objects_FailoverCommon SfFailoverModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set(failover_modules "${CMAKE_SOURCE_DIR}/opensf/modules/failover")
     set_source_files_properties(NodeUpOperation.cpp SendReceiveToFMOperation.cpp

@@ -496,6 +496,30 @@ if(BUILD_SF_NATIVE)
             target_link_libraries(${target} PRIVATE SfStoreRuntime)
         endforeach()
     endif()
+    # Consumers of shared serializable records parse their field templates at
+    # the declaration, without KTL's unrelated legacy network serializer.
+    set(value_targets
+        objects_Client objects_Lease objects_LeaseAgent objects_Query objects_replication
+        objects_store objects_LoadBalancing objects_ManagementRepairManager objects_SystemServices
+        objects_FailoverFM objects_FileStoreService objects_NetworkInventoryManager objects_ImageStore
+        objects_FailoverRA objects_Failover objects_FailoverCommon objects_NamingCommon
+        objects_EntreeService objects_HealthManager objects_StoreService objects_FaultAnalysisService
+        objects_ClusterManager objects_ResourceManager objects_CentralSecretService
+        objects_ServiceGroup objects_Testability objects_KtlLoggerNode
+        objects_ManagementCommon objects_FabricRuntime objects_ImageModel
+        objects_FabricGateway objects_UpgradeOrchestrationService objects_Communication
+        objects_ManagementSubsystem objects_InfrastructureService objects_TokenValidationService
+        objects_FabricNode Fabric FabricClient FabricImageStore FabricGatewayExe
+        FabricDnsService FileStoreServiceExe FabricCSS FabricRM sfctl)
+    if(BUILD_TESTING)
+        list(APPEND value_targets FM.Test RA.Test LoadBalancing.Test Naming.Test ServiceModel.Test
+            Replication.Test Client.Test ServiceGroup.Test ImageStore.Test ClusterManager.SingleNode.Test
+            FabricNode.Test FabricNode.TestHost Lease.Test Testability.Test FabricGateway.Test OpenSF.ManagementSubsystem.Test)
+    endif()
+    foreach(target IN LISTS value_targets)
+        set_property(TARGET ${target} PROPERTY OPENSF_EAGER_TEMPLATES ON)
+        target_compile_definitions(${target} PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
+    endforeach()
     set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
     foreach(dir IN LISTS subdirs)

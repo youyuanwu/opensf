@@ -260,25 +260,39 @@ if(BUILD_SF_NATIVE)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/error.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/tracing.cppm")
     set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm"
         PROPERTIES COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
     target_sources(SfFormatting PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
-        FILES ${eager_modules}
-            "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
+        FILES ${eager_modules})
     target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module opensf::asio_module)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting PRIVATE opensf::asio_module)
-    opensf_import_serialization(
+    opensf_eager_sources(
         ../ActivityId.cpp
         ../ActivityDescription.cpp
         ../ApiEventSource.cpp
         ../ApiMonitoring.ApiNameDescription.cpp
-        ../ApiMonitoring.MonitoringComponent.cpp)
+        ../ApiMonitoring.MonitoringComponent.cpp
+        ../CryptoBitBlob.cpp
+        ../FabricCodeVersion.cpp
+        ../FabricConfigVersion.cpp
+        ../FabricVersion.cpp
+        ../FabricVersionConstants.cpp
+        ../FabricVersionInstance.cpp
+        ../NamingUri.cpp
+        ../Operators.cpp
+        ../Uri.cpp
+        ../Uri.Parser.cpp
+        ../UriBuilder.cpp
+        ../VersionRange.cpp
+        ../VersionRangeCollection.cpp)
     set_source_files_properties(
         ${common_os_sources}
         ../AccountHelper.cpp
@@ -318,7 +332,6 @@ if(BUILD_SF_NATIVE)
         ../ConfigSettingsOverride.cpp
         ../ConfigStore.cpp
         ../ContainerEnvironment.cpp
-        ../CryptoBitBlob.cpp
         ../CryptoUtility.Linux.cpp
         ../CryptoUtility.cpp
         ../DateTime.cpp
@@ -331,17 +344,13 @@ if(BUILD_SF_NATIVE)
         ../EventLoop.cpp
         ../Expression.cpp
         ../ExtendedEventMetadata.cpp
-        ../FabricCodeVersion.cpp
         ../FabricComponent.cpp
         ../FabricComponentState.cpp
-        ../FabricConfigVersion.cpp
         ../FabricConstants.cpp
         ../FabricEnvironment.cpp
         ../FabricNodeConfig.cpp
         ../FabricSerializer.cpp
         ../FabricSignal.cpp
-        ../FabricVersion.cpp
-        ../FabricVersionInstance.cpp
         ../FailPointList.cpp
         ../File.cpp
         ../FileChangeMonitor.Linux.cpp
@@ -360,8 +369,6 @@ if(BUILD_SF_NATIVE)
         ../LogLevel.cpp
         ../MonitoredConfigSettingsConfigStore.cpp
         ../MutexHandle.cpp
-        ../NamingUri.cpp
-        ../Operators.cpp
         ../ParameterValidator.cpp
         ../Parse.cpp
         ../Path.cpp
@@ -409,11 +416,7 @@ if(BUILD_SF_NATIVE)
         ../TraceSession.cpp
         ../TraceTextFileSink.cpp
         ../Types.cpp
-        ../Uri.Parser.cpp
-        ../Uri.cpp
         ../VariableArgument.cpp
-        ../VersionRange.cpp
-        ../VersionRangeCollection.cpp
         ../WaitHandle.cpp
         ../X509FindSubjectAltName.cpp
         ../X509FindType.cpp

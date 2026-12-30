@@ -93,7 +93,7 @@ namespace Reliability
                 Federation::NodeInstance const & nodeInstance,
                 std::wstring const & activityId) const
             {
-                RAEventSource::Events->MessageAction(id, nodeInstance, activityId, action_, Common::TraceCorrelatedEvent<TBody>(body_));
+                Infrastructure::RAEventSource::Events->MessageAction(id, nodeInstance, activityId, action_, Common::TraceCorrelatedEvent<TBody>(body_));
             }
 
             bool Process(HandlerParametersType & jobItemHandlerParameters)
@@ -127,7 +127,7 @@ namespace Reliability
         private:
             bool CheckStaleness(DataType const * dataType) const
             {
-                return EntityTraits<TEntity>::CheckStaleness(
+                return Infrastructure::EntityTraits<TEntity>::CheckStaleness(
                     metadata_->StalenessCheckType,
                     action_,
                     body_,

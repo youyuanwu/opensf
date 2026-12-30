@@ -10,7 +10,7 @@
 #include <string>
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Atomics.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/Guid.h"
 #endif
 

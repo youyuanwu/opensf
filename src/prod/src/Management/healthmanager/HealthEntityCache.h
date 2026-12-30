@@ -256,13 +256,13 @@ namespace Management
                 for (auto it = entities.begin(); it != entities.end(); ++it)
                 {
                     it->OnCompleteLoadFromStore();
-                    attributes.push_back(std::make_shared<TAttributesType>(move(*it)));
+                    attributes.push_back(std::make_shared<TAttributesType>(std::move(*it)));
                 }
 
                 for (auto it = entitySequenceStreams.begin(); it != entitySequenceStreams.end(); ++it)
                 {
                     it->HighestLsn = it->UpToLsn;
-                    sequenceStreams.push_back(std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(move(*it)));
+                    sequenceStreams.push_back(std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(std::move(*it)));
                 }
 
                 return error;

@@ -129,7 +129,7 @@ using std::wstring;
 #include "Common/TraceTaskCodes.h"
 #include "Common/TraceFilterDescription.h"
 #include "Common/TraceSinkFilter.h"
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/TimeSpan.h"
 #include "Common/DateTime.h"
 #include "Common/StopwatchTime.h"

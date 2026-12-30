@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <ktl.h>
 #include "Common/ByteBufferTypes.h"
 #include "Common/DateTimeInterop.h"
 #include <memory>

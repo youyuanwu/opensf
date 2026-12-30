@@ -14,7 +14,6 @@ set(SERVICE_MODEL_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(ServiceModel.Test LOAD_TRACING ${SERVICE_MODEL_TEST_SOURCES})
-    opensf_import_serialization(../ApplicationIdentifier.Test.cpp ../NodeIdGenerator.Test.cpp)
     file(GLOB test_manifests CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "*.xml")
     file(GLOB model_files CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../modelV2"
         "../modelV2/modelV2TestFiles/*.json")

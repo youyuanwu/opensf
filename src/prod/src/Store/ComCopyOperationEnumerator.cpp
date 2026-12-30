@@ -13,6 +13,7 @@ import opensf.fabricruntime;
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/File.h"
 #include "Common/Global.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringUtility.h"
 #include "Common/Threadpool.h"
@@ -562,7 +563,7 @@ namespace Store
                 buffers.push_back(Serialization::FabricIOBuffer(replicaBuffers[i].Buffer, replicaBuffers[i].BufferSize));
             }
 
-            error = FabricSerializer::Deserialize(copyContext, totalSize, buffers);
+            error = KtlFabricSerializer::Deserialize(copyContext, totalSize, buffers);
 
             if (!error.IsSuccess())
             {
@@ -1371,7 +1372,7 @@ namespace Store
         }
         else
         {
-            error = FabricSerializer::Serialize(&copyOperation_, serializedStreamUPtr);
+            error = KtlFabricSerializer::Serialize(&copyOperation_, serializedStreamUPtr);
         }
 
         if (error.IsSuccess())
@@ -1469,7 +1470,7 @@ namespace Store
         CurrentEpochData currentEpoch(owner_->progressVector_[progressVectorIndex].Epoch);
 
         KBuffer::SPtr bufferSPtr;
-        auto error = FabricSerializer::Serialize(&currentEpoch, bufferSPtr);
+        auto error = KtlFabricSerializer::Serialize(&currentEpoch, bufferSPtr);
         if (!error.IsSuccess())
         {
             return error;
@@ -1532,7 +1533,7 @@ namespace Store
             }
 
             KBuffer::SPtr bufferSPtr;
-            error = FabricSerializer::Serialize(&epochHistory, bufferSPtr);
+            error = KtlFabricSerializer::Serialize(&epochHistory, bufferSPtr);
 
             if (!error.IsSuccess())
             {
@@ -1586,7 +1587,7 @@ namespace Store
         if (error.IsSuccess())
         {
             KBuffer::SPtr bufferSPtr;
-            error = FabricSerializer::Serialize(&lowWatermark, bufferSPtr);
+            error = KtlFabricSerializer::Serialize(&lowWatermark, bufferSPtr);
 
             if (error.IsSuccess())
             {

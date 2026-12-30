@@ -9,7 +9,7 @@
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
-#include "Common/FabricSerializer.h"
+#include "Common/FabricSerializerImpl.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Random.h"

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <kstatus.h>
 #include "Common/DateTime.h"
 #include "Common/WaitHandle.h"
 #include "Common/Random.h"

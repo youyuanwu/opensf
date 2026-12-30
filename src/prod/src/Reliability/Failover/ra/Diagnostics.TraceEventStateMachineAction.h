@@ -24,7 +24,7 @@ namespace Reliability
             public:
                 
                 TraceEventStateMachineAction(T && eventData) :
-                    eventData_(move(eventData))
+                    eventData_(std::move(eventData))
                 {
                 }
 
@@ -35,7 +35,7 @@ namespace Reliability
                 {
                     (void)activityId;
                     (void)entity;
-                    reconfigurationAgent.EventWriter.Trace(move(eventData_));
+                    reconfigurationAgent.EventWriter.Trace(std::move(eventData_));
                 }
 
                 void OnCancelAction(ReconfigurationAgent&)

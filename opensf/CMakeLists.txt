@@ -50,7 +50,10 @@ target_sources(SfComponentModules PUBLIC FILE_SET CXX_MODULES
 set_property(TARGET SfComponentModules PROPERTY OPENSF_EAGER_TEMPLATES ON)
 # The legacy network serializer and DDK AVL wrapper require MSVC delayed parsing.
 target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
-target_link_libraries(SfComponentModules PRIVATE opensf::asio_module opensf::common_json_interfaces_module)
+# Import Common's modules without archiving their object files a second time.
+add_library(SfFormattingImports INTERFACE)
+target_link_libraries(SfFormattingImports INTERFACE SfFormatting)
+target_link_libraries(SfComponentModules PRIVATE SfFormattingImports opensf::asio_module opensf::common_json_interfaces_module)
 opensf_import_fabric_types(SfComponentModules)
 
 opensf_sdk_module(async opensf::com_module opensf::stdexec_module opensf::fabriccommon_module Threads::Threads)

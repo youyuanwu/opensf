@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ReplicatedStoreTypes.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "Common/Global.h"
 #include "Common/RetailSerialization.h"
 #include "CurrentEpochData.h"

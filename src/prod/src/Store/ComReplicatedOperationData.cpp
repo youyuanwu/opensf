@@ -10,14 +10,14 @@ import opensf.fabrictypes;
 import opensf.fabricruntime;
 #include "Common/ComUnknownBase.h"
 #include "Common/ComUtility.h"
-#include "Common/FabricSerializer.h"
+#include "Common/KtlFabricSerializer.h"
 #include "ComReplicatedOperationData.h"
 
 import std;
 
 using Common::ComUtility;
 using Common::ErrorCode;
-using Common::FabricSerializer;
+using Common::KtlFabricSerializer;
 
 namespace Store
 {
@@ -37,7 +37,7 @@ namespace Store
 
         if (streamUPtr_)
         {
-            error = FabricSerializer::GetOperationBuffersFromSerializableStream(
+            error = KtlFabricSerializer::GetOperationBuffersFromSerializableStream(
                 streamUPtr_,
                 buffers_,
                 totalSize_);
