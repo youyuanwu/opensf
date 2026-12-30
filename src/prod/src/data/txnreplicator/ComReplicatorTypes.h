@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ReplicatorTypes.h"
+#include "data/utilities/ComOperationTypes.h"
 #include "Common/RootedObject.h"
 #include "Reliability/Replication/SettingsTypes.h"
 #include "ComProxyDataLossHandler.h"

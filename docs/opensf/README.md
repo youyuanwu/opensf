@@ -3251,11 +3251,14 @@ sources in a protected target rather than extending that list.
 
 Use `data/utilities/BinaryTypes.h`, `CollectionTypes.h`, `FileTypes.h` or
 `LockTypes.h` for the corresponding KTL utilities. Use `BinaryTypes.h` and
-`OperationData.h` for native operation buffers. `OperationTypes.h` also
-brings in the COM adapters and partition interfaces. For transactions, start
+`OperationData.h` for native operation buffers. `OperationTypes.h` adds
+collections, the native partition interface and `ComProxyOperationData`,
+which copies public buffer records without calling COM. Use `ComOperationTypes.h`
+only for the `IFabricOperationData` and `IFabricStatefulServicePartition` adapters.
+For transactions, start
 with `data/txnreplicator/common/TransactionCore.h`. `ProviderTypes.h` adds
 state providers, streams and backup policies. `TransactionTypes.h` adds
-COM buffers and test hooks; `ReplicationTypes.h`
+native operation buffers and test hooks; `ReplicationTypes.h`
 adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.

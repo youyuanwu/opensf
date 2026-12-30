@@ -20,20 +20,20 @@ namespace TxnReplicator
 
         public:
             static SPtr Create(
-                __in KAllocator & allocator,
-                __in_opt KString const * const backupFolder = nullptr,
-                __in_opt FABRIC_RESTORE_POLICY restorePolicy = FABRIC_RESTORE_POLICY_SAFE);
+                KAllocator & allocator,
+                KString const * const backupFolder = nullptr,
+                FABRIC_RESTORE_POLICY restorePolicy = FABRIC_RESTORE_POLICY_SAFE);
 
         public: // Test APIs
-            NTSTATUS Initialize(
-                __in TxnReplicator::ITransactionalReplicator & replicator) noexcept;
+            ktl::StatusCode Initialize(
+                TxnReplicator::ITransactionalReplicator & replicator) noexcept;
 
             void SetBackupPath(
-                __in_opt KString const * const replicator) noexcept;
+                KString const * const replicator) noexcept;
 
         public:
             ktl::Awaitable<bool> DataLossAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
         private:
             ITransactionalReplicator::SPtr GetTransactionalReplicator() noexcept;
@@ -42,8 +42,8 @@ namespace TxnReplicator
 
             // Constructor
             TestDataLossHandler(
-                __in_opt KString const * const backupFolder,
-                __in_opt FABRIC_RESTORE_POLICY restorePolicy);
+                KString const * const backupFolder,
+                FABRIC_RESTORE_POLICY restorePolicy);
 
         private:
             KStringView const FullMetadataFileName = L"backup.metadata";

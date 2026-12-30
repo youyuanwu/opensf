@@ -20,6 +20,7 @@ set(FORMATTING_SOURCES
   ../BinaryReader.cpp
   ../BinaryWriter.cpp
   ../BlockHandle.cpp
+  ../ComProxyOperationData.cpp
   ../FileFooter.cpp
   ../FileProperties.cpp
   ../LockHashTable.cpp
@@ -32,7 +33,6 @@ set(FORMATTING_SOURCES
 
 set(INTEROP_SOURCES
   ../ComOperationData.cpp
-  ../ComProxyOperationData.cpp
   ../Partition.cpp
   ../StatusConverter.cpp
   ../StorageFile.cpp

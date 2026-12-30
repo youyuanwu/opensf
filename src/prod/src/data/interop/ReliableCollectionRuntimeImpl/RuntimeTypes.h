@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RuntimeApiTypes.h"
+#include <KUnknown.h>
 #include "Common/StringUtility.h"
 
 #include "TestSettings.h"

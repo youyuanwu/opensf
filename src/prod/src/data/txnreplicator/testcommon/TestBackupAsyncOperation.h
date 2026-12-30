@@ -17,12 +17,12 @@ namespace TxnReplicator
 
         public:
             TestBackupAsyncOperation(
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                __in IBackupCallbackHandler & backupCallbackHandler,
-                __in FABRIC_BACKUP_OPTION backupOption,
-                __in Api::IStorePostBackupHandlerPtr const & postBackupHandler,
-                __in Common::AsyncCallback const & callback,
-                __in Common::AsyncOperationSPtr const & parent)
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                IBackupCallbackHandler & backupCallbackHandler,
+                FABRIC_BACKUP_OPTION backupOption,
+                Api::IStorePostBackupHandlerPtr const & postBackupHandler,
+                Common::AsyncCallback const & callback,
+                Common::AsyncOperationSPtr const & parent)
                 : Common::AsyncOperation(callback, parent, true)
                 , txnReplicator_(transactionalReplicator)
                 , backupCallbackHandler_(&backupCallbackHandler)
@@ -35,14 +35,14 @@ namespace TxnReplicator
             {
             }
 
-            static Common::ErrorCode End(__in Common::AsyncOperationSPtr const &);
+            static Common::ErrorCode End(Common::AsyncOperationSPtr const &);
 
         protected:
-            void OnStart(__in Common::AsyncOperationSPtr const & proxySPtr) override;
+            void OnStart(Common::AsyncOperationSPtr const & proxySPtr) override;
             void OnCompleted() override;
 
         private:
-            ktl::Task DoBackup(__in Common::AsyncOperationSPtr const & operation) noexcept;
+            ktl::Task DoBackup(Common::AsyncOperationSPtr const & operation) noexcept;
 
         private:
             TxnReplicator::ITransactionalReplicator & txnReplicator_;

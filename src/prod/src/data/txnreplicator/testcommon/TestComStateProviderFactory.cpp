@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ProviderTestTypes.h"
+#include "TransactionalReplicator.TestCommon.Public.h"
 
 import std;
 import opensf.common.tracing;

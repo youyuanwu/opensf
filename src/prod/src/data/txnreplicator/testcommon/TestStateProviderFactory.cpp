@@ -15,7 +15,7 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent = "TestStateProviderFactory";
 
 TestStateProviderFactory::SPtr TestStateProviderFactory::Create(
-    __in KAllocator& allocator)
+    KAllocator& allocator)
 {
     SPtr result = _new(TEST_STATE_PROVIDER_FACTORY_TAG, allocator) TestStateProviderFactory();
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -24,15 +24,12 @@ TestStateProviderFactory::SPtr TestStateProviderFactory::Create(
     return result;
 }
 
-NTSTATUS TestStateProviderFactory::Create(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+ktl::StatusCode TestStateProviderFactory::Create(
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     KString::CSPtr typeName = factoryArguments.TypeName;
-    KStringView expectedTypeName(
-        (PWCHAR)TestStateProvider::TypeName.cbegin(),
-        (ULONG)TestStateProvider::TypeName.size() + 1,
-        (ULONG)TestStateProvider::TypeName.size());
+    KStringView expectedTypeName(TestStateProvider::TypeName.cbegin());
     if (typeName->Compare(expectedTypeName) == 0)
     {
         auto testStateProviderSPtr = TestStateProvider::Create(factoryArguments, GetThisAllocator());

@@ -16,13 +16,13 @@ using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
 ErrorCode TestBackupAsyncOperation::End(
-    __in AsyncOperationSPtr const & operation)
+    AsyncOperationSPtr const & operation)
 {
     return AsyncOperation::End<TestBackupAsyncOperation>(operation)->Error;
 }
 
 void TestBackupAsyncOperation::OnStart(
-    __in AsyncOperationSPtr const & proxySPtr)
+    AsyncOperationSPtr const & proxySPtr)
 {
     DoBackup(proxySPtr);
 }
@@ -33,11 +33,11 @@ void TestBackupAsyncOperation::OnCompleted()
 }
 
 ktl::Task TestBackupAsyncOperation::DoBackup(
-    __in AsyncOperationSPtr const & operation) noexcept
+    AsyncOperationSPtr const & operation) noexcept
 {
     AsyncOperationSPtr const snap = operation;
     BackupInfo result;
-    NTSTATUS status = co_await txnReplicator_.BackupAsync(*backupCallbackHandler_, backupOption_, Common::TimeSpan::FromMinutes(5), ktl::CancellationToken::None, result);
+    ktl::StatusCode status = co_await txnReplicator_.BackupAsync(*backupCallbackHandler_, backupOption_, Common::TimeSpan::FromMinutes(5), ktl::CancellationToken::None, result);
     ErrorCode error = ErrorCode::FromHResult(Data::Utilities::StatusConverter::ToHResult(status));
 
     TryComplete(snap, error);

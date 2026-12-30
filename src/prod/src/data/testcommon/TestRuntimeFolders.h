@@ -19,13 +19,13 @@ namespace Data
 
         public:
             static TxnReplicator::IRuntimeFolders::SPtr Create(
-                __in LPCWSTR workingDirectory,
-                __in KAllocator & allocator);
+                wchar_t const * workingDirectory,
+                KAllocator & allocator);
 
-            LPCWSTR get_WorkDirectory() const override;
+            wchar_t const * get_WorkDirectory() const override;
 
         private: // Constructor
-            TestRuntimeFolders(__in LPCWSTR workingDirectory);
+            TestRuntimeFolders(wchar_t const * workingDirectory);
 
             KString::SPtr workDirectory_;
         };

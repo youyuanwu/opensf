@@ -18,20 +18,20 @@ namespace TxnReplicator
         public: // Static creators
             // Creates an UndoOperationData::CSPtr from intputs.
             // Used in the IN path.
-            static __checkReturn NTSTATUS Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in KString const & value,
-                __in FABRIC_SEQUENCE_NUMBER lsn,
-                __in KAllocator & allocator,
-                __out CSPtr & result);
+            [[nodiscard]] static ktl::StatusCode Create(
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                KString const & value,
+                FABRIC_SEQUENCE_NUMBER lsn,
+                KAllocator & allocator,
+                CSPtr & result);
 
             // Creates an UndoOperationData::SPtr by deserializing the OperationData from LoggingReplicator.
             // Used in the OUT path.
-            static __checkReturn NTSTATUS Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in Data::Utilities::OperationData const * const operationData,
-                __in KAllocator & allocator,
-                __out TestStateProvider::UndoOperationData::CSPtr & result);
+            [[nodiscard]] static ktl::StatusCode Create(
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                Data::Utilities::OperationData const * const operationData,
+                KAllocator & allocator,
+                TestStateProvider::UndoOperationData::CSPtr & result);
 
         public:
             __declspec(property(get = get_Value)) KString::CSPtr Value;
@@ -41,22 +41,22 @@ namespace TxnReplicator
             FABRIC_SEQUENCE_NUMBER get_Version() const;
 
         private:
-            static __checkReturn NTSTATUS Deserialize(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in OperationData const * const operationData,
-                __in KAllocator & allocator,
-                __out KString::SPtr & value,
-                __out FABRIC_SEQUENCE_NUMBER & version) noexcept;
+            [[nodiscard]] static ktl::StatusCode Deserialize(
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                OperationData const * const operationData,
+                KAllocator & allocator,
+                KString::SPtr & value,
+                FABRIC_SEQUENCE_NUMBER & version) noexcept;
 
         private: // Constructor
             FAILABLE UndoOperationData(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in KString const & value,
-                __in FABRIC_SEQUENCE_NUMBER lsn,
-                __in bool serializeData) noexcept;
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                KString const & value,
+                FABRIC_SEQUENCE_NUMBER lsn,
+                bool serializeData) noexcept;
 
         private:
-            __checkReturn NTSTATUS Serialize() noexcept;
+            [[nodiscard]] ktl::StatusCode Serialize() noexcept;
 
         private:
             KString::CSPtr value_;

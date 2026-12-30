@@ -21,26 +21,26 @@ namespace TxnReplicator
  
         public:
             static SPtr Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
-                __in VersionedState const & data,
-                __in KAllocator & allocator) noexcept;
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                FABRIC_STATE_PROVIDER_ID stateProviderId,
+                FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
+                VersionedState const & data,
+                KAllocator & allocator) noexcept;
 
         public:
-            ktl::Awaitable<NTSTATUS> GetNextAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out Data::Utilities::OperationData::CSPtr & result) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+                ktl::CancellationToken const & cancellationToken,
+                Data::Utilities::OperationData::CSPtr & result) noexcept override;
 
         public:
             void Dispose() override;
 
         private:
             TestOperationDataStream(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
-                __in VersionedState const & data) noexcept;
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                FABRIC_STATE_PROVIDER_ID stateProviderId,
+                FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
+                VersionedState const & data) noexcept;
 
         private:
             // For tracing only.
@@ -57,7 +57,7 @@ namespace TxnReplicator
             bool isDisposed_ = false;
 
             // Indicates the stage of the copy.
-            ULONG currentIndex_ = 0;
+            std::uint32_t currentIndex_ = 0;
         };
     }
 } 

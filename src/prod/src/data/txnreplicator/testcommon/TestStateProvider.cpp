@@ -22,8 +22,8 @@ Common::WStringLiteral const TestStateProvider::TypeName = L"TestStateProvider";
 wstring const TestStateProvider::FabricTestStateProviderNamePrefix(L"fabrictest:/txrsp/");
 
 TestStateProvider::SPtr TestStateProvider::Create(
-    __in FactoryArguments const & factoryArguments,
-    __in KAllocator & allocator)
+    FactoryArguments const & factoryArguments,
+    KAllocator & allocator)
 {
     TestStateProvider * pointer = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider(factoryArguments, false);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -32,9 +32,9 @@ TestStateProvider::SPtr TestStateProvider::Create(
 }
 
 TestStateProvider::SPtr TestStateProvider::Create(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __in bool backCompatibleTest,
-    __in KAllocator & allocator)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    bool backCompatibleTest,
+    KAllocator & allocator)
 {
     TestStateProvider * pointer = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider(factoryArguments, backCompatibleTest);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -43,7 +43,7 @@ TestStateProvider::SPtr TestStateProvider::Create(
 }
 
 Awaitable<void> TestStateProvider::AcquireLock(
-    __in Common::TimeSpan const & timeout,
+    Common::TimeSpan const & timeout,
     wstring const & caller)
 {
     KShared$ApiEntry();
@@ -86,13 +86,13 @@ Awaitable<void> TestStateProvider::AcquireLock(
             caller,
             s.Elapsed);
 
-        throw Exception(SF_STATUS_TIMEOUT);
+        throw Exception(StatusConverter::Timeout);
     }
 }
 
 Awaitable<void> TestStateProvider::GetAsync(
-    __out FABRIC_SEQUENCE_NUMBER & version,
-    __out KString::SPtr & value)
+    FABRIC_SEQUENCE_NUMBER & version,
+    KString::SPtr & value)
 {
     KShared$ApiEntry();
     co_await GetAsync(Common::TimeSpan::MaxValue, version, value);
@@ -100,9 +100,9 @@ Awaitable<void> TestStateProvider::GetAsync(
 }
 
 Awaitable<void> TestStateProvider::GetAsync(
-    __in Common::TimeSpan const & timeout,
-    __out FABRIC_SEQUENCE_NUMBER & version,
-    __out KString::SPtr & value)
+    Common::TimeSpan const & timeout,
+    FABRIC_SEQUENCE_NUMBER & version,
+    KString::SPtr & value)
 {
     KShared$ApiEntry();
 
@@ -135,10 +135,10 @@ Awaitable<void> TestStateProvider::GetAsync(
 }
 
 Awaitable<bool> TestStateProvider::TryUpdateAsync(
-    __in Transaction & transaction,
-    __in KStringView const & newValue,
-    __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    __in_opt FABRIC_SEQUENCE_NUMBER oldVersion)
+    Transaction & transaction,
+    KStringView const & newValue,
+    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
     
@@ -153,15 +153,15 @@ Awaitable<bool> TestStateProvider::TryUpdateAsync(
 }
 
 Awaitable<bool> TestStateProvider::TryUpdateAsync(
-    __in Common::TimeSpan const & timeout,
-    __in Transaction & transaction,
-    __in KStringView const & newValue,
-    __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    __in_opt FABRIC_SEQUENCE_NUMBER oldVersion)
+    Common::TimeSpan const & timeout,
+    Transaction & transaction,
+    KStringView const & newValue,
+    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     co_await AcquireLock(timeout, L"TryUpdateAsync");
 
@@ -227,10 +227,10 @@ Awaitable<bool> TestStateProvider::TryUpdateAsync(
 }
 
 Awaitable<bool> TestStateProvider::TryRemoveMyself(
-    __in Transaction & transaction,
-    __in ITransactionalReplicator & replicator,
-    __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    __in_opt FABRIC_SEQUENCE_NUMBER oldVersion)
+    Transaction & transaction,
+    ITransactionalReplicator & replicator,
+    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
     
@@ -245,11 +245,11 @@ Awaitable<bool> TestStateProvider::TryRemoveMyself(
 }
 
 Awaitable<bool> TestStateProvider::TryRemoveMyself(
-    __in Common::TimeSpan const & timeout,
-    __in Transaction & transaction,
-    __in ITransactionalReplicator & replicator,
-    __out FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
-    __in_opt FABRIC_SEQUENCE_NUMBER oldVersion)
+    Common::TimeSpan const & timeout,
+    Transaction & transaction,
+    ITransactionalReplicator & replicator,
+    FABRIC_SEQUENCE_NUMBER & currentVersionIfFailed,
+    FABRIC_SEQUENCE_NUMBER oldVersion)
 {
     KShared$ApiEntry();
 
@@ -270,7 +270,7 @@ Awaitable<bool> TestStateProvider::TryRemoveMyself(
 
         // Adding lock context as the last step so that we know no more failures can happen after this point
         TestLockContext::SPtr lockContext = TestLockContext::Create(*lock_, GetThisAllocator());
-        NTSTATUS status = transaction.AddLockContext(*lockContext);
+        ktl::StatusCode status = transaction.AddLockContext(*lockContext);
         THROW_ON_FAILURE(status);
 
         Trace.WriteInfo(
@@ -317,10 +317,10 @@ OperationData::CSPtr TestStateProvider::GetInitializationParameters() const
 }
 
 KArray<StateProviderInfo> TestStateProvider::GetChildren(
-    __in KUriView const & rootName)
+    KUriView const & rootName)
 {
     ASSERT_IFNOT(
-        rootName.Compare(*name_) == TRUE,
+        rootName.Compare(*name_) == true,
         "{0}:{1}:{2} GetChildren: rootName and state provider name should be same, RootName: {3}, StateProviderName: {4}.",
         TracePartitionId,
         ReplicaId,
@@ -335,11 +335,11 @@ KArray<StateProviderInfo> TestStateProvider::GetChildren(
 }
 
 void TestStateProvider::Initialize(
-    __in KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
-    __in KStringView const& workFolder,
-    __in KSharedArray<IStateProvider2::SPtr> const * const children)
+    KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
+    KStringView const& workFolder,
+    KSharedArray<IStateProvider2::SPtr> const * const children)
 {
-    UNREFERENCED_PARAMETER(children);
+    (void)children;
 
     replicatorWRef_ = &transactionalReplicatorWRef;
     ASSERT_IFNOT(
@@ -368,14 +368,14 @@ void TestStateProvider::Initialize(
     hasPersistedState_ = transactionalReplicatorWRef.TryGetTarget()->HasPeristedState;
 
     KString::SPtr tmp = nullptr;
-    NTSTATUS status = KString::Create(tmp, GetThisAllocator(), workFolder);
+    ktl::StatusCode status = KString::Create(tmp, GetThisAllocator(), workFolder);
     TraceAndThrowOnFailure(status, L"Initialize: Create workFolder string failed.");
 
     workFolder_ = KString::CSPtr(tmp.RawPtr());
 
-    if (hasPersistedState_ && !Common::Directory::Exists(static_cast<LPCWSTR>(workFolder)))
+    if (hasPersistedState_ && !Common::Directory::Exists(static_cast<wchar_t const *>(workFolder)))
     {
-        Common::ErrorCode errorCode = Common::Directory::Create2(static_cast<LPCWSTR>(workFolder));
+        Common::ErrorCode errorCode = Common::Directory::Create2(static_cast<wchar_t const *>(workFolder));
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(StatusConverter::Convert(errorCode.ToHResult()));
@@ -398,9 +398,9 @@ void TestStateProvider::Initialize(
         ToStringLiteral(workFolder));
 }
 
-Awaitable<void> TestStateProvider::OpenAsync(__in CancellationToken const& cancellationToken)
+Awaitable<void> TestStateProvider::OpenAsync(CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     ASSERT_IFNOT(
         lifeState_ == Initialized,
@@ -415,8 +415,8 @@ Awaitable<void> TestStateProvider::OpenAsync(__in CancellationToken const& cance
 }
 
 Awaitable<void> TestStateProvider::ChangeRoleAsync(
-    __in FABRIC_REPLICA_ROLE newRole,
-    __in CancellationToken const& cancellationToken)
+    FABRIC_REPLICA_ROLE newRole,
+    CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -495,7 +495,7 @@ Awaitable<void> TestStateProvider::ChangeRoleAsync(
 
 Awaitable<void> TestStateProvider::CloseAsync(CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     ASSERT_IFNOT(
         (lifeState_ == Open) || (lifeState_ == Idle) || (lifeState_ == Secondary) || (lifeState_ == Primary) || (lifeState_ == None),
@@ -516,7 +516,7 @@ void TestStateProvider::Abort() noexcept
     lifeState_ = Closed;
 }
 
-void TestStateProvider::PrepareCheckpoint(__in FABRIC_SEQUENCE_NUMBER checkpointLSN)
+void TestStateProvider::PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN)
 {
     ASSERT_IFNOT(
         (lifeState_ == Open) || (lifeState_ == Idle) || (lifeState_ == Secondary) || (lifeState_ == Primary),
@@ -543,9 +543,9 @@ void TestStateProvider::PrepareCheckpoint(__in FABRIC_SEQUENCE_NUMBER checkpoint
 }
 
 // PerformCheckpoint will create a actual file and save the information to the file
-Awaitable<void> TestStateProvider::PerformCheckpointAsync(__in CancellationToken const& cancellationToken)
+Awaitable<void> TestStateProvider::PerformCheckpointAsync(CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -583,9 +583,9 @@ Awaitable<void> TestStateProvider::PerformCheckpointAsync(__in CancellationToken
     co_return;
 }
 
-Awaitable<void> TestStateProvider::CompleteCheckpointAsync(__in CancellationToken const& cancellationToken)
+Awaitable<void> TestStateProvider::CompleteCheckpointAsync(CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -606,7 +606,7 @@ Awaitable<void> TestStateProvider::CompleteCheckpointAsync(__in CancellationToke
         StateProviderId,
         performCheckpointLSN_);
 
-    if (Common::File::Exists(static_cast<LPCWSTR>(*tempCheckpointFilePath_)) == true)
+    if (Common::File::Exists(static_cast<wchar_t const *>(*tempCheckpointFilePath_)) == true)
     {
         co_await SafeFileReplaceAsync(
             *currentCheckpointFilePath_,
@@ -628,13 +628,13 @@ Awaitable<void> TestStateProvider::CompleteCheckpointAsync(__in CancellationToke
 //      [ Footer ][ Checksum ]  ---------------------------- Footer
 //
 Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
-    __in KString const & value,
-    __in FABRIC_SEQUENCE_NUMBER version,
-    __in bool writeCurrentFile)
+    KString const & value,
+    FABRIC_SEQUENCE_NUMBER version,
+    bool writeCurrentFile)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     KBlockFile::SPtr FileSPtr = nullptr;
     io::KFileStream::SPtr fileStreamSPtr = nullptr;
 
@@ -644,7 +644,7 @@ Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
 
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        FALSE, // IsWriteThrough
+        false, // IsWriteThrough
         KBlockFile::eCreateAlways,
         KBlockFile::eInheritFileSecurity,
         FileSPtr,
@@ -669,10 +669,10 @@ Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
         itemWriter.Write(version);
         itemWriter.Write(value, UTF16);
 
-        ULONG32 recordBlockSize = static_cast<ULONG32>(itemWriter.Position);
-        ULONG64 recordChecksum = CRC64::ToCRC64(*itemWriter.GetBuffer(0), 0, recordBlockSize);
+        std::uint32_t recordBlockSize = static_cast<std::uint32_t>(itemWriter.Position);
+        std::uint64_t recordChecksum = CRC64::ToCRC64(*itemWriter.GetBuffer(0), 0, recordBlockSize);
         itemWriter.Write(recordChecksum);
-        ULONG32 recordBlockSizeWithChecksum = static_cast<ULONG32>(itemWriter.Position);
+        std::uint32_t recordBlockSizeWithChecksum = static_cast<std::uint32_t>(itemWriter.Position);
 
         // Updata the TestStateProviderProperties TestStateProviderInfoHandle
         TestStateProviderProperties::SPtr testStateProviderProperties_ = nullptr;
@@ -739,17 +739,17 @@ Awaitable<void> TestStateProvider::CreateCheckpointFileAsync(
     co_return;
 }
 
-Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & filePath)
+Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(KWString & filePath)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     KBlockFile::SPtr FileSPtr = nullptr;
     io::KFileStream::SPtr fileStreamSPtr = nullptr;
 
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        FALSE,
+        false,
         KBlockFile::eOpenExisting,
         FileSPtr,
         nullptr,
@@ -778,7 +778,7 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
     {
         // Read and validate the Footer section.  The footer is always at the end of the stream, minus space for the checksum.
         BlockHandle::SPtr footerHandle = nullptr;
-        LONG64 tmpSize = fileStreamSPtr->GetLength();
+        std::int64_t tmpSize = fileStreamSPtr->GetLength();
 
         ASSERT_IFNOT(
             tmpSize >= 0, 
@@ -788,9 +788,9 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
             StateProviderId,
             tmpSize);
 
-        ULONG64 fileSize = static_cast<ULONG64>(tmpSize);
-        ULONG32 footerSize = FileFooter::SerializedSize();
-        if (fileSize < (footerSize + sizeof(ULONG64)))
+        std::uint64_t fileSize = static_cast<std::uint64_t>(tmpSize);
+        std::uint32_t footerSize = FileFooter::SerializedSize();
+        if (fileSize < (footerSize + sizeof(std::uint64_t)))
         {
             // File is too small to contain even a footer.
             throw Exception(STATUS_INTERNAL_DB_CORRUPTION);
@@ -798,7 +798,7 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
 
         // Create a block handle for the footer.
         // Note that size required is footer size + the checksum (sizeof(ULONG64))
-        ULONG64 footerStartingOffset = fileSize - footerSize - sizeof(ULONG64);
+        std::uint64_t footerStartingOffset = fileSize - footerSize - sizeof(std::uint64_t);
         status = BlockHandle::Create(
             footerStartingOffset,
             footerSize,
@@ -833,13 +833,13 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
             StateProviderId,
             testStateProviderProperties_->TestStateProviderInfoHandle->Offset);
 
-        ULONG bytesToRead = static_cast<ULONG>(testStateProviderProperties_->TestStateProviderInfoHandle->Size + sizeof(ULONG64));
+        std::uint32_t bytesToRead = static_cast<std::uint32_t>(testStateProviderProperties_->TestStateProviderInfoHandle->Size + sizeof(std::uint64_t));
         KBuffer::SPtr itemStream = nullptr;
         status = KBuffer::Create(bytesToRead, itemStream, GetThisAllocator(), TEST_STATE_PROVIDER_TAG);
         TraceAndThrowOnFailure(status, L"OpenCheckpointFileAsync: Create buffer failed.");
         fileStreamSPtr->SetPosition(testStateProviderProperties_->TestStateProviderInfoHandle->Offset);
 
-        ULONG bytesRead = 0;
+        std::uint32_t bytesRead = 0;
         status = co_await fileStreamSPtr->ReadAsync(*itemStream, bytesRead, 0, bytesToRead);
         ASSERT_IFNOT(
             bytesRead == bytesToRead,
@@ -853,7 +853,7 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
         TraceAndThrowOnFailure(status, L"OpenCheckpointFileAsync: FileStream read failed.");
         BinaryReader itemReader(*itemStream, GetThisAllocator());
 
-        LONG64 readVersion;
+        std::int64_t readVersion;
         itemReader.Read(readVersion);
         currentVersion_ = readVersion;
 
@@ -861,10 +861,10 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
         itemReader.Read(readValue, UTF16);
         currentValue_ = readValue;
 
-        ULONG64 checksum;
+        std::uint64_t checksum;
         itemReader.Read(checksum);
 
-        ULONG64 recordChecksum = CRC64::ToCRC64(*itemStream, 0, static_cast<ULONG32>(testStateProviderProperties_->TestStateProviderInfoHandle->Size));
+        std::uint64_t recordChecksum = CRC64::ToCRC64(*itemStream, 0, static_cast<std::uint32_t>(testStateProviderProperties_->TestStateProviderInfoHandle->Size));
         ASSERT_IFNOT(
             checksum == recordChecksum,
             "{0}:{1}:{2} OpenCheckpointFileAsync: Checksum is incorrect. checksum: {3}, recordChecksum: {4}.",
@@ -907,17 +907,15 @@ Awaitable<bool> TestStateProvider::OpenCheckpointFileAsync(__in KWString & fileP
     co_return true;
 }
 
-KString::CSPtr TestStateProvider::GetCheckpointFilePath(__in KStringView const & fileName)
+KString::CSPtr TestStateProvider::GetCheckpointFilePath(KStringView const & fileName)
 {
-    BOOLEAN boolStatus;
-
     KString::SPtr filePath = nullptr;
-    NTSTATUS status = KString::Create(filePath, GetThisAllocator(), *workFolder_);
+    ktl::StatusCode status = KString::Create(filePath, GetThisAllocator(), *workFolder_);
     TraceAndThrowOnFailure(status, L"GetCheckpointFilePath: Create workFolder string failed.");
 
-    boolStatus = filePath->Concat(Common::Path::GetPathSeparatorWstr().c_str());
+    bool boolStatus = filePath->Concat(Common::Path::GetPathSeparatorWstr().c_str());
     ASSERT_IFNOT(
-        boolStatus == TRUE,
+        boolStatus,
         "{0}:{1}:{2} GetCheckpointFilePath: Concat file path failed.",
         TracePartitionId,
         ReplicaId,
@@ -925,7 +923,7 @@ KString::CSPtr TestStateProvider::GetCheckpointFilePath(__in KStringView const &
 
     boolStatus = filePath->Concat(fileName);
     ASSERT_IFNOT(
-        boolStatus == TRUE,
+        boolStatus,
         "{0}:{1}:{2} GetCheckpointFilePath: Concat file name failed.",
         TracePartitionId,
         ReplicaId,
@@ -954,7 +952,7 @@ void TestStateProvider::ThrowIfNotReadable() const
 
     auto replicatorSPtr = replicatorWRef_->TryGetTarget();
     auto partitionSPtr = replicatorSPtr->get_StatefulPartition();
-    NTSTATUS status = partitionSPtr->GetReadStatus(&readStatus);
+    ktl::StatusCode status = partitionSPtr->GetReadStatus(&readStatus);
     TraceAndThrowOnFailure(status, L"ThrowIfNotReadable: GetReadStatus.");
 
     if (readStatus == FABRIC_SERVICE_PARTITION_ACCESS_STATUS_GRANTED)
@@ -962,12 +960,12 @@ void TestStateProvider::ThrowIfNotReadable() const
         return;
     }
 
-    throw Exception(SF_STATUS_NOT_READY);
+    throw Exception(StatusConverter::NotReady);
 }
 
 void TestStateProvider::TraceAndThrowOnFailure(
-    __in NTSTATUS status,
-    __in wstring const & traceInfo) const
+    ktl::StatusCode status,
+    wstring const & traceInfo) const
 {
     if (!ktl::status::succeeded(status))
     { 
@@ -984,21 +982,21 @@ void TestStateProvider::TraceAndThrowOnFailure(
 }
 
 Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
-    __in KString const & checkpointFileName,
-    __in KString const & temporaryCheckpointFileName,
-    __in KString const & backupCheckpointFileName,
-    __in CancellationToken const & cancellationToken,
-    __in KAllocator & allocator)
+    KString const & checkpointFileName,
+    KString const & temporaryCheckpointFileName,
+    KString const & backupCheckpointFileName,
+    CancellationToken const & cancellationToken,
+    KAllocator & allocator)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
     // Delete previous backup, if it exists.
     Common::ErrorCode errorCode;
-    if (Common::File::Exists(static_cast<LPCWSTR>(backupCheckpointFileName)))
+    if (Common::File::Exists(static_cast<wchar_t const *>(backupCheckpointFileName)))
     {
-        errorCode = Common::File::Delete2(static_cast<LPCWSTR>(backupCheckpointFileName));
+        errorCode = Common::File::Delete2(static_cast<wchar_t const *>(backupCheckpointFileName));
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(StatusConverter::Convert(errorCode.ToHResult()));
@@ -1006,10 +1004,10 @@ Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
     }
 
     // Previous replace could have failed in the middle before the next checkpoint file got renamed to current.
-    if (Common::File::Exists(static_cast<LPCWSTR>(checkpointFileName)) == false)
+    if (Common::File::Exists(static_cast<wchar_t const *>(checkpointFileName)) == false)
     {
         // Next checkpoint file is valid.  Move it to be current.
-        errorCode = Common::File::Move(static_cast<LPCWSTR>(temporaryCheckpointFileName), static_cast<LPCWSTR>(checkpointFileName), false);
+        errorCode = Common::File::Move(static_cast<wchar_t const *>(temporaryCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(StatusConverter::Convert(errorCode.ToHResult()));
@@ -1020,8 +1018,8 @@ Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
 
     // Current exists, so we must have gotten here only after writing a valid next checkpoint file.
     errorCode = Common::File::Move(
-        static_cast<LPCWSTR>(checkpointFileName),
-        static_cast<LPCWSTR>(backupCheckpointFileName),
+        static_cast<wchar_t const *>(checkpointFileName),
+        static_cast<wchar_t const *>(backupCheckpointFileName),
         false);
     if (errorCode.IsSuccess() == false)
     {
@@ -1029,8 +1027,8 @@ Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
     }
 
     errorCode = Common::File::Move(
-        static_cast<LPCWSTR>(temporaryCheckpointFileName),
-        static_cast<LPCWSTR>(checkpointFileName),
+        static_cast<wchar_t const *>(temporaryCheckpointFileName),
+        static_cast<wchar_t const *>(checkpointFileName),
         false);
     if (errorCode.IsSuccess() == false)
     {
@@ -1038,9 +1036,9 @@ Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
     }
 
     // Delete the backup, now that we've safely replaced the file.
-    if (Common::File::Exists(static_cast<LPCWSTR>(backupCheckpointFileName)))
+    if (Common::File::Exists(static_cast<wchar_t const *>(backupCheckpointFileName)))
     {
-        errorCode = Common::File::Delete2(static_cast<LPCWSTR>(backupCheckpointFileName));
+        errorCode = Common::File::Delete2(static_cast<wchar_t const *>(backupCheckpointFileName));
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(StatusConverter::Convert(errorCode.ToHResult()));
@@ -1050,9 +1048,9 @@ Awaitable<void> TestStateProvider::SafeFileReplaceAsync(
     co_return;
 }
 
-Awaitable<void> TestStateProvider::RecoverCheckpointAsync(__in CancellationToken const & cancellationToken)
+Awaitable<void> TestStateProvider::RecoverCheckpointAsync(CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -1102,10 +1100,10 @@ Awaitable<void> TestStateProvider::RecoverCheckpointAsync(__in CancellationToken
 }
 
 Awaitable<void> TestStateProvider::BackupCheckpointAsync(
-    __in KString const & backupDirectory,
-    __in CancellationToken const & cancellationToken)
+    KString const & backupDirectory,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -1119,7 +1117,7 @@ Awaitable<void> TestStateProvider::BackupCheckpointAsync(
 
     KString::SPtr backupFilePath = KPath::Combine(backupDirectory, CurrentCheckpointPrefix, GetThisAllocator());
 
-    Common::ErrorCode code = Common::File::Copy(static_cast<LPCWSTR>(*currentCheckpointFilePath_), static_cast<LPCWSTR>(*backupFilePath));
+    Common::ErrorCode code = Common::File::Copy(static_cast<wchar_t const *>(*currentCheckpointFilePath_), static_cast<wchar_t const *>(*backupFilePath));
     if (code.IsSuccess() == false)
     {
         throw Exception(StatusConverter::Convert(code.ToHResult()));
@@ -1129,16 +1127,16 @@ Awaitable<void> TestStateProvider::BackupCheckpointAsync(
 }
 
 Awaitable<void> TestStateProvider::RestoreCheckpointAsync(
-    __in KString const & backupDirectory,
-    __in CancellationToken const & cancellationToken)
+    KString const & backupDirectory,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
     KString::SPtr backupFilePath = KPath::Combine(backupDirectory, CurrentCheckpointPrefix, GetThisAllocator());
 
-    Common::ErrorCode code =  Common::File::Move(static_cast<LPCWSTR>(*backupFilePath), static_cast<LPCWSTR>(*currentCheckpointFilePath_), false);
+    Common::ErrorCode code =  Common::File::Move(static_cast<wchar_t const *>(*backupFilePath), static_cast<wchar_t const *>(*currentCheckpointFilePath_), false);
     if (!isBackCompatibleTest_ && code.IsSuccess() == false)
     {
         throw Exception(StatusConverter::Convert(code.ToHResult()));
@@ -1148,9 +1146,9 @@ Awaitable<void> TestStateProvider::RestoreCheckpointAsync(
 }
 
 Awaitable<void> TestStateProvider::RemoveStateAsync(
-    __in CancellationToken const& cancellationToken)
+    CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -1164,7 +1162,7 @@ Awaitable<void> TestStateProvider::RemoveStateAsync(
 
     KWString folderPath = KWString(GetThisAllocator(), workFolder_->ToUNICODE_STRING());
 
-    Common::ErrorCode errorCode = Common::Directory::Delete(static_cast<LPCWSTR>(folderPath), true);
+    Common::ErrorCode errorCode = Common::Directory::Delete(static_cast<wchar_t const *>(folderPath), true);
     if (!errorCode.IsSuccess())
     {
         throw Exception(StatusConverter::Convert(errorCode.ToHResult()));
@@ -1215,11 +1213,11 @@ Awaitable<void> TestStateProvider::BeginSettingCurrentStateAsync()
 }
 
 Awaitable<void> TestStateProvider::SetCurrentStateAsync(
-    __in LONG64 stateRecordNumber,
-    __in OperationData const & copyOperationData,
-    __in CancellationToken const & cancellationToken)
+    std::int64_t stateRecordNumber,
+    OperationData const & copyOperationData,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -1330,9 +1328,9 @@ Awaitable<void> TestStateProvider::SetCurrentStateAsync(
 }
 
 Awaitable<void> TestStateProvider::EndSettingCurrentStateAsync(
-    __in CancellationToken const & cancellationToken)
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -1381,11 +1379,11 @@ Awaitable<void> TestStateProvider::EndSettingCurrentStateAsync(
 }
 
 Awaitable<void> TestStateProvider::PrepareForRemoveAsync(
-    __in TransactionBase const& transactionBase,
-    __in CancellationToken const& cancellationToken)
+    TransactionBase const& transactionBase,
+    CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(transactionBase);
-    UNREFERENCED_PARAMETER(cancellationToken);
+    (void)transactionBase;
+    (void)cancellationToken;
 
     KShared$ApiEntry();
 
@@ -1394,15 +1392,15 @@ Awaitable<void> TestStateProvider::PrepareForRemoveAsync(
 }
 
 Awaitable<OperationContext::CSPtr> TestStateProvider::ApplyAsync(
-    __in LONG64 logicalSequenceNumber,
-    __in TransactionBase const & transactionBase,
-    __in ApplyContext::Enum applyContext,
-    __in_opt OperationData const * const metadataPtr,
-    __in_opt OperationData const * const dataPtr)
+    std::int64_t logicalSequenceNumber,
+    TransactionBase const & transactionBase,
+    ApplyContext::Enum applyContext,
+    OperationData const * const metadataPtr,
+    OperationData const * const dataPtr)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     ApplyContext::Enum roleType = static_cast<ApplyContext::Enum>(applyContext & ApplyContext::ROLE_MASK);
     ApplyContext::Enum operationType = static_cast<ApplyContext::Enum>(applyContext & ApplyContext::OPERATION_MASK);
@@ -1523,9 +1521,9 @@ Awaitable<OperationContext::CSPtr> TestStateProvider::ApplyAsync(
     co_return nullptr;
 }
 
-void TestStateProvider::Unlock(__in OperationContext const & operationContext)
+void TestStateProvider::Unlock(OperationContext const & operationContext)
 {
-    UNREFERENCED_PARAMETER(operationContext);
+    (void)operationContext;
 }
 
 KString::SPtr TestStateProvider::ReadInitializationParamaters()
@@ -1551,8 +1549,8 @@ KString::SPtr TestStateProvider::ReadInitializationParamaters()
 }
 
 TestStateProvider::TestStateProvider(
-    __in FactoryArguments const & factoryArguments,
-    __in bool isBackCompatibleTest)
+    FactoryArguments const & factoryArguments,
+    bool isBackCompatibleTest)
     : KObject()
     , KShared()
     , isBackCompatibleTest_(isBackCompatibleTest)
@@ -1568,7 +1566,7 @@ TestStateProvider::TestStateProvider(
     , lastPrepareCheckpointData_(nullptr)
     , lastCheckpointedData_(nullptr)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     status = KString::Create(currentValue_, GetThisAllocator(), L"");
     TraceAndThrowOnFailure(status, L"Constructor: Create currentValue string failed.");

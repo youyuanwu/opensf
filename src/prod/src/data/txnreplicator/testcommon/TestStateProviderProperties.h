@@ -15,22 +15,22 @@ namespace TxnReplicator
             K_FORCE_SHARED(TestStateProviderProperties)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
         public:
             __declspec(property(get = get_TestStateProviderInfoHandle, put = put_TestStateProviderInfoHandle)) Data::Utilities::BlockHandle::SPtr TestStateProviderInfoHandle;
             Data::Utilities::BlockHandle::SPtr get_TestStateProviderInfoHandle() const { return testStateProviderInfoHandle_; }
-            void put_TestStateProviderInfoHandle(__in Data::Utilities::BlockHandle & blocksHandle) { testStateProviderInfoHandle_ = &blocksHandle; }
+            void put_TestStateProviderInfoHandle(Data::Utilities::BlockHandle & blocksHandle) { testStateProviderInfoHandle_ = &blocksHandle; }
 
         public:
-            void Write(__in Data::Utilities::BinaryWriter & writer) override;
+            void Write(Data::Utilities::BinaryWriter & writer) override;
 
             void ReadProperty(
-                __in Data::Utilities::BinaryReader & reader,
-                __in KStringView const & property,
-                __in ULONG32) override;
+                Data::Utilities::BinaryReader & reader,
+                KStringView const & property,
+                std::uint32_t) override;
 
         private:
             // Keys for the properties

@@ -19,21 +19,21 @@ namespace TxnReplicator
 
         public:
             static TestBackupCallbackHandler::SPtr Create(
-                __in KString const & externalBackupFolderPath,
-                __in KAllocator & allocator);
+                KString const & externalBackupFolderPath,
+                KAllocator & allocator);
 
         public: // IBackupCallbackHandler
             ktl::Awaitable<bool> UploadBackupAsync(
-                __in TxnReplicator::BackupInfo backupInfo,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                TxnReplicator::BackupInfo backupInfo,
+                ktl::CancellationToken const & cancellationToken) override;
 
         public:
             void SetBackupCallbackACS(
-                __in ktl::AwaitableCompletionSource<void> & acs) noexcept;
+                ktl::AwaitableCompletionSource<void> & acs) noexcept;
 
         private:
             TestBackupCallbackHandler(
-                __in KString const & externalBackupFolderPath);
+                KString const & externalBackupFolderPath);
 
         private:
             KString::CSPtr externalBackupFolderPath_;

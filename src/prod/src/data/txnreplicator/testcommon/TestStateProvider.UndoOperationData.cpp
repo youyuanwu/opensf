@@ -15,12 +15,12 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
-NTSTATUS TestStateProvider::UndoOperationData::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in KString const & value,
-    __in FABRIC_SEQUENCE_NUMBER lsn,
-    __in KAllocator & allocator,
-    __out CSPtr & result)
+ktl::StatusCode TestStateProvider::UndoOperationData::Create(
+    PartitionedReplicaId const & traceId,
+    KString const & value,
+    FABRIC_SEQUENCE_NUMBER lsn,
+    KAllocator & allocator,
+    CSPtr & result)
 {
     result = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider::UndoOperationData(
         traceId,
@@ -41,16 +41,16 @@ NTSTATUS TestStateProvider::UndoOperationData::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TestStateProvider::UndoOperationData::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in OperationData const * const operationData,
-    __in KAllocator & allocator,
-    __out TestStateProvider::UndoOperationData::CSPtr & result)
+ktl::StatusCode TestStateProvider::UndoOperationData::Create(
+    PartitionedReplicaId const & traceId,
+    OperationData const * const operationData,
+    KAllocator & allocator,
+    TestStateProvider::UndoOperationData::CSPtr & result)
 {
     KString::SPtr value;
     FABRIC_SEQUENCE_NUMBER version;
 
-    NTSTATUS status = Deserialize(traceId, operationData, allocator, value, version);
+    ktl::StatusCode status = Deserialize(traceId, operationData, allocator, value, version);
     RETURN_ON_FAILURE(status);
 
     result = _new(TEST_STATE_PROVIDER_TAG, allocator) TestStateProvider::UndoOperationData(
@@ -83,12 +83,12 @@ FABRIC_SEQUENCE_NUMBER TestStateProvider::UndoOperationData::get_Version() const
     return version_;
 }
 
-NTSTATUS TestStateProvider::UndoOperationData::Deserialize(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in OperationData const * const operationData,
-    __in KAllocator & allocator,
-    __out KString::SPtr & value,
-    __out FABRIC_SEQUENCE_NUMBER & version) noexcept 
+ktl::StatusCode TestStateProvider::UndoOperationData::Deserialize(
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    OperationData const * const operationData,
+    KAllocator & allocator,
+    KString::SPtr & value,
+    FABRIC_SEQUENCE_NUMBER & version) noexcept
 {
     ASSERT_IFNOT(
         operationData != nullptr,
@@ -129,7 +129,7 @@ NTSTATUS TestStateProvider::UndoOperationData::Deserialize(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS TestStateProvider::UndoOperationData::Serialize() noexcept
+ktl::StatusCode TestStateProvider::UndoOperationData::Serialize() noexcept
 {
     // Serialize Value
     {
@@ -153,10 +153,10 @@ NTSTATUS TestStateProvider::UndoOperationData::Serialize() noexcept
 }
 
 TestStateProvider::UndoOperationData::UndoOperationData(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KString const & value,
-    __in FABRIC_SEQUENCE_NUMBER lsn,
-    __in bool serializeData) noexcept
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    KString const & value,
+    FABRIC_SEQUENCE_NUMBER lsn,
+    bool serializeData) noexcept
     : OperationData()
     , PartitionedReplicaTraceComponent(traceId)
     , value_(&value)
@@ -164,7 +164,7 @@ TestStateProvider::UndoOperationData::UndoOperationData(
 {
     if (serializeData)
     {
-        NTSTATUS status = Serialize();
+        ktl::StatusCode status = Serialize();
         SetConstructorStatus(status);
 
         ASSERT_IFNOT(BufferCount == 2, "Buffer count must be 2");
