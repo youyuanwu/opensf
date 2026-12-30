@@ -265,7 +265,8 @@ parse template bodies with missing declarations. See the
 
 JSON model headers use `Common/JsonReaderHelper.h` for the visitors.
 `opensf.common.json.interfaces` supplies the reader and writer interfaces
-and token enum without exposing COM implementation headers. Keep the
+and token enum without exposing COM implementation headers. The JSON and
+XML interfaces use `IUnknown` and explicit UUIDs, not RPC stubs. Keep the
 concrete reader and writer in `Common/JsonBackend.cpp` and the low-level
 JSON tests. The reader borrows the input bytes for the duration of parsing;
 the writer publishes bytes only after a complete document is available.
@@ -387,6 +388,8 @@ The native ImageModel library and tests also build without PCHs.
 [opensf.imagemodel](../../opensf/modules/imagemodel.cppm) exposes the layout
 types shared with legacy header users and six COM factories. The concrete
 COM classes live in the factory implementation units, not in the interface.
+These units import [opensf.imagemodel.contracts](../../opensf/modules/imagemodel/contracts.cppm)
+for layout interfaces and IIDs. The path builders do not import COM contracts.
 The [file and folder naming rules](../../opensf/modules/imagemodel/names.cppm) and
 [FabricCommon configuration loader](../../opensf/modules/fabriccommon/configloader.cppm)
 are private modules of their respective targets. Both targets that compile
@@ -1216,6 +1219,13 @@ lease API and the listed COM and file/path adapters. This includes transitive
 dependencies and every compilation of shared test sources. For SDK error
 constants alone, include `<winerror.h>`. Use `Common::NtStatusInterop`
 for KTL status conversions.
+
+Link `SfCommonContracts` and set `OPENSF_IMPORT_COMMON_CONTRACTS` on native
+sources that use Common's COM helper headers. `Common/ComContracts.h` imports
+[opensf.common.contracts](../../opensf/modules/common/contracts.cppm) for
+async callbacks, contexts and string results. Only the configuration, error
+and string-map adapters need `Common/InternalComContracts.h`. The headers
+retain their SDK includes for callers outside these module-enabled targets.
 
 Keep `windows.h` independent of file and process records. `Common/Path.h`,
 `Common/Directory.h` and `Common/File.h` work without SDK headers in the
@@ -2699,8 +2709,12 @@ Public client result wrappers use `ComClientResultTypes.h` to import the
 generated interfaces and IIDs from the private
 [client results module](../../opensf/modules/api/clientresults.cppm).
 `check_modules.py` rejects RPC, Windows, SAL and generated client headers in
-these consumers. Use `ComInternalClientResultTypes.h` only for wrappers
-that require `FabricClient_.h`. Both paths retain the existing class IDs.
+these consumers. `ComInternalClientResultTypes.h` imports
+[opensf.api.client](../../opensf/modules/api/client.cppm) for the client,
+location callbacks and internal results. The provider owns the versioned
+`ComFabricClient` declaration and re-exports the public results. Both paths
+retain the existing class IDs. The native image store client and progress
+handler import [opensf.api.imagestore](../../opensf/modules/api/imagestore.cppm).
 The private
 [conversion module](../../opensf/modules/api/conversion.cppm) owns the list
 converter shared with the native image store client. Each result keeps its
@@ -2708,7 +2722,8 @@ public items and nested strings in its own scoped heap. Empty lists have
 zero items and a null buffer.
 
 The private [store module](../../opensf/modules/api/store.cppm) owns the
-Store result wrappers, stateful replica and factory declarations, copy,
+Store result wrappers, stateful and stateless service adapters, state
+providers, data-loss handlers, copy,
 item, metadata and notification enumerators, and backup and data-loss proxies.
 Keep the versioned enumerator and replica IIDs private to its implementation
 units. Only the existing COM interfaces cross the callback boundary.
@@ -3268,8 +3283,9 @@ without either concrete engine or the generated runtime headers. Use
 `StoreDataTypes.h` for records and transactions. `KeyValueReplicaBaseTypes.h`
 declares the settings used by reference or pointer; `KeyValueReplicaTypes.h`
 also includes the concrete settings and imports `opensf.store.runtime` for
-COM pointer members. Link `SfStoreRuntime` for these consumers. Keep `FabricRuntime_.h` in
-the adapters that call internal interfaces. For TStore adapters use `TSComponentTypes.h`
+COM pointer members. Link `SfStoreRuntime` for these consumers. It exposes
+only the four public runtime interfaces needed by these pointers.
+For TStore adapters use `TSComponentTypes.h`
 for KTL conversions, `TSSettingsTypes.h` for shared-log and replicator settings,
 `TSStoreTypes.h` for enumeration and `TSTransactionTypes.h` for transactions.
 These bundles work without SDK headers. `TSSettingsTypes.h` uses the
@@ -3341,7 +3357,17 @@ in the settings implementation.
 
 `data/txnreplicator/FactoryTypes.h` uses forward declarations for the factory
 parameters. `ITransactionalReplicatorFactory.cpp` builds in the native core;
-`ReplicatorTypes.h` adds the generated runtime interfaces for the adapters.
+`ReplicatorTypes.h` and `Store/TSReplicaTypes.h` import
+[opensf.storage.contracts](../../opensf/modules/storage/contracts.cppm)
+for the internal state provider, partition and replicator interfaces.
+Only the transaction adapters, their COM fixtures and the Store adapters
+that use those interfaces may import this module, even transitively.
+KComAdapter, the Store copy path and the secondary pump use only
+[opensf.storage.operations](../../opensf/modules/storage/operations.cppm).
+Link `SfStorageContracts` and set `OPENSF_IMPORT_STORAGE_OPERATIONS` when
+using `KComAdapter.h` or `ComOperationTypes.h` from these native targets.
+Use `opensf::invalid_sequence_number` for the SDK sentinel, not the
+replication engine's invalid LSN.
 The factory's persisted-state parameter remains a byte to match the COM
 override. Use `bool` for internal flags.
 

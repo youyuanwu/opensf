@@ -3,17 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
-#include "Common/ComStringResult.h"
-#include "api/definitions/IStatelessServiceInstance.h"
-#include "api/wrappers/ComStatelessServiceInstance.h"
 
 import std;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;
@@ -39,7 +36,7 @@ class ComStatelessServiceInstance::OpenOperationContext :
         ComAsyncOperationContext)
 
     public:
-        OpenOperationContext(__in ComStatelessServiceInstance & owner) 
+        OpenOperationContext(ComStatelessServiceInstance & owner)
             : ComAsyncOperationContext(),
             owner_(owner),
             partition_(),
@@ -52,9 +49,9 @@ class ComStatelessServiceInstance::OpenOperationContext :
         }
 
         HRESULT Initialize(
-            __in ComponentRootSPtr const & rootSPtr,
-            __in IFabricStatelessServicePartition *partition,
-            __in IFabricAsyncOperationCallback * callback)
+            ComponentRootSPtr const & rootSPtr,
+            IFabricStatelessServicePartition *partition,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -65,7 +62,7 @@ class ComStatelessServiceInstance::OpenOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
+        static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
         {
             if (context == NULL || serviceAddress == NULL) { return E_POINTER; }
 
@@ -94,13 +91,13 @@ class ComStatelessServiceInstance::OpenOperationContext :
     private:
         void FinishOpen(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
         {
-            if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+            if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
             {
                 return;
             }
 
             auto error = owner_.impl_->EndOpen(operation, serviceAddress_);
-            TryComplete(operation->Parent, error.ToHResult());
+            TryComplete(operation->get_State(), error.ToHResult());
         }
 
     private:
@@ -130,7 +127,7 @@ class ComStatelessServiceInstance::CloseOperationContext :
         ComAsyncOperationContext)
 
     public:
-        CloseOperationContext(__in ComStatelessServiceInstance & owner) 
+        CloseOperationContext(ComStatelessServiceInstance & owner)
             : ComAsyncOperationContext(),
             owner_(owner)
         {
@@ -141,8 +138,8 @@ class ComStatelessServiceInstance::CloseOperationContext :
         }
 
         HRESULT Initialize(
-            __in ComponentRootSPtr const & rootSPtr,
-            __in IFabricAsyncOperationCallback * callback)
+            ComponentRootSPtr const & rootSPtr,
+            IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }
@@ -150,7 +147,7 @@ class ComStatelessServiceInstance::CloseOperationContext :
             return S_OK;
         }
 
-        static HRESULT End(__in IFabricAsyncOperationContext * context)
+        static HRESULT End(IFabricAsyncOperationContext * context)
         {
             if (context == NULL) { return E_POINTER; }
 
@@ -171,13 +168,13 @@ class ComStatelessServiceInstance::CloseOperationContext :
     private:
         void FinishOpen(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
         {
-            if (operation->CompletedSynchronously != expectedCompletedSynchronously)
+            if (operation->get_CompletedSynchronously() != expectedCompletedSynchronously)
             {
                 return;
             }
 
             auto error = owner_.impl_->EndClose(operation);
-            TryComplete(operation->Parent, error.ToHResult());
+            TryComplete(operation->get_State(), error.ToHResult());
         }
 
     private:

@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricImageStore_.h>
+#include <sal.h>
+#include <winerror.h>
 #include "Common/ComPointer.h"
+import opensf.fabrictypes.internal;
+import opensf.api.imagestore;
 #include "Common/ComponentRoot.h"
 #include "Common/ErrorCode.h"
 #include "Common/TimeSpan.h"

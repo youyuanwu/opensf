@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricCommon_.h>
+#include "Common/InternalComContracts.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include <map>
 #include "Common/ComUnknownBase.h"
 #include "Common/ScopedHeap.h"

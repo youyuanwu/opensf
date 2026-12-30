@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/NamingUri.h"
-#include "api/definitions/IStatelessServiceFactory.h"
-#include "api/wrappers/ComProxyStatelessServiceFactory.h"
 
 import std;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +36,7 @@ ErrorCode ComProxyStatelessServiceFactory::CreateInstance(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     const FABRIC_INSTANCE_ID instanceId, 
-    __out IStatelessServiceInstancePtr & )
+    IStatelessServiceInstancePtr & )
 {
     HRESULT hr;
     ComPointer<IFabricStatelessServiceInstance> comService;

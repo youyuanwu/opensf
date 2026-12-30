@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "api/wrappers/ComInternalClientResultTypes.h"
 #include "Common/ThreadRandom.h"
 #include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComInternalClientResultTypes.h"
 
 import std;
 import opensf.servicemodel.naming;

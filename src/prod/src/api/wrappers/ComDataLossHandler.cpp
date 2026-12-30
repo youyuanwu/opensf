@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
-#include "Common/ComAsyncOperationContext.h"
+#include "Common/AsyncOperation.h"
 #include "Common/ComComponentRoot.h"
-#include "api/definitions/IDataLossHandler.h"
-#include "api/wrappers/ComDataLossHandler.h"
 
 import std;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;
@@ -40,7 +38,7 @@ public:
 
     virtual ~OnDataLossAsyncOperation() {};
 
-    HRESULT Initialize(__in IFabricAsyncOperationCallback * callback)
+    HRESULT Initialize(IFabricAsyncOperationCallback * callback)
     {
         ComponentRootSPtr rootSPtr;
         auto hr = this->CreateComComponentRoot(rootSPtr);
@@ -52,7 +50,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, BOOLEAN * isStateChanged)
+    static HRESULT End(IFabricAsyncOperationContext * context, BOOLEAN * isStateChanged)
     {
         if (context == NULL || isStateChanged == NULL) { return E_POINTER; }
 
@@ -61,7 +59,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            *isStateChanged = thisOperation->isStateChanged_ ? TRUE : FALSE;
+            *isStateChanged = thisOperation->isStateChanged_;
         }
 
         return hr;
@@ -75,10 +73,10 @@ public:
     }
 
 private:
-    void OnDataLossComplete(__in AsyncOperationSPtr const& operation)
+    void OnDataLossComplete(AsyncOperationSPtr const& operation)
     {
         auto error = owner_.impl_->EndOnDataLoss(operation, isStateChanged_);
-        this->TryComplete(operation->Parent, error);
+        this->TryComplete(operation->get_State(), error);
     }
 
     HRESULT ComAsyncOperationContextEnd()
@@ -86,7 +84,7 @@ private:
         return ComAsyncOperationContext::End();
     }
 
-    HRESULT CreateComComponentRoot(__out ComponentRootSPtr & result)
+    HRESULT CreateComComponentRoot(ComponentRootSPtr & result)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, rootCPtr.VoidInitializationAddress());

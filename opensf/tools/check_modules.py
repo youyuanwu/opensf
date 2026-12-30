@@ -73,7 +73,7 @@ REQUIRED_TARGETS = {
     "opensf_common_json_interfaces_module",
     "objects_KmUnitUser",
     *SDK_HEADER_FREE_TARGETS,
-    "objects_Common", "objects_Common_Threadpool", "Common.Test",
+    "objects_Common", "objects_Common_Threadpool", "Common.Test", "SfCommonContracts",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
     "objects_Federation", "SfFederationRanges", "Federation.Test", "FederationLoopback.Test",
@@ -90,7 +90,7 @@ REQUIRED_TARGETS = {
     "objects_NamingCommon", "objects_StoreService", "objects_EntreeService", "Naming.Test",
     "objects_ClientServerTransport", "objects_Client", "Client.Test",
     "objects_Query", "objects_HealthManager", "objects_ClusterManager",
-    "SfDataDiagnostics",
+    "SfDataDiagnostics", "SfStorageContracts",
     *STORAGE_ADAPTERS, "objects_data_testcommon",
     "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
     "objects_Lease", "objects_ApiDefinitions", "objects_SystemServices",
@@ -165,9 +165,13 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.api.agents": ("/api/wrappers/ComAgentTypes.h",),
+    "opensf.api.client": ("/api/wrappers/ComInternalClientResultTypes.h",),
     "opensf.api.clientresults": ("/api/wrappers/ComClientResultTypes.h",),
+    "opensf.api.imagestore": (),
     "opensf.api.store": (),
     "opensf.api.transactions": (),
+    "opensf.common.contracts": (),
+    "opensf.common.internal": (),
     "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.dns.contracts": ("/DnsService/include/DnsComImports.h",),
     "opensf.failover.ra.contracts": ("/Failover/ra/ComProxyTypes.h",),
@@ -176,10 +180,13 @@ SDK_IMPORTS = {
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
                            "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+    "opensf.imagemodel.contracts": (),
     "opensf.replication.contracts": ("/Replication/ComReplicatorTypes.h",),
     "opensf.replication.operations": ("/Replication/OperationTypes.h",),
     "opensf.replication.proxies": ("/Replication/RuntimeTypes.h",),
     "opensf.servicegroup.contracts": (),
+    "opensf.storage.contracts": ("/txnreplicator/ReplicatorTypes.h", "/Store/TSReplicaTypes.h"),
+    "opensf.storage.operations": (),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
 NATIVE_VALUES = (
@@ -205,13 +212,28 @@ REPLICATION_ADAPTERS = REPLICATION_CONTRACT_ADAPTERS + (
     "ComFromBytesOperation.cpp", "ComOperation.cpp", "ComProxyStatefulServicePartition.cpp",
     "ComUserDataOperation.cpp", "CopyContextReceiver.cpp",
 )
-STORE_RUNTIME_ADAPTERS = {
-    "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
-    "EseLocalStoreSettings.cpp", "KeyValueStoreReplica.cpp",
-    "ReplicatedStore.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
-    "ReplicatedStore.TransactionReplicator.cpp", "TSChangeHandler.cpp",
-    "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSUnitTestStore.cpp",
+STORE_INTERNAL_ADAPTERS = {
+    "KeyValueStoreReplica.cpp", "ReplicatedStore.cpp", "ReplicatedStore.TransactionReplicator.cpp",
+    "TSChangeHandler.cpp", "TSLocalStore.cpp", "TSReplicatedStore.cpp", "TSUnitTestStore.cpp",
 }
+STORE_RUNTIME_ADAPTERS = STORE_INTERNAL_ADAPTERS | {
+    "ComCopyContextEnumerator.cpp", "ComCopyOperationEnumerator.cpp", "ComReplicatedOperationData.cpp",
+    "EseLocalStoreSettings.cpp", "ReplicatedStore.HealthTracker.cpp", "ReplicatedStore.SecondaryPump.cpp",
+}
+RPC_FREE_TARGETS = {
+    "objects_Common", "Common.Test", "objects_store", "SfStoreRuntime", "objects_kcomadapter",
+    "objects_TransactionalReplicator", "objects_txnreplicator_common", "objects_txnreplicator_testcommon",
+    "txnreplicator.test", "opensf_common_json_interfaces_module", "SfFormatting",
+}
+RPC_PROVIDERS = {
+    "objects_ImageModel": ("/imagemodel/contracts.cppm",),
+    "objects_ApiWrappers": ("/api/agents.cppm", "/api/client.cppm", "/api/clientresults.cppm",
+                            "/api/imagestore.cppm", "/api/store.cppm"),
+}
+GENERATED_COM_HEADERS = (
+    "/compat/sdk/rpc.h", "/compat/sdk/rpcndr.h", "/FabricCommon.h", "/FabricCommon_.h",
+    "/FabricRuntime.h", "/FabricRuntime_.h", "/FabricClient.h", "/FabricClient_.h", "/FabricImageStore_.h",
+)
 NATIVE_REPLICA_TARGETS = {
     "objects_StoreService", "objects_HealthManager", "objects_ClusterManager",
     "objects_ManagementRepairManager", "objects_CentralSecretService",
@@ -368,6 +390,27 @@ def check_map(build, obj, sdk_imports, target):
     mapping = map_path.read_text().splitlines()
     files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
                  for line in mapping if line.startswith("-fmodule-file="))
+    if "opensf.storage.contracts" in files:
+        source = Path(obj).stem
+        store = target == "objects_store" and source in STORE_INTERNAL_ADAPTERS
+        fixture = target == "objects_txnreplicator_testcommon" and source in TEST_SDK_ADAPTERS[target]
+        test = target == "txnreplicator.test" and source in (
+            "ComTransactionalReplicator.Test.cpp", "TransactionalReplicator.Test.cpp",
+            "TransactionalReplicatorSettings.Test.cpp")
+        if not (store or fixture or test or target == "objects_TransactionalReplicator"):
+            yield f"{obj}: unexpected dependency on internal storage contracts"
+    if "opensf.common.internal" in files and not obj.endswith((
+            "/AssertWF.cpp.o", "/ComConfigStore.cpp.o", "/ComProxyConfigStore.cpp.o", "/ComUtility.cpp.o",
+            "/ErrorCode.cpp.o", "/ProcessUtility.cpp.o", "/Config.Test.cpp.o", "/ComStringMapResult.cpp.o")):
+        yield f"{obj}: unexpected dependency on internal Common contracts"
+    if "opensf.imagemodel.contracts" in files and not (
+            target == "objects_ImageModel" and Path(obj).name.startswith("Com")):
+        yield f"{obj}: layout code depends on COM contracts"
+    if "opensf.api.client" in files and not obj.endswith((
+            "/ComFabricClient.cpp.o", "/LocationChangeCallbackAdapter.cpp.o", "/ComQueryResult.cpp.o",
+            "/ComResolvedServicePartitionResult.cpp.o", "/ComGetAclResult.cpp.o",
+            "/ComComposeDeploymentUpgradeProgressResult.cpp.o", "/ComGetComposeDeploymentStatusListResult.cpp.o")):
+        yield f"{obj}: unexpected dependency on internal client contracts"
     if target == "objects_DnsService" and "opensf.dns.contracts" in files and not (
             "/Fabric/" in obj or obj.endswith(("/DnsHealthMonitor.cpp.o", "/DnsService.cpp.o"))):
         yield f"{obj}: DNS network code depends on Fabric COM contracts"
@@ -434,7 +477,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                                    "/Common/ProcessWait.Test.cpp")) for path in dependencies):
                 yield f"{obj}: winnt.h outside security, lease and process access records"
             if "/compat/sdk/rpc.h" in record and not any(
-                    path.endswith(("/compat/sdk/xmllite.h", "/Common/JsonInterface.h") + SDK_HEADERS)
+                    path.endswith(SDK_HEADERS)
                     or ("/sdk-imports/" in path and not path.endswith(("/FabricTypes.h", "/FabricTypes_.h")))
                     or path.endswith("_i.c") for path in dependencies):
                 yield f"{obj}: RPC headers outside generated SDK and MIDL interfaces"
@@ -519,6 +562,16 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if target in RPC_FREE_TARGETS or (
+                target in RPC_PROVIDERS and not source.as_posix().endswith(RPC_PROVIDERS[target])):
+            forbidden += GENERATED_COM_HEADERS
+        if target in ("SfCommonContracts", "SfStorageContracts") or source.as_posix().endswith((
+                "/imagemodel/contracts.cppm", "/api/imagestore.cppm")):
+            forbidden += ("/ktl.h", "/FabricClient.h", "/FabricClient_.h", "/KComAdapter.h")
+            if target != "SfStorageContracts":
+                forbidden += ("/FabricRuntime.h", "/FabricRuntime_.h")
+            if source.as_posix().endswith(("/storage/operations.cppm", "/common/contracts.cppm")):
+                forbidden += ("/FabricRuntime_.h", "/FabricCommon_.h")
         if target in ("objects_ApiWrappers", "SfApiModules"):
             forbidden += ("/FabricServiceCommunication_.h", "/FabricTransport_.h")
         if obj in sdk_imports["opensf.api.agents"]:
@@ -526,7 +579,7 @@ def main():
                           "/FabricContainerActivatorService_.h", "/FabricFaultAnalysisService_.h",
                           "/FabricGatewayResourceManager_.h", "/FabricInfrastructureService_.h",
                           "/FabricTokenValidationService_.h", "/FabricUpgradeOrchestrationService_.h")
-        if obj in sdk_imports["opensf.api.clientresults"]:
+        if obj in sdk_imports["opensf.api.clientresults"] and not source.as_posix().endswith("/api/client.cppm"):
             forbidden += ("/compat/sdk/rpc.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h",
                           "/FabricClient.h", "/FabricClient_.h")
         if obj in sdk_imports["opensf.api.store"] or obj in sdk_imports["opensf.api.transactions"]:

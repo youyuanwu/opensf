@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "api/wrappers/FabricClientTypes.h"
+#include <HandleValues.h>
+#include "api/definitions/InterfacePointers.h"
+#include "api/wrappers/ComInternalClientResultTypes.h"
 #include "Common/ByteBuffer.h"
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComStringResult.h"
@@ -24,7 +26,6 @@
 #include "ServiceModel/management/clustermanager/UpgradeFailureReason.h"
 
 import std;
-import opensf.api.client;
 import opensf.common.json;
 import opensf.common.tracing;
 import opensf.servicemodel.naming;
@@ -2274,7 +2275,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            *isComplete = (thisOperation->isComplete_ ? TRUE : FALSE);
+            *isComplete = thisOperation->isComplete_;
         }
 
         return hr;
@@ -2356,7 +2357,7 @@ public:
         auto hr = thisOperation->ComAsyncOperationContextEnd();
         if (SUCCEEDED(hr))
         {
-            *isComplete = (thisOperation->isComplete_ ? TRUE : FALSE);
+            *isComplete = thisOperation->isComplete_;
         }
 
         return hr;
@@ -3627,7 +3628,7 @@ public:
             break;
         case FABRIC_PARTITION_KEY_TYPE_INT64:
             if (partitionKey == NULL) { return E_POINTER; }
-            key_ = Naming::PartitionKey(*(reinterpret_cast<const __int64*>(partitionKey)));
+            key_ = Naming::PartitionKey(*(reinterpret_cast<const int64*>(partitionKey)));
             break;
         case FABRIC_PARTITION_KEY_TYPE_STRING:
             {
@@ -17393,7 +17394,7 @@ HRESULT ComFabricClient::BeginUnprovisionApplicationType(
 
     description.ApplicationTypeName = applicationTypeName;
     description.ApplicationTypeVersion = applicationTypeVersion;
-    description.Async = FALSE;
+    description.Async = false;
 
     return this->BeginUnprovisionApplicationType2(
         &description,
@@ -17499,7 +17500,7 @@ HRESULT ComFabricClient::CopyApplicationPackage(
         imageStoreConnectionString,
         applicationPackagePath,
         applicationPackagePathInImageStore,
-        TRUE);
+        true);
 
     return ComUtility::OnPublicApiReturn(move(error));
 }
@@ -20839,7 +20840,7 @@ HRESULT ComFabricClient::Upload(
         L"fabric:ImageStore",
         sourceFullPath,
         destinationRelativePath,
-        shouldOverwrite == TRUE);
+        shouldOverwrite == true);
 
     return ComUtility::OnPublicApiReturn(move(error));
 }

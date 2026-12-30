@@ -3,17 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ComUnknownBase.h"
 #include "api/definitions/InterfacePointers.h"
 #include "Common/NamingUri.h"
 #include "Common/StringUtility.h"
-#include "api/definitions/IStatelessServiceFactory.h"
-#include "api/wrappers/ComStatelessServiceInstance.h"
-#include "api/wrappers/ComStatelessServiceFactory.h"
 
 import std;
+import opensf.api.store;
 
 using namespace std;
 using namespace Common;

@@ -172,11 +172,14 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm")
     target_compile_options(SfApiModules PRIVATE -fno-delayed-template-parsing)
     target_link_libraries(SfApiModules PRIVATE SfComponentModules)
-    target_link_libraries(objects_ApiWrappers PRIVATE SfApiModules)
+    target_link_libraries(objects_ApiWrappers PRIVATE SfApiModules SfCommonContracts)
+    set_source_files_properties(../ComFabricClient.cpp ../ComNativeImageStoreClient.cpp ../ComStringMapResult.cpp
+        PROPERTIES COMPILE_DEFINITIONS OPENSF_IMPORT_COMMON_CONTRACTS)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/agents.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/clientresults.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/api/imagestore.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules}
@@ -194,7 +197,7 @@ else()
 endif()
 add_library(${lib_ApiWrappers} STATIC $<TARGET_OBJECTS:objects_ApiWrappers>)
 if(BUILD_SF_NATIVE)
-    target_link_libraries(${lib_ApiWrappers} PRIVATE SfApiModules)
+    target_link_libraries(${lib_ApiWrappers} PRIVATE SfApiModules SfCommonContracts)
 endif()
 
 set_target_properties(${lib_ApiWrappers} PROPERTIES
