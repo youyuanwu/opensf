@@ -47,7 +47,7 @@ namespace ServiceModel
         // Otherwise, it returns error that max size is reached.
         Common::ErrorCode UpdateUnhealthyEvalautionsPerMaxAllowedSize(size_t maxAllowedSize);
 
-        virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        virtual void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
         virtual void WriteToEtw(uint16 contextSequenceId) const;
         std::wstring ToString() const;
         std::wstring GetUnhealthyEvaluationDescription() const;

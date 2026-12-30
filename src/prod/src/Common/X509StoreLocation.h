@@ -22,7 +22,7 @@ namespace Common
             LocalMachine = 2 << 16
         };
 		
-        Common::ErrorCode Parse(std::wstring const & providerString, Enum & result);
+        Common::ErrorCode Parse(std::wstring const & providerString, /* [out] */ Enum & result);
         Common::ErrorCode FromPublic(::FABRIC_X509_STORE_LOCATION publicEnum, X509StoreLocation::Enum & internalEnum);
         ::FABRIC_X509_STORE_LOCATION ToPublic(X509StoreLocation::Enum internalEnum);
 

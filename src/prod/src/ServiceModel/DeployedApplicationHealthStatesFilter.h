@@ -33,7 +33,7 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & str,
-            DeployedApplicationHealthStatesFilter & filter);
+            /* [out] */ DeployedApplicationHealthStatesFilter & filter);
 
         FABRIC_FIELDS_01(healthStateFilter_);
 

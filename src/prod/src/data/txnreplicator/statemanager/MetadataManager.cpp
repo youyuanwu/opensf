@@ -15,9 +15,9 @@ using namespace TxnReplicator;
 using namespace Data::StateManager;
 
 ktl::StatusCode MetadataManager::Create(
-    PartitionedReplicaId const & traceType,
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ PartitionedReplicaId const & traceType,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -91,10 +91,10 @@ std::uint32_t MetadataManager::GetInflightTransactionCount() const noexcept
 }
 
 Awaitable<void> MetadataManager::AcquireLockAndAddAsync(
-    KUri const & key,
-    Metadata & metadata,
-    TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KUri const & key,
+    /* [in] */ Metadata & metadata,
+    /* [in] */ TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -179,8 +179,8 @@ Awaitable<void> MetadataManager::AcquireLockAndAddAsync(
 
 // Add Metadata to StateProviderMetadataManager.
 bool MetadataManager::TryAdd(
-    KUri const & key,
-    Metadata & metadata)
+    /* [in] */ KUri const & key,
+    /* [in] */ Metadata & metadata)
 {
     Metadata::SPtr metadataSPtr(&metadata);
     bool addResult = inMemoryStateSPtr_->TryAdd(KUri::CSPtr(&key), metadataSPtr);
@@ -199,8 +199,8 @@ bool MetadataManager::TryAdd(
 }
 
 bool MetadataManager::AddDeleted(
-    std::int64_t stateProviderId,
-    Metadata & metadata)
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ Metadata & metadata)
 {
     ASSERT_IFNOT(
         metadata.MetadataMode == MetadataMode::DelayDelete || metadata.MetadataMode == MetadataMode::FalseProgress,
@@ -213,8 +213,8 @@ bool MetadataManager::AddDeleted(
 }
 
 bool MetadataManager::TryRemoveDeleted(
-    std::int64_t stateProviderId,
-    Metadata::SPtr & metadata)
+    /* [in] */ std::int64_t stateProviderId,
+    /* [out] */ Metadata::SPtr & metadata)
 {
     return deletedStateProvidersSPtr_->TryRemove(stateProviderId, metadata);
 }
@@ -229,8 +229,8 @@ bool MetadataManager::IsEmpty() const
 // Checks if the state provider is contained.
 // Note that only active state providers are queried.
 bool MetadataManager::ContainsKey(
-    KUri const & key,
-    bool allowTransientState) const
+    /* [in] */ KUri const & key,
+    /* [in] */ bool allowTransientState) const
 {
     Metadata::SPtr metadataSPtr = nullptr;
     bool stateProviderExists = inMemoryStateSPtr_->TryGetValue(std::move(KUri::CSPtr(&key)), metadataSPtr);
@@ -283,9 +283,9 @@ std::uint32_t MetadataManager::GetDeletedStateProvidersCount()const
 // 2. If not allow TransientState, return metadataSPtr only when the state provider is active, otherwise return nullptr
 //
 bool MetadataManager::TryGetMetadata(
-    KUri const & key,
-    bool allowTransientState,
-    Metadata::SPtr & result) const
+    /* [in] */ KUri const & key,
+    /* [in] */ bool allowTransientState,
+    /* [out] */ Metadata::SPtr & result) const
 {
     bool stateProviderExists = inMemoryStateSPtr_->TryGetValue(KUri::CSPtr(&key), result);
     if (stateProviderExists == false)
@@ -317,8 +317,8 @@ bool MetadataManager::TryGetMetadata(
 // 2. Return the metadataSPtr if exist, otherwise return nullptr
 //
 bool MetadataManager::TryGetMetadata(
-    std::int64_t stateProviderId,
-    Metadata::SPtr & result) const
+    /* [in] */ std::int64_t stateProviderId,
+    /* [out] */ Metadata::SPtr & result) const
 {
     bool stateProviderExists = stateProviderIdMapSPtr_->TryGetValue(stateProviderId, result);
     if (stateProviderExists == false)
@@ -358,16 +358,16 @@ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, Metadata::SPtr>>::SPtr Metadat
 }
 
 bool MetadataManager::TryGetDeletedMetadata(
-    std::int64_t stateProviderId,
-    Metadata::SPtr & metadata) const
+    /* [in] */ std::int64_t stateProviderId,
+    /* [out] */ Metadata::SPtr & metadata) const
 {
     return deletedStateProvidersSPtr_->TryGetValue(stateProviderId, metadata);
 }
 
 // 11908632: We could add support for differentiating between TransientCreate and TransientDelete.
 ktl::StatusCode MetadataManager::GetInMemoryMetadataArray(
-    StateProviderFilterMode::FilterMode filterMode,
-    std::vector<Metadata::CSPtr> & outputArray) const noexcept
+    /* [in] */ StateProviderFilterMode::FilterMode filterMode,
+    /* [out] */ std::vector<Metadata::CSPtr> & outputArray) const noexcept
 {
     try
     {
@@ -426,19 +426,19 @@ namespace
 }
 
 ktl::StatusCode MetadataManager::GetDeletedMetadataArray(
-    std::vector<Metadata::SPtr> & outputArray) const noexcept
+    /* [out] */ std::vector<Metadata::SPtr> & outputArray) const noexcept
 {
     return SnapshotDeletedProviders(deletedStateProvidersSPtr_, outputArray);
 }
 
 ktl::StatusCode MetadataManager::GetDeletedConstMetadataArray(
-    std::vector<Metadata::CSPtr> & outputArray) const noexcept
+    /* [out] */ std::vector<Metadata::CSPtr> & outputArray) const noexcept
 {
     return SnapshotDeletedProviders(deletedStateProvidersSPtr_, outputArray);
 }
 
 ktl::StatusCode MetadataManager::MarkAllDeletedStateProviders(
-    MetadataMode::Enum metadataMode) noexcept
+    /* [in] */ MetadataMode::Enum metadataMode) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -457,8 +457,8 @@ ktl::StatusCode MetadataManager::MarkAllDeletedStateProviders(
 // Note: To check whether a state provider is Deleted, passing in MetadataMode::Enum::DelayDelete,
 //       To check whether a state provider is Stale, passing in MetadataMode::Enum::FalseProgress,
 bool MetadataManager::IsStateProviderDeletedOrStale(
-    std::int64_t stateProviderId,
-    MetadataMode::Enum filterMode) const
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ MetadataMode::Enum filterMode) const
 {
     Metadata::SPtr metadataSPtr = nullptr;
     bool doesExist = deletedStateProvidersSPtr_->TryGetValue(stateProviderId, metadataSPtr);
@@ -495,12 +495,12 @@ bool MetadataManager::IsStateProviderDeletedOrStale(
 }
 
 [[nodiscard]] Awaitable<ktl::StatusCode> MetadataManager::LockForReadAsync(
-    KUri const & key,
-    std::int64_t stateProviderId,
-    TransactionBase const & transaction,
-    TimeSpan const & timeout,
-    CancellationToken const & cancellationToken,
-    StateManagerLockContext::SPtr & lockContextSPtr) noexcept
+    /* [in] */ KUri const & key,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ TransactionBase const & transaction,
+    /* [in] */ TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ StateManagerLockContext::SPtr & lockContextSPtr) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -589,12 +589,12 @@ bool MetadataManager::IsStateProviderDeletedOrStale(
 }
 
 [[nodiscard]] ktl::Awaitable<ktl::StatusCode> MetadataManager::LockForWriteAsync(
-    KUri const & key,
-    std::int64_t stateProviderId,
-    TransactionBase const & transaction,
-    TimeSpan const & timeout,
-    CancellationToken const & cancellationToken,
-    StateManagerLockContext::SPtr & lockContextSPtr) noexcept
+    /* [in] */ KUri const & key,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ TransactionBase const & transaction,
+    /* [in] */ TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ StateManagerLockContext::SPtr & lockContextSPtr) noexcept
 {
     KCoShared$ApiEntry()
 
@@ -736,9 +736,9 @@ void MetadataManager::MoveStateProvidersToDeletedList()
 // This method is always expected to be called within a lock so no lock is acquired here
 // Port Note: Removing timeout for now. Timeout was here in case in future deleting a lock requires dereference and waiting.
 ktl::StatusCode MetadataManager::Remove(
-    KUri const & stateProviderName,
-    std::int64_t stateProviderId,
-    std::int64_t transactionId) noexcept
+    /* [in] */ KUri const & stateProviderName,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t transactionId) noexcept
 {
     StateManagerLockContext::SPtr lockContextSPtr = nullptr;
 
@@ -771,9 +771,9 @@ ktl::StatusCode MetadataManager::Remove(
 }
 
 Awaitable<Metadata::SPtr> MetadataManager::ResurrectStateProviderAsync(
-    std::int64_t stateProviderId,
-    TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -809,8 +809,8 @@ Awaitable<Metadata::SPtr> MetadataManager::ResurrectStateProviderAsync(
 }
 
 void MetadataManager::SoftDelete(
-    KUri const & key,
-    MetadataMode::Enum metadataMode)
+    /* [in] */ KUri const & key,
+    /* [in] */ MetadataMode::Enum metadataMode)
 {
     KUri::CSPtr stateProviderName(&key);
 
@@ -867,7 +867,7 @@ void MetadataManager::SoftDelete(
 //
 // Release all the resources associated with the transaction.
 //
-ktl::StatusCode MetadataManager::Unlock(StateManagerTransactionContext const & transactionContext) noexcept
+ktl::StatusCode MetadataManager::Unlock(/* [in] */ StateManagerTransactionContext const & transactionContext) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -984,15 +984,15 @@ ktl::StatusCode MetadataManager::Unlock(StateManagerTransactionContext const & t
 
 // Test only method
 bool MetadataManager::TryGetLockContext(
-    KUri const & stateProviderName,
-    StateManagerLockContext::SPtr & lockContextSPtr) const
+    /* [in] */ KUri const & stateProviderName,
+    /* [out] */ StateManagerLockContext::SPtr & lockContextSPtr) const
 {
     return keyLocksSPtr_->TryGetValue(&stateProviderName, lockContextSPtr);
 }
 
 bool MetadataManager::DoesTransactionContainKeyLock(
-    std::int64_t transactionId,
-    KUri const & key) const
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ KUri const & key) const
 {
     if (transactionId == Constants::InvalidTransactionId)
     {
@@ -1006,8 +1006,8 @@ bool MetadataManager::DoesTransactionContainKeyLock(
 
 // Requirement: Caller must keep lockContext alive for the duration of the call.
 ktl::StatusCode MetadataManager::RemoveLock(
-    StateManagerLockContext & lockContext,
-    std::int64_t transactionId) noexcept
+    /* [in] */ StateManagerLockContext & lockContext,
+    /* [in] */ std::int64_t transactionId) noexcept
 {
     if (lockContext.GrantorCount == 1)
     {
@@ -1055,8 +1055,8 @@ ktl::StatusCode MetadataManager::RemoveLock(
 }
 
 void MetadataManager::AddChild(
-    std::int64_t parentStateProviderId,
-    Metadata & childMetadata)
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in] */ Metadata & childMetadata)
 {
     try
     {
@@ -1077,8 +1077,8 @@ void MetadataManager::AddChild(
 }
 
 bool MetadataManager::GetChildrenMetadata(
-    std::int64_t parentId,
-    std::vector<Metadata::SPtr> & childrenMetadata) const
+    /* [in] */ std::int64_t parentId,
+    /* [out] */ std::vector<Metadata::SPtr> & childrenMetadata) const
 {
     std::vector<Metadata::SPtr> snapshot;
     try
@@ -1094,8 +1094,8 @@ bool MetadataManager::GetChildrenMetadata(
 }
 
 bool MetadataManager::GetChildren(
-    std::int64_t parentId,
-    KSharedArray<IStateProvider2::SPtr>::SPtr & children) const
+    /* [in] */ std::int64_t parentId,
+    /* [out] */ KSharedArray<IStateProvider2::SPtr>::SPtr & children) const
 {
     // IStateProvider2::Initialize expects nullptr for leaves and a shared array for parents.
     KSharedArray<IStateProvider2::SPtr>::SPtr providers;
@@ -1121,8 +1121,8 @@ bool MetadataManager::GetChildren(
 }
 
 bool MetadataManager::TryRemoveParent(
-    std::int64_t parentStateProviderId,
-    std::vector<Metadata::SPtr> & childrenMetadata)
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [out] */ std::vector<Metadata::SPtr> & childrenMetadata)
 {
     std::vector<Metadata::SPtr> children;
     {
@@ -1136,7 +1136,7 @@ bool MetadataManager::TryRemoveParent(
     return true;
 }
 
-void MetadataManager::ResetTransientState(KUri const & stateProviderName)
+void MetadataManager::ResetTransientState(/* [in] */ KUri const & stateProviderName)
 {
     Metadata::SPtr metadataSPtr = nullptr;
     bool metadataExists = inMemoryStateSPtr_->TryGetValue(KUri::CSPtr(&stateProviderName), metadataSPtr);
@@ -1153,11 +1153,11 @@ void MetadataManager::ResetTransientState(KUri const & stateProviderName)
 }
 
 MetadataManager::MetadataManager(
-    const PartitionedReplicaId & partitionedReplicaId,
-    ConcurrentSkipList<std::int64_t, Metadata::SPtr> & stateProviderIdMap,
-    ConcurrentSkipList<std::int64_t, Metadata::SPtr> & deletedStateProviderIdMap,
-    ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
-    ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept
+    /* [in] */ const PartitionedReplicaId & partitionedReplicaId,
+    /* [in] */ ConcurrentSkipList<std::int64_t, Metadata::SPtr> & stateProviderIdMap,
+    /* [in] */ ConcurrentSkipList<std::int64_t, Metadata::SPtr> & deletedStateProviderIdMap,
+    /* [in] */ ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
+    /* [in] */ ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept
     : KObject()
     , KShared()
     , KWeakRefType()

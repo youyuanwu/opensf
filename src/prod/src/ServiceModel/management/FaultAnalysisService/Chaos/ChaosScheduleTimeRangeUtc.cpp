@@ -49,8 +49,8 @@ ErrorCode ChaosScheduleTimeRangeUtc::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleTimeRangeUtc::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC & result) const
 {
     auto publicStartTimePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE_TIME_UTC>();
     auto publicEndTimePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE_TIME_UTC>();

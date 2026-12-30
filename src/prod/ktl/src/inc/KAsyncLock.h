@@ -35,16 +35,16 @@ private:
     friend class KAsyncLockHandleImp;
 
     bool
-    AcquireLock(KAsyncContextBase* RequesterPtr);
+    AcquireLock(/* [in] */ KAsyncContextBase* RequesterPtr);
 
     void
-    ReleaseLock(KAsyncContextBase* RequesterPtr);
+    ReleaseLock(/* [in] */ KAsyncContextBase* RequesterPtr);
 
     bool
-    IsLockOwner(KAsyncContextBase* RequesterPtr);
+    IsLockOwner(/* [in] */ KAsyncContextBase* RequesterPtr);
 
     bool
-    CancelAcquire(KAsyncContextBase* RequesterPtr);
+    CancelAcquire(/* [in] */ KAsyncContextBase* RequesterPtr);
 
     void
     HandleWasCreated();
@@ -71,7 +71,7 @@ public:
     // Create an instance of a KSharedAsyncLock
     //
     static ktl::StatusCode
-    Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedAsyncLock::SPtr& Result);
+    Create(/* [in] */ std::uint32_t AllocationTag, /* [in] */ KAllocator& Allocator, /* [out] */ KSharedAsyncLock::SPtr& Result);
 
     // KAsyncContext class that acts as a handle for the producing KSharedAsyncLock
     class Handle : public KAsyncContextBase
@@ -90,9 +90,9 @@ public:
         //                          STATUS_CANCELLED    - The lock was not acquired because Cancel() was called
         virtual void
         StartAcquireLock(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase::CompletionCallback Callback,
-            KAsyncGlobalContext* const GlobalContext = nullptr) = 0;
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase::CompletionCallback Callback,
+            /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr) = 0;
 
         #if defined(K_UseResumable)
         // Start an awaitable KSharedAsyncLock operation
@@ -103,7 +103,7 @@ public:
         //	Usage: 
         //			NTSTATUS status = co_await myHandle->StartAcquireLockAsync(nullptr);		// wait - no parent
         //
-        ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(KAsyncContextBase* const Parent) noexcept
+        ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(/* [in][optional] */ KAsyncContextBase* const Parent) noexcept
         {
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
@@ -133,7 +133,7 @@ public:
     // Create an instance of an KAsyncLock::Handle
     //
     ktl::StatusCode
-    CreateHandle(std::uint32_t AllocationTag, Handle::SPtr& Result);
+    CreateHandle(/* [in] */ std::uint32_t AllocationTag, /* [out] */ Handle::SPtr& Result);
 
     #if defined(K_UseResumable)
     // Start an awaitable KSharedAsyncLock operation
@@ -147,9 +147,9 @@ public:
     //
 
     ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(
-        std::uint32_t Tag,
-        Handle::SPtr& Result,
-        KAsyncContextBase* const Parent) noexcept
+        /* [in] */ std::uint32_t Tag,
+        /* [out] */ Handle::SPtr& Result,
+        /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
     {
         ktl::StatusCode status = CreateHandle(Tag, Result);
         if (!ktl::status::succeeded(status))

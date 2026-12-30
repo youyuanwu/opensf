@@ -19,9 +19,9 @@ namespace Store
         using ReplicaActivityTraceComponent<Common::TraceTaskCodes::ReplicatedStore>::get_TraceId;
 
         SimpleTransactionGroup(
-            ReplicatedStore & store,
+            /* [in] */ ReplicatedStore & store,
             std::shared_ptr<TransactionReplicator> const &,
-            TransactionSPtr && innerTransaction,
+            /* [in] */ TransactionSPtr && innerTransaction,
             IReplicatedStoreTxEventHandlerWPtr const &,
             Common::ActivityId const & activityId,
             int commitBatchingSizeLimit);
@@ -43,8 +43,8 @@ namespace Store
 
         TransactionBaseSPtr CreateSimpleTransaction(Common::ActivityId const & activityId);
         
-        Common::ErrorCode TryGetInnerTransaction(TransactionSPtr &);
-        Common::ErrorCode TryGetInnerTransactionCallerHoldsLock(TransactionSPtr &);
+        Common::ErrorCode TryGetInnerTransaction(/* [out] */ TransactionSPtr &);
+        Common::ErrorCode TryGetInnerTransactionCallerHoldsLock(/* [out] */ TransactionSPtr &);
         void ReleaseInnerTransaction();
 
         Common::ErrorCode AddReplicationOperation(ReplicationOperation && operation, Common::ActivityId activityId);

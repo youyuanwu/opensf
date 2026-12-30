@@ -27,9 +27,9 @@ Common::WStringLiteral const ApiDispatcher::PrepareForRemoveAsync_FunctionName(L
 Common::WStringLiteral const ApiDispatcher::RemoveStateAsync_FunctionName(L"RemoveStateAsync");
 
 ApiDispatcher::SPtr ApiDispatcher::Create(
-    PartitionedReplicaId const & traceId,
-    IStateProvider2Factory & stateProviderFactory,
-    KAllocator& allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IStateProvider2Factory & stateProviderFactory,
+    /* [in] */ KAllocator& allocator)
 {
     ApiDispatcher* pointer = _new(API_DISPATCHER_TAG, allocator) ApiDispatcher(
         traceId,
@@ -40,11 +40,11 @@ ApiDispatcher::SPtr ApiDispatcher::Create(
 }
 
 ktl::StatusCode ApiDispatcher::CreateStateProvider(
-    KUri const & name,
-    std::int64_t stateProviderId,
-    KString const & typeString,
-    OperationData const * const initializationParameters,
-    TxnReplicator::IStateProvider2::SPtr & outStateProvider) noexcept
+    /* [in] */ KUri const & name,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ KString const & typeString,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & outStateProvider) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -72,10 +72,10 @@ ktl::StatusCode ApiDispatcher::CreateStateProvider(
 }
 
 ktl::StatusCode ApiDispatcher::Initialize(
-    Metadata const & metadata,
-    KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-    KStringView const & workFolder,
-    KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+    /* [in] */ KStringView const & workFolder,
+    /* [in][optional] */ KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) noexcept
 {
     KShared$ApiEntry();
 
@@ -107,8 +107,8 @@ ktl::StatusCode ApiDispatcher::Initialize(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::OpenAsync(
-    Metadata const & metadata,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -134,9 +134,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::OpenAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::ChangeRoleAsync(
-    Metadata const & metadata,
-    FABRIC_REPLICA_ROLE role,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ FABRIC_REPLICA_ROLE role,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -163,9 +163,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::ChangeRoleAsync(
 
 // Closes a given state
 Awaitable<ktl::StatusCode> ApiDispatcher::CloseAsync(
-    Metadata const & metadata,
-    FailureAction failureAction,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ FailureAction failureAction,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -209,7 +209,7 @@ Awaitable<ktl::StatusCode> ApiDispatcher::CloseAsync(
 }
 
 void ApiDispatcher::Abort(
-    Metadata const & metadata) noexcept
+    /* [in] */ Metadata const & metadata) noexcept
 {
     try
     {
@@ -229,8 +229,8 @@ void ApiDispatcher::Abort(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::RecoverCheckpointAsync(
-    Metadata const & metadata,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -253,7 +253,7 @@ Awaitable<ktl::StatusCode> ApiDispatcher::RecoverCheckpointAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> ApiDispatcher::BeginSettingCurrentStateAsync(
-    Metadata const & metadata) noexcept
+    /* [in] */ Metadata const & metadata) noexcept
 {
     try
     {
@@ -274,10 +274,10 @@ ktl::Awaitable<ktl::StatusCode> ApiDispatcher::BeginSettingCurrentStateAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::SetCurrentStateAsync(
-    Metadata const & metadata,
-    std::int64_t stateRecordNumber,
-    OperationData const & data,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ std::int64_t stateRecordNumber,
+    /* [in] */ OperationData const & data,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -301,8 +301,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::SetCurrentStateAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::EndSettingCurrentStateAsync(
-    Metadata const & metadata,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -325,8 +325,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::EndSettingCurrentStateAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::OpenAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -370,9 +370,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::OpenAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::ChangeRoleAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    FABRIC_REPLICA_ROLE role,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ FABRIC_REPLICA_ROLE role,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -395,9 +395,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::ChangeRoleAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::CloseAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    FailureAction failureAction,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ FailureAction failureAction,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -433,9 +433,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::CloseAsync(
 }
 
 void ApiDispatcher::Abort(
-    std::span<Metadata::CSPtr const> metadataArray,
-    std::uint32_t startingIndex,
-    std::uint32_t count) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ std::uint32_t startingIndex,
+    /* [in] */ std::uint32_t count) noexcept
 {
     KShared$ApiEntry();
 
@@ -469,8 +469,8 @@ void ApiDispatcher::Abort(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::EndSettingCurrentStateAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -492,8 +492,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::EndSettingCurrentStateAsync(
 }
 
 ktl::StatusCode ApiDispatcher::PrepareCheckpoint(
-    std::span<Metadata::CSPtr const> metadataArray,
-    FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     KShared$ApiEntry();
 
@@ -513,8 +513,8 @@ ktl::StatusCode ApiDispatcher::PrepareCheckpoint(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::PerformCheckpointAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -535,8 +535,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::PerformCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::CompleteCheckpointAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -557,8 +557,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::CompleteCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::RecoverCheckpointAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -579,9 +579,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::RecoverCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::RestoreCheckpointAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    std::span<KString::CSPtr const> backupDirectoryArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ std::span<KString::CSPtr const> backupDirectoryArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -609,8 +609,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::RestoreCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::RemoveStateAsync(
-    std::span<Metadata::CSPtr const> metadataArray,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ std::span<Metadata::CSPtr const> metadataArray,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -631,9 +631,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::RemoveStateAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> ApiDispatcher::PrepareForRemoveAsync(
-    Metadata const & metadata,
-    TxnReplicator::Transaction const & transaction,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ TxnReplicator::Transaction const & transaction,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -665,8 +665,8 @@ ktl::Awaitable<ktl::StatusCode> ApiDispatcher::PrepareForRemoveAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> ApiDispatcher::RemoveStateAsync(
-    Metadata const & metadata,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -699,8 +699,8 @@ ktl::Awaitable<ktl::StatusCode> ApiDispatcher::RemoveStateAsync(
 }
 
 ktl::StatusCode ApiDispatcher::PrepareCheckpoint(
-    Metadata const & metadata,
-    FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     try
     {
@@ -721,8 +721,8 @@ ktl::StatusCode ApiDispatcher::PrepareCheckpoint(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::PerformCheckpointAsync(
-    Metadata const & metadata,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -745,8 +745,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::PerformCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::CompleteCheckpointAsync(
-    Metadata const & metadata,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -769,9 +769,9 @@ Awaitable<ktl::StatusCode> ApiDispatcher::CompleteCheckpointAsync(
 }
 
 Awaitable<ktl::StatusCode> ApiDispatcher::RestoreCheckpointAsync(
-    Metadata const & metadata,
-    KString const & backupDirectory,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -794,8 +794,8 @@ Awaitable<ktl::StatusCode> ApiDispatcher::RestoreCheckpointAsync(
 }
 
 NOFAIL ApiDispatcher::ApiDispatcher(
-    PartitionedReplicaId const & traceId,
-    IStateProvider2Factory & stateProviderFactory) noexcept
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IStateProvider2Factory & stateProviderFactory) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)

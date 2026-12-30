@@ -25,7 +25,7 @@ namespace Naming
     StringLiteral const TraceComponent("ServiceLocationNotification");
    
     EntreeService::ServiceLocationNotificationAsyncOperation::ServiceLocationNotificationAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan const timeout,
         AsyncCallback const & callback,

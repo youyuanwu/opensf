@@ -28,15 +28,15 @@ namespace ReplicationUnitTest
 
     void ComProxyTestReplicator::CreateComProxyTestReplicator(
             Common::Guid const & partitionId,
-            ComReplicatorFactory & factory,
+            /* [in] */ ComReplicatorFactory & factory,
             ::FABRIC_REPLICA_ID replicaId,
             ComPointer<::IFabricStateProvider> const & provider,
             bool hasPersistedState,
             bool supportsParallelStreams,
             Replicator::ReplicatorInternalVersion version,
             bool batchEnabled,
-            ComProxyTestReplicatorSPtr & replicatorProxy,
-            ComTestStatefulServicePartition ** outpartition)
+            /* [out] */ ComProxyTestReplicatorSPtr & replicatorProxy,
+            /* [out] */ ComTestStatefulServicePartition ** outpartition)
     {
         Common::ComPointer<::IFabricStateReplicator> replicator;
         HealthClientSPtr healthClient = ReplicationUnitTest::HealthClient::Create(true);
@@ -123,7 +123,7 @@ namespace ReplicationUnitTest
 
         static ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            std::wstring & replicationEndpoint)
+            /* [out] */ std::wstring & replicationEndpoint)
         {
             auto casted = AsyncOperation::End<OpenAsyncOperation>(asyncOperation);
             replicationEndpoint = move(casted->replicationEndpoint_);
@@ -346,8 +346,8 @@ namespace ReplicationUnitTest
 
     protected:
         virtual HRESULT BeginComAsyncOperation(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context)
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context)
         {
             return replicator_->BeginUpdateEpoch(
                 epoch_,
@@ -356,7 +356,7 @@ namespace ReplicationUnitTest
         }
 
         virtual HRESULT EndComAsyncOperation(
-            IFabricAsyncOperationContext * context)
+            /* [in] */ IFabricAsyncOperationContext * context)
         {
             return replicator_->EndUpdateEpoch(context);
         }
@@ -411,7 +411,7 @@ namespace ReplicationUnitTest
 
         static ErrorCode End(
             AsyncOperationSPtr const & asyncOperation,
-            FABRIC_SEQUENCE_NUMBER & sequenceNumber)
+            /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber)
         {
             auto casted = AsyncOperation::End<ReplicateAsyncOperation>(asyncOperation);
             sequenceNumber = casted->sequenceNumber_;
@@ -420,8 +420,8 @@ namespace ReplicationUnitTest
 
     protected:
         virtual HRESULT BeginComAsyncOperation(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context)
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context)
         {
             return repl_->BeginReplicate(
                 opPointer_.GetRawPointer(), 
@@ -431,7 +431,7 @@ namespace ReplicationUnitTest
         }
 
         virtual HRESULT EndComAsyncOperation(
-            IFabricAsyncOperationContext * context)
+            /* [in] */ IFabricAsyncOperationContext * context)
         {
             FABRIC_SEQUENCE_NUMBER sequenceNumber = 0xBAADF00D;
             HRESULT result = repl_->EndReplicate(context, &sequenceNumber);
@@ -476,8 +476,8 @@ namespace ReplicationUnitTest
 
     protected:
         virtual HRESULT BeginComAsyncOperation(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context)
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context)
         {
             return repl_->BeginReplicateBatch(
                 batchOpPointer_.GetRawPointer(), 
@@ -486,7 +486,7 @@ namespace ReplicationUnitTest
         }
 
         virtual HRESULT EndComAsyncOperation(
-            IFabricAsyncOperationContext * context)
+            /* [in] */ IFabricAsyncOperationContext * context)
         {
             HRESULT result = repl_->EndReplicateBatch(context);
 
@@ -612,8 +612,8 @@ namespace ReplicationUnitTest
 
         static ErrorCode End(
             AsyncOperationSPtr const & asyncOperation,
-            ComPointer<IFabricOperation> & op,
-            wstring & purpose)
+            /* [out] */ ComPointer<IFabricOperation> & op,
+            /* [out] */ wstring & purpose)
         {
             auto casted = AsyncOperation::End<GetOperationAsyncOperation>(asyncOperation);
             std::swap(op, casted->opPointer_);
@@ -623,14 +623,14 @@ namespace ReplicationUnitTest
 
     protected:
         virtual HRESULT BeginComAsyncOperation(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context)
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context)
         {
             return stream_->BeginGetOperation(callback, context);
         }
 
         virtual HRESULT EndComAsyncOperation(
-            IFabricAsyncOperationContext * context)
+            /* [in] */ IFabricAsyncOperationContext * context)
         {
             return stream_->EndGetOperation(context, opPointer_.InitializationAddress());
         }
@@ -658,8 +658,8 @@ namespace ReplicationUnitTest
 
         static ErrorCode End(
             AsyncOperationSPtr const & asyncOperation,
-            ComPointer<IFabricBatchOperation> & op,
-            wstring & purpose)
+            /* [out] */ ComPointer<IFabricBatchOperation> & op,
+            /* [out] */ wstring & purpose)
         {
             auto casted = AsyncOperation::End<GetBatchOperationAsyncOperation>(asyncOperation);
             std::swap(op, casted->batchOpPointer_);
@@ -669,14 +669,14 @@ namespace ReplicationUnitTest
 
     protected:
         virtual HRESULT BeginComAsyncOperation(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context)
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context)
         {
             return batchStream_->BeginGetBatchOperation(callback, context);
         }
 
         virtual HRESULT EndComAsyncOperation(
-            IFabricAsyncOperationContext * context)
+            /* [in] */ IFabricAsyncOperationContext * context)
         {
             return batchStream_->EndGetBatchOperation(context, batchOpPointer_.InitializationAddress());
         }
@@ -1194,7 +1194,7 @@ namespace ReplicationUnitTest
 
         static ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            bool & isStateChanged)
+            /* [out] */ bool & isStateChanged)
         {
             auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
             isStateChanged = casted->isStateChanged_;

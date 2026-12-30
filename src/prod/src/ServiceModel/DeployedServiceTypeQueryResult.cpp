@@ -40,8 +40,8 @@ DeployedServiceTypeQueryResult::DeployedServiceTypeQueryResult(
 }
 
 void DeployedServiceTypeQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM & publicDeployedServiceTypeQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM & publicDeployedServiceTypeQueryResult) const
 {
     publicDeployedServiceTypeQueryResult.ServiceTypeName = heap.AddString(serviceTypeName_);
     publicDeployedServiceTypeQueryResult.CodePackageName = heap.AddString(codePackageName_);
@@ -71,7 +71,7 @@ std::wstring DeployedServiceTypeQueryResult::ToString() const
         static_cast<Common::Win32Long>(registrationStatus_));
 }
 
-Common::ErrorCode DeployedServiceTypeQueryResult::FromPublicApi(FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult)
+Common::ErrorCode DeployedServiceTypeQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult)
 {
     serviceTypeName_ = wstring(publicDeployedServiceTypeQueryResult.ServiceTypeName);
     codePackageName_ = wstring(publicDeployedServiceTypeQueryResult.CodePackageName);

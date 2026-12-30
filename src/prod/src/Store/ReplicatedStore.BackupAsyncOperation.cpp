@@ -98,7 +98,7 @@ namespace Store
             error);
     }
 
-    ErrorCode ReplicatedStore::BackupAsyncOperation::PrepareForPostBackup(bool & invokeUserPostBackupHandler)
+    ErrorCode ReplicatedStore::BackupAsyncOperation::PrepareForPostBackup(/* [out] */ bool & invokeUserPostBackupHandler)
     {
         ErrorCode error = ErrorCodeValue::Success;
         invokeUserPostBackupHandler = false;
@@ -149,7 +149,7 @@ namespace Store
         return error;
     }
 
-    void ReplicatedStore::BackupAsyncOperation::InvokeUserPostBackupHandler(AsyncOperationSPtr const & proxySPtr)
+    void ReplicatedStore::BackupAsyncOperation::InvokeUserPostBackupHandler(/* [in] */ AsyncOperationSPtr const & proxySPtr)
     {
         if (!postBackupHandler_.get()) { return; }
 

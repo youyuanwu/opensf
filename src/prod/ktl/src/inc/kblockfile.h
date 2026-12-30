@@ -112,72 +112,72 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         };
 
         static ktl::StatusCode Create(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateAsync(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            KBlockFile::SPtr& File,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [out] */ KBlockFile::SPtr& File,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode Create(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options,
-            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options,
+            /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateAsync(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options,
-            KBlockFile::SPtr& File,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options,
+            /* [out] */ KBlockFile::SPtr& File,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode Create(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options, std::uint32_t QueueDepth,
-            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options, /* [in] */ std::uint32_t QueueDepth,
+            /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateAsync(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options, std::uint32_t QueueDepth,
-            KBlockFile::SPtr& File,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options, /* [in] */ std::uint32_t QueueDepth,
+            /* [out] */ KBlockFile::SPtr& File,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode CreateSparseFile(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateSparseFileAsync(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            KBlockFile::SPtr& File,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [out] */ KBlockFile::SPtr& File,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode CreateSparseFile(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options,
-            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options,
+            /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateSparseFileAsync(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options,
-            KBlockFile::SPtr& File,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options,
+            /* [out] */ KBlockFile::SPtr& File,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::StatusCode CreateSparseFile(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options, std::uint32_t QueueDepth,
-            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options, /* [in] */ std::uint32_t QueueDepth,
+            /* [out] */ KBlockFile::SPtr& File, /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         static ktl::Awaitable<ktl::StatusCode> CreateSparseFileAsync(
-            std::wstring_view FileName, bool IsWriteThrough, CreateDisposition Disposition,
-            CreateOptions Options, std::uint32_t QueueDepth,
-            KBlockFile::SPtr& File,
-            KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag = KTL_TAG_FILE);
+            /* [in] */ std::wstring_view FileName, /* [in] */ bool IsWriteThrough, /* [in] */ CreateDisposition Disposition,
+            /* [in] */ CreateOptions Options, /* [in] */ std::uint32_t QueueDepth,
+            /* [out] */ KBlockFile::SPtr& File,
+            /* [in][optional] */ KAsyncContextBase* ParentAsync, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE);
 
         virtual
         const wchar_t*
@@ -192,7 +192,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         virtual
         void
         QueryFileHandle(
-            void*& Handle
+            /* [out] */ void*& Handle
             ) = 0;
 
         virtual
@@ -208,7 +208,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         virtual
         ktl::StatusCode
         SetSparseFile(
-            bool IsSparseFile
+            /* [in] */ bool IsSparseFile
             ) = 0;
 
         virtual
@@ -219,209 +219,209 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         virtual
         ktl::StatusCode
         SetFileSize(
-            std::uint64_t FileSize,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL
+            /* [in] */ std::uint64_t FileSize,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         SetFileSizeAsync(
-            std::uint64_t FileSize,
-            KAsyncContextBase* const ParentAsync = NULL
+            /* [in] */ std::uint64_t FileSize,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
         ) = 0;
 #endif
 
         virtual
         ktl::StatusCode
         AllocateTransfer(
-            TransferContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_FILE
+            /* [out] */ TransferContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE
             ) = 0;
 
         virtual
         ktl::StatusCode
         Transfer(
-            IoPriority Priority,
-            TransferType Type,
-            std::uint64_t Offset,
-            /* Length bytes */ void* Buffer,
-            std::uint32_t Length,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ TransferType Type,
+            /* [in] */ std::uint64_t Offset,
+            /* [in][byte_count(Length)] */ void* Buffer,
+            /* [in] */ std::uint32_t Length,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         TransferAsync(
-            IoPriority Priority,
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            TransferType Type,
-            std::uint64_t Offset,
-            /* Length bytes */ void* Buffer,
-            std::uint32_t Length,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ TransferType Type,
+            /* [in] */ std::uint64_t Offset,
+            /* [in][byte_count(Length)] */ void* Buffer,
+            /* [in] */ std::uint32_t Length,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 #endif
 
         virtual
         ktl::StatusCode
         Transfer(
-            IoPriority Priority,
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            TransferType Type,
-            std::uint64_t Offset,
-            /* Length bytes */ void* Buffer,
-            std::uint32_t Length,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ TransferType Type,
+            /* [in] */ std::uint64_t Offset,
+            /* [in][byte_count(Length)] */ void* Buffer,
+            /* [in] */ std::uint32_t Length,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         TransferAsync(
-            IoPriority Priority,
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            TransferType Type,
-            std::uint64_t Offset,
-            KIoBuffer& IoBuffer,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ TransferType Type,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 #endif
 
         virtual
         ktl::StatusCode
         Transfer(
-            IoPriority Priority,
-            TransferType Type,
-            std::uint64_t Offset,
-            KIoBuffer& IoBuffer,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ TransferType Type,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         Transfer(
-            IoPriority Priority,
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            TransferType Type,
-            std::uint64_t Offset,
-            KIoBuffer& IoBuffer,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ TransferType Type,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         Copy(
-            IoPriority Priority,
-            std::uint64_t SourceOffset,
-            std::uint64_t TargetOffset,
-            /* Length bytes */ void* Buffer,
-            std::uint32_t Length,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ std::uint64_t SourceOffset,
+            /* [in] */ std::uint64_t TargetOffset,
+            /* [in][byte_count(Length)] */ void* Buffer,
+            /* [in] */ std::uint32_t Length,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         Copy(
-            IoPriority Priority,
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            std::uint64_t SourceOffset,
-            std::uint64_t TargetOffset,
-            /* Length bytes */ void* Buffer,
-            std::uint32_t Length,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ std::uint64_t SourceOffset,
+            /* [in] */ std::uint64_t TargetOffset,
+            /* [in][byte_count(Length)] */ void* Buffer,
+            /* [in] */ std::uint32_t Length,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         Copy(
-            IoPriority Priority,
-            std::uint64_t SourceOffset,
-            std::uint64_t TargetOffset,
-            KIoBuffer& IoBuffer,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ std::uint64_t SourceOffset,
+            /* [in] */ std::uint64_t TargetOffset,
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         Copy(
-            IoPriority Priority,
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            std::uint64_t SourceOffset,
-            std::uint64_t TargetOffset,
-            KIoBuffer& IoBuffer,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ IoPriority Priority,
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ std::uint64_t SourceOffset,
+            /* [in] */ std::uint64_t TargetOffset,
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         AllocateFlush(
-            FlushContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_FILE
+            /* [out] */ FlushContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE
             ) = 0;
 
         virtual
         ktl::StatusCode
         Flush(
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            FlushContext* Async = NULL
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ FlushContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         FlushAsync(
-            KAsyncContextBase* const ParentAsync = NULL,
-            FlushContext* Async = NULL
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ FlushContext* Async = NULL
             ) = 0;
 #endif
 
         virtual
         ktl::StatusCode
         AllocateTrim(
-            TrimContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_FILE
+            /* [out] */ TrimContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE
             ) = 0;
 
         virtual
         ktl::StatusCode
         Trim(
-            std::uint64_t TrimFrom,
-            std::uint64_t TrimToPlusOne,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TrimContext* Async = NULL
+            /* [in] */ std::uint64_t TrimFrom,
+            /* [in] */ std::uint64_t TrimToPlusOne,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TrimContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         TrimAsync(
-            std::uint64_t TrimFrom,
-            std::uint64_t TrimToPlusOne,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TrimContext* Async = NULL
+            /* [in] */ std::uint64_t TrimFrom,
+            /* [in] */ std::uint64_t TrimToPlusOne,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TrimContext* Async = NULL
         ) = 0;
 #endif
 
@@ -438,91 +438,91 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         virtual
         ktl::StatusCode
         AllocateQueryAllocations(
-            QueryAllocationsContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_FILE
+            /* [out] */ QueryAllocationsContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE
             ) = 0;
 
         virtual
         ktl::StatusCode
         QueryAllocations(
-            std::uint64_t QueryFrom,
-            std::uint64_t Length,
-            std::vector<AllocatedRange>& Results,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            QueryAllocationsContext* Async = NULL
+            /* [in] */ std::uint64_t QueryFrom,
+            /* [in] */ std::uint64_t Length,
+            /* [in][out] */ std::vector<AllocatedRange>& Results,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ QueryAllocationsContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         QueryAllocationsAsync(
-            std::uint64_t QueryFrom,
-            std::uint64_t Length,
-            std::vector<AllocatedRange>& Results,
-            KAsyncContextBase* const ParentAsync = NULL,
-            QueryAllocationsContext* Async = NULL
+            /* [in] */ std::uint64_t QueryFrom,
+            /* [in] */ std::uint64_t Length,
+            /* [in][out] */ std::vector<AllocatedRange>& Results,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ QueryAllocationsContext* Async = NULL
             ) = 0;
 #endif
         
         virtual
         ktl::StatusCode
         AllocateSetSystemIoPriorityHint(
-            SetSystemIoPriorityHintContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_FILE
+            /* [out] */ SetSystemIoPriorityHintContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE
             ) = 0;
 
         virtual
         ktl::StatusCode
         SetSystemIoPriorityHint(
-            KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            SetSystemIoPriorityHintContext* Async = NULL
+            /* [in] */ KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ SetSystemIoPriorityHintContext* Async = NULL
             ) = 0;
 
         virtual
         ktl::StatusCode
         AllocateEndOfFileContext(
-            EndOfFileContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_FILE
+            /* [out] */ EndOfFileContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_FILE
             ) = 0;
 
         virtual
         ktl::StatusCode
         SetEndOfFile(
-            std::int64_t EndOfFile,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            EndOfFileContext* Async = NULL
+            /* [in] */ std::int64_t EndOfFile,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ EndOfFileContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         SetEndOfFileAsync(
-            std::int64_t EndOfFile,
-            KAsyncContextBase* const ParentAsync = NULL,
-            EndOfFileContext* Async = NULL
+            /* [in] */ std::int64_t EndOfFile,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ EndOfFileContext* Async = NULL
             ) = 0;
 #endif
 
         virtual
         ktl::StatusCode
         GetEndOfFile(
-            std::int64_t& EndOfFile,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            EndOfFileContext* Async = NULL
+            /* [out] */ std::int64_t& EndOfFile,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ EndOfFileContext* Async = NULL
             ) = 0;
 
 #if defined(K_UseResumable)
         virtual
         ktl::Awaitable<ktl::StatusCode>
         GetEndOfFileAsync(
-            std::int64_t& EndOfFile,
-            KAsyncContextBase* const ParentAsync = NULL,
-            EndOfFileContext* Async = NULL
+            /* [out] */ std::int64_t& EndOfFile,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ EndOfFileContext* Async = NULL
             ) = 0;
 #endif
 
@@ -539,6 +539,6 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         virtual
         void
         SetBackgroundQueueLength(
-            std::uint32_t BackgroundQueueLength
+            /* [in] */ std::uint32_t BackgroundQueueLength
             );
 };

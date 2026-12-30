@@ -23,32 +23,32 @@ namespace Data
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            void Add(const TKey&, const TValue&)
+            void Add(/* [in] */ const TKey&, /* [in] */ const TValue&)
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            const TKey& GetKey(int) const
+            const TKey& GetKey(/* [in] */ int) const
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            const TValue& GetValue(int) const
+            const TValue& GetValue(/* [in] */ int) const
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            void UpdateValue(int, const TValue&)
+            void UpdateValue(/* [in] */ int, /* [in] */ const TValue&)
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            int BinarySearch(const TKey&, const IComparer<TKey>&)
+            int BinarySearch(/* [in] */ const TKey&, /* [in] */ const IComparer<TKey>&)
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            PartitionSearchKey<TKey, TValue>(TKey key);
+            PartitionSearchKey<TKey, TValue>(/* [in] */ TKey key);
             ~PartitionSearchKey<TKey, TValue>();
 
         private:
@@ -56,7 +56,7 @@ namespace Data
         };
 
         template<typename TKey, typename TValue>
-        PartitionSearchKey<TKey, TValue>::PartitionSearchKey(TKey key):
+        PartitionSearchKey<TKey, TValue>::PartitionSearchKey(/* [in] */ TKey key):
             creationValue_(key)
         {
         }

@@ -41,7 +41,7 @@ ErrorCode HttpHostNameConfig::TryValidate(wstring const &traceId) const
     return error;
 }
 
-void HttpHostNameConfig::WriteTo(TextWriter & w, FormatOptions const &) const
+void HttpHostNameConfig::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

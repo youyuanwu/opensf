@@ -30,7 +30,7 @@ namespace Reliability
     {
     public:
         LookupRequestLinkableAsyncOperation(
-            ServiceResolverImpl & resolver,
+            /* [in] */ ServiceResolverImpl & resolver,
             vector<VersionedCuid> const partitions,
             FabricActivityHeader const & activityHeader,
             TimeSpan const timeout,
@@ -46,7 +46,7 @@ namespace Reliability
         }
 
         LookupRequestLinkableAsyncOperation(
-            ServiceResolverImpl & resolver,
+            /* [in] */ ServiceResolverImpl & resolver,
             vector<VersionedCuid> const partitions,
             FabricActivityHeader const & activityHeader,
             TimeSpan const timeout,
@@ -60,7 +60,7 @@ namespace Reliability
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & asyncOperation, ServiceTableUpdateMessageBody & body)
+        static ErrorCode End(AsyncOperationSPtr const & asyncOperation, /* [out] */ ServiceTableUpdateMessageBody & body)
         {
             auto casted = AsyncOperation::End<LookupRequestLinkableAsyncOperation>(asyncOperation);
             
@@ -213,7 +213,7 @@ namespace Reliability
         ResolveServiceAsyncOperation(
             std::vector<VersionedCuid> const & partitions,
             CacheMode::Enum refreshMode,
-            ServiceResolverImpl & resolver,
+            /* [in] */ ServiceResolverImpl & resolver,
             FabricActivityHeader const & activityHeader,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
@@ -221,13 +221,13 @@ namespace Reliability
         
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            std::vector<ServiceTableEntry> & serviceLocations,
-            GenerationNumber & generation);
+            /* [out] */ std::vector<ServiceTableEntry> & serviceLocations,
+            /* [out] */ GenerationNumber & generation);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation,
-            Transport::FabricActivityHeader & activityHeader,
-            Common::AsyncOperationSPtr & root);
+            /* [out] */ Transport::FabricActivityHeader & activityHeader,
+            /* [out] */ Common::AsyncOperationSPtr & root);
 
     protected:
         void OnStart(Common::AsyncOperationSPtr const & thisSPtr);
@@ -248,7 +248,7 @@ namespace Reliability
     ServiceResolverImpl::ResolveServiceAsyncOperation::ResolveServiceAsyncOperation(
         vector<VersionedCuid> const & partitions,
         CacheMode::Enum refreshMode,
-        ServiceResolverImpl & resolver,
+        /* [in] */ ServiceResolverImpl & resolver,
         FabricActivityHeader const & activityHeader,
         Common::TimeSpan timeout,
         AsyncCallback const & callback,
@@ -265,8 +265,8 @@ namespace Reliability
 
     ErrorCode ServiceResolverImpl::ResolveServiceAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation, 
-        vector<ServiceTableEntry> & serviceLocations,
-        GenerationNumber & generation)
+        /* [out] */ vector<ServiceTableEntry> & serviceLocations,
+        /* [out] */ GenerationNumber & generation)
     {
         auto casted = AsyncOperation::Get<ResolveServiceAsyncOperation>(asyncOperation);
         if (casted->Error.IsSuccess())
@@ -279,8 +279,8 @@ namespace Reliability
 
     ErrorCode ServiceResolverImpl::ResolveServiceAsyncOperation::End(
         AsyncOperationSPtr const & asyncOperation,
-        FabricActivityHeader & activityHeader,
-        AsyncOperationSPtr & root)
+        /* [out] */ FabricActivityHeader & activityHeader,
+        /* [out] */ AsyncOperationSPtr & root)
     {
         auto casted = AsyncOperation::End<ResolveServiceAsyncOperation>(asyncOperation);
         activityHeader = casted->activityHeader_;
@@ -502,8 +502,8 @@ namespace Reliability
 
     ServiceResolverImpl::ServiceResolverImpl(
         std::wstring const & tag,
-        ServiceResolverTransport & transport,
-        Common::Event & broadcastProcessedEvent,
+        /* [in] */ ServiceResolverTransport & transport,
+        /* [in] */ Common::Event & broadcastProcessedEvent,
         ComponentRoot const & root)
       : traceId_(root.TraceId)
       , tag_(tag)
@@ -552,16 +552,16 @@ namespace Reliability
 
     ErrorCode ServiceResolverImpl::EndResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        vector<ServiceTableEntry> & serviceLocations,
-        GenerationNumber & generation)
+        /* [out] */ vector<ServiceTableEntry> & serviceLocations,
+        /* [out] */ GenerationNumber & generation)
     {
         return ResolveServiceAsyncOperation::End(operation, serviceLocations, generation);
     }
     
     bool ServiceResolverImpl::TryGetCachedEntry(
         ConsistencyUnitId const & cuid,
-        ServiceTableEntry & entry,
-        GenerationNumber & generation)
+        /* [out] */ ServiceTableEntry & entry,
+        /* [out] */ GenerationNumber & generation)
     {
         generation = cache_.Generation;
         return cache_.TryGetEntry(cuid, entry);

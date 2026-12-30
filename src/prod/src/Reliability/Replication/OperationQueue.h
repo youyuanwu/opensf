@@ -182,14 +182,14 @@ namespace Reliability
             // Returns false if any operation is missing
             bool GetOperations(
                 FABRIC_SEQUENCE_NUMBER start,
-                ComOperationRawPtrVector & operations) const;
+                /* [out] */ ComOperationRawPtrVector & operations) const;
 
             ComOperationRawPtr GetOperation(
                 FABRIC_SEQUENCE_NUMBER sequenceNumber) const;
 
             std::wstring ToString() const;
             
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         
             static uint64 GetCeilingPowerOf2(uint64 n);
 
@@ -235,7 +235,7 @@ namespace Reliability
             
             // Remove the item with specified sequence number;
             // the item must be completed if force is false.
-            void RemoveItem(FABRIC_SEQUENCE_NUMBER sequenceNumber, Common::TimeSpan & elapsedTime);
+            void RemoveItem(FABRIC_SEQUENCE_NUMBER sequenceNumber, /* [out] */ Common::TimeSpan & elapsedTime);
 
             // Increase the capacity of the queue 
             // so the specified number of items can fit

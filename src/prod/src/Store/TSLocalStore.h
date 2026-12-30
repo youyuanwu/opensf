@@ -42,15 +42,15 @@ namespace Store
 
         virtual ::FABRIC_TRANSACTION_ISOLATION_LEVEL GetDefaultIsolationLevel() override;
 
-        virtual Common::ErrorCode CreateTransaction(TransactionSPtr &) override;
+        virtual Common::ErrorCode CreateTransaction(/* [out] */ TransactionSPtr &) override;
 
         virtual FILETIME GetStoreUtcFILETIME() override;
 
         virtual Common::ErrorCode CreateEnumerationByTypeAndKey(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & keyStart,
-            EnumerationSPtr & enumerationSPtr) override;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & keyStart,
+            /* [out] */ EnumerationSPtr & enumerationSPtr) override;
 
     public:
 
@@ -80,45 +80,45 @@ namespace Store
         virtual Common::ErrorCode Cleanup() override;
 
         Common::ErrorCode Insert(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & key,
-            void const * value,
-            size_t valueSizeInBytes,
-            int64 operationNumber = ILocalStore::OperationNumberUnspecified,
-            FILETIME const * lastModifiedOnPrimaryUtc = nullptr) override;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & key,
+            /* [in] */ void const * value,
+            /* [in] */ size_t valueSizeInBytes,
+            /* [in] */ int64 operationNumber = ILocalStore::OperationNumberUnspecified,
+            /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc = nullptr) override;
 
         Common::ErrorCode Update(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & key,
-            int64 checkOperationNumber,
-            std::wstring const & newKey,
-            void const * newValue,
-            size_t valueSizeInBytes,
-            int64 operationNumber = ILocalStore::OperationNumberUnspecified,
-            FILETIME const * lastModifiedOnPrimaryUtc = nullptr) override;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & key,
+            /* [in] */ int64 checkOperationNumber,
+            /* [in] */ std::wstring const & newKey,
+            /* [in][optional] */ void const * newValue,
+            /* [in] */ size_t valueSizeInBytes,
+            /* [in] */ int64 operationNumber = ILocalStore::OperationNumberUnspecified,
+            /* [in] */ FILETIME const * lastModifiedOnPrimaryUtc = nullptr) override;
 
         Common::ErrorCode Delete(
-            TransactionSPtr const & transaction,
-            std::wstring const & type,
-            std::wstring const & key,
-            int64 checkOperationNumber = ILocalStore::OperationNumberUnspecified) override;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ std::wstring const & type,
+            /* [in] */ std::wstring const & key,
+            /* [in] */ int64 checkOperationNumber = ILocalStore::OperationNumberUnspecified) override;
 
         Common::ErrorCode UpdateOperationLSN(
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            ::FABRIC_SEQUENCE_NUMBER operationLSN) override;
+            /* [in] */ ::FABRIC_SEQUENCE_NUMBER operationLSN) override;
 
         Common::ErrorCode CreateEnumerationByOperationLSN(
-            TransactionSPtr const & transaction,
-            int64 fromOperationNumber,
-            EnumerationSPtr & enumerationSPtr) override;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [in] */ int64 fromOperationNumber,
+            /* [out] */ EnumerationSPtr & enumerationSPtr) override;
 
         Common::ErrorCode GetLastChangeOperationLSN(
-            TransactionSPtr const & transaction,
-            ::FABRIC_SEQUENCE_NUMBER & operationLSN) override;
+            /* [in] */ TransactionSPtr const & transaction,
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & operationLSN) override;
 
     public:
 

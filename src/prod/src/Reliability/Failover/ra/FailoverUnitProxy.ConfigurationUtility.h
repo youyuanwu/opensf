@@ -37,9 +37,9 @@ namespace Reliability
                 bool isPrimaryChangeBetweenPCAndCC,
                 bool isUpdateCatchupConfiguration,
                 Common::ScopedHeap & heap,
-                std::vector<::FABRIC_REPLICA_INFORMATION> & cc,
-                std::vector<::FABRIC_REPLICA_INFORMATION> & pc,
-                std::vector<Reliability::ReplicaDescription const *> & tombstoneReplicas) const;
+                /* [out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & cc,
+                /* [out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & pc,
+                /* [out] */ std::vector<Reliability::ReplicaDescription const *> & tombstoneReplicas) const;
 
             FABRIC_REPLICA_INFORMATION CreateReplicaInformation(
                 Common::ScopedHeap & heap,
@@ -54,21 +54,21 @@ namespace Reliability
                 Reliability::ReplicaDescription const & description,
                 bool isPrimaryChangeBetweenPCAndCC,
                 bool setMustCatchupFlagIfRoleIsPrimary,
-                std::vector<::FABRIC_REPLICA_INFORMATION> & v) const;
+                /* [in][out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & v) const;
 
             bool TryAddPCReplicaToList(
                 Common::ScopedHeap & heap,
                 Reliability::ReplicaDescription const & description,
                 bool isPrimaryChangeBetweenPCAndCC,
                 bool setMustCatchupFlagIfRoleIsPrimary,
-                std::vector<::FABRIC_REPLICA_INFORMATION> & v) const;
+                /* [in][out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & v) const;
 
             bool TryAddReplicaToList(
                 Common::ScopedHeap & heap,
                 Reliability::ReplicaDescription const & description,
                 ReplicaRole::Enum role,
                 bool setMustCatchupFlagIfRoleIsPrimary,
-                std::vector<::FABRIC_REPLICA_INFORMATION> & v) const;
+                /* [in][out] */ std::vector<::FABRIC_REPLICA_INFORMATION> & v) const;
         };
     }
 }

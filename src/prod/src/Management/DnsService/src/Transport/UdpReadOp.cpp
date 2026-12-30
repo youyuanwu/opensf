@@ -12,10 +12,10 @@ using namespace DNS;
 
 /*static*/
 void UdpReadOp::Create(
-    UdpReadOp::SPtr& spReadOp,
-    KAllocator& allocator,
-    UdpHandle socket,
-    INetIoManager& netIoManager
+    /* [out] */ UdpReadOp::SPtr& spReadOp,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ UdpHandle socket,
+    /* [in] */ INetIoManager& netIoManager
 )
 {
     spReadOp = _new(TAG, allocator) UdpReadOp(socket, netIoManager);
@@ -23,8 +23,8 @@ void UdpReadOp::Create(
 }
 
 UdpReadOp::UdpReadOp(
-    UdpHandle socket,
-    INetIoManager& netIoManager
+    /* [in] */ UdpHandle socket,
+    /* [in] */ INetIoManager& netIoManager
 ) : _socket(socket),
 _netIoManager(netIoManager),
 _bytesTransferred(0),
@@ -43,11 +43,11 @@ UdpReadOp::~UdpReadOp()
 }
 
 void UdpReadOp::StartRead(
-    KAsyncContextBase* const parent,
-    KBuffer& buffer,
-    ISocketAddress& address,
-    UdpReadOpCompletedCallback completionCallback,
-    ULONG timeoutInMs
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [out] */ KBuffer& buffer,
+    /* [out] */ ISocketAddress& address,
+    /* [in] */ UdpReadOpCompletedCallback completionCallback,
+    /* [in] */ ULONG timeoutInMs
 )
 {
     _callback = completionCallback;
@@ -118,8 +118,8 @@ void UdpReadOp::OnCompleted()
 }
 
 void UdpReadOp::IOCP_Completion(
-    ULONG status,
-    ULONG bytesTransferred
+    /* [in] */ ULONG status,
+    /* [in] */ ULONG bytesTransferred
 )
 {
     _bytesTransferred = bytesTransferred;
@@ -130,8 +130,8 @@ void UdpReadOp::IOCP_Completion(
 }
 
 void UdpReadOp::OnTimer(
-    KAsyncContextBase* const,
-    KAsyncContextBase& context
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& context
 )
 {
     if (context.Status() == STATUS_SUCCESS)

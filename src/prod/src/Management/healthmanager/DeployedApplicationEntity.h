@@ -18,7 +18,7 @@ namespace Management
         public:
             DeployedApplicationEntity(
                 AttributesStoreDataSPtr && attributes,
-                HealthManagerReplica & healthManagerReplica,
+                /* [in] */ HealthManagerReplica & healthManagerReplica,
                 HealthEntityState::Enum entityState);
 
             virtual ~DeployedApplicationEntity();
@@ -35,23 +35,23 @@ namespace Management
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 HealthStatisticsUPtr const & healthStats,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             Common::ErrorCode EvaluateFilteredHealth(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 ServiceModel::DeployedServicePackageHealthStateFilterList const & deployedServicePackageFilters,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::DeployedServicePackageHealthStateChunkList & deployedServicePackages);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::DeployedServicePackageHealthStateChunkList & deployedServicePackages);
 
             Common::ErrorCode GetCachedApplicationHealthPolicy(
                 Common::ActivityId const & activityId,
-                std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy);
+                /* [in][out] */ std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy);
 
             Common::ErrorCode GetUpgradeDomain(
                 Common::ActivityId const & activityId,
-                std::wstring & upgradeDomain);
+                /* [in][out] */ std::wstring & upgradeDomain);
 
             HEALTH_ENTITY_TEMPLATED_METHODS_DECLARATIONS( DeployedApplicationAttributesStoreData )
 
@@ -61,7 +61,7 @@ namespace Management
             virtual Common::ErrorCode HasAttributeMatchCallerHoldsLock(
                 std::wstring const & attributeName,
                 std::wstring const & attributeValue,
-                bool & hasMatch) const;
+                /* [out] */ bool & hasMatch) const;
 
             virtual void UpdateParents(Common::ActivityId const & activityId) override;
             
@@ -70,38 +70,38 @@ namespace Management
             virtual void OnEntityReadyToAcceptRequests(Common::ActivityId const & activityId);
 
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                QueryRequestContext & context,
+                /* [in] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations);
 
             virtual Common::ErrorCode SetChildrenAggregatedHealthQueryResult(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             bool CleanupChildren();
 
         private:
             Common::ErrorCode GetDeployedServicePackagesAggregatedHealthStates(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
             
             Common::ErrorCode EvaluateDeployedServicePackages(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 std::unique_ptr<ServiceModel::DeployedServicePackageHealthStatesFilter> const & filter,
                 HealthStatisticsUPtr const & healthStats,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                std::vector<ServiceModel::DeployedServicePackageAggregatedHealthState> & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                /* [in][out] */ std::vector<ServiceModel::DeployedServicePackageAggregatedHealthState> & childrenHealthStates);
 
             Common::ErrorCode EvaluateDeployedServicePackageChunks(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 ServiceModel::DeployedServicePackageHealthStateFilterList const & deployedServicePackageFilters,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::DeployedServicePackageHealthStateChunkList & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::DeployedServicePackageHealthStateChunkList & childrenHealthStates);
 
         private:
             DeployedApplicationHealthId entityId_;

@@ -24,10 +24,10 @@ using namespace Data::Utilities;
 using namespace Data::StateManager;
 
 KString::SPtr Helper::StateProviderIDToKStringSPtr(
-    PartitionedReplicaId const & traceId,
-    std::int64_t stateProviderId,
-    Component component,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ Component component,
+    /* [in] */ KAllocator & allocator)
 {
     KLocalString<20> stateProviderIdString;
     bool const converted = stateProviderIdString.FromLONGLONG(stateProviderId);
@@ -52,7 +52,7 @@ KString::SPtr Helper::StateProviderIDToKStringSPtr(
 /*
 * #8734667: Use when CreateDirectoryAsync is introduced.
 */
-ktl::StatusCode Helper::CreateFolder(KStringView const & folderPath)
+ktl::StatusCode Helper::CreateFolder(/* [in] */ KStringView const & folderPath)
 {
     if (Common::Directory::Exists(static_cast<wchar_t const *>(folderPath)))
     {
@@ -72,9 +72,9 @@ ktl::StatusCode Helper::CreateFolder(KStringView const & folderPath)
 * #8734667: Use when CreateDirectoryAsync is introduced.
 */
 ktl::StatusCode Helper::CreateFolder(
-    KStringView const & folderPath,
-    Common::Guid partitionId,
-    FABRIC_REPLICA_ID replicaId) noexcept
+    /* [in] */ KStringView const & folderPath,
+    /* [in] */ Common::Guid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId) noexcept
 {
     if (Common::Directory::Exists(static_cast<wchar_t const *>(folderPath)))
     {
@@ -100,7 +100,7 @@ ktl::StatusCode Helper::CreateFolder(
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode Helper::DeleteFolder(KStringView const & folderPath)
+ktl::StatusCode Helper::DeleteFolder(/* [in] */ KStringView const & folderPath)
 {
     if (!Common::Directory::Exists(static_cast<wchar_t const *>(folderPath)))
     {
@@ -132,11 +132,11 @@ ktl::StatusCode Helper::DeleteFolder(KStringView const & folderPath)
 }
 
 void Helper::ThrowIfNecessary(
-    ktl::StatusCode status,
-    Common::Guid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    std::wstring message,
-    Component component)
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ Common::Guid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ std::wstring message,
+    /* [in] */ Component component)
 {
     if (ktl::status::succeeded(status))
     {
@@ -200,11 +200,11 @@ void Helper::ThrowIfNecessary(
 }
 
 void Helper::ThrowIfNecessary(
-    Common::ErrorCode errorCode,
-    Common::Guid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    std::wstring message,
-    Component component)
+    /* [in] */ Common::ErrorCode errorCode,
+    /* [in] */ Common::Guid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ std::wstring message,
+    /* [in] */ Component component)
 {
     if (errorCode.IsSuccess())
     {
@@ -259,11 +259,11 @@ void Helper::ThrowIfNecessary(
 }
 
 void Helper::TraceErrors(
-    ktl::StatusCode status,
-    Common::Guid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    Component component,
-    std::wstring message)
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ Common::Guid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ Component component,
+    /* [in] */ std::wstring message)
 {
     switch (component)
     {
@@ -320,11 +320,11 @@ void Helper::TraceErrors(
 }
 
 void Helper::TraceErrors(
-    Common::ErrorCode errorCode,
-    Common::Guid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    Component component,
-    std::wstring message)
+    /* [in] */ Common::ErrorCode errorCode,
+    /* [in] */ Common::Guid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ Component component,
+    /* [in] */ std::wstring message)
 {
     switch (component)
     {
@@ -372,7 +372,7 @@ void Helper::TraceErrors(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format)
+    /* [in] */ Common::StringLiteral format)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -382,8 +382,8 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format,
-    Common::VariableArgument const & arg0)
+    /* [in] */ Common::StringLiteral format,
+    /* [in] */ Common::VariableArgument const & arg0)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -393,9 +393,9 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format,
-    Common::VariableArgument const & arg0,
-    Common::VariableArgument const & arg1)
+    /* [in] */ Common::StringLiteral format,
+    /* [in] */ Common::VariableArgument const & arg0,
+    /* [in] */ Common::VariableArgument const & arg1)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -405,10 +405,10 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format,
-    Common::VariableArgument const & arg0,
-    Common::VariableArgument const & arg1,
-    Common::VariableArgument const & arg2)
+    /* [in] */ Common::StringLiteral format,
+    /* [in] */ Common::VariableArgument const & arg0,
+    /* [in] */ Common::VariableArgument const & arg1,
+    /* [in] */ Common::VariableArgument const & arg2)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -418,11 +418,11 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format,
-    Common::VariableArgument const & arg0,
-    Common::VariableArgument const & arg1,
-    Common::VariableArgument const & arg2,
-    Common::VariableArgument const & arg3)
+    /* [in] */ Common::StringLiteral format,
+    /* [in] */ Common::VariableArgument const & arg0,
+    /* [in] */ Common::VariableArgument const & arg1,
+    /* [in] */ Common::VariableArgument const & arg2,
+    /* [in] */ Common::VariableArgument const & arg3)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -432,12 +432,12 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format,
-    Common::VariableArgument const & arg0,
-    Common::VariableArgument const & arg1,
-    Common::VariableArgument const & arg2,
-    Common::VariableArgument const & arg3,
-    Common::VariableArgument const & arg4)
+    /* [in] */ Common::StringLiteral format,
+    /* [in] */ Common::VariableArgument const & arg0,
+    /* [in] */ Common::VariableArgument const & arg1,
+    /* [in] */ Common::VariableArgument const & arg2,
+    /* [in] */ Common::VariableArgument const & arg3,
+    /* [in] */ Common::VariableArgument const & arg4)
 {
     std::wstring message;
     Common::StringWriter writer(message);
@@ -447,13 +447,13 @@ std::wstring Helper::StringFormat(
 }
 
 std::wstring Helper::StringFormat(
-    Common::StringLiteral format,
-    Common::VariableArgument const & arg0,
-    Common::VariableArgument const & arg1,
-    Common::VariableArgument const & arg2,
-    Common::VariableArgument const & arg3,
-    Common::VariableArgument const & arg4,
-    Common::VariableArgument const & arg5)
+    /* [in] */ Common::StringLiteral format,
+    /* [in] */ Common::VariableArgument const & arg0,
+    /* [in] */ Common::VariableArgument const & arg1,
+    /* [in] */ Common::VariableArgument const & arg2,
+    /* [in] */ Common::VariableArgument const & arg3,
+    /* [in] */ Common::VariableArgument const & arg4,
+    /* [in] */ Common::VariableArgument const & arg5)
 {
     std::wstring message;
     Common::StringWriter writer(message);

@@ -21,8 +21,8 @@ using namespace Data::Utilities;
 const std::uint32_t LogRecord::DiskSpaceUsed = (2 * sizeof(std::uint32_t)) + (2 * sizeof(std::int64_t)) + sizeof(std::int32_t) + sizeof(std::uint64_t);
 
 LogRecord::LogRecord(
-    LogRecordType::Enum recordType,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : KObject()
     , KShared()
     , recordType_(recordType)
@@ -45,10 +45,10 @@ LogRecord::LogRecord(
 }
 
 LogRecord::LogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : KObject()
     , KShared()
     , recordType_(recordType)
@@ -92,12 +92,12 @@ LogRecord::~LogRecord()
 {
 }
 
-bool LogRecord::IsInvalid(LogRecord const * const record)
+bool LogRecord::IsInvalid(/* [in][optional] */ LogRecord const * const record)
 {
     return (record != nullptr) && (record->RecordType == LogRecordType::Enum::Invalid);
 }
 
-bool LogRecord::IsPhysical(LogRecord const & record)
+bool LogRecord::IsPhysical(/* [in] */ LogRecord const & record)
 {
     LogRecordType::Enum type = record.RecordType;
 
@@ -112,7 +112,7 @@ bool LogRecord::IsPhysical(LogRecord const & record)
         );
 }
 
-bool LogRecord::IsTransactionLogRecord(LogRecord const & logRecord)
+bool LogRecord::IsTransactionLogRecord(/* [in] */ LogRecord const & logRecord)
 {
     LogRecordType::Enum recordType = logRecord.RecordType;
 
@@ -122,7 +122,7 @@ bool LogRecord::IsTransactionLogRecord(LogRecord const & logRecord)
         recordType == LogRecordType::Enum::EndTransaction;
 }
 
-bool LogRecord::IsOperationLogRecord(LogRecord const & logRecord)
+bool LogRecord::IsOperationLogRecord(/* [in] */ LogRecord const & logRecord)
 {
     LogRecordType::Enum recordType = logRecord.RecordType;
 
@@ -130,7 +130,7 @@ bool LogRecord::IsOperationLogRecord(LogRecord const & logRecord)
         recordType == LogRecordType::Enum::Operation;
 }
 
-bool LogRecord::IsCommitLogRecord(LogRecord const & logRecord)
+bool LogRecord::IsCommitLogRecord(/* [in] */ LogRecord const & logRecord)
 {
     if (logRecord.RecordType == LogRecordType::BeginTransaction)
     {
@@ -178,12 +178,12 @@ void LogRecord::UpdateApproximateDiskSize()
 }
 
 Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
-    io::KStream & stream,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator,
-    bool isPhysicalRead,
-    bool useInvalidRecordPosition,
-    bool setRecordLength)
+    /* [in] */ io::KStream & stream,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ bool isPhysicalRead,
+    /* [in] */ bool useInvalidRecordPosition,
+    /* [in] */ bool setRecordLength)
 {
     std::uint64_t nextRecordPosition = 0;
     co_return co_await ReadNextRecordAsync(
@@ -197,13 +197,13 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
 }
 
 Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
-    io::KStream & stream,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator,
-    std::uint64_t & nextRecordPosition,
-    bool isPhysicalRead,
-    bool useInvalidRecordPosition,
-    bool setRecordLength)
+    /* [in] */ io::KStream & stream,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint64_t & nextRecordPosition,
+    /* [in] */ bool isPhysicalRead,
+    /* [in] */ bool useInvalidRecordPosition,
+    /* [in] */ bool setRecordLength)
 {
     ktl::StatusCode status = 0;
     std::uint32_t recordLength = 0;
@@ -270,9 +270,9 @@ Awaitable<LogRecord::SPtr> LogRecord::ReadNextRecordAsync(
 }
 
 Awaitable<LogRecord::SPtr> LogRecord::ReadPreviousRecordAsync(
-    ILogicalLogReadStream & stream,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ ILogicalLogReadStream & stream,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     ktl::StatusCode status = 0;
     std::uint64_t recordPosition = 0;
@@ -400,8 +400,8 @@ std::wstring LogRecord::get_RecordTypeName() const
 // Since the barrier has not arrived (and is not coming), the dispatcher will not dispatch these operations.
 // Hence these operations will never be acked causing the replica to get stuck.
 bool LogRecord::IsBarrierRecord(
-    LogRecord const & record,
-    bool considerCommitAsBarrier)
+    /* [in] */ LogRecord const & record,
+    /* [in] */ bool considerCommitAsBarrier)
 {
     switch (record.RecordType)
     {
@@ -422,12 +422,12 @@ bool LogRecord::IsBarrierRecord(
 }
 
 OperationData::CSPtr LogRecord::WriteRecord(
-    LogRecord & record,
-    BinaryWriter & binaryWriter,
-    KAllocator & allocator,
-    bool isPhysicalWrite,
-    bool setRecordLength,
-    bool forceRecomputeOffsets)
+    /* [in] */ LogRecord & record,
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool setRecordLength,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     // Note: The binary writer is not where the real data is written
     // It is only passed in to avoid each log record from creating its own writer
@@ -470,9 +470,9 @@ OperationData::CSPtr LogRecord::WriteRecord(
 }
 
 KArray<LogRecord::SPtr> LogRecord::ReadFromOperationDataBatch(
-    OperationData const & operationData,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     KArray<LogRecord::SPtr> records(allocator);
 
@@ -490,10 +490,10 @@ KArray<LogRecord::SPtr> LogRecord::ReadFromOperationDataBatch(
 }
 
 LogRecord::SPtr LogRecord::InternalReadFromOperationData(
-    OperationData const & operationData,
-    InvalidLogRecords & invalidLogRecords,
-    int & index,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in][out] */ int & index,
+    /* [in] */ KAllocator & allocator)
 {
     LogRecord::SPtr record;
     std::int64_t lsn;
@@ -587,9 +587,9 @@ LogRecord::SPtr LogRecord::InternalReadFromOperationData(
 }
 
 LogRecord::SPtr LogRecord::ReadFromOperationData(
-    OperationData const & operationData,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     int index = -1;
 
@@ -601,11 +601,11 @@ LogRecord::SPtr LogRecord::ReadFromOperationData(
 }
 
 LogRecord::SPtr LogRecord::ReadRecord(
-    BinaryReader & binaryReader,
-    std::uint64_t recordPosition,
-    InvalidLogRecords & invalidLogRecords,
-    bool isPhysicalRead,
-    KAllocator & allocator)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ bool isPhysicalRead,
+    /* [in] */ KAllocator & allocator)
 {
     LogRecord::SPtr record;
     std::int64_t lsn = Constants::InvalidLsn;
@@ -764,12 +764,12 @@ LogRecord::SPtr LogRecord::ReadRecord(
 }
 
 LogRecord::SPtr LogRecord::ReadRecordWithHeaders(
-    BinaryReader & binaryReader,
-    std::uint64_t recordPosition,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator,
-    bool isPhysicalRead,
-    bool setRecordLength)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ bool isPhysicalRead,
+    /* [in] */ bool setRecordLength)
 {
     LogRecord::SPtr record = ReadRecord(
         binaryReader,
@@ -798,7 +798,7 @@ PhysicalLogRecord::SPtr LogRecord::get_previousPhysicalRecord() const
     return previousPhysicalRecord_;
 }
 
-void LogRecord::set_previousPhysicalRecord(PhysicalLogRecord * const value)
+void LogRecord::set_previousPhysicalRecord(/* [in][optional] */ PhysicalLogRecord * const value)
 {
     ASSERT_IFNOT(
         LogRecord::IsInvalid(previousPhysicalRecord_.RawPtr()) || previousPhysicalRecord_.RawPtr() == value || LogRecord::IsInvalid(value),
@@ -808,8 +808,8 @@ void LogRecord::set_previousPhysicalRecord(PhysicalLogRecord * const value)
 }
 
 void LogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     if (isPhysicalRead)
     {
@@ -840,8 +840,8 @@ void LogRecord::Read(
 }
 
 void LogRecord::ReadLogical(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in][out] */ int & index)
 {
     // The logical contents of the log record are read in the LogRecord::ReadFromOperationData() method
     static_cast<void>(operationData);
@@ -849,10 +849,10 @@ void LogRecord::ReadLogical(
 }
 
 void LogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     static_cast<void>(forceRecomputeOffsets);
 
@@ -934,8 +934,8 @@ void LogRecord::Write(
 }
 
 bool LogRecord::FreePreviousLinksLowerThanPsn(
-    std::int64_t newHeadPsn,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ std::int64_t newHeadPsn,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
 {
     if (previousPhysicalRecord_ != nullptr &&
         previousPhysicalRecord_->Psn < newHeadPsn)
@@ -954,7 +954,7 @@ bool LogRecord::FreePreviousLinksLowerThanPsn(
     return false;
 }
 
-bool LogRecord::Test_Equals(LogRecord const & other) const
+bool LogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     return recordType_ == other.RecordType && lsn_ == other.Lsn && psn_ == other.Psn;
 }

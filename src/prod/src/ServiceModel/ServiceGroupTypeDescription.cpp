@@ -96,7 +96,7 @@ void ServiceGroupTypeMemberDescription::WriteTo(TextWriter & w, FormatOptions co
     w.Write("}");
 }
 
-void ServiceGroupTypeMemberDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION & publicDescription) const
+void ServiceGroupTypeMemberDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION & publicDescription) const
 {
     auto name = heap.AddString(ServiceTypeName);
 
@@ -646,9 +646,9 @@ Common::ErrorCode ServiceGroupTypeDescription::WriteServiceGroupMembers(Common::
 
 
 void ServiceGroupTypeDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
-    FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes)
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
+    /* [out] */ FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes)
 {
     auto serviceGroupCount = serviceGroupTypes.size();
     publicServiceGroupTypes.Count = static_cast<Common::Win32ULong>(serviceGroupCount);
@@ -670,7 +670,7 @@ void ServiceGroupTypeDescription::ToPublicApi(
     }
 }
 
-void ServiceGroupTypeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const
+void ServiceGroupTypeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const
 {
     auto description = heap.AddItem<FABRIC_SERVICE_TYPE_DESCRIPTION>();
 

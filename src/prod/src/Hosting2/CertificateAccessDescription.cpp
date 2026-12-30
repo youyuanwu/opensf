@@ -69,7 +69,7 @@ CertificateAccessDescription const & CertificateAccessDescription::operator = (C
     return *this;
 }
 
-void CertificateAccessDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void CertificateAccessDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("CertificateAccessDescription { ");
     w.Write("certificate = {0}, ", certificate_);

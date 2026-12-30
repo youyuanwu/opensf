@@ -22,7 +22,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.SendToNodeOperation");
 
     EntreeService::SendToNodeOperation::SendToNodeOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback,

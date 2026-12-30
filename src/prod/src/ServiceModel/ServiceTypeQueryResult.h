@@ -33,13 +33,13 @@ namespace ServiceModel
         void put_IsServiceGroup(bool isServiceGroup) { isServiceGroup_ = isServiceGroup; }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM & publicServiceTypeQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM & publicServiceTypeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM const& publicServiceTypeQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM const& publicServiceTypeQueryResult);
 
         FABRIC_FIELDS_04(serviceTypeDescription_, serviceManifestVersion_, serviceManifestName_, isServiceGroup_)
 

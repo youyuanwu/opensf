@@ -30,7 +30,7 @@ ComInfrastructureServiceAgentFactory::~ComInfrastructureServiceAgentFactory()
 
 HRESULT ComInfrastructureServiceAgentFactory::CreateFabricInfrastructureServiceAgent(
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricInfrastructureServiceAgent)
+    /* [out, retval][nullable_result] */ void ** fabricInfrastructureServiceAgent)
 {
     if (riid != IID_IFabricInfrastructureServiceAgent) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (fabricInfrastructureServiceAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

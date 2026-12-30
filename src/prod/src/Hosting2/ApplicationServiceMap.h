@@ -19,16 +19,16 @@ namespace Hosting2
         Common::ErrorCode Add(ApplicationServiceSPtr const & appProcess); 
         Common::ErrorCode AddContainer(ApplicationServiceSPtr const & appService);
 
-        Common::ErrorCode Get(std::wstring const & parentId, std::wstring const & appInstanceId,  ApplicationServiceSPtr & appService);
-        Common::ErrorCode Contains(std::wstring const & parentId, std::wstring const & appInstanceId,bool & contains);
+        Common::ErrorCode Get(std::wstring const & parentId, std::wstring const & appInstanceId,  /* [out] */ ApplicationServiceSPtr & appService);
+        Common::ErrorCode Contains(std::wstring const & parentId, std::wstring const & appInstanceId,/* [out] */ bool & contains);
         Common::ErrorCode Remove(std::wstring const & parentId, std::wstring const & appInstanceId);
-        Common::ErrorCode Remove(std::wstring const & parentId, std::wstring const & appInstanceId, ApplicationServiceSPtr & appService);
-        Common::ErrorCode ContainsParentId(std::wstring const & parentId, bool & contains);
+        Common::ErrorCode Remove(std::wstring const & parentId, std::wstring const & appInstanceId, /* [out] */ ApplicationServiceSPtr & appService);
+        Common::ErrorCode ContainsParentId(std::wstring const & parentId, /* [out] */ bool & contains);
         std::vector<ApplicationServiceSPtr> RemoveAllByParentId(std::wstring const & parentId);
         std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> RemoveAllContainerServices();
         std::vector<ApplicationServiceSPtr> Close();
         std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> GetAllServices(bool forContainer);
-        void GetCount(size_t & containersCount, size_t & applicationsCount);
+        void GetCount(/* [out] */ size_t & containersCount, /* [out] */ size_t & applicationsCount);
 
     private:
         Common::ErrorCode AddCallerHoldsLock(
@@ -39,13 +39,13 @@ namespace Hosting2
             std::wstring const & parentId,
             std::wstring const & appInstanceId,
             std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> & map,
-            ApplicationServiceSPtr & appService);
+            /* [out] */ ApplicationServiceSPtr & appService);
 
         Common::ErrorCode RemoveCallerHoldsLock(
             std::wstring const & parentId,
             std::wstring const & appInstanceId,
             std::map<std::wstring, std::map<std::wstring, ApplicationServiceSPtr>> & map,
-            ApplicationServiceSPtr & appService);
+            /* [out] */ ApplicationServiceSPtr & appService);
 
     private:
         Common::RwLock lock_;

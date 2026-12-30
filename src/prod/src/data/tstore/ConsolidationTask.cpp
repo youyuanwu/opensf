@@ -14,8 +14,8 @@ using namespace ktl;
 using namespace Data::TStore;
 
 ktl::StatusCode ConsolidationTask::Create(
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 

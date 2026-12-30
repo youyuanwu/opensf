@@ -23,8 +23,8 @@ SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(SecondaryReplicatorTr
 }
 
 SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(
-    FABRIC_SEQUENCE_NUMBER lowLSN,
-    FABRIC_SEQUENCE_NUMBER highLSN)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER lowLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER highLSN)
     : lowLSN_(lowLSN)
     , highLSN_(highLSN)
     , receiveTime_(DateTime::Now())
@@ -32,8 +32,8 @@ SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(
 }
 
 void SecondaryReplicatorTraceInfo::Update(
-    FABRIC_SEQUENCE_NUMBER const & lowLSN,
-    FABRIC_SEQUENCE_NUMBER const & highLSN)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER const & lowLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER const & highLSN)
 {
     lowLSN_ = lowLSN;
     highLSN_ = highLSN;

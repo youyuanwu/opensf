@@ -214,8 +214,8 @@ namespace Federation
         void Split(std::shared_ptr<PartnerNode const> const & neighbor, NodeId const & ownerId, std::vector<FederationRoutingTokenHeader> & tokens, uint64 targetVersion);
 
         Transport::MessageUPtr GetProbeMessage(bool successorDirection, PartnerNodeSPtr & to);
-        void EdgeProbeOneWayMessageHandler(Transport::Message & message, Federation::OneWayReceiverContext & oneWayReceiverContext);
-        void RingAdjustOneWayMessageHandler(Transport::Message & message, Federation::OneWayReceiverContext & oneWayReceiverContext);
+        void EdgeProbeOneWayMessageHandler(/* [in] */ Transport::Message & message, Federation::OneWayReceiverContext & oneWayReceiverContext);
+        void RingAdjustOneWayMessageHandler(/* [in] */ Transport::Message & message, Federation::OneWayReceiverContext & oneWayReceiverContext);
 
         void TokenTransferRequestMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
         void TokenTransferMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);

@@ -35,7 +35,7 @@ namespace Management
             bool operator != (ApplicationHealthId const & other) const;
             bool operator < (ApplicationHealthId const & other) const;
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             std::wstring ToString() const;
 
             FABRIC_FIELDS_01(applicationName_);

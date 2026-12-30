@@ -133,7 +133,7 @@ public:
     {
     }
 
-    static ErrorCode End(bool & shouldRestartReplica, AsyncOperationSPtr const & operation)
+    static ErrorCode End(/* [out] */ bool & shouldRestartReplica, AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<ValidateFabricUpgradeAsyncOperation>(operation);
         shouldRestartReplica = thisPtr->shouldRestartReplica_;
@@ -451,7 +451,7 @@ private:
 
 FabricUpgradeManager::FabricUpgradeManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     StateMachine(Inactive),
     hosting_(hosting),
@@ -548,7 +548,7 @@ AsyncOperationSPtr FabricUpgradeManager::BeginValidateFabricUpgrade(
 }
 
 ErrorCode FabricUpgradeManager::EndValidateFabricUpgrade(
-    bool & shouldRestartReplica,
+    /* [out] */ bool & shouldRestartReplica,
     AsyncOperationSPtr const & operation)
 {
     return ValidateFabricUpgradeAsyncOperation::End(

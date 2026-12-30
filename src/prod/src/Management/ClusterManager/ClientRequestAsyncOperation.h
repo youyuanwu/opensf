@@ -24,7 +24,7 @@ namespace Management
             using Store::ReplicaActivityTraceComponent<Common::TraceTaskCodes::ClusterManager>::get_ActivityId;
 
             ClientRequestAsyncOperation(
-                ClusterManagerReplica &,
+                /* [in] */ ClusterManagerReplica &,
                 Transport::MessageUPtr &&,
                 Federation::RequestReceiverContextUPtr &&,
                 Common::TimeSpan const,
@@ -32,7 +32,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
 
             ClientRequestAsyncOperation(
-                ClusterManagerReplica &,
+                /* [in] */ ClusterManagerReplica &,
                 Common::ErrorCode const &,
                 Transport::MessageUPtr &&,
                 Federation::RequestReceiverContextUPtr &&,
@@ -44,8 +44,8 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply,
-                Federation::RequestReceiverContextUPtr & requestContext);
+                /* [out] */ Transport::MessageUPtr & reply,
+                /* [out] */ Federation::RequestReceiverContextUPtr & requestContext);
 
             __declspec(property(get=get_Timeout)) Common::TimeSpan Timeout;
             __declspec(property(get=get_RequestInstance)) int64 RequestInstance;

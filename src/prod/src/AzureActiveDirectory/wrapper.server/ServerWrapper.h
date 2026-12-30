@@ -13,8 +13,8 @@ namespace AzureActiveDirectory
 
         static Common::ErrorCode ValidateClaims(
             std::wstring const &,
-            std::wstring & claims,
-            Common::TimeSpan & expiration);
+            /* [out] */ std::wstring & claims,
+            /* [out] */ Common::TimeSpan & expiration);
 
         static bool TryOverrideClaimsConfigForAad();
 
@@ -30,13 +30,13 @@ namespace AzureActiveDirectory
 #if !defined(PLATFORM_UNIX)
         static Common::ErrorCode ValidateClaims_Windows(
             std::wstring const &,
-            std::wstring &,
-            Common::TimeSpan &);
+            /* [out] */ std::wstring &,
+            /* [out] */ Common::TimeSpan &);
 #endif
 
         static Common::ErrorCode ValidateClaims_Linux(
             std::wstring const &,
-            std::wstring &,
-            Common::TimeSpan &);
+            /* [out] */ std::wstring &,
+            /* [out] */ Common::TimeSpan &);
     };
 }

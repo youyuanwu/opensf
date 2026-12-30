@@ -45,7 +45,7 @@ HealthReportWrapper::~HealthReportWrapper()
 }
 
 bool HealthReportWrapper::AddReportForSend(
-    vector<HealthReport> & reports,
+    /* [in][out] */ vector<HealthReport> & reports,
     StopwatchTime const & now,
     TimeSpan const & retryTime)
 {
@@ -63,7 +63,7 @@ bool HealthReportWrapper::AddReportForSend(
 }
 
 void HealthReportWrapper::AddReportForSend(
-    vector<HealthReport> & reports)
+    /* [in][out] */ vector<HealthReport> & reports)
 {
     reportState_ = HealthReportClientState::PendingAck;
     lastModifiedTime_ = Stopwatch::Now();
@@ -103,7 +103,7 @@ int HealthReportWrapper::Compare(HealthReportWrapper const & other) const
     }
 }
 
-void HealthReportWrapper::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthReportWrapper::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("{0} [sn {1}, {2} at {3}]", report_.EntityPropertyId, report_.SequenceNumber, reportState_, lastModifiedTime_);
 }

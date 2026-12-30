@@ -13,67 +13,67 @@ namespace Data
         {
         public:
            static void AddFile(
-              IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
-              std::uint32_t fileId,
-              FileMetadata& metadata);
+              /* [in] */ IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
+              /* [in] */ std::uint32_t fileId,
+              /* [in] */ FileMetadata& metadata);
 
            static void RemoveFile(
-              IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
-              std::uint32_t fileId);
+              /* [in] */ IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
+              /* [in] */ std::uint32_t fileId);
 
            static ktl::Awaitable<void> OpenAsync(
-              MetadataTable& metadataTable,
-              ktl::io::KStream& stream,
-              std::uint64_t length,
-              KAllocator& allocator,
-              StoreTraceComponent & traceComponent);
+              /* [in] */ MetadataTable& metadataTable,
+              /* [in] */ ktl::io::KStream& stream,
+              /* [in] */ std::uint64_t length,
+              /* [in] */ KAllocator& allocator,
+              /* [in] */ StoreTraceComponent & traceComponent);
 
            static ktl::Awaitable<void> OpenAsync(
-              MetadataTable& metdataTable,
-              KString const & fileName,
-              KAllocator& allocator,
-              StoreTraceComponent & traceComponent);
+              /* [in] */ MetadataTable& metdataTable,
+              /* [in] */ KString const & fileName,
+              /* [in] */ KAllocator& allocator,
+              /* [in] */ StoreTraceComponent & traceComponent);
 
            static ktl::Awaitable<void> PopulateMetadataAsync(
-              MetadataTable& metadataTable,
-              ktl::io::KStream& stream,
-              std::uint64_t length,
-              KAllocator& allocator,
-              StoreTraceComponent & traceComponent);
+              /* [in] */ MetadataTable& metadataTable,
+              /* [in] */ ktl::io::KStream& stream,
+              /* [in] */ std::uint64_t length,
+              /* [in] */ KAllocator& allocator,
+              /* [in] */ StoreTraceComponent & traceComponent);
 
            static ktl::Awaitable<void> PopulateMetadataAsync(
-              MetadataTable& metadataTable,
-              KString const & fileName,
-              KAllocator& allocator,
-              StoreTraceComponent & traceComponent);
+              /* [in] */ MetadataTable& metadataTable,
+              /* [in] */ KString const & fileName,
+              /* [in] */ KAllocator& allocator,
+              /* [in] */ StoreTraceComponent & traceComponent);
 
            static ktl::Awaitable<void> MetadataManager::WriteAsync(
-              MetadataTable& metadataTable,
-              ktl::io::KStream& stream,
-              KAllocator& allocator);
+              /* [in] */ MetadataTable& metadataTable,
+              /* [in] */ ktl::io::KStream& stream,
+              /* [in] */ KAllocator& allocator);
 
            static ktl::Awaitable<void> MetadataManager::WriteAsync(
-               MetadataTable& metadataTable,
-               KString const & fileName,
-               KAllocator& allocator);
+               /* [in] */ MetadataTable& metadataTable,
+               /* [in] */ KString const & fileName,
+               /* [in] */ KAllocator& allocator);
 
            static ktl::Awaitable<void> MetadataManager::SafeFileReplaceAsync(
-               KString const & checkpointFileName,
-               KString const & temporaryCheckpointFileName,
-               KString const & backupCheckpointFileName,
-               bool isValueAReferenceType,
-               StoreTraceComponent & traceComponent,
-               KAllocator & allocator);
+               /* [in] */ KString const & checkpointFileName,
+               /* [in] */ KString const & temporaryCheckpointFileName,
+               /* [in] */ KString const & backupCheckpointFileName,
+               /* [in] */ bool isValueAReferenceType,
+               /* [in] */ StoreTraceComponent & traceComponent,
+               /* [in] */ KAllocator & allocator);
 
            static ktl::Awaitable<void> ValidateAsync(
-               KString const& filename,
-               KAllocator& allocator);
+               /* [in] */ KString const& filename,
+               /* [in] */ KAllocator& allocator);
 
             template<typename TValue>
             static ktl::Awaitable<TValue> ReadValueAsync(
-                FileMetadata& fileMetadata,
-                VersionedItem<TValue>& item,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                /* [in] */ FileMetadata& fileMetadata,
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 ASSERT_IF(fileMetadata.CheckpointFileSPtr == nullptr, "Checkpoint file with id '{0}' does not exist in memory.", item.GetFileId());
                 
@@ -82,9 +82,9 @@ namespace Data
 
             template<typename TValue>
             static ktl::Awaitable<TValue> ReadValueAsync(
-                MetadataTable& metadataTable,
-                VersionedItem<TValue>& item,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                /* [in] */ MetadataTable& metadataTable,
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 auto fileId = item.GetFileId();
                 FileMetadata::SPtr fileMetadataSPtr = nullptr;
@@ -101,8 +101,8 @@ namespace Data
 
             template<typename TValue>
             static ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(
-                MetadataTable& metadataTable,
-                VersionedItem<TValue>& item)
+                /* [in] */ MetadataTable& metadataTable,
+                /* [in] */ VersionedItem<TValue>& item)
             {
                 auto fileId = item.GetFileId();
                 FileMetadata::SPtr fileMetadataSPtr = nullptr;
@@ -122,20 +122,20 @@ namespace Data
            static const std::uint32_t MemoryBufferFlushSize = 32 * 1024;
 
            static ktl::Awaitable<std::uint32_t> ReadDiskMetadataAsync(
-               IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
-               ktl::io::KStream& stream,
-               MetadataManagerFileProperties& properties,
-               KAllocator& allocator,
-               StoreTraceComponent & traceComponent);
+               /* [in] */ IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
+               /* [in] */ ktl::io::KStream& stream,
+               /* [in] */ MetadataManagerFileProperties& properties,
+               /* [in] */ KAllocator& allocator,
+               /* [in] */ StoreTraceComponent & traceComponent);
 
             static ktl::Awaitable<MetadataManagerFileProperties::SPtr> MetadataManager::WriteDiskMetadataAsync(
-               IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
-               ktl::io::KStream& outputStream,
-               KAllocator& allocator);
+               /* [in] */ IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
+               /* [in] */ ktl::io::KStream& outputStream,
+               /* [in] */ KAllocator& allocator);
 
            static ktl::Awaitable<void>FlushMemoryBufferAsync(
-              ktl::io::KStream& fileStream,
-              SharedBinaryWriter& binaryWriter);
+              /* [in] */ ktl::io::KStream& fileStream,
+              /* [in] */ SharedBinaryWriter& binaryWriter);
 
         };
     }

@@ -20,7 +20,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest.PropertyBatch");
 
     EntreeService::PropertyBatchAsyncOperation::PropertyBatchAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

@@ -11,22 +11,22 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::StateManager;
 
-std::int32_t Data::StateManager::Comparer::Compare(Metadata::SPtr const & itemOne, Metadata::SPtr const & itemTwo)
+std::int32_t Data::StateManager::Comparer::Compare(/* [in] */ Metadata::SPtr const & itemOne, /* [in] */ Metadata::SPtr const & itemTwo)
 {
     return itemOne->Name->Get(KUriView::eRaw).Compare(itemTwo->Name->Get(KUriView::eRaw));
 }
 
-std::int32_t Data::StateManager::Comparer::Compare(Metadata::CSPtr const & itemOne, Metadata::CSPtr const & itemTwo)
+std::int32_t Data::StateManager::Comparer::Compare(/* [in] */ Metadata::CSPtr const & itemOne, /* [in] */ Metadata::CSPtr const & itemTwo)
 {
     return itemOne->Name->Get(KUriView::eRaw).Compare(itemTwo->Name->Get(KUriView::eRaw));
 }
 
-bool Data::StateManager::Comparer::Equals(KUri::CSPtr const & keyOne, KUri::CSPtr const & keyTwo)
+bool Data::StateManager::Comparer::Equals(/* [in] */ KUri::CSPtr const & keyOne, /* [in] */ KUri::CSPtr const & keyTwo)
 {
     return *keyOne == *keyTwo;
 }
 
-bool Data::StateManager::Comparer::Equals(KString::CSPtr const & keyOne, KString::CSPtr const & keyTwo)
+bool Data::StateManager::Comparer::Equals(/* [in] */ KString::CSPtr const & keyOne, /* [in] */ KString::CSPtr const & keyTwo)
 {
     return *keyOne == *keyTwo;
 }

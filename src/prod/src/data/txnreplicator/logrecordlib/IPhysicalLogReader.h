@@ -26,12 +26,12 @@ namespace Data
             virtual bool get_IsValid() const = 0;
 
             virtual Utilities::IAsyncEnumerator<LogRecord::SPtr>::SPtr GetLogRecords(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                KStringView const & readerName,
-                LogReaderType::Enum readerType,
-                std::int64_t readAheadCacheSizeBytes,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig) = 0;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogReaderType::Enum readerType,
+                /* [in] */ std::int64_t readAheadCacheSizeBytes,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig) = 0;
         };
     }
 }

@@ -27,13 +27,13 @@ BackupInfo::BackupInfo() noexcept
 }
 
 BackupInfo::BackupInfo(
-    KString const & directoryPath,
-    FABRIC_BACKUP_OPTION option,
-    BackupVersion version,
-    BackupVersion startVersion,
-    Common::Guid const & backupId,
-    Common::Guid const & parentBackupId,
-    KAllocator & allocator) noexcept
+    /* [in] */ KString const & directoryPath,
+    /* [in] */ FABRIC_BACKUP_OPTION option,
+    /* [in] */ BackupVersion version,
+    /* [in] */ BackupVersion startVersion,
+    /* [in] */ Common::Guid const & backupId,
+    /* [in] */ Common::Guid const & parentBackupId,
+    /* [in] */ KAllocator & allocator) noexcept
     : KObject()
     , backupId_(backupId)
     , parentBackupId_(parentBackupId)
@@ -50,7 +50,7 @@ BackupInfo::BackupInfo(
 }
 
 BackupInfo::BackupInfo(
-    BackupInfo const & other) noexcept
+    /* [in] */ BackupInfo const & other) noexcept
 {
     if (this != &other)
     {
@@ -64,7 +64,7 @@ BackupInfo::BackupInfo(
 }
 
 BackupInfo & BackupInfo::operator=(
-    BackupInfo const & other) noexcept
+    /* [in] */ BackupInfo const & other) noexcept
 {
     if (&other == this)
     {

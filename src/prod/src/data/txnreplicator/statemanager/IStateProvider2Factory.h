@@ -18,8 +18,8 @@ namespace Data
             /// Creates the state provider.
             /// </summary>
             virtual ktl::StatusCode Create(
-                FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept = 0;
+                /* [in] */ FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept = 0;
         };
     }
 }

@@ -40,7 +40,7 @@ namespace Management
                 }
             }
 
-            Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_STATUS const & publicStatus, Enum & status)
+            Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_STATUS const & publicStatus, /* [out] */ Enum & status)
             {
                 switch (publicStatus)
                 {

@@ -37,8 +37,8 @@ namespace TxnReplicator
     public:
 
         virtual ktl::Awaitable<ktl::StatusCode> CommitAsync(
-            Common::TimeSpan const & timeout,
-            ktl::CancellationToken const & cancellationToken) noexcept = 0;
+            /* [in] */ Common::TimeSpan const & timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
         // This overload implies timeout is INFINITE
         virtual ktl::Awaitable<ktl::StatusCode> CommitAsync() noexcept = 0;

@@ -73,7 +73,7 @@ ErrorCode RepairTaskHistory::FromPublicApi(FABRIC_REPAIR_TASK_HISTORY const & pu
     return ErrorCode::Success();
 }
 
-void RepairTaskHistory::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_TASK_HISTORY & result) const
+void RepairTaskHistory::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_TASK_HISTORY & result) const
 {
     result.CreatedUtcTimestamp = Common::DateTimeInterop::ToFileTime(createdUtcTimestamp_);
     result.ClaimedUtcTimestamp = Common::DateTimeInterop::ToFileTime(claimedUtcTimestamp_);

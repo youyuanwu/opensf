@@ -15,13 +15,13 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyContext::CopyContext(
-    PartitionedReplicaId const & traceId,
-    std::int64_t replicaId,
-    ProgressVector & progressVector,
-    IndexingLogRecord const & logHeadRecord,
-    std::int64_t logTailLsn,
-    std::int64_t latestRecoveredAtomicRedoOperationLsn,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ ProgressVector & progressVector,
+    /* [in] */ IndexingLogRecord const & logHeadRecord,
+    /* [in] */ std::int64_t logTailLsn,
+    /* [in] */ std::int64_t latestRecoveredAtomicRedoOperationLsn,
+    /* [in] */ KAllocator & allocator)
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceId)
     , isDone_(false)
@@ -46,13 +46,13 @@ CopyContext::~CopyContext()
 }
 
 CopyContext::SPtr CopyContext::Create(
-    PartitionedReplicaId const & traceId,
-    std::int64_t replicaId,
-    ProgressVector & progressVector,
-    IndexingLogRecord const & logHeadRecord,
-    std::int64_t logTailLsn,
-    std::int64_t latestRecoveredAtomicRedoOperationLsn,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ ProgressVector & progressVector,
+    /* [in] */ IndexingLogRecord const & logHeadRecord,
+    /* [in] */ std::int64_t logTailLsn,
+    /* [in] */ std::int64_t latestRecoveredAtomicRedoOperationLsn,
+    /* [in] */ KAllocator & allocator)
 {
     CopyContext * pointer = _new(COPYCONTEXT_TAG, allocator) CopyContext(
         traceId, 
@@ -72,8 +72,8 @@ void CopyContext::Dispose()
 }
 
 Awaitable<ktl::StatusCode> CopyContext::GetNextAsync(
-    CancellationToken const & cancellationToken,
-    OperationData::CSPtr & result) noexcept
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ OperationData::CSPtr & result) noexcept
 {
     result = (isDone_) ? nullptr : copyData_;
     isDone_ = true;

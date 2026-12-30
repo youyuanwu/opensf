@@ -38,8 +38,8 @@ namespace SystemServices
     {
     public:
         static SystemServiceResolverSPtr Create(
-            Query::QueryGateway & query,
-            Reliability::ServiceResolver & resolver,
+            /* [in] */ Query::QueryGateway & query,
+            /* [in] */ Reliability::ServiceResolver & resolver,
             Common::ComponentRoot const &);
 
         Common::AsyncOperationSPtr BeginResolve(
@@ -58,14 +58,14 @@ namespace SystemServices
 
         Common::ErrorCode EndResolve(
             Common::AsyncOperationSPtr const &, 
-            SystemServiceLocation & primaryLocation,
-            std::vector<std::wstring> & secondaryLocations);
+            /* [out] */ SystemServiceLocation & primaryLocation,
+            /* [out] */ std::vector<std::wstring> & secondaryLocations);
 
         Common::ErrorCode EndResolve(
             Common::AsyncOperationSPtr const &,
-            std::vector<Reliability::ServiceTableEntry> & serviceEntries,
-            Naming::PartitionInfo & partitionInfo,
-            Reliability::GenerationNumber & generation);
+            /* [out] */ std::vector<Reliability::ServiceTableEntry> & serviceEntries,
+            /* [out] */ Naming::PartitionInfo & partitionInfo,
+            /* [out] */ Reliability::GenerationNumber & generation);
 
         void MarkLocationStale(std::wstring const & serviceName);
 
@@ -73,8 +73,8 @@ namespace SystemServices
 
     private:
         SystemServiceResolver(
-            Query::QueryGateway & query,
-            Reliability::ServiceResolver & resolver,
+            /* [in] */ Query::QueryGateway & query,
+            /* [in] */ Reliability::ServiceResolver & resolver,
             Common::ComponentRoot const &);
 
         class Impl;

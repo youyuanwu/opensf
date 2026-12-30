@@ -23,9 +23,9 @@ class AsyncDeleteLogStreamContextImp : public RvdLog::AsyncDeleteLogStreamContex
 public:
     void
     StartDeleteLogStream(
-        const RvdLogStreamId& LogStreamId,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ const RvdLogStreamId& LogStreamId,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     AsyncDeleteLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
@@ -61,7 +61,7 @@ private:
 
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Result)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogStreamContextImp(this);
     if (Result == nullptr)
@@ -97,9 +97,9 @@ AsyncDeleteLogStreamContextImp::~AsyncDeleteLogStreamContextImp()
 
 void
 AsyncDeleteLogStreamContextImp::StartDeleteLogStream(
-    const RvdLogStreamId& LogStreamId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ const RvdLogStreamId& LogStreamId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogStreamId = LogStreamId;
     Start(ParentAsyncContext, CallbackPtr);

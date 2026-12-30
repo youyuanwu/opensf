@@ -208,7 +208,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        StagingLocationInfo & stagingLocationInfo)
+        /* [out] */ StagingLocationInfo & stagingLocationInfo)
     {
         auto thisSPtr = AsyncOperation::End<GetStagingLocationAsyncOperation>(operation);
         stagingLocationInfo = thisSPtr->newInfo_;
@@ -363,7 +363,7 @@ Common::AsyncOperationSPtr PartitionContext::BeginGetStagingLocation(
 
 Common::ErrorCode PartitionContext::EndGetStagingLocation(
     Common::AsyncOperationSPtr const & operation,
-    StagingLocationInfo & stagingLocationInfo)
+    /* [out] */ StagingLocationInfo & stagingLocationInfo)
 {
     return GetStagingLocationAsyncOperation::End(operation, stagingLocationInfo);
 }

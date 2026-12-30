@@ -21,10 +21,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                UnsignedLongComparer::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ UnsignedLongComparer::SPtr & result);
 
-            int Compare(const std::uint64_t& x, const std::uint64_t& y) const override;
+            int Compare(/* [in] */ const std::uint64_t& x, /* [in] */ const std::uint64_t& y) const override;
         };
     }
 }

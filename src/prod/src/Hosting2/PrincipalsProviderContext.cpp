@@ -37,7 +37,7 @@ void PrincipalsProviderContext::AddSecurityPrincipals(vector<SecurityPrincipalIn
     }
 }
 
-ErrorCode PrincipalsProviderContext::TryGetPrincipalId(wstring const & name, wstring & userId) const
+ErrorCode PrincipalsProviderContext::TryGetPrincipalId(wstring const & name, /* [out] */ wstring & userId) const
 {
     AcquireReadLock lock(lock_);
     for (auto it = securityPrincipalInformation_.begin(); it != securityPrincipalInformation_.end(); ++it)
@@ -82,7 +82,7 @@ ErrorCode PrincipalsProviderContext::InitializeSecurityPrincipalSids()
 
 ErrorCode PrincipalsProviderContext::TryGetPrincipalInfo(
     wstring const & name,
-    SecurityPrincipalInformationSPtr & principalInfo)
+    /* [out] */ SecurityPrincipalInformationSPtr & principalInfo)
 {
     for (auto it = securityPrincipalInformation_.begin(); it != securityPrincipalInformation_.end(); ++it)
     {

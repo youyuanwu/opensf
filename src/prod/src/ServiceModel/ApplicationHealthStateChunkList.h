@@ -35,8 +35,8 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST const * publicApplicationHealthStateChunkList);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST & publicApplicationHealthStateChunkList) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST & publicApplicationHealthStateChunkList) const;
 
         FABRIC_FIELDS_01(items_);
 

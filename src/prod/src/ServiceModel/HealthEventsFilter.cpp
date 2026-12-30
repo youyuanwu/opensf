@@ -98,7 +98,7 @@ wstring HealthEventsFilter::ToString() const
 
 ErrorCode HealthEventsFilter::FromString(
     wstring const & str, 
-    HealthEventsFilter & eventsFilter)
+    /* [out] */ HealthEventsFilter & eventsFilter)
 {
     return opensf::deserialize_json(eventsFilter, str);
 }

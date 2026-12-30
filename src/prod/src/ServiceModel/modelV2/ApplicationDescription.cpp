@@ -124,7 +124,7 @@ bool ApplicationDescription::CanUpgrade(ApplicationDescription & other)
     }
 }
 
-void ApplicationDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ApplicationDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

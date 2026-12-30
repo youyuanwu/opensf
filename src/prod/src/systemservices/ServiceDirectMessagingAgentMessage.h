@@ -32,12 +32,12 @@ namespace SystemServices
 
         static Transport::MessageUPtr CreateFailureMessage(Common::ErrorCode const & error, Common::ActivityId const & activityId);
 
-        static void WrapServiceRequest(Transport::Message &, SystemServiceLocation const &);
-        static void WrapServiceRequest(Client::ClientServerRequestMessage &, SystemServiceLocation const &);
+        static void WrapServiceRequest(/* [in][out] */ Transport::Message &, SystemServiceLocation const &);
+        static void WrapServiceRequest(/* [in][out] */ Client::ClientServerRequestMessage &, SystemServiceLocation const &);
 
-        static Common::ErrorCode UnwrapFromTransport(Transport::Message &);
+        static Common::ErrorCode UnwrapFromTransport(/* [in][out] */ Transport::Message &);
 
-        static Common::ErrorCode UnwrapServiceReply(Transport::Message &);
-        static Common::ErrorCode UnwrapServiceReply(Client::ClientServerReplyMessage &);
+        static Common::ErrorCode UnwrapServiceReply(/* [in][out] */ Transport::Message &);
+        static Common::ErrorCode UnwrapServiceReply(/* [in][out] */ Client::ClientServerReplyMessage &);
     };
 }

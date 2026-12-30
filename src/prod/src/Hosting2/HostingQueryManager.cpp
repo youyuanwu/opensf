@@ -35,7 +35,7 @@ class HostingQueryManager::ProcessQueryAsyncOperation : public TimedAsyncOperati
 {
 public:
     ProcessQueryAsyncOperation(
-        HostingQueryManager &owner,
+        /* [in] */ HostingQueryManager &owner,
         Query::QueryNames::Enum queryName,
         ServiceModel::QueryArgumentMap const & queryArgs,
         Common::ActivityId const & activityId,
@@ -52,7 +52,7 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & asyncOperation,
-        Transport::MessageUPtr &reply)
+        /* [out] */ Transport::MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
         reply = move(casted->reply_);
@@ -599,7 +599,7 @@ private:
             for (auto const & service : network.second)
             {
                 ServicePackageInstanceIdentifier servicePackageInstanceIdentifier;
-                auto spError = ServicePackageInstanceIdentifier::FromString(service.first, servicePackageInstanceIdentifier);
+                auto spError = ServicePackageInstanceIdentifier::FromString(service.first, /* [out] */ servicePackageInstanceIdentifier);
                 if (!spError.IsSuccess())
                 {
                     continue;
@@ -679,7 +679,7 @@ private:
         NetworkType::Enum networkType;
         if (!networkTypeArgument.empty())
         {
-            NetworkType::FromString(networkTypeArgument, networkType);
+            NetworkType::FromString(networkTypeArgument, /* [out] */ networkType);
         }
         else
         {
@@ -752,7 +752,7 @@ class HostingQueryManager::RestartDeployedCodePackageAsyncOperation : public Tim
 {
 public:
     RestartDeployedCodePackageAsyncOperation(
-        HostingQueryManager &owner,
+        /* [in] */ HostingQueryManager &owner,
         int64 codePackageInstanceId,
         wstring const & applicationNameArgument,
         wstring const & serviceManifestNameArgument,
@@ -773,7 +773,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & asyncOperation, MessageUPtr& reply)
+    static ErrorCode End(AsyncOperationSPtr const & asyncOperation, /* [out] */ MessageUPtr& reply)
     {
         auto casted = AsyncOperation::End<RestartDeployedCodePackageAsyncOperation>(asyncOperation);
         QueryResult result;
@@ -860,7 +860,7 @@ private:
 
 HostingQueryManager::HostingQueryManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
     , queryMessageHandler_(make_unique<QueryMessageHandler>(root, QueryAddresses::HostingAddressSegment))
@@ -884,7 +884,7 @@ ErrorCode HostingQueryManager::OnOpen()
     {
         return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
     },
-        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
     {
         return this->EndProcessQuery(operation, reply);
     });
@@ -903,7 +903,7 @@ Common::AsyncOperationSPtr HostingQueryManager::BeginProcessIncomingQueryMessage
 
 Common::ErrorCode HostingQueryManager::EndProcessIncomingQueryMessage(
     Common::AsyncOperationSPtr const & asyncOperation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return queryMessageHandler_->EndProcessQueryMessage(asyncOperation, reply);
 }
@@ -928,7 +928,7 @@ Common::AsyncOperationSPtr HostingQueryManager::BeginProcessQuery(
 
 Common::ErrorCode HostingQueryManager::EndProcessQuery(
     Common::AsyncOperationSPtr const & operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return ProcessQueryAsyncOperation::End(operation, reply);
 }
@@ -982,7 +982,7 @@ AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
 
 Common::ErrorCode HostingQueryManager::EndRestartDeployedPackage(
     Common::AsyncOperationSPtr const &operation,
-    Transport::MessageUPtr& reply)
+    /* [out] */ Transport::MessageUPtr& reply)
 {
     return RestartDeployedCodePackageAsyncOperation::End(operation, reply);
 }
@@ -991,7 +991,7 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
     wstring const & applicationNameArgument,
     ActivityId const & activityId,
     wstring const & continuationToken,
-    map<wstring, DeployedApplicationQueryResult> & deployedApplicationsMap)
+    /* [out] */ map<wstring, DeployedApplicationQueryResult> & deployedApplicationsMap)
 {
     QueryResult queryResult;
 
@@ -1084,7 +1084,7 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
 ErrorCode HostingQueryManager::GetApplicationListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    QueryResult & queryResult)
+    /* [out] */ QueryResult & queryResult)
 {
     wstring applicationNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument);
@@ -1102,7 +1102,7 @@ ErrorCode HostingQueryManager::GetApplicationListDeployedOnNode(
 ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    QueryResult & queryResult)
+    /* [out] */ QueryResult & queryResult)
 {
     // This gets some arguments that we don't need. However, this is necessary because we need to check somewhere that all given parameters are correct,
     // and we can't do it at query specification level for IncludeHealthState.
@@ -1186,7 +1186,7 @@ ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
 ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    QueryResult & queryResult)
+    /* [out] */ QueryResult & queryResult)
 {
     wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
@@ -1278,7 +1278,7 @@ ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
 ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    QueryResult & queryResult)
+    /* [out] */ QueryResult & queryResult)
 {
     wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
@@ -1333,7 +1333,7 @@ ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
 ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    QueryResult & queryResult)
+    /* [out] */ QueryResult & queryResult)
 {
     std::vector<DeployedCodePackageQueryResult> codePackageQueryResult;
     wstring applicationNameArgument;
@@ -1425,7 +1425,7 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
 ErrorCode HostingQueryManager::GetApplicationEntry(
     wstring const & filterApplicationName,
     ActivityId const & activityId,
-    Application2SPtr & applicationEntry)
+    /* [out] */ Application2SPtr & applicationEntry)
 {
     vector<Application2SPtr> applications;
     auto error = hosting_.ApplicationManagerObj->GetApplications(applications, filterApplicationName);
@@ -1453,7 +1453,7 @@ ErrorCode HostingQueryManager::GetServicePackages(
     Application2SPtr const & applicationEntry,
     wstring const & filterServiceManifestName,
     ActivityId const & activityId,
-    vector<ServicePackage2SPtr> & servicePackages)
+    /* [out] */ vector<ServicePackage2SPtr> & servicePackages)
 {
     VersionedApplicationSPtr versionApplication = applicationEntry->GetVersionedApplication();
     if (!versionApplication)
@@ -1542,7 +1542,7 @@ ErrorCode HostingQueryManager::GetCodePackage(
     wstring const & servicePackageActivationId,
     wstring const & codePackageNameArgument,
     ActivityId const activityId,
-    CodePackageSPtr & matchingCodePackage)
+    /* [out] */ CodePackageSPtr & matchingCodePackage)
 {
     WriteInfo(
         TraceType,

@@ -13,28 +13,28 @@ namespace Data
         {
         public:
             static KString::SPtr Combine(
-                KStringView const & path1,
-                KStringView const & path2,
-                KAllocator & allocator);
+                /* [in] */ KStringView const & path1,
+                /* [in] */ KStringView const & path2,
+                /* [in] */ KAllocator & allocator);
 
             static void CombineInPlace(
-                KString & path,
-                KStringView const & otherPath);
+                /* [in][out] */ KString & path,
+                /* [in] */ KStringView const & otherPath);
 
             static KString::SPtr CreatePath(
-                KStringView const & path,
-                KAllocator & allocator);
+                /* [in] */ KStringView const & path,
+                /* [in] */ KAllocator & allocator);
 
 #if !defined(PLATFORM_UNIX)
             static const KStringView GlobalDosDevicesNamespace;
 
             static bool StartsWithGlobalDosDevicesNamespace(
-                KStringView const & path);
+                /* [in] */ KStringView const & path);
 
             static ktl::StatusCode RemoveGlobalDosDevicesNamespaceIfExist(
-                KString const & directoryPath,
-                KAllocator & allocator,
-                KString::CSPtr & result) noexcept;
+                /* [in] */ KString const & directoryPath,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KString::CSPtr & result) noexcept;
 #endif
         };
     }

@@ -173,10 +173,10 @@ ErrorCode ComStatefulServicePartition::Test_IsLeaseExpired(bool & isLeaseExpired
 }
 
 HRESULT ComStatefulServicePartition::CreateReplicator(
-    ::IFabricStateProvider *stateProvider,
-    ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-    ::IFabricReplicator **replicator,
-    ::IFabricStateReplicator **stateReplicator)
+    /* [in] */ ::IFabricStateProvider *stateProvider,
+    /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+    /* [out] */ ::IFabricReplicator **replicator,
+    /* [out] */ ::IFabricStateReplicator **stateReplicator)
 {  
     FailoverUnitProxySPtr failoverUnitProxySPtr;
     HRESULT hr = PrepareToCreateReplicator(failoverUnitProxySPtr);
@@ -363,13 +363,13 @@ HRESULT ComStatefulServicePartition::ReportMoveCost(FABRIC_MOVE_COST moveCost)
 }
 
 HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
-    ::IFabricStateProvider2Factory * factory,
-    ::IFabricDataLossHandler * dataLossHandler,
-    ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-    ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-    ::IFabricPrimaryReplicator ** primaryReplicator,
-    void ** transactionalReplicator)
+    /* [in] */ ::IFabricStateProvider2Factory * factory,
+    /* [in] */ ::IFabricDataLossHandler * dataLossHandler,
+    /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+    /* [in][optional] */ ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    /* [out] */ ::IFabricPrimaryReplicator ** primaryReplicator,
+    /* [out] */ void ** transactionalReplicator)
 {
     FailoverUnitProxySPtr failoverUnitProxySPtr;
     Common::ComPointer<IFabricCodePackageActivationContext> activationContext;
@@ -420,14 +420,14 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicator(
 }
 
 HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
-    ::IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
-    ::IFabricStateProvider2Factory * factory,
-    ::IFabricDataLossHandler * dataLossHandler,
-    ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-    ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-    KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-    ::IFabricPrimaryReplicator ** primaryReplicator,
-    void ** transactionalReplicator)
+    /* [in] */ ::IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
+    /* [in] */ ::IFabricStateProvider2Factory * factory,
+    /* [in] */ ::IFabricDataLossHandler * dataLossHandler,
+    /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+    /* [in][optional] */ ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+    /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+    /* [out] */ ::IFabricPrimaryReplicator ** primaryReplicator,
+    /* [out] */ void ** transactionalReplicator)
 {
     if (!runtimeConfigurations)
     {
@@ -470,7 +470,7 @@ HRESULT ComStatefulServicePartition::CreateTransactionalReplicatorInternal(
 }
 
 HRESULT ComStatefulServicePartition::GetKtlSystem(
-    void** ktlSystem)
+    /* [out] */ void** ktlSystem)
 {
     FailoverUnitProxySPtr failoverUnitProxySPtr = failoverUnitProxyWPtr_.lock();
     if (!failoverUnitProxySPtr)
@@ -527,7 +527,7 @@ FABRIC_SERVICE_PARTITION_ACCESS_STATUS ComStatefulServicePartition::GetWriteStat
     return rv;
 }
 
-HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(FailoverUnitProxySPtr & failoverUnitProxySPtr)
+HRESULT ComStatefulServicePartition::PrepareToCreateReplicator(/* [out] */ FailoverUnitProxySPtr & failoverUnitProxySPtr)
 {
     RAPEventSource::Events->SFPartitionCreatingReplicator(static_cast<int64>(replicaId_));
     AcquireWriteLock grab(lock_);

@@ -27,8 +27,8 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION & publicDescription) const;
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION const & publicDescription);
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION & publicDescription) const;
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION const & publicDescription);
 
         void clear();
 

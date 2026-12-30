@@ -40,7 +40,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_REPLICA_HEALTH_QUERY_DESCRIPTION const & publicReplicaHealthQueryDescription);
         
-        void SetQueryArguments(QueryArgumentMap & argMap) const;
+        void SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const;
 
     private:
         Common::Guid partitionId_;

@@ -21,7 +21,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("DeleteSystemService");
 
 EntreeService::DeleteSystemServiceAsyncOperation::DeleteSystemServiceAsyncOperation(
-    GatewayProperties & properties,
+    /* [in] */ GatewayProperties & properties,
     MessageUPtr && request,
     TimeSpan const timeout,
     AsyncCallback const & callback,

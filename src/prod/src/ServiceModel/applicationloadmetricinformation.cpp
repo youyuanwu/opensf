@@ -63,7 +63,7 @@ ApplicationLoadMetricInformation const & ApplicationLoadMetricInformation::opera
     return *this;
 }
 
-void ApplicationLoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_APPLICATION_LOAD_METRIC_INFORMATION & publicValue) const
+void ApplicationLoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_LOAD_METRIC_INFORMATION & publicValue) const
 {
     publicValue.Name = heap.AddString(name_);
     publicValue.ReservationCapacity = reservationCapacity_;
@@ -71,7 +71,7 @@ void ApplicationLoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_APP
     publicValue.ApplicationLoad = applicationLoad_;
 }
 
-Common::ErrorCode ApplicationLoadMetricInformation::FromPublicApi(FABRIC_APPLICATION_LOAD_METRIC_INFORMATION const & publicValue)
+Common::ErrorCode ApplicationLoadMetricInformation::FromPublicApi(/* [in] */ FABRIC_APPLICATION_LOAD_METRIC_INFORMATION const & publicValue)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicValue.Name, false, name_);
     if (hr < 0)

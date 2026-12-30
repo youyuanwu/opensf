@@ -40,13 +40,13 @@ namespace Reliability
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
-                ProxyActionsListTypes::Enum & actionsList,
-                ServiceModel::ReplicatorStatusQueryResultSPtr & replicatorQueryResult,
-                ServiceModel::DeployedServiceReplicaDetailQueryResult &fupQueryResult);
+                /* [out] */ FailoverUnitProxyContext<ProxyRequestMessageBody>* & context,
+                /* [out] */ ProxyActionsListTypes::Enum & actionsList,
+                /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & replicatorQueryResult,
+                /* [out] */ ServiceModel::DeployedServiceReplicaDetailQueryResult &fupQueryResult);
 
         protected:
-            virtual ProxyErrorCode DoReplicatorGetQuery(Common::AsyncOperationSPtr const & thisSPtr, bool & isCompletedSynchronously);
+            virtual ProxyErrorCode DoReplicatorGetQuery(Common::AsyncOperationSPtr const & thisSPtr, /* [out] */ bool & isCompletedSynchronously);
 
         private:
             bool isFUPQueryResultMoved_;

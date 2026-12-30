@@ -16,9 +16,9 @@ const KStringView KPath::GlobalDosDevicesNamespace(L"\\??\\");
 #endif
 
 KString::SPtr KPath::Combine(
-    KStringView const & path1,
-    KStringView const & path2,
-    KAllocator & allocator)
+    /* [in] */ KStringView const & path1,
+    /* [in] */ KStringView const & path2,
+    /* [in] */ KAllocator & allocator)
 {
     ASSERT_IF(path1.IsNull(), "Path::Combine: Path1 must not be null");
     ASSERT_IF(path2.IsNull(), "Path::Combine: Path2 must not be null");
@@ -45,8 +45,8 @@ KString::SPtr KPath::Combine(
 }
 
 void KPath::CombineInPlace(
-    KString & path1,
-    KStringView const & path2)
+    /* [in][out] */ KString & path1,
+    /* [in] */ KStringView const & path2)
 {
     ASSERT_IF(path1.IsNull(), "Path::Combine: Path1 must not be null");
     ASSERT_IF(path2.IsNull(), "Path::Combine: Path2 must not be null");
@@ -69,8 +69,8 @@ void KPath::CombineInPlace(
 }
 
 KString::SPtr KPath::CreatePath(
-    KStringView const & path,
-    KAllocator & allocator)
+    /* [in] */ KStringView const & path,
+    /* [in] */ KAllocator & allocator)
 {
     ASSERT_IF(path.IsNull() || path.IsEmpty(), "Path must not be null");
 
@@ -96,7 +96,7 @@ KString::SPtr KPath::CreatePath(
 
 #if !defined(PLATFORM_UNIX)
 bool KPath::StartsWithGlobalDosDevicesNamespace(
-    KStringView const & path)
+    /* [in] */ KStringView const & path)
 {
     ASSERT_IF(path.IsNull(), "Path must not be null");
 
@@ -109,9 +109,9 @@ bool KPath::StartsWithGlobalDosDevicesNamespace(
 }
 
 ktl::StatusCode KPath::RemoveGlobalDosDevicesNamespaceIfExist(
-    KString const & directoryPath,
-    KAllocator & allocator,
-    KString::CSPtr & result) noexcept
+    /* [in] */ KString const & directoryPath,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ KString::CSPtr & result) noexcept
 {
     std::uint32_t pos = 0;
     bool exist = directoryPath.Search(GlobalDosDevicesNamespace, pos);

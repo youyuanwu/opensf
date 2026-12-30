@@ -27,7 +27,7 @@ using namespace Infrastructure;
 
 ErrorCode ReliabilityTestApi::ReconfigurationAgentComponentTestApi::IsLeaseExpired(
     Common::ComPointer<IFabricStatefulServicePartition> const& partition,
-    bool & isLeaseExpired)
+    /* [out] */ bool & isLeaseExpired)
 {
     ASSERT_IF(partition.GetRawPointer() == nullptr, "Partition cannot be null");
     auto & casted = dynamic_cast<ComStatefulServicePartition &>(*partition.GetRawPointer());

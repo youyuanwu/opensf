@@ -137,8 +137,8 @@ bool ReplicationTransport::SecuritySettingsMatch(SecuritySettings const & securi
 }
 
 ErrorCode ReplicationTransport::Start(
-    wstring const & publishAddress,
-    SecuritySettings const & securitySettings)
+    /* [in] */ wstring const & publishAddress,
+    /* [in][optional] */ SecuritySettings const & securitySettings)
 {
     auto errorCode = this->SetSecurity(securitySettings);
     if (!errorCode.IsSuccess())
@@ -221,12 +221,12 @@ MessageUPtr ReplicationTransport::CreateAckMessage(
 }
 
 void ReplicationTransport::GetAckFromMessage(
-    Message & message,
-    FABRIC_SEQUENCE_NUMBER & replicationReceivedLSN,
-    FABRIC_SEQUENCE_NUMBER & replicationQuorumLSN,
-    FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
-    FABRIC_SEQUENCE_NUMBER & copyQuorumLSN,
-    int & errorCodeValue)
+    /* [in] */ Message & message,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationReceivedLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationQuorumLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & copyReceivedLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & copyQuorumLSN,
+    /* [out] */ int & errorCodeValue)
 {
     OperationErrorHeader header;
     if (message.Headers.TryReadFirst(header))
@@ -266,9 +266,9 @@ Transport::MessageUPtr ReplicationTransport::CreateCopyContextAckMessage(
 }
 
 void ReplicationTransport::GetCopyContextAckFromMessage(
-    Transport::Message & message,
-    FABRIC_SEQUENCE_NUMBER & sequenceNumber,
-    int & errorCodeValue)
+    /* [in] */ Transport::Message & message,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+    /* [out] */ int & errorCodeValue)
 {
     OperationErrorHeader header;
     if (message.Headers.TryReadFirst(header))
@@ -377,9 +377,9 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
 }
 
 bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
-    Transport::Message & message,
-    vector<Common::const_buffer> & msgBuffers,
-    ByteBuffer & bodyHeaderBytes)
+    /* [in] */ Transport::Message & message,
+    /* [in][out] */ vector<Common::const_buffer> & msgBuffers,
+    /* [out] */ ByteBuffer & bodyHeaderBytes)
 {
     bool bodyHeaderDetected = false;
     ReplicationOperationBodyHeader bodyHeader;
@@ -428,11 +428,11 @@ bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
 }
 
 bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
-    Message & message,
+    /* [in] */ Message & message,
     OperationAckCallback const & ackCallback,
-    std::vector<ComOperationCPtr> & batchOperation,
-    FABRIC_EPOCH & epoch,
-    FABRIC_SEQUENCE_NUMBER & completedSequenceNumber)
+    /* [out] */ std::vector<ComOperationCPtr> & batchOperation,
+    /* [out] */ FABRIC_EPOCH & epoch,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & completedSequenceNumber)
 {
     //
     // Process ReplicationOperationHeader
@@ -743,12 +743,12 @@ MessageUPtr ReplicationTransport::CreateCopyOperationMessage(
 }
 
 bool ReplicationTransport::GetCopyOperationFromMessage(
-    Transport::Message & message,
+    /* [in] */ Transport::Message & message,
     OperationAckCallback const & ackCallback,
-    ComOperationCPtr & operation,
-    FABRIC_REPLICA_ID & replicaId,
-    FABRIC_EPOCH & epoch,
-    bool & isLast)
+    /* [out] */ ComOperationCPtr & operation,
+    /* [out] */ FABRIC_REPLICA_ID & replicaId,
+    /* [out] */ FABRIC_EPOCH & epoch,
+    /* [out] */ bool & isLast)
 {
     CopyOperationHeader header;
     isLast = false;
@@ -796,9 +796,9 @@ MessageUPtr ReplicationTransport::CreateCopyContextOperationMessage(
 }
 
 bool ReplicationTransport::GetCopyContextOperationFromMessage(
-    Transport::Message & message,
-    ComOperationCPtr & operation,
-    bool & isLast)
+    /* [in] */ Transport::Message & message,
+    /* [out] */ ComOperationCPtr & operation,
+    /* [out] */ bool & isLast)
 {
     CopyContextOperationHeader header;
     isLast = false;
@@ -839,10 +839,10 @@ MessageUPtr ReplicationTransport::CreateStartCopyMessage(
 }
 
 void ReplicationTransport::GetStartCopyFromMessage(
-    Transport::Message & message,
-    FABRIC_EPOCH & epoch,
-    FABRIC_REPLICA_ID & replicaId,
-    FABRIC_SEQUENCE_NUMBER & replicationStartSequenceNumber)
+    /* [in] */ Transport::Message & message,
+    /* [out] */ FABRIC_EPOCH & epoch,
+    /* [out] */ FABRIC_REPLICA_ID & replicaId,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationStartSequenceNumber)
 {
     StartCopyMessageBody body;
     bool isBodyValid = message.GetBody(body);
@@ -864,9 +864,9 @@ MessageUPtr ReplicationTransport::CreateRequestAckMessage()
 }
 
 MessageUPtr ReplicationTransport::CreateInduceFaultMessage(
-    FABRIC_REPLICA_ID targetReplicaId,
-    Common::Guid const & targetReplicaIncarnationId,
-    wstring const & reason)
+    /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
+    /* [in] */ Common::Guid const & targetReplicaIncarnationId,
+    /* [in] */ wstring const & reason)
 {
     MessageUPtr message = std::make_unique<Transport::Message>(InduceFaultMessageBody(targetReplicaId, targetReplicaIncarnationId, reason));
 
@@ -878,10 +878,10 @@ MessageUPtr ReplicationTransport::CreateInduceFaultMessage(
 }
             
 void ReplicationTransport::GetInduceFaultFromMessage(
-    Transport::Message & message,
-    FABRIC_REPLICA_ID & targetReplicaId,
-    Common::Guid & targetReplicaIncarnationId,
-    std::wstring & reason)
+    /* [in] */ Transport::Message & message,
+    /* [out] */ FABRIC_REPLICA_ID & targetReplicaId,
+    /* [out] */ Common::Guid & targetReplicaIncarnationId,
+    /* [out] */ std::wstring & reason)
 {
     InduceFaultMessageBody body;
     bool isBodyValid = message.GetBody(body);
@@ -893,7 +893,7 @@ void ReplicationTransport::GetInduceFaultFromMessage(
 
 void ReplicationTransport::GeneratePublishEndpoint(
     ReplicationEndpointId const & uniqueId,
-    std::wstring & outEndpoint) const
+    /* [out] */ std::wstring & outEndpoint) const
 {
     Common::StringWriter writer(outEndpoint);
     writer << publishEndpoint_ << L"/" << uniqueId;
@@ -903,7 +903,7 @@ ErrorCode ReplicationTransport::SendMessage(
     KBuffer const & buffer,
     Guid const & partitionId,
     ISendTarget::SPtr const & receiverTarget, 
-    MessageUPtr && message,
+    /* [in] */ MessageUPtr && message,
     TimeSpan const & messageExpiration) const
 {
     ASSERT_IF(message == nullptr, "SendMessage to {0}: null message", receiverTarget->Address());

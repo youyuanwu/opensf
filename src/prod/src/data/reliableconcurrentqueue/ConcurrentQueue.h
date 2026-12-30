@@ -19,13 +19,13 @@ namespace Data
         {
             K_FORCE_SHARED(ConcurrentQueueSegment)
 
-            FAILABLE ConcurrentQueueSegment(size_t size);
+            FAILABLE ConcurrentQueueSegment(/* [in] */ size_t size);
 
         public :           
             static ktl::StatusCode Create(
-                KAllocator& allocator,
-                std::int64_t size,
-                SPtr& result)
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ std::int64_t size,
+                /* [out] */ SPtr& result)
             {
                 ConcurrentQueueSegment<TValue>* pointer = _new(RCQ_TAG, allocator) ConcurrentQueueSegment<TValue>(size);
                 if (!pointer)
@@ -38,7 +38,7 @@ namespace Data
             }
 
         public :
-            bool TryEnqueue(TValue value)
+            bool TryEnqueue(/* [in] */ TValue value)
             {
                 ASSERT_IFNOT(value != TValue(), "Empty value is reserved");
 
@@ -80,7 +80,7 @@ namespace Data
             // Remove the first occurrence of specific value in the queue and null it out with default value
             // This is used when dequeue specific item in secondary where dequeue could come in arbitary order 
             //
-            bool TryRemove(TValue value)
+            bool TryRemove(/* [in] */ TValue value)
             {
                 ASSERT_IFNOT(value != TValue(), "Empty value is reserved");
 
@@ -116,7 +116,7 @@ namespace Data
                 }
             }
 
-            bool TryDequeue(TValue &value)
+            bool TryDequeue(/* [in] */ TValue &value)
             {
                 while (true)
                 {
@@ -179,7 +179,7 @@ namespace Data
                 return next_.Get();
             }
 
-            bool SetNextIfNull(SPtr &&sptr)
+            bool SetNextIfNull(/* [in] */ SPtr &&sptr)
             {
                 return next_.PutIf(std::move(sptr), nullptr);
             }
@@ -206,7 +206,7 @@ namespace Data
         };
 
         template <typename TValue>
-        FAILABLE ConcurrentQueueSegment<TValue>::ConcurrentQueueSegment(size_t size)
+        FAILABLE ConcurrentQueueSegment<TValue>::ConcurrentQueueSegment(/* [in] */ size_t size)
         {
             mask_ = size - 1;
 
@@ -244,14 +244,14 @@ namespace Data
             K_FORCE_SHARED(ConcurrentQueue)
 
         private :
-            ConcurrentQueue(size_t startSegmentSize, size_t maxSegmentSize);
+            ConcurrentQueue(/* [in] */ size_t startSegmentSize, /* [in] */ size_t maxSegmentSize);
 
         public :            
             static ktl::StatusCode Create(
-                KAllocator& allocator,
-                size_t startSegmentSize,
-                size_t maxSegmentSize,
-                SPtr& result)
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ size_t startSegmentSize,
+                /* [in] */ size_t maxSegmentSize,
+                /* [out] */ SPtr& result)
             {
                 ConcurrentQueue<TValue>* pointer = _new(RCQ_TAG, allocator) ConcurrentQueue<TValue>(startSegmentSize, maxSegmentSize);
                 if (!pointer)
@@ -316,7 +316,7 @@ namespace Data
                 }
             }
 
-            ktl::StatusCode Remove(std::int64_t value)
+            ktl::StatusCode Remove(/* [in] */ std::int64_t value)
             {
                 typename ConcurrentQueueSegment<TValue>::SPtr head;
 
@@ -379,7 +379,7 @@ namespace Data
                 return STATUS_NOT_FOUND;
             }
 
-            ktl::StatusCode Enqueue(TValue value)
+            ktl::StatusCode Enqueue(/* [in] */ TValue value)
             {
                 typename ConcurrentQueueSegment<TValue>::SPtr newSegment;
 
@@ -441,7 +441,7 @@ namespace Data
         };
 
         template <typename TValue>
-        FAILABLE ConcurrentQueue<TValue>::ConcurrentQueue(size_t startSegmentSize, size_t maxSegmentSize)
+        FAILABLE ConcurrentQueue<TValue>::ConcurrentQueue(/* [in] */ size_t startSegmentSize, /* [in] */ size_t maxSegmentSize)
         {
             typename ConcurrentQueueSegment<TValue>::SPtr newSegment;
             ktl::StatusCode status = ConcurrentQueueSegment<TValue>::Create(this->GetThisAllocator(), startSegmentSize, newSegment);

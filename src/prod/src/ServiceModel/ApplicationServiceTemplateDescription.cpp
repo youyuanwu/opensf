@@ -141,7 +141,7 @@ bool ApplicationServiceTemplateDescription::operator != (ApplicationServiceTempl
     return !(*this == other);
 }
 
-void ApplicationServiceTemplateDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ApplicationServiceTemplateDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationServiceTemplateDescription { ");
     w.Write("ServiceTypeName = {0}, ", ServiceTypeName);
@@ -463,8 +463,8 @@ void ApplicationServiceTemplateDescription::ParseServicePlacementPolicies(Common
 }
 
 void ApplicationServiceTemplateDescription::PlacementPoliciesToPlacementConstraints(
-    const std::vector<ServicePlacementPolicyDescription> & policies,
-    std::wstring & placementConstraints)
+    /* [in] */ const std::vector<ServicePlacementPolicyDescription> & policies,
+    /* [out] */ std::wstring & placementConstraints)
 {
     std::map<FABRIC_PLACEMENT_POLICY_TYPE, vector<ServicePlacementPolicyDescription>> typePolicies;
     for (auto it = policies.begin(); it != policies.end(); it++)

@@ -24,7 +24,7 @@ namespace Hosting2
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
-        virtual Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, uint32 & processId) = 0;
+        virtual Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, /* [out] */ uint32 & processId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateProcess(
             std::wstring const & appServiceId,
@@ -56,7 +56,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndConfigureSecurityPrincipals(
             Common::AsyncOperationSPtr const &,
-            PrincipalsProviderContextUPtr &) = 0;
+            /* [out] */ PrincipalsProviderContextUPtr &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginConfigureSecurityPrincipalsForNode(
             std::wstring const & applicationId,
@@ -69,7 +69,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndConfigureSecurityPrincipalsForNode(
             Common::AsyncOperationSPtr const &,
-            PrincipalsProviderContextUPtr &) = 0;
+            /* [out] */ PrincipalsProviderContextUPtr &) = 0;
 
         //Application Package operations
         virtual Common::AsyncOperationSPtr BeginCleanupSecurityPrincipals(
@@ -87,7 +87,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndCleanupApplicationSecurityGroup(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & deletedAppPrincipals) = 0;
+            /* [out] */ std::vector<std::wstring> & deletedAppPrincipals) = 0;
 
 #if defined(PLATFORM_UNIX)
         virtual Common::AsyncOperationSPtr BeginDeleteApplicationFolder(
@@ -97,7 +97,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndDeleteApplicationFolder(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & deletedAppFolders) = 0;
+            /* [out] */ std::vector<std::wstring> & deletedAppFolders) = 0;
 #endif
 
         virtual Common::AsyncOperationSPtr BeginConfigureSMBShare(
@@ -210,7 +210,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndAssignIpAddresses(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & assignedIps) = 0;
+            /* [out] */ std::vector<std::wstring> & assignedIps) = 0;
 
         virtual Common::AsyncOperationSPtr BeginManageOverlayNetworkResources(
             std::wstring const & nodeName,
@@ -223,7 +223,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndManageOverlayNetworkResources(
             Common::AsyncOperationSPtr const &,
-            std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
+            /* [out] */ std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpdateRoutes(
             Management::NetworkInventoryManager::PublishNetworkTablesRequestMessage const & networkTables,
@@ -241,8 +241,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndConfigureContainerCertificateExport(
             Common::AsyncOperationSPtr const &,
-            std::map<std::wstring, std::wstring> & certificatePaths,
-            std::map<std::wstring, std::wstring> & certificatePasswordPaths) = 0;
+            /* [out] */ std::map<std::wstring, std::wstring> & certificatePaths,
+            /* [out] */ std::map<std::wstring, std::wstring> & certificatePasswordPaths) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCleanupContainerCertificateExport(
             std::map<std::wstring, std::wstring> const & certificatePaths,
@@ -274,7 +274,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndSetupContainerGroup(
             Common::AsyncOperationSPtr const &,
-            std::wstring & data) = 0;
+            /* [out] */ std::wstring & data) = 0;
 
         virtual Common::ErrorCode ConfigureEndpointSecurity(
             std::wstring const & principalSid,
@@ -318,7 +318,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            std::wstring & containerInfo) = 0;
+            /* [out] */ std::wstring & containerInfo) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetImages(
             Common::TimeSpan,
@@ -326,7 +326,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetImages(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & images) = 0;
+            /* [out] */ std::vector<std::wstring> & images) = 0;
 
         virtual void AbortApplicationEnvironment(std::wstring const & applicationId) = 0;
 
@@ -363,8 +363,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetNetworkDeployedPackages(
             Common::AsyncOperationSPtr const &,
-            std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> &,
-            std::map<std::wstring, std::map<std::wstring, std::wstring>> &) = 0;
+            /* [out] */ std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> &,
+            /* [out] */ std::map<std::wstring, std::map<std::wstring, std::wstring>> &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetDeployedNetworks(
             ServiceModel::NetworkType::Enum,
@@ -373,6 +373,6 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetDeployedNetworks(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> &) = 0;
+            /* [out] */ std::vector<std::wstring> &) = 0;
     };
 }

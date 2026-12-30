@@ -38,14 +38,14 @@ namespace Management
                 Common::AccessTokenSPtr const & imageStoreAccessToken_,
                 std::wstring const & localCache,
                 std::wstring const & localRoot,
-                ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription);
+                /* [out] */ ImageStoreAccessDescriptionUPtr & imageStoreAccessDescription);
 
         private:
             static Common::ErrorCode CheckAccess(                
                 std::wstring const & path,
                 Common::AccessTokenSPtr const & accessToken,
                 Common::Win32ULong const accessMask,
-                bool & hasAccess);
+                /* [out] */ bool & hasAccess);
 
         private:
              Common::AccessTokenSPtr accessToken_;

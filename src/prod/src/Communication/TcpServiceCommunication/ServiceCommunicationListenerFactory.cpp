@@ -35,7 +35,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
     std::wstring const& path,
     IServiceCommunicationMessageHandlerPtr const & clientRequestHandler,
     IServiceConnectionHandlerPtr const & clientConnectionHandler,
-    IServiceCommunicationListenerPtr & listener)
+    /* [out] */ IServiceCommunicationListenerPtr & listener)
 {
     IServiceCommunicationTransportSPtr transportSPtr = nullptr;
     ErrorCode error;
@@ -104,7 +104,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
 ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationTransportCallerHoldsLock(
     ServiceCommunicationTransportSettingsUPtr && settings,
     wstring const& address,
-    IServiceCommunicationTransportSPtr &transportSPtr)
+    /* [out] */ IServiceCommunicationTransportSPtr &transportSPtr)
 {
     ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
                                                             address,
@@ -128,7 +128,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
     IServiceCommunicationMessageHandlerPtr const& clientRequestHandler,
     IServiceConnectionHandlerPtr const& clientConnectionHandler,
     IServiceCommunicationTransportSPtr const& transport,
-    IServiceCommunicationListenerPtr & listener)
+    /* [out] */ IServiceCommunicationListenerPtr & listener)
 {
     ServiceCommunicationListenerSPtr listenerSPtr = make_shared<ServiceCommunicationListener>(transport);
                                                                                              

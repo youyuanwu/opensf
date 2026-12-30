@@ -72,7 +72,7 @@ namespace Hosting2
 
         static Common::ErrorCode FromString(
             std::wstring const & packageInstanceIdString, 
-            ServicePackageInstanceIdentifier & servicePackageInstanceId);
+            /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId);
         
         bool IsActivationOf(ServiceModel::ServicePackageIdentifier servicePackageId) const;
 
@@ -83,7 +83,7 @@ namespace Hosting2
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            ServicePackageInstanceIdentifier & servicePackageInstanceId);
+            /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId);
 
         FABRIC_FIELDS_03(servicePackageId_, activationContext_, servicePackageActivationId_);
 

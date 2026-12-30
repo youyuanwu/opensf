@@ -109,8 +109,8 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE GetSection( 
-            LPCWSTR sectionName,
-            const FABRIC_CONFIGURATION_SECTION **bufferedValue)
+            /* [in] */ LPCWSTR sectionName,
+            /* [out] */ const FABRIC_CONFIGURATION_SECTION **bufferedValue)
         {
             (void)sectionName;
             (void)bufferedValue;
@@ -118,10 +118,10 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE GetValue( 
-            LPCWSTR sectionName,
-            LPCWSTR parameterName,
-            BOOLEAN *isEncrypted,
-            LPCWSTR *bufferedValue)
+            /* [in] */ LPCWSTR sectionName,
+            /* [in] */ LPCWSTR parameterName,
+            /* [out] */ BOOLEAN *isEncrypted,
+            /* [out] */ LPCWSTR *bufferedValue)
         {
             if (sectionName == nullptr || parameterName == nullptr || bufferedValue == nullptr)
             {
@@ -146,9 +146,9 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE GetValues(
-            LPCWSTR sectionName,
-            LPCWSTR parameterPrefix,
-            FABRIC_CONFIGURATION_PARAMETER_LIST ** bufferedValue)
+            /* [in] */ LPCWSTR sectionName,
+            /* [in] */ LPCWSTR parameterPrefix,
+            /* [out] */ FABRIC_CONFIGURATION_PARAMETER_LIST ** bufferedValue)
         {
             if ((sectionName == nullptr) || (parameterPrefix == nullptr) || (bufferedValue == nullptr))
             {
@@ -194,8 +194,8 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE DecryptValue(
-            LPCWSTR encryptedValue,
-            IFabricStringResult ** decryptedValue)
+            /* [in] */ LPCWSTR encryptedValue,
+            /* [out] */ IFabricStringResult ** decryptedValue)
         {
             (void)encryptedValue;
             (void)decryptedValue;
@@ -293,8 +293,8 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE GetServiceEndpointResource( 
-            LPCWSTR serviceEndpointResourceName,
-            const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION **bufferedValue)
+            /* [in] */ LPCWSTR serviceEndpointResourceName,
+            /* [out] */ const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION **bufferedValue)
         {
             (void)serviceEndpointResourceName;
             (void)bufferedValue;
@@ -302,29 +302,29 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE GetCodePackageNames( 
-            IFabricStringListResult **names)
+            /* [out] */ IFabricStringListResult **names)
         {
             (void)names;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE GetConfigurationPackageNames( 
-            IFabricStringListResult **names)
+            /* [out] */ IFabricStringListResult **names)
         {
             (void)names;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE GetDataPackageNames( 
-            IFabricStringListResult **names)
+            /* [out] */ IFabricStringListResult **names)
         {
             (void)names;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE GetCodePackage( 
-            LPCWSTR codePackageName,
-            IFabricCodePackage **codePackage)
+            /* [in] */ LPCWSTR codePackageName,
+            /* [out] */ IFabricCodePackage **codePackage)
         {
             (void)codePackageName;
             (void)codePackage;
@@ -332,8 +332,8 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE GetConfigurationPackage( 
-            LPCWSTR configPackageName,
-            IFabricConfigurationPackage **configPackage)
+            /* [in] */ LPCWSTR configPackageName,
+            /* [out] */ IFabricConfigurationPackage **configPackage)
         {
             (void)configPackageName;
             (void)configPackage;
@@ -341,8 +341,8 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE GetDataPackage( 
-            LPCWSTR dataPackageName,
-            IFabricDataPackage **dataPackage)
+            /* [in] */ LPCWSTR dataPackageName,
+            /* [out] */ IFabricDataPackage **dataPackage)
         {
             (void)dataPackageName;
             (void)dataPackage;
@@ -350,8 +350,8 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE RegisterCodePackageChangeHandler( 
-            IFabricCodePackageChangeHandler *callback,
-            LONGLONG *callbackHandle)
+            /* [in] */ IFabricCodePackageChangeHandler *callback,
+            /* [out] */ LONGLONG *callbackHandle)
         {
             (void)callback;
             (void)callbackHandle;
@@ -359,15 +359,15 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE UnregisterCodePackageChangeHandler( 
-            LONGLONG callbackHandle)
+            /* [in] */ LONGLONG callbackHandle)
         {
             (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE RegisterConfigurationPackageChangeHandler( 
-            IFabricConfigurationPackageChangeHandler *callback,
-            LONGLONG *callbackHandle)
+            /* [in] */ IFabricConfigurationPackageChangeHandler *callback,
+            /* [out] */ LONGLONG *callbackHandle)
         {
             (void)callback;
             (void)callbackHandle;
@@ -375,15 +375,15 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE UnregisterConfigurationPackageChangeHandler( 
-            LONGLONG callbackHandle)
+            /* [in] */ LONGLONG callbackHandle)
         {
             (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");
         }
         
         HRESULT STDMETHODCALLTYPE RegisterDataPackageChangeHandler( 
-            IFabricDataPackageChangeHandler *callback,
-            LONGLONG *callbackHandle)
+            /* [in] */ IFabricDataPackageChangeHandler *callback,
+            /* [out] */ LONGLONG *callbackHandle)
         {
             (void)callback;
             (void)callbackHandle;
@@ -391,7 +391,7 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE UnregisterDataPackageChangeHandler( 
-            LONGLONG callbackHandle)
+            /* [in] */ LONGLONG callbackHandle)
         {
             (void)callbackHandle;
             Common::Assert::CodingError("Unexpected call");

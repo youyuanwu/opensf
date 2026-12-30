@@ -40,70 +40,70 @@ class GlobalTable : public KObject<GlobalTable<T, Key>>
 {
     public:
         GlobalTable<T, Key>(
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ~GlobalTable<T, Key>();
 
         ktl::StatusCode AddObject(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey
+            /* [in] */ KSharedPtr<T>& Object,
+            /* [in] */ Key& ObjectKey
         );
 
         ktl::StatusCode AddObjectNoLock(
-            KSharedPtr<T>& Object,
-            const Key& ObjectKey
+            /* [in] */ KSharedPtr<T>& Object,
+            /* [in] */ const Key& ObjectKey
         );
 
         ktl::StatusCode AddOrUpdateObject(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey
+            /* [in] */ KSharedPtr<T>& Object,
+            /* [in] */ Key& ObjectKey
         );
 
         ktl::StatusCode AddOrUpdateObjectNoLock(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey
+            /* [in] */ KSharedPtr<T>& Object,
+            /* [in] */ Key& ObjectKey
         );
 
         ktl::StatusCode RemoveObject(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey
+            /* [out] */ KSharedPtr<T>& Object,
+            /* [in] */ Key& ObjectKey
         );
 
         ktl::StatusCode RemoveObjectNoLock(
-            KSharedPtr<T>& Object,
-            const Key& ObjectKey
+            /* [out] */ KSharedPtr<T>& Object,
+            /* [in] */ const Key& ObjectKey
         );
         ktl::StatusCode LookupObject(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey
+            /* [out] */ KSharedPtr<T>& Object,
+            /* [in] */ Key& ObjectKey
         );
         ktl::StatusCode LookupObjectNoLock(
-            KSharedPtr<T>& Object,
-            const Key& ObjectKey
+            /* [out] */ KSharedPtr<T>& Object,
+            /* [in] */ const Key& ObjectKey
         );
 
         ktl::StatusCode GetFirstObject(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey,
-            void*& Index
+            /* [out] */ KSharedPtr<T>& Object,
+            /* [out] */ Key& ObjectKey,
+            /* [out] */ void*& Index
         );
 
         ktl::StatusCode GetFirstObjectNoLock(
-            KSharedPtr<T>& Object,
-            Key& ObjectKey,
-            void*& Index
+            /* [out] */ KSharedPtr<T>& Object,
+            /* [out] */ Key& ObjectKey,
+            /* [out] */ void*& Index
         );
 
         ktl::StatusCode GetNextObject(
-            void*& Index,
-            KSharedPtr<T>& Object
+            /* [in][out] */ void*& Index,
+            /* [out] */ KSharedPtr<T>& Object
         );
 
         ktl::StatusCode GetNextObjectNoLock(
-            void*& Index,
-            KSharedPtr<T>& Object
+            /* [in][out] */ void*& Index,
+            /* [out] */ KSharedPtr<T>& Object
         );
 
         void Clear(
@@ -165,8 +165,8 @@ GlobalTable<T,Key>::Entry::~Entry()
 
 
 template <class T, class Key> GlobalTable<T,Key>::GlobalTable(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     ) :
     _Table(Entry::GetLinksOffset(),
            typename KNodeTable<Entry>::CompareFunction(&Entry::Comparator)),
@@ -182,8 +182,8 @@ template <class T, class Key> GlobalTable<T,Key>::~GlobalTable<T, Key>()
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::AddObjectNoLock(
-    KSharedPtr<T>& Object,
-    const Key& ObjectKey
+    /* [in] */ KSharedPtr<T>& Object,
+    /* [in] */ const Key& ObjectKey
 )
 {
     ktl::StatusCode status;
@@ -219,8 +219,8 @@ ktl::StatusCode GlobalTable<T,Key>::AddObjectNoLock(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::AddObject(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey
+    /* [in] */ KSharedPtr<T>& Object,
+    /* [in] */ Key& ObjectKey
 )
 {
     ktl::StatusCode status;
@@ -236,8 +236,8 @@ ktl::StatusCode GlobalTable<T,Key>::AddObject(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::AddOrUpdateObjectNoLock(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey
+    /* [in] */ KSharedPtr<T>& Object,
+    /* [in] */ Key& ObjectKey
 )
 {
     ktl::StatusCode status;
@@ -287,8 +287,8 @@ ktl::StatusCode GlobalTable<T,Key>::AddOrUpdateObjectNoLock(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::AddOrUpdateObject(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey
+    /* [in] */ KSharedPtr<T>& Object,
+    /* [in] */ Key& ObjectKey
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -305,8 +305,8 @@ ktl::StatusCode GlobalTable<T,Key>::AddOrUpdateObject(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::RemoveObjectNoLock(
-    KSharedPtr<T>& Object,
-    const Key& ObjectKey
+    /* [out] */ KSharedPtr<T>& Object,
+    /* [in] */ const Key& ObjectKey
 )
 {
     Entry* entry = NULL;
@@ -336,8 +336,8 @@ ktl::StatusCode GlobalTable<T,Key>::RemoveObjectNoLock(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::RemoveObject(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey
+    /* [out] */ KSharedPtr<T>& Object,
+    /* [in] */ Key& ObjectKey
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -352,8 +352,8 @@ ktl::StatusCode GlobalTable<T,Key>::RemoveObject(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::LookupObjectNoLock(
-    KSharedPtr<T>& Object,
-    const Key& ObjectKey
+    /* [out] */ KSharedPtr<T>& Object,
+    /* [in] */ const Key& ObjectKey
 )
 {
     Entry* entry;
@@ -374,8 +374,8 @@ ktl::StatusCode GlobalTable<T,Key>::LookupObjectNoLock(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::LookupObject(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey
+    /* [out] */ KSharedPtr<T>& Object,
+    /* [in] */ Key& ObjectKey
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -391,9 +391,9 @@ ktl::StatusCode GlobalTable<T,Key>::LookupObject(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::GetFirstObjectNoLock(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey,
-    void*& Index
+    /* [out] */ KSharedPtr<T>& Object,
+    /* [out] */ Key& ObjectKey,
+    /* [out] */ void*& Index
 )
 {
     Entry* entry;
@@ -414,9 +414,9 @@ ktl::StatusCode GlobalTable<T,Key>::GetFirstObjectNoLock(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::GetFirstObject(
-    KSharedPtr<T>& Object,
-    Key& ObjectKey,
-    void*& Index
+    /* [out] */ KSharedPtr<T>& Object,
+    /* [out] */ Key& ObjectKey,
+    /* [out] */ void*& Index
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -431,8 +431,8 @@ ktl::StatusCode GlobalTable<T,Key>::GetFirstObject(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::GetNextObjectNoLock(
-    void*& Index,
-    KSharedPtr<T>& Object
+    /* [in][out] */ void*& Index,
+    /* [out] */ KSharedPtr<T>& Object
 )
 {
     KInvariant(Index != NULL);
@@ -454,8 +454,8 @@ ktl::StatusCode GlobalTable<T,Key>::GetNextObjectNoLock(
 
 template <class T, class Key>
 ktl::StatusCode GlobalTable<T,Key>::GetNextObject(
-    void*& Index,
-    KSharedPtr<T>& Object
+    /* [in][out] */ void*& Index,
+    /* [out] */ KSharedPtr<T>& Object
 )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -510,15 +510,15 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
     public:
     ThrottledKIoBufferAllocator(
-        KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits
+        /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits
        );
 
     static ktl::StatusCode
     CreateThrottledKIoBufferAllocator(
-        KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag,
-        ThrottledKIoBufferAllocator::SPtr& Context);
+        /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [out] */ ThrottledKIoBufferAllocator::SPtr& Context);
 
 
     public:
@@ -530,11 +530,11 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
         public:
             AsyncAllocateKIoBufferContext(
-                ThrottledKIoBufferAllocator& OM
+                /* [in] */ ThrottledKIoBufferAllocator& OM
             );
 
             void CompleteRequest(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
             )
             {
                 Complete(Status);
@@ -572,7 +572,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
             }
 
             inline void SetIoBufferPtr(
-                KIoBuffer* IoBufferPtr
+                /* [in][optional] */ KIoBuffer* IoBufferPtr
             )
             {
                 *_IoBufferPtr = IoBufferPtr;
@@ -583,14 +583,14 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
             //
             void
             StartAllocateKIoBuffer(
-                std::uint32_t Size,
-                std::uint64_t Timeout,
-                KIoBuffer::SPtr& IoBuffer,
-                KAsyncContextBase* const ParentAsyncContext,
-                KAsyncContextBase::CompletionCallback CallbackPtr);
+                /* [in] */ std::uint32_t Size,
+                /* [in] */ std::uint64_t Timeout,
+                /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             void DoComplete(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
             );
 
         protected:
@@ -612,12 +612,12 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
                    Completed, CompletedWithError } _State;
 
             void FSMContinue(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
                 );
 
             void OperationCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncContextBase& Async
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncContextBase& Async
                 );
 
         private:
@@ -642,17 +642,17 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
     ktl::StatusCode
     CreateAsyncAllocateKIoBufferContext(
-        AsyncAllocateKIoBufferContext::SPtr& Context);
+        /* [out] */ AsyncAllocateKIoBufferContext::SPtr& Context);
 
     void FreeKIoBuffer(
-        KActivityId ActivityId,
-        std::int32_t Size
+        /* [in] */ KActivityId ActivityId,
+        /* [in] */ std::int32_t Size
     );
 
     void SetLimit(
-        std::int64_t Min,
-        std::int64_t Max,
-        std::int32_t PerStream
+        /* [in] */ std::int64_t Min,
+        /* [in] */ std::int64_t Max,
+        /* [in] */ std::int32_t PerStream
     );
 
     std::int32_t AddToLimit(
@@ -695,8 +695,8 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
     private:
         ktl::StatusCode AllocateIfPossible(
-            bool RetryAllocation,
-            AsyncAllocateKIoBufferContext& WaitingAlloc
+            /* [in] */ bool RetryAllocation,
+            /* [in] */ AsyncAllocateKIoBufferContext& WaitingAlloc
         );
 
         void ProcessFreedMemory();
@@ -704,15 +704,15 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         void ProcessTimedOutRequests();
 
         void AddToList(
-            bool InsertHead,
-            AsyncAllocateKIoBufferContext& WaitingAlloc
+            /* [in] */ bool InsertHead,
+            /* [in] */ AsyncAllocateKIoBufferContext& WaitingAlloc
         );
 
         ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr RemoveTopOfList();
 
         void TimerCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         bool RestartTimerIfNeeded();
@@ -750,14 +750,14 @@ class OverlayGlobalContext : public KAsyncGlobalContext
 
 public:
     OverlayGlobalContext(
-        KActivityId ActivityId
+        /* [in] */ KActivityId ActivityId
         );
 
     static ktl::StatusCode Create(
-        OverlayStream& OS,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag,
-        OverlayGlobalContext::SPtr& GlobalContext);
+        /* [in] */ OverlayStream& OS,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [out] */ OverlayGlobalContext::SPtr& GlobalContext);
 };
 
 class OverlayStream : public OverlayStreamBase
@@ -766,38 +766,38 @@ class OverlayStream : public OverlayStreamBase
 
     public:
         OverlayStream(
-            OverlayLog& OverlayLog,
-            RvdLogManager& BaseLogManager,
-            RvdLog& BaseSharedLog,
-            const KtlLogStreamId& StreamId,
-            const KGuid& DiskId,
-            KString const * const Path,
-            std::uint32_t MaxRecordSize,
-            std::int64_t StreamSize,
-            std::uint32_t StreamMetadataSize,
-            ThrottledKIoBufferAllocator &ThrottledAllocator
+            /* [in] */ OverlayLog& OverlayLog,
+            /* [in] */ RvdLogManager& BaseLogManager,
+            /* [in] */ RvdLog& BaseSharedLog,
+            /* [in] */ const KtlLogStreamId& StreamId,
+            /* [in] */ const KGuid& DiskId,
+            /* [in][optional] */ KString const * const Path,
+            /* [in] */ std::uint32_t MaxRecordSize,
+            /* [in] */ std::int64_t StreamSize,
+            /* [in] */ std::uint32_t StreamMetadataSize,
+            /* [in] */ ThrottledKIoBufferAllocator &ThrottledAllocator
             );
 
     //
     // Methods needed to satisfy WrappedServiceBase
     //
         static ktl::StatusCode CreateUnderlyingService(
-            WrappedServiceBase::SPtr& Context,
-            ServiceWrapper& FreeService,
-            ServiceWrapper::Operation& OperationOpen,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ WrappedServiceBase::SPtr& Context,
+            /* [in] */ ServiceWrapper& FreeService,
+            /* [in] */ ServiceWrapper::Operation& OperationOpen,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ktl::StatusCode StartServiceOpen(
-            KAsyncContextBase* const ParentAsync,
-            OpenCompletionCallback OpenCallbackPtr,
-            KAsyncGlobalContext* const GlobalContextOverride = nullptr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+            /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr
         ) override ;
 
         ktl::StatusCode StartServiceClose(
-            KAsyncContextBase* const ParentAsync,
-            CloseCompletionCallback CloseCallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         ) override ;
 
     public:
@@ -817,12 +817,12 @@ class OverlayStream : public OverlayStreamBase
         //
         void
         AddKtlLogStream(
-            KtlLogStreamKernel& StreamUser
+            /* [in] */ KtlLogStreamKernel& StreamUser
         );
 
         void
         RemoveKtlLogStream(
-            KtlLogStreamKernel& StreamUser
+            /* [in] */ KtlLogStreamKernel& StreamUser
         );
 
         inline bool IsClosed()
@@ -902,7 +902,7 @@ class OverlayStream : public OverlayStreamBase
             _ThrottledAllocatorBytes = ThrottledAllocatorBytes;
         }
 
-        inline void SetDisableCoalescing(bool Flag)
+        inline void SetDisableCoalescing(/* [in] */ bool Flag)
         {
             _DisableCoalescing = Flag;
         }
@@ -932,7 +932,7 @@ class OverlayStream : public OverlayStreamBase
             return(_SharedTimerDelay);
         }
 
-        inline void SetSharedTimerDelay(std::uint32_t Delay)
+        inline void SetSharedTimerDelay(/* [in] */ std::uint32_t Delay)
         {
             _SharedTimerDelay = Delay;
         }
@@ -942,7 +942,7 @@ class OverlayStream : public OverlayStreamBase
             return(_DedicatedTimerDelay);
         }
 
-        inline void SetDedicatedTimerDelay(std::uint32_t Delay)
+        inline void SetDedicatedTimerDelay(/* [in] */ std::uint32_t Delay)
         {
             _DedicatedTimerDelay = Delay;
         }
@@ -954,9 +954,9 @@ class OverlayStream : public OverlayStreamBase
         }
 
         static inline bool IsStreamEmpty(
-            RvdLogAsn LowAsn,
-            RvdLogAsn HighAsn,
-            RvdLogAsn TruncationAsn
+            /* [in] */ RvdLogAsn LowAsn,
+            /* [in] */ RvdLogAsn HighAsn,
+            /* [in] */ RvdLogAsn TruncationAsn
         )
         {
             return( (LowAsn == HighAsn) && (HighAsn <= TruncationAsn) );
@@ -968,7 +968,7 @@ class OverlayStream : public OverlayStreamBase
         }
 
         void SetSharedQuota(
-            std::int64_t Quota
+            /* [in] */ std::int64_t Quota
             )
         {
             _SharedLogQuota = Quota;
@@ -987,7 +987,7 @@ class OverlayStream : public OverlayStreamBase
         }
 
         void SetLastSharedLogStatus(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
         )
         {
             _LastSharedLogStatus = Status;
@@ -1006,20 +1006,20 @@ class OverlayStream : public OverlayStreamBase
         }
 
         void AddDedicatedWriteBytesOutstanding(
-            std::uint32_t NumberBytes
+            /* [in] */ std::uint32_t NumberBytes
             )
         {
             _DedicatedWriteBytesOutstanding.fetch_add(NumberBytes);
         }
 
         void SubtractDedicatedWriteBytesOutstanding(
-            std::uint32_t NumberBytes
+            /* [in] */ std::uint32_t NumberBytes
             )
         {
             _DedicatedWriteBytesOutstanding.fetch_sub(NumberBytes);
         }
 
-        void SetDedicatedWriteBytesOutstandingThreshold(std::int64_t Number)
+        void SetDedicatedWriteBytesOutstandingThreshold(/* [in] */ std::int64_t Number)
         {
             _DedicatedWriteBytesOutstandingThreshold = Number;
         }
@@ -1031,14 +1031,14 @@ class OverlayStream : public OverlayStreamBase
         //
         static const std::uint32_t DebugDelayTimeInMs = 250;
 
-        ktl::StatusCode ComputeLogPercentageUsed(std::uint32_t& PercentageUsed);
+        ktl::StatusCode ComputeLogPercentageUsed(/* [out] */ std::uint32_t& PercentageUsed);
 
         ktl::StatusCode ComputeLogSizeAndSpaceRemaining(
-            std::uint64_t& LogSize,
-            std::uint64_t& SpaceRemaining
+            /* [out] */ std::uint64_t& LogSize,
+            /* [out] */ std::uint64_t& SpaceRemaining
         );
 
-        inline void SetLogicalLogTailOffset(KtlLogAsn TailOffset)
+        inline void SetLogicalLogTailOffset(/* [in] */ KtlLogAsn TailOffset)
         {
             _LogicalLogTailOffset = TailOffset;
         }
@@ -1048,7 +1048,7 @@ class OverlayStream : public OverlayStreamBase
             return(_LogicalLogTailOffset);
         }
 
-        inline void SetIfLargerLogicalLogTailOffset(KtlLogAsn TailOffset)
+        inline void SetIfLargerLogicalLogTailOffset(/* [in] */ KtlLogAsn TailOffset)
         {
             _LogicalLogTailOffset.SetIfLarger(TailOffset);
         }
@@ -1058,7 +1058,7 @@ class OverlayStream : public OverlayStreamBase
             return(_LogicalLogLastVersion);
         }
 
-        inline void SetIfLargerLogicalLogLastVersion(std::uint64_t Version)
+        inline void SetIfLargerLogicalLogLastVersion(/* [in] */ std::uint64_t Version)
         {
             // CONSIDER: Doing this in a way that is interlocked
             if (Version > _LogicalLogLastVersion)
@@ -1072,7 +1072,7 @@ class OverlayStream : public OverlayStreamBase
             return(_FailureStatus);
         }
 
-        inline void SetFailureStatus(ktl::StatusCode Status)
+        inline void SetFailureStatus(/* [in] */ ktl::StatusCode Status)
         {
             _FailureStatus = Status;
         }
@@ -1082,7 +1082,7 @@ class OverlayStream : public OverlayStreamBase
             return(_SharedMaximumRecordSize);
         }
 
-        inline void SetWriteOnlyToDedicated(bool Flag)
+        inline void SetWriteOnlyToDedicated(/* [in] */ bool Flag)
         {
             _WriteOnlyToDedicated = Flag;
         }
@@ -1097,12 +1097,12 @@ class OverlayStream : public OverlayStreamBase
             return(_SharedTruncationAsn);
         }
 
-        inline void SetSharedTruncationAsn(KtlLogAsn TruncationAsn)
+        inline void SetSharedTruncationAsn(/* [in] */ KtlLogAsn TruncationAsn)
         {
             _SharedTruncationAsn = TruncationAsn;
         }
 
-        inline void SetIfLargerSharedTruncationAsn(KtlLogAsn TruncationAsn)
+        inline void SetIfLargerSharedTruncationAsn(/* [in] */ KtlLogAsn TruncationAsn)
         {
             _SharedTruncationAsn.SetIfLarger(TruncationAsn);
         }
@@ -1112,7 +1112,7 @@ class OverlayStream : public OverlayStreamBase
             return(_SharedTruncationVersion);
         }
 
-        inline void UpdateSharedTruncationVersion(std::uint64_t Version)
+        inline void UpdateSharedTruncationVersion(/* [in] */ std::uint64_t Version)
         {
             K_LOCK_BLOCK(_SharedTruncationValuesLock)
             {
@@ -1124,7 +1124,7 @@ class OverlayStream : public OverlayStreamBase
         }
 
         ktl::StatusCode CreateTruncateCompletedWaiter(
-            KAsyncEvent::WaitContext::SPtr& WaitContext
+            /* [out] */ KAsyncEvent::WaitContext::SPtr& WaitContext
         );
 
         void ResetTruncateCompletedEvent();
@@ -1145,17 +1145,17 @@ class OverlayStream : public OverlayStreamBase
         }
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
-        inline void SetPeriodicFlushTimeInSec(std::uint32_t Time)
+        inline void SetPeriodicFlushTimeInSec(/* [in] */ std::uint32_t Time)
         {
             _PeriodicFlushTimeInSec = Time;
         }
 
-        inline void SetPeriodicTimerIntervalInSec(std::uint32_t Interval)
+        inline void SetPeriodicTimerIntervalInSec(/* [in] */ std::uint32_t Interval)
         {
             _PeriodicTimerIntervalInSec = Interval;
         }
 
-        inline void SetPeriodicTimerTestDelayInSec(std::uint32_t Seconds)
+        inline void SetPeriodicTimerTestDelayInSec(/* [in] */ std::uint32_t Seconds)
         {
             _PeriodicTimerTestDelayInSec = Seconds;
         }
@@ -1169,12 +1169,12 @@ class OverlayStream : public OverlayStreamBase
     private:
 
         void DeleteTailTruncatedRecords(
-            bool ForSharedLog,
-            RvdLogAsn RecordAsn
+            /* [in] */ bool ForSharedLog,
+            /* [in] */ RvdLogAsn RecordAsn
         );
 
         ktl::StatusCode DetermineStreamTailAsn(
-            KtlLogAsn& StreamTailAsn
+            /* [out] */ KtlLogAsn& StreamTailAsn
             );
 
         class AsyncCopySharedToDedicatedContext : public KAsyncContextBase
@@ -1183,15 +1183,15 @@ class OverlayStream : public OverlayStreamBase
 
             public:
             AsyncCopySharedToDedicatedContext(
-                OverlayStream& OStream,
-                RvdLogStream& SharedLogStream,
-                RvdLogStream& DedicatedLogStream
+                /* [in] */ OverlayStream& OStream,
+                /* [in] */ RvdLogStream& SharedLogStream,
+                /* [in] */ RvdLogStream& DedicatedLogStream
                 );
 
                 void
                 StartCopySharedToDedicated(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -1214,12 +1214,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, ReadRecord, WriteRecord } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -1246,7 +1246,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncCopySharedToDedicatedContext(AsyncCopySharedToDedicatedContext::SPtr& Context);
+        CreateAsyncCopySharedToDedicatedContext(/* [out] */ AsyncCopySharedToDedicatedContext::SPtr& Context);
 
         class AsyncCopySharedToBackupContext : public KAsyncContextBase
         {
@@ -1254,15 +1254,15 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncCopySharedToBackupContext(
-                    OverlayStream& OStream,
-                    RvdLogManager& LogManager,
-                    RvdLogStream& SharedLogStream
+                    /* [in] */ OverlayStream& OStream,
+                    /* [in] */ RvdLogManager& LogManager,
+                    /* [in] */ RvdLogStream& SharedLogStream
                 );
 
                 void
                 StartCopySharedToBackup(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -1286,12 +1286,12 @@ class OverlayStream : public OverlayStreamBase
                       CopyRecords, ReadRecord, WriteRecord } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -1329,7 +1329,7 @@ class OverlayStream : public OverlayStreamBase
 
         ktl::StatusCode
         CreateAsyncCopySharedToBackupContext(
-            AsyncCopySharedToBackupContext::SPtr& Context
+            /* [out] */ AsyncCopySharedToBackupContext::SPtr& Context
             );
         
     public:
@@ -1352,18 +1352,18 @@ class OverlayStream : public OverlayStreamBase
             return(_State);
         }
 
-        inline void SetOpenCloseState(OpenCloseState State)
+        inline void SetOpenCloseState(/* [in] */ OpenCloseState State)
         {
             _State = State;
         }
 
         typedef KDelegate<void(
-            OverlayStream& OverlayStream,
-            OpenCloseState OldState,
-            OpenCloseState NewState
+            /* [in] */ OverlayStream& OverlayStream,
+            /* [in] */ OpenCloseState OldState,
+            /* [in] */ OpenCloseState NewState
             )> OpenServiceFSMCallout;
 
-        void SetOpenServiceFSMCallout(OpenServiceFSMCallout Callout)
+        void SetOpenServiceFSMCallout(/* [in][optional] */ OpenServiceFSMCallout Callout)
         {
             _OpenServiceFSMCallout = Callout;
         }
@@ -1380,7 +1380,7 @@ class OverlayStream : public OverlayStreamBase
 
         OpenCloseState _State;
 
-        void AdvanceState(OpenCloseState NewState)
+        void AdvanceState(/* [in] */ OpenCloseState NewState)
         {
             if (_OpenServiceFSMCallout)
             {
@@ -1392,30 +1392,30 @@ class OverlayStream : public OverlayStreamBase
 
         void
         DoCompleteOpen(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void OpenServiceFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void CloseServiceFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void OpenServiceCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void OpenServiceReadRecordCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void CloseServiceCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void CheckThresholdNotifications(
@@ -1431,14 +1431,14 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncWriteMetadataContextOverlay(
-                    OverlayStream& OStream
+                    /* [in] */ OverlayStream& OStream
                     );
 
                 void
                 StartWriteMetadata(
-                    const KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -1461,12 +1461,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, OpenDedMBInfo, WriteMetadata, CloseDedMBInfo } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -1490,7 +1490,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncWriteMetadataContext(AsyncWriteMetadataContextOverlay::SPtr& Context);
+        CreateAsyncWriteMetadataContext(/* [out] */ AsyncWriteMetadataContextOverlay::SPtr& Context);
 
 
         class AsyncReadMetadataContextOverlay : public KAsyncContextBase
@@ -1499,14 +1499,14 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncReadMetadataContextOverlay(
-                    OverlayStream& OStream
+                    /* [in] */ OverlayStream& OStream
                     );
 
                 void
                 StartReadMetadata(
-                    KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -1529,12 +1529,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, OpenDedMBInfo, ReadMetadata, CloseDedMBInfo } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -1559,7 +1559,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncReadMetadataContext(AsyncReadMetadataContextOverlay::SPtr& Context);
+        CreateAsyncReadMetadataContext(/* [out] */ AsyncReadMetadataContextOverlay::SPtr& Context);
 
         class AsyncIoctlContextOverlay : public KAsyncContextBase
         {
@@ -1567,18 +1567,18 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncIoctlContextOverlay(
-                    OverlayStream& OStream,
-                    RvdLog& DedicatedLogContainer
+                    /* [in] */ OverlayStream& OStream,
+                    /* [in] */ RvdLog& DedicatedLogContainer
                     );
 
                 void
                 StartIoctl(
-                    std::uint32_t ControlCode,
-                    KBuffer* const InBuffer,
-                    std::uint32_t& Result,
-                    KBuffer::SPtr& OutBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ std::uint32_t ControlCode,
+                    /* [in][optional] */ KBuffer* const InBuffer,
+                    /* [out] */ std::uint32_t& Result,
+                    /* [out] */ KBuffer::SPtr& OutBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -1601,12 +1601,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -1631,7 +1631,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncIoctlContext(AsyncIoctlContextOverlay::SPtr& Context);
+        CreateAsyncIoctlContext(/* [out] */ AsyncIoctlContextOverlay::SPtr& Context);
 
 
 
@@ -1643,21 +1643,21 @@ class OverlayStream : public OverlayStreamBase
         QueryLogStreamUsage() override ;
 
         void
-        QueryLogStreamType(RvdLogStreamType& LogStreamType) override ;
+        QueryLogStreamType(/* [out] */ RvdLogStreamType& LogStreamType) override ;
 
         void
-        QueryLogStreamId(RvdLogStreamId& LogStreamId) override ;
+        QueryLogStreamId(/* [out] */ RvdLogStreamId& LogStreamId) override ;
 
         ktl::StatusCode
         QueryRecordRange(
-            RvdLogAsn* const LowestAsn,
-            RvdLogAsn* const HighestAsn,
-            RvdLogAsn* const LogTruncationAsn) override ;
+            /* [out][optional] */ RvdLogAsn* const LowestAsn,
+            /* [out][optional] */ RvdLogAsn* const HighestAsn,
+            /* [out][optional] */ RvdLogAsn* const LogTruncationAsn) override ;
 
         std::uint64_t QueryCurrentReservation() override ;
 
         ktl::StatusCode
-        SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal)
+        SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal)
         {
             static_cast<void>(EventToSignal);
             KInvariant(false);
@@ -1677,14 +1677,14 @@ class OverlayStream : public OverlayStreamBase
             class AsyncAppendOrFlushContext;
 
             CoalesceRecords(
-                OverlayStream& OS,
-                RvdLog& DedicatedLogContainer,
-                RvdLogStream& DedicatedLogStream,
-                ThrottledKIoBufferAllocator& ThrottledAllocator,
-                KActivityId ActivityId,
-                std::uint32_t IoBufferSize,
-                std::uint32_t MetadataBufferSize,
-                std::uint32_t ReservedMetadataSize
+                /* [in] */ OverlayStream& OS,
+                /* [in] */ RvdLog& DedicatedLogContainer,
+                /* [in] */ RvdLogStream& DedicatedLogStream,
+                /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator,
+                /* [in] */ KActivityId ActivityId,
+                /* [in] */ std::uint32_t IoBufferSize,
+                /* [in] */ std::uint32_t MetadataBufferSize,
+                /* [in] */ std::uint32_t ReservedMetadataSize
                 );
 
             //
@@ -1713,7 +1713,7 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline void SetPeriodicFlushContext(
-                OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* PeriodicFlushContext
+                /* [in][optional] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* PeriodicFlushContext
             )
             {
                 _PeriodicFlushContext = PeriodicFlushContext;
@@ -1730,7 +1730,7 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline void SetCloseFlushContext(
-                OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* CloseFlushContext
+                /* [in][optional] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* CloseFlushContext
             )
             {
                 _CloseFlushContext = CloseFlushContext;
@@ -1765,9 +1765,9 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncFlushingRecordsContext(
-                    OverlayStream& OS,
-                    OverlayStream::CoalesceRecords& CR,
-                    RvdLogStream& DedicatedLogStream
+                    /* [in] */ OverlayStream& OS,
+                    /* [in] */ OverlayStream::CoalesceRecords& CR,
+                    /* [in] */ RvdLogStream& DedicatedLogStream
                 );
 
                 inline std::uint64_t GetStreamOffset()
@@ -1811,20 +1811,20 @@ class OverlayStream : public OverlayStreamBase
                 }
 
                 void AppendCoalescingWrite(
-                    OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* Context
+                    /* [in] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext* Context
                 )
                 {
                     _CoalescingWrites.AppendTail(Context);
                 }
 
                 void CompleteFlushingAsyncs(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 void StartFlushRecords(
-                    std::uint64_t ReserveToUse,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
 
             protected:
@@ -1848,12 +1848,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, Flushing, CompletedWithError } _State;
 
             void FSMContinue(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
                 );
 
             void OperationCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncContextBase& Async
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncContextBase& Async
                 );
 
             private:
@@ -1884,7 +1884,7 @@ class OverlayStream : public OverlayStreamBase
             };
 
             ktl::StatusCode CreateAsyncFlushingRecordsContext(
-                AsyncFlushingRecordsContext::SPtr& Context
+                /* [out] */ AsyncFlushingRecordsContext::SPtr& Context
                 );
 
         public:
@@ -1912,34 +1912,34 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncAppendOrFlushContext(
-                    OverlayStream& OS,
-                    CoalesceRecords& CR,
-                    RvdLog& DedicatedLogContainer,
-                    RvdLogStream& DedicatedLogStream,
-                    ThrottledKIoBufferAllocator& ThrottledAllocator
+                    /* [in] */ OverlayStream& OS,
+                    /* [in] */ CoalesceRecords& CR,
+                    /* [in] */ RvdLog& DedicatedLogContainer,
+                    /* [in] */ RvdLogStream& DedicatedLogStream,
+                    /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator
                     );
 
                 void
                 CompleteRequest(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void
                 StartAppend(
-                    KBuffer& RecordMetadataBuffer,
-                    KIoBuffer& RecordIoBuffer,
-                    std::uint64_t ReserveToUse,
-                    bool ForceFlush,
-                    KIoBuffer* CoalesceIoBuffer,
-                    AsyncDestagingWriteContextOverlay& DestagingWriteContext,
+                    /* [in] */ KBuffer& RecordMetadataBuffer,
+                    /* [in] */ KIoBuffer& RecordIoBuffer,
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in] */ bool ForceFlush,
+                    /* [in] */ KIoBuffer* CoalesceIoBuffer,
+                    /* [in] */ AsyncDestagingWriteContextOverlay& DestagingWriteContext,
                     // ParentAsync is always OverlayStream object to ensure proper ordering
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 void
                 StartFlush(
-                    bool IsClosing,
+                    /* [in] */ bool IsClosing,
                     // ParentAsync is always OverlayStream object to ensure proper ordering
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 inline bool IsFlushContext()
                 {
@@ -2019,16 +2019,16 @@ class OverlayStream : public OverlayStreamBase
                 FlushState _FlushState;
 
                 void AppendFSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void FlushFSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void WaitToRunContext(
@@ -2085,7 +2085,7 @@ class OverlayStream : public OverlayStreamBase
             };
 
             ktl::StatusCode
-            CreateAsyncAppendOrFlushContext(AsyncAppendOrFlushContext::SPtr& Context);
+            CreateAsyncAppendOrFlushContext(/* [out] */ AsyncAppendOrFlushContext::SPtr& Context);
 
             class AsyncReadContextCoalesce : public AsyncReadContext
             {
@@ -2095,40 +2095,40 @@ class OverlayStream : public OverlayStreamBase
 
                 public:
                     AsyncReadContextCoalesce(
-                        OverlayStream& OS,
-                        CoalesceRecords& CR
+                        /* [in] */ OverlayStream& OS,
+                        /* [in] */ CoalesceRecords& CR
                         );
 
                     void
                     StartRead(
-                        RvdLogAsn RecordAsn,
-                        std::uint64_t* const Version,
-                        KBuffer::SPtr& MetaDataBuffer,
-                        KIoBuffer::SPtr& IoBuffer,
-                        KAsyncContextBase* const ParentAsyncContext,
-                        KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                        /* [in] */ RvdLogAsn RecordAsn,
+                        /* [out][optional] */ std::uint64_t* const Version,
+                        /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                        /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
                     void
                     StartRead(
-                        RvdLogAsn RecordAsn,
-                        RvdLogStream::AsyncReadContext::ReadType Type,
-                        RvdLogAsn* const ActualRecordAsn,
-                        std::uint64_t* const Version,
-                        KBuffer::SPtr& MetaDataBuffer,
-                        KIoBuffer::SPtr& IoBuffer,
-                        KAsyncContextBase* const ParentAsyncContext,
-                        KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                        /* [in] */ RvdLogAsn RecordAsn,
+                        /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+                        /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+                        /* [out][optional] */ std::uint64_t* const Version,
+                        /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                        /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
                     void
                     StartRead(
-                        RvdLogAsn RecordAsn,
-                        RvdLogStream::AsyncReadContext::ReadType Type,
-                        RvdLogAsn* const ActualRecordAsn,
-                        std::uint64_t* const Version,
-                        KBuffer::SPtr& MetaDataBuffer,
-                        KIoBuffer::SPtr& IoBuffer,
+                        /* [in] */ RvdLogAsn RecordAsn,
+                        /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+                        /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+                        /* [out][optional] */ std::uint64_t* const Version,
+                        /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                        /* [out] */ KIoBuffer::SPtr& IoBuffer,
                         // ParentAsync is always OverlayStream object to ensure proper ordering
-                        KAsyncContextBase::CompletionCallback CallbackPtr);
+                        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 protected:
                     void
@@ -2152,12 +2152,12 @@ class OverlayStream : public OverlayStreamBase
                     enum { Initial, PerformRead } _State;
 
                     void FSMContinue(
-                        ktl::StatusCode Status
+                        /* [in] */ ktl::StatusCode Status
                         );
 
                     void OperationCompletion(
-                        KAsyncContextBase* const ParentAsync,
-                        KAsyncContextBase& Async
+                        /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                        /* [in] */ KAsyncContextBase& Async
                         );
 
                 private:
@@ -2185,7 +2185,7 @@ class OverlayStream : public OverlayStreamBase
             };
 
             ktl::StatusCode
-            CreateAsyncReadContext(AsyncReadContextCoalesce::SPtr& Context);
+            CreateAsyncReadContext(/* [out] */ AsyncReadContextCoalesce::SPtr& Context);
 
 
             //
@@ -2197,8 +2197,8 @@ class OverlayStream : public OverlayStreamBase
                 
                 public:
                     AsyncFlushAllRecordsForClose(
-                        OverlayStream& OS,
-                        CoalesceRecords& CR
+                        /* [in] */ OverlayStream& OS,
+                        /* [in] */ CoalesceRecords& CR
                         );                                            
 
                 protected:
@@ -2223,12 +2223,12 @@ class OverlayStream : public OverlayStreamBase
                     enum { Initial, PerformFinalFlush, WaitForFlushingRecords } _State;
 
                     void FSMContinue(
-                        ktl::StatusCode Status
+                        /* [in] */ ktl::StatusCode Status
                         );
 
                     void OperationCompletion(
-                        KAsyncContextBase* const ParentAsync,
-                        KAsyncContextBase& Async
+                        /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                        /* [in] */ KAsyncContextBase& Async
                         );
 
                 private:
@@ -2250,24 +2250,24 @@ class OverlayStream : public OverlayStreamBase
             };
 
             ktl::StatusCode
-            CreateAsyncFlushAllRecordsForClose(AsyncFlushAllRecordsForClose::SPtr& Context);
+            CreateAsyncFlushAllRecordsForClose(/* [out] */ AsyncFlushAllRecordsForClose::SPtr& Context);
 
             void FlushAllRecordsForClose(
                 // ParentAsync is always OverlayStream object to ensure proper ordering
-                KAsyncContextBase::CompletionCallback CallbackPtr);
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
             
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
             void ForcePeriodicFlush(
                 // ParentAsync is always OverlayStream object to ensure proper ordering
-                KAsyncContextBase::CompletionCallback CallbackPtr);
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 #endif
             void RestartPeriodicTimer();
 
             std::uint32_t ComputeIoBufferNeeded(
-                std::uint32_t RecordDataSize
+                /* [in] */ std::uint32_t RecordDataSize
             );
 
-            inline bool IsCurrentlyExecuting(AsyncAppendOrFlushContext& Async)
+            inline bool IsCurrentlyExecuting(/* [in] */ AsyncAppendOrFlushContext& Async)
             {
                 return(_CurrentlyExecuting == &Async);
             }
@@ -2298,9 +2298,9 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline void UpdateDestinationHeaderInformation(
-                std::uint64_t StreamOffset,
-                std::uint64_t Version,
-                std::uint64_t HeadTruncationPoint
+                /* [in] */ std::uint64_t StreamOffset,
+                /* [in] */ std::uint64_t Version,
+                /* [in] */ std::uint64_t HeadTruncationPoint
                 )
             {
                 _LLDestination.UpdateHeaderInformation(StreamOffset, Version, HeadTruncationPoint);
@@ -2312,9 +2312,9 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline ktl::StatusCode ExtendDestinationIoBuffer(
-                KIoBuffer& IoBuffer,
-                std::uint32_t IoBufferOffset,
-                std::uint32_t SizeToExtend
+                /* [in] */ KIoBuffer& IoBuffer,
+                /* [in] */ std::uint32_t IoBufferOffset,
+                /* [in] */ std::uint32_t SizeToExtend
                 )
             {
                 ktl::StatusCode status;
@@ -2326,7 +2326,7 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline bool DestinationCopyFrom(
-                LLRecordObject& Source
+                /* [in][out] */ LLRecordObject& Source
                 )
             {
                 bool b;
@@ -2342,7 +2342,7 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline void SetRecordMarkerPlusOne(
-                std::uint32_t Marker
+                /* [in] */ std::uint32_t Marker
                 )
             {
                 _LLDestination.SetRecordMarkerPlusOne(Marker);
@@ -2400,7 +2400,7 @@ class OverlayStream : public OverlayStreamBase
 
             inline void StartFinalFlush(
                 // ParentAsync is always OverlayStream object to ensure proper ordering
-                KAsyncContextBase::CompletionCallback CallbackPtr)
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
             {
                 _CloseFlushContext->StartFlush(_IsClosing, CallbackPtr);                
             }
@@ -2416,7 +2416,7 @@ class OverlayStream : public OverlayStreamBase
             }
 
             inline ktl::StatusCode CreateFlushingRecordsWaitContext(
-                KAsyncEvent::WaitContext::SPtr& Wait
+                /* [out] */ KAsyncEvent::WaitContext::SPtr& Wait
                 )
             {
                 ktl::StatusCode status;
@@ -2430,18 +2430,18 @@ class OverlayStream : public OverlayStreamBase
             void InsertCurrentFlushingRecordsContext();
 
             void RemoveFlushingRecordsContext(
-                ktl::StatusCode Status,
-                AsyncFlushingRecordsContext& FlushingRecordsContext
+                /* [in] */ ktl::StatusCode Status,
+                /* [in] */ AsyncFlushingRecordsContext& FlushingRecordsContext
                         );
 
             void RemoveAllFailedFlushingRecordsContext();
 
             ktl::StatusCode FindDataInFlushingRecords(
-                RvdLogAsn& RecordAsn,
-                RvdLogStream::AsyncReadContext::ReadType Type,
-                std::uint64_t& Version,
-                KBuffer::SPtr& MetaDataBuffer,
-                KIoBuffer::SPtr& IoBuffer
+                /* [in][out] */ RvdLogAsn& RecordAsn,
+                /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+                /* [out] */ std::uint64_t& Version,
+                /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                /* [out] */ KIoBuffer::SPtr& IoBuffer
             );
             
             void StartPeriodicFlush();
@@ -2458,36 +2458,36 @@ class OverlayStream : public OverlayStreamBase
             void Clear();
 
             void AddWriteToWaitingList(
-                OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+                /* [in] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
             );
 
             void RemoveWriteFromWaitingList(
-                OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+                /* [in] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
                 );
 
             void AddWriteToIndependentList(
-                OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+                /* [in] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
             );
 
             void RemoveWriteFromIndependentList(
-                OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+                /* [in] */ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
                 );
 
             void StartNextWrite(
                 );
 
             void CompleteFlushingAsyncs(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
                 );
 
             void PeriodicTimerCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncContextBase& Async
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncContextBase& Async
                 );
 
             void PeriodicFlushCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncContextBase& Async
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncContextBase& Async
                 );
 
 
@@ -2541,10 +2541,10 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode CreateCoalesceRecords(
-            CoalesceRecords::SPtr& Context,
-            std::uint32_t IoBufferSize,
-            std::uint32_t MetadataBufferSize,
-            std::uint32_t ReservedMetadataSize
+            /* [out] */ CoalesceRecords::SPtr& Context,
+            /* [in] */ std::uint32_t IoBufferSize,
+            /* [in] */ std::uint32_t MetadataBufferSize,
+            /* [in] */ std::uint32_t ReservedMetadataSize
             );
 
     public:
@@ -2566,18 +2566,18 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 static ktl::StatusCode Create(
-                    AsyncDestagingWriteContextOverlay::SPtr& Context,
-                    KAllocator& Allocator,
-                    std::uint32_t AllocationTag,
-                    KActivityId ActivityId
+                    /* [out] */ AsyncDestagingWriteContextOverlay::SPtr& Context,
+                    /* [in] */ KAllocator& Allocator,
+                    /* [in] */ std::uint32_t AllocationTag,
+                    /* [in] */ KActivityId ActivityId
                     );
 
                 AsyncDestagingWriteContextOverlay(
-                    OverlayStream& OStream,
-                    ThrottledKIoBufferAllocator& ThrottledAllocator,
-                    RvdLogStream& SharedLogStream,
-                    RvdLog& DedicatedLogContainer,
-                    RvdLogStream& DedicatedLogStream
+                    /* [in] */ OverlayStream& OStream,
+                    /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator,
+                    /* [in] */ RvdLogStream& SharedLogStream,
+                    /* [in] */ RvdLog& DedicatedLogContainer,
+                    /* [in] */ RvdLogStream& DedicatedLogStream
                     );
 
                 static std::int32_t
@@ -2611,7 +2611,7 @@ class OverlayStream : public OverlayStreamBase
                     return(_OverlayStream->GetActivityId());
                 }
 
-                void SetOrResetTruncateOnCompletion(bool DoTruncate)
+                void SetOrResetTruncateOnCompletion(/* [in] */ bool DoTruncate)
                 {
                     _TruncateOnDedicatedCompletion = DoTruncate;
                 }
@@ -2627,7 +2627,7 @@ class OverlayStream : public OverlayStreamBase
                     return(_RecordAsn);
                 }
 
-                inline void SetRecordAsn(RvdLogAsn RecordAsn)
+                inline void SetRecordAsn(/* [in] */ RvdLogAsn RecordAsn)
                 {
                     _RecordAsn = RecordAsn;
                 }
@@ -2639,13 +2639,13 @@ class OverlayStream : public OverlayStreamBase
 
                 void
                 StartReservedWrite(
-                    std::uint64_t ReserveToUse,
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    bool ForceFlush,
-                    AsyncWriteContextOverlay& ParentAsyncContext
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in] */ bool ForceFlush,
+                    /* [in] */ AsyncWriteContextOverlay& ParentAsyncContext
                 );
 
             protected:
@@ -2671,67 +2671,67 @@ class OverlayStream : public OverlayStreamBase
                 void OnStartAllocateBuffer();
 
                 void DedicatedWriteCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DedicatedFlushCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void SharedWriteCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void SharedWriteCompletion2(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void SharedWriteCompletionAfterEventSet(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void ProcessWriteCompletion(
-                    bool SharedWriteCompleted,
-                    ktl::StatusCode Status
+                    /* [in] */ bool SharedWriteCompleted,
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void
                 ReservationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 AllocateKIoBufferCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 ReservationCompletionWorker(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void
                 DedicatedTimerWaitCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 SharedTimerWaitCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 SharedLogFullTimerWaitCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
                 bool
@@ -2820,52 +2820,52 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncDestagingWriteContext(AsyncDestagingWriteContextOverlay::SPtr& Context);
+        CreateAsyncDestagingWriteContext(/* [out] */ AsyncDestagingWriteContextOverlay::SPtr& Context);
 
         ktl::StatusCode
-        CreateAsyncDestagingWriteContextObject(AsyncDestagingWriteContextOverlay::SPtr& Context);
+        CreateAsyncDestagingWriteContextObject(/* [out] */ AsyncDestagingWriteContextOverlay::SPtr& Context);
 
         void UnthrottleWritesIfPossible(
-            bool ReleaseOne
+            /* [in] */ bool ReleaseOne
             );
 
         bool ThrottleWriteIfNeeded(
-            OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext
+            /* [in] */ OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext
             );
 
         ktl::StatusCode
         AddDestagingWrite(
-            KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
-            AsyncDestagingWriteContextOverlay& DestagingWrite
+            /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
+            /* [in] */ AsyncDestagingWriteContextOverlay& DestagingWrite
         );
 
         ktl::StatusCode
         RemoveDestagingWrite(
-            KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
-            AsyncDestagingWriteContextOverlay& DestagingWrite
+            /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
+            /* [in] */ AsyncDestagingWriteContextOverlay& DestagingWrite
         );
 
         RvdLogAsn
         SetTruncationPending(
-            KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
-            RvdLogAsn TruncationPendingAsn
+            /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
+            /* [in] */ RvdLogAsn TruncationPendingAsn
         );
 
         RvdLogAsn
         GetLowestDestagingWriteAsn(
-            KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable
+            /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable
         );
 
         bool
         IsAsnInDestagingList(
-            KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
-            RvdLogAsn Asn
+            /* [in] */ KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
+            /* [in] */ RvdLogAsn Asn
             );
 
 
         void FreeKIoBuffer(
-            KActivityId ActivityId,
-            std::uint32_t Size);
+            /* [in] */ KActivityId ActivityId,
+            /* [in] */ std::uint32_t Size);
 
         inline KNodeTable<AsyncDestagingWriteContextOverlay>* GetOutstandingDedicatedWriteTable()
         {
@@ -2884,80 +2884,80 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncWriteContextOverlay(
-                    OverlayStream& OStream
+                    /* [in] */ OverlayStream& OStream
                     );
 
                 void
                 StartWrite(
-                    bool LowPriorityIO,
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override;
+                    /* [in] */ bool LowPriorityIO,
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
                 void
                 StartWrite(
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override;
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
                 void
                 StartReservedWrite(
-                    std::uint64_t ReserveToUse,
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override;
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
                 void
                 StartReservedWrite(
-                    std::uint64_t ReserveToUse,
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    std::uint64_t& LogSize,
-                    std::uint64_t& LogSpaceRemaining,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override;
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [out] */ std::uint64_t& LogSize,
+                    /* [out] */ std::uint64_t& LogSpaceRemaining,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
                 void
                 StartReservedWrite(
-                    bool LowPriorityIO,
-                    std::uint64_t ReserveToUse,
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override;
+                    /* [in] */ bool LowPriorityIO,
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
                 void
                 StartReservedWrite(
-                    std::uint64_t ReserveToUse,
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t Version,
-                    const KBuffer::SPtr& MetaDataBuffer,
-                    const KIoBuffer::SPtr& IoBuffer,
-                    bool ForceFlush,
-                    bool * const SendToShared,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ std::uint64_t ReserveToUse,
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ std::uint64_t Version,
+                    /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+                    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+                    /* [in] */ bool ForceFlush,
+                    /* [out][optional] */ bool * const SendToShared,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 void
                 CompleteRequest(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 inline void SetSendToShared(
-                    bool SendToShared
+                    /* [in] */ bool SendToShared
                 )
                 {
                     if (_SendToShared)
@@ -2987,12 +2987,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, WriteToDestaging, Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -3022,7 +3022,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context) override ;
+        CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr& Context) override ;
 
         class AsyncReadContextOverlay : public AsyncReadContext
         {
@@ -3030,44 +3030,44 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncReadContextOverlay(
-                    OverlayStream& OStream,
-                    OverlayStream::CoalesceRecords* CoalesceRecords,
-                    RvdLogStream& SharedLogStream,
-                    RvdLog& DedicatedLogContainer,
-                    RvdLogStream& DedicatedLogStream
+                    /* [in] */ OverlayStream& OStream,
+                    /* [in][optional] */ OverlayStream::CoalesceRecords* CoalesceRecords,
+                    /* [in] */ RvdLogStream& SharedLogStream,
+                    /* [in] */ RvdLog& DedicatedLogContainer,
+                    /* [in] */ RvdLogStream& DedicatedLogStream
                     );
 
                 void
                 StartRead(
-                    RvdLogAsn RecordAsn,
-                    std::uint64_t* const Version,
-                    KBuffer::SPtr& MetaDataBuffer,
-                    KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [out][optional] */ std::uint64_t* const Version,
+                    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
                 void
                 StartRead(
-                    RvdLogAsn RecordAsn,
-                    RvdLogStream::AsyncReadContext::ReadType Type,
-                    RvdLogAsn* const ActualRecordAsn,
-                    std::uint64_t* const Version,
-                    KBuffer::SPtr& MetaDataBuffer,
-                    KIoBuffer::SPtr& IoBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+                    /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+                    /* [out][optional] */ std::uint64_t* const Version,
+                    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
                 void
                 StartRead(
-                    RvdLogAsn RecordAsn,
-                    RvdLogStream::AsyncReadContext::ReadType Type,
-                    RvdLogAsn* const ActualRecordAsn,
-                    std::uint64_t* const Version,
-                    KBuffer::SPtr& MetaDataBuffer,
-                    KIoBuffer::SPtr& IoBuffer,
-                    bool* const ReadFromDedicated,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ RvdLogAsn RecordAsn,
+                    /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+                    /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+                    /* [out][optional] */ std::uint64_t* const Version,
+                    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+                    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+                    /* [out][optional] */ bool* const ReadFromDedicated,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -3089,15 +3089,15 @@ class OverlayStream : public OverlayStreamBase
             private:
                 ktl::StatusCode
                 DetermineRecordLocation(
-                    bool& ReadFromDedicated,
-                    RvdLogAsn& AsnToRead,
-                    RvdLogStream::AsyncReadContext::ReadType& ReadType
+                    /* [out] */ bool& ReadFromDedicated,
+                    /* [out] */ RvdLogAsn& AsnToRead,
+                    /* [out] */ RvdLogStream::AsyncReadContext::ReadType& ReadType
                     );
 
                 ktl::StatusCode TrimLogicalLogRecord(
-                    std::uint64_t& RecordStreamOffset,
-                    std::uint32_t& RecordFullDataSize,
-                    std::uint32_t& RecordTrimmedDataSize
+                    /* [out] */ std::uint64_t& RecordStreamOffset,
+                    /* [out] */ std::uint32_t& RecordFullDataSize,
+                    /* [out] */ std::uint32_t& RecordTrimmedDataSize
                     );
 
                 enum { Initial, ReadFromShared, ReadFromDedicated,
@@ -3105,12 +3105,12 @@ class OverlayStream : public OverlayStreamBase
                        VerifyRecord } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -3156,7 +3156,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncReadContext(AsyncReadContext::SPtr& Context) override ;
+        CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& Context) override ;
 
 
         class AsyncMultiRecordReadContextOverlay : public KAsyncContextBase
@@ -3165,17 +3165,17 @@ class OverlayStream : public OverlayStreamBase
 
         public:
             AsyncMultiRecordReadContextOverlay(
-                OverlayStream& OStream,
-                RvdLog& DedicatedLogContainer
+                /* [in] */ OverlayStream& OStream,
+                /* [in] */ RvdLog& DedicatedLogContainer
                 );
 
             void
                 StartRead(
-                RvdLogAsn RecordAsn,
-                KIoBuffer& MetaDataBuffer,
-                KIoBuffer& IoBuffer,
-                KAsyncContextBase* const ParentAsyncContext,
-                KAsyncContextBase::CompletionCallback CallbackPtr);
+                /* [in] */ RvdLogAsn RecordAsn,
+                /* [in][out] */ KIoBuffer& MetaDataBuffer,
+                /* [in][out] */ KIoBuffer& IoBuffer,
+                /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
         protected:
             void
@@ -3198,22 +3198,22 @@ class OverlayStream : public OverlayStreamBase
             enum { Initial, ReadFirstRecord, ReadSubsequentRecords, Completed } _State;
 
             void FSMContinue(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
                 );
 
             void OperationCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncContextBase& Async
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncContextBase& Async
                 );
 
         ktl::StatusCode
         VerifyRecordAndGatherStreamBlock(
-            KIoBuffer& IoBuffer,
-            KBuffer& MetadataBuffer,
-            KLogicalLogInformation::MetadataBlockHeader*& RecordMetadataHeader,
-            KLogicalLogInformation::StreamBlockHeader*& RecordStreamBlockHeader,
-            std::uint32_t& DataSizeInRecord,
-            std::uint32_t& DataOffsetInRecordMetadata
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in] */ KBuffer& MetadataBuffer,
+            /* [out] */ KLogicalLogInformation::MetadataBlockHeader*& RecordMetadataHeader,
+            /* [out] */ KLogicalLogInformation::StreamBlockHeader*& RecordStreamBlockHeader,
+            /* [out] */ std::uint32_t& DataSizeInRecord,
+            /* [out] */ std::uint32_t& DataOffsetInRecordMetadata
             );
 
         private:
@@ -3253,57 +3253,57 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateAsyncMultiRecordReadContextOverlay(AsyncMultiRecordReadContextOverlay::SPtr& Context);
+        CreateAsyncMultiRecordReadContextOverlay(/* [out] */ AsyncMultiRecordReadContextOverlay::SPtr& Context);
 
         ktl::StatusCode
         QueryRecordAndVerifyCompleted(
-            bool ForSharedLog,
-            RvdLogAsn& RecordAsn,
-            RvdLogStream::AsyncReadContext::ReadType Type,
-            std::uint64_t* const Version,
-            RvdLogStream::RecordDisposition* const Disposition,
-            std::uint32_t* const IoBufferSize,
-            std::uint64_t* const DebugInfo1);
+            /* [in] */ bool ForSharedLog,
+            /* [in][out] */ RvdLogAsn& RecordAsn,
+            /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+            /* [out][optional] */ std::uint64_t* const Version,
+            /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+            /* [out][optional] */ std::uint32_t* const IoBufferSize,
+            /* [out][optional] */ std::uint64_t* const DebugInfo1);
 
         ktl::StatusCode
         QueryRecord(
-            RvdLogAsn RecordAsn,
-            std::uint64_t* const Version,
-            RvdLogStream::RecordDisposition* const Disposition,
-            std::uint32_t* const IoBufferSize = nullptr,
-            std::uint64_t* const DebugInfo1 = nullptr) override;
+            /* [in] */ RvdLogAsn RecordAsn,
+            /* [out][optional] */ std::uint64_t* const Version,
+            /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+            /* [out][optional] */ std::uint32_t* const IoBufferSize = nullptr,
+            /* [out][optional] */ std::uint64_t* const DebugInfo1 = nullptr) override;
 
         ktl::StatusCode
         QueryRecord(
-            RvdLogAsn& RecordAsn,
-            RvdLogStream::AsyncReadContext::ReadType Type,
-            std::uint64_t* const Version,
-            RvdLogStream::RecordDisposition* const Disposition,
-            std::uint32_t* const IoBufferSize = nullptr,
-            std::uint64_t* const DebugInfo1 = nullptr) override;
+            /* [in][out] */ RvdLogAsn& RecordAsn,
+            /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+            /* [out][optional] */ std::uint64_t* const Version,
+            /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
+            /* [out][optional] */ std::uint32_t* const IoBufferSize = nullptr,
+            /* [out][optional] */ std::uint64_t* const DebugInfo1 = nullptr) override;
 
         ktl::StatusCode
         QueryRecords(
-            RvdLogAsn LowestAsn,
-            RvdLogAsn HighestAsn,
-            KArray<RvdLogStream::RecordMetadata>& ResultsArray) override ;
+            /* [in] */ RvdLogAsn LowestAsn,
+            /* [in] */ RvdLogAsn HighestAsn,
+            /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray) override ;
 
         ktl::StatusCode
         DeleteRecord(
-            RvdLogAsn RecordAsn,
-            std::uint64_t Version) override;
+            /* [in] */ RvdLogAsn RecordAsn,
+            /* [in] */ std::uint64_t Version) override;
 
         void
         TruncateSharedStreamIfPossible(
-            RvdLogAsn DesiredTruncationPoint,
-            std::uint64_t Version
+            /* [in] */ RvdLogAsn DesiredTruncationPoint,
+            /* [in] */ std::uint64_t Version
             );
 
         void
-        Truncate(RvdLogAsn TruncationPoint, RvdLogAsn PreferredTruncationPoint) override;
+        Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogAsn PreferredTruncationPoint) override;
 
         void
-        TruncateBelowVersion(RvdLogAsn TruncationPoint, std::uint64_t Version) override;
+        TruncateBelowVersion(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ std::uint64_t Version) override;
 
         class AsyncReservationContextOverlay : public AsyncReservationContext
         {
@@ -3311,14 +3311,14 @@ class OverlayStream : public OverlayStreamBase
 
             public:
                 AsyncReservationContextOverlay(
-                    OverlayStream& OStream
+                    /* [in] */ OverlayStream& OStream
                     );
 
                 void
                 StartUpdateReservation(
-                    std::int64_t Delta,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ std::int64_t Delta,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
             protected:
                 void
@@ -3341,12 +3341,12 @@ class OverlayStream : public OverlayStreamBase
                 enum { Initial, ReserveFromDedicated, Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -3368,7 +3368,7 @@ class OverlayStream : public OverlayStreamBase
         };
 
         ktl::StatusCode
-        CreateUpdateReservationContext(AsyncReservationContext::SPtr& Context) override ;
+        CreateUpdateReservationContext(/* [out] */ AsyncReservationContext::SPtr& Context) override ;
 
     private:
         //
@@ -3506,12 +3506,12 @@ class OverlayStreamFreeService : public ServiceWrapper
 
     public:
         OverlayStreamFreeService(
-            KtlLogStreamId& StreamId,
-            KGuid DiskId,
-            KString const * const Path,
-            std::uint32_t MaxRecordSize,
-            std::int64_t StreamSize,
-            std::uint32_t StreamMetadataSize
+            /* [in] */ KtlLogStreamId& StreamId,
+            /* [in] */ KGuid DiskId,
+            /* [in][optional] */ KString const * const Path,
+            /* [in] */ std::uint32_t MaxRecordSize,
+            /* [in] */ std::int64_t StreamSize,
+            /* [in] */ std::uint32_t StreamMetadataSize
             );
 
         bool IsOpened()
@@ -3520,8 +3520,8 @@ class OverlayStreamFreeService : public ServiceWrapper
         }
 
         static std::int32_t CompareRoutine(
-            KtlLogStreamId Left,
-            KtlLogStreamId Right
+            /* [in] */ KtlLogStreamId Left,
+            /* [in] */ KtlLogStreamId Right
             )
         {
             return ktl::log::compare_ids(Left.Get(), Right.Get());
@@ -3577,9 +3577,9 @@ class OverlayStreamFreeService : public ServiceWrapper
         }
 
         inline void SetStreamConfiguration(
-            std::uint32_t MaxRecordSize,
-            std::int64_t StreamSize,
-            std::uint32_t StreamMetadataSize
+            /* [in] */ std::uint32_t MaxRecordSize,
+            /* [in] */ std::int64_t StreamSize,
+            /* [in] */ std::uint32_t StreamMetadataSize
         )
         {
             _MaxRecordSize = MaxRecordSize;
@@ -3609,7 +3609,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         }
 
         inline void SetSharedQuota(
-            std::int64_t Quota
+            /* [in] */ std::int64_t Quota
             )
         {
             _SharedLogQuota = Quota;
@@ -3637,7 +3637,7 @@ class OverlayStreamFreeService : public ServiceWrapper
 
             public:
                 AsyncInitializeStreamContext(
-                    OverlayStreamFreeService& OS
+                    /* [in] */ OverlayStreamFreeService& OS
                 );
 
                 KActivityId GetActivityId()
@@ -3648,20 +3648,20 @@ class OverlayStreamFreeService : public ServiceWrapper
             private:
                 void
                 StartInitializeStream(
-                    RvdLogManager& LogManager,
-                    RvdLog& SharedLog,
-                    SharedLCMBInfoAccess& LCMBInfo,
-                    KGuid& DiskId,
-                    KString const * const Path,
-                    const RvdLogStreamType LogStreamType,
-                    KtlLogStreamId& StreamId,
-                    std::uint32_t MaxRecordSize,
-                    std::int64_t StreamSize,
-                    std::uint32_t StreamMetadataSize,
-                    KString const * const Alias,
-                    std::uint32_t Flags,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ RvdLogManager& LogManager,
+                    /* [in] */ RvdLog& SharedLog,
+                    /* [in] */ SharedLCMBInfoAccess& LCMBInfo,
+                    /* [in] */ KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ const RvdLogStreamType LogStreamType,
+                    /* [in] */ KtlLogStreamId& StreamId,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::int64_t StreamSize,
+                    /* [in] */ std::uint32_t StreamMetadataSize,
+                    /* [in][optional] */ KString const * const Alias,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -3684,7 +3684,7 @@ class OverlayStreamFreeService : public ServiceWrapper
             private:
 
                 std::uint64_t DedicatedContainerSizeFudgeFactor(
-                    std::uint64_t BaseSize
+                    /* [in] */ std::uint64_t BaseSize
                     )
                 {
                     return(BaseSize / 4);    // TODO: we need to make this more intelligent
@@ -3697,12 +3697,12 @@ class OverlayStreamFreeService : public ServiceWrapper
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -3749,7 +3749,7 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         ktl::StatusCode
         CreateAsyncInitializeStreamContext(
-            AsyncInitializeStreamContext::SPtr& Context
+            /* [out] */ AsyncInitializeStreamContext::SPtr& Context
             );
 
     public:
@@ -3766,21 +3766,21 @@ class OverlayStreamFreeService : public ServiceWrapper
 
             public:
                 AsyncDeleteStreamContext(
-                    OverlayStreamFreeService& OS
+                    /* [in] */ OverlayStreamFreeService& OS
                 );
 
                 void
                 StartDeleteStream(
-                    RvdLogManager& LogManager,
-                    RvdLog* const SharedLog,
-                    SharedLCMBInfoAccess* const LCMBInfo,
-                    KGuid& DiskId,
-                    KString const * const Path,
-                    KtlLogStreamId& StreamId,
-                    std::uint32_t LCMBEntryIndex,
-                    std::uint32_t StreamMetadataSize,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ RvdLogManager& LogManager,
+                    /* [in][optional] */ RvdLog* const SharedLog,
+                    /* [in][optional] */ SharedLCMBInfoAccess* const LCMBInfo,
+                    /* [in] */ KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ KtlLogStreamId& StreamId,
+                    /* [in] */ std::uint32_t LCMBEntryIndex,
+                    /* [in] */ std::uint32_t StreamMetadataSize,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -3807,12 +3807,12 @@ class OverlayStreamFreeService : public ServiceWrapper
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -3844,9 +3844,9 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         static ktl::StatusCode
         CreateAsyncDeleteStreamContext(
-            AsyncDeleteStreamContext::SPtr& Context,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ AsyncDeleteStreamContext::SPtr& Context,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
             );
 
     private:
@@ -3855,42 +3855,42 @@ class OverlayStreamFreeService : public ServiceWrapper
     //
         void
         OpenToCloseTransitionCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         ktl::StatusCode
         OpenToCloseTransitionWorker(
-            ktl::StatusCode Status,
-            ServiceWrapper::Operation& Op,
-            KAsyncServiceBase::CloseCompletionCallback CloseCompletion
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ ServiceWrapper::Operation& Op,
+            /* [in] */ KAsyncServiceBase::CloseCompletionCallback CloseCompletion
             ) override;
 
         void
         OperationCreateCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         OnOperationCreate(
-            ServiceWrapper::Operation& Op
+            /* [in] */ ServiceWrapper::Operation& Op
             );
 
         void
         OperationDeleteCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         OnOperationDelete(
-            ServiceWrapper::Operation& Op
+            /* [in] */ ServiceWrapper::Operation& Op
             );
 
     public:
         ktl::StatusCode CreateSyncWaitContext(
-            KAsyncEvent::WaitContext::SPtr& WaitContext
+            /* [out] */ KAsyncEvent::WaitContext::SPtr& WaitContext
             );
 
         void ResetSyncEvent(
@@ -3904,15 +3904,15 @@ class OverlayStreamFreeService : public ServiceWrapper
 
             public:
                 OperationCreate(
-                    OverlayStreamFreeService& OS,
-                    RvdLogManager& BaseLogManager,
-                    RvdLog& BaseSharedLog,
-                    KGuid& DiskId,
-                    KString const * const Path,
-                    KString const * const Alias,
-                    std::uint32_t Flags,
-                    const RvdLogStreamType LogStreamType,
-                    SharedLCMBInfoAccess& LCMBInfo
+                    /* [in] */ OverlayStreamFreeService& OS,
+                    /* [in] */ RvdLogManager& BaseLogManager,
+                    /* [in] */ RvdLog& BaseSharedLog,
+                    /* [in] */ KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in][optional] */ KString const * const Alias,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [in] */ const RvdLogStreamType LogStreamType,
+                    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
                 );
 
             private:
@@ -3936,11 +3936,11 @@ class OverlayStreamFreeService : public ServiceWrapper
 
             public:
                 OperationOpen(
-                    OverlayStreamFreeService& OS,
-                    OverlayLog& OverlayLog,
-                    RvdLogManager& BaseLogManager,
-                    RvdLog& BaseSharedLog,
-                    SharedLCMBInfoAccess& LCMBInfo
+                    /* [in] */ OverlayStreamFreeService& OS,
+                    /* [in] */ OverlayLog& OverlayLog,
+                    /* [in] */ RvdLogManager& BaseLogManager,
+                    /* [in] */ RvdLog& BaseSharedLog,
+                    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
                 );
 
                 KSharedPtr<OverlayLog> GetOverlayLog()
@@ -3979,10 +3979,10 @@ class OverlayStreamFreeService : public ServiceWrapper
 
             public:
                 OperationDelete(
-                    OverlayStreamFreeService& OS,
-                    RvdLogManager& BaseLogManager,
-                    RvdLog& BaseSharedLog,
-                    SharedLCMBInfoAccess& LCMBInfo
+                    /* [in] */ OverlayStreamFreeService& OS,
+                    /* [in] */ RvdLogManager& BaseLogManager,
+                    /* [in] */ RvdLog& BaseSharedLog,
+                    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
                 );
 
             private:
@@ -4040,8 +4040,8 @@ class GlobalStreamsTable : public GlobalTable<OverlayStreamFreeService, KtlLogSt
 {
     public:
         GlobalStreamsTable(
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ~GlobalStreamsTable();
@@ -4049,31 +4049,31 @@ class GlobalStreamsTable : public GlobalTable<OverlayStreamFreeService, KtlLogSt
 
         ktl::StatusCode
         CreateOrGetOverlayStream(
-            bool ReadOnly,
-            KtlLogStreamId& StreamId,
-            KGuid& DiskId,
-            KString const * const Path,
-            std::uint32_t MaxRecordSize,
-            std::int64_t StreamSize,
-            std::uint32_t StreamMetadataSize,
-            OverlayStreamFreeService::SPtr& OS,
-            bool& StreamCreated
+            /* [in] */ bool ReadOnly,
+            /* [in] */ KtlLogStreamId& StreamId,
+            /* [in] */ KGuid& DiskId,
+            /* [in][optional] */ KString const * const Path,
+            /* [in] */ std::uint32_t MaxRecordSize,
+            /* [in] */ std::int64_t StreamSize,
+            /* [in] */ std::uint32_t StreamMetadataSize,
+            /* [out] */ OverlayStreamFreeService::SPtr& OS,
+            /* [out] */ bool& StreamCreated
             );
 
         ktl::StatusCode
         FindOverlayStream(
-            const KtlLogStreamId& StreamId,
-            OverlayStreamFreeService::SPtr& OS
+            /* [in] */ const KtlLogStreamId& StreamId,
+            /* [out] */ OverlayStreamFreeService::SPtr& OS
             );
 
         bool
         ReleaseOverlayStream(
-            OverlayStreamFreeService& OS
+            /* [in] */ OverlayStreamFreeService& OS
             );
 
         ktl::StatusCode
         GetFirstStream(
-            OverlayStreamFreeService::SPtr& OS
+            /* [out] */ OverlayStreamFreeService::SPtr& OS
             );
 
 };
@@ -4087,7 +4087,7 @@ class AliasToStreamEntry : public KShared<AliasToStreamEntry>, public KObject<Al
 
     public:
         AliasToStreamEntry(
-            KtlLogStreamId& LogStreamId
+            /* [in] */ KtlLogStreamId& LogStreamId
         );
 
     public:
@@ -4095,8 +4095,8 @@ class AliasToStreamEntry : public KShared<AliasToStreamEntry>, public KObject<Al
         // CompareRoutine for ContainerAliasTable
         //
         static std::int32_t CompareRoutine(
-            KString::CSPtr Left,
-            KString::CSPtr Right
+            /* [in] */ KString::CSPtr Left,
+            /* [in] */ KString::CSPtr Right
             )
         {
             // -1 if Left < Right
@@ -4118,8 +4118,8 @@ class ContainerAliasToStreamTable : public GlobalTable<AliasToStreamEntry, KStri
 {
     public:
         ContainerAliasToStreamTable(
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ~ContainerAliasToStreamTable();
@@ -4135,7 +4135,7 @@ class StreamToAliasEntry : public KShared<StreamToAliasEntry>, public KObject<St
 
     public:
         StreamToAliasEntry(
-            KString const & Alias
+            /* [in] */ KString const & Alias
         );
 
     public:
@@ -4143,8 +4143,8 @@ class StreamToAliasEntry : public KShared<StreamToAliasEntry>, public KObject<St
         // CompareRoutine for ContainerAliasTable
         //
         static std::int32_t CompareRoutine(
-            KtlLogStreamId Left,
-            KtlLogStreamId Right
+            /* [in] */ KtlLogStreamId Left,
+            /* [in] */ KtlLogStreamId Right
             )
         {
             // -1 if Left < Right
@@ -4178,8 +4178,8 @@ class ContainerStreamToAliasTable : public GlobalTable<StreamToAliasEntry, KtlLo
 {
     public:
         ContainerStreamToAliasTable(
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ~ContainerStreamToAliasTable();
@@ -4210,20 +4210,20 @@ class OverlayLog : public OverlayLogBase
 
     public:
         OverlayLog(
-            OverlayManager& OM,
-            RvdLogManager& LogManager,
-            const KGuid& DiskId,
-            KString const * const Path,
-            const KtlLogContainerId& ContainerId,
-            ThrottledKIoBufferAllocator& ThrottledAllocator
+            /* [in] */ OverlayManager& OM,
+            /* [in] */ RvdLogManager& LogManager,
+            /* [in] */ const KGuid& DiskId,
+            /* [in][optional] */ KString const * const Path,
+            /* [in] */ const KtlLogContainerId& ContainerId,
+            /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator
         );
 
         OverlayLog(
-            RvdLogManager& LogManager,
-            KGuid& DiskId,
-            KString const * const Path,
-            KtlLogContainerId& ContainerId,
-            ThrottledKIoBufferAllocator& ThrottledAllocator
+            /* [in] */ RvdLogManager& LogManager,
+            /* [in] */ KGuid& DiskId,
+            /* [in][optional] */ KString const * const Path,
+            /* [in] */ KtlLogContainerId& ContainerId,
+            /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator
         );
 
         ktl::StatusCode
@@ -4233,22 +4233,22 @@ class OverlayLog : public OverlayLogBase
     // Methods needed to satisfy WrappedServiceBase
     //
         static ktl::StatusCode CreateUnderlyingService(
-            WrappedServiceBase::SPtr& Context,
-            ServiceWrapper& FreeService,
-            ServiceWrapper::Operation& OperationOpen,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ WrappedServiceBase::SPtr& Context,
+            /* [in] */ ServiceWrapper& FreeService,
+            /* [in] */ ServiceWrapper::Operation& OperationOpen,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ktl::StatusCode StartServiceOpen(
-            KAsyncContextBase* const ParentAsync,
-            OpenCompletionCallback OpenCallbackPtr,
-            KAsyncGlobalContext* const GlobalContextOverride = nullptr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+            /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr
         ) override ;
 
         ktl::StatusCode StartServiceClose(
-            KAsyncContextBase* const ParentAsync,
-            CloseCompletionCallback CloseCallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         ) override ;
 
     //
@@ -4275,8 +4275,8 @@ class OverlayLog : public OverlayLogBase
         }
 
         ktl::StatusCode GetStreamQuota(
-            KtlLogStreamId StreamId,
-            std::uint64_t& Quota
+            /* [in] */ KtlLogStreamId StreamId,
+            /* [out] */ std::uint64_t& Quota
             );
 
         RvdLog::SPtr GetBaseLogContainer()
@@ -4310,28 +4310,28 @@ class OverlayLog : public OverlayLogBase
         //
         void
         AddKtlLogContainer(
-            KtlLogContainerKernel& ContainerUser
+            /* [in] */ KtlLogContainerKernel& ContainerUser
         );
 
         void
         RemoveKtlLogContainer(
-            KtlLogContainerKernel& ContainerUser
+            /* [in] */ KtlLogContainerKernel& ContainerUser
         );
 
         void
         AccountForStreamOpen(
-            OverlayStream& Osfs
+            /* [in] */ OverlayStream& Osfs
             );
 
         void
         AccountForStreamClosed(
-            OverlayStream& Osfs
+            /* [in] */ OverlayStream& Osfs
             );
 
         void
         RecomputeStreamQuotas(
-            bool IncludeClosedStreams,
-            std::uint64_t TotalDedicatedSpace
+            /* [in] */ bool IncludeClosedStreams,
+            /* [in] */ std::uint64_t TotalDedicatedSpace
             );
 
         bool IsAccelerateInActiveMode()
@@ -4341,23 +4341,23 @@ class OverlayLog : public OverlayLogBase
         
         bool
         IsUnderThrottleLimit(
-            std::uint64_t& TotalSpace,
-            std::uint64_t& FreeSpace
+            /* [out] */ std::uint64_t& TotalSpace,
+            /* [out] */ std::uint64_t& FreeSpace
         );
 
         bool
         ShouldThrottleSharedLog(
-            OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext,
-            std::uint64_t& TotalSpace,
-            std::uint64_t& FreeSpace,
-            std::int64_t& LowestLsn,
-            std::int64_t& HighestLsn,
-            RvdLogStreamId& LowestLsnStreamId
+            /* [in] */ OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext,
+            /* [out] */ std::uint64_t& TotalSpace,
+            /* [out] */ std::uint64_t& FreeSpace,
+            /* [out] */ std::int64_t& LowestLsn,
+            /* [out] */ std::int64_t& HighestLsn,
+            /* [out] */ RvdLogStreamId& LowestLsnStreamId
         );
 
         void
         ShouldUnthrottleSharedLog(
-            bool ReleaseOne
+            /* [in] */ bool ReleaseOne
         );
 
         void
@@ -4366,14 +4366,14 @@ class OverlayLog : public OverlayLogBase
 
         void
         AccelerateFlushTimerCompletion(
-            KAsyncContextBase* const,
-            KAsyncContextBase&
+            /* [in][optional] */ KAsyncContextBase* const,
+            /* [in] */ KAsyncContextBase&
         );
 
         void
         TruncateCompletedCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
         );      
         
         std::uint32_t
@@ -4386,24 +4386,24 @@ class OverlayLog : public OverlayLogBase
 
         void
         StreamRecoveryCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         StreamFailedRecoveryCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         StreamFailedRecoveryQueueDeactivated(
-            ServiceWrapper& Service
+            /* [in] */ ServiceWrapper& Service
             );
 
         ktl::StatusCode
         LCEntryCallback(
-            SharedLCMBInfoAccess::LCEntryEnumAsync& Async
+            /* [in] */ SharedLCMBInfoAccess::LCEntryEnumAsync& Async
             );
 
     protected:
@@ -4420,31 +4420,31 @@ class OverlayLog : public OverlayLogBase
               } _State;
 
         void OpenServiceFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void CloseServiceFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void OpenServiceCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void CloseServiceCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         StreamQueueDeactivated(
-            ServiceWrapper& Service
+            /* [in] */ ServiceWrapper& Service
             );
 
         void
         StreamQueueDeactivatedOnCleanup(
-            ServiceWrapper& Service
+            /* [in] */ ServiceWrapper& Service
             );
 
     private:
@@ -4522,15 +4522,15 @@ class OverlayLog : public OverlayLogBase
     //
     public:
         ktl::StatusCode
-        QueryLogType(std::wstring& LogType) override ;
+        QueryLogType(/* [out] */ std::wstring& LogType) override ;
 
         void
-        QueryLogId(KGuid& DiskId, RvdLogId& LogId) override ;
+        QueryLogId(/* [out] */ KGuid& DiskId, /* [out] */ RvdLogId& LogId) override ;
 
         void
         QuerySpaceInformation(
-            std::uint64_t* const TotalSpace,
-            std::uint64_t* const FreeSpace = nullptr) override ;
+            /* [out][optional] */ std::uint64_t* const TotalSpace,
+            /* [out][optional] */ std::uint64_t* const FreeSpace = nullptr) override ;
 
         std::uint64_t QueryReservedSpace() override ;
 
@@ -4546,16 +4546,16 @@ class OverlayLog : public OverlayLogBase
 
         void
         QueryLsnRangeInformation(
-            std::int64_t& LowestLsn,
-            std::int64_t& HighestLsn,
-            RvdLogStreamId& LowestLsnStreamId
+            /* [out] */ std::int64_t& LowestLsn,
+            /* [out] */ std::int64_t& HighestLsn,
+            /* [out] */ RvdLogStreamId& LowestLsnStreamId
             ) override ;
         
         void
-        QueryCacheSize(std::int64_t* const ReadCacheSizeLimit, std::int64_t* const ReadCacheUsage) override ;
+        QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage) override ;
 
         void
-        SetCacheSize(std::int64_t CacheSizeLimit) override ;
+        SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit) override ;
 
         class AsyncCreateLogStreamContextOverlay : public AsyncCreateLogStreamContext
         {
@@ -4563,31 +4563,31 @@ class OverlayLog : public OverlayLogBase
 
             public:
                 AsyncCreateLogStreamContextOverlay(
-                    OverlayLog& OContainer
+                    /* [in] */ OverlayLog& OContainer
                     );
 
                 void
                 StartCreateLogStream(
-                    const RvdLogStreamId& LogStreamId,
-                    const RvdLogStreamType& LogStreamType,
-                    RvdLogStream::SPtr& LogStream,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ const RvdLogStreamId& LogStreamId,
+                    /* [in] */ const RvdLogStreamType& LogStreamType,
+                    /* [out] */ RvdLogStream::SPtr& LogStream,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
                 void
                 StartCreateLogStream(
-                    const RvdLogStreamId& LogStreamId,
-                    const RvdLogStreamType& LogStreamType,
-                    KGuid& DiskId,
-                    KString const * const Path,
-                    std::uint32_t MaxRecordSize,
-                    std::int64_t StreamSize,
-                    std::uint32_t StreamMetadataSize,
-                    KString const * const Alias,
-                    std::uint32_t Flags,
-                    OverlayStream::SPtr& LogStream,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ const RvdLogStreamId& LogStreamId,
+                    /* [in] */ const RvdLogStreamType& LogStreamType,
+                    /* [in] */ KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::int64_t StreamSize,
+                    /* [in] */ std::uint32_t StreamMetadataSize,
+                    /* [in][optional] */ KString const * const Alias,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [out] */ OverlayStream::SPtr& LogStream,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
             protected:
@@ -4608,20 +4608,20 @@ class OverlayLog : public OverlayLogBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void QueueDeactivated(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
             private:
                 //
@@ -4658,7 +4658,7 @@ class OverlayLog : public OverlayLogBase
         };
 
         ktl::StatusCode
-        CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context) override ;
+        CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context) override ;
 
 
         class AsyncDeleteLogStreamContextOverlay : public AsyncDeleteLogStreamContext
@@ -4667,14 +4667,14 @@ class OverlayLog : public OverlayLogBase
 
             public:
                 AsyncDeleteLogStreamContextOverlay(
-                    OverlayLog& OContainer
+                    /* [in] */ OverlayLog& OContainer
                     );
 
                 void
                 StartDeleteLogStream(
-                    const RvdLogStreamId& LogStreamId,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ const RvdLogStreamId& LogStreamId,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
             protected:
                 void
                 OnStart(
@@ -4692,20 +4692,20 @@ class OverlayLog : public OverlayLogBase
                 enum { Initial, SyncStreamAccess, DeleteOnDisk, ShutdownQueue, Completed, CompletedWithError } _State;
 
                 void QueueDeactivated(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                 );
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
             private:
                 //
@@ -4729,7 +4729,7 @@ class OverlayLog : public OverlayLogBase
         };
 
         ktl::StatusCode
-        CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context) override ;
+        CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context) override ;
 
 
         class AsyncOpenLogStreamContextOverlay : public AsyncOpenLogStreamContext
@@ -4738,22 +4738,22 @@ class OverlayLog : public OverlayLogBase
 
             public:
                 AsyncOpenLogStreamContextOverlay(
-                    OverlayLog& OContainer
+                    /* [in] */ OverlayLog& OContainer
                     );
 
                 void
                 StartOpenLogStream(
-                    const RvdLogStreamId& LogStreamId,
-                    OverlayStream::SPtr& LogStream,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ const RvdLogStreamId& LogStreamId,
+                    /* [out] */ OverlayStream::SPtr& LogStream,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 void
                 StartOpenLogStream(
-                    const RvdLogStreamId& LogStreamId,
-                    RvdLogStream::SPtr& LogStream,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ const RvdLogStreamId& LogStreamId,
+                    /* [out] */ RvdLogStream::SPtr& LogStream,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
 
             protected:
@@ -4773,16 +4773,16 @@ class OverlayLog : public OverlayLogBase
                 enum { Initial, SyncStreamAccess, OpenUp, Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
             private:
                 //
@@ -4807,7 +4807,7 @@ class OverlayLog : public OverlayLogBase
         };
 
         ktl::StatusCode
-        CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context) override ;
+        CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context) override ;
 
         class AsyncEnumerateStreamsContextOverlay : public KAsyncContextBase
         {
@@ -4816,15 +4816,15 @@ class OverlayLog : public OverlayLogBase
             friend OverlayLog;
 
             AsyncEnumerateStreamsContextOverlay(
-                OverlayLog& OContainer
+                /* [in] */ OverlayLog& OContainer
                 );
 
             public:
                 void
                 StartEnumerateStreams(
-                    KArray<KtlLogStreamId>& LogStreamIds,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [out] */ KArray<KtlLogStreamId>& LogStreamIds,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -4843,16 +4843,16 @@ class OverlayLog : public OverlayLogBase
                 enum { Initial, Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
             private:
                 //
@@ -4871,18 +4871,18 @@ class OverlayLog : public OverlayLogBase
         };
 
         ktl::StatusCode
-        CreateAsyncEnumerateStreamsContext(AsyncEnumerateStreamsContextOverlay::SPtr& Context);
+        CreateAsyncEnumerateStreamsContext(/* [out] */ AsyncEnumerateStreamsContextOverlay::SPtr& Context);
 
         //** Test support API
         bool
-        IsStreamIdValid(RvdLogStreamId StreamId) override ;
+        IsStreamIdValid(/* [in] */ RvdLogStreamId StreamId) override ;
 
         bool
         GetStreamState(
-            RvdLogStreamId StreamId,
-            bool * const IsOpen = nullptr,
-            bool * const IsClosed = nullptr,
-            bool * const IsDeleted = nullptr) override ;
+            /* [in] */ RvdLogStreamId StreamId,
+            /* [out][optional] */ bool * const IsOpen = nullptr,
+            /* [out][optional] */ bool * const IsClosed = nullptr,
+            /* [out][optional] */ bool * const IsDeleted = nullptr) override ;
 
         bool
         IsLogFlushed() override ;
@@ -4891,10 +4891,10 @@ class OverlayLog : public OverlayLogBase
         GetNumberOfStreams() override ;
 
         std::uint32_t
-        GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams) override ;
+        GetStreams(/* [in] */ std::uint32_t MaxResults, /* [in] */ RvdLogStreamId* Streams) override ;
 
         ktl::StatusCode
-        SetShutdownEvent(KAsyncEvent* const EventToSignal) override ;
+        SetShutdownEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) override ;
 
 
         class AsyncCloseLogStreamContextOverlay : public KAsyncContextBase
@@ -4903,14 +4903,14 @@ class OverlayLog : public OverlayLogBase
 
             public:
                 AsyncCloseLogStreamContextOverlay(
-                    OverlayLog& OContainer
+                    /* [in] */ OverlayLog& OContainer
                 );
 
                 void
                 StartCloseLogStream(
-                    const OverlayStream::SPtr& OverlayStream,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ const OverlayStream::SPtr& OverlayStream,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -4931,16 +4931,16 @@ class OverlayLog : public OverlayLogBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
             private:
@@ -4963,7 +4963,7 @@ class OverlayLog : public OverlayLogBase
         };
 
         ktl::StatusCode
-        CreateAsyncCloseLogStreamContext(AsyncCloseLogStreamContextOverlay::SPtr& Context);
+        CreateAsyncCloseLogStreamContext(/* [out] */ AsyncCloseLogStreamContextOverlay::SPtr& Context);
 
 
         //
@@ -4975,20 +4975,20 @@ class OverlayLog : public OverlayLogBase
 
             public:
                 AliasOperationContext(
-                    OverlayLog& OC
+                    /* [in] */ OverlayLog& OC
                 );
 
                 void StartUpdateAlias(
-                    KString const & String,
-                    KtlLogStreamId LogStreamId,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ KString const & String,
+                    /* [in] */ KtlLogStreamId LogStreamId,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
                 void StartRemoveAlias(
-                    KString const & String,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ KString const & String,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
             protected:
@@ -5016,12 +5016,12 @@ class OverlayLog : public OverlayLogBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -5044,34 +5044,34 @@ class OverlayLog : public OverlayLogBase
 
         ktl::StatusCode
         CreateAsyncAliasOperationContext(
-            AliasOperationContext::SPtr& Context
+            /* [out] */ AliasOperationContext::SPtr& Context
             );
 
         ktl::StatusCode LookupAlias(
-            KString const & String,
-            KtlLogStreamId& LogStreamId
+            /* [in] */ KString const & String,
+            /* [out] */ KtlLogStreamId& LogStreamId
             );
 
         ktl::StatusCode AddOrUpdateAlias(
-            KString const & Alias,
-            KtlLogStreamId& LogStreamId
+            /* [in] */ KString const & Alias,
+            /* [in] */ KtlLogStreamId& LogStreamId
             );
 
         ktl::StatusCode
         RemoveAliasByAlias(
-            KString const & Alias,
-            KtlLogStreamId& StreamId
+            /* [in] */ KString const & Alias,
+            /* [out] */ KtlLogStreamId& StreamId
             );
 
         ktl::StatusCode
         RemoveAliasByAliasNoLock(
-            KString const & Alias,
-            KtlLogStreamId& StreamId
+            /* [in] */ KString const & Alias,
+            /* [out] */ KtlLogStreamId& StreamId
             );
 
         ktl::StatusCode
         RemoveAliasByStreamId(
-            KtlLogStreamId& StreamId
+            /* [in] */ KtlLogStreamId& StreamId
             );
 };
 
@@ -5082,16 +5082,16 @@ class OverlayLogFreeService : public ServiceWrapper
 
     public:
         OverlayLogFreeService(
-            OverlayManager& OM,
-            RvdLogManager& BaseLogManager,
-            KGuid DiskId,
-            KtlLogContainerId ContainerId
+            /* [in] */ OverlayManager& OM,
+            /* [in] */ RvdLogManager& BaseLogManager,
+            /* [in] */ KGuid DiskId,
+            /* [in] */ KtlLogContainerId ContainerId
         );
 
     public:
         static std::int32_t CompareRoutine(
-            KtlLogContainerId Left,
-            KtlLogContainerId Right
+            /* [in] */ KtlLogContainerId Left,
+            /* [in] */ KtlLogContainerId Right
             )
         {
             return ktl::log::compare_ids(Left.Get(), Right.Get());
@@ -5117,9 +5117,9 @@ class OverlayLogFreeService : public ServiceWrapper
 
             public:
                 OperationOpen(
-                    OverlayLogFreeService& OC,
-                    KGuid& DiskId,
-                    KString const * const Path
+                    /* [in] */ OverlayLogFreeService& OC,
+                    /* [in] */ KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path
                 );
 
                 KString::CSPtr GetPath()
@@ -5174,24 +5174,24 @@ class OverlayLogFreeService : public ServiceWrapper
 
             public:
                 AsyncInitializeContainerContext(
-                    OverlayLogFreeService& OC
+                    /* [in] */ OverlayLogFreeService& OC
                 );
 
             private:
 
                 void
                 StartInitializeContainer(
-                    RvdLogManager& BaseLogManager,
-                    KGuid DiskId,
-                    KString const * const Path,
-                    KtlLogContainerId ContainerId,
-                    std::uint32_t MaxRecordSize,
-                    std::uint32_t MaxNumberStreams,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    std::uint32_t Flags,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ RvdLogManager& BaseLogManager,
+                    /* [in] */ KGuid DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ KtlLogContainerId ContainerId,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::uint32_t MaxNumberStreams,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -5219,12 +5219,12 @@ class OverlayLogFreeService : public ServiceWrapper
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -5259,7 +5259,7 @@ class OverlayLogFreeService : public ServiceWrapper
 
         ktl::StatusCode
         CreateAsyncInitializeContainerContext(
-            AsyncInitializeContainerContext::SPtr& Context
+            /* [out] */ AsyncInitializeContainerContext::SPtr& Context
             );
 
         //
@@ -5274,19 +5274,19 @@ class OverlayLogFreeService : public ServiceWrapper
 
             public:
                 AsyncDeleteContainerContext(
-                    OverlayLogFreeService& OC
+                    /* [in] */ OverlayLogFreeService& OC
                 );
 
             private:
 
                 void
                 StartDeleteContainer(
-                    RvdLogManager& BaseLogManager,
-                    KGuid DiskId,
-                    KString const * const Path,
-                    KtlLogContainerId ContainerId,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ RvdLogManager& BaseLogManager,
+                    /* [in] */ KGuid DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ KtlLogContainerId ContainerId,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -5309,26 +5309,26 @@ class OverlayLogFreeService : public ServiceWrapper
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void DeleteStreamCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 ktl::StatusCode
                 LCEntryCallback(
-                    SharedLCMBInfoAccess::LCEntryEnumAsync& Async
+                    /* [in] */ SharedLCMBInfoAccess::LCEntryEnumAsync& Async
                     );
 
             private:
@@ -5365,7 +5365,7 @@ class OverlayLogFreeService : public ServiceWrapper
 
         ktl::StatusCode
         CreateAsyncDeleteContainerContext(
-            AsyncDeleteContainerContext::SPtr& Context
+            /* [out] */ AsyncDeleteContainerContext::SPtr& Context
             );
 
 
@@ -5374,24 +5374,24 @@ class OverlayLogFreeService : public ServiceWrapper
     //
         void
         OperationCreateCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         OnOperationCreate(
-            ServiceWrapper::Operation& Op
+            /* [in] */ ServiceWrapper::Operation& Op
             );
 
         void
         OperationDeleteCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         OnOperationDelete(
-            ServiceWrapper::Operation& Op
+            /* [in] */ ServiceWrapper::Operation& Op
             );
 
     public:
@@ -5403,14 +5403,14 @@ class OverlayLogFreeService : public ServiceWrapper
             friend OverlayLogFreeService;
 
             public:
-                OperationCreate(OverlayLogFreeService& OC,
-                                KGuid& DiskId,
-                                KString const * const Path,
-                                std::uint32_t MaxRecordSize,
-                                std::uint32_t MaxNumberStreams,
-                                std::wstring_view LogType,
-                                std::int64_t LogSize,
-                                std::uint32_t Flags
+                OperationCreate(/* [in] */ OverlayLogFreeService& OC,
+                                /* [in] */ KGuid& DiskId,
+                                /* [in][optional] */ KString const * const Path,
+                                /* [in] */ std::uint32_t MaxRecordSize,
+                                /* [in] */ std::uint32_t MaxNumberStreams,
+                                /* [in] */ std::wstring_view LogType,
+                                /* [in] */ std::int64_t LogSize,
+                                /* [in] */ std::uint32_t Flags
                                 );
 
             private:
@@ -5430,9 +5430,9 @@ class OverlayLogFreeService : public ServiceWrapper
             friend OverlayLogFreeService;
 
             public:
-                OperationDelete(OverlayLogFreeService& OC,
-                                KGuid DiskId,
-                                KString const * const Path
+                OperationDelete(/* [in] */ OverlayLogFreeService& OC,
+                                /* [in] */ KGuid DiskId,
+                                /* [in][optional] */ KString const * const Path
                    );
 
             private:
@@ -5459,34 +5459,34 @@ class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogCo
 {
     public:
         GlobalContainersTable(
-            OverlayManager& OM,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [in] */ OverlayManager& OM,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
             );
 
         ~GlobalContainersTable();
 
         ktl::StatusCode
         CreateOrGetOverlayContainer(
-            const KGuid& DiskId,
-            const KtlLogContainerId& ContainerId,
-            OverlayLogFreeService::SPtr& OC,
-            bool& ContainerCreated
+            /* [in] */ const KGuid& DiskId,
+            /* [in] */ const KtlLogContainerId& ContainerId,
+            /* [out] */ OverlayLogFreeService::SPtr& OC,
+            /* [out] */ bool& ContainerCreated
             );
 
         bool
         ReleaseOverlayContainer(
-            OverlayLogFreeService& OC
+            /* [in] */ OverlayLogFreeService& OC
             );
 
         ktl::StatusCode
         GetFirstContainer(
-            OverlayLogFreeService::SPtr& OC
+            /* [out] */ OverlayLogFreeService::SPtr& OC
             );
 
         void
         SetBaseLogManager(
-            RvdLogManager& BaseLogManager
+            /* [in] */ RvdLogManager& BaseLogManager
             )
         {
             _BaseLogManager = &BaseLogManager;
@@ -5512,30 +5512,30 @@ class LogStreamOpenGateContext : public KAsyncContextBase
 
     public:
         LogStreamOpenGateContext(
-            OverlayManager& OM
+            /* [in] */ OverlayManager& OM
         );
 
         void
         StartWaitForGate(
-            KGuid& DiskId,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in] */ KGuid& DiskId,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
         void
         ReleaseGate(
-            OverlayStream& OStream
+            /* [in] */ OverlayStream& OStream
         );
 
     private:
         enum { Initial, WaitForQuanta, Completed, CompletedWithError } _State;
 
         void FSMContinue(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void OperationCompleted(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
     protected:
@@ -5579,41 +5579,41 @@ class OverlayManager : public OverlayManagerBase
 
     public:
         OverlayManager::OverlayManager(
-            KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-            KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
-            KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits
+            /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
+            /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
+            /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits
             );
 
     public:
         static ktl::StatusCode Create(
-           OverlayManager::SPtr& Result,
-           KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
-           KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
-           KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits,
-           KAllocator& Allocator,
-           std::uint32_t AllocationTag
+           /* [out] */ OverlayManager::SPtr& Result,
+           /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryThrottleLimits,
+           /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogContainerSettings,
+           /* [in] */ KtlLogManager::AcceleratedFlushLimits& AcceleratedFlushLimits,
+           /* [in] */ KAllocator& Allocator,
+           /* [in] */ std::uint32_t AllocationTag
         );
 
     //
     // Methods needed to satisfy WrappedServiceBase
     //
         static ktl::StatusCode CreateUnderlyingService(
-            WrappedServiceBase::SPtr& Context,
-            ServiceWrapper& FreeService,
-            ServiceWrapper::Operation& OperationOpen,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ WrappedServiceBase::SPtr& Context,
+            /* [in] */ ServiceWrapper& FreeService,
+            /* [in] */ ServiceWrapper::Operation& OperationOpen,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         ktl::StatusCode StartServiceOpen(
-            KAsyncContextBase* const ParentAsync,
-            OpenCompletionCallback OpenCallbackPtr,
-            KAsyncGlobalContext* const GlobalContextOverride = nullptr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+            /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
         ktl::StatusCode StartServiceClose(
-            KAsyncContextBase* const ParentAsync,
-            CloseCompletionCallback CloseCallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         );
 
     //
@@ -5638,24 +5638,24 @@ class OverlayManager : public OverlayManagerBase
         std::uint32_t _GateCount;
 
         ktl::StatusCode CreateOrGetLogStreamGate(
-            KGuid& DiskId,
-            KQuotaGate::SPtr& Gate
+            /* [in] */ KGuid& DiskId,
+            /* [out] */ KQuotaGate::SPtr& Gate
         );
 
         ktl::StatusCode FindLogStreamGate(
-            KGuid& DiskId,
-            KQuotaGate::SPtr& Gate
+            /* [in] */ KGuid& DiskId,
+            /* [out] */ KQuotaGate::SPtr& Gate
         );
 
         std::uint32_t DeactivateAllLogStreamGates();
 
         ktl::StatusCode CreateLogStreamOpenGateContext(
-            LogStreamOpenGateContext::SPtr& Context
+            /* [out] */ LogStreamOpenGateContext::SPtr& Context
         );
 
         ktl::StatusCode MapPathToDiskId(
-            KString const & Path,
-            KGuid& DiskId
+            /* [in] */ KString const & Path,
+            /* [out] */ KGuid& DiskId
             );
 
 
@@ -5688,25 +5688,25 @@ class OverlayManager : public OverlayManagerBase
                Completed, CompletedWithError } _State;
 
         void DoCompleteClose(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void CloseServiceFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void CloseServiceCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void QueryVolumeListCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void QueueDeactivated(
-            ServiceWrapper& Service
+            /* [in] */ ServiceWrapper& Service
         );
 
     //
@@ -5715,8 +5715,8 @@ class OverlayManager : public OverlayManagerBase
     public:
         ktl::StatusCode
         Activate(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
         void
         Deactivate() override;
@@ -5727,15 +5727,15 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncEnumerateLogsOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                 );
 
                 void
                 StartEnumerateLogs(
-                    const KGuid& DiskId,
-                    KArray<RvdLogId>& LogIdArray,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                    /* [in] */ const KGuid& DiskId,
+                    /* [out] */ KArray<RvdLogId>& LogIdArray,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
 
             protected:
                 void
@@ -5752,8 +5752,8 @@ class OverlayManager : public OverlayManagerBase
 
             private:
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -5776,7 +5776,7 @@ class OverlayManager : public OverlayManagerBase
             };
 
         ktl::StatusCode
-        CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context) override;
+        CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs::SPtr& Context) override;
 
 
         class AsyncCreateLogOverlay : public AsyncCreateLog
@@ -5785,32 +5785,32 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncCreateLogOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                 );
 
                 void
                 StartCreateLog(
-                    KGuid const& DiskId,
-                    KString const * const Path,
-                    RvdLogId const& LogId,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    std::uint32_t MaxAllowedStreams,
-                    std::uint32_t MaxRecordSize,
-                    std::uint32_t Flags,
-                    OverlayLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ KGuid const& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ RvdLogId const& LogId,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [in] */ std::uint32_t MaxAllowedStreams,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [out] */ OverlayLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 void
                 StartCreateLog(
-                    KGuid const& DiskId,
-                    RvdLogId const& LogId,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ KGuid const& DiskId,
+                    /* [in] */ RvdLogId const& LogId,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(DiskId);
                     static_cast<void>(LogId);
@@ -5829,15 +5829,15 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartCreateLog(
-                    KGuid const& DiskId,
-                    RvdLogId const& LogId,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    std::uint32_t MaxAllowedStreams,
-                    std::uint32_t MaxRecordSize,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ KGuid const& DiskId,
+                    /* [in] */ RvdLogId const& LogId,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [in] */ std::uint32_t MaxAllowedStreams,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(DiskId);
                     static_cast<void>(LogId);
@@ -5858,15 +5858,15 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartCreateLog(
-                    std::wstring_view FullyQualifiedLogFilePath,
-                    RvdLogId const& LogId,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    std::uint32_t MaxAllowedStreams,
-                    std::uint32_t MaxRecordSize,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+                    /* [in] */ RvdLogId const& LogId,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [in] */ std::uint32_t MaxAllowedStreams,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(FullyQualifiedLogFilePath);
                     static_cast<void>(LogId);
@@ -5887,16 +5887,16 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartCreateLog(
-                    KGuid const& DiskId,
-                    RvdLogId const& LogId,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    std::uint32_t MaxAllowedStreams,
-                    std::uint32_t MaxRecordSize,
-                    std::uint32_t Flags,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ KGuid const& DiskId,
+                    /* [in] */ RvdLogId const& LogId,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [in] */ std::uint32_t MaxAllowedStreams,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(DiskId);
                     static_cast<void>(LogId);
@@ -5918,16 +5918,16 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartCreateLog(
-                    std::wstring_view FullyQualifiedLogFilePath,
-                    RvdLogId const& LogId,
-                    std::wstring_view LogType,
-                    std::int64_t LogSize,
-                    std::uint32_t MaxAllowedStreams,
-                    std::uint32_t MaxRecordSize,
-                    std::uint32_t Flags,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+                    /* [in] */ RvdLogId const& LogId,
+                    /* [in] */ std::wstring_view LogType,
+                    /* [in] */ std::int64_t LogSize,
+                    /* [in] */ std::uint32_t MaxAllowedStreams,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::uint32_t Flags,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(FullyQualifiedLogFilePath);
                     static_cast<void>(LogId);
@@ -5967,21 +5967,21 @@ class OverlayManager : public OverlayManagerBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 void
                 QueueDeactivated(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                     );
 
             private:
@@ -6014,7 +6014,7 @@ class OverlayManager : public OverlayManagerBase
         };
 
         ktl::StatusCode
-        CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context) override ;
+        CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& Context) override ;
 
 
         class AsyncOpenLogOverlay : public AsyncOpenLog
@@ -6023,25 +6023,25 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncOpenLogOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                 );
 
                 void
                 StartOpenLog(
-                    const KGuid& DiskId,
-                    KString const * const Path,
-                    const RvdLogId& LogId,
-                    OverlayLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ const KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ const RvdLogId& LogId,
+                    /* [out] */ OverlayLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
                 void
                 StartOpenLog(
-                    const KGuid& DiskId,
-                    const RvdLogId& LogId,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ const KGuid& DiskId,
+                    /* [in] */ const RvdLogId& LogId,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(DiskId);
                     static_cast<void>(LogId);
@@ -6058,10 +6058,10 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartOpenLog(
-                    std::wstring_view FullyQualifiedLogFilePath,
-                    RvdLog::SPtr& Log,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+                    /* [out] */ RvdLog::SPtr& Log,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(FullyQualifiedLogFilePath);
                     static_cast<void>(Log);
@@ -6094,21 +6094,21 @@ class OverlayManager : public OverlayManagerBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 void
                 QueueDeactivated(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                     );
 
             private:
@@ -6135,7 +6135,7 @@ class OverlayManager : public OverlayManagerBase
         };
 
         ktl::StatusCode
-        CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context) override ;
+        CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context) override ;
 
 
         class AsyncQueryLogIdOverlay : public AsyncQueryLogId
@@ -6144,15 +6144,15 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncQueryLogIdOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                 );
 
             void
             StartQueryLogId(
-                std::wstring_view FullyQualifiedLogFilePath,
-                RvdLogId& LogId,
-                KAsyncContextBase* const ParentAsyncContext,
-                KAsyncContextBase::CompletionCallback CallbackPtr) override ;
+                /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+                /* [out] */ RvdLogId& LogId,
+                /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override ;
                 
             protected:
                 void
@@ -6173,16 +6173,16 @@ class OverlayManager : public OverlayManagerBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
             private:
@@ -6204,7 +6204,7 @@ class OverlayManager : public OverlayManagerBase
         };
 
         ktl::StatusCode
-        CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context) override ;
+        CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr& Context) override ;
 
         class AsyncCloseLogOverlay : public KAsyncContextBase
         {
@@ -6212,14 +6212,14 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncCloseLogOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                 );
 
                 void
                 StartCloseLog(
-                    const OverlayLog::SPtr& OverlayLog,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ const OverlayLog::SPtr& OverlayLog,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -6240,21 +6240,21 @@ class OverlayManager : public OverlayManagerBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 void
                 QueueDeactivated(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                     );
 
             private:
@@ -6278,7 +6278,7 @@ class OverlayManager : public OverlayManagerBase
         };
 
         ktl::StatusCode
-        CreateAsyncCloseLogContext(AsyncCloseLogOverlay::SPtr& Context);
+        CreateAsyncCloseLogContext(/* [out] */ AsyncCloseLogOverlay::SPtr& Context);
 
 
         class AsyncDeleteLogOverlay : public AsyncDeleteLog
@@ -6287,15 +6287,15 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncDeleteLogOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                 );
 
                 void
                 StartDeleteLog(
-                    const KGuid& DiskId,
-                    const RvdLogId& LogId,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ const KGuid& DiskId,
+                    /* [in] */ const RvdLogId& LogId,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(DiskId);
                     static_cast<void>(LogId);
@@ -6307,9 +6307,9 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartDeleteLog(
-                    std::wstring_view FullyQualifiedLogFilePath,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr) override
+                    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {
                     static_cast<void>(FullyQualifiedLogFilePath);
                     static_cast<void>(ParentAsyncContext);
@@ -6320,11 +6320,11 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 StartDeleteLog(
-                    const KGuid& DiskId,
-                    KString const * const Path,
-                    const RvdLogId& LogId,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ const KGuid& DiskId,
+                    /* [in][optional] */ KString const * const Path,
+                    /* [in] */ const RvdLogId& LogId,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
 
             protected:
@@ -6346,21 +6346,21 @@ class OverlayManager : public OverlayManagerBase
                        Completed, CompletedWithError } _State;
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 void
                 QueueDeactivated(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                     );
 
             private:
@@ -6386,7 +6386,7 @@ class OverlayManager : public OverlayManagerBase
         };
 
         ktl::StatusCode
-        CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context) override ;
+        CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context) override ;
 
         class AsyncConfigureContextOverlay : public KAsyncContextBase
         {
@@ -6394,17 +6394,17 @@ class OverlayManager : public OverlayManagerBase
 
             public:
                 AsyncConfigureContextOverlay(
-                    OverlayManager& OM
+                    /* [in] */ OverlayManager& OM
                     );
 
                 void
                 StartConfigure(
-                    std::uint32_t ControlCode,
-                    KBuffer* const InBuffer,
-                    std::uint32_t& Result,
-                    KBuffer::SPtr& OutBuffer,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr);
+                    /* [in] */ std::uint32_t ControlCode,
+                    /* [in][optional] */ KBuffer* const InBuffer,
+                    /* [out] */ std::uint32_t& Result,
+                    /* [out] */ KBuffer::SPtr& OutBuffer,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
             protected:
                 void
@@ -6424,16 +6424,16 @@ class OverlayManager : public OverlayManagerBase
 
                 void
                 DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                 );
 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -6456,28 +6456,28 @@ class OverlayManager : public OverlayManagerBase
         };
 
         ktl::StatusCode
-        CreateAsyncConfigureContext(AsyncConfigureContextOverlay::SPtr& Context);
+        CreateAsyncConfigureContext(/* [out] */ AsyncConfigureContextOverlay::SPtr& Context);
 
 
         ktl::StatusCode
         RegisterVerificationCallback(
-            const RvdLogStreamType& LogStreamType,
-            RvdLogManager::VerificationCallback Callback) override ;
+            /* [in] */ const RvdLogStreamType& LogStreamType,
+            /* [in] */ RvdLogManager::VerificationCallback Callback) override ;
 
         RvdLogManager::VerificationCallback
-        UnRegisterVerificationCallback(const RvdLogStreamType& LogStreamType) override ;
+        UnRegisterVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType) override ;
 
         RvdLogManager::VerificationCallback
-        QueryVerificationCallback(const RvdLogStreamType& LogStreamType) override ;
+        QueryVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType) override ;
 
         void FreeKIoBuffer(
-            KActivityId ActivityId,
-            std::uint32_t Size
+            /* [in] */ KActivityId ActivityId,
+            /* [in] */ std::uint32_t Size
         );
 
         ktl::StatusCode
         CreateAsyncAllocateKIoBufferContext(
-            ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr& Context);
+            /* [out] */ ThrottledKIoBufferAllocator::AsyncAllocateKIoBufferContext::SPtr& Context);
 
         ThrottledKIoBufferAllocator* GetThrottledAllocator()
         {
@@ -6490,8 +6490,8 @@ class OverlayManager : public OverlayManagerBase
         }
 
         void GetPeriodicTimerSettings(
-            std::uint32_t& PeriodicFlushTimeInSec,
-            std::uint32_t& PeriodicTimerIntervalInSec
+            /* [out] */ std::uint32_t& PeriodicFlushTimeInSec,
+            /* [out] */ std::uint32_t& PeriodicTimerIntervalInSec
         )
         {
             PeriodicFlushTimeInSec = _MemoryThrottleLimits.PeriodicFlushTimeInSec;
@@ -6519,13 +6519,13 @@ class OverlayManager : public OverlayManagerBase
         }
         
         ktl::StatusCode MapSharedLogDefaultSettings(
-            KGuid& DiskId,
-            KString::CSPtr& Path,
-            KtlLogContainerId& LogId,
-            std::int64_t& LogSize,
-            std::uint32_t& MaxAllowedStreams,
-            std::uint32_t& MaxRecordSize,
-            std::uint32_t& Flags
+            /* [in][out] */ KGuid& DiskId,
+            /* [in][out] */ KString::CSPtr& Path,
+            /* [in][out] */ KtlLogContainerId& LogId,
+            /* [in][out] */ std::int64_t& LogSize,
+            /* [in][out] */ std::uint32_t& MaxAllowedStreams,
+            /* [in][out] */ std::uint32_t& MaxRecordSize,
+            /* [in][out] */ std::uint32_t& Flags
         );
 
 #if DBG
@@ -6541,7 +6541,7 @@ class OverlayManager : public OverlayManagerBase
 #endif
     public:
         inline std::int64_t IncrementPinnedIoBufferUsage(
-            std::uint32_t IoBufferElementSize
+            /* [in] */ std::uint32_t IoBufferElementSize
             )
         {
             std::int64_t pinnedIoBufferUsage = (_PinnedIoBufferUsage += IoBufferElementSize);
@@ -6550,7 +6550,7 @@ class OverlayManager : public OverlayManagerBase
         }
 
         inline std::int64_t DecrementPinnedIoBufferUsage(
-            std::uint32_t IoBufferElementSize
+            /* [in] */ std::uint32_t IoBufferElementSize
             )
         {
             std::int64_t pinnedIoBufferUsage = (_PinnedIoBufferUsage -= IoBufferElementSize);
@@ -6603,7 +6603,7 @@ class OverlayManager : public OverlayManagerBase
 
 #if defined(UPASSTHROUGH)
         ktl::StatusCode CreateOpenWaitContext(
-            KAsyncEvent::WaitContext::SPtr & WaitContext
+            /* [out] */ KAsyncEvent::WaitContext::SPtr & WaitContext
             );
 #endif      
                 

@@ -32,8 +32,8 @@ InfrastructureTaskQueryResult::InfrastructureTaskQueryResult(
 }
 
 void InfrastructureTaskQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const
 {
     result.Description = heap.AddItem<FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION>().GetRawPointer();
     description_->ToPublicApi(heap, *result.Description); 
@@ -41,7 +41,7 @@ void InfrastructureTaskQueryResult::ToPublicApi(
     result.State = InfrastructureTaskState::ToPublicApi(state_);
 }
 
-ErrorCode InfrastructureTaskQueryResult::FromPublicApi(FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM const& item)
+ErrorCode InfrastructureTaskQueryResult::FromPublicApi(/* [in] */ FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM const& item)
 {
     auto error = description_->FromPublicApi(*item.Description);
     if (!error.IsSuccess()) { return error; }

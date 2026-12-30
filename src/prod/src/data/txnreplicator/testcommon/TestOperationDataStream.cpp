@@ -17,11 +17,11 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent = "TestOperationDataStream";
 
 TestOperationDataStream::SPtr TestOperationDataStream::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    FABRIC_STATE_PROVIDER_ID stateProviderId,
-    FABRIC_SEQUENCE_NUMBER checkpointLSN,
-    VersionedState const & data,
-    KAllocator & allocator) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ FABRIC_STATE_PROVIDER_ID stateProviderId,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN,
+    /* [in] */ VersionedState const & data,
+    /* [in] */ KAllocator & allocator) noexcept
 {
     SPtr result = _new(TEST_OPERATION_DATA_STREAM_TAG, allocator) TestOperationDataStream(traceId, stateProviderId, checkpointLSN, data);
 
@@ -42,8 +42,8 @@ TestOperationDataStream::SPtr TestOperationDataStream::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> TestOperationDataStream::GetNextAsync(
-    ktl::CancellationToken const & cancellationToken,
-    Data::Utilities::OperationData::CSPtr & result) noexcept
+    /* [in] */ ktl::CancellationToken const & cancellationToken,
+    /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept
 {
     KShared$ApiEntry();
 
@@ -142,10 +142,10 @@ void TestOperationDataStream::Dispose()
 }
 
 TestOperationDataStream::TestOperationDataStream(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    FABRIC_STATE_PROVIDER_ID stateProviderId,
-    FABRIC_SEQUENCE_NUMBER checkpointLSN,              // prepare checkpoint LSN of the last completed checkpoint.
-    VersionedState const & data) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ FABRIC_STATE_PROVIDER_ID stateProviderId,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN,              // prepare checkpoint LSN of the last completed checkpoint.
+    /* [in] */ VersionedState const & data) noexcept
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceId)
     , stateProviderId_(stateProviderId)

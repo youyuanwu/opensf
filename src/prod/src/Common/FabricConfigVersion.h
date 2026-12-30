@@ -44,12 +44,12 @@ namespace Common
         bool operator == (FabricConfigVersion const & other) const;
         bool operator != (FabricConfigVersion const & other) const;
 
-        void WriteTo(TextWriter&, FormatOptions const &) const;
+        void WriteTo(/* [in] */ TextWriter&, FormatOptions const &) const;
         
         std::wstring ToString() const;
         ErrorCode FromString(std::wstring const &);
-        static ErrorCode FromString(std::wstring const &, FabricConfigVersion &);
-        static bool TryParse(std::wstring const &, FabricConfigVersion &);
+        static ErrorCode FromString(std::wstring const &, /* [out] */ FabricConfigVersion &);
+        static bool TryParse(std::wstring const &, /* [out] */ FabricConfigVersion &);
         
         FABRIC_FIELDS_01(value_);
 

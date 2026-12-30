@@ -20,13 +20,13 @@ namespace Transport
 
         SecurityStatus AuthorizeRemoteEnd() override;
 
-        SecurityStatus EncodeMessage(MessageUPtr & message) override;
+        SecurityStatus EncodeMessage(/* [in][out] */ MessageUPtr & message) override;
         SecurityStatus EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) override;
 
-        SecurityStatus DecodeMessage(MessageUPtr & message) override;
+        SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) override;
         SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
 
         bool AuthenticateRemoteByClaims() const override;
@@ -51,9 +51,9 @@ namespace Transport
             Common::ThumbprintSet const & certThumbprintsToMatch,
             Common::SecurityConfig::X509NameMap const & x509NamesToMatch,
             bool traceCert,
-            std::wstring * commonNameMatched = nullptr);
+            /* [out][optional] */ std::wstring * commonNameMatched = nullptr);
 
-        static SecurityStatus Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
+        static SecurityStatus Test_VerifyCertificate(/* [in] */ PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
 #else
         Common::ErrorCode Encrypt(void const* buffer, size_t len);
@@ -66,13 +66,13 @@ namespace Transport
         void OnInitialize() override;
 
         SecurityStatus OnNegotiateSecurityContext(
-            MessageUPtr const & inputMessage,
-            PSecBufferDesc pOutput,
-            MessageUPtr & outputMessage) override;
+            /* [in] */ MessageUPtr const & inputMessage,
+            /* [in][out][optional] */ PSecBufferDesc pOutput,
+            /* [out] */ MessageUPtr & outputMessage) override;
 
         SecurityStatus OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
 
-        SecurityStatus CheckClientAuthHeader(MessageUPtr const & inputMessage);
+        SecurityStatus CheckClientAuthHeader(/* [in] */ MessageUPtr const & inputMessage);
 
 #ifndef PLATFORM_UNIX
         SecurityStatus SspiDecrypt(_Inout_ byte* input, ULONG inputLength, _Inout_ SecBuffer buffers[4]);
@@ -146,7 +146,7 @@ namespace Transport
         int CertVerifyCallback(int, X509_STORE_CTX*);
 
         void AddDataToDecrypt(void const* buffer, size_t len);
-        SecurityStatus Decrypt(void* buffer, int64& len);
+        SecurityStatus Decrypt(void* buffer, /* [in][out] */ int64& len);
         static constexpr size_t DecryptedPendingMax();
 
         Common::LinuxCryptUtil cryptUtil_;

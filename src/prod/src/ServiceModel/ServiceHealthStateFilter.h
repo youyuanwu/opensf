@@ -37,15 +37,15 @@ namespace ServiceModel
         void AddPartitionHealthStateFilter(PartitionHealthStateFilter && partition) { partitionFilters_.push_back(std::move(partition)); }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, ServiceHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ ServiceHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_FILTER const & publicServiceHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, serviceNameFilter_, partitionFilters_);
 

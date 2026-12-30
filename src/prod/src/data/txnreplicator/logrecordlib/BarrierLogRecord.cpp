@@ -18,10 +18,10 @@ const std::uint32_t BarrierLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + siz
 const std::uint32_t BarrierLogRecord::SizeOnWireIncrement = sizeof(std::int32_t) + sizeof(std::int64_t);
 
 BarrierLogRecord::BarrierLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , lastStableLsn_(0)
     , replicatedData_(nullptr)
@@ -30,8 +30,8 @@ BarrierLogRecord::BarrierLogRecord(
 }
 
 BarrierLogRecord::BarrierLogRecord(
-    std::int64_t lastStableLsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ std::int64_t lastStableLsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(LogRecordType::Enum::Barrier, invalidPhysicalLogRecord)
     , lastStableLsn_(lastStableLsn)
     , replicatedData_(nullptr)
@@ -45,9 +45,9 @@ BarrierLogRecord::BarrierLogRecord(
 }
 
 BarrierLogRecord::BarrierLogRecord(
-    std::int64_t lsn,
-    std::int64_t lastStableLsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ std::int64_t lastStableLsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(LogRecordType::Enum::Barrier, invalidPhysicalLogRecord)
     , lastStableLsn_(lastStableLsn)
     , replicatedData_(nullptr)
@@ -61,11 +61,11 @@ BarrierLogRecord::~BarrierLogRecord()
 }
 
 BarrierLogRecord::SPtr BarrierLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     BarrierLogRecord* pointer = _new(BARRIERLOGRECORD_TAG, allocator) BarrierLogRecord(
         recordType, 
@@ -78,9 +78,9 @@ BarrierLogRecord::SPtr BarrierLogRecord::Create(
 }
 
 BarrierLogRecord::SPtr BarrierLogRecord::Create(
-    std::int64_t lastStableLsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t lastStableLsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     BarrierLogRecord* pointer = _new(BARRIERLOGRECORD_TAG, allocator) BarrierLogRecord(
         lastStableLsn, 
@@ -91,8 +91,8 @@ BarrierLogRecord::SPtr BarrierLogRecord::Create(
 }
 
 BarrierLogRecord::SPtr BarrierLogRecord::CreateOneBarrierRecord(
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     BarrierLogRecord* pointer = _new(BARRIERLOGRECORD_TAG, allocator) BarrierLogRecord(
         Constants::OneLsn, 
@@ -109,16 +109,16 @@ void BarrierLogRecord::UpdateApproximateDiskSize()
 }
 
 void BarrierLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void BarrierLogRecord::ReadLogical(
-    OperationData const & operationData,
-    int & index)
+    /* [in] */ OperationData const & operationData,
+    /* [in][out] */ int & index)
 {
     __super::ReadLogical(operationData, index);
     
@@ -129,10 +129,10 @@ void BarrierLogRecord::ReadLogical(
 }
 
 void BarrierLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -160,8 +160,8 @@ void BarrierLogRecord::Write(
 }
 
 void BarrierLogRecord::ReadPrivate(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     static_cast<void>(isPhysicalRead);
 
@@ -200,7 +200,7 @@ std::wstring BarrierLogRecord::ToString() const
     return __super::ToString() + logRecordString;
 }
 
-bool BarrierLogRecord::Test_Equals(LogRecord const & other) const
+bool BarrierLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     BarrierLogRecord const & otherBarrierLogRecord = dynamic_cast<BarrierLogRecord const &>(other);
 

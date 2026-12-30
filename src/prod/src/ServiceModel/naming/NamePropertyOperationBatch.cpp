@@ -260,7 +260,7 @@ namespace Naming
             operations_);
     }
                 
-    void NamePropertyOperationBatch::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void NamePropertyOperationBatch::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "(Name=" << namingUri_;
         if (!operations_.empty())

@@ -35,7 +35,7 @@ namespace ServiceModel
         ServicePackageUpgradeSpecification const & operator = (ServicePackageUpgradeSpecification const & other);
         ServicePackageUpgradeSpecification const & operator = (ServicePackageUpgradeSpecification && other);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_04(packageName_, packageRolloutVersion_, isCodePackageInfoIncluded_, codePackageNames_);
 

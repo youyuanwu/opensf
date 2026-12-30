@@ -20,10 +20,10 @@ namespace TxnReplicator
 
     public:
 
-        static CompletionTask::SPtr Create(KAllocator & allocator);
+        static CompletionTask::SPtr Create(/* [in] */ KAllocator & allocator);
         
         template<typename T>
-        static KSharedPtr<ktl::AwaitableCompletionSource<T>> CreateAwaitableCompletionSource(std::uint32_t tag, KAllocator & allocator)
+        static KSharedPtr<ktl::AwaitableCompletionSource<T>> CreateAwaitableCompletionSource(std::uint32_t tag, /* [in] */ KAllocator & allocator)
         {
             KSharedPtr<ktl::AwaitableCompletionSource<T>> result;
             ktl::StatusCode status = ktl::AwaitableCompletionSource<T>::Create(
@@ -64,7 +64,7 @@ namespace TxnReplicator
         // Completes the underlying awaitable with the optional exception.
         // exception can be nullptr
         //
-        void CompleteAwaiters(ktl::StatusCode errorCode);
+        void CompleteAwaiters(/* [in] */ ktl::StatusCode errorCode);
 
     private:
 

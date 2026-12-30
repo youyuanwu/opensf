@@ -18,20 +18,20 @@ KActivityId PtrToActivityId(void* ptr)
     return static_cast<KActivityId>(reinterpret_cast<std::uint64_t>(ptr));
 }
 
-std::uint64_t SafeCastToULONGLONG(std::int64_t l)
+std::uint64_t SafeCastToULONGLONG(/* [in] */ std::int64_t l)
 {
     KInvariant(l >= 0);
     return static_cast<std::uint64_t>(l);
 }
 
-std::uint32_t SafeCastToULONG(std::int64_t l)
+std::uint32_t SafeCastToULONG(/* [in] */ std::int64_t l)
 {
     KInvariant(l >= 0);
     KInvariant(l <= UINT32_MAX);
     return static_cast<std::uint32_t>(l);
 }
 
-KFileStream::BufferState::BufferState(std::uint32_t BufferSize, KAllocator& Allocator)
+KFileStream::BufferState::BufferState(/* [in] */ std::uint32_t BufferSize, /* [in] */ KAllocator& Allocator)
   : _IsInitialized(false),
     _IsValid(true),
     _IsFlushNeeded(false),
@@ -88,10 +88,10 @@ KFileStream::BufferState::BufferState(std::uint32_t BufferSize, KAllocator& Allo
 
 ktl::StatusCode
 KFileStream::BufferState::Create(
-    BufferState::UPtr& readerWriter,
-    std::uint32_t BufferSize,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag)
+    /* [out] */ BufferState::UPtr& readerWriter,
+    /* [in] */ std::uint32_t BufferSize,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag)
 {
     ktl::StatusCode status;
     BufferState* output;
@@ -118,7 +118,7 @@ KFileStream::BufferState::Create(
     return ktl::status::success;
 }
 
-Awaitable<ktl::StatusCode> KFileStream::MoveBufferAsync(std::int64_t FileOffset)
+Awaitable<ktl::StatusCode> KFileStream::MoveBufferAsync(/* [in] */ std::int64_t FileOffset)
 {
     KInvariant(FileOffset >= 0);
     KInvariant(_BufferState != nullptr);
@@ -210,7 +210,7 @@ Awaitable<ktl::StatusCode> KFileStream::MoveBufferAsync(std::int64_t FileOffset)
     co_return ktl::status::success;
 }
 
-Awaitable<ktl::StatusCode> KFileStream::ExtendFileSizeAndEOF(std::int64_t potentialEOF)
+Awaitable<ktl::StatusCode> KFileStream::ExtendFileSizeAndEOF(/* [in] */ std::int64_t potentialEOF)
 {
     std::uint64_t fileSize = _File->QueryFileSize();
     KAssert(fileSize <= std::numeric_limits<std::int64_t>::max());
@@ -290,11 +290,11 @@ KFileStream::~KFileStream()
 KDefineDefaultCreate(KFileStream, FileStream);
 
 Awaitable<ktl::StatusCode> KFileStream::OpenAsync(
-    KBlockFile& File,
-    std::uint32_t BufferSize,
-    std::uint32_t FileLengthPadSize,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ KBlockFile& File,
+    /* [in][optional] */ std::uint32_t BufferSize,
+    /* [in][optional] */ std::uint32_t FileLengthPadSize,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OpenAsync");
 
@@ -423,7 +423,7 @@ std::int64_t KFileStream::GetPosition() const
     return _Position;
 }
 
-void KFileStream::SetPosition(std::int64_t Position)
+void KFileStream::SetPosition(/* [in] */ std::int64_t Position)
 {
     KInvariant(Position >= 0);
     KInvariant(_Position >= 0);
@@ -435,7 +435,7 @@ std::int64_t KFileStream::GetLength() const
     return _CachedEOF;
 }
 
-ktl::StatusCode KFileStream::InvalidateForTruncate(std::int64_t EndOfFile)
+ktl::StatusCode KFileStream::InvalidateForTruncate(/* [in] */ std::int64_t EndOfFile)
 {
     KService$ApiEntry(true);
 
@@ -492,7 +492,7 @@ ktl::StatusCode KFileStream::InvalidateForTruncate(std::int64_t EndOfFile)
     return ktl::status::success;
 }
 
-ktl::StatusCode KFileStream::InvalidateForWrite(std::int64_t FilePosition, std::int64_t Count)
+ktl::StatusCode KFileStream::InvalidateForWrite(/* [in] */ std::int64_t FilePosition, /* [in] */ std::int64_t Count)
 {
     KService$ApiEntry(true);
 
@@ -575,10 +575,10 @@ ktl::StatusCode KFileStream::InvalidateForWrite(std::int64_t FilePosition, std::
 }
 
 Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
-    KBuffer& Buffer,
-    std::uint32_t& BytesRead,
-    std::uint32_t OffsetIntoBuffer,
-    std::uint32_t Count)
+    /* [in] */ KBuffer& Buffer,
+    /* [out] */ std::uint32_t& BytesRead,
+    /* [in] */ std::uint32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count)
 {
     KCoService$ApiEntry(true);
 
@@ -738,7 +738,7 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(
     co_return ktl::status::success;
 }
 
-Awaitable<ktl::StatusCode> KFileStream::ReadAsync(KIoBuffer& Buffer)
+Awaitable<ktl::StatusCode> KFileStream::ReadAsync(/* [out] */ KIoBuffer& Buffer)
 {
     KCoService$ApiEntry(true);
 
@@ -797,9 +797,9 @@ Awaitable<ktl::StatusCode> KFileStream::ReadAsync(KIoBuffer& Buffer)
 }
 
 Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
-    KBuffer const & Buffer,
-    std::uint32_t OffsetIntoBuffer,
-    std::uint32_t Count)
+    /* [in] */ KBuffer const & Buffer,
+    /* [in] */ std::uint32_t OffsetIntoBuffer,
+    /* [in] */ std::uint32_t Count)
 {
     KCoService$ApiEntry(true);
 
@@ -941,7 +941,7 @@ Awaitable<ktl::StatusCode> KFileStream::WriteAsync(
     co_return ktl::status::success;
 }
 
-Awaitable<ktl::StatusCode> KFileStream::WriteAsync(KIoBuffer& Buffer)
+Awaitable<ktl::StatusCode> KFileStream::WriteAsync(/* [in] */ KIoBuffer& Buffer)
 {
     KCoService$ApiEntry(true);
 

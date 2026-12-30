@@ -34,7 +34,7 @@ class ServiceCommunicationClient::ProcessRequestAsyncOperation
 
 public:
     ProcessRequestAsyncOperation(
-        IServiceCommunicationMessageHandlerPtr const & service,
+        /* [in] */ IServiceCommunicationMessageHandlerPtr const & service,
         wstring const & clientId,
         MessageUPtr && message,
         ReceiverContextUPtr && receiverContext,
@@ -57,7 +57,7 @@ public:
     __declspec(property(get = get_Request)) Message & Request;
     Message & get_Request() { return *request_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply, ReceiverContextUPtr & receiverContext)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply, /* [out] */ ReceiverContextUPtr & receiverContext)
     {
         auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -433,7 +433,7 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
     }
 }
 
-ErrorCode ServiceCommunicationClient::SetServiceLocation(wstring & transportAddress)
+ErrorCode ServiceCommunicationClient::SetServiceLocation(/* [out] */ wstring & transportAddress)
 {
     auto index = serverAddress_.find(Constants::ListenAddressPathDelimiter);
 

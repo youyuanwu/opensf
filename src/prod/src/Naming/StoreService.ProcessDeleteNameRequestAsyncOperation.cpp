@@ -23,8 +23,8 @@ namespace Naming
 
     StoreService::ProcessDeleteNameRequestAsyncOperation::ProcessDeleteNameRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
-        StoreServiceProperties & properties,
+        /* [in] */ NamingStore & namingStore,
+        /* [in] */ StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -46,8 +46,8 @@ namespace Naming
 
     StoreService::ProcessDeleteNameRequestAsyncOperation::ProcessDeleteNameRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
-        StoreServiceProperties & properties,
+        /* [in] */ NamingStore & namingStore,
+        /* [in] */ StoreServiceProperties & properties,
         bool isExplicitRequest,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -528,7 +528,7 @@ namespace Naming
             this->NameString);
     }
         
-    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::PrepareDeleteCurrentName(TransactionSPtr & outTxSPtr)
+    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::PrepareDeleteCurrentName(/* [out] */ TransactionSPtr & outTxSPtr)
     {
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
@@ -680,7 +680,7 @@ namespace Naming
         return error;
     }
 
-    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CreateRevertDeleteTransaction(TransactionSPtr & txSPtr)
+    ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CreateRevertDeleteTransaction(/* [out] */ TransactionSPtr & txSPtr)
     {
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);
 
@@ -718,7 +718,7 @@ namespace Naming
     }
 
     ErrorCode StoreService::ProcessDeleteNameRequestAsyncOperation::CheckNameCanBeDeleted(
-        EnumerationSPtr & enumSPtr,
+        /* [in] */ EnumerationSPtr & enumSPtr,
         NamingUri const & name,
         wstring const & nameString,
         HierarchyNameData const & nameData)

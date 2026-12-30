@@ -84,10 +84,10 @@ Return Value:
 
 VOID
 UnregisterExpireTimer(
-    PKDPC Dpc,
-    PVOID DeferredContext,
-    PVOID SystemArgument1,
-    PVOID SystemArgument2
+    /* [in] */ PKDPC Dpc,
+    /* [in][optional] */ PVOID DeferredContext,
+    /* [in][optional] */ PVOID SystemArgument1,
+    /* [in][optional] */ PVOID SystemArgument2
     )
 
 /*++
@@ -164,8 +164,8 @@ Return Value:
 
 PLEASING_APPLICATION_CONTEXT
 LeasingApplicationConstructor(
-    LPCWSTR LeasingApplicationIdentifier,
-    PEPROCESS ProcessHandle
+    /* [in] */ LPCWSTR LeasingApplicationIdentifier,
+    /* [in][optional] */ PEPROCESS ProcessHandle
     )
     
 /*++
@@ -330,10 +330,10 @@ Error:
 
 PLEASE_REMOTE_CERTIFICATE 
 LeaseRemoteCertificateConstructor(
-    ULONG cbCert,
-    PBYTE pbCert,
-    PVOID verifyOp,
-    PLEASING_APPLICATION_CONTEXT leasingAppHandle
+    /* [in] */ ULONG cbCert,
+    /* [in] */ PBYTE pbCert,
+    /* [in] */ PVOID verifyOp,
+    /* [in] */ PLEASING_APPLICATION_CONTEXT leasingAppHandle
     )
     
 /*++
@@ -395,7 +395,7 @@ Routine Description:
 }
 
 VOID 
-LeaseListenEndpointDestructor( PTRANSPORT_LISTEN_ENDPOINT ListenEndPoint )
+LeaseListenEndpointDestructor( /* [in] */ PTRANSPORT_LISTEN_ENDPOINT ListenEndPoint )
 /*++
 Routine Description:
     Deallocate a listen endpoint struct.
@@ -424,7 +424,7 @@ MessageExtensionConstructor( )
 }
 
 VOID 
-MessageExtensionDestructor( PLEASE_MESSAGE_EXT MsgExt )
+MessageExtensionDestructor( /* [in] */ PLEASE_MESSAGE_EXT MsgExt )
 /*++
     Deallocate a message extension.
 --*/
@@ -437,7 +437,7 @@ MessageExtensionDestructor( PLEASE_MESSAGE_EXT MsgExt )
 
 VOID
 FreeLeasingApplicationEventQueue(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 
 /*++
@@ -471,7 +471,7 @@ Return Value:
 
 VOID 
 LeasingApplicationDestructor(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
     
 /*++
@@ -539,7 +539,7 @@ Return Value:
 
 VOID 
 LeaseRemoteCertificateDestructor(
-    PLEASE_REMOTE_CERTIFICATE remoteCert
+    /* [in] */ PLEASE_REMOTE_CERTIFICATE remoteCert
     )
     
 /*++
@@ -570,7 +570,7 @@ Return Value:
 
 BOOLEAN
 EnqueueLeasingApplicationLeaseEvent(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 
 /*++
@@ -658,7 +658,7 @@ Return Value:
 }
 
 const LPWSTR GetEventType(
-    LEASE_LAYER_EVENT_TYPE Eventype
+    /* [in] */ LEASE_LAYER_EVENT_TYPE Eventype
     )
     
 /*++
@@ -707,7 +707,7 @@ Return Value:
 
 VOID 
 TryDequeueLeasingApplicationLeaseEvent(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 
 /*++
@@ -816,9 +816,9 @@ Return Value:
 
 PLEASE_LAYER_EVENT_INPUT_OUTPUT_BUFFER
 DequeueLeasingApplicationLeaseEvent(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    LEASE_LAYER_EVENT_TYPE EventType,
-    BOOLEAN Deallocate
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    /* [in] */ LEASE_LAYER_EVENT_TYPE EventType,
+    /* [in] */ BOOLEAN Deallocate
     )
 
 /*++
@@ -915,7 +915,7 @@ Return Value:
 
 BOOLEAN
 EnqueueLeasingApplicationAllLeaseEvents(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext
     )
 {
     ULONG index = 0;
@@ -936,25 +936,25 @@ EnqueueLeasingApplicationAllLeaseEvents(
 
 VOID
 DelayedRequestCompletion(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    LEASE_LAYER_EVENT_TYPE EventType,
-    HANDLE LeaseHandle,
-    HANDLE LeasingApplicationHandle,
-    LPCWSTR RemoteLeasingApplicationIdentifier,
-    LONG RemoteTTL,
-    LONG LocalTTL,
-    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    LONGLONG LeaseAgentInstance,
-    LONGLONG RemoteLeaseAgentInstance,
-    NTSTATUS CompletionStatus,
-    BOOLEAN IsHighPriority,
-    LONG cbCertificate,
-    PBYTE pbCertificate,
-    PVOID remoteCertVerifyCompleteOp,
-    USHORT remoteVersion,
-    LONGLONG monitorLeaseInstance,
-    LONGLONG subjectLeaseInstance,
-    LONG remoteArbitrationDurationUpperBound
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    /* [in] */ LEASE_LAYER_EVENT_TYPE EventType,
+    /* [in][optional] */ HANDLE LeaseHandle,
+    /* [in] */ HANDLE LeasingApplicationHandle,
+    /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+    /* [in] */ LONG RemoteTTL,
+    /* [in] */ LONG LocalTTL,
+    /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    /* [in] */ LONGLONG LeaseAgentInstance,
+    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ NTSTATUS CompletionStatus,
+    /* [in] */ BOOLEAN IsHighPriority,
+    /* [in] */ LONG cbCertificate,
+    /* [in][byte_count(cbCertificate)] */ PBYTE pbCertificate,
+    /* [in] */ PVOID remoteCertVerifyCompleteOp,
+    /* [in] */ USHORT remoteVersion,
+    /* [in] */ LONGLONG monitorLeaseInstance,
+    /* [in] */ LONGLONG subjectLeaseInstance,
+    /* [in] */ LONG remoteArbitrationDurationUpperBound
     )
 
 /*++
@@ -1101,25 +1101,25 @@ ASSERT_IF(false == Decremented, "Failed to decrement ref count");});
 
 VOID
 TryDelayedRequestCompletion(
-    PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
-    LEASE_LAYER_EVENT_TYPE EventType,
-    HANDLE LeaseHandle,
-    HANDLE LeasingApplicationHandle,
-    LPCWSTR RemoteLeasingApplicationIdentifier,
-    LONG RemoteTTL,
-    LONG LocalTTL,
-    PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
-    LONGLONG LeaseAgentInstance,
-    LONGLONG RemoteLeaseAgentInstance,
-    NTSTATUS CompletionStatus,
-    BOOLEAN IsHighPriority,
-    LONG cbCertificate,
-    PBYTE pbCertificate,
-    PVOID remoteCertVerifyCompleteOp,
-    USHORT remoteVersion,
-    LONGLONG monitorLeaseInstance,
-    LONGLONG subjectLeaseInstance,
-    LONG remoteArbitrationDurationUpperBound
+    /* [in] */ PLEASING_APPLICATION_CONTEXT LeasingApplicationContext,
+    /* [in] */ LEASE_LAYER_EVENT_TYPE EventType,
+    /* [in][optional] */ HANDLE LeaseHandle,
+    /* [in] */ HANDLE LeasingApplicationHandle,
+    /* [in][optional] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+    /* [in] */ LONG RemoteTTL,
+    /* [in] */ LONG LocalTTL,
+    /* [in][optional] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
+    /* [in] */ LONGLONG LeaseAgentInstance,
+    /* [in] */ LONGLONG RemoteLeaseAgentInstance,
+    /* [in] */ NTSTATUS CompletionStatus,
+    /* [in] */ BOOLEAN IsHighPriority,
+    /* [in] */ LONG cbCertificate,
+    /* [in][byte_count(cbCertificate)] */ PBYTE pbCertificate,
+    /* [in] */ PVOID remoteCertVerifyCompleteOp,
+    /* [in] */ USHORT remoteVersion,
+    /* [in] */ LONGLONG monitorLeaseInstance,
+    /* [in] */ LONGLONG subjectLeaseInstance,
+    /* [in] */ LONG remoteArbitrationDurationUpperBound
     )
 
 /*++

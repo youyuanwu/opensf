@@ -46,7 +46,7 @@ ErrorCode InvokeQuorumLossResult::FromPublicApi(FABRIC_PARTITION_QUORUM_LOSS_RES
     return ErrorCodeValue::Success;
 }
 
-void InvokeQuorumLossResult::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_QUORUM_LOSS_RESULT & publicResult) const
+void InvokeQuorumLossResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_PARTITION_QUORUM_LOSS_RESULT & publicResult) const
 {
     publicResult.ErrorCode = errorCode_;
     auto publicSelectedPartitionPtr = heap.AddItem<FABRIC_SELECTED_PARTITION>();

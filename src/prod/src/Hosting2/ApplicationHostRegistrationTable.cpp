@@ -45,7 +45,7 @@ ErrorCode ApplicationHostRegistrationTable::Add(ApplicationHostRegistrationSPtr 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, ApplicationHostRegistrationSPtr & registration)
+ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -64,7 +64,7 @@ ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, Appli
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHostRegistrationTable::Find(wstring const & hostId, ApplicationHostRegistrationSPtr & registration)
+ErrorCode ApplicationHostRegistrationTable::Find(wstring const & hostId, /* [out] */ ApplicationHostRegistrationSPtr & registration)
 {
      {
         AcquireReadLock lock(lock_);

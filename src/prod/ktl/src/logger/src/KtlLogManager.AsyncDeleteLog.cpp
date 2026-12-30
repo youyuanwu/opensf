@@ -22,16 +22,16 @@ public:
 
     void
     StartDeleteLog(
-        const KGuid& DiskId,
-        const RvdLogId& LogId,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ const KGuid& DiskId,
+        /* [in] */ const RvdLogId& LogId,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 	
     void
     StartDeleteLog(
-        std::wstring_view FullyQualifiedLogFilePath,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     ~AsyncDeleteLogImp();
 
@@ -68,7 +68,7 @@ private:
 };
 
 ktl::StatusCode
-RvdLogManagerImp::CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context)
+RvdLogManagerImp::CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
     if (!Context)
@@ -103,10 +103,10 @@ RvdLogManagerImp::AsyncDeleteLogImp::~AsyncDeleteLogImp()
 
 void
 RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
-    KGuid const& DiskId,
-    RvdLogId const& LogId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ KGuid const& DiskId,
+    /* [in] */ RvdLogId const& LogId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DoingDeleteByName = false;
     _FilePath.clear();
@@ -120,9 +120,9 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
 
 void
 RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
-    std::wstring_view FullyQualifiedLogFilePath,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::wstring_view FullyQualifiedLogFilePath,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DoingDeleteByName = true;
 

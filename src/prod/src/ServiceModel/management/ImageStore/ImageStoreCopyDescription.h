@@ -26,7 +26,7 @@ namespace Management
             virtual ~ImageStoreCopyDescription() {};
 
             Common::ErrorCode FromPublicApi(FABRIC_IMAGE_STORE_COPY_DESCRIPTION const & copyDes);
-            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_IMAGE_STORE_COPY_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_IMAGE_STORE_COPY_DESCRIPTION &) const;
 
             __declspec(property(get = get_RemoteResource, put = set_RemoteSource)) std::wstring const & RemoteSource;
             std::wstring const & get_RemoteResource() const { return remoteSource_; }

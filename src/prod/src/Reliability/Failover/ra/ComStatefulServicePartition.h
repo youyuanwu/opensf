@@ -40,10 +40,10 @@ namespace Reliability
             HRESULT __stdcall GetReadStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS *readStatus);
             HRESULT __stdcall GetWriteStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS *writeStatus);
             HRESULT __stdcall CreateReplicator(
-                ::IFabricStateProvider *stateProvider,
-                ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-                ::IFabricReplicator **replicator,
-                ::IFabricStateReplicator **stateReplicator);
+                /* [in] */ ::IFabricStateProvider *stateProvider,
+                /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+                /* [out] */ ::IFabricReplicator **replicator,
+                /* [out] */ ::IFabricStateReplicator **stateReplicator);
             HRESULT __stdcall ReportLoad(ULONG metricCount, FABRIC_LOAD_METRIC const *metrics);
             HRESULT __stdcall ReportFault(FABRIC_FAULT_TYPE faultType);
 
@@ -60,26 +60,26 @@ namespace Reliability
 
             // IFabricInternalStatefulServicePartition members
             HRESULT __stdcall CreateTransactionalReplicator(
-                ::IFabricStateProvider2Factory * factory,
-                ::IFabricDataLossHandler * dataLossHandler,
-                ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-                ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-                KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-                ::IFabricPrimaryReplicator ** primaryReplicator,
-                void ** transactionalReplicator);
+                /* [in] */ ::IFabricStateProvider2Factory * factory,
+                /* [in] */ ::IFabricDataLossHandler * dataLossHandler,
+                /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+                /* [in][optional] */ ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+                /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+                /* [out] */ ::IFabricPrimaryReplicator ** primaryReplicator,
+                /* [out] */ void ** transactionalReplicator);
 
             HRESULT __stdcall CreateTransactionalReplicatorInternal(
-                ::IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
-                ::IFabricStateProvider2Factory * factory,
-                ::IFabricDataLossHandler * dataLossHandler,
-                ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
-                ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-                KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-                ::IFabricPrimaryReplicator ** primaryReplicator,
-                void ** transactionalReplicator);
+                /* [in] */ ::IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
+                /* [in] */ ::IFabricStateProvider2Factory * factory,
+                /* [in] */ ::IFabricDataLossHandler * dataLossHandler,
+                /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *replicatorSettings,
+                /* [in][optional] */ ::TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+                /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+                /* [out] */ ::IFabricPrimaryReplicator ** primaryReplicator,
+                /* [out] */ void ** transactionalReplicator);
 
             HRESULT __stdcall GetKtlSystem(
-                void ** ktlSystem);
+                /* [out] */ void ** ktlSystem);
 
             // Other members
             void SetReadWriteStatus(ReadWriteStatusValue && value);
@@ -96,7 +96,7 @@ namespace Reliability
                 AccessStatusType::Enum type,
                 FABRIC_SERVICE_PARTITION_ACCESS_STATUS * valueOut);
 
-            HRESULT PrepareToCreateReplicator(FailoverUnitProxySPtr & failoverUnitProxy);
+            HRESULT PrepareToCreateReplicator(/* [out] */ FailoverUnitProxySPtr & failoverUnitProxy);
 
             Common::Guid partitionId_;
             FABRIC_REPLICA_ID replicaId_;

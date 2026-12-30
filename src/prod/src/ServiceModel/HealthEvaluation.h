@@ -28,7 +28,7 @@ namespace ServiceModel
         HealthEvaluationBaseSPtr const & get_EvaluationReason() const { return evaluation_; }
 
         // Recursively generates description for all entries in the vector.
-        static void GenerateDescription(std::vector<HealthEvaluation> & evaluations);
+        static void GenerateDescription(/* [in] */ std::vector<HealthEvaluation> & evaluations);
         static std::wstring GetUnhealthyEvaluationDescription(std::vector<HealthEvaluation> const & evaluations);
 
         // Updates health evaluations with description.
@@ -36,20 +36,20 @@ namespace ServiceModel
         // Otherwise, EntryTooLarge error is returned.
         // If success, currentSize is updated with evaluations size.
         static Common::ErrorCode GenerateDescriptionAndTrimIfNeeded(
-            std::vector<HealthEvaluation> & evaluations,
+            /* [in] */ std::vector<HealthEvaluation> & evaluations,
             size_t maxAllowedSize,
-            size_t & currentSize);
+            /* [in][out] */ size_t & currentSize);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
     
         std::wstring ToString() const;
 
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
         FABRIC_FIELDS_01(evaluation_)

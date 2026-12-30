@@ -32,13 +32,13 @@ namespace Data
             PhysicalLog& get_Owner() const { return *owner_; }
 
             static ktl::StatusCode Create(
-                std::uint32_t allocationTag,
-                KAllocator& allocator,
-                LogManager& manager,
-                PhysicalLog& owner,
-                std::int64_t id,
-                Data::Utilities::PartitionedReplicaId const & prId,
-                PhysicalLogHandle::SPtr& handle);
+                /* [in] */ std::uint32_t allocationTag,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ LogManager& manager,
+                /* [in] */ PhysicalLog& owner,
+                /* [in] */ std::int64_t id,
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [out] */ PhysicalLogHandle::SPtr& handle);
 
             ktl::Awaitable<ktl::StatusCode> OpenAsync(ktl::CancellationToken const & cancellationToken);
 
@@ -52,55 +52,55 @@ namespace Data
             ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> CreateAndOpenLogicalLogAsync(
-                KGuid const & logicalLogId,
-                KString::CSPtr & optionalLogStreamAlias,
-                KString const & path,
-                KBuffer::SPtr securityDescriptor,
-                std::int64_t maximumSize,
-                std::uint32_t maximumBlockSize,
-                LogCreationFlags creationFlags,
-                ktl::CancellationToken const & cancellationToken,
-                ILogicalLog::SPtr& logicalLog) override;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in][optional] */ KString::CSPtr & optionalLogStreamAlias,
+                /* [in] */ KString const & path,
+                /* [in][optional] */ KBuffer::SPtr securityDescriptor,
+                /* [in] */ std::int64_t maximumSize,
+                /* [in] */ std::uint32_t maximumBlockSize,
+                /* [in] */ LogCreationFlags creationFlags,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ ILogicalLog::SPtr& logicalLog) override;
 
             ktl::Awaitable<ktl::StatusCode> OpenLogicalLogAsync(
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken,
-                ILogicalLog::SPtr& logicalLog) override;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ ILogicalLog::SPtr& logicalLog) override;
 
             ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogAsync(
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogOnlyAsync(
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode> AssignAliasAsync(
-                KGuid const & logicalLogId,
-                KString const & alias,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> ResolveAliasAsync(
-                KString const & alias,
-                ktl::CancellationToken const & cancellationToken,
-                KGuid& logicalLogId) override;
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KGuid& logicalLogId) override;
 
             ktl::Awaitable<ktl::StatusCode> RemoveAliasAsync(
-                KString const & alias,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> ReplaceAliasLogsAsync(
-                KString const & sourceLogAliasName,
-                KString const & logAliasName,
-                KString const & backupLogAliasName,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KString const & sourceLogAliasName,
+                /* [in] */ KString const & logAliasName,
+                /* [in] */ KString const & backupLogAliasName,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<ktl::StatusCode> RecoverAliasLogsAsync(
-                KString const & sourceLogAliasName,
-                KString const & logAliasName,
-                KString const & backupLogAliasName,
-                ktl::CancellationToken const & cancellationToken,
-                KGuid& logicalLogId) override;
+                /* [in] */ KString const & sourceLogAliasName,
+                /* [in] */ KString const & logAliasName,
+                /* [in] */ KString const & backupLogAliasName,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KGuid& logicalLogId) override;
 
         private:
 
@@ -120,10 +120,10 @@ namespace Data
             }
 
             PhysicalLogHandle(
-                LogManager& manager,
-                PhysicalLog& owner,
-                std::int64_t id,
-                Data::Utilities::PartitionedReplicaId const & prId);
+                /* [in] */ LogManager& manager,
+                /* [in] */ PhysicalLog& owner,
+                /* [in] */ std::int64_t id,
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId);
 
             void OnServiceOpen() override;
             void OnServiceClose() override;

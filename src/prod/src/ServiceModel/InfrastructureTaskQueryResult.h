@@ -29,13 +29,13 @@ namespace ServiceModel
             Management::ClusterManager::InfrastructureTaskState::Enum state);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const&) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM const& item);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM const& item);
 
         __declspec(property(get=get_Description)) Management::ClusterManager::InfrastructureTaskDescription const& Description;
         Management::ClusterManager::InfrastructureTaskDescription const& get_Description() const { return *description_; }

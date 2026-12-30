@@ -19,11 +19,11 @@ const std::int32_t NamedOperationData::ManagedVersion = 1;
 const std::uint32_t NamedOperationData::CurrentWriteMetadataOperationDataCount = 1;
 
 ktl::StatusCode NamedOperationData::Create(
-    std::int64_t stateProviderId,
-    SerializationMode::Enum serailizationMode,
-    KAllocator & allocator,
-    OperationData const * const userOperationData,
-    CSPtr & result) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ SerializationMode::Enum serailizationMode,
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const userOperationData,
+    /* [out] */ CSPtr & result) noexcept
 {
     result = _new(NAMED_OPERATION_DATA_TAG, allocator) NamedOperationData(
         CurrentWriteMetadataOperationDataCount, 
@@ -45,9 +45,9 @@ ktl::StatusCode NamedOperationData::Create(
 }
 
 ktl::StatusCode NamedOperationData::Create(
-    KAllocator & allocator,
-    OperationData const * const operationDataPtr,
-    CSPtr & result) noexcept
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ OperationData const * const operationDataPtr,
+    /* [out] */ CSPtr & result) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -91,11 +91,11 @@ OperationData::CSPtr NamedOperationData::get_UserOperationData() const noexcept
 }
 
 ktl::StatusCode NamedOperationData::DeserializeContext(
-    OperationData const * const operationData,
-    KAllocator & allocator,
-    std::uint32_t & metadataOperationDataCount,
-    std::int64_t & stateProviderId,
-    OperationData::CSPtr & userOperationData) noexcept
+    /* [in] */ OperationData const * const operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint32_t & metadataOperationDataCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ OperationData::CSPtr & userOperationData) noexcept
 {
     ASSERT_IFNOT(operationData != nullptr, "Null named operation data during deserialize context");
     ASSERT_IFNOT(operationData->BufferCount > 0, "Named operation data should have at least one buffer during deserialize context");
@@ -112,11 +112,11 @@ ktl::StatusCode NamedOperationData::DeserializeContext(
 }
 
 ktl::StatusCode NamedOperationData::DeserializeNativeContext(
-    OperationData const & operationData,
-    KAllocator & allocator,
-    std::uint32_t & metadataOperationDataCount,
-    std::int64_t & stateProviderId,
-    OperationData::CSPtr & userOperationData) noexcept
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint32_t & metadataOperationDataCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ OperationData::CSPtr & userOperationData) noexcept
 {
     KBuffer::CSPtr headerBufferSPtr = (operationData)[operationData.BufferCount - 1];
     ASSERT_IFNOT(headerBufferSPtr != nullptr, "Null named operation header buffer");
@@ -174,11 +174,11 @@ ktl::StatusCode NamedOperationData::DeserializeNativeContext(
 }
 
 ktl::StatusCode NamedOperationData::DeserializeManagedContext(
-    OperationData const & operationData,
-    KAllocator & allocator,
-    std::uint32_t & metadataOperationDataCount,
-    std::int64_t & stateProviderId,
-    OperationData::CSPtr & userOperationData) noexcept
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ std::uint32_t & metadataOperationDataCount,
+    /* [out] */ std::int64_t & stateProviderId,
+    /* [out] */ OperationData::CSPtr & userOperationData) noexcept
 {
     KBuffer::CSPtr headerBufferSPtr = (operationData)[operationData.BufferCount - 1];
     ASSERT_IFNOT(headerBufferSPtr != nullptr, "Null named operation header buffer");
@@ -235,7 +235,7 @@ ktl::StatusCode NamedOperationData::DeserializeManagedContext(
 }
 
 ktl::StatusCode NamedOperationData::Serialize(
-    SerializationMode::Enum mode) noexcept
+    /* [in] */ SerializationMode::Enum mode) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -282,7 +282,7 @@ ktl::StatusCode NamedOperationData::Serialize(
 }
 
 ktl::StatusCode NamedOperationData::CreateNativeContext(
-    OperationData::CSPtr & result) noexcept
+    /* [out] */ OperationData::CSPtr & result) noexcept
 {
     OperationData::SPtr headerOperationDataSPtr = OperationData::Create(GetThisAllocator());
 
@@ -320,7 +320,7 @@ ktl::StatusCode NamedOperationData::CreateNativeContext(
 }
 
 ktl::StatusCode NamedOperationData::CreateManagedContext(
-    OperationData::CSPtr & result) noexcept
+    /* [out] */ OperationData::CSPtr & result) noexcept
 {
     OperationData::SPtr headerOperationDataSPtr = OperationData::Create(GetThisAllocator());
 
@@ -357,9 +357,9 @@ ktl::StatusCode NamedOperationData::CreateManagedContext(
 }
 
 NamedOperationData::NamedOperationData(
-    std::uint32_t metadataCount,
-    std::int64_t stateProviderId,
-    OperationData const * const userOperationData) noexcept
+    /* [in] */ std::uint32_t metadataCount,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationData const * const userOperationData) noexcept
     : OperationData()
     , metadataCount_(metadataCount)
     , stateProviderId_(stateProviderId)
@@ -369,10 +369,10 @@ NamedOperationData::NamedOperationData(
 }
 
 NamedOperationData::NamedOperationData(
-    std::uint32_t metadataCount,
-    std::int64_t stateProviderId,
-    SerializationMode::Enum mode,
-    OperationData const * const userOperationData) noexcept
+    /* [in] */ std::uint32_t metadataCount,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ SerializationMode::Enum mode,
+    /* [in][optional] */ OperationData const * const userOperationData) noexcept
     : OperationData()
     , metadataCount_(metadataCount)
     , stateProviderId_(stateProviderId)

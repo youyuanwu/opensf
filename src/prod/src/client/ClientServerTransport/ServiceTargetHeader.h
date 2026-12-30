@@ -23,7 +23,7 @@ namespace Naming
         __declspec (property(get=get_ServiceName)) Common::NamingUri const & ServiceName;
         Common::NamingUri const & get_ServiceName() const { return serviceName_; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w << "ServiceTargetHeader( " << serviceName_ << " )";
         }

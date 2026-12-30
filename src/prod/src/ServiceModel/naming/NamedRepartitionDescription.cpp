@@ -51,7 +51,7 @@ void NamedRepartitionDescription::OnWriteToEtw(uint16 contextSequenceId) const
         wformatString(namesToRemove_));
 }
 
-void NamedRepartitionDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
+void NamedRepartitionDescription::WriteTo(/* [in] */ Common::TextWriter& w, Common::FormatOptions const&) const
 {
     w << "toAdd=" << namesToAdd_;
     w << ", toRemove=" << namesToRemove_;

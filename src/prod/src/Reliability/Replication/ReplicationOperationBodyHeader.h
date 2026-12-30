@@ -27,7 +27,7 @@ namespace Reliability
             __declspec(property(get = get_ReplicationOperationBodyHeaderSize)) Common::Win32ULong ReplicationOperationBodyHeaderSize;
             Common::Win32ULong get_ReplicationOperationBodyHeaderSize() const { return replicationOperationBodyHeaderSize_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("ReplicationOperationBodyHeaderSize = {0}", replicationOperationBodyHeaderSize_);
             }

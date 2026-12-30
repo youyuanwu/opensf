@@ -36,7 +36,7 @@ public TextTraceComponent<Common::TraceTaskCodes::Hosting>
 public:
     NodeEntityManager(
         Common::ComponentRoot const & root,
-        HostingSubsystem & hosting)
+        /* [in] */ HostingSubsystem & hosting)
         : RootedObject(root),
         hosting_(hosting),
         healthClient_(),
@@ -301,7 +301,7 @@ class HostingHealthManager::EntityManagerBase :
 public:
     EntityManagerBase(
         Common::ComponentRoot const & root,
-        HostingSubsystem & hosting)
+        /* [in] */ HostingSubsystem & hosting)
         : RootedObject(root),
         hosting_(hosting),
         healthClient_(),
@@ -633,7 +633,7 @@ class HostingHealthManager::ApplicationEntityManager : public HostingHealthManag
 public:
     ApplicationEntityManager(
         Common::ComponentRoot const & root,
-        HostingSubsystem & hosting)
+        /* [in] */ HostingSubsystem & hosting)
         : EntityManagerBase(root, hosting)
     {
     }
@@ -744,7 +744,7 @@ class HostingHealthManager::ServicePackageInstanceEntityManager
 public:
     ServicePackageInstanceEntityManager(
         Common::ComponentRoot const & root,
-        HostingSubsystem & hosting)
+        /* [in] */ HostingSubsystem & hosting)
         : EntityManagerBase(root, hosting)
     {
     }
@@ -850,7 +850,7 @@ protected:
 
 HostingHealthManager::HostingHealthManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     applicationEntityManager_(),
     servicePackageEntityManager_(),

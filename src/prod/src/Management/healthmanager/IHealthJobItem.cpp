@@ -143,7 +143,7 @@ std::wstring IHealthJobItem::ToString() const
     return wformatString(*this);
 }
 
-void IHealthJobItem::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void IHealthJobItem::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
      w.Write(
         "{0}({1},id={2},{3},JI lsn={4},priority={5})",

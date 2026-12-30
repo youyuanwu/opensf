@@ -16,10 +16,10 @@ namespace Query
 
         Common::ErrorCode GetNext(
             QuerySpecificationSPtr const & previousQuerySpecification,
-            std::unordered_map<Query::QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
-            ServiceModel::QueryArgumentMap & queryArgs,
-            Query::QuerySpecificationSPtr & nextQuery,
-            Transport::MessageUPtr & replyMessage) override;
+            /* [in] */ std::unordered_map<Query::QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
+            /* [in][out] */ ServiceModel::QueryArgumentMap & queryArgs,
+            /* [out] */ Query::QuerySpecificationSPtr & nextQuery,
+            /* [out] */ Transport::MessageUPtr & replyMessage) override;
 
         bool ShouldContinueSequentialQuery(
             Query::QuerySpecificationSPtr const & lastExecutedQuerySpecification,

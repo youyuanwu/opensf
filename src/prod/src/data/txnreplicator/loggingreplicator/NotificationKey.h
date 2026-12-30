@@ -17,10 +17,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                std::int64_t stateProviderId,
-                std::int64_t visibilitySequencenNumber,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ std::int64_t visibilitySequencenNumber,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
             static std::uint32_t GetHashCode(NotificationKey::SPtr const & notificationKey);
 
@@ -39,8 +39,8 @@ namespace Data
 
         public:
             NotificationKey(
-                std::int64_t stateProviderId,
-                std::int64_t visibilitySequencenNumber) noexcept;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ std::int64_t visibilitySequencenNumber) noexcept;
 
         private:
             std::int64_t stateProviderId_;

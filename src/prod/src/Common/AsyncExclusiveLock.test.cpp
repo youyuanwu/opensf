@@ -29,8 +29,8 @@ namespace Common
     {
     public:
         LockTestAsyncOperation(
-            AsyncExclusiveLock & lock,
-            uint64 & number,
+            /* [in] */ AsyncExclusiveLock & lock,
+            /* [in] */ uint64 & number,
             TimeSpan timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
@@ -41,7 +41,7 @@ namespace Common
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, int & count)
+        static ErrorCode End(AsyncOperationSPtr const & operation, /* [in] */ int & count)
         {
             auto casted = AsyncOperation::End<LockTestAsyncOperation>(operation);
             ++count;
@@ -101,7 +101,7 @@ namespace Common
     {
     public:
         LockTestSleeperAsyncOperation(
-            AsyncExclusiveLock & lock,
+            /* [in] */ AsyncExclusiveLock & lock,
             TimeSpan napTime,
             TimeSpan timeout,
             AsyncCallback const & callback,
@@ -113,7 +113,7 @@ namespace Common
         {
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, int & count)
+        static ErrorCode End(AsyncOperationSPtr const & operation, /* [in] */ int & count)
         {
             auto casted = AsyncOperation::End<LockTestSleeperAsyncOperation>(operation);
             ++count;

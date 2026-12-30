@@ -15,8 +15,8 @@ using namespace Data::Utilities;
 using namespace TxnReplicator::TestCommon;
 
 ktl::StatusCode TestStateProviderProperties::Create(
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(TEST_STATE_PROVIDER_PROPERTIES_TAG, allocator) TestStateProviderProperties();
     if (result == nullptr)
@@ -33,7 +33,7 @@ ktl::StatusCode TestStateProviderProperties::Create(
     return STATUS_SUCCESS;
 }
 
-void TestStateProviderProperties::Write(Data::Utilities::BinaryWriter & writer)
+void TestStateProviderProperties::Write(/* [in] */ Data::Utilities::BinaryWriter & writer)
 {
     // 'TestStateProviderInfo' - BlockHandle
     writer.Write(TestStateProviderPropertyName_);
@@ -42,9 +42,9 @@ void TestStateProviderProperties::Write(Data::Utilities::BinaryWriter & writer)
 }
 
 void TestStateProviderProperties::ReadProperty(
-    Data::Utilities::BinaryReader & reader,
-    KStringView const & property,
-    std::uint32_t)
+    /* [in] */ Data::Utilities::BinaryReader & reader,
+    /* [in] */ KStringView const & property,
+    /* [in] */ std::uint32_t)
 {
     if (property.Compare(TestStateProviderPropertyName_) == 0)
     {

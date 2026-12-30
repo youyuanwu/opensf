@@ -20,7 +20,7 @@ namespace Management
             SequenceStreamRequestContext(
                 Store::ReplicaActivityId const & replicaActivityId,
                 Common::AsyncOperationSPtr const & owner,
-                ISequenceStreamRequestContextProcessor & requestProcessor,
+                /* [in] */ ISequenceStreamRequestContextProcessor & requestProcessor,
                 SequenceStreamInformation && sequenceStream);
 
             SequenceStreamRequestContext(SequenceStreamRequestContext && other);
@@ -41,7 +41,7 @@ namespace Management
 
             void OnRequestCompleted() override;
 
-            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
         protected:

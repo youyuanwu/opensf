@@ -16,8 +16,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(VERSIONEDITEM_TAG, allocator) InsertedVersionedItem();
@@ -43,7 +43,7 @@ namespace Data
                 return value_;
             }
 
-            virtual void SetValue(const TValue& value)
+            virtual void SetValue(/* [in] */ const TValue& value)
             {
                 value_ = value;
                 this->SetIsInMemory(true);
@@ -61,7 +61,7 @@ namespace Data
             }
 
             // todo: Make overloaded create methods instead
-            void Initialize(const TValue& value)
+            void Initialize(/* [in] */ const TValue& value)
             {
                 this->versionSequenceNumber_ = 0;
                 value_ = value;
@@ -70,8 +70,8 @@ namespace Data
             }
 
             void InitializeOnApply(
-                std::int64_t versionSequenceNumber,
-                const TValue& value)
+                /* [in] */ std::int64_t versionSequenceNumber,
+                /* [in] */ const TValue& value)
             {
                 this->versionSequenceNumber_ = versionSequenceNumber;
                 this->value_ = value;
@@ -81,11 +81,11 @@ namespace Data
             }
 
             void InitializeOnRecovery(
-                std::int64_t versionSequenceNumber,
-                std::uint32_t fileId,
-                std::int64_t fileOffset,
-                int valueSize,
-                std::uint64_t valueChecksum)
+                /* [in] */ std::int64_t versionSequenceNumber,
+                /* [in] */ std::uint32_t fileId,
+                /* [in] */ std::int64_t fileOffset,
+                /* [in] */ int valueSize,
+                /* [in] */ std::uint64_t valueChecksum)
             {
                 this->versionSequenceNumber_ = versionSequenceNumber;
                 this->fileId_ = fileId;

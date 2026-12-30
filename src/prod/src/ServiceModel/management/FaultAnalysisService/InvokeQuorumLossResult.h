@@ -26,7 +26,7 @@ namespace Management
             std::shared_ptr<Management::FaultAnalysisService::SelectedPartition> const& get_SelectedPartition() const { return selectedPartition_; }
             
             Common::ErrorCode FromPublicApi(FABRIC_PARTITION_QUORUM_LOSS_RESULT const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_PARTITION_QUORUM_LOSS_RESULT &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_PARTITION_QUORUM_LOSS_RESULT &) const;
 
             FABRIC_FIELDS_02(errorCode_, selectedPartition_);
 

@@ -49,9 +49,9 @@ namespace TransactionalReplicatorTests
         void EndTest();
 
         void ConfigureSettings(
-            std::uint32_t count = 5,
-            std::uint32_t timeThresholdInSeconds = 1,
-            std::uint32_t healthReportTTL = 1)
+            /* [in] */ std::uint32_t count = 5,
+            /* [in] */ std::uint32_t timeThresholdInSeconds = 1,
+            /* [in] */ std::uint32_t healthReportTTL = 1)
         {
             timeThresholdSeconds_ = timeThresholdInSeconds;
 
@@ -65,7 +65,7 @@ namespace TransactionalReplicatorTests
         }
 
         void Initialize(
-            KAllocator & allocator)
+            /* [in] */ KAllocator & allocator)
         {
             prId_ = PartitionedReplicaId::Create(pId_, rId_, allocator);
 

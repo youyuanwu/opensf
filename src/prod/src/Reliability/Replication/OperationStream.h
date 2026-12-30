@@ -34,17 +34,17 @@ namespace Reliability
             
             Common::ErrorCode EndGetOperation(
                 Common::AsyncOperationSPtr const &, 
-                IFabricOperation *& operation);
+                /* [out] */ IFabricOperation *& operation);
 
             Common::ErrorCode ReportFault(
-                FABRIC_FAULT_TYPE faultType);
+                /* [in] */ FABRIC_FAULT_TYPE faultType);
             
          private:
             class GetOperationAsyncOperation;
 
             Common::ErrorCode ReportFaultInternal(
-                FABRIC_FAULT_TYPE faultType,
-                std::wstring const & errorMessage);
+                /* [in] */ FABRIC_FAULT_TYPE faultType,
+                /* [in] */ std::wstring const & errorMessage);
            
             // Holding a strong reference to the secondary should be fine as the secondary only has a weak ref
             SecondaryReplicatorSPtr const secondary_;

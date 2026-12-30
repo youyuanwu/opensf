@@ -85,12 +85,12 @@ namespace Naming
 
         static Common::ErrorCode CreateSystemServiceDescriptionFromTemplate(
             Reliability::ServiceDescription const & svcTemplate,
-            Reliability::ServiceDescription & svcResult);
+            /* [out] */ Reliability::ServiceDescription & svcResult);
 
         static Common::ErrorCode CreateSystemServiceDescriptionFromTemplate(
             Common::ActivityId const &,
             Reliability::ServiceDescription const & svcTemplate,
-            Reliability::ServiceDescription & svcResult);
+            /* [out] */ Reliability::ServiceDescription & svcResult);
 
         Common::AsyncOperationSPtr BeginCreateService(
             Reliability::ServiceDescription const &,

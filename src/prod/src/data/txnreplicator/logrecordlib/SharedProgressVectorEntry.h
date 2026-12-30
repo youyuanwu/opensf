@@ -16,21 +16,21 @@ namespace Data
         public:
 
             SharedProgressVectorEntry(
-                std::uint32_t sourceindex,
-                ProgressVectorEntry const & sourceProgressVector,
-                std::uint32_t targetIndex,
-                ProgressVectorEntry const & targetProgressVector,
-                FullCopyReason::Enum fullCopyReason);
+                /* [in] */ std::uint32_t sourceindex,
+                /* [in] */ ProgressVectorEntry const & sourceProgressVector,
+                /* [in] */ std::uint32_t targetIndex,
+                /* [in] */ ProgressVectorEntry const & targetProgressVector,
+                /* [in] */ FullCopyReason::Enum fullCopyReason);
 
             SharedProgressVectorEntry(
-                std::uint32_t sourceindex,
-                ProgressVectorEntry const & sourceProgressVector,
-                std::uint32_t targetIndex,
-                ProgressVectorEntry const & targetProgressVector,
-                FullCopyReason::Enum fullCopyReason,
-                std::string const & failedValidationMsg);
+                /* [in] */ std::uint32_t sourceindex,
+                /* [in] */ ProgressVectorEntry const & sourceProgressVector,
+                /* [in] */ std::uint32_t targetIndex,
+                /* [in] */ ProgressVectorEntry const & targetProgressVector,
+                /* [in] */ FullCopyReason::Enum fullCopyReason,
+                /* [in] */ std::string const & failedValidationMsg);
 
-            SharedProgressVectorEntry(SharedProgressVectorEntry const & other);
+            SharedProgressVectorEntry(/* [in] */ SharedProgressVectorEntry const & other);
 
             static SharedProgressVectorEntry CreateEmptySharedProgressVectorEntry();
             static SharedProgressVectorEntry CreateTrimmedSharedProgressVectorEntry();

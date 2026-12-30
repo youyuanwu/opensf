@@ -78,8 +78,8 @@ RemoteReplicatorStatus & RemoteReplicatorStatus::operator=(RemoteReplicatorStatu
 }
 
 ErrorCode RemoteReplicatorStatus::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REMOTE_REPLICATOR_STATUS & publicResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REMOTE_REPLICATOR_STATUS & publicResult) const
 {    
 	publicResult.ReplicaId = this->replicaId_;
     publicResult.LastAcknowledgementProcessedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastAckProcessedTime_);
@@ -98,7 +98,7 @@ ErrorCode RemoteReplicatorStatus::ToPublicApi(
 }
 
 ErrorCode RemoteReplicatorStatus::FromPublicApi(
-    FABRIC_REMOTE_REPLICATOR_STATUS & publicResult)
+    /* [in] */ FABRIC_REMOTE_REPLICATOR_STATUS & publicResult)
 {
     this->isInBuild_ = publicResult.IsInBuild ? true : false;
     this->lastAckProcessedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastAcknowledgementProcessedTimeUtc);

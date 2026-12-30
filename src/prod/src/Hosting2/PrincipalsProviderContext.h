@@ -21,9 +21,9 @@ namespace Hosting2
 
         void AddSecurityPrincipals(std::vector<SecurityPrincipalInformation> const & principalsInfo);
 
-        Common::ErrorCode TryGetPrincipalId(std::wstring const & name, std::wstring & principalId) const;
+        Common::ErrorCode TryGetPrincipalId(std::wstring const & name, /* [out] */ std::wstring & principalId) const;
 
-        Common::ErrorCode TryGetPrincipalInfo(std::wstring const & name, SecurityPrincipalInformationSPtr & principalInfo);
+        Common::ErrorCode TryGetPrincipalInfo(std::wstring const & name, /* [out] */ SecurityPrincipalInformationSPtr & principalInfo);
 
         std::vector<Common::SidSPtr> const & GetPrincipalSids();
 

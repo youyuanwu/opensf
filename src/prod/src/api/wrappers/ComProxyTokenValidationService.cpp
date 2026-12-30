@@ -59,7 +59,7 @@ class ComProxyTokenValidationService::ValidateTokenAsyncOperation : public ComPr
 
 public:
     ValidateTokenAsyncOperation(
-        IFabricTokenValidationService & comImpl,
+        /* [in] */ IFabricTokenValidationService & comImpl,
         wstring const & authToken,
         TimeSpan const & timeout,
         AsyncCallback const & callback, 

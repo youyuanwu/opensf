@@ -8,7 +8,7 @@
 
 namespace DNS
 {
-    typedef KDelegate<void(NTSTATUS)> DnsServiceCallback;
+    typedef KDelegate<void(/* [in] */ NTSTATUS)> DnsServiceCallback;
 
     struct IDnsService
     {
@@ -16,8 +16,8 @@ namespace DNS
 
     public:
         virtual bool Open(
-            USHORT& port,
-            DnsServiceCallback callback
+            /* [in][out] */ USHORT& port,
+            /* [in] */ DnsServiceCallback callback
         ) = 0;
 
         virtual void CloseAsync() = 0;
@@ -64,14 +64,14 @@ namespace DNS
     };
 
     void CreateDnsService(
-        IDnsService::SPtr& spDnsService,
-        KAllocator& allocator,
-        const IDnsTracer::SPtr& spTracer,
-        const IDnsParser::SPtr& spDnsParser,
-        const INetIoManager::SPtr& spNetIoManager,
-        const IFabricResolve::SPtr& spFabricResolve,
-        const IDnsCache::SPtr& spDnsCache,
-        IFabricStatelessServicePartition2& fabricHealth,
-        const DnsServiceParams& params
+        /* [out] */ IDnsService::SPtr& spDnsService,
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ const IDnsTracer::SPtr& spTracer,
+        /* [in] */ const IDnsParser::SPtr& spDnsParser,
+        /* [in] */ const INetIoManager::SPtr& spNetIoManager,
+        /* [in] */ const IFabricResolve::SPtr& spFabricResolve,
+        /* [in] */ const IDnsCache::SPtr& spDnsCache,
+        /* [in] */ IFabricStatelessServicePartition2& fabricHealth,
+        /* [in] */ const DnsServiceParams& params
     );
 }

@@ -86,7 +86,7 @@ namespace ServiceModel
 
         bool AddPackage(std::wstring const & packageName, RolloutVersion const & version, std::vector<std::wstring> const &);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_12(
             applicationId_,

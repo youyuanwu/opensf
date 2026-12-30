@@ -88,7 +88,7 @@ ErrorCode SystemServiceLocation::Create(
     ::FABRIC_REPLICA_ID replicaId,
     int64 replicaInstance,
     std::wstring const & hostAddress,
-    SystemServiceLocation & result)
+    /* [out] */ SystemServiceLocation & result)
 {
     if (StringUtility::Contains<wstring>(hostAddress, TokenDelimiter))
     {
@@ -138,7 +138,7 @@ SystemServiceFilterHeader SystemServiceLocation::CreateFilterHeader() const
 
 bool SystemServiceLocation::TryParse(
     wstring const & serviceLocation,     
-    SystemServiceLocation & result)
+    /* [out] */ SystemServiceLocation & result)
 {
     return TryParse(serviceLocation, false, result);
 }
@@ -146,7 +146,7 @@ bool SystemServiceLocation::TryParse(
 bool SystemServiceLocation::TryParse(
     wstring const & serviceLocation, 
     bool isFabSrvService,
-    SystemServiceLocation & result)
+    /* [out] */ SystemServiceLocation & result)
 {
 	wstring temp;
 	if (isFabSrvService)

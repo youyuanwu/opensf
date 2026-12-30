@@ -18,8 +18,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("DeleteApplicationTypeContextAsyncOperation");
 
 DeleteApplicationTypeContextAsyncOperation::DeleteApplicationTypeContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ApplicationTypeContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationTypeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -163,8 +163,8 @@ ErrorCode DeleteApplicationTypeContextAsyncOperation::End(AsyncOperationSPtr con
 
 ErrorCode DeleteApplicationTypeContextAsyncOperation::CheckCleanup_IgnoreCase(
     StoreTransaction const & storeTx,
-    bool & shouldCleanup,
-    bool & isLastApplicationType)
+    /* [out] */ bool & shouldCleanup,
+    /* [out] */ bool & isLastApplicationType)
 {
     vector<ApplicationTypeContext> appTypeContexts;
     auto error = storeTx.ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, L"", appTypeContexts);    

@@ -27,7 +27,7 @@ namespace Testability
 
         virtual Common::ErrorCode EndTestabilityOperation(
             Common::AsyncOperationSPtr const &operation,
-            Transport::MessageUPtr & reply) = 0;
+            /* [out] */ Transport::MessageUPtr & reply) = 0;
 
         virtual void InitializeHealthReportingComponent(
             Client::HealthReportingComponentSPtr const & healthClient) = 0;

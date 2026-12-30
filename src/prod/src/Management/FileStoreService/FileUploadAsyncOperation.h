@@ -15,7 +15,7 @@ namespace Management
 
         public:
             FileUploadAsyncOperation(
-                RequestManager & requestManager /*RequestManager is the parents*/,
+                /* [in] */ RequestManager & requestManager /*RequestManager is the parents*/,
                 std::wstring const & stagingFullPath,
                 std::wstring const & storeRelativePath,
                 bool shouldOverwrite,

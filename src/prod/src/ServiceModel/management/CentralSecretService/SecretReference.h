@@ -22,17 +22,17 @@ namespace Management
             __declspec (property(get = get_Version)) std::wstring const & Version;
             std::wstring const & get_Version() const { return version_; }
 
-            Common::ErrorCode FromPublicApi(FABRIC_SECRET_REFERENCE const & reference);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECRET_REFERENCE & reference) const;
+            Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SECRET_REFERENCE const & reference);
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE & reference) const;
             Common::ErrorCode Validate(bool strict = false, bool asResource = true) const;
 
-            void WriteTo(Common::TextWriter & writer, Common::FormatOptions const & options) const;
+            void WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const & options) const;
 
             std::wstring ToResourceName() const;
 
             static Common::ErrorCode FromResourceName(
-                std::wstring const & resourceName,
-                SecretReference & secretRef);
+                /* [in] */ std::wstring const & resourceName,
+                /* [out] */ SecretReference & secretRef);
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY_CHAIN()

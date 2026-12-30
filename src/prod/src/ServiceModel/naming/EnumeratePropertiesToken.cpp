@@ -42,7 +42,7 @@ namespace Naming
     {
     }
 
-    ErrorCode EnumeratePropertiesToken::Create(std::wstring const & escapedToken, EnumeratePropertiesToken & token)
+    ErrorCode EnumeratePropertiesToken::Create(std::wstring const & escapedToken, /* [out] */ EnumeratePropertiesToken & token)
     {
         std::wstring unescapedToken;
         auto error = NamingUri::UnescapeString(escapedToken, unescapedToken);
@@ -74,7 +74,7 @@ namespace Naming
         return ErrorCode::Success();
     }
 
-    ErrorCode EnumeratePropertiesToken::ToEscapedString(std::wstring & escapedToken) const
+    ErrorCode EnumeratePropertiesToken::ToEscapedString(/* [out] */ std::wstring & escapedToken) const
     {
         std::wstring token;
         token += lastEnumeratedPropertyName_;
@@ -84,7 +84,7 @@ namespace Naming
         return NamingUri::EscapeString(token, escapedToken);
     }
 
-    void EnumeratePropertiesToken::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void EnumeratePropertiesToken::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         if (isValid_)
         {

@@ -31,7 +31,7 @@ class CrashDumpProvider::SetupCrashDumpAsyncOperation
 
 public:
     SetupCrashDumpAsyncOperation(
-        CrashDumpProvider & owner,
+        /* [in] */ CrashDumpProvider & owner,
         ServicePackageDescription const & servicePackageDescription,
         ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
         TimeSpan const timeout,

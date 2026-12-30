@@ -34,7 +34,7 @@ void ApplicationIsolationPolicyType::WriteToTextWriter(TextWriter & w, Enum cons
     }
 }
 
-ErrorCode ApplicationIsolationPolicyType::FromString(wstring const & value, Enum & val)
+ErrorCode ApplicationIsolationPolicyType::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"SharedProcess")
     {

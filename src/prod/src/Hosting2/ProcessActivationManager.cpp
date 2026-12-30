@@ -2614,7 +2614,7 @@ public:
     {
     }
 
-    static ErrorCode GetOverlayNetworkDefinitionAsyncOperation::End(AsyncOperationSPtr const & operation, OverlayNetworkDefinitionSPtr & networkDefinition)
+    static ErrorCode GetOverlayNetworkDefinitionAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ OverlayNetworkDefinitionSPtr & networkDefinition)
     {
         auto thisPtr = AsyncOperation::End<GetOverlayNetworkDefinitionAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -3502,8 +3502,8 @@ void ProcessActivationManager::UnregisterIpcRequestHandler()
 }
 
 void ProcessActivationManager::ProcessIpcMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     WriteInfo(TraceType_ActivationManager,
@@ -3655,8 +3655,8 @@ void ProcessActivationManager::ProcessIpcMessage(
 }
 
 void ProcessActivationManager::ProcessActivateProcessRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ActivateProcessRequest request;
 
@@ -3728,8 +3728,8 @@ void ProcessActivationManager::OnContainerGroupSetupCompleted(AsyncOperationSPtr
 
 #endif
 void ProcessActivationManager::ProcessDeactivateProcessRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     DeactivateProcessRequest request;
 
@@ -3788,8 +3788,8 @@ void ProcessActivationManager::OnDeactivateServiceCompleted(AsyncOperationSPtr c
 }
 
 void ProcessActivationManager::ProcessTerminateProcessRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     DeactivateProcessRequest request;
 
@@ -3855,8 +3855,8 @@ void ProcessActivationManager::ProcessTerminateProcessRequest(
 }
 
 void ProcessActivationManager::ProcessRegisterClientRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricActivatorClientRequest request;
 
@@ -3884,7 +3884,7 @@ void ProcessActivationManager::ProcessRegisterClientRequest(
 
 void ProcessActivationManager::SendRegisterClientReply(
     ErrorCode const & error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<RegisterFabricActivatorClientReply> replyBody;
     replyBody = make_unique<RegisterFabricActivatorClientReply>(error);
@@ -3897,8 +3897,8 @@ void ProcessActivationManager::SendRegisterClientReply(
 }
 
 void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     vector<SecurityPrincipalInformationSPtr> principalsInfo;
     ErrorCode error(ErrorCodeValue::Success);
@@ -3965,7 +3965,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
 void ProcessActivationManager::SendConfigureSecurityPrincipalReply(
     vector<SecurityPrincipalInformationSPtr> const & principalInformation,
     ErrorCode const & error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     auto replyBody = make_unique<ConfigureSecurityPrincipalReply>(principalInformation, error);
     MessageUPtr reply = make_unique<Message>(*replyBody);
@@ -3977,8 +3977,8 @@ void ProcessActivationManager::SendConfigureSecurityPrincipalReply(
 }
 
 void ProcessActivationManager::ProcessConfigureResourceACLsRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ErrorCode error(ErrorCodeValue::Success);
     if (message.Action == Hosting2::Protocol::Actions::SetupResourceACLs)
@@ -4087,7 +4087,7 @@ ErrorCode ProcessActivationManager::ConfigureCertificateACLs(
 
 void ProcessActivationManager::SendFabricActivatorOperationReply(
     ErrorCode const & error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<FabricHostOperationReply> replyBody;
     replyBody = make_unique<FabricHostOperationReply>(error, error.Message);
@@ -4102,7 +4102,7 @@ void ProcessActivationManager::SendFabricActivatorOperationReply(
 void ProcessActivationManager::SendCleanupApplicationPrincipalsReply(
     ErrorCode const & error,
     vector<wstring> const & deletedAppIds,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<CleanupApplicationPrincipalsReply> replyBody;
     replyBody = make_unique<CleanupApplicationPrincipalsReply>(error, deletedAppIds);
@@ -4118,7 +4118,7 @@ void ProcessActivationManager::SendConfigureContainerCertificateExportReply(
     ErrorCode const & error,
     map<std::wstring, std::wstring> certificatePaths,
     map<std::wstring, std::wstring> certificatePasswordPaths,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<ConfigureContainerCertificateExportReply> replyBody;
     replyBody = make_unique<ConfigureContainerCertificateExportReply>(error, error.Message, certificatePaths, certificatePasswordPaths);
@@ -4134,7 +4134,7 @@ void ProcessActivationManager::SendConfigureContainerCertificateExportReply(
 void ProcessActivationManager::SendDeleteApplicationFoldersReply(
     ErrorCode const & error,
     vector<wstring> const & deletedAppFolders,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<DeleteApplicationFoldersReply> replyBody;
     replyBody = make_unique<DeleteApplicationFoldersReply>(error, deletedAppFolders);
@@ -4181,8 +4181,8 @@ ErrorCode ProcessActivationManager::ConfigureFolderACLs(
 }
 
 void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     CleanupSecurityPrincipalRequest cleanupRequest;
     if (!message.GetBody<CleanupSecurityPrincipalRequest>(cleanupRequest))
@@ -4247,8 +4247,8 @@ void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
 
 #if defined(PLATFORM_UNIX)
 void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     DeleteFolderRequest deleteRequest;
     if (!message.GetBody<DeleteFolderRequest>(deleteRequest))
@@ -4299,8 +4299,8 @@ void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureEndpointSecurityRequest request;
     if (!message.GetBody<ConfigureEndpointSecurityRequest>(request))
@@ -4464,8 +4464,8 @@ ErrorCode ProcessActivationManager::ConfigureEndpointCertificates(
 
 #endif
 void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPolicyRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureEndpointBindingAndFirewallPolicyRequest request;
     if (!message.GetBody<ConfigureEndpointBindingAndFirewallPolicyRequest>(request))
@@ -4534,8 +4534,8 @@ void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPo
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessAssignIPAddressesRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     AssignIpAddressesRequest request;
     if (!message.GetBody<AssignIpAddressesRequest>(request))
@@ -4571,8 +4571,8 @@ void ProcessActivationManager::ProcessAssignIPAddressesRequest(
 }
 
 void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ManageOverlayNetworkResourcesRequest request;
     if (!message.GetBody<ManageOverlayNetworkResourcesRequest>(request))
@@ -4658,8 +4658,8 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
 }
 
 void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     UpdateOverlayNetworkRoutesRequest request;
     if (!message.GetBody<UpdateOverlayNetworkRoutesRequest>(request))
@@ -4711,8 +4711,8 @@ void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
 }
 
 void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     GetNetworkDeployedPackagesRequest request;
     if (!message.GetBody<GetNetworkDeployedPackagesRequest>(request))
@@ -4732,7 +4732,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
         request.ServicePackageIds,
         request.CodePackageName,
         request.NetworkName,
-        networkReservedCodePackages
+        /* [out] */ networkReservedCodePackages
     );
 
     std::map<std::wstring, std::wstring> containerInfoMap;
@@ -4799,8 +4799,8 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
 }
 
 void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     GetDeployedNetworksRequest request;
     if (!message.GetBody<GetDeployedNetworksRequest>(request))
@@ -4832,7 +4832,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
 void ProcessActivationManager::SendDeactivateProcessReply(
     wstring const & appServiceId,
     Common::ErrorCode const & error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<DeactivateProcessReply> replyBody;
     replyBody = make_unique<DeactivateProcessReply>(appServiceId, error);
@@ -4846,8 +4846,8 @@ void ProcessActivationManager::SendDeactivateProcessReply(
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureContainerCertificateExportRequest request;
 
@@ -5028,8 +5028,8 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
 }
 
 void ProcessActivationManager::ProcessCleanupContainerCertificateExportRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     CleanupContainerCertificateExportRequest request;
     if (!message.GetBody<CleanupContainerCertificateExportRequest>(request))
@@ -5094,8 +5094,8 @@ void ProcessActivationManager::ProcessCleanupContainerCertificateExportRequest(
 
 #endif
 void ProcessActivationManager::ProcessUnregisterActivatorClientRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricActivatorClientRequest request;
 
@@ -5120,8 +5120,8 @@ void ProcessActivationManager::ProcessUnregisterActivatorClientRequest(
 }
 
 void ProcessActivationManager::ProcessFabricUpgradeRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     FabricUpgradeRequest request;
     if (!message.GetBody<FabricUpgradeRequest>(request))
@@ -5172,8 +5172,8 @@ void ProcessActivationManager::FinishFabricUpgradeRequest(AsyncOperationSPtr con
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessSetupContainerGroupRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     SetupContainerGroupRequest request;
 
@@ -5226,8 +5226,8 @@ void ProcessActivationManager::ProcessSetupContainerGroupRequest(
 
 #endif
 void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     CreateSymbolicLinkRequest request;
     if (!message.GetBody<CreateSymbolicLinkRequest>(request))
@@ -5303,8 +5303,8 @@ ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & reques
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     DownloadContainerImagesRequest request;
     if (!message.GetBody<DownloadContainerImagesRequest>(request))
@@ -5331,8 +5331,8 @@ void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
 }
 
 void ProcessActivationManager::ProcessDeleteContainerImagesMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     DeleteContainerImagesRequest request;
     if (!message.GetBody<DeleteContainerImagesRequest>(request))
@@ -5377,8 +5377,8 @@ void ProcessActivationManager::OnContainerImagesOperationCompleted(AsyncOperatio
 }
 
 void ProcessActivationManager::ProcessGetContainerInfoMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     GetContainerInfoRequest request;
     if (!message.GetBody<GetContainerInfoRequest>(request))
@@ -5419,8 +5419,8 @@ void ProcessActivationManager::OnGetContainerInfoOperationCompleted(AsyncOperati
 
 #endif
 void ProcessActivationManager::ProcessGetResourceUsage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ResourceMeasurementRequest request;
     if (!message.GetBody<ResourceMeasurementRequest>(request))
@@ -5464,8 +5464,8 @@ void ProcessActivationManager::OnGetResourceUsageComplete(AsyncOperationSPtr con
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessGetImagesMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     // no need to read message as body is empty
     (void)message;
@@ -5493,8 +5493,8 @@ void ProcessActivationManager::OnGetImagesCompleted(AsyncOperationSPtr const & o
 
 #endif
 void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ConfigreSharedFolderACLRequest request;
     if (!message.GetBody<ConfigreSharedFolderACLRequest>(request))
@@ -5595,8 +5595,8 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 }
 
 void ProcessActivationManager::ProcessConfigureSMBShareRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureSMBShareRequest request;
     if (!message.GetBody<ConfigureSMBShareRequest>(request))
@@ -5940,8 +5940,8 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
 }
 
 void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureNodeForDnsServiceRequest request;
     if (!message.GetBody<ConfigureNodeForDnsServiceRequest>(request))
@@ -6336,7 +6336,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
     wstring const & x509StoreName,
     wstring const & destinationPath,
     vector<wstring> const & machineAccountNamesForACL,
-    wstring & privKeyPath)
+    /* [out] */ wstring & privKeyPath)
 {
     ErrorCode error(ErrorCodeValue::Success);
     X509FindValue::SPtr findValue;
@@ -6493,7 +6493,7 @@ bool ProcessActivationManager::Test_VerifyLimitsEnforced(std::vector<double> & c
     return true;
 }
 
-bool ProcessActivationManager::Test_VerifyPods(std::vector<int> & containerGroupsExpected) const
+bool ProcessActivationManager::Test_VerifyPods(/* [in][out] */ std::vector<int> & containerGroupsExpected) const
 {
     auto & serviceMap = const_cast<ApplicationServiceMap &>(*(applicationServiceMap_.get()));
     auto applicationContainerServices = serviceMap.GetAllServices(true);

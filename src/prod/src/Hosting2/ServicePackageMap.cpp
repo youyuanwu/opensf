@@ -98,7 +98,7 @@ ErrorCode ServicePackage2Map::Remove(
     wstring const & servicePackageName,
     ServicePackageActivationContext const & activationContext,
     int64 const instanceId,
-    ServicePackage2SPtr & servicePackage)
+    /* [out] */ ServicePackage2SPtr & servicePackage)
 {
     {
         AcquireWriteLock writelock(lock_);
@@ -130,7 +130,7 @@ ErrorCode ServicePackage2Map::Remove(
 
 ErrorCode ServicePackage2Map::Find(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    ServicePackage2SPtr & servicePackage) const
+    /* [out] */ ServicePackage2SPtr & servicePackage) const
 {
 	{
 		AcquireReadLock readlock(lock_);
@@ -146,7 +146,7 @@ ErrorCode ServicePackage2Map::Find(
 
 ErrorCode ServicePackage2Map::GetInstancesOfServicePackage(
     wstring const & servicePackageName,
-    vector<ServicePackage2SPtr> & servicePackageInstances) const
+    /* [out] */ vector<ServicePackage2SPtr> & servicePackageInstances) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -169,7 +169,7 @@ ErrorCode ServicePackage2Map::GetInstancesOfServicePackage(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ServicePackage2Map::GetAllServicePackageInstances(vector<ServicePackage2SPtr> & servicePackageInstances) const
+ErrorCode ServicePackage2Map::GetAllServicePackageInstances(/* [out] */ vector<ServicePackage2SPtr> & servicePackageInstances) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -192,7 +192,7 @@ ErrorCode ServicePackage2Map::GetAllServicePackageInstances(vector<ServicePackag
 ErrorCode ServicePackage2Map::Find(
     wstring const & servicePackageName,
     ServicePackageVersion const & version,
-    ServicePackage2SPtr & servicePackageInstance) const
+    /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -222,7 +222,7 @@ ErrorCode ServicePackage2Map::Find(
 ErrorCode ServicePackage2Map::Find(
 	wstring const & servicePackageName,
 	wstring const & publicActivationId,
-	ServicePackage2SPtr & servicePackage) const
+	/* [out] */ ServicePackage2SPtr & servicePackage) const
 {
 	{
 		AcquireReadLock readlock(lock_);
@@ -244,7 +244,7 @@ ErrorCode ServicePackage2Map::Find(
 ErrorCode ServicePackage2Map::Find(
 	wstring const & servicePackageName,
 	ServicePackageActivationContext const & activationContext,
-	ServicePackage2SPtr & servicePackage) const
+	/* [out] */ ServicePackage2SPtr & servicePackage) const
 {
 	{
 		AcquireReadLock readlock(lock_);
@@ -258,7 +258,7 @@ ErrorCode ServicePackage2Map::Find(
 ErrorCode ServicePackage2Map::Find_CallerHoldsLock(
     wstring const & servicePackageName,
     ServicePackageActivationContext const & activationContext,
-    ServicePackage2SPtr & servicePackage) const
+    /* [out] */ ServicePackage2SPtr & servicePackage) const
 {
 	auto iter = map_.find(servicePackageName);
 	if (iter == map_.end())

@@ -13,7 +13,7 @@ namespace Data
       class PropertyChunkMetadata
       {
       public:
-         PropertyChunkMetadata(std::uint32_t blockSize);
+         PropertyChunkMetadata(/* [in] */ std::uint32_t blockSize);
          ~PropertyChunkMetadata();
 
          static const std::uint32_t Size = sizeof(std::uint32_t) + 4;
@@ -24,8 +24,8 @@ namespace Data
             return blockSize_;
          }
 
-         static PropertyChunkMetadata Read(BinaryReader& reader);
-         void Write(BinaryWriter& writer);
+         static PropertyChunkMetadata Read(/* [in] */ BinaryReader& reader);
+         void Write(/* [in] */ BinaryWriter& writer);
 
       private:
          std::uint32_t blockSize_;

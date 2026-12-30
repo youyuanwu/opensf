@@ -25,8 +25,8 @@ namespace Data
 
         public:
             static PhysicalLogWriterCallbackManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_FlushedPsn, put = set_FlushedPsn)) std::int64_t FlushedPsn;
             std::int64_t const get_FlushedPsn() const
@@ -56,18 +56,18 @@ namespace Data
             //
             // Invoked by the physical log writer to process the records that were flushed to disk
             //
-            void ProcessFlushedRecords(LoggedRecords const & flushedRecords);
+            void ProcessFlushedRecords(/* [in] */ LoggedRecords const & flushedRecords);
 
         private:
 
             PhysicalLogWriterCallbackManager(
-                Utilities::PartitionedReplicaId const & traceId);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId);
 
             void Execute();
 
             void TraceLoggingException(
-                LogRecordLib::LogRecord const & record,
-                ktl::StatusCode logError);
+                /* [in] */ LogRecordLib::LogRecord const & record,
+                /* [in] */ ktl::StatusCode logError);
 
             bool isDisposed_;
 

@@ -22,20 +22,20 @@ namespace TxnReplicator
     public:
 
         static NTSTATUS Create(
-            Data::Utilities::PartitionedReplicaId const & traceId,
-            Common::ComPointer<IFabricOperationStream> comOperationStream,
-            KAllocator & allocator,
-            ComProxyOperationStream::SPtr & comProxyOperationStream);
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+            /* [in] */ Common::ComPointer<IFabricOperationStream> comOperationStream,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ ComProxyOperationStream::SPtr & comProxyOperationStream);
 
-        ktl::Awaitable<NTSTATUS> GetOperationAsync(Data::LoggingReplicator::IOperation::SPtr & result) override;
+        ktl::Awaitable<NTSTATUS> GetOperationAsync(/* [out] */ Data::LoggingReplicator::IOperation::SPtr & result) override;
 
         void Test_SetTestHookContext(TestHooks::TestHookContext const &);
 
     private:
 
         ComProxyOperationStream(
-            Data::Utilities::PartitionedReplicaId const & traceId,
-            Common::ComPointer<IFabricOperationStream> comOperationStream);
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+            /* [in] */ Common::ComPointer<IFabricOperationStream> comOperationStream);
 
         class AsyncGetOperationContextBase : 
             public Ktl::Com::FabricAsyncContextBase
@@ -54,13 +54,13 @@ namespace TxnReplicator
 
         public:
 
-            ktl::Awaitable<NTSTATUS> GetNextOperationAsync(ComProxyOperation::SPtr & operation);
+            ktl::Awaitable<NTSTATUS> GetNextOperationAsync(/* [out] */ ComProxyOperation::SPtr & operation);
             
             ComProxyOperation::SPtr GetResult();
 
         protected:
 
-            HRESULT OnEnd(IFabricAsyncOperationContext & context);
+            HRESULT OnEnd(/* [in] */ IFabricAsyncOperationContext & context);
 
         private:
             

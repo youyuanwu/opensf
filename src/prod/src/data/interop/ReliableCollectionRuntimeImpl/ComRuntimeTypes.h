@@ -19,13 +19,13 @@ namespace Data::Interop
     };
 
     HRESULT LoadReplicatorSettingsFromConfigPackage(
-        Data::Utilities::PartitionedReplicaId const & prId,
-        Common::ScopedHeap & heap,
-        ReplicatorConfigSettingsResult & configSettingsResult,
-        std::wstring & configPackageName,
-        std::wstring & replicatorSettingsSectionName,
-        std::wstring & replicatorSecuritySectionName,
-        FABRIC_REPLICATOR_SETTINGS const ** fabricReplicatorSettings,
-        TRANSACTIONAL_REPLICATOR_SETTINGS const ** txnReplicatorSettings,
-        KTLLOGGER_SHARED_LOG_SETTINGS const ** ktlLoggerSharedLogSettings);
+        /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+        /* [in] */ Common::ScopedHeap & heap,
+        /* [in] */ ReplicatorConfigSettingsResult & configSettingsResult,
+        /* [in] */ std::wstring & configPackageName,
+        /* [in] */ std::wstring & replicatorSettingsSectionName,
+        /* [in] */ std::wstring & replicatorSecuritySectionName,
+        /* [out] */ FABRIC_REPLICATOR_SETTINGS const ** fabricReplicatorSettings,
+        /* [out] */ TRANSACTIONAL_REPLICATOR_SETTINGS const ** txnReplicatorSettings,
+        /* [out] */ KTLLOGGER_SHARED_LOG_SETTINGS const ** ktlLoggerSharedLogSettings);
 }

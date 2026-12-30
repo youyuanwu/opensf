@@ -198,7 +198,7 @@ std::wstring ServicePlacementPolicyDescription::ToString() const
     return wformatString("Type = '{0}'; DomainName = '{1}';", FabricPlacementPolicyTypeToString(), get_DomainName());
 }
 
-void ServicePlacementPolicyDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc) const
+void ServicePlacementPolicyDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc) const
 {
     policyDesc.Type = type_;
 
@@ -244,7 +244,7 @@ void ServicePlacementPolicyDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SE
 
 }
 
-void ServicePlacementPolicyDescription::ToPlacementConstraints(std::wstring & placementConstraints) const
+void ServicePlacementPolicyDescription::ToPlacementConstraints(/* [out] */ std::wstring & placementConstraints) const
 {
     Common::ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(type_, domainName_, placementConstraints);
 }

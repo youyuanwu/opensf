@@ -123,8 +123,8 @@ ServiceReplicaQueryResult ServiceReplicaQueryResult::CreateStatefulServiceReplic
 }
 
 void ServiceReplicaQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicServiceReplicaQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicServiceReplicaQueryResult) const
 {
     publicServiceReplicaQueryResult.Kind = serviceResultKind_;
 
@@ -155,7 +155,7 @@ void ServiceReplicaQueryResult::ToPublicApi(
     }    
 }
 
-ErrorCode ServiceReplicaQueryResult::FromPublicApi(FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM const& replicaQueryResult)
+ErrorCode ServiceReplicaQueryResult::FromPublicApi(/* [in] */ FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM const& replicaQueryResult)
 {
     ErrorCode error = ErrorCode::Success();
     serviceResultKind_ = replicaQueryResult.Kind;  

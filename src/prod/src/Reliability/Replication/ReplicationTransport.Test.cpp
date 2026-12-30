@@ -43,32 +43,32 @@ namespace ReplicationUnitTest
             LONGLONG configurationNumber,
             ReplicationEndpointId const & endpointUniqueId,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
-            MessageProcessor & from,
+            /* [in] */ MessageProcessor & from,
             wstring const & toAddress);
 
         static void SendCopyContextMessage(
             FABRIC_SEQUENCE_NUMBER sequenceNumber, 
             ReplicationEndpointId const & toDemuxerAddress, 
             bool isLast, 
-            MessageProcessor & from,
+            /* [in] */ MessageProcessor & from,
             wstring const & toAddress,
-            ComOperationCPtr & operation);
+            /* [out] */ ComOperationCPtr & operation);
 
         static void SendCopyMessage(
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             ReplicationEndpointId const & endpointUniqueId,
             bool isLast,
-            MessageProcessor & from,
+            /* [in] */ MessageProcessor & from,
             wstring const & toAddress,
-            ComOperationCPtr & operation);
+            /* [out] */ ComOperationCPtr & operation);
 
         static void SendReplicationMessage(
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             LONGLONG configurationNumber,
-            MessageProcessor & from,
+            /* [in] */ MessageProcessor & from,
             vector<ReplicationEndpointId> const & toActor,
             vector<wstring> const & toAddress,
-            ComOperationCPtr & operation);
+            /* [out] */ ComOperationCPtr & operation);
 
         static int GetNextPort()
         {
@@ -677,7 +677,7 @@ namespace ReplicationUnitTest
         LONGLONG configurationNumber,
         ReplicationEndpointId const & endpointUniqueId,
         FABRIC_SEQUENCE_NUMBER replicationStartSeq,
-        MessageProcessor & from,
+        /* [in] */ MessageProcessor & from,
         wstring const & toAddress)
     {
         FABRIC_EPOCH epoch;
@@ -693,9 +693,9 @@ namespace ReplicationUnitTest
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         ReplicationEndpointId const & toDemuxerAddress,
         bool isLast,
-        MessageProcessor & from,
+        /* [in] */ MessageProcessor & from,
         wstring const & toAddress,
-        ComOperationCPtr & operation)
+        /* [out] */ ComOperationCPtr & operation)
     {
         static wstring const opContent = L"TransportTest Copy Context Operation";
         ComPointer<IFabricOperationData> opDataPointer;
@@ -721,9 +721,9 @@ namespace ReplicationUnitTest
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         ReplicationEndpointId const & replicaEndpoint,
         bool isLast,
-        MessageProcessor & from,
+        /* [in] */ MessageProcessor & from,
         wstring const & toAddress,
-        ComOperationCPtr & operation)
+        /* [out] */ ComOperationCPtr & operation)
     {
         static wstring const opContent = L"TransportTest Copy Operation";
         ComPointer<IFabricOperationData> opDataPointer;
@@ -753,10 +753,10 @@ namespace ReplicationUnitTest
     void TestReplicationTransport::SendReplicationMessage(
         FABRIC_SEQUENCE_NUMBER sequenceNumber,
         LONGLONG configurationVersion,
-        MessageProcessor & from,
+        /* [in] */ MessageProcessor & from,
         vector<ReplicationEndpointId> const & toActor,
         vector<wstring> const & toAddress,
-        ComOperationCPtr & operation)
+        /* [out] */ ComOperationCPtr & operation)
     {
         static wstring const opContent = L"TransportTest Replication Operation";
         FABRIC_OPERATION_METADATA metadata;

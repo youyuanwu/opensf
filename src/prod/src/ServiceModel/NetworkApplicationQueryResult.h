@@ -22,11 +22,11 @@ namespace ServiceModel
 
         ~NetworkApplicationQueryResult() = default;
 
-        Common::ErrorCode FromPublicApi(FABRIC_NETWORK_APPLICATION_QUERY_RESULT_ITEM const & networkApplicationQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_NETWORK_APPLICATION_QUERY_RESULT_ITEM const & networkApplicationQueryResult);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_NETWORK_APPLICATION_QUERY_RESULT_ITEM & publicNetworkApplicationQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_NETWORK_APPLICATION_QUERY_RESULT_ITEM & publicNetworkApplicationQueryResult) const;
 
         __declspec(property(get = get_ApplicationName)) std::wstring const& ApplicationName;
         std::wstring const& get_ApplicationName() const { return applicationName_; }        

@@ -77,13 +77,13 @@ bool ServiceLookupTable::TryUpdateEntryCallerHoldingLock(ServiceTableEntrySPtr &
     return true;
 }
 
-bool ServiceLookupTable::TryGetEntry(ConsistencyUnitId const & cuid, ServiceTableEntry & entry) const
+bool ServiceLookupTable::TryGetEntry(ConsistencyUnitId const & cuid, /* [out] */ ServiceTableEntry & entry) const
 {
     AcquireReadLock lock(lockObject_);
     return TryGetEntryCallerHoldsReadLock(cuid, entry);
 }
 
-bool ServiceLookupTable::TryGetEntryCallerHoldsReadLock(ConsistencyUnitId const& cuid, ServiceTableEntry & entry) const
+bool ServiceLookupTable::TryGetEntryCallerHoldsReadLock(ConsistencyUnitId const& cuid, /* [out] */ ServiceTableEntry & entry) const
 {
     auto entryIter = idEntries_.find(cuid);
     if (entryIter == idEntries_.end())

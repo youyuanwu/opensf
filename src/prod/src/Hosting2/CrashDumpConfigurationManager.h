@@ -20,8 +20,8 @@ namespace Hosting2
         virtual ~CrashDumpConfigurationManager();
 
         void ProcessConfigureCrashDumpRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         static bool IsCrashDumpCollectionEnabled(std::wstring const & exeName);
 
@@ -68,7 +68,7 @@ namespace Hosting2
 
         void SendConfigureCrashDumpReply(
             Common::ErrorCode const & error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
     private:
         bool crashDumpCollectionAccessDenied_;

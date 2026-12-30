@@ -93,7 +93,7 @@ void ContainerNetworkPolicyDescription::WriteTo(TextWriter & w, FormatOptions co
 
 }
 
-ErrorCode ContainerNetworkPolicyDescription::FromString(wstring const & containerNetworkPolicyDescriptionStr, ContainerNetworkPolicyDescription & containerNetworkPolicyDescription)
+ErrorCode ContainerNetworkPolicyDescription::FromString(wstring const & containerNetworkPolicyDescriptionStr, /* [out] */ ContainerNetworkPolicyDescription & containerNetworkPolicyDescription)
 {
     return opensf::deserialize_json(containerNetworkPolicyDescription, containerNetworkPolicyDescriptionStr);
 }

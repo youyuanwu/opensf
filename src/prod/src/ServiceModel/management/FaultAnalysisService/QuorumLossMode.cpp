@@ -38,7 +38,7 @@ namespace Management
                 }
             }
 
-            ErrorCode FromPublicApi(FABRIC_QUORUM_LOSS_MODE const & publicMode, Enum & mode)
+            ErrorCode FromPublicApi(FABRIC_QUORUM_LOSS_MODE const & publicMode, /* [out] */ Enum & mode)
             {
                 switch (publicMode)
                 {

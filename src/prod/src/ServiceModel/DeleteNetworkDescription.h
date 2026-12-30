@@ -20,7 +20,7 @@ namespace ServiceModel
 
         ~DeleteNetworkDescription() {};       
 
-        Common::ErrorCode FromPublicApi(FABRIC_DELETE_NETWORK_DESCRIPTION const & deleteDescription);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DELETE_NETWORK_DESCRIPTION const & deleteDescription);
 
         __declspec(property(get = get_NetworkName)) std::wstring const &NetworkName;
 

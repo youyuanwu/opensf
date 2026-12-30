@@ -28,7 +28,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-            Common::ErrorCode FromPublicApi(FABRIC_RESTART_PARTITION_MODE const & publicMode, Enum & mode);
+            Common::ErrorCode FromPublicApi(FABRIC_RESTART_PARTITION_MODE const & publicMode, /* [out] */ Enum & mode);
             FABRIC_RESTART_PARTITION_MODE ToPublicApi(Enum const & mode);
         };
     }

@@ -12,9 +12,9 @@ using namespace std;
 using namespace Common;
 
 SfResult ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
-    const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
-    const std::wstring & domainName,
-    std::wstring & placementConstraints
+    /* [in] */ const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
+    /* [in] */ const std::wstring & domainName,
+    /* [out] */ std::wstring & placementConstraints
     )
 {
     switch (policyType)
@@ -56,8 +56,8 @@ SfResult ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
 }
 
 SfResult ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(
-    const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
-    std::wstring & domainName)
+    /* [in] */ const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
+    /* [out] */ std::wstring & domainName)
 {
     switch (placementPolicyDescription.Type)
     {

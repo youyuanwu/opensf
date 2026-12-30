@@ -94,8 +94,8 @@ class SystemServiceResolver::Impl
 {
 public:
     Impl(
-        QueryGateway & query,
-        ServiceResolver & resolver,
+        /* [in] */ QueryGateway & query,
+        /* [in] */ ServiceResolver & resolver,
         ComponentRoot const & root)
         : RootedObject(root)
         , query_(query)
@@ -122,14 +122,14 @@ public:
 
     ErrorCode EndResolve(
         AsyncOperationSPtr const & operation, 
-        SystemServiceLocation & primaryLocation,
-        vector<wstring> & secondaryLocations);
+        /* [out] */ SystemServiceLocation & primaryLocation,
+        /* [out] */ vector<wstring> & secondaryLocations);
 
     ErrorCode EndResolve(
         AsyncOperationSPtr const &,
-        vector<ServiceTableEntry> & serviceEntries,
-        PartitionInfo & partitionInfo,
-        GenerationNumber & generation);
+        /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+        /* [out] */ PartitionInfo & partitionInfo,
+        /* [out] */ GenerationNumber & generation);
 
     void UpdateCachedCuid(wstring const & serviceName, pair<ConsistencyUnitId, PartitionInfo> && cuid)
     {
@@ -152,7 +152,7 @@ public:
         }
     }
 
-    bool TryGetCachedCuid(wstring const & serviceName, ConsistencyUnitId & cuid)
+    bool TryGetCachedCuid(wstring const & serviceName, /* [out] */ ConsistencyUnitId & cuid)
     {
         AcquireReadLock lock(cuidsLock_);
 
@@ -183,7 +183,7 @@ public:
         return false;
     }
     
-    ServiceLocationVersion GetLocationVersion(ConsistencyUnitId const & cuid, bool & isStale)
+    ServiceLocationVersion GetLocationVersion(ConsistencyUnitId const & cuid, /* [out] */ bool & isStale)
     {
         ServiceLocationVersion versionResult;
         isStale = false;
@@ -252,7 +252,7 @@ class SystemServiceResolver::Impl::ResolveAsyncOperation
 {
 public:
     ResolveAsyncOperation(
-        SystemServiceResolver::Impl & owner,
+        /* [in] */ SystemServiceResolver::Impl & owner,
         wstring const & serviceName,
         ConsistencyUnitId const & cuid,
         ActivityId const & activityId,
@@ -274,8 +274,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        SystemServiceLocation & primaryLocation,
-        vector<wstring> & secondaryLocations)
+        /* [out] */ SystemServiceLocation & primaryLocation,
+        /* [out] */ vector<wstring> & secondaryLocations)
     {
         auto casted = AsyncOperation::End<ResolveAsyncOperation>(operation);
 
@@ -290,9 +290,9 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        vector<ServiceTableEntry> & serviceEntries,
-        PartitionInfo & partitionInfo,
-        GenerationNumber & generation)
+        /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+        /* [out] */ PartitionInfo & partitionInfo,
+        /* [out] */ GenerationNumber & generation)
     {
         auto casted = AsyncOperation::End<ResolveAsyncOperation>(operation);
 
@@ -599,17 +599,17 @@ AsyncOperationSPtr SystemServiceResolver::Impl::BeginResolve(
 
 ErrorCode SystemServiceResolver::Impl::EndResolve(
     AsyncOperationSPtr const & operation, 
-    SystemServiceLocation & primaryLocation,
-    vector<wstring> & secondaryLocations)
+    /* [out] */ SystemServiceLocation & primaryLocation,
+    /* [out] */ vector<wstring> & secondaryLocations)
 {
     return ResolveAsyncOperation::End(operation, primaryLocation, secondaryLocations);
 }
 
 ErrorCode SystemServiceResolver::Impl::EndResolve(
     AsyncOperationSPtr const & operation,
-    vector<ServiceTableEntry> & serviceEntries,
-    PartitionInfo & partitionInfo,
-    GenerationNumber & generation)
+    /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+    /* [out] */ PartitionInfo & partitionInfo,
+    /* [out] */ GenerationNumber & generation)
 {
     return ResolveAsyncOperation::End(operation, serviceEntries, partitionInfo, generation);
 }
@@ -617,16 +617,16 @@ ErrorCode SystemServiceResolver::Impl::EndResolve(
 // *** Public SystemServiceResolver
 
 SystemServiceResolverSPtr SystemServiceResolver::Create(
-    Query::QueryGateway & query,
-    Reliability::ServiceResolver & resolver,
+    /* [in] */ Query::QueryGateway & query,
+    /* [in] */ Reliability::ServiceResolver & resolver,
     Common::ComponentRoot const & root)
 {
     return shared_ptr<SystemServiceResolver>(new SystemServiceResolver(query, resolver, root));
 }
 
 SystemServiceResolver::SystemServiceResolver(
-    Query::QueryGateway & query,
-    Reliability::ServiceResolver & resolver,
+    /* [in] */ Query::QueryGateway & query,
+    /* [in] */ Reliability::ServiceResolver & resolver,
     Common::ComponentRoot const & root)
     : implUPtr_(make_unique<Impl>(query, resolver, root))
 {
@@ -654,17 +654,17 @@ Common::AsyncOperationSPtr SystemServiceResolver::BeginResolve(
 
 Common::ErrorCode SystemServiceResolver::EndResolve(
     Common::AsyncOperationSPtr const & operation, 
-    SystemServiceLocation & primaryLocation,
-    vector<wstring> & secondaryLocations)
+    /* [out] */ SystemServiceLocation & primaryLocation,
+    /* [out] */ vector<wstring> & secondaryLocations)
 {
     return implUPtr_->EndResolve(operation, primaryLocation, secondaryLocations);
 }
 
 Common::ErrorCode SystemServiceResolver::EndResolve(
     Common::AsyncOperationSPtr const & operation,
-    vector<ServiceTableEntry> & serviceEntries,
-    PartitionInfo & partitionInfo,
-    GenerationNumber & generation)
+    /* [out] */ vector<ServiceTableEntry> & serviceEntries,
+    /* [out] */ PartitionInfo & partitionInfo,
+    /* [out] */ GenerationNumber & generation)
 {
     return implUPtr_->EndResolve(operation, serviceEntries, partitionInfo, generation);
 }

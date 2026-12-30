@@ -32,22 +32,22 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & serviceTypeHealthPolicyStr, ServiceTypeHealthPolicy & serviceTypeHealthPolicy);
+        static Common::ErrorCode FromString(std::wstring const & serviceTypeHealthPolicyStr, /* [out] */ ServiceTypeHealthPolicy & serviceTypeHealthPolicy);
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_TYPE_HEALTH_POLICY const & publicServiceTypeHealthPolicy);
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM const & publicServiceTypeHealthPolicyItem,
-            std::wstring & serviceTypeName);
+            /* [out] */ std::wstring & serviceTypeName);
         void ToPublicApiMapItem(
-            Common::ScopedHeap & heap,
+            /* [in] */ Common::ScopedHeap & heap,
             std::wstring const & serviceTypeName,
-            FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const;
+            /* [out] */ FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const;
 
-        bool TryValidate(std::wstring & validationErrorMessage) const;
+        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
         void clear();
 

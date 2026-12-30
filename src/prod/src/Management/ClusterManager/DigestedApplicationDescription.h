@@ -26,17 +26,17 @@ namespace Management
                 std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> const & rgDescription,
                 std::vector<std::wstring> const & networks);
 
-            bool TryValidate(std::wstring & errorDetails);
+            bool TryValidate(/* [out] */ std::wstring & errorDetails);
 
             std::vector<StoreDataServicePackage> ComputeRemovedServiceTypes(DigestedApplicationDescription const & targetDescription);
             std::vector<StoreDataServicePackage> ComputeAddedServiceTypes(DigestedApplicationDescription const & targetDescription);
 
             Common::ErrorCode ComputeAffectedServiceTypes(
                 DigestedApplicationDescription const & targetDescription, 
-                std::vector<StoreDataServicePackage> & affectedTypes,
-                std::vector<StoreDataServicePackage> & movedTypes,
-                CodePackageNameMap & codePackages,
-                bool & shouldRestartPackages);
+                /* [out] */ std::vector<StoreDataServicePackage> & affectedTypes,
+                /* [out] */ std::vector<StoreDataServicePackage> & movedTypes,
+                /* [out] */ CodePackageNameMap & codePackages,
+                /* [out] */ bool & shouldRestartPackages);
 
             std::vector<StoreDataServiceTemplate> ComputeRemovedServiceTemplates(DigestedApplicationDescription const & targetDescription);
             std::vector<StoreDataServiceTemplate> ComputeModifiedServiceTemplates(DigestedApplicationDescription const & targetDescription);
@@ -61,14 +61,14 @@ namespace Management
                 ServiceModelPackageName const &,
                 std::vector<ServiceModel::DigestedCodePackageDescription> const & current, 
                 std::vector<ServiceModel::DigestedCodePackageDescription> const & target,
-                CodePackageNameMap & codePackages);
+                /* [in][out] */ CodePackageNameMap & codePackages);
 
             void AddAllCodePackages(
                 ServiceModelPackageName const &,
-                CodePackageNameMap & codePackages);
+                /* [in][out] */ CodePackageNameMap & codePackages);
 
             void AddCodePackage(
-                CodePackageNameMap & codePackages,
+                /* [in][out] */ CodePackageNameMap & codePackages,
                 ServiceModelPackageName const & servicePackageName,
                 std::wstring const & codePackageName);
         };

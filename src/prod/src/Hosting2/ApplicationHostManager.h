@@ -19,10 +19,10 @@ namespace Hosting2
     public:
         ApplicationHostManager(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting);
+            /* [in] */ HostingSubsystem & hosting);
         virtual ~ApplicationHostManager();
 
-        Common::ErrorCode IsRegistered(std::wstring const & hostId, bool & isRegistered);
+        Common::ErrorCode IsRegistered(std::wstring const & hostId, /* [out] */ bool & isRegistered);
 
        __declspec (property(get=Test_get_ApplicationHostRegistrationTable)) ApplicationHostRegistrationTableUPtr const & Test_ApplicationHostRegistrationTable;
         ApplicationHostRegistrationTableUPtr const & Test_get_ApplicationHostRegistrationTable() const { return registrationTable_; }
@@ -40,8 +40,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            CodePackageActivationIdUPtr & activationId,
-            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation);
+            /* [out] */ CodePackageActivationIdUPtr & activationId,
+            /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation);
 
         Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -71,7 +71,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerInfo);
+            /* [out] */ std::wstring & containerInfo);
 
         void SendDependentCodePackageEvent(
             CodePackageEventDescription const & eventDescription,
@@ -101,7 +101,7 @@ namespace Hosting2
         Common::ErrorCode EndApplicationHostCodePackageOperation(
             Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode FindApplicationHost(std::wstring const & codePackageInstanceId, ApplicationHostProxySPtr & hostProxy);
+        Common::ErrorCode FindApplicationHost(std::wstring const & codePackageInstanceId, /* [out] */ ApplicationHostProxySPtr & hostProxy);
 
     protected:
          virtual Common::AsyncOperationSPtr OnBeginOpen(
@@ -123,38 +123,38 @@ namespace Hosting2
         void UnregisterIpcRequestHandler();
 
         void ProcessIpcMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessApplicationHostCodePackageOperationRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr && context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr && context);
 
         void SendApplicationHostCodePackageOperationReply(
             Common::ErrorCode error,
-            Transport::IpcReceiverContextUPtr && context);
+            /* [in] */ Transport::IpcReceiverContextUPtr && context);
 
         void ProcessGetFabricProcessSidRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessStartRegisterApplicationHostRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendStartRegisterApplicationHostReply(
             StartRegisterApplicationHostRequest const & requestBody,
             Common::ErrorCode const error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessFinishRegisterApplicationHostRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendFinishRegisterApplicationHostReply(
             FinishRegisterApplicationHostRequest const & requestBody,
             Common::ErrorCode const error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void OnApplicationHostRegistrationTimedout(
             std::wstring const & hostId, 
@@ -162,28 +162,28 @@ namespace Hosting2
             Common::TimerSPtr const & timer);
        
         void ProcessUnregisterApplicationHostRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendUnregisterApplicationHostReply(
             UnregisterApplicationHostRequest const & requestBody,
             Common::ErrorCode const error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessCodePackageTerminationNotification(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendCodePackageTerminationNotificationReply(
             CodePackageTerminationNotificationRequest const & requestBody,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessRegisterResourceMonitorService(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendRegisterResourceMonitorServiceReply(
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         // this method is called when an application host is successfully registered
         void OnApplicationHostRegistered(ApplicationHostRegistrationSPtr const & registration);

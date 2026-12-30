@@ -13,19 +13,19 @@ namespace ServiceGroup
         static bool ExtractMemberServiceLocation(
             Naming::ResolvedServicePartitionSPtr const & serviceGroupLocation,
             std::wstring const & serviceName,
-            Naming::ResolvedServicePartitionSPtr & serviceMemberLocation);
+            /* [out] */ Naming::ResolvedServicePartitionSPtr & serviceMemberLocation);
 
         static bool ParseServiceGroupAddress(
             std::wstring const & serviceGroupAddress,
             std::wstring const & pattern,
-            std::wstring & memberServiceAddress);
+            /* [out] */ std::wstring & memberServiceAddress);
 
         static bool TryConvertToServiceGroupMembers(
             Reliability::ServiceTableEntry const & ste,
-            std::vector<Reliability::ServiceTableEntrySPtr> & results);
+            /* [out] */ std::vector<Reliability::ServiceTableEntrySPtr> & results);
 
         static bool TryExtractServiceGroupMemberAddresses(
             std::wstring const & serviceGroupAddress,
-            std::map<std::wstring, std::wstring> & memberServiceAddresses);
+            /* [out] */ std::map<std::wstring, std::wstring> & memberServiceAddresses);
     };
 }

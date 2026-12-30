@@ -393,7 +393,7 @@ namespace Reliability
 
             int GetRandomInteger(int max) const;
 
-            bool IsSafeToCloseReplica(Replica const& replica, bool & isQuorumCheckNeeded, UpgradeSafetyCheckKind::Enum & kind) const;
+            bool IsSafeToCloseReplica(Replica const& replica, /* [out] */ bool & isQuorumCheckNeeded, /* [out] */ UpgradeSafetyCheckKind::Enum & kind) const;
             int GetSafeReplicaCloseCount(FailoverManager const& fm, ApplicationInfo const& applicationInfo) const;
 
             bool IsSafeToRemove(std::wstring const& batchId) const;
@@ -406,8 +406,8 @@ namespace Reliability
 
             void ResetLSN();
 
-            void AddDetailedHealthReportDescription(std::wstring & extraDescription) const;
-            FailoverUnitHealthState::Enum GetCurrentHealth(std::wstring & extraDescription) const;
+            void AddDetailedHealthReportDescription(/* [out] */ std::wstring & extraDescription) const;
+            FailoverUnitHealthState::Enum GetCurrentHealth(/* [out] */ std::wstring & extraDescription) const;
             static FailoverUnitHealthState::Enum GetEffectiveHealth(FailoverUnitHealthState::Enum state);
 
             bool AreAllReplicasInSameUD() const;

@@ -19,9 +19,9 @@ std::uint32_t MyHashFunction(const std::uint32_t& Val)
 }
 
 MetadataTable::MetadataTable(
-   std::uint32_t size,
-   std::int64_t checkpointLSN,
-   HashFunctionType func)
+   /* [in] */ std::uint32_t size,
+   /* [in] */ std::int64_t checkpointLSN,
+   /* [in] */ HashFunctionType func)
     :checkpointLSN_(checkpointLSN),
     isClosed_(false),
     referenceCount_(1) // Start with reference count 1 to account for adding ref on creation time.
@@ -56,9 +56,9 @@ bool MetadataTable::Test_IsCheckpointLSNExpected = false;
 
 ktl::StatusCode
 MetadataTable::Create(
-    KAllocator& allocator,
-    MetadataTable::SPtr& result,
-    std::int64_t checkpointLSN)
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ MetadataTable::SPtr& result,
+    /* [in] */ std::int64_t checkpointLSN)
 {
     ktl::StatusCode status;
     SPtr output = _new(METADATATABLE_Tag, allocator) MetadataTable(32, checkpointLSN, MyHashFunction);

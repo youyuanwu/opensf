@@ -22,7 +22,7 @@ namespace Hosting2
     public:
         FabricRuntimeManager(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting);
+            /* [in] */ HostingSubsystem & hosting);
         virtual ~FabricRuntimeManager();
 
         __declspec (property(get = Test_get_RuntimeRegistrationTable)) RuntimeRegistrationTableUPtr const & Test_RuntimeRegistrationTable;
@@ -35,27 +35,27 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             Reliability::ServiceDescription const & serviceDescription,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            uint64 & sequenceNumber,
-            ServiceTypeRegistrationSPtr & serviceTypeRegistration);
+            /* [out] */ uint64 & sequenceNumber,
+            /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration);
 
         Common::ErrorCode GetHostId(
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             std::wstring const & applicationName,
-            std::wstring & hostId);
+            /* [out] */ std::wstring & hostId);
 
         Common::ErrorCode GetHostId(
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             std::wstring const & applicationName,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            std::wstring & hostId);
+            /* [out] */ std::wstring & hostId);
 
         Common::ErrorCode GetRuntimeIds(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            CaseInsensitiveStringSet & runtimeIds);
+            /* [out] */ CaseInsensitiveStringSet & runtimeIds);
 
         Common::ErrorCode GetRuntimeIds(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
-            CaseInsensitiveStringSet & runtimeIds);
+            /* [out] */ CaseInsensitiveStringSet & runtimeIds);
 
         void OnApplicationHostUnregistered(Common::ActivityDescription const & activityDescription, std::wstring const & hostId);
 
@@ -78,15 +78,15 @@ namespace Hosting2
       Reliability::ServiceDescription const & serviceDescription,
       ServiceModel::ServicePackageActivationContext const & activationContext,
       bool shouldActivate,
-      uint64 & sequenceNumber,
-      ServiceTypeRegistrationSPtr & serviceTypeRegistration);
+      /* [out] */ uint64 & sequenceNumber,
+      /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration);
 
         Common::ErrorCode CreateServiceTypeRegistration(
             std::wstring const & runtimeId,
             ServiceModel::ServiceTypeIdentifier const & serviceTypeId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & servicePackagePublicActivationId,
-            ServiceTypeRegistrationSPtr & serviceTypeRegistration);
+            /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration);
 
         Common::ErrorCode DownloadAndActivate(
             uint64 const sequenceNumber,
@@ -116,17 +116,17 @@ namespace Hosting2
         void UnregisterIpcRequestHandler();
 
         void ProcessIpcMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessRegisterFabricRuntimeRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendRegisterFabricRuntimeReply(
             RegisterFabricRuntimeRequest const & requestBody,
             Common::ErrorCode const error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         Common::ErrorCode AddRuntimeRegistrationEntry(
             FabricRuntimeContext const & runtimeContext);
@@ -139,29 +139,29 @@ namespace Hosting2
 
         Common::ErrorCode ValidateRuntimeRegistrationEntry(
             std::wstring const & runtimeId,
-            RuntimeRegistrationSPtr & registration);
+            /* [out] */ RuntimeRegistrationSPtr & registration);
 
         void ProcessUnregisterFabricRuntimeRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendUnregisterFabricRuntimeReply(
             UnregisterFabricRuntimeRequest const & requestBody,
             Common::ErrorCode const error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         Common::ErrorCode RemoveRuntimeRegistrationEntry(
             std::wstring const & runtimeId,
-            RuntimeRegistrationSPtr & registration);
+            /* [out] */ RuntimeRegistrationSPtr & registration);
 
         void ProcessRegisterServiceTypeRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendRegisterServiceTypeReply(
             RegisterServiceTypeRequest const & requestBody,
             Common::ErrorCode const error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         Common::ErrorCode AddServiceTypeRegistrationEntry(
             ServiceTypeInstanceIdentifier const & serviceTypeInstanceId,

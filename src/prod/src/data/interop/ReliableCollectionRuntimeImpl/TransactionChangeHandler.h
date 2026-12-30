@@ -17,27 +17,27 @@ class TransactionChangeHandler
 
 public:
     static HRESULT Create(
-        KAllocator& allocator,
-        TxnReplicator::ITransactionalReplicator *txnReplicator,
-        fnNotifyTransactionChangeCallback callback,
-        fnCleanupContextCallback cleanupCallback,
-        void* ctx,
-        TransactionChangeHandler::SPtr& result);
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ TxnReplicator::ITransactionalReplicator *txnReplicator,
+        /* [in] */ fnNotifyTransactionChangeCallback callback,
+        /* [in] */ fnCleanupContextCallback cleanupCallback,
+        /* [in] */ void* ctx,
+        /* [out] */ TransactionChangeHandler::SPtr& result);
 
 public :
     //
     // ITransactionChangeHandler methods
     //
     virtual void OnTransactionCommitted(
-        TxnReplicator::ITransactionalReplicator & source,
-        TxnReplicator::ITransaction const & transaction);
+        /* [in] */ TxnReplicator::ITransactionalReplicator & source,
+        /* [in] */ TxnReplicator::ITransaction const & transaction);
 
 private:
     TransactionChangeHandler(
-        TxnReplicator::ITransactionalReplicator *txnReplicator,
-        fnNotifyTransactionChangeCallback callback,
-        fnCleanupContextCallback cleanupCallback,
-        void* ctx);
+        /* [in] */ TxnReplicator::ITransactionalReplicator *txnReplicator,
+        /* [in] */ fnNotifyTransactionChangeCallback callback,
+        /* [in] */ fnCleanupContextCallback cleanupCallback,
+        /* [in] */ void* ctx);
 
 private:
     fnNotifyTransactionChangeCallback notifyTransactionChangeCallback_;

@@ -38,12 +38,12 @@ class KIoBufferStandard : public KIoBuffer {
 
         void
         AddIoBufferElement(
-            KIoBufferElement& IoBufferElement
+            /* [in] */ KIoBufferElement& IoBufferElement
             );
 
         bool
         RemoveIoBufferElement(
-            KIoBufferElement::SPtr& IoBufferElement
+            /* [out] */ KIoBufferElement::SPtr& IoBufferElement
             );
 
         std::uint32_t
@@ -60,7 +60,7 @@ class KIoBufferStandard : public KIoBuffer {
 
         KIoBufferElement*
         Next(
-            KIoBufferElement& IoBufferElement
+            /* [in] */ KIoBufferElement& IoBufferElement
             );
 
         void
@@ -107,11 +107,11 @@ KIoBufferElement::~KIoBufferElement(
 
 ktl::StatusCode
 KIoBufferElement::CreateNew(
-    std::uint32_t Size,
-    KIoBufferElement::SPtr& IoBufferElement,
-    void*& Buffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
+    /* [out] */ void*& Buffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -166,12 +166,12 @@ Return Value:
 
 ktl::StatusCode
 KIoBufferElement::CreateReference(
-    KIoBufferElement& SourceIoBufferElement,
-    std::uint32_t Offset,
-    std::uint32_t Size,
-    KIoBufferElement::SPtr& IoBufferElement,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in][out] */ KIoBufferElement& SourceIoBufferElement,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -225,9 +225,9 @@ Return Value:
 
 ktl::StatusCode
 KIoBufferElement::CreateEmptyReference(
-    KIoBufferElement::SPtr& IoBufferElement,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -276,9 +276,9 @@ Return Value:
 
 void
 KIoBufferElement::SetReference(
-    KIoBufferElement& SourceIoBufferElement,
-    std::uint32_t Offset,
-    std::uint32_t Size
+    /* [in] */ KIoBufferElement& SourceIoBufferElement,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Size
     )
 
 /*++
@@ -369,7 +369,7 @@ KIoBufferElement::IsReference(
 
 ktl::StatusCode
 KIoBufferElement::SetPageAccess(
-    std::uint32_t ProtectFlag
+    /* [in] */ std::uint32_t ProtectFlag
 )
 {
     if (! _FreeBuffer)
@@ -397,25 +397,25 @@ KIoBufferElement::SetPageAccess(
 }
 
 KIoBufferElement::KIoBufferElement(
-    std::uint32_t Size,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(InitializeNew(Size, AllocationTag));
 }
 
 KIoBufferElement::KIoBufferElement(
-    KIoBufferElement& SourceIoBufferElement,
-    std::uint32_t Offset,
-    std::uint32_t Size
+    /* [in][out] */ KIoBufferElement& SourceIoBufferElement,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Size
     )
 {
     InitializeReference(SourceIoBufferElement, Offset, Size, false);
 }
 
 KIoBufferElement::KIoBufferElement(
-    void* Src,
-    std::uint32_t Size
+    /* [in] */ void* Src,
+    /* [in] */ std::uint32_t Size
     )
 {
     _Buffer = (std::uint8_t*) Src;
@@ -435,8 +435,8 @@ KIoBufferElement::KIoBufferElement(
 
 void*
 KIoBufferElement::PageAlignedAllocate(
-    std::uint32_t Size,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -461,8 +461,8 @@ Return Value:
 
 void
 KIoBufferElement::PageAlignedFree(
-    void* Buffer,
-    std::uint32_t Size
+    /* [in] */ void* Buffer,
+    /* [in] */ std::uint32_t Size
     )
 
 /*++
@@ -490,8 +490,8 @@ Return Value:
 
 ktl::StatusCode
 KIoBufferElement::InitializeNew(
-    std::uint32_t Size,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -528,10 +528,10 @@ Return Value:
 
 void
 KIoBufferElement::InitializeReference(
-    KIoBufferElement& SourceIoBufferElement,
-    std::uint32_t Offset,
-    std::uint32_t Size,
-    bool IsViewMode
+    /* [in][out] */ KIoBufferElement& SourceIoBufferElement,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ bool IsViewMode
     )
 
 /*++
@@ -628,9 +628,9 @@ KIoBuffer::KIoBuffer(
 
 ktl::StatusCode
 KIoBuffer::CreateEmpty(
-    KIoBuffer::SPtr& IoBuffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -677,11 +677,11 @@ Return Value:
 
 ktl::StatusCode
 KIoBuffer::CreateSimple(
-    std::uint32_t Size,
-    KIoBuffer::SPtr& IoBuffer,
-    void*& Buffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [out] */ void*& Buffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -729,7 +729,7 @@ Return Value:
 
 ktl::StatusCode
 KIoBuffer::CreateAlias(
-    KIoBuffer::SPtr& IoBuffer
+    /* [out] */ KIoBuffer::SPtr& IoBuffer
     )
 
 /*++
@@ -775,10 +775,10 @@ Return Value:
 
 ktl::StatusCode
 KIoBuffer::AddIoBufferElementReference(
-    KIoBufferElement& SourceIoBufferElement,
-    std::uint32_t SourceStartingOffset,
-    std::uint32_t Size,
-    std::uint32_t AllocationTag
+    /* [in] */ KIoBufferElement& SourceIoBufferElement,
+    /* [in] */ std::uint32_t SourceStartingOffset,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -824,10 +824,10 @@ Return Value:
 
 ktl::StatusCode
 KIoBuffer::AddIoBufferReference(
-    KIoBuffer& SourceIoBuffer,
-    std::uint32_t SourceStartingOffset,
-    std::uint32_t Size,
-    std::uint32_t AllocationTag
+    /* [in][out] */ KIoBuffer& SourceIoBuffer,
+    /* [in] */ std::uint32_t SourceStartingOffset,
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -902,7 +902,7 @@ Return Value:
 
 void
 KIoBuffer::AddIoBuffer(
-    KIoBuffer& IoBuffer
+    /* [in][out] */ KIoBuffer& IoBuffer
     )
 
 /*++
@@ -931,10 +931,10 @@ Return Value:
 
 void*
 KIoBuffer::GetContiguousPointer(
-    KIoBufferElement::SPtr& ElementHint,
-    std::uint32_t& PositionHint,
-    std::uint32_t Offset,
-    std::uint32_t Size
+    /* [in][out] */ KIoBufferElement::SPtr& ElementHint,
+    /* [in][out] */ std::uint32_t& PositionHint,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Size
     )
 /*++
 
@@ -1014,7 +1014,7 @@ KIoBufferStandard::KIoBufferStandard(
 
 void
 KIoBufferStandard::AddIoBufferElement(
-    KIoBufferElement& IoBufferElement
+    /* [in] */ KIoBufferElement& IoBufferElement
     )
 
 /*++
@@ -1053,7 +1053,7 @@ Return Value:
 
 bool
 KIoBufferStandard::RemoveIoBufferElement(
-    KIoBufferElement::SPtr& IoBufferElement
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement
     )
 
 /*++
@@ -1122,7 +1122,7 @@ KIoBufferStandard::First(
 
 KIoBufferElement*
 KIoBufferStandard::Next(
-    KIoBufferElement& IoBufferElement
+    /* [in] */ KIoBufferElement& IoBufferElement
     )
 {
     KFatal(IoBufferElement._InIoBuffer);
@@ -1181,7 +1181,7 @@ KIoBufferView::~KIoBufferView(
 }
 
 KIoBufferView::KIoBufferView(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(Initialize(AllocationTag));
@@ -1189,9 +1189,9 @@ KIoBufferView::KIoBufferView(
 
 ktl::StatusCode
 KIoBufferView::Create(
-    KIoBufferView::SPtr& IoBufferView,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ KIoBufferView::SPtr& IoBufferView,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -1241,9 +1241,9 @@ Return Value:
 
 void
 KIoBufferView::SetView(
-    KIoBuffer& IoBuffer,
-    std::uint32_t Offset,
-    std::uint32_t Size
+    /* [in] */ KIoBuffer& IoBuffer,
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Size
     )
 
 /*++
@@ -1337,7 +1337,7 @@ Return Value:
 
 void
 KIoBufferView::AddIoBufferElement(
-    KIoBufferElement& IoBufferElement
+    /* [in] */ KIoBufferElement& IoBufferElement
     )
 {
     //
@@ -1349,7 +1349,7 @@ KIoBufferView::AddIoBufferElement(
 
 bool
 KIoBufferView::RemoveIoBufferElement(
-    KIoBufferElement::SPtr& IoBufferElement
+    /* [out] */ KIoBufferElement::SPtr& IoBufferElement
     )
 {
     //
@@ -1384,7 +1384,7 @@ KIoBufferView::First(
 }
 
 KIoBufferElement*
-KIoBufferView::Next(KIoBufferElement& IoBufferElement
+KIoBufferView::Next(/* [in] */ KIoBufferElement& IoBufferElement
     )
 {
     KIoBufferElement* ioBufferElement;
@@ -1424,7 +1424,7 @@ KIoBufferView::Clear(
 
 ktl::StatusCode
 KIoBufferView::Initialize(
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -1536,14 +1536,14 @@ KIoBufferStream::Skip(std::uint32_t LengthToSkip)
 }
 
 bool
-KIoBufferStream::Pull(void *const ResultPtr, std::uint32_t ResultSize)
+KIoBufferStream::Pull(/* [out] */ void *const ResultPtr, /* [in] */ std::uint32_t ResultSize)
 {
     _MoveInteratorState = (std::uint8_t*)ResultPtr;
     return Iterate(InterationCallback(this, &KIoBufferStream::MoveFromBufferIterator), ResultSize) == ktl::status::success;
 }
 
 bool
-KIoBufferStream::CopyFrom(KIoBuffer const & IoBuffer, std::uint32_t SrcOffset, std::uint32_t Size, /* Size bytes */ void *const ResultPtr)
+KIoBufferStream::CopyFrom(/* [in] */ KIoBuffer const & IoBuffer, /* [in] */ std::uint32_t SrcOffset, /* [in] */ std::uint32_t Size, /* [out][byte_count(Size)] */ void *const ResultPtr)
 {
     if (IoBuffer.QuerySize() < (SrcOffset + Size))
     {
@@ -1565,14 +1565,14 @@ KIoBufferStream::CopyFrom(KIoBuffer const & IoBuffer, std::uint32_t SrcOffset, s
 }
 
 bool
-KIoBufferStream::Put(void const *const SrcPtr, std::uint32_t Size)
+KIoBufferStream::Put(/* [in] */ void const *const SrcPtr, /* [in] */ std::uint32_t Size)
 {
     _MoveInteratorState = (std::uint8_t*)SrcPtr;
     return Iterate(InterationCallback(this, &KIoBufferStream::MoveToBufferIterator), Size) == ktl::status::success;
 }
 
 bool
-KIoBufferStream::CopyTo(KIoBuffer& IoBuffer, std::uint32_t DestOffset, std::uint32_t Size, /* Size bytes */ void const *const SrcPtr)
+KIoBufferStream::CopyTo(/* [in] */ KIoBuffer& IoBuffer, /* [in] */ std::uint32_t DestOffset, /* [in] */ std::uint32_t Size, /* [in][byte_count(Size)] */ void const *const SrcPtr)
 {
     if (IoBuffer.QuerySize() < (DestOffset + Size))
     {

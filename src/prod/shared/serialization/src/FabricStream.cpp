@@ -9,7 +9,7 @@
 using namespace Serialization;
 
 
-ktl::StatusCode FabricStream::Create(IFabricStream ** outPtr, std::uint32_t maxGrowBy)
+ktl::StatusCode FabricStream::Create(/* [out] */ IFabricStream ** outPtr, std::uint32_t maxGrowBy)
 {
     FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(maxGrowBy);
     *outPtr = nullptr;
@@ -34,7 +34,7 @@ ktl::StatusCode FabricStream::Create(IFabricStream ** outPtr, std::uint32_t maxG
     return status;
 }
 
-ktl::StatusCode FabricStream::Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers)
+ktl::StatusCode FabricStream::Create(/* [out] */ IFabricStream ** outPtr, /* [in] */ KMemChannel::UPtr && byteStream, /* [in] */ std::vector<FabricIOBuffer> extensionBuffers)
 {
     *outPtr = nullptr;
     if (byteStream && !byteStream->Size() && extensionBuffers.empty()) { return STATUS_INTERNAL_ERROR; }
@@ -74,7 +74,7 @@ FabricStream::FabricStream(std::uint32_t maxGrowBy)
     SetConstructorStatus(byteStream_ ? byteStream_->Status() : STATUS_INSUFFICIENT_RESOURCES);
 }
 
-FabricStream::FabricStream(KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> && extensionBuffers)
+FabricStream::FabricStream(/* [in] */ KMemChannel::UPtr && byteStream, /* [in] */ std::vector<FabricIOBuffer> && extensionBuffers)
     : byteStream_(std::move(byteStream))
     , regularDataCursor_(0)
     , extensionDataCursor_(0)
@@ -90,8 +90,8 @@ FabricStream::~FabricStream()
 }
 
 ktl::StatusCode FabricStream::QueryInterface(
-     opensf::guid &,
-    void **Interface
+     /* [in] */ opensf::guid &,
+    /* [out] */ void **Interface
     )
 {
     *Interface = nullptr;
@@ -118,7 +118,7 @@ std::int32_t FabricStream::Release()
     return result;
 }
 
-ktl::StatusCode FabricStream::WriteBytes(std::uint32_t size, void const * source)
+ktl::StatusCode FabricStream::WriteBytes(/* [in] */ std::uint32_t size, /* [in] */ void const * source)
 {       
     ktl::StatusCode status = this->byteStream_->Write(size, source);
 
@@ -127,14 +127,14 @@ ktl::StatusCode FabricStream::WriteBytes(std::uint32_t size, void const * source
     return status;
 }
 
-ktl::StatusCode FabricStream::WriteBytesNoCopy(std::uint32_t size, void const * source)
+ktl::StatusCode FabricStream::WriteBytesNoCopy(/* [in] */ std::uint32_t size, /* [in] */ void const * source)
 {
     try { extensionBuffers_.emplace_back(static_cast<std::uint8_t*>(const_cast<void*>(source)), size); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode FabricStream::ReadBytes(std::uint32_t size, void * destination)
+ktl::StatusCode FabricStream::ReadBytes(/* [in] */ std::uint32_t size, /* [out] */ void * destination)
 {
     std::uint32_t actuallyRead;
     ktl::StatusCode status = this->byteStream_->Read(size, destination, &actuallyRead);
@@ -150,7 +150,7 @@ ktl::StatusCode FabricStream::ReadBytes(std::uint32_t size, void * destination)
     return status;
 }
 
-ktl::StatusCode FabricStream::ReadBytesNoCopy(std::uint32_t index, FabricIOBuffer & buffer)
+ktl::StatusCode FabricStream::ReadBytesNoCopy(/* [in] */ std::uint32_t index, /* [out] */ FabricIOBuffer & buffer)
 {
     if (index < extensionBuffers_.size())
     {
@@ -192,7 +192,7 @@ ktl::StatusCode FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t&
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode FabricStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
+ktl::StatusCode FabricStream::GetNextBuffer(/* [out] */ FabricIOBuffer & buffer, /* [out] */ bool & isExtensionData)
 {
     buffer.Clear();
 
@@ -237,7 +237,7 @@ ktl::StatusCode FabricStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isEx
     return K_STATUS_NO_MORE_EXTENSION_BUFFERS;
 }
 
-ktl::StatusCode FabricStream::Seek(std::uint32_t position)
+ktl::StatusCode FabricStream::Seek(/* [in] */ std::uint32_t position)
 {
     ktl::StatusCode status = this->byteStream_->SetCursor(position, KMemChannel::eFromBegin);
 
@@ -264,7 +264,7 @@ std::uint32_t FabricStream::Size() const
     return this->byteStream_->Size();
 }
 
-ktl::StatusCode FabricStream::AddCompletionCallback(FabricCompletionCallback completionCallback, void * state)
+ktl::StatusCode FabricStream::AddCompletionCallback(/* [in] */ FabricCompletionCallback completionCallback, /* [in] */ void * state)
 {
     try { completionCallbacks_.push_back({completionCallback, state}); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }

@@ -50,8 +50,8 @@ bool AttributesStoreData::ShouldReplaceAttributes(AttributesStoreData const & ot
 
 Common::ErrorCode AttributesStoreData::TryAcceptHealthReport(
     ServiceModel::HealthReport const & healthReport,
-    bool & skipLsnCheck,
-    bool & replaceAttributesMetadata) const
+    /* [in][out] */ bool & skipLsnCheck,
+    /* [in][out] */ bool & replaceAttributesMetadata) const
 {
     replaceAttributesMetadata = false;
 

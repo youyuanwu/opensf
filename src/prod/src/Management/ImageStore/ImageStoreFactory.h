@@ -15,7 +15,7 @@ namespace Management
         {
         public:
             static Common::ErrorCode CreateImageStore(
-                ImageStoreUPtr & imageStore,
+                /* [out] */ ImageStoreUPtr & imageStore,
                 Common::SecureString const & storeUri,
                 int minTransferBPS,
                 Api::IClientFactoryPtr const &,
@@ -25,7 +25,7 @@ namespace Management
                 std::wstring const & localRoot = L"");
 
             static Common::ErrorCode CreateImageStore(
-                ImageStoreUPtr & imageStore,
+                /* [out] */ ImageStoreUPtr & imageStore,
                 Common::SecureString const & storeUri,
                 int minTransferBPS,
                 std::wstring const & localCachePath = L"",
@@ -33,16 +33,16 @@ namespace Management
 
             static bool TryParseFileImageStoreConnectionString(
                 Common::SecureString const & imageStoreConnectionString,
-                std::wstring & rootUri,
-                std::wstring & accountName,
-                Common::SecureString & accountPassword,
-                ServiceModel::SecurityPrincipalAccountType::Enum & accountType);
+                /* [out] */ std::wstring & rootUri,
+                /* [out] */ std::wstring & accountName,
+                /* [out] */ Common::SecureString & accountPassword,
+                /* [out] */ ServiceModel::SecurityPrincipalAccountType::Enum & accountType);
 
             static Common::ErrorCode GetAccessToken(
                 std::wstring const & accountName,
                 Common::SecureString const & accountPassword,
                 ServiceModel::SecurityPrincipalAccountType::Enum const & accountType,
-                Common::AccessTokenSPtr & imageStoreAccessToken);
+                /* [out] */ Common::AccessTokenSPtr & imageStoreAccessToken);
 
         private:
             static Common::GlobalWString AccountNameKey;

@@ -17,7 +17,7 @@ namespace Data
         public:
 
             virtual ktl::Awaitable<void> FlushAsync(
-                KStringView const & initiator) = 0;
+                /* [in] */ KStringView const & initiator) = 0;
 
         };
     }

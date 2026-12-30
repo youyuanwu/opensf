@@ -14,7 +14,7 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-PhysicalLogReader::PhysicalLogReader(ILogManagerReadOnly & logManager)
+PhysicalLogReader::PhysicalLogReader(/* [in] */ ILogManagerReadOnly & logManager)
     : IPhysicalLogReader()
     , KObject()
     , KShared()
@@ -34,12 +34,12 @@ PhysicalLogReader::PhysicalLogReader(ILogManagerReadOnly & logManager)
 }
 
 PhysicalLogReader::PhysicalLogReader(
-    ILogManagerReadOnly & logManager,
-    std::uint64_t startingRecordPosition,
-    std::uint64_t endingRecordPosition,
-    std::int64_t startLsn,
-    KStringView const & readerName,
-    LogReaderType::Enum readerType)
+    /* [in] */ ILogManagerReadOnly & logManager,
+    /* [in] */ std::uint64_t startingRecordPosition,
+    /* [in] */ std::uint64_t endingRecordPosition,
+    /* [in] */ std::int64_t startLsn,
+    /* [in] */ KStringView const & readerName,
+    /* [in] */ LogReaderType::Enum readerType)
     : IPhysicalLogReader()
     , KObject()
     , KShared()
@@ -71,13 +71,13 @@ PhysicalLogReader::~PhysicalLogReader()
 }
 
 IPhysicalLogReader::SPtr PhysicalLogReader::Create(
-    ILogManagerReadOnly & logManager,
-    std::uint64_t startingRecordPosition,
-    std::uint64_t endingRecordPosition,
-    std::int64_t startLsn,
-    KStringView const & readerName,
-    LogReaderType::Enum readerType,
-    KAllocator & allocator)
+    /* [in] */ ILogManagerReadOnly & logManager,
+    /* [in] */ std::uint64_t startingRecordPosition,
+    /* [in] */ std::uint64_t endingRecordPosition,
+    /* [in] */ std::int64_t startLsn,
+    /* [in] */ KStringView const & readerName,
+    /* [in] */ LogReaderType::Enum readerType,
+    /* [in] */ KAllocator & allocator)
 {
     PhysicalLogReader * pointer = _new(PHYSICALLOGREADER_TAG, allocator)PhysicalLogReader(
         logManager,
@@ -108,12 +108,12 @@ void PhysicalLogReader::Dispose()
 }
  
 IAsyncEnumerator<LogRecord::SPtr>::SPtr PhysicalLogReader::GetLogRecords(
-    PartitionedReplicaId const & traceId,
-    KStringView const & readerName,
-    LogReaderType::Enum readerType,
-    std::int64_t readAheadCacheSizeBytes,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KStringView const & readerName,
+    /* [in] */ LogReaderType::Enum readerType,
+    /* [in] */ std::int64_t readAheadCacheSizeBytes,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig)
 {
     IAsyncEnumerator<LogRecord::SPtr>::SPtr logRecords = LogRecords::Create(
         traceId,

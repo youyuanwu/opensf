@@ -139,7 +139,7 @@ private:
 
 public:
     ImageBuilderAsyncOperationBase(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -201,7 +201,7 @@ class ImageBuilderProxy::RunImageBuilderExeAsyncOperation : public ImageBuilderA
 {
 public:
     RunImageBuilderExeAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         wstring const & operation,
         wstring const & outputDirectoryOrFile,
@@ -330,7 +330,7 @@ class ImageBuilderProxy::DeleteFilesAsyncOperation : public ImageBuilderAsyncOpe
 {
 public:
     DeleteFilesAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         wstring const & inputFile,
         vector<wstring> const & filePaths,
@@ -420,7 +420,7 @@ class ImageBuilderProxy::BuildApplicationTypeAsyncOperation : public ImageBuilde
     DENY_COPY(BuildApplicationTypeAsyncOperation)
 public:
     BuildApplicationTypeAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         wstring const & buildPath,
         wstring const & downloadPath,
@@ -454,11 +454,11 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        wstring & applicationManifestId,
-        wstring & applicationManifestContent,
-        ApplicationHealthPolicy & healthPolicy,
-        map<wstring, wstring> & defaultParamList)
+        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ wstring & applicationManifestId,
+        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ ApplicationHealthPolicy & healthPolicy,
+        /* [out] */ map<wstring, wstring> & defaultParamList)
     {
         auto casted = AsyncOperation::End<BuildApplicationTypeAsyncOperation>(operation);
 
@@ -825,7 +825,7 @@ class ImageBuilderProxy::BuildComposeDeploymentAppTypeAsyncOperation : public Im
 {
 public:
     BuildComposeDeploymentAppTypeAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         ByteBufferSPtr const &composeFile,
         ByteBufferSPtr const &overridesFile,
@@ -864,12 +864,12 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        wstring & applicationManifestId,
-        wstring & applicationManifestContent,
-        ApplicationHealthPolicy & healthPolicy,
-        map<wstring, wstring> & defaultParamList,
-        wstring & composeFileContent)
+        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ wstring & applicationManifestId,
+        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ ApplicationHealthPolicy & healthPolicy,
+        /* [out] */ map<wstring, wstring> & defaultParamList,
+        /* [out] */ wstring & composeFileContent)
     {
         auto casted = AsyncOperation::End<BuildComposeDeploymentAppTypeAsyncOperation>(operation);
 
@@ -1055,7 +1055,7 @@ class ImageBuilderProxy::BuildComposeApplicationTypeForUpgradeAsyncOperation : p
 {
 public:
     BuildComposeApplicationTypeForUpgradeAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         ByteBufferSPtr const &composeFile,
         ByteBufferSPtr const &overridesFile,
@@ -1116,7 +1116,7 @@ class ImageBuilderProxy::BuildSingleInstanceApplicationAsyncOperation : public I
 {
 public:
     BuildSingleInstanceApplicationAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         ModelV2::ApplicationDescription const & applicationDescription,
         ServiceModelTypeName const &typeName,
@@ -1151,11 +1151,11 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        wstring & applicationManifestContent,
-        ApplicationHealthPolicy & healthPolicy,
-        map<wstring, wstring> & defaultParamList,
-        DigestedApplicationDescription &digestedAppPackage)
+        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ ApplicationHealthPolicy & healthPolicy,
+        /* [out] */ map<wstring, wstring> & defaultParamList,
+        /* [out] */ DigestedApplicationDescription &digestedAppPackage)
     {
         auto casted = AsyncOperation::End<BuildSingleInstanceApplicationAsyncOperation>(operation);
 
@@ -1385,7 +1385,7 @@ class ImageBuilderProxy::BuildSingleInstanceApplicationForUpgradeAsyncOperation 
 {
 public:
     BuildSingleInstanceApplicationForUpgradeAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         ModelV2::ApplicationDescription const &description,
         ServiceModelTypeName const &typeName,
@@ -1416,12 +1416,12 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        vector<ServiceModelServiceManifestDescription> & serviceManifests,
-        wstring & applicationManifestContent,
-        ApplicationHealthPolicy & healthPolicy,
-        map<wstring, wstring> & defaultParamList,
-        DigestedApplicationDescription & currentApplicationDescription,
-        DigestedApplicationDescription & targetApplicationDescription)
+        /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+        /* [out] */ wstring & applicationManifestContent,
+        /* [out] */ ApplicationHealthPolicy & healthPolicy,
+        /* [out] */ map<wstring, wstring> & defaultParamList,
+        /* [out] */ DigestedApplicationDescription & currentApplicationDescription,
+        /* [out] */ DigestedApplicationDescription & targetApplicationDescription)
     {
         auto casted = AsyncOperation::End<BuildSingleInstanceApplicationForUpgradeAsyncOperation>(operation);
 
@@ -1657,7 +1657,7 @@ class ImageBuilderProxy::BuildApplicationAsyncOperation : public ImageBuilderAsy
 {
 public:
     BuildApplicationAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         NamingUri const & appName,
         ServiceModelApplicationId const & appId,
@@ -1687,7 +1687,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        DigestedApplicationDescription & currentApplicationResult)
+        /* [out] */ DigestedApplicationDescription & currentApplicationResult)
     {
         auto casted = AsyncOperation::End<BuildApplicationAsyncOperation>(operation);
 
@@ -1821,7 +1821,7 @@ class ImageBuilderProxy::UpgradeApplicationAsyncOperation : public ImageBuilderA
 {
 public:
     UpgradeApplicationAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         NamingUri const & appName,
         ServiceModelApplicationId const & appId,
@@ -1854,8 +1854,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        DigestedApplicationDescription & currentApplicationResult,
-        DigestedApplicationDescription & targetApplicationResult)
+        /* [out] */ DigestedApplicationDescription & currentApplicationResult,
+        /* [out] */ DigestedApplicationDescription & targetApplicationResult)
     {
         auto casted = AsyncOperation::End<UpgradeApplicationAsyncOperation>(operation);
 
@@ -1993,7 +1993,7 @@ class ImageBuilderProxy::CleanupApplicationAsyncOperation : public ImageBuilderA
 {
 public:
     CleanupApplicationAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         ServiceModelTypeName const & appTypeName,
         ServiceModelApplicationId const & appId,
@@ -2110,7 +2110,7 @@ class ImageBuilderProxy::CleanupApplicationInstanceAsyncOperation : public Image
 {
 public:
     CleanupApplicationInstanceAsyncOperation(
-        ImageBuilderProxy & owner,
+        /* [in] */ ImageBuilderProxy & owner,
         Common::ActivityId const & activityId,
         ApplicationInstanceDescription const & appInstanceDescription,
         bool deleteApplicationPackage,
@@ -2287,7 +2287,7 @@ class ImageBuilderProxy::ApplicationJobQueueBase : public JobQueue<ApplicationJo
 public:
     ApplicationJobQueueBase(
         wstring const & name,
-        ComponentRoot & root)
+        /* [in] */ ComponentRoot & root)
         : JobQueue(
             name, 
             root, 
@@ -2298,7 +2298,7 @@ public:
         this->SetAsyncJobs(true);
     }
 
-    virtual void TryEnqueueOrFail(ImageBuilderProxy & owner, AsyncOperationSPtr const & operation)
+    virtual void TryEnqueueOrFail(/* [in] */ ImageBuilderProxy & owner, AsyncOperationSPtr const & operation)
     {
         // ImageBuilderAsyncOperationBase::OnStart() is a no-op. No work is performed
         // (AsyncOperation can't complete) until it's processed by the job queue.
@@ -2376,7 +2376,7 @@ class ImageBuilderProxy::ApplicationJobQueue : public ApplicationJobQueueBase
 {
 public:
     ApplicationJobQueue(
-        ComponentRoot & root)
+        /* [in] */ ComponentRoot & root)
         : ApplicationJobQueueBase(wformatString("{0}", TraceComponent), root)
     {
         this->InitializeConfigUpdates();
@@ -2399,13 +2399,13 @@ class ImageBuilderProxy::UpgradeJobQueue : public ApplicationJobQueueBase
 {
 public:
     UpgradeJobQueue(
-        ComponentRoot & root)
+        /* [in] */ ComponentRoot & root)
         : ApplicationJobQueueBase(wformatString("{0}-Upgrade", TraceComponent), root)
     {
         this->InitializeConfigUpdates();
     }
 
-    void TryEnqueueOrFail(ImageBuilderProxy & owner, AsyncOperationSPtr const & operation) override
+    void TryEnqueueOrFail(/* [in] */ ImageBuilderProxy & owner, AsyncOperationSPtr const & operation) override
     {
         if (this->GetMaxThreads() > 0)
         {
@@ -2556,8 +2556,8 @@ void ImageBuilderProxy::Abort(HANDLE hProcess)
 ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
     wstring const & buildPath, 
     TimeSpan const timeout,
-    ServiceModelTypeName & typeNameResult,
-    ServiceModelVersion & typeVersionResult)
+    /* [out] */ ServiceModelTypeName & typeNameResult,
+    /* [out] */ ServiceModelVersion & typeVersionResult)
 {
     // GetApplicationTypeInfo() requests are serialized by the CM
     //
@@ -2604,8 +2604,8 @@ ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
 ErrorCode ImageBuilderProxy::BuildManifestContexts(
     vector<ApplicationTypeContext> const& applicationTypeContexts,
     TimeSpan const timeout,
-    vector<StoreDataApplicationManifest> & appManifestContexts,
-    vector<StoreDataServiceManifest> & serviceManifestContexts)
+    /* [out] */ vector<StoreDataApplicationManifest> & appManifestContexts,
+    /* [out] */ vector<StoreDataServiceManifest> & serviceManifestContexts)
 {
     wstring outputDir = appTypeInfoOutputBaseDirectory_;
     auto error = CreateOutputDirectory(outputDir);
@@ -2730,10 +2730,10 @@ ErrorCode ImageBuilderProxy::Test_BuildApplicationType(
     ServiceModelTypeName const & typeName,
     ServiceModelVersion const & typeVersion,
     TimeSpan const timeout,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring & applicationManifestContent,
-    ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList)
 {
     ManualResetEvent event(false);
     
@@ -2797,12 +2797,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildComposeDeploymentType(
 
 ErrorCode ImageBuilderProxy::EndBuildComposeDeploymentType(
     AsyncOperationSPtr const & operation,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring & applicationManifestId,
-    wstring & applicationManifestContent,
-    ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList,
-    wstring &mergedComposeFile)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring & applicationManifestId,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList,
+    /* [out] */ wstring &mergedComposeFile)
 {
     return BuildComposeDeploymentAppTypeAsyncOperation::End(
         operation,
@@ -2852,12 +2852,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildComposeApplicationTypeForUpgrade
 
 ErrorCode ImageBuilderProxy::EndBuildComposeApplicationTypeForUpgrade(
     AsyncOperationSPtr const & operation,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring & applicationManifestId,
-    wstring & applicationManifestContent,
-    ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList,
-    wstring &mergedComposeFile)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring & applicationManifestId,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList,
+    /* [out] */ wstring &mergedComposeFile)
 {
     return BuildComposeDeploymentAppTypeAsyncOperation::End(
         operation,
@@ -2898,11 +2898,11 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildSingleInstanceApplication(
 
 ErrorCode ImageBuilderProxy::EndBuildSingleInstanceApplication(
     AsyncOperationSPtr const & operation,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring & applicationManifestContent,
-    ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList,
-    DigestedApplicationDescription & digestedApplicationDescription)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList,
+    /* [out] */ DigestedApplicationDescription & digestedApplicationDescription)
 {
     return BuildSingleInstanceApplicationAsyncOperation::End(
         operation,
@@ -2947,12 +2947,12 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildSingleInstanceApplicationForUpgr
 
 ErrorCode ImageBuilderProxy::EndBuildSingleInstanceApplicationForUpgrade(
    Common::AsyncOperationSPtr const &operation,
-   std::vector<ServiceModelServiceManifestDescription> &serviceManifests,
-   std::wstring &applicationManifestContent,
-   ServiceModel::ApplicationHealthPolicy &healthPolicy,
-   map<wstring, wstring> &defaultParamList,
-   DigestedApplicationDescription & currentApplicationDescription,
-   DigestedApplicationDescription & targetApplicationDescription)
+   /* [out] */ std::vector<ServiceModelServiceManifestDescription> &serviceManifests,
+   /* [out] */ std::wstring &applicationManifestContent,
+   /* [out] */ ServiceModel::ApplicationHealthPolicy &healthPolicy,
+   /* [out] */ map<wstring, wstring> &defaultParamList,
+   /* [out] */ DigestedApplicationDescription & currentApplicationDescription,
+   /* [out] */ DigestedApplicationDescription & targetApplicationDescription)
 {
     return BuildSingleInstanceApplicationForUpgradeAsyncOperation::End(
         operation,
@@ -2994,11 +2994,11 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildApplicationType(
 
 ErrorCode ImageBuilderProxy::EndBuildApplicationType(
     AsyncOperationSPtr const & operation,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests,
-    wstring & applicationManifestId,
-    wstring & applicationManifestContent,
-    ServiceModel::ApplicationHealthPolicy & healthPolicy,
-    map<wstring, wstring> & defaultParamList)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests,
+    /* [out] */ wstring & applicationManifestId,
+    /* [out] */ wstring & applicationManifestContent,
+    /* [out] */ ServiceModel::ApplicationHealthPolicy & healthPolicy,
+    /* [out] */ map<wstring, wstring> & defaultParamList)
 {
     return BuildApplicationTypeAsyncOperation::End(
         operation, 
@@ -3065,7 +3065,7 @@ ErrorCode ImageBuilderProxy::Test_BuildApplication(
     ServiceModelVersion const & appTypeVersion,
     map<wstring, wstring> const & applicationParameters,
     TimeSpan const timeout,
-    DigestedApplicationDescription & applicationResult)
+    /* [out] */ DigestedApplicationDescription & applicationResult)
 {
     ManualResetEvent event(false);
 
@@ -3115,7 +3115,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginBuildApplication(
 
 ErrorCode ImageBuilderProxy::EndBuildApplication(
     AsyncOperationSPtr const & operation,
-    DigestedApplicationDescription & currentApplicationResult)
+    /* [out] */ DigestedApplicationDescription & currentApplicationResult)
 {
     return BuildApplicationAsyncOperation::End(operation, currentApplicationResult);
 }
@@ -3152,8 +3152,8 @@ AsyncOperationSPtr ImageBuilderProxy::BeginUpgradeApplication(
 
 ErrorCode ImageBuilderProxy::EndUpgradeApplication(
     AsyncOperationSPtr const & operation,
-    DigestedApplicationDescription & currentApplicationResult,
-    DigestedApplicationDescription & targetApplicationResult)
+    /* [out] */ DigestedApplicationDescription & currentApplicationResult,
+    /* [out] */ DigestedApplicationDescription & targetApplicationResult)
 {
     return UpgradeApplicationAsyncOperation::End(operation, currentApplicationResult, targetApplicationResult);
 }
@@ -3162,7 +3162,7 @@ ErrorCode ImageBuilderProxy::GetFabricVersionInfo(
     wstring const & codeFilepath,
     wstring const & clusterManifestFilepath,
     TimeSpan const timeout,
-    FabricVersion & fabricVersion)
+    /* [out] */ FabricVersion & fabricVersion)
 {
     wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
@@ -3229,7 +3229,7 @@ ErrorCode ImageBuilderProxy::ProvisionFabric(
 ErrorCode ImageBuilderProxy::GetClusterManifestContents(
     Common::FabricConfigVersion const & version,
     TimeSpan const timeout,
-    wstring & clusterManifestContents)
+    /* [out] */ wstring & clusterManifestContents)
 {
     wstring cmdLineArgs;
     InitializeCommandLineArguments(cmdLineArgs);
@@ -3263,7 +3263,7 @@ ErrorCode ImageBuilderProxy::UpgradeFabric(
     FabricVersion const & currentVersion,
     FabricVersion const & targetVersion,
     TimeSpan const timeout,
-    bool & isConfigOnly)
+    /* [out] */ bool & isConfigOnly)
 {
     isConfigOnly = false;
 
@@ -3536,7 +3536,7 @@ ErrorCode ImageBuilderProxy::GetManifests(
 }
 
 void ImageBuilderProxy::InitializeCommandLineArguments(
-    wstring & args)
+    /* [in][out] */ wstring & args)
 {
     args.append(L"\"");
     args.append(imageBuilderExePath_);
@@ -3544,7 +3544,7 @@ void ImageBuilderProxy::InitializeCommandLineArguments(
 }
 
 void ImageBuilderProxy::AddImageBuilderArgument(
-    wstring & args,
+    /* [in][out] */ wstring & args,
     wstring const & argSwitch,
     wstring const & argValue)
 {
@@ -3555,7 +3555,7 @@ void ImageBuilderProxy::AddImageBuilderArgument(
 }
 
 ErrorCode ImageBuilderProxy::AddImageBuilderApplicationParameters(
-    wstring & args,
+    /* [in][out] */ wstring & args,
     map<wstring, wstring> const & applicationParameters,
     wstring const & tempWorkingDir)
 {
@@ -3617,7 +3617,7 @@ wstring ImageBuilderProxy::GetEscapedString(wstring &input)
 ErrorCode ImageBuilderProxy::RunImageBuilderExe(
     wstring const & operation,
     wstring const & outputDirectoryOrFile,
-    wstring & args,
+    /* [in] */ wstring & args,
     TimeSpan const timeout,
     map<wstring, wstring> const & applicationParameters)
 {
@@ -3669,7 +3669,7 @@ AsyncOperationSPtr ImageBuilderProxy::BeginRunImageBuilderExe(
     ActivityId const & activityId,
     wstring const & operation,
     wstring const & outputDirectoryOrFile,
-    wstring & args,
+    /* [in] */ wstring & args,
     map<wstring, wstring> const & applicationParameters,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -3696,13 +3696,13 @@ ErrorCode ImageBuilderProxy::EndRunImageBuilderExe(
 ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
     wstring const & operation,
     wstring const & outputDirectoryOrFile,
-    wstring & args,
+    /* [in] */ wstring & args,
     map<wstring, wstring> const & applicationParameters,
-    TimeSpan & timeout,
-    wstring & tempWorkingDirectory,
-    wstring & errorDetailsFile,
-    HandleUPtr & process,
-    pid_t & pid)
+    /* [in][out] */ TimeSpan & timeout,
+    /* [out] */ wstring & tempWorkingDirectory,
+    /* [out] */ wstring & errorDetailsFile,
+    /* [out] */ HandleUPtr & process,
+    /* [out] */ pid_t & pid)
 {
     pid = 0;
 
@@ -3967,8 +3967,8 @@ ErrorCode ImageBuilderProxy::GetImageBuilderError(
 
 ErrorCode ImageBuilderProxy::ReadApplicationTypeInfo(
     wstring const & inputFile, 
-    ServiceModelTypeName & typeNameResult,
-    ServiceModelVersion & typeVersionResult)
+    /* [out] */ ServiceModelTypeName & typeNameResult,
+    /* [out] */ ServiceModelVersion & typeVersionResult)
 {
     wstring unparsed;
     ErrorCode error = ReadImageBuilderOutput(inputFile, unparsed);
@@ -4002,7 +4002,7 @@ ErrorCode ImageBuilderProxy::ReadApplicationTypeInfo(
 
 ErrorCode ImageBuilderProxy::ReadFabricVersion(
     wstring const & inputFile, 
-    FabricVersion & fabricVersion)
+    /* [out] */ FabricVersion & fabricVersion)
 {
     wstring unparsed;
     ErrorCode error = ReadImageBuilderOutput(inputFile, unparsed);
@@ -4049,7 +4049,7 @@ ErrorCode ImageBuilderProxy::ReadFabricVersion(
 
 ErrorCode ImageBuilderProxy::ReadClusterManifestContents(
     wstring const & inputDirectory,
-    wstring & content)
+    /* [out] */ wstring & content)
 {
     return XmlReader::ReadXmlFile(
         Path::Combine(inputDirectory, L"ClusterManifest.xml"),
@@ -4060,9 +4060,9 @@ ErrorCode ImageBuilderProxy::ReadClusterManifestContents(
 
 ErrorCode ImageBuilderProxy::ReadFabricUpgradeResult(
     wstring const & inputFile, 
-    FabricVersion & currentVersionResult,
-    FabricVersion & targetVersionResult,
-    bool & isConfigOnlyResult)
+    /* [out] */ FabricVersion & currentVersionResult,
+    /* [out] */ FabricVersion & targetVersionResult,
+    /* [out] */ bool & isConfigOnlyResult)
 {
     wstring unparsed;
     ErrorCode error = ReadImageBuilderOutput(inputFile, unparsed);
@@ -4111,8 +4111,8 @@ ErrorCode ImageBuilderProxy::ReadFabricUpgradeResult(
 
 ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
     wstring const & inputFile,
-    wstring & result,
-    bool isBOMPresent)
+    /* [out] */ wstring & result,
+    /* [in] */ bool isBOMPresent)
 {
     File file;
     auto error = file.TryOpen(
@@ -4155,9 +4155,9 @@ ErrorCode ImageBuilderProxy::ReadImageBuilderOutput(
 }
 
 ErrorCode ImageBuilderProxy::ReadFromFile(
-    File & file,
-    wstring & result,
-    bool isBOMPresent)
+    /* [in] */ File & file,
+    /* [out] */ wstring & result,
+    /* [in] */ bool isBOMPresent)
 {
     int bytesRead = 0;
     int fileSize = static_cast<int>(file.size());
@@ -4188,8 +4188,8 @@ ErrorCode ImageBuilderProxy::ReadFromFile(
 }
 
 ErrorCode ImageBuilderProxy::WriteToFile(
-    std::wstring const &fileName,
-    Common::ByteBuffer const &bytes)
+    /* [in] */ std::wstring const &fileName,
+    /* [in] */ Common::ByteBuffer const &bytes)
 {
     auto openMode = File::Exists(fileName) ? FileMode::Truncate : FileMode::OpenOrCreate;
 
@@ -4354,14 +4354,14 @@ ErrorCode ImageBuilderProxy::EndDeleteFiles(AsyncOperationSPtr const & operation
 
 ErrorCode ImageBuilderProxy::ReadApplicationManifest(
     wstring const & appManifestFile,
-    ServiceModel::ApplicationManifestDescription & appManifestDescription)
+    /* [out] */ ServiceModel::ApplicationManifestDescription & appManifestDescription)
 {
     return appManifestDescription.FromXml(appManifestFile);
 }
 
 ErrorCode ImageBuilderProxy::ReadApplicationManifestContent(
     wstring const & appManifestFile,
-    wstring & appManifestContent)
+    /* [out] */ wstring & appManifestContent)
 {
     auto error = XmlReader::ReadXmlFile(
         appManifestFile,
@@ -4384,7 +4384,7 @@ ErrorCode ImageBuilderProxy::ReadApplicationManifestContent(
 
 ErrorCode ImageBuilderProxy::ReadServiceManifestContent(
     wstring const & serviceManifestFile,
-    wstring & serviceManifestContent)
+    /* [out] */ wstring & serviceManifestContent)
 {
    auto error = XmlReader::ReadXmlFile(
         serviceManifestFile,
@@ -4408,7 +4408,7 @@ template<typename LayoutSpecification>
 ErrorCode ImageBuilderProxy::ReadServiceManifests(
     ServiceModel::ApplicationManifestDescription const & appManifest,
     LayoutSpecification const & layout,
-    vector<ServiceManifestDescription> & serviceManifestsResult)
+    /* [out] */ vector<ServiceManifestDescription> & serviceManifestsResult)
 {
     vector<ServiceManifestDescription> serviceManifests;
 
@@ -4434,7 +4434,7 @@ ErrorCode ImageBuilderProxy::ReadServiceManifests(
 
 ErrorCode ImageBuilderProxy::ReadApplication(
     wstring const & appFile,
-    ServiceModel::ApplicationInstanceDescription & appDescription)
+    /* [out] */ ServiceModel::ApplicationInstanceDescription & appDescription)
 {
     return appDescription.FromXml(appFile);
 }
@@ -4442,7 +4442,7 @@ ErrorCode ImageBuilderProxy::ReadApplication(
 ErrorCode ImageBuilderProxy::ReadPackages(
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     StoreLayoutSpecification const & layout,
-    vector<ServicePackageDescription> & packagesResult)
+    /* [out] */ vector<ServicePackageDescription> & packagesResult)
 {
     vector<ServicePackageDescription> packageDescriptionsTemp;
 
@@ -4478,7 +4478,7 @@ template<typename LayoutSpecification>
 ErrorCode ImageBuilderProxy::ParseApplicationManifest(
     ApplicationManifestDescription const & appManifest,
     LayoutSpecification const & layout,
-    vector<ServiceModelServiceManifestDescription> & serviceManifestsResult)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifestsResult)
 {
     vector<ServiceModelServiceManifestDescription> serviceModelServiceManifests;
     vector<ServiceManifestDescription> serviceManifests;
@@ -4565,7 +4565,7 @@ ErrorCode ImageBuilderProxy::ParseApplication(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     StoreLayoutSpecification const & layout,
-    DigestedApplicationDescription & applicationResult)
+    /* [out] */ DigestedApplicationDescription & applicationResult)
 {
     vector<StoreDataServicePackage> packagesResult;
     DigestedApplicationDescription::CodePackageDescriptionMap codePackagesResult;
@@ -4614,11 +4614,11 @@ ErrorCode ImageBuilderProxy::ParseServicePackages(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     StoreLayoutSpecification const & layout,
-    vector<StoreDataServicePackage> & packagesResult,
-    DigestedApplicationDescription::CodePackageDescriptionMap & codePackagesResult,
-    map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> & typeDescriptionsResult,
-    ServiceModel::ServicePackageResourceGovernanceMap & servicePackageRGResult,
-    vector<wstring> & networksResult)
+    /* [out] */ vector<StoreDataServicePackage> & packagesResult,
+    /* [out] */ DigestedApplicationDescription::CodePackageDescriptionMap & codePackagesResult,
+    /* [out] */ map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> & typeDescriptionsResult,
+    /* [out] */ ServiceModel::ServicePackageResourceGovernanceMap & servicePackageRGResult,
+    /* [out] */ vector<wstring> & networksResult)
 {
     vector<StoreDataServicePackage> tempPackagesResult;
     DigestedApplicationDescription::CodePackageDescriptionMap tempCodePackagesResult;
@@ -4689,7 +4689,7 @@ ErrorCode ImageBuilderProxy::ParseServiceTemplates(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const & typeDescriptions,
-    vector<StoreDataServiceTemplate> & templatesResult)
+    /* [out] */ vector<StoreDataServiceTemplate> & templatesResult)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -4902,7 +4902,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
     NamingUri const & appName,
     ServiceModel::ApplicationInstanceDescription const & appDescription,
     map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const & typeDescriptions,
-    vector<Naming::PartitionedServiceDescriptor> & defaultServicesResult)
+    /* [out] */ vector<Naming::PartitionedServiceDescriptor> & defaultServicesResult)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -5122,11 +5122,11 @@ ErrorCode ImageBuilderProxy::ParseDefaultServices(
 }
 
 ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
-    ServiceModel::ServiceTypeDescription const & typeDescription,
-    ServiceModel::ApplicationServiceDescription const & serviceDescription,
-    Common::NamingUri const & serviceName,
-    vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-    vector<::byte> & initData)
+    /* [in] */ ServiceModel::ServiceTypeDescription const & typeDescription,
+    /* [in] */ ServiceModel::ApplicationServiceDescription const & serviceDescription,
+    /* [in] */ Common::NamingUri const & serviceName,
+    /* [out] */ vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
+    /* [out] */ vector<::byte> & initData)
 {
     CServiceGroupDescription serviceGroupDescription;
     serviceGroupDescription.HasPersistedState = typeDescription.HasPersistedState;
@@ -5213,7 +5213,7 @@ ErrorCode ImageBuilderProxy::ParseDefaultServiceGroup(
 ErrorCode ImageBuilderProxy::ParseFabricVersion(
     wstring const & code, 
     wstring const & config,
-    FabricVersion & result)
+    /* [out] */ FabricVersion & result)
 {
     ErrorCode error(ErrorCodeValue::Success);
 

@@ -15,16 +15,16 @@ namespace TxnReplicator
 
         RecoveryInformation();
 
-        RecoveryInformation(bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept;
+        RecoveryInformation(/* [in] */ bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept;
 
         // Note: F.6: Noexcept is used to ensure FailFast brings the process down.
         RecoveryInformation(
-            bool shouldSkipRecoveryDueToIncompleteChangeRoleNone,
-            bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept;
+            /* [in] */ bool shouldSkipRecoveryDueToIncompleteChangeRoleNone,
+            /* [in] */ bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept;
 
-        RecoveryInformation(RecoveryInformation const & other);
+        RecoveryInformation(/* [in] */ RecoveryInformation const & other);
 
-        void operator=(RecoveryInformation const & other);
+        void operator=(/* [in] */ RecoveryInformation const & other);
 
         __declspec(property(get = get_LogCompleteCheckpointAfterRecovery)) bool LogCompleteCheckpointAfterRecovery;
         bool get_LogCompleteCheckpointAfterRecovery() const 

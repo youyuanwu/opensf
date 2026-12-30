@@ -85,7 +85,7 @@ namespace Hosting2
 
         void OnServicePackageChanged();
 
-        Common::ErrorCode GetServiceManifestDescription(std::shared_ptr<ServiceModel::ServiceManifestDescription> & serviceManifest);
+        Common::ErrorCode GetServiceManifestDescription(/* [out] */ std::shared_ptr<ServiceModel::ServiceManifestDescription> & serviceManifest);
 
         __declspec(property(get = get_Test_CodePackageId)) CodePackageInstanceIdentifier const & Test_CodePackageId;
         CodePackageInstanceIdentifier const & get_Test_CodePackageId() { return codePackageInstanceIdentifier_; }
@@ -150,15 +150,15 @@ namespace Hosting2
         class PackageChangeDescription;
 
         Common::ErrorCode ReadData(
-            ServiceModel::ServicePackageDescription &,
-            ServiceModel::ServiceManifestDescription &,
-            ConfigSettingsMap &);
+            /* [in][out] */ ServiceModel::ServicePackageDescription &,
+            /* [in][out] */ ServiceModel::ServiceManifestDescription &,
+            /* [in][out] */ ConfigSettingsMap &);
 
         Common::ErrorCode ReadData(
-            ServiceModel::ApplicationPackageDescription &,
-            ServiceModel::ServicePackageDescription &,
-            ServiceModel::ServiceManifestDescription &,
-            ConfigSettingsMap &);
+            /* [in][out] */ ServiceModel::ApplicationPackageDescription &,
+            /* [in][out] */ ServiceModel::ServicePackageDescription &,
+            /* [in][out] */ ServiceModel::ServiceManifestDescription &,
+            /* [in][out] */ ConfigSettingsMap &);
 
         // ***********************************
         // Service package change notification

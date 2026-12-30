@@ -77,7 +77,7 @@ namespace Naming
         }
     }
 
-    bool PendingNamesHierarchy::TryGetCurrentChildNameString(std::wstring & childName) const
+    bool PendingNamesHierarchy::TryGetCurrentChildNameString(/* [out] */ std::wstring & childName) const
     {
         if (tentativeNames_.size() > 1)
         {

@@ -17,7 +17,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_QUERY_DESCRIPTION const & appQueryDesc);
 
-        void GetQueryArgumentMap(QueryArgumentMap & argMap) const;
+        void GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const;
         Common::ErrorCode GetDescriptionFromQueryArgumentMap(QueryArgumentMap const & queryArgs);
 
         __declspec(property(get=get_ApplicationNameFilter, put = set_ApplicationNameFilter)) Common::NamingUri const & ApplicationNameFilter;
@@ -41,7 +41,7 @@ namespace ServiceModel
         void set_QueryPagingDescription(QueryPagingDescriptionUPtr && queryPagingDescription) { queryPagingDescription_ = std::move(queryPagingDescription); }
 
         bool IsExclusiveFilterHelper(bool const isValid, bool & hasFilterSet);
-        void TakePagingDescription(QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
+        void TakePagingDescription(/* [out] */ QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
         std::wstring GetApplicationNameString() const;
 
     private:

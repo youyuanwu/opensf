@@ -46,8 +46,8 @@ ServiceGroupMemberQueryResult const & ServiceGroupMemberQueryResult::operator = 
 }
 
 void ServiceGroupMemberQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_ITEM & publicServiceGroupMemberQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_ITEM & publicServiceGroupMemberQueryResult) const
 {
     publicServiceGroupMemberQueryResult.ServiceName = heap.AddString(serviceName_.ToString());
     

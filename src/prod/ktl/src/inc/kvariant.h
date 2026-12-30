@@ -31,20 +31,20 @@ public:
     KVariant() = default;
     // Accept bool without also accepting arbitrary pointers as true.
     template<std::same_as<bool> T>
-    KVariant(T value) : _value(value) {}
-    KVariant(std::uint8_t value) : _value(value != 0) {}
-    KVariant(std::int32_t value) : _value(value) {}
-    KVariant(std::uint32_t value) : _value(value) {}
-    KVariant(std::int64_t value) : _value(value) {}
-    KVariant(std::uint64_t value) : _value(value) {}
-    KVariant(opensf::guid value) : _value(value) {}
-    KVariant(KMemRef value) : _value(value) {}
-    KVariant(KDateTime value) : _value(value) {}
-    KVariant(KDuration value) : _value(value) {}
-    KVariant(KBuffer::SPtr value) : _value(std::move(value)) {}
-    KVariant(KString::SPtr value) : _value(std::move(value)) {}
-    KVariant(KUri::SPtr value) : _value(std::move(value)) {}
-    KVariant(Dom value) : _value(std::move(value)) {}
+    KVariant(/* [in] */ T value) : _value(value) {}
+    KVariant(/* [in] */ std::uint8_t value) : _value(value != 0) {}
+    KVariant(/* [in] */ std::int32_t value) : _value(value) {}
+    KVariant(/* [in] */ std::uint32_t value) : _value(value) {}
+    KVariant(/* [in] */ std::int64_t value) : _value(value) {}
+    KVariant(/* [in] */ std::uint64_t value) : _value(value) {}
+    KVariant(/* [in] */ opensf::guid value) : _value(value) {}
+    KVariant(/* [in] */ KMemRef value) : _value(value) {}
+    KVariant(/* [in] */ KDateTime value) : _value(value) {}
+    KVariant(/* [in] */ KDuration value) : _value(value) {}
+    KVariant(/* [in] */ KBuffer::SPtr value) : _value(std::move(value)) {}
+    KVariant(/* [in] */ KString::SPtr value) : _value(std::move(value)) {}
+    KVariant(/* [in] */ KUri::SPtr value) : _value(std::move(value)) {}
+    KVariant(/* [in] */ Dom value) : _value(std::move(value)) {}
     KVariant(const wchar_t*) = delete;
 
     KVariantType Type() const
@@ -70,34 +70,34 @@ public:
         return ktl::status::success;
     }
 
-    static KVariant Create(const wchar_t* text, KAllocator& allocator)
+    static KVariant Create(/* [in] */ const wchar_t* text, /* [in] */ KAllocator& allocator)
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
-    static KVariant Create(opensf::utf16::counted_string& text, KAllocator& allocator)
+    static KVariant Create(/* [in] */ opensf::utf16::counted_string& text, /* [in] */ KAllocator& allocator)
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
-    static KVariant Create(KStringView text, KAllocator& allocator)
+    static KVariant Create(/* [in] */ KStringView text, /* [in] */ KAllocator& allocator)
     {
         return Create(text, Type_KString_SPtr, allocator);
     }
-    static KVariant Create(KStringView text, KVariantType type, KAllocator& allocator);
+    static KVariant Create(/* [in] */ KStringView text, /* [in] */ KVariantType type, /* [in] */ KAllocator& allocator);
 
-    bool ToString(KAllocator& allocator, KString::SPtr& result) const;
-    ktl::StatusCode ToStream(KIOutputStream& stream);
-    bool CloneTo(KVariant& dest, KAllocator& allocator) const;
-    bool CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
+    bool ToString(/* [in] */ KAllocator& allocator, /* [out] */ KString::SPtr& result) const;
+    ktl::StatusCode ToStream(/* [in] */ KIOutputStream& stream);
+    bool CloneTo(/* [out] */ KVariant& dest, /* [in] */ KAllocator& allocator) const;
+    bool CloneFrom(/* [in] */ KVariant const& src, /* [in] */ KAllocator& allocator) { return src.CloneTo(*this, allocator); }
 
-    bool Convert(std::int64_t& value) const;
-    bool Convert(std::uint64_t& value) const;
-    bool Convert(std::int32_t& value) const;
-    bool Convert(std::uint32_t& value) const;
-    bool Convert(opensf::guid& value) const;
-    bool Convert(KDateTime& value) const;
-    bool Convert(KDuration& value) const;
-    bool Convert(KAllocator& allocator, KUri::SPtr& uri) const;
-    bool Convert(KAllocator& allocator, KBuffer::SPtr& buffer, bool includeNull = true) const;
+    bool Convert(/* [out] */ std::int64_t& value) const;
+    bool Convert(/* [out] */ std::uint64_t& value) const;
+    bool Convert(/* [out] */ std::int32_t& value) const;
+    bool Convert(/* [out] */ std::uint32_t& value) const;
+    bool Convert(/* [out] */ opensf::guid& value) const;
+    bool Convert(/* [out] */ KDateTime& value) const;
+    bool Convert(/* [out] */ KDuration& value) const;
+    bool Convert(/* [in] */ KAllocator& allocator, /* [out] */ KUri::SPtr& uri) const;
+    bool Convert(/* [in] */ KAllocator& allocator, /* [out] */ KBuffer::SPtr& buffer, /* [in] */ bool includeNull = true) const;
 
     operator bool() const { return Get<bool>(); }
     operator std::uint8_t() const { return Get<bool>(); }

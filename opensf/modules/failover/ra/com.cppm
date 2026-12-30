@@ -31,7 +31,7 @@ namespace Reliability::ReconfigurationAgentComponent
             // Empty
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & replicationEndpoint);
 
     protected:
         HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context);
@@ -147,7 +147,7 @@ namespace Reliability::ReconfigurationAgentComponent
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, bool & isStateChanged);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ bool & isStateChanged);
 
     protected:
         HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context);
@@ -197,7 +197,7 @@ namespace Reliability::ReconfigurationAgentComponent
             // Empty
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation);
 
     protected:
         HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context);
@@ -252,7 +252,7 @@ namespace Reliability::ReconfigurationAgentComponent
             // Empty
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, ComProxyReplicatorUPtr & replication);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ ComProxyReplicatorUPtr & replication);
 
     protected:
         HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context);
@@ -282,7 +282,7 @@ namespace Reliability::ReconfigurationAgentComponent
             // Empty
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation);
 
     protected:
         HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context);

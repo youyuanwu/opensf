@@ -64,7 +64,7 @@ namespace Naming
         }
 
         StoreServiceRequestJobItem(
-            StoreService * owner,
+            /* [in] */ StoreService * owner,
             Transport::MessageUPtr && message,
             RequestReceiverContextUPtr && context,
             TimeSpan const & workTimeout)
@@ -125,7 +125,7 @@ namespace Naming
     protected:
         virtual void StartWork(
             AsyncWorkReadyToCompleteCallback const & completeCallback,
-            bool & completedSync) override
+            /* [out] */ bool & completedSync) override
         {
             ASSERT_IF(owner_ == nullptr, "{0}: StartWork: owner not set, job queue sequence number {1}", activityId_, this->SequenceNumber);
             error_ = owner_->TryAcceptMessage(message_);
@@ -235,9 +235,9 @@ namespace Naming
         Guid const & partitionId,
         FABRIC_REPLICA_ID replicaId,
         NodeInstance const & nodeInstance, 
-        FederationWrapper & federation,
-        ServiceAdminClient & adminClient,
-        ServiceResolver & fmClient,
+        /* [in] */ FederationWrapper & federation,
+        /* [in] */ ServiceAdminClient & adminClient,
+        /* [in] */ ServiceResolver & fmClient,
         Common::ComponentRoot const & root)
         : KeyValueStoreReplica(partitionId, replicaId)
         , federationRoot_(root.CreateComponentRoot())
@@ -343,9 +343,9 @@ namespace Naming
 
     template <class TAsyncOperation>
     AsyncOperationSPtr StoreService::CreateHandler(
-        MessageUPtr & request,
-        NamingStore & store,
-        StoreServiceProperties & properties,
+        /* [in] */ MessageUPtr & request,
+        /* [in] */ NamingStore & store,
+        /* [in] */ StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -402,7 +402,7 @@ namespace Naming
 
     ErrorCode StoreService::EndProcessRequest(
         AsyncOperationSPtr const & asyncOperation,
-        MessageUPtr & reply)
+        /* [out] */ MessageUPtr & reply)
     {
         --pendingRequestCount_;
 
@@ -435,7 +435,7 @@ namespace Naming
 
     ErrorCode StoreService::EndRequestReplyToPeer(
         AsyncOperationSPtr const & operation,
-        MessageUPtr & reply)
+        /* [out] */ MessageUPtr & reply)
     {
         ErrorCode error = federation_.EndRequestToNode(operation, reply);
 
@@ -556,7 +556,7 @@ namespace Naming
         return ErrorCodeValue::Success;
     }
     
-    ErrorCode StoreService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
+    ErrorCode StoreService::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
     {
         WriteInfo(
             TraceComponentChangeRole, 
@@ -647,7 +647,7 @@ namespace Naming
         OnClose();
     }
 
-    bool StoreService::ValidateMessage(Transport::MessageUPtr & message)
+    bool StoreService::ValidateMessage(/* [in] */ Transport::MessageUPtr & message)
     {
         bool success = true;
         {
@@ -670,7 +670,7 @@ namespace Naming
     }
 
     Common::ErrorCode StoreService::TryAcceptMessage(
-        MessageUPtr & message)
+        /* [in] */ MessageUPtr & message)
     {
         if (!this->IsActivePrimary)
         {

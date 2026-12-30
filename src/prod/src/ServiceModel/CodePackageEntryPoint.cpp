@@ -47,8 +47,8 @@ CodePackageEntryPoint::CodePackageEntryPoint(
 }
 
 void CodePackageEntryPoint::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const
 {
     publicCodePackageEntryPoint.EntryPointLocation = heap.AddString(entryPointLocation_);
     publicCodePackageEntryPoint.ProcessId = processId_;
@@ -84,7 +84,7 @@ wstring CodePackageEntryPoint::ToString() const
         instanceId_);
 }
 
-ErrorCode CodePackageEntryPoint::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
+ErrorCode CodePackageEntryPoint::FromPublicApi(/* [in] */ FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
 {
     entryPointLocation_ = wstring(publicDeployedCodePackageQueryResult.EntryPointLocation);
     processId_ = publicDeployedCodePackageQueryResult.ProcessId;

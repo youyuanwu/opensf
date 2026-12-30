@@ -63,7 +63,7 @@ namespace Management
 
             bool IsForInstanceUpdate() const;
 
-            void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
             std::wstring ToString() const;
 
             FABRIC_FIELDS_07(kind_, sourceId_, instance_, fromLsn_, upToLsn_, reportCount_, invalidateLsn_);

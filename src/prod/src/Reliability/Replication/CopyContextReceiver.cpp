@@ -89,8 +89,8 @@ wstring CopyContextReceiver::GetDescription(
 }
 
 void CopyContextReceiver::GetStateAndSetLastAck(
-    FABRIC_SEQUENCE_NUMBER & lastCompletedSequenceNumber,
-    int & errorCodeValue)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastCompletedSequenceNumber,
+    /* [out] */ int & errorCodeValue)
 {
     AcquireExclusiveLock lock(lock_);
     errorCodeValue = errorCodeValue_;
@@ -139,7 +139,7 @@ void CopyContextReceiver::Close(ErrorCode const error)
 }
 
 void CopyContextReceiver::CreateEnumerator(
-    ComPointer<IFabricOperationDataStream> & context)
+    /* [out] */ ComPointer<IFabricOperationDataStream> & context)
 {
     ComPointer<ComOperationDataAsyncEnumerator> localEnum = 
         make_com<ComOperationDataAsyncEnumerator>(

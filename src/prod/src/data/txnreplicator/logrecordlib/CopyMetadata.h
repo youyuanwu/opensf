@@ -20,22 +20,22 @@ namespace Data
 
         public:
             static CopyMetadata::SPtr Create(
-                std::uint32_t copyStateMetadataVersion,
-                ProgressVector & progressVector,
-                TxnReplicator::Epoch & startingEpoch,
-                std::int64_t startingLogicalSequenceNumber,
-                std::int64_t checkpointLsn,
-                std::int64_t uptoLsn,
-                std::int64_t highestStateProviderCopiedLsn,
-                KAllocator & allocator);
+                /* [in] */ std::uint32_t copyStateMetadataVersion,
+                /* [in] */ ProgressVector & progressVector,
+                /* [in] */ TxnReplicator::Epoch & startingEpoch,
+                /* [in] */ std::int64_t startingLogicalSequenceNumber,
+                /* [in] */ std::int64_t checkpointLsn,
+                /* [in] */ std::int64_t uptoLsn,
+                /* [in] */ std::int64_t highestStateProviderCopiedLsn,
+                /* [in] */ KAllocator & allocator);
 
             static CopyMetadata::SPtr Deserialize(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator);
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator);
 
             static KBuffer::SPtr Serialize(
-                CopyMetadata const & copyMetadata,
-                KAllocator & allocator);
+                /* [in] */ CopyMetadata const & copyMetadata,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_CopyStateMetadataVersion)) std::uint32_t CopyStateMetadataVersion;
             std::uint32_t get_CopyStateMetadataVersion() const
@@ -82,13 +82,13 @@ namespace Data
         private:
             // Initializes a new instance of the CopyMetadata class.
             CopyMetadata(
-                std::uint32_t copyStateMetadataVersion,
-                ProgressVector & progressVector,
-                TxnReplicator::Epoch & startingEpoch,
-                std::int64_t startingLogicalSequenceNumber,
-                std::int64_t checkpointLsn,
-                std::int64_t uptoLsn,
-                std::int64_t highestStateProviderCopiedLsn);
+                /* [in] */ std::uint32_t copyStateMetadataVersion,
+                /* [in] */ ProgressVector & progressVector,
+                /* [in] */ TxnReplicator::Epoch & startingEpoch,
+                /* [in] */ std::int64_t startingLogicalSequenceNumber,
+                /* [in] */ std::int64_t checkpointLsn,
+                /* [in] */ std::int64_t uptoLsn,
+                /* [in] */ std::int64_t highestStateProviderCopiedLsn);
 
             // The copy state metadata version.
             std::uint32_t copyStateMetadataVersion_;

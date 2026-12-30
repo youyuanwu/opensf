@@ -101,20 +101,20 @@ public:
     static
     ktl::StatusCode
     Create(
-        KThreadPool::SPtr& ThreadPool,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_THREAD_POOL,
-        std::uint32_t MaximumNumberOfThreads = 0
+        /* [out] */ KThreadPool::SPtr& ThreadPool,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_THREAD_POOL,
+        /* [in] */ std::uint32_t MaximumNumberOfThreads = 0
         );
 
     // ThreadPool factory: Wrapper for System ThreadPool - does support partial per-thread queuing in UM
     static
     ktl::StatusCode
     CreateSystem(
-        KThreadPool::SPtr& ThreadPool,
-        KAllocator& Allocator,
-        std::uint32_t AllocationTag = KTL_TAG_THREAD_POOL,
-        std::uint32_t MaxActive = 16
+        /* [out] */ KThreadPool::SPtr& ThreadPool,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_THREAD_POOL,
+        /* [in] */ std::uint32_t MaxActive = 16
         );
 
     // Post without inheriting the current KTL work queue or thread ownership.
@@ -130,7 +130,7 @@ public:
     //
     virtual
     void
-    QueueWorkItem(WorkItem& WorkItem, bool UseCurrentThreadQueue = false) = 0;
+    QueueWorkItem(/* [in][out] */ WorkItem& WorkItem, /* [in] */ bool UseCurrentThreadQueue = false) = 0;
 
     // Drain and disable the current ThreadPool - automatically done during dtor
     virtual
@@ -141,24 +141,24 @@ public:
         typedef
         void
         (*IoCompletionCallback)(
-            void* Context,
-            ktl::IoRequest* Request,
-            std::uint32_t Win32ErrorCode,
-            std::uint32_t BytesTransferred
+            /* [in][optional] */ void* Context,
+            /* [in][out] */ ktl::IoRequest* Request,
+            /* [in] */ std::uint32_t Win32ErrorCode,
+            /* [in] */ std::uint32_t BytesTransferred
             );
 
         virtual
         ktl::StatusCode
         RegisterIoCompletionCallback(
-            void* Handle,
-            IoCompletionCallback CompletionCallback,
-            void* Context,
-            void** RegistrationContext
+            /* [in] */ void* Handle,
+            /* [in] */ IoCompletionCallback CompletionCallback,
+            /* [in][optional] */ void* Context,
+            /* [out] */ void** RegistrationContext
             );
 
         virtual
         void
-        UnregisterIoCompletionCallback(void* RegistrationContext);
+        UnregisterIoCompletionCallback(/* [in][out] */ void* RegistrationContext);
 
     // Detect if current thread belongs is a KTL-dedicated thread pool (non-system thread pool) thread.
     virtual
@@ -180,7 +180,7 @@ public:
 
     virtual
     bool
-    SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) = 0;
+    SetWorkItemExecutionTimeBound(/* [in] */ std::uint32_t BoundInMilliSeconds) = 0;
 
     virtual
     std::int64_t
@@ -200,7 +200,7 @@ protected:
         WorkItem*   PeekFront()     { return _Front; }
         void        Reset()         { _Front = nullptr; _Back = nullptr; }
 
-        void        Insert(WorkItem& WorkItem);
+        void        Insert(/* [in][out] */ WorkItem& WorkItem);
         WorkItem*   Remove();
 
     private:
@@ -209,9 +209,9 @@ protected:
     };
 
     static
-    WorkItem* GetLink(WorkItem& WI);
+    WorkItem* GetLink(/* [in] */ WorkItem& WI);
 
     static
-    void SetLink(WorkItem& WI, WorkItem* Link);
+    void SetLink(/* [in][out] */ WorkItem& WI, /* [in][optional] */ WorkItem* Link);
 };
 

@@ -17,7 +17,7 @@ namespace Hosting2
     public:
         FabricActivatorClient(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting,
+            /* [in] */ HostingSubsystem & hosting,
             std::wstring const & nodeId,
             std::wstring const & fabricBinFolder,
             uint64 nodeInstanceId);
@@ -43,7 +43,7 @@ namespace Hosting2
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) override;
-        Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, uint32 & processId) override;
+        Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, /* [out] */ uint32 & processId) override;
 
         Common::AsyncOperationSPtr BeginDeactivateProcess(
             std::wstring const & appServiceId,
@@ -82,7 +82,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndConfigureSecurityPrincipals(
             Common::AsyncOperationSPtr const &,
-            PrincipalsProviderContextUPtr &) override;
+            /* [out] */ PrincipalsProviderContextUPtr &) override;
 
         // This is currently only supported for system application
         // The only failure that is allowed is CertificateNotFound
@@ -97,7 +97,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndConfigureSecurityPrincipalsForNode(
             Common::AsyncOperationSPtr const &,
-            PrincipalsProviderContextUPtr &) override;
+            /* [out] */ PrincipalsProviderContextUPtr &) override;
 
         Common::AsyncOperationSPtr BeginCleanupSecurityPrincipals(
             std::wstring const & applicationId,
@@ -114,7 +114,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndCleanupApplicationSecurityGroup(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & deletedAppPrincipals) override;
+            /* [out] */ std::vector<std::wstring> & deletedAppPrincipals) override;
 
 #if defined(PLATFORM_UNIX)
         Common::AsyncOperationSPtr BeginDeleteApplicationFolder(
@@ -124,7 +124,7 @@ namespace Hosting2
                 Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndDeleteApplicationFolder(
                 Common::AsyncOperationSPtr const &,
-                std::vector<std::wstring> & deletedAppFolders) override;
+                /* [out] */ std::vector<std::wstring> & deletedAppFolders) override;
 #endif
 
         Common::AsyncOperationSPtr BeginConfigureSMBShare(
@@ -248,7 +248,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndSetupContainerGroup(
             Common::AsyncOperationSPtr const &,
-            std::wstring & containerName_) override;
+            /* [out] */ std::wstring & containerName_) override;
 
         Common::AsyncOperationSPtr BeginAssignIpAddresses(
             std::wstring const & servicePackageId,
@@ -259,7 +259,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndAssignIpAddresses(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & assignedIps) override;
+            /* [out] */ std::vector<std::wstring> & assignedIps) override;
 
         Common::AsyncOperationSPtr BeginManageOverlayNetworkResources(
             std::wstring const & nodeName,
@@ -272,7 +272,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndManageOverlayNetworkResources(
             Common::AsyncOperationSPtr const &,
-            std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) override;
+            /* [out] */ std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) override;
 
         Common::AsyncOperationSPtr BeginUpdateRoutes(
             Management::NetworkInventoryManager::PublishNetworkTablesRequestMessage const & networkTables,
@@ -300,7 +300,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            std::wstring & containerInfo) override;
+            /* [out] */ std::wstring & containerInfo) override;
 
         Common::AsyncOperationSPtr BeginGetImages(
             Common::TimeSpan,
@@ -308,7 +308,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetImages(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & images) override;
+            /* [out] */ std::vector<std::wstring> & images) override;
 
        Common::AsyncOperationSPtr BeginConfigureContainerCertificateExport(
             std::map<std::wstring, std::vector<ServiceModel::ContainerCertificateDescription>> const & certificateRef,
@@ -318,8 +318,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndConfigureContainerCertificateExport(
             Common::AsyncOperationSPtr const &,
-            std::map<std::wstring, std::wstring> & certificatePaths,
-            std::map<std::wstring, std::wstring> & certificatePasswordPaths) override;
+            /* [out] */ std::map<std::wstring, std::wstring> & certificatePaths,
+            /* [out] */ std::map<std::wstring, std::wstring> & certificatePasswordPaths) override;
 
        Common::AsyncOperationSPtr BeginCleanupContainerCertificateExport(
             std::map<std::wstring, std::wstring> const & certificatePaths,
@@ -390,8 +390,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetNetworkDeployedPackages(
             Common::AsyncOperationSPtr const &,
-            std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> &,
-            std::map<std::wstring, std::map<std::wstring, std::wstring>> &) override;
+            /* [out] */ std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> &,
+            /* [out] */ std::map<std::wstring, std::map<std::wstring, std::wstring>> &) override;
 
         Common::AsyncOperationSPtr BeginGetDeployedNetworks(
             ServiceModel::NetworkType::Enum networkType,
@@ -400,7 +400,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetDeployedNetworks(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> &) override;
+            /* [out] */ std::vector<std::wstring> &) override;
 
     protected:
         virtual Common::AsyncOperationSPtr OnBeginOpen(
@@ -418,18 +418,18 @@ namespace Hosting2
 
         virtual void OnAbort();
 
-        virtual void ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        virtual void ProcessIpcMessage(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
     private:
         void RegisterIpcMessageHandler();
         void UnregisterIpcMessageHandler();
-        void IpcMessageHandler(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
-        void ProcessApplicationServiceTerminatedRequest(Transport::Message &, Transport::IpcReceiverContextUPtr & context);
-        void ProcessContainerHealthCheckStatusChangeRequest(Transport::Message &, Transport::IpcReceiverContextUPtr & context);
-        void ProcessDockerProcessTerminatedRequest(Transport::Message &, Transport::IpcReceiverContextUPtr & context);
-        void ProcessGetOverlayNetworkDefinitionRequest(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
-        void ProcessDeleteOverlayNetworkDefinitionRequest(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
-        void ProcessPublishNetworkTablesRequest(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        void IpcMessageHandler(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessApplicationServiceTerminatedRequest(/* [in] */ Transport::Message &, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessContainerHealthCheckStatusChangeRequest(/* [in] */ Transport::Message &, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessDockerProcessTerminatedRequest(/* [in] */ Transport::Message &, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessGetOverlayNetworkDefinitionRequest(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessDeleteOverlayNetworkDefinitionRequest(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessPublishNetworkTablesRequest(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         Transport::MessageUPtr CreateUnregisterClientRequest();
 

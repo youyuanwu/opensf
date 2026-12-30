@@ -12,9 +12,9 @@ import std;
 using namespace DNS;
 
 void DNS::CreateDnsCache(
-    IDnsCache::SPtr& spCache,
-    KAllocator& allocator,
-    ULONG maxSize
+    /* [out] */ IDnsCache::SPtr& spCache,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ ULONG maxSize
 )
 {
     DnsCache::SPtr sp;
@@ -25,9 +25,9 @@ void DNS::CreateDnsCache(
 
 /*static*/
 void DnsCache::Create(
-    DnsCache::SPtr& spCache,
-    KAllocator& allocator,
-    ULONG maxSize
+    /* [out] */ DnsCache::SPtr& spCache,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ ULONG maxSize
 )
 {
     spCache = _new(TAG, allocator) DnsCache(maxSize);
@@ -35,7 +35,7 @@ void DnsCache::Create(
 }
 
 DnsCache::DnsCache(
-    ULONG maxSize
+    /* [in] */ ULONG maxSize
 ) :
 _htDnsToFabric(997, K_DefaultHashFunction, CompareKString, GetThisAllocator()),
 _htFabricToDns(997, K_DefaultHashFunction, CompareKString, GetThisAllocator()),
@@ -49,7 +49,7 @@ DnsCache::~DnsCache()
 }
 
 void DnsCache::Remove(
-    KString& serviceName
+    /* [in] */ KString& serviceName
 )
 {
     std::lock_guard lock(_lock);
@@ -65,7 +65,7 @@ void DnsCache::Remove(
 }
 
 bool DnsCache::IsDnsNameKnown(
-    KString& dnsName
+    /* [in] */ KString& dnsName
 )
 {
     std::shared_lock lock(_lock);
@@ -75,7 +75,7 @@ bool DnsCache::IsDnsNameKnown(
 }
 
 bool DnsCache::IsServiceKnown(
-    KString& serviceName
+    /* [in] */ KString& serviceName
 )
 {
     std::shared_lock lock(_lock);
@@ -85,8 +85,8 @@ bool DnsCache::IsServiceKnown(
 }
 
 DnsNameType DnsCache::Read(
-    KString& dnsName,
-    KString::SPtr& serviceName
+    /* [in] */ KString& dnsName,
+    /* [out] */ KString::SPtr& serviceName
 )
 {
     {
@@ -118,7 +118,7 @@ DnsNameType DnsCache::Read(
 }
 
 void DnsCache::MarkNameAsPublic(
-    KString& dnsName
+    /* [in] */ KString& dnsName
 )
 {
     std::lock_guard lock(_lock);
@@ -137,8 +137,8 @@ void DnsCache::MarkNameAsPublic(
 }
 
 void DnsCache::Put(
-    KString& dnsName,
-    KString& serviceName
+    /* [in] */ KString& dnsName,
+    /* [in] */ KString& serviceName
 )
 {
     // Update cache
@@ -176,7 +176,7 @@ void DnsCache::Put(
 }
 
 void DnsCache::RegisterNotification(
-    IDnsCacheNotification& notification
+    /* [in] */ IDnsCacheNotification& notification
 )
 {
     std::lock_guard lock(_lockNotifications);
@@ -195,7 +195,7 @@ void DnsCache::RegisterNotification(
 }
 
 void DnsCache::UnregisterNotification(
-    IDnsCacheNotification& notification
+    /* [in] */ IDnsCacheNotification& notification
 )
 {
     std::lock_guard lock(_lockNotifications);
@@ -230,9 +230,9 @@ void DnsCache::EnsureSize()
 
 /*static*/
 void PublicNameEntry::Create(
-    PublicNameEntry::SPtr& spNode,
-    KAllocator& allocator,
-    KString& name
+    /* [out] */ PublicNameEntry::SPtr& spNode,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KString& name
 )
 {
     spNode = _new(TAG, allocator) PublicNameEntry(name);
@@ -240,7 +240,7 @@ void PublicNameEntry::Create(
 }
 
 PublicNameEntry::PublicNameEntry(
-    KString& name
+    /* [in] */ KString& name
 ) : _spName(&name)
 {
 }
@@ -250,8 +250,8 @@ PublicNameEntry::~PublicNameEntry()
 }
 
 PublicNameCache::PublicNameCache(
-    KAllocator& allocator,
-    ULONG maxSize
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ ULONG maxSize
 ) : _allocator(allocator),
 _maxSize(maxSize),
 _ht(maxSize, K_DefaultHashFunction, CompareKString, allocator),
@@ -265,7 +265,7 @@ PublicNameCache::~PublicNameCache()
     _ht.Clear();
 }
 
-bool PublicNameCache::Contains(KString& name)
+bool PublicNameCache::Contains(/* [in] */ KString& name)
 {
     KString::SPtr spKey(&name);
     PublicNameEntry::SPtr spValue;
@@ -280,7 +280,7 @@ bool PublicNameCache::Contains(KString& name)
     return false;
 }
 
-void PublicNameCache::Add(KString& name)
+void PublicNameCache::Add(/* [in] */ KString& name)
 {
     if (Contains(name))
     {
@@ -307,7 +307,7 @@ void PublicNameCache::Add(KString& name)
     }
 }
 
-void PublicNameCache::Remove(KString& name)
+void PublicNameCache::Remove(/* [in] */ KString& name)
 {
     KString::SPtr spKey(&name);
     PublicNameEntry::SPtr spValue;

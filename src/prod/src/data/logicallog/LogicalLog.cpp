@@ -18,15 +18,15 @@ Common::StringLiteral const TraceComponent("LogicalLog");
 
 ktl::StatusCode
 LogicalLog::Create(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    PhysicalLog& owner,
-    LogManager& manager,
-    std::int64_t owningHandleId,
-    KGuid const & id,
-    KtlLogStream& underlyingStream,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    LogicalLog::SPtr& logicalLog)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ PhysicalLog& owner,
+    /* [in] */ LogManager& manager,
+    /* [in] */ std::int64_t owningHandleId,
+    /* [in] */ KGuid const & id,
+    /* [in] */ KtlLogStream& underlyingStream,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [out] */ LogicalLog::SPtr& logicalLog)
 {
     ktl::StatusCode status;
 
@@ -68,12 +68,12 @@ LogicalLog::Create(
 
 FAILABLE
 LogicalLog::LogicalLog(
-    PhysicalLog& owner,
-    LogManager& manager,
-    std::int64_t owningHandleId,
-    KGuid const & id,
-    KtlLogStream& underlyingStream,
-    Data::Utilities::PartitionedReplicaId const & prId)
+    /* [in] */ PhysicalLog& owner,
+    /* [in] */ LogManager& manager,
+    /* [in] */ std::int64_t owningHandleId,
+    /* [in] */ KGuid const & id,
+    /* [in] */ KtlLogStream& underlyingStream,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId)
     : KAsyncServiceBase()
     , KWeakRefType<LogicalLog>()
     , PartitionedReplicaTraceComponent(prId)
@@ -102,19 +102,19 @@ LogicalLog::LogicalLog(
 LogicalLog::~LogicalLog() {}
 
 Awaitable<ktl::StatusCode>
-LogicalLog::OpenForCreate(CancellationToken const &)
+LogicalLog::OpenForCreate(/* [in] */ CancellationToken const &)
 {
     co_return co_await OpenAsync(OpenReason::Create);
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::OpenForRecover(CancellationToken const &)
+LogicalLog::OpenForRecover(/* [in] */ CancellationToken const &)
 {
     co_return co_await OpenAsync(OpenReason::Recover);
 }
 
 ktl::Awaitable<ktl::StatusCode>
-LogicalLog::OpenAsync(OpenReason openReason)
+LogicalLog::OpenAsync(/* [in] */ OpenReason openReason)
 {
     openReason_ = openReason;
 
@@ -185,8 +185,8 @@ Task LogicalLog::OpenTask()
 
 Awaitable<ktl::StatusCode>
 LogicalLog::QueryLogStreamRecoveryInfo(
-    CancellationToken const & cancellationToken,
-    KLogicalLogInformation::LogicalLogTailAsnAndHighestOperation& recoveryInfo)
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ KLogicalLogInformation::LogicalLogTailAsnAndHighestOperation& recoveryInfo)
 {
     ktl::StatusCode status;
 
@@ -231,8 +231,8 @@ LogicalLog::QueryLogStreamRecoveryInfo(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::QueryLogStreamReadInformation(
-    CancellationToken const & cancellationToken,
-    KLogicalLogInformation::LogicalLogReadInformation& readInformation)
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ KLogicalLogInformation::LogicalLogReadInformation& readInformation)
 {
     ktl::StatusCode status;
 
@@ -282,8 +282,8 @@ LogicalLog::QueryLogStreamReadInformation(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::QueryDriverBuildInformation(
-    CancellationToken const & cancellationToken,
-    KLogicalLogInformation::CurrentBuildInformation& buildInformation)
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ KLogicalLogInformation::CurrentBuildInformation& buildInformation)
 {
     ktl::StatusCode status;
 
@@ -336,8 +336,8 @@ const std::uint16_t InterfaceVersion = 1;
 // lifted from KPhysicallog com interop
 void
 LogicalLog::QueryUserBuildInformation(
-    std::uint32_t& buildNumber,
-    bool& isFreeBuild)
+    /* [out] */ std::uint32_t& buildNumber,
+    /* [out] */ bool& isFreeBuild)
 {
     buildNumber = (InterfaceVersion << 16) + KLogicalLogInformation::CurrentBuildInformation::ProductBuild;
 #if DBG
@@ -399,7 +399,7 @@ LogicalLog::VerifyUserAndDriverBuildMatch()
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::OnCreateAsync(CancellationToken const & cancellationToken)
+LogicalLog::OnCreateAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -480,7 +480,7 @@ LogicalLog::OnCreateAsync(CancellationToken const & cancellationToken)
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::OnRecoverAsync(CancellationToken const & cancellationToken)
+LogicalLog::OnRecoverAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -564,8 +564,8 @@ LogicalLog::OnRecoverAsync(CancellationToken const & cancellationToken)
 
 ktl::StatusCode
 LogicalLog::CreateAndAddLogicalLogStream(
-    std::int32_t sequentialAccessReadSize,
-    LogicalLogStream::SPtr& stream)
+    /* [in] */ std::int32_t sequentialAccessReadSize,
+    /* [out] */ LogicalLogStream::SPtr& stream)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -676,7 +676,7 @@ LogicalLog::CreateAndAddLogicalLogStream(
 }
 
 void
-LogicalLog::RemoveLogicalLogStream(LogicalLogStream const & stream)
+LogicalLog::RemoveLogicalLogStream(/* [in] */ LogicalLogStream const & stream)
 {
     K_LOCK_BLOCK(streamsLock_)
     {
@@ -714,9 +714,9 @@ LogicalLog::InvalidateAllReads()
 
 ktl::StatusCode
 LogicalLog::StartBackgroundRead(
-    std::int64_t offset,
-    std::int32_t length,
-    LogicalLogReadTask::SPtr& readTask)
+    /* [in] */ std::int64_t offset,
+    /* [in] */ std::int32_t length,
+    /* [out] */ LogicalLogReadTask::SPtr& readTask)
 {
     ktl::StatusCode status;
     LogicalLogReadTask::SPtr task;
@@ -763,8 +763,8 @@ LogicalLog::StartBackgroundRead(
 }
 
 Awaitable<ktl::StatusCode> LogicalLog::GetReadResultsAsync(
-    LogicalLogReadTask& readTask,
-    PhysicalLogStreamReadResults& results)
+    /* [in] */ LogicalLogReadTask& readTask,
+    /* [out] */ PhysicalLogStreamReadResults& results)
 {
     LogicalLogReadTask::SPtr readTaskSPtr = &readTask;
 
@@ -778,13 +778,13 @@ Awaitable<ktl::StatusCode> LogicalLog::GetReadResultsAsync(
 }
 
 Awaitable<ktl::StatusCode> LogicalLog::InternalReadAsync(
-    LogicalLogReadContext& readContext,
-    KBuffer& buffer,
-    std::int32_t offset,
-    std::int32_t count,
-    std::int32_t bytesToRead,
-    CancellationToken const & cancellationToken,
-    ReadAsyncResults& readAsyncResults)
+    /* [in] */ LogicalLogReadContext& readContext,
+    /* [in][out] */ KBuffer& buffer,
+    /* [in] */ std::int32_t offset,
+    /* [in] */ std::int32_t count,
+    /* [in] */ std::int32_t bytesToRead,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ ReadAsyncResults& readAsyncResults)
 {
     KCoService$ApiEntry(true);
 
@@ -1237,7 +1237,7 @@ Task LogicalLog::AbortTask()
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::CloseAsync(CancellationToken const & cancellationToken)
+LogicalLog::CloseAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     if (!IsOpen())
     {
@@ -1353,8 +1353,8 @@ Task LogicalLog::CloseTask()
 
 ktl::StatusCode
 LogicalLog::CreateReadStream(
-    ILogicalLogReadStream::SPtr& stream,
-    std::int32_t sequentialAccessReadSize)
+    /* [out] */ ILogicalLogReadStream::SPtr& stream,
+    /* [in] */ std::int32_t sequentialAccessReadSize)
 {
     KService$ApiEntry(true);
 
@@ -1380,12 +1380,12 @@ LogicalLog::CreateReadStream(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::ReadAsync(
-    std::int32_t& bytesRead,
-    KBuffer& buffer,
-    std::uint32_t offset,
-    std::uint32_t count,
-    std::uint32_t bytesToRead,
-    CancellationToken const & cancellationToken)
+    /* [out] */ std::int32_t& bytesRead,
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ std::uint32_t offset,
+    /* [in] */ std::uint32_t count,
+    /* [in] */ std::uint32_t bytesToRead,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
     
@@ -1428,8 +1428,8 @@ LogicalLog::ReadAsync(
 
 ktl::StatusCode
 LogicalLog::SeekForRead(
-    std::int64_t offset,
-    Common::SeekOrigin::Enum origin)
+    /* [in] */ std::int64_t offset,
+    /* [in] */ Common::SeekOrigin::Enum origin)
 {
     KService$ApiEntry(true);
 
@@ -1506,10 +1506,10 @@ LogicalLog::SeekForRead(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::AppendAsync(
-    KBuffer const & buffer,
-    std::int32_t offset,
-    std::uint32_t count,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KBuffer const & buffer,
+    /* [in] */ std::int32_t offset,
+    /* [in] */ std::uint32_t count,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -1562,7 +1562,7 @@ LogicalLog::AppendAsync(
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::DelayBeforeFlush(CancellationToken const &)
+LogicalLog::DelayBeforeFlush(/* [in] */ CancellationToken const &)
 {
     // todo: implement
     co_return STATUS_NOT_IMPLEMENTED;
@@ -1570,8 +1570,8 @@ LogicalLog::DelayBeforeFlush(CancellationToken const &)
 
 Awaitable<ktl::StatusCode>
 LogicalLog::InternalFlushAsync(
-    bool isBarrier,
-    CancellationToken const & cancellationToken)
+    /* [in] */ bool isBarrier,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     bool expected = false;
     if (internalFlushInProgress_.compare_exchange_strong(expected, true))
@@ -1711,7 +1711,7 @@ LogicalLog::InternalFlushAsync(
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::FlushAsync(CancellationToken const & cancellationToken)
+LogicalLog::FlushAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -1719,7 +1719,7 @@ LogicalLog::FlushAsync(CancellationToken const & cancellationToken)
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::FlushWithMarkerAsync(CancellationToken const & cancellationToken)
+LogicalLog::FlushWithMarkerAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -1727,7 +1727,7 @@ LogicalLog::FlushWithMarkerAsync(CancellationToken const & cancellationToken)
 }
 
 ktl::Awaitable<ktl::StatusCode>
-LogicalLog::TruncateHead(std::int64_t headTruncationPoint)
+LogicalLog::TruncateHead(/* [in] */ std::int64_t headTruncationPoint)
 {
     KCoService$ApiEntry(true);
 
@@ -1768,8 +1768,8 @@ LogicalLog::TruncateHead(std::int64_t headTruncationPoint)
 // todo: add async to function name
 Awaitable<ktl::StatusCode>
 LogicalLog::TruncateTail(
-    std::int64_t streamOffset,
-    CancellationToken const & cancellationToken)
+    /* [in] */ std::int64_t streamOffset,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -1964,15 +1964,15 @@ LogicalLog::TruncateTail(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::WaitCapacityNotificationAsync(
-    std::uint32_t,
-    CancellationToken const &)
+    /* [in] */ std::uint32_t,
+    /* [in] */ CancellationToken const &)
 {
     // todo: implement
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::ConfigureWritesToOnlyDedicatedLogAsync(CancellationToken const &)
+LogicalLog::ConfigureWritesToOnlyDedicatedLogAsync(/* [in] */ CancellationToken const &)
 {
     KCoService$ApiEntry(true);
 
@@ -2016,7 +2016,7 @@ LogicalLog::ConfigureWritesToOnlyDedicatedLogAsync(CancellationToken const &)
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::ConfigureWritesToSharedAndDedicatedLogAsync(CancellationToken const &)
+LogicalLog::ConfigureWritesToSharedAndDedicatedLogAsync(/* [in] */ CancellationToken const &)
 {
     KCoService$ApiEntry(true);
 
@@ -2061,8 +2061,8 @@ LogicalLog::ConfigureWritesToSharedAndDedicatedLogAsync(CancellationToken const 
 
 Awaitable<ktl::StatusCode>
 LogicalLog::QueryLogStreamUsageInternalAsync(
-    CancellationToken const &,
-    KLogicalLogInformation::CurrentLogUsageInformation& streamUsageInformation)
+    /* [in] */ CancellationToken const &,
+    /* [out] */ KLogicalLogInformation::CurrentLogUsageInformation& streamUsageInformation)
 {
     // todo: I think there is a bug in the managed code, where EndOperation was called without a corresponding StartOperation
 
@@ -2109,8 +2109,8 @@ LogicalLog::QueryLogStreamUsageInternalAsync(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::QueryLogUsageAsync(
-    std::uint32_t& percentUsage,
-    CancellationToken const & cancellationToken)
+    /* [out] */ std::uint32_t& percentUsage,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -2134,9 +2134,9 @@ LogicalLog::QueryLogUsageAsync(
 
 Awaitable<ktl::StatusCode>
 LogicalLog::QueryLogSizeAndSpaceRemainingInternalAsync(
-    ktl::CancellationToken const & cancellationToken,
-    std::uint64_t& logSize,
-    std::uint64_t& spaceRemaining)
+    /* [in] */ ktl::CancellationToken const & cancellationToken,
+    /* [out] */ std::uint64_t& logSize,
+    /* [out] */ std::uint64_t& spaceRemaining)
 {
     ktl::StatusCode status;
     KLogicalLogInformation::LogSizeAndSpaceRemaining* info;
@@ -2184,13 +2184,13 @@ LogicalLog::QueryLogSizeAndSpaceRemainingInternalAsync(
 }
 
 Awaitable<ktl::StatusCode>
-LogicalLog::WaitBufferFullNotificationAsync(CancellationToken const & cancellationToken)
+LogicalLog::WaitBufferFullNotificationAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
 void
-LogicalLog::SetSequentialAccessReadSize(ILogicalLogReadStream& logStream, std::int32_t sequentialAccessReadSize)
+LogicalLog::SetSequentialAccessReadSize(/* [in] */ ILogicalLogReadStream& logStream, /* [in] */ std::int32_t sequentialAccessReadSize)
 {
     // dynamic_cast yields null for failed ptr casts
     LogicalLogStream* streamPtr = dynamic_cast<LogicalLogStream*>(&logStream);

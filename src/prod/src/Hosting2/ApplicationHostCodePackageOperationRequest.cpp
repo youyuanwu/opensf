@@ -18,7 +18,7 @@ namespace Hosting2
 {
     namespace ApplicationHostCodePackageOperationType
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {
             switch (e)
             {

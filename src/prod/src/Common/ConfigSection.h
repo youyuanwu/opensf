@@ -36,7 +36,7 @@ namespace Common
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SECTION & section) const;
+        void ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONFIGURATION_SECTION & section) const;
         void Merge(ConfigSection const & other);
 
         void Set(ConfigParameter && parameter);

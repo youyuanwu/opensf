@@ -49,8 +49,8 @@ FABRIC_UPGRADE_STATE STDMETHODCALLTYPE ComFabricUpgradeProgressResult::get_Upgra
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricUpgradeProgressResult::GetUpgradeDomains(
-    ULONG * itemCount,
-    const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** value)
+    /* [out] */ ULONG * itemCount,
+    /* [out] */ const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** value)
 {
     if (itemCount == NULL || value == NULL)
     {
@@ -67,9 +67,9 @@ HRESULT STDMETHODCALLTYPE ComFabricUpgradeProgressResult::GetUpgradeDomains(
 }
 
 HRESULT STDMETHODCALLTYPE ComFabricUpgradeProgressResult::GetChangedUpgradeDomains(
-    IFabricUpgradeProgressResult * previousProgress,
-    ULONG * itemCount,
-    const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** bufferedItems)
+    /* [in] */ IFabricUpgradeProgressResult * previousProgress,
+    /* [out] */ ULONG * itemCount,
+    /* [out] */ const FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION ** bufferedItems)
 {
     if (itemCount == NULL || bufferedItems == NULL)
     {

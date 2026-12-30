@@ -112,7 +112,7 @@ namespace Naming
         }
     }
 
-    void PartitionKey::WriteTo(TextWriter & w, FormatOptions const &) const
+    void PartitionKey::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
     {
         switch(keyType_)
         {

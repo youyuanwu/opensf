@@ -42,7 +42,7 @@ namespace Common
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
-        void ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SETTINGS & publicSettings) const;
+        void ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONFIGURATION_SETTINGS & publicSettings) const;
 
         void ApplyOverrides(ConfigSettingsOverride const& configSettingsOverride);
         void Merge(ConfigSettings const & other);

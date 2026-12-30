@@ -18,7 +18,7 @@ namespace Store
             Incremental = 2
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
     };
 
     class BackupRestoreData : public Serialization::FabricSerializable

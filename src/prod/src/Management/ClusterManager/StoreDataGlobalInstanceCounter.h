@@ -25,7 +25,7 @@ namespace Management
                 Store::StoreTransaction const &, 
                 ServiceModelTypeName const &, 
                 ServiceModelVersion const &, 
-                ServiceModelApplicationId &);
+                /* [out] */ ServiceModelApplicationId &);
 
             Common::ErrorCode UpdateNextApplicationId(
                 Store::StoreTransaction const &);

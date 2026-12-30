@@ -12,7 +12,7 @@ import opensf.servicemodel.replication;
 using namespace Common;
 using namespace TxnReplicator;
 
-ComTransactionalReplicatorSettingsResult::ComTransactionalReplicatorSettingsResult(TransactionalReplicatorSettingsUPtr const & value)
+ComTransactionalReplicatorSettingsResult::ComTransactionalReplicatorSettingsResult(/* [in] */ TransactionalReplicatorSettingsUPtr const & value)
     : ComUnknownBase()
     , heap_()
     , settings_()
@@ -31,8 +31,8 @@ const TRANSACTIONAL_REPLICATOR_SETTINGS * TxnReplicator::ComTransactionalReplica
 }
 
 Common::SfResult TxnReplicator::ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
-    TransactionalReplicatorSettingsUPtr && settings,
-    IFabricTransactionalReplicatorSettingsResult ** value)
+    /* [in] */ TransactionalReplicatorSettingsUPtr && settings,
+    /* [out] */ IFabricTransactionalReplicatorSettingsResult ** value)
 {
     ComPointer<IFabricTransactionalReplicatorSettingsResult> replicatorSettingResult = make_com<ComTransactionalReplicatorSettingsResult, IFabricTransactionalReplicatorSettingsResult>(settings);
     *value = replicatorSettingResult.DetachNoRelease();

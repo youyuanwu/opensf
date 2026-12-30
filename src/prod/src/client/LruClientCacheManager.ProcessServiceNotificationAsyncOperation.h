@@ -14,15 +14,15 @@ namespace Client
 
     public:
         ProcessServiceNotificationAsyncOperation(
-            LruClientCacheManager &,
-            Naming::ServiceNotification &,
+            /* [in] */ LruClientCacheManager &,
+            /* [in] */ Naming::ServiceNotification &,
             Common::TimeSpan const,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceNotificationResultSPtr> &);
+            /* [out] */ std::vector<ServiceNotificationResultSPtr> &);
 
         void OnStart(Common::AsyncOperationSPtr const &);
 
@@ -44,7 +44,7 @@ namespace Client
 
     private:
 
-        void InitializeStes(Naming::ServiceNotification &);
+        void InitializeStes(/* [in] */ Naming::ServiceNotification &);
 
         void UpdateCacheEntries(Common::AsyncOperationSPtr const &);
 

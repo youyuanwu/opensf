@@ -25,8 +25,8 @@ KeyCheckpointFileProperties::~KeyCheckpointFileProperties()
 }
 
 ktl::StatusCode KeyCheckpointFileProperties::Create(
-    KAllocator& allocator,
-    KeyCheckpointFileProperties::SPtr& result)
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ KeyCheckpointFileProperties::SPtr& result)
 {
     ktl::StatusCode status;
     SPtr output = _new(KEYCHECKPOINTFILEPROPERTIES_TAG, allocator) KeyCheckpointFileProperties();
@@ -46,7 +46,7 @@ ktl::StatusCode KeyCheckpointFileProperties::Create(
     return STATUS_SUCCESS;
 }
 
-void KeyCheckpointFileProperties::Write(BinaryWriter& writer)
+void KeyCheckpointFileProperties::Write(/* [in] */ BinaryWriter& writer)
 {
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
 
@@ -73,9 +73,9 @@ void KeyCheckpointFileProperties::Write(BinaryWriter& writer)
 }
 
 void KeyCheckpointFileProperties::ReadProperty(
-    BinaryReader& reader,
-    std::uint32_t property,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader& reader,
+    /* [in] */ std::uint32_t property,
+    /* [in] */ std::uint32_t valueSize)
 {
     ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
     switch (static_cast<PropertyId>(property))

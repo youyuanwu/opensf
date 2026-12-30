@@ -314,8 +314,8 @@ AsyncOperationSPtr ServiceFactoryManager::BeginGetStatelessServiceFactory(
 
 ErrorCode ServiceFactoryManager::EndGetStatelessServiceFactory(
     AsyncOperationSPtr const & operation,
-    wstring & originalServiceTypeName,
-    ComProxyStatelessServiceFactorySPtr & factory)
+    /* [out] */ wstring & originalServiceTypeName,
+    /* [out] */ ComProxyStatelessServiceFactorySPtr & factory)
 {
     ServiceFactoryRegistrationSPtr registration;
     ServiceTypeIdentifier serviceTypeId;
@@ -357,8 +357,8 @@ AsyncOperationSPtr ServiceFactoryManager::BeginGetStatefulServiceFactory(
 
 ErrorCode ServiceFactoryManager::EndGetStatefulServiceFactory(
     AsyncOperationSPtr const & operation,
-    wstring & originalServiceTypeName,
-    ComProxyStatefulServiceFactorySPtr & factory)
+    /* [out] */ wstring & originalServiceTypeName,
+    /* [out] */ ComProxyStatefulServiceFactorySPtr & factory)
 {
     ServiceFactoryRegistrationSPtr registration;
     ServiceTypeIdentifier serviceTypeId;

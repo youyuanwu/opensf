@@ -25,7 +25,7 @@ namespace Reliability
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const& operation,
-                std::vector<ServiceTypeInfo> & processedInfos);
+                /* [out] */ std::vector<ServiceTypeInfo> & processedInfos);
 
         protected:
 

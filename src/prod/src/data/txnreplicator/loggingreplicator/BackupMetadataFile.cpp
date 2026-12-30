@@ -16,10 +16,10 @@ using namespace ktl;
 Common::StringLiteral const TraceComponent("BackupMetadataFile");
 
 ktl::StatusCode BackupMetadataFile::Create(
-    PartitionedReplicaId const & traceId,
-    KWString const & filePath,
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KWString const & filePath,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -52,16 +52,16 @@ ktl::StatusCode BackupMetadataFile::Create(
 //  2. Write the properties
 //  3. Write the footer
 ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::WriteAsync(
-    FABRIC_BACKUP_OPTION backupOption,
-    KGuid const & parentBackupId,
-    KGuid const & backupId,
-    KGuid const & partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    TxnReplicator::Epoch const & startingEpoch,
-    FABRIC_SEQUENCE_NUMBER startingLSN,
-    TxnReplicator::Epoch const & backupEpoch,
-    FABRIC_SEQUENCE_NUMBER backupLSN,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ KGuid const & parentBackupId,
+    /* [in] */ KGuid const & backupId,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ TxnReplicator::Epoch const & startingEpoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER startingLSN,
+    /* [in] */ TxnReplicator::Epoch const & backupEpoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER backupLSN,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -161,8 +161,8 @@ ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::WriteAsync(
 //  1. Read the footer
 //  2. Read the properties
 ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadAsync(
-    KGuid const & readId,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ KGuid const & readId,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -232,8 +232,8 @@ ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadAsync(
 
 // Read the footer section from the file stream 
 ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadFooterAsync(
-    ktl::io::KFileStream & fileStream,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ ktl::io::KFileStream & fileStream,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -285,8 +285,8 @@ ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadFooterAsync(
 
 // Read properties section
 ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadPropertiesAsync(
-    io::KFileStream & fileStream,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ io::KFileStream & fileStream,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -312,7 +312,7 @@ ktl::Awaitable<ktl::StatusCode> BackupMetadataFile::ReadPropertiesAsync(
     co_return STATUS_SUCCESS;
 }
 
-bool BackupMetadataFile::Equals(BackupMetadataFile const & other) const noexcept
+bool BackupMetadataFile::Equals(/* [in] */ BackupMetadataFile const & other) const noexcept
 {
     return BackupOption == other.BackupOption
         && BackupId == other.BackupId
@@ -344,9 +344,9 @@ TxnReplicator::Epoch BackupMetadataFile::get_StartingEpoch() const { return prop
 FABRIC_SEQUENCE_NUMBER BackupMetadataFile::get_StartingLSN() const { return propertiesSPtr_->StartingLSN; }
 
 BackupMetadataFile::BackupMetadataFile(
-    PartitionedReplicaId const& traceId,
-    KWString const & filePath,
-    BackupMetadataFileProperties & properties) noexcept
+    /* [in] */ PartitionedReplicaId const& traceId,
+    /* [in] */ KWString const & filePath,
+    /* [in] */ BackupMetadataFileProperties & properties) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)

@@ -10,8 +10,8 @@ using namespace Data::Log;
 LogicalLogKIoBufferStream::LogicalLogKIoBufferStream() {}
 
 LogicalLogKIoBufferStream::LogicalLogKIoBufferStream(
-    KIoBuffer& underlyingIoBuffer,
-    std::uint32_t initialOffset) :
+    /* [in] */ KIoBuffer& underlyingIoBuffer,
+    /* [in] */ std::uint32_t initialOffset) :
     KIoBufferStream(underlyingIoBuffer, initialOffset),
     underlyingIoBuffer_(&underlyingIoBuffer)
 {
@@ -19,8 +19,8 @@ LogicalLogKIoBufferStream::LogicalLogKIoBufferStream(
 
 bool
 LogicalLogKIoBufferStream::Reuse(
-    KIoBuffer& underlyingIoBuffer,
-    std::uint32_t initialOffset)
+    /* [in] */ KIoBuffer& underlyingIoBuffer,
+    /* [in] */ std::uint32_t initialOffset)
 {
     underlyingIoBuffer_ = &underlyingIoBuffer;
     return KIoBufferStream::Reuse(underlyingIoBuffer, initialOffset);

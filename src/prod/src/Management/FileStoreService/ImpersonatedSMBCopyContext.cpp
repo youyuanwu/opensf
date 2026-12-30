@@ -29,7 +29,7 @@ ImpersonatedSMBCopyContext::ImpersonatedSMBCopyContext(
     traceId_ = wformatString("{0}", static_cast<void*>(this));
 }
 
-ErrorCode ImpersonatedSMBCopyContext::Create(ImpersonatedSMBCopyContextSPtr & smbCopyContext)
+ErrorCode ImpersonatedSMBCopyContext::Create(/* [in][out] */ ImpersonatedSMBCopyContextSPtr & smbCopyContext)
 {
     GetAccessTokensCallback failureCallback = NULL;
 
@@ -55,7 +55,7 @@ ErrorCode ImpersonatedSMBCopyContext::Create(ImpersonatedSMBCopyContextSPtr & sm
 
     if (setFailureCallback)
     {
-        failureCallback = [](AccessTokensCollection & tokenMap, AccessTokensList & tokens)
+        failureCallback = [](/* [in][out] */ AccessTokensCollection & tokenMap, /* [in][out] */ AccessTokensList & tokens)
         {
             return Utility::GetAccessTokens(tokenMap, tokens);
         };

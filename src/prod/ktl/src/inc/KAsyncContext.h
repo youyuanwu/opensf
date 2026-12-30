@@ -61,7 +61,7 @@ public:
     //
 
     static KActivityId
-    GetActivityId( KAsyncGlobalContext::SPtr const GlobalContext );
+    GetActivityId( /* [in][optional] */ KAsyncGlobalContext::SPtr const GlobalContext );
 
 };
 
@@ -132,7 +132,7 @@ public:
 
     // Generate a callback in the current KAsyncContextBase apartment.
     ktl::StatusCode
-    CallbackAsyncContext(std::uint32_t AllocationTag, CompletionCallback Completion);
+    CallbackAsyncContext(/* [in] */ std::uint32_t AllocationTag, /* [in] */ CompletionCallback Completion);
 
 
     //* Advanced threading behavior control API
@@ -215,9 +215,9 @@ protected:
     //
     void
     Start(
-        KAsyncContextBase* const ParentAsyncContext,
-        CompletionCallback CallbackPtr,
-        KAsyncGlobalContext* const GlobalContextOverride = nullptr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ CompletionCallback CallbackPtr,
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr);
 
     // Signal current operation completion
     //
@@ -236,7 +236,7 @@ protected:
     // Can be called from any thread
     //
     bool
-    Complete(ktl::StatusCode Status);
+    Complete(/* [in] */ ktl::StatusCode Status);
 
     // Additional Parameters:
     //      Callback - called iif a TRUE would be returned
@@ -245,7 +245,7 @@ protected:
     //      NOTE: When Callback is invoked, an internal spinlock is being held within the Complete() logic - use at your own risk
     //
     bool
-    Complete(CompletingCallback Callback, void* CallbackContext, ktl::StatusCode Status);
+    Complete(/* [in][optional] */ CompletingCallback Callback, /* [in][optional] */ void* CallbackContext, /* [in] */ ktl::StatusCode Status);
 
     // Attempt to acquire ownership of an KAsyncLock instance
     //
@@ -261,7 +261,7 @@ protected:
     // Can be called from any thread BUT from within the apartment of the current KAsyncContextBase instance.
     //
     void
-    AcquireLock(KAsyncLock& LockRef, LockAcquiredCallback AcquiredCallback);
+    AcquireLock(/* [in] */ KAsyncLock& LockRef, /* [in] */ LockAcquiredCallback AcquiredCallback);
 
     // Release ownership of an KAsyncLock instance
     //
@@ -271,7 +271,7 @@ protected:
     // Can be called from any thread
     //
     void
-    ReleaseLock(KAsyncLock& LockRef);
+    ReleaseLock(/* [in] */ KAsyncLock& LockRef);
 
     // Test if this KAsyncContextBase instance is the owner of a KAsyncLock instance
     //
@@ -285,7 +285,7 @@ protected:
     // Can be called from any thread
     //
     bool
-    IsLockOwner(KAsyncLock& LockRef);
+    IsLockOwner(/* [in] */ KAsyncLock& LockRef);
 
     // Try to increment the outstanding Activity Count for the instance
     //
@@ -501,9 +501,9 @@ private:
     //                                hiPri if thread not scheduled already for the current context.
     void
     ScheduleStart(
-        KAsyncContextBase* const ParentAsyncContext,
-        CompletionCallback CallbackPtr,
-        KAsyncGlobalContext* const GlobalContext);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in] */ CompletionCallback CallbackPtr,
+        /* [in][optional] */ KAsyncGlobalContext* const GlobalContext);
 
     bool
     ScheduleCancel();
@@ -515,9 +515,9 @@ private:
     // TRUE returned if completion actually scheduled
     bool
     ScheduleComplete(
-        ktl::StatusCode CompletionStatus,
-        CompletingCallback Callback,
-        void* CallbackContext);
+        /* [in] */ ktl::StatusCode CompletionStatus,
+        /* [in][optional] */ CompletingCallback Callback,
+        /* [in] */ void* CallbackContext);
 
     bool
     ScheduleCompletionDone();                               // TRUE - if completion executed (not just scheduled)
@@ -526,7 +526,7 @@ private:
     ScheduleLockAcquireCompletion();
 
     void
-    ScheduleSubOpCompletion(KAsyncContextBase& CompletedSubOpContext);
+    ScheduleSubOpCompletion(/* [in] */ KAsyncContextBase& CompletedSubOpContext);
 
     inline bool
     UnsafeEnsureThread();
@@ -539,7 +539,7 @@ private:
     // Instance Level Dispatcher and State Machine.
     //
     // Return true to continue dispatching after a state change.
-    using StateSpecificDispatcher = bool (KAsyncContextBase::*)(bool Continued);
+    using StateSpecificDispatcher = bool (KAsyncContextBase::*)(/* [in] */ bool Continued);
 
     // Concretely there are five formal states with fixed set of allowed event types for each:
     //State: Event-> StartEvent CompleteEvent CancelEvent WaitCompleteEvent SubOpCompleteEvent CompletionDoneEvent WaitAlertEvent
@@ -562,19 +562,19 @@ private:
 
     // Dispatchers for each possible state.
     bool
-    InitializedStateDispatcher(bool Continued);
+    InitializedStateDispatcher(/* [in] */ bool Continued);
 
     bool
-    OperatingStateDispatcher(bool Continued);
+    OperatingStateDispatcher(/* [in] */ bool Continued);
 
     bool
-    CompletingStateDispatcher(bool Continued);
+    CompletingStateDispatcher(/* [in] */ bool Continued);
 
     bool
-    CompletionPendingStateDispatcher(bool Continued);
+    CompletionPendingStateDispatcher(/* [in] */ bool Continued);
 
     bool
-    CompletedStateDispatcher(bool Continued);
+    CompletedStateDispatcher(/* [in] */ bool Continued);
 
     EventType
     UnsafeGetNextEvent();
@@ -586,7 +586,7 @@ private:
     UnsafeCancelPendingAcquireLock();
 
     inline bool
-    UnsafeIsPendingLockAcquire(KAsyncLock& ForLock);
+    UnsafeIsPendingLockAcquire(/* [in] */ KAsyncLock& ForLock);
 
     inline bool
     IsInitializedState();
@@ -613,10 +613,10 @@ private:
     IsWorkPending();
 
     inline static KAsyncContextBase*
-    KAsyncContextBasePtrFromWaitListEntry(LinkListEntry* WaitListEntryPtr);
+    KAsyncContextBasePtrFromWaitListEntry(/* [in] */ LinkListEntry* WaitListEntryPtr);
 
     inline static KAsyncContextBase*
-    KAsyncContextBasePtrFromWorkItemEntry(WorkItem* WorkItemEntryPtr);
+    KAsyncContextBasePtrFromWorkItemEntry(/* [in] */ WorkItem* WorkItemEntryPtr);
 
     inline bool
     IsAcquiringLock();
@@ -746,7 +746,7 @@ KAsyncContextBase::SubOpStarted()
 // NOTE: This is "called" (inlined) only by KAsyncLock::CancelAcquire to which is ONLY called by
 //       UnsafeCancelPendingAcquireLock(). This is done for the sake of modularity and lock order.
 inline bool
-KAsyncContextBase::UnsafeIsPendingLockAcquire(KAsyncLock& ForLock)
+KAsyncContextBase::UnsafeIsPendingLockAcquire(/* [in] */ KAsyncLock& ForLock)
 {
     // KAssert(_ThisLock.IsHeld());
     return IsAcquiringLock() && !_ExecutionState._WaitCompletePending && (_LockPtr == &ForLock);
@@ -795,14 +795,14 @@ KAsyncContextBase::IsReusable()
 }
 
 inline KAsyncContextBase*
-KAsyncContextBase::KAsyncContextBasePtrFromWaitListEntry(LinkListEntry* WaitListEntryPtr)
+KAsyncContextBase::KAsyncContextBasePtrFromWaitListEntry(/* [in] */ LinkListEntry* WaitListEntryPtr)
 {
     static const std::size_t offsetOfWaitListEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
     return (KAsyncContextBase*)(((std::uint8_t*)WaitListEntryPtr) - offsetOfWaitListEntry);
 }
 
 inline KAsyncContextBase*
-KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(WorkItem* WorkItemEntryPtr)
+KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(/* [in] */ WorkItem* WorkItemEntryPtr)
 {
     static const std::size_t offsetOfWorkItemEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
     return (KAsyncContextBase*)(((std::uint8_t*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
@@ -877,9 +877,9 @@ public:
     //* KAsyncContextInterceptor factory
     static ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        KSharedPtr<KAsyncContextInterceptor>& Context);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ KSharedPtr<KAsyncContextInterceptor>& Context);
 
     //* Start interception of a subject KAsyncContextBase instance derivation behavior.
     //
@@ -1083,7 +1083,7 @@ namespace ktl
     {
         struct promise_type
         {
-            void *operator new(size_t sz) noexcept
+            void *operator new(/* [in] */ size_t sz) noexcept
             {
 #if defined(KCo$ForceTaskFrameAllocationFailure)
                 {
@@ -1100,7 +1100,7 @@ namespace ktl
                 return frame;
             }
 
-            void operator delete(void* p) noexcept
+            void operator delete(/* [in] */ void* p) noexcept
             {
 #if defined(KCo$IncludeAllocationCounting)
                 KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
@@ -1116,7 +1116,7 @@ namespace ktl
 #if defined(CLANG_5_0_1_PLUS)
             void unhandled_exception() noexcept
 #else
-            void set_exception(std::exception_ptr)
+            void set_exception(/* [in] */ std::exception_ptr)
 #endif
             {
                 KInvariant(false);
@@ -1164,7 +1164,7 @@ namespace ktl
         friend promise_type;
         bool        _AllocationFailureTask = false;
 
-        Task(bool FailedAllocation) : _AllocationFailureTask(FailedAllocation) {}
+        Task(/* [in] */ bool FailedAllocation) : _AllocationFailureTask(FailedAllocation) {}
     };
 
     // Alias for typeless exception state variable
@@ -1225,7 +1225,7 @@ namespace ktl
     public:
         AwaitableState() = default;
         AwaitableState(const AwaitableState& other) : _StateValue(other._StateValue.load()) {}
-        AwaitableState& operator=(const AwaitableState& other)
+        AwaitableState& operator=(/* [in] */ const AwaitableState& other)
         {
             _StateValue = other._StateValue.load();
             return *this;
@@ -1316,7 +1316,7 @@ namespace ktl
         std::exception_ptr          _exception = nullptr;
         AwaitableState              _state;
 
-        void *operator new(size_t sz) noexcept
+        void *operator new(/* [in] */ size_t sz) noexcept
         {
 #if defined(KCo$ForceAwaitableTFrameAllocationFailure)
             if (::_g_ForceAwaitableTFrameAllocationFailure)
@@ -1331,7 +1331,7 @@ namespace ktl
             return frame;
         }
 
-        void operator delete(void* p) noexcept
+        void operator delete(/* [in] */ void* p) noexcept
         {
 #if defined(KCo$IncludeAllocationCounting)
             KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
@@ -1348,7 +1348,7 @@ namespace ktl
         {
             _exception = std::current_exception();
 #else
-        void set_exception(std::exception_ptr Exception)
+        void set_exception(/* [in] */ std::exception_ptr Exception)
         {
             _exception = Exception;
 #endif
@@ -1373,7 +1373,7 @@ namespace ktl
         bool await_ready() noexcept { return false; }
         void await_resume() noexcept {}
 
-        static void await_suspend(coroutine_handle<_PromiseT> h) noexcept
+        static void await_suspend(/* [in] */ coroutine_handle<_PromiseT> h) noexcept
         {
             KInvariant(h.promise()._state.IsReady());
 
@@ -1420,7 +1420,7 @@ namespace ktl
             return _returnValue;
         }
 
-        void return_value(const _RetT& Value)
+        void return_value(/* [in] */ const _RetT& Value)
         {
             _returnValue = Value;
             std::atomic_thread_fence(std::memory_order_seq_cst);
@@ -1474,23 +1474,23 @@ namespace ktl
         typedef Promise<_RetT> promise_type;
         coroutine_handle<promise_type> _myHandle = nullptr;          // nullptr indicates allocation failure		
 
-        explicit Awaitable(coroutine_handle<promise_type> Handle) noexcept
+        explicit Awaitable(/* [in] */ coroutine_handle<promise_type> Handle) noexcept
             :  _myHandle(Handle)
         {
         };
 
         Awaitable() = default;
 
-        Awaitable(const Awaitable& Other) = delete;
-        Awaitable& operator=(const Awaitable& Other) = delete;
+        Awaitable(/* [in] */ const Awaitable& Other) = delete;
+        Awaitable& operator=(/* [in] */ const Awaitable& Other) = delete;
 
-        Awaitable(Awaitable&& Other) noexcept
+        Awaitable(/* [in] */ Awaitable&& Other) noexcept
         {
             _myHandle = Other._myHandle;
             Other._myHandle = nullptr;
         }
 
-        Awaitable& operator=(Awaitable&& Other) noexcept
+        Awaitable& operator=(/* [in] */ Awaitable&& Other) noexcept
         {
             if (&Other != this)
             {
@@ -1579,7 +1579,7 @@ namespace ktl
             return _myHandle.promise().value();
         }
 
-        bool await_suspend(coroutine_handle<> Handle) noexcept
+        bool await_suspend(/* [in] */ coroutine_handle<> Handle) noexcept
         {
             if (!_myHandle)
             {
@@ -1721,7 +1721,7 @@ namespace ktl
         }
 
     public:
-        KCoLock(KtlSystem& Sys) : _system(Sys) {}
+        KCoLock(/* [in] */ KtlSystem& Sys) : _system(Sys) {}
 
         ~KCoLock()
         {
@@ -1766,7 +1766,7 @@ namespace ktl
         //                                         When runing on a KTL thread, there is a very little perf value
         //                                         to be had by passing true.
         //
-        bool Release(bool AllowRecursion = false)
+        bool Release(/* [in][optional] */ bool AllowRecursion = false)
         {
             LinkListEntry*      nextOwner = nullptr;
             bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
@@ -2060,7 +2060,7 @@ namespace ktl
         {
             TPromise* me;
             bool await_ready() { return false; }
-            void await_suspend(coroutine_handle<TPromise> h) {
+            void await_suspend(/* [in] */ coroutine_handle<TPromise> h) {
                 me = &h.promise();
                 h.resume();
             }
@@ -2209,7 +2209,7 @@ namespace ktl
             // co_await contract
             bool await_ready() { return false; }
 
-            __declspec(noinline) void await_suspend(coroutine_handle<> h)
+            __declspec(noinline) void await_suspend(/* [in] */ coroutine_handle<> h)
             {
                 _myHandle = h;
                 std::atomic_thread_fence(std::memory_order_seq_cst);
@@ -2233,9 +2233,9 @@ namespace ktl
         {
         public:
             InplaceStartAwaiter(
-                KAsyncContextBase& Async,
-                KAsyncContextBase* const Parent,
-                KAsyncGlobalContext* const GlobalContext)
+                /* [in] */ KAsyncContextBase& Async,
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
             {
                 Reuse(Async, Parent, GlobalContext);
             }
@@ -2258,9 +2258,9 @@ namespace ktl
             }
 
             void Reuse(
-                KAsyncContextBase& Async,
-                KAsyncContextBase* const Parent,
-                KAsyncGlobalContext* const GlobalContext)
+                /* [in] */ KAsyncContextBase& Async,
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
             {
                 KInvariant(!_awaiterHandle);
                 _async = &Async;
@@ -2278,7 +2278,7 @@ namespace ktl
                 return _status;
             }
 
-            bool await_suspend(coroutine_handle<> CrHandle)
+            bool await_suspend(/* [in] */ coroutine_handle<> CrHandle)
             {
                 return DoAwaitSuspend(CrHandle);
             }
@@ -2292,7 +2292,7 @@ namespace ktl
             }
 
         protected:
-            bool DoAwaitSuspend(coroutine_handle<> CrHandle)
+            bool DoAwaitSuspend(/* [in] */ coroutine_handle<> CrHandle)
             {
                 // Assert if await_suspended has been called and we have reached this point. Protect promise state from a buggy
                 // app with racing co_await.
@@ -2334,8 +2334,8 @@ namespace ktl
 
         private:
             void OnCompletionCallback(
-                KAsyncContextBase* const,           // Parent Async Awaiter; can be nullptr
-                KAsyncContextBase& CompletingAsync) noexcept
+                /* [in][optional] */ KAsyncContextBase* const,           // Parent Async Awaiter; can be nullptr
+                /* [in] */ KAsyncContextBase& CompletingAsync) noexcept
             {
                 _status = CompletingAsync.Status();
                 KInvariant((!_doStart) || !_awaiterHandle.done());      // !_doStart can indicate that _awaiterHandle has not been set yet
@@ -2376,12 +2376,12 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            ktl::StatusCode Create(KAllocator& Allocator,
-                    std::uint32_t Tag,
-                    KAsyncContextBase& Async,
-                    StartAwaiter::SPtr& Result,
-                    KAsyncContextBase* const Parent = nullptr,
-                    KAsyncGlobalContext* const GlobalContext = nullptr)
+            ktl::StatusCode Create(/* [in] */ KAllocator& Allocator,
+                    /* [in] */ std::uint32_t Tag,
+                    /* [in] */ KAsyncContextBase& Async,
+                    /* [out] */ StartAwaiter::SPtr& Result,
+                    /* [in][optional] */ KAsyncContextBase* const Parent = nullptr,
+                    /* [in][optional] */ KAsyncGlobalContext* const GlobalContext = nullptr)
             {
                 Result = _new(Tag, Allocator) StartAwaiter(Async, Parent, GlobalContext);
                 if (!Result)
@@ -2397,7 +2397,7 @@ namespace ktl
                 return ktl::status::success;
             }
 
-            bool await_suspend(coroutine_handle<> CrHandle)
+            bool await_suspend(/* [in] */ coroutine_handle<> CrHandle)
             {
                 StartAwaiter::SPtr      thisPtr = this;         // keep stable until return
                 return DoAwaitSuspend(CrHandle);
@@ -2405,9 +2405,9 @@ namespace ktl
 
         private:
             StartAwaiter(
-                KAsyncContextBase& Async,
-                KAsyncContextBase* const Parent,
-                KAsyncGlobalContext* const GlobalContext)
+                /* [in] */ KAsyncContextBase& Async,
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
                 : InplaceStartAwaiter(Async, Parent, GlobalContext)
             {
             }

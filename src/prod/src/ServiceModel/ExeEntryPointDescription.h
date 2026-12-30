@@ -21,9 +21,9 @@ namespace ServiceModel
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-        Common::ErrorCode FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, /* [out] */ Enum & val);
         FABRIC_EXEHOST_WORKING_FOLDER ToPublicApi(Enum const & val);
-        bool TryParseFromString(std::wstring const& string, Enum & val);
+        bool TryParseFromString(std::wstring const& string, /* [out] */ Enum & val);
         static std::wstring GetValidValues();
 		static std::wstring EnumToString(Enum val);
     };
@@ -46,7 +46,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION const & publicDescription);
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const;
 
         void clear();
 

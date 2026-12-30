@@ -217,7 +217,7 @@ namespace Common
         }
     }
 
-    void Uri::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void Uri::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         switch (type_)
         {
@@ -258,17 +258,17 @@ namespace Common
         }
     }
 
-    bool Uri::TryParse(std::wstring const & input, Uri & output)
+    bool Uri::TryParse(std::wstring const & input, /* [out] */ Uri & output)
     {
         return TryParse(input, false, output);
     }
 
-    bool Uri::TryParseAndTraceOnFailure(std::wstring const & input, Uri & output)
+    bool Uri::TryParseAndTraceOnFailure(std::wstring const & input, /* [out] */ Uri & output)
     {
         return TryParse(input, true, output);
     }
 
-    bool Uri::TryParse(std::wstring const & input, bool traceOnFailure, Uri & output)
+    bool Uri::TryParse(std::wstring const & input, bool traceOnFailure, /* [out] */ Uri & output)
     {
         Uri::Parser parser(traceOnFailure);
 

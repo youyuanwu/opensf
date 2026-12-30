@@ -90,7 +90,7 @@ HostedServiceParameters::HostedServiceParameters(
 {
 }
 
-void HostedServiceParameters::WriteTo(TextWriter & w, FormatOptions const &) const
+void HostedServiceParameters::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ActivateHostedServiceRequest { ");
     w.Write("ServiceName = {0}", serviceName_);

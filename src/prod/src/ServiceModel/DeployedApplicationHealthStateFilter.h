@@ -37,15 +37,15 @@ namespace ServiceModel
         void AddDeployedServicePackageHealthStateFilter(DeployedServicePackageHealthStateFilter && dsp) { deployedServicePackageFilters_.push_back(std::move(dsp)); }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, DeployedApplicationHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ DeployedApplicationHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER const & publicDeployedApplicationHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, nodeNameFilter_, deployedServicePackageFilters_);
 

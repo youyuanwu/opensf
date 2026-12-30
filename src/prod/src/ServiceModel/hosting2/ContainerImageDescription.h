@@ -38,8 +38,8 @@ namespace Hosting2
         void SetContainerRepositoryPassword(std::wstring const& password);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_CONTAINER_IMAGE_DESCRIPTION & fabricContainerImageDesc) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_CONTAINER_IMAGE_DESCRIPTION & fabricContainerImageDesc) const;
 
         FABRIC_FIELDS_04(imageName_, repositoryCredentials_, useDefaultRepositoryCredentials_, useTokenAuthenticationCredentials_);
 

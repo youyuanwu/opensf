@@ -63,7 +63,7 @@ Common::SfResult ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper
     return ErrorCodeValue::Success;
 }
 
-Common::SfResult ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
+Common::SfResult ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(/* [in] */ CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
 {
     cServiceGroupMemberDescription.Identifier = Common::Guid::NewGuid().AsGUID();
 

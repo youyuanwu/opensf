@@ -59,8 +59,8 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::RefreshAndIncreaseCounter(
 
 ErrorCode StoreDataSingleInstanceDeploymentCounter::GetComposeDeploymentTypeNameAndVersion(
     StoreTransaction const &storeTx,
-    ServiceModelTypeName &typeName,
-    ServiceModelVersion &version)
+    /* [out] */ ServiceModelTypeName &typeName,
+    /* [out] */ ServiceModelVersion &version)
 {
     ErrorCode error = this->RefreshAndIncreaseCounter(storeTx);
     if (error.IsSuccess())
@@ -78,8 +78,8 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::GetComposeDeploymentTypeName
 
 ErrorCode StoreDataSingleInstanceDeploymentCounter::GetSingleInstanceDeploymentTypeNameAndVersion(
     StoreTransaction const & storeTx,
-    ServiceModelTypeName & typeName,
-    ServiceModelVersion & version)
+    /* [out] */ ServiceModelTypeName & typeName,
+    /* [out] */ ServiceModelVersion & version)
 {
     ErrorCode error = this->RefreshAndIncreaseCounter(storeTx);
     if (error.IsSuccess())

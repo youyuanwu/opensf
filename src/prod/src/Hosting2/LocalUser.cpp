@@ -202,7 +202,7 @@ void LocalUser::UnloadAccount()
     userToken_.reset();
 }
 
-ErrorCode LocalUser::CreateLogonToken(AccessTokenSPtr & userToken)
+ErrorCode LocalUser::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 {
 //LINUXTODO
 #if !defined(PLATFORM_UNIX)
@@ -259,7 +259,7 @@ ErrorCode LocalUser::CreateLogonToken(AccessTokenSPtr & userToken)
 ErrorCode LocalUser::GeneratePasswordForNTLMAuthenticatedUser(
     wstring const & accountName,
     NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-    wstring & password)
+    /* [out] */ wstring & password)
 {
     SecureString passwordSecret;
     if(ntlmAuthenticationPolicy.IsPasswordSecretEncrypted)

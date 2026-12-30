@@ -22,7 +22,7 @@ using namespace Common;
 Common::StringLiteral const TraceComponent("PhysicalLogWriterCallbackManager");
 
 PhysicalLogWriterCallbackManager::PhysicalLogWriterCallbackManager(
-    PartitionedReplicaId const & traceId)
+    /* [in] */ PartitionedReplicaId const & traceId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -51,8 +51,8 @@ PhysicalLogWriterCallbackManager::~PhysicalLogWriterCallbackManager()
 }
 
 PhysicalLogWriterCallbackManager::SPtr PhysicalLogWriterCallbackManager::Create(
-    PartitionedReplicaId const & traceId,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KAllocator & allocator)
 {
     PhysicalLogWriterCallbackManager * pointer = _new(PHYSICALLOGWRITERCALLBACKMGR_TAG, allocator)PhysicalLogWriterCallbackManager(
         traceId);
@@ -190,7 +190,7 @@ void PhysicalLogWriterCallbackManager::Execute()
     }
 }
 
-void PhysicalLogWriterCallbackManager::ProcessFlushedRecords(LoggedRecords const & flushedRecords)
+void PhysicalLogWriterCallbackManager::ProcessFlushedRecords(/* [in] */ LoggedRecords const & flushedRecords)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -240,8 +240,8 @@ void PhysicalLogWriterCallbackManager::ProcessFlushedRecords(LoggedRecords const
 }
 
 void PhysicalLogWriterCallbackManager::TraceLoggingException(
-    LogRecord const & record,
-    ktl::StatusCode logError)
+    /* [in] */ LogRecord const & record,
+    /* [in] */ ktl::StatusCode logError)
 {
     LR_TRACE_EXCEPTIONRECORD(
         L"PhysicalLogWriterCallbackManager::TraceLoggingException",

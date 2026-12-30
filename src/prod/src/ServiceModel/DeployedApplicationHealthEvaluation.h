@@ -35,8 +35,8 @@ namespace ServiceModel
         virtual void SetDescription() override;
     
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
         
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);

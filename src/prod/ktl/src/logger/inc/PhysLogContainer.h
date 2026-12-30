@@ -5,15 +5,15 @@
 
 public:
     virtual ktl::StatusCode
-    QueryLogType(std::wstring& LogType) = 0;
+    QueryLogType(/* [out] */ std::wstring& LogType) = 0;
 
     virtual void
-    QueryLogId(KGuid& DiskId, RvdLogId& LogId) = 0;
+    QueryLogId(/* [out] */ KGuid& DiskId, /* [out] */ RvdLogId& LogId) = 0;
 
     virtual void
     QuerySpaceInformation(
-        std::uint64_t* const TotalSpace,
-        std::uint64_t* const FreeSpace = nullptr) = 0;
+        /* [out][optional] */ std::uint64_t* const TotalSpace,
+        /* [out][optional] */ std::uint64_t* const FreeSpace = nullptr) = 0;
 
     virtual std::uint64_t QueryReservedSpace() = 0;
     
@@ -29,16 +29,16 @@ public:
 
     virtual void
     QueryLsnRangeInformation(
-        std::int64_t& LowestLsn,
-        std::int64_t& HighestLsn,
-        RvdLogStreamId& LowestLsnStreamId
+        /* [out] */ std::int64_t& LowestLsn,
+        /* [out] */ std::int64_t& HighestLsn,
+        /* [out] */ RvdLogStreamId& LowestLsnStreamId
         ) = 0 ;
     
     virtual void
-    QueryCacheSize(std::int64_t* const ReadCacheSizeLimit, std::int64_t* const ReadCacheUsage) = 0;
+    QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage) = 0;
 
     virtual void
-    SetCacheSize(std::int64_t CacheSizeLimit) = 0;
+    SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit) = 0;
 
     class AsyncCreateLogStreamContext abstract : public KAsyncContextBase
     {
@@ -75,15 +75,15 @@ public:
         //
         virtual void
         StartCreateLogStream(
-            const RvdLogStreamId& LogStreamId,
-            const RvdLogStreamType& LogStreamType,
-            RvdLogStream::SPtr& LogStream,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            /* [in] */ const RvdLogStreamId& LogStreamId,
+            /* [in] */ const RvdLogStreamType& LogStreamType,
+            /* [out] */ RvdLogStream::SPtr& LogStream,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
     virtual ktl::StatusCode
-    CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context) = 0;
+    CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context) = 0;
 
     class AsyncDeleteLogStreamContext abstract : public KAsyncContextBase
     {
@@ -119,13 +119,13 @@ public:
         //
         virtual void
         StartDeleteLogStream(
-            const RvdLogStreamId& LogStreamId,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            /* [in] */ const RvdLogStreamId& LogStreamId,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
     virtual ktl::StatusCode
-    CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context) = 0;
+    CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context) = 0;
 
     class AsyncOpenLogStreamContext abstract : public KAsyncContextBase
     {
@@ -151,25 +151,25 @@ public:
         //
         virtual void
         StartOpenLogStream(
-            const RvdLogStreamId& LogStreamId,
-            RvdLogStream::SPtr& LogStream,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            /* [in] */ const RvdLogStreamId& LogStreamId,
+            /* [out] */ RvdLogStream::SPtr& LogStream,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
     virtual ktl::StatusCode
-    CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context) = 0;
+    CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context) = 0;
 
     //** Test support API
     virtual bool
-    IsStreamIdValid(RvdLogStreamId StreamId) = 0;
+    IsStreamIdValid(/* [in] */ RvdLogStreamId StreamId) = 0;
 
     virtual bool
     GetStreamState(
-        RvdLogStreamId StreamId,
-        bool * const IsOpen = nullptr,
-        bool * const IsClosed = nullptr,
-        bool * const IsDeleted = nullptr) = 0;
+        /* [in] */ RvdLogStreamId StreamId,
+        /* [out][optional] */ bool * const IsOpen = nullptr,
+        /* [out][optional] */ bool * const IsClosed = nullptr,
+        /* [out][optional] */ bool * const IsDeleted = nullptr) = 0;
 
     virtual bool
     IsLogFlushed() = 0;
@@ -178,8 +178,8 @@ public:
     GetNumberOfStreams() = 0;
 
     virtual std::uint32_t
-    GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams) = 0;
+    GetStreams(/* [in] */ std::uint32_t MaxResults, /* [in] */ RvdLogStreamId* Streams) = 0;
 
     virtual ktl::StatusCode
-    SetShutdownEvent(KAsyncEvent* const EventToSignal) = 0;
+    SetShutdownEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) = 0;
     

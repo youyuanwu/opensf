@@ -52,7 +52,7 @@ ErrorCode SecurityIdentityMap<T>::Add(
 }
 
 template <class T>
-ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, bool & contains)
+ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, /* [out] */ bool & contains)
 {
     T principal;
     auto error = this->Get(principalId, principal);
@@ -76,7 +76,7 @@ ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, bool & c
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Get(
     wstring const & principalId, 
-    T & principal)
+    /* [out] */ T & principal)
 {
     {
         AcquireReadLock lock(lock_);
@@ -96,7 +96,7 @@ ErrorCode SecurityIdentityMap<T>::Get(
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Remove(
     wstring const & principalId,
-    T & obj)
+    /* [out] */ T & obj)
 {
     {
         AcquireWriteLock lock(lock_);

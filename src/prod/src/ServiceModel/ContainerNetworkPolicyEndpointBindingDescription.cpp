@@ -66,7 +66,7 @@ void ContainerNetworkPolicyEndpointBindingDescription::WriteTo(TextWriter & w, F
     w.Write("}");
 }
 
-ErrorCode ContainerNetworkPolicyEndpointBindingDescription::FromString(wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription)
+ErrorCode ContainerNetworkPolicyEndpointBindingDescription::FromString(wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, /* [out] */ ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription)
 {
     return opensf::deserialize_json(containerNetworkPolicyEndpointBindingDescription, containerNetworkPolicyEndpointBindingDescriptionStr);
 }

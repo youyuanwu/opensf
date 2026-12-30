@@ -180,8 +180,8 @@ void ProcessDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 ErrorCode ProcessDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const
 {
     fabricProcessDesc.ExePath = heap.AddString(this->ExePath);
     fabricProcessDesc.Arguments = heap.AddString(this->Arguments);

@@ -18,7 +18,7 @@ namespace Management
         public:
             PartitionEntity(
                 AttributesStoreDataSPtr && attributes,
-                HealthManagerReplica & healthManagerReplica,
+                /* [in] */ HealthManagerReplica & healthManagerReplica,
                 HealthEntityState::Enum entityState);
 
             virtual ~PartitionEntity();
@@ -35,19 +35,19 @@ namespace Management
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 HealthStatisticsUPtr const & healthStats,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             Common::ErrorCode EvaluateFilteredHealth(
                 Common::ActivityId const & activityId,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 ServiceModel::ReplicaHealthStateFilterList const & replicaFilters,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::ReplicaHealthStateChunkList & replicas);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::ReplicaHealthStateChunkList & replicas);
 
             Common::ErrorCode GetCachedApplicationHealthPolicy(
                 Common::ActivityId const & activityId,
-                std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy);
+                /* [in][out] */ std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy);
 
             HEALTH_ENTITY_TEMPLATED_METHODS_DECLARATIONS( PartitionAttributesStoreData )
 
@@ -57,27 +57,27 @@ namespace Management
             virtual Common::ErrorCode HasAttributeMatchCallerHoldsLock(
                 std::wstring const & attributeName,
                 std::wstring const & attributeValue,
-                bool & hasMatch) const override;
+                /* [out] */ bool & hasMatch) const override;
 
             virtual void UpdateParents(Common::ActivityId const & activityId) override;
             
             virtual void OnEntityReadyToAcceptRequests(Common::ActivityId const & activityId);
 
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                QueryRequestContext & context) override;
+                /* [in] */ QueryRequestContext & context) override;
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                QueryRequestContext & context,
+                /* [in] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations) override;
 
             virtual Common::ErrorCode SetEntityHealthState(
-                QueryRequestContext & context,
+                /* [in] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState) override;
 
             virtual Common::ErrorCode SetChildrenAggregatedHealthQueryResult(
-                QueryRequestContext & context) override;
+                /* [in] */ QueryRequestContext & context) override;
             
             // Called to create or update the parent when attributes are changed
             void CreateOrUpdateNonPersistentParents(Common::ActivityId const & activityId) override;
@@ -88,11 +88,11 @@ namespace Management
             HealthEntitySPtr GetParent();
 
             Common::ErrorCode GetReplicasAggregatedHealthStates(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             Common::ErrorCode GetServiceTypeName(
                 Common::ActivityId const & activityId,
-                std::wstring & serviceTypeName);
+                /* [in][out] */ std::wstring & serviceTypeName);
 
             Common::ErrorCode EvaluateReplicas(
                 Common::ActivityId const & activityId,
@@ -100,17 +100,17 @@ namespace Management
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> const & filter,
                 HealthStatisticsUPtr const & healthStats,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                std::vector<ServiceModel::ReplicaAggregatedHealthState> & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                /* [in][out] */ std::vector<ServiceModel::ReplicaAggregatedHealthState> & childrenHealthStates);
 
             Common::ErrorCode EvaluateReplicaChunks(
                 Common::ActivityId const & activityId,
                 std::wstring const & serviceTypeName,
                 ServiceModel::ApplicationHealthPolicy const & healthPolicy,
                 ServiceModel::ReplicaHealthStateFilterList const & replicasFilter,
-                FABRIC_HEALTH_STATE & aggregatedHealthState,
-                ServiceModel::ReplicaHealthStateChunkList & childrenHealthStates);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+                /* [in][out] */ ServiceModel::ReplicaHealthStateChunkList & childrenHealthStates);
 
         private:
             PartitionHealthId entityId_;

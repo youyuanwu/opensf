@@ -25,6 +25,6 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndTestabilityOperation(
             Common::AsyncOperationSPtr const &operation,
-            Transport::MessageUPtr & reply) = 0;
+            /* [out] */ Transport::MessageUPtr & reply) = 0;
     };
 }

@@ -37,7 +37,7 @@ KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
 }
 
 ktl::StatusCode
-KtlSystemCoreImp::Create(KtlSystemCoreImp*& ResultSystem)
+KtlSystemCoreImp::Create(/* [out] */ KtlSystemCoreImp*& ResultSystem)
 {
     ResultSystem = nullptr;
     auto result = new (std::nothrow) KtlSystemCoreImp();

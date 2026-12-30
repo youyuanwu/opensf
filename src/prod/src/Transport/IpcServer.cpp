@@ -59,7 +59,7 @@ public:
 
     void UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, uint32 clientProcessId);
     bool Remove(wstring const & clientId);
-    ISendTarget::SPtr GetSendTarget(wstring const & clientId, uint32 & clientProcessId);
+    ISendTarget::SPtr GetSendTarget(wstring const & clientId, /* [out] */ uint32 & clientProcessId);
 
     void Close();
 

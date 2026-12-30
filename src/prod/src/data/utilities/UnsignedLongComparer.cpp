@@ -22,8 +22,8 @@ UnsignedLongComparer::~UnsignedLongComparer()
 }
 
 ktl::StatusCode UnsignedLongComparer::Create(
-    KAllocator & allocator,
-    UnsignedLongComparer::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ UnsignedLongComparer::SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) UnsignedLongComparer();
 
@@ -35,7 +35,7 @@ ktl::StatusCode UnsignedLongComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int UnsignedLongComparer::Compare(const std::uint64_t& x, const std::uint64_t& y) const
+int UnsignedLongComparer::Compare(/* [in] */ const std::uint64_t& x, /* [in] */ const std::uint64_t& y) const
 {
     if (x < y)
     {

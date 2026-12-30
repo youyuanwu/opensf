@@ -48,8 +48,8 @@ ReplicaAggregatedHealthState::~ReplicaAggregatedHealthState()
 }
 
 Common::ErrorCode ReplicaAggregatedHealthState::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REPLICA_HEALTH_STATE & publicReplicaHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICA_HEALTH_STATE & publicReplicaHealth) const
 {
     switch (kind_)
     {
@@ -114,7 +114,7 @@ Common::ErrorCode ReplicaAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ReplicaAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ReplicaAggregatedHealthState::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ReplicaAggregatedHealthState({0}+{1}: {2})", partitionId_, replicaId_, aggregatedHealthState_);
 }

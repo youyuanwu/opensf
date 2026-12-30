@@ -36,8 +36,8 @@ namespace ServiceModel
         int64 get_ApplicationLoad() const { return applicationLoad_; }
         void put_ApplicationLoad(int64 applicationLoad) { applicationLoad_ = applicationLoad; }
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_LOAD_METRIC_INFORMATION  &) const;
-        Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_LOAD_METRIC_INFORMATION  const &);
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_LOAD_METRIC_INFORMATION  &) const;
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_APPLICATION_LOAD_METRIC_INFORMATION  const &);
         
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

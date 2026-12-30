@@ -33,7 +33,7 @@ namespace ServiceModel
 
         FABRIC_COMPOSE_DEPLOYMENT_STATUS ToPublicApi(Enum const &);
 
-        Enum FromPublicApi(FABRIC_COMPOSE_DEPLOYMENT_STATUS const & publicComposeStatus);
+        Enum FromPublicApi(/* [in] */ FABRIC_COMPOSE_DEPLOYMENT_STATUS const & publicComposeStatus);
 
         std::wstring ToString(Enum const & val);
 

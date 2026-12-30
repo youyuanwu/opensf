@@ -46,7 +46,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationVersionString, ApplicationVersion & applicationVersion);
+        static Common::ErrorCode FromString(std::wstring const & applicationVersionString, /* [out] */ ApplicationVersion & applicationVersion);
 
         FABRIC_FIELDS_01(value_);
 

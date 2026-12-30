@@ -17,21 +17,21 @@ public:
 
     bool IsEmpty() const { return _items.empty(); }
 
-    bool Peek(T& value) const
+    bool Peek(/* [out] */ T& value) const
     {
         if (_items.empty()) { return false; }
         value = _items.top();
         return true;
     }
 
-    bool Pop(T& value)
+    bool Pop(/* [out] */ T& value)
     {
         if (!Peek(value)) { return false; }
         _items.pop();
         return true;
     }
 
-    ktl::StatusCode Push(T const& value)
+    ktl::StatusCode Push(/* [in] */ T const& value)
     {
         try
         {

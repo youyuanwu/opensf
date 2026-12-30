@@ -34,10 +34,10 @@ LogReaderRange::LogReaderRange()
 }
 
 LogReaderRange::LogReaderRange(
-    std::int64_t fullcopyStartingLsn,
-    std::uint64_t startingRecordPosition,
-    KStringView const & readerName,
-    LogReaderType::Enum logReaderType)
+    /* [in] */ std::int64_t fullcopyStartingLsn,
+    /* [in] */ std::uint64_t startingRecordPosition,
+    /* [in] */ KStringView const & readerName,
+    /* [in] */ LogReaderType::Enum logReaderType)
     : KObject()
     , fullcopyStartingLsn_(fullcopyStartingLsn)
     , referenceCount_(1)
@@ -53,7 +53,7 @@ LogReaderRange::LogReaderRange(
         Data::Utilities::ToStringLiteral(readerName)); // otherwise reader is too long
 }
 
-LogReaderRange::LogReaderRange(LogReaderRange && other)
+LogReaderRange::LogReaderRange(/* [in] */ LogReaderRange && other)
     : fullcopyStartingLsn_(other.fullcopyStartingLsn_)
     , referenceCount_(other.referenceCount_)
     , logReaderType_(other.logReaderType_)
@@ -62,7 +62,7 @@ LogReaderRange::LogReaderRange(LogReaderRange && other)
 {
 }
 
-LogReaderRange::LogReaderRange(LogReaderRange const & other)
+LogReaderRange::LogReaderRange(/* [in] */ LogReaderRange const & other)
     : fullcopyStartingLsn_(other.fullcopyStartingLsn_)
     , referenceCount_(other.referenceCount_)
     , logReaderType_(other.logReaderType_)

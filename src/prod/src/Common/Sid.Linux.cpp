@@ -68,12 +68,12 @@ DWORD Sid::GetSubAuthority(DWORD subAuthority) const
     return ((PLSID)pSid_)->SubAuthority[subAuthority];
 }
 
-ErrorCode Sid::ToString(wstring & stringSid) const
+ErrorCode Sid::ToString(/* [out] */ wstring & stringSid) const
 {
     return ToString(pSid_, stringSid);
 }
 
-ErrorCode Sid::GetAllowDacl(wstring & allowDacl) const
+ErrorCode Sid::GetAllowDacl(/* [out] */ wstring & allowDacl) const
 {
     wstring stringSid;
     auto error = ToString(stringSid);
@@ -94,7 +94,7 @@ bool Sid::IsValid(PSID pSid)
     return (plSID->Revision == opensf::win32::SidRevision);
 }
 
-ErrorCode Sid::LookupAccount(PSID pSid, std::wstring & domainName, std::wstring & userName)
+ErrorCode Sid::LookupAccount(PSID pSid, /* [out] */ std::wstring & domainName, /* [out] */ std::wstring & userName)
 {
     ErrorCode err = ErrorCodeValue::InvalidArgument;
 
@@ -112,7 +112,7 @@ ErrorCode Sid::LookupAccount(PSID pSid, std::wstring & domainName, std::wstring 
     return err;
 }
 
-ErrorCode Sid::ToString(PSID pSid, wstring & stringSid)
+ErrorCode Sid::ToString(PSID pSid, /* [out] */ wstring & stringSid)
 {
     PLSID plSid = (PLSID)pSid;
     stringSid = wformatString("S-{0}-{1}-{2}-{3}",
@@ -134,7 +134,7 @@ BufferedSid::~BufferedSid()
 {
 }
 
-ErrorCode BufferedSid::CreateUPtr(PSID pSid, SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtr(/* [in] */ PSID pSid, /* [out] */ SidUPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(pSid, buffer);
@@ -144,7 +144,7 @@ ErrorCode BufferedSid::CreateUPtr(PSID pSid, SidUPtr & sid)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateSPtr(PSID pSid, SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtr(/* [in] */ PSID pSid, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(pSid, buffer);
@@ -154,7 +154,7 @@ ErrorCode BufferedSid::CreateSPtr(PSID pSid, SidSPtr & sid)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, SidSPtr & sid)
+ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer sidbuf;
     sidbuf.resize(opensf::win32::MaxSidSize, 0);
@@ -186,7 +186,7 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, SidSPtr
     return ErrorCodeValue::NotFound;
 }
 
-ErrorCode BufferedSid::CreateUPtrFromStringSid(wstring const & stringSid, SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtrFromStringSid(wstring const & stringSid, /* [out] */ SidUPtr & sid)
 {
     PSID pSid = NULL;
     try
@@ -218,7 +218,7 @@ ErrorCode BufferedSid::CreateUPtrFromStringSid(wstring const & stringSid, SidUPt
     }
 }
 
-ErrorCode BufferedSid::CreateSPtrFromStringSid(wstring const & stringSid, SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtrFromStringSid(wstring const & stringSid, /* [out] */ SidSPtr & sid)
 {
     PSID pSid = NULL;
     try
@@ -251,7 +251,7 @@ ErrorCode BufferedSid::CreateSPtrFromStringSid(wstring const & stringSid, SidSPt
     }
 }
 
-ErrorCode BufferedSid::CreateUPtr(wstring const & accountName, SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtr(wstring const & accountName, /* [out] */ SidUPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(accountName, buffer);
@@ -261,7 +261,7 @@ ErrorCode BufferedSid::CreateUPtr(wstring const & accountName, SidUPtr & sid)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateSPtr(wstring const & accountName, SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtr(wstring const & accountName, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(accountName, buffer);
@@ -271,7 +271,7 @@ ErrorCode BufferedSid::CreateSPtr(wstring const & accountName, SidSPtr & sid)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateUPtr(WELL_KNOWN_SID_TYPE wellKnownSid, SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtr(WELL_KNOWN_SID_TYPE wellKnownSid, /* [out] */ SidUPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(wellKnownSid, buffer);
@@ -281,7 +281,7 @@ ErrorCode BufferedSid::CreateUPtr(WELL_KNOWN_SID_TYPE wellKnownSid, SidUPtr & si
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateSPtr(WELL_KNOWN_SID_TYPE wellKnownSid, SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtr(WELL_KNOWN_SID_TYPE wellKnownSid, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(wellKnownSid, buffer);
@@ -291,7 +291,7 @@ ErrorCode BufferedSid::CreateSPtr(WELL_KNOWN_SID_TYPE wellKnownSid, SidSPtr & si
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority, SidUPtr & sid)
+ErrorCode BufferedSid::CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority, /* [out] */ SidUPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(identifierAuthority, subAuthority, buffer);
@@ -301,7 +301,7 @@ ErrorCode BufferedSid::CreateUPtr(SID_IDENTIFIER_AUTHORITY const & identifierAut
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority, SidSPtr & sid)
+ErrorCode BufferedSid::CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority, /* [out] */ SidSPtr & sid)
 {
     ByteBuffer buffer;
     auto error = Create(identifierAuthority, subAuthority, buffer);
@@ -311,7 +311,7 @@ ErrorCode BufferedSid::CreateSPtr(SID_IDENTIFIER_AUTHORITY const & identifierAut
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::Create(PSID pSid, ByteBuffer & buffer)
+ErrorCode BufferedSid::Create(/* [in] */ PSID pSid, /* [in][out] */ ByteBuffer & buffer)
 {
     ASSERT_IFNOT(Sid::IsValid(pSid), "The specified Sid must be valid.");
 
@@ -324,7 +324,7 @@ ErrorCode BufferedSid::Create(PSID pSid, ByteBuffer & buffer)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::Create(wstring const & accountName,  ByteBuffer & buffer)
+ErrorCode BufferedSid::Create(wstring const & accountName,  /* [in][out] */ ByteBuffer & buffer)
 {
     ASSERT_IF(accountName.empty(), "Account name cannot be empty"); 
 
@@ -376,7 +376,7 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  ByteBuffer & buffer)
     }
 }
 
-ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  Common::ByteBuffer & buffer)
+ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  /* [in][out] */ Common::ByteBuffer & buffer)
 {
     // The SF Linux identity mapping uses root, group 0 and the sfuser account.
     LSID sid{opensf::win32::SidRevision, 2, opensf::win32::LocalAuthority, {opensf::win32::UserDomainId, 0}};
@@ -410,7 +410,7 @@ ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  Common::ByteBuf
     return Create(&sid, buffer);
 }
 
-ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority,  ByteBuffer & buffer)
+ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority,  /* [in][out] */ ByteBuffer & buffer)
 {
     ASSERT_IF(subAuthority.empty(), "SubAuthorities cannot be empty");
 
@@ -427,7 +427,7 @@ ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthori
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode BufferedSid::GetCurrentUserSid(SidUPtr & sid)
+ErrorCode BufferedSid::GetCurrentUserSid(/* [out] */ SidUPtr & sid)
 {
     uid_t uid = geteuid();
     PSID pSid = new LSID {opensf::win32::SidRevision, 2, opensf::win32::LocalAuthority, {opensf::win32::UserDomainId, uid}};

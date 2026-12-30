@@ -28,21 +28,21 @@ namespace Communication
                 std::wstring const& path,
                 Api::IServiceCommunicationMessageHandlerPtr const & clientRequestHandler,
                 Api::IServiceConnectionHandlerPtr const & clientConnectionHandler,
-                Api::IServiceCommunicationListenerPtr & listener);
+                /* [out] */ Api::IServiceCommunicationListenerPtr & listener);
 
             ServiceCommunicationListenerFactory();
         private:
             Common::ErrorCode CreateServiceCommunicationTransportCallerHoldsLock(
                 ServiceCommunicationTransportSettingsUPtr && setting,
                 std::wstring const& address,
-                Api::IServiceCommunicationTransportSPtr &transport);
+                /* [out] */ Api::IServiceCommunicationTransportSPtr &transport);
 
             Common::ErrorCode CreateServiceCommunicationListenerInternal(
                 std::wstring const& path,
                 Api::IServiceCommunicationMessageHandlerPtr const& clientRequestHandler,
                 Api::IServiceConnectionHandlerPtr const& clientConnectionHandler,
                 Api::IServiceCommunicationTransportSPtr const& transport,
-                Api::IServiceCommunicationListenerPtr & listener);
+                /* [out] */ Api::IServiceCommunicationListenerPtr & listener);
 
             std::map<std::wstring, Api::IServiceCommunicationTransportWPtr> knownTransports_;
             Common::RwLock knownTransportsMapLock_;

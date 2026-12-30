@@ -99,7 +99,7 @@ public:
 
     FAILABLE
     KSynchronizer(
-        bool IsManualReset = false
+        /* [in] */ bool IsManualReset = false
         );
     
     virtual ~KSynchronizer();
@@ -131,8 +131,8 @@ public:
     
     ktl::StatusCode
     WaitForCompletion(
-        std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
-        bool* IsCompleted = nullptr
+        /* [in][optional] */ std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
+        /* [out][optional] */ bool* IsCompleted = nullptr
         );
 
     //
@@ -149,16 +149,16 @@ public:
 
     virtual void
     OnCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingOperation
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingOperation
         );
 
 protected:
     
     void
     AsyncCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingOperation
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingOperation
         );
     
     KEvent _Event;

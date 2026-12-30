@@ -22,25 +22,25 @@ namespace DNS
 
     public:
         static void Create(
-            FabricDnsServiceFactory::SPtr& spFactory,
-            KAllocator& allocator,
-            IDnsTracer& tracer
+            /* [out] */ FabricDnsServiceFactory::SPtr& spFactory,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer
             );
 
     private:
         FabricDnsServiceFactory(
-            IDnsTracer& tracer
+            /* [in] */ IDnsTracer& tracer
         );
 
     public:
         virtual HRESULT CreateInstance(
-            LPCWSTR serviceTypeName,
-            FABRIC_URI serviceName,
-            ULONG initializationDataLength,
-            const byte* initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_INSTANCE_ID instanceId,
-            IFabricStatelessServiceInstance** serviceInstance
+            /* [in] */ LPCWSTR serviceTypeName,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in][size_is(initializationDataLength)] */ const byte* initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_INSTANCE_ID instanceId,
+            /* [out] */ IFabricStatelessServiceInstance** serviceInstance
             ) override;
 
     private:

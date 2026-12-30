@@ -81,7 +81,7 @@ ErrorCode ApplicationHostActivationTable::Add(
 
 ErrorCode ApplicationHostActivationTable::Remove(
     wstring const & hostId, 
-    ApplicationHostProxySPtr & hostProxy)
+    /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -115,7 +115,7 @@ ErrorCode ApplicationHostActivationTable::Remove(
 
 ErrorCode ApplicationHostActivationTable::FindApplicationHostByCodePackageInstanceId(
     wstring const & codePackageInstanceId,
-    ApplicationHostProxySPtr & hostProxy)
+    /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireReadLock lock(lock_);
@@ -135,7 +135,7 @@ ErrorCode ApplicationHostActivationTable::FindApplicationHostByCodePackageInstan
 
 ErrorCode ApplicationHostActivationTable::Find(
     wstring const & hostId,
-    ApplicationHostProxySPtr & hostProxy)
+    /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireReadLock lock(lock_);
@@ -155,7 +155,7 @@ ErrorCode ApplicationHostActivationTable::Find(
 
 ErrorCode ApplicationHostActivationTable::Find(
     ApplicationHostIsolationContext const & isolationContext,
-    ApplicationHostProxySPtr & hostProxy)
+    /* [out] */ ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireReadLock lock(lock_);

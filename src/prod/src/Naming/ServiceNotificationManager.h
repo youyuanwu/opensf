@@ -39,7 +39,7 @@ namespace Naming
 
         Common::ErrorCode ProcessRequest(
             Transport::MessageUPtr const & request,
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
         GatewayDescription CreateGatewayDescription() const;
 
@@ -84,8 +84,8 @@ namespace Naming
             Reliability::GenerationNumber const & clientGeneration,
             Common::VersionRangeCollectionSPtr && clientVersions,
             std::vector<Reliability::ServiceNotificationFilterSPtr> &&,
-            Reliability::GenerationNumber & cacheGeneration,
-            int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
 
         Common::ErrorCode SynchronizeClient(
             Common::ActivityId const &,
@@ -93,8 +93,8 @@ namespace Naming
             std::wstring && clientId,
             Reliability::GenerationNumber const & clientGeneration,
             std::vector<Reliability::VersionedConsistencyUnitId> && partitionsToCheck,
-            Reliability::GenerationNumber & cacheGeneration,
-            std::vector<int64> & deletedVersions);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ std::vector<int64> & deletedVersions);
 
         void RemoveClientRegistrations();
         void RemoveClientRegistration(ClientIdentityHeader const &);
@@ -112,7 +112,7 @@ namespace Naming
         bool TryRegisterNewClient(
             ClientIdentityHeader const &clientRegn,
             std::wstring && clientId,
-            ClientRegistrationSPtr & registration);
+            /* [out] */ ClientRegistrationSPtr & registration);
 
         void ProcessServiceNotificationFilters(
             Common::ActivityId const &,
@@ -120,8 +120,8 @@ namespace Naming
             Reliability::GenerationNumber const & clientGeneration,
             Common::VersionRangeCollectionSPtr const & clientVersions,
             std::vector<Reliability::ServiceNotificationFilterSPtr> const & filters,
-            Reliability::GenerationNumber & cacheGeneration,
-            int64 & lastDeletedEmptyPartitionVersion);
+            /* [out] */ Reliability::GenerationNumber & cacheGeneration,
+            /* [out] */ int64 & lastDeletedEmptyPartitionVersion);
 
         MatchResultList GetExactMatches(
             Common::NamingUri const & uri,

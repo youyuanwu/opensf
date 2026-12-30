@@ -23,40 +23,40 @@ class KIOutputStream
 {
 public:
     virtual
-    ktl::StatusCode Put(wchar_t Value) = 0;
+    ktl::StatusCode Put(/* [in] */ wchar_t Value) = 0;
 
     virtual
-    ktl::StatusCode Put(std::int32_t Value) = 0;
+    ktl::StatusCode Put(/* [in] */ std::int32_t Value) = 0;
 
     virtual
-    ktl::StatusCode Put(std::uint32_t Value) = 0;
+    ktl::StatusCode Put(/* [in] */ std::uint32_t Value) = 0;
 
     virtual
-    ktl::StatusCode Put(std::int64_t Value) = 0;
+    ktl::StatusCode Put(/* [in] */ std::int64_t Value) = 0;
 
     virtual
-    ktl::StatusCode Put(std::uint64_t Value) = 0;
+    ktl::StatusCode Put(/* [in] */ std::uint64_t Value) = 0;
 
     virtual
-    ktl::StatusCode Put(opensf::guid& Value) = 0;
+    ktl::StatusCode Put(/* [in] */ opensf::guid& Value) = 0;
 
     virtual
-    ktl::StatusCode Put(/* null-terminated */ wchar_t const * Value) = 0;
+    ktl::StatusCode Put(/* [in][string] */ wchar_t const * Value) = 0;
 
     virtual
-    ktl::StatusCode Put(KUri::SPtr Value) = 0;
+    ktl::StatusCode Put(/* [in] */ KUri::SPtr Value) = 0;
 
     virtual
-    ktl::StatusCode Put(KString::SPtr Value) = 0;
+    ktl::StatusCode Put(/* [in] */ KString::SPtr Value) = 0;
 
     virtual
-    ktl::StatusCode Put(KDateTime Value) = 0;
+    ktl::StatusCode Put(/* [in] */ KDateTime Value) = 0;
 
     virtual
-    ktl::StatusCode Put(KDuration Value) = 0;
+    ktl::StatusCode Put(/* [in] */ KDuration Value) = 0;
 
     virtual
-    ktl::StatusCode Put(bool Value) = 0;
+    ktl::StatusCode Put(/* [in] */ bool Value) = 0;
 };
 
 

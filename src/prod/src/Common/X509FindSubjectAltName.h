@@ -30,8 +30,8 @@ namespace Common
     public:
         typedef std::shared_ptr<X509FindSubjectAltName> SPtr;
 
-        static ErrorCode Create(std::wstring const & nameTypeAndValue, SPtr & result);
-        static ErrorCode Create(CERT_ALT_NAME_ENTRY const & certAltName, SPtr & result);
+        static ErrorCode Create(std::wstring const & nameTypeAndValue, /* [out] */ SPtr & result);
+        static ErrorCode Create(CERT_ALT_NAME_ENTRY const & certAltName, /* [out] */ SPtr & result);
 
         X509FindSubjectAltName();
 

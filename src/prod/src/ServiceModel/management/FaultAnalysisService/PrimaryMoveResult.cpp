@@ -55,7 +55,7 @@ ErrorCode PrimaryMoveResult::FromPublicApi(FABRIC_MOVE_PRIMARY_RESULT const & pu
     return ErrorCodeValue::Success;
 }
 
-void PrimaryMoveResult::ToPublicApi(ScopedHeap & heap, FABRIC_MOVE_PRIMARY_RESULT & publicResult) const
+void PrimaryMoveResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_MOVE_PRIMARY_RESULT & publicResult) const
 {
     publicResult.NodeName = heap.AddString(nodeName_);
 

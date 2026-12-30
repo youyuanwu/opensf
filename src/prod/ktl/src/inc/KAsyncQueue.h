@@ -62,10 +62,10 @@ public:
     //
     static ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        std::uint32_t const ITypeLinkOffset,
-        KSharedPtr<KAsyncQueue<IType>>& Context);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t const ITypeLinkOffset,
+        /* [out] */ KSharedPtr<KAsyncQueue<IType>>& Context);
 
 
     //* Delegate for processing dropped IType instances during deactivation
@@ -90,8 +90,8 @@ public:
     //
     ktl::StatusCode
     Activate(
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback Callback);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback Callback);
 
 
     //* Trigger shutdown on an active KAsyncQueue<> Service instance.
@@ -106,7 +106,7 @@ public:
     //      Callback - optional callback that is invoked for each dropped IType item.
     //
     void
-    Deactivate(DroppedItemCallback Callback = nullptr);
+    Deactivate(/* [in][optional] */ DroppedItemCallback Callback = nullptr);
 
 
     //* Enqueue an IType instance for async processing
@@ -152,7 +152,7 @@ public:
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
     ktl::StatusCode
-    CancelAllEnqueued(DroppedItemCallback Callback);
+    CancelAllEnqueued(/* [in][optional] */ DroppedItemCallback Callback);
 
     //* Pauses dequeue operations.
     //
@@ -188,8 +188,8 @@ public:
         //
         void
         StartDequeue(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
         #if defined(K_UseResumable)
         // Start an awaitable DequeueOperation operation
@@ -201,7 +201,7 @@ public:
         //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
         //
         ktl::Awaitable<ktl::StatusCode> StartDequeueAsync(
-            KAsyncContextBase* const Parent) noexcept
+            /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
         {
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
@@ -268,7 +268,7 @@ public:
     //        that binding.
     //
     ktl::StatusCode
-    CreateDequeueOperation(KSharedPtr<DequeueOperation>& Context);
+    CreateDequeueOperation(/* [out] */ KSharedPtr<DequeueOperation>& Context);
 
     //* Test support methods
     std::uint32_t
@@ -287,8 +287,8 @@ public:
     //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
     //
     ktl::Awaitable<ktl::StatusCode> StartDequeueAsync(
-        IType& Result,
-        KAsyncContextBase* const Parent) noexcept
+        /* [out] */ IType& Result,
+        /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
     {
         typename DequeueOperation::SPtr  dqEntry;
 
@@ -309,7 +309,7 @@ public:
 
 protected:
     //* Derivation support interface
-    KAsyncQueue(std::uint32_t const AllocationTag, std::uint32_t const ITypeLinkOffset);
+    KAsyncQueue(/* [in] */ std::uint32_t const AllocationTag, /* [in] */ std::uint32_t const ITypeLinkOffset);
 
     bool
     UnsafeTryAcquireActivity();
@@ -344,7 +344,7 @@ protected:
     InvokeDroppedItemCallback(IType& DroppedItem);
 
     virtual IType*
-    UnsafeGetNextEnqueuedItem(std::uint32_t *const PriorityOfDequeuedItem = nullptr);
+    UnsafeGetNextEnqueuedItem(/* [in][optional] */ std::uint32_t *const PriorityOfDequeuedItem = nullptr);
 
     // This method is called under lock (_ThisLock) just before a DequeueOperation instance
     // is to completed with DequeuedItem as its completion results. The item has been dequeued
@@ -427,7 +427,7 @@ private:
 
 //*** KAsyncQueue Implementation
 template<class IType, std::uint32_t NPriorities>
-KAsyncQueue<IType, NPriorities>::KAsyncQueue(std::uint32_t const AllocationTag, std::uint32_t const ITypeLinkOffset)
+KAsyncQueue<IType, NPriorities>::KAsyncQueue(/* [in] */ std::uint32_t const AllocationTag, /* [in] */ std::uint32_t const ITypeLinkOffset)
     :   _AllocationTag(AllocationTag),
         _IsActive(false),
         _Waiters(FIELD_OFFSET(DequeueOperation, _Links)),
@@ -455,10 +455,10 @@ KAsyncQueue<IType, NPriorities>::~KAsyncQueue()
 template<class IType, std::uint32_t NPriorities>
 ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    std::uint32_t const ITypeLinkOffset,
-    KSharedPtr<KAsyncQueue<IType>>& Context)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t const ITypeLinkOffset,
+    /* [out] */ KSharedPtr<KAsyncQueue<IType>>& Context)
 {
     Context = _new(AllocationTag, Allocator) KAsyncQueue<IType, NPriorities>(AllocationTag, ITypeLinkOffset);
     if (!Context)
@@ -520,8 +520,8 @@ KAsyncQueue<IType, NPriorities>::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 template<class IType, std::uint32_t NPriorities>
 ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::Activate(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -543,7 +543,7 @@ KAsyncQueue<IType, NPriorities>::OnStart()
 
 template<class IType, std::uint32_t NPriorities>
 void
-KAsyncQueue<IType, NPriorities>::Deactivate(DroppedItemCallback Callback)
+KAsyncQueue<IType, NPriorities>::Deactivate(/* [in][optional] */ DroppedItemCallback Callback)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -752,7 +752,7 @@ KAsyncQueue<IType, NPriorities>::CancelEnqueue(IType& ItemToCancel)
 
 template<class IType, std::uint32_t NPriorities>
 ktl::StatusCode
-KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(DroppedItemCallback Callback)
+KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(/* [in] */ DroppedItemCallback Callback)
 {
     if (TryAcquireActivities())
     {
@@ -799,7 +799,7 @@ KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(DroppedItemCallback Callback)
 
 template<class IType, std::uint32_t NPriorities>
 IType*
-KAsyncQueue<IType, NPriorities>::UnsafeGetNextEnqueuedItem(std::uint32_t *const PriorityOfDequeuedItem)
+KAsyncQueue<IType, NPriorities>::UnsafeGetNextEnqueuedItem(/* [in][optional] */ std::uint32_t *const PriorityOfDequeuedItem)
 {
     for (std::uint32_t ix = 0; ix < NPriorities; ix++)
     {
@@ -984,7 +984,7 @@ KAsyncQueue<IType, NPriorities>::GetNumberOfWaiters()
 //** DequeueOperation imp
 template<class IType, std::uint32_t NPriorities>
 ktl::StatusCode
-KAsyncQueue<IType, NPriorities>::CreateDequeueOperation(KSharedPtr<DequeueOperation>& Context)
+KAsyncQueue<IType, NPriorities>::CreateDequeueOperation(/* [out] */ KSharedPtr<DequeueOperation>& Context)
 {
     ktl::StatusCode status = ktl::status::success;
 
@@ -1019,8 +1019,8 @@ KAsyncQueue<IType, NPriorities>::DequeueOperation::~DequeueOperation()
 template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::DequeueOperation::StartDequeue(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -1135,10 +1135,10 @@ public:
     //
     static ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        std::uint32_t const ITypeLinkOffset,
-        KSharedPtr<KAsyncOrderedGate<IType, OType>>& Context);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t const ITypeLinkOffset,
+        /* [out] */ KSharedPtr<KAsyncOrderedGate<IType, OType>>& Context);
 
     //* Delegate for processing dropped IType instances during deactivation
     //
@@ -1162,9 +1162,9 @@ public:
     //
     ktl::StatusCode
     ActivateGate(
-        OType InitialOrderedValue,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback Callback);
+        /* [in] */ OType InitialOrderedValue,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback Callback);
 
     //* Trigger shutdown on an active KAsyncOrderedGate<> Service instance.
     //
@@ -1178,7 +1178,7 @@ public:
     //      Callback - optional callback that is invoked for each dropped IType item.
     //
     void
-    DeactivateGate(DroppedGateItemCallback Callback = nullptr);
+    DeactivateGate(/* [in][optional] */ DroppedGateItemCallback Callback = nullptr);
 
     //* Enqueue an IType instance for async processing in the order defined by the OType returned
     //  by the method, IType::GetAsyncOrderedGateKey(), required to be implemented on type IType. Once
@@ -1227,10 +1227,10 @@ public:
     //        that binding.
     //
     ktl::StatusCode
-    CreateOrderedDequeueOperation(KSharedPtr<OrderedDequeueOperation>& Context);
+    CreateOrderedDequeueOperation(/* [out] */ KSharedPtr<OrderedDequeueOperation>& Context);
 
 private:
-    KAsyncOrderedGate(std::uint32_t const AllocationTag, std::uint32_t const ITypeLinkOffset);
+    KAsyncOrderedGate(/* [in] */ std::uint32_t const AllocationTag, /* [in] */ std::uint32_t const ITypeLinkOffset);
 
     void
     UnsafeSetNextOrderedItemValue(IType& FromItem);
@@ -1239,7 +1239,7 @@ private:
     InvokeDroppedItemCallback(IType& DroppedItem);      // Called by KAsyncQueue
 
     IType*
-    UnsafeGetNextEnqueuedItem(std::uint32_t *const PriorityOfDequeuedItem);  // Called by KAsyncQueue
+    UnsafeGetNextEnqueuedItem(/* [in][optional] */ std::uint32_t *const PriorityOfDequeuedItem);  // Called by KAsyncQueue
 
 private:
     OType               _NextOrderedItemValue;          // Protected by _ThisLock in KAsyncQueue
@@ -1248,7 +1248,7 @@ private:
 
 //** KAsyncOrderedGate<> Implementation
 template<class IType, typename OType>
-KAsyncOrderedGate<IType, OType>::KAsyncOrderedGate(std::uint32_t const AllocationTag, std::uint32_t const ITypeLinkOffset)
+KAsyncOrderedGate<IType, OType>::KAsyncOrderedGate(/* [in] */ std::uint32_t const AllocationTag, /* [in] */ std::uint32_t const ITypeLinkOffset)
     :   KAsyncQueue<IType>(AllocationTag, ITypeLinkOffset)
 {
 }
@@ -1261,10 +1261,10 @@ KAsyncOrderedGate<IType, OType>::~KAsyncOrderedGate()
 template<class IType, typename OType>
 ktl::StatusCode
 KAsyncOrderedGate<IType, OType>::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    std::uint32_t const ITypeLinkOffset,
-    KSharedPtr<KAsyncOrderedGate<IType, OType>>& Context)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t const ITypeLinkOffset,
+    /* [out] */ KSharedPtr<KAsyncOrderedGate<IType, OType>>& Context)
 {
     Context = _new(AllocationTag, Allocator) KAsyncOrderedGate<IType, OType>(AllocationTag, ITypeLinkOffset);
     if (!Context)
@@ -1292,9 +1292,9 @@ KAsyncOrderedGate<IType, OType>::UnsafeSetNextOrderedItemValue(IType& FromItem)
 template<class IType, typename OType>
 ktl::StatusCode
 KAsyncOrderedGate<IType, OType>::ActivateGate(
-    OType InitialOrderedValue,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ OType InitialOrderedValue,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _NextOrderedItemValue = InitialOrderedValue;
     return Activate(ParentAsyncContext, CallbackPtr);
@@ -1302,7 +1302,7 @@ KAsyncOrderedGate<IType, OType>::ActivateGate(
 
 template<class IType, typename OType>
 void
-KAsyncOrderedGate<IType, OType>::DeactivateGate(DroppedGateItemCallback Callback)
+KAsyncOrderedGate<IType, OType>::DeactivateGate(/* [in][optional] */ DroppedGateItemCallback Callback)
 {
     if (!Callback) { this->Deactivate(); return; }
     this->Deactivate(DroppedItemCallback([this, callback = std::move(Callback)](KAsyncQueue<IType>&, IType& item) {
@@ -1438,7 +1438,7 @@ KAsyncOrderedGate<IType, OType>::InvokeDroppedItemCallback(IType& DroppedItem)
 
 template<class IType, typename OType>
 IType*
-KAsyncOrderedGate<IType, OType>::UnsafeGetNextEnqueuedItem(std::uint32_t *const PriorityOfDequeuedItem)
+KAsyncOrderedGate<IType, OType>::UnsafeGetNextEnqueuedItem(/* [in][optional] */ std::uint32_t *const PriorityOfDequeuedItem)
 // Called by KAsyncQueue::PostWait()
 {
     if (PriorityOfDequeuedItem != nullptr)
@@ -1470,7 +1470,7 @@ KAsyncOrderedGate<IType, OType>::UnsafeGetNextEnqueuedItem(std::uint32_t *const 
 //** OrderedDequeueOperation imp
 template<class IType, typename OType>
 ktl::StatusCode
-KAsyncOrderedGate<IType, OType>::CreateOrderedDequeueOperation(KSharedPtr<OrderedDequeueOperation>& Context)
+KAsyncOrderedGate<IType, OType>::CreateOrderedDequeueOperation(/* [out] */ KSharedPtr<OrderedDequeueOperation>& Context)
 {
     ktl::StatusCode status = ktl::status::success;
 

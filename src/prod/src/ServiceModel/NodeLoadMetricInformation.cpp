@@ -87,7 +87,7 @@ NodeLoadMetricInformation const & NodeLoadMetricInformation::operator=(NodeLoadM
     return *this;
 }
 
-void NodeLoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_NODE_LOAD_METRIC_INFORMATION & publicValue) const
+void NodeLoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_NODE_LOAD_METRIC_INFORMATION & publicValue) const
 {
     publicValue.Name = heap.AddString(name_);
     publicValue.NodeCapacity = nodeCapacity_;
@@ -110,7 +110,7 @@ void NodeLoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_NODE_LOAD_
     publicValueEx1->Reserved = publicValueEx2.GetRawPointer();
 }
 
-Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(FABRIC_NODE_LOAD_METRIC_INFORMATION const & publicValue)
+Common::ErrorCode NodeLoadMetricInformation::FromPublicApi(/* [in] */ FABRIC_NODE_LOAD_METRIC_INFORMATION const & publicValue)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicValue.Name, false, name_);
     if (hr < 0)

@@ -10,8 +10,8 @@ using namespace DNS;
 
 /*static*/
 void FabricAsyncOperationCallback::Create(
-    FabricAsyncOperationCallback::SPtr& spContext,
-    KAllocator& allocator
+    /* [out] */ FabricAsyncOperationCallback::SPtr& spContext,
+    /* [in] */ KAllocator& allocator
     )
 {
     spContext = _new(TAG, allocator) FabricAsyncOperationCallback();
@@ -28,7 +28,7 @@ FabricAsyncOperationCallback::~FabricAsyncOperationCallback()
 }
 
 void FabricAsyncOperationCallback::Invoke(
-    IFabricAsyncOperationContext *context
+    /* [in] */ IFabricAsyncOperationContext *context
     )
 {
     (void)context;
@@ -37,7 +37,7 @@ void FabricAsyncOperationCallback::Invoke(
 }
 
 bool FabricAsyncOperationCallback::Wait(
-    ULONG timeoutInMilliseconds
+    /* [in] */ ULONG timeoutInMilliseconds
     )
 {
     Common::ErrorCode error = _event.Wait(timeoutInMilliseconds);

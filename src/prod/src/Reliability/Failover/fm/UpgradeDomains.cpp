@@ -110,8 +110,8 @@ set<wstring> UpgradeDomains::GetCompletedUpgradeDomains(size_t currentUpgradeDom
 
 void UpgradeDomains::GetProgress(
     size_t upgradeDomainIndex,
-    vector<std::wstring> & completedUDs,
-    vector<std::wstring> & pendingUDs) const
+    /* [out] */ vector<std::wstring> & completedUDs,
+    /* [out] */ vector<std::wstring> & pendingUDs) const
 {
     for (size_t i = 0; i < upgradeDomainIndex; i++)
     {

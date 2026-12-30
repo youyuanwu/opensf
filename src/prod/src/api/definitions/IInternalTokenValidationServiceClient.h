@@ -19,7 +19,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetMetadata(
             Common::AsyncOperationSPtr const &,
-            ServiceModel::TokenValidationServiceMetadata &) = 0;
+            /* [out] */ ServiceModel::TokenValidationServiceMetadata &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginValidateToken(
             std::wstring const &token,
@@ -29,8 +29,8 @@ namespace Api
 
         virtual Common::ErrorCode EndValidateToken(
             Common::AsyncOperationSPtr const &,
-            Common::TimeSpan &expirationTime,
-            std::vector<ServiceModel::Claim> &claimsList) = 0;
+            /* [out] */ Common::TimeSpan &expirationTime,
+            /* [out] */ std::vector<ServiceModel::Claim> &claimsList) = 0;
 
     };
 }

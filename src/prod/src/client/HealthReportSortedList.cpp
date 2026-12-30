@@ -66,9 +66,9 @@ HealthReportWrapperPtr HealthReportSortedList::GetLastReport() const
 void HealthReportSortedList::GetContentUpTo(
     size_t maxNumberOfReports,
     FABRIC_SEQUENCE_NUMBER lastAcceptedSN,
-    vector<HealthReport> & reports,
-    size_t & currentReportCount,
-    FABRIC_SEQUENCE_NUMBER & lastLsn) const
+    /* [out] */ vector<HealthReport> & reports,
+    /* [out] */ size_t & currentReportCount,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastLsn) const
 {
     currentReportCount = 0;
     lastLsn = lastAcceptedSN;

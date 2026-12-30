@@ -40,14 +40,14 @@ ApplicationNetworkQueryResult const & ApplicationNetworkQueryResult::operator = 
     return *this;
 }
 
-Common::ErrorCode ApplicationNetworkQueryResult::FromPublicApi(FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM const & applicationNetworkQueryResult)
+Common::ErrorCode ApplicationNetworkQueryResult::FromPublicApi(/* [in] */ FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM const & applicationNetworkQueryResult)
 {    
     return ErrorCode::FromHResult(StringUtility::LpcwstrToWstring(applicationNetworkQueryResult.NetworkName, false, networkName_));
 }
 
 void ApplicationNetworkQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM & publicApplicationNetworkQueryResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM & publicApplicationNetworkQueryResult) const
 {
     publicApplicationNetworkQueryResult.NetworkName = heap.AddString(networkName_);
     publicApplicationNetworkQueryResult.Reserved = nullptr;

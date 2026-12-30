@@ -22,7 +22,7 @@ namespace Data
             // When accessing the Binarywriter base stream, care must be taken when moving the position in the stream.
             // Reading must begin at the current stream position and end at the current position plus the length of your data.
             // 
-            virtual T Read(Data::Utilities::BinaryReader& binaryReader) = 0;
+            virtual T Read(/* [in] */ Data::Utilities::BinaryReader& binaryReader) = 0;
 
             //
             // Serializes a value and writes it to the given binary writer
@@ -30,8 +30,8 @@ namespace Data
             // Writing must begin at the current stream position and end at the current position plus the length of your data.
             // 
             virtual void Write(
-                T value,
-                Data::Utilities::BinaryWriter& binaryWriter) = 0;
+                /* [in] */ T value,
+                /* [in] */ Data::Utilities::BinaryWriter& binaryWriter) = 0;
 
             // 
             // Deserializes from the given Binary writer to T

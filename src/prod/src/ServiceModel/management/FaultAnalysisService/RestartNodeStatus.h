@@ -25,8 +25,8 @@ namespace Management
 
             std::shared_ptr<Management::FaultAnalysisService::NodeResult> const & GetNodeResult();
 
-            Common::ErrorCode FromPublicApi(FABRIC_RESTART_NODE_STATUS const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_RESTART_NODE_STATUS &) const;
+            Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_RESTART_NODE_STATUS const &);
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_RESTART_NODE_STATUS &) const;
 
             FABRIC_FIELDS_01(
                 nodeResult_);

@@ -35,9 +35,9 @@ class DeleteComposeDeploymentContextAsyncOperation::InnerDeleteApplicationContex
 
 public:
     InnerDeleteApplicationContextAsyncOperation(
-        DeleteComposeDeploymentContextAsyncOperation &owner,
-        RolloutManager &rolloutManager,
-        ApplicationContext &appContext,
+        /* [in] */ DeleteComposeDeploymentContextAsyncOperation &owner,
+        /* [in] */ RolloutManager &rolloutManager,
+        /* [in] */ ApplicationContext &appContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -81,9 +81,9 @@ class DeleteComposeDeploymentContextAsyncOperation::InnerDeleteApplicationTypeCo
 
 public:
     InnerDeleteApplicationTypeContextAsyncOperation(
-        DeleteComposeDeploymentContextAsyncOperation &owner,
-        RolloutManager &rolloutManager,
-        ApplicationTypeContext &appTypeContext,
+        /* [in] */ DeleteComposeDeploymentContextAsyncOperation &owner,
+        /* [in] */ RolloutManager &rolloutManager,
+        /* [in] */ ApplicationTypeContext &appTypeContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -121,8 +121,8 @@ private:
 };
 
 DeleteComposeDeploymentContextAsyncOperation::DeleteComposeDeploymentContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ComposeDeploymentContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ComposeDeploymentContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

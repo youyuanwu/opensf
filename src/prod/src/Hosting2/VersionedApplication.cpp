@@ -39,7 +39,7 @@ class VersionedApplication::OpenAsyncOperation
 
 public:
     OpenAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -319,7 +319,7 @@ private:
 
     // Get all the app instance directories in the JBOD directory with symbolic links from the app instance work folder
     // ex: FooJBODDir:\directoryName\NodeId\%AppInstance%_App%App_Type%
-    void GetApplicationRootDirectories(std::vector<wstring> & applicationFolders)
+    void GetApplicationRootDirectories(/* [in][out] */ std::vector<wstring> & applicationFolders)
     {
         wstring appInstanceId = owner_.Id.ToString();
 
@@ -429,7 +429,7 @@ class VersionedApplication::SwitchAsyncOperation
 
 public:
     SwitchAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         ApplicationVersion const & newVersion,
         ApplicationPackageDescription const & newPackageDescription,        
         TimeSpan const timeout,
@@ -575,7 +575,7 @@ class VersionedApplication::ServicePackageInstancesAsyncOperationBase
 
 public:
     ServicePackageInstancesAsyncOperationBase(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         vector<ServicePackageInstanceOperation> && packageInstanceOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -758,7 +758,7 @@ class VersionedApplication::ActivateServicePackageInstanceAsyncOperation
 
 public:
     ActivateServicePackageInstanceAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         ServicePackageInstanceOperation const & packageInstanceOperation,
         bool ensureLatestVersion,
         TimeSpan const timeout,
@@ -990,7 +990,7 @@ class VersionedApplication::UpgradeServicePackageInstanceAsyncOperation
 
 public:
     UpgradeServicePackageInstanceAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         ServicePackage2SPtr const & servicePackageInstance,
         ServicePackageVersionInstance const & servicePackageVersionInstance,
         ServicePackageDescription const & packageDescription,
@@ -1118,7 +1118,7 @@ class VersionedApplication::DeactivateServicePackageInstanceAsyncOperation
 
 public:
     DeactivateServicePackageInstanceAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         ServicePackageInstanceOperation const & packageInstanceOperation,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1219,7 +1219,7 @@ class VersionedApplication::ActivateServicePackageInstancesAsyncOperation
 
 public:
     ActivateServicePackageInstancesAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         vector<ServicePackageInstanceOperation> && packageInstanceOperations,
         bool ensureLatestVersion,
         TimeSpan const timeout,
@@ -1239,7 +1239,7 @@ public:
     { 
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ OperationStatusMapSPtr & statusMap)
     {
         auto thisPtr = AsyncOperation::End<ActivateServicePackageInstancesAsyncOperation>(operation);
         statusMap = thisPtr->statusMap_;
@@ -1285,7 +1285,7 @@ class VersionedApplication::UpgradeServicePackagesAsyncOperation
 
 public:
     UpgradeServicePackagesAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         vector<ServicePackageOperation> && packageOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1304,7 +1304,7 @@ public:
         statusMap_ = make_shared<OperationStatusMap>();
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ OperationStatusMapSPtr & statusMap)
     {
         auto thisPtr = AsyncOperation::End<UpgradeServicePackagesAsyncOperation>(operation);
         statusMap = thisPtr->statusMap_;
@@ -1536,7 +1536,7 @@ class VersionedApplication::DeactivateServicePackageInstancesAsyncOperation
 
 public:
     DeactivateServicePackageInstancesAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         vector<ServicePackageInstanceOperation> && packageInstanceOperations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1554,7 +1554,7 @@ public:
     { 
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ OperationStatusMapSPtr & statusMap)
     {
         auto thisPtr = AsyncOperation::End<DeactivateServicePackageInstancesAsyncOperation>(operation);
         statusMap = thisPtr->statusMap_;
@@ -1596,7 +1596,7 @@ class VersionedApplication::CloseAsyncOperation
 
 public:
     CloseAsyncOperation(
-        VersionedApplication & owner,
+        /* [in] */ VersionedApplication & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1883,7 +1883,7 @@ AsyncOperationSPtr VersionedApplication::BeginActivateServicePackageInstances(
 
 ErrorCode VersionedApplication::EndActivateServicePackages(
     AsyncOperationSPtr const & operation,
-    OperationStatusMapSPtr & statusMap)
+    /* [out] */ OperationStatusMapSPtr & statusMap)
 {
     return ActivateServicePackageInstancesAsyncOperation::End(operation, statusMap);
 }
@@ -1904,7 +1904,7 @@ AsyncOperationSPtr VersionedApplication::BeginDeactivateServicePackageInstances(
 
 ErrorCode VersionedApplication::EndDeactivateServicePackages(
     AsyncOperationSPtr const & operation,
-    OperationStatusMapSPtr & statusMap)
+    /* [out] */ OperationStatusMapSPtr & statusMap)
 {
 
     return DeactivateServicePackageInstancesAsyncOperation::End(operation, statusMap);
@@ -1926,7 +1926,7 @@ AsyncOperationSPtr VersionedApplication::BeginUpgradeServicePackages(
 
 ErrorCode VersionedApplication::EndUpgradeServicePackages(
     AsyncOperationSPtr const & operation,
-    OperationStatusMapSPtr & statusMap)
+    /* [out] */ OperationStatusMapSPtr & statusMap)
 {
     return UpgradeServicePackagesAsyncOperation::End(operation, statusMap);
 }
@@ -1989,7 +1989,7 @@ EnvironmentManagerUPtr const & VersionedApplication::get_EnvironmentManagerObj()
 
 ErrorCode VersionedApplication::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -2076,7 +2076,7 @@ void VersionedApplication::OnServiceTypesUnregistered(
 
 ErrorCode VersionedApplication::GetServicePackageInstance(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    ServicePackage2SPtr & servicePackageInstance) const
+    /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
     return this->packageMap__->Find(servicePackageInstanceId, servicePackageInstance);
 }
@@ -2084,19 +2084,19 @@ ErrorCode VersionedApplication::GetServicePackageInstance(
 ErrorCode VersionedApplication::GetServicePackageInstance(
     wstring const & servicePackageName,
     wstring const & servicePackagePublicActivationId,
-    ServicePackage2SPtr & servicePackageInstance) const
+    /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
     return this->packageMap__->Find(servicePackageName, servicePackagePublicActivationId, servicePackageInstance);
 }
 
-ErrorCode VersionedApplication::GetAllServicePackageInstances(vector<ServicePackage2SPtr> & servicePackageInstance) const
+ErrorCode VersionedApplication::GetAllServicePackageInstances(/* [out] */ vector<ServicePackage2SPtr> & servicePackageInstance) const
 {
     return this->packageMap__->GetAllServicePackageInstances(servicePackageInstance);
 }
 
 Common::ErrorCode VersionedApplication::GetInstancesOfServicePackage(
     wstring const & servicePackageName, 
-    vector<ServicePackage2SPtr> & servicePackageInstances) const
+    /* [out] */ vector<ServicePackage2SPtr> & servicePackageInstances) const
 {
     ASSERT_IF(servicePackageName.empty(), "VersionedApplication::GetInstancesOfServicePackage(): servicePackageName is empty.")
     
@@ -2106,7 +2106,7 @@ Common::ErrorCode VersionedApplication::GetInstancesOfServicePackage(
 Common::ErrorCode VersionedApplication::GetServicePackageInstance(
     wstring const & servicePackageName,
     ServicePackageVersion const & version,
-    ServicePackage2SPtr & servicePackageInstance) const
+    /* [out] */ ServicePackage2SPtr & servicePackageInstance) const
 {
     return this->packageMap__->Find(servicePackageName, version, servicePackageInstance);
 }
@@ -2141,7 +2141,7 @@ void VersionedApplication::NotifyDcaAboutServicePackages()
     }
 }
 
-Common::ErrorCode VersionedApplication::IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const
+Common::ErrorCode VersionedApplication::IsCodePackageLockFilePresent(/* [out] */ bool & isCodePackageLockFilePresent) const
 {
     vector<ServicePackage2SPtr> servicePackages;
     auto error = GetAllServicePackageInstances(servicePackages);

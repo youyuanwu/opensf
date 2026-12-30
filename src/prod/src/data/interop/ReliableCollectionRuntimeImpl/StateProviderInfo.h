@@ -32,26 +32,26 @@ namespace Data
             KString::SPtr get_LangMetadata() const;
 
             static ktl::StatusCode FromPublicApi(
-                KAllocator& allocator,
-                KStringView const & lang,
-                StateProvider_Info& stateProvider_Info,
-                StateProviderInfo::SPtr& stateProviderInfo);
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ KStringView const & lang,
+                /* [in] */ StateProvider_Info& stateProvider_Info,
+                /* [out] */ StateProviderInfo::SPtr& stateProviderInfo);
 
             static ktl::StatusCode FromStateProvider(
-                TxnReplicator::IStateProvider2* stateProvider,
-                KStringView const & lang,
-                StateProviderInfo& stateProviderInfo);
+                /* [in] */ TxnReplicator::IStateProvider2* stateProvider,
+                /* [in] */ KStringView const & lang,
+                /* [out] */ StateProviderInfo& stateProviderInfo);
 
             ktl::StatusCode ToPublicApi(
-                StateProvider_Info& stateProvider_Info);
+                /* [out] */ StateProvider_Info& stateProvider_Info);
 
             ktl::StatusCode Encode(
-                KString::SPtr& encodedString);
+                /* [out] */ KString::SPtr& encodedString);
 
             static ktl::StatusCode Decode(
-                KAllocator& allocator,
-                KString const & encodedString,
-                StateProviderInfo::SPtr& stateProviderInfo);
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ KString const & encodedString,
+                /* [out] */ StateProviderInfo::SPtr& stateProviderInfo);
 
         private:
 

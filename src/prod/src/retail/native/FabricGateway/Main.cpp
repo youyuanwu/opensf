@@ -161,7 +161,7 @@ BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
 }
 #endif
 
-int main(int argc, char* argv[])
+int main(int argc, /* [in][size_is(argc)] */ char* argv[])
 {
     CommonConfig::GetConfig(); // load configuration
 

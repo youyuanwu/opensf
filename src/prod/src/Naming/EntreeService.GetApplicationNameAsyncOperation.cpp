@@ -26,7 +26,7 @@ namespace Naming
     StringLiteral const TraceComponent("GetApplicationName");
 
      EntreeService::GetApplicationNameAsyncOperation::GetApplicationNameAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         ServiceModel::QueryArgumentMap const & queryArgs,
         ActivityId const & activityId,
         TimeSpan timeout,

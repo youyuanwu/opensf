@@ -81,7 +81,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Remove(wstring const & hostId, GuestServiceTypeHostSPtr & guestServiceTypeHost)
+    ErrorCode Remove(wstring const & hostId, /* [out] */ GuestServiceTypeHostSPtr & guestServiceTypeHost)
     {
         AcquireWriteLock writelock(lock_);
 
@@ -99,7 +99,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Find(wstring const & hostId, GuestServiceTypeHostSPtr & guestServiceTypeHost) const
+    ErrorCode Find(wstring const & hostId, /* [out] */ GuestServiceTypeHostSPtr & guestServiceTypeHost) const
     {
         AcquireReadLock readlock(lock_);
 
@@ -116,7 +116,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Count(size_t & count)
+    ErrorCode Count(/* [out] */ size_t & count)
     {
         AcquireReadLock readlock(lock_);
 
@@ -545,7 +545,7 @@ private:
 //
 GuestServiceTypeHostManager::GuestServiceTypeHostManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
     , typeHostMap_()
@@ -737,7 +737,7 @@ void GuestServiceTypeHostManager::NotifyAppHostHostManager(std::wstring const & 
 }
 
 ErrorCode GuestServiceTypeHostManager::Test_HasGuestServiceTypeHost(
-    wstring const & hostId, bool & isPresent)
+    wstring const & hostId, /* [out] */ bool & isPresent)
 {
     GuestServiceTypeHostSPtr typeHost;
     auto error = typeHostMap_->Find(hostId, typeHost);
@@ -754,7 +754,7 @@ ErrorCode GuestServiceTypeHostManager::Test_HasGuestServiceTypeHost(
 
 ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     std::wstring const & hostId, 
-    GuestServiceTypeHostSPtr & guestTypeHost)
+    /* [out] */ GuestServiceTypeHostSPtr & guestTypeHost)
 {
     GuestServiceTypeHostSPtr typeHost;
     auto error = typeHostMap_->Find(hostId, typeHost);
@@ -767,14 +767,14 @@ ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     return error;
 }
 
-ErrorCode GuestServiceTypeHostManager::Test_GetTypeHostCount(size_t & typeHostCount)
+ErrorCode GuestServiceTypeHostManager::Test_GetTypeHostCount(/* [out] */ size_t & typeHostCount)
 {
     return typeHostMap_->Count(typeHostCount);
 }
 
 ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    GuestServiceTypeHostSPtr & guestTypeHost)
+    /* [out] */ GuestServiceTypeHostSPtr & guestTypeHost)
 {
     auto typeHosts = typeHostMap_->GetServiceTypeHosts();
 

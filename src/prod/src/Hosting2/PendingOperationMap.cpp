@@ -53,9 +53,9 @@ PendingOperationMap::~PendingOperationMap()
 
 ErrorCode PendingOperationMap::Get(
     std::wstring const & operationId,
-    uint64 & instanceId,
-    Common::AsyncOperationSPtr & operation,
-    OperationStatus & status) const
+    /* [out] */ uint64 & instanceId,
+    /* [out] */ Common::AsyncOperationSPtr & operation,
+    /* [out] */ OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -79,7 +79,7 @@ ErrorCode PendingOperationMap::Get(
 
 ErrorCode PendingOperationMap::GetStatus(
     wstring const & operationId,
-    OperationStatus & status) const
+    /* [out] */ OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -98,7 +98,7 @@ ErrorCode PendingOperationMap::GetStatus(
     }
 }
 
-ErrorCode PendingOperationMap::GetPendingAsyncOperations(vector<AsyncOperationSPtr> & pendingAyncOperations) const
+ErrorCode PendingOperationMap::GetPendingAsyncOperations(/* [out] */ vector<AsyncOperationSPtr> & pendingAyncOperations) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -120,7 +120,7 @@ ErrorCode PendingOperationMap::Start(
     wstring const & operationId,
     uint64 instanceId,
     AsyncOperationSPtr const & operation,
-    OperationStatus & status)
+    /* [out] */ OperationStatus & status)
 {
     return this->Start(operationId, instanceId, operation, nullptr, status);
 }
@@ -130,7 +130,7 @@ ErrorCode PendingOperationMap::Start(
     uint64 instanceId,
     AsyncOperationSPtr const & operation,
     ShouldReplaceCallback const & shouldReplaceCallback,
-    OperationStatus & status)
+    /* [out] */ OperationStatus & status)
 {
     AsyncOperationSPtr cancelOperation = nullptr;
 

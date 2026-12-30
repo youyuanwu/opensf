@@ -23,7 +23,7 @@ namespace Store
             System = 2
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
         bool IsValid(Enum const & e);
     }
 
@@ -67,15 +67,15 @@ namespace Store
         DENY_COPY(ScopedActiveBackupState);
 
     private:
-        ScopedActiveBackupState(StoreBackupState & activeBackupState, StoreBackupState::State desiredBackupState);
+        ScopedActiveBackupState(/* [in] */ StoreBackupState & activeBackupState, StoreBackupState::State desiredBackupState);
 
     public:
         virtual ~ScopedActiveBackupState();
 
         static bool TryAcquire(
-            StoreBackupState & activeBackupState,
-            StoreBackupRequester::Enum const & backupRequester,
-            ScopedActiveBackupStateSPtr & scopedBackupState);
+            /* [in] */ StoreBackupState & activeBackupState,
+            /* [in] */ StoreBackupRequester::Enum const & backupRequester,
+            /* [out] */ ScopedActiveBackupStateSPtr & scopedBackupState);
 
         __declspec(property(get = get_IsOwnedByUser)) bool IsOwnedByUser;
         bool get_IsOwnedByUser() const { return (this->State == StoreBackupState::ActiveByUser); }

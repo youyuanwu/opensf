@@ -27,7 +27,7 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::BuildIdleReplicaOperation::End(
-        IFabricAsyncOperationContext * context)
+        /* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return E_POINTER; }
         ComPointer<BuildIdleReplicaOperation> asyncOperation(

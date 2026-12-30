@@ -217,7 +217,7 @@ namespace Reliability
                 bool fromReadyPrimary,
                 bool fromReadySecondary,
                 FailoverManager & fm,
-                bool & discardPC);
+                /* [out] */ bool & discardPC);
 
             void ConsiderCC(std::unique_ptr<ReportedConfiguration> & cc, bool isCCActivated);
             void ConsiderPC(std::unique_ptr<ReportedConfiguration> & pc);

@@ -24,7 +24,7 @@ using namespace Hosting2;
 StringLiteral const TraceType_DnsEnvManager("DnsServiceEnvironmentManager");
 DnsServiceEnvironmentManager::DnsServiceEnvironmentManager(
     Common::ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting)
 {

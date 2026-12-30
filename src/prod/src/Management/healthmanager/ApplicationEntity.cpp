@@ -22,7 +22,7 @@ StringLiteral const TraceUpgrade("Upgrade");
 
 ApplicationEntity::ApplicationEntity(
     AttributesStoreDataSPtr && attributes,
-    HealthManagerReplica & healthManagerReplica,
+    /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes),
@@ -83,7 +83,7 @@ set<DeployedApplicationEntitySPtr> ApplicationEntity::GetDeployedApplications()
 }
 
 Common::ErrorCode ApplicationEntity::GetApplicationHealthPolicy(
-    std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy)
+    /* [in][out] */ std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy)
 {
     auto attributes = this->GetAttributesCopy();
     if (attributes->IsCleanedUp || attributes->IsMarkedForDeletion || !attributes->HasSystemReport)
@@ -106,7 +106,7 @@ Common::ErrorCode ApplicationEntity::GetApplicationHealthPolicy(
 }
 
 Common::ErrorCode ApplicationEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     if (!context.ApplicationPolicy)
     {
@@ -127,7 +127,7 @@ Common::ErrorCode ApplicationEntity::UpdateContextHealthPoliciesCallerHoldsLock(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-Common::ErrorCode ApplicationEntity::GetApplicationTypeName(std::wstring & appTypeName) const
+Common::ErrorCode ApplicationEntity::GetApplicationTypeName(/* [in][out] */ std::wstring & appTypeName) const
 {
     if (this->IsAdHocApp() || isSystemApp_)
     {
@@ -181,8 +181,8 @@ Common::ErrorCode ApplicationEntity::IsApplicationHealthy(
     Common::ActivityId const & activityId,
     ApplicationHealthPolicy const * policy,
     vector<wstring> const & upgradeDomains,
-    bool & healthy,
-    ServiceModel::HealthEvaluationList & unhealthyEvaluations)
+    /* [in][out] */ bool & healthy,
+    /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations)
 {
     ErrorCode error(ErrorCodeValue::Success);
     healthy = false;
@@ -251,8 +251,8 @@ Common::ErrorCode ApplicationEntity::EvaluateHealth(
     ServiceModel::ApplicationHealthPolicySPtr const & appHealthPolicy,
     vector<wstring> const & upgradeDomains,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    /* [out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
     bool isDeployedChildrenPrecedent)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
@@ -287,7 +287,7 @@ Common::ErrorCode ApplicationEntity::EvaluateHealth(
 }
 
 Common::ErrorCode ApplicationEntity::GetServicesAggregatedHealthStates(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     ASSERT_IFNOT(context.ApplicationPolicy, "{0}: health policy not set", context);
 
@@ -360,9 +360,9 @@ Common::ErrorCode ApplicationEntity::EvaluateFilteredHealth(
     std::vector<std::wstring> const & upgradeDomains,
     ServiceModel::ServiceHealthStateFilterList const & serviceFilters,
     ServiceModel::DeployedApplicationHealthStateFilterList const & deployedApplicationFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::ServiceHealthStateChunkList & services,
-    ServiceModel::DeployedApplicationHealthStateChunkList & deployedApplications)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::ServiceHealthStateChunkList & services,
+    /* [in][out] */ ServiceModel::DeployedApplicationHealthStateChunkList & deployedApplications)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     ErrorCode error(ErrorCodeValue::Success);
@@ -388,8 +388,8 @@ void ApplicationEntity::EvaluateServiceChunks(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     ServiceModel::ServiceHealthStateFilterList const & serviceFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::ServiceHealthStateChunkList & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::ServiceHealthStateChunkList & childrenHealthStates)
 {
     map<wstring, GroupHealthStateCount> servicesPerServiceType;
 
@@ -509,9 +509,9 @@ void ApplicationEntity::EvaluateServices(
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> const & servicesFilter,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-    std::vector<ServiceModel::ServiceAggregatedHealthState> & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    /* [in][out] */ std::vector<ServiceModel::ServiceAggregatedHealthState> & childrenHealthStates)
 {
     map<wstring, GroupHealthStateCount> servicesPerServiceType;
 
@@ -639,7 +639,7 @@ void ApplicationEntity::EvaluateServices(
 }
 
 Common::ErrorCode ApplicationEntity::GetDeployedApplicationsAggregatedHealthStates(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     ASSERT_IFNOT(context.ApplicationPolicy, "{0}: health policy not set", context);
 
@@ -717,8 +717,8 @@ void ApplicationEntity::EvaluateDeployedApplicationChunks(
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     std::vector<std::wstring> const & upgradeDomains,
     ServiceModel::DeployedApplicationHealthStateFilterList const & deployedApplicationFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::DeployedApplicationHealthStateChunkList & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::DeployedApplicationHealthStateChunkList & childrenHealthStates)
 {
     std::map<wstring, GroupHealthStateCount> deployedApplicationsPerUd;
 
@@ -857,9 +857,9 @@ void ApplicationEntity::EvaluateDeployedApplications(
     std::vector<std::wstring> const & upgradeDomains,
     std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> const & deployedApplicationsFilter,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::HealthEvaluationList & unhealthyEvaluations,
-    std::vector<ServiceModel::DeployedApplicationAggregatedHealthState> & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::HealthEvaluationList & unhealthyEvaluations,
+    /* [in][out] */ std::vector<ServiceModel::DeployedApplicationAggregatedHealthState> & childrenHealthStates)
 {
     std::map<wstring, GroupHealthStateCount> deployedApplicationsPerUd;
 
@@ -1049,7 +1049,7 @@ bool ApplicationEntity::ShouldBeDeletedDueToChildrenState()
 }
 
 Common::ErrorCode ApplicationEntity::SetDetailQueryResult(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     ServiceModel::HealthEvaluationList && unhealthyEvaluations)
@@ -1123,7 +1123,7 @@ Common::ErrorCode ApplicationEntity::SetDetailQueryResult(
 }
 
 Common::ErrorCode ApplicationEntity::SetChildrenAggregatedHealthQueryResult(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     ASSERT_IFNOT(context.ApplicationPolicy, "{0}: application health policy not set", context);
 

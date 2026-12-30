@@ -34,8 +34,8 @@ class ServiceDirectMessagingClient::Impl
 {
 public:
     Impl(
-        IDatagramTransport & transport,
-        SystemServiceResolver & resolver,
+        /* [in] */ IDatagramTransport & transport,
+        /* [in] */ SystemServiceResolver & resolver,
         ComponentRoot const & root)
         : RootedObject(root)
         , transport_(transport)
@@ -54,8 +54,8 @@ public:
 
     ErrorCode EndResolve(
         AsyncOperationSPtr const & operation, 
-        SystemServiceLocation & primaryLocation,
-        ISendTarget::SPtr & primaryTarget);
+        /* [out] */ SystemServiceLocation & primaryLocation,
+        /* [out] */ ISendTarget::SPtr & primaryTarget);
 
     ISendTarget::SPtr UpdateAndGetTransportTarget(wstring const & svcName, wstring const & hostAddress)
     {
@@ -122,7 +122,7 @@ class ServiceDirectMessagingClient::Impl::ResolveAsyncOperation
 {
 public:
     ResolveAsyncOperation(
-        ServiceDirectMessagingClient::Impl & owner,
+        /* [in] */ ServiceDirectMessagingClient::Impl & owner,
         wstring const & serviceName,
         ActivityId const & activityId,
         TimeSpan const timeout,
@@ -141,8 +141,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        SystemServiceLocation & primaryLocation,
-        ISendTarget::SPtr & primaryTarget)
+        /* [out] */ SystemServiceLocation & primaryLocation,
+        /* [out] */ ISendTarget::SPtr & primaryTarget)
     {
         auto casted = AsyncOperation::End<ResolveAsyncOperation>(operation);
 
@@ -234,8 +234,8 @@ AsyncOperationSPtr ServiceDirectMessagingClient::Impl::BeginResolve(
 
 ErrorCode ServiceDirectMessagingClient::Impl::EndResolve(
     AsyncOperationSPtr const & operation, 
-    SystemServiceLocation & primaryLocation,
-    ISendTarget::SPtr & primaryTarget)
+    /* [out] */ SystemServiceLocation & primaryLocation,
+    /* [out] */ ISendTarget::SPtr & primaryTarget)
 {
     return ResolveAsyncOperation::End(operation, primaryLocation, primaryTarget);
 }
@@ -243,16 +243,16 @@ ErrorCode ServiceDirectMessagingClient::Impl::EndResolve(
 // *** Public ServiceDirectMessagingClient
 
 ServiceDirectMessagingClientSPtr ServiceDirectMessagingClient::Create(
-    Transport::IDatagramTransport & transport,
-    SystemServiceResolver & resolver,
+    /* [in] */ Transport::IDatagramTransport & transport,
+    /* [in] */ SystemServiceResolver & resolver,
     Common::ComponentRoot const & root)
 {
     return shared_ptr<ServiceDirectMessagingClient>(new ServiceDirectMessagingClient(transport, resolver, root));
 }
 
 ServiceDirectMessagingClient::ServiceDirectMessagingClient(
-    Transport::IDatagramTransport & transport,
-    SystemServiceResolver & resolver,
+    /* [in] */ Transport::IDatagramTransport & transport,
+    /* [in] */ SystemServiceResolver & resolver,
     Common::ComponentRoot const & root)
     : implUPtr_(make_unique<Impl>(transport, resolver, root))
 {
@@ -270,8 +270,8 @@ Common::AsyncOperationSPtr ServiceDirectMessagingClient::BeginResolve(
 
 Common::ErrorCode ServiceDirectMessagingClient::EndResolve(
     Common::AsyncOperationSPtr const & operation, 
-    SystemServiceLocation & primaryLocation,
-    ISendTarget::SPtr & primaryTarget)
+    /* [out] */ SystemServiceLocation & primaryLocation,
+    /* [out] */ ISendTarget::SPtr & primaryTarget)
 {
     return implUPtr_->EndResolve(operation, primaryLocation, primaryTarget);
 }

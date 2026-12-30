@@ -23,10 +23,10 @@ namespace Api
             /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS *kvsSettings,
             /* [in] */ FABRIC_LOCAL_STORE_KIND localStoreKind,
             /* [in] */ void *localStoreSettings,
-            /* [in] */ IFabricStoreEventHandler *storeEventHandler,
-            /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+            /* [in][optional] */ IFabricStoreEventHandler *storeEventHandler,
+            /* [in][optional] */ IFabricSecondaryEventHandler *secondaryEventHandler,
             /* [in] */ IClientFactoryPtr const & clientFactory,
-            /* [retval][out] */ void **keyValueStore);
+            /* [retval][out][nullable_result] */ void **keyValueStore);
         
         /* [entry] */ HRESULT FabricCreateKeyValueStoreReplica_V2( 
             /* [in] */ REFIID riid,
@@ -34,12 +34,12 @@ namespace Api
             /* [in] */ FABRIC_REPLICA_ID replicaId,
             /* [in] */ const FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS_V2 *kvsSettings,
             /* [in] */ const FABRIC_REPLICATOR_SETTINGS *replicatorSettings,
-            /* [in] */ IFabricStoreEventHandler *storeEventHandler,
-            /* [in] */ IFabricSecondaryEventHandler *secondaryEventHandler,
-            /* [retval][out] */ void **keyValueStore);
+            /* [in][optional] */ IFabricStoreEventHandler *storeEventHandler,
+            /* [in][optional] */ IFabricSecondaryEventHandler *secondaryEventHandler,
+            /* [retval][out][nullable_result] */ void **keyValueStore);
         
     private:
-        HRESULT GetValidatedSettings(const FABRIC_REPLICATOR_SETTINGS *replicatorSettings, FABRIC_REPLICATOR_SETTINGS &);
+        HRESULT GetValidatedSettings(const FABRIC_REPLICATOR_SETTINGS *replicatorSettings, /* [out] */ FABRIC_REPLICATOR_SETTINGS &);
 
         IKeyValueStoreReplicaFactoryPtr impl_;
     };

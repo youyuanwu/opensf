@@ -30,17 +30,17 @@ namespace Data
             virtual LogRecordLib::ProgressVector::SPtr get_ProgressVectorValue() const = 0;
 
             virtual TxnReplicator::Epoch GetEpoch(
-                FABRIC_SEQUENCE_NUMBER LSN) const = 0;
+                /* [in] */ FABRIC_SEQUENCE_NUMBER LSN) const = 0;
 
             virtual LogRecordLib::IndexingLogRecord::CSPtr GetIndexingLogRecordForBackup() const = 0;
 
             virtual ktl::StatusCode ReplicateAndLog(
-                LogRecordLib::LogicalLogRecord & record,
-                std::int64_t & bufferedBytes,
-                TransactionManager * const transactionManager = nullptr) = 0;
+                /* [in] */ LogRecordLib::LogicalLogRecord & record,
+                /* [out] */ std::int64_t & bufferedBytes,
+                /* [in][optional] */ TransactionManager * const transactionManager = nullptr) = 0;
 
             virtual void Information(
-                LogRecordLib::InformationEvent::Enum type) = 0;
+                /* [in] */ LogRecordLib::InformationEvent::Enum type) = 0;
         };
     }
 }

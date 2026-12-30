@@ -46,11 +46,11 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & operation,
-                Transport::IpcReceiverContextUPtr & receiverContext,
-                Transport::MessageUPtr & reply,
-                Common::ActivityId & activityId);
+                /* [out] */ Transport::IpcReceiverContextUPtr & receiverContext,
+                /* [out] */ Transport::MessageUPtr & reply,
+                /* [out] */ Common::ActivityId & activityId);
 
-            virtual void WriteTrace(Common::ErrorCode const &) { };
+            virtual void WriteTrace(/* [in] */ Common::ErrorCode const &) { };
 
             bool IsCommitUploadSessionOperation() const { return operationKind_ == OperationKind::CommitUploadSession; }
 
@@ -100,12 +100,12 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent) = 0;
 
             virtual Common::ErrorCode EndOperation(
-                Transport::MessageUPtr & reply,
+                /* [out] */ Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation) = 0;
 
-            virtual void OnRequestCompleted(Common::ErrorCode & error);
+            virtual void OnRequestCompleted(/* [in][out] */ Common::ErrorCode & error);
 
-            void ConvertObjectClosedErrorCode(Common::ErrorCode & error);
+            void ConvertObjectClosedErrorCode(/* [in][out] */ Common::ErrorCode & error);
 
             Store::StoreTransaction CreateTransaction();
 

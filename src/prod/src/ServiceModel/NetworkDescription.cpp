@@ -24,7 +24,7 @@ NetworkDescription::NetworkDescription(wstring const & networkAddressPrefix)
 {
 }
 
-Common::ErrorCode NetworkDescription::FromPublicApi(FABRIC_NETWORK_DESCRIPTION const &networkDescription)
+Common::ErrorCode NetworkDescription::FromPublicApi(/* [in] */ FABRIC_NETWORK_DESCRIPTION const &networkDescription)
 {
     if (networkDescription.NetworkType == FABRIC_NETWORK_TYPE_LOCAL)
     {

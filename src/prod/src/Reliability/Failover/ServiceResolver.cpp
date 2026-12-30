@@ -62,7 +62,7 @@ namespace Reliability
         }
     };
 
-    ServiceResolver::ServiceResolver(FederationWrapper & transport, ComponentRoot const & root)
+    ServiceResolver::ServiceResolver(/* [in] */ FederationWrapper & transport, ComponentRoot const & root)
         : traceId_(root.TraceId),
         broadcastProcessedEvent_(),
         transportToFMM_(new FMMTransport(transport)),
@@ -116,8 +116,8 @@ namespace Reliability
 
     ErrorCode ServiceResolver::EndResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        vector<ServiceTableEntry> & serviceLocations,
-        GenerationNumber & generation)
+        /* [out] */ vector<ServiceTableEntry> & serviceLocations,
+        /* [out] */ GenerationNumber & generation)
     {
         return resolveWithFM_->EndResolveServicePartition(operation, serviceLocations, generation);
     }
@@ -138,8 +138,8 @@ namespace Reliability
 
     ErrorCode ServiceResolver::EndResolveFMService(
         AsyncOperationSPtr const & operation, 
-        ServiceTableEntry & fmServiceLocation,
-        GenerationNumber & generation)
+        /* [out] */ ServiceTableEntry & fmServiceLocation,
+        /* [out] */ GenerationNumber & generation)
     {
         vector<ServiceTableEntry> serviceLocations;
         auto errorCode = resolveWithFMM_->EndResolveServicePartition(operation, serviceLocations, generation);
@@ -158,22 +158,22 @@ namespace Reliability
     }
 
     bool ServiceResolver::TryGetCachedFMEntry(
-        ServiceTableEntry & entry,
-        GenerationNumber & generation)
+        /* [out] */ ServiceTableEntry & entry,
+        /* [out] */ GenerationNumber & generation)
     {
         return resolveWithFMM_->TryGetCachedEntry(Constants::FMServiceConsistencyUnitId, entry, generation);
     }
 
     bool ServiceResolver::TryGetCachedEntry(
         ConsistencyUnitId const & cuid, 
-        ServiceTableEntry & entry,
-        GenerationNumber & generation)
+        /* [out] */ ServiceTableEntry & entry,
+        /* [out] */ GenerationNumber & generation)
     {
         ASSERT_IF(cuid == Constants::FMServiceConsistencyUnitId, "should call TryGetCachedFMEntry instead");
         return resolveWithFM_->TryGetCachedEntry(cuid, entry, generation);
     }
 
-    void ServiceResolver::ProcessServiceTableUpdateBroadcast(Message & message, ComponentRootSPtr const & root)
+    void ServiceResolver::ProcessServiceTableUpdateBroadcast(/* [in] */ Message & message, ComponentRootSPtr const & root)
     {
         ServiceTableUpdateMessageBody body;
         if (!message.GetBody(body))

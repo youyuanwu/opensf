@@ -17,7 +17,7 @@ namespace Hosting2
         DENY_COPY(Deactivator)
 
     public:
-        Deactivator(Common::ComponentRoot const & root, ApplicationManager & appManager);
+        Deactivator(Common::ComponentRoot const & root, /* [in] */ ApplicationManager & appManager);
         virtual ~Deactivator();
 
         Common::ErrorCode EnsureApplicationEntry(ServiceModel::ApplicationIdentifier const & applicationId);
@@ -26,8 +26,8 @@ namespace Hosting2
         Common::ErrorCode IncrementUsageCount(ServicePackageInstanceIdentifier const & servicePackageInstanceId);
         Common::ErrorCode DecrementUsageCount(ServicePackageInstanceIdentifier const & servicePackageInstanceId);
 
-        Common::ErrorCode ScheduleDeactivationIfNotUsed(ServiceModel::ApplicationIdentifier const & applicationId, bool & isDeactivationScheduled);
-        Common::ErrorCode ScheduleDeactivationIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageId, bool & isDeactivationScheduled);
+        Common::ErrorCode ScheduleDeactivationIfNotUsed(ServiceModel::ApplicationIdentifier const & applicationId, /* [out] */ bool & isDeactivationScheduled);
+        Common::ErrorCode ScheduleDeactivationIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageId, /* [out] */ bool & isDeactivationScheduled);
 
         void OnDeactivationFailed(ServicePackageInstanceIdentifier const & servicePackageId);
         void OnDeactivationSuccess(ServicePackageInstanceIdentifier const & servicePackageId);
@@ -39,7 +39,7 @@ namespace Hosting2
 
         void GetServicePackageInstanceEntries(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
-            std::vector<ServicePackageInstanceIdentifier> & servicePackageInstances);
+            /* [out] */ std::vector<ServicePackageInstanceIdentifier> & servicePackageInstances);
 
     protected:
         virtual Common::ErrorCode OnOpen();

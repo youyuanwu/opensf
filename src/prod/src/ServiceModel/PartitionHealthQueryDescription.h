@@ -44,7 +44,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_PARTITION_HEALTH_QUERY_DESCRIPTION const & publicPartitionHealthQueryDescription);
 
-        void SetQueryArguments(QueryArgumentMap & argMap) const;
+        void SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const;
 
     private:
         Common::Guid partitionId_;

@@ -19,7 +19,7 @@ namespace Common
     typedef std::shared_ptr<CachedFile> CachedFileSPtr;
     typedef std::weak_ptr<CachedFile> CachedFileWPtr;
 
-    typedef ErrorCode (*CachedFileReadCallback)(std::wstring const & filePath, std::wstring & content);
+    typedef ErrorCode (*CachedFileReadCallback)(/* [in] */ std::wstring const & filePath, /* [out] */ std::wstring & content);
 
     class CachedFile: 
         protected TextTraceComponent<TraceTaskCodes::Common>,
@@ -29,9 +29,9 @@ namespace Common
         DENY_COPY(CachedFile)
 
     public:
-        static Common::ErrorCode Create(std::wstring const & filePath, CachedFileReadCallback const & readCallback, CachedFileSPtr & cachedFileSPtr);
+        static Common::ErrorCode Create(/* [in] */ std::wstring const & filePath, /* [in] */ CachedFileReadCallback const & readCallback, /* [out] */ CachedFileSPtr & cachedFileSPtr);
 
-        Common::ErrorCode ReadFileContent(std::wstring & content);
+        Common::ErrorCode ReadFileContent(/* [out] */ std::wstring & content);
 
         virtual ~CachedFile(void);
 

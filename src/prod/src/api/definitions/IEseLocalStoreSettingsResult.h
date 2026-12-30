@@ -12,6 +12,6 @@ namespace Api
     public:
         virtual ~IEseLocalStoreSettingsResult() {};
 
-        virtual void ToPublicApi(Common::ScopedHeap &, FABRIC_ESE_LOCAL_STORE_SETTINGS &) const = 0;
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_ESE_LOCAL_STORE_SETTINGS &) const = 0;
     };
 }

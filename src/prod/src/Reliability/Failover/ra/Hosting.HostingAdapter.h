@@ -34,7 +34,7 @@ namespace Reliability
                     bool isNewReplica,
                     Reliability::FailoverUnitId const & ftId,
                     Reliability::ServiceDescription const & description,
-                    Hosting2::ServiceTypeRegistrationSPtr & registration);
+                    /* [out] */ Hosting2::ServiceTypeRegistrationSPtr & registration);
     
                 void AddTerminateServiceHostAction(
                     TerminateServiceHostReason::Enum reason,

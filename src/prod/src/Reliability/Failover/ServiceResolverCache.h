@@ -29,10 +29,10 @@ namespace Reliability
             GenerationNumber const & generationNumber, 
             Common::VersionRangeCollection const & coveredRanges, 
             int64 endVersion,
-            ServiceCuidMap & updatedCuids,
-            ServiceCuidMap & removedCuids);
+            /* [in][out] */ ServiceCuidMap & updatedCuids,
+            /* [in][out] */ ServiceCuidMap & removedCuids);
 
-        bool TryGetEntryWithCacheMode(VersionedCuid const & partition, CacheMode::Enum refreshMode, ServiceTableEntry & cachedEntry) const;
+        bool TryGetEntryWithCacheMode(VersionedCuid const & partition, CacheMode::Enum refreshMode, /* [out] */ ServiceTableEntry & cachedEntry) const;
 
         bool IsUpdateNeeded_CallerHoldsLock(ServiceTableEntry const & entry, GenerationNumber const & generationNumber) const;
 
@@ -56,23 +56,23 @@ namespace Reliability
             std::vector<ServiceNotificationFilterSPtr> const &,
             GenerationNumber const &,
             Common::VersionRangeCollectionSPtr const &,
-            GenerationNumber &,
-            Common::VersionRangeCollectionSPtr &,
-            int64 &);
+            /* [out] */ GenerationNumber &,
+            /* [out] */ Common::VersionRangeCollectionSPtr &,
+            /* [out] */ int64 &);
 
         virtual void GetUpdateMetadata(
-            GenerationNumber &,
-            int64 &);
+            /* [out] */ GenerationNumber &,
+            /* [out] */ int64 &);
 
         virtual void GetDeletedVersions(
             GenerationNumber const &,
             std::vector<VersionedConsistencyUnitId> const &,
-            GenerationNumber &,
-            std::vector<int64> &);
+            /* [out] */ GenerationNumber &,
+            /* [out] */ std::vector<int64> &);
 
         virtual void GetCurrentVersions(
-            GenerationNumber &,
-            Common::VersionRangeCollectionSPtr &);
+            /* [out] */ GenerationNumber &,
+            /* [out] */ Common::VersionRangeCollectionSPtr &);
 
     private:
         GenerationNumber generationNumber_;

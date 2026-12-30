@@ -116,8 +116,8 @@ Common::ErrorCode RestartDeployedCodePackageDescriptionUsingNodeName::FromPublic
 }
 
 void RestartDeployedCodePackageDescriptionUsingNodeName::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.NodeName = heap.AddString(nodeName_);
 

@@ -140,14 +140,14 @@ namespace Management
             virtual Common::ErrorCode GetApplicationTypeInfo(
                 std::wstring const & buildPath, 
                 Common::TimeSpan const,
-                ServiceModelTypeName &,
-                ServiceModelVersion &) override;
+                /* [out] */ ServiceModelTypeName &,
+                /* [out] */ ServiceModelVersion &) override;
 
             virtual Common::ErrorCode BuildManifestContexts(
                 std::vector<ApplicationTypeContext> const&,
                 Common::TimeSpan const,
-                std::vector<StoreDataApplicationManifest> &,
-                std::vector<StoreDataServiceManifest> &);
+                /* [out] */ std::vector<StoreDataApplicationManifest> &,
+                /* [out] */ std::vector<StoreDataServiceManifest> &);
 
             virtual Common::ErrorCode Test_BuildApplicationType(
                 Common::ActivityId const & activityId,
@@ -156,10 +156,10 @@ namespace Management
                 ServiceModelTypeName const &,
                 ServiceModelVersion const &,
                 Common::TimeSpan const,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & applicationManifestContent,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &) override;
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & applicationManifestContent,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &) override;
 
             virtual Common::ErrorCode ValidateComposeFile(
                 Common::ByteBuffer const &,
@@ -184,12 +184,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeDeploymentType(
                 Common::AsyncOperationSPtr const &operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                std::wstring &);
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ std::wstring &);
 
             virtual Common::AsyncOperationSPtr BeginBuildComposeApplicationTypeForUpgrade(
                 Common::ActivityId const &,
@@ -208,12 +208,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeApplicationTypeForUpgrade(
                 Common::AsyncOperationSPtr const &,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & applicationManifestId,
-                std::wstring & applicationManifestContent,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                std::wstring &mergedComposeFile);
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & applicationManifestId,
+                /* [out] */ std::wstring & applicationManifestContent,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ std::wstring &mergedComposeFile);
 
             virtual Common::AsyncOperationSPtr BeginBuildApplicationType(
                 Common::ActivityId const &,
@@ -228,11 +228,11 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildApplicationType(
                 Common::AsyncOperationSPtr const &,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & applicationManifestId,
-                std::wstring & applicationManifestContent,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &) override;
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & applicationManifestId,
+                /* [out] */ std::wstring & applicationManifestContent,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &) override;
 
             virtual Common::AsyncOperationSPtr BeginBuildSingleInstanceApplicationForUpgrade(
                 Common::ActivityId const &,
@@ -249,12 +249,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildSingleInstanceApplicationForUpgrade(
                 Common::AsyncOperationSPtr const &,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & applicationManifestContent,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                DigestedApplicationDescription &,
-                DigestedApplicationDescription &);
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & applicationManifestContent,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ DigestedApplicationDescription &,
+                /* [out] */ DigestedApplicationDescription &);
             
             virtual Common::AsyncOperationSPtr BeginBuildSingleInstanceApplication(
                 Common::ActivityId const &,
@@ -269,11 +269,11 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildSingleInstanceApplication(
                 Common::AsyncOperationSPtr const &,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & applicationManifestContent,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                DigestedApplicationDescription &) override;
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & applicationManifestContent,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ DigestedApplicationDescription &) override;
 
             virtual Common::ErrorCode Test_BuildApplication(
                 Common::NamingUri const &,
@@ -282,7 +282,7 @@ namespace Management
                 ServiceModelVersion const &,
                 std::map<std::wstring, std::wstring> const &,
                 Common::TimeSpan const,
-                DigestedApplicationDescription &);
+                /* [out] */ DigestedApplicationDescription &);
             
             virtual Common::AsyncOperationSPtr BeginBuildApplication(
                 Common::ActivityId const &,
@@ -297,7 +297,7 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildApplication(
                 Common::AsyncOperationSPtr const &,
-                DigestedApplicationDescription &);
+                /* [out] */ DigestedApplicationDescription &);
 
             virtual Common::AsyncOperationSPtr BeginUpgradeApplication(
                 Common::ActivityId const &,
@@ -313,14 +313,14 @@ namespace Management
 
             virtual Common::ErrorCode EndUpgradeApplication(
                 Common::AsyncOperationSPtr const &,
-                DigestedApplicationDescription & currentApplicationResult,
-                DigestedApplicationDescription & targetApplicationResult);
+                /* [out] */ DigestedApplicationDescription & currentApplicationResult,
+                /* [out] */ DigestedApplicationDescription & targetApplicationResult);
 
             virtual Common::ErrorCode GetFabricVersionInfo(
                 std::wstring const & codeFilepath,
                 std::wstring const & clusterManifestFilepath,
                 Common::TimeSpan const,
-                Common::FabricVersion &);
+                /* [out] */ Common::FabricVersion &);
 
             virtual Common::ErrorCode ProvisionFabric(
                 std::wstring const & codeFilepath,
@@ -330,13 +330,13 @@ namespace Management
             virtual Common::ErrorCode GetClusterManifestContents(
                 Common::FabricConfigVersion const &,
                 Common::TimeSpan const timeout,
-                std::wstring & clusterManifestContents);
+                /* [out] */ std::wstring & clusterManifestContents);
 
             virtual Common::ErrorCode UpgradeFabric(
                 Common::FabricVersion const & currentVersion,
                 Common::FabricVersion const & targetVersion,
                 Common::TimeSpan const timeout,
-                bool & isConfigOnly);
+                /* [out] */ bool & isConfigOnly);
 
             virtual Common::ErrorCode Test_CleanupApplication(
                 ServiceModelTypeName const &,
@@ -412,10 +412,10 @@ namespace Management
             class UpgradeJobQueue;
             
             void InitializeCommandLineArguments(
-                std::wstring & args);
+                /* [in][out] */ std::wstring & args);
 
             void AddImageBuilderArgument(
-                std::wstring & args,
+                /* [in][out] */ std::wstring & args,
                 std::wstring const & argSwitch, 
                 std::wstring const & argValue);
 
@@ -424,7 +424,7 @@ namespace Management
                 std::wstring const & value);
 
             Common::ErrorCode AddImageBuilderApplicationParameters(
-                std::wstring & args,
+                /* [in][out] */ std::wstring & args,
                 std::map<std::wstring, std::wstring> const &,
                 std::wstring const & tempWorkingDir);
 
@@ -435,7 +435,7 @@ namespace Management
             Common::ErrorCode RunImageBuilderExe(
                 std::wstring const & operation,
                 std::wstring const & outputDirectoryOrFile,
-                std::wstring & args,
+                /* [in] */ std::wstring & args,
                 Common::TimeSpan const timeout,
                 std::map<std::wstring, std::wstring> const & applicationParameters = std::map<std::wstring, std::wstring>());
 
@@ -443,7 +443,7 @@ namespace Management
                     Common::ActivityId const &,
                 std::wstring const & operation,
                 std::wstring const & outputDirectoryOrFile,
-                std::wstring & args,
+                /* [in] */ std::wstring & args,
                 std::map<std::wstring, std::wstring> const & applicationParameters,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
@@ -455,13 +455,13 @@ namespace Management
             Common::ErrorCode TryStartImageBuilderProcess(
                 std::wstring const & operation,
                 std::wstring const & outputDirectoryOrFile,
-                std::wstring & args,
+                /* [in] */ std::wstring & args,
                 std::map<std::wstring, std::wstring> const & applicationParameters,
-                Common::TimeSpan & timeout,
-                std::wstring & tempWorkingDirectory,
-                std::wstring & errorDetailsFile,
-                Common::HandleUPtr & process,
-                pid_t & pid);
+                /* [in][out] */ Common::TimeSpan & timeout,
+                /* [out] */ std::wstring & tempWorkingDirectory,
+                /* [out] */ std::wstring & errorDetailsFile,
+                /* [out] */ Common::HandleUPtr & process,
+                /* [out] */ pid_t & pid);
 
             Common::ErrorCode FinishImageBuilderProcess(
                 Common::ErrorCode const & waitForProcessError,
@@ -479,36 +479,36 @@ namespace Management
 
             Common::ErrorCode ReadApplicationTypeInfo(
                 std::wstring const & inputFile, 
-                ServiceModelTypeName &,
-                ServiceModelVersion &);
+                /* [out] */ ServiceModelTypeName &,
+                /* [out] */ ServiceModelVersion &);
 
             Common::ErrorCode ReadFabricVersion(
                 std::wstring const & inputFile, 
-                Common::FabricVersion &);
+                /* [out] */ Common::FabricVersion &);
 
             Common::ErrorCode ReadClusterManifestContents(
                 std::wstring const & inputDirectory, 
-                std::wstring &);
+                /* [out] */ std::wstring &);
 
             Common::ErrorCode ReadFabricUpgradeResult(
                 std::wstring const & inputFile, 
-                Common::FabricVersion & currentVersion,
-                Common::FabricVersion & targetVersion,
-                bool & isConfigOnly);
+                /* [out] */ Common::FabricVersion & currentVersion,
+                /* [out] */ Common::FabricVersion & targetVersion,
+                /* [out] */ bool & isConfigOnly);
 
             Common::ErrorCode ReadImageBuilderOutput(
                 std::wstring const & inputFile,                
-                std::wstring & result,
-                bool BOMPresent = true);
+                /* [out] */ std::wstring & result,
+                /* [in] */ bool BOMPresent = true);
 
             Common::ErrorCode WriteToFile(
-                std::wstring const &fileName,
-                Common::ByteBuffer const &bytes);
+                /* [in] */ std::wstring const &fileName,
+                /* [in] */ Common::ByteBuffer const &bytes);
 
             Common::ErrorCode ReadFromFile(
-                Common::File & file,
-                std::wstring & result,
-                bool BOMPresent = true);
+                /* [in] */ Common::File & file,
+                /* [out] */ std::wstring & result,
+                /* [in] */ bool BOMPresent = true);
 
             Common::ErrorCode WriteFilenameList(
                 std::wstring const & inputFile,
@@ -532,58 +532,58 @@ namespace Management
 
             Common::ErrorCode ReadApplicationManifestContent(
                 std::wstring const & appManifestFile,
-                std::wstring & appManifestContent);
+                /* [out] */ std::wstring & appManifestContent);
 
             Common::ErrorCode ReadServiceManifestContent(
                 std::wstring const & serviceManifestFile,
-                std::wstring & serviceManifestContent);
+                /* [out] */ std::wstring & serviceManifestContent);
 
             Common::ErrorCode ReadApplicationManifest(
                 std::wstring const & applicationManifestFile,
-                ServiceModel::ApplicationManifestDescription &);
+                /* [out] */ ServiceModel::ApplicationManifestDescription &);
 
             template<typename LayoutSpecification>
             Common::ErrorCode ReadServiceManifests(
                 ServiceModel::ApplicationManifestDescription const &,
                 LayoutSpecification const &,
-                std::vector<ServiceModel::ServiceManifestDescription> &);
+                /* [out] */ std::vector<ServiceModel::ServiceManifestDescription> &);
 
             Common::ErrorCode ReadApplication(
                 std::wstring const & applicationFile,
-                ServiceModel::ApplicationInstanceDescription &);
+                /* [out] */ ServiceModel::ApplicationInstanceDescription &);
 
             Common::ErrorCode ReadPackages(
                 ServiceModel::ApplicationInstanceDescription const &,
                 Management::ImageModel::StoreLayoutSpecification const &,
-                std::vector<ServiceModel::ServicePackageDescription> &);
+                /* [out] */ std::vector<ServiceModel::ServicePackageDescription> &);
 
             template<typename LayoutSpecification>
             Common::ErrorCode ParseApplicationManifest(
                 ServiceModel::ApplicationManifestDescription const &,
                 LayoutSpecification const &,
-                std::vector<ServiceModelServiceManifestDescription> &);
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &);
             
             Common::ErrorCode ParseApplication(
                 Common::NamingUri const &,
                 ServiceModel::ApplicationInstanceDescription const &,
                 Management::ImageModel::StoreLayoutSpecification const &,
-                DigestedApplicationDescription &);
+                /* [out] */ DigestedApplicationDescription &);
 
             Common::ErrorCode ParseServicePackages(
                 Common::NamingUri const &,
                 ServiceModel::ApplicationInstanceDescription const &,
                 Management::ImageModel::StoreLayoutSpecification const &,
-                std::vector<StoreDataServicePackage> &,
-                DigestedApplicationDescription::CodePackageDescriptionMap &,
-                std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> &,
-                std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> &,
-                std::vector<std::wstring> &);
+                /* [out] */ std::vector<StoreDataServicePackage> &,
+                /* [out] */ DigestedApplicationDescription::CodePackageDescriptionMap &,
+                /* [out] */ std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> &,
+                /* [out] */ std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> &,
+                /* [out] */ std::vector<std::wstring> &);
 
             Common::ErrorCode ParseServiceTemplates(
                 Common::NamingUri const & appName,
                 ServiceModel::ApplicationInstanceDescription const &,
                 std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const &,
-                std::vector<StoreDataServiceTemplate> &);
+                /* [out] */ std::vector<StoreDataServiceTemplate> &);
 
             Common::ErrorCode ParseServiceGroupTemplate(
                 ServiceModel::ApplicationServiceDescription const &,
@@ -593,19 +593,19 @@ namespace Management
                 Common::NamingUri const & appName,
                 ServiceModel::ApplicationInstanceDescription const &,
                 std::map<ServiceModelTypeName, ServiceModel::ServiceTypeDescription> const &,
-                std::vector<Naming::PartitionedServiceDescriptor> &);
+                /* [out] */ std::vector<Naming::PartitionedServiceDescriptor> &);
 
             Common::ErrorCode ParseDefaultServiceGroup(
-                ServiceModel::ServiceTypeDescription const & typeDescription,
-                ServiceModel::ApplicationServiceDescription const & serviceDescription,
-                Common::NamingUri const & serviceName,
-                std::vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
-                std::vector<byte> & initData);
+                /* [in] */ ServiceModel::ServiceTypeDescription const & typeDescription,
+                /* [in] */ ServiceModel::ApplicationServiceDescription const & serviceDescription,
+                /* [in] */ Common::NamingUri const & serviceName,
+                /* [out] */ std::vector<ServiceModel::ServiceLoadMetricDescription> & memberLoadMetrics,
+                /* [out] */ std::vector<byte> & initData);
                 
             Common::ErrorCode ParseFabricVersion(
                 std::wstring const & code, 
                 std::wstring const & config,
-                Common::FabricVersion & result);
+                /* [out] */ Common::FabricVersion & result);
     
             std::wstring GetOutputDirectoryPath(Common::ActivityId const & activityId);
 

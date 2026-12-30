@@ -21,7 +21,7 @@ using namespace Query;
 
 StringLiteral const TraceComponent("GatewayResourceQueryDescription");
 
-void GatewayResourceQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void GatewayResourceQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     if (!gatewayNameFilter_.empty())
     {

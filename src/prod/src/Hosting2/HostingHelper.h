@@ -18,22 +18,22 @@ namespace Hosting2
             std::wstring const& servicePackageName,
             Management::ImageModel::RunLayoutSpecification const& runLayout,
             std::vector<ServiceModel::DigestedConfigPackageDescription> const& digestedConfigPackages,
-            std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult);
+            /* [out] */ std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult);
 
         static Common::ErrorCode DecryptAndGetSecretStoreRefForConfigSetting(
-            std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult,
-            std::vector<std::wstring> & secretStoreRef);
+            /* [in][out] */ std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult,
+            /* [out] */ std::vector<std::wstring> & secretStoreRef);
         static Common::ErrorCode WriteSettingsToFile(std::wstring const& settingName, std::wstring const& settingValue, std::wstring const& fileName);
 
         static Common::AsyncOperationSPtr BeginGetSecretStoreRef(
-            HostingSubsystem & hosting,
+            /* [in] */ HostingSubsystem & hosting,
             std::vector<std::wstring> const & secretStoreRefs,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
         static Common::ErrorCode EndGetSecretStoreRef(
             Common::AsyncOperationSPtr const & operation,
-            std::map<std::wstring, std::wstring> & decryptedSecretStoreRef);
+            /* [out] */ std::map<std::wstring, std::wstring> & decryptedSecretStoreRef);
 
     private:
         class GetSecretStoreRefValuesAsyncOperation;

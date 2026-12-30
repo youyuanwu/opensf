@@ -31,7 +31,7 @@ class HostedServiceInstance::ActivateAsyncOperation : public AsyncOperation
 
 public:
     ActivateAsyncOperation(
-        HostedServiceInstance & owner,
+        /* [in] */ HostedServiceInstance & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)

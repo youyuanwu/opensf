@@ -252,7 +252,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
     return ErrorCode::Success();
 }
 
-void RepairTask::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_TASK & result) const
+void RepairTask::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_TASK & result) const
 {
     result.Scope = NULL;
     if (scope_)
@@ -1015,7 +1015,7 @@ void RepairTask::PrepareForPreparingHealthCheckStart()
     ++version_;
 }
 
-void RepairTask::PrepareForPreparingHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
+void RepairTask::PrepareForPreparingHealthCheckEnd(/* [in] */ RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
 {
     ASSERT_IFNOT(
         repairTaskHealthCheckState == RepairTaskHealthCheckState::Skipped ||
@@ -1045,7 +1045,7 @@ void RepairTask::PrepareForRestoringHealthCheckStart()
     ++version_;
 }
 
-void RepairTask::PrepareForRestoringHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
+void RepairTask::PrepareForRestoringHealthCheckEnd(/* [in] */ RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
 {
     ASSERT_IFNOT(
         repairTaskHealthCheckState == RepairTaskHealthCheckState::Skipped || 
@@ -1065,8 +1065,8 @@ void RepairTask::PrepareForRestoringHealthCheckEnd(RepairTaskHealthCheckState::E
 }
 
 ErrorCode RepairTask::ValidateUpdateHealthPolicy(    
-    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const
+    /* [in] */ std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    /* [in] */ std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const
 {
     if (performPreparingHealthCheckSPtr)
     {
@@ -1099,8 +1099,8 @@ ErrorCode RepairTask::ValidateUpdateHealthPolicy(
 }
 
 ErrorCode RepairTask::TryPrepareForUpdateHealthPolicy(    
-    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
+    /* [in] */ std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    /* [in] */ std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
 {
     auto error = ValidateUpdateHealthPolicy(performPreparingHealthCheckSPtr, performRestoringHealthCheckSPtr);
     if (error.IsSuccess())
@@ -1111,8 +1111,8 @@ ErrorCode RepairTask::TryPrepareForUpdateHealthPolicy(
 }
 
 void RepairTask::PrepareForUpdateHealthPolicy(    
-    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
+    /* [in] */ std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    /* [in] */ std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
 {
     WriteTaskInfo(L"PrepareForUpdateHealthPolicy start");
 

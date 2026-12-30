@@ -54,7 +54,7 @@ namespace Naming
         ActivityId const & activityId,
         TKey const & key, 
         int64 requestInstance,
-        MessageUPtr & failureReply)
+        /* [out] */ MessageUPtr & failureReply)
     {
         if (requestInstance < 0)
         {
@@ -102,7 +102,7 @@ namespace Naming
 
     ErrorCode RequestInstanceTrackerHelper::UpdateInstanceOnStaleRequestFailureReply(
         MessageUPtr const & reply,
-        RequestInstance & requestInstance)
+        /* [in] */ RequestInstance & requestInstance)
     {
         if (reply->Action == NamingMessage::NamingStaleRequestFailureReplyAction)
         {

@@ -18,17 +18,17 @@ using namespace Data::Utilities;
 using namespace Common;
 
 CheckpointManager::CheckpointManager(
-    PartitionedReplicaId const & traceId,
-    ILogTruncationManager & logtruncationManager,
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    ReplicatedLogManager & replicatedLogManager,
-    TransactionMap & transactionMap,
-    IStateProviderManager & stateManager,
-    IBackupLog & backupManager,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogTruncationManager & logtruncationManager,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ TransactionMap & transactionMap,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
     : ICheckpointManager()
     , KObject()
     , KShared()
@@ -112,18 +112,18 @@ CheckpointManager::~CheckpointManager()
 }
 
 CheckpointManager::SPtr CheckpointManager::Create(
-    PartitionedReplicaId const & traceId,
-    ILogTruncationManager & logtruncationManager,
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    ReplicatedLogManager & replicatedLogManager,
-    TransactionMap & transactionMap,
-    IStateProviderManager & stateManager,
-    IBackupLog & backupManager,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    InvalidLogRecords & invalidLogRecords,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogTruncationManager & logtruncationManager,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ ReplicatedLogManager & replicatedLogManager,
+    /* [in] */ TransactionMap & transactionMap,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ KAllocator & allocator)
 {
     CheckpointManager * pointer = _new(CHECKPOINTMANAGER_TAG, allocator) CheckpointManager(
         traceId,
@@ -195,9 +195,9 @@ void CheckpointManager::AbortPendingLogHeadTruncation()
 }
 
 Awaitable<bool> CheckpointManager::AcquireBackupAndCopyConsistencyLockAsync(
-    KStringView const locker,
-    KDuration const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KStringView const locker,
+    /* [in] */ KDuration const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     Stopwatch stopWatch;
     stopWatch.Start();
@@ -217,7 +217,7 @@ Awaitable<bool> CheckpointManager::AcquireBackupAndCopyConsistencyLockAsync(
     co_return isAcquired;
 }
 
-Awaitable<bool> CheckpointManager::AcquireBackupAndCopyConsistencyLockAsync(KStringView const locker)
+Awaitable<bool> CheckpointManager::AcquireBackupAndCopyConsistencyLockAsync(/* [in] */ KStringView const locker)
 {
     bool acquired = co_await AcquireBackupAndCopyConsistencyLockAsync(
         locker,
@@ -228,9 +228,9 @@ Awaitable<bool> CheckpointManager::AcquireBackupAndCopyConsistencyLockAsync(KStr
 }
 
 Awaitable<bool> CheckpointManager::AcquireStateManagerApiLockAsync(
-    KStringView const locker,
-    KDuration const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KStringView const locker,
+    /* [in] */ KDuration const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     Stopwatch stopWatch;
     stopWatch.Start();
@@ -253,8 +253,8 @@ Awaitable<bool> CheckpointManager::AcquireStateManagerApiLockAsync(
 // Cancels the checkpoint by not doing a perform checkpoint log and completes the processing
 // It needs to wait for phase1 to finish however
 Awaitable<void> CheckpointManager::CancelFirstCheckpointOnIdleDueToIncompleteCopy(
-    BeginCheckpointLogRecord & checkpointRecord,
-    std::int64_t copiedUptoLsn)
+    /* [in] */ BeginCheckpointLogRecord & checkpointRecord,
+    /* [in] */ std::int64_t copiedUptoLsn)
 {
     BeginCheckpointLogRecord::SPtr checkpointRecordSPtr = &checkpointRecord;
 
@@ -297,8 +297,8 @@ Awaitable<void> CheckpointManager::CancelFirstCheckpointOnIdleDueToIncompleteCop
 
 // Completes the checkpoint and renames the log
 Awaitable<void> CheckpointManager::CompleteFirstCheckpointOnIdleAndRenameLog(
-    BeginCheckpointLogRecord & checkpointRecord,
-    std::int64_t copiedUptoLsn)
+    /* [in] */ BeginCheckpointLogRecord & checkpointRecord,
+    /* [in] */ std::int64_t copiedUptoLsn)
 {
     BeginCheckpointLogRecord::SPtr checkpointRecordSPtr = &checkpointRecord;
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -361,7 +361,7 @@ Awaitable<void> CheckpointManager::CompleteFirstCheckpointOnIdleAndRenameLog(
     co_return;
 }
 
-void CheckpointManager::AppendBarrierOnSecondary(BarrierLogRecord & barrierRecord)
+void CheckpointManager::AppendBarrierOnSecondary(/* [in] */ BarrierLogRecord & barrierRecord)
 {
     BarrierLogRecord::SPtr barrierRecordSPtr = &barrierRecord;
 
@@ -371,8 +371,8 @@ void CheckpointManager::AppendBarrierOnSecondary(BarrierLogRecord & barrierRecor
 }
 
 Awaitable<void> CheckpointManager::ApplyCheckpointIfPermittedAsync(
-    LogRecord & record,
-    ktl::StatusCode flushError)
+    /* [in] */ LogRecord & record,
+    /* [in] */ ktl::StatusCode flushError)
 {
     ASSERT_IFNOT(
         replicatedLogManager_->LastInProgressCheckpointRecord.RawPtr() == &record,
@@ -457,8 +457,8 @@ Awaitable<void> CheckpointManager::ApplyCheckpointIfPermittedAsync(
 }
 
 void CheckpointManager::ApplyLogHeadTruncationIfPermitted(
-    LogRecord & record,
-    ktl::StatusCode flushError)
+    /* [in] */ LogRecord & record,
+    /* [in] */ ktl::StatusCode flushError)
 {
     ASSERT_IFNOT(
         replicatedLogManager_->LastInProgressTruncateHeadRecord.RawPtr() == &record,
@@ -547,16 +547,16 @@ void CheckpointManager::FirstBeginCheckpointOnIdleSecondary()
 }
 
 CopyModeFlag::Enum CheckpointManager::GetLogRecordsToCopy(
-    ProgressVector & targetProgressVector,
-    Epoch const & targetLogHeadEpoch,
-    std::int64_t targetLogHeadLsn,
-    std::int64_t targetLogTailLsn,
-    std::int64_t lastRecoveredAtomicRedoOperationLsn,
-    std::int64_t targetReplicaId,
-    std::int64_t & sourceStartingLsn,
-    std::int64_t & targetStartingLsn,
-    IAsyncEnumerator<LogRecord::SPtr>::SPtr & logRecordsToCopy,
-    BeginCheckpointLogRecord::SPtr & completedBeginCheckpointRecord)
+    /* [in] */ ProgressVector & targetProgressVector,
+    /* [in] */ Epoch const & targetLogHeadEpoch,
+    /* [in] */ std::int64_t targetLogHeadLsn,
+    /* [in] */ std::int64_t targetLogTailLsn,
+    /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsn,
+    /* [in] */ std::int64_t targetReplicaId,
+    /* [out] */ std::int64_t & sourceStartingLsn,
+    /* [out] */ std::int64_t & targetStartingLsn,
+    /* [out] */ IAsyncEnumerator<LogRecord::SPtr>::SPtr & logRecordsToCopy,
+    /* [out] */ BeginCheckpointLogRecord::SPtr & completedBeginCheckpointRecord)
 {
     IPhysicalLogReader::SPtr physicalLogReader = nullptr;
     logRecordsToCopy = nullptr;
@@ -737,17 +737,17 @@ void CheckpointManager::InsertPhysicalRecordsIfNecessary()
 }
 
 void CheckpointManager::InsertPhysicalRecordsIfNecessary(
-    bool & addedIndex,
-    bool & addedTruncateHead)
+    /* [out] */ bool & addedIndex,
+    /* [out] */ bool & addedTruncateHead)
 {
     addedIndex = IndexIfNecessary();
     TruncateHeadIfNecessary(addedTruncateHead);
 }
 
 void CheckpointManager::InsertPhysicalRecordsIfNecessaryOnSecondary(
-    std::int64_t copiedUptoLsn,
-    DrainingStream::Enum drainingStream,
-    LogicalLogRecord & record)
+    /* [in] */ std::int64_t copiedUptoLsn,
+    /* [in] */ DrainingStream::Enum drainingStream,
+    /* [in] */ LogicalLogRecord & record)
 {
     // Do not insert indexing record right next to UpdateEpoch log record
     // Or else, it can lead to situations where the log is truncated to this point and we can end up losing the UpdateEpoch log record
@@ -802,19 +802,19 @@ void CheckpointManager::InsertPhysicalRecordsIfNecessaryOnSecondary(
     InsertPhysicalRecordsIfNecessary();
 }
 
-void CheckpointManager::ReleaseBackupAndCopyConsistencyLock(KStringView const & lockReleaser)
+void CheckpointManager::ReleaseBackupAndCopyConsistencyLock(/* [in] */ KStringView const & lockReleaser)
 {
     static_cast<void>(lockReleaser);
     backupAndCopyConsistencyLock_->ReleaseWriteLock();
 }
 
-void CheckpointManager::ReleaseStateManagerApiLock(KStringView const & lockReleaser)
+void CheckpointManager::ReleaseStateManagerApiLock(/* [in] */ KStringView const & lockReleaser)
 {
     static_cast<void>(lockReleaser);
     stateManagerApiLock_->ReleaseWriteLock();
 }
 
-ktl::StatusCode CheckpointManager::ReplicateBarrier(BarrierLogRecord::SPtr & result)
+ktl::StatusCode CheckpointManager::ReplicateBarrier(/* [out] */ BarrierLogRecord::SPtr & result)
 {
     BarrierLogRecord::SPtr record = nullptr;
 
@@ -866,7 +866,7 @@ void CheckpointManager::Reuse()
     }
 }
 
-Task CheckpointManager::ScheduleProcessingOnPrimary(BarrierLogRecord & record)
+Task CheckpointManager::ScheduleProcessingOnPrimary(/* [in] */ BarrierLogRecord & record)
 {
     KCoShared$ApiEntry();
     BarrierLogRecord::SPtr recordSPtr = &record;
@@ -884,7 +884,7 @@ Task CheckpointManager::ScheduleProcessingOnPrimary(BarrierLogRecord & record)
     co_return;
 }
 
-ktl::StatusCode CheckpointManager::ErrorIfThrottled(LogicalLogRecord const & logicalRecord) noexcept
+ktl::StatusCode CheckpointManager::ErrorIfThrottled(/* [in] */ LogicalLogRecord const & logicalRecord) noexcept
 {
     if (!LogicalLogRecord::IsAllowedToThrottle(logicalRecord))
     {
@@ -932,8 +932,8 @@ ktl::StatusCode CheckpointManager::ErrorIfThrottled(LogicalLogRecord const & log
 }
 
 void CheckpointManager::AbortOldTransactions(
-    KArray<BeginTransactionOperationLogRecord::SPtr> && abortTxList,
-    std::int64_t checkpointPreventedAtLsn)
+    /* [in] */ KArray<BeginTransactionOperationLogRecord::SPtr> && abortTxList,
+    /* [in] */ std::int64_t checkpointPreventedAtLsn)
 {
     ASSERT_IFNOT(
         abortTxList.Count() > 0, 
@@ -959,7 +959,7 @@ void CheckpointManager::AbortOldTransactions(
     threadPool.QueueWorkItem(*pointer);
 }
 
-Awaitable<bool> CheckpointManager::AcquireStateManagerApiLockAsync(KStringView const locker)
+Awaitable<bool> CheckpointManager::AcquireStateManagerApiLockAsync(/* [in] */ KStringView const locker)
 {
     bool isAcquired = co_await AcquireStateManagerApiLockAsync(locker, INT32_MAX, CancellationToken::None);
     co_return isAcquired;
@@ -1015,7 +1015,7 @@ Task CheckpointManager::ArmGroupCommitCallerHoldsLock()
     co_return;
 }
 
-Task CheckpointManager::ArmGroupCommitTimerCallerHoldsLock(std::uint32_t delayInMilliseconds)
+Task CheckpointManager::ArmGroupCommitTimerCallerHoldsLock(/* [in] */ std::uint32_t delayInMilliseconds)
 {
     KCoShared$ApiEntry();
 
@@ -1039,7 +1039,7 @@ Task CheckpointManager::ArmGroupCommitTimerCallerHoldsLock(std::uint32_t delayIn
     co_return;
 }
 
-void CheckpointManager::CheckpointApply(ktl::StatusCode errorCode)
+void CheckpointManager::CheckpointApply(/* [in] */ ktl::StatusCode errorCode)
 {
     BeginCheckpointLogRecord::SPtr checkpointRecord = replicatedLogManager_->LastInProgressCheckpointRecord;
     ASSERT_IFNOT(
@@ -1073,7 +1073,7 @@ void CheckpointManager::CheckpointApply(ktl::StatusCode errorCode)
     checkpointRecord->CompletedApply(errorCode);
 }
 
-BeginCheckpointLogRecord::SPtr CheckpointManager::CheckpointIfNecessary(bool isPrimary)
+BeginCheckpointLogRecord::SPtr CheckpointManager::CheckpointIfNecessary(/* [in] */ bool isPrimary)
 {
     KArray<BeginTransactionOperationLogRecord::SPtr> abortTxList(GetThisAllocator());
 
@@ -1102,7 +1102,7 @@ BeginCheckpointLogRecord::SPtr CheckpointManager::CheckpointIfNecessary(bool isP
     return nullptr;
 }
 
-Awaitable<ktl::StatusCode> CheckpointManager::CompleteStateProviderCheckpointAsync(BeginCheckpointLogRecord & record)
+Awaitable<ktl::StatusCode> CheckpointManager::CompleteStateProviderCheckpointAsync(/* [in] */ BeginCheckpointLogRecord & record)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
     BeginCheckpointLogRecord::SPtr checkpointRecord = &record;
@@ -1254,9 +1254,9 @@ bool CheckpointManager::IndexIfNecessary()
 }
 
 Task CheckpointManager::InitiateCheckpoint(
-    bool isPrimary,
-    bool isFirstCheckpointOnFullCopy,
-    BeginCheckpointLogRecord::SPtr & beginCheckpoint)
+    /* [in] */ bool isPrimary,
+    /* [in] */ bool isFirstCheckpointOnFullCopy,
+    /* [out] */ BeginCheckpointLogRecord::SPtr & beginCheckpoint)
 {
     KCoShared$ApiEntry();
 
@@ -1333,8 +1333,8 @@ Task CheckpointManager::InitiateCheckpoint(
 }
 
 void CheckpointManager::LogHeadTruncationApply(
-    TruncateHeadLogRecord & truncateHeadRecord,
-    ktl::StatusCode flushError)
+    /* [in] */ TruncateHeadLogRecord & truncateHeadRecord,
+    /* [in] */ ktl::StatusCode flushError)
 {
     ASSERT_IFNOT(
         truncateHeadRecord.TruncationState == TruncationState::Enum::Applied ||
@@ -1395,7 +1395,7 @@ Awaitable<void> CheckpointManager::LogHeadTruncationProcessAsync()
     co_return;
 }
 
-Task CheckpointManager::PerformCheckpointAsync(ktl::StatusCode processingError)
+Task CheckpointManager::PerformCheckpointAsync(/* [in] */ ktl::StatusCode processingError)
 {
     KCoShared$ApiEntry()
 
@@ -1469,8 +1469,8 @@ Task CheckpointManager::PerformCheckpointAsync(ktl::StatusCode processingError)
 }
 
 Awaitable<ktl::StatusCode> CheckpointManager::CompleteCheckpointAndRenameIfNeeded(
-    BeginCheckpointLogRecord & checkpointRecord,
-    bool renameCopyLog)
+    /* [in] */ BeginCheckpointLogRecord & checkpointRecord,
+    /* [in] */ bool renameCopyLog)
 {
     BeginCheckpointLogRecord::SPtr checkpointRecordSptr = &checkpointRecord;
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -1512,7 +1512,7 @@ Awaitable<ktl::StatusCode> CheckpointManager::CompleteCheckpointAndRenameIfNeede
     co_return status;
 }
 
-Awaitable<ktl::StatusCode> CheckpointManager::PerformStateProviderCheckpointAsync(BeginCheckpointLogRecord & record)
+Awaitable<ktl::StatusCode> CheckpointManager::PerformStateProviderCheckpointAsync(/* [in] */ BeginCheckpointLogRecord & record)
 {
     BeginCheckpointLogRecord::SPtr checkpointRecord = &record;
     co_await AcquireStateManagerApiLockAsync(L"PerformCheckpoint");
@@ -1557,9 +1557,9 @@ Awaitable<ktl::StatusCode> CheckpointManager::PerformStateProviderCheckpointAsyn
 }
 
 void CheckpointManager::ProcessBarrierRecord(
-    BarrierLogRecord & barrierRecord,
-    ktl::StatusCode errorCode,
-    bool isPrimary)
+    /* [in] */ BarrierLogRecord & barrierRecord,
+    /* [in] */ ktl::StatusCode errorCode,
+    /* [in] */ bool isPrimary)
 {
     std::int64_t newStableLsn =
         isPrimary ?
@@ -1586,7 +1586,7 @@ void CheckpointManager::ProcessBarrierRecord(
     InvokeLogicalRecordProcessedCallback(barrierRecord);
 }
 
-Task CheckpointManager::ProcessBarrierRecordOnSecondaryAsync(BarrierLogRecord & record)
+Task CheckpointManager::ProcessBarrierRecordOnSecondaryAsync(/* [in] */ BarrierLogRecord & record)
 {
     KCoShared$ApiEntry();
 
@@ -1599,9 +1599,9 @@ Task CheckpointManager::ProcessBarrierRecordOnSecondaryAsync(BarrierLogRecord & 
 }
 
 void CheckpointManager::ProcessError(
-    LogRecord & record,
-    KStringView const & messagePrefix,
-    ktl::StatusCode errorCode)
+    /* [in] */ LogRecord & record,
+    /* [in] */ KStringView const & messagePrefix,
+    /* [in] */ ktl::StatusCode errorCode)
 {
     LR_TRACE_EXCEPTIONRECORD(
         ToStringLiteral(messagePrefix), 
@@ -1612,8 +1612,8 @@ void CheckpointManager::ProcessError(
 }
 
 void CheckpointManager::ProcessStableLsnCallerHoldsLock(
-    std::int64_t stableLsn,
-    BarrierLogRecord & barrierRecord)
+    /* [in] */ std::int64_t stableLsn,
+    /* [in] */ BarrierLogRecord & barrierRecord)
 {
     ASSERT_IFNOT(
         lastStableLsn_ < stableLsn,
@@ -1634,7 +1634,7 @@ void CheckpointManager::ProcessStableLsnCallerHoldsLock(
         lastStableLsn_);
 }
 
-ktl::StatusCode CheckpointManager::ReplicateBarrier(BarrierLogRecord & record)
+ktl::StatusCode CheckpointManager::ReplicateBarrier(/* [in] */ BarrierLogRecord & record)
 {
     std::int64_t bufferedBytes = 0;
 
@@ -1710,7 +1710,7 @@ Task CheckpointManager::TruncateHeadIfNecessary(bool addedTruncateHead)
     co_return;
 }
 
-void CheckpointManager::InvokeLogicalRecordProcessedCallback(LogicalLogRecord & logicalRecord)
+void CheckpointManager::InvokeLogicalRecordProcessedCallback(/* [in] */ LogicalLogRecord & logicalRecord)
 {
     ICompletedRecordsProcessor::SPtr processor = CompletedRecordsProcessor;
 
@@ -1720,7 +1720,7 @@ void CheckpointManager::InvokeLogicalRecordProcessedCallback(LogicalLogRecord & 
     }
 }
 
-void CheckpointManager::InvokePhysicalRecordProcessedCallback(PhysicalLogRecord & physicalRecord)
+void CheckpointManager::InvokePhysicalRecordProcessedCallback(/* [in] */ PhysicalLogRecord & physicalRecord)
 {
     ICompletedRecordsProcessor::SPtr processor = CompletedRecordsProcessor;
 
@@ -1730,7 +1730,7 @@ void CheckpointManager::InvokePhysicalRecordProcessedCallback(PhysicalLogRecord 
     }
 }
 
-CheckpointManager::GroupCommitWorkItem::GroupCommitWorkItem(CheckpointManager & parent)
+CheckpointManager::GroupCommitWorkItem::GroupCommitWorkItem(/* [in] */ CheckpointManager & parent)
     : parent_(&parent)
 {
 }
@@ -1746,9 +1746,9 @@ void CheckpointManager::GroupCommitWorkItem::Execute()
 }
 
 CheckpointManager::AbortOldTransactionsWorkItem::AbortOldTransactionsWorkItem(
-    CheckpointManager & parent,
-    KArray<BeginTransactionOperationLogRecord::SPtr> && abortTxList,
-    std::int64_t checkpointPreventedAtLsn)
+    /* [in] */ CheckpointManager & parent,
+    /* [in] */ KArray<BeginTransactionOperationLogRecord::SPtr> && abortTxList,
+    /* [in] */ std::int64_t checkpointPreventedAtLsn)
     : PartitionedReplicaTraceComponent(parent)
     , abortTxList_(std::move(abortTxList))
     , checkpointPreventedAtLsn_(checkpointPreventedAtLsn)
@@ -1792,7 +1792,7 @@ void CheckpointManager::AbortOldTransactionsWorkItem::Execute()
         checkpointPreventedAtLsn_);
 }
 
-void CheckpointManager::OnCompletePendingLogHeadTruncation(Data::LogRecordLib::TruncationState::Enum truncationState)
+void CheckpointManager::OnCompletePendingLogHeadTruncation(/* [in] */ Data::LogRecordLib::TruncationState::Enum truncationState)
 {
     replicatedLogManager_->OnCompletePendingLogHeadTruncation();
 
@@ -1814,8 +1814,8 @@ void CheckpointManager::OnCompletePendingLogHeadTruncation(Data::LogRecordLib::T
 }
 
 void CheckpointManager::OnCompletePendingCheckpoint(
-    ktl::StatusCode status,
-    Data::LogRecordLib::CheckpointState::Enum checkpointState)
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ Data::LogRecordLib::CheckpointState::Enum checkpointState)
 {
     bool tracePeriodicState = logTruncationManager_->PeriodicCheckpointTruncationState == PeriodicCheckpointTruncationState::CheckpointStarted;
  
@@ -1861,9 +1861,9 @@ void CheckpointManager::TimerCallback()
 }
 
 std::uint32_t CheckpointManager::CalculateTruncationTimerDurationMs(
-    DateTime lastPeriodicCheckpointTime,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    PeriodicCheckpointTruncationState::Enum const & state)
+    /* [in] */ DateTime lastPeriodicCheckpointTime,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ PeriodicCheckpointTruncationState::Enum const & state)
 {
     DateTime currentTime = DateTime::Now();
     TimeSpan elapsedFromCheckpoint = currentTime - lastPeriodicCheckpointTime;
@@ -1907,8 +1907,8 @@ void CheckpointManager::CancelPeriodicCheckpointTimer()
 }
 
 void CheckpointManager::Recover(
-    Data::LogRecordLib::BeginCheckpointLogRecord::SPtr & lastCompletedBeginCheckpointRecord,
-    std::int64_t recoveredTruncationTime)
+    /* [in] */ Data::LogRecordLib::BeginCheckpointLogRecord::SPtr & lastCompletedBeginCheckpointRecord,
+    /* [in] */ std::int64_t recoveredTruncationTime)
 {
     std::int64_t recoveredCheckpointTime = lastCompletedBeginCheckpointRecord->PeriodicCheckpointTimeTicks;
     lastPeriodicCheckpointTime_ = DateTime(recoveredCheckpointTime);

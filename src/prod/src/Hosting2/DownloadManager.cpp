@@ -55,7 +55,7 @@ class DownloadManager::OpenAsyncOperation
 
 public:
     OpenAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -287,7 +287,7 @@ class DownloadManager::CloseAsyncOperation
 
 public:
     CloseAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -349,7 +349,7 @@ public:
 public:
     DownloadAsyncOperation(
         Kind kind,
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ServicePackageActivationContext const & activationContext,
         wstring const & applicationName,
@@ -824,7 +824,7 @@ private:
         }
     }
 
-    ErrorCode GetFolderAclSid(wstring & sidStr)
+    ErrorCode GetFolderAclSid(/* [out] */ wstring & sidStr)
     {
 #ifdef SF_PROCESS_ONLY_HOSTING
         if (OneboxHostingConfig::UseCurrentUser())
@@ -864,7 +864,7 @@ private:
 
     }
 
-    void GetApplicationRootDirectories(std::vector<wstring> & applicationFolders)
+    void GetApplicationRootDirectories(/* [in][out] */ std::vector<wstring> & applicationFolders)
     {
         wstring appInstanceId = applicationId_.ToString();
 
@@ -1052,7 +1052,7 @@ class DownloadManager::DownloadPackagesAsyncOperation : public AsyncOperation
 
 public:
     DownloadPackagesAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         vector<FileDownloadSpec> filesToDownload,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1171,7 +1171,7 @@ class DownloadManager::DownloadApplicationPackageContentsAsyncOperation : public
 
 public:
     DownloadApplicationPackageContentsAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         AsyncCallback const & callback,
@@ -1425,7 +1425,7 @@ class DownloadManager::DownloadApplicationPackageAsyncOperation
 
 public:
     DownloadApplicationPackageAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         ServicePackageActivationContext const & activationContext,
@@ -1461,8 +1461,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        OperationStatus & downloadStatus,
-        ApplicationPackageDescription & applicationPackageDescription)
+        /* [out] */ OperationStatus & downloadStatus,
+        /* [out] */ ApplicationPackageDescription & applicationPackageDescription)
     {
         auto thisPtr = AsyncOperation::End<DownloadApplicationPackageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -1477,7 +1477,7 @@ public:
         return thisPtr->Error;
     }
 
-    void GetApplicationInfo(wstring & applicationName, ApplicationIdentifier & applicationId)
+    void GetApplicationInfo(/* [out] */ wstring & applicationName, /* [out] */ ApplicationIdentifier & applicationId)
     {
         applicationName = applicationName_;
         applicationId = applicationId_;
@@ -1545,7 +1545,7 @@ public:
     DownloadContainerImagesAsyncOperation(
         vector<ContainerImageDescription> const & containerImages,
         ServicePackageActivationContext const & activationContext,
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(
@@ -1639,7 +1639,7 @@ class DownloadManager::DownloadServicePackageContentsAsyncOperation : public Asy
 
 public:
     DownloadServicePackageContentsAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         wstring const & applicationIdStr,
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageVersion const & servicePackageVersion,
@@ -1667,7 +1667,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        ServicePackageDescription & packageDescription)
+        /* [out] */ ServicePackageDescription & packageDescription)
     {
         auto thisPtr = AsyncOperation::End<DownloadServicePackageContentsAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2024,9 +2024,9 @@ protected:
     }
 
     void GetSecretStoreRefForRepositoryCredentials(
-        vector<wstring> & secretStoreRefs,
+        /* [out] */ vector<wstring> & secretStoreRefs,
         ServiceModel::ContainerPoliciesDescription const& containerPolicies,
-        bool & getRespositoryPwdForSecretStore)
+        /* [in][out] */ bool & getRespositoryPwdForSecretStore)
     {
         // Retrive the default repository credentials.
         // Only reterieve if :
@@ -2534,7 +2534,7 @@ class DownloadManager::DownloadServicePackageAsyncOperation
 
 public:
     DownloadServicePackageAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageVersion const & servicePackageVersion,
         ServicePackageActivationContext const & activationContext,
@@ -2573,8 +2573,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        OperationStatus & downloadStatus,
-        ServicePackageDescription & servicePackageDescription)
+        /* [out] */ OperationStatus & downloadStatus,
+        /* [out] */ ServicePackageDescription & servicePackageDescription)
     {
         auto thisPtr = AsyncOperation::End<DownloadServicePackageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2589,7 +2589,7 @@ public:
         return thisPtr->Error;
     }
 
-    void GetServicePackageInfo(wstring & applicationName, wstring & serviceManifestName)
+    void GetServicePackageInfo(/* [out] */ wstring & applicationName, /* [out] */ wstring & serviceManifestName)
     {
         applicationName = applicationName_;
         serviceManifestName = servicePackageId_.ServicePackageName;
@@ -3238,7 +3238,7 @@ class DownloadManager::DownloadServiceManifestAsyncOperation
 
 public:
     DownloadServiceManifestAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         wstring const & applicationTypeName,
         wstring const & applicationTypeVersion,
         wstring const & serviceManifestName,
@@ -3350,7 +3350,7 @@ class DownloadManager::DownloadFabricUpgradePackageAsyncOperation
 
 public:
     DownloadFabricUpgradePackageAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         FabricVersion const & fabricVersion,
         uint32 maxFailureCount,
         AsyncCallback const & callback,
@@ -3651,7 +3651,7 @@ class DownloadManager::DownloadApplicationAsyncOperation : public AsyncOperation
 
 public:
     DownloadApplicationAsyncOperation(
-        DownloadManager & owner,
+        /* [in] */ DownloadManager & owner,
         ApplicationDownloadSpecification const & downloadSpecification,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3669,7 +3669,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & appPendingDownload)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ OperationStatusMapSPtr & appPendingDownload)
     {
         auto thisPtr = AsyncOperation::End<DownloadApplicationAsyncOperation>(operation);
         appPendingDownload = thisPtr->statusMap_;
@@ -3834,7 +3834,7 @@ private:
 
 DownloadManager::DownloadManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting,
+    /* [in] */ HostingSubsystem & hosting,
     FabricNodeConfigSPtr const & nodeConfig)
     : RootedObject(root),
     hosting_(hosting),
@@ -4097,7 +4097,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplication(
 
 ErrorCode DownloadManager::EndDownloadApplication(
     AsyncOperationSPtr const & operation,
-    OperationStatusMapSPtr & appPendingDownload)
+    /* [out] */ OperationStatusMapSPtr & appPendingDownload)
 {
     return DownloadApplicationAsyncOperation::End(operation, appPendingDownload);
 }
@@ -4143,8 +4143,8 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplicationPackage(
 
 ErrorCode DownloadManager::EndDownloadApplicationPackage(
     AsyncOperationSPtr const & operation,
-    OperationStatus & downloadStatus,
-    ApplicationPackageDescription & applicationPackageDescription)
+    /* [out] */ OperationStatus & downloadStatus,
+    /* [out] */ ApplicationPackageDescription & applicationPackageDescription)
 {
     return DownloadApplicationPackageAsyncOperation::End(operation, downloadStatus, applicationPackageDescription);
 }
@@ -4189,8 +4189,8 @@ AsyncOperationSPtr DownloadManager::BeginDownloadServicePackage(
 
 ErrorCode DownloadManager::EndDownloadServicePackage(
     AsyncOperationSPtr const & operation,
-    OperationStatus & downloadStatus,
-    ServicePackageDescription & servicePackageDescription)
+    /* [out] */ OperationStatus & downloadStatus,
+    /* [out] */ ServicePackageDescription & servicePackageDescription)
 {
     return DownloadServicePackageAsyncOperation::End(operation, downloadStatus, servicePackageDescription);
 }
@@ -4257,7 +4257,7 @@ wstring DownloadManager::GetOperationId(wstring const & applicationTypeName, wst
     return wformatString("Download:{0}:{1}:{2}", applicationTypeName, applicationTypeVersion, serviceManifestName);
 }
 
-ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filterApplicationName, vector<DeployedApplicationQueryResult> & deployedApplications, wstring const & continuationToken)
+ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filterApplicationName, /* [out] */ vector<DeployedApplicationQueryResult> & deployedApplications, wstring const & continuationToken)
 {
     vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingDownloads_->GetPendingAsyncOperations(pendingAsyncOperations);

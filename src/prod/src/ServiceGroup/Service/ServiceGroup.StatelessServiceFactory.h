@@ -42,18 +42,18 @@ namespace ServiceGroup
         // IFabricStatelessServiceFactory methods.
         //
         STDMETHOD(CreateInstance)(
-            LPCWSTR serviceType,
-            LPCWSTR serviceName,
-            ULONG initializationDataLength,
-            const byte * initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_INSTANCE_ID instanceId,
-            IFabricStatelessServiceInstance** serviceInstance
+            /* [in] */ LPCWSTR serviceType,
+            /* [in] */ LPCWSTR serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in] */ const byte * initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_INSTANCE_ID instanceId,
+            /* [out] */ IFabricStatelessServiceInstance** serviceInstance
             );
         //
         // Initialize.
         //
-        HRESULT FinalConstruct(const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories);
+        HRESULT FinalConstruct(/* [in] */ const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories);
 
     protected:
         //

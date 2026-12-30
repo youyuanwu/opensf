@@ -60,7 +60,7 @@ wstring ServiceHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode ServiceHealthStateFilter::FromJsonString(wstring const & str, ServiceHealthStateFilter & filter)
+ErrorCode ServiceHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ ServiceHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -118,8 +118,8 @@ ErrorCode ServiceHealthStateFilter::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_FI
 }
 
 Common::ErrorCode ServiceHealthStateFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

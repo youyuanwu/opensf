@@ -18,7 +18,7 @@ using namespace Management::HealthManager;
 
 NodeEntity::NodeEntity(
     AttributesStoreDataSPtr && attributes,
-    HealthManagerReplica & healthManagerReplica,
+    /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes), 
@@ -40,8 +40,8 @@ HEALTH_ENTITY_TEMPLATED_METHODS_DEFINITIONS( NodeAttributesStoreData, NodeEntity
 Common::ErrorCode NodeEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ClusterHealthPolicy const & healthPolicy,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
 
@@ -57,7 +57,7 @@ Common::ErrorCode NodeEntity::EvaluateHealth(
 }
 
 Common::ErrorCode NodeEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     if (!context.ClusterPolicy)
     {
@@ -76,7 +76,7 @@ Common::ErrorCode NodeEntity::UpdateContextHealthPoliciesCallerHoldsLock(
 }
 
 Common::ErrorCode NodeEntity::SetDetailQueryResult(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)

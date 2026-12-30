@@ -22,7 +22,7 @@ using namespace Management::RepairManager;
 StringLiteral const TraceComponent("ForceApproveRepairAsyncOperation");
 
 ForceApproveRepairAsyncOperation::ForceApproveRepairAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     MessageUPtr && request,
     IpcReceiverContextUPtr && receiverContext,
     TimeSpan const timeout,

@@ -63,12 +63,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeDeploymentType(
                 Common::AsyncOperationSPtr const &operation,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring &,
-                std::wstring &,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                std::wstring &) override;
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring &,
+                /* [out] */ std::wstring &,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ std::wstring &) override;
 
             virtual Common::AsyncOperationSPtr BeginBuildComposeApplicationTypeForUpgrade(
                 Common::ActivityId const &,
@@ -87,12 +87,12 @@ namespace Management
 
             virtual Common::ErrorCode EndBuildComposeApplicationTypeForUpgrade(
                 Common::AsyncOperationSPtr const &,
-                std::vector<ServiceModelServiceManifestDescription> &,
-                std::wstring & applicationManifestId,
-                std::wstring & applicationManifestContent,
-                ServiceModel::ApplicationHealthPolicy &,
-                std::map<std::wstring, std::wstring> &,
-                std::wstring &mergedComposeFile) override;
+                /* [out] */ std::vector<ServiceModelServiceManifestDescription> &,
+                /* [out] */ std::wstring & applicationManifestId,
+                /* [out] */ std::wstring & applicationManifestContent,
+                /* [out] */ ServiceModel::ApplicationHealthPolicy &,
+                /* [out] */ std::map<std::wstring, std::wstring> &,
+                /* [out] */ std::wstring &mergedComposeFile) override;
 
         private:
             std::unordered_map<std::wstring, std::wstring> mockAppBuildPaths_; // <appname, appBuildPath>

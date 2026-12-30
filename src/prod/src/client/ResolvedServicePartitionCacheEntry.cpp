@@ -28,7 +28,7 @@ ResolvedServicePartitionCacheEntry::ResolvedServicePartitionCacheEntry(
 
 bool ResolvedServicePartitionCacheEntry::TryGetParsedRsp(
     NamingUri const & fullName,
-    ResolvedServicePartitionSPtr & rspResult)
+    /* [out] */ ResolvedServicePartitionSPtr & rspResult)
 {
     // Not a service group. Return original RSP.
     if (fullName.Fragment.empty()) 

@@ -45,13 +45,13 @@ namespace Management
 
             void Add(FABRIC_HEALTH_STATE healthState);
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
 
             void ToPublicApi(
-                Common::ScopedHeap & heap,
-                FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const;
+                /* [in] */ Common::ScopedHeap & heap,
+                /* [out] */ FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const;
 
             Common::ErrorCode FromPublicApi(
                 FABRIC_HEALTH_STATE_COUNT const & publicHealthCount);

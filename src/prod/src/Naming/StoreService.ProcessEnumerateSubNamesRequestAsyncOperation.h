@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessEnumerateSubNamesRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
@@ -26,7 +26,7 @@ namespace Naming
         void PerformRequest(Common::AsyncOperationSPtr const &);
 
     private:
-        Common::ErrorCode InitializeEnumeration(TransactionSPtr const &, EnumerationSPtr &);
+        Common::ErrorCode InitializeEnumeration(TransactionSPtr const &, /* [out] */ EnumerationSPtr &);
 
         Common::ErrorCode EnumerateSubnames(EnumerationSPtr &&);
 
@@ -39,7 +39,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & lockOperation, 
             bool expectedCompletedSynchronously);
 
-        Common::ErrorCode ReadHierarchyNameData(TransactionSPtr const &, Common::NamingUri const &, HierarchyNameData &);
+        Common::ErrorCode ReadHierarchyNameData(TransactionSPtr const &, Common::NamingUri const &, /* [out] */ HierarchyNameData &);
 
         void SetConsistentFlag(bool);
         void SetFinishedFlag(bool);

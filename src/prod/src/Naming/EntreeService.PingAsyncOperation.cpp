@@ -18,7 +18,7 @@ using namespace ClientServerTransport;
 namespace Naming
 {
     EntreeService::PingAsyncOperation::PingAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

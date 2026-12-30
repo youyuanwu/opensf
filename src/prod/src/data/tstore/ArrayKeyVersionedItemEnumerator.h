@@ -19,9 +19,9 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & items,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & items,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(ARRAYENUM_TAG, allocator) ArrayKeyVersionedItemEnumerator(items);
@@ -63,7 +63,7 @@ namespace Data
 
       private:
 
-         ArrayKeyVersionedItemEnumerator(KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem);
+         ArrayKeyVersionedItemEnumerator(/* [in] */ KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem);
 
          KSharedPtr<KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const> sortedItemSPtr_;
          std::int32_t index_;
@@ -74,7 +74,7 @@ namespace Data
       };
 
       template <typename TKey, typename TValue>
-      ArrayKeyVersionedItemEnumerator<TKey, TValue>::ArrayKeyVersionedItemEnumerator(KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem)
+      ArrayKeyVersionedItemEnumerator<TKey, TValue>::ArrayKeyVersionedItemEnumerator(/* [in] */ KSharedArray<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>> const & sortedItem)
          : sortedItemSPtr_(&sortedItem),
          index_(-1)
       {

@@ -27,7 +27,7 @@ namespace Management
             std::unique_ptr<ChaosSchedule> const& get_Schedule() const { return scheduleUPtr_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_DESCRIPTION const &);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE_DESCRIPTION &) const;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_SCHEDULE_DESCRIPTION &) const;
 
             FABRIC_FIELDS_02(
                 version_,

@@ -12,10 +12,10 @@ using namespace Data::Utilities;
 using namespace Data::TStore;
 
 ktl::StatusCode RedoUndoOperationData::Create(
-   KAllocator & allocator,
-   OperationData::SPtr valueOperationData,
-   OperationData::SPtr newValueOperationData,
-   RedoUndoOperationData::SPtr & result)
+   /* [in] */ KAllocator & allocator,
+   /* [in][optional] */ OperationData::SPtr valueOperationData,
+   /* [in][optional] */ OperationData::SPtr newValueOperationData,
+   /* [out] */ RedoUndoOperationData::SPtr & result)
 {
    result = _new(RedoUndoOperationData_TAG, allocator) RedoUndoOperationData(
       valueOperationData,
@@ -60,8 +60,8 @@ void RedoUndoOperationData::Serialize()
 }
 
 RedoUndoOperationData::SPtr RedoUndoOperationData::Deserialize(
-   OperationData const & operationData,
-   KAllocator& allocator)
+   /* [in] */ OperationData const & operationData,
+   /* [in] */ KAllocator& allocator)
 {
    // todo: should this be an assert?
    if (operationData.BufferCount == 0)
@@ -113,8 +113,8 @@ RedoUndoOperationData::SPtr RedoUndoOperationData::Deserialize(
 }        
 
 RedoUndoOperationData::RedoUndoOperationData(
-   OperationData::SPtr valueOperationData,
-   OperationData::SPtr newValueOperationData)
+   /* [in][optional] */ OperationData::SPtr valueOperationData,
+   /* [in][optional] */ OperationData::SPtr newValueOperationData)
    :valueOperationDataSPtr_(valueOperationData),
    newValueOperationDataSPtr_(newValueOperationData)
 {

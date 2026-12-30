@@ -41,7 +41,7 @@ namespace Federation
     {
     }
 
-    bool NodeId::TryParse(wstring const& data, NodeId & id)
+    bool NodeId::TryParse(wstring const& data, /* [out] */ NodeId & id)
     {
         return LargeInteger::TryParse(data, id.idValue_);
     }
@@ -203,12 +203,12 @@ namespace Federation
         return format;
     }
 
-    void NodeId::ToPublicApi(FABRIC_NODE_ID & publicNodeId) const
+    void NodeId::ToPublicApi(/* [out] */ FABRIC_NODE_ID & publicNodeId) const
     {
         publicNodeId = ServiceModel::NodeIdInterop::ToPublicApi(idValue_);
     }
 
-    ErrorCode NodeId::FromPublicApi(FABRIC_NODE_ID const& publicNodeId)
+    ErrorCode NodeId::FromPublicApi(/* [in] */ FABRIC_NODE_ID const& publicNodeId)
     {
         idValue_ = ServiceModel::NodeIdInterop::FromPublicApi(publicNodeId);
         return ErrorCode::Success();

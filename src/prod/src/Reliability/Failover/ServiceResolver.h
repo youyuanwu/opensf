@@ -17,7 +17,7 @@ namespace Reliability
         DENY_COPY(ServiceResolver);
 
     public:
-        ServiceResolver(FederationWrapper & transport, Common::ComponentRoot const & root);
+        ServiceResolver(/* [in] */ FederationWrapper & transport, Common::ComponentRoot const & root);
         ~ServiceResolver();
 
         __declspec(property(get=get_Cache)) IServiceTableEntryCache & Cache;
@@ -40,8 +40,8 @@ namespace Reliability
 
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceTableEntry> & serviceLocations,
-            GenerationNumber & generation);
+            /* [out] */ std::vector<ServiceTableEntry> & serviceLocations,
+            /* [out] */ GenerationNumber & generation);
 
         Common::AsyncOperationSPtr BeginResolveFMService(
             int64 lookupVersion,
@@ -54,18 +54,18 @@ namespace Reliability
 
         Common::ErrorCode EndResolveFMService(
             Common::AsyncOperationSPtr const & operation,
-            ServiceTableEntry & fmServiceLocation,
-            GenerationNumber & generation);
+            /* [out] */ ServiceTableEntry & fmServiceLocation,
+            /* [out] */ GenerationNumber & generation);
 
         bool TryGetCachedEntry(
             ConsistencyUnitId const & cuid,
-            ServiceTableEntry & entry,
-            GenerationNumber & generation);
+            /* [out] */ ServiceTableEntry & entry,
+            /* [out] */ GenerationNumber & generation);
         bool TryGetCachedFMEntry(
-            ServiceTableEntry & entry,
-            GenerationNumber & generation);
+            /* [out] */ ServiceTableEntry & entry,
+            /* [out] */ GenerationNumber & generation);
 
-        void ProcessServiceTableUpdateBroadcast(Transport::Message & message, Common::ComponentRootSPtr const & root);
+        void ProcessServiceTableUpdateBroadcast(/* [in] */ Transport::Message & message, Common::ComponentRootSPtr const & root);
 
         Common::HHandler RegisterBroadcastProcessedEvent(Common::EventHandler handler);
         bool UnRegisterBroadcastProcessedEventEvent(Common::HHandler hHandler);

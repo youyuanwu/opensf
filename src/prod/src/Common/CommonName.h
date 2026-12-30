@@ -28,7 +28,7 @@ namespace Common
     public:
         typedef std::shared_ptr<CommonName> SPtr;
 
-        static ErrorCode Create(std::wstring const & name, SPtr & result);
+        static ErrorCode Create(std::wstring const & name, /* [out] */ SPtr & result);
 
         CommonName(std::wstring const & name);
 

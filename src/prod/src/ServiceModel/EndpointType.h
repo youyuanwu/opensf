@@ -22,7 +22,7 @@ namespace ServiceModel
             Input = 1,
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
         EndpointType::Enum GetEndpointType(std::wstring const & val);
 

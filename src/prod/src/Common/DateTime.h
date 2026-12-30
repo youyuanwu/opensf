@@ -68,7 +68,7 @@ namespace Common
         static DateTime Now() { return get_Now() ; }
         static DateTime get_Now();
         static DateTime Parse (std::wstring const & str);
-        static bool TryParse (std::wstring const & str, DateTime & result);
+        static bool TryParse (std::wstring const & str, /* [out] */ DateTime & result);
 
         static DateTime FromUnixTime(int64 seconds, int64 nanoseconds);
         static DateTime const Zero;

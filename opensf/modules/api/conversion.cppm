@@ -18,9 +18,9 @@ export namespace Api
     public:
         template <typename ServiceModelType, typename PublicType, typename PublicListType>
         static void ToPublicList(
-            Common::ScopedHeap &heap,
-            std::vector<ServiceModelType> const &list,
-            PublicListType &publicList)
+            /* [in] */ Common::ScopedHeap &heap,
+            /* [in] */ std::vector<ServiceModelType> const &list,
+            /* [out] */ PublicListType &publicList)
         {
             auto itemCount = list.size();
             publicList.Count = static_cast<decltype(publicList.Count)>(itemCount);

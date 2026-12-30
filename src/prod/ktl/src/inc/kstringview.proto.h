@@ -101,9 +101,9 @@ public:
     // string length.
     //
     K$KStringView(
-        /* BufLenChars elements */ K$CHAR* Buffer,
-        std::uint32_t   BufLenChars,
-        std::uint32_t   StringLengthInChars = 0
+        /* [in][size_is(BufLenChars)] */ K$CHAR* Buffer,
+        /* [in] */ std::uint32_t   BufLenChars,
+        /* [in] */ std::uint32_t   StringLengthInChars = 0
         )
     {
         KInvariant(StringLengthInChars <= MaxLength);
@@ -130,7 +130,7 @@ public:
     //                      The null terminator will be included in the computed buffer length.
     //
     K$KStringView(
-        /* null-terminated */ const K$CHAR* ConstStr
+        /* [in][string] */ const K$CHAR* ConstStr
         )
     {
         Zero();
@@ -149,7 +149,7 @@ public:
     // The descriptor counts bytes; KStringView counts UTF-16 code units.
     //
     K$KStringView(
-        const opensf::utf16::counted_string& Src
+        /* [in] */ const opensf::utf16::counted_string& Src
         )
     {
         Zero();
@@ -168,7 +168,7 @@ public:
     // Copies the fields of the referenced KStringView, but does not make a copy of the string.
     //
     K$KStringView(
-        K$KStringView const & Src
+        /* [in] */ K$KStringView const & Src
         )
     {
         Zero();
@@ -186,8 +186,8 @@ public:
     //      Offset      How far into the string to construct the new view
     //
     K$KStringView(
-        K$KStringView const & Src,
-        std::uint32_t Offset
+        /* [in] */ K$KStringView const & Src,
+        /* [in] */ std::uint32_t Offset
         )
     {
         Zero();
@@ -202,7 +202,7 @@ public:
     //  copy of the string.
     //
     K$KStringView& operator=(
-        K$KStringView const & Src
+        /* [in] */ K$KStringView const & Src
         )
     {
         _Buffer = Src._Buffer;
@@ -228,9 +228,9 @@ public:
     //
     void
     Set(
-        K$CHAR* Address,
-        std::uint32_t   LengthChars,
-        std::uint32_t   BufLengthChars
+        /* [in] */ K$CHAR* Address,
+        /* [in] */ std::uint32_t   LengthChars,
+        /* [in] */ std::uint32_t   BufLengthChars
         )
     {
         KInvariant(LengthChars <= MaxLength);
@@ -291,8 +291,8 @@ public:
     //
     bool
     CopyFrom(
-        K$KStringView const & Src,
-        bool SetNull = false
+        /* [in] */ K$KStringView const & Src,
+        /* [in] */ bool SetNull = false
         )
     {
         if (IsNull() || Src.IsNull() || (Src._LenInChars > _BufLenInChars))
@@ -331,8 +331,8 @@ public:
     //
     bool
     CopyFromAnsi(
-        /* optional, CharsToCopy elements */ char const * Source,
-        std::uint32_t CharsToCopy
+        /* [in][optional][size_is(CharsToCopy)] */ char const * Source,
+        /* [in] */ std::uint32_t CharsToCopy
         )
     {
         if (_BufLenInChars < CharsToCopy)
@@ -372,8 +372,8 @@ public:
     //
     bool
     CopyToAnsi(
-        /* optional, CharsToCopy elements */ char* Dest,
-        std::uint32_t CharsToCopy
+        /* [out][optional][size_is(CharsToCopy)] */ char* Dest,
+        /* [in] */ std::uint32_t CharsToCopy
         ) const
     {
         if (IsEmpty() || Dest == nullptr || CharsToCopy == 0)
@@ -415,7 +415,7 @@ public:
     //
     K$KStringView
     AddressOf(
-        std::uint32_t Offset
+        /* [in] */ std::uint32_t Offset
         ) const
     {
         K$KStringView Ret;
@@ -448,7 +448,7 @@ public:
 
     void
     IncLen(
-        std::uint32_t Total
+        /* [in] */ std::uint32_t Total
         )
     {
         while (Total--)
@@ -577,7 +577,7 @@ public:
     //
     bool
     AppendChar(
-        K$CHAR Char
+        /* [in] */ K$CHAR Char
         )
     {
         if (IsNull() || _LenInChars == _BufLenInChars)
@@ -602,7 +602,7 @@ public:
     //
     bool
     PrependChar(
-        K$CHAR Char
+        /* [in] */ K$CHAR Char
         )
     {
         if (IsNull() || _LenInChars == _BufLenInChars)
@@ -622,7 +622,7 @@ public:
     //
     bool
     Prepend(
-        K$KStringView const & Src
+        /* [in] */ K$KStringView const & Src
         )
     {
         if (Src.IsEmpty())
@@ -747,7 +747,7 @@ public:
     //
     //
     K$CHAR
-    operator[](std::uint32_t Offset) const
+    operator[](/* [in] */ std::uint32_t Offset) const
     {
         if (IsEmpty() || Offset >= _LenInChars)
         {
@@ -772,8 +772,8 @@ public:
     //
     bool
     Find(
-        K$CHAR  Target,
-        std::uint32_t& Pos
+        /* [in] */ K$CHAR  Target,
+        /* [out] */ std::uint32_t& Pos
         ) const
     {
         auto index = AsView().find(Target);
@@ -798,8 +798,8 @@ public:
     //
     bool
     RFind(
-        K$CHAR  Target,
-        std::uint32_t& Pos
+        /* [in] */ K$CHAR  Target,
+        /* [in] */ std::uint32_t& Pos
         ) const
     {
         auto index = AsView().rfind(Target);
@@ -823,9 +823,9 @@ public:
     //
     bool
     Search(
-        K$KStringView const & Target,
-        std::uint32_t& Pos,
-        std::uint32_t  StartPos = 0
+        /* [in] */ K$KStringView const & Target,
+        /* [out] */ std::uint32_t& Pos,
+        /* [in] */ std::uint32_t  StartPos = 0
         ) const;
 
     // Search Reverse
@@ -842,9 +842,9 @@ public:
     //
     bool
     RSearch(
-        K$KStringView const& Target,
-        std::uint32_t& Pos,
-        std::uint32_t  LimitPos = UINT32_MAX
+        /* [in] */ K$KStringView const& Target,
+        /* [out] */ std::uint32_t& Pos,
+        /* [in] */ std::uint32_t  LimitPos = UINT32_MAX
         ) const;
 
     // Replace
@@ -878,10 +878,10 @@ public:
     //
     bool
     Replace(
-         K$KStringView const & Target,
-         K$KStringView const & Replacement,
-        std::uint32_t& ReplacementCount,
-         bool ReplaceAll = true
+         /* [in] */ K$KStringView const & Target,
+         /* [in] */ K$KStringView const & Replacement,
+        /* [out] */ std::uint32_t& ReplacementCount,
+         /* [in] */ bool ReplaceAll = true
         );
 
 
@@ -900,8 +900,8 @@ public:
     //
     bool
     ReplaceChar(
-        std::uint32_t Index,
-        K$CHAR Char
+        /* [in] */ std::uint32_t Index,
+        /* [in] */ K$CHAR Char
         )
     {
         if (IsEmpty() || Index >= _LenInChars)
@@ -931,7 +931,7 @@ public:
     //
     bool
     Concat(
-        K$KStringView const & Src
+        /* [in] */ K$KStringView const & Src
         )
     {
         if (Src._LenInChars + _LenInChars > _BufLenInChars)
@@ -955,7 +955,7 @@ public:
     //
     bool
     Concat(
-        const K$CHAR* Str
+        /* [in] */ const K$CHAR* Str
         )
     {
         if (!Str)
@@ -1001,8 +1001,8 @@ public:
     //
     bool
     ConcatAnsi(
-        /* optional, CharsToConcat elements */ char const * Source,
-        std::uint32_t CharsToConcat
+        /* [in][optional][size_is(CharsToConcat)] */ char const * Source,
+        /* [in] */ std::uint32_t CharsToConcat
         )
     {
         if (!Source)
@@ -1033,7 +1033,7 @@ public:
     //
     bool
     Concat(
-        K$CHAR c
+        /* [in] */ K$CHAR c
         )
     {
         return AppendChar(c);
@@ -1063,7 +1063,7 @@ public:
     //
     K$CHAR
     PeekN(
-        std::uint32_t Pos
+        /* [in] */ std::uint32_t Pos
         ) const
     {
         if (Pos >= _LenInChars)
@@ -1138,7 +1138,7 @@ public:
     //
     bool
     ConsumeChars(
-        std::uint32_t Total
+        /* [in] */ std::uint32_t Total
         )
     {
         while (Total--)
@@ -1167,8 +1167,8 @@ public:
     //
     bool
     MatchUntil(
-         K$KStringView const & TerminatorSet,
-        K$KStringView& ResultString
+         /* [in] */ K$KStringView const & TerminatorSet,
+        /* [out] */ K$KStringView& ResultString
         ) const;
 
     // MatchWhile
@@ -1189,8 +1189,8 @@ public:
     //
     bool
     MatchWhile(
-         K$KStringView const & AcceptorSet,
-        K$KStringView& ResultString
+         /* [in] */ K$KStringView const & AcceptorSet,
+        /* [out] */ K$KStringView& ResultString
         ) const;
 
     // SubString
@@ -1209,8 +1209,8 @@ public:
     //
     K$KStringView
     SubString(
-        std::uint32_t StartPos,
-        std::uint32_t Count
+        /* [in] */ std::uint32_t StartPos,
+        /* [in] */ std::uint32_t Count
         ) const
     {
         K$KStringView RetVal;
@@ -1235,7 +1235,7 @@ public:
     //
     K$KStringView
     LeftString(
-        std::uint32_t Count
+        /* [in] */ std::uint32_t Count
         ) const
     {
         return SubString(0, Count);
@@ -1252,7 +1252,7 @@ public:
     //
     K$KStringView
     RightString(
-        std::uint32_t Count
+        /* [in] */ std::uint32_t Count
         ) const
     {
         std::uint32_t Start = _LenInChars - Count;
@@ -1270,7 +1270,7 @@ public:
     //
     K$KStringView
     Remainder(
-        std::uint32_t Offset
+        /* [in] */ std::uint32_t Offset
         ) const
     {
         std::uint32_t Count = _LenInChars - Offset;
@@ -1291,8 +1291,8 @@ public:
     //
     bool
     Insert(
-        std::uint32_t Offset,
-        K$KStringView const & ToBeInserted
+        /* [in] */ std::uint32_t Offset,
+        /* [in] */ K$KStringView const & ToBeInserted
         )
     {
         if (IsNull() || ToBeInserted.IsNull() || ToBeInserted.Length() == 0 ||
@@ -1338,9 +1338,9 @@ public:
     //
     bool
     InsertChar(
-        std::uint32_t Offset,
-        K$CHAR ToBeInserted,
-        std::uint32_t Count = 1
+        /* [in] */ std::uint32_t Offset,
+        /* [in] */ K$CHAR ToBeInserted,
+        /* [in] */ std::uint32_t Count = 1
         )
     {
         if (IsNull() || (_LenInChars + Count) > _BufLenInChars || Offset > _LenInChars)
@@ -1406,8 +1406,8 @@ public:
     //
     bool
     Remove(
-        std::uint32_t Offset,
-        std::uint32_t Count
+        /* [in] */ std::uint32_t Offset,
+        /* [in] */ std::uint32_t Count
         )
     {
         if (IsNull() || Offset + Count > _LenInChars || Count == 0)
@@ -1429,7 +1429,7 @@ public:
     //
     std::int32_t
         Compare(
-            K$KStringView const & Comparand
+            /* [in] */ K$KStringView const & Comparand
         ) const
     {
         if (Comparand.IsNull()) { return IsNull() ? 0 : 1; }
@@ -1501,7 +1501,7 @@ public:
     //
     inline static K$CHAR
     CharToUpper(
-        K$CHAR Src
+        /* [in] */ K$CHAR Src
         )
     {
         if (Src >= 'a' && Src <= 'z')
@@ -1520,7 +1520,7 @@ public:
     //
     inline static K$CHAR
     CharToLower(
-        K$CHAR Src
+        /* [in] */ K$CHAR Src
         )
     {
         if (Src >= 'A' && Src <= 'Z')
@@ -1543,10 +1543,10 @@ public:
     //
     // Note that this is a convenience function and doesn't reference any members.
     //
-    inline static bool
+    /* [success(return)] */ inline static bool
     HexDigitToULONG(
-         K$CHAR c,
-        std::uint32_t& Dest
+         /* [in] */ K$CHAR c,
+        /* [out] */ std::uint32_t& Dest
         )
     {
         if (c >= '0' && c <= '9')
@@ -1585,7 +1585,7 @@ public:
     //
     std::int32_t
     CompareNoCase(
-        K$KStringView const & Comparand
+        /* [in] */ K$KStringView const & Comparand
         ) const;
 
     // CompareNoCase() en-us only
@@ -1608,8 +1608,8 @@ public:
     //
     std::int32_t
     CompareNoCase(
-        K$KStringView const & Comparand,
-        std::uint32_t& Index
+        /* [in] */ K$KStringView const & Comparand,
+        /* [out] */ std::uint32_t& Index
         ) const;
 
 
@@ -1626,8 +1626,8 @@ public:
     //
     std::int32_t
     CompareNoCaseAnsi(
-        /* optional, CharsToCompare elements */ char const * TestBuffer,
-        std::uint32_t CharsToCompare
+        /* [in][optional][size_is(CharsToCompare)] */ char const * TestBuffer,
+        /* [in] */ std::uint32_t CharsToCompare
         ) const;
 
     // CompareNoCaseAnsi
@@ -1642,8 +1642,8 @@ public:
     //
     std::int32_t
     CompareAnsi(
-        /* optional, CharsToCompare elements */ char const * TestBuffer,
-        std::uint32_t CharsToCompare
+        /* [in][optional][size_is(CharsToCompare)] */ char const * TestBuffer,
+        /* [in] */ std::uint32_t CharsToCompare
         ) const;
 #endif
 
@@ -1664,8 +1664,8 @@ public:
     //
     K$KStringView&
     StripWs(
-        bool StripLeadingWs,
-        bool StripTrailingWs
+        /* [in] */ bool StripLeadingWs,
+        /* [in] */ bool StripTrailingWs
         )
     {
          if (IsNull())
@@ -1704,7 +1704,7 @@ public:
     //
     bool
     ToTimeFromDuration(
-        std::int64_t& Time
+        /* [out] */ std::int64_t& Time
         ) const;
 
 
@@ -1721,7 +1721,7 @@ public:
     //
     bool
     ToDurationFromTime(
-        std::int64_t Time
+        /* [in] */ std::int64_t Time
         );
 
 
@@ -1740,7 +1740,7 @@ public:
     //
     bool
     ToBOOLEAN(
-        bool& Dest
+        /* [out] */ bool& Dest
         ) const
     {
         if (AsView() == K$STRING("1") || CompareNoCase(K$KStringView(K$STRING("TRUE"))) == 0)
@@ -1772,7 +1772,7 @@ public:
     //
     bool
     ToULONG(
-        std::uint32_t& Destination
+        /* [out] */ std::uint32_t& Destination
         ) const
     {
         std::uint64_t Tmp = 0;
@@ -1805,9 +1805,9 @@ public:
     //
     bool
     FromULONGLONG(
-        std::uint64_t Src,
-        bool EncodeAsHex = false,
-        bool DoAppend = false
+        /* [in] */ std::uint64_t Src,
+        /* [in] */ bool EncodeAsHex = false,
+        /* [in] */ bool DoAppend = false
         );
 
 
@@ -1824,7 +1824,7 @@ public:
     //
     bool
     ToLONGLONG(
-        std::int64_t& Destination
+        /* [out] */ std::int64_t& Destination
         ) const;
 
 
@@ -1843,8 +1843,8 @@ public:
     //
     bool
     FromLONGLONG(
-        std::int64_t Src,
-        bool DoAppend = false
+        /* [in] */ std::int64_t Src,
+        /* [in] */ bool DoAppend = false
         );
 
     //
@@ -1862,7 +1862,7 @@ public:
     //
     bool
     ToULONGLONG(
-        std::uint64_t& Destination
+        /* [out] */ std::uint64_t& Destination
         ) const;
 
 
@@ -1884,9 +1884,9 @@ public:
     //
     bool
     FromULONG(
-        std::uint32_t Src,
-        bool EncodeAsHex = false,
-        bool DoAppend = false
+        /* [in] */ std::uint32_t Src,
+        /* [in] */ bool EncodeAsHex = false,
+        /* [in] */ bool DoAppend = false
         )
     {
         return FromULONGLONG(Src, EncodeAsHex, DoAppend);
@@ -1908,7 +1908,7 @@ public:
     //
     bool
     ToLONG(
-        std::int32_t& Destination
+        /* [out] */ std::int32_t& Destination
         ) const
     {
         std::int64_t Tmp = 0;
@@ -1987,8 +1987,8 @@ public:
     //
     ktl::StatusCode
     ToBase64(
-        void* Buffer,
-        std::uint32_t ByteCount
+        /* [in] */ void* Buffer,
+        /* [in] */ std::uint32_t ByteCount
         );
 
     // FromBase64
@@ -1999,9 +1999,9 @@ public:
 
     ktl::StatusCode
     FromBase64(
-        /* BufferSize bytes */  void*  Buffer,
-         std::uint32_t  BufferSize,
-        std::uint32_t& Used
+        /* [out][byte_count(BufferSize)] */  void*  Buffer,
+         /* [in] */ std::uint32_t  BufferSize,
+        /* [out] */ std::uint32_t& Used
         );
 
 
@@ -2025,8 +2025,8 @@ public:
     //
     bool
     FromSystemTimeToIso8601(
-        std::int64_t Time,
-        bool DoAppend = false
+        /* [in] */ std::int64_t Time,
+        /* [in] */ bool DoAppend = false
         );
 
     // FromULONG
@@ -2044,8 +2044,8 @@ public:
     //
     bool
     FromLONG(
-        std::int32_t Src,
-        bool DoAppend = false
+        /* [in] */ std::int32_t Src,
+        /* [in] */ bool DoAppend = false
         )
     {
         return FromLONGLONG(Src, DoAppend);
@@ -2068,7 +2068,7 @@ public:
     //
     bool
     ToGUID(
-        opensf::guid& Dest
+        /* [out] */ opensf::guid& Dest
         ) const;
 
 
@@ -2089,8 +2089,8 @@ public:
     //
     bool
     FromGUID(
-        const opensf::guid& Src,
-        bool DoAppend = false
+        /* [in] */ const opensf::guid& Src,
+        /* [in] */ bool DoAppend = false
         );
 
     // BufferSize
@@ -2156,7 +2156,7 @@ public:
     //
     void
     SetLength(
-        std::uint32_t NewLength
+        /* [in] */ std::uint32_t NewLength
         )
     {
         KInvariant(NewLength <= MaxLength);
@@ -2174,7 +2174,7 @@ public:
     //
     bool
     ResetOrigin(
-        std::uint32_t Offset
+        /* [in] */ std::uint32_t Offset
         )
     {
         if (IsNull() || Offset >= _BufLenInChars)
@@ -2206,7 +2206,7 @@ public:
     //
     void
     SetAddress(
-        K$CHAR* NewAddr
+        /* [in] */ K$CHAR* NewAddr
         )
     {
         Zero();
@@ -2268,7 +2268,7 @@ private:
 
     bool
     ConsumeChars(
-        std::uint32_t Total
+        /* [in] */ std::uint32_t Total
         );
 
     bool
@@ -2281,12 +2281,12 @@ private:
 
     void
     SetAddresss(
-        K$CHAR* NewAddr
+        /* [in] */ K$CHAR* NewAddr
         );
 
     bool
     ResetOrigin(
-        std::uint32_t Offset
+        /* [in] */ std::uint32_t Offset
         );
 
 
@@ -2307,12 +2307,12 @@ class K$KDynString : public K$KStringView
     K_DENY_COPY(K$KDynString);
 public:
     K$KDynString() = default;
-    explicit K$KDynString(KAllocator&) {}
-    K$KDynString(KAllocator&, std::uint32_t count) { Resize(count); }
+    explicit K$KDynString(/* [in] */ KAllocator&) {}
+    K$KDynString(/* [in] */ KAllocator&, /* [in] */ std::uint32_t count) { Resize(count); }
 
     operator bool() const { return _Buffer != nullptr; }
 
-    bool Resize(std::uint32_t size)
+    bool Resize(/* [in] */ std::uint32_t size)
     {
         if (size <= _BufLenInChars) { return true; }
         if (size > MaxLength) { return false; }
@@ -2323,18 +2323,18 @@ public:
         return true;
     }
 
-    bool CopyFrom(const K$KStringView& source, bool terminate = true)
+    bool CopyFrom(/* [in] */ const K$KStringView& source, /* [in] */ bool terminate = true)
     {
         if (source.IsNull()) { return false; }
         return Write(0, source.AsView(), terminate);
     }
 
-    bool Concat(const K$KStringView& source, bool terminate = true)
+    bool Concat(/* [in] */ const K$KStringView& source, /* [in] */ bool terminate = true)
     {
         return source.IsEmpty() || Write(_LenInChars, source.AsView(), terminate);
     }
 
-    bool Prepend(const K$KStringView& source, bool terminate = true)
+    bool Prepend(/* [in] */ const K$KStringView& source, /* [in] */ bool terminate = true)
     {
         if (source.IsEmpty()) { return true; }
         auto length = _LenInChars;
@@ -2348,12 +2348,12 @@ public:
         return Resize(_LenInChars + 1) && K$KStringView::SetNullTerminator();
     }
 
-    bool AppendChar(K$CHAR c)
+    bool AppendChar(/* [in] */ K$CHAR c)
     {
         return Resize(_LenInChars + 1) && K$KStringView::AppendChar(c);
     }
 
-    bool PrependChar(K$CHAR c)
+    bool PrependChar(/* [in] */ K$CHAR c)
     {
         return Resize(_LenInChars + 1) && K$KStringView::PrependChar(c);
     }
@@ -2366,10 +2366,10 @@ public:
 
     bool
     Replace(
-         const K$KStringView& Target,
-         const K$KStringView& Replacement,
-        std::uint32_t& ReplacementCount,
-         bool ReplaceAll = true
+         /* [in] */ const K$KStringView& Target,
+         /* [in] */ const K$KStringView& Replacement,
+        /* [out] */ std::uint32_t& ReplacementCount,
+         /* [in] */ bool ReplaceAll = true
         )
     {
         ReplacementCount = 0;
@@ -2395,8 +2395,8 @@ public:
     //
     bool
     Replace(
-         K$KStringView& Target,
-         K$KStringView& Replacement
+         /* [in] */ K$KStringView& Target,
+         /* [in] */ K$KStringView& Replacement
         )
     {
         std::uint32_t DummyCount = 0;
@@ -2446,7 +2446,7 @@ private:
 
     bool
     ConsumeChars(
-        std::uint32_t Total
+        /* [in] */ std::uint32_t Total
         );
 
     bool
@@ -2459,12 +2459,12 @@ private:
 
     void
     SetAddresss(
-        K$CHAR* NewAddr
+        /* [in] */ K$CHAR* NewAddr
         );
 
     bool
     ResetOrigin(
-        std::uint32_t Offset
+        /* [in] */ std::uint32_t Offset
         );
 
 };
@@ -2494,9 +2494,9 @@ public:
     //
     static ktl::StatusCode
     Create(
-        K$KString::SPtr& String,
-        KAllocator& Alloc,
-        std::uint32_t BufferSizeInChars = 0
+        /* [out] */ K$KString::SPtr& String,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ std::uint32_t BufferSizeInChars = 0
         );
 
     //
@@ -2504,10 +2504,10 @@ public:
     //
     static ktl::StatusCode
     Create(
-        K$KString::SPtr& String,
-        KAllocator& Alloc,
-        K$KStringView const & ToCopy,
-        bool IncludeNullTerminator = true
+        /* [out] */ K$KString::SPtr& String,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ K$KStringView const & ToCopy,
+        /* [in] */ bool IncludeNullTerminator = true
         );
 
     //
@@ -2515,10 +2515,10 @@ public:
     //
     static ktl::StatusCode
     Create(
-        K$KString::SPtr& String,
-        KAllocator& Alloc,
-        const K$CHAR* ToCopy,
-        bool IncludeNullTerminator = true
+        /* [out] */ K$KString::SPtr& String,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ const K$CHAR* ToCopy,
+        /* [in] */ bool IncludeNullTerminator = true
         );
 
     //
@@ -2526,7 +2526,7 @@ public:
     //
     static K$KString::SPtr
     Create(
-        KAllocator& Alloc
+        /* [in] */ KAllocator& Alloc
         );
 
     //
@@ -2534,8 +2534,8 @@ public:
     //
     static K$KString::SPtr
     Create(
-        KAllocator& Alloc,
-        std::uint32_t BufferSizeInChars
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ std::uint32_t BufferSizeInChars
         );
 
     //
@@ -2543,9 +2543,9 @@ public:
     //
     static K$KString::SPtr
     Create(
-        const K$CHAR* Str,
-        KAllocator& Alloc,
-        bool IncludeNullTerminator = true
+        /* [in] */ const K$CHAR* Str,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ bool IncludeNullTerminator = true
         );
 
     //
@@ -2553,9 +2553,9 @@ public:
     //
     static K$KString::SPtr
     Create(
-        const K$KStringView& Src,
-        KAllocator& Alloc,
-        bool IncludeNullTerminator = true
+        /* [in] */ const K$KStringView& Src,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ bool IncludeNullTerminator = true
         );
 
 #if !defined(K$AnsiStringTarget)
@@ -2565,10 +2565,10 @@ public:
     //
     static ktl::StatusCode
     Create(
-        KString::SPtr& String,
-        KAllocator& Alloc,
-        opensf::utf16::counted_string const & ToCopy,
-        bool IncludeNullTerminator = true
+        /* [out] */ KString::SPtr& String,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ opensf::utf16::counted_string const & ToCopy,
+        /* [in] */ bool IncludeNullTerminator = true
         );
 
     //
@@ -2576,9 +2576,9 @@ public:
     //
     static K$KString::SPtr
     Create(
-        opensf::utf16::counted_string& Src,
-        KAllocator& Alloc,
-        bool IncludeNullTerminator = true
+        /* [in] */ opensf::utf16::counted_string& Src,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ bool IncludeNullTerminator = true
         );
 #endif
 
@@ -2591,7 +2591,7 @@ public:
     //
     K$KString::SPtr
     Clone(
-        bool IncludeNullTerminator = true
+        /* [in] */ bool IncludeNullTerminator = true
         ) const;
 
 private:
@@ -2639,10 +2639,10 @@ public:
     //
     ktl::StatusCode
     MapBackingBuffer(
-        KBuffer& Buffer,
-        std::uint32_t StringLengthInChars,
-        std::uint32_t ByteOffset = 0,
-        std::uint32_t MaxStringLengthInChars = UINT32_MAX
+        /* [in] */ KBuffer& Buffer,
+        /* [in] */ std::uint32_t StringLengthInChars,
+        /* [in] */ std::uint32_t ByteOffset = 0,
+        /* [in] */ std::uint32_t MaxStringLengthInChars = UINT32_MAX
         );
 
     //
@@ -2665,8 +2665,8 @@ public:
     //
     FAILABLE
     K$KBufferString(
-        KAllocator& Allocator,
-        K$KStringView const & ToCopy
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ K$KStringView const & ToCopy
         );
 
 private:
@@ -2686,9 +2686,9 @@ public:
 
     static ktl::StatusCode
     Create(
-        K$KSharedBufferString::SPtr& SharedString,
-        KAllocator& Alloc,
-        std::uint32_t AllocationTag = KTL_TAG_KSHARED
+        /* [out] */ K$KSharedBufferString::SPtr& SharedString,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_KSHARED
         );
 
     //
@@ -2697,10 +2697,10 @@ public:
     //
     static ktl::StatusCode
     Create(
-        K$KSharedBufferString::SPtr& SharedString,
-        K$KStringView const & ToCopy,
-        KAllocator& Alloc,
-        std::uint32_t AllocationTag = KTL_TAG_KSHARED
+        /* [out] */ K$KSharedBufferString::SPtr& SharedString,
+        /* [in] */ K$KStringView const & ToCopy,
+        /* [in] */ KAllocator& Alloc,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_KSHARED
         );
 
 private:
@@ -2710,8 +2710,8 @@ private:
     //
     FAILABLE
     K$KSharedBufferString(
-        KAllocator& Allocator,
-        K$KStringView const & ToCopy
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ K$KStringView const & ToCopy
         );
 };
 

@@ -31,8 +31,8 @@ namespace Common
         DENY_COPY(XmlReader)
 
     public:
-        static ErrorCode Create(std::wstring const & fileName, XmlReaderUPtr & reader);
-        static Common::ErrorCode ReadXmlFile(std::wstring const & fileName, std::wstring const & rootElementName,  std::wstring const & namespaceUri, std::wstring & xmlContent);
+        static ErrorCode Create(std::wstring const & fileName, /* [out] */ XmlReaderUPtr & reader);
+        static Common::ErrorCode ReadXmlFile(std::wstring const & fileName, std::wstring const & rootElementName,  std::wstring const & namespaceUri, /* [out] */ std::wstring & xmlContent);
 
         XmlReader(ComProxyXmlLiteReaderUPtr & xmlLiteReader);
         ~XmlReader();
@@ -141,7 +141,7 @@ namespace Common
         bool MoveToFirstAttribute();
         bool MoveToNextAttribute();
         void Read();
-        bool Read(::XmlNodeType & nodeType);
+        bool Read(/* [out] */ ::XmlNodeType & nodeType);
 
         // throw utility methods
         void ThrowUnexpectedEOF(std::wstring const & operationName);

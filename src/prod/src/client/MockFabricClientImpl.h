@@ -107,7 +107,7 @@ namespace ClientTest
 
         Common::ErrorCode EndInternalDeleteService(
             Common::AsyncOperationSPtr const &operation,
-            bool & nameDeleted);
+            /* [in][out] */ bool & nameDeleted);
 
         Common::AsyncOperationSPtr BeginGetServiceDescription(
             Common::NamingUri const &name,
@@ -117,7 +117,7 @@ namespace ClientTest
 
         Common::ErrorCode EndGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description);
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginGetCachedServiceDescription(
             Common::NamingUri const &name,
@@ -127,7 +127,7 @@ namespace ClientTest
 
         Common::ErrorCode EndGetCachedServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description);
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginInternalGetServiceDescription(
             Common::NamingUri  const &name,
@@ -138,7 +138,7 @@ namespace ClientTest
 
         Common::ErrorCode EndInternalGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description);
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginResolveServicePartition(
             Common::NamingUri const &serviceName,
@@ -157,10 +157,10 @@ namespace ClientTest
 
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            Api::IResolvedServicePartitionResultPtr &result);
+            /* [in][out] */ Api::IResolvedServicePartitionResultPtr &result);
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            Naming::ResolvedServicePartitionSPtr &result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginResolveSystemServicePartition(
             Common::NamingUri const & serviceName,
@@ -171,7 +171,7 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndResolveSystemServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            Naming::ResolvedServicePartitionSPtr &result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginPrefixResolveServicePartition(
             Common::NamingUri const & serviceName,
@@ -183,13 +183,13 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndPrefixResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            Naming::ResolvedServicePartitionSPtr & result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result);
 
         Common::ErrorCode RegisterServicePartitionResolutionChangeHandler(
             Common::NamingUri const &name,
             Naming::PartitionKey const &key,
             Api::ServicePartitionResolutionChangeCallback const &handler,
-            int64 * callbackHandle);
+            /* [in][out] */ int64 * callbackHandle);
 
         Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
             int64 callbackHandle);
@@ -204,7 +204,7 @@ namespace ClientTest
 
         Common::ErrorCode EndGetServiceManifest(
             Common::AsyncOperationSPtr const &,
-            std::wstring &serviceManifest);
+            /* [in][out] */ std::wstring &serviceManifest);
 
         Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
@@ -225,7 +225,7 @@ namespace ClientTest
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const & operation,
-            uint64 & filterId);
+            /* [out] */ uint64 & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
             uint64 filterId,
@@ -272,7 +272,7 @@ namespace ClientTest
         Common::ErrorCode EndPrefixResolveServicePartitionInternal(
             Common::AsyncOperationSPtr const & operation,
             bool suppressSuccessLogs,
-            Naming::ResolvedServicePartitionSPtr & result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result);
 
     private:
         Common::FabricNodeConfigSPtr config_;

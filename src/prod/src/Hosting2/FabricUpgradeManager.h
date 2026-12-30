@@ -33,7 +33,7 @@ namespace Hosting2
     public:
         FabricUpgradeManager(
             Common::ComponentRoot const & root, 
-            HostingSubsystem & hosting);
+            /* [in] */ HostingSubsystem & hosting);
         ~FabricUpgradeManager();
 
         Common::ErrorCode Open();
@@ -50,7 +50,7 @@ namespace Hosting2
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndValidateFabricUpgrade(  
-            bool & shouldRestartReplica,
+            /* [out] */ bool & shouldRestartReplica,
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginFabricUpgrade(

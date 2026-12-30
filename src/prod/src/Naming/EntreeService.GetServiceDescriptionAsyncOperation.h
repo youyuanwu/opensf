@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         GetServiceDescriptionAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback, 
@@ -19,15 +19,15 @@ namespace Naming
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            PartitionedServiceDescriptorSPtr & psd);
+            /* [out] */ PartitionedServiceDescriptorSPtr & psd);
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            PartitionedServiceDescriptorSPtr & psd,
-            int64 & storeVersion);
+            /* [out] */ PartitionedServiceDescriptorSPtr & psd,
+            /* [out] */ int64 & storeVersion);
 
         static Common::AsyncOperationSPtr BeginGetCached(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Common::NamingUri const & name,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan const timeout,
@@ -36,12 +36,12 @@ namespace Naming
 
         static Common::ErrorCode EndGetCached(
             Common::AsyncOperationSPtr const & asyncOperation,
-            PartitionedServiceDescriptorSPtr & psd);
+            /* [out] */ PartitionedServiceDescriptorSPtr & psd);
 
         static Common::ErrorCode EndGetCached(
             Common::AsyncOperationSPtr const & asyncOperation,
-            PartitionedServiceDescriptorSPtr & psd,
-            int64 & storeVersion);
+            /* [out] */ PartitionedServiceDescriptorSPtr & psd,
+            /* [out] */ int64 & storeVersion);
 
     protected:
 
@@ -53,7 +53,7 @@ namespace Naming
     private:
 
         GetServiceDescriptionAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Common::NamingUri const & name,
             Transport::FabricActivityHeader const & activityHeader,
             Common::TimeSpan const timeout,
@@ -61,7 +61,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
 
         GetServiceDescriptionAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Common::NamingUri const & name,
             Transport::FabricActivityHeader const & activityHeader,
             bool expectsReplyMessage,

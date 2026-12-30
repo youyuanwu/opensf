@@ -136,158 +136,158 @@ namespace Hosting2
         void CleanupPortAclsForNode(std::wstring const & nodeId);
 
         void ProcessIpcMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessActivateProcessRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessDeactivateProcessRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendDeactivateProcessReply(
             std::wstring const & appServiceId,
             Common::ErrorCode const & error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
          void ProcessTerminateProcessRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
        void ProcessRegisterClientRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
        void SendRegisterClientReply(
            Common::ErrorCode const & error,
-           Transport::IpcReceiverContextUPtr & context);
+           /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessConfigureSecurityPrincipalRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendConfigureSecurityPrincipalReply(
             std::vector<SecurityPrincipalInformationSPtr> const &,
             Common::ErrorCode const &,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
          void ProcessConfigureResourceACLsRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
           void ProcessConfigureEndpointSecurityRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessUnregisterActivatorClientRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessFabricUpgradeRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessCreateSymbolicLinkRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessConfigureSharedFolderRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessConfigureSMBShareRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessConfigureContainerCertificateExportRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessCleanupContainerCertificateExportRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessDownloadContainerImagesMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessDeleteContainerImagesMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessGetContainerInfoMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessGetResourceUsage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessGetImagesMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessConfigureNodeForDnsServiceMessage(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessAssignIPAddressesRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessManageOverlayNetworkResourcesRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessUpdateOverlayNetworkRoutesRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessGetDeployedNetworkCodePackagesRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessGetDeployedNetworksRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessSetupContainerGroupRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void ProcessConfigureEndpointCertificatesAndFirewallPolicyRequest(
-            Transport::Message & message,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::Message & message,
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendFabricActivatorOperationReply(
             Common::ErrorCode const & error,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendCleanupApplicationPrincipalsReply(
             Common::ErrorCode const & error,
             std::vector<std::wstring> const & deletedAppIds, 
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void SendConfigureContainerCertificateExportReply(
             Common::ErrorCode const & error,
             std::map<std::wstring, std::wstring> certificatePaths,
             std::map<std::wstring, std::wstring> certificatePasswordPaths,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
 #if defined(PLATFORM_UNIX)
         void SendDeleteApplicationFoldersReply(
             Common::ErrorCode const & error,
             std::vector<std::wstring> const & deletedAppFolders,
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         Common::ErrorCode CopyAndACLPEMFromStore(
              std::wstring const & x509FindValue,
              std::wstring const & x509StoreName,
              std::wstring const & destinationPath,
              std::vector<std::wstring> const & machineAccountNameForACL,
-             std::wstring & privateKeyPath);
+             /* [out] */ std::wstring & privateKeyPath);
 #endif
        void FinishFabricUpgradeRequest(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);
 
@@ -314,13 +314,13 @@ namespace Hosting2
            Common::TimeoutHelper const & timeoutHelper);
 
        void ProcessRemoveApplicationGroupRequest(
-           Transport::Message & message,
-           Transport::IpcReceiverContextUPtr & context);
+           /* [in] */ Transport::Message & message,
+           /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
 #if defined(PLATFORM_UNIX)
        void ProcessDeleteApplicationFolderRequest(
-           Transport::Message & message,
-           Transport::IpcReceiverContextUPtr & context);
+           /* [in] */ Transport::Message & message,
+           /* [in] */ Transport::IpcReceiverContextUPtr & context);
 #endif
 
        bool IsRequestorRegistered(std::wstring const & requestorId);

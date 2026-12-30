@@ -31,10 +31,10 @@ RvdLog::~RvdLog()
 
 //** RvdLogManagerImp::RvdOnDiskLog Implementation
 RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
-    RvdLogManagerImp* const LogManager,
-    KGuid& DiskId,
-    RvdLogId& LogId,
-    std::wstring&& FullyQualifiedLogName)
+    /* [in] */ RvdLogManagerImp* const LogManager,
+    /* [in] */ KGuid& DiskId,
+    /* [in] */ RvdLogId& LogId,
+    /* [in] */ std::wstring&& FullyQualifiedLogName)
     :   _LogManager(LogManager),
         _DiskId(DiskId),
         _LogId(LogId),
@@ -147,7 +147,7 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
 }
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CompleteActivation(RvdLogConfig& Config)
+RvdLogManagerImp::RvdOnDiskLog::CompleteActivation(/* [in] */ RvdLogConfig& Config)
 {
     KInvariant(_LogStreamInfoArray.size() == 0);       // Only allow calling CompleteActivation() once
 
@@ -228,7 +228,7 @@ RvdLogManagerImp::RvdOnDiskLog::~RvdOnDiskLog()
 }
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::QueryLogType(std::wstring& LogType)
+RvdLogManagerImp::RvdOnDiskLog::QueryLogType(/* [out] */ std::wstring& LogType)
 {
     auto end = std::find(std::begin(_LogType), std::end(_LogType), L'\0');
     try { LogType.assign(_LogType, end); }
@@ -237,7 +237,7 @@ RvdLogManagerImp::RvdOnDiskLog::QueryLogType(std::wstring& LogType)
 }
     
 void
-RvdLogManagerImp::RvdOnDiskLog::QueryLogId(KGuid& DiskId, RvdLogId& LogId)
+RvdLogManagerImp::RvdOnDiskLog::QueryLogId(/* [out] */ KGuid& DiskId, /* [out] */ RvdLogId& LogId)
 {
     DiskId = _DiskId;
     LogId = _LogId;
@@ -245,8 +245,8 @@ RvdLogManagerImp::RvdOnDiskLog::QueryLogId(KGuid& DiskId, RvdLogId& LogId)
     
 void
 RvdLogManagerImp::RvdOnDiskLog::QuerySpaceInformation(
-    std::uint64_t* const TotalSpace,
-    std::uint64_t* const FreeSpace)
+    /* [out][optional] */ std::uint64_t* const TotalSpace,
+    /* [out][optional] */ std::uint64_t* const FreeSpace)
 {
     if (TotalSpace != nullptr)
     {
@@ -267,9 +267,9 @@ RvdLogManagerImp::RvdOnDiskLog::QueryReservedSpace()
 
 void
 RvdLogManagerImp::RvdOnDiskLog::QueryLsnRangeInformation(
-    std::int64_t& LowestLsn,
-    std::int64_t& HighestLsn,
-    RvdLogStreamId& LowestLsnStreamId
+    /* [out] */ std::int64_t& LowestLsn,
+    /* [out] */ std::int64_t& HighestLsn,
+    /* [out] */ RvdLogStreamId& LowestLsnStreamId
     )
 {
     KGuid guidNull(0x00000000,0x0000,0x0000,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00);
@@ -306,8 +306,8 @@ RvdLogManagerImp::RvdOnDiskLog::QueryLsnRangeInformation(
     
 void
 RvdLogManagerImp::RvdOnDiskLog::QueryCacheSize(
-    std::int64_t* const ReadCacheSizeLimit,
-    std::int64_t* const ReadCacheUsage)
+    /* [out][optional] */ std::int64_t* const ReadCacheSizeLimit,
+    /* [out][optional] */ std::int64_t* const ReadCacheUsage)
 {
     // BUG, richhas, xxxxx, FINISH
     if (ReadCacheSizeLimit != nullptr)
@@ -321,7 +321,7 @@ RvdLogManagerImp::RvdOnDiskLog::QueryCacheSize(
 }
     
 void
-RvdLogManagerImp::RvdOnDiskLog::SetCacheSize(std::int64_t CacheSizeLimit)
+RvdLogManagerImp::RvdOnDiskLog::SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit)
 {
     static_cast<void>(CacheSizeLimit);
     
@@ -376,7 +376,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateStreamInfo()
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::UnsafeDeallocateStreamInfo(RvdLogStreamInformation& EntryToFree)
+RvdLogManagerImp::RvdOnDiskLog::UnsafeDeallocateStreamInfo(/* [in][out] */ RvdLogStreamInformation& EntryToFree)
 {
     KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.size());
     KAssert(_FreeLogStreamInfoCount < _LogStreamInfoArray.size());
@@ -408,7 +408,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeDeallocateStreamInfo(RvdLogStreamInformati
 }
     
 std::uint32_t
-RvdLogManagerImp::RvdOnDiskLog::SnapSafeCopyOfStreamsTable(RvdLogStreamInformation* DestLocation)
+RvdLogManagerImp::RvdOnDiskLog::SnapSafeCopyOfStreamsTable(/* [out] */ RvdLogStreamInformation* DestLocation)
 //
 // Parameters:
 //      DestLocation -> RvdLogStreamInformation[_LogStreamInfoArray.size()]
@@ -439,11 +439,11 @@ RvdLogManagerImp::RvdOnDiskLog::SnapSafeCopyOfStreamsTable(RvdLogStreamInformati
 
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
-    bool const MustCreate,
-    const RvdLogStreamId& LogStreamId,
-    const RvdLogStreamType& LogStreamType,
-    KSharedPtr<RvdLogStreamImp>& ResultStream,
-    LogStreamDescriptor*& ResultStreamInfo)
+    /* [in] */ bool const MustCreate,
+    /* [in] */ const RvdLogStreamId& LogStreamId,
+    /* [in] */ const RvdLogStreamType& LogStreamType,
+    /* [out] */ KSharedPtr<RvdLogStreamImp>& ResultStream,
+    /* [out] */ LogStreamDescriptor*& ResultStreamInfo)
 //
 //  Common logic for maintaining _Streams for stream open, create, and delete Async Contexts
 //
@@ -576,9 +576,9 @@ RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
 
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateLogStreamDescriptor(
-    const RvdLogStreamId& LogStreamId,
-    const RvdLogStreamType& LogStreamType,
-    LogStreamDescriptor*& Result)
+    /* [in] */ const RvdLogStreamId& LogStreamId,
+    /* [in] */ const RvdLogStreamType& LogStreamType,
+    /* [out] */ LogStreamDescriptor*& Result)
 {
     ktl::StatusCode        status = ktl::status::success;
 
@@ -654,7 +654,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateLogStreamDescriptor(
 }
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::PopulateLogState(LogState::SPtr& State)
+RvdLogManagerImp::RvdOnDiskLog::PopulateLogState(/* [in] */ LogState::SPtr& State)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -714,10 +714,10 @@ RvdLogManagerImp::RvdOnDiskLog::PopulateLogState(LogState::SPtr& State)
 
 void
 RvdLogManagerImp::RvdOnDiskLog::ComputeUnusedFileRanges(
-    std::uint64_t& FromRange1,
-    std::uint64_t& ToRange1,
-    std::uint64_t& FromRange2,
-    std::uint64_t& ToRange2
+    /* [out] */ std::uint64_t& FromRange1,
+    /* [out] */ std::uint64_t& ToRange1,
+    /* [out] */ std::uint64_t& FromRange2,
+    /* [out] */ std::uint64_t& ToRange2
 )
 {
     std::uint64_t i = 0;
@@ -868,9 +868,9 @@ RvdLogManagerImp::RvdOnDiskLog::ComputeLowestUsedLsn()
 
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::StartDeleteStream(
-    RvdLogStreamId& LogStreamId,
-    KSharedPtr<RvdLogStreamImp>& ResultStreamSPtr,
-    LogStreamDescriptor*& ResultStreamDesc)
+    /* [in] */ RvdLogStreamId& LogStreamId,
+    /* [out] */ KSharedPtr<RvdLogStreamImp>& ResultStreamSPtr,
+    /* [out] */ LogStreamDescriptor*& ResultStreamDesc)
 //
 // Returns:
 //      STATUS_DELETE_PENDING           - Delete is already pending
@@ -948,7 +948,7 @@ again:
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::FinishDeleteStream(LogStreamDescriptor* const LogStreamDescriptor)
+RvdLogManagerImp::RvdOnDiskLog::FinishDeleteStream(/* [in] */ LogStreamDescriptor* const LogStreamDescriptor)
 //
 // Called by AsyncDeleteLogStream as its last act after having done all of the actual
 // stream deletion work. 
@@ -964,8 +964,8 @@ RvdLogManagerImp::RvdOnDiskLog::FinishDeleteStream(LogStreamDescriptor* const Lo
 
 void
 RvdLogManagerImp::RvdOnDiskLog::StreamClosed(
-    LogStreamDescriptor& LogStreamDescriptor,
-    std::uint32_t StreamImpInstanceId)
+    /* [in] */ LogStreamDescriptor& LogStreamDescriptor,
+    /* [in] */ std::uint32_t StreamImpInstanceId)
 //
 // Called by Stream Imp dtor as its last act - only called if there's not a delayed delete 
 // of *LogStreamInfo occuring. The underyling Stream object may or may not exist at this point,
@@ -1006,7 +1006,7 @@ RvdLogManagerImp::RvdOnDiskLog::StreamClosed(
 }
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::EnqueueStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue)
+RvdLogManagerImp::RvdOnDiskLog::EnqueueStreamWriteOp(/* [in] */ RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue)
 {
     return _IncomingStreamWriteOpQueue->Enqueue(WriteOpToEnqueue);
     // Continued @ IncomingStreamWriteDequeueCallback()
@@ -1014,8 +1014,8 @@ RvdLogManagerImp::RvdOnDiskLog::EnqueueStreamWriteOp(RvdLogStreamImp::AsyncWrite
 
 void
 RvdLogManagerImp::RvdOnDiskLog::IncomingStreamWriteDequeueCallback(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continued from EnqueueStreamWriteOp()
 {
@@ -1074,7 +1074,7 @@ RvdLogManagerImp::RvdOnDiskLog::ResumeIncomingStreamWriteDequeuing()
 }
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::EnqueueCompletedStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue)
+RvdLogManagerImp::RvdOnDiskLog::EnqueueCompletedStreamWriteOp(/* [in] */ RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue)
 {
     return _CompletingStreamWriteLsnOrderedGate->EnqueueOrdered(WriteOpToEnqueue);
     // Continued @ CompletingStreamWriteLsnOrderedGateCallback()
@@ -1082,8 +1082,8 @@ RvdLogManagerImp::RvdOnDiskLog::EnqueueCompletedStreamWriteOp(RvdLogStreamImp::A
 
 void
 RvdLogManagerImp::RvdOnDiskLog::CompletingStreamWriteLsnOrderedGateCallback(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& CompletingSubOp)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& CompletingSubOp)
 //
 // Continued from EnqueueCompletedStreamWriteOp()
 {
@@ -1117,7 +1117,7 @@ RvdLogManagerImp::RvdOnDiskLog::CompletingStreamWriteLsnOrderedGateCallback(
 }
 
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::SetShutdownEvent(KAsyncEvent* const EventToSignal)
+RvdLogManagerImp::RvdOnDiskLog::SetShutdownEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1135,7 +1135,7 @@ RvdLogManagerImp::RvdOnDiskLog::SetShutdownEvent(KAsyncEvent* const EventToSigna
 
 //** Test support methods
 bool
-RvdLogManagerImp::RvdOnDiskLog::IsStreamIdValid(RvdLogStreamId StreamId)
+RvdLogManagerImp::RvdOnDiskLog::IsStreamIdValid(/* [in] */ RvdLogStreamId StreamId)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1157,10 +1157,10 @@ RvdLogManagerImp::RvdOnDiskLog::IsStreamIdValid(RvdLogStreamId StreamId)
 
 bool
 RvdLogManagerImp::RvdOnDiskLog::GetStreamState(
-    RvdLogStreamId StreamId,
-    bool* const IsOpen,
-    bool* const IsClosed,
-    bool* const IsDeleted)
+    /* [in] */ RvdLogStreamId StreamId,
+    /* [out][optional] */ bool* const IsOpen,
+    /* [out][optional] */ bool* const IsClosed,
+    /* [out][optional] */ bool* const IsDeleted)
 {
     if (IsOpen != nullptr)
     {
@@ -1236,7 +1236,7 @@ RvdLogManagerImp::RvdOnDiskLog::GetNumberOfStreams()
  }
 
 std::uint32_t
-RvdLogManagerImp::RvdOnDiskLog::GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams)
+RvdLogManagerImp::RvdOnDiskLog::GetStreams(/* [in] */ std::uint32_t MaxResults, /* [in] */ RvdLogStreamId* Streams)
 {
     std::uint32_t               todo = 0;
 
@@ -1257,7 +1257,7 @@ RvdLogManagerImp::RvdOnDiskLog::GetStreams(std::uint32_t MaxResults, RvdLogStrea
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::GetPhysicalExtent(std::int64_t& Lowest, std::int64_t& NextLsn)
+RvdLogManagerImp::RvdOnDiskLog::GetPhysicalExtent(/* [out] */ std::int64_t& Lowest, /* [out] */ std::int64_t& NextLsn)
 {
     Lowest = _LowestLsn.Get();
     NextLsn = _NextLsnToWrite.Get();
@@ -1271,9 +1271,9 @@ RvdLogManagerImp::RvdOnDiskLog::RemainingLsnSpaceToEOF()
 
 ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
-    LogState::SPtr& Result,
-    std::uint32_t const AllocationTag,
-    KAllocator& Allocator)
+    /* [out] */ LogState::SPtr& Result,
+    /* [in] */ std::uint32_t const AllocationTag,
+    /* [in] */ KAllocator& Allocator)
 {
     LogState::SPtr      result;
     Result.Reset();

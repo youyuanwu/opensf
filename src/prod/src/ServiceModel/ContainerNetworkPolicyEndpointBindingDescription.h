@@ -25,7 +25,7 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        static Common::ErrorCode FromString(std::wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription);
+        static Common::ErrorCode FromString(std::wstring const & containerNetworkPolicyEndpointBindingDescriptionStr, /* [out] */ ContainerNetworkPolicyEndpointBindingDescription & containerNetworkPolicyEndpointBindingDescription);
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::EndpointRef, EndpointRef)

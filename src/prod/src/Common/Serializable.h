@@ -45,7 +45,7 @@ namespace Common
     };
 
     template <typename Enum>
-    inline Common::ErrorCode EnumToWStringHelper(Enum val, std::wstring &strVal, const StringEnumPair<Enum>* pairs)
+    inline Common::ErrorCode EnumToWStringHelper(Enum val, /* [out] */ std::wstring &strVal, const StringEnumPair<Enum>* pairs)
     {
         for ( ;pairs->string != nullptr; ++pairs)
         {
@@ -59,7 +59,7 @@ namespace Common
     }
 
     template <typename Enum>
-    inline Common::ErrorCode WStringToEnumHelper(std::wstring const &strVal, Enum &val, const StringEnumPair<Enum>* pairs)
+    inline Common::ErrorCode WStringToEnumHelper(std::wstring const &strVal, /* [out] */ Enum &val, const StringEnumPair<Enum>* pairs)
     {
         for ( ;pairs->string != nullptr; ++pairs)
         {
@@ -87,12 +87,12 @@ namespace Common
     template <class T>
     struct IdlOrServiceModelEnum<true, T>
     {
-        static ErrorCode WStringToEnum(std::wstring const &enumString, T &enumVal)
+        static ErrorCode WStringToEnum(std::wstring const &enumString, /* [out] */ T &enumVal)
         {
             return WStringToEnumHelper(enumString, enumVal, Common::EnumJsonSerializer<T>::Get());
         }
 
-        static ErrorCode EnumToWString(T &enumVal, std::wstring &enumString)
+        static ErrorCode EnumToWString(T &enumVal, /* [out] */ std::wstring &enumString)
         {
             return EnumToWStringHelper(enumVal, enumString, Common::EnumJsonSerializer<T>::Get());
         }
@@ -102,12 +102,12 @@ namespace Common
     template <class T>
     struct IdlOrServiceModelEnum<false, T>
     {
-        static ErrorCode WStringToEnum(std::wstring const &enumString, T &enumVal)
+        static ErrorCode WStringToEnum(std::wstring const &enumString, /* [out] */ T &enumVal)
         {
             return EnumFromString(enumString, enumVal);
         }
 
-        static ErrorCode EnumToWString(T &enumVal, std::wstring &enumString)
+        static ErrorCode EnumToWString(T &enumVal, /* [out] */ std::wstring &enumString)
         {
             return EnumToString(enumVal, enumString);
         }
@@ -115,7 +115,7 @@ namespace Common
 
     // Enum Helpers
     template<typename T>
-    inline ErrorCode EnumToWString(T &enumVal, std::wstring &enumString)
+    inline ErrorCode EnumToWString(T &enumVal, /* [out] */ std::wstring &enumString)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 
@@ -123,7 +123,7 @@ namespace Common
     }
 
     template<typename T>
-    inline ErrorCode WStringToEnum(std::wstring const &enumString, T &enumVal)
+    inline ErrorCode WStringToEnum(std::wstring const &enumString, /* [out] */ T &enumVal)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 

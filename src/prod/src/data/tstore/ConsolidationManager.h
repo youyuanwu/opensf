@@ -26,10 +26,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                IConsolidationProvider<TKey, TValue> & consolidationProvider,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ IConsolidationProvider<TKey, TValue> & consolidationProvider,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(CONSOLIDATIONMANAGER_TAG, allocator) ConsolidationManager(
@@ -58,7 +58,7 @@ namespace Data
                return numberOfDeltasToBeConsolidated_;
             }
 
-            void set_NumberOfDeltasToBeConsolidated(std::uint32_t value)
+            void set_NumberOfDeltasToBeConsolidated(/* [in] */ std::uint32_t value)
             {
                numberOfDeltasToBeConsolidated_ = value;
             }
@@ -70,16 +70,16 @@ namespace Data
                 return aggregatedStoreComponentSPtr_.Get();
             }
             
-            static int CompareEnumerators(KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & one, KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & two)
+            static int CompareEnumerators(/* [in] */ KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & one, /* [in] */ KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & two)
             {
                return one->Compare(*two);
             }
 
             ktl::Task ConsolidateAsync(
-               MetadataTable& metadataTable,
-               ktl::AwaitableCompletionSource<PostMergeMetadataTableInformation::SPtr>& completionSource,
-               StorePerformanceCountersSPtr & perfCounters,
-               ktl::CancellationToken const cancellationToken)
+               /* [in] */ MetadataTable& metadataTable,
+               /* [in] */ ktl::AwaitableCompletionSource<PostMergeMetadataTableInformation::SPtr>& completionSource,
+               /* [in] */ StorePerformanceCountersSPtr & perfCounters,
+               /* [in] */ ktl::CancellationToken const cancellationToken)
             {
                KShared$ApiEntry();
 
@@ -425,7 +425,7 @@ namespace Data
                }
             }
 
-            void AppendDeltaDifferentialState(DifferentialStoreComponent<TKey, TValue>& deltaState)
+            void AppendDeltaDifferentialState(/* [in] */ DifferentialStoreComponent<TKey, TValue>& deltaState)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");;
@@ -446,7 +446,7 @@ namespace Data
                }
             }
 
-            void Add(TKey key, VersionedItem<TValue>& value)
+            void Add(/* [in] */ TKey key, /* [in] */ VersionedItem<TValue>& value)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");;
@@ -454,7 +454,7 @@ namespace Data
                cachedAggregratedStoreComponentSPtr->GetConsolidatedState()->Add(key, value);
             }
 
-            virtual bool ContainsKey(TKey& key) const override
+            virtual bool ContainsKey(/* [in] */ TKey& key) const override
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -462,7 +462,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->ContainsKey(key);
             }
 
-            virtual KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const override
+            virtual KSharedPtr<VersionedItem<TValue>> Read(/* [in] */ TKey& key) const override
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -470,7 +470,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->Read(key);
             }
 
-            KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visbilityLsn) const
+            KSharedPtr<VersionedItem<TValue>> Read(/* [in] */ TKey& key, /* [in] */ std::int64_t visbilityLsn) const
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -478,7 +478,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->Read(key, visbilityLsn);
             }
 
-            KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(bool useFirstKey, TKey & firstKey, bool useLastKey, TKey & lastKey)
+            KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(/* [in] */ bool useFirstKey, /* [in] */ TKey & firstKey, /* [in] */ bool useLastKey, /* [in] */ TKey & lastKey)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -502,7 +502,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->Count();
             }
 
-            std::int64_t GetMemorySize(std::int64_t estimatedKeySize)
+            std::int64_t GetMemorySize(/* [in] */ std::int64_t estimatedKeySize)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -510,7 +510,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->GetMemorySize(estimatedKeySize);
             }
 
-            void AddToMemorySize(std::int64_t size)
+            void AddToMemorySize(/* [in] */ std::int64_t size)
             {
                if (newAggregatedStoreComponentSPtr_ != nullptr)
                {
@@ -524,10 +524,10 @@ namespace Data
             }
 
             void ProcessToBeRemovedVersions(
-               TKey & key,
-               VersionedItem<TValue> & nextVersion,
-               VersionedItem<TValue> & versionToBeDeleted,
-               MetadataTable & metadataTable)
+               /* [in] */ TKey & key,
+               /* [in] */ VersionedItem<TValue> & nextVersion,
+               /* [in] */ VersionedItem<TValue> & versionToBeDeleted,
+               /* [in] */ MetadataTable & metadataTable)
             {
                // Assert that the versionsequence is in the correct order.
                std::int64_t sequenceNumberToBeDeleted = versionToBeDeleted.GetVersionSequenceNumber();
@@ -596,7 +596,7 @@ namespace Data
                }
             }
 
-            std::uint32_t SweepConsolidatedState(ktl::CancellationToken const & cancellationToken)
+            std::uint32_t SweepConsolidatedState(/* [in] */ ktl::CancellationToken const & cancellationToken)
             {
                cancellationToken.ThrowIfCancellationRequested();
                std::uint32_t sweepCount = 0;
@@ -678,11 +678,11 @@ namespace Data
 
         private:
             ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> MergeAsync(
-                MetadataTable & mergeTable,
-                std::vector<std::uint32_t> fileIds,
-                ConsolidatedStoreComponent<TKey, TValue> & newConsolidatedState,
-                StorePerformanceCountersSPtr & perfCounters,
-                ktl::CancellationToken const cancellationToken)
+                /* [in] */ MetadataTable & mergeTable,
+                /* [in] */ std::vector<std::uint32_t> fileIds,
+                /* [in] */ ConsolidatedStoreComponent<TKey, TValue> & newConsolidatedState,
+                /* [in] */ StorePerformanceCountersSPtr & perfCounters,
+                /* [in] */ ktl::CancellationToken const cancellationToken)
             {
                 StoreEventSource::Events->ConsolidationManagerMergeAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, L"started");
                 
@@ -1028,7 +1028,7 @@ namespace Data
                 co_return mergeMetadataTableInformationSPtr;
             }
 
-           void MovePreviousVersionItemsToSnapshotContainerIfNeeded(std::uint32_t highestIndex, MetadataTable& metadataTable)
+           void MovePreviousVersionItemsToSnapshotContainerIfNeeded(/* [in] */ std::uint32_t highestIndex, /* [in] */ MetadataTable& metadataTable)
            {
               KSharedPtr<DifferentialStoreComponent<TKey, TValue>> deltaDifferentialState = nullptr;
 
@@ -1056,7 +1056,7 @@ namespace Data
               }
            }
 
-           ktl::Task RemoveFromContainer(TxnReplicator::EnumerationCompletionResult & completionResult)
+           ktl::Task RemoveFromContainer(/* [in] */ TxnReplicator::EnumerationCompletionResult & completionResult)
            {
               KShared$ApiEntry();
               TxnReplicator::EnumerationCompletionResult::SPtr completionSPtr = &completionResult;
@@ -1110,9 +1110,9 @@ namespace Data
            }
 
            ktl::Awaitable<std::uint32_t> CreateNewCheckpointFilesAsync(
-               KString::SPtr & fileNameSPtr,
-               KeyCheckpointFile::SPtr & keyFileSPtr,
-               ValueCheckpointFile::SPtr & valueFileSPtr)
+               /* [out] */ KString::SPtr & fileNameSPtr,
+               /* [out] */ KeyCheckpointFile::SPtr & keyFileSPtr,
+               /* [out] */ ValueCheckpointFile::SPtr & valueFileSPtr)
            {
                auto fileId = consolidationProviderSPtr_->IncrementFileId();
 
@@ -1126,7 +1126,7 @@ namespace Data
                co_return fileId;
            }
 
-           KString::SPtr CombinePaths(KStringView const & directory, KStringView const & filename, KStringView const & extension)
+           KString::SPtr CombinePaths(/* [in] */ KStringView const & directory, /* [in] */ KStringView const & filename, /* [in] */ KStringView const & extension)
            {
                KString::SPtr filePathSPtr;
                auto status = KString::Create(filePathSPtr, this->GetThisAllocator(), L"");
@@ -1143,7 +1143,7 @@ namespace Data
                return filePathSPtr;
            }
 
-           void AssertException(KStringView const & methodName, ktl::Exception const & exception)
+           void AssertException(/* [in] */ KStringView const & methodName, /* [in] */ ktl::Exception const & exception)
            {
                KDynStringA stackString(this->GetThisAllocator());
                Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -1156,8 +1156,8 @@ namespace Data
            }
 
            ConsolidationManager(
-               IConsolidationProvider<TKey, TValue> & consolidationProvider,
-               StoreTraceComponent & traceComponent);
+               /* [in] */ IConsolidationProvider<TKey, TValue> & consolidationProvider,
+               /* [in] */ StoreTraceComponent & traceComponent);
 
             KSharedPtr<IConsolidationProvider<TKey, TValue>> consolidationProviderSPtr_;
             ThreadSafeSPtrCache<AggregatedStoreComponent<TKey, TValue>> aggregatedStoreComponentSPtr_;
@@ -1171,8 +1171,8 @@ namespace Data
 
         template <typename TKey, typename TValue>
         ConsolidationManager<TKey, TValue>::ConsolidationManager(
-            IConsolidationProvider<TKey, TValue> & consolidationProvider,
-            StoreTraceComponent & traceComponent) :
+            /* [in] */ IConsolidationProvider<TKey, TValue> & consolidationProvider,
+            /* [in] */ StoreTraceComponent & traceComponent) :
            traceComponent_(&traceComponent),
            consolidationProviderSPtr_(&consolidationProvider),
            aggregatedStoreComponentSPtr_(nullptr),

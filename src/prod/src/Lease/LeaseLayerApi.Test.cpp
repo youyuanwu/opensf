@@ -26,7 +26,7 @@ namespace LeaseLayerApiTest
  
     VOID __cdecl
     LeasingApplicationExpiredCallback(
-        PVOID context
+        /* [in] */ PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Application \"{0}\" has expired\n",
@@ -35,9 +35,9 @@ namespace LeaseLayerApiTest
 
     VOID __cdecl
     LeasingApplicationLeaseEstablishedCallback(
-        HANDLE lease,
-        LPCWSTR remoteLeasingApplicationIdentifier,
-        PVOID context
+        /* [in] */ HANDLE lease,
+        /* [in] */ LPCWSTR remoteLeasingApplicationIdentifier,
+        /* [in] */ PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Lease {0} between application \"{1}\" and remote application \"{2}\" has been established\n",
@@ -49,8 +49,8 @@ namespace LeaseLayerApiTest
 
     VOID __cdecl
     RemoteLeasingApplicationExpiredCallback(
-        LPCWSTR RemoteLeasingApplicationIdentifier,
-        PVOID context
+        /* [in] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+        /* [in] */ PVOID context
         )
     {
         Trace.WriteInfo(TraceType, "Remote application \"{0}\" has expired for application \"{1}\"\n",
@@ -61,18 +61,18 @@ namespace LeaseLayerApiTest
 
     VOID __cdecl
     LeasingApplicationArbitrateCallback(
-        HANDLE localApplicationHandle,
-        LONGLONG localInstance,
-        LONG localTTL,
-        PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-        LONGLONG remoteInstance,
-        LONG remoteTTL,
-        USHORT remoteVersion,
-        LONGLONG monitorLeaseInstance,
-        LONGLONG subjectLeaseInstance,
-        LONG remoteArbitrationDurationUpperBound,
-        LPCWSTR RemoteLeasingApplicationIdentifier,
-        PVOID context
+        /* [in] */ HANDLE localApplicationHandle,
+        /* [in] */ LONGLONG localInstance,
+        /* [in] */ LONG localTTL,
+        /* [in] */ PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+        /* [in] */ LONGLONG remoteInstance,
+        /* [in] */ LONG remoteTTL,
+        /* [in] */ USHORT remoteVersion,
+        /* [in] */ LONGLONG monitorLeaseInstance,
+        /* [in] */ LONGLONG subjectLeaseInstance,
+        /* [in] */ LONG remoteArbitrationDurationUpperBound,
+        /* [in] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+        /* [in] */ PVOID context
     )
     {
         static_cast<void>(localTTL);
@@ -93,10 +93,10 @@ namespace LeaseLayerApiTest
 
     VOID __cdecl
     RemoteCertificateVerifyCallback(
-        DWORD cbCertificate,
-        PBYTE pbCertificate,
-        PVOID certVerifyCallbackOperation,
-        PVOID context
+        /* [in] */ DWORD cbCertificate,
+        /* [in] */ PBYTE pbCertificate,
+        /* [in] */ PVOID certVerifyCallbackOperation,
+        /* [in] */ PVOID context
         )
     {
         static_cast<void>(cbCertificate);
@@ -109,10 +109,10 @@ namespace LeaseLayerApiTest
 
     VOID __cdecl
     HealthReportCallback(
-            int reportCode,
-            LPCWSTR dynamicProperty,
-            LPCWSTR extraDescription,
-            PVOID context
+            /* [in] */ int reportCode,
+            /* [in] */ LPCWSTR dynamicProperty,
+            /* [in] */ LPCWSTR extraDescription,
+            /* [in] */ PVOID context
         )
     {
         static_cast<void>(reportCode);
@@ -155,46 +155,46 @@ namespace LeaseLayerApiTest
 
         // Helpers to print last error
         HANDLE __cdecl RegisterLeasingApplicationLogErrorOnError(
-            PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-            LPCWSTR LeasingApplicationIdentifier,
-            LONG LeaseTimeToLiveMilliseconds,
-            LONG LeaseSuspendDurationMilliseconds,
-            LONG ArbitrationDurationMilliseconds,
-            LONG NumOfLeaseRetry,
-            LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-            REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-            LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-            LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-            HEALTH_REPORT_CALLBACK HealthReportCallback,
-            PVOID CallbackContext
+            /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+            /* [in] */ LPCWSTR LeasingApplicationIdentifier,
+            /* [in] */ LONG LeaseTimeToLiveMilliseconds,
+            /* [in] */ LONG LeaseSuspendDurationMilliseconds,
+            /* [in] */ LONG ArbitrationDurationMilliseconds,
+            /* [in] */ LONG NumOfLeaseRetry,
+            /* [in] */ LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+            /* [in] */ REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+            /* [in][optional] */ LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+            /* [in][optional] */ LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+            /* [in][optional] */ HEALTH_REPORT_CALLBACK HealthReportCallback,
+            /* [in][optional] */ PVOID CallbackContext
         );
 
         HANDLE __cdecl EstablishLeaseLogErrorOnError(
-            HANDLE LeasingApplication,
-            LPCWSTR RemoteApplicationIdentifier,
-            PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+            /* [in] */ HANDLE LeasingApplication,
+            /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+            /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
             );
 
         BOOL __cdecl GetLeasingApplicationExpirationTimeLogErrorOnError(
-            HANDLE LeasingApplication,
-            PLONG RemainingTimeToLiveMilliseconds,
-            PLONGLONG KernelCurrentTime
+            /* [in] */ HANDLE LeasingApplication,
+            /* [out] */ PLONG RemainingTimeToLiveMilliseconds,
+            /* [out] */ PLONGLONG KernelCurrentTime
             );
 
         BOOL __cdecl GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
-            HANDLE LeasingApplication,
-            LONG RequestTTL,
-            PLONG RemainingTimeToLiveMilliseconds,
-            PLONGLONG KernelCurrentTime
+            /* [in] */ HANDLE LeasingApplication,
+            /* [in] */ LONG RequestTTL,
+            /* [out] */ PLONG RemainingTimeToLiveMilliseconds,
+            /* [out] */ PLONGLONG KernelCurrentTime
             );
 
         BOOL __cdecl TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
-            HANDLE LeasingApplication,
-            HANDLE Lease,
-            LPCWSTR RemoteApplicationIdentifier
+            /* [in] */ HANDLE LeasingApplication,
+            /* [in] */ HANDLE Lease,
+            /* [in] */ LPCWSTR RemoteApplicationIdentifier
             );
 
-        BOOL __cdecl TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(HANDLE LeasingApplicationHandle);
+        BOOL __cdecl TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(/* [in] */ HANDLE LeasingApplicationHandle);
 
         template <typename T>
         T ProcessResult(T result, T errorValue, wchar_t const * comment)
@@ -223,18 +223,18 @@ namespace LeaseLayerApiTest
 
     
     HANDLE __cdecl TestLeaseLayerApi::RegisterLeasingApplicationLogErrorOnError(
-        PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
-        LPCWSTR LeasingApplicationIdentifier,
-        LONG LeaseTimeToLiveMilliseconds,
-        LONG LeaseSuspendDurationMilliseconds,
-        LONG ArbitrationDurationMilliseconds,
-        LONG NumOfLeaseRetry,
-        LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-        REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-        LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-        LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-        HEALTH_REPORT_CALLBACK HealthReportCallback,
-        PVOID CallbackContext
+        /* [in] */ PTRANSPORT_LISTEN_ENDPOINT SocketAddress,
+        /* [in] */ LPCWSTR LeasingApplicationIdentifier,
+        /* [in] */ LONG LeaseTimeToLiveMilliseconds,
+        /* [in] */ LONG LeaseSuspendDurationMilliseconds,
+        /* [in] */ LONG ArbitrationDurationMilliseconds,
+        /* [in] */ LONG NumOfLeaseRetry,
+        /* [in] */ LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+        /* [in] */ REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+        /* [in][optional] */ LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+        /* [in][optional] */ LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+        /* [in][optional] */ HEALTH_REPORT_CALLBACK HealthReportCallback,
+        /* [in][optional] */ PVOID CallbackContext
         )
     {
         BOOL SecurityEnable = false;
@@ -282,9 +282,9 @@ namespace LeaseLayerApiTest
     }
   
     HANDLE __cdecl TestLeaseLayerApi::EstablishLeaseLogErrorOnError(
-        HANDLE LeasingApplication,
-        LPCWSTR RemoteApplicationIdentifier,
-        PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
+        /* [in] */ HANDLE LeasingApplication,
+        /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+        /* [in] */ PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress
     )
     {
         int isEstablished(0);
@@ -301,9 +301,9 @@ namespace LeaseLayerApiTest
 
     BOOL __cdecl
     TestLeaseLayerApi:: GetLeasingApplicationExpirationTimeLogErrorOnError(
-        HANDLE LeasingApplication,
-        PLONG RemainingTimeToLiveMilliseconds,
-        PLONGLONG KernelCurrentTime
+        /* [in] */ HANDLE LeasingApplication,
+        /* [out] */ PLONG RemainingTimeToLiveMilliseconds,
+        /* [out] */ PLONGLONG KernelCurrentTime
         )
     {
         LONG ConfigApplicationLeasingDuration = 1000;
@@ -318,10 +318,10 @@ namespace LeaseLayerApiTest
 
     BOOL __cdecl
         TestLeaseLayerApi::GetContainerLeasingApplicationExpirationTimeLogErrorOnError(
-            HANDLE LeasingApplication,
-            LONG RequestTTL,
-            PLONG RemainingTimeToLiveMilliseconds,
-            PLONGLONG KernelCurrentTime
+            /* [in] */ HANDLE LeasingApplication,
+            /* [in] */ LONG RequestTTL,
+            /* [out] */ PLONG RemainingTimeToLiveMilliseconds,
+            /* [out] */ PLONGLONG KernelCurrentTime
         )
     {
         BOOL result = GetLeasingApplicationExpirationTime(
@@ -1161,9 +1161,9 @@ namespace LeaseLayerApiTest
     }
 
     BOOL __cdecl TestLeaseLayerApi::TerminateLeaseLogErrorOnError(
-        HANDLE LeasingApplication,
-        HANDLE Lease,
-        LPCWSTR RemoteApplicationIdentifier
+        /* [in] */ HANDLE LeasingApplication,
+        /* [in] */ HANDLE Lease,
+        /* [in] */ LPCWSTR RemoteApplicationIdentifier
         )
     {    
         BOOL result = TerminateLease(LeasingApplication, Lease, RemoteApplicationIdentifier);
@@ -1172,7 +1172,7 @@ namespace LeaseLayerApiTest
     }
 
     BOOL __cdecl TestLeaseLayerApi::UnregisterLeasingApplicationLogErrorOnError(
-        HANDLE LeasingApplicationHandle
+        /* [in] */ HANDLE LeasingApplicationHandle
         )
     {
         // 'false' indicates that the unregister/clean-up will not be delayed in kernel

@@ -18,11 +18,11 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>> & deltaList,
-                std::uint32_t highestIndex,
-                KAllocator & allocator,
-                StoreTraceComponent & traceComponent,
-                SPtr & result)
+                /* [in] */ ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>> & deltaList,
+                /* [in] */ std::uint32_t highestIndex,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(DICTIONARYENUM_TAG, allocator) SweepEnumerator(deltaList, highestIndex, traceComponent);
@@ -82,9 +82,9 @@ namespace Data
         private:
             // Note: TKey, TValue should have default constructor.
             NOFAIL SweepEnumerator(
-                ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>> & deltaList,
-                std::uint32_t highestIndex,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>> & deltaList,
+                /* [in] */ std::uint32_t highestIndex,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             std::uint32_t index_;
             KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> componentSPtr_;
@@ -100,9 +100,9 @@ namespace Data
 
         template <typename TKey, typename TValue>
         SweepEnumerator<TKey, TValue>::SweepEnumerator(
-            ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>> & deltaList,
-            std::uint32_t highestIndex,
-            StoreTraceComponent & traceComponent)
+            /* [in] */ ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>> & deltaList,
+            /* [in] */ std::uint32_t highestIndex,
+            /* [in] */ StoreTraceComponent & traceComponent)
             : index_(highestIndex > 0 ? highestIndex-1 : 0), // Skip the last delta state
            componentSPtr_(&deltaList),
            currentComponentSPtr_(nullptr),

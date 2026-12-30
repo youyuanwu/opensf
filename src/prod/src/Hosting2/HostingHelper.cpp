@@ -46,7 +46,7 @@ class HostingHelper::GetSecretStoreRefValuesAsyncOperation
 
 public:
     GetSecretStoreRefValuesAsyncOperation(
-        HostingSubsystem & hosting,
+        /* [in] */ HostingSubsystem & hosting,
         vector<wstring> const & secretStoreRefs,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -63,7 +63,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        map<wstring, wstring> & decryptedSecretStoreRef)
+        /* [out] */ map<wstring, wstring> & decryptedSecretStoreRef)
     {
         auto thisPtr = AsyncOperation::End<GetSecretStoreRefValuesAsyncOperation>(operation);
         decryptedSecretStoreRef = move(thisPtr->decryptedSecretStoreRefMap_);
@@ -155,7 +155,7 @@ ErrorCode HostingHelper::GenerateAllConfigSettings(
     wstring const& servicePackageName,
     RunLayoutSpecification const& runLayout,
     vector<DigestedConfigPackageDescription> const& digestedConfigPackages,
-    map<wstring, ConfigSettings> & configSettingsMapResult)
+    /* [out] */ map<wstring, ConfigSettings> & configSettingsMapResult)
 {
     for (auto digestedConfigPackage : digestedConfigPackages)
     {
@@ -206,8 +206,8 @@ ErrorCode HostingHelper::GenerateAllConfigSettings(
 }
 
 ErrorCode HostingHelper::DecryptAndGetSecretStoreRefForConfigSetting(
-    map<wstring, ConfigSettings> & configSettingsMapResult,
-    vector<wstring> & secretStoreRef)
+    /* [in][out] */ map<wstring, ConfigSettings> & configSettingsMapResult,
+    /* [out] */ vector<wstring> & secretStoreRef)
 {
     for (auto & sections : configSettingsMapResult)
     {
@@ -284,7 +284,7 @@ ErrorCode HostingHelper::WriteSettingsToFile(wstring const& settingName, wstring
 }
 
 AsyncOperationSPtr HostingHelper::BeginGetSecretStoreRef(
-    HostingSubsystem & hosting,
+    /* [in] */ HostingSubsystem & hosting,
     vector<wstring> const & secretStoreRefs,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -298,7 +298,7 @@ AsyncOperationSPtr HostingHelper::BeginGetSecretStoreRef(
 
 ErrorCode HostingHelper::EndGetSecretStoreRef(
     AsyncOperationSPtr const & operation,
-    map<wstring, wstring> & decryptedSecretStoreRef)
+    /* [out] */ map<wstring, wstring> & decryptedSecretStoreRef)
 {
     return GetSecretStoreRefValuesAsyncOperation::End(operation, decryptedSecretStoreRef);
 }

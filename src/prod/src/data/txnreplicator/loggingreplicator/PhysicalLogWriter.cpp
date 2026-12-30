@@ -18,15 +18,15 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("PhysicalLogWriter");
 
 PhysicalLogWriter::PhysicalLogWriter(
-    PartitionedReplicaId const & traceId,
-    ILogicalLog & logicalLogStream,
-    PhysicalLogWriterCallbackManager & callbackManager,
-    std::int32_t maxWriteCacheSizeBytes,
-    bool recomputeOffsets,
-    LogRecord & invalidTailRecord,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogicalLog & logicalLogStream,
+    /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+    /* [in] */ std::int32_t maxWriteCacheSizeBytes,
+    /* [in] */ bool recomputeOffsets,
+    /* [in] */ LogRecord & invalidTailRecord,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -93,16 +93,16 @@ PhysicalLogWriter::PhysicalLogWriter(
 }
 
 PhysicalLogWriter::PhysicalLogWriter(
-    PartitionedReplicaId const & traceId,
-    ILogicalLog & logicalLogStream,
-    PhysicalLogWriterCallbackManager & callbackManager,
-    std::int32_t maxWriteCacheSizeBytes,
-    bool recomputeOffsets,
-    LogRecord & tailRecord,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    ktl::StatusCode closedError)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogicalLog & logicalLogStream,
+    /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+    /* [in] */ std::int32_t maxWriteCacheSizeBytes,
+    /* [in] */ bool recomputeOffsets,
+    /* [in] */ LogRecord & tailRecord,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ ktl::StatusCode closedError)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -204,16 +204,16 @@ void PhysicalLogWriter::Dispose()
 }
 
 PhysicalLogWriter::SPtr PhysicalLogWriter::Create(
-    PartitionedReplicaId const & traceId,
-    ILogicalLog & logicalLogStream,
-    PhysicalLogWriterCallbackManager & callbackManager,
-    std::int32_t maxWriteCacheSizeBytes,
-    bool recomputeOffsets,
-    LogRecord & invalidTailRecord,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogicalLog & logicalLogStream,
+    /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+    /* [in] */ std::int32_t maxWriteCacheSizeBytes,
+    /* [in] */ bool recomputeOffsets,
+    /* [in] */ LogRecord & invalidTailRecord,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     PhysicalLogWriter * pointer = _new(PHYSICALLOGWRITER_TAG, allocator)PhysicalLogWriter(
         traceId,
@@ -232,17 +232,17 @@ PhysicalLogWriter::SPtr PhysicalLogWriter::Create(
 }
 
 PhysicalLogWriter::SPtr PhysicalLogWriter::Create(
-    PartitionedReplicaId const & traceId,
-    ILogicalLog & logicalLogStream,
-    PhysicalLogWriterCallbackManager & callbackManager,
-    std::int32_t maxWriteCacheSizeBytes,
-    bool recomputeOffsets,
-    LogRecord & tailRecord,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    ktl::StatusCode closedError,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogicalLog & logicalLogStream,
+    /* [in] */ PhysicalLogWriterCallbackManager & callbackManager,
+    /* [in] */ std::int32_t maxWriteCacheSizeBytes,
+    /* [in] */ bool recomputeOffsets,
+    /* [in] */ LogRecord & tailRecord,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ ktl::StatusCode closedError,
+    /* [in] */ KAllocator & allocator)
 {
     PhysicalLogWriter * pointer = _new(PHYSICALLOGWRITER_TAG, allocator)PhysicalLogWriter(
         traceId,
@@ -262,8 +262,8 @@ PhysicalLogWriter::SPtr PhysicalLogWriter::Create(
 }
 
 void PhysicalLogWriter::InitializeCompletedTcs(
-    AwaitableCompletionSource<void>::SPtr & tcs,
-    KAllocator & allocator)
+    /* [out] */ AwaitableCompletionSource<void>::SPtr & tcs,
+    /* [in] */ KAllocator & allocator)
 {
     tcs = CompletionTask::CreateAwaitableCompletionSource<void>(PHYSICALLOGWRITER_TAG, allocator);
     bool isSet = tcs->TrySet();
@@ -272,7 +272,7 @@ void PhysicalLogWriter::InitializeCompletedTcs(
         "InitializeCompletedTcs | Failed to set CompletionTask");
 }
 
-void PhysicalLogWriter::WakeupFlushWaiters(KSharedArray<AwaitableCompletionSource<void>::SPtr> const * const waitingTasks)
+void PhysicalLogWriter::WakeupFlushWaiters(/* [in][optional] */ KSharedArray<AwaitableCompletionSource<void>::SPtr> const * const waitingTasks)
 {
     if (waitingTasks != nullptr)
     {
@@ -286,7 +286,7 @@ void PhysicalLogWriter::WakeupFlushWaiters(KSharedArray<AwaitableCompletionSourc
     }
 }
 
-std::int64_t PhysicalLogWriter::InsertBufferedRecord(LogRecord & logRecord)
+std::int64_t PhysicalLogWriter::InsertBufferedRecord(/* [in] */ LogRecord & logRecord)
 {
     PhysicalLogRecord * physicalRecord = logRecord.AsPhysicalLogRecord();
     std::int64_t newBufferedRecordsBytes = 0;
@@ -558,7 +558,7 @@ AwaitableCompletionSource<void>::SPtr PhysicalLogWriter::GetFlushCompletionTask(
     return tcs;
 }
 
-Task PhysicalLogWriter::FlushTask(AwaitableCompletionSource<void> & initiatingTcs)
+Task PhysicalLogWriter::FlushTask(/* [in] */ AwaitableCompletionSource<void> & initiatingTcs)
 {
     // This is to ensure this background task keeps the physicallogwriter object alive
     KCoShared$ApiEntry()
@@ -731,7 +731,7 @@ Task PhysicalLogWriter::FlushTask(AwaitableCompletionSource<void> & initiatingTc
     co_return;
 }
 
-void PhysicalLogWriter::FailedFlushTask(KSharedArray<AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks)
+void PhysicalLogWriter::FailedFlushTask(/* [in][out] */ KSharedArray<AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks)
 {
     ASSERT_IF(
         ktl::status::succeeded(loggingError_.load()),
@@ -760,7 +760,7 @@ void PhysicalLogWriter::FailedFlushTask(KSharedArray<AwaitableCompletionSource<v
     while (isFlushTask);
 }
 
-void PhysicalLogWriter::ProcessFlushedRecords(LoggedRecords const & loggedRecords)
+void PhysicalLogWriter::ProcessFlushedRecords(/* [in] */ LoggedRecords const & loggedRecords)
 {
     if (callbackManager_ != nullptr)
     {
@@ -769,9 +769,9 @@ void PhysicalLogWriter::ProcessFlushedRecords(LoggedRecords const & loggedRecord
 }
 
 bool PhysicalLogWriter::ProcessFlushCompletion(
-    LoggedRecords const & flushedRecords,
-    KSharedArray<AwaitableCompletionSource<void>::SPtr> & flushedTasks,
-    KSharedArray<AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks)
+    /* [in] */ LoggedRecords const & flushedRecords,
+    /* [in][out] */ KSharedArray<AwaitableCompletionSource<void>::SPtr> & flushedTasks,
+    /* [out] */ KSharedArray<AwaitableCompletionSource<void>::SPtr>::SPtr & flushingTasks)
 {
     bool isFlushTask = false;
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -825,7 +825,7 @@ bool PhysicalLogWriter::ProcessFlushCompletion(
     return isFlushTask;
 }
 
-void PhysicalLogWriter::SetTailRecord(LogRecord & tailRecord)
+void PhysicalLogWriter::SetTailRecord(/* [in] */ LogRecord & tailRecord)
 {
     currentLogTailPosition_ = tailRecord.RecordPosition + tailRecord.RecordSize;
     currentLogTailRecord_.Put(&tailRecord);
@@ -845,8 +845,8 @@ void PhysicalLogWriter::SetTailRecord(LogRecord & tailRecord)
 }
 
 OperationData::CSPtr PhysicalLogWriter::WriteRecord(
-    LogRecord & record,
-    std::uint32_t bytesWritten)
+    /* [in][out] */ LogRecord & record,
+    /* [in] */ std::uint32_t bytesWritten)
 {
     ASSERT_IFNOT(
         currentLogTailPosition_ + bytesWritten == (std::uint64_t)logicalLogStream_->GetWritePosition(),
@@ -874,7 +874,7 @@ void PhysicalLogWriter::PrepareToClose()
     closedError_.store(Data::Utilities::StatusConverter::ObjectClosed);
 }
 
-Awaitable<ktl::StatusCode> PhysicalLogWriter::TruncateLogHeadAsync(std::uint64_t headRecordPosition)
+Awaitable<ktl::StatusCode> PhysicalLogWriter::TruncateLogHeadAsync(/* [in] */ std::uint64_t headRecordPosition)
 {
     ILogicalLog::SPtr logicalLog = logicalLogStream_;
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -901,7 +901,7 @@ Awaitable<ktl::StatusCode> PhysicalLogWriter::TruncateLogHeadAsync(std::uint64_t
     co_return status;
 }
 
-Awaitable<ktl::StatusCode> PhysicalLogWriter::TruncateLogTail(LogRecord & newTailRecord)
+Awaitable<ktl::StatusCode> PhysicalLogWriter::TruncateLogTail(/* [in] */ LogRecord & newTailRecord)
 {
     callbackManager_->FlushedPsn = newTailRecord.Psn + 1;
     SetTailRecord(newTailRecord);
@@ -930,8 +930,8 @@ void PhysicalLogWriter::InitializeMovingAverageKArray()
 }
 
 void PhysicalLogWriter::UpdateWriteStats(
-    Common::Stopwatch watch,
-    std::uint32_t size)
+    /* [in] */ Common::Stopwatch watch,
+    /* [in] */ std::uint32_t size)
 {
     std::uint32_t bytesWritten = size;
 
@@ -955,8 +955,8 @@ void PhysicalLogWriter::UpdateWriteStats(
 }
 
 void PhysicalLogWriter::UpdatePerfCounter(
-    PerfCounterName counterName,
-    std::int64_t value)
+    /* [in] */ PerfCounterName counterName,
+    /* [in] */ std::int64_t value)
 {
     if (perfCounters_)
     {

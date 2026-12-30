@@ -141,7 +141,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
     return ErrorCodeValue::Success;
 }
 
-void InfrastructureTaskDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION & result) const
+void InfrastructureTaskDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION & result) const
 {
     result.SourcePartitionId = srcPartitionId_.AsGUID();
 

@@ -28,7 +28,7 @@ namespace Reliability
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const& operation,
-                UpgradeApplicationReplyMessageBody & replyBody);
+                /* [out] */ UpgradeApplicationReplyMessageBody & replyBody);
 
         protected:
 

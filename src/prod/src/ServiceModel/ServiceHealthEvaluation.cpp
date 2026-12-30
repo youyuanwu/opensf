@@ -43,8 +43,8 @@ ServiceHealthEvaluation::~ServiceHealthEvaluation()
 }
 
 ErrorCode ServiceHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicServiceHealthEvaluation = heap.AddItem<FABRIC_SERVICE_HEALTH_EVALUATION>();
 

@@ -42,7 +42,7 @@ void NodeInstance::FillEventData(TraceEventContext & context) const
     context.Write<uint64>(instanceId_);
 }
 
-bool NodeInstance::TryParse(wstring const & data, NodeInstance & nodeInstance)
+bool NodeInstance::TryParse(wstring const & data, /* [out] */ NodeInstance & nodeInstance)
 {
     size_t splitLoc = data.find(L":", 0);
     if (splitLoc == std::wstring::npos || splitLoc == 0 || splitLoc == data.size() - 1)

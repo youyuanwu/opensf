@@ -27,7 +27,7 @@ namespace Reliability
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
-        Common::ErrorCode EndCreateService(Common::AsyncOperationSPtr const & operation, CreateServiceReplyMessageBody & body);
+        Common::ErrorCode EndCreateService(Common::AsyncOperationSPtr const & operation, /* [out] */ CreateServiceReplyMessageBody & body);
 
         Common::AsyncOperationSPtr BeginUpdateService(
             std::wstring const& serviceName,
@@ -44,7 +44,7 @@ namespace Reliability
             Common::TimeSpan timeout,
             Common::AsyncCallback const& callback,
             Common::AsyncOperationSPtr const& parent);
-        Common::ErrorCode EndUpdateService(Common::AsyncOperationSPtr const& operation, UpdateServiceReplyMessageBody & body);
+        Common::ErrorCode EndUpdateService(Common::AsyncOperationSPtr const& operation, /* [out] */ UpdateServiceReplyMessageBody & body);
 
         Common::AsyncOperationSPtr BeginDeleteService(
             std::wstring const & serviceName,
@@ -97,8 +97,8 @@ namespace Reliability
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndGetNodeDeactivationsStatus(
             Common::AsyncOperationSPtr const &,
-            NodeDeactivationStatus::Enum &,
-            std::vector<NodeProgress> &);
+            /* [out] */ NodeDeactivationStatus::Enum &,
+            /* [out] */ std::vector<NodeProgress> &);
 
         Common::AsyncOperationSPtr BeginNodeStateRemoved(
             Federation::NodeId nodeId,
@@ -150,7 +150,7 @@ namespace Reliability
             Common::TimeSpan timeout,
             Common::AsyncCallback const& callback,
             Common::AsyncOperationSPtr const& parent);
-        Common::ErrorCode EndGetServiceDescription(Common::AsyncOperationSPtr const& operation, ServiceDescriptionReplyMessageBody & body);
+        Common::ErrorCode EndGetServiceDescription(Common::AsyncOperationSPtr const& operation, /* [out] */ ServiceDescriptionReplyMessageBody & body);
 
         Common::AsyncOperationSPtr BeginResetPartitionLoad(
             PartitionId const& partitionId,

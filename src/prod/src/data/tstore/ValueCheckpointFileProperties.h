@@ -21,15 +21,15 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    KAllocator& allocator,
-                    ValueCheckpointFileProperties::SPtr& result);
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ ValueCheckpointFileProperties::SPtr& result);
 
             __declspec(property(get = get_ValuesHandle, put = set_ValuesHandle)) BlockHandle::SPtr ValuesHandle;
             BlockHandle::SPtr get_ValuesHandle() const
             {
                 return valuesHandleSPtr_;
             }
-            void set_ValuesHandle(BlockHandle& value)
+            void set_ValuesHandle(/* [in] */ BlockHandle& value)
             {
                 valuesHandleSPtr_ = &value;
             }
@@ -39,7 +39,7 @@ namespace Data
             {
                 return valueCount_;
             }
-            void set_ValueCount(std::uint64_t value)
+            void set_ValueCount(/* [in] */ std::uint64_t value)
             {
                 valueCount_ = value;
             }
@@ -49,7 +49,7 @@ namespace Data
             {
                 return fileId_;
             }
-            void set_FileId(std::uint32_t value)
+            void set_FileId(/* [in] */ std::uint32_t value)
             {
                 fileId_ = value;
             }
@@ -78,15 +78,15 @@ namespace Data
             // RESERVED: Fixed padding that is usable to add fields in future.
             // PADDING:  Due to dynamic size, cannot be used for adding fields.
             //
-            void Write(BinaryWriter& writer) override;
+            void Write(/* [in] */ BinaryWriter& writer) override;
             
             //
             // the given property value.
             //
             void ReadProperty(
-                BinaryReader& reader,
-                std::uint32_t property,
-                std::uint32_t valueSize) override;
+                /* [in] */ BinaryReader& reader,
+                /* [in] */ std::uint32_t property,
+                /* [in] */ std::uint32_t valueSize) override;
 
         private:
 

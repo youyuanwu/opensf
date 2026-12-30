@@ -30,17 +30,17 @@ namespace ServiceModel
         void Insert(std::wstring const & appName, ApplicationHealthPolicy && policy);
 #endif
 
-        bool TryValidate(std::wstring & validationErrorMessage) const;
+        bool TryValidate(/* [in][out] */ std::wstring & validationErrorMessage) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationHealthPolicyStr, ApplicationHealthPolicyMap & ApplicationHealthPolicyMap);
+        static Common::ErrorCode FromString(std::wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicyMap & ApplicationHealthPolicyMap);
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_POLICY_MAP const & publicAppHealthPolicyMap);
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const;
 
         static Common::ErrorCode FromPublicApiMap(
             FABRIC_APPLICATION_HEALTH_POLICY_MAP const & publicAppHealthPolicyMap,
-            std::map<std::wstring, ApplicationHealthPolicy> & map);
+            /* [in][out] */ std::map<std::wstring, ApplicationHealthPolicy> & map);
         
         void clear() { return map_.clear(); }
         bool empty() const { return map_.empty(); }

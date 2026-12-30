@@ -25,11 +25,11 @@ namespace Management
 
             static Common::ErrorCode FromPublicApiMap(
                 FABRIC_EVENT_CONTEXT_MAP const & publicEventContextMap,
-                std::map<std::wstring, std::wstring> & map);
+                /* [in][out] */ std::map<std::wstring, std::wstring> & map);
 
             Common::ErrorCode ToPublicApi(
-                Common::ScopedHeap & heap,
-                FABRIC_EVENT_CONTEXT_MAP & publicEventContextMap) const;
+                /* [in] */ Common::ScopedHeap & heap,
+                /* [out] */ FABRIC_EVENT_CONTEXT_MAP & publicEventContextMap) const;
 
             FABRIC_FIELDS_01(map_);
 

@@ -24,14 +24,14 @@ namespace Store
         };
 
         Common::ErrorCode ToPublicApi(
-            StoreBackupOption::Enum storeBackupOption,
-            FABRIC_STORE_BACKUP_OPTION & backupOption);
+            /* [in] */ StoreBackupOption::Enum storeBackupOption,
+            /* [out] */ FABRIC_STORE_BACKUP_OPTION & backupOption);
 
         Common::ErrorCode FromPublicApi(
-            FABRIC_STORE_BACKUP_OPTION backupOption,
-            StoreBackupOption::Enum & storeBackupOption);
+            /* [in] */ FABRIC_STORE_BACKUP_OPTION backupOption,
+            /* [out] */ StoreBackupOption::Enum & storeBackupOption);
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(StoreBackupOption)
     };

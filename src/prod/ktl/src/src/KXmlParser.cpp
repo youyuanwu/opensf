@@ -17,7 +17,7 @@
 #include <ktrace.h>
 
 ktl::StatusCode
-KXmlParser::Create(KXmlParser::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag)
+KXmlParser::Create(/* [out] */ KXmlParser::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t AllocationTag)
 {
     Result = _new(AllocationTag, Allocator) KXmlParser();
     if (Result == nullptr)
@@ -37,7 +37,7 @@ KXmlParser::~KXmlParser()
 }
 
 ktl::StatusCode
-KXmlParser::Parse(/* Size elements */ wchar_t* Src, std::uint32_t Size, IHook& HookToUse)
+KXmlParser::Parse(/* [in][size_is(Size)] */ wchar_t* Src, /* [in] */ std::uint32_t Size, /* [in] */ IHook& HookToUse)
 {
     Reset();
     _Hook = &HookToUse;
@@ -85,7 +85,7 @@ KXmlParser::GetFailedCharaterPosition()
 }
 
 ktl::StatusCode
-KXmlParser::RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen)
+KXmlParser::RecognizeIdent2(/* [out][size_is(IdentLen)] */ wchar_t*& Ident, /* [out] */ std::uint32_t& IdentLen, /* [out][nullable_result][size_is(NsPrefixLen)] */ wchar_t*& NsPrefix, /* [out] */ std::uint32_t& NsPrefixLen)
 {
     ktl::StatusCode    status = ktl::status::success;
     wchar_t       c;
@@ -179,7 +179,7 @@ KXmlParser::RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32
 
 ktl::StatusCode
                 
-KXmlParser::RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len)
+KXmlParser::RecognizeQString(/* [out][size_is(Len)] */ wchar_t*& Target, /* [out] */ std::uint32_t& Len)
 {
     ktl::StatusCode    status = ktl::status::success;
     wchar_t       chStart;
@@ -239,7 +239,7 @@ KXmlParser::RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t&
 //  Recognizes all the attributes for a given element
 //
 ktl::StatusCode
-KXmlParser::RecognizeAttributes(bool HeaderAttributes)
+KXmlParser::RecognizeAttributes(/* [in] */ bool HeaderAttributes)
 {
     ktl::StatusCode        status = ktl::status::success;
 
@@ -768,7 +768,7 @@ const wchar_t* KXmlParser::CDATA_BEGIN_TAG = L"<![CDATA[";
 const wchar_t* KXmlParser::CDATA_END_TAG = L"]]>";
 
 ktl::StatusCode
-KXmlParser::RecognizeCDATA(bool& Result)
+KXmlParser::RecognizeCDATA(/* [out] */ bool& Result)
 {
     Result = false;
 

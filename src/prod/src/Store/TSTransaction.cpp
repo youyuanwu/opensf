@@ -38,7 +38,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, FABRIC_SEQUENCE_NUMBER & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ FABRIC_SEQUENCE_NUMBER & result)
     {
         auto casted = AsyncOperation::End<CommitAsyncOperation>(operation);
 
@@ -137,16 +137,16 @@ shared_ptr<TSTransaction> TSTransaction::Create(
 }
 
 AsyncOperationSPtr TSTransaction::BeginCommit(
-    TimeSpan const timeout,
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & state)
+    /* [in] */ TimeSpan const timeout,
+    /* [in] */ AsyncCallback const & callback,
+    /* [in] */ AsyncOperationSPtr const & state)
 {
     return AsyncOperation::CreateAndStart<CommitAsyncOperation>(*this, timeout, callback, state);
 }
 
 ErrorCode TSTransaction::EndCommit(
-    AsyncOperationSPtr const & operation,
-    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
 {
     auto error = CommitAsyncOperation::End(operation, commitSequenceNumber);
 
@@ -161,8 +161,8 @@ ErrorCode TSTransaction::EndCommit(
 }
 
 ErrorCode TSTransaction::Commit(
-    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
-    TimeSpan const timeout)
+    /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
+    /* [in] */ TimeSpan const timeout)
 {
     ManualResetEvent event(false);
 
@@ -195,7 +195,7 @@ ktl::Awaitable<ErrorCode> TSTransaction::CommitAsync(TimeSpan const timeout)
     co_return this->FromNtStatus("Commitasync", status);
 }
 
-ErrorCode TSTransaction::GetCommitLsn(FABRIC_SEQUENCE_NUMBER & lsn)
+ErrorCode TSTransaction::GetCommitLsn(/* [out] */ FABRIC_SEQUENCE_NUMBER & lsn)
 {
     lsn = innerTx_->CommitSequenceNumber;
     return ErrorCodeValue::Success;

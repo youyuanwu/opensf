@@ -109,7 +109,7 @@ ErrorCode PartitionHealthQueryDescription::FromPublicApi(FABRIC_PARTITION_HEALTH
     return ErrorCode::Success();
 }
 
-void PartitionHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void PartitionHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Partition::PartitionId, wformatString(partitionId_));
 

@@ -27,9 +27,9 @@ namespace TransactionalReplicatorTests
 
     public:
         void Test_UndoOperationData(
-            KString const & value,
-            FABRIC_SEQUENCE_NUMBER version,
-            KAllocator & allocator);
+            /* [in] */ KString const & value,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER version,
+            /* [in] */ KAllocator & allocator);
 
     private:
         KtlSystem * underlyingSystem_;
@@ -49,9 +49,9 @@ namespace TransactionalReplicatorTests
     };
 
     void TestStateProviderTests::Test_UndoOperationData(
-        KString const & value,
-        FABRIC_SEQUENCE_NUMBER version,
-        KAllocator & allocator)
+        /* [in] */ KString const & value,
+        /* [in] */ FABRIC_SEQUENCE_NUMBER version,
+        /* [in] */ KAllocator & allocator)
     {
         ktl::StatusCode status;
 

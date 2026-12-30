@@ -22,9 +22,9 @@ namespace ServiceGroup
     static const GUID IID_IServiceGroupReport = {0xf168cf35,0xec9d,0x4662,{0xb5,0x79,0x46,0x47,0x1b,0xe2,0xc5,0x27}};
     struct IServiceGroupReport : public IUnknown
     {
-        virtual HRESULT STDMETHODCALLTYPE ReportLoad(FABRIC_PARTITION_ID partitionId, ULONG metricCount, const FABRIC_LOAD_METRIC* metrics) = 0;
-        virtual HRESULT STDMETHODCALLTYPE ReportFault(FABRIC_PARTITION_ID partitionId, FABRIC_FAULT_TYPE faultType) = 0;
-        virtual HRESULT STDMETHODCALLTYPE ReportMoveCost(FABRIC_PARTITION_ID partitionId, FABRIC_MOVE_COST MoveCost) = 0;
+        virtual HRESULT STDMETHODCALLTYPE ReportLoad(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ ULONG metricCount, /* [in] */ const FABRIC_LOAD_METRIC* metrics) = 0;
+        virtual HRESULT STDMETHODCALLTYPE ReportFault(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_FAULT_TYPE faultType) = 0;
+        virtual HRESULT STDMETHODCALLTYPE ReportMoveCost(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_MOVE_COST MoveCost) = 0;
     };
     //
     // Base class for stateless and stateful service groups.
@@ -48,10 +48,10 @@ namespace ServiceGroup
         // Refreshes load metric information based on new data.
         //
         HRESULT UpdateLoadMetrics(
-            FABRIC_PARTITION_ID partitionId,
-            ULONG metricCount,
-            const FABRIC_LOAD_METRIC* metrics,
-            FABRIC_LOAD_METRIC** computedMetrics);
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ ULONG metricCount,
+            /* [in] */ const FABRIC_LOAD_METRIC* metrics,
+            /* [out] */ FABRIC_LOAD_METRIC** computedMetrics);
 
     protected:
         //

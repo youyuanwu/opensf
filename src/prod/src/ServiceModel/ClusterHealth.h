@@ -32,17 +32,17 @@ namespace ServiceModel
         std::vector<ApplicationAggregatedHealthState> const & get_ApplicationsAggregatedHealthStates() const { return applicationsAggregatedHealthStates_; }
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_CLUSTER_HEALTH & publicClusterHealth) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_CLUSTER_HEALTH & publicClusterHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_CLUSTER_HEALTH const & publicClusterHealth);
         
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const override;
         void WriteToEtw(uint16 contextSequenceId) const override;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & clusterHealthStr, ClusterHealth & clusterHealth);
+        static Common::ErrorCode FromString(std::wstring const & clusterHealthStr, /* [out] */ ClusterHealth & clusterHealth);
 
         FABRIC_FIELDS_06(aggregatedHealthState_, nodesAggregatedHealthStates_, applicationsAggregatedHealthStates_, events_, unhealthyEvaluations_, healthStats_);
 

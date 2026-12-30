@@ -71,7 +71,7 @@ bool CloseServiceHost()
 
 #if !defined(PLATFORM_UNIX)
 
-bool ParseArguments(int argc, wchar_t* argv[], vector<wstring> & typesToHost)
+bool ParseArguments(/* [in] */ int argc, /* [in][size_is(argc)] */ wchar_t* argv[], /* [out] */ vector<wstring> & typesToHost)
 {
 	if (argc < 2)
 	{
@@ -123,7 +123,7 @@ BOOL WINAPI CtrlHandler(DWORD fdwCtrlType)
     }
 }
 
-int __cdecl wmain(int argc, wchar_t* argv[])
+int __cdecl wmain(int argc, /* [in][size_is(argc)] */ wchar_t* argv[])
 {
     HeapSetInformation(GetProcessHeap(), HeapEnableTerminationOnCorruption, NULL, 0);
 
@@ -150,7 +150,7 @@ int __cdecl wmain(int argc, wchar_t* argv[])
 
 #else
 
-bool ParseArguments(int argc, char* argv[], vector<wstring> & typesToHost)
+bool ParseArguments(/* [in] */ int argc, char* argv[], /* [out] */ vector<wstring> & typesToHost)
 {
     if (argc < 2)
     {

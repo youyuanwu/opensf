@@ -20,9 +20,9 @@ using namespace ktl;
 Common::StringLiteral const TraceComponent("BackupLogFile");
 
 BackupLogFile::SPtr BackupLogFile::Create(
-    PartitionedReplicaId const& traceId,
-    KWString const & filePath,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const& traceId,
+    /* [in] */ KWString const & filePath,
+    /* [in] */ KAllocator & allocator)
 {
     BackupLogFile * pointer = _new(BACKUP_LOG_FILE_TAG, allocator) BackupLogFile(
         traceId,
@@ -54,9 +54,9 @@ FABRIC_SEQUENCE_NUMBER BackupLogFile::get_LastBackedUpLSN() const { return prope
 // 3. Write properties.
 // 4. Write footer.
 ktl::Awaitable<void> BackupLogFile::WriteAsync(
-    IAsyncEnumerator<LogRecord::SPtr>& logRecords,
-    BackupLogRecord const & backupLogRecord,
-    CancellationToken const& cancellationToken)
+    /* [in] */ IAsyncEnumerator<LogRecord::SPtr>& logRecords,
+    /* [in] */ BackupLogRecord const & backupLogRecord,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
@@ -175,7 +175,7 @@ ktl::Awaitable<void> BackupLogFile::WriteAsync(
 // 3. Use the handle in footer to read properties.
 // 4. Close the file stream and the file.
 ktl::Awaitable<void> BackupLogFile::ReadAsync(
-    CancellationToken const& cancellationToken)
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
@@ -277,9 +277,9 @@ ktl::Awaitable<void> BackupLogFile::VerifyAsync()
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
-    IAsyncEnumerator<LogRecord::SPtr> & logRecords,
-    CancellationToken const& cancellationToken,
-    ktl::io::KStream & outputStream)
+    /* [in] */ IAsyncEnumerator<LogRecord::SPtr> & logRecords,
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [in][out] */ ktl::io::KStream & outputStream)
 {
     KShared$ApiEntry();
 
@@ -395,9 +395,9 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
-    IncrementalBackupLogRecordsAsyncEnumerator & logRecords,
-    CancellationToken const& cancellationToken,
-    ktl::io::KStream & outputStream)
+    /* [in] */ IncrementalBackupLogRecordsAsyncEnumerator & logRecords,
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [in][out] */ ktl::io::KStream & outputStream)
 {
     KShared$ApiEntry();
 
@@ -466,11 +466,11 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteLogRecordBlockAsync(
-    CancellationToken const& cancellationToken,
-    std::uint32_t blockSize,
-    BinaryWriter & binaryWriter,
-    KArray<OperationData::CSPtr> & operationDataArray,
-    ktl::io::KStream & outputStream)
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [in] */ std::uint32_t blockSize,
+    /* [in][out] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ KArray<OperationData::CSPtr> & operationDataArray,
+    /* [in][out] */ ktl::io::KStream & outputStream)
 {
     KCoShared$ApiEntry();
 
@@ -507,9 +507,9 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordBlockAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteFooterAsync(
-    ktl::io::KFileStream& fileStream,
-    BlockHandle& propertiesBlockHandle,
-    CancellationToken const& cancellationToken)
+    /* [in] */ ktl::io::KFileStream& fileStream,
+    /* [in] */ BlockHandle& propertiesBlockHandle,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -542,8 +542,8 @@ ktl::Awaitable<void> BackupLogFile::WriteFooterAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::ReadFooterAsync(
-    ktl::io::KFileStream & fileStream,
-    CancellationToken const & cancellationToken)
+    /* [in] */ ktl::io::KFileStream & fileStream,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoShared$ApiEntry();
 
@@ -595,8 +595,8 @@ ktl::Awaitable<void> BackupLogFile::ReadFooterAsync(
 }
 
 ktl::Awaitable<BlockHandle::SPtr> BackupLogFile::WritePropertiesAsync(
-    ktl::io::KFileStream & fileStream,
-    CancellationToken const & cancellationToken)
+    /* [in] */ ktl::io::KFileStream & fileStream,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -630,8 +630,8 @@ ktl::Awaitable<BlockHandle::SPtr> BackupLogFile::WritePropertiesAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::ReadPropertiesAsync(
-    ktl::io::KFileStream & fileStream,
-    CancellationToken const & cancellationToken)
+    /* [in] */ ktl::io::KFileStream & fileStream,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -655,8 +655,8 @@ ktl::Awaitable<void> BackupLogFile::ReadPropertiesAsync(
 }
 
 BackupLogFile::BackupLogFile(
-    PartitionedReplicaId const& traceId,
-    KWString const & filePath) noexcept
+    /* [in] */ PartitionedReplicaId const& traceId,
+    /* [in] */ KWString const & filePath) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)

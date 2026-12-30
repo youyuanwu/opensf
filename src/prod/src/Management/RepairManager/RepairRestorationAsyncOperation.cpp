@@ -183,7 +183,7 @@ void RepairRestorationAsyncOperation::OnRemoveDeactivationRequestComplete(
 /// <summary>
 /// Updates the restoring health check start time of the repair task in the replicated store.
 /// </summary>
-void RepairRestorationAsyncOperation::UpdateHealthCheckStartInfo(AsyncOperationSPtr const & thisSPtr)
+void RepairRestorationAsyncOperation::UpdateHealthCheckStartInfo(/* [in] */ AsyncOperationSPtr const & thisSPtr)
 {
     if (context_.Task.RestoringHealthCheckState == RepairTaskHealthCheckState::NotStarted)
     {
@@ -221,8 +221,8 @@ void RepairRestorationAsyncOperation::UpdateHealthCheckStartInfo(AsyncOperationS
 }
 
 void RepairRestorationAsyncOperation::OnUpdateHealthCheckStartInfoComplete(
-    AsyncOperationSPtr const & operation,
-    bool expectedCompletedSynchronously)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [in] */ bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -244,7 +244,7 @@ void RepairRestorationAsyncOperation::OnUpdateHealthCheckStartInfoComplete(
     UpdateHealthCheckEndInfo(thisSPtr);
 }
 
-void RepairRestorationAsyncOperation::UpdateHealthCheckEndInfo(AsyncOperationSPtr const & thisSPtr)
+void RepairRestorationAsyncOperation::UpdateHealthCheckEndInfo(/* [in] */ AsyncOperationSPtr const & thisSPtr)
 {    
     if (context_.Task.RestoringHealthCheckState == RepairTaskHealthCheckState::InProgress)
     {
@@ -320,7 +320,7 @@ void RepairRestorationAsyncOperation::UpdateHealthCheckEndInfo(AsyncOperationSPt
     }
 }
 
-void RepairRestorationAsyncOperation::UpdateHealthCheckResultInStore(AsyncOperationSPtr const & thisSPtr)
+void RepairRestorationAsyncOperation::UpdateHealthCheckResultInStore(/* [in] */ AsyncOperationSPtr const & thisSPtr)
 {
     auto storeTx = StoreTransaction::Create(owner_.ReplicatedStore, owner_.PartitionedReplicaId, this->ActivityId);
 
@@ -348,8 +348,8 @@ void RepairRestorationAsyncOperation::UpdateHealthCheckResultInStore(AsyncOperat
 }
 
 void RepairRestorationAsyncOperation::OnHealthCheckEndComplete(
-    AsyncOperationSPtr const & operation,
-    bool expectedCompletedSynchronously)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [in] */ bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 

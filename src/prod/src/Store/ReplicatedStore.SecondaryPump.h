@@ -20,7 +20,7 @@ namespace Store
         DENY_COPY(SecondaryPump);
 
     public:
-        SecondaryPump(ReplicatedStore &, Common::ComPointer<IFabricStateReplicator> const &);
+        SecondaryPump(/* [in] */ ReplicatedStore &, Common::ComPointer<IFabricStateReplicator> const &);
         ~SecondaryPump();
 
         void Start();
@@ -61,11 +61,11 @@ namespace Store
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const &, 
-                Common::ComPointer<IFabricOperation> &);
+                /* [out] */ Common::ComPointer<IFabricOperation> &);
             
         protected:
-            HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback *, IFabricAsyncOperationContext **);
-            HRESULT EndComAsyncOperation(IFabricAsyncOperationContext *);
+            HRESULT BeginComAsyncOperation(/* [in] */ IFabricAsyncOperationCallback *, /* [out] */ IFabricAsyncOperationContext **);
+            HRESULT EndComAsyncOperation(/* [in] */ IFabricAsyncOperationContext *);
 
         private:
             Common::ComPointer<IFabricOperationStream> operationStream_;
@@ -120,39 +120,39 @@ namespace Store
         Common::ErrorCode ProcessEndOfCopyStream(
             Common::AsyncOperationSPtr const &, 
             Common::ComPointer<IFabricOperation> const & operationCPtr,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         Common::ErrorCode InnerProcessEndOfCopyStream(
             Common::AsyncOperationSPtr const &, 
             Common::ComPointer<IFabricOperation> const & operationCPtr,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         Common::ErrorCode ProcessEndOfReplicationStream(
             Common::AsyncOperationSPtr const &, 
             Common::ComPointer<IFabricOperation> const & operationCPtr,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         Common::ErrorCode GetOperationBuffers(
             Common::ComPointer<IFabricOperation> const & operationCPtr,
-            std::vector<Serialization::FabricIOBuffer> & buffers,
-            ULONG & totalSize,
-            std::wstring & errorMessage);
+            /* [out] */ std::vector<Serialization::FabricIOBuffer> & buffers,
+            /* [out] */ ULONG & totalSize,
+            /* [out] */ std::wstring & errorMessage);
 
         Common::ErrorCode ProcessCopyOperation(
             Common::AsyncOperationSPtr const & pumpOperation,
             Common::ComPointer<IFabricOperation> const & operationCPtr,
             ::FABRIC_SEQUENCE_NUMBER operationLsn,
-            std::vector<ReplicationOperation> & replicationOperations,
-            ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
-            std::wstring & errorMessage);
+            /* [out] */ std::vector<ReplicationOperation> & replicationOperations,
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
+            /* [out] */ std::wstring & errorMessage);
 
         Common::ErrorCode ProcessReplicationOperation(
             Common::AsyncOperationSPtr const & pumpOperation,
             Common::ComPointer<IFabricOperation> const & operationCPtr,
             ::FABRIC_SEQUENCE_NUMBER operationLsn,
-            std::vector<ReplicationOperation> & replicationOperations,
-            ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
-            std::wstring & errorMessage);
+            /* [out] */ std::vector<ReplicationOperation> & replicationOperations,
+            /* [out] */ ::FABRIC_SEQUENCE_NUMBER & lastQuorumAcked,
+            /* [out] */ std::wstring & errorMessage);
 
         void RestartDrainOperationsIfNeeded(Common::AsyncOperationSPtr const &);
 
@@ -162,21 +162,21 @@ namespace Store
             CopyType::Enum,
             ::FABRIC_SEQUENCE_NUMBER, 
             std::unique_ptr<FileStreamCopyOperationData> const &,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         Common::ErrorCode ApplyOperationsWithRetry(
             Common::ComPointer<IFabricOperation> const &,
             std::shared_ptr<std::vector<ReplicationOperation>> const &,
             ::FABRIC_SEQUENCE_NUMBER replicationLSN,
             ::FABRIC_SEQUENCE_NUMBER lastQuorumAcked,
-            std::wstring & errorMessage);
+            /* [out] */ std::wstring & errorMessage);
         Common::ErrorCode ApplyOperations(
             TransactionSPtr const &,
             std::vector<ReplicationOperation> const &,
             ::FABRIC_SEQUENCE_NUMBER replicationLSN,
             ::FABRIC_SEQUENCE_NUMBER lastQuorumAcked,
-            size_t & updatedTombstoneCount,
-            std::wstring & errorMessage);
+            /* [out] */ size_t & updatedTombstoneCount,
+            /* [out] */ std::wstring & errorMessage);
         Common::ErrorCode ApplyCopyOperation(
             TransactionSPtr const &,
             ReplicationOperation const &);
@@ -186,7 +186,7 @@ namespace Store
         Common::ErrorCode ProcessTombstoneLowWatermark(
             TransactionSPtr const &, 
             ReplicationOperation const &,
-            bool & shouldAccept);
+            /* [out] */ bool & shouldAccept);
         Common::ErrorCode ProcessEpochHistory(
             TransactionSPtr const &, 
             ReplicationOperation const &);
@@ -206,7 +206,7 @@ namespace Store
             std::wstring const & type, 
             std::wstring const & key, 
             std::wstring const & newKey, 
-            void const * value,
+            /* [in] */ void const * value,
             size_t valueSizeInBytes,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr);
@@ -216,7 +216,7 @@ namespace Store
             std::wstring const & type, 
             std::wstring const & key, 
             std::wstring const & newKey, 
-            void const * value,
+            /* [in] */ void const * value,
             size_t valueSizeInBytes,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             std::unique_ptr<FILETIME> && lastModifiedOnPrimaryUtcUPtr);
@@ -227,7 +227,7 @@ namespace Store
             std::wstring const & type, 
             std::wstring const & key, 
             std::wstring const & newKey, 
-            void const * value,
+            /* [in] */ void const * value,
             size_t valueSizeInBytes,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             ::FABRIC_SEQUENCE_NUMBER currentOperationLSN,
@@ -241,7 +241,7 @@ namespace Store
 
         void AddPendingInsert(std::wstring const & type, std::wstring const & key, FABRIC_SEQUENCE_NUMBER lsn);
         void RemovePendingInserts(std::vector<ReplicationOperation> const &, FABRIC_SEQUENCE_NUMBER lsn);
-        bool ContainsPendingInsert(std::wstring const & type, std::wstring const & key, FABRIC_SEQUENCE_NUMBER lsn, FABRIC_SEQUENCE_NUMBER & pendingLsn);
+        bool ContainsPendingInsert(std::wstring const & type, std::wstring const & key, FABRIC_SEQUENCE_NUMBER lsn, /* [out] */ FABRIC_SEQUENCE_NUMBER & pendingLsn);
 			
         bool ApproveNewOperationCreation();
 		

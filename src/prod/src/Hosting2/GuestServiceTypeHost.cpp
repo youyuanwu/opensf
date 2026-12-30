@@ -470,7 +470,7 @@ void GuestServiceTypeHost::ProcessCodePackageEvent(CodePackageEventDescription e
 }
 
 ErrorCode GuestServiceTypeHost::GetCodePackageActivator(
-    Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator)
+    /* [out] */ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator)
 {
     return applicationhost_->GetCodePackageActivator(codePackageActivator);
 }

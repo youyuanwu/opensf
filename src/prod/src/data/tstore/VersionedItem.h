@@ -26,7 +26,7 @@ namespace Data
             return fileId_;
          }
 
-         virtual void SetFileId(std::uint32_t value)
+         virtual void SetFileId(/* [in] */ std::uint32_t value)
          {
             fileId_ = value;
          }
@@ -36,7 +36,7 @@ namespace Data
             return (valueOffset_ & VersionedItem<TValue>::IsInMemoryFlag) == VersionedItem<TValue>::IsInMemoryFlag;
          }
 
-         virtual void SetIsInMemory(bool value)
+         virtual void SetIsInMemory(/* [in] */ bool value)
          {
             if (value) { valueOffset_.fetch_or(IsInMemoryFlag); }
             else { valueOffset_.fetch_and(~IsInMemoryFlag); }
@@ -47,7 +47,7 @@ namespace Data
             return versionSequenceNumber_;
          }
 
-         void SetVersionSequenceNumber(std::int64_t value)
+         void SetVersionSequenceNumber(/* [in] */ std::int64_t value)
          {
             versionSequenceNumber_ = value;
          }
@@ -57,7 +57,7 @@ namespace Data
             return valueSize_;
          }
 
-         virtual void SetValueSize(std::int32_t valueSize)
+         virtual void SetValueSize(/* [in] */ std::int32_t valueSize)
          {
             valueSize_ = valueSize;
          }
@@ -67,7 +67,7 @@ namespace Data
             return valueChecksum_;
          }
 
-         virtual void SetValueChecksum(std::uint64_t checksum)
+         virtual void SetValueChecksum(/* [in] */ std::uint64_t checksum)
          {
             valueChecksum_ = checksum;
          }
@@ -77,7 +77,7 @@ namespace Data
             return (valueOffset_ & VersionedItem<TValue>::InUseFlag) == VersionedItem<TValue>::InUseFlag;
          }
 
-         virtual void SetInUse(bool value)
+         virtual void SetInUse(/* [in] */ bool value)
          {
             if (value) { valueOffset_.fetch_or(InUseFlag); }
             else { valueOffset_.fetch_and(~InUseFlag); }
@@ -88,7 +88,7 @@ namespace Data
             return (valueOffset_ & VersionedItem<TValue>::LockFlag) == VersionedItem<TValue>::LockFlag;
          }
 
-         virtual void SetLockBit(bool value)
+         virtual void SetLockBit(/* [in] */ bool value)
          {
             if (!value)
             {
@@ -107,7 +107,7 @@ namespace Data
             return (valueOffset_ & (~VersionedItem<TValue>::MetadataMask));
          }
 
-         virtual void SetOffset(std::int64_t value, StoreTraceComponent & traceComponent)
+         virtual void SetOffset(/* [in] */ std::int64_t value, /* [in] */ StoreTraceComponent & traceComponent)
          {
             ASSERT_IFNOT((value & MetadataMask) == 0, "{0}: Offset exceeds 61 bits", traceComponent.AssertTag);
 
@@ -132,11 +132,11 @@ namespace Data
          }
 
          virtual ktl::Awaitable<TValue> GetValueAsync(
-            MetadataTable& metadataTable,
-            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            ReadMode readMode,
-            StoreTraceComponent & traceComponent,
-            ktl::CancellationToken const & cancellationToken)
+            /* [in] */ MetadataTable& metadataTable,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            /* [in] */ ReadMode readMode,
+            /* [in] */ StoreTraceComponent & traceComponent,
+            /* [in] */ ktl::CancellationToken const & cancellationToken)
          {
             static_cast<void>(cancellationToken);
             MetadataTable::SPtr metadataTableSPtr = &metadataTable;
@@ -200,11 +200,11 @@ namespace Data
          }
 
          virtual ktl::Awaitable<TValue> GetValueAsync(
-            FileMetadata& fileMetadata,
-            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            ReadMode readMode,
-            StoreTraceComponent & traceComponent,
-            ktl::CancellationToken const & cancellationToken)
+            /* [in] */ FileMetadata& fileMetadata,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            /* [in] */ ReadMode readMode,
+            /* [in] */ StoreTraceComponent & traceComponent,
+            /* [in] */ ktl::CancellationToken const & cancellationToken)
          {
             static_cast<void>(cancellationToken);
             FileMetadata::SPtr fileMetadataSPtr = &fileMetadata;
@@ -266,7 +266,7 @@ namespace Data
 
          virtual RecordKind GetRecordKind() const = 0;
          virtual TValue GetValue() const = 0;
-         virtual void SetValue(const TValue& value) = 0;
+         virtual void SetValue(/* [in] */ const TValue& value) = 0;
          virtual void UnSetValue() = 0;
 
       protected:

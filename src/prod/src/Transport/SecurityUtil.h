@@ -28,42 +28,42 @@ namespace Transport
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            Common::Thumbprint const * loadedCredThumbprint,
-            Common::Thumbprint & thumbprint);
+            /* [in][optional] */ Common::Thumbprint const * loadedCredThumbprint,
+            /* [out] */ Common::Thumbprint & thumbprint);
 
         static Common::ErrorCode GetX509CltCredExpiration(
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            Common::DateTime & expiration);
+            /* [out] */ Common::DateTime & expiration);
 
         static Common::ErrorCode GetX509SvrCredExpiration(
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            Common::DateTime & expiration);
+            /* [out] */ Common::DateTime & expiration);
 
         static Common::ErrorCode GetX509CltCredAttr(
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            Common::Thumbprint & thumbprint,
-            Common::DateTime & expiration);
+            /* [out] */ Common::Thumbprint & thumbprint,
+            /* [out] */ Common::DateTime & expiration);
 
         static Common::ErrorCode GetX509SvrCredAttr(
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            Common::Thumbprint & thumbprint,
-            Common::DateTime & expiration);
+            /* [out] */ Common::Thumbprint & thumbprint,
+            /* [out] */ Common::DateTime & expiration);
 
         static Common::ErrorCode AllowDefaultClientsIfNeeded(
-            SecuritySettings & serverSecuritySettings,
+            /* [in][out] */ SecuritySettings & serverSecuritySettings,
             Common::FabricNodeConfig const & nodeConfig,
             std::wstring const& traceId);
 
         static Common::ErrorCode EnableClientRoleIfNeeded(
-            SecuritySettings & serverSecuritySettings,
+            /* [in][out] */ SecuritySettings & serverSecuritySettings,
             Common::FabricNodeConfig const & nodeConfig,
             std::wstring const& traceId);
     };

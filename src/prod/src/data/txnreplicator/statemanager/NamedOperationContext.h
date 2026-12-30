@@ -20,10 +20,10 @@ namespace Data
 
         public: // Static creator
             static ktl::StatusCode Create(
-                OperationContext const * operationContext,
-                std::int64_t stateProviderId,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ OperationContext const * operationContext,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
         
         public: // Properties.
             __declspec(property(get = get_OperationContext)) OperationContext::CSPtr OperationContextCSPtr;
@@ -34,8 +34,8 @@ namespace Data
 
         private: // Constructor
             NOFAIL NamedOperationContext(
-                OperationContext const * operationContext,
-                std::int64_t stateProviderId);
+                /* [in] */ OperationContext const * operationContext,
+                /* [in] */ std::int64_t stateProviderId);
 
         private:
             OperationContext::CSPtr operationContextCSPtr_;

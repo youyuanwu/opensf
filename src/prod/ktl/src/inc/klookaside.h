@@ -37,7 +37,7 @@ class KLookaside : public KObject<KLookaside<T>>,
 
         // Caller supplied allocation and deallocation methods for this KLookaside's T
         typedef KDelegate<T* ()> AllocateRoutine;
-        typedef KDelegate<void (T*)> FreeRoutine;
+        typedef KDelegate<void (/* [in] */ T*)> FreeRoutine;
 
         /* KLookaside instance factory
             This routine creates a lookaside allocator for the given type.  The base allocate and free routine are provided as delegates.
@@ -60,14 +60,14 @@ class KLookaside : public KObject<KLookaside<T>>,
         */
         static ktl::StatusCode
         Create(
-            AllocateRoutine Allocate,
-            FreeRoutine Free,
-            KSharedPtr<KLookaside<T>>& LookasideAllocator,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag,
-            std::uint32_t MinimumDepth = 4,
-            std::uint32_t MaximumDepth = 256,
-            std::uint32_t BalanceIntervalInMs = 3000
+            /* [in] */ AllocateRoutine Allocate,
+            /* [in] */ FreeRoutine Free,
+            /* [out] */ KSharedPtr<KLookaside<T>>& LookasideAllocator,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag,
+            /* [in] */ std::uint32_t MinimumDepth = 4,
+            /* [in] */ std::uint32_t MaximumDepth = 256,
+            /* [in] */ std::uint32_t BalanceIntervalInMs = 3000
             );
 
         /*  Allocate an instanse of T from the pool
@@ -98,7 +98,7 @@ class KLookaside : public KObject<KLookaside<T>>,
             Return Value:
                 None.
         */
-        void Free(T* ToFree);
+        void Free(/* [in] */ T* ToFree);
 
         //* Reset the cache
         void Clear();
@@ -108,11 +108,11 @@ class KLookaside : public KObject<KLookaside<T>>,
 
     private:
         KLookaside(
-            AllocateRoutine AllocateCallback,
-            FreeRoutine FreeCallback,
-            std::uint32_t MinimumDepth,
-            std::uint32_t MaximumDepth,
-            std::uint32_t BalanceIntervalInMs);
+            /* [in] */ AllocateRoutine AllocateCallback,
+            /* [in] */ FreeRoutine FreeCallback,
+            /* [in] */ std::uint32_t MinimumDepth,
+            /* [in] */ std::uint32_t MaximumDepth,
+            /* [in] */ std::uint32_t BalanceIntervalInMs);
 
         void AdjustDepth();
 
@@ -132,11 +132,11 @@ private:
 
 template <class T> inline
 KLookaside<T>::KLookaside(
-    AllocateRoutine AllocateCallback,
-    FreeRoutine FreeCallback,
-    std::uint32_t MinimumDepth,
-    std::uint32_t MaximumDepth,
-    std::uint32_t BalanceIntervalInMs
+    /* [in] */ AllocateRoutine AllocateCallback,
+    /* [in] */ FreeRoutine FreeCallback,
+    /* [in] */ std::uint32_t MinimumDepth,
+    /* [in] */ std::uint32_t MaximumDepth,
+    /* [in] */ std::uint32_t BalanceIntervalInMs
     )
 {
     _AllocateCallback = AllocateCallback;
@@ -186,14 +186,14 @@ KLookaside<T>::Count()
 
 template <class T> inline
 ktl::StatusCode KLookaside<T>::Create(
-    AllocateRoutine Allocate,
-    FreeRoutine Free,
-    KSharedPtr<KLookaside<T>>& LookasideAllocator,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    std::uint32_t MinimumDepth,
-    std::uint32_t MaximumDepth,
-    std::uint32_t BalanceIntervalInMs
+    /* [in] */ AllocateRoutine Allocate,
+    /* [in] */ FreeRoutine Free,
+    /* [out] */ KSharedPtr<KLookaside<T>>& LookasideAllocator,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ std::uint32_t MinimumDepth,
+    /* [in] */ std::uint32_t MaximumDepth,
+    /* [in] */ std::uint32_t BalanceIntervalInMs
     )
 {
     ktl::StatusCode status;
@@ -244,7 +244,7 @@ T* KLookaside<T>::Allocate()
 }
 
 template <class T> inline
-void KLookaside<T>::Free(T* ToFree)
+void KLookaside<T>::Free(/* [in] */ T* ToFree)
 {
     _SpinLock.lock();
 

@@ -42,7 +42,7 @@ void DeleteSingleInstanceDeploymentDescription::FillEventData(TraceEventContext 
     context.Write<wstring>(deploymentName_);
 }
 
-void DeleteSingleInstanceDeploymentDescription::WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const
+void DeleteSingleInstanceDeploymentDescription::WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const &) const
 {
     writer.Write("DeleteSingleInstanceDeploymentDescription({0})", deploymentName_);
 }

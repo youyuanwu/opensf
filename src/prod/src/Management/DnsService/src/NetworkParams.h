@@ -18,14 +18,14 @@ namespace DNS
 
     public:
         static void Create(
-            NetworkParams::SPtr& spParams,
-            KAllocator& allocator,
-            IDnsTracer& tracer
+            /* [out] */ NetworkParams::SPtr& spParams,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer
         );
 
     private:
         NetworkParams(
-            IDnsTracer& tracer
+            /* [in] */ IDnsTracer& tracer
         );
 
     public:
@@ -37,14 +37,14 @@ namespace DNS
         void Initialize();
 
         static void GetSearchList(
-            KArray<KString::SPtr>& arrSearchList,
-            KAllocator& allocator,
-            IDnsTracer& tracer
+            /* [out] */ KArray<KString::SPtr>& arrSearchList,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer
         );
 
         static void GetDnsServerList(
-            KArray<ULONG>& arrDnsServers,
-            KAllocator& allocator
+            /* [out] */ KArray<ULONG>& arrDnsServers,
+            /* [in] */ KAllocator& allocator
         );
 
     private:

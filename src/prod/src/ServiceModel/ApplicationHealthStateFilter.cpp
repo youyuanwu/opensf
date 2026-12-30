@@ -64,7 +64,7 @@ wstring ApplicationHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode ApplicationHealthStateFilter::FromJsonString(wstring const & str, ApplicationHealthStateFilter & filter)
+ErrorCode ApplicationHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ ApplicationHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -146,8 +146,8 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
 }
 
 Common::ErrorCode ApplicationHealthStateFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

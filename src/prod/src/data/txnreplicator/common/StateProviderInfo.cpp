@@ -19,9 +19,9 @@ StateProviderInfo::StateProviderInfo() noexcept
 }
 
 StateProviderInfo::StateProviderInfo(
-    KString const & typeName,
-    KUri const & name,
-    Data::Utilities::OperationData const * const initializationParameters) noexcept
+    /* [in] */ KString const & typeName,
+    /* [in] */ KUri const & name,
+    /* [in][optional] */ Data::Utilities::OperationData const * const initializationParameters) noexcept
     : typeName_(&typeName)
     , name_(&name)
     , initializationParameters_(initializationParameters)

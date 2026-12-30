@@ -20,7 +20,7 @@ namespace Naming
 
     WriteServiceAtNameOwnerAsyncOperation::WriteServiceAtNameOwnerAsyncOperation(
         NamingUri const & name,
-        NamingStore & store,
+        /* [in] */ NamingStore & store,
         bool isCreationComplete,
         bool shouldUpdatePsd,
         PartitionedServiceDescriptor const & psd,
@@ -49,7 +49,7 @@ namespace Naming
 
     ErrorCode WriteServiceAtNameOwnerAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        FABRIC_SEQUENCE_NUMBER & result)
+        /* [out] */ FABRIC_SEQUENCE_NUMBER & result)
     {
         auto casted = AsyncOperation::End<WriteServiceAtNameOwnerAsyncOperation>(operation);
         

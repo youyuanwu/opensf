@@ -30,21 +30,21 @@ Serialization::IFabricSerializable * QueryResultListWrapperBase::FabricSerialize
     return QueryResultHelpers::CreateNew(resultKind);
 }        
 
-Common::SfStatus QueryResultListWrapperBase::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
+Common::SfStatus QueryResultListWrapperBase::GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&resultKind_);
     typeInformation.length = sizeof(resultKind_);   
     return FabricSerializationStatus::Success;
 }
 
-void QueryResultListWrapperBase::ToPublicApi(Common::ScopedHeap & , FABRIC_QUERY_RESULT_LIST & queryResultList)
+void QueryResultListWrapperBase::ToPublicApi(/* [in] */ Common::ScopedHeap & , /* [out] */ FABRIC_QUERY_RESULT_LIST & queryResultList)
 {
     queryResultList.Count = 0;
     queryResultList.Items = nullptr;
     queryResultList.Kind = FABRIC_QUERY_RESULT_ITEM_KIND_INVALID;
 }
 
-void QueryResultListWrapperBase::ToPublicApi(Common::ScopedHeap & , FABRIC_QUERY_RESULT_ITEM & queryResultItem)
+void QueryResultListWrapperBase::ToPublicApi(/* [in] */ Common::ScopedHeap & , /* [out] */ FABRIC_QUERY_RESULT_ITEM & queryResultItem)
 {
     queryResultItem.Item = nullptr;
     queryResultItem.Kind = FABRIC_QUERY_RESULT_ITEM_KIND_INVALID;

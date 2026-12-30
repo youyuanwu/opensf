@@ -13,10 +13,10 @@ using namespace Data::Utilities;
 using namespace Data::StateManager;
 
 ktl::StatusCode SerializableMetadataEnumerator::Create(
-    PartitionedReplicaId const & traceId,
-    KBuffer const & readBuffer,
-    KAllocator& allocator,
-    SPtr & result)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KBuffer const & readBuffer,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr & result)
 {
     result = _new(SERIALIZABLE_METADATA_ENUMERATOR, allocator) SerializableMetadataEnumerator(traceId, readBuffer);
 
@@ -52,8 +52,8 @@ bool SerializableMetadataEnumerator::MoveNext()
 }
 
 SerializableMetadataEnumerator::SerializableMetadataEnumerator(
-    PartitionedReplicaId const & traceId,
-    KBuffer const & readBuffer)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KBuffer const & readBuffer)
     : PartitionedReplicaTraceComponent(traceId)
     , itemReader_(readBuffer, GetThisAllocator())
     , endPos_(readBuffer.QuerySize() - 1)

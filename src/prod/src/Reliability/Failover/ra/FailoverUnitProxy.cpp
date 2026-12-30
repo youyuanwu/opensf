@@ -145,7 +145,7 @@ bool FailoverUnitProxy::TryAddToCurrentlyExecutingActionsLists(
     ProxyActionsListTypes::Enum const & plannedActions, 
     bool impactsServiceAvailability,
     FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext,
-    bool & cancelNeeded)
+    /* [out] */ bool & cancelNeeded)
 {
     cancelNeeded = false;
 
@@ -329,14 +329,14 @@ ProxyErrorCode FailoverUnitProxy::FinalizeDemoteToSecondary()
 }
 
 AsyncOperationSPtr FailoverUnitProxy::BeginOpenInstance(
-    IApplicationHost & applicationHost,
+    /* [in] */ IApplicationHost & applicationHost,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<OpenInstanceAsyncOperation>(applicationHost, *this, callback, parent);
 }
 
-ProxyErrorCode FailoverUnitProxy::EndOpenInstance(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ProxyErrorCode FailoverUnitProxy::EndOpenInstance(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {    
     return OpenInstanceAsyncOperation::End(asyncOperation, serviceLocation);
 }
@@ -354,7 +354,7 @@ ProxyErrorCode FailoverUnitProxy::EndCloseInstance(AsyncOperationSPtr const & as
 }
 
 AsyncOperationSPtr FailoverUnitProxy::BeginOpenReplica(
-    IApplicationHost & applicationHost,
+    /* [in] */ IApplicationHost & applicationHost,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -380,7 +380,7 @@ AsyncOperationSPtr FailoverUnitProxy::BeginChangeReplicaRole(
         parent);
 }
 
-ProxyErrorCode FailoverUnitProxy::EndChangeReplicaRole(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ProxyErrorCode FailoverUnitProxy::EndChangeReplicaRole(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {
     return ChangeReplicaRoleAsyncOperation::End(asyncOperation, serviceLocation);
 }
@@ -404,7 +404,7 @@ AsyncOperationSPtr FailoverUnitProxy::BeginOpenReplicator(
     return AsyncOperation::CreateAndStart<OpenReplicatorAsyncOperation>(*this, callback, parent);
 }
 
-ProxyErrorCode FailoverUnitProxy::EndOpenReplicator(AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint)
+ProxyErrorCode FailoverUnitProxy::EndOpenReplicator(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & replicationEndpoint)
 {
     return OpenReplicatorAsyncOperation::End(asyncOperation, replicationEndpoint);
 }
@@ -1214,7 +1214,7 @@ void FailoverUnitProxy::DoneCancelReplicatorCatchupReplicaSet()
     replicatorOperationManager_->RemoveOperationForCancel(ApiMonitoring::ApiName::CatchupReplicaSet);
 }
 
-ProxyErrorCode FailoverUnitProxy::ReplicatorGetStatus(FABRIC_SEQUENCE_NUMBER & firstLsn, FABRIC_SEQUENCE_NUMBER & lastLsn)
+ProxyErrorCode FailoverUnitProxy::ReplicatorGetStatus(/* [out] */ FABRIC_SEQUENCE_NUMBER & firstLsn, /* [out] */ FABRIC_SEQUENCE_NUMBER & lastLsn)
 {
     UserApiInvoker invoker(*this, InterfaceName::IReplicator, ApiName::GetStatus);
 
@@ -1243,7 +1243,7 @@ ProxyErrorCode FailoverUnitProxy::ReplicatorGetStatus(FABRIC_SEQUENCE_NUMBER & f
     return invoker.GetError(move(errorCode));
 }
 
-ProxyErrorCode FailoverUnitProxy::ReplicatorGetQuery(ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+ProxyErrorCode FailoverUnitProxy::ReplicatorGetQuery(/* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     UserApiInvoker invoker(*this, InterfaceName::IReplicator, ApiName::GetQuery);
 
@@ -1273,7 +1273,7 @@ ProxyErrorCode FailoverUnitProxy::ReplicatorGetQuery(ServiceModel::ReplicatorSta
     return invoker.GetError(move(errorCode));
 }
 
-Common::ErrorCode FailoverUnitProxy::ReplicaGetQuery(ServiceModel::ReplicaStatusQueryResultSPtr & result) const
+Common::ErrorCode FailoverUnitProxy::ReplicaGetQuery(/* [out] */ ServiceModel::ReplicaStatusQueryResultSPtr & result) const
 {
     if (statefulService_)
     {

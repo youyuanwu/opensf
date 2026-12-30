@@ -58,8 +58,8 @@ ErrorCode ChaosScheduleJob::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleJob::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_SCHEDULE_JOB & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_SCHEDULE_JOB & result) const
 {
     result.ChaosParameters = heap.AddString(chaosParametersReferenceKey_);
 

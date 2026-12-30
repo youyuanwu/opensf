@@ -182,9 +182,9 @@ namespace Common
         VariableArgument(char value);
         VariableArgument(wchar_t value);
         VariableArgument(char const* value);
-        VariableArgument(char * value);
+        VariableArgument(/* [in] */ char * value);
         VariableArgument(wchar_t const* value);
-        VariableArgument(wchar_t * value);
+        VariableArgument(/* [in] */ wchar_t * value);
         VariableArgument(std::string const & value);
         VariableArgument(std::wstring const & value);
         VariableArgument(literal_holder<char> const & value);

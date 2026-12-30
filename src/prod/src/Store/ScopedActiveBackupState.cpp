@@ -17,7 +17,7 @@ namespace Store
 {
     namespace StoreBackupRequester
     {
-        void WriteToTextWriter(TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -35,7 +35,7 @@ namespace Store
     }
 
     ScopedActiveBackupState::ScopedActiveBackupState(
-        StoreBackupState & activeBackupState,
+        /* [in] */ StoreBackupState & activeBackupState,
         StoreBackupState::State desiredBackupState)
         : activeBackupState_(activeBackupState)
     {
@@ -51,9 +51,9 @@ namespace Store
     }
 
     bool ScopedActiveBackupState::TryAcquire(
-        StoreBackupState & activeBackupState,
-        StoreBackupRequester::Enum const & backupRequester,
-        ScopedActiveBackupStateSPtr & scopedBackupState)
+        /* [in] */ StoreBackupState & activeBackupState,
+        /* [in] */ StoreBackupRequester::Enum const & backupRequester,
+        /* [out] */ ScopedActiveBackupStateSPtr & scopedBackupState)
     {
         ASSERT_IFNOT(StoreBackupRequester::IsValid(backupRequester), "ScopedActiveBackupState::TryAcquire(): Invalid value for backupRequester=[{0}]", backupRequester);
         

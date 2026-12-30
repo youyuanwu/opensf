@@ -1045,7 +1045,7 @@ namespace Common
         return;
     }
 
-    ErrorCode File::GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime)
+    ErrorCode File::GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime)
     {
         WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
         auto ntPath = Path::ConvertToNtPath(path);
@@ -1077,7 +1077,7 @@ namespace Common
         return bytesRead == 1 ? value : -1;
     }
 
-    int File::TryRead(void* buffer, int count)
+    int File::TryRead(/* [out][byte_count(count)][bytes_written(return)] */ void* buffer, int count)
     {
         ::DWORD bytesRead = 0;
         if (!::ReadFile(handle_, buffer, count, &bytesRead, nullptr))
@@ -1088,7 +1088,7 @@ namespace Common
         return bytesRead;
     };
 
-    ErrorCode File::TryRead2(void* buffer, int count, DWORD &bytesRead)
+    ErrorCode File::TryRead2(/* [out][byte_count(count)][bytes_written(bytesRead)] */ void* buffer, int count, DWORD &bytesRead)
     {
         if (count == 0)
         {
@@ -1107,7 +1107,7 @@ namespace Common
         }
     };
 
-    int File::TryWrite(const void* buffer, int count)
+    int File::TryWrite(/* [in][byte_count(count)] */ const void* buffer, int count)
     {
         ::DWORD bytesWritten = 0;
         ::WriteFile(handle_, buffer, (DWORD)count, &bytesWritten, nullptr);
@@ -1115,7 +1115,7 @@ namespace Common
         return bytesWritten;
     }
 
-    ErrorCode File::TryWrite2(const void* buffer, int count, DWORD & bytesWritten)
+    ErrorCode File::TryWrite2(/* [in][byte_count(count)] */ const void* buffer, int count, DWORD & bytesWritten)
     {
         if(!WriteFile(handle_, buffer, (DWORD)count, &bytesWritten, nullptr))
         {
@@ -1389,7 +1389,7 @@ namespace Common
         return make_shared<FileFind>(move(pattern));
     }
 
-    bool File::TryGetSize(int64 & size) const
+    bool File::TryGetSize(/* [out] */ int64 & size) const
     {
         return GetSize(size).IsSuccess();
     }
@@ -1407,7 +1407,7 @@ namespace Common
         return ErrorCode();
     }
 
-    ErrorCode File::GetSize(wstring const & fname, int64 & size)
+    ErrorCode File::GetSize(wstring const & fname, /* [out] */ int64 & size)
     {
         if (!File::Exists(fname))
         {

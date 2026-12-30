@@ -635,7 +635,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const& operation, FabricNodeSPtr & fabricNode)
+    static ErrorCode End(AsyncOperationSPtr const& operation, /* [out] */ FabricNodeSPtr & fabricNode)
     {
         auto thisPtr = AsyncOperation::End<CreateAndOpenAsyncOperation>(operation);
         fabricNode = std::move(AsyncOperation::Get<CreateAndOpenAsyncOperation>(operation)->fabricNode_);
@@ -1049,7 +1049,7 @@ protected:
 
 public:
 
-    void StartOutsideLock(AsyncOperationSPtr const & thisSPtr)
+    /* [requires_no_locks_held] */ void StartOutsideLock(AsyncOperationSPtr const & thisSPtr)
     {
         WriteInfo(TraceLifeCycle, this->Owner.TraceId, "Initializing {0} service ...", serviceName_);
 
@@ -1065,7 +1065,7 @@ protected:
         this->TryCancelTimer();
     }
 
-    void TryCancelTimer()
+    /* [requires_lock_held(timerLock_)] */ void TryCancelTimer()
     {
         if (retryTimerSPtr_)
         {
@@ -2625,7 +2625,7 @@ AsyncOperationSPtr FabricNode::BeginClose(
     return AsyncFabricComponent::BeginClose(timeout, callback, parent);
 }
 
-ErrorCode FabricNode::EndCreateAndOpen(AsyncOperationSPtr const & operation, FabricNodeSPtr & fabricNode)
+ErrorCode FabricNode::EndCreateAndOpen(AsyncOperationSPtr const & operation, /* [out] */ FabricNodeSPtr & fabricNode)
 {
     return CreateAndOpenAsyncOperation::End(operation, fabricNode);
 }

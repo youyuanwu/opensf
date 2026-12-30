@@ -85,7 +85,7 @@ AsyncOperationSPtr MulticastReplyContext::BeginReceive(TimeSpan timeout, AsyncCa
     return this->replies_->BeginDequeue(timeout, callback, parent);
 }
 
-ErrorCode MulticastReplyContext::EndReceive(AsyncOperationSPtr const & operation, MessageUPtr & reply, NodeInstance & requestDestination)
+ErrorCode MulticastReplyContext::EndReceive(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply, /* [out] */ NodeInstance & requestDestination)
 {
     auto result = this->replies_->EndDequeue(operation, reply);
     if (!result.IsSuccess())

@@ -27,11 +27,11 @@ namespace Data
 
         public:
             static SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                KGuid const & id,
-                KString const & backupFolder,
-                KAllocator & allocator,
-                bool test_doNotVerifyLogFile = false);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KGuid const & id,
+                /* [in] */ KString const & backupFolder,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ bool test_doNotVerifyLogFile = false);
 
         public:
             __declspec(property(get = get_HighestBackedupEpoch)) TxnReplicator::Epoch HighestBackedupEpoch;
@@ -54,40 +54,40 @@ namespace Data
 
         public:
             ktl::Awaitable<void> AnalyzeAsync(
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
         private:
             BackupFolderInfo(
-                Utilities::PartitionedReplicaId const & traceId,
-                KGuid const & id,
-                KString const & backupFolder,
-                bool test_doNotVerifyLogFile);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KGuid const & id,
+                /* [in] */ KString const & backupFolder,
+                /* [in] */ bool test_doNotVerifyLogFile);
 
         private:
             ktl::Awaitable<void> AddFolderAsync(
-                FABRIC_BACKUP_OPTION backupOption,
-                std::wstring const & backupDirectoryPath,
-                std::wstring const & backupMetadataFilePath,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ std::wstring const & backupDirectoryPath,
+                /* [in] */ std::wstring const & backupMetadataFilePath,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             void Trim();
 
             ktl::Awaitable<void> VerifyAsync(
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             void VerifyMetadataList();
 
             ktl::Awaitable<void> VerifyLogFilesAsync(
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
         private:
             void TraceException(
-                Common::WStringLiteral const & message,
-                ktl::Exception & exception) const;
+                /* [in] */ Common::WStringLiteral const & message,
+                /* [in] */ ktl::Exception & exception) const;
 
             void ThrowIfNecessary(
-                ktl::StatusCode status,
-                std::wstring const & message) const;
+                /* [in] */ ktl::StatusCode status,
+                /* [in] */ std::wstring const & message) const;
 
         private:
             KGuid const id_;

@@ -22,7 +22,7 @@ namespace ReplicationComponent {
     using std::move;
 
     PrimaryReplicator::CatchupAsyncOperation::CatchupAsyncOperation(
-        PrimaryReplicator & parent,
+        /* [in] */ PrimaryReplicator & parent,
         FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

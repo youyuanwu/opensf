@@ -56,8 +56,8 @@ namespace Common
         void WriteTo(TextWriter&, FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static ErrorCode FromString(std::wstring const & fabricVersionString, FabricVersion & fabricVersion);
-        static bool TryParse(std::wstring const & input, FabricVersion & fabricVersion);
+        static ErrorCode FromString(std::wstring const & fabricVersionString, /* [out] */ FabricVersion & fabricVersion);
+        static bool TryParse(std::wstring const & input, /* [out] */ FabricVersion & fabricVersion);
 
         FABRIC_FIELDS_02(codeVersion_, configVersion_);
 

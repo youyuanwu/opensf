@@ -62,8 +62,8 @@ ErrorCode NetworkRef::FromPublicApi(
 }
 
 void NetworkRef::ToPublicApi(
-    ScopedHeap & heap,
-    NETWORK_REF & publicNetworkRef) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ NETWORK_REF & publicNetworkRef) const
 {
     publicNetworkRef.Name = heap.AddString(this->Name);
     publicNetworkRef.Reserved = nullptr;

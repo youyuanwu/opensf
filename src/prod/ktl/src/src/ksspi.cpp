@@ -1099,7 +1099,7 @@ void KSspiSocketAcceptOp::DelayTimerCallback(
 }
 
 _Use_decl_annotations_
-void KSspiSocketAcceptOp::SetUserData(PVOID ptr)
+void KSspiSocketAcceptOp::SetUserData(/* [in] */ PVOID ptr)
 {
     _userData = ptr;
 }
@@ -1683,7 +1683,7 @@ ISocket::SPtr KSspiSocketReadOp::GetSocket()
 }
 
 _Use_decl_annotations_
-void KSspiSocketReadOp::SetUserData(PVOID Ptr)
+void KSspiSocketReadOp::SetUserData(/* [in] */ PVOID Ptr)
 {
     _userData = Ptr;
 }
@@ -1991,7 +1991,7 @@ ISocket::SPtr KSspiSocketWriteOp::GetSocket()
 }
 
 _Use_decl_annotations_
-void KSspiSocketWriteOp::SetUserData(PVOID Ptr)
+void KSspiSocketWriteOp::SetUserData(/* [in] */ PVOID Ptr)
 {
     _userData = Ptr;
 }

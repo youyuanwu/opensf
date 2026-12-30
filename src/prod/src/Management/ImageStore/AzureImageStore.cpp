@@ -120,7 +120,7 @@ ErrorCode AzureImageStore::OnRemoveObjectFromStore(
 ErrorCode AzureImageStore::OnDoesContentExistInStore(
     vector<wstring> const & remoteObjects,
     Common::TimeSpan const timeout,
-    map<wstring, bool> & objectExistsMap)
+    /* [out] */ map<wstring, bool> & objectExistsMap)
 {    
     TimeoutHelper timeoutHelper(timeout);
     vector<wstring> dummyLocalObjects;

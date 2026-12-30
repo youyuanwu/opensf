@@ -55,7 +55,7 @@ ErrorCode NodeTransitionResult::FromPublicApi(FABRIC_NODE_TRANSITION_RESULT cons
     return ErrorCodeValue::Success;
 }
 
-ErrorCode NodeTransitionResult::ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_RESULT & publicResult)
+ErrorCode NodeTransitionResult::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_NODE_TRANSITION_RESULT & publicResult)
 {
     Trace.WriteInfo(TraceComponent, "Inside NodeTransitionResult::ToPublicApi");
 

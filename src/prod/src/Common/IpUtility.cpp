@@ -28,7 +28,7 @@ using namespace std;
 using namespace Common;
 
 ErrorCode IpUtility::GetDnsServers(
-    std::vector<std::wstring> & list
+    /* [out] */ std::vector<std::wstring> & list
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -81,7 +81,7 @@ ErrorCode IpUtility::GetDnsServers(
 }
 
 ErrorCode IpUtility::GetDnsServersPerAdapter(
-    std::map<std::wstring, std::vector<std::wstring>> & map
+    /* [out] */ std::map<std::wstring, std::vector<std::wstring>> & map
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -131,7 +131,7 @@ ErrorCode IpUtility::GetDnsServersPerAdapter(
 }
 
 ErrorCode IpUtility::GetIpAddressesPerAdapter(
-    std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
+    /* [out] */ std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
     bool byFriendlyName
     )
 {
@@ -215,9 +215,9 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
 }
 
 ErrorCode IpUtility::GetIpAddressOnAdapter(
-    std::wstring adapterName,
+    /* [in] */ std::wstring adapterName,
     decltype(sockaddr::sa_family) addressFamily,
-    std::wstring & ipAddress
+    /* [out] */ std::wstring & ipAddress
    )
 {
     std::map<std::wstring, std::vector<IPPrefix>> adapterIpAddressMap;
@@ -247,8 +247,8 @@ ErrorCode IpUtility::GetIpAddressOnAdapter(
 }
 
 ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
-    std::wstring input,
-    std::wstring& output
+    /* [in] */ std::wstring input,
+    /* [out] */ std::wstring& output
     )
 {
     Common::Endpoint inputEp;
@@ -286,7 +286,7 @@ ErrorCode IpUtility::GetAdapterAddressOnTheSameNetwork(
 }
 
 ErrorCode IpUtility::GetGatewaysPerAdapter(
-    map<wstring, vector<wstring>> &map
+    /* [out] */ map<wstring, vector<wstring>> &map
     )
 {
 #if !defined(PLATFORM_UNIX)
@@ -342,7 +342,7 @@ ErrorCode IpUtility::GetGatewaysPerAdapter(
 
 ErrorCode IpUtility::GetFirstNonLoopbackAddress(
     std::map<std::wstring, std::vector<Common::IPPrefix>> addressesPerAdapter,
-    wstring & nonLoopbackIp)
+    /* [out] */ wstring & nonLoopbackIp)
 {
     std::wregex loopbackaddrIPv4(L"(127.0.0.)(.*)", std::regex::ECMAScript);
     std::wregex loopbackaddrIPv6(L"(0000:0000:0000:0000:0000:0000:0000)(.*)", std::regex::ECMAScript);

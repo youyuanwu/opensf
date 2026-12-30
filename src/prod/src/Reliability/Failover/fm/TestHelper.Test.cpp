@@ -200,7 +200,7 @@ wstring TestHelper::ReplicaRoleToString(Reliability::ReplicaRole::Enum replicaRo
 }
 
 
-ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, ReplicaFlags::Enum & flags, bool & isCreating)
+ReplicaInfo TestHelper::ReplicaInfoFromString(wstring const& replicaInfoStr, /* [out] */ ReplicaFlags::Enum & flags, /* [out] */ bool & isCreating)
 {
     vector<wstring> tempStrings;
     StringUtility::Split<wstring>(replicaInfoStr, tempStrings, L" ");
@@ -537,7 +537,7 @@ vector<wstring> TestHelper::ActionsToString(vector<StateMachineActionUPtr> const
     return result;
 }
 
-NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, unique_ptr<FailoverUnitInfo> & failoverUnitInfo)
+NodeInstance TestHelper::FailoverUnitInfoFromString(wstring const& report, /* [out] */ unique_ptr<FailoverUnitInfo> & failoverUnitInfo)
 {
     vector<wstring> temp;
     StringUtility::Split<wstring>(report, temp, L"|");
@@ -744,7 +744,7 @@ AsyncOperationSPtr TestHelper::DummyHealthReportingTransport::BeginReport(
 
 ErrorCode TestHelper::DummyHealthReportingTransport::EndReport(
     AsyncOperationSPtr const& operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     (void)reply;
 

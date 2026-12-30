@@ -42,7 +42,7 @@ IClock const & FMMessagePendingEntityList::get_Clock() const
 }
 
 FMMessagePendingEntityList::EnumerationResult FMMessagePendingEntityList::Enumerate(
-    Diagnostics::FMMessageRetryPerformanceData & perfData)
+    /* [in][out] */ Diagnostics::FMMessageRetryPerformanceData & perfData)
 {    
     perfData.OnSnapshotStart();
 
@@ -118,7 +118,7 @@ BackgroundWorkRetryType::Enum FMMessagePendingEntityList::ComputeRetryType(
 bool FMMessagePendingEntityList::TryComposeFMMessage(
     Common::StopwatchTime now,
     EntityEntryBaseSPtr const & entity,
-    FMMessageData & message)
+    /* [out] */ FMMessageData & message)
 {
     bool wasCreated = false;
 

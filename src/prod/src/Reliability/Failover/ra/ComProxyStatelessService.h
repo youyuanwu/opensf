@@ -29,7 +29,7 @@ namespace Reliability
                 Common::ComPointer<::IFabricStatelessServicePartition> const & partition,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & parent);
-            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation);
+            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation);
 
             Common::AsyncOperationSPtr BeginClose(
                 Common::AsyncCallback const & callback, 

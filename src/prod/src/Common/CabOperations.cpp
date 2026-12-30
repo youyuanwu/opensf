@@ -542,7 +542,7 @@ int CabOperations::ExtractFiltered(std::wstring const & cabPath, std::wstring co
 #endif
 }
 
-int CabOperations::ContainsFile(std::wstring const & cabPath, std::wstring const & checkedFile, bool & found)
+int CabOperations::ContainsFile(/* [in] */ std::wstring const & cabPath, /* [in] */ std::wstring const & checkedFile, /* [out] */ bool & found)
 {
 #if !defined(PLATFORM_UNIX)
     auto op = make_unique<CabContainsFileOperation>(cabPath, checkedFile);

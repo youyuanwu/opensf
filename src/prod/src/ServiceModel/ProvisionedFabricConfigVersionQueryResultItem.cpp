@@ -25,8 +25,8 @@ ProvisionedFabricConfigVersionQueryResultItem::ProvisionedFabricConfigVersionQue
 }
 
 void ProvisionedFabricConfigVersionQueryResultItem::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_PROVISIONED_CONFIG_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const
 {
     publicQueryResult.ConfigVersion = heap.AddString(configVersion_);
 }

@@ -15,7 +15,7 @@ namespace Management
 
         public:
             ProcessCheckExistenceRequestAsyncOperation(
-                RequestManager & requestManager,
+                /* [in] */ RequestManager & requestManager,
                 ImageStoreBaseRequest && checkExistenceRequest,
                 Transport::IpcReceiverContextUPtr && receiverContext,
                 Common::ActivityId const & activityId,
@@ -32,7 +32,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             Common::ErrorCode EndOperation(
-                Transport::MessageUPtr & reply,
+                /* [out] */ Transport::MessageUPtr & reply,
                 Common::AsyncOperationSPtr const & asyncOperation);      
 
         private:            

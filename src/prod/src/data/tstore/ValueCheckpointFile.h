@@ -24,31 +24,31 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    StoreTraceComponent & traceComponent,
-                    KString& filename,
-                    KBlockFile& file,
-                    KAllocator& allocator,
-                    ValueCheckpointFile::SPtr& result);
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ KString& filename,
+                    /* [in] */ KBlockFile& file,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ ValueCheckpointFile::SPtr& result);
 
             static ktl::StatusCode
                 Create(
-                    StoreTraceComponent & traceComponent,
-                    KString& filename,
-                    std::uint32_t fileId,
-                    KBlockFile& file,
-                    KAllocator& allocator,
-                    ValueCheckpointFile::SPtr& result);
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ KString& filename,
+                    /* [in] */ std::uint32_t fileId,
+                    /* [in] */ KBlockFile& file,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ ValueCheckpointFile::SPtr& result);
 
             static ktl::Awaitable<ValueCheckpointFile::SPtr> CreateAsync(
-                StoreTraceComponent & traceComponent,
-                KString& filename,
-                KAllocator& allocator);
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KString& filename,
+                /* [in] */ KAllocator& allocator);
 
             static ktl::Awaitable<ValueCheckpointFile::SPtr> CreateAsync(
-                StoreTraceComponent & traceComponent,
-                KString& filename,
-                std::uint32_t fileId,
-                KAllocator& allocator);
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KString& filename,
+                /* [in] */ std::uint32_t fileId,
+                /* [in] */ KAllocator& allocator);
 
             //
             // The currently supported value checkpoint file version.
@@ -78,7 +78,7 @@ namespace Data
             {
                 return propertiesSPtr_;
             }
-            void set_Properties(ValueCheckpointFileProperties& properties)
+            void set_Properties(/* [in] */ ValueCheckpointFileProperties& properties)
             {
                 propertiesSPtr_ = &properties;
             }
@@ -116,9 +116,9 @@ namespace Data
             // The file stream will be disposed when the checkpoint file is disposed.
             //
             static ktl::Awaitable<KSharedPtr<ValueCheckpointFile>> OpenAsync(
-                KAllocator& allocator,
-                KString& filename,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ KString& filename,
+                /* [in] */ StoreTraceComponent & traceComponent);
             
 
             //
@@ -126,8 +126,8 @@ namespace Data
             //
             template<typename TValue>
             ktl::Awaitable<TValue> ReadValueAsync(
-                VersionedItem<TValue>& versionItem,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                /* [in] */ VersionedItem<TValue>& versionItem,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 KSharedPtr<VersionedItem<TValue>>item (&versionItem);
                 // Validate the item has a value that can be read from disk.
@@ -220,7 +220,7 @@ namespace Data
             //
             template<typename TValue>
             ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(
-                VersionedItem<TValue>& versionItem)
+                /* [in] */ VersionedItem<TValue>& versionItem)
             {
                 KSharedPtr<VersionedItem<TValue>>item(&versionItem);
 
@@ -290,10 +290,10 @@ namespace Data
             //
             template<typename TValue>
             void WriteItem(
-                ktl::io::KFileStream& fileStream,
-                BinaryWriter& memoryBuffer,
-                VersionedItem<TValue>& item,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                /* [in] */ ktl::io::KFileStream& fileStream,
+                /* [in] */ BinaryWriter& memoryBuffer,
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 // Write the value into the memory buffer.
                 WriteValue(memoryBuffer, fileStream.GetPosition(), item, valueSerializer);
@@ -304,10 +304,10 @@ namespace Data
             //
             template<typename TValue>
             void WriteItem(
-                ktl::io::KFileStream& fileStream,
-                BinaryWriter& memoryBuffer,
-                VersionedItem<TValue>& item,
-                KBuffer& value)
+                /* [in] */ ktl::io::KFileStream& fileStream,
+                /* [in] */ BinaryWriter& memoryBuffer,
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ KBuffer& value)
             {
                 // Write the value into the memory buffer.
                 WriteValue(memoryBuffer, fileStream.GetPosition(), item, value);
@@ -319,28 +319,28 @@ namespace Data
             // metadata (e.g. properties and footer), and flush to disk.
             //
             ktl::Awaitable<void> FlushAsync(
-                ktl::io::KFileStream& stream,
-                SharedBinaryWriter& memoryBuffer);
+                /* [in] */ ktl::io::KFileStream& stream,
+                /* [in] */ SharedBinaryWriter& memoryBuffer);
 
             ktl::Awaitable<void> FlushMemoryBufferAsync(
-                ktl::io::KFileStream& fileStream,
-                SharedBinaryWriter& memoryBuffer);
+                /* [in] */ ktl::io::KFileStream& fileStream,
+                /* [in] */ SharedBinaryWriter& memoryBuffer);
 
             ktl::Awaitable<void> CloseAsync();
 
         private:
             static ktl::Awaitable<KBlockFile::SPtr> CreateBlockFileAsync(
-                KString& filename,
-                KAllocator& allocator,
-                KBlockFile::CreateDisposition createType);
+                /* [in] */ KString& filename,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ KBlockFile::CreateDisposition createType);
             ktl::Awaitable<ktl::io::KFileStream::SPtr> CreateFileStreamAsync();
 
             template<typename TValue>
             void WriteValue(
-                BinaryWriter& memoryBuffer,
-                std::int64_t basePosition,
-                VersionedItem<TValue>& item,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                /* [in] */ BinaryWriter& memoryBuffer,
+                /* [in] */ std::int64_t basePosition,
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 // Deleted items don't have values.  Only serialize valid items.
                 if (item.GetRecordKind() != RecordKind::DeletedVersion)
@@ -371,10 +371,10 @@ namespace Data
 
             template<typename TValue>
             void WriteValue(
-                BinaryWriter& memoryBuffer,
-                std::int64_t basePosition,
-                VersionedItem<TValue>& item,
-                KBuffer& value)
+                /* [in] */ BinaryWriter& memoryBuffer,
+                /* [in] */ std::int64_t basePosition,
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ KBuffer& value)
             {
                 // Deleted items don't have values.  Only serialize valid items.
                 if (item.GetRecordKind() != RecordKind::DeletedVersion)
@@ -426,18 +426,18 @@ namespace Data
             // Create a new key checkpoint file with the given filename.
             //
             ValueCheckpointFile(
-                KString& filename,
-                std::uint32_t fileId,
-                KBlockFile & file,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ KString& filename,
+                /* [in] */ std::uint32_t fileId,
+                /* [in] */ KBlockFile & file,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             //
             // Reserved for openasync.
             // 
             ValueCheckpointFile(
-                KString& filename,
-                KBlockFile & file,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ KString& filename,
+                /* [in] */ KBlockFile & file,
+                /* [in] */ StoreTraceComponent & traceComponent);
         };
     }
 }

@@ -41,13 +41,13 @@ namespace Reliability
                 Common::ErrorCode TryCreate(
                     Parameters const & parameters,
                     ReconfigurationAgent * ra,
-                    Storage::Api::IKeyValueStoreSPtr & kvs);
+                    /* [out] */ Storage::Api::IKeyValueStoreSPtr & kvs);
 
             private:
                 Common::ErrorCode TryCreateInternal(
                     Parameters const & parameters,
                     ReconfigurationAgent * ra,
-                    Storage::Api::IKeyValueStoreSPtr & kvs);
+                    /* [out] */ Storage::Api::IKeyValueStoreSPtr & kvs);
             };
         }
     }

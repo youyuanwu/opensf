@@ -34,7 +34,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            bool & isEncrypted) const;
+            /* [out] */ bool & isEncrypted) const;
        
         virtual void GetSections(
             Common::StringCollection & sectionNames, 
@@ -47,7 +47,7 @@ namespace Common
 
         static ConfigStoreSPtr Create();
         static ConfigStoreSPtr Create(GetConfigStoreImpl const & getConfigStore);
-        static ErrorCode FabricGetConfigStoreEnvironmentVariable(std::wstring & envVarName, std::wstring & envVarValue);
+        static ErrorCode FabricGetConfigStoreEnvironmentVariable(/* [out] */ std::wstring & envVarName, /* [out] */ std::wstring & envVarValue);
 
     private:
         bool DispatchUpdate(std::wstring const & section, std::wstring const & key);

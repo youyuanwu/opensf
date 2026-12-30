@@ -21,7 +21,7 @@ namespace Query
         Common::ErrorCode OnParallelQueryExecutionComplete(
             Common::ActivityId const & activityId,
             std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-            Transport::MessageUPtr & replyMessage) override;
+            /* [out] */ Transport::MessageUPtr & replyMessage) override;
 
         ServiceModel::QueryArgumentMap GetQueryArgumentMap(
             size_t index,
@@ -29,8 +29,8 @@ namespace Query
 
     private:
         Common::ErrorCode MergeDeployedCodePackageResults(
-            std::vector<ServiceModel::DeployedCodePackageQueryResult> & mergedQueryResult,
-            ServiceModel::QueryResult & results);
+            /* [in][out] */ std::vector<ServiceModel::DeployedCodePackageQueryResult> & mergedQueryResult,
+            /* [in] */ ServiceModel::QueryResult & results);
 
         std::vector<ServiceModel::QueryArgumentMap> queryArgumentMaps_;
     };

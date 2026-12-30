@@ -33,7 +33,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            bool & isEncrypted) const;
+            /* [out] */ bool & isEncrypted) const;
        
         virtual void GetSections(
             Common::StringCollection & sectionNames, 
@@ -53,12 +53,12 @@ namespace Common
     private:
         void ProcessAddedOrRemovedSection(
             ConfigSection const & section,
-            std::vector<std::pair<std::wstring, std::wstring>> & changes);
+            /* [in][out] */ std::vector<std::pair<std::wstring, std::wstring>> & changes);
 
         void ProcessModifiedSection(
             ConfigSection const & existingSection,
             ConfigSection const & updatedSection,
-            std::vector<std::pair<std::wstring, std::wstring>> & changes);
+            /* [in][out] */ std::vector<std::pair<std::wstring, std::wstring>> & changes);
 
         ConfigSettings settings_;
         mutable RwLock lock_;

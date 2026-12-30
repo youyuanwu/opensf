@@ -50,8 +50,8 @@ ServiceAggregatedHealthState::~ServiceAggregatedHealthState()
 }
 
 Common::ErrorCode ServiceAggregatedHealthState::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_HEALTH_STATE & publicServiceAggregatedHealthState) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_HEALTH_STATE & publicServiceAggregatedHealthState) const
 {
     // Entity information
     publicServiceAggregatedHealthState.ServiceName = heap.AddString(serviceName_);
@@ -79,7 +79,7 @@ Common::ErrorCode ServiceAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ServiceAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceAggregatedHealthState::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ServiceAggregatedHealthState({0}: {1})", serviceName_, aggregatedHealthState_);
 }

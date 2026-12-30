@@ -66,10 +66,10 @@ KString::SPtr FileLogManager::GetFullPathToLog(
 }
 
 FileLogManager::FileLogManager(
-    PartitionedReplicaId const & traceId,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig)
     , perfCounters_(perfCounters)
     , transactionalReplicatorConfig_(transactionalReplicatorConfig)
@@ -82,11 +82,11 @@ FileLogManager::~FileLogManager()
 }
 
 FileLogManager::SPtr FileLogManager::Create(
-    PartitionedReplicaId const & traceId,
-    TRPerformanceCountersSPtr const & perfCounters,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ TRPerformanceCountersSPtr const & perfCounters,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     FileLogManager * pointer = _new(FILELOGMANAGER_TAG, allocator)FileLogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -94,9 +94,9 @@ FileLogManager::SPtr FileLogManager::Create(
 }
 
 Awaitable<ktl::StatusCode> FileLogManager::CreateCopyLogAsync(
-    Epoch const startingEpoch,
-    std::int64_t startingLsn,
-    IndexingLogRecord::SPtr & newHead)
+    /* [in] */ Epoch const startingEpoch,
+    /* [in] */ std::int64_t startingLsn,
+    /* [out] */ IndexingLogRecord::SPtr & newHead)
 {
     IFlushCallbackProcessor::SPtr flushCallbackProcessor = physicalLogWriter_->CallbackManager->FlushCallbackProcessor;
 
@@ -232,9 +232,9 @@ void FileLogManager::DeleteLogFileAsync(KString const & fileName)
 }
 
 Awaitable<ktl::StatusCode> FileLogManager::CreateLogFileAsync(
-    bool createNew,
-    CancellationToken const & cancellationToken,
-    ILogicalLog::SPtr & result)
+    /* [in] */ bool createNew,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ ILogicalLog::SPtr & result)
 {
     static_cast<void>(createNew);
     static_cast<void>(cancellationToken);

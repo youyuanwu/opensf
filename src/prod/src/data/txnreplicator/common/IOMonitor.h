@@ -34,14 +34,14 @@ namespace TxnReplicator
 
         public:
             static IOMonitor::SPtr Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                std::wstring const & operationName,
-                Common::SystemHealthReportCode::Enum healthReportCode,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ std::wstring const & operationName,
+                /* [in] */ Common::SystemHealthReportCode::Enum healthReportCode,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ KAllocator & allocator);
 
-            static Common::TimeSpan ComputeRefreshTime(Common::TimeSpan const & timeThreshold);
+            static Common::TimeSpan ComputeRefreshTime(/* [in] */ Common::TimeSpan const & timeThreshold);
 
             void OnLogOperation(Common::TimeSpan const& elapsed);
 
@@ -57,11 +57,11 @@ namespace TxnReplicator
 
         private:
             IOMonitor(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                std::wstring const & operationName,
-                Common::SystemHealthReportCode::Enum healthReportCode,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ std::wstring const & operationName,
+                /* [in] */ Common::SystemHealthReportCode::Enum healthReportCode,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient);
 
             // Validate configuration values
             bool IsValidConfiguration();

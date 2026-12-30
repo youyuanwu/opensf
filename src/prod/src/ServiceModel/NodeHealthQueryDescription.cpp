@@ -84,7 +84,7 @@ ErrorCode NodeHealthQueryDescription::FromPublicApi(FABRIC_NODE_HEALTH_QUERY_DES
 }
 
 
-void NodeHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void NodeHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Node::Name, nodeName_);
 

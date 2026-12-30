@@ -53,7 +53,7 @@ wstring ApplicationHealthStatesFilter::ToString() const
 
 ErrorCode ApplicationHealthStatesFilter::FromString(
     wstring const & str,
-    ApplicationHealthStatesFilter & filter)
+    /* [out] */ ApplicationHealthStatesFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

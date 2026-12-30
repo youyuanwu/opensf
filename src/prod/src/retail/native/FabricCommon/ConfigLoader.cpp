@@ -54,7 +54,7 @@ ConfigLoader::~ConfigLoader()
 HRESULT ConfigLoader::FabricGetConfigStore(
     HMODULE dllModule,
     /* [in] */ REFIID riid,
-    /* [in] */ IFabricConfigStoreUpdateHandler *updateHandler,
+    /* [in][optional] */ IFabricConfigStoreUpdateHandler *updateHandler,
     /* [out, retval] */ void ** configStore)
 {
     if (configStore == NULL) 
@@ -73,8 +73,8 @@ HRESULT ConfigLoader::FabricGetConfigStore(
 }
 
 HRESULT ConfigLoader::FabricGetConfigStoreEnvironmentVariable( 
-    /* [out] */ IFabricStringResult **envVariableName,
-    /* [out] */ IFabricStringResult **envVariableValue)
+    /* [out][nullable_result] */ IFabricStringResult **envVariableName,
+    /* [out][nullable_result] */ IFabricStringResult **envVariableValue)
 {
     if ((envVariableName == NULL) || (envVariableValue == NULL)) 
     { 
@@ -112,7 +112,7 @@ ConfigStoreSPtr ConfigLoader::FabricGetConfigStore(HMODULE dllModule)
     return this->store_;
 }
 
-void ConfigLoader::FabricGetConfigStoreEnvironmentVariable(std::wstring & envVariableName, std::wstring & envVariableValue)
+void ConfigLoader::FabricGetConfigStoreEnvironmentVariable(/* [out] */ std::wstring & envVariableName, /* [out] */ std::wstring & envVariableValue)
 {
     {
         AcquireExclusiveLock lock(lock_);
@@ -367,7 +367,7 @@ ErrorCode ConfigLoader::ReplaceIPAddresses(ConfigSettings & configSettings)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN, wstring const & input, wstring & output)
+void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN, wstring const & input, /* [out] */ wstring & output)
 {
     if (input.find(L"[") == wstring::npos)
     {
@@ -381,10 +381,10 @@ void ConfigLoader::ReplaceSpecifiedAddressOrFQDN(wstring const & ipAddressOrFQDN
 }
 
 ErrorCode ConfigLoader::ReplaceIPAddress(
-    std::wstring & ipv4Address,
-    std::wstring & ipv6Address,
+    /* [in][out] */ std::wstring & ipv4Address,
+    /* [in][out] */ std::wstring & ipv6Address,
     std::wstring const & input, 
-    std::wstring & output)
+    /* [out] */ std::wstring & output)
 {
     output = input;
 
@@ -413,7 +413,7 @@ ErrorCode ConfigLoader::ReplaceIPAddress(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ConfigLoader::GetIPv4Address(wstring & ipv4Address)
+ErrorCode ConfigLoader::GetIPv4Address(/* [out] */ wstring & ipv4Address)
 {
     vector<Endpoint> ipv4Endpoints;
     auto error = Transport::TcpTransportUtility::GetLocalAddresses(ipv4Endpoints, ResolveOptions::IPv4);
@@ -441,7 +441,7 @@ ErrorCode ConfigLoader::GetIPv4Address(wstring & ipv4Address)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ConfigLoader::GetIPv6Address(wstring & ipv6Address)
+ErrorCode ConfigLoader::GetIPv6Address(/* [out] */ wstring & ipv6Address)
 {
     vector<Endpoint> ipv6Endpoints;
     auto error = Transport::TcpTransportUtility::GetLocalAddresses(ipv6Endpoints, ResolveOptions::IPv6);

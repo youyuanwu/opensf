@@ -12,14 +12,14 @@ using namespace ClientTest;
 using namespace Common;
 using namespace Api;
 
-TestClientFactory::TestClientFactory(FabricNodeConfigSPtr config)
+TestClientFactory::TestClientFactory(/* [in] */ FabricNodeConfigSPtr config)
 {
     clientSPtr_ = make_shared<MockFabricClientImpl>(config);
 }
 
 ErrorCode TestClientFactory::CreateLocalClientFactory(
-    FabricNodeConfigSPtr const& config,
-    IClientFactoryPtr &clientFactorPtr)
+    /* [in] */ FabricNodeConfigSPtr const& config,
+    /* [out] */ IClientFactoryPtr &clientFactorPtr)
 {
     shared_ptr<TestClientFactory> clientFactorySPtr(new TestClientFactory(move(config)));
 
@@ -28,31 +28,31 @@ ErrorCode TestClientFactory::CreateLocalClientFactory(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TestClientFactory::CreateQueryClient(Api::IQueryClientPtr & queryClientPtr)
+ErrorCode TestClientFactory::CreateQueryClient(/* [out] */ Api::IQueryClientPtr & queryClientPtr)
 {
     queryClientPtr = RootedObjectPointer<IQueryClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateSettingsClient(IClientSettingsPtr &clientSettingsPtr)
+ErrorCode TestClientFactory::CreateSettingsClient(/* [out] */ IClientSettingsPtr &clientSettingsPtr)
 {
     clientSettingsPtr = RootedObjectPointer<IClientSettings>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateServiceManagementClient(IServiceManagementClientPtr &servicemgmtPtr)
+ErrorCode TestClientFactory::CreateServiceManagementClient(/* [out] */ IServiceManagementClientPtr &servicemgmtPtr)
 {
     servicemgmtPtr = RootedObjectPointer<IServiceManagementClient>(clientSPtr_.get(), this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateApplicationManagementClient(IApplicationManagementClientPtr &applicationmgmtPtr)
+ErrorCode TestClientFactory::CreateApplicationManagementClient(/* [out] */ IApplicationManagementClientPtr &applicationmgmtPtr)
 {
     applicationmgmtPtr = RootedObjectPointer<IApplicationManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateClusterManagementClient(Api::IClusterManagementClientPtr &clustermgmtPtr)
+ErrorCode TestClientFactory::CreateClusterManagementClient(/* [out] */ Api::IClusterManagementClientPtr &clustermgmtPtr)
 {
     clustermgmtPtr = RootedObjectPointer<IClusterManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
@@ -64,122 +64,122 @@ ErrorCode TestClientFactory::CreateAccessControlClient(IAccessControlClientPtr &
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateHealthClient(IHealthClientPtr &healthClientPtr)
+ErrorCode TestClientFactory::CreateHealthClient(/* [out] */ IHealthClientPtr &healthClientPtr)
 {
     healthClientPtr = RootedObjectPointer<IHealthClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreatePropertyManagementClient(IPropertyManagementClientPtr &propertyMgmtClientPtr)
+ErrorCode TestClientFactory::CreatePropertyManagementClient(/* [out] */ IPropertyManagementClientPtr &propertyMgmtClientPtr)
 {
     propertyMgmtClientPtr = RootedObjectPointer<IPropertyManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateServiceGroupManagementClient(IServiceGroupManagementClientPtr &serviceGroupMgmtClientPtr)
+ErrorCode TestClientFactory::CreateServiceGroupManagementClient(/* [out] */ IServiceGroupManagementClientPtr &serviceGroupMgmtClientPtr)
 {
     serviceGroupMgmtClientPtr = RootedObjectPointer<IServiceGroupManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateInfrastructureServiceClient(IInfrastructureServiceClientPtr &infraClientPtr)
+ErrorCode TestClientFactory::CreateInfrastructureServiceClient(/* [out] */ IInfrastructureServiceClientPtr &infraClientPtr)
 {
     infraClientPtr = RootedObjectPointer<IInfrastructureServiceClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateInternalInfrastructureServiceClient(IInternalInfrastructureServiceClientPtr &infraClientPtr)
+ErrorCode TestClientFactory::CreateInternalInfrastructureServiceClient(/* [out] */ IInternalInfrastructureServiceClientPtr &infraClientPtr)
 {
     infraClientPtr = RootedObjectPointer<IInternalInfrastructureServiceClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateTestManagementClient(ITestManagementClientPtr &testManagementClientPtr)
+ErrorCode TestClientFactory::CreateTestManagementClient(/* [out] */ ITestManagementClientPtr &testManagementClientPtr)
 {
     testManagementClientPtr = RootedObjectPointer<ITestManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateTestManagementClientInternal(ITestManagementClientInternalPtr &testManagementClientInternalPtr)
+ErrorCode TestClientFactory::CreateTestManagementClientInternal(/* [out] */ ITestManagementClientInternalPtr &testManagementClientInternalPtr)
 {
     testManagementClientInternalPtr = RootedObjectPointer<ITestManagementClientInternal>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateFaultManagementClient(IFaultManagementClientPtr &faultManagementClientPtr)
+ErrorCode TestClientFactory::CreateFaultManagementClient(/* [out] */ IFaultManagementClientPtr &faultManagementClientPtr)
 {
     faultManagementClientPtr = RootedObjectPointer<IFaultManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateFileStoreServiceClient(IFileStoreServiceClientPtr & fileStoreServiceClientPtr)
+ErrorCode TestClientFactory::CreateFileStoreServiceClient(/* [out] */ IFileStoreServiceClientPtr & fileStoreServiceClientPtr)
 {
     fileStoreServiceClientPtr = RootedObjectPointer<IFileStoreServiceClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateInternalFileStoreServiceClient(Api::IInternalFileStoreServiceClientPtr &internalFileStoreClientPtr)
+ErrorCode TestClientFactory::CreateInternalFileStoreServiceClient(/* [out] */ Api::IInternalFileStoreServiceClientPtr &internalFileStoreClientPtr)
 {
     internalFileStoreClientPtr = RootedObjectPointer<IInternalFileStoreServiceClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateImageStoreClient(Api::IImageStoreClientPtr &imageStoreClientPtr)
+ErrorCode TestClientFactory::CreateImageStoreClient(/* [out] */ Api::IImageStoreClientPtr &imageStoreClientPtr)
 {
     imageStoreClientPtr = RootedObjectPointer<IImageStoreClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
 
-ErrorCode TestClientFactory::CreateTestClient(ITestClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateTestClient(/* [out] */ ITestClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<ITestClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateInternalTokenValidationServiceClient(IInternalTokenValidationServiceClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateInternalTokenValidationServiceClient(/* [out] */ IInternalTokenValidationServiceClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<IInternalTokenValidationServiceClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateRepairManagementClient(IRepairManagementClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateRepairManagementClient(/* [out] */ IRepairManagementClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<IRepairManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateComposeManagementClient(IComposeManagementClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateComposeManagementClient(/* [out] */ IComposeManagementClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<IComposeManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateSecretStoreClient(ISecretStoreClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateSecretStoreClient(/* [out] */ ISecretStoreClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<ISecretStoreClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateResourceManagerClient(Api::IResourceManagerClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateResourceManagerClient(/* [out] */ Api::IResourceManagerClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<IResourceManagerClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateResourceManagementClient(IResourceManagementClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateResourceManagementClient(/* [out] */ IResourceManagementClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<IResourceManagementClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateNetworkManagementClient(INetworkManagementClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateNetworkManagementClient(/* [out] */ INetworkManagementClientPtr &clientPtr)
 {
 	clientPtr = RootedObjectPointer<INetworkManagementClient>(nullptr, this->CreateComponentRoot());
 	return ErrorCode::Success();
 }
 
-ErrorCode TestClientFactory::CreateGatewayResourceManagerClient(IGatewayResourceManagerClientPtr &clientPtr)
+ErrorCode TestClientFactory::CreateGatewayResourceManagerClient(/* [out] */ IGatewayResourceManagerClientPtr &clientPtr)
 {
     clientPtr = RootedObjectPointer<IGatewayResourceManagerClient>(nullptr, this->CreateComponentRoot());
     return ErrorCode::Success();

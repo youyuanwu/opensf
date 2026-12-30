@@ -42,7 +42,7 @@ ComFabricTransportListenerFactory::~ComFabricTransportListenerFactory()
     /* [in] */ IFabricTransportMessageHandler *clientRequestHandler,
     /* [in] */ IFabricTransportConnectionHandler *clientConnectionHandler,
     /* [in] */ IFabricTransportMessageDisposer *disposeProcessor,
-    /* [out, retval] */ IFabricTransportListener ** listener)
+    /* [out, retval][nullable_result] */ IFabricTransportListener ** listener)
 {
     if (riid != IID_IFabricTransportListener) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (listener == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

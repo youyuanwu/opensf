@@ -46,7 +46,7 @@ GetApplicationResourceListQuerySpecification::GetApplicationResourceListQuerySpe
 ErrorCode GetApplicationResourceListQuerySpecification::OnParallelQueryExecutionComplete(
     ActivityId const & activityId,
     map<QuerySpecificationSPtr, QueryResult> & queryResults,
-    Transport::MessageUPtr & replyMessage)
+    /* [out] */ Transport::MessageUPtr & replyMessage)
 {
     WriteInfo(
         TraceType,

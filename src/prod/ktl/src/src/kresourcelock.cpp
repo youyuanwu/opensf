@@ -46,9 +46,9 @@ KResourceLock::KResourceLock(
 
 ktl::StatusCode
 KResourceLock::Create(
-    KResourceLock::SPtr& ResourceLock,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ KResourceLock::SPtr& ResourceLock,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -71,8 +71,8 @@ KResourceLock::Create(
 
 ktl::StatusCode
 KResourceLock::AllocateAcquire(
-    AcquireContext::SPtr& Async,
-    std::uint32_t AllocationTag
+    /* [out] */ AcquireContext::SPtr& Async,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status;
@@ -95,9 +95,9 @@ KResourceLock::AllocateAcquire(
 
 void
 KResourceLock::AcquireShared(
-    AcquireContext& Async,
-    KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* const ParentAsync
+    /* [in] */ AcquireContext& Async,
+    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync
     )
 
 /*++
@@ -165,9 +165,9 @@ Return Value:
 
 void
 KResourceLock::AcquireExclusive(
-    AcquireContext& Async,
-    KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* const ParentAsync
+    /* [in] */ AcquireContext& Async,
+    /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync
     )
 {
     if (Async.Status() != K_STATUS_NOT_STARTED) {
@@ -311,8 +311,8 @@ KResourceLock::AcquireContext::AcquireContext(
 
 void
 KResourceLock::AcquireContext::InitializeForAcquire(
-    KResourceLock& ResourceLock,
-    bool IsExclusiveAcquire
+    /* [in][out] */ KResourceLock& ResourceLock,
+    /* [in] */ bool IsExclusiveAcquire
     )
 {
     _ResourceLock = &ResourceLock;
@@ -453,7 +453,7 @@ KResourceLock::AcquireContext::OnReuse(
 
 bool
 KResourceLock::AcquireContext::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     return Complete(Status);

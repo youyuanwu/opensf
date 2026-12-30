@@ -127,7 +127,7 @@ bool SequenceStreamInformation::IsForInstanceUpdate() const
     return (upToLsn_ == opensf::invalid_sequence_number);
 }
 
-void SequenceStreamInformation::WriteTo(Common::TextWriter& writer, FormatOptions const &) const
+void SequenceStreamInformation::WriteTo(/* [in] */ Common::TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "{0}+{1}:{2} [{3}, {4}): {5} reports, invalidate: {6}", 

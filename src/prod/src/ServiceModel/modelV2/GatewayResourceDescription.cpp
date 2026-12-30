@@ -71,7 +71,7 @@ ErrorCode GatewayResourceDescription::TryValidate(wstring const &traceId) const
     return this->Properties.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void GatewayResourceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void GatewayResourceDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",
@@ -93,7 +93,7 @@ wstring GatewayResourceDescription::ToString() const
 
 ErrorCode GatewayResourceDescription::FromString(
     wstring const & descriptionStr,
-    GatewayResourceDescription & description)
+    /* [out] */ GatewayResourceDescription & description)
 {
     return opensf::deserialize_json(description, descriptionStr, static_cast<JsonSerializerFlags>(JsonSerializerFlags::DateTimeInIsoFormat | JsonSerializerFlags::EnumInStringFormat));
 }

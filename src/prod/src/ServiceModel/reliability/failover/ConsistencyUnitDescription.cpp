@@ -54,7 +54,7 @@ namespace Reliability
         }
     }
 
-    void ConsistencyUnitDescription::WriteTo(TextWriter& w, FormatOptions const&) const
+    void ConsistencyUnitDescription::WriteTo(/* [in] */ TextWriter& w, FormatOptions const&) const
     {
         w << consistencyUnitId_ << ", " << static_cast<int>(partitionKind_);
 

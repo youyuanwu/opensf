@@ -22,7 +22,7 @@ namespace Naming
     StringLiteral const TraceComponent("ProcessRequest");
 
     EntreeService::RequestAsyncOperationBase::RequestAsyncOperationBase(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         Common::TimeSpan timeout,
         AsyncCallback const & callback,
@@ -40,7 +40,7 @@ namespace Naming
     }
 
     EntreeService::RequestAsyncOperationBase::RequestAsyncOperationBase(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         NamingUri const & name,
         FabricActivityHeader const & activityHeader,
         Common::TimeSpan const timeout,
@@ -95,7 +95,7 @@ namespace Naming
 
     ErrorCode EntreeService::RequestAsyncOperationBase::End(
         AsyncOperationSPtr const & operation,
-        MessageUPtr & reply)
+        /* [out] */ MessageUPtr & reply)
     {        
         auto casted = AsyncOperation::End<RequestAsyncOperationBase>(operation);
 

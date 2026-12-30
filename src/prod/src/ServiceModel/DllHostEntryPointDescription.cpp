@@ -102,7 +102,7 @@ ErrorCode DllHostHostedManagedDllDescription::FromPublicApi(FABRIC_DLLHOST_HOSTE
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DllHostHostedManagedDllDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION & publicDescription) const
+void DllHostHostedManagedDllDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION & publicDescription) const
 {
     publicDescription.AssemblyName = heap.AddString(this->AssemblyName);
 }
@@ -195,7 +195,7 @@ ErrorCode DllHostHostedUnmanagedDllDescription::FromPublicApi(FABRIC_DLLHOST_HOS
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DllHostHostedUnmanagedDllDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION & publicDescription) const
+void DllHostHostedUnmanagedDllDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION & publicDescription) const
 {
     publicDescription.DllName = heap.AddString(this->DllName);
 }
@@ -354,7 +354,7 @@ ErrorCode DllHostHostedDllDescription::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_D
     }
 }
 
-void DllHostHostedDllDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION & publicDescription) const
+void DllHostHostedDllDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION & publicDescription) const
 {
     publicDescription.Kind = DllHostHostedDllKind::ToPublicApi(this->Kind);
 
@@ -605,7 +605,7 @@ ErrorCode DllHostEntryPointDescription::FromPublicApi(FABRIC_DLLHOST_ENTRY_POINT
     return ErrorCode::Success();
 }
 
-void DllHostEntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void DllHostEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     auto descriptionList = heap.AddItem<FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION_LIST>();
     publicDescription.IsolationPolicyType = CodePackageIsolationPolicyType::ToPublicApi(this->IsolationPolicyType);    

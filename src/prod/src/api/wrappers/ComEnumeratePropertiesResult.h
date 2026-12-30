@@ -36,7 +36,7 @@ namespace Api
 
         HRESULT STDMETHODCALLTYPE GetProperty(
             ULONG index,
-            IFabricPropertyValueResult ** property);
+            /* [out] */ IFabricPropertyValueResult ** property);
 
     private:
         Naming::EnumeratePropertiesResult enumerationResult_;

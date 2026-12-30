@@ -53,7 +53,7 @@ namespace ServiceModel
             }
         }
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum val)
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum val)
         {
             switch (val)
             {

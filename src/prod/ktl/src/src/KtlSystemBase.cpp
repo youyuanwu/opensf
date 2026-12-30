@@ -151,7 +151,7 @@ void KtlSystemBase::SetEnableAllocationCounters(bool ToEnabled)
 
 
 void
-KtlSystemBase::Activate(std::uint32_t MaxActiveDurationInMsecs)
+KtlSystemBase::Activate(/* [in] */ std::uint32_t MaxActiveDurationInMsecs)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -166,7 +166,7 @@ KtlSystemBase::Activate(std::uint32_t MaxActiveDurationInMsecs)
 }
 
 void
-KtlSystemBase::Deactivate(std::uint32_t MaxDeactiveDurationInMsecs)
+KtlSystemBase::Deactivate(/* [in] */ std::uint32_t MaxDeactiveDurationInMsecs)
 {
         KInvariant(!IsCurrentThreadOwned());        // NOTE: Deactivate() can't be called on a KTL thread - will deadlock/fail
 
@@ -316,8 +316,8 @@ KtlSystemBase::DefaultSystemThreadPool()
 
 ktl::StatusCode
 KtlSystemBase::RegisterGlobalObject(
-    /* null-terminated */ const wchar_t* ObjectName,
-    KSharedBase& Object
+    /* [in][string] */ const wchar_t* ObjectName,
+    /* [in][out] */ KSharedBase& Object
     )
 {
     ObjectEntry* objectEntry;
@@ -360,7 +360,7 @@ KtlSystemBase::RegisterGlobalObject(
 
 void
 KtlSystemBase::UnregisterGlobalObject(
-    /* null-terminated */ const wchar_t* ObjectName
+    /* [in][string] */ const wchar_t* ObjectName
     )
 {
     ObjectEntry* p = NULL;
@@ -386,7 +386,7 @@ KtlSystemBase::UnregisterGlobalObject(
 
 KSharedBase::SPtr
 KtlSystemBase::GetGlobalObjectSharedBase(
-    /* null-terminated */ const wchar_t* ObjectName
+    /* [in][string] */ const wchar_t* ObjectName
     )
 {
     ObjectEntry* p = NULL;
@@ -462,7 +462,7 @@ KtlSystemBase::DumpDebugInfo()
         const char*       _Description;
         KtlCoreAllocator* _Allocator;
 
-        AllocatorDesc(const char* Description, KtlCoreAllocator* Allocator)
+        AllocatorDesc(/* [in] */ const char* Description, /* [in] */ KtlCoreAllocator* Allocator)
             :   _Description(Description),
                 _Allocator(Allocator)
         {
@@ -543,7 +543,7 @@ KtlSystemBase::DumpDebugInstanceId(std::uint8_t* Result)
 
 // Default derivation implementation
 ktl::StatusCode
-KtlSystemBase::StartSystemInstance(std::uint32_t MaxActiveDurationInMsecs)
+KtlSystemBase::StartSystemInstance(/* [in] */ std::uint32_t MaxActiveDurationInMsecs)
 {
     static_cast<void>(MaxActiveDurationInMsecs);
     return ktl::status::success;
@@ -609,7 +609,7 @@ KtlSystemBase::GetKtlSystemBases()
     return *result;
 }
 
-KtlSystemBase* KtlSystemBase::TryFindKtlSystem(opensf::guid& ForId)
+KtlSystemBase* KtlSystemBase::TryFindKtlSystem(/* [in] */ opensf::guid& ForId)
 {
     K_LOCK_BLOCK(gs_GlobalLock)
     {
@@ -649,8 +649,8 @@ KtlSystemBase::DebugOutputKtlSystemBases()
 
 std::int32_t
 KtlSystemBase::ObjectEntryKey::Compare(
-    ObjectEntryKey& First,
-    ObjectEntryKey& Second
+    /* [in] */ ObjectEntryKey& First,
+    /* [in] */ ObjectEntryKey& Second
     )
 {
     return wcscmp(First.String, Second.String);
@@ -722,7 +722,7 @@ KtlSystem::IsCurrentThreadOwned()
 //
 
 KtlSystemChildCleanup::KtlSystemChildCleanup(
-    KtlSystem& ParentKtlSystem
+    /* [in] */ KtlSystem& ParentKtlSystem
     ) : _ParentKtlSystem(ParentKtlSystem), _ChildKtlSystem(nullptr)
 {
 }
@@ -733,8 +733,8 @@ KtlSystemChildCleanup::~KtlSystemChildCleanup()
 
 void
 KtlSystemChildCleanup::RunCleanup(
-    KtlSystemChild& ChildKtlSystem,
-    std::uint32_t MaxDeactiveDurationInMsecs
+    /* [in] */ KtlSystemChild& ChildKtlSystem,
+    /* [in] */ std::uint32_t MaxDeactiveDurationInMsecs
     )
 {
     //

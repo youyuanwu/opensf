@@ -40,7 +40,7 @@ namespace Common
     }
 
     template <>
-    bool StringUtility::TryFromWString<bool>(std::wstring const & string, bool & parsed)
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, /* [out] */ bool & parsed)
     {
         if (AreEqualCaseInsensitive(string, L"true"))
         {
@@ -173,23 +173,23 @@ namespace Common
 #endif
     }
 
-    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output)
+    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, /* [in][out] */ std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, output).ToHResult();
     }
 
-    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
+    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, minSize, maxSize, output).ToHResult();
     }
 
-    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, /* [in][out] */ std::wstring & output)
     {
         size_t minSize = acceptNull ? 0 : ParameterValidator::MinStringSize;
         return StringUtility::LpcwstrToWstring2(ptr, acceptNull, minSize, ParameterValidator::MaxStringSize, output);
     }
 
-    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output)
     {
         if (ptr == nullptr)
         {
@@ -215,7 +215,7 @@ namespace Common
         }
     }
 
-    ErrorCode StringUtility::LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output)
     {
         if (ptr == nullptr)
         {
@@ -253,7 +253,7 @@ namespace Common
         }
     }
 
-    bool StringUtility::TruncateIfNeeded(std::wstring & s, size_t maxSize)
+    bool StringUtility::TruncateIfNeeded(/* [in] */ std::wstring & s, size_t maxSize)
     {
         if (s.size() <= maxSize)
         {
@@ -265,7 +265,7 @@ namespace Common
         return true;
     }
     
-    bool StringUtility::TruncateStartIfNeeded(std::wstring & s, size_t maxSize)
+    bool StringUtility::TruncateStartIfNeeded(/* [in] */ std::wstring & s, size_t maxSize)
     {
         if (s.size() <= maxSize)
         {
@@ -277,7 +277,7 @@ namespace Common
         return true;
     }
 
-    std::wstring StringUtility::LimitNumberOfCharacters(const std::wstring &s, wchar_t token, size_t maxSize)
+    std::wstring StringUtility::LimitNumberOfCharacters(/* [in] */ const std::wstring &s, wchar_t token, size_t maxSize)
     {
         size_t position = 0;
         size_t numberOfOccurences = 0;
@@ -297,7 +297,7 @@ namespace Common
         return s.substr(0, position);
     }
 
-    void StringUtility::ReplaceEndWithTruncateMarker(std::wstring & s)
+    void StringUtility::ReplaceEndWithTruncateMarker(/* [in] */ std::wstring & s)
     {
         // Replace last characters with a marker so users know the string was truncated
         static wstring TruncateMarker(L" [Truncated]");
@@ -312,7 +312,7 @@ namespace Common
 #endif
     }
     
-    void StringUtility::ReplaceStartWithTruncateMarker(std::wstring & s)
+    void StringUtility::ReplaceStartWithTruncateMarker(/* [in] */ std::wstring & s)
     {
         // Replace first characters with a marker so users know the string was truncated
         static wstring TruncateMarker(L" [Truncated]");
@@ -326,13 +326,13 @@ namespace Common
 #endif
     }
 
-    SfResult StringUtility::LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path)
+    SfResult StringUtility::LpcwstrToFilePath(wchar_t const * ptr, /* [out] */ std::wstring & path)
     {
         // Allow empty paths for current directory
         return StringUtility::LpcwstrToWstring2(ptr, true, 0, ParameterValidator::MaxFilePathSize, path).ToHResult();
     }
 
-    SfResult StringUtility::FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output)
+    SfResult StringUtility::FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output)
     {
         ASSERT_IF(((count > 0) && (items == NULL)), "The items must not be null.");
 

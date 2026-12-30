@@ -14,10 +14,10 @@ using namespace Data::Utilities;
 using namespace ktl;
 
 BackupLogFileAsyncEnumerator::SPtr BackupLogFileAsyncEnumerator::Create(
-    KWString const & fileName,
-    std::uint32_t logRecordCount,
-    BlockHandle & blockHandle,
-    KAllocator & allocator)
+    /* [in] */ KWString const & fileName,
+    /* [in] */ std::uint32_t logRecordCount,
+    /* [in] */ BlockHandle & blockHandle,
+    /* [in] */ KAllocator & allocator)
 {
     BackupLogFileAsyncEnumerator * pointer = _new(BACKUP_LOG_FILE_ASYNC_ENUMERATOR_TAG, allocator) BackupLogFileAsyncEnumerator(
         fileName,
@@ -44,7 +44,7 @@ LogRecord::SPtr BackupLogFileAsyncEnumerator::GetCurrent()
 // 2. Read from the cache if avaiable.
 // 3. Read the next block and populate the cache if available.
 ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::MoveNextAsync(
-    CancellationToken const& cancellationToken)
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -246,9 +246,9 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::ReadBlockAsync()
 }
 
 BackupLogFileAsyncEnumerator::BackupLogFileAsyncEnumerator(
-    KWString const & fileName,
-    std::uint32_t logRecordCount,
-    BlockHandle & blockHandle) noexcept
+    /* [in] */ KWString const & fileName,
+    /* [in] */ std::uint32_t logRecordCount,
+    /* [in] */ BlockHandle & blockHandle) noexcept
     : KObject<BackupLogFileAsyncEnumerator>()
     , KShared<BackupLogFileAsyncEnumerator>()
     , fileName_(fileName)

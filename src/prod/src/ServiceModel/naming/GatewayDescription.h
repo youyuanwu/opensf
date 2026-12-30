@@ -66,7 +66,7 @@ namespace Naming
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_GATEWAY_INFORMATION &) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_GATEWAY_INFORMATION &) const;
 
         FABRIC_FIELDS_03(address_, nodeInstance_, nodeName_);
 

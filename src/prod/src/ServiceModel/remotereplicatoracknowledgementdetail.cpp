@@ -58,8 +58,8 @@ RemoteReplicatorAcknowledgementDetail & RemoteReplicatorAcknowledgementDetail::o
 }
 
 ErrorCode RemoteReplicatorAcknowledgementDetail::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult) const
 {
     (void)heap;
 
@@ -72,7 +72,7 @@ ErrorCode RemoteReplicatorAcknowledgementDetail::ToPublicApi(
 }
 
 ErrorCode RemoteReplicatorAcknowledgementDetail::FromPublicApi(
-    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult)
+    /* [in] */ FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult)
 {
     this->avgReceiveAckDuration_ = publicResult.AverageReceiveDurationMilliseconds;
     this->avgApplyAckDuration_ = publicResult.AverageApplyDurationMilliseconds;

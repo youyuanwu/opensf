@@ -23,36 +23,36 @@ namespace Common
     namespace IpUtility
     {
         ErrorCode GetDnsServers(
-            std::vector<std::wstring> & list
+            /* [out] */ std::vector<std::wstring> & list
             );
 
         ErrorCode GetDnsServersPerAdapter(
-            std::map<std::wstring, std::vector<std::wstring>> & map
+            /* [out] */ std::map<std::wstring, std::vector<std::wstring>> & map
             );
 
         ErrorCode GetIpAddressesPerAdapter(
-            std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
+            /* [out] */ std::map<std::wstring, std::vector<Common::IPPrefix>> & map,
             bool byFriendlyName = false
             );
 
         ErrorCode GetIpAddressOnAdapter(
-            std::wstring adapterName,
+            /* [in] */ std::wstring adapterName,
             decltype(sockaddr::sa_family) addressFamily,
-            std::wstring & ipAddress
+            /* [out] */ std::wstring & ipAddress
         );
 
         ErrorCode GetAdapterAddressOnTheSameNetwork(
-            std::wstring input,
-            std::wstring& output
+            /* [in] */ std::wstring input,
+            /* [out] */ std::wstring& output
             );
 
         ErrorCode GetGatewaysPerAdapter(
-            std::map<std::wstring, std::vector<std::wstring>> &map
+            /* [out] */ std::map<std::wstring, std::vector<std::wstring>> &map
             );
 
         ErrorCode GetFirstNonLoopbackAddress(
             std::map<std::wstring, std::vector<Common::IPPrefix>> addressesPerAdapter,
-            std::wstring &nonLoopbackIp
+            /* [out] */ std::wstring &nonLoopbackIp
             );
     }
 }

@@ -48,7 +48,7 @@ namespace Hosting2
     public:
         DownloadManager(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting,
+            /* [in] */ HostingSubsystem & hosting,
             Common::FabricNodeConfigSPtr const &);
         virtual ~DownloadManager();
 
@@ -59,7 +59,7 @@ namespace Hosting2
 
         Common::ErrorCode EndDownloadApplication(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatusMapSPtr & appDownloadStatus);
+            /* [out] */ OperationStatusMapSPtr & appDownloadStatus);
 
         Common::AsyncOperationSPtr BeginDownloadApplicationPackage(
             ServiceModel::ApplicationIdentifier const & applicationId,
@@ -78,8 +78,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownloadApplicationPackage(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatus & downloadStatus,
-            ServiceModel::ApplicationPackageDescription & applicationPackageDescription);
+            /* [out] */ OperationStatus & downloadStatus,
+            /* [out] */ ServiceModel::ApplicationPackageDescription & applicationPackageDescription);
 
         Common::AsyncOperationSPtr BeginDownloadServicePackage(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
@@ -98,8 +98,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownloadServicePackage(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatus & downloadStatus,
-            ServiceModel::ServicePackageDescription & servicePackageDescription);
+            /* [out] */ OperationStatus & downloadStatus,
+            /* [out] */ ServiceModel::ServicePackageDescription & servicePackageDescription);
 
         Common::AsyncOperationSPtr BeginDownloadFabricUpgradePackage(
             Common::FabricVersion const & fabricVersion,
@@ -121,7 +121,7 @@ namespace Hosting2
         // Note: The continuation token is expected to be the application name
         Common::ErrorCode GetApplicationsQueryResult(
             std::wstring const & filterApplicationName,
-            std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
+            /* [out] */ std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
             std::wstring const & continuationToken);
         Common::ErrorCode GetServiceManifestQueryResult(
             std::wstring const & filterApplicationName,

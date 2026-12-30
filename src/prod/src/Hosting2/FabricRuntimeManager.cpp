@@ -32,7 +32,7 @@ StringLiteral const TraceType("FabricRuntimeManager");
 //
 FabricRuntimeManager::FabricRuntimeManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting) :
+    /* [in] */ HostingSubsystem & hosting) :
     RootedObject(root),
     hosting_(hosting),
     runtimeRegistrationTable_(),
@@ -76,8 +76,8 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     Reliability::ServiceDescription const & serviceDescription,
     ServiceModel::ServicePackageActivationContext const & activationContext,
-    uint64 & sequenceNumber,
-    ServiceTypeRegistrationSPtr & serviceTypeRegistration)
+    /* [out] */ uint64 & sequenceNumber,
+    /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration)
 {
     return FindServiceTypeRegistration(
 	versionedServiceTypeId,
@@ -91,7 +91,7 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
 ErrorCode FabricRuntimeManager::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     wstring const & applicationName,
-    wstring & hostId)
+    /* [out] */ wstring & hostId)
 {
     return GetHostId(
       	versionedServiceTypeId,
@@ -104,7 +104,7 @@ ErrorCode FabricRuntimeManager::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     wstring const & applicationName,
     ServicePackageActivationContext const & activationContext,
-    wstring & hostId)
+    /* [out] */ wstring & hostId)
 {
     static_cast<void>(applicationName);
     
@@ -132,8 +132,8 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
     Reliability::ServiceDescription const & serviceDescription,
     ServiceModel::ServicePackageActivationContext const & activationContext,
     bool shouldActivate,
-    uint64 & sequenceNumber,
-    ServiceTypeRegistrationSPtr & serviceTypeRegistration)
+    /* [out] */ uint64 & sequenceNumber,
+    /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration)
 {
     serviceTypeRegistration = ServiceTypeRegistrationSPtr();
     ServiceTypeState serviceTypeState;
@@ -262,7 +262,7 @@ ErrorCode FabricRuntimeManager::FindServiceTypeRegistration(
 
 ErrorCode FabricRuntimeManager::GetRuntimeIds(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    CaseInsensitiveStringSet & runtimeIds)
+    /* [out] */ CaseInsensitiveStringSet & runtimeIds)
 {
     vector<RuntimeRegistrationSPtr> registrations;
     auto error = this->runtimeRegistrationTable_->Find(servicePackageInstanceId, registrations);
@@ -285,7 +285,7 @@ ErrorCode FabricRuntimeManager::GetRuntimeIds(
 
 ErrorCode FabricRuntimeManager::GetRuntimeIds(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    CaseInsensitiveStringSet & runtimeIds)
+    /* [out] */ CaseInsensitiveStringSet & runtimeIds)
 {
     vector<RuntimeRegistrationSPtr> registrations;
     auto error = this->runtimeRegistrationTable_->Find(codePackageInstanceId, registrations);
@@ -446,7 +446,7 @@ ErrorCode FabricRuntimeManager::CreateServiceTypeRegistration(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & servicePackagePublicActivationId,
-    ServiceTypeRegistrationSPtr & serviceTypeRegistration)
+    /* [out] */ ServiceTypeRegistrationSPtr & serviceTypeRegistration)
 {
     RuntimeRegistrationSPtr runtimeRegistration;
     auto error = runtimeRegistrationTable_->Find(runtimeId, runtimeRegistration);
@@ -485,8 +485,8 @@ void FabricRuntimeManager::UnregisterIpcRequestHandler()
 }
 
 void FabricRuntimeManager::ProcessIpcMessage(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     if (action == Hosting2::Protocol::Actions::RegisterServiceTypeRequest)
@@ -512,8 +512,8 @@ void FabricRuntimeManager::ProcessIpcMessage(
 }
 
 void FabricRuntimeManager::ProcessRegisterFabricRuntimeRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricRuntimeRequest requestBody;
     if (!message.GetBody<RegisterFabricRuntimeRequest>(requestBody))
@@ -569,7 +569,7 @@ void FabricRuntimeManager::ProcessRegisterFabricRuntimeRequest(
 void FabricRuntimeManager::SendRegisterFabricRuntimeReply(
     RegisterFabricRuntimeRequest const & requestBody,
     ErrorCode const error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricRuntimeReply replybody(error);
     MessageUPtr reply = make_unique<Message>(replybody);
@@ -631,7 +631,7 @@ void FabricRuntimeManager::CleanRuntimeRegistrationEntry(wstring const & runtime
 
 ErrorCode FabricRuntimeManager::ValidateRuntimeRegistrationEntry(
     wstring const & runtimeId,
-    RuntimeRegistrationSPtr & registration)
+    /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     auto error = this->runtimeRegistrationTable_->Validate(runtimeId, registration);
     WriteTrace(
@@ -645,8 +645,8 @@ ErrorCode FabricRuntimeManager::ValidateRuntimeRegistrationEntry(
 }
 
 void FabricRuntimeManager::ProcessUnregisterFabricRuntimeRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     UnregisterFabricRuntimeRequest requestBody;
     if (!message.GetBody<UnregisterFabricRuntimeRequest>(requestBody))
@@ -678,7 +678,7 @@ void FabricRuntimeManager::ProcessUnregisterFabricRuntimeRequest(
 
 ErrorCode FabricRuntimeManager::RemoveRuntimeRegistrationEntry(
     wstring const & runtimeId,
-    RuntimeRegistrationSPtr & registration)
+    /* [out] */ RuntimeRegistrationSPtr & registration)
 {
     // remove entry from the runtime registration table
     auto error = this->runtimeRegistrationTable_->Remove(runtimeId, registration);
@@ -695,7 +695,7 @@ ErrorCode FabricRuntimeManager::RemoveRuntimeRegistrationEntry(
 void FabricRuntimeManager::SendUnregisterFabricRuntimeReply(
     UnregisterFabricRuntimeRequest const & requestBody,
     ErrorCode const error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     UnregisterFabricRuntimeReply replybody(error);
     MessageUPtr reply = make_unique<Message>(replybody);
@@ -709,8 +709,8 @@ void FabricRuntimeManager::SendUnregisterFabricRuntimeReply(
 }
 
 void FabricRuntimeManager::ProcessRegisterServiceTypeRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterServiceTypeRequest requestBody;
     if (!message.GetBody<RegisterServiceTypeRequest>(requestBody))
@@ -767,7 +767,7 @@ void FabricRuntimeManager::ProcessRegisterServiceTypeRequest(
 void FabricRuntimeManager::SendRegisterServiceTypeReply(
     RegisterServiceTypeRequest const & requestBody,
     ErrorCode const error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     RegisterServiceTypeReply replybody(error);
     MessageUPtr reply = make_unique<Message>(replybody);

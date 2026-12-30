@@ -20,45 +20,45 @@ public:
     using ValueType = KBuffer::SPtr;
 
     static HRESULT Create(
-        KAllocator& allocator,
-        TxnReplicator::IStateProvider2 *stateProvider,
-        fnNotifyStoreChangeCallback callback,
-        fnCleanupContextCallback cleanupCallback,
-        void* ctx,
-        DictionaryChangeHandler::SPtr& result);
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ TxnReplicator::IStateProvider2 *stateProvider,
+        /* [in] */ fnNotifyStoreChangeCallback callback,
+        /* [in] */ fnCleanupContextCallback cleanupCallback,
+        /* [in] */ void* ctx,
+        /* [out] */ DictionaryChangeHandler::SPtr& result);
 
 public :
     //
     // IDictionaryChangeHandler methods
     //
     ktl::Awaitable<void> OnAddedAsync(
-        TxnReplicator::TransactionBase const& replicatorTransaction,
-        KeyType key,
-        ValueType value,
-        LONG64 sequenceNumber,
-        bool isPrimary) noexcept;
+        /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+        /* [in] */ KeyType key,
+        /* [in] */ ValueType value,
+        /* [in] */ LONG64 sequenceNumber,
+        /* [in] */ bool isPrimary) noexcept;
 
     ktl::Awaitable<void> OnUpdatedAsync(
-        TxnReplicator::TransactionBase const& replicatorTransaction,
-        KeyType key,
-        ValueType value,
-        LONG64 sequenceNumber,
-        bool isPrimary) noexcept;
+        /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+        /* [in] */ KeyType key,
+        /* [in] */ ValueType value,
+        /* [in] */ LONG64 sequenceNumber,
+        /* [in] */ bool isPrimary) noexcept;
 
     ktl::Awaitable<void> OnRemovedAsync(
-        TxnReplicator::TransactionBase const& replicatorTransaction,
-        KeyType key,
-        LONG64 sequenceNumber,
-        bool isPrimary) noexcept;
+        /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+        /* [in] */ KeyType key,
+        /* [in] */ LONG64 sequenceNumber,
+        /* [in] */ bool isPrimary) noexcept;
 
-    ktl::Awaitable<void> OnRebuiltAsync(Data::Utilities::IAsyncEnumerator<Data::KeyValuePair<KeyType, Data::KeyValuePair<LONG64, ValueType>>> & enumerableState) noexcept;
+    ktl::Awaitable<void> OnRebuiltAsync(/* [in] */ Data::Utilities::IAsyncEnumerator<Data::KeyValuePair<KeyType, Data::KeyValuePair<LONG64, ValueType>>> & enumerableState) noexcept;
 
 private:
     DictionaryChangeHandler(
-        TxnReplicator::IStateProvider2 *stateProvider,
-        fnNotifyStoreChangeCallback callback,
-        fnCleanupContextCallback cleanupCallback,
-        void* ctx);
+        /* [in] */ TxnReplicator::IStateProvider2 *stateProvider,
+        /* [in] */ fnNotifyStoreChangeCallback callback,
+        /* [in] */ fnCleanupContextCallback cleanupCallback,
+        /* [in] */ void* ctx);
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
     struct StoreChangeDataItem
@@ -81,7 +81,7 @@ private:
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
 private:
-    static NTSTATUS StaticInit(KAllocator &allocator);
+    static NTSTATUS StaticInit(/* [in] */ KAllocator &allocator);
 
 private:
     static Common::atomic_bool s_initialized;

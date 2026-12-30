@@ -49,7 +49,7 @@ namespace Client
 
         Common::ErrorCode TryPutOrGetRsp(
             Common::NamingUri const & fullName,
-            Naming::ResolvedServicePartitionSPtr &,
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr &,
             LruClientCacheCallbackSPtr const & callback = LruClientCacheCallbackSPtr());
 
         Common::ErrorCode TryRemoveRsp(
@@ -58,10 +58,10 @@ namespace Client
         Common::ErrorCode TryGetRsp(
             Common::NamingUri const & fullName,
             Naming::PartitionKey const &, 
-            Naming::ResolvedServicePartitionSPtr &);
+            /* [out] */ Naming::ResolvedServicePartitionSPtr &);
 
         void GetAllRsps(
-            std::vector<Naming::ResolvedServicePartitionSPtr> &);
+            /* [out] */ std::vector<Naming::ResolvedServicePartitionSPtr> &);
 
         Common::AsyncOperationSPtr BeginTryGetRsp(
             Naming::PartitionKey const &, 
@@ -71,8 +71,8 @@ namespace Client
         Common::ErrorCode EndTryGetRsp(
             Common::NamingUri const & fullName,
             Common::AsyncOperationSPtr const &,
-            bool & isFirstWaiter,
-            Naming::ResolvedServicePartitionSPtr &);
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ Naming::ResolvedServicePartitionSPtr &);
 
         Common::AsyncOperationSPtr BeginTryInvalidateRsp(
             Naming::ResolvedServicePartitionSPtr const &,
@@ -82,8 +82,8 @@ namespace Client
         Common::ErrorCode EndTryInvalidateRsp(
             Common::NamingUri const & fullName,
             Common::AsyncOperationSPtr const &,
-            bool & isFirstWaiter,
-            Naming::ResolvedServicePartitionSPtr &);
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ Naming::ResolvedServicePartitionSPtr &);
 
         Common::ErrorCode CancelWaiters(Naming::PartitionKey const &);
 
@@ -115,15 +115,15 @@ namespace Client
 
         bool TryGetPartitionKeyFromRsp(
             Naming::ResolvedServicePartitionSPtr const &,
-            Naming::PartitionKey &);
+            /* [out] */ Naming::PartitionKey &);
 
         Common::ErrorCode GetPartitionIndex(
             Naming::ResolvedServicePartitionSPtr const &,
-            int &);
+            /* [out] */ int &);
 
         Common::ErrorCode GetPartitionIndex(
             Naming::PartitionKey const &,
-            int &);
+            /* [out] */ int &);
 
         static Common::NamingUri::Hasher KeyHasher;
 

@@ -25,28 +25,28 @@ namespace Hosting2
             Common::PCCertContext certContext,
             std::wstring const & serverThumbprint,
             Common::ComPointer<IFabricCodePackageHost> codePackageHost, 
-            ApplicationHostSPtr & host);
+            /* [out] */ ApplicationHostSPtr & host);
 
     protected:
 
         virtual Common::ErrorCode OnCreateAndAddFabricRuntime(
             FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,            
             Common::ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-            FabricRuntimeImplSPtr & fabricRuntime);
+            /* [out] */ FabricRuntimeImplSPtr & fabricRuntime);
 
         virtual Common::ErrorCode OnGetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            CodePackageActivationContextSPtr & codePackageActivationContext);
+            /* [out] */ CodePackageActivationContextSPtr & codePackageActivationContext);
 
         virtual Common::ErrorCode OnUpdateCodePackageContext(
             CodePackageContext const & codeContext);
 
-        virtual void ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        virtual void ProcessIpcMessage(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
     private:
         void ProcessActivateCodePackageRequest(
             Transport::Message & message, 
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
         void OnProcessActivateCodePackageRequestCompleted(
             Common::AsyncOperationSPtr const & operation);
@@ -57,7 +57,7 @@ namespace Hosting2
         
         void ProcessDeactivateCodePackageRequest(
             Transport::Message & message, 
-            Transport::IpcReceiverContextUPtr & context);
+            /* [in] */ Transport::IpcReceiverContextUPtr & context);
         
         void OnProcessDeactivateCodePackageRequestCompleted(
             Common::AsyncOperationSPtr const & operation);

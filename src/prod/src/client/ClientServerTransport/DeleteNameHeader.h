@@ -23,7 +23,7 @@ namespace Naming
         __declspec (property(get=get_IsExplicit)) bool IsExplicit;
         bool get_IsExplicit() { return isExplicit_; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w << "DeleteNameHeader( explicit = " << isExplicit_ << " )";
         }

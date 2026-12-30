@@ -21,7 +21,7 @@ Return Value: Nothing.
 --*/
 typedef VOID
     (__cdecl *Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK)(
-    PVOID Context
+    /* [in] */ PVOID Context
     );
 
 /*++
@@ -43,9 +43,9 @@ Nothing.
 --*/
 typedef VOID
     (__cdecl *Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK)(
-    HANDLE leaseHandle,
-    LPCWSTR RemoteLeasingApplicationIdentifier,
-    PVOID Context
+    /* [in] */ HANDLE leaseHandle,
+    /* [in] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+    /* [in] */ PVOID Context
     );
 
 /*++
@@ -63,8 +63,8 @@ Return Value: Nothing.
 
 typedef VOID
     (__cdecl *Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK)(
-    LPCWSTR RemoteLeasingApplicationIdentifier,
-    PVOID Context
+    /* [in] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+    /* [in] */ PVOID Context
     );
 
 /*++
@@ -83,13 +83,13 @@ Return Value:
 --*/
 typedef VOID
     (__cdecl *Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK)(
-    HANDLE localApplicationHandle,
-    LONGLONG localInstance,
-    LONG localTTL,
-    LPCWSTR remoteSocketAddress,
-    LONGLONG remoteInstance,
-    LONG remoteTTL,
-    PVOID context
+    /* [in] */ HANDLE localApplicationHandle,
+    /* [in] */ LONGLONG localInstance,
+    /* [in] */ LONG localTTL,
+    /* [in] */ LPCWSTR remoteSocketAddress,
+    /* [in] */ LONGLONG remoteInstance,
+    /* [in] */ LONG remoteTTL,
+    /* [in] */ PVOID context
     );
 
 // 
@@ -116,18 +116,18 @@ to retrieve the actual error that occured.
 --*/
 HANDLE __cdecl
     Dummy_RegisterLeasingApplication(
-    LPCWSTR SocketAddress,
-    LPCWSTR LeasingApplicationIdentifier,
-    PLEASE_CONFIG_DURATIONS leaseConfigDurations,
-    LONG, // LeaseSuspendDurationMilliseconds
-    LONG, // ArbitrationDurationMilliseconds
-    LONG, // NumOfLeaseRetry
-    Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
-    Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
-    Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
-    Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
-    PVOID CallbackContext,
-    PLONGLONG Instance
+    /* [in] */ LPCWSTR SocketAddress,
+    /* [in] */ LPCWSTR LeasingApplicationIdentifier,
+    /* [in] */ PLEASE_CONFIG_DURATIONS leaseConfigDurations,
+    /* [in] */ LONG, // LeaseSuspendDurationMilliseconds
+    /* [in] */ LONG, // ArbitrationDurationMilliseconds
+    /* [in] */ LONG, // NumOfLeaseRetry
+    /* [in] */ Dummy_LEASING_APPLICATION_EXPIRED_CALLBACK LeasingApplicationExpired,
+    /* [in] */ Dummy_REMOTE_LEASING_APPLICATION_EXPIRED_CALLBACK RemoteLeasingApplicationExpired,
+    /* [in] */ Dummy_LEASING_APPLICATION_ARBITRATE_CALLBACK LeasingApplicationArbitrate,
+    /* [in][optional] */ Dummy_LEASING_APPLICATION_LEASE_ESTABLISHED_CALLBACK LeasingApplicationLeaseEstablished,
+    /* [in][optional] */ PVOID CallbackContext,
+    /* [out][optional] */ PLONGLONG Instance
     );
 
 
@@ -144,7 +144,7 @@ to retrieve the actual error that occured.
 --*/
 BOOL __cdecl
     Dummy_UnregisterLeasingApplication(
-    HANDLE LeasingApplication
+    /* [in] */ HANDLE LeasingApplication
     );
 
 /*++
@@ -167,10 +167,10 @@ to retrieve the actual error that occured.
 --*/
 HANDLE __cdecl
     Dummy_EstablishLease(
-    HANDLE LeasingApplication,
-    LPCWSTR RemoteApplicationIdentifier,
-    LPCWSTR RemoteSocketAddress,
-    LONGLONG RemoteLeaseAgentInstanceId
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+    /* [in] */ LPCWSTR RemoteSocketAddress,
+    /* [in] */ LONGLONG RemoteLeaseAgentInstanceId
     );
 
 /*++
@@ -188,7 +188,7 @@ to retrieve the actual error that occured.
 --*/
 BOOL __cdecl
     Dummy_TerminateLease(
-    HANDLE Lease
+    /* [in] */ HANDLE Lease
     );
 
 /*++
@@ -205,9 +205,9 @@ TRUE if arguments are valid, FALSE otherwise.
 --*/
 BOOL __cdecl
     Dummy_GetLeasingApplicationExpirationTime(
-    HANDLE LeasingApplication,
-    PLONG RemainingTimeToLiveMilliseconds,
-    PLONGLONG KernelCurrentTime
+    /* [in] */ HANDLE LeasingApplication,
+    /* [out] */ PLONG RemainingTimeToLiveMilliseconds,
+    /* [out] */ PLONGLONG KernelCurrentTime
     );
 
 /*++
@@ -222,8 +222,8 @@ Return Value:
 --*/
 BOOL __cdecl
     Dummy_SetGlobalLeaseExpirationTime(
-    HANDLE LeasingApplication,
-    LONGLONG KernelCurrentTime
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LONGLONG KernelCurrentTime
     );
 
 /*++
@@ -242,10 +242,10 @@ TRUE if arguments are valid, FALSE otherwise.
 --*/
 BOOL __cdecl
 Dummy_GetRemoteLeaseExpirationTime(
-    HANDLE LeasingApplication,
-    LPCWSTR RemoteApplicationIdentifier,
-    PLONG MonitorExpireTTL,
-    PLONG SubjectExpireTTL
+    /* [in] */ HANDLE LeasingApplication,
+    /* [in] */ LPCWSTR RemoteApplicationIdentifier,
+    /* [out] */ PLONG MonitorExpireTTL,
+    /* [out] */ PLONG SubjectExpireTTL
     );
 
 /*++
@@ -276,9 +276,9 @@ TRUE if arguments are valid, FALSE otherwise.
 --*/
 BOOL __cdecl
     Dummy_CompleteArbitrationSuccessProcessing(
-    HANDLE localApplicationHandle,
+    /* [in] */ HANDLE localApplicationHandle,
     LONGLONG localInstance,
-    LPCWSTR remoteSocketAddress,
+    /* [in] */ LPCWSTR remoteSocketAddress,
     LONGLONG remoteInstance,
     LONG localTTL,
     LONG remoteTTL
@@ -295,7 +295,7 @@ TRUE if arguments are valid, FALSE otherwise.
 --*/
 BOOL __cdecl
     Dummy_DeleteRegisteredApplication(
-    LPCWSTR LeasingApplicationIdentifier
+    /* [in] */ LPCWSTR LeasingApplicationIdentifier
     );
 
 /*++
@@ -308,7 +308,7 @@ TRUE if arguments are valid, FALSE otherwise.
 --*/
 BOOL __cdecl
     Dummy_FaultLeaseAgent(
-    LPCWSTR LocalSocketAddress
+    /* [in] */ LPCWSTR LocalSocketAddress
     );
 
 std::wstring Dummy_DumpLeases();

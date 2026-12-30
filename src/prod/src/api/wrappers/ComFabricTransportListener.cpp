@@ -29,7 +29,7 @@ class ComFabricTransportListener::OpenOperationContext
         ComAsyncOperationContext)
 
 public:
-    OpenOperationContext(ComFabricTransportListener & owner)
+    OpenOperationContext(/* [in] */ ComFabricTransportListener & owner)
         : ComAsyncOperationContext(),
         owner_(owner)
     {
@@ -40,7 +40,7 @@ public:
     }
 
     HRESULT Initialize(
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
@@ -59,7 +59,7 @@ public:
         return hr;
     }
 
-    static HRESULT End(IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
+    static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context, IFabricStringResult **serviceAddress)
     {
         if (context == NULL || serviceAddress == NULL)
         {
@@ -122,7 +122,7 @@ public ComAsyncOperationContext
         ComAsyncOperationContext)
 
 public:
-    CloseOperationContext(ComFabricTransportListener & owner)
+    CloseOperationContext(/* [in] */ ComFabricTransportListener & owner)
         : ComAsyncOperationContext(),
         owner_(owner)
     {
@@ -133,7 +133,7 @@ public:
     }
 
     HRESULT Initialize(
-        IFabricAsyncOperationCallback * callback)
+        /* [in] */ IFabricAsyncOperationCallback * callback)
     {
         ComPointer<IUnknown> rootCPtr;
         HRESULT hr = owner_.QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
@@ -152,7 +152,7 @@ public:
         return S_OK;
     }
 
-    static HRESULT End(IFabricAsyncOperationContext * context)
+    static HRESULT End(/* [in] */ IFabricAsyncOperationContext * context)
     {
         if (context == NULL) 
         {

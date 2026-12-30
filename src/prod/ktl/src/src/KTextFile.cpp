@@ -13,8 +13,8 @@ KTextFile::KTextFile(std::wstring buffer, std::uint32_t maxLineLength)
 
 KTextFile::~KTextFile() = default;
 
-ktl::StatusCode KTextFile::OpenSynchronous(std::wstring_view name, std::uint32_t maxLineLength, SPtr& file,
-    std::uint32_t allocationTag, KAllocator* allocator)
+ktl::StatusCode KTextFile::OpenSynchronous(/* [in] */ std::wstring_view name, /* [in] */ std::uint32_t maxLineLength, /* [out] */ SPtr& file,
+    /* [in] */ std::uint32_t allocationTag, /* [in] */ KAllocator* allocator)
 {
     file = nullptr;
     std::filesystem::path path;
@@ -70,9 +70,9 @@ public:
 
 KTextFile::OpenContext::~OpenContext() = default;
 
-ktl::StatusCode KTextFile::OpenAsynchronous(std::wstring_view name, std::uint32_t maxLineLength, SPtr& file,
-    std::uint32_t allocationTag, KAllocator* allocator, KAsyncContextBase::CompletionCallback completion,
-    KAsyncContextBase* parent)
+ktl::StatusCode KTextFile::OpenAsynchronous(/* [in] */ std::wstring_view name, /* [in] */ std::uint32_t maxLineLength, /* [out] */ SPtr& file,
+    /* [in] */ std::uint32_t allocationTag, /* [in] */ KAllocator* allocator, /* [in] */ KAsyncContextBase::CompletionCallback completion,
+    /* [in][optional] */ KAsyncContextBase* parent)
 {
     OpenContext::SPtr op = _new(allocationTag, *allocator) OpenContext(maxLineLength, file, allocationTag);
     if (!op) { return ktl::status::insufficient_resources; }
@@ -80,7 +80,7 @@ ktl::StatusCode KTextFile::OpenAsynchronous(std::wstring_view name, std::uint32_
     return op->start(name, completion, parent);
 }
 
-ktl::StatusCode KTextFile::ReadLine(std::wstring& line)
+ktl::StatusCode KTextFile::ReadLine(/* [out] */ std::wstring& line)
 {
     if (EndOfFile()) { return ktl::status::end_of_file; }
     ++_LineNumber;
@@ -111,7 +111,7 @@ namespace
     }
 }
 
-ktl::StatusCode KTextFile::ReadBinary(std::vector<std::byte>& result)
+ktl::StatusCode KTextFile::ReadBinary(/* [out] */ std::vector<std::byte>& result)
 {
     if (EndOfFile()) { return ktl::status::end_of_file; }
     auto status = copy_bytes(_Remaining, result);
@@ -119,7 +119,7 @@ ktl::StatusCode KTextFile::ReadBinary(std::vector<std::byte>& result)
     return status;
 }
 
-ktl::StatusCode KTextFile::ReadRawBinary(std::vector<std::byte>& result) const
+ktl::StatusCode KTextFile::ReadRawBinary(/* [out] */ std::vector<std::byte>& result) const
 {
     return copy_bytes(_Buffer, result);
 }

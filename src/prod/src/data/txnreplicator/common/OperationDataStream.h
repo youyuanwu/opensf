@@ -23,11 +23,11 @@ namespace TxnReplicator
 
     public:
 
-        Common::SfResult CreateAsyncGetNextContext(KSharedPtr<AsyncGetNextContext> & asyncContext) noexcept override;
+        Common::SfResult CreateAsyncGetNextContext(/* [out] */ KSharedPtr<AsyncGetNextContext> & asyncContext) noexcept override;
 
         virtual ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-            ktl::CancellationToken const & cancellationToken,
-            Data::Utilities::OperationData::CSPtr & result) noexcept = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken,
+            /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept = 0;
 
         virtual void Dispose() override;
 

@@ -172,7 +172,7 @@ AsyncOperationSPtr Replicator::BeginOpen(
         state); 
 }
 
-ErrorCode Replicator::EndOpen(AsyncOperationSPtr const & asyncOperation, wstring & endpoint)
+ErrorCode Replicator::EndOpen(AsyncOperationSPtr const & asyncOperation, /* [out] */ wstring & endpoint)
 {
     return OpenAsyncOperation::End(asyncOperation, endpoint);
 }
@@ -309,7 +309,7 @@ ErrorCode Replicator::EndUpdateEpoch(
 
 // ******* GetStatus *******
 ErrorCode Replicator::GetCurrentProgress(
-    FABRIC_SEQUENCE_NUMBER & lastSequenceNumber)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastSequenceNumber)
 {
     bool needStateProviderCurrentProgress = false;
         
@@ -378,13 +378,13 @@ ErrorCode Replicator::GetCurrentProgress(
 }
 
 ErrorCode Replicator::UpdateSecuritySettings(
-    SecuritySettings const & securitySettings)
+    /* [in] */ SecuritySettings const & securitySettings)
 {
     return transport_->SetSecurity(securitySettings);
 }
 
 ErrorCode Replicator::GetCatchUpCapability(
-    FABRIC_SEQUENCE_NUMBER & firstSequenceNumber)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & firstSequenceNumber)
 {
     AcquireReadLock lock(lock_);
     switch(state_.Value)
@@ -526,7 +526,7 @@ AsyncOperationSPtr Replicator::BeginOnDataLoss(
 
 ErrorCode Replicator::EndOnDataLoss(
     Common::AsyncOperationSPtr const & asyncOperation, 
-    bool & isStateChanged)
+    /* [out] */ bool & isStateChanged)
 {
     return OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
 }
@@ -536,7 +536,7 @@ ErrorCode Replicator::EndOnDataLoss(
 // *****************************
 AsyncOperationSPtr Replicator::BeginReplicate(
      ComPointer<IFabricOperationData> && comOperationPointer,
-     FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+     /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber,
      AsyncCallback const & callback, 
      AsyncOperationSPtr const & state)
 {
@@ -559,7 +559,7 @@ ErrorCode Replicator::EndReplicate(
 
 // ******* Get Copy and Replication Streams *******
 ErrorCode Replicator::GetCopyStream(
-    OperationStreamSPtr & stream)
+    /* [out] */ OperationStreamSPtr & stream)
 {
     ErrorCode error;
     AcquireWriteLock lock(lock_);
@@ -572,7 +572,7 @@ ErrorCode Replicator::GetCopyStream(
 }
 
 ErrorCode Replicator::GetReplicationStream(
-    OperationStreamSPtr & stream)
+    /* [out] */ OperationStreamSPtr & stream)
 {
     ErrorCode error;
     AcquireWriteLock lock(lock_);
@@ -585,7 +585,7 @@ ErrorCode Replicator::GetReplicationStream(
 }
 
 ErrorCode Replicator::GetReplicationQueueCounters(
-    FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
+    /* [out] */ FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters)
 {
     ErrorCode error;
 
@@ -600,7 +600,7 @@ ErrorCode Replicator::GetReplicationQueueCounters(
 }
 
 ErrorCode Replicator::GetReplicatorStatus(
-    ServiceModel::ReplicatorStatusQueryResultSPtr & result)
+    /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result)
 {
     PrimaryReplicatorSPtr primaryCopy;
     SecondaryReplicatorSPtr secondaryCopy;
@@ -630,14 +630,14 @@ ErrorCode Replicator::GetReplicatorStatus(
 // called by the ReplicationTransport
 // when messages are received
 // *****************************
-void Replicator::ProcessMessage(Message & message, ReceiverContextUPtr &)
+void Replicator::ProcessMessage(/* [in] */ Message & message, /* [out] */ ReceiverContextUPtr &)
 {
     ASSERT_IFNOT(messageProcessorJobQueueUPtr_, "{0}:{1} Message processor queue is null", partitionId_, endpointUniqueId_);
     MessageJobItem tmp(move(message.Clone()));
     messageProcessorJobQueueUPtr_->Enqueue(move(tmp));
 }
 
-void Replicator::ProcessMessageInternal(MessageUPtr && message)
+void Replicator::ProcessMessageInternal(/* [in] */ MessageUPtr && message)
 {
     wstring const & action = message->Action;
 
@@ -788,7 +788,7 @@ wstring Replicator::ToString() const
     return content;
 }
 
-void Replicator::WriteTo(TextWriter & writer, FormatOptions const &) const
+void Replicator::WriteTo(/* [in] */ TextWriter & writer, FormatOptions const &) const
 {
     writer << endpointUniqueId_ << ":" << state_;
 }
@@ -813,7 +813,7 @@ void Replicator::FillEventData(Common::TraceEventContext & context) const
 // Helper methods
 bool Replicator::VerifyIsPrimaryCallerHoldsLock(
     std::wstring const & checkReason,
-    ErrorCode & error)
+    /* [out] */ ErrorCode & error)
 {
     if (!(ReplicatorState::Primary == state_.Value))
     {
@@ -857,7 +857,7 @@ bool Replicator::VerifyIsPrimaryCallerHoldsLock(
 
 bool Replicator::VerifyIsSecondaryCallerHoldsLock(
     std::wstring const & checkReason,
-    ErrorCode & error)
+    /* [out] */ ErrorCode & error)
 {
     // Accept operations in secondary state, but also in 
     // ChangingState and Closing
@@ -901,7 +901,7 @@ bool Replicator::VerifyIsSecondaryCallerHoldsLock(
     return true;
 }
 
-bool Replicator::VerifyAccessGranted(ErrorCode & error)
+bool Replicator::VerifyAccessGranted(/* [out] */ ErrorCode & error)
 {
     FABRIC_SERVICE_PARTITION_ACCESS_STATUS writeStatus = partition_.GetWriteStatus();
     switch(writeStatus)
@@ -923,9 +923,9 @@ bool Replicator::VerifyAccessGranted(ErrorCode & error)
 }
 
 bool Replicator::VerifyIsPrimaryAndAccessGrantedCallerHoldsLock(
-    std::wstring const & checkReason,
-    bool alwaysGrantAccessWhenPrimary,
-    Common::ErrorCode & error)
+    /* [in] */ std::wstring const & checkReason,
+    /* [in] */ bool alwaysGrantAccessWhenPrimary,
+    /* [out] */ Common::ErrorCode & error)
 {
     if (VerifyIsPrimaryCallerHoldsLock(checkReason, error))
     {

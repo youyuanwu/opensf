@@ -90,9 +90,9 @@ void EndpointDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 void EndpointDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    std::vector<EndpointDescription> const & endpoints,
-    FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints)
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ std::vector<EndpointDescription> const & endpoints,
+    /* [out] */ FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints)
 {
     auto endpointsCount = endpoints.size();
     publicEndpoints.Count = static_cast<uint32>(endpointsCount);
@@ -114,7 +114,7 @@ void EndpointDescription::ToPublicApi(
     }
 }
 
-void EndpointDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_ENDPOINT_RESOURCE_DESCRIPTION & publicDescription) const
+void EndpointDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_ENDPOINT_RESOURCE_DESCRIPTION & publicDescription) const
 {
     auto description = heap.AddItem<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION>();
 

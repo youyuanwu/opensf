@@ -127,7 +127,7 @@ namespace Reliability
             std::set<Common::Guid> CheckSolutionForInvalidPartitions(
                 TempSolution const& tempSolution,
                 DiagnosticsOption option,
-                std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
+                /* [out] */ std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
                 Common::Random& random) const;
 
             bool CheckSolutionForTriggerMigrateReplicaValidity(TempSolution const& tempSolution, PlacementReplica const* candidateReplica, std::wstring& errMsg);

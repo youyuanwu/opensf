@@ -443,7 +443,7 @@ shared_ptr<AsyncOperation> SiteNode::BeginSendRequest(
     return this->pointToPointManager_->BeginPToPSendRequest(std::move(request), to, true, PToPActor::Direct, timeout, callback, parent);
 }
 
-ErrorCode SiteNode::EndSendRequest(AsyncOperationSPtr const & operation, MessageUPtr & message) const
+ErrorCode SiteNode::EndSendRequest(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & message) const
 {
     return this->pointToPointManager_->EndPToPSendRequest(operation, message);
 }
@@ -512,7 +512,7 @@ AsyncOperationSPtr SiteNode::OnBeginRouteRequest(
     return this->routingManager_->BeginRouteRequest(std::move(request), nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
 }
 
-ErrorCode SiteNode::EndRouteRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply) const
+ErrorCode SiteNode::EndRouteRequest(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply) const
 {
     return this->routingManager_->EndRouteRequest(operation, reply);
 }
@@ -557,8 +557,8 @@ AsyncOperationSPtr SiteNode::BeginMulticast(
 
 ErrorCode SiteNode::EndMulticast(
     AsyncOperationSPtr const & operation,
-    vector<NodeInstance> & failedTargets,
-    std::vector<NodeInstance> & pendingTargets)
+    /* [out] */ vector<NodeInstance> & failedTargets,
+    /* [out] */ std::vector<NodeInstance> & pendingTargets)
 {
     return this->multicastManagerUPtr_->EndMulticast(operation, failedTargets, pendingTargets);
 }
@@ -711,7 +711,7 @@ void SiteNode::OnRemoteLeasingApplicationFailed(std::wstring const & remoteId)
     Table.SetShutdown(nodeInstance, RingName);
 }
 
-void SiteNode::FederationOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void SiteNode::FederationOneWayMessageHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     wstring const & action = message.Action;
 
@@ -855,7 +855,7 @@ void SiteNode::FederationOneWayMessageHandler(Message & message, OneWayReceiverC
     }
 }
 
-void SiteNode::FederationRequestMessageHandler(Message & message, RequestReceiverContextUPtr & requestReceiverContext)
+void SiteNode::FederationRequestMessageHandler(/* [in] */ Message & message, RequestReceiverContextUPtr & requestReceiverContext)
 {
     auto const & action = message.Action;
     if (action == FederationMessage::GetNeighborhoodQueryRequest().Action)
@@ -904,7 +904,7 @@ void SiteNode::FederationRequestMessageHandler(Message & message, RequestReceive
     }
 }
 
-void SiteNode::ProcessFederationFaultHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void SiteNode::ProcessFederationFaultHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -930,7 +930,7 @@ void SiteNode::ProcessFederationFaultHandler(Message & message, OneWayReceiverCo
     // TODO: handle other Federation faults
 }
 
-void SiteNode::NeighborhoodQueryRequestHandler(Message & message, RequestReceiverContext & requestReceiverContext)
+void SiteNode::NeighborhoodQueryRequestHandler(/* [in] */ Message & message, RequestReceiverContext & requestReceiverContext)
 {
     FabricCodeVersion version;
     FabricCodeVersionHeader::ReadFromMessage(message, version);
@@ -1164,7 +1164,7 @@ ErrorCode SiteNode::RestartInstance()
     return error;
 }
 
-void SiteNode::DepartOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void SiteNode::DepartOneWayMessageHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     message;
 

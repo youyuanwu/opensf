@@ -13,14 +13,14 @@ using namespace Data;
 using namespace Data::Interop;
 
 HRESULT ConfigurationPackageChangeHandler::Create(
-    Utilities::PartitionedReplicaId const & traceType,
-    IFabricStatefulServicePartition* statefulServicePartition,
-    IFabricPrimaryReplicator* fabricPrimaryReplicator,
-    std::wstring const & configPackageName,
-    std::wstring const & replicatorSettingsSectionName,
-    std::wstring const & replicatorSecuritySectionName,
-    KAllocator & allocator,
-    ComPointer<IFabricConfigurationPackageChangeHandler>& result)
+    /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+    /* [in] */ IFabricStatefulServicePartition* statefulServicePartition,
+    /* [in] */ IFabricPrimaryReplicator* fabricPrimaryReplicator,
+    /* [in] */ std::wstring const & configPackageName,
+    /* [in] */ std::wstring const & replicatorSettingsSectionName,
+    /* [in] */ std::wstring const & replicatorSecuritySectionName,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComPointer<IFabricConfigurationPackageChangeHandler>& result)
 {
     ConfigurationPackageChangeHandler * pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) ConfigurationPackageChangeHandler(
         traceType,
@@ -44,8 +44,8 @@ HRESULT ConfigurationPackageChangeHandler::Create(
 }
 
 void ConfigurationPackageChangeHandler::OnPackageAdded(
-    IFabricCodePackageActivationContext *source,
-    IFabricConfigurationPackage *configPackage)
+    /* [in] */ IFabricCodePackageActivationContext *source,
+    /* [in] */ IFabricConfigurationPackage *configPackage)
 {
     (void)source;
 
@@ -113,17 +113,17 @@ void ConfigurationPackageChangeHandler::OnPackageAdded(
 }
 
 void ConfigurationPackageChangeHandler::OnPackageRemoved(
-    IFabricCodePackageActivationContext *source,
-    IFabricConfigurationPackage *configPackage)
+    /* [in] */ IFabricCodePackageActivationContext *source,
+    /* [in] */ IFabricConfigurationPackage *configPackage)
 {
     (void)source;
     (void)configPackage;
 }
 
 void ConfigurationPackageChangeHandler::OnPackageModified(
-    IFabricCodePackageActivationContext *source,
-    IFabricConfigurationPackage *previousConfigPackage,
-    IFabricConfigurationPackage *configPackage)
+    /* [in] */ IFabricCodePackageActivationContext *source,
+    /* [in] */ IFabricConfigurationPackage *previousConfigPackage,
+    /* [in] */ IFabricConfigurationPackage *configPackage)
 {
     (void)previousConfigPackage;
 
@@ -131,12 +131,12 @@ void ConfigurationPackageChangeHandler::OnPackageModified(
 }
 
 ConfigurationPackageChangeHandler::ConfigurationPackageChangeHandler(
-    Utilities::PartitionedReplicaId const & partitionedReplicaId,
-    IFabricStatefulServicePartition* statefulServicePartition,
-    IFabricPrimaryReplicator* fabricPrimaryReplicator,
-    std::wstring const & configPackageName,
-    std::wstring const & replicatorSettingsSectionName,
-    std::wstring const & replicatorSecuritySectionName)
+    /* [in] */ Utilities::PartitionedReplicaId const & partitionedReplicaId,
+    /* [in] */ IFabricStatefulServicePartition* statefulServicePartition,
+    /* [in] */ IFabricPrimaryReplicator* fabricPrimaryReplicator,
+    /* [in] */ std::wstring const & configPackageName,
+    /* [in] */ std::wstring const & replicatorSettingsSectionName,
+    /* [in] */ std::wstring const & replicatorSecuritySectionName)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(partitionedReplicaId)

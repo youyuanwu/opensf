@@ -53,8 +53,8 @@ ErrorCode ChaosEventsSegment::FromPublicApi(
 }
 
 ErrorCode ChaosEventsSegment::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENTS_SEGMENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENTS_SEGMENT & result) const
 {
     result.ContinuationToken = heap.AddString(continuationToken_);
 

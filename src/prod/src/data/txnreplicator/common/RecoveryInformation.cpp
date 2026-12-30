@@ -19,7 +19,7 @@ RecoveryInformation::RecoveryInformation()
 {
 }
 
-RecoveryInformation::RecoveryInformation(bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
+RecoveryInformation::RecoveryInformation(/* [in] */ bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
     : KObject()
     , logCompleteCheckpointAfterRecovery_(false)
     , shouldRemoveLocalStateDueToIncompleteRestore_(shouldRemoveLocalStateDueToIncompleteRestore)
@@ -28,8 +28,8 @@ RecoveryInformation::RecoveryInformation(bool shouldRemoveLocalStateDueToIncompl
 }
 
 RecoveryInformation::RecoveryInformation(
-    bool logCompleteCheckpointAfterRecovery,
-    bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
+    /* [in] */ bool logCompleteCheckpointAfterRecovery,
+    /* [in] */ bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
     : KObject()
     , logCompleteCheckpointAfterRecovery_(logCompleteCheckpointAfterRecovery)
     , shouldRemoveLocalStateDueToIncompleteRestore_(shouldRemoveLocalStateDueToIncompleteRestore)
@@ -40,7 +40,7 @@ RecoveryInformation::RecoveryInformation(
         "RecoveryInformation is instantiated with shouldSkipRecoveryDueToIncompleteChangeRoleNone_ = true");
 }
 
-RecoveryInformation::RecoveryInformation(RecoveryInformation const & other)
+RecoveryInformation::RecoveryInformation(/* [in] */ RecoveryInformation const & other)
 {
     if (this != &other)
     {
@@ -50,7 +50,7 @@ RecoveryInformation::RecoveryInformation(RecoveryInformation const & other)
     }
 }
 
-void RecoveryInformation::operator=(RecoveryInformation const & other)
+void RecoveryInformation::operator=(/* [in] */ RecoveryInformation const & other)
 {
     if (this != &other)
     {

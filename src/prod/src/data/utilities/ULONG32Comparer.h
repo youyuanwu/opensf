@@ -21,12 +21,12 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                ULONG32Comparer::SPtr & result);
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ ULONG32Comparer::SPtr & result);
 
-            int Compare(const std::uint32_t& x, const std::uint32_t& y) const override;
+            int Compare(/* [in] */ const std::uint32_t& x, /* [in] */ const std::uint32_t& y) const override;
 
-            static std::uint32_t HashFunction(const std::uint32_t& key);
+            static std::uint32_t HashFunction(/* [in] */ const std::uint32_t& key);
         };
     }
 }

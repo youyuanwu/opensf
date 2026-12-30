@@ -18,7 +18,7 @@ namespace Transport
             IPv6 = AF_INET6
         };
 
-        bool TryParse(std::wstring const & input, Enum & output);
+        /* [success(return)] */ bool TryParse(std::wstring const & input, /* [out] */ Enum & output);
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
     }
 
@@ -30,14 +30,14 @@ namespace Transport
         static Common::ErrorCode ResolveToAddresses(
             std::wstring const & hostName,
             ResolveOptions::Enum options,
-            std::vector<Common::Endpoint> & resolved);
+            /* [out] */ std::vector<Common::Endpoint> & resolved);
 
         static Common::ErrorCode GetLocalAddresses(
-            std::vector<Common::Endpoint> & localAddresses,
+            /* [out] */ std::vector<Common::Endpoint> & localAddresses,
             ResolveOptions::Enum options = ResolveOptions::Unspecified);
 
         static Common::ErrorCode GetFirstLocalAddress(
-            Common::Endpoint & localAddress,
+            /* [out] */ Common::Endpoint & localAddress,
             ResolveOptions::Enum options = ResolveOptions::Unspecified);
 
         static bool IsValidEndpointString(std::wstring const & address);
@@ -52,22 +52,22 @@ namespace Transport
 
         static Common::ErrorCode TryParseHostPortString(std::wstring const & address, std::wstring & host, std::wstring & port);
 
-        static bool TryParsePortString(std::wstring const & portString, uint16 & port);
+        /* [success(return)] */ static bool TryParsePortString(std::wstring const & portString, /* [out] */ uint16 & port);
 
         static bool IsLoopbackAddress(std::wstring const & address);
 
         // Note: local != loopback
         static bool IsLocalEndpoint(Common::Endpoint const & endpoint);
 
-        static bool TryParseHostNameAddress(
+        /* [success(return)] */ static bool TryParseHostNameAddress(
             std::wstring const & hostnameAddress,
-            std::wstring & hostnameResult,
-            uint16 & portResult);
+            /* [out] */ std::wstring & hostnameResult,
+            /* [out] */ uint16 & portResult);
 
         static Common::ErrorCode TryResolveHostNameAddress(
             std::wstring const & hostnameAddress,
             ResolveOptions::Enum addressType,
-            std::vector<Common::Endpoint> & endpoints);
+            /* [out] */ std::vector<Common::Endpoint> & endpoints);
 
         static void EnableTcpFastLoopbackIfNeeded(
             Common::Socket & socket,

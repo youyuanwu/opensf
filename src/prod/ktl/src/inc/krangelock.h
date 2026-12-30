@@ -30,7 +30,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
     FAILABLE
     KRangeLock(
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t AllocationTag
         );
 
     public:
@@ -52,10 +52,10 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
                 void
                 InitializeForAcquire(
-                    KRangeLock& RangeLock,
-                    const opensf::guid* Id,
-                    std::uint64_t Offset,
-                    std::uint64_t Length
+                    /* [in][out] */ KRangeLock& RangeLock,
+                    /* [in][optional] */ const opensf::guid* Id,
+                    /* [in] */ std::uint64_t Offset,
+                    /* [in] */ std::uint64_t Length
                     );
 
                 void
@@ -73,8 +73,8 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
                 static
                 std::int32_t
                 Compare(
-                    AcquireContext& First,
-                    AcquireContext& Second
+                    /* [in] */ AcquireContext& First,
+                    /* [in] */ AcquireContext& Second
                     );
 
                 void
@@ -100,38 +100,38 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
         static
         ktl::StatusCode
         Create(
-            KRangeLock::SPtr& RangeLock,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
+            /* [out] */ KRangeLock::SPtr& RangeLock,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
         ktl::StatusCode
         AllocateAcquire(
-            AcquireContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
+            /* [out] */ AcquireContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
         static
         ktl::StatusCode
         AllocateAcquireStatic(
-            AcquireContext::SPtr& Async,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
+            /* [out] */ AcquireContext::SPtr& Async,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
         void
         AcquireRange(
-            AcquireContext& Async,
-            std::uint64_t Offset,
-            std::uint64_t Length,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            const opensf::guid* Id = NULL
+            /* [in][out] */ AcquireContext& Async,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ std::uint64_t Length,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ const opensf::guid* Id = NULL
             );
 
         void
         ReleaseRange(
-            AcquireContext& Async
+            /* [in][out] */ AcquireContext& Async
             );
 
         bool
@@ -144,7 +144,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
         ktl::StatusCode
         Initialize(
-            std::uint32_t AllocationTag
+            /* [in] */ std::uint32_t AllocationTag
             );
 
         std::mutex _SpinLock;

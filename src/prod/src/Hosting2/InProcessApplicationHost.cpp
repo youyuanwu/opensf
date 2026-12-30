@@ -56,7 +56,7 @@ ErrorCode InProcessApplicationHost::Create(
     wstring const & runtimeServiceAddress,
     ApplicationHostContext const & hostContext,
     CodePackageContext const & codePackageContext,
-    InProcessApplicationHostSPtr & applicationHost)
+    /* [out] */ InProcessApplicationHostSPtr & applicationHost)
 {
 
     applicationHost = make_shared<InProcessApplicationHost>(
@@ -78,7 +78,7 @@ void InProcessApplicationHost::GetCodePackageContext(
 ErrorCode InProcessApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    FabricRuntimeImplSPtr & fabricRuntime)
+    /* [out] */ FabricRuntimeImplSPtr & fabricRuntime)
 {
     if (fabricExitHandler.GetRawPointer() != nullptr)
     {
@@ -129,7 +129,7 @@ ErrorCode InProcessApplicationHost::OnCreateAndAddFabricRuntime(
 
 ErrorCode InProcessApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    CodePackageActivationContextSPtr &)
+    /* [out] */ CodePackageActivationContextSPtr &)
 {
 
     Assert::CodingError(
@@ -138,7 +138,7 @@ ErrorCode InProcessApplicationHost::OnGetCodePackageActivationContext(
 }
 
 ErrorCode InProcessApplicationHost::OnGetCodePackageActivator(
-    ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
+    /* [out] */ ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
 {
     if (this->HostContext.IsCodePackageActivatorHost)
     {

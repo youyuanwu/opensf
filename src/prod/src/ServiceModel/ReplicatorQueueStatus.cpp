@@ -68,8 +68,8 @@ ReplicatorQueueStatus const & ReplicatorQueueStatus::operator = (ReplicatorQueue
 }
 
 ErrorCode ReplicatorQueueStatus::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICATOR_QUEUE_STATUS & publicResult) const
 {
     (void)heap;
     publicResult.QueueUtilizationPercentage = this->queueUtilizationPercentage_;
@@ -83,7 +83,7 @@ ErrorCode ReplicatorQueueStatus::ToPublicApi(
 }
 
 ErrorCode ReplicatorQueueStatus::FromPublicApi(
-    FABRIC_REPLICATOR_QUEUE_STATUS & publicResult)
+    /* [in] */ FABRIC_REPLICATOR_QUEUE_STATUS & publicResult)
 {
     this->committedSequenceNumber_ = publicResult.CommittedSequenceNumber;
     this->completedSequenceNumber_ = publicResult.CompletedSequenceNumber;

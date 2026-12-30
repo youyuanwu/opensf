@@ -28,7 +28,7 @@ using namespace Management::RepairManager;
 StringLiteral const TraceComponent("ProcessRepairTaskContextsAsyncOperation");
 
 ProcessRepairTaskContextsAsyncOperation::ProcessRepairTaskContextsAsyncOperation(
-    RepairManagerServiceReplica & owner,
+    /* [in] */ RepairManagerServiceReplica & owner,
     vector<shared_ptr<RepairTaskContext>> && tasks,
     Store::ReplicaActivityId const & activityId,
     AsyncCallback const & callback, 

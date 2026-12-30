@@ -53,7 +53,7 @@ namespace Reliability
                 REPerformanceCountersSPtr const & perfCounters,
                 IReplicatorHealthClientSPtr const & healthClient,                
                 ApiMonitoringWrapperSPtr const & apiMonitor,
-                SecondaryReplicatorSPtr & secondary);
+                /* [out] */ SecondaryReplicatorSPtr & secondary);
 
             Common::ErrorCode Open();
 
@@ -69,9 +69,9 @@ namespace Reliability
             void Abort();
 
             Common::ErrorCode GetCurrentProgress(
-                FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const;
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const;
             Common::ErrorCode GetCatchUpCapability(
-                FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const;
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const;
 
             Common::ErrorCode UpdateCatchUpReplicaSetConfiguration(
                 ReplicaInformationVector const & previousActiveSecondaryReplicas, 
@@ -96,7 +96,7 @@ namespace Reliability
             Common::ErrorCode EndBuildReplica(Common::AsyncOperationSPtr const &);
 
             Common::AsyncOperationSPtr BeginUpdateEpoch(
-                FABRIC_EPOCH epoch,
+                /* [in] */ FABRIC_EPOCH epoch,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
             Common::ErrorCode EndUpdateEpoch(
@@ -106,7 +106,7 @@ namespace Reliability
 
             Common::AsyncOperationSPtr BeginReplicate(
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
-                FABRIC_SEQUENCE_NUMBER & sequenceNumber,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
             Common::ErrorCode EndReplicate(
@@ -121,19 +121,19 @@ namespace Reliability
             Common::ErrorCode ResetReplicationQueue(FABRIC_SEQUENCE_NUMBER newProgress);
             
             virtual void ReplicationAckMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader,
                 PrimaryReplicatorWPtr primaryReplicatorWPtr);
 
             virtual void CopyContextMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
             
             Common::ErrorCode PrimaryReplicator::GetReplicationQueueCounters(
-                FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
+                /* [out] */ FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
 
             Common::ErrorCode PrimaryReplicator::GetReplicatorStatus(
-                ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+                /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
             bool CheckReportedFault(bool callReportFault = false) const;
             

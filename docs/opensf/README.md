@@ -1385,8 +1385,12 @@ copies the address from the borrowed pointer. Lease declares its own ABI
 records using `FabricAbi.h` and encodes its UTF-16 endpoint address followed
 by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
-For internal C++ references, omit redundant `__in`, `__out` and `__inout`
-annotations rather than importing `<sal.h>` or defining replacement macros.
+Preserve parameter directions in native declarations and definitions as
+IDL-style comments: `/* [in] */`, `/* [out] */` or `/* [in][out] */`.
+Use `[optional]` for an optional argument and `[nullable_result]` for a
+result that may be null. Distinguish element counts (`[size_is(count)]`)
+from byte counts (`[byte_count(size)]`). Do not import `<sal.h>` or define
+replacement macros to document these contracts.
 The Linux `<sal.h>` only describes source annotations. `check_modules.py`
 rejects SAL dependencies outside SDK ABI consumers. Keep SDK, COM and
 Windows contracts intact, including buffer lengths and lock ownership annotations.
@@ -1476,8 +1480,8 @@ on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h
 for status codes, counted UTF-16 and `opensf::guid`. The native GUID
 retains the `_GUID` tag, 16-byte layout and comparison overloads, so
 `KGuid` and SDK callers share the same base record without conversion.
-Use C++ references and pointers instead of SAL annotations. Document
-non-obvious buffer sizes in bytes or elements. Use `bool` for native predicates,
+Use C++ references and pointers with IDL-style comments instead of SAL
+macros. Document non-obvious buffer sizes in bytes or elements. Use `bool` for native predicates,
 flags and completion outputs. `WaitForCompletion` sets its optional `bool*`
 to true when the operation completes, even if the operation itself returns
 `STATUS_IO_TIMEOUT`. Keep `std::uint8_t` for bytes, packed fields and

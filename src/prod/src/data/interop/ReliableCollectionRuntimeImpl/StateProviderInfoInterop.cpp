@@ -7,10 +7,10 @@
 using namespace Data::Interop;
 
 ktl::StatusCode StateProviderInfo::FromPublicApi(
-    KAllocator & allocator,
-    KStringView const & lang,
-    StateProvider_Info & info,
-    StateProviderInfo::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ KStringView const & lang,
+    /* [in] */ StateProvider_Info & info,
+    /* [out] */ StateProviderInfo::SPtr & result)
 {
     if (info.Size != opensf::data::StateProviderInfoV1Size)
         return STATUS_INVALID_PARAMETER;
@@ -37,7 +37,7 @@ ktl::StatusCode StateProviderInfo::FromPublicApi(
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode StateProviderInfo::ToPublicApi(StateProvider_Info & info)
+ktl::StatusCode StateProviderInfo::ToPublicApi(/* [out] */ StateProvider_Info & info)
 {
     info.Size = opensf::data::StateProviderInfoV1Size;
     info.Kind = static_cast<StateProvider_Kind>(kind_);

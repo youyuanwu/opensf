@@ -69,7 +69,7 @@ void Exception::SaveStackTrace(void* const* frames, std::uint16_t count) noexcep
     if (_stack) std::copy_n(frames, count, _stack.get());
 }
 
-bool Exception::ToString(KDynStringA& Result, /* null-terminated */ const char* EolDelimator) noexcept
+bool Exception::ToString(/* [out] */ KDynStringA& Result, /* [in][string] */ const char* EolDelimator) noexcept
 {
     Result.Clear();
     std::unique_lock lock(providerLock);
@@ -141,7 +141,7 @@ bool Exception::ToString(KDynStringA& Result, /* null-terminated */ const char* 
 CancellationToken CancellationToken::None = {};
 
 //* CancellationTokenSource implementation
-ktl::StatusCode CancellationTokenSource::Create(KAllocator& Allocator, std::uint32_t Tag, CancellationTokenSource::SPtr& Result) noexcept
+ktl::StatusCode CancellationTokenSource::Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ CancellationTokenSource::SPtr& Result) noexcept
 {
     Result = _new(Tag, Allocator) CancellationTokenSource();
     if (Result == nullptr)
@@ -189,7 +189,7 @@ void CancellationTokenSource::ThrowIfCancellationRequested() const
     }
 }
 
-ktl::StatusCode AwaitableCompletionSource<void>::Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<void>>& Result) noexcept
+ktl::StatusCode AwaitableCompletionSource<void>::Create(/* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag, /* [out] */ KSharedPtr<AwaitableCompletionSource<void>>& Result) noexcept
 {
     return AwaitableCompletionSourceBase::Create<void>(Allocator, Tag, Result);
 }

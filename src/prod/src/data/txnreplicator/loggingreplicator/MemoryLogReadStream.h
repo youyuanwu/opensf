@@ -21,16 +21,16 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                MemoryLog& parent,
-                KAllocator& allocator,
-                ReadStream::SPtr & result);
+                /* [in] */ MemoryLog& parent,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ ReadStream::SPtr & result);
 
             std::int64_t GetPosition() const override
             {
                 return readPosition_;
             }
 
-            void SetPosition(std::int64_t position) override
+            void SetPosition(/* [in] */ std::int64_t position) override
             {
                 readPosition_ = position;
             }
@@ -41,15 +41,15 @@ namespace Data
             }
 
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                KBuffer& Buffer,
-                std::uint32_t& BytesRead,
-                std::uint32_t OffsetIntoBuffer,
-                std::uint32_t Count) override;
+                /* [in] */ KBuffer& Buffer,
+                /* [out] */ std::uint32_t& BytesRead,
+                /* [in] */ std::uint32_t OffsetIntoBuffer,
+                /* [in] */ std::uint32_t Count) override;
 
             ktl::Awaitable<ktl::StatusCode> WriteAsync(
-                KBuffer const & Buffer,
-                std::uint32_t OffsetIntoBuffer,
-                std::uint32_t Count) override;
+                /* [in] */ KBuffer const & Buffer,
+                /* [in] */ std::uint32_t OffsetIntoBuffer,
+                /* [in] */ std::uint32_t Count) override;
 
             ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
@@ -58,7 +58,7 @@ namespace Data
             void Dispose() override;
 
         private:
-            ReadStream(MemoryLog & parent);
+            ReadStream(/* [in] */ MemoryLog & parent);
 
             MemoryLog::SPtr log_;
             std::int64_t readPosition_;

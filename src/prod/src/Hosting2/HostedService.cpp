@@ -37,7 +37,7 @@ class HostedService::DeactivateAsyncOperation
 {
 public:
     DeactivateAsyncOperation(        
-        HostedService & HostedService,
+        /* [in] */ HostedService & HostedService,
         bool gracefulStop,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -183,7 +183,7 @@ class HostedService::UpdateAsyncOperation
 {
 public:
     UpdateAsyncOperation(        
-        HostedService & HostedService,
+        /* [in] */ HostedService & HostedService,
         wstring const & section,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -197,7 +197,7 @@ public:
     }
 
     UpdateAsyncOperation(        
-        HostedService & HostedService,
+        /* [in] */ HostedService & HostedService,
         HostedServiceParameters const & params,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -582,7 +582,7 @@ uint32 HostedService::RunStats::GetMaxContinuousFailureCount()
     } 
 }
 
-void HostedService::RunStats::WriteTo(TextWriter& w, FormatOptions const &) const
+void HostedService::RunStats::WriteTo(/* [in] */ TextWriter& w, FormatOptions const &) const
 {   
     w.Write("HostedService::RunStats { ");
     w.Write("LastExitCode = {0}, ", LastExitCode);
@@ -776,7 +776,7 @@ void HostedService::Create(
     wstring const & sslCertStoreLocation,
     X509FindType::Enum sslCertificateFindType,
     ServiceModel::ResourceGovernancePolicyDescription const & rgPolicyDescription,
-    HostedServiceSPtr & hostedService)
+    /* [out] */ HostedServiceSPtr & hostedService)
 {
     hostedService = make_shared<HostedService>(
         activatorHolder,

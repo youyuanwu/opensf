@@ -25,7 +25,7 @@ namespace ServiceModel
                 ServiceFabricVolumeDisk = 1
             };
 
-            void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
             BEGIN_DECLARE_ENUM_JSON_SERIALIZER(Enum)
                 ADD_ENUM_VALUE(Invalid)

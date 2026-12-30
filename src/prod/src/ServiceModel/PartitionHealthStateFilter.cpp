@@ -55,7 +55,7 @@ wstring PartitionHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode PartitionHealthStateFilter::FromJsonString(wstring const & str, PartitionHealthStateFilter & filter)
+ErrorCode PartitionHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ PartitionHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -92,8 +92,8 @@ ErrorCode PartitionHealthStateFilter::FromPublicApi(FABRIC_PARTITION_HEALTH_STAT
 }
 
 Common::ErrorCode PartitionHealthStateFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_PARTITION_HEALTH_STATE_FILTER & publicFilter) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_PARTITION_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

@@ -15,8 +15,8 @@ namespace Data
          K_SHARED_INTERFACE(IReadableStoreComponent)
 
       public:
-         virtual bool ContainsKey(TKey& key) const = 0;
-         virtual KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const = 0;
+         virtual bool ContainsKey(/* [in] */ TKey& key) const = 0;
+         virtual KSharedPtr<VersionedItem<TValue>> Read(/* [in] */ TKey& key) const = 0;
       };
    }
 }

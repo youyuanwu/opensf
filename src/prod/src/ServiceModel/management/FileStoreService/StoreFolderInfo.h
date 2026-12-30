@@ -36,8 +36,8 @@ namespace Management
             uint64 get_StoreFolderFileCount() const { return fileCount_; }
 
             void ToPublicApi(
-                Common::ScopedHeap & heap,
-                FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM & publicImageStoreFolderInfo) const;
+                /* [in] */ Common::ScopedHeap & heap,
+                /* [out] */ FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM & publicImageStoreFolderInfo) const;
 
             std::wstring ToString() const;
             virtual void WriteTo(

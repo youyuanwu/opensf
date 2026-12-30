@@ -115,7 +115,7 @@ ErrorCode LogCollectionProviderFactory::CreateLogCollectionProvider(
     ComponentRoot const & root,
     wstring const &,
     wstring const & nodePath,
-    unique_ptr<ILogCollectionProvider> & provider)
+    /* [out] */ unique_ptr<ILogCollectionProvider> & provider)
 {
     // TODO: create correct provider based on the infrastructure
     provider = make_unique<DummyLogCollectionProvider>(root, nodePath);

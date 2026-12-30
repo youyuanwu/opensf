@@ -15,9 +15,9 @@ inline constexpr auto WSA_OPERATION_ABORTED = opensf::win32::SocketInterrupted;
 
 namespace DNS
 {
-    typedef KDelegate<void(NTSTATUS)> UdpListenerCallback;
-    typedef KDelegate<void(NTSTATUS, KBuffer&, ULONG)> UdpReadOpCompletedCallback;
-    typedef KDelegate<void(NTSTATUS, ULONG)> UdpWriteOpCompletedCallback;
+    typedef KDelegate<void(/* [in] */ NTSTATUS)> UdpListenerCallback;
+    typedef KDelegate<void(/* [in] */ NTSTATUS, /* [in] */ KBuffer&, /* [in] */ ULONG)> UdpReadOpCompletedCallback;
+    typedef KDelegate<void(/* [in] */ NTSTATUS, /* [in] */ ULONG)> UdpWriteOpCompletedCallback;
 
     struct ISocketAddress
     {
@@ -30,15 +30,15 @@ namespace DNS
     };
 
     void CreateSocketAddress(
-        ISocketAddress::SPtr& spAddress,
-        KAllocator& allocator
+        /* [out] */ ISocketAddress::SPtr& spAddress,
+        /* [in] */ KAllocator& allocator
     );
 
     void CreateSocketAddress(
-        ISocketAddress::SPtr& spAddress,
-        KAllocator& allocator,
-        ULONG address,
-        USHORT port
+        /* [out] */ ISocketAddress::SPtr& spAddress,
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ ULONG address,
+        /* [in] */ USHORT port
     );
 
     struct IUdpListener
@@ -47,26 +47,26 @@ namespace DNS
 
     public:
         virtual bool StartListener(
-            KAsyncContextBase* const parent,
-            USHORT& port,
-            UdpListenerCallback completionCallback
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in][out] */ USHORT& port,
+            /* [in] */ UdpListenerCallback completionCallback
         ) = 0;
 
         virtual bool CloseAsync(
         ) = 0;
 
         virtual void ReadAsync(
-            KBuffer& buffer,
-            ISocketAddress& addressFrom,
-            UdpReadOpCompletedCallback readCallback,
-            ULONG timeoutInMs
+            /* [out] */ KBuffer& buffer,
+            /* [out] */ ISocketAddress& addressFrom,
+            /* [in] */ UdpReadOpCompletedCallback readCallback,
+            /* [in] */ ULONG timeoutInMs
         ) = 0;
 
         virtual void WriteAsync(
-            KBuffer& buffer,
-            ULONG numberOfBytesToWrite,
-            ISocketAddress& addressTo,
-            UdpWriteOpCompletedCallback writeCallback
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytesToWrite,
+            /* [in] */ ISocketAddress& addressTo,
+            /* [in] */ UdpWriteOpCompletedCallback writeCallback
         ) = 0;
     };
 
@@ -76,8 +76,8 @@ namespace DNS
 
     public:
         virtual void IOCP_Completion(
-            ULONG status,
-            ULONG bytesTransferred
+            /* [in] */ ULONG status,
+            /* [in] */ ULONG bytesTransferred
         ) = 0;
 
         virtual KBuffer::SPtr GetBuffer() = 0;
@@ -93,47 +93,47 @@ namespace DNS
 
     public:
         virtual void StartManager(
-            KAsyncContextBase* const parent
+            /* [in][optional] */ KAsyncContextBase* const parent
         ) = 0;
 
         virtual void CloseAsync() = 0;
 
         virtual void CreateUdpListener(
-            IUdpListener::SPtr& spListener,
-            bool fEnableSocketAddressReuse
+            /* [out] */ IUdpListener::SPtr& spListener,
+            /* [in] */ bool fEnableSocketAddressReuse
         ) = 0;
 
 #if defined(PLATFORM_UNIX)
         virtual bool RegisterSocket(
-            int socket
+            /* [in] */ int socket
         ) = 0;
 
         virtual void UnregisterSocket(
-            int socket
+            /* [in] */ int socket
         ) = 0;
 
         virtual int ReadAsync(
-            int socket,
-            IUdpAsyncOp& overlapOp,
-            ULONG& bytesRead
+            /* [in] */ int socket,
+            /* [in] */ IUdpAsyncOp& overlapOp,
+            /* [out] */ ULONG& bytesRead
         ) = 0;
 
         virtual int WriteAsync(
-            int socket,
-            KBuffer& buffer,
-            ULONG count,
-            ISocketAddress& address,
-            IUdpAsyncOp& overlapOp,
-            ULONG& bytesWritten
+            /* [in] */ int socket,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG count,
+            /* [in] */ ISocketAddress& address,
+            /* [in] */ IUdpAsyncOp& overlapOp,
+            /* [out] */ ULONG& bytesWritten
         ) = 0;
 #endif
     };
 
     void CreateNetIoManager(
-        INetIoManager::SPtr& spManager,
-        KAllocator& allocator,
-        const IDnsTracer::SPtr& spTracer,
-        ULONG numberOfConcurrentQueries
+        /* [out] */ INetIoManager::SPtr& spManager,
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ const IDnsTracer::SPtr& spTracer,
+        /* [in] */ ULONG numberOfConcurrentQueries
     );
 }
 

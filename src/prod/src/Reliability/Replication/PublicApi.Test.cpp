@@ -119,7 +119,7 @@ namespace ReplicationUnitTest
 
         void CreateIdle(
             ::FABRIC_REPLICA_ID secondaryId,
-            ComProxyTestReplicatorSPtr & secondary,
+            /* [out] */ ComProxyTestReplicatorSPtr & secondary,
             Replicator::ReplicatorInternalVersion version = Replicator::V1,
             bool batchEnabled = false)
         {
@@ -130,8 +130,8 @@ namespace ReplicationUnitTest
         void CreateIdle(
             ::FABRIC_REPLICA_ID secondaryId,
             ComPointer<IFabricStateProvider> const & stateProvider,
-            ComProxyTestReplicatorSPtr & secondary,
-            ComTestStatefulServicePartition ** partition,
+            /* [out] */ ComProxyTestReplicatorSPtr & secondary,
+            /* [out] */ ComTestStatefulServicePartition ** partition,
             Replicator::ReplicatorInternalVersion version = Replicator::V1,
             bool batchEnabled = false)
         {
@@ -269,24 +269,24 @@ namespace ReplicationUnitTest
         }
 
         static void CreateReplicator(
-            ComReplicatorFactory & factory,
+            /* [in] */ ComReplicatorFactory & factory,
             Guid partitionId, 
             bool hasPersistedState,
-            FABRIC_REPLICATOR_SETTINGS *settings,
-            Common::ComPointer<IFabricStateReplicator> & replicator,
-            ComTestStatefulServicePartition ** partition)
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS *settings,
+            /* [out] */ Common::ComPointer<IFabricStateReplicator> & replicator,
+            /* [out] */ ComTestStatefulServicePartition ** partition)
         {
             return CreateReplicator(factory, partitionId, hasPersistedState, settings, S_OK, replicator, partition);
         }
 
         static void CreateReplicator(
-            ComReplicatorFactory & factory,
+            /* [in] */ ComReplicatorFactory & factory,
             Guid partitionId, 
             bool hasPersistedState,
-            FABRIC_REPLICATOR_SETTINGS *settings,
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS *settings,
             HRESULT expectedHr,
-            Common::ComPointer<IFabricStateReplicator> & replicator,
-            ComTestStatefulServicePartition ** partition)
+            /* [out] */ Common::ComPointer<IFabricStateReplicator> & replicator,
+            /* [out] */ ComTestStatefulServicePartition ** partition)
         {
             auto partition2 = new ComTestStatefulServicePartition(partitionId);
             partition = &partition2;
@@ -319,7 +319,7 @@ namespace ReplicationUnitTest
                     reinterpret_cast<void**>(&replicatorStateObj)))) << "Query for IFabricStateReplicator" << fatal;
         }
 
-        static void CheckStrings(vector<wstring> & s1, vector<wstring> & s2)
+        static void CheckStrings(/* [in] */ vector<wstring> & s1, /* [in] */ vector<wstring> & s2)
         {
             sort(s1.begin(), s1.end());
             sort(s2.begin(), s2.end());
@@ -384,7 +384,7 @@ namespace ReplicationUnitTest
         }
 
     protected: 
-        virtual HRESULT CreateOperation(bool, Common::ComPointer<IFabricOperationData> &) const
+        virtual HRESULT CreateOperation(bool, /* [out] */ Common::ComPointer<IFabricOperationData> &) const
         {
             return Common::HResultValues::OperationCanceled;
         }

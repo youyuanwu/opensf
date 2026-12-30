@@ -26,13 +26,13 @@ namespace Data
         public:
 
              static IPhysicalLogReader::SPtr Create(
-                ILogManagerReadOnly & logManager,
-                std::uint64_t startingRecordPosition,
-                std::uint64_t endingRecordPosition,
-                std::int64_t startLsn,
-                KStringView const & readerName,
-                LogReaderType::Enum readerType,
-                KAllocator & allocator);
+                /* [in] */ ILogManagerReadOnly & logManager,
+                /* [in] */ std::uint64_t startingRecordPosition,
+                /* [in] */ std::uint64_t endingRecordPosition,
+                /* [in] */ std::int64_t startLsn,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogReaderType::Enum readerType,
+                /* [in] */ KAllocator & allocator);
  
             std::uint64_t get_StartingRecordPosition() const override
             {
@@ -52,16 +52,16 @@ namespace Data
             virtual void Dispose() override;
 
             Utilities::IAsyncEnumerator<LogRecord::SPtr>::SPtr GetLogRecords(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                KStringView const & readerName,
-                LogReaderType::Enum readerType,
-                std::int64_t readAheadCacheSizeBytes,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig) override;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogReaderType::Enum readerType,
+                /* [in] */ std::int64_t readAheadCacheSizeBytes,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig) override;
         
         protected:
 
-            PhysicalLogReader(ILogManagerReadOnly & logManager);
+            PhysicalLogReader(/* [in] */ ILogManagerReadOnly & logManager);
 
             __declspec(property(get = get_IsDisposed)) bool IsDisposed;
             bool get_IsDisposed() const
@@ -84,12 +84,12 @@ namespace Data
             bool isDisposed_;
 
             PhysicalLogReader(
-                ILogManagerReadOnly & logManager,
-                std::uint64_t startingRecordPosition,
-                std::uint64_t endingRecordPosition,
-                std::int64_t startLsn,
-                KStringView const & readerName,
-                LogReaderType::Enum readerType);
+                /* [in] */ ILogManagerReadOnly & logManager,
+                /* [in] */ std::uint64_t startingRecordPosition,
+                /* [in] */ std::uint64_t endingRecordPosition,
+                /* [in] */ std::int64_t startLsn,
+                /* [in] */ KStringView const & readerName,
+                /* [in] */ LogReaderType::Enum readerType);
         };
     }
 }

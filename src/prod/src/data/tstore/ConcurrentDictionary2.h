@@ -25,11 +25,11 @@ namespace Data
          typedef KDelegate<std::uint32_t(const TKey & Key)> HashFunctionType;
 
          static ktl::StatusCode Create(
-            std::uint32_t size,
-            HashFunctionType func,
-            IComparer<TKey> & keyComparer,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ std::uint32_t size,
+            /* [in] */ HashFunctionType func,
+            /* [in] */ IComparer<TKey> & keyComparer,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             SPtr output = _new(DICTIONARY_TAG, allocator) ConcurrentDictionary2();
             if (!output) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -40,7 +40,7 @@ namespace Data
             return STATUS_SUCCESS;
          }
 
-         bool ContainsKey(TKey const & key) const override
+         bool ContainsKey(/* [in] */ TKey const & key) const override
          {
              std::shared_lock guard(lock_);
              return items_.contains(key);
@@ -53,26 +53,26 @@ namespace Data
              return static_cast<std::uint32_t>(items_.size());
          }
 
-         void Add(TKey const & key, TValue const & value) override
+         void Add(/* [in] */ TKey const & key, /* [in] */ TValue const & value) override
          {
              if (!TryAdd(key, value)) { throw ktl::Exception(STATUS_OBJECT_NAME_COLLISION); }
          }
 
-         bool TryAdd(TKey const & key, TValue const & value)
+         bool TryAdd(/* [in] */ TKey const & key, /* [in] */ TValue const & value)
          {
              std::unique_lock guard(lock_);
              try { return items_.try_emplace(key, value).second; }
              catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
          }
 
-         void AddOrUpdate(TKey& key, TValue& value)
+         void AddOrUpdate(/* [in] */ TKey& key, /* [in] */ TValue& value)
          {
              std::unique_lock guard(lock_);
              try { items_.insert_or_assign(key, value); }
              catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
          }
 
-         bool TryGetValue(TKey const & key, TValue& value) const override
+         bool TryGetValue(/* [in] */ TKey const & key, /* [out] */ TValue& value) const override
          {
              std::shared_lock guard(lock_);
              auto found = items_.find(key);
@@ -81,7 +81,7 @@ namespace Data
              return true;
          }
 
-         bool Remove(TKey const & key) override
+         bool Remove(/* [in] */ TKey const & key) override
          {
              std::unique_lock guard(lock_);
              return items_.erase(key) != 0;

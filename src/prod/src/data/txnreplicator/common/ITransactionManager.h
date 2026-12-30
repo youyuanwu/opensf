@@ -18,66 +18,66 @@ namespace TxnReplicator
         virtual FABRIC_REPLICA_ROLE get_Role() const = 0;
 
         // Create Transaction
-        virtual ktl::StatusCode CreateTransaction(KSharedPtr<Transaction> & transaction) noexcept = 0;
-        virtual ktl::StatusCode CreateAtomicOperation(KSharedPtr<AtomicOperation> & atomicOperation) noexcept = 0;
+        virtual ktl::StatusCode CreateTransaction(/* [out] */ KSharedPtr<Transaction> & transaction) noexcept = 0;
+        virtual ktl::StatusCode CreateAtomicOperation(/* [out] */ KSharedPtr<AtomicOperation> & atomicOperation) noexcept = 0;
         virtual ktl::StatusCode CreateAtomicRedoOperation(KSharedPtr<AtomicRedoOperation> & atomicRedoOperation) noexcept = 0;
 
         virtual ktl::StatusCode SingleOperationTransactionAbortUnlock(
-            std::int64_t stateProviderId,
-            OperationContext const & operationContext) noexcept = 0;
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ OperationContext const & operationContext) noexcept = 0;
 
         virtual ktl::StatusCode ErrorIfStateProviderIsNotRegistered(
-            std::int64_t stateProviderId,
-            std::int64_t transactionId) noexcept = 0;
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in] */ std::int64_t transactionId) noexcept = 0;
 
         virtual ktl::StatusCode BeginTransaction(
-            Transaction & transaction,
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const undo,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> BeginTransactionAsync(
-            Transaction & transaction,
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const undo,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext,
-            std::int64_t & lsn) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext,
+            /* [out] */ std::int64_t & lsn) noexcept = 0;
 
         virtual ktl::StatusCode AddOperation(
-            Transaction & transaction,
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const undo,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
-            AtomicOperation & atomicOperation,
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const undo,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext,
-            std::int64_t & lsn) noexcept = 0;
+            /* [in] */ AtomicOperation & atomicOperation,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext,
+            /* [out] */ std::int64_t & lsn) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> AddOperationAsync(
-            AtomicRedoOperation & atomicRedoOperation,
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext,
-            std::int64_t & lsn) noexcept = 0;
+            /* [in] */ AtomicRedoOperation & atomicRedoOperation,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext,
+            /* [out] */ std::int64_t & lsn) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> CommitTransactionAsync(
-            Transaction & transaction,
-            std::int64_t & commitLsn) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [out] */ std::int64_t & commitLsn) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> AbortTransactionAsync(
-            Transaction & transaction,
-            std::int64_t & abortLsn) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [out] */ std::int64_t & abortLsn) noexcept = 0;
     };
 }

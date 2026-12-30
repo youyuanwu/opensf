@@ -26,18 +26,18 @@ GlobalWString ServiceRoutingAgentMessage::ForwardToFileStoreMessageAction = make
 
 GlobalWString ServiceRoutingAgentMessage::ForwardToTvsMessageAction = make_global<wstring>(L"ForwardToTvsMessage");
 
-void ServiceRoutingAgentMessage::WrapForIpc(Message & message)
+void ServiceRoutingAgentMessage::WrapForIpc(/* [in][out] */ Message & message)
 {
     WrapForIpc(message, message.Actor, message.Action);
 }
 
-void ServiceRoutingAgentMessage::WrapForIpc(Message & message, Actor::Enum const actor, wstring const & action)
+void ServiceRoutingAgentMessage::WrapForIpc(/* [in][out] */ Message & message, Actor::Enum const actor, wstring const & action)
 {
     message.Headers.Replace(ServiceRoutingAgentProxyHeader(actor, action));
     SetRoutingAgentHeaders(message, ServiceRouteRequestAction);
 }
 
-ErrorCode ServiceRoutingAgentMessage::UnwrapFromIpc(Message & message)
+ErrorCode ServiceRoutingAgentMessage::UnwrapFromIpc(/* [in][out] */ Message & message)
 {
     ServiceRoutingAgentProxyHeader proxyHeader;
     if (!message.Headers.TryReadFirst(proxyHeader))
@@ -85,21 +85,21 @@ ErrorCode ServiceRoutingAgentMessage::UnwrapFromIpc(Message & message)
     return ErrorCodeValue::Success;
 }
 
-void ServiceRoutingAgentMessage::WrapForRoutingAgent(Message & message, ServiceModel::ServiceTypeIdentifier const & typeId)
+void ServiceRoutingAgentMessage::WrapForRoutingAgent(/* [in][out] */ Message & message, ServiceModel::ServiceTypeIdentifier const & typeId)
 {
     message.Headers.Replace(ServiceRoutingAgentHeader(message.Actor, message.Action, typeId));
 
     SetRoutingAgentHeaders(message, ServiceRouteRequestAction);
 }
 
-void ServiceRoutingAgentMessage::WrapForRoutingAgent(Client::ClientServerRequestMessage & message, ServiceModel::ServiceTypeIdentifier const & typeId)
+void ServiceRoutingAgentMessage::WrapForRoutingAgent(/* [in][out] */ Client::ClientServerRequestMessage & message, ServiceModel::ServiceTypeIdentifier const & typeId)
 {
     message.Headers.Replace(ServiceRoutingAgentHeader(message.Actor, message.Action, typeId));
 
     SetRoutingAgentHeaders(message, ServiceRouteRequestAction);
 }
 
-ErrorCode ServiceRoutingAgentMessage::RewrapForRoutingAgentProxy(Message & message, ServiceRoutingAgentHeader const & routingAgentHeader)
+ErrorCode ServiceRoutingAgentMessage::RewrapForRoutingAgentProxy(/* [in][out] */ Message & message, ServiceRoutingAgentHeader const & routingAgentHeader)
 {
     SystemServiceFilterHeader filterHeader;
     if (!message.Headers.TryReadFirst(filterHeader))
@@ -144,49 +144,49 @@ ErrorCode ServiceRoutingAgentMessage::RewrapForRoutingAgentProxy(Message & messa
     return ErrorCodeValue::Success;
 }
 
-void ServiceRoutingAgentMessage::WrapForForwarding(Transport::Message & message)
+void ServiceRoutingAgentMessage::WrapForForwarding(/* [in][out] */ Transport::Message & message)
 {
     message.Headers.Replace(ForwardMessageHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::NamingGateway));
     message.Headers.Replace(ActionHeader(ForwardMessageAction));
 }
 
-void ServiceRoutingAgentMessage::WrapForForwardingToFileStoreService(Transport::Message & message)
+void ServiceRoutingAgentMessage::WrapForForwardingToFileStoreService(/* [in][out] */ Transport::Message & message)
 {
     message.Headers.Replace(ForwardMessageHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::NamingGateway));
     message.Headers.Replace(ActionHeader(ForwardToFileStoreMessageAction));
 }
 
-void ServiceRoutingAgentMessage::WrapForForwardingToTokenValidationService(Transport::Message & message)
+void ServiceRoutingAgentMessage::WrapForForwardingToTokenValidationService(/* [in][out] */ Transport::Message & message)
 {
     message.Headers.Replace(ForwardMessageHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::NamingGateway));
     message.Headers.Replace(ActionHeader(ForwardToTvsMessageAction));
 }
 
-void ServiceRoutingAgentMessage::WrapForForwarding(Client::ClientServerRequestMessage & message)
+void ServiceRoutingAgentMessage::WrapForForwarding(/* [in][out] */ Client::ClientServerRequestMessage & message)
 {
     message.Headers.Replace(ForwardMessageHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::NamingGateway));
     message.Headers.Replace(ActionHeader(ForwardMessageAction));
 }
 
-void ServiceRoutingAgentMessage::WrapForForwardingToFileStoreService(Client::ClientServerRequestMessage & message)
+void ServiceRoutingAgentMessage::WrapForForwardingToFileStoreService(/* [in][out] */ Client::ClientServerRequestMessage & message)
 {
     message.Headers.Replace(ForwardMessageHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::NamingGateway));
     message.Headers.Replace(ActionHeader(ForwardToFileStoreMessageAction));
 }
 
-void ServiceRoutingAgentMessage::WrapForForwardingToTokenValidationService(Client::ClientServerRequestMessage & message)
+void ServiceRoutingAgentMessage::WrapForForwardingToTokenValidationService(/* [in][out] */ Client::ClientServerRequestMessage & message)
 {
     message.Headers.Replace(ForwardMessageHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::NamingGateway));
     message.Headers.Replace(ActionHeader(ForwardToTvsMessageAction));
 }
 
-ErrorCode ServiceRoutingAgentMessage::ValidateIpcReply(Message & reply)
+ErrorCode ServiceRoutingAgentMessage::ValidateIpcReply(/* [in] */ Message & reply)
 {
     if (reply.Action == IpcFailureAction)
     {
@@ -215,20 +215,20 @@ MessageUPtr ServiceRoutingAgentMessage::CreateMessage(std::wstring const & actio
     return message;
 }
 
-void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(Message & message, wstring const & action)
+void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Message & message, wstring const & action)
 {
     message.Headers.Replace(ActorHeader(Actor::ServiceRoutingAgent));
     message.Headers.Replace(ActionHeader(action));
 }
 
-void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(Client::ClientServerRequestMessage & message, wstring const & action)
+void ServiceRoutingAgentMessage::SetRoutingAgentHeaders(/* [in][out] */ Client::ClientServerRequestMessage & message, wstring const & action)
 {
     message.Headers.Replace(ActorHeader(Actor::ServiceRoutingAgent));
     message.Headers.Replace(ActionHeader(action));
 }
 
 void ServiceRoutingAgentMessage::SetForwardingHeaders(
-    Message & message,
+    /* [in][out] */ Message & message,
     Actor::Enum const actor,
     wstring const & action,
     ServiceModel::ServiceTypeIdentifier const & typeId)

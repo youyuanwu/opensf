@@ -25,8 +25,8 @@ ProvisionedFabricCodeVersionQueryResultItem::ProvisionedFabricCodeVersionQueryRe
 }
 
 void ProvisionedFabricCodeVersionQueryResultItem::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_PROVISIONED_CODE_VERSION_QUERY_RESULT_ITEM & publicQueryResult) const
 {
     publicQueryResult.CodeVersion = heap.AddString(codeVersion_);
 }

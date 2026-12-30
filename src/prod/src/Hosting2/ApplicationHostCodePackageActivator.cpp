@@ -49,7 +49,7 @@ class ApplicationHostCodePackageActivator::ActivateAsyncOperation : public Async
 
 public:
     ActivateAsyncOperation(
-        ApplicationHostCodePackageActivator & owner,
+        /* [in] */ ApplicationHostCodePackageActivator & owner,
         vector<wstring> const & codePackageNames,
         EnvironmentMap const & environment,
         TimeSpan const timeout,
@@ -158,7 +158,7 @@ class ApplicationHostCodePackageActivator::DeactivateAsyncOperation : public Asy
 
 public:
     DeactivateAsyncOperation(
-        ApplicationHostCodePackageActivator & owner,
+        /* [in] */ ApplicationHostCodePackageActivator & owner,
         vector<wstring> const & codePackageNames,
         bool isGraceful,
         TimeSpan const timeout,
@@ -458,7 +458,7 @@ void ApplicationHostCodePackageActivator::NotifyEventHandlers(
 
 bool ApplicationHostCodePackageActivator::TryGetComSource(
     wstring const & sourceId,
-    ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource)
+    /* [out] */ ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource)
 {
     ReferencePointer<ITentativeApplicationHostCodePackageActivator> snap;
     {

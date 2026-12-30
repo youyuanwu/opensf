@@ -22,20 +22,20 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceType,
-                SerializationMode::Enum serializationMode,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ SerializationMode::Enum serializationMode,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public:
             void Add(
-                StateProviderIdentifier stateProviderInfo,
-                OperationDataStream & operationDataStream);
+                /* [in] */ StateProviderIdentifier stateProviderInfo,
+                /* [in] */ OperationDataStream & operationDataStream);
 
         public:
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                Utilities::OperationData::CSPtr & result) noexcept override;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Utilities::OperationData::CSPtr & result) noexcept override;
 
         public:
             void Dispose() override;
@@ -53,8 +53,8 @@ namespace Data
                 }
 
                 StateProviderDataStream(
-                    StateProviderIdentifier info,
-                    TxnReplicator::OperationDataStream & operationDataStream):
+                    /* [in] */ StateProviderIdentifier info,
+                    /* [in] */ TxnReplicator::OperationDataStream & operationDataStream):
                     Info(info),
                     OperationDataStream(&operationDataStream)
                 {
@@ -76,8 +76,8 @@ namespace Data
 
         private:
             NamedOperationDataStream(
-                Utilities::PartitionedReplicaId const & traceType,
-                SerializationMode::Enum serializationMode);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ SerializationMode::Enum serializationMode);
 
         private:
             SerializationMode::Enum const serializationMode_;

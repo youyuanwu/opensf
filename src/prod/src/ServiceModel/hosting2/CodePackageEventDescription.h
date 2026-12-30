@@ -22,10 +22,10 @@ namespace Hosting2
             LastValidEnum = Terminated
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
 
-        ::FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(Enum);
-        Common::ErrorCode FromPublicApi(::FABRIC_CODE_PACKAGE_EVENT_TYPE, Enum &);
+        ::FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(/* [in] */ Enum);
+        Common::ErrorCode FromPublicApi(/* [in] */ ::FABRIC_CODE_PACKAGE_EVENT_TYPE, /* [out] */ Enum &);
 
         DECLARE_ENUM_STRUCTURED_TRACE(CodePackageEventType)
     };
@@ -83,8 +83,8 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            ::FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ ::FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION const & eventDesc);
 

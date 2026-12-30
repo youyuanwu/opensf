@@ -77,8 +77,8 @@ namespace Management
 
             virtual Common::ErrorCode TryAcceptHealthReport(
                 ServiceModel::HealthReport const & healthReport,
-                bool & skipLsnCheck,
-                bool & replaceAttributesMetadata) const;
+                /* [in][out] */ bool & skipLsnCheck,
+                /* [in][out] */ bool & replaceAttributesMetadata) const;
 
             bool ShouldReplaceAttributes(AttributesStoreData const & other) const;
 
@@ -94,10 +94,10 @@ namespace Management
             virtual Common::ErrorCode HasAttributeMatch(
                 std::wstring const & attributeName,
                 std::wstring const & attributeValue,
-                bool & isMatch) const = 0;
+                /* [out] */ bool & isMatch) const = 0;
             virtual Common::ErrorCode GetAttributeValue(
                 std::wstring const & attributeName,
-                std::wstring & attributeValue) const = 0;
+                /* [in][out] */ std::wstring & attributeValue) const = 0;
             virtual bool ShouldUpdateAttributeInfo(ServiceModel::AttributeList const & attributeList) const = 0;
 
             // Create new attributes with values from the health report
@@ -106,7 +106,7 @@ namespace Management
             // Create new attributes with values from existing attributes
             virtual AttributesStoreDataSPtr CreateNewAttributesFromCurrent() const = 0;
 
-            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const = 0;
+            virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const = 0;
             virtual void WriteToEtw(uint16 contextSequenceId) const = 0;
 
         protected:
@@ -118,8 +118,8 @@ namespace Management
         public: \
                 void SetAttributes(ServiceModel::AttributeList const & attributeList) override; \
                 ServiceModel::AttributeList GetEntityAttributes() const override; \
-                Common::ErrorCode HasAttributeMatch(std::wstring const & attributeName, std::wstring const & attributeValue, bool & isMatch) const override; \
-                Common::ErrorCode GetAttributeValue(std::wstring const & attributeName, std::wstring & attributeValue) const override; \
+                Common::ErrorCode HasAttributeMatch(std::wstring const & attributeName, std::wstring const & attributeValue, /* [out] */ bool & isMatch) const override; \
+                Common::ErrorCode GetAttributeValue(std::wstring const & attributeName, /* [in][out] */ std::wstring & attributeValue) const override; \
                 AttributesStoreDataSPtr CreateNewAttributes(ReportRequestContext const & context) const override { \
                     return std::make_shared<ATTRIB_TYPE>(this->EntityId, context); \
                 } \

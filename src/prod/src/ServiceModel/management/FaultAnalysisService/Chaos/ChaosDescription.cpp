@@ -60,8 +60,8 @@ ErrorCode ChaosDescription::FromPublicApi(
 }
 
 ErrorCode ChaosDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_DESCRIPTION & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_DESCRIPTION & result) const
 {
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);

@@ -13,6 +13,6 @@ namespace Api
         virtual ~IGatewayResourceManagerAgentFactory() {};
 
         virtual Common::ErrorCode CreateGatewayResourceManagerAgent(
-            IGatewayResourceManagerAgentPtr &) = 0;
+            /* [out] */ IGatewayResourceManagerAgentPtr &) = 0;
     };
 }

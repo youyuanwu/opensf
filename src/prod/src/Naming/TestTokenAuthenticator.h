@@ -23,8 +23,8 @@ namespace Naming
 
         Common::ErrorCode EndAuthenticate(
             Common::AsyncOperationSPtr const& operation,
-            Common::TimeSpan &expirationTime,
-            std::vector<ServiceModel::Claim> &claimsList);
+            /* [out] */ Common::TimeSpan &expirationTime,
+            /* [out] */ std::vector<ServiceModel::Claim> &claimsList);
 
     private:
         class AuthenticateAsyncOperation;

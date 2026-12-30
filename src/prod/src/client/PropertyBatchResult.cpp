@@ -69,7 +69,7 @@ ErrorCode PropertyBatchResult::GetError()
     return error_;
 }
 
-ErrorCode PropertyBatchResult::GetProperty(Common::Win32ULong operationIndexInRequest, NamePropertyResult &result)
+ErrorCode PropertyBatchResult::GetProperty(/* [in] */ Common::Win32ULong operationIndexInRequest, /* [out] */ NamePropertyResult &result)
 {
     auto it = properties_.find(operationIndexInRequest);
     if (it != properties_.end())

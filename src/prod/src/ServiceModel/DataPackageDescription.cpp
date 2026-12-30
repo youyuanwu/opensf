@@ -126,10 +126,10 @@ ErrorCode DataPackageDescription::FromPublicApi(FABRIC_DATA_PACKAGE_DESCRIPTION 
 }
 
 void DataPackageDescription::ToPublicApi(
-    ScopedHeap & heap,
-    std::wstring const& serviceManifestName,
-    wstring const& serviceManifestVersion,
-    FABRIC_DATA_PACKAGE_DESCRIPTION & publicDescription) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in] */ std::wstring const& serviceManifestName,
+    /* [in] */ wstring const& serviceManifestVersion,
+    /* [out] */ FABRIC_DATA_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Version = heap.AddString(this->Version);

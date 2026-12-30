@@ -30,9 +30,9 @@ namespace Reliability
             private:
                 static Common::ErrorCode ValidateAndGetParameters(
                     ServiceModel::QueryArgumentMap const & queryArgs,
-                    std::wstring & serviceManifestName,
-                    FailoverUnitId & failoverUnitId,
-                    int64 & replicaId);
+                    /* [out] */ std::wstring & serviceManifestName,
+                    /* [out] */ FailoverUnitId & failoverUnitId,
+                    /* [out] */ int64 & replicaId);
 
                 void OnCompleteSendResponse(
                     std::wstring const & activityId,

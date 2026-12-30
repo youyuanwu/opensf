@@ -27,8 +27,8 @@ namespace Transport
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
-        Common::ErrorCode TryParse(std::wstring const & stringInput, Enum & roleMask);
-        Common::ErrorCode TryParse(FABRIC_CLIENT_ROLE clientRole, Enum & roleMask);
+        Common::ErrorCode TryParse(std::wstring const & stringInput, /* [out] */ Enum & roleMask);
+        Common::ErrorCode TryParse(FABRIC_CLIENT_ROLE clientRole, /* [out] */ Enum & roleMask);
         std::wstring EnumToString(Transport::RoleMask::Enum value);
     };
 }

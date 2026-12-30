@@ -12,9 +12,9 @@ namespace Reliability
     namespace ReplicationComponent
     {
         static void inline UpdateAverageTime(
-            int64 elapsedTicks,
-            Common::TimeSpan & currentAverage,
-            int64 & currentOperationCount)
+            /* [in] */ int64 elapsedTicks,
+            /* [in][out] */ Common::TimeSpan & currentAverage,
+            /* [in][out] */ int64 & currentOperationCount)
         {
             currentAverage = Common::TimeSpan::FromTicks(
                 currentAverage.Ticks +

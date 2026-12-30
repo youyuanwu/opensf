@@ -23,31 +23,31 @@ namespace Data
             K_SHARED_INTERFACE_IMP(KStream)
 
         public:
-            static ktl::StatusCode Create(KAllocator & allocator, SPtr & result);
-            static ktl::StatusCode Create(std::uint32_t capacity, KAllocator & allocator, SPtr & result);
-            static ktl::StatusCode Create(KBuffer & buffer, KAllocator & allocator, SPtr & result);
+            static ktl::StatusCode Create(/* [in] */ KAllocator & allocator, /* [out] */ SPtr & result);
+            static ktl::StatusCode Create(/* [in] */ std::uint32_t capacity, /* [in] */ KAllocator & allocator, /* [out] */ SPtr & result);
+            static ktl::StatusCode Create(/* [in] */ KBuffer & buffer, /* [in] */ KAllocator & allocator, /* [out] */ SPtr & result);
 
         public:
             __declspec(property(get = GetPosition, put = SetPosition)) std::int64_t Position;
             std::int64_t GetPosition() const override;
-            void SetPosition(std::int64_t Position) override;
+            void SetPosition(/* [in] */ std::int64_t Position) override;
 
             __declspec(property(get = GetLength)) std::int64_t Length;
             std::int64_t GetLength() const override;
         
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                KBuffer& buffer,
-                std::uint32_t & bytesRead,
-                std::uint32_t offsetIntoBuffer = 0,
-                std::uint32_t count = 0) override;
+                /* [in] */ KBuffer& buffer,
+                /* [out] */ std::uint32_t & bytesRead,
+                /* [in] */ std::uint32_t offsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t count = 0) override;
 
             ktl::Awaitable<ktl::StatusCode> WriteAsync(
-                KBuffer const & buffer,
-                std::uint32_t offsetIntoBuffer = 0,
-                std::uint32_t count = 0) override;
+                /* [in] */ KBuffer const & buffer,
+                /* [in] */ std::uint32_t offsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t count = 0) override;
 
-            ktl::Awaitable<ktl::StatusCode> WriteAsync(unsigned char value);
-            ktl::Awaitable<ktl::StatusCode> WriteAsync(std::uint32_t value);
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(/* [in] */ unsigned char value);
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(/* [in] */ std::uint32_t value);
 
             ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
@@ -56,8 +56,8 @@ namespace Data
             KBuffer::SPtr GetBuffer();
 
         private:
-            MemoryBuffer(std::uint32_t capacity);
-            MemoryBuffer(KBuffer & buffer);
+            MemoryBuffer(/* [in] */ std::uint32_t capacity);
+            MemoryBuffer(/* [in] */ KBuffer & buffer);
 
             bool isResizable_;
             KBuffer::SPtr bufferSPtr_;

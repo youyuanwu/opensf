@@ -2096,7 +2096,7 @@ namespace Management
         }
     }
 
-    void ManagementSubsystem::AddInfrastructureServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddInfrastructureServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2170,7 +2170,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddTokenValidationServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddTokenValidationServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2219,7 +2219,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddDnsServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddDnsServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2266,7 +2266,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddResourceMonitorServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddResourceMonitorServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2313,7 +2313,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddLocalSecretServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddLocalSecretServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
     {
         StringMap configSection;
         ManagementConfig::GetConfig().GetKeyValues(serviceName, configSection);
@@ -2355,7 +2355,7 @@ namespace Management
             SystemServiceApplicationNameHelper::SystemServiceApplicationName));
     }
 
-    void ManagementSubsystem::AddGatewayResourceManagerServiceDescription(wstring const & serviceName, vector<ServiceDescription> & descriptions)
+    void ManagementSubsystem::AddGatewayResourceManagerServiceDescription(wstring const & serviceName, /* [in] */ vector<ServiceDescription> & descriptions)
     {
         GatewayResourceManagerConfig const & serviceConfig = GatewayResourceManagerConfig::GetConfig();
         if ((serviceConfig.MinReplicaSetSize <= 0) || (serviceConfig.MinReplicaSetSize > serviceConfig.TargetReplicaSetSize))

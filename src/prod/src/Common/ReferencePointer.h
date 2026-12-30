@@ -16,7 +16,7 @@ namespace Common
         typedef TItem ItemType;
 
         explicit ReferencePointer() throw() : p_(nullptr) { }
-        explicit ReferencePointer(TItem * item) throw() : p_(item) { }
+        explicit ReferencePointer(/* [in] */ TItem * item) throw() : p_(item) { }
 
         ReferencePointer<TItem> const & operator = (ReferencePointer const & other) throw()
         {

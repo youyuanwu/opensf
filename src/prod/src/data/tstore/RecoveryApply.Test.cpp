@@ -30,7 +30,7 @@ namespace TStoreTests
          Cleanup();
       }
 
-      OperationData::SPtr GetBytes(int& value)
+      OperationData::SPtr GetBytes(/* [in] */ int& value)
       {
          Utilities::BinaryWriter binaryWriter(GetAllocator());
          serializerSPtr_->Write(value, binaryWriter);

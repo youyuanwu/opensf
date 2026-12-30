@@ -23,7 +23,7 @@ using namespace Common;
 
 StringLiteral const TraceType_XmlReader = "XmlReader";
 
-ErrorCode XmlReader::Create(wstring const & fileName, XmlReaderUPtr & reader)
+ErrorCode XmlReader::Create(wstring const & fileName, /* [out] */ XmlReaderUPtr & reader)
 {
     ComProxyXmlLiteReaderUPtr liteReader;
 
@@ -40,7 +40,7 @@ ErrorCode XmlReader::ReadXmlFile(
     wstring const & fileName, 
     wstring const & rootElementName,  
     wstring const & namespaceUri, 
-    wstring & xmlContent)
+    /* [out] */ wstring & xmlContent)
 {
     auto error = ErrorCode(ErrorCodeValue::Success);
 
@@ -529,7 +529,7 @@ bool XmlReader::MoveToNextAttribute()
     return success;
 }
 
-bool XmlReader::Read(::XmlNodeType & nodeType)
+bool XmlReader::Read(/* [out] */ ::XmlNodeType & nodeType)
 {
     bool isEOF;
     auto error = liteReader_->Read(nodeType, isEOF);

@@ -47,7 +47,7 @@ public:
 
     virtual ~OpenAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ wstring & reply)
     {
         auto casted = AsyncOperation::End<OpenAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -169,7 +169,7 @@ AsyncOperationSPtr ServiceCommunicationListener::BeginOpen(
 
 ErrorCode ServiceCommunicationListener::EndOpen(
     AsyncOperationSPtr const & asyncOperation,
-    wstring & serviceAddress)
+    /* [out] */ wstring & serviceAddress)
 {
     return OpenAsyncOperation::End(asyncOperation, serviceAddress);
 }

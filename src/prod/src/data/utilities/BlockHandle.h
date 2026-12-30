@@ -22,20 +22,20 @@ namespace Data
         public:
 
             static ktl::StatusCode Create(
-                std::uint64_t Offset,
-                std::uint64_t Size,
-                KAllocator & allocator,
-                BlockHandle::SPtr& result) noexcept;
+                /* [in] */ std::uint64_t Offset,
+                /* [in] */ std::uint64_t Size,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ BlockHandle::SPtr& result) noexcept;
 
             static std::uint32_t SerializedSize();
 
             static BlockHandle::SPtr Read(
-                BinaryReader & binaryReader,
-                KAllocator & allocator);
+                /* [in] */ BinaryReader & binaryReader,
+                /* [in] */ KAllocator & allocator);
 
             BlockHandle(
-                std::uint64_t Offset,
-                std::uint64_t Size);
+                /* [in] */ std::uint64_t Offset,
+                /* [in] */ std::uint64_t Size);
 
             __declspec(property(get = get_Offset)) std::uint64_t Offset;
             std::uint64_t get_Offset() const { return Offset_; }
@@ -45,7 +45,7 @@ namespace Data
 
             std::uint64_t EndOffset() const;
 
-            void Write(BinaryWriter & binaryWriter);
+            void Write(/* [in] */ BinaryWriter & binaryWriter);
 
         private:
             // Gets the offset of this block within the stream.

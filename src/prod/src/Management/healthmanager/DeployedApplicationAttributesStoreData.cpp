@@ -121,7 +121,7 @@ void DeployedApplicationAttributesStoreData::SetAttributes(
 Common::ErrorCode DeployedApplicationAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & isMatch) const
+    /* [out] */ bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ApplicationName)
@@ -160,7 +160,7 @@ Common::ErrorCode DeployedApplicationAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode DeployedApplicationAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    std::wstring & attributeValue) const
+    /* [in][out] */ std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ApplicationName)
     {
@@ -217,7 +217,7 @@ std::wstring const & DeployedApplicationAttributesStoreData::get_Type() const
     return Constants::StoreType_DeployedApplicationHealthAttributes; 
 }
 
-void DeployedApplicationAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void DeployedApplicationAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:nodeName='{2}',instanceId={3},nodeInstanceId={4},{5})",

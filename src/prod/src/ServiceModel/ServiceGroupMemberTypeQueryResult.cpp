@@ -32,8 +32,8 @@ ServiceGroupMemberTypeQueryResult::ServiceGroupMemberTypeQueryResult(
 }
 
 void ServiceGroupMemberTypeQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM & publicServiceGroupMemberTypeQueryResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM & publicServiceGroupMemberTypeQueryResult) const
 {
     publicServiceGroupMemberTypeQueryResult.ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
 

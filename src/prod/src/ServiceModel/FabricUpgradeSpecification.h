@@ -43,7 +43,7 @@ namespace ServiceModel
         FabricUpgradeSpecification const & operator = (FabricUpgradeSpecification const & other);
         FabricUpgradeSpecification const & operator = (FabricUpgradeSpecification && other);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_05(fabricVersion_, instanceId_, upgradeType_, isMonitored_, isManual_);
 

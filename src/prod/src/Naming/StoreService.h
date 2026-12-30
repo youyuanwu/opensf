@@ -30,9 +30,9 @@ namespace Naming
             Common::Guid const &,
             FABRIC_REPLICA_ID,
             Federation::NodeInstance const &, 
-            Reliability::FederationWrapper &,
-            Reliability::ServiceAdminClient &,
-            Reliability::ServiceResolver &,
+            /* [in] */ Reliability::FederationWrapper &,
+            /* [in] */ Reliability::ServiceAdminClient &,
+            /* [in] */ Reliability::ServiceResolver &,
             Common::ComponentRoot const &);
 
         ~StoreService();
@@ -62,7 +62,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & = Common::AsyncOperationSPtr()) override;
         Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &) override;
+            /* [out] */ Transport::MessageUPtr &) override;
 
         Common::AsyncOperationSPtr BeginRequestReplyToPeer(
             Transport::MessageUPtr &&,
@@ -73,7 +73,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndRequestReplyToPeer(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &) override;
+            /* [out] */ Transport::MessageUPtr &) override;
 
         bool ShouldAbortProcessing() override;
 
@@ -89,7 +89,7 @@ namespace Naming
         //
 
         virtual Common::ErrorCode OnOpen(Common::ComPointer<IFabricStatefulServicePartition> const & servicePartition) override;
-        virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, std::wstring & serviceLocation) override;
+        virtual Common::ErrorCode OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ std::wstring & serviceLocation) override;
         virtual Common::ErrorCode OnClose() override;
         virtual void OnAbort() override;
 
@@ -114,9 +114,9 @@ namespace Naming
         class ProcessInvalidRequestAsyncOperation;
         
         typedef std::function<Common::AsyncOperationSPtr(
-            Transport::MessageUPtr &,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ Transport::MessageUPtr &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &)> ProcessRequestHandler;
@@ -130,9 +130,9 @@ namespace Naming
 
         template <class TAsyncOperation>
         static Common::AsyncOperationSPtr CreateHandler(
-            Transport::MessageUPtr &,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ Transport::MessageUPtr &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
@@ -141,10 +141,10 @@ namespace Naming
 
         void InitializeMessageHandler();
 
-        bool ValidateMessage(Transport::MessageUPtr &);
+        bool ValidateMessage(/* [in] */ Transport::MessageUPtr &);
 
         Common::ErrorCode TryAcceptMessage(
-            Transport::MessageUPtr &);
+            /* [in] */ Transport::MessageUPtr &);
 
         void StartRecoveringPrimary();
         void FinishRecoveringPrimary(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);

@@ -29,7 +29,7 @@ class ServiceCommunicationClient::TryConnectAsyncOperation::OnConnectAsyncOperat
 public:
 
     OnConnectAsyncOperation
-    (ServiceCommunicationClient& owner,
+    (/* [in] */ ServiceCommunicationClient& owner,
         TimeSpan const timeout,
         AsyncOperationSPtr const& primary,
         AsyncCallback const& callback,
@@ -41,7 +41,7 @@ public:
     }
 
     OnConnectAsyncOperation(
-        ServiceCommunicationClient& owner,
+        /* [in] */ ServiceCommunicationClient& owner,
         TimeSpan const timeout,
         AsyncCallback const& callback,
         AsyncOperationSPtr const& parent)
@@ -190,7 +190,7 @@ private:
 };
 
 ServiceCommunicationClient::TryConnectAsyncOperation::TryConnectAsyncOperation(
-    ServiceCommunicationClient& owner,
+    /* [in] */ ServiceCommunicationClient& owner,
     TimeSpan const& timeout,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)

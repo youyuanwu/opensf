@@ -53,8 +53,8 @@ ServiceHealthStateChunk::~ServiceHealthStateChunk()
 }
 
 ErrorCode ServiceHealthStateChunk::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SERVICE_HEALTH_STATE_CHUNK & publicServiceHealthStateChunk) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_SERVICE_HEALTH_STATE_CHUNK & publicServiceHealthStateChunk) const
 {
     publicServiceHealthStateChunk.ServiceName = heap.AddString(serviceName_);
 
@@ -96,7 +96,7 @@ ErrorCode ServiceHealthStateChunk::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_CHU
     return ErrorCode::Success();
 }
 
-void ServiceHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceHealthStateChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ServiceHealthStateChunk({0}: {1}, {2} partitions)", serviceName_, healthState_, partitionHealthStateChunks_.Count);
 }

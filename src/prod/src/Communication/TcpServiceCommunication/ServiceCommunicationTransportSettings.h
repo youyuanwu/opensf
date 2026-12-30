@@ -51,12 +51,12 @@ namespace Communication
             }
 
             static Common::ErrorCode FromPublicApi(
-                FABRIC_SERVICE_TRANSPORT_SETTINGS const& settings,
-                ServiceCommunicationTransportSettingsUPtr & output);
+                /* [in] */ FABRIC_SERVICE_TRANSPORT_SETTINGS const& settings,
+                /* [out] */ ServiceCommunicationTransportSettingsUPtr & output);
 
             static Common::ErrorCode FromPublicApi(
-                FABRIC_TRANSPORT_SETTINGS const& settings,
-                ServiceCommunicationTransportSettingsUPtr & output);
+                /* [in] */ FABRIC_TRANSPORT_SETTINGS const& settings,
+                /* [out] */ ServiceCommunicationTransportSettingsUPtr & output);
 
             bool operator == (ServiceCommunicationTransportSettings const & rhs) const;
             bool operator != (ServiceCommunicationTransportSettings const & rhs) const;
@@ -84,7 +84,7 @@ namespace Communication
 
         private:
             static Common::ErrorCode Validate(
-                ServiceCommunicationTransportSettingsUPtr & toBeValidated);
+                /* [in] */ ServiceCommunicationTransportSettingsUPtr & toBeValidated);
 
             int maxMessageSize_;
             int maxConcurrentCalls_;

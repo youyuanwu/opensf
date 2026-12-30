@@ -15,8 +15,8 @@ BackupVersion BackupVersion::Invalid()
 }
 
 std::int32_t BackupVersion::Compare(
-    BackupVersion const & itemOne,
-    BackupVersion const & itemTwo)
+    /* [in] */ BackupVersion const & itemOne,
+    /* [in] */ BackupVersion const & itemTwo)
 {
     if (itemOne == itemTwo)
     {
@@ -40,15 +40,15 @@ BackupVersion::BackupVersion()
 }
 
 BackupVersion::BackupVersion(
-    FABRIC_EPOCH epoch,
-    FABRIC_SEQUENCE_NUMBER lsn)
+    /* [in] */ FABRIC_EPOCH epoch,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER lsn)
     : epoch_(epoch)
     , lsn_(lsn)
 {
 }
 
 BackupVersion & BackupVersion::operator=(
-    const BackupVersion & other)
+    /* [in] */ const BackupVersion & other)
 {
     if (&other == this)
     {

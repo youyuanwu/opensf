@@ -165,10 +165,10 @@ namespace Common
         ErrorCode Close2();
         void GetWriteTime(FILETIME & fileWriteTime);
 #if defined(PLATFORM_UNIX)
-        ErrorCode TryRead2(void * buffer, int count, Win32ULong & bytesRead);
-        ErrorCode TryWrite2(void const * buffer, int count, Win32ULong & bytesWritten);
-        virtual int TryRead(void * buffer, int count);
-        virtual int TryWrite(void const * buffer, int count);
+        ErrorCode TryRead2(/* [out][byte_count(count)][bytes_written(bytesRead)] */ void * buffer, int count, Win32ULong & bytesRead);
+        ErrorCode TryWrite2(/* [in][byte_count(count)] */ void const * buffer, int count, Win32ULong & bytesWritten);
+        virtual int TryRead(/* [out][byte_count(count)][bytes_written(return)] */ void * buffer, int count);
+        virtual int TryWrite(/* [in][byte_count(count)] */ void const * buffer, int count);
 #else
         ErrorCode TryRead2(__out_bcount_part(count, bytesRead) void* buffer, int count, DWORD &bytesRead);
         ErrorCode TryWrite2(__in_bcount(count) const void* buffer, int count, DWORD & bytesWritten);
@@ -201,9 +201,9 @@ namespace Common
         bool IsValid() const;
 
         virtual int64 size() const; // todo, check if this needs to be virtual
-        virtual bool TryGetSize(int64 & size) const; // todo, check if this needs to be virtual
-        virtual ErrorCode GetSize(int64 & size) const;
-        static ErrorCode GetSize(std::wstring const &, int64 & size);
+        virtual bool TryGetSize(/* [out] */ int64 & size) const; // todo, check if this needs to be virtual
+        virtual ErrorCode GetSize(/* [out] */ int64 & size) const;
+        static ErrorCode GetSize(std::wstring const &, /* [out] */ int64 & size);
 #if !defined(PLATFORM_UNIX)
         virtual void resize(int64 position);
 #endif
@@ -284,7 +284,7 @@ namespace Common
 
         static ErrorCode Echo(const std::wstring & src, const std::wstring & dest, Common::TimeSpan const timeout = TimeSpan::Zero);
 
-        static ErrorCode GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime);
+        static ErrorCode GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime);
 
         static bool Exists(const std::wstring& path);
 

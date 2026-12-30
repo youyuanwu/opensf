@@ -63,7 +63,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetComposeDeploymentUpgradeProgress(
             Common::AsyncOperationSPtr const &,
-            ServiceModel::ComposeDeploymentUpgradeProgress &result) = 0;
+            /* [in][out] */ ServiceModel::ComposeDeploymentUpgradeProgress &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeleteComposeDeployment(
             std::wstring const & deploymentName,

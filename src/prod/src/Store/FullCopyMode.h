@@ -22,13 +22,13 @@ namespace Store
         };
 
         FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE ToPublicApi(
-            FullCopyMode::Enum);
+            /* [in] */ FullCopyMode::Enum);
 
         Common::ErrorCode FromPublicApi(
-            FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE,
-            Enum &);
+            /* [in] */ FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE,
+            /* [out] */ Enum &);
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(FullCopyMode)
     };

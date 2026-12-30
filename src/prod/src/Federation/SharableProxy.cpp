@@ -55,10 +55,10 @@ void SharableProxy::OnAbort()
     this->store_->Abort();
 }
 
-ErrorCode SharableProxy::OnAcquire(NodeConfig & ownerConfig,
+ErrorCode SharableProxy::OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
     Common::TimeSpan ttl,
     bool preempt,
-    VoteOwnerState & state)
+    /* [out] */ VoteOwnerState & state)
 {
     DateTime now;
     ErrorCode error = GetProxyTime(now);
@@ -265,7 +265,7 @@ AsyncOperationSPtr SharableProxy::BeginArbitrate(
 ErrorCode SharableProxy::EndArbitrate(
     AsyncOperationSPtr const & operation,
     SiteNode & /*siteNode*/,
-    ArbitrationReplyBody & result)
+    /* [out] */ ArbitrationReplyBody & result)
 {
     SharableProxy::AribtrateAsyncOperation *op = AsyncOperation::Get<SharableProxy::AribtrateAsyncOperation>(operation);
     ErrorCode error = op->End(operation);

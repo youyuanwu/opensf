@@ -32,7 +32,7 @@ namespace Reliability
             virtual ~BuildIdleReplicaOperation() { }
 
             static HRESULT End(
-                IFabricAsyncOperationContext * context);
+                /* [in] */ IFabricAsyncOperationContext * context);
 
         protected:
 

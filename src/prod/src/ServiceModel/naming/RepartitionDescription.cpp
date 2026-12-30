@@ -37,7 +37,7 @@ shared_ptr<RepartitionDescription> RepartitionDescription::CreateSPtr(PartitionK
 
 // FabricSerializable activation
 //
-Common::SfStatus RepartitionDescription::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
+Common::SfStatus RepartitionDescription::GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
@@ -73,7 +73,7 @@ void RepartitionDescription::OnWriteToEtw(uint16 contextSequenceId) const
     ServiceModel::ServiceModelEventSource::Trace->RepartitionDescription(contextSequenceId, kind_);
 }
 
-void RepartitionDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
+void RepartitionDescription::WriteTo(/* [in] */ Common::TextWriter& w, Common::FormatOptions const&) const
 {
     TRACE_LEVEL_AND_TESTASSERT(Trace.WriteError, TraceComponent, "WriteTo not implemented by derived RepartitionDescription");
 

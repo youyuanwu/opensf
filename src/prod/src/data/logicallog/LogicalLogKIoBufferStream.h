@@ -19,7 +19,7 @@ namespace Data
 
             LogicalLogKIoBufferStream();
 
-            LogicalLogKIoBufferStream(KIoBuffer& underlyingIoBuffer, std::uint32_t initialOffset);
+            LogicalLogKIoBufferStream(/* [in] */ KIoBuffer& underlyingIoBuffer, /* [in] */ std::uint32_t initialOffset);
 
             bool
             Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset);

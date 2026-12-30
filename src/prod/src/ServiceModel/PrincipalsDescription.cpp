@@ -90,7 +90,7 @@ bool PrincipalsDescription::operator != (PrincipalsDescription const & other) co
     return !(*this == other);
 }
 
-void PrincipalsDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void PrincipalsDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("PrincipalsDescription { ");
 
@@ -281,9 +281,9 @@ void PrincipalsDescription::clear()
 }
 
 void PrincipalsDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    map<wstring, wstring> const& sids,
-    FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ map<wstring, wstring> const& sids,
+    /* [out] */ FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const
 {
     {
         auto securityUserDescriptionList = heap.AddItem<FABRIC_SECURITY_USER_DESCRIPTION_LIST>();

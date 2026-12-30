@@ -50,13 +50,13 @@ CStatelessServiceGroupFactory::~CStatelessServiceGroupFactory()
 // IStatelessServiceReplica methods.
 //
 STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
-    LPCWSTR serviceType,
-    LPCWSTR serviceName,
-    ULONG initializationDataLength,
-    const byte * initializationData,
-    FABRIC_PARTITION_ID partitionId,
-    FABRIC_INSTANCE_ID instanceId,
-    IFabricStatelessServiceInstance** serviceInstance
+    /* [in] */ LPCWSTR serviceType,
+    /* [in] */ LPCWSTR serviceName,
+    /* [in] */ ULONG initializationDataLength,
+    /* [in] */ const byte * initializationData,
+    /* [in] */ FABRIC_PARTITION_ID partitionId,
+    /* [in] */ FABRIC_INSTANCE_ID instanceId,
+    /* [out] */ IFabricStatelessServiceInstance** serviceInstance
     )
 {
     HRESULT hr = S_OK;
@@ -123,7 +123,7 @@ STDMETHODIMP CStatelessServiceGroupFactory::CreateInstance(
 //
 // Initialize.
 //
-HRESULT CStatelessServiceGroupFactory::FinalConstruct(const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories)
+HRESULT CStatelessServiceGroupFactory::FinalConstruct(/* [in] */ const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories)
 {
     if (statelessServiceFactories.empty())
     {
@@ -179,8 +179,8 @@ CStatelessServiceGroup::~CStatelessServiceGroup(void)
 // Initialize the service group.
 //
 STDMETHODIMP CStatelessServiceGroup::FinalConstruct(
-    CServiceGroupDescription* serviceGroupActivationInfo,
-    const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories
+    /* [in] */ CServiceGroupDescription* serviceGroupActivationInfo,
+    /* [in] */ const std::map<std::wstring, IFabricStatelessServiceFactory*>& statelessServiceFactories
     )
 {
     HRESULT hr = S_OK;
@@ -319,7 +319,7 @@ STDMETHODIMP CStatelessServiceGroup::FinalDestruct(void)
 
 //
 // IFabricStatelessServicePartition methods.
-STDMETHODIMP CStatelessServiceGroup::GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue)
+STDMETHODIMP CStatelessServiceGroup::GetPartitionInfo(/* [out] */ const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue)
 {
     if (NULL == bufferedValue)
     {
@@ -350,7 +350,7 @@ STDMETHODIMP CStatelessServiceGroup::GetPartitionInfo(const FABRIC_SERVICE_PARTI
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatelessServiceGroup::ReportLoad(ULONG metricCount, const FABRIC_LOAD_METRIC* metrics)
+STDMETHODIMP CStatelessServiceGroup::ReportLoad(/* [in] */ ULONG metricCount, /* [in] */ const FABRIC_LOAD_METRIC* metrics)
 {
     if (NULL == metrics)
     {
@@ -385,7 +385,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportLoad(ULONG metricCount, const FABRIC_
     return Common::ErrorCodeValue::ObjectClosed;
 }
 
-STDMETHODIMP CStatelessServiceGroup::ReportFault(FABRIC_FAULT_TYPE faultType)
+STDMETHODIMP CStatelessServiceGroup::ReportFault(/* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -414,7 +414,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportFault(FABRIC_FAULT_TYPE faultType)
 //
 // IFabricStatelessServicePartition1 members
 //
-STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(FABRIC_MOVE_COST moveCost)
+STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(/* [in] */ FABRIC_MOVE_COST moveCost)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -444,12 +444,12 @@ STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(FABRIC_MOVE_COST moveCost)
 //
 // IFabricStatelessServicePartition2 members
 //
-STDMETHODIMP CStatelessServiceGroup::ReportInstanceHealth(const FABRIC_HEALTH_INFORMATION* healthInformation)
+STDMETHODIMP CStatelessServiceGroup::ReportInstanceHealth(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation)
 {
     return ReportInstanceHealth2(healthInformation, nullptr);
 }
 
-STDMETHODIMP CStatelessServiceGroup::ReportPartitionHealth(const FABRIC_HEALTH_INFORMATION* healthInformation)
+STDMETHODIMP CStatelessServiceGroup::ReportPartitionHealth(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation)
 {
     return ReportPartitionHealth2(healthInformation, nullptr);
 }
@@ -458,8 +458,8 @@ STDMETHODIMP CStatelessServiceGroup::ReportPartitionHealth(const FABRIC_HEALTH_I
 // IFabricStatelessServicePartition3 members
 //
 STDMETHODIMP CStatelessServiceGroup::ReportInstanceHealth2(
-    const FABRIC_HEALTH_INFORMATION* healthInformation,
-    const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
+    /* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation,
+    /* [in] */ const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -486,8 +486,8 @@ STDMETHODIMP CStatelessServiceGroup::ReportInstanceHealth2(
 }
 
 STDMETHODIMP CStatelessServiceGroup::ReportPartitionHealth2(
-    const FABRIC_HEALTH_INFORMATION* healthInformation,
-    const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
+    /* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation,
+    /* [in] */ const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions)
 {
     Common::AcquireReadLock lockPartition(lock_);
 
@@ -517,9 +517,9 @@ STDMETHODIMP CStatelessServiceGroup::ReportPartitionHealth2(
 // IFabricServiceGroupPartition methods.
 //
 STDMETHODIMP CStatelessServiceGroup::ResolveMember(
-    FABRIC_URI name,
-    REFIID riid,
-    void ** member)
+    /* [in] */ FABRIC_URI name,
+    /* [in] */ REFIID riid,
+    /* [out] */ void ** member)
 {
     if (NULL == name || NULL == member)
     {
@@ -611,7 +611,7 @@ STDMETHODIMP CStatelessServiceGroup::ResolveMember(
 //
 // IServiceGroupReport methods.
 //
-STDMETHODIMP CStatelessServiceGroup::ReportLoad(FABRIC_PARTITION_ID partitionId, ULONG metricCount, const FABRIC_LOAD_METRIC* metrics)
+STDMETHODIMP CStatelessServiceGroup::ReportLoad(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ ULONG metricCount, /* [in] */ const FABRIC_LOAD_METRIC* metrics)
 {
     FABRIC_LOAD_METRIC* computedMetrics = NULL;
     HRESULT hr = UpdateLoadMetrics(partitionId, metricCount, metrics, &computedMetrics);
@@ -623,7 +623,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportLoad(FABRIC_PARTITION_ID partitionId,
     return hr;
 }
 
-STDMETHODIMP CStatelessServiceGroup::ReportFault(FABRIC_PARTITION_ID partitionId, FABRIC_FAULT_TYPE faultType)
+STDMETHODIMP CStatelessServiceGroup::ReportFault(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     (void)partitionId;
 
@@ -635,7 +635,7 @@ STDMETHODIMP CStatelessServiceGroup::ReportFault(FABRIC_PARTITION_ID partitionId
     return S_OK;
 }
 
-STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(FABRIC_PARTITION_ID partitionId, FABRIC_MOVE_COST moveCost)
+STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_MOVE_COST moveCost)
 {
     (void)partitionId;
 
@@ -651,9 +651,9 @@ STDMETHODIMP CStatelessServiceGroup::ReportMoveCost(FABRIC_PARTITION_ID partitio
 // IFabricStatelessServiceInstance methods.
 //
 STDMETHODIMP CStatelessServiceGroup::BeginOpen(
-    IFabricStatelessServicePartition* partition,
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricStatelessServicePartition* partition,
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
     )
 {
     HRESULT hr = S_OK;
@@ -722,8 +722,8 @@ void CStatelessServiceGroup::FixUpFailedOpen(void)
 }
 
 STDMETHODIMP CStatelessServiceGroup::EndOpen(
-    IFabricAsyncOperationContext* context,
-    IFabricStringResult** serviceEndpoint
+    /* [in] */ IFabricAsyncOperationContext* context,
+    /* [out] */ IFabricStringResult** serviceEndpoint
     )
 {
     if (NULL == context || NULL == serviceEndpoint)
@@ -800,8 +800,8 @@ STDMETHODIMP CStatelessServiceGroup::EndOpen(
 }
     
 STDMETHODIMP CStatelessServiceGroup::BeginClose(
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
     )
 {
     if (NULL == callback || NULL == context)
@@ -811,7 +811,7 @@ STDMETHODIMP CStatelessServiceGroup::BeginClose(
     return DoClose(callback, context);
 }
 
-STDMETHODIMP CStatelessServiceGroup::EndClose(IFabricAsyncOperationContext* context)
+STDMETHODIMP CStatelessServiceGroup::EndClose(/* [in] */ IFabricAsyncOperationContext* context)
 {
     (void)context;
 
@@ -871,8 +871,8 @@ STDMETHODIMP_(void) CStatelessServiceGroup::Abort()
 // Helper methods.
 //
 STDMETHODIMP CStatelessServiceGroup::DoOpen(
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
     )
 {
     ServiceGroupStatelessEventSource::GetEvents().Info_3_StatelessServiceGroupOpen(
@@ -1036,8 +1036,8 @@ STDMETHODIMP CStatelessServiceGroup::DoOpen(
 }
 
 STDMETHODIMP CStatelessServiceGroup::DoClose(
-    IFabricAsyncOperationCallback* callback,
-    IFabricAsyncOperationContext** context
+    /* [in] */ IFabricAsyncOperationCallback* callback,
+    /* [out] */ IFabricAsyncOperationContext** context
     )
 {
     ServiceGroupStatelessEventSource::GetEvents().Info_2_StatelessServiceGroupClose(

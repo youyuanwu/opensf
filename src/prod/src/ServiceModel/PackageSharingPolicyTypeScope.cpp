@@ -40,7 +40,7 @@ void PackageSharingPolicyTypeScope::WriteToTextWriter(TextWriter & w, Enum const
     }
 }
 
-ErrorCode PackageSharingPolicyTypeScope::FromString(wstring const & value, Enum & val)
+ErrorCode PackageSharingPolicyTypeScope::FromString(wstring const & value, /* [out] */ Enum & val)
 {
     if (value == L"None")
     {

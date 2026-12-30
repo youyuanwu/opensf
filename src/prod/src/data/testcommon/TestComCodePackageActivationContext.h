@@ -33,8 +33,8 @@ namespace Data
         public:
 
             static SPtr Create(
-                LPCWSTR workingDirectory,
-                KAllocator & allocator);
+                /* [in] */ LPCWSTR workingDirectory,
+                /* [in] */ KAllocator & allocator);
 
             LPCWSTR STDMETHODCALLTYPE get_ContextId(void);
 
@@ -103,7 +103,7 @@ namespace Data
                 /* [in] */ LONGLONG callbackHandle);
 
         private: // Constructor
-            TestComCodePackageActivationContext(LPCWSTR workingDirectory);
+            TestComCodePackageActivationContext(/* [in] */ LPCWSTR workingDirectory);
 
         private: // Variables
             KString::SPtr workDirectory_;

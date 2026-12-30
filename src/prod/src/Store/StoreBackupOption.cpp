@@ -19,8 +19,8 @@ namespace Store
     namespace StoreBackupOption
     {
         Common::ErrorCode ToPublicApi(
-            StoreBackupOption::Enum storeBackupOption,
-            FABRIC_STORE_BACKUP_OPTION & backupOption)
+            /* [in] */ StoreBackupOption::Enum storeBackupOption,
+            /* [out] */ FABRIC_STORE_BACKUP_OPTION & backupOption)
         {
             switch (storeBackupOption)
             {
@@ -43,8 +43,8 @@ namespace Store
         }
 
         Common::ErrorCode FromPublicApi(
-            FABRIC_STORE_BACKUP_OPTION backupOption,
-            StoreBackupOption::Enum & storeBackupOption)
+            /* [in] */ FABRIC_STORE_BACKUP_OPTION backupOption,
+            /* [out] */ StoreBackupOption::Enum & storeBackupOption)
         {
             switch (backupOption)
             {
@@ -66,7 +66,7 @@ namespace Store
             }
         }
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e)
         {			
             // not very foolproof, but sufficient since developers usually update the enum 
             // correctly but may forget to update this method.

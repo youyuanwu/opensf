@@ -22,9 +22,9 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            IComparer<TKey>& keyComparer,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ IComparer<TKey>& keyComparer,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             result = _new(ITEM_COMPARER_TAG, allocator) SortedItemComparer(keyComparer);
 
@@ -42,21 +42,21 @@ namespace Data
          }
 
          int Compare(
-            const KeyValuePair<TKey, TValue>& x,
-            const KeyValuePair<TKey, TValue>& y) const override
+            /* [in] */ const KeyValuePair<TKey, TValue>& x,
+            /* [in] */ const KeyValuePair<TKey, TValue>& y) const override
          {
             return keyComparerSPtr_->Compare(x.Key, y.Key);
          }
 
       private:
-         SortedItemComparer(IComparer<TKey>& keyComparer);
+         SortedItemComparer(/* [in] */ IComparer<TKey>& keyComparer);
 
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
       };
 
       template<typename TKey, typename TValue>
       SortedItemComparer<TKey, TValue>::SortedItemComparer(
-         IComparer<TKey>& keyComparer) :
+         /* [in] */ IComparer<TKey>& keyComparer) :
          keyComparerSPtr_(&keyComparer)
       {
       }

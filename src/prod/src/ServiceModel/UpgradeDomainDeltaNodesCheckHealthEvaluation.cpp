@@ -103,8 +103,8 @@ ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::FromPublicApi(
 }
 
 ErrorCode UpgradeDomainDeltaNodesCheckHealthEvaluation::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicUDDeltaNodesCheckHealthEvaluation = heap.AddItem<FABRIC_UPGRADE_DOMAIN_DELTA_NODES_CHECK_HEALTH_EVALUATION>();
 

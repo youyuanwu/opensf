@@ -15,7 +15,7 @@ namespace Reliability
 
         public:
             GetOperationAsyncOperation(
-                OperationStream & parent,
+                /* [in] */ OperationStream & parent,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
            
@@ -23,7 +23,7 @@ namespace Reliability
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                IFabricOperation * & operation);
+                /* [out] */ IFabricOperation * & operation);
 
             void ResumeOutsideLock(Common::AsyncOperationSPtr const & thisSPtr);
 

@@ -21,17 +21,17 @@ namespace TxnReplicator
 
     public:
         static NTSTATUS Create(
-            Common::ComPointer<IFabricStateProvider2Factory> & factory,
-            KAllocator & allocator,
-            SPtr & comProxyStateProviderFactory);
+            /* [in] */ Common::ComPointer<IFabricStateProvider2Factory> & factory,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & comProxyStateProviderFactory);
 
     public:
         NTSTATUS Create(
-            Data::StateManager::FactoryArguments const & factoryArguments,
-            IStateProvider2::SPtr & stateProvider) noexcept override;
+            /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+            /* [out] */ IStateProvider2::SPtr & stateProvider) noexcept override;
 
     private:
-        ComProxyStateProvider2Factory(Common::ComPointer<IFabricStateProvider2Factory> & v1StateReplicator);
+        ComProxyStateProvider2Factory(/* [in] */ Common::ComPointer<IFabricStateProvider2Factory> & v1StateReplicator);
 
     private:
         Common::ComPointer<IFabricStateProvider2Factory> comFactory_;

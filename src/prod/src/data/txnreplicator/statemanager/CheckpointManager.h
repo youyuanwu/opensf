@@ -25,13 +25,13 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceType,
-                ApiDispatcher & apiDispatcher,
-                KStringView const & workFolderPath,
-                KStringView const & replicaFolderPath,
-                SerializationMode::Enum serializationMode,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ ApiDispatcher & apiDispatcher,
+                /* [in] */ KStringView const & workFolderPath,
+                /* [in] */ KStringView const & replicaFolderPath,
+                /* [in] */ SerializationMode::Enum serializationMode,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public: // Properties
             __declspec(property(get = get_PrepareCheckpointLSN)) FABRIC_SEQUENCE_NUMBER PrepareCheckpointLSN;
@@ -39,46 +39,46 @@ namespace Data
 
         public: // Checkpoint APIs.
             void PrepareCheckpoint(
-                MetadataManager const & metadataManager,
-                FABRIC_SEQUENCE_NUMBER checkpointLSN);
+                /* [in] */ MetadataManager const & metadataManager,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN);
 
             ktl::Awaitable<void> PerformCheckpointAsync(
-                MetadataManager const & metadataManager,
-                ktl::CancellationToken const & cancellationToken,
-                bool hasPersistedState = true);
+                /* [in] */ MetadataManager const & metadataManager,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [in] */ bool hasPersistedState = true);
 
             ktl::Awaitable<void> CompleteCheckpointAsync(
-                MetadataManager const & metadataManager,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ MetadataManager const & metadataManager,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             // Disengaged only when recovery created the initial checkpoint.
             using RecoveredMetadata = std::optional<std::vector<Metadata::SPtr>>;
             ktl::Awaitable<void> RecoverCheckpointAsync(
-                MetadataManager & metadataManager,
-                RecoveredMetadata & recoveredMetadata,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ MetadataManager & metadataManager,
+                /* [out] */ RecoveredMetadata & recoveredMetadata,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             TxnReplicator::OperationDataStream::SPtr GetCurrentState(
-                FABRIC_REPLICA_ID targetReplicaId);
+                /* [in] */ FABRIC_REPLICA_ID targetReplicaId);
 
-            void RemoveStateProvider(std::int64_t stateProviderId);
+            void RemoveStateProvider(/* [in] */ std::int64_t stateProviderId);
 
         public:// Backup and Restore APIs.
             ktl::Awaitable<void> BackupCheckpointAsync(
-                KString const & backupDirectory,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ KString const & backupDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<void> RestoreCheckpointAsync(
-                KString const & backupDirectory,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ KString const & backupDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<void> BackupActiveStateProviders(
-                KString const & backupDirectory,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ KString const & backupDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
         public: // Read APIs.
             std::vector<Metadata::CSPtr> GetPreparedActiveOrDeletedList(
-                MetadataMode::Enum filterMode);
+                /* [in] */ MetadataMode::Enum filterMode);
 
             std::vector<Metadata::CSPtr> GetCopyOrCheckpointActiveList();
 
@@ -87,27 +87,27 @@ namespace Data
 
         private:
             ktl::Awaitable<void> CloseEnumeratorAndThrowIfOnFailureAsync(
-                ktl::StatusCode status,
-                CheckpointFileAsyncEnumerator & enumerator);
+                /* [in] */ ktl::StatusCode status,
+                /* [in] */ CheckpointFileAsyncEnumerator & enumerator);
 
-            KString::CSPtr GetCheckpointFilePath(KStringView const & fileName);
+            KString::CSPtr GetCheckpointFilePath(/* [in] */ KStringView const & fileName);
             std::vector<Metadata::CSPtr> GetOrderedMetadataArray();
 
             // Summary: Moves files in managed path into native path.
             [[nodiscard]] ktl::StatusCode MoveManagedFileIfNecessary(
-                KStringView const & fileName) noexcept;
+                /* [in] */ KStringView const & fileName) noexcept;
 
             void PopulateSnapshotAndMetadataCollection(
-                std::vector<SerializableMetadata::CSPtr> & metadataArray,
-                MetadataMode::Enum filterMode);
+                /* [in][out] */ std::vector<SerializableMetadata::CSPtr> & metadataArray,
+                /* [in] */ MetadataMode::Enum filterMode);
 
         private:
             FAILABLE CheckpointManager(
-                Utilities::PartitionedReplicaId const & partitionedReplicId,
-                ApiDispatcher & apiDispatcher,
-                KStringView const & workFolderPath,
-                KStringView const & replicaFolderPath,
-                SerializationMode::Enum serializationMode);
+                /* [in] */ Utilities::PartitionedReplicaId const & partitionedReplicId,
+                /* [in] */ ApiDispatcher & apiDispatcher,
+                /* [in] */ KStringView const & workFolderPath,
+                /* [in] */ KStringView const & replicaFolderPath,
+                /* [in] */ SerializationMode::Enum serializationMode);
 
         private: // Constants
             KStringView const CurrentCheckpointPrefix = L"StateManager.cpt";

@@ -34,13 +34,13 @@ namespace ServiceModel
         std::vector<ReplicaAggregatedHealthState> const & get_ReplicasAggregatedHealthStates() const { return replicasAggregatedHealthStates_; }
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_PARTITION_HEALTH & publicPartitionHealth) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_PARTITION_HEALTH & publicPartitionHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_PARTITION_HEALTH const & publicPartitionHealth);
         
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const override;
         void WriteToEtw(uint16 contextSequenceId) const override;
         
         FABRIC_FIELDS_06(partitionId_, events_, aggregatedHealthState_, replicasAggregatedHealthStates_, unhealthyEvaluations_, healthStats_);

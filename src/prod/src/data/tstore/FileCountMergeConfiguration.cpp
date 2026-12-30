@@ -12,7 +12,7 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 
 ktl::StatusCode
-FileCountMergeConfiguration::Create(std::uint32_t mergeThreshold, KAllocator& allocator, SPtr & result)
+FileCountMergeConfiguration::Create(/* [in] */ std::uint32_t mergeThreshold, /* [in] */ KAllocator& allocator, /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -34,12 +34,12 @@ FileCountMergeConfiguration::Create(std::uint32_t mergeThreshold, KAllocator& al
 }
 
 ktl::StatusCode
-FileCountMergeConfiguration::Create(KAllocator& allocator, SPtr& result)
+FileCountMergeConfiguration::Create(/* [in] */ KAllocator& allocator, /* [out] */ SPtr& result)
 {
     return FileCountMergeConfiguration::Create(DefaultMergeThreshold, allocator, result);
 }
 
-FileCountMergeConfiguration::FileCountMergeConfiguration(std::uint32_t mergeThreshold) : fileCountMergeThreshold_(mergeThreshold)
+FileCountMergeConfiguration::FileCountMergeConfiguration(/* [in] */ std::uint32_t mergeThreshold) : fileCountMergeThreshold_(mergeThreshold)
 {
 }
 
@@ -47,7 +47,7 @@ FileCountMergeConfiguration::~FileCountMergeConfiguration()
 {
 }
 
-std::uint32_t FileCountMergeConfiguration::GetFileType(std::uint64_t fileSize)
+std::uint32_t FileCountMergeConfiguration::GetFileType(/* [in] */ std::uint64_t fileSize)
 {
     if (fileSize < DefaultVerySmallFileSizeThreshold)
     {

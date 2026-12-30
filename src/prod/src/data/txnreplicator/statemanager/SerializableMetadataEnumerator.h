@@ -17,10 +17,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                KBuffer const & readBuffer,
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KBuffer const & readBuffer,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
             SerializableMetadata::CSPtr Current() override;
 
@@ -28,8 +28,8 @@ namespace Data
 
         private:
             NOFAIL SerializableMetadataEnumerator(
-                Utilities::PartitionedReplicaId const & traceId,
-                KBuffer const & readBuffer);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KBuffer const & readBuffer);
 
         private:
             Utilities::BinaryReader itemReader_;

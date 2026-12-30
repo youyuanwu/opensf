@@ -153,7 +153,7 @@ wstring ApplicationIdentifier::ToString() const
     }
 }
 
-ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, ApplicationIdentifier & applicationId)
+ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, /* [out] */ ApplicationIdentifier & applicationId)
 {
     if (applicationIdStr.empty())
     {
@@ -194,7 +194,7 @@ void ApplicationIdentifier::ToEnvironmentMap(EnvironmentMap & envMap) const
     envMap[ApplicationIdentifier::EnvVarName_ApplicationId] = this->ToString();
 }
 
-ErrorCode ApplicationIdentifier::FromEnvironmentMap(EnvironmentMap const & envMap, ApplicationIdentifier & applicationId)
+ErrorCode ApplicationIdentifier::FromEnvironmentMap(EnvironmentMap const & envMap, /* [out] */ ApplicationIdentifier & applicationId)
 {
     auto appIdIterator = envMap.find(ApplicationIdentifier::EnvVarName_ApplicationId);
     if(appIdIterator == envMap.end())

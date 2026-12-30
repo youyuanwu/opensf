@@ -41,7 +41,7 @@ namespace Management
             FABRIC_INSTANCE_ID get_CodePackageInstanceId() const { return codePackageInstanceId_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME const &);
-            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_RESTART_DEPLOYED_CODE_PACKAGE_DESCRIPTION_USING_NODE_NAME &) const;
 
             FABRIC_FIELDS_06(
                 nodeName_,

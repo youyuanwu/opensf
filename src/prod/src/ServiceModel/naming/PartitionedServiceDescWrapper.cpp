@@ -99,7 +99,7 @@ PartitionedServiceDescWrapper::PartitionedServiceDescWrapper(
 }
 
 ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
-    FABRIC_SERVICE_DESCRIPTION const & serviceDescription)
+    /* [in] */ FABRIC_SERVICE_DESCRIPTION const & serviceDescription)
 {
     ServiceTypeIdentifier typeIdentifier;
     
@@ -515,7 +515,7 @@ ErrorCode PartitionedServiceDescWrapper::InitializePartitionDescription(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void PartitionedServiceDescWrapper::ToPublicApi(ScopedHeap &heap, FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
+void PartitionedServiceDescWrapper::ToPublicApi(/* [in] */ ScopedHeap &heap, /* [in] */ FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
 {
     uint32 const initDataSize = static_cast<uint32>(initializationData_.size());
     auto initData = heap.AddArray<std::uint8_t>(initDataSize);

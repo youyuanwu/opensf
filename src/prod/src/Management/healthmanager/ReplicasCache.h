@@ -17,7 +17,7 @@ namespace Management
         public:
             ReplicasCache(
                 Common::ComponentRoot const & root,
-                HealthManagerReplica & healthManagerReplica);
+                /* [in] */ HealthManagerReplica & healthManagerReplica);
 
             ~ReplicasCache();
 

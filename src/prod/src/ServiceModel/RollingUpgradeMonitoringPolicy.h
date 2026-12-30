@@ -41,9 +41,9 @@ namespace ServiceModel
         Common::TimeSpan const get_UpgradeDomainTimeout() const { return upgradeDomainTimeout_; }
 
         Common::ErrorCode FromPublicApi(FABRIC_ROLLING_UPGRADE_MONITORING_POLICY const &);
-        void ToPublicApi(Common::ScopedHeap &, FABRIC_ROLLING_UPGRADE_MONITORING_POLICY &) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_ROLLING_UPGRADE_MONITORING_POLICY &) const;
 
-        bool TryValidate(std::wstring & validationErrorMessage) const;
+        bool TryValidate(/* [out] */ std::wstring & validationErrorMessage) const;
 
         void Modify(RollingUpgradeUpdateDescription const &);
 

@@ -27,41 +27,41 @@ namespace TxnReplicator
         __declspec(property(get = get_HasPersistedState)) bool HasPeristedState;
         virtual bool get_HasPersistedState() const = 0;
 
-        virtual ktl::StatusCode GetLastStableSequenceNumber(std::int64_t & lsn) noexcept = 0;
+        virtual ktl::StatusCode GetLastStableSequenceNumber(/* [out] */ std::int64_t & lsn) noexcept = 0;
 
-        virtual ktl::StatusCode GetLastCommittedSequenceNumber(std::int64_t & lsn) noexcept = 0;
+        virtual ktl::StatusCode GetLastCommittedSequenceNumber(/* [out] */ std::int64_t & lsn) noexcept = 0;
 
-        virtual ktl::StatusCode GetCurrentEpoch(FABRIC_EPOCH & epoch) noexcept = 0;
+        virtual ktl::StatusCode GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & epoch) noexcept = 0;
 
         virtual ktl::StatusCode RegisterTransactionChangeHandler(
-            ITransactionChangeHandler & transactionChangeHandler) noexcept = 0;
+            /* [in] */ ITransactionChangeHandler & transactionChangeHandler) noexcept = 0;
 
         virtual ktl::StatusCode UnRegisterTransactionChangeHandler() noexcept = 0;
 
         virtual ktl::StatusCode RegisterStateManagerChangeHandler(
-            IStateManagerChangeHandler & stateManagerChangeHandler) noexcept = 0;
+            /* [in] */ IStateManagerChangeHandler & stateManagerChangeHandler) noexcept = 0;
 
         virtual ktl::StatusCode UnRegisterStateManagerChangeHandler() noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> BackupAsync(
-            IBackupCallbackHandler & backupCallbackHandler,
-            BackupInfo & result) noexcept = 0;
+            /* [in] */ IBackupCallbackHandler & backupCallbackHandler,
+            /* [out] */ BackupInfo & result) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> BackupAsync(
-            IBackupCallbackHandler & backupCallbackHandler,
-            FABRIC_BACKUP_OPTION backupOption,
-            Common::TimeSpan const & timeout,
-            ktl::CancellationToken const & cancellationToken,
-            BackupInfo & result) noexcept = 0;
+            /* [in] */ IBackupCallbackHandler & backupCallbackHandler,
+            /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+            /* [in] */ Common::TimeSpan const & timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken,
+            /* [out] */ BackupInfo & result) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> RestoreAsync(
-            KString const & backupFolder) noexcept = 0;
+            /* [in] */ KString const & backupFolder) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> RestoreAsync(
-            KString const & backupFolder,
-            FABRIC_RESTORE_POLICY restorePolicy,
-            Common::TimeSpan const & timeout,
-            ktl::CancellationToken const & cancellationToken) noexcept = 0;
+            /* [in] */ KString const & backupFolder,
+            /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+            /* [in] */ Common::TimeSpan const & timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
     public: // Test Support
         virtual ktl::StatusCode Test_RequestCheckpointAfterNextTransaction() noexcept
@@ -80,8 +80,8 @@ namespace TxnReplicator
         }
 
         virtual ktl::StatusCode Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
-            std::int64_t & lastPeriodicCheckpointTimeTicks,
-            std::int64_t & lastPeriodicTruncationTimeTicks) noexcept
+            /* [out] */ std::int64_t & lastPeriodicCheckpointTimeTicks,
+            /* [out] */ std::int64_t & lastPeriodicTruncationTimeTicks) noexcept
         {
             static_cast<void>(lastPeriodicCheckpointTimeTicks);
             static_cast<void>(lastPeriodicTruncationTimeTicks);

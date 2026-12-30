@@ -91,7 +91,7 @@ namespace Reliability
             bool MessageHandler::ReadAndCheckGenerationHeader(
                 Transport::Message & message,
                 Federation::NodeInstance const & from,
-                GenerationHeader & generationHeader);
+                /* [out] */ GenerationHeader & generationHeader);
 
             ReconfigurationAgent & ra_;
         };

@@ -36,9 +36,9 @@ ClusterEntityHealthInformation & ClusterEntityHealthInformation::operator = (Clu
 }
 
 ErrorCode ClusterEntityHealthInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION * healthInformation,
-    FABRIC_HEALTH_REPORT & healthReport) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ FABRIC_HEALTH_INFORMATION * healthInformation,
+    /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto clusterHealthReport = heap.AddItem<FABRIC_CLUSTER_HEALTH_REPORT>();
     clusterHealthReport->HealthInformation = healthInformation;
@@ -50,8 +50,8 @@ ErrorCode ClusterEntityHealthInformation::ToPublicApi(
 
 ErrorCode ClusterEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    HealthInformation & commonHealthInformation,
-    AttributeList & attributes)
+    /* [in][out] */ HealthInformation & commonHealthInformation,
+    /* [out] */ AttributeList & attributes)
 {
     (void)attributes;
 

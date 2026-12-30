@@ -13,7 +13,7 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 
-SharedBinaryReader::SharedBinaryReader(KBuffer& buffer)
+SharedBinaryReader::SharedBinaryReader(/* [in] */ KBuffer& buffer)
     :BinaryReader(buffer, GetThisAllocator())
 {
 }
@@ -23,9 +23,9 @@ SharedBinaryReader::~SharedBinaryReader()
 }
 
 ktl::StatusCode SharedBinaryReader::Create(
-    KAllocator& allocator,
-    KBuffer& buffer,
-    SharedBinaryReader::SPtr& result)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KBuffer& buffer,
+    /* [out] */ SharedBinaryReader::SPtr& result)
 {
     ktl::StatusCode status;
     SPtr output = _new(SharedBinaryReader_TAG, allocator) SharedBinaryReader(buffer);

@@ -32,8 +32,8 @@ Revision History:
 #include <sys/eventfd.h>
 
 ktl::StatusCode KAWIpcEventWaiter::CreateEventWaiter(
-    wchar_t* Name,
-    EVENTHANDLEFD& EventHandleFd
+    /* [in][optional] */ wchar_t* Name,
+    /* [out] */ EVENTHANDLEFD& EventHandleFd
     )
 {
     static_cast<void>(Name);
@@ -50,7 +50,7 @@ ktl::StatusCode KAWIpcEventWaiter::CreateEventWaiter(
 }
 
 ktl::StatusCode KAWIpcEventWaiter::CleanupEventWaiter(
-    EVENTHANDLEFD EventHandleFd
+    /* [in] */ EVENTHANDLEFD EventHandleFd
     )
 {
     close(EventHandleFd.Get());
@@ -69,9 +69,9 @@ KAWIpcEventWaiter::~KAWIpcEventWaiter()
 }
 
 ktl::StatusCode KAWIpcEventWaiter::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    KAWIpcEventWaiter::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ KAWIpcEventWaiter::SPtr& Context
 )
 {
     KAWIpcEventWaiter::SPtr context;
@@ -93,8 +93,8 @@ ktl::StatusCode KAWIpcEventWaiter::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcEventWaiter::WaitAsync(
-    EVENTHANDLEFD EventHandleFd,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ EVENTHANDLEFD EventHandleFd,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
 
     )
 {   
@@ -228,9 +228,9 @@ void KAWIpcEventWaiter::OnCancel(
 
 
 void KAWIpcEventWaiter::StartWait(
-    EVENTHANDLEFD EventHandleFd,
-    KAsyncContextBase* const ParentAsyncContext,
-    CompletionCallback CallbackPtr
+    /* [in] */ EVENTHANDLEFD EventHandleFd,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ CompletionCallback CallbackPtr
 )
 {
     _EventHandleFd = EventHandleFd;
@@ -246,7 +246,7 @@ KAWIpcEventKicker::KAWIpcEventKicker(
 }
 
 KAWIpcEventKicker::KAWIpcEventKicker(
-    EVENTHANDLEFD EventHandleFd
+    /* [in] */ EVENTHANDLEFD EventHandleFd
     )
 {
     _EventHandleFd = EventHandleFd;
@@ -257,10 +257,10 @@ KAWIpcEventKicker::~KAWIpcEventKicker()
 }
 
 ktl::StatusCode KAWIpcEventKicker::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    EVENTHANDLEFD EventHandleFd,
-    KAWIpcEventKicker::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ EVENTHANDLEFD EventHandleFd,
+    /* [out] */ KAWIpcEventKicker::SPtr& Context
 )
 {
     KAWIpcEventKicker::SPtr context;

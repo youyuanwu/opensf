@@ -15,7 +15,7 @@ using namespace ServiceGroup;
 //
 // Constructor/Destructor.
 //
-COperationStream::COperationStream(const Common::Guid& partitionId, BOOLEAN isCopyStream) : partitionId_(partitionId)
+COperationStream::COperationStream(/* [in] */ const Common::Guid& partitionId, /* [in] */ BOOLEAN isCopyStream) : partitionId_(partitionId)
 {
     WriteNoise(
         isCopyStream ? TraceSubComponentStatefulServiceMemberCopyProcessing : TraceSubComponentStatefulServiceMemberReplicationProcessing, 
@@ -53,7 +53,7 @@ COperationStream::~COperationStream(void)
 //
 // IFabricOperationStream methods.
 //
-STDMETHODIMP COperationStream::BeginGetOperation(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context)
+STDMETHODIMP COperationStream::BeginGetOperation(/* [in] */ IFabricAsyncOperationCallback* callback, /* [out] */ IFabricAsyncOperationContext ** context)
 {
     HRESULT hr = E_FAIL;
     IFabricOperation* operationCompleted = NULL;
@@ -264,7 +264,7 @@ STDMETHODIMP COperationStream::BeginGetOperation(IFabricAsyncOperationCallback* 
     return S_OK;
 }
 
-STDMETHODIMP COperationStream::EndGetOperation(IFabricAsyncOperationContext* context, IFabricOperation** operation)
+STDMETHODIMP COperationStream::EndGetOperation(/* [in] */ IFabricAsyncOperationContext* context, /* [out] */ IFabricOperation** operation)
 {
     if (NULL == context || NULL == operation)
     {
@@ -302,7 +302,7 @@ STDMETHODIMP COperationStream::EndGetOperation(IFabricAsyncOperationContext* con
     return Common::ComUtility::OnPublicApiReturn(hr);
 }
 
-HRESULT COperationStream::ReportFault(FABRIC_FAULT_TYPE faultType)
+HRESULT COperationStream::ReportFault(/* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     (void)faultType;
     return Common::ComUtility::OnPublicApiReturn(E_NOTIMPL);
@@ -319,7 +319,7 @@ HRESULT COperationStream::FinalConstruct(void)
 //
 // Additional methods.
 //
-HRESULT COperationStream::EnqueueOperation(IFabricOperation* operation)
+HRESULT COperationStream::EnqueueOperation(/* [in][optional] */ IFabricOperation* operation)
 {
     CGetOperationAsyncOperationContext* contextCompleted = NULL;
     IFabricOperation* operationCompleted = NULL;
@@ -531,7 +531,7 @@ HRESULT COperationStream::EnqueueOperation(IFabricOperation* operation)
     return S_OK;
 }
 
-void COperationStream::CompleteWaiter(CGetOperationAsyncOperationContext* contextCompleted, IFabricOperation* operationCompleted)
+void COperationStream::CompleteWaiter(/* [in] */ CGetOperationAsyncOperationContext* contextCompleted, /* [in] */ IFabricOperation* operationCompleted)
 {
     IFabricAsyncOperationCallback* callbackCompleted = NULL;
     contextCompleted->set_Operation(S_OK, operationCompleted);
@@ -549,7 +549,7 @@ void COperationStream::CompleteWaiter(CGetOperationAsyncOperationContext* contex
     }
 }
 
-void COperationStream::CompleteWaiterOnThreadPool(CGetOperationAsyncOperationContext* contextCompleted, IFabricOperation* operationCompleted)
+void COperationStream::CompleteWaiterOnThreadPool(/* [in] */ CGetOperationAsyncOperationContext* contextCompleted, /* [in] */ IFabricOperation* operationCompleted)
 {
     try
     {
@@ -567,7 +567,7 @@ void COperationStream::CompleteWaiterOnThreadPool(CGetOperationAsyncOperationCon
     }
 }
 
-HRESULT COperationStream::ForceDrain(HRESULT errorCode, BOOLEAN waitForNullDispatch)
+HRESULT COperationStream::ForceDrain(/* [in] */ HRESULT errorCode, /* [in] */ BOOLEAN waitForNullDispatch)
 {
     std::list<CGetOperationAsyncOperationContext*> waitersCompleted;
 
@@ -709,7 +709,7 @@ HRESULT COperationStream::Drain(void)
     return errorCode;
 }
 
-HRESULT COperationStream::EnqueueUpdateEpochOperation(IOperationBarrier* operation)
+HRESULT COperationStream::EnqueueUpdateEpochOperation(/* [in] */ IOperationBarrier* operation)
 {
     ASSERT_IF(NULL == operation, "Unexpected update epoch operation");
     ASSERT_IF(NULL != operationUpdateEpoch_, "Unexpected existent update epoch operation");

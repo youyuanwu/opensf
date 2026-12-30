@@ -16,26 +16,26 @@ namespace DNS
 
     public:
         BinaryWriter(
-            KBuffer& buffer
+            /* [in] */ KBuffer& buffer
         );
 
         ~BinaryWriter();
 
     public:
-        bool WriteByte(char value);
-        bool WriteUInt16(std::uint16_t value);
-        bool WriteUInt32(std::uint32_t value);
+        bool WriteByte(/* [in] */ char value);
+        bool WriteUInt16(/* [in] */ std::uint16_t value);
+        bool WriteUInt32(/* [in] */ std::uint32_t value);
         bool WriteBytes(
-            /* bufferSize bytes */ void* pBuffer,
-            std::uint32_t bufferSize,
-            std::uint32_t writeLength
+            /* [in][byte_count(bufferSize)] */ void* pBuffer,
+            /* [in] */ std::uint32_t bufferSize,
+            /* [in] */ std::uint32_t writeLength
         );
 
         std::uint32_t GetWritePosition() const { return _writePosition; }
 
     private:
         template<class T>
-        bool Write(T value);
+        bool Write(/* [in] */ T value);
 
         char* GetBuffer() { return static_cast<char*>(_buffer.GetBuffer()); }
 
@@ -46,7 +46,7 @@ namespace DNS
         std::uint32_t FreeSpace() const { return Size() - GetWritePosition(); }
 
         void IncrementWritePositionBy(
-            std::uint32_t value
+            /* [in] */ std::uint32_t value
         );
 
     private:

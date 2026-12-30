@@ -21,9 +21,9 @@ namespace TxnReplicator
     public:
 
         static NTSTATUS Create(
-            Common::ComPointer<IFabricOperation> comOperation,
-            KAllocator & allocator,
-            ComProxyOperation::SPtr & comProxyOperation);
+            /* [in] */ Common::ComPointer<IFabricOperation> comOperation,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ ComProxyOperation::SPtr & comProxyOperation);
 
         void Acknowledge() override;
 
@@ -37,7 +37,7 @@ namespace TxnReplicator
 
     private:
 
-        ComProxyOperation(Common::ComPointer<IFabricOperation> comOperation);
+        ComProxyOperation(/* [in] */ Common::ComPointer<IFabricOperation> comOperation);
 
         Common::ComPointer<IFabricOperation> comOperation_;
     };

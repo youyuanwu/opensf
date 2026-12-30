@@ -19,7 +19,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("CacheManager.CacheAsyncOperationBase");
 
 LruClientCacheManager::CacheAsyncOperationBase::CacheAsyncOperationBase(
-    LruClientCacheManager & owner,
+    /* [in] */ LruClientCacheManager & owner,
     NamingUri const & name,
     FabricActivityHeader && activityHeader,
     TimeSpan const timeout,
@@ -39,7 +39,7 @@ LruClientCacheManager::CacheAsyncOperationBase::CacheAsyncOperationBase(
 }
 
 LruClientCacheManager::CacheAsyncOperationBase::CacheAsyncOperationBase(
-    LruClientCacheManager & owner,
+    /* [in] */ LruClientCacheManager & owner,
     NamingUri const & name,
     FabricActivityHeader const & activityHeader,
     TimeSpan const timeout,
@@ -166,8 +166,8 @@ void LruClientCacheManager::CacheAsyncOperationBase::OnGetCachedPsdComplete(
 
 ErrorCode LruClientCacheManager::CacheAsyncOperationBase::EndGetCachedPsd(
     AsyncOperationSPtr const & operation,
-    bool & isFirstWaiter,
-    LruClientCacheEntrySPtr & cacheEntry)
+    /* [out] */ bool & isFirstWaiter,
+    /* [out] */ LruClientCacheEntrySPtr & cacheEntry)
 {
     return cache_.EndTryGet(operation, isFirstWaiter, cacheEntry);
 }

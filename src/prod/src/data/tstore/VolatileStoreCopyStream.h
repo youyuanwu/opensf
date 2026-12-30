@@ -45,13 +45,13 @@ namespace Data
             static const std::uint32_t MetadataSizeBytes = 18;
 
             static ktl::StatusCode Create(
-                Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
-                IComparer<TKey> & keyComparer,
-                Data::StateManager::IStateSerializer<TKey> & keySerializer,
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey> & keySerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(VOLATILE_STORE_COPY_STREAM_TAG, allocator) VolatileStoreCopyStream(
@@ -77,8 +77,8 @@ namespace Data
             }
             
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const &,
-                OperationData::CSPtr & result) noexcept override
+                /* [in] */ ktl::CancellationToken const &,
+                /* [out] */ OperationData::CSPtr & result) noexcept override
             {
                 result = nullptr;
                 ktl::StatusCode status = STATUS_SUCCESS;
@@ -287,8 +287,8 @@ namespace Data
             // Note: Largest Key size supported is ULONG32_MAX in bytes.
             //
             void WriteKey(
-                BinaryWriter& memoryBuffer,
-                KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & item)
+                /* [in] */ BinaryWriter& memoryBuffer,
+                /* [in] */ KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & item)
             {
                 std::uint32_t metadataStartPosition = memoryBuffer.Position;
                 STORE_ASSERT(item.Value->GetRecordKind() != RecordKind::DeletedVersion, "Got a DeletedVersionedItem");
@@ -327,8 +327,8 @@ namespace Data
             }
 
             void WriteValue(
-                BinaryWriter& memoryBuffer,
-                VersionedItem<TValue> & item)
+                /* [in] */ BinaryWriter& memoryBuffer,
+                /* [in] */ VersionedItem<TValue> & item)
             {
                 if (item.GetRecordKind() != RecordKind::DeletedVersion)
                 {
@@ -349,11 +349,11 @@ namespace Data
             }
 
             VolatileStoreCopyStream(
-                Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
-                IComparer<TKey> & keyComparer,
-                Data::StateManager::IStateSerializer<TKey> & keySerializer,
-                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey> & keySerializer,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             KSharedPtr<Data::StateManager::IStateSerializer<TKey>> keySerializerSPtr_ = nullptr;
             KSharedPtr<Data::StateManager::IStateSerializer<TValue>> valueSerializerSPtr_ = nullptr;
@@ -372,11 +372,11 @@ namespace Data
 
         template<typename TKey, typename TValue>
         VolatileStoreCopyStream<TKey, TValue>::VolatileStoreCopyStream(
-            Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
-            IComparer<TKey> & keyComparer,
-            Data::StateManager::IStateSerializer<TKey> & keySerializer,
-            Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-            StoreTraceComponent & traceComponent)
+            /* [in] */ Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
+            /* [in] */ IComparer<TKey> & keyComparer,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey> & keySerializer,
+            /* [in] */ Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+            /* [in] */ StoreTraceComponent & traceComponent)
             : traceComponent_(&traceComponent)
             , keyComparerSPtr_(&keyComparer)
             , keySerializerSPtr_(&keySerializer)

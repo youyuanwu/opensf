@@ -14,9 +14,9 @@ import opensf.common.tracing;
 using namespace Data::Interop;
 
 ktl::StatusCode StateProviderInfo::FromStateProvider(
-    TxnReplicator::IStateProvider2* stateProvider,
-    KStringView const & lang,
-    StateProviderInfo& stateProviderInfo)
+    /* [in] */ TxnReplicator::IStateProvider2* stateProvider,
+    /* [in] */ KStringView const & lang,
+    /* [out] */ StateProviderInfo& stateProviderInfo)
 {
     IStateProviderInfo* stateProviderInfoPtr = dynamic_cast<IStateProviderInfo*>(stateProvider);
     if (stateProviderInfoPtr == nullptr)
@@ -32,7 +32,7 @@ ktl::StatusCode StateProviderInfo::FromStateProvider(
 }
 
 ktl::StatusCode StateProviderInfo::Encode(
-    KString::SPtr& encodedString)
+    /* [out] */ KString::SPtr& encodedString)
 {
     if (Kind == StateProviderKind::ReliableDictionary_Compat)
     { 
@@ -70,9 +70,9 @@ ktl::StatusCode StateProviderInfo::Encode(
 }
 
 ktl::StatusCode StateProviderInfo::Decode(
-    KAllocator& allocator,
-    KString const & encodedString,
-    StateProviderInfo::SPtr& stateProviderInfo)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KString const & encodedString,
+    /* [out] */ StateProviderInfo::SPtr& stateProviderInfo)
 {
     wchar_t* ptr;
     std::uint32_t pos;

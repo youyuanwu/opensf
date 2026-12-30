@@ -63,7 +63,7 @@ public:
     virtual ~GetNextOperation() {}
 
     HRESULT Initialize(
-        IFabricAsyncOperationCallback * inCallback)
+        /* [in] */ IFabricAsyncOperationCallback * inCallback)
     {
         {
             Common::AcquireExclusiveLock lock(this->enumerator_.lock_);
@@ -81,8 +81,8 @@ public:
     }
 
     static HRESULT End(
-        IFabricAsyncOperationContext * context,
-        IFabricOperationData ** operationData)
+        /* [in] */ IFabricAsyncOperationContext * context,
+        /* [out] */ IFabricOperationData ** operationData)
     {
         if (context == NULL || operationData == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
         

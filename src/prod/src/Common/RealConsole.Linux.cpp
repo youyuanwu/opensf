@@ -93,7 +93,7 @@ bool RealConsole::ReadLine(wstring& buffer) const
     return buffer.size() > 0;
 }
 
-void RealConsole::WriteAsciiBuffer(std::span<char const> buffer)
+void RealConsole::WriteAsciiBuffer(/* [in] */ std::span<char const> buffer)
 {
     if (buffer.empty()) return;
     coding_error_if_not(std::in_range<DWORD>(buffer.size()), "Console write exceeds the byte count limit");
@@ -101,7 +101,7 @@ void RealConsole::WriteAsciiBuffer(std::span<char const> buffer)
     WriteFile(outHandle_, buffer.data(), static_cast<DWORD>(buffer.size()), &unused, nullptr);
 }
 
-void RealConsole::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
+void RealConsole::WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer)
 {
     if (buffer.empty()) return;
     std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> converter;

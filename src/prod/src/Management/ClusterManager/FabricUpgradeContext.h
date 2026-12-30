@@ -172,7 +172,7 @@ namespace Management
             bool TryUpdateHealthPolicies(FabricUpgradeDescription const &);
             bool TryModifyUpgrade(
                 FabricUpgradeUpdateDescription const &,
-                std::wstring & validationErrorMessage);
+                /* [out] */ std::wstring & validationErrorMessage);
                 
             FABRIC_FIELDS_21(
                 upgradeDescription_, 

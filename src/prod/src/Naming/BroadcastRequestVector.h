@@ -27,7 +27,7 @@ namespace Naming
             Common::NamingUri const & name,
             Reliability::ConsistencyUnitId cuid);
 
-        void WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
 

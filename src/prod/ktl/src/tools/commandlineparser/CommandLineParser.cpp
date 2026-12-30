@@ -39,7 +39,7 @@
     //
     // This overload parses the type of command-line received from main()
     // 
-    BOOLEAN CmdLineParser::Parse(int Argc, /* Argc elements */ wchar_t* Argv[])
+    BOOLEAN CmdLineParser::Parse(int Argc, /* [in][size_is(Argc)] */ wchar_t* Argv[])
     {
         std::wstring command;
         for (int i = 0; i < Argc; i++)
@@ -81,7 +81,7 @@
     //
     // The message is statically allocated and does not need to be freed.
     //
-    BOOLEAN CmdLineParser::GetErrorInfo(ULONG *CharPos, LPWSTR* Message)
+    BOOLEAN CmdLineParser::GetErrorInfo(ULONG *CharPos, /* [out] */ LPWSTR* Message)
     {
         *Message = _ErrorMsg;
         *CharPos = _CharPos;
@@ -209,7 +209,7 @@ const wchar_t* CmdLineParser::_Msg_ValueTooLong         = L"Parameter value too 
 
 
 
-BOOLEAN CmdLineParser::Parse(LPWSTR RawString)
+BOOLEAN CmdLineParser::Parse(/* [in][optional] */ LPWSTR RawString)
 {
     // This parser models a simple DFA, and the enum holds the current 'state'.
     //
@@ -507,9 +507,9 @@ static char* levels[] =
 };
 
 VOID KtlTraceCallbackRoutine(
-    LPCWSTR TypeText,
-    USHORT Level,
-    LPCSTR Text
+    /* [in] */ LPCWSTR TypeText,
+    /* [in] */ USHORT Level,
+    /* [in] */ LPCSTR Text
    )
 {
     KAssert(fp != NULL);

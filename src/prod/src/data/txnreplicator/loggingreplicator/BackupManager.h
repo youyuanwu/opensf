@@ -39,25 +39,25 @@ namespace Data
 
         public:
             static BackupManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                KString const & workFolder,
-                TxnReplicator::IStateProviderManager & stateManager,
-                IReplicatedLogManager & replicatedLogManager,
-                ILogManager & logManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KString const & workFolder,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ IReplicatedLogManager & replicatedLogManager,
+                /* [in] */ ILogManager & logManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
         public:
             void Initialize(
-                TxnReplicator::IBackupRestoreProvider & backupRestoreProvider,
-                ICheckpointManager & checkpointManager,
-                IOperationProcessor & operationProcessor);
+                /* [in] */ TxnReplicator::IBackupRestoreProvider & backupRestoreProvider,
+                /* [in] */ ICheckpointManager & checkpointManager,
+                /* [in] */ IOperationProcessor & operationProcessor);
 
         public: // IBackupManager
             void SetLastCompletedBackupLogRecord(
-                LogRecordLib::BackupLogRecord const & backupLogRecord) override;
+                /* [in] */ LogRecordLib::BackupLogRecord const & backupLogRecord) override;
 
             LogRecordLib::BackupLogRecord::CSPtr GetLastCompletedBackupLogRecord() const override;
 
@@ -70,22 +70,22 @@ namespace Data
             bool IsLogUnavailableDueToRestore() const noexcept override;
 
             ktl::Awaitable<TxnReplicator::BackupInfo> BackupAsync(
-                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler) override;
+                /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler) override;
 
             ktl::Awaitable<TxnReplicator::BackupInfo> BackupAsync(
-                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-                FABRIC_BACKUP_OPTION backupOption,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RestoreAsync(
-                KString const & backupFolder) override;
+                /* [in] */ KString const & backupFolder) override;
 
             ktl::Awaitable<void> RestoreAsync(
-                KString const & backupFolder,
-                FABRIC_RESTORE_POLICY restorePolicy,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KString const & backupFolder,
+                /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             void EnableBackup() noexcept override;
             ktl::Awaitable<void> DisableBackupAndDrainAsync() override;
@@ -104,99 +104,99 @@ namespace Data
 
         private:
             static KString::CSPtr CreateBackupFolderPath(
-                KString const & workFolder,
-                KGuid const & partitionId,
-                std::int64_t replicaId,
-                KAllocator & allocator);
+                /* [in] */ KString const & workFolder,
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ KAllocator & allocator);
 
             static KString::CSPtr CreateRestoreFolderPath(
-                KString const & workFolder,
-                KGuid const & partitionId,
-                std::int64_t replicaId,
-                KAllocator & allocator);
+                /* [in] */ KString const & workFolder,
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ KAllocator & allocator);
 
         private:
             Common::Guid GenerateBackupId();
 
             ktl::Awaitable<void> PrepareBackupFolderAsync(
-                FABRIC_BACKUP_OPTION backupOption,
-                Common::Guid backupId);
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ Common::Guid backupId);
 
             ktl::Awaitable<Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr> BackupStateManagerAndGetReplicatorLogsToBeBackedUpAsync(
-                Common::Guid backupId,
-                KString const & stateManagerBackupFolderPath,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Common::Guid backupId,
+                /* [in] */ KString const & stateManagerBackupFolderPath,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr> GetIncrementalLogRecordsAsync(
-                Common::Guid backupId,
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Common::Guid backupId,
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr GetLogRecordsCallerHoldsLock(
-                LogRecordLib::LogRecord const & indexingLogRecord,
-                KString const & lockTakerName);
+                /* [in] */ LogRecordLib::LogRecord const & indexingLogRecord,
+                /* [in] */ KString const & lockTakerName);
 
             Data::LogRecordLib::IndexingLogRecord::CSPtr GetIndexingLogRecordForFullBackup(
-                IReplicatedLogManager & replicatedLogManager);
+                /* [in] */ IReplicatedLogManager & replicatedLogManager);
 
             ktl::Awaitable<ReplicatorBackup> BackupReplicatorAsync(
-                Common::Guid backupId,
-                FABRIC_BACKUP_OPTION backupOption,
-                KString const & replicatorBackupFolder,
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & logRecordsAsyncEnumerator,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Common::Guid backupId,
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ KString const & replicatorBackupFolder,
+                /* [in] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & logRecordsAsyncEnumerator,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             LogRecordLib::LogRecord::CSPtr FindFirstLogRecordForIncrementalBackup(
-                FABRIC_SEQUENCE_NUMBER highestBackedUpLSN,
-                Common::Guid const & backupId);
+                /* [in] */ FABRIC_SEQUENCE_NUMBER highestBackedUpLSN,
+                /* [in] */ Common::Guid const & backupId);
 
             ktl::Awaitable<ktl::StatusCode> WriteBackupMetadataFileAsync(
-                FABRIC_BACKUP_OPTION backupOption,
-                Common::Guid backupId,
-                Common::Guid parentBackupId,
-                ReplicatorBackup const & replicatorBackup,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ Common::Guid backupId,
+                /* [in] */ Common::Guid parentBackupId,
+                /* [in] */ ReplicatorBackup const & replicatorBackup,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> CallBackupCallbackAsync(
-                Common::Guid const & backupId,
-                TxnReplicator::BackupInfo const & backupInfo,
-                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Common::Guid const & backupId,
+                /* [in] */ TxnReplicator::BackupInfo const & backupInfo,
+                /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> ReplicateBackupLogRecordAsync(
-                Common::Guid const & backupId,
-                ReplicatorBackup const & replicatorBackup) noexcept;
+                /* [in] */ Common::Guid const & backupId,
+                /* [in] */ ReplicatorBackup const & replicatorBackup) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> ReplicateAndAwaitBarrierLogRecordAsync(
-                Common::Guid const & backupId) noexcept;
+                /* [in] */ Common::Guid const & backupId) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> UnlockOnceApplyAndReplicationCompletesAsync(
-                LogRecordLib::BackupLogRecord & backupLogRecord) noexcept;
+                /* [in] */ LogRecordLib::BackupLogRecord & backupLogRecord) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> RecoverRestoreDataAsync(
-                TxnReplicator::IBackupRestoreProvider & loggingReplicator,
-                Common::Guid & restoreId,
-                BackupFolderInfo const & backupFolderInfo) noexcept;
+                /* [in] */ TxnReplicator::IBackupRestoreProvider & loggingReplicator,
+                /* [in] */ Common::Guid & restoreId,
+                /* [in] */ BackupFolderInfo const & backupFolderInfo) noexcept;
 
             virtual ktl::Awaitable<ktl::StatusCode> FinishRestoreAsync(
-                TxnReplicator::IBackupRestoreProvider & loggingReplicator,
-                TxnReplicator::Epoch & dataLossEpoch) noexcept;
+                /* [in] */ TxnReplicator::IBackupRestoreProvider & loggingReplicator,
+                /* [in] */ TxnReplicator::Epoch & dataLossEpoch) noexcept;
 
         private: // Restore Token methods
             bool CheckIfRestoreTokenExists();
 
             ktl::Awaitable<void> CreateRestoreTokenAsync(
-                Common::Guid const & id);
+                /* [in] */ Common::Guid const & id);
 
             void DeleteRestoreToken(
-                Common::Guid const & id);
+                /* [in] */ Common::Guid const & id);
 
         private: // Locks
             ktl::Awaitable<void> AcquireEntryLock(
-                Common::Guid const & id,
-                Common::TimeSpan timeout,
-                LockRequester requester);
+                /* [in] */ Common::Guid const & id,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ LockRequester requester);
             void ReleaseEntryLock();
 
         private: // Drain related operations
@@ -205,23 +205,23 @@ namespace Data
 
         private: // ThrowIf
             void ThrowIfFullBackupIsMissing(
-                FABRIC_BACKUP_OPTION backupOption,
-                Common::Guid const & backupId);
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ Common::Guid const & backupId);
 
             void ThrowIfAccumulatedIncrementalBackupLogsIsTooLarge(
-                FABRIC_BACKUP_OPTION backupOption,
-                Common::Guid const & backupId,
-                ReplicatorBackup const & replicatorBackup);
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ Common::Guid const & backupId,
+                /* [in] */ ReplicatorBackup const & replicatorBackup);
 
             void ThrowIfOnDataLossIsNotInflight();
 
             void ThrowIfInvalidState(
-                Common::Guid const & restoreId);
+                /* [in] */ Common::Guid const & restoreId);
 
             void ThrowIfNotSafe(
-                FABRIC_RESTORE_POLICY restorePolicy,
-                BackupFolderInfo const & backupFolderInfo,
-                Common::Guid const & restoreId);
+                /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+                /* [in] */ BackupFolderInfo const & backupFolderInfo,
+                /* [in] */ Common::Guid const & restoreId);
 
         private: // Helper functions
             TxnReplicator::IBackupRestoreProvider::SPtr  GetLoggingReplicator();
@@ -229,20 +229,20 @@ namespace Data
             IOperationProcessor::SPtr GetOperationProcessor();
 
             void TraceException(
-                Common::Guid const & backupId,
-                std::wstring const & message,
-                ktl::Exception & exception) const;
+                /* [in] */ Common::Guid const & backupId,
+                /* [in] */ std::wstring const & message,
+                /* [in] */ ktl::Exception & exception) const;
 
         private:
             BackupManager(
-                Utilities::PartitionedReplicaId const & traceId,
-                KString const & workFolder,
-                TxnReplicator::IStateProviderManager & stateManager,
-                IReplicatedLogManager & replicatedLogManager,
-                ILogManager & logManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KString const & workFolder,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ IReplicatedLogManager & replicatedLogManager,
+                /* [in] */ ILogManager & logManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
         private:
             static std::int32_t const StartingBackoffInMilliSeconds = 500;

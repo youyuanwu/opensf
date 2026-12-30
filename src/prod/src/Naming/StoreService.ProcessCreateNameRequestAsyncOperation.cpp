@@ -22,8 +22,8 @@ namespace Naming
 
     StoreService::ProcessCreateNameRequestAsyncOperation::ProcessCreateNameRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
-        StoreServiceProperties & properties,
+        /* [in] */ NamingStore & namingStore,
+        /* [in] */ StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -44,8 +44,8 @@ namespace Naming
 
     StoreService::ProcessCreateNameRequestAsyncOperation::ProcessCreateNameRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
-        StoreServiceProperties & properties,
+        /* [in] */ NamingStore & namingStore,
+        /* [in] */ StoreServiceProperties & properties,
         bool isExplicitRequest,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -447,7 +447,7 @@ namespace Naming
             this->Error);
     }
 
-    Common::ErrorCode StoreService::ProcessCreateNameRequestAsyncOperation::PrepareWriteCurrentName(TransactionSPtr & outTxSPtr)
+    Common::ErrorCode StoreService::ProcessCreateNameRequestAsyncOperation::PrepareWriteCurrentName(/* [out] */ TransactionSPtr & outTxSPtr)
     {
         TransactionSPtr txSPtr;
         ErrorCode error = this->Store.CreateTransaction(this->ActivityHeader, txSPtr);

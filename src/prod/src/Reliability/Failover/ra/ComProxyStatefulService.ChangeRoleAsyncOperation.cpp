@@ -41,7 +41,7 @@ HRESULT ComProxyStatefulService::ChangeRoleAsyncOperation::EndComAsyncOperation(
     return hr;
 }
 
-ErrorCode ComProxyStatefulService::ChangeRoleAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ErrorCode ComProxyStatefulService::ChangeRoleAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {
     auto thisPtr = AsyncOperation::End<ComProxyStatefulService::ChangeRoleAsyncOperation>(asyncOperation);
 

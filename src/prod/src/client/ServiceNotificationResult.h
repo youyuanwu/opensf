@@ -41,8 +41,8 @@ namespace Client
         //
 
         virtual void GetNotification(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_NOTIFICATION & notification) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_NOTIFICATION & notification) const;
 
         virtual Api::IServiceEndpointsVersionPtr GetVersion() const;
 

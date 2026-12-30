@@ -16,16 +16,16 @@ namespace Data
 
         public:
             static MemoryLogManager::SPtr Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ KAllocator & allocator);
 
             ktl::Awaitable<ktl::StatusCode> CreateCopyLogAsync(
-                TxnReplicator::Epoch const startingEpoch,
-                std::int64_t startingLsn,
-                LogRecordLib::IndexingLogRecord::SPtr & newHead) override;
+                /* [in] */ TxnReplicator::Epoch const startingEpoch,
+                /* [in] */ std::int64_t startingLsn,
+                /* [out] */ LogRecordLib::IndexingLogRecord::SPtr & newHead) override;
 
             ktl::Awaitable<ktl::StatusCode> DeleteLogAsync() override;
 
@@ -34,9 +34,9 @@ namespace Data
         protected:
 
             ktl::Awaitable<ktl::StatusCode> CreateLogFileAsync(
-                bool createNew,
-                ktl::CancellationToken const & cancellationToken,
-                Data::Log::ILogicalLog::SPtr & result) override;
+                /* [in] */ bool createNew,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Data::Log::ILogicalLog::SPtr & result) override;
 
         private:
             TxnReplicator::TRPerformanceCountersSPtr const perfCounters_;
@@ -44,10 +44,10 @@ namespace Data
             Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const healthClient_;
 
             MemoryLogManager(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
         };
     }

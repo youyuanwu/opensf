@@ -555,7 +555,7 @@ const string AccessDeniedString = "Accessisdenied";
 Common::ErrorCode CryptoUtility::SignMessage(
     wstring const & message,
     CertContextUPtr const & certContext,
-    ByteBuffer & signedMessage)
+    /* [out] */ ByteBuffer & signedMessage)
 {
     return SignMessage(
         (BYTE const*)message.c_str(),
@@ -739,7 +739,7 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(
 	return succeeded ? error.Success() : ErrorCode::FromHResult(E_FAIL);
 }
 
-ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const & certContext, wstring & privateKeyFileName)
+ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const & certContext, /* [out] */ wstring & privateKeyFileName)
 {
     ErrorCode error = ErrorCode::Success();
 
@@ -2674,7 +2674,7 @@ const char CryptoUtility::alphanum[] = "0123456789"
                                        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                                        "abcdefghijklmnopqrstuvwxyz";
 
-ErrorCode CryptoUtility::GenerateRandomString(SecureString & password)
+ErrorCode CryptoUtility::GenerateRandomString(/* [out] */ SecureString & password)
 {    
     wstring pass;
     for (auto i = 0; i < RANDOM_STRING_LENGTH; ++i)
@@ -3012,7 +3012,7 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
     return error;
 }
 
-ErrorCode CryptoUtility::GenerateRandomString(SecureString & password)
+ErrorCode CryptoUtility::GenerateRandomString(/* [out] */ SecureString & password)
 {
     HCRYPTPROV hCryptProv;
 
@@ -3162,12 +3162,12 @@ ErrorCode CryptoUtility::ImportCertKey(wstring const& keyContainerName, wstring 
 #endif
 }
 
-ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, SecureString & key)
+ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, /* [out] */ SecureString & key)
 {
     return GenerateExportableKey(keyContainerName, true, key);
 }
 
-ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, bool fMachineKeyset, SecureString & key)
+ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, bool fMachineKeyset, /* [out] */ SecureString & key)
 {
 #ifdef PLATFORM_UNIX
         return ErrorCodeValue::NotImplemented; // LINUXTODO implement create cert from key.

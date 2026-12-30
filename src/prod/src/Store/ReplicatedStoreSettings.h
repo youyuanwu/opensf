@@ -82,7 +82,7 @@ namespace Store
 
         static Api::IKeyValueStoreReplicaSettingsResultPtr CreateDefaultSettings();
         Common::ErrorCode FromPublicApi(FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS const &);
-        void ToPublicApi(Common::ScopedHeap &, FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS &) const override;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_KEY_VALUE_STORE_REPLICA_SETTINGS &) const override;
 
     public:
 

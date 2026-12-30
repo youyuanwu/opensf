@@ -28,7 +28,7 @@ ErrorCode HttpRouteConfig::TryValidate(wstring const &traceId) const
     return this->routeMatchRule_.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void HttpRouteConfig::WriteTo(TextWriter & w, FormatOptions const &) const
+void HttpRouteConfig::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

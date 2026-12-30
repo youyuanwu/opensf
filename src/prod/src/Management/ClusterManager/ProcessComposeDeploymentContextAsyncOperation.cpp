@@ -33,9 +33,9 @@ class ProcessComposeDeploymentContextAsyncOperation::ProcessComposeDeploymentPro
 {
 public:
     ProcessComposeDeploymentProvisionAsyncOperation(
-        RolloutManager & rolloutManager,
-        ProcessComposeDeploymentContextAsyncOperation & owner,
-        ApplicationTypeContext & context,
+        /* [in] */ RolloutManager & rolloutManager,
+        /* [in] */ ProcessComposeDeploymentContextAsyncOperation & owner,
+        /* [in] */ ApplicationTypeContext & context,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -252,9 +252,9 @@ class ProcessComposeDeploymentContextAsyncOperation::CreateComposeDeploymentCont
 {
 public:
     CreateComposeDeploymentContextAsyncOperation(
-        ProcessComposeDeploymentContextAsyncOperation & owner,
-        RolloutManager & rolloutManager,
-        ApplicationContext & applicationContext,
+        /* [in] */ ProcessComposeDeploymentContextAsyncOperation & owner,
+        /* [in] */ RolloutManager & rolloutManager,
+        /* [in] */ ApplicationContext & applicationContext,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -485,8 +485,8 @@ class ProcessComposeDeploymentContextAsyncOperation::CreateComposeDeploymentCont
 
 public:
     CreateComposeDeploymentParallelRetryableAsyncOperation(
-        CreateComposeDeploymentContextAsyncOperation & owner,
-        RolloutContext & context,
+        /* [in] */ CreateComposeDeploymentContextAsyncOperation & owner,
+        /* [in] */ RolloutContext & context,
         long count,
         ParallelOperationCallback const & operationCallback,
         Common::AsyncCallback const & callback,
@@ -546,8 +546,8 @@ private:
 };
 
 ProcessComposeDeploymentContextAsyncOperation::ProcessComposeDeploymentContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ComposeDeploymentContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ComposeDeploymentContext & context,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessRolloutContextAsyncOperationBase(

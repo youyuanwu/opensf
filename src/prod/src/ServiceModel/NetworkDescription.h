@@ -21,7 +21,7 @@ namespace ServiceModel
         DEFAULT_COPY_ASSIGNMENT(NetworkDescription)
         DEFAULT_COPY_CONSTRUCTOR(NetworkDescription)
 
-        Common::ErrorCode FromPublicApi(FABRIC_NETWORK_DESCRIPTION const & networkDescription);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_NETWORK_DESCRIPTION const & networkDescription);
 
         __declspec(property(get = get_NetworkType)) FABRIC_NETWORK_TYPE const &NetworkType;
 

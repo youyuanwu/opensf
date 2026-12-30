@@ -136,7 +136,7 @@ void MulticastForwardContext::Complete(NodeInstance const & target)
     }
 }
 
-MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, vector<SubTree> & subTrees)
+MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, /* [out] */ vector<SubTree> & subTrees)
 {
     for (auto it = pending_.begin(); it != pending_.end(); ++it)
     {

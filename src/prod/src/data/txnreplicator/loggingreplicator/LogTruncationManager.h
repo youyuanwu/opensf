@@ -20,26 +20,26 @@ namespace Data
 
         public:
             static LogTruncationManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                ReplicatedLogManager const & replicatedLogManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ReplicatedLogManager const & replicatedLogManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ KAllocator & allocator);
 
-            ktl::Awaitable<void> BlockSecondaryPumpIfNeeded(std::int64_t lastStableLsn) override;
+            ktl::Awaitable<void> BlockSecondaryPumpIfNeeded(/* [in] */ std::int64_t lastStableLsn) override;
 
-            KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> GetOldTransactions(TransactionMap & transactionMap) override;
+            KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> GetOldTransactions(/* [in] */ TransactionMap & transactionMap) override;
 
-            bool IsGoodLogHeadCandidate(LogRecordLib::IndexingLogRecord & proposedLogHead);
+            bool IsGoodLogHeadCandidate(/* [in] */ LogRecordLib::IndexingLogRecord & proposedLogHead);
 
             ReplicatedLogManager::IsGoodLogHeadCandidateCalculator GetGoodLogHeadCandidateCalculator() override;
 
             bool ShouldBlockOperationsOnPrimary() override;
 
             bool ShouldCheckpointOnPrimary(
-                TransactionMap & transactionMap,
-                KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList) override;
+                /* [in] */ TransactionMap & transactionMap,
+                /* [out] */ KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList) override;
 
-            bool ShouldCheckpointOnSecondary(TransactionMap & transactionMap) override;
+            bool ShouldCheckpointOnSecondary(/* [in] */ TransactionMap & transactionMap) override;
 
             bool ShouldIndex() override;
 
@@ -48,9 +48,9 @@ namespace Data
             void ForceCheckpoint();
 
             void OnCheckpointCompleted(
-                ktl::StatusCode status,
-                Data::LogRecordLib::CheckpointState::Enum checkpointState,
-                bool isRecoveredCheckpoint) override;
+                /* [in] */ ktl::StatusCode status,
+                /* [in] */ Data::LogRecordLib::CheckpointState::Enum checkpointState,
+                /* [in] */ bool isRecoveredCheckpoint) override;
 
             void OnTruncationCompleted() override;
 
@@ -63,8 +63,8 @@ namespace Data
             }
 
             void Recover(
-                std::int64_t recoveredCheckpointTime,
-                std::int64_t recoveredTruncationTime) override;
+                /* [in] */ std::int64_t recoveredCheckpointTime,
+                /* [in] */ std::int64_t recoveredTruncationTime) override;
 
         private:
             
@@ -83,31 +83,31 @@ namespace Data
             static const Common::TimeSpan ConfigUpdateIntervalInSeconds;
 
             LogTruncationManager(
-                Utilities::PartitionedReplicaId const & traceId,
-                ReplicatedLogManager const & replicatedLogManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ReplicatedLogManager const & replicatedLogManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
-            std::uint64_t GetBytesUsed(LogRecordLib::LogRecord const & startingRecord);
+            std::uint64_t GetBytesUsed(/* [in] */ LogRecordLib::LogRecord const & startingRecord);
 
             std::uint64_t GetCurrentTailPosition();
 
             //
             // Gets the min truncation amount threshold in bytes.
             //
-            std::uint64_t GetMinTruncationAmountInBytes(std::uint64_t checkpointThresholdInBytes);
+            std::uint64_t GetMinTruncationAmountInBytes(/* [in] */ std::uint64_t checkpointThresholdInBytes);
 
             //
             // Gets the throttle threshold in bytes.
             // 0 MinLogSizeInMB indicates that CheckpointThresholdInMB / DefaultMinLogDivider needs to be used.
             //
             std::uint64_t GetThrottleThresholdInBytes(
-                int64 throttleThresholdFactor,
-                std::uint64_t checkpointThresholdInBytes,
-                std::uint64_t minLogSizeInBytes);
+                /* [in] */ int64 throttleThresholdFactor,
+                /* [in] */ std::uint64_t checkpointThresholdInBytes,
+                /* [in] */ std::uint64_t minLogSizeInBytes);
 
             bool ShouldCheckpoint(
-                TransactionMap & transactionMap,
-                KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList);
+                /* [in] */ TransactionMap & transactionMap,
+                /* [out] */ KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList);
 
             // Updates the configuration values if the set duration has passed
             void RefreshConfigurationValues(bool forceRefresh = false);

@@ -16,8 +16,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                typename ConcurrentSkipList::SPtr const & skipList,
-                typename IEnumerator<KeyValuePair<TKey, TValue>>::SPtr & result)
+                /* [in] */ typename ConcurrentSkipList::SPtr const & skipList,
+                /* [out] */ typename IEnumerator<KeyValuePair<TKey, TValue>>::SPtr & result)
             {
                 if (skipList == nullptr)
                 {

@@ -18,7 +18,7 @@ namespace Store
         int64 RefreshAndGetCurrentStoreTime();
         virtual std::wstring const & get_Type() const;
         virtual std::wstring ConstructKey() const;
-        virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const ;
+        virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const ;
 
         FABRIC_FIELDS_01(logicalTimeStamp_);
     private:

@@ -17,17 +17,17 @@ namespace Data
         public:
             FlushedRecordInfo(FlushedRecordInfo && other);
             FlushedRecordInfo(
-                LogRecordLib::LogRecordType::Enum const & recordType,
-                FABRIC_SEQUENCE_NUMBER LSN,
-                FABRIC_SEQUENCE_NUMBER PSN,
-                std::uint64_t recordPosition);
+                /* [in] */ LogRecordLib::LogRecordType::Enum const & recordType,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER LSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER PSN,
+                /* [in] */ std::uint64_t recordPosition);
 
             // Update the element value
             void Update(
-                LogRecordLib::LogRecordType::Enum const & recordType,
-                FABRIC_SEQUENCE_NUMBER LSN,
-                FABRIC_SEQUENCE_NUMBER PSN,
-                std::uint64_t recordPosition);
+                /* [in] */ LogRecordLib::LogRecordType::Enum const & recordType,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER LSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER PSN,
+                /* [in] */ std::uint64_t recordPosition);
 
             // Reset the element value
             void Reset();

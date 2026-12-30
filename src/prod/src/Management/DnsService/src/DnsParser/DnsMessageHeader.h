@@ -15,23 +15,23 @@ namespace DNS
     namespace DnsMessageHeader
     {
         bool Deserialize(
-            std::uint16_t& id,
-            std::uint16_t& flags,
-            std::uint16_t& qdCount,
-            std::uint16_t& anCount,
-            std::uint16_t& nsCount,
-            std::uint16_t& adCount,
-            BinaryReader& reader
+            /* [out] */ std::uint16_t& id,
+            /* [out] */ std::uint16_t& flags,
+            /* [out] */ std::uint16_t& qdCount,
+            /* [out] */ std::uint16_t& anCount,
+            /* [out] */ std::uint16_t& nsCount,
+            /* [out] */ std::uint16_t& adCount,
+            /* [in] */ BinaryReader& reader
         );
 
         bool Serialize(
-            BinaryWriter& writer,
-            std::uint16_t id,
-            std::uint16_t flags,
-            std::uint16_t qdCount,
-            std::uint16_t anCount,
-            std::uint16_t nsCount,
-            std::uint16_t adCount
+            /* [in] */ BinaryWriter& writer,
+            /* [in] */ std::uint16_t id,
+            /* [in] */ std::uint16_t flags,
+            /* [in] */ std::uint16_t qdCount,
+            /* [in] */ std::uint16_t anCount,
+            /* [in] */ std::uint16_t nsCount,
+            /* [in] */ std::uint16_t adCount
         );
     };
 }

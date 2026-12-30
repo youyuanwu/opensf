@@ -18,69 +18,69 @@ namespace DNS
 
     public:
         static void Create(
-            DnsParser::SPtr& spDnsParser,
-            KAllocator& allocator
+            /* [out] */ DnsParser::SPtr& spDnsParser,
+            /* [in] */ KAllocator& allocator
         );
 
     public:
         // IDnsParser Impl.
         virtual bool Serialize(
-            KBuffer& buffer,
-            ULONG& numberOfBytesWritten,
-            IDnsMessage& message,
-            ULONG ttl,
-            DnsTextEncodingType encodingType
+            /* [out] */ KBuffer& buffer,
+            /* [out] */ ULONG& numberOfBytesWritten,
+            /* [in] */ IDnsMessage& message,
+            /* [in] */ ULONG ttl,
+            /* [in] */ DnsTextEncodingType encodingType
         ) const override;
 
         virtual bool Deserialize(
-            IDnsMessage::SPtr& message,
-            KBuffer& buffer,
-            ULONG numberOfBytes,
-            bool fIncludeUnsupportedRecords = false
+            /* [out] */ IDnsMessage::SPtr& message,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytes,
+            /* [in] */ bool fIncludeUnsupportedRecords = false
         ) const override;
 
         virtual bool GetHeader(
-            USHORT& id,
-            USHORT& flags,
-            USHORT& questionCount,
-            USHORT& answerCount,
-            USHORT& nsCount,
-            USHORT& adCount,
-            KBuffer& buffer,
-            ULONG numberOfBytes
+            /* [out] */ USHORT& id,
+            /* [out] */ USHORT& flags,
+            /* [out] */ USHORT& questionCount,
+            /* [out] */ USHORT& answerCount,
+            /* [out] */ USHORT& nsCount,
+            /* [out] */ USHORT& adCount,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytes
         ) const override;
 
         virtual bool SetHeader(
-            KBuffer& buffer,
-            USHORT id,
-            USHORT flags,
-            USHORT qdCount,
-            USHORT anCount,
-            USHORT nsCount,
-            USHORT adCount
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ USHORT id,
+            /* [in] */ USHORT flags,
+            /* [in] */ USHORT qdCount,
+            /* [in] */ USHORT anCount,
+            /* [in] */ USHORT nsCount,
+            /* [in] */ USHORT adCount
         ) const override;
 
         virtual IDnsMessage::SPtr CreateQuestionMessage(
-            USHORT id,
-            KString& strQuestion,
-            DnsRecordType type,
-            DnsTextEncodingType encodingType
+            /* [in] */ USHORT id,
+            /* [in] */ KString& strQuestion,
+            /* [in] */ DnsRecordType type,
+            /* [in] */ DnsTextEncodingType encodingType
         ) const override;
 
         virtual IDnsRecord::SPtr CreateRecordA(
-            IDnsRecord& question,
-            ULONG address
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ ULONG address
         ) const override;
 
         virtual IDnsRecord::SPtr CreateRecordTxt(
-            IDnsRecord& question,
-            KString& strText
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strText
         ) const override;
 
         virtual IDnsRecord::SPtr CreateRecordSrv(
-            IDnsRecord& question,
-            KString& strHost,
-            USHORT port
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strHost,
+            /* [in] */ USHORT port
         ) const override;
     };
 }

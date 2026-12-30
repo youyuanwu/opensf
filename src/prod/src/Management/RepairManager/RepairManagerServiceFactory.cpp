@@ -305,7 +305,7 @@ ErrorCode RepairManagerServiceFactory::CreateReplica(
     vector<::byte> const & initializationData,
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    IStatefulServiceReplicaPtr & serviceReplica)
+    /* [out] */ IStatefulServiceReplicaPtr & serviceReplica)
 {
     ASSERT_IF(
         serviceType != ServiceModel::ServiceTypeIdentifier::RepairManagerServiceTypeId->ServiceTypeName,

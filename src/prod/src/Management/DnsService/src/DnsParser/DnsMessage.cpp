@@ -13,10 +13,10 @@ using namespace DNS;
 
 /*static*/
 void DnsMessage::Create(
-    DnsMessage::SPtr& spMessage,
-    KAllocator& allocator,
-    USHORT id,
-    USHORT flags
+    /* [out] */ DnsMessage::SPtr& spMessage,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ USHORT id,
+    /* [in] */ USHORT flags
 )
 {
     spMessage = _new(TAG, allocator) DnsMessage(id, flags);
@@ -24,8 +24,8 @@ void DnsMessage::Create(
 }
 
 DnsMessage::DnsMessage(
-    USHORT id,
-    USHORT flags
+    /* [in] */ USHORT id,
+    /* [in] */ USHORT flags
 ) : _id(id),
 _flags(flags),
 _arrQuestions(GetThisAllocator()),
@@ -45,9 +45,9 @@ class AnswersForSingleQuestion :
 
 public:
     static void Create(
-        AnswersForSingleQuestion::SPtr& spAnswers,
-        KAllocator& allocator,
-        IDnsRecord& question
+        /* [out] */ AnswersForSingleQuestion::SPtr& spAnswers,
+        /* [in] */ KAllocator& allocator,
+        /* [in] */ IDnsRecord& question
     )
     {
         spAnswers = _new(TAG, allocator) AnswersForSingleQuestion(question);
@@ -56,7 +56,7 @@ public:
 
 private:
     AnswersForSingleQuestion(
-        IDnsRecord& question
+        /* [in] */ IDnsRecord& question
     );
 
 public:
@@ -67,7 +67,7 @@ public:
 };
 
 AnswersForSingleQuestion::AnswersForSingleQuestion(
-    IDnsRecord& question
+    /* [in] */ IDnsRecord& question
 ) : Question(question),
     A(GetThisAllocator()),
     Srv(GetThisAllocator()),

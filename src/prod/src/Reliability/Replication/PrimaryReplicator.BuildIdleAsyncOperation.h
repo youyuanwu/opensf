@@ -15,7 +15,7 @@ namespace Reliability
 
         public:
             BuildIdleAsyncOperation(
-                PrimaryReplicator & parent,
+                /* [in] */ PrimaryReplicator & parent,
                 ReplicaInformation const & replica,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);

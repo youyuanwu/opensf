@@ -17,7 +17,7 @@ namespace Federation
         
         void Start();
         void Stop();
-        void MessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void MessageHandler(/* [in] */ Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
     private:
         void TimerCallback();
@@ -28,6 +28,6 @@ namespace Federation
 		RWLOCK(Federation.PingManager, thisLock_);
         SiteNode & siteNode_;
         Common::TimerSPtr timerSPtr_;
-        bool stopped_;
+        /* [guarded_by(thisLock_)] */ bool stopped_;
     };
 }

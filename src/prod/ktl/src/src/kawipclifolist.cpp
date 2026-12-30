@@ -43,8 +43,8 @@ KAWIpcLIFOList::~KAWIpcLIFOList()
 }
 
 KAWIpcLIFOList::KAWIpcLIFOList(
-    KAWIpcSharedMemory& SharedMemory,
-    bool Initialize
+    /* [in] */ KAWIpcSharedMemory& SharedMemory,
+    /* [in] */ bool Initialize
     )
 {   
     _SharedMemory = &SharedMemory;
@@ -155,10 +155,10 @@ KAWIpcLIFOList::KAWIpcLIFOList(
 
    
 ktl::StatusCode KAWIpcLIFOList::CreateAndInitialize(
-    KAWIpcSharedMemory& SharedMemory,
-    KAllocator& Allocator,
-    std::uint32_t AllocatorTag,
-    KAWIpcLIFOList::SPtr& Context
+    /* [in] */ KAWIpcSharedMemory& SharedMemory,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocatorTag,
+    /* [out] */ KAWIpcLIFOList::SPtr& Context
 )
 {
     KAWIpcLIFOList::SPtr context;
@@ -180,10 +180,10 @@ ktl::StatusCode KAWIpcLIFOList::CreateAndInitialize(
 }
 
 ktl::StatusCode KAWIpcLIFOList::Create(
-    KAWIpcSharedMemory& SharedMemory,
-    KAllocator& Allocator,
-    std::uint32_t AllocatorTag,
-    KAWIpcLIFOList::SPtr& Context
+    /* [in] */ KAWIpcSharedMemory& SharedMemory,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocatorTag,
+    /* [out] */ KAWIpcLIFOList::SPtr& Context
 )
 {
     KAWIpcLIFOList::SPtr context;
@@ -205,7 +205,7 @@ ktl::StatusCode KAWIpcLIFOList::Create(
 }
 
 KAWIpcMessage* KAWIpcLIFOList::Remove(
-    std::uint32_t Size
+    /* [in] */ std::uint32_t Size
     )
 {
     std::uint32_t* listHead = nullptr;
@@ -262,7 +262,7 @@ retry:
 }
 
 void KAWIpcLIFOList::Add(
-    KAWIpcMessage& Message
+    /* [in] */ KAWIpcMessage& Message
     )
 {
     std::uint32_t* listHead = nullptr;
@@ -343,9 +343,9 @@ KAWIpcMessageAllocator::~KAWIpcMessageAllocator()
 }
 
 ktl::StatusCode KAWIpcMessageAllocator::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocatorTag,
-    KAWIpcMessageAllocator::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocatorTag,
+    /* [out] */ KAWIpcMessageAllocator::SPtr& Context
     )
 {
     KAWIpcMessageAllocator::SPtr context;
@@ -367,9 +367,9 @@ ktl::StatusCode KAWIpcMessageAllocator::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcMessageAllocator::OpenAsync(
-    KAWIpcLIFOList& Lifo,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ KAWIpcLIFOList& Lifo,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     
@@ -477,8 +477,8 @@ Task KAWIpcMessageAllocator::CloseTask()
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcMessageAllocator::AllocateAsync(
-    std::uint32_t Size,
-    KAWIpcMessage*& Message
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KAWIpcMessage*& Message
     )
 {
     KCoService$ApiEntry(true);
@@ -522,7 +522,7 @@ ktl::Awaitable<ktl::StatusCode> KAWIpcMessageAllocator::AllocateAsync(
 }
 
 void KAWIpcMessageAllocator::Free(
-    KAWIpcMessage* Message
+    /* [in] */ KAWIpcMessage* Message
     )
 {
     _Lifo->Add(*Message);

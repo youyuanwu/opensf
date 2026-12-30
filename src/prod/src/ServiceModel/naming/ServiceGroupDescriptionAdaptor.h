@@ -34,6 +34,6 @@ namespace ServiceModel
     private:
         std::vector<ServiceGroupMemberDescriptionAdaptor> serviceGroupMemberDescriptions_;
 
-        Common::SfResult MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
+        Common::SfResult MemberDescriptionToPartitionedServiceDescWrapper(/* [in] */ CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
     };
 }

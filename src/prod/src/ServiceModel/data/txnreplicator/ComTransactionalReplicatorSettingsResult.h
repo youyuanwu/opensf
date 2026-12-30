@@ -25,8 +25,8 @@ namespace TxnReplicator
         const TRANSACTIONAL_REPLICATOR_SETTINGS * STDMETHODCALLTYPE get_TransactionalReplicatorSettings();
 
         static HRESULT STDMETHODCALLTYPE ReturnTransactionalReplicatorSettingsResult(
-            TransactionalReplicatorSettingsUPtr && settings,
-            IFabricTransactionalReplicatorSettingsResult ** value);
+            /* [in] */ TransactionalReplicatorSettingsUPtr && settings,
+            /* [out] */ IFabricTransactionalReplicatorSettingsResult ** value);
 
     private:
         Common::ScopedHeap heap_;

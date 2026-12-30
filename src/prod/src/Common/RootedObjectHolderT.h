@@ -18,7 +18,7 @@ namespace Common
 
     public:
         RootedObjectHolder(
-            TRootedObject & rootedObject,
+            /* [in] */ TRootedObject & rootedObject,
             ComponentRootSPtr const & root) 
             : root_(root),
             rootedObject_(rootedObject)

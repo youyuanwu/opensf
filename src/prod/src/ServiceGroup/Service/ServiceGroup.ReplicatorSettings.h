@@ -76,51 +76,51 @@ namespace ServiceGroup
 
         ReplicatorSettings(const Common::Guid & partitionId);
 
-        HRESULT ReadFromConfigurationPackage(IFabricConfigurationPackage * configPackage, IFabricCodePackageActivationContext * activationContext);
+        HRESULT ReadFromConfigurationPackage(/* [in] */ IFabricConfigurationPackage * configPackage, /* [in] */ IFabricCodePackageActivationContext * activationContext);
 
         FABRIC_REPLICATOR_SETTINGS* GetRawPointer();
 
-        void WriteTo(Common::TextWriter & w) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w) const;
         
     private:
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPLICATOR_SETTINGS & replicatorSettings);
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPLICATOR_SETTINGS & replicatorSettings);
 
         Common::ErrorCode ReadSettingsValue(
-            IFabricConfigurationPackage * configPackage,
-            std::wstring const & name,
-            std::wstring & value,
-            bool & hasValue);
+            /* [in] */ IFabricConfigurationPackage * configPackage,
+            /* [in] */ std::wstring const & name,
+            /* [out] */ std::wstring & value,
+            /* [out] */ bool & hasValue);
 
         Common::ErrorCode ReadSettingsValue(
-            IFabricConfigurationPackage * configPackage,
-            std::wstring const & name,
-            DWORD & value,
-            bool & hasValue);
+            /* [in] */ IFabricConfigurationPackage * configPackage,
+            /* [in] */ std::wstring const & name,
+            /* [out] */ DWORD & value,
+            /* [out] */ bool & hasValue);
 
         Common::ErrorCode ReadSettingsValue(
-            IFabricConfigurationPackage * configPackage,
-            std::wstring const & name,
-            BOOLEAN & value,
-            bool & hasValue);
+            /* [in] */ IFabricConfigurationPackage * configPackage,
+            /* [in] */ std::wstring const & name,
+            /* [out] */ BOOLEAN & value,
+            /* [out] */ bool & hasValue);
 
         Common::ErrorCode ReadSettingsValue(
-            IFabricConfigurationPackage2 * configPackage,
-            std::wstring const & paramPrefix,
-            std::map<std::wstring, std::wstring> & values,
-            bool & hasValue);
+            /* [in] */ IFabricConfigurationPackage2 * configPackage,
+            /* [in] */ std::wstring const & paramPrefix,
+            /* [out] */ std::map<std::wstring, std::wstring> & values,
+            /* [out] */ bool & hasValue);
 
         Common::ErrorCode ReadSettingsFromEndpoint(
-            IFabricCodePackageActivationContext * activationContext,
-            std::wstring & endpointName,
-            std::wstring & endpointAddress,
-            std::wstring & certificateName);
+            /* [in] */ IFabricCodePackageActivationContext * activationContext,
+            /* [in] */ std::wstring & endpointName,
+            /* [out] */ std::wstring & endpointAddress,
+            /* [out] */ std::wstring & certificateName);
 
         Common::ErrorCode GetEndpointResourceFromManifest(
-            IFabricCodePackageActivationContext * activationContext,
-            std::wstring & endpointName,
-            USHORT & port,
-            std::wstring & certificateName);
+            /* [in] */ IFabricCodePackageActivationContext * activationContext,
+            /* [in] */ std::wstring & endpointName,
+            /* [out] */ USHORT & port,
+            /* [out] */ std::wstring & certificateName);
 
         DWORD flags_;
         DWORD retryIntervalMilliseconds_;

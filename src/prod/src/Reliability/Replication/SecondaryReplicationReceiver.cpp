@@ -330,8 +330,8 @@ void SecondaryReplicationReceiver::MarkEOSOperationACK(bool ackIgnored)
 }
 
 void SecondaryReplicationReceiver::GetAck(
-    FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
-    FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN)
 {
     if (replicationQueue_)
     {
@@ -350,7 +350,7 @@ void SecondaryReplicationReceiver::GetAck(
 void SecondaryReplicationReceiver::ProcessStartCopyOperation(
     FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber,
     FABRIC_EPOCH const & startCopyEpoch,
-    bool & progressDone)
+    /* [out] */ bool & progressDone)
 {
     progressDone = false;
     
@@ -363,7 +363,7 @@ void SecondaryReplicationReceiver::ProcessStartCopyOperation(
 bool SecondaryReplicationReceiver::ProcessReplicationOperation(
     std::vector<ComOperationCPtr> && batchOperation,
     FABRIC_SEQUENCE_NUMBER completedSequenceNumber,
-    bool & checkForceSendAck)
+    /* [out] */ bool & checkForceSendAck)
 {
     checkForceSendAck = false;
     bool progressMade = false;
@@ -483,7 +483,7 @@ void SecondaryReplicationReceiver::DispatchReplicationOperation(ComOperationCPtr
 
 void SecondaryReplicationReceiver::UpdateEpochIfNeededCallerHoldsLock(
     ComOperationCPtr const & operation,
-    bool & needFullBarrier)
+    /* [out] */ bool & needFullBarrier)
 {
     needFullBarrier = false;
     FABRIC_EPOCH const & operationEpoch = operation->Epoch;
@@ -535,7 +535,7 @@ void SecondaryReplicationReceiver::UpdateEpochIfNeededCallerHoldsLock(
 
 bool SecondaryReplicationReceiver::OnAckReplicationOperation(
     ComOperation const & operation,
-    ProgressVectorEntryUPtr & pendingUpdateEpoch)
+    /* [out] */ ProgressVectorEntryUPtr & pendingUpdateEpoch)
 {
     // The operations can be acked out of order.
     // Complete will inspect if operations with lower LSN
@@ -725,7 +725,7 @@ void SecondaryReplicationReceiver::SetReplicationCallback(bool shouldEnable)
 }
 
 bool SecondaryReplicationReceiver::TryDispatchReplication(
-    bool & checkForceSendAck)
+    /* [out] */ bool & checkForceSendAck)
 {
     checkForceSendAck = false;
     if (requireServiceAck_)
@@ -803,9 +803,9 @@ void SecondaryReplicationReceiver::OnStreamReportFault(Common::ComponentRoot con
 }
 
 wstring SecondaryReplicationReceiver::GetHealthReportWarningDescription(
-    OperationQueueUPtr const & queue,
-    uint const & queueUsage,
-    uint const & queueUsageThreshold)
+    /* [in] */ OperationQueueUPtr const & queue,
+    /* [in] */ uint const & queueUsage,
+    /* [in] */ uint const & queueUsageThreshold)
 {
     std::wstring content;
     Common::StringWriter writer(content);

@@ -24,8 +24,8 @@ namespace Naming
 
     StoreService::ProcessDeleteServiceRequestAsyncOperation::ProcessDeleteServiceRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
-        StoreServiceProperties & properties,
+        /* [in] */ NamingStore & namingStore,
+        /* [in] */ StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)

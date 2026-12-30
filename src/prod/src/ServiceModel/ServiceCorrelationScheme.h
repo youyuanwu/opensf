@@ -24,10 +24,10 @@ namespace ServiceModel
             NonAlignedAffinity = 2,
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & val);
 
         ServiceCorrelationScheme::Enum GetScheme(std::wstring const & val);        
-        FABRIC_SERVICE_CORRELATION_SCHEME ToPublicApi(ServiceCorrelationScheme::Enum const & scheme);
+        FABRIC_SERVICE_CORRELATION_SCHEME ToPublicApi(/* [in] */ ServiceCorrelationScheme::Enum const & scheme);
         ServiceCorrelationScheme::Enum FromPublicApi(FABRIC_SERVICE_CORRELATION_SCHEME const &);
     };
 }

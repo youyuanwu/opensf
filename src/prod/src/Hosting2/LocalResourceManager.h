@@ -20,8 +20,8 @@ namespace Hosting2
     public:
         LocalResourceManager(
             Common::ComponentRoot const & root, 
-            Common::FabricNodeConfigSPtr const & fabricNodeConfig,
-            HostingSubsystem & hosting);
+            /* [in] */ Common::FabricNodeConfigSPtr const & fabricNodeConfig,
+            /* [in] */ HostingSubsystem & hosting);
 
         // Registers a service package with LocalResourceManager.
         // If there are not enough resources, returns an error.

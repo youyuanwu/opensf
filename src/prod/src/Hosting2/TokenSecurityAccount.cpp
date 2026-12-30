@@ -37,7 +37,7 @@ ErrorCode TokenSecurityAccount::LoadAccount(wstring const& accountName)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode TokenSecurityAccount::CreateLogonToken(AccessTokenSPtr & userToken)
+ErrorCode TokenSecurityAccount::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 {
     if(this->accessToken_)
     {

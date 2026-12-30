@@ -33,8 +33,8 @@ ComposeDeploymentStatusQueryResult::ComposeDeploymentStatusQueryResult(
 }
 
 void ComposeDeploymentStatusQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM & publicQueryResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM & publicQueryResult) const
 {
     publicQueryResult.DeploymentName = heap.AddString(deploymentName_);
 
@@ -45,7 +45,7 @@ void ComposeDeploymentStatusQueryResult::ToPublicApi(
     publicQueryResult.StatusDetails = heap.AddString(statusDetails_);
 }
 
-ErrorCode ComposeDeploymentStatusQueryResult::FromPublicApi(FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM const & publicComposeQueryResult)
+ErrorCode ComposeDeploymentStatusQueryResult::FromPublicApi(/* [in] */ FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM const & publicComposeQueryResult)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicComposeQueryResult.DeploymentName, false, deploymentName_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }

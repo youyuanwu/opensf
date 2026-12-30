@@ -80,8 +80,8 @@ void AveragePartitionLoadScalingTrigger::WriteTo(TextWriter& writer, FormatOptio
 }
 
 void AveragePartitionLoadScalingTrigger::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SCALING_TRIGGER & scalingPolicy) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SCALING_TRIGGER & scalingPolicy) const
 {
     auto averagePartLoad = heap.AddItem<FABRIC_SCALING_TRIGGER_AVERAGE_PARTITION_LOAD>();
     averagePartLoad->Reserved = nullptr;

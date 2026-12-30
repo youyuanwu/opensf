@@ -27,28 +27,28 @@ namespace DNS
 
     public:
         virtual void Trace(
-            DnsTraceLevel level,
-            LPCSTR szFormat,
-            KVariant arg1 = KVariant(),
-            KVariant arg2 = KVariant(),
-            KVariant arg3 = KVariant(),
-            KVariant arg4 = KVariant()
+            /* [in] */ DnsTraceLevel level,
+            /* [in] */ LPCSTR szFormat,
+            /* [in] */ KVariant arg1 = KVariant(),
+            /* [in] */ KVariant arg2 = KVariant(),
+            /* [in] */ KVariant arg3 = KVariant(),
+            /* [in] */ KVariant arg4 = KVariant()
         ) = 0;
 
         virtual void TracesDnsServiceStartingOpen(
-            ULONG port
+            /* [in] */ ULONG port
         ) = 0;
 
         virtual void TraceDnsExchangeOpRemoteResolve(
-            ULONG count
+            /* [in] */ ULONG count
         ) = 0;
 
         virtual void TraceDnsExchangeOpReadQuestion(
-            ULONG count
+            /* [in] */ ULONG count
         ) = 0;
 
         virtual void TraceDnsExchangeOpFabricResolve(
-            ULONG count
+            /* [in] */ ULONG count
         ) = 0;
     };
 }

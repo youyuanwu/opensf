@@ -20,7 +20,7 @@ StringLiteral const TraceComponent("DeployedServicePackageEntity");
 
 DeployedServicePackageEntity::DeployedServicePackageEntity(
     AttributesStoreDataSPtr && attributes,
-    HealthManagerReplica & healthManagerReplica,
+    /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes),
@@ -56,7 +56,7 @@ bool DeployedServicePackageEntity::get_HasHierarchySystemReport() const
 Common::ErrorCode DeployedServicePackageEntity::HasAttributeMatchCallerHoldsLock(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & hasMatch) const
+    /* [out] */ bool & hasMatch) const
 {
     auto error = this->InternalAttributes->HasAttributeMatch(attributeName, attributeValue, /*out*/hasMatch);
     if (!error.IsError(ErrorCodeValue::InvalidArgument))
@@ -115,8 +115,8 @@ void DeployedServicePackageEntity::OnEntityReadyToAcceptRequests(
 Common::ErrorCode DeployedServicePackageEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState, unhealthyEvaluations);
@@ -125,7 +125,7 @@ Common::ErrorCode DeployedServicePackageEntity::EvaluateHealth(
 }
 
 Common::ErrorCode DeployedServicePackageEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     if (!context.ApplicationPolicy)
     {
@@ -155,7 +155,7 @@ Common::ErrorCode DeployedServicePackageEntity::UpdateContextHealthPoliciesCalle
 }
 
 Common::ErrorCode DeployedServicePackageEntity::SetDetailQueryResult(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)

@@ -83,7 +83,7 @@ bool HealthCheckAsyncOperation::IsHealthCheckNeeded()
     return needed;
 }
 
-void HealthCheckAsyncOperation::PerformHealthCheck(AsyncOperationSPtr const & thisSPtr)
+void HealthCheckAsyncOperation::PerformHealthCheck(/* [in] */ AsyncOperationSPtr const & thisSPtr)
 {
     ClusterHealthQueryDescription clusterHealthQueryDescription;
 
@@ -100,8 +100,8 @@ void HealthCheckAsyncOperation::PerformHealthCheck(AsyncOperationSPtr const & th
 }
 
 void HealthCheckAsyncOperation::OnPerformHealthCheckComplete(
-    AsyncOperationSPtr const & operation,
-    bool expectedCompletedSynchronously)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [in] */ bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -130,7 +130,7 @@ void HealthCheckAsyncOperation::OnPerformHealthCheckComplete(
     UpdateStore(thisSPtr, error, isClusterHealthy);
 }
 
-void HealthCheckAsyncOperation::UpdateStore(AsyncOperationSPtr const & thisSPtr, ErrorCode clusterHealthError, bool isClusterHealthy)
+void HealthCheckAsyncOperation::UpdateStore(/* [in] */ AsyncOperationSPtr const & thisSPtr, /* [in] */ ErrorCode clusterHealthError, /* [in] */ bool isClusterHealthy)
 {
     auto storeTx = owner_.CreateTransaction(this->ActivityId);
 
@@ -173,9 +173,9 @@ void HealthCheckAsyncOperation::UpdateStore(AsyncOperationSPtr const & thisSPtr,
 /// The return value indicates if any modification actually happened.
 /// </summary>
 bool HealthCheckAsyncOperation::ModifyHealthCheckStoreData(
-    ErrorCode clusterHealthError,
-    bool isClusterHealthy,
-    HealthCheckStoreData & healthCheckStoreData)
+    /* [in] */ ErrorCode clusterHealthError,
+    /* [in] */ bool isClusterHealthy,
+    /* [in][out] */ HealthCheckStoreData & healthCheckStoreData)
 {
     auto now = DateTime::Now();    
     auto expiry = RepairManagerConfig::GetConfig().HealthCheckSampleValidDuration;
@@ -234,8 +234,8 @@ bool HealthCheckAsyncOperation::ModifyHealthCheckStoreData(
 }
 
 void HealthCheckAsyncOperation::OnCommitComplete(
-    AsyncOperationSPtr const & operation,
-    bool expectedCompletedSynchronously)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [in] */ bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously)
     {

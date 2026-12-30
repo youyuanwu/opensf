@@ -347,7 +347,7 @@ ViolationList Checker::CheckSolution(
 set<Guid> Checker::CheckSolutionForInvalidPartitions(
     TempSolution const& tempSolution,
     DiagnosticsOption option,
-    std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
+    /* [out] */ std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData,
     Random& random) const
 {
 

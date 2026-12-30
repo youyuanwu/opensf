@@ -18,36 +18,36 @@ namespace Data
             __declspec(property(get = get_PeriodicTruncationState)) PeriodicCheckpointTruncationState::Enum PeriodicCheckpointTruncationState;
             virtual PeriodicCheckpointTruncationState::Enum get_PeriodicTruncationState() const = 0;
 
-            virtual ktl::Awaitable<void> BlockSecondaryPumpIfNeeded(std::int64_t lastStableLsn) = 0;
+            virtual ktl::Awaitable<void> BlockSecondaryPumpIfNeeded(/* [in] */ std::int64_t lastStableLsn) = 0;
 
             virtual bool ShouldBlockOperationsOnPrimary() = 0;
 
-            virtual KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> GetOldTransactions(TransactionMap & transactionMap) = 0;
+            virtual KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> GetOldTransactions(/* [in] */ TransactionMap & transactionMap) = 0;
 
             virtual bool ShouldIndex() = 0;
 
             virtual bool ShouldCheckpointOnPrimary(
-                TransactionMap & transactionMap,
-                KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList) = 0;
+                /* [in] */ TransactionMap & transactionMap,
+                /* [out] */ KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> & abortTxList) = 0;
 
-            virtual bool ShouldCheckpointOnSecondary(TransactionMap & transactionMap) = 0;
+            virtual bool ShouldCheckpointOnSecondary(/* [in] */ TransactionMap & transactionMap) = 0;
 
             virtual bool ShouldTruncateHead() = 0;
     
             virtual ReplicatedLogManager::IsGoodLogHeadCandidateCalculator GetGoodLogHeadCandidateCalculator() = 0;
 
             virtual void OnCheckpointCompleted(
-                ktl::StatusCode status,
-                Data::LogRecordLib::CheckpointState::Enum checkpointState,
-                bool isRecoveredCheckpoint) = 0;
+                /* [in] */ ktl::StatusCode status,
+                /* [in] */ Data::LogRecordLib::CheckpointState::Enum checkpointState,
+                /* [in] */ bool isRecoveredCheckpoint) = 0;
 
             virtual void OnTruncationCompleted() = 0;
 
             virtual void InitiatePeriodicCheckpoint() = 0;
 
             virtual void Recover(
-                std::int64_t recoveredCheckpointTime,
-                std::int64_t recoveredTruncationTime) = 0;
+                /* [in] */ std::int64_t recoveredCheckpointTime,
+                /* [in] */ std::int64_t recoveredTruncationTime) = 0;
         };
     }
 }

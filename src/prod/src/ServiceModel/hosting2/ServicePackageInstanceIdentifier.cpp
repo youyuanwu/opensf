@@ -144,7 +144,7 @@ wstring ServicePackageInstanceIdentifier::ToString() const
 
 ErrorCode ServicePackageInstanceIdentifier::FromString(
     wstring const & packageInstanceIdString, 
-    ServicePackageInstanceIdentifier & servicePackageInstanceId)
+    /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId)
 {
     if (packageInstanceIdString.empty())
     {
@@ -201,7 +201,7 @@ void ServicePackageInstanceIdentifier::ToEnvironmentMap(EnvironmentMap & envMap)
 
 ErrorCode ServicePackageInstanceIdentifier::FromEnvironmentMap(
     EnvironmentMap const & envMap,
-    ServicePackageInstanceIdentifier & servicePackageInstanceId)
+    /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId)
 {
     ServicePackageIdentifier servicePackageId;
     auto error = ServicePackageIdentifier::FromEnvironmentMap(envMap, servicePackageId);

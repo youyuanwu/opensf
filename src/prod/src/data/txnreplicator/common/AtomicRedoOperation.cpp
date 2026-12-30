@@ -16,16 +16,16 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 AtomicRedoOperation::AtomicRedoOperation(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : TransactionBase(transactionId, isPrimaryTransaction)
 {
 }
 
 AtomicRedoOperation::AtomicRedoOperation(
-    ITransactionManager & replicator,
-    std::int64_t transactionId,
-    bool isPrimaryTransaction)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction)
     : TransactionBase(replicator, transactionId, isPrimaryTransaction)
 {
 }
@@ -35,8 +35,8 @@ AtomicRedoOperation::~AtomicRedoOperation()
 }
 
 AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
-    ITransactionManager & replicator,
-    KAllocator & allocator)
+    /* [in] */ ITransactionManager & replicator,
+    /* [in] */ KAllocator & allocator)
 {
     std::int64_t id = TransactionBase::CreateTransactionId();
 
@@ -52,9 +52,9 @@ AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
 }
 
 AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
-    std::int64_t transactionId,
-    bool isPrimaryTransaction,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t transactionId,
+    /* [in] */ bool isPrimaryTransaction,
+    /* [in] */ KAllocator & allocator)
 {
     ASSERT_IFNOT(transactionId < 0, "Invalid xact id creating atomic redo op: {0}", transactionId);
 
@@ -67,10 +67,10 @@ AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
 }
 
 Awaitable<ktl::StatusCode> AtomicRedoOperation::AddOperationAsync(
-    OperationData const * const metaData,
-    OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in][optional] */ OperationData const * const metaData,
+    /* [in][optional] */ OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     ktl::StatusCode status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 

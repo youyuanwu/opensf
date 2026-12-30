@@ -9,7 +9,7 @@ import opensf.win32.scalars;
 
 #include "string.h"
 #if !defined(PLATFORM_UNIX)
-extern "C" _CRTIMP int __cdecl _wtoi(/* null-terminated */ const wchar_t *_Str);
+extern "C" _CRTIMP int __cdecl _wtoi(/* [in][string] */ const wchar_t *_Str);
 #endif
 
 
@@ -71,10 +71,10 @@ class CmdLineParser
 public:
     CmdLineParser(KAllocator& Allocator);
     ~CmdLineParser();
-    BOOLEAN Parse(int Argc, /* Argc elements */ wchar_t* Argv[]);
-    BOOLEAN Parse(LPWSTR RawString);
+    BOOLEAN Parse(int Argc, /* [in][size_is(Argc)] */ wchar_t* Argv[]);
+    BOOLEAN Parse(/* [in][optional] */ LPWSTR RawString);
     void Reset();
-    BOOLEAN GetErrorInfo(ULONG *CharPos, LPWSTR* Message);
+    BOOLEAN GetErrorInfo(ULONG *CharPos, /* [out] */ LPWSTR* Message);
     ULONG ParameterCount();
     Parameter* GetParam(ULONG Index);
 

@@ -17,9 +17,9 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("SerialLogRecordsDispatcher");
 
 SerialLogRecordsDispatcher::SerialLogRecordsDispatcher(
-    PartitionedReplicaId const & traceId,
-    IOperationProcessor & processor,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationProcessor & processor,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogRecordsDispatcher(
         traceId,
         processor,
@@ -42,10 +42,10 @@ SerialLogRecordsDispatcher::~SerialLogRecordsDispatcher()
 }
 
 LogRecordsDispatcher::SPtr SerialLogRecordsDispatcher::Create(
-    PartitionedReplicaId const & traceId,
-    IOperationProcessor & processor,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ IOperationProcessor & processor,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     SerialLogRecordsDispatcher * pointer = _new(LOGRECORDS_DISPATCHER_TAG, allocator)SerialLogRecordsDispatcher(
         traceId, 

@@ -38,14 +38,14 @@ namespace Common
 #endif
 
         static ErrorCode Create(
-                std::wstring const & outputName,
-                ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
+                /* [in] */ std::wstring const & outputName,
+                /* [out] */ ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
                 bool writeByteOrderMark = true, 
                 bool indent = true);
 
         static ErrorCode Create(
                 ComPointer<IUnknown> const& output,
-                ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
+                /* [out] */ ComProxyXmlLiteWriterUPtr & xmlLiteWriter,
                 bool writeByteOrderMark = true, 
                 bool indent = true);
 

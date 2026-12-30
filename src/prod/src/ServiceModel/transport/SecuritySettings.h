@@ -78,7 +78,7 @@ namespace Transport
 
         static Common::ErrorCode StringToRoleClaims(std::wstring const & inputString, RoleClaims & roleClaims);
         static Common::ErrorCode StringToRoleClaimsOrList(std::wstring const & inputString, RoleClaimsOrList & roleClaimsOrList);
-        static bool ClaimListToRoleClaim(std::vector<ServiceModel::Claim> const& claimList, RoleClaims &roleClaims);
+        static bool ClaimListToRoleClaim(std::vector<ServiceModel::Claim> const& claimList, /* [out] */ RoleClaims &roleClaims);
 
         static Common::ErrorCode FromConfiguration(
             std::wstring const & credentialType,
@@ -95,43 +95,43 @@ namespace Transport
             std::wstring const & defaultRemoteCertIssuers,
             std::wstring const & remoteSpn,
             std::wstring const & clientIdentities,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode FromPublicApi(
             FABRIC_SECURITY_CREDENTIALS const& securityCredentials,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateNegotiateServer(
             std::wstring const & clientIdentity,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateNegotiateClient(
             std::wstring const & serverIdentity,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateNegotiate(
             std::wstring const & serverIdentity,
             std::wstring const & clientIdentities,
             std::wstring const & protectionLevel,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateSelfGeneratedCertSslServer(
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateSslClient(
             Common::CertContextUPtr & certContext,
             std::wstring const & serverThumbprint,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateSslClient(
             std::wstring const & serverThumbprint,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateKerberos(
             std::wstring const & remoteSpn,
             std::wstring const & clientIdentities,
             std::wstring const & protectionLevel,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         static Common::ErrorCode CreateClaimTokenClient(
             std::wstring const & localClaimToken,
@@ -139,17 +139,17 @@ namespace Transport
             std::wstring const & serverCertCommonNames,
             std::wstring const & serverCertIssuers,
             std::wstring const & protectionLevel,
-            SecuritySettings & object);
+            /* [out] */ SecuritySettings & object);
 
         SecuritySettings();
 
         Common::ErrorCode GenerateClientCert(
-            Common::SecureString & certKey,
-            Common::CertContextUPtr & cert) const;
+            /* [out] */ Common::SecureString & certKey,
+            /* [out] */ Common::CertContextUPtr & cert) const;
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SECURITY_CREDENTIALS & securityCredentials) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SECURITY_CREDENTIALS & securityCredentials) const;
 
         bool operator == (SecuritySettings const & rhs) const;
         bool operator != (SecuritySettings const & rhs) const;

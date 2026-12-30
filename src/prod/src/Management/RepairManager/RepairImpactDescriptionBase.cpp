@@ -49,7 +49,7 @@ ErrorCode RepairImpactDescriptionBase::FromPublicApi(FABRIC_REPAIR_IMPACT_DESCRI
     return ErrorCodeValue::InvalidArgument;
 }
 
-void RepairImpactDescriptionBase::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
+void RepairImpactDescriptionBase::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
 {
     (void)heap;
     result.Kind = RepairImpactKind::ToPublicApi(kind_);
@@ -90,7 +90,7 @@ Serialization::IFabricSerializable * RepairImpactDescriptionBase::FabricSerializ
 }
 
 Common::SfStatus RepairImpactDescriptionBase::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);

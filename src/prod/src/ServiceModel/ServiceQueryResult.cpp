@@ -94,8 +94,8 @@ ServiceQueryResult ServiceQueryResult::CreateStatefulServiceQueryResult(
 }
 
 void ServiceQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_QUERY_RESULT_ITEM & publicServiceQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_QUERY_RESULT_ITEM & publicServiceQueryResult) const
 {
     publicServiceQueryResult.Kind = serviceKind_;
 
@@ -138,7 +138,7 @@ void ServiceQueryResult::ToPublicApi(
     }
 }
 
-ErrorCode ServiceQueryResult::FromPublicApi(FABRIC_SERVICE_QUERY_RESULT_ITEM const& publicServiceQueryResult)
+ErrorCode ServiceQueryResult::FromPublicApi(/* [in] */ FABRIC_SERVICE_QUERY_RESULT_ITEM const& publicServiceQueryResult)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::InvalidArgument);
     serviceKind_ = publicServiceQueryResult.Kind ;

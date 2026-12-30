@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ProcessComposeDeploymentUpgradeAsyncOperation(
-                RolloutManager &,
-                ComposeDeploymentUpgradeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ ComposeDeploymentUpgradeContext &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 

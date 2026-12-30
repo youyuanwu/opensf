@@ -21,8 +21,8 @@ KStringComparer::~KStringComparer()
 }
 
 ktl::StatusCode KStringComparer::Create(
-    KAllocator & allocator,
-    KStringComparer::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ KStringComparer::SPtr & result)
 {
     result = _new(SHARED_STRING_COMPARER_TAG, allocator) KStringComparer();
 
@@ -34,7 +34,7 @@ ktl::StatusCode KStringComparer::Create(
     return STATUS_SUCCESS;
 }
 
-int KStringComparer::Compare(const KString::SPtr& x, const KString::SPtr& y) const
+int KStringComparer::Compare(/* [in] */ const KString::SPtr& x, /* [in] */ const KString::SPtr& y) const
 {
     if (x == nullptr)
     {

@@ -43,38 +43,38 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
         virtual void OnBeforeStateChange(
-            LPCWSTR fromState,
-            LPCWSTR toState
+            /* [in] */ LPCWSTR fromState,
+            /* [in] */ LPCWSTR toState
         ) override;
 
     public:
         static void Create(
-            DnsExchangeOp::SPtr& spExchangeOp,
-            KAllocator& allocator,
-            IDnsTracer& tracer,
-            IDnsParser& dnsParser,
-            INetIoManager& netIoManager,
-            IUdpListener& udpServer,
-            IFabricResolve& fabricResolve,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [out] */ DnsExchangeOp::SPtr& spExchangeOp,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IUdpListener& udpServer,
+            /* [in] */ IFabricResolve& fabricResolve,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     private:
         DnsExchangeOp(
-            IDnsTracer& tracer,
-            IDnsParser& dnsParser,
-            INetIoManager& netIoManager,
-            IUdpListener& udpServer,
-            IFabricResolve& fabricResolve,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IUdpListener& udpServer,
+            /* [in] */ IFabricResolve& fabricResolve,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     public:
         void StartExchange(
-            KAsyncContextBase* const parent,
-            KAsyncContextBase::CompletionCallback callbackPtr
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback callbackPtr
         );
 
     private:
@@ -88,24 +88,24 @@ namespace DNS
 
     private:
         void OnUdpReadCompleted(
-            NTSTATUS status,
-            KBuffer& buffer,
-            ULONG bytesRead
+            /* [in] */ NTSTATUS status,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG bytesRead
         );
 
         void OnDnsResolveCompleted(
-            IDnsMessage& message
+            /* [in] */ IDnsMessage& message
         );
 
         void OnDnsRemoteQueryCompleted(
-            KBuffer& buffer,
-            ULONG numberOfBytesInBuffer,
-            PVOID context
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytesInBuffer,
+            /* [in][optional] */ PVOID context
             );
 
         void OnUdpWriteCompleted(
-            NTSTATUS status,
-            ULONG bytesSent
+            /* [in] */ NTSTATUS status,
+            /* [in] */ ULONG bytesSent
         );
 
     private:

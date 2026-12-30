@@ -32,9 +32,9 @@ KQuotaGate::~KQuotaGate()
 
 ktl::StatusCode
 KQuotaGate::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KSharedPtr<KQuotaGate>& Context)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KSharedPtr<KQuotaGate>& Context)
 {
     Context = _new(AllocationTag, Allocator) KQuotaGate();
     if (!Context)
@@ -87,9 +87,9 @@ KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 
 ktl::StatusCode
 KQuotaGate::Activate(
-    std::uint64_t InitialFreeQuanta,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t InitialFreeQuanta,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -302,9 +302,9 @@ KQuotaGate::AcquireContext::~AcquireContext()
 
 void
 KQuotaGate::AcquireContext::StartAcquire(
-    std::uint64_t DesiredQuanta,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ std::uint64_t DesiredQuanta,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DesiredQuanta = DesiredQuanta;
     Start(ParentAsyncContext, CallbackPtr);
@@ -326,9 +326,9 @@ KQuotaGate::AcquireContext::OnCancel()
 
 ktl::StatusCode
 KCoQuotaGate::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KSharedPtr<KCoQuotaGate>& Context)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KSharedPtr<KCoQuotaGate>& Context)
 {
     Context = _new(AllocationTag, Allocator) KCoQuotaGate();
     if (!Context)

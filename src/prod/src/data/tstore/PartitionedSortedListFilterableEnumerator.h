@@ -18,9 +18,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                PartitionedSortedList<TKey, TValue> & partitionList,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ PartitionedSortedList<TKey, TValue> & partitionList,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PENUM_TAG, allocator) PartitionedSortedListFilterableEnumerator(partitionList);
@@ -89,12 +89,12 @@ namespace Data
             bool isFirstMove_;
 
             KSharedPtr<PartitionedSortedList<TKey, TValue>> listSPtr_;
-            NOFAIL PartitionedSortedListFilterableEnumerator(PartitionedSortedList<TKey, TValue> & list);
+            NOFAIL PartitionedSortedListFilterableEnumerator(/* [in] */ PartitionedSortedList<TKey, TValue> & list);
         };
 
         template <typename TKey, typename TValue>
         // todo: initialize here.
-        PartitionedSortedListFilterableEnumerator<TKey, TValue>::PartitionedSortedListFilterableEnumerator(PartitionedSortedList<TKey, TValue> & list)
+        PartitionedSortedListFilterableEnumerator<TKey, TValue>::PartitionedSortedListFilterableEnumerator(/* [in] */ PartitionedSortedList<TKey, TValue> & list)
             : listSPtr_(&list)
             , isFirstMove_(false) // defaulting to false. should be true only when MoveTo is used
         {

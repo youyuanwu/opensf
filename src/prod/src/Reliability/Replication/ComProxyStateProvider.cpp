@@ -65,7 +65,7 @@ ComProxyStateProvider & ComProxyStateProvider ::operator=(ComProxyStateProvider 
 }
 
 Common::ErrorCode ComProxyStateProvider::GetLastCommittedSequenceNumber( 
-    FABRIC_SEQUENCE_NUMBER & sequenceNumber) const
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber) const
 {
     HRESULT result = stateProvider_->GetLastCommittedSequenceNumber(&sequenceNumber);
     if (SUCCEEDED(result))
@@ -111,14 +111,14 @@ protected:
     }
 
     virtual HRESULT BeginComAsyncOperation(
-        IFabricAsyncOperationCallback * callback,
-        IFabricAsyncOperationContext ** context)
+        /* [in] */ IFabricAsyncOperationCallback * callback,
+        /* [out] */ IFabricAsyncOperationContext ** context)
     {
         return parent_.stateProvider_->BeginUpdateEpoch(&epoch_, previousEpochLastSequenceNumber_, callback, context);
     }
      
     virtual HRESULT EndComAsyncOperation(
-        IFabricAsyncOperationContext * context)
+        /* [in] */ IFabricAsyncOperationContext * context)
     {
         HRESULT hr = parent_.stateProvider_->EndUpdateEpoch(
             context);
@@ -153,7 +153,7 @@ Common::ErrorCode ComProxyStateProvider::EndUpdateEpoch(
 }
 
 Common::ErrorCode ComProxyStateProvider::GetCopyContext(
-    ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
+    /* [out] */ ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
 {
     ASSERT_IF(stateProvider_.GetRawPointer() == nullptr, "State provider should have a valid pointer");
     Common::ComPointer<IFabricOperationDataStream> enumerator;
@@ -175,7 +175,7 @@ Common::ErrorCode ComProxyStateProvider::GetCopyContext(
 Common::ErrorCode ComProxyStateProvider::GetCopyOperations(
     ComPointer<IFabricOperationDataStream> && context, 
     FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-    ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
+    /* [out] */ ComProxyAsyncEnumOperationData & asyncEnumOperationData) const
 {
     ASSERT_IF(stateProvider_.GetRawPointer() == nullptr, "State provider should have a valid pointer");
     Common::ComPointer<IFabricOperationDataStream> enumerator;
@@ -222,7 +222,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation, 
-        bool & isStateChanged)
+        /* [out] */ bool & isStateChanged)
     {
         auto casted = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
         isStateChanged = (casted->isStateChanged_ == 1);
@@ -236,14 +236,14 @@ protected:
     }
 
     virtual HRESULT BeginComAsyncOperation(
-        IFabricAsyncOperationCallback * callback,
-        IFabricAsyncOperationContext ** context)
+        /* [in] */ IFabricAsyncOperationCallback * callback,
+        /* [out] */ IFabricAsyncOperationContext ** context)
     {
         return parent_.stateProvider_->BeginOnDataLoss(callback, context);
     }
      
     virtual HRESULT EndComAsyncOperation(
-        IFabricAsyncOperationContext * context)
+        /* [in] */ IFabricAsyncOperationContext * context)
     {
         HRESULT hr = parent_.stateProvider_->EndOnDataLoss(
             context,
@@ -269,7 +269,7 @@ Common::AsyncOperationSPtr ComProxyStateProvider::BeginOnDataLoss(
 
 Common::ErrorCode ComProxyStateProvider::EndOnDataLoss(
     Common::AsyncOperationSPtr const & asyncOperation,
-    bool & isStateChanged) const
+    /* [out] */ bool & isStateChanged) const
 {
     return OnDataLossAsyncOperation::End(asyncOperation, isStateChanged);
 }

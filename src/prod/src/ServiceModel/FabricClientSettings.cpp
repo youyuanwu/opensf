@@ -231,8 +231,8 @@ ErrorCode FabricClientSettings::FromPublicApi(
 }
 
 void FabricClientSettings::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CLIENT_SETTINGS & settings) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CLIENT_SETTINGS & settings) const
 {
     memset(&settings, 0, sizeof(settings));
 

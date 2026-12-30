@@ -28,22 +28,22 @@ namespace Data
             }Mode;
 
             static LogRecordsMap::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                LogRecordLib::IndexingLogRecord & indexingLogRecord,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ LogRecordLib::IndexingLogRecord & indexingLogRecord,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
             static LogRecordsMap::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                std::int64_t startingLogicalSequenceNumber,
-                TransactionMap & transactionMap,
-                TxnReplicator::Epoch const & currentLogTailEpoch,
-                std::int64_t lastStableLsn,
-                LogRecordLib::ProgressVector & progressVector,
-                LogRecordLib::BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
-                LogRecordLib::EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ std::int64_t startingLogicalSequenceNumber,
+                /* [in] */ TransactionMap & transactionMap,
+                /* [in] */ TxnReplicator::Epoch const & currentLogTailEpoch,
+                /* [in] */ std::int64_t lastStableLsn,
+                /* [in] */ LogRecordLib::ProgressVector & progressVector,
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
+                /* [in] */ LogRecordLib::EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
              __declspec(property(get = get_CurrentLogTailEpoch)) TxnReplicator::Epoch CurrentLogTailEpoch;
             TxnReplicator::Epoch get_CurrentLogTailEpoch()
@@ -111,83 +111,83 @@ namespace Data
                 return lastPeriodicTruncationTimeTicks_;
             }
 
-            void ProcessLogRecord(LogRecordLib::LogRecord & logRecord);
+            void ProcessLogRecord(/* [in] */ LogRecordLib::LogRecord & logRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::LogRecord & logRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::LogRecord & logRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
         private:
 
             LogRecordsMap(
-                Utilities::PartitionedReplicaId const & traceId,
-                LogRecordLib::IndexingLogRecord & indexingLogRecord,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ LogRecordLib::IndexingLogRecord & indexingLogRecord,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
             LogRecordsMap(
-                Utilities::PartitionedReplicaId const & traceId,
-                std::int64_t startingLogicalSequenceNumber,
-                TransactionMap & transactionMap,
-                TxnReplicator::Epoch const & currentLogTailEpoch,
-                std::int64_t lastStableLsn,
-                LogRecordLib::ProgressVector & progressVector,
-                LogRecordLib::BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
-                LogRecordLib::EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ std::int64_t startingLogicalSequenceNumber,
+                /* [in] */ TransactionMap & transactionMap,
+                /* [in] */ TxnReplicator::Epoch const & currentLogTailEpoch,
+                /* [in] */ std::int64_t lastStableLsn,
+                /* [in] */ LogRecordLib::ProgressVector & progressVector,
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
+                /* [in] */ LogRecordLib::EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
-            void ProcessLogRecord(LogRecordLib::PhysicalLogRecord & physicalLogRecord);
-
-            void ProcessLogRecord(
-                LogRecordLib::BeginTransactionOperationLogRecord & beginTransactionRecord,
-                bool & isRecoverableRecord);
+            void ProcessLogRecord(/* [in] */ LogRecordLib::PhysicalLogRecord & physicalLogRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::OperationLogRecord & operationLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::BeginTransactionOperationLogRecord & beginTransactionRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::EndTransactionLogRecord & endTransactionLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::OperationLogRecord & operationLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::BarrierLogRecord & barrierLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::EndTransactionLogRecord & endTransactionLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::BackupLogRecord & backupLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::BarrierLogRecord & barrierLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::BeginCheckpointLogRecord & beginCheckpointLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::BackupLogRecord & backupLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::EndCheckpointLogRecord & endCheckpointLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord & beginCheckpointLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::CompleteCheckPointLogRecord & completeCheckpointLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::EndCheckpointLogRecord & endCheckpointLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::TruncateHeadLogRecord & truncateHeadLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::CompleteCheckPointLogRecord & completeCheckpointLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::IndexingLogRecord & indexingLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::TruncateHeadLogRecord & truncateHeadLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::InformationLogRecord & informationLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::IndexingLogRecord & indexingLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::TruncateTailLogRecord & truncateTailLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::InformationLogRecord & informationLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             void ProcessLogRecord(
-                LogRecordLib::UpdateEpochLogRecord & updateEpochLogRecord,
-                bool & isRecoverableRecord);
+                /* [in] */ LogRecordLib::TruncateTailLogRecord & truncateTailLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
+
+            void ProcessLogRecord(
+                /* [in] */ LogRecordLib::UpdateEpochLogRecord & updateEpochLogRecord,
+                /* [out] */ bool & isRecoverableRecord);
 
             LogRecordLib::IndexingLogRecord::SPtr const firstIndexingLogRecord_;
             Mode const mode_;

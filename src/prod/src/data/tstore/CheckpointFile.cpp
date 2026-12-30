@@ -14,10 +14,10 @@ using namespace Data::Utilities;
 
 // Reserved for private static CheckpointFile.OpenAsync() or CheckpointFile.CreateAsync().
 CheckpointFile::CheckpointFile(
-    KStringView const& filename,
-    KeyCheckpointFile& keyCheckpointFile,
-    ValueCheckpointFile& valueCheckpointFile,
-    StoreTraceComponent & traceComponent)
+    /* [in] */ KStringView const& filename,
+    /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+    /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+    /* [in] */ StoreTraceComponent & traceComponent)
     :keyCheckpointFileSPtr_(&keyCheckpointFile),
     valueCheckpointFileSPtr_(&valueCheckpointFile),
     fileNameBaseSPtr_(nullptr),
@@ -43,12 +43,12 @@ CheckpointFile::~CheckpointFile()
 }
 
 ktl::StatusCode CheckpointFile::Create(
-    KStringView const& filename,
-    KeyCheckpointFile& keyCheckpointFile,
-    ValueCheckpointFile& valueCheckpointFile,
-    StoreTraceComponent & traceComponent,
-    KAllocator& allocator,
-    CheckpointFile::SPtr& result)
+    /* [in] */ KStringView const& filename,
+    /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+    /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ CheckpointFile::SPtr& result)
 {
     ktl::StatusCode status;
 
@@ -69,7 +69,7 @@ ktl::StatusCode CheckpointFile::Create(
     return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<std::uint64_t> CheckpointFile::GetTotalFileSizeAsync(KAllocator& allocator)
+ktl::Awaitable<std::uint64_t> CheckpointFile::GetTotalFileSizeAsync(/* [in] */ KAllocator& allocator)
 {
     if (!isFileSizeCached_)
     {
@@ -83,10 +83,10 @@ ktl::Awaitable<std::uint64_t> CheckpointFile::GetTotalFileSizeAsync(KAllocator& 
 }
 
 ktl::Awaitable<KSharedPtr<CheckpointFile>> CheckpointFile::OpenAsync(
-    KStringView& filename,
-    StoreTraceComponent & traceComponent,
-    KAllocator& allocator,
-    bool isValueReferenceType)
+    /* [in] */ KStringView& filename,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ bool isValueReferenceType)
 {
     KSharedPtr<KeyCheckpointFile> keyFileSPtr = nullptr;
     KSharedPtr<ValueCheckpointFile> valueFileSPtr = nullptr;
@@ -138,8 +138,8 @@ ktl::Awaitable<KSharedPtr<CheckpointFile>> CheckpointFile::OpenAsync(
 }
 
 ktl::Awaitable<std::uint64_t> CheckpointFile::GetFileSizeAsync(
-    KString& filename,
-    KAllocator& allocator)
+    /* [in] */ KString& filename,
+    /* [in] */ KAllocator& allocator)
 {
     KBlockFile::SPtr fileSPtr = nullptr;
     ktl::io::KFileStream::SPtr filestreamSPtr = nullptr;

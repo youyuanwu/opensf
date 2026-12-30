@@ -17,13 +17,13 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("ReplicatedLogManager");
 
 ReplicatedLogManager::ReplicatedLogManager(
-    PartitionedReplicaId const & traceId,
-    LogManager & logManager,
-    RecoveredOrCopiedCheckpointState & recoveredrCopiedCheckpointState,
-    IndexingLogRecord * const currentHead,
-    RoleContextDrainState & roleContextDrainState,
-    IStateReplicator & stateReplicator,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ LogManager & logManager,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredrCopiedCheckpointState,
+    /* [in][optional] */ IndexingLogRecord * const currentHead,
+    /* [in] */ RoleContextDrainState & roleContextDrainState,
+    /* [in] */ IStateReplicator & stateReplicator,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -94,14 +94,14 @@ ReplicatedLogManager::~ReplicatedLogManager()
 }
 
 ReplicatedLogManager::SPtr ReplicatedLogManager::Create(
-    PartitionedReplicaId const & traceId,
-    LogManager & logManager,
-    RecoveredOrCopiedCheckpointState & recoveredrCopiedCheckpointState,
-    IndexingLogRecord * const currentHead,
-    RoleContextDrainState & roleContextDrainState,
-    IStateReplicator & stateReplicator,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ LogManager & logManager,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredrCopiedCheckpointState,
+    /* [in][optional] */ IndexingLogRecord * const currentHead,
+    /* [in] */ RoleContextDrainState & roleContextDrainState,
+    /* [in] */ IStateReplicator & stateReplicator,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     ReplicatedLogManager * pointer = _new(REPLICATEDLOGMANAGER_TAG, allocator) ReplicatedLogManager(
         traceId,
@@ -118,7 +118,7 @@ ReplicatedLogManager::SPtr ReplicatedLogManager::Create(
 }
 
 #ifdef DBG
-void ReplicatedLogManager::ValidateOperationData(OperationData const & data)
+void ReplicatedLogManager::ValidateOperationData(/* [in] */ OperationData const & data)
 {
     for (std::uint32_t i = 0; i < data.BufferCount; i++)
     {
@@ -130,7 +130,7 @@ void ReplicatedLogManager::ValidateOperationData(OperationData const & data)
 #endif
 
 Epoch ReplicatedLogManager::GetEpoch(
-    FABRIC_SEQUENCE_NUMBER LSN) const
+    /* [in] */ FABRIC_SEQUENCE_NUMBER LSN) const
 {
     Epoch result;
 
@@ -194,8 +194,8 @@ IndexingLogRecord::CSPtr ReplicatedLogManager::GetIndexingLogRecordForBackup() c
 }
 
 ktl::StatusCode ReplicatedLogManager::AppendBarrier(
-    BarrierLogRecord & barrierLogRecord,
-    bool isPrimary)
+    /* [in] */ BarrierLogRecord & barrierLogRecord,
+    /* [in] */ bool isPrimary)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -214,8 +214,8 @@ ktl::StatusCode ReplicatedLogManager::AppendBarrier(
 }
 
 std::int64_t ReplicatedLogManager::AppendWithoutReplication(
-    LogicalLogRecord & record,
-    TransactionManager * const transactionManager)
+    /* [in] */ LogicalLogRecord & record,
+    /* [in][optional] */ TransactionManager * const transactionManager)
 {
     return Append(record, transactionManager, false);
 }
@@ -250,7 +250,7 @@ Awaitable<void> ReplicatedLogManager::AwaitLsnOrderingTaskOnPrimaryAsync()
     co_return;
 }
 
-Awaitable<ktl::StatusCode> ReplicatedLogManager::AwaitReplication(LogicalLogRecord & logicalRecord)
+Awaitable<ktl::StatusCode> ReplicatedLogManager::AwaitReplication(/* [in] */ LogicalLogRecord & logicalRecord)
 {
     LogicalLogRecord::SPtr recordSPtr = &logicalRecord;
     ktl::StatusCode result = co_await recordSPtr->AwaitReplication();
@@ -279,7 +279,7 @@ void ReplicatedLogManager::CompleteCheckpoint()
     }
 }
 
-void ReplicatedLogManager::EndCheckpoint(BeginCheckpointLogRecord & lastInProgressCheckpointRecord)
+void ReplicatedLogManager::EndCheckpoint(/* [in] */ BeginCheckpointLogRecord & lastInProgressCheckpointRecord)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -298,9 +298,9 @@ Awaitable<void> ReplicatedLogManager::FlushEndCheckpointAsync()
 }
 
 Awaitable<void> ReplicatedLogManager::FlushInformationRecordAsync(
-    InformationEvent::Enum type,
-    bool closeLog,
-    KStringView const initiator)
+    /* [in] */ InformationEvent::Enum type,
+    /* [in] */ bool closeLog,
+    /* [in] */ KStringView const initiator)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -344,7 +344,7 @@ void ReplicatedLogManager::Index()
     }
 }
 
-void ReplicatedLogManager::InformationCallerHoldsLock(InformationEvent::Enum type)
+void ReplicatedLogManager::InformationCallerHoldsLock(/* [in] */ InformationEvent::Enum type)
 {
     InformationLogRecord::SPtr record = InformationLogRecord::Create(
         currentLogTailLsn_,
@@ -358,7 +358,7 @@ void ReplicatedLogManager::InformationCallerHoldsLock(InformationEvent::Enum typ
     logManager_->PhysicalLogWriter->InsertBufferedRecord(*record);
 }
 
-void ReplicatedLogManager::Information(InformationEvent::Enum type)
+void ReplicatedLogManager::Information(/* [in] */ InformationEvent::Enum type)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -383,9 +383,9 @@ void ReplicatedLogManager::OnTruncateTailOfLastLinkedPhysicalRecord()
 }
 
 ktl::StatusCode ReplicatedLogManager::ReplicateAndLog(
-    LogicalLogRecord & record,
-    std::int64_t & bufferedRecordBytes,
-    TransactionManager * const transactionManager)
+    /* [in] */ LogicalLogRecord & record,
+    /* [out] */ std::int64_t & bufferedRecordBytes,
+    /* [in][optional] */ TransactionManager * const transactionManager)
 {
     bufferedRecordBytes = 0;
     ktl::StatusCode status = BeginReplicate(record);
@@ -412,13 +412,13 @@ void ReplicatedLogManager::Reuse()
 }
 
 void ReplicatedLogManager::Reuse(
-    ProgressVector & progressVector,
-    EndCheckpointLogRecord * const lastCompletedEndCheckpointRecord,
-    PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    InformationLogRecord * const lastInformationRecord,
-    IndexingLogRecord & currentLogHeadRecord,
-    Epoch const & tailEpoch,
-    std::int64_t tailLsn)
+    /* [in] */ ProgressVector & progressVector,
+    /* [in][optional] */ EndCheckpointLogRecord * const lastCompletedEndCheckpointRecord,
+    /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    /* [in][optional] */ InformationLogRecord * const lastInformationRecord,
+    /* [in] */ IndexingLogRecord & currentLogHeadRecord,
+    /* [in] */ Epoch const & tailEpoch,
+    /* [in] */ std::int64_t tailLsn)
 {
     lastInProgressCheckpointRecord_.Put(nullptr);
     lastInProgressTruncateHeadRecord_.Put(nullptr);
@@ -431,12 +431,12 @@ void ReplicatedLogManager::Reuse(
     currentLogTailLsn_ = tailLsn;
 }
 
-void ReplicatedLogManager::SetCheckpointCallback(AppendCheckpointCallback const & appendCheckpointCallback)
+void ReplicatedLogManager::SetCheckpointCallback(/* [in] */ AppendCheckpointCallback const & appendCheckpointCallback)
 {
     appendCheckpointCallback_ = appendCheckpointCallback;
 }
 
-void ReplicatedLogManager::SetTailEpoch(Epoch const & epoch)
+void ReplicatedLogManager::SetTailEpoch(/* [in] */ Epoch const & epoch)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -444,7 +444,7 @@ void ReplicatedLogManager::SetTailEpoch(Epoch const & epoch)
     }
 }
 
-void ReplicatedLogManager::SetTailLsn(std::int64_t lsn)
+void ReplicatedLogManager::SetTailLsn(/* [in] */ std::int64_t lsn)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -452,7 +452,7 @@ void ReplicatedLogManager::SetTailLsn(std::int64_t lsn)
     }
 }
 
-void ReplicatedLogManager::InsertBeginCheckpoint(BeginCheckpointLogRecord & record)
+void ReplicatedLogManager::InsertBeginCheckpoint(/* [in] */ BeginCheckpointLogRecord & record)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -461,8 +461,8 @@ void ReplicatedLogManager::InsertBeginCheckpoint(BeginCheckpointLogRecord & reco
 }
 
 void ReplicatedLogManager::InsertTruncateHeadCallerHoldsLock(
-    TruncateHeadLogRecord & record,
-    IndexingLogRecord & headRecord)
+    /* [in] */ TruncateHeadLogRecord & record,
+    /* [in] */ IndexingLogRecord & headRecord)
 {
     lastLinkedPhysicalRecord_.Put(&record);
     currentLogHeadRecord_.Put(&headRecord);
@@ -472,8 +472,8 @@ void ReplicatedLogManager::InsertTruncateHeadCallerHoldsLock(
 }
 
 void ReplicatedLogManager::OnReplicationError(
-    LogicalLogRecord const & record,
-    ktl::StatusCode errorCode)
+    /* [in] */ LogicalLogRecord const & record,
+    /* [in] */ ktl::StatusCode errorCode)
 {
     bool isExpected =
         errorCode == Data::Utilities::StatusConverter::NotPrimary ||
@@ -511,9 +511,9 @@ void ReplicatedLogManager::OnReplicationError(
 }
 
 TruncateHeadLogRecord::SPtr ReplicatedLogManager::TruncateHead(
-    bool isStable,
-    std::int64_t lastPeriodicTruncationTimeStampTicks,
-    IsGoodLogHeadCandidateCalculator & isGoodLogHeadCandidateCalculator)
+    /* [in] */ bool isStable,
+    /* [in] */ std::int64_t lastPeriodicTruncationTimeStampTicks,
+    /* [in] */ IsGoodLogHeadCandidateCalculator & isGoodLogHeadCandidateCalculator)
 {
     TruncateHeadLogRecord::SPtr record = nullptr;
 
@@ -574,7 +574,7 @@ TruncateHeadLogRecord::SPtr ReplicatedLogManager::TruncateHead(
     return record;
 }
 
-void ReplicatedLogManager::TruncateTail(std::int64_t tailLsn)
+void ReplicatedLogManager::TruncateTail(/* [in] */ std::int64_t tailLsn)
 {
     K_LOCK_BLOCK(lsnOrderingLock_)
     {
@@ -589,7 +589,7 @@ void ReplicatedLogManager::TruncateTail(std::int64_t tailLsn)
 }
 
 void ReplicatedLogManager::UpdateEpochRecord(
-    UpdateEpochLogRecord & record)
+    /* [in] */ UpdateEpochLogRecord & record)
 {
     UpdateEpochLogRecord::SPtr recordSPtr = &record;
 
@@ -620,7 +620,7 @@ void ReplicatedLogManager::UpdateEpochRecord(
     SetTailEpoch(record.EpochValue);
 }
 
-void ReplicatedLogManager::AddCheckpointIfNeededCallerHoldsLock(bool isPrimary)
+void ReplicatedLogManager::AddCheckpointIfNeededCallerHoldsLock(/* [in] */ bool isPrimary)
 {
     // Ensure that the checkpoint callback is initialized
     ASSERT_IFNOT(
@@ -639,9 +639,9 @@ void ReplicatedLogManager::AddCheckpointIfNeededCallerHoldsLock(bool isPrimary)
 }
 
 std::int64_t ReplicatedLogManager::Append(
-    LogicalLogRecord & record,
-    TransactionManager * const transactionManager,
-    bool isPrimary)
+    /* [in] */ LogicalLogRecord & record,
+    /* [in][optional] */ TransactionManager * const transactionManager,
+    /* [in] */ bool isPrimary)
 {
     std::int64_t bufferedBytes = 0;
     TransactionLogRecord::SPtr txLogRecord = nullptr;
@@ -688,7 +688,7 @@ std::int64_t ReplicatedLogManager::Append(
     return bufferedBytes;
 }
 
-void ReplicatedLogManager::BeginCheckpointCallerHoldsLock(BeginCheckpointLogRecord & record)
+void ReplicatedLogManager::BeginCheckpointCallerHoldsLock(/* [in] */ BeginCheckpointLogRecord & record)
 {
     ASSERT_IFNOT(
         lastInProgressCheckpointRecord_.Get() == nullptr,
@@ -699,7 +699,7 @@ void ReplicatedLogManager::BeginCheckpointCallerHoldsLock(BeginCheckpointLogReco
     logManager_->PhysicalLogWriter->InsertBufferedRecord(record);
 }
 
-void ReplicatedLogManager::EndCheckpointCallerHoldsLock(BeginCheckpointLogRecord & lastInProgressCheckpointRecord)
+void ReplicatedLogManager::EndCheckpointCallerHoldsLock(/* [in] */ BeginCheckpointLogRecord & lastInProgressCheckpointRecord)
 {
     EndCheckpointLogRecord::SPtr record = EndCheckpointLogRecord::Create(
         lastInProgressCheckpointRecord,
@@ -732,9 +732,9 @@ LogRecord::SPtr ReplicatedLogManager::GetEarliestRecordCallerHoldsLock()
 }
 
 std::int64_t ReplicatedLogManager::InsertBufferedRecordCallerHoldsLock(
-    LogicalLogRecord & record,
-    bool isPrimary,
-    std::int32_t & pendingCount)
+    /* [in] */ LogicalLogRecord & record,
+    /* [in] */ bool isPrimary,
+    /* [out] */ std::int32_t & pendingCount)
 {
     std::int64_t result = logManager_->PhysicalLogWriter->InsertBufferedRecord(record);
     UpdateEpochLogRecord::SPtr updateEpochRecord = nullptr;
@@ -782,9 +782,9 @@ std::int64_t ReplicatedLogManager::InsertBufferedRecordCallerHoldsLock(
 }
 
 std::int64_t ReplicatedLogManager::LsnOrderingInsertCallerHoldsLock(
-    LogicalLogRecord & record,
-    bool isPrimary,
-    AwaitableCompletionSource<void>::SPtr & lsnOrderingTcsToSignal)
+    /* [in] */ LogicalLogRecord & record,
+    /* [in] */ bool isPrimary,
+    /* [out] */ AwaitableCompletionSource<void>::SPtr & lsnOrderingTcsToSignal)
 {
     std::int64_t recordLsn = record.Lsn;
     std::int64_t result = 0;
@@ -849,8 +849,8 @@ std::int64_t ReplicatedLogManager::LsnOrderingInsertCallerHoldsLock(
 }
 
 void ReplicatedLogManager::OnBarrierBufferedCallerHoldsLock(
-    BarrierLogRecord & record,
-    bool isPrimary)
+    /* [in] */ BarrierLogRecord & record,
+    /* [in] */ bool isPrimary)
 {
     EventSource::Events->AcceptBarrier(
         TracePartitionId,
@@ -915,7 +915,7 @@ void ReplicatedLogManager::OnOperationAcceptanceException()
     }
 }
 
-ktl::StatusCode ReplicatedLogManager::BeginReplicate(LogicalLogRecord & record)
+ktl::StatusCode ReplicatedLogManager::BeginReplicate(/* [in] */ LogicalLogRecord & record)
 {
     ASSERT_IFNOT(
         record.Lsn <= Constants::ZeroLsn && record.RecordType != LogRecordType::Enum::UpdateEpoch,

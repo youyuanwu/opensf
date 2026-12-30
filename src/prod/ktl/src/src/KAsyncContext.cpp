@@ -154,9 +154,9 @@ KAsyncContextBase::GetDetachThreadOnCompletion()
 //* Derivation support API
 void
 KAsyncContextBase::Start(
-    KAsyncContextBase* const ParentAsyncContext,
-    CompletionCallback CallbackPtr,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ CompletionCallback CallbackPtr,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     KInvariant(KObject<KAsyncContextBase>::Status() == K_STATUS_NOT_STARTED);
     KAsyncGlobalContext* globalContext = GlobalContextOverride;
@@ -176,22 +176,22 @@ KAsyncContextBase::Start(
 }
 
 bool
-KAsyncContextBase::Complete(ktl::StatusCode Status)
+KAsyncContextBase::Complete(/* [in] */ ktl::StatusCode Status)
 {
     return ScheduleComplete(Status, nullptr, nullptr);
 }
 
 bool
 KAsyncContextBase::Complete(
-    CompletingCallback Callback,
-    void* CallbackContext,
-    ktl::StatusCode Status)
+    /* [in][optional] */ CompletingCallback Callback,
+    /* [in][optional] */ void* CallbackContext,
+    /* [in] */ ktl::StatusCode Status)
 {
     return ScheduleComplete(Status, Callback, CallbackContext);
 }
 
 void
-KAsyncContextBase::AcquireLock(KAsyncLock& LockRef, LockAcquiredCallback AcquiredCallback)
+KAsyncContextBase::AcquireLock(/* [in] */ KAsyncLock& LockRef, /* [in] */ LockAcquiredCallback AcquiredCallback)
 {
     bool doScheduleComplete;
 
@@ -222,7 +222,7 @@ KAsyncContextBase::AcquireLock(KAsyncLock& LockRef, LockAcquiredCallback Acquire
 }
 
 void
-KAsyncContextBase::ReleaseLock(KAsyncLock& LockRef)
+KAsyncContextBase::ReleaseLock(/* [in] */ KAsyncLock& LockRef)
 {
     LockRef.ReleaseLock(this);
     std::int32_t result = --_LocksHeld;
@@ -232,7 +232,7 @@ KAsyncContextBase::ReleaseLock(KAsyncLock& LockRef)
 }
 
 bool
-KAsyncContextBase::IsLockOwner(KAsyncLock& LockRef)
+KAsyncContextBase::IsLockOwner(/* [in] */ KAsyncLock& LockRef)
 {
     return LockRef.IsLockOwner(this);
 }
@@ -368,9 +368,9 @@ KAsyncContextBase::ExecutionState::ExecutionState()
 // scheduling primitives
 void
 KAsyncContextBase::ScheduleStart(
-    KAsyncContextBase* const ParentAsyncContext,
-    CompletionCallback CallbackPtr,
-    KAsyncGlobalContext* const GlobalContext)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in] */ CompletionCallback CallbackPtr,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContext)
 {
     bool scheduleThread = false;
 
@@ -423,9 +423,9 @@ KAsyncContextBase::ScheduleCancel()
 
 bool
 KAsyncContextBase::ScheduleComplete(
-    ktl::StatusCode CompletionStatus,
-    CompletingCallback Callback,
-    void* CallbackContext)
+    /* [in] */ ktl::StatusCode CompletionStatus,
+    /* [in][optional] */ CompletingCallback Callback,
+    /* [in] */ void* CallbackContext)
 {
     bool scheduleThread = false;
     bool result = false;
@@ -509,7 +509,7 @@ KAsyncContextBase::ScheduleLockAcquireCompletion()
 }
 
 void
-KAsyncContextBase::ScheduleSubOpCompletion(KAsyncContextBase& CompletedSubOpContext)
+KAsyncContextBase::ScheduleSubOpCompletion(/* [in] */ KAsyncContextBase& CompletedSubOpContext)
 {
     bool scheduleThread = false;
 
@@ -672,7 +672,7 @@ KAsyncContextBase::ReleaseApartment()
 
 // Dispatchers for each possible state.
 bool
-KAsyncContextBase::InitializedStateDispatcher(bool Continued)
+KAsyncContextBase::InitializedStateDispatcher(/* [in] */ bool Continued)
 {
     EventType       currentEvent;
     bool doOnStart = false;
@@ -724,7 +724,7 @@ KAsyncContextBase::InitializedStateDispatcher(bool Continued)
 }
 
 bool
-KAsyncContextBase::OperatingStateDispatcher(bool Continued)
+KAsyncContextBase::OperatingStateDispatcher(/* [in] */ bool Continued)
 {
     EventType       currentEvent;
 
@@ -916,7 +916,7 @@ KAsyncContextBase::OperatingStateDispatcher(bool Continued)
 }
 
 bool
-KAsyncContextBase::CompletingStateDispatcher(bool Continued)
+KAsyncContextBase::CompletingStateDispatcher(/* [in] */ bool Continued)
 {
     // NOTE: This state behaves just like the OperatingState in terms of completion
     //       callbacks being invoked. The difference is Complete() and Cancel() calls
@@ -1106,7 +1106,7 @@ KAsyncContextBase::HandleOutstandingLocksHeldAtComplete()
 }
 
 bool
-KAsyncContextBase::CompletionPendingStateDispatcher(bool Continued)
+KAsyncContextBase::CompletionPendingStateDispatcher(/* [in] */ bool Continued)
 {
     EventType       currentEvent;
     do
@@ -1149,7 +1149,7 @@ KAsyncContextBase::CompletionPendingStateDispatcher(bool Continued)
 }
 
 bool
-KAsyncContextBase::CompletedStateDispatcher(bool Continued)
+KAsyncContextBase::CompletedStateDispatcher(/* [in] */ bool Continued)
 {
     // NOTE: The only way out of this state is via a Reuse() call
     EventType       currentEvent;
@@ -1280,8 +1280,8 @@ KAsyncContextBase::UnsafeGetNextEvent()
 
 ktl::StatusCode
 KAsyncContextBase::CallbackAsyncContext(
-    std::uint32_t AllocationTag,
-    CompletionCallback Completion)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ CompletionCallback Completion)
 /*++
  *
  * Routine Description:
@@ -1341,7 +1341,7 @@ KAsyncLock::~KAsyncLock()
 }
 
 bool
-KAsyncLock::AcquireLock(KAsyncContextBase* RequesterPtr)
+KAsyncLock::AcquireLock(/* [in] */ KAsyncContextBase* RequesterPtr)
 {
     bool acquired = false;
 
@@ -1364,7 +1364,7 @@ KAsyncLock::AcquireLock(KAsyncContextBase* RequesterPtr)
 }
 
 void
-KAsyncLock::ReleaseLock(KAsyncContextBase* RequesterPtr)
+KAsyncLock::ReleaseLock(/* [in] */ KAsyncContextBase* RequesterPtr)
 {
     KAsyncContextBase::SPtr oldOwner;
     KAsyncContextBase* newOwner = nullptr;
@@ -1398,7 +1398,7 @@ KAsyncLock::ReleaseLock(KAsyncContextBase* RequesterPtr)
 }
 
 bool
-KAsyncLock::IsLockOwner(KAsyncContextBase* RequesterPtr)
+KAsyncLock::IsLockOwner(/* [in] */ KAsyncContextBase* RequesterPtr)
 {
     bool isOwner = false;
 
@@ -1418,7 +1418,7 @@ KAsyncLock::IsLockOwner(KAsyncContextBase* RequesterPtr)
 }
 
 bool
-KAsyncLock::CancelAcquire(KAsyncContextBase* RequesterPtr)     // Returns TRUE if *RequesterPtr was Canceled
+KAsyncLock::CancelAcquire(/* [in] */ KAsyncContextBase* RequesterPtr)     // Returns TRUE if *RequesterPtr was Canceled
 {
     // ASSUMPTION: RequesterPtr->_ThisLock is held by caller
     LinkListEntry*  requesterLinkEntryPtr = &RequesterPtr->WaitListEntry();
@@ -1486,7 +1486,7 @@ private:
 };
 
 ktl::StatusCode
-KSharedAsyncLock::Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedAsyncLock::SPtr& Result)
+KSharedAsyncLock::Create(/* [in] */ std::uint32_t AllocationTag, /* [in] */ KAllocator& Allocator, /* [out] */ KSharedAsyncLock::SPtr& Result)
 //
 // Public API - KAsyncLock.h - KSharedAsyncLock Factory
 //
@@ -1516,8 +1516,8 @@ KSharedAsyncLock::~KSharedAsyncLock()
 
 ktl::StatusCode
 KSharedAsyncLock::CreateHandle(
-    std::uint32_t AllocationTag,
-    Handle::SPtr& Result)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ Handle::SPtr& Result)
 //
 // Public API - KAsyncLock.h - KSharedAsyncLock::Handle Factory
 //
@@ -1644,7 +1644,7 @@ KAsyncGlobalContext::KAsyncGlobalContext( KActivityId ActivityId)
 
 KActivityId
 KAsyncGlobalContext::GetActivityId(
-    KAsyncGlobalContext::SPtr GlobalContext
+    /* [in][optional] */ KAsyncGlobalContext::SPtr GlobalContext
     )
 /*++
  *
@@ -1678,9 +1678,9 @@ KAsyncGlobalContext::~KAsyncGlobalContext()
 //*** KAsyncContextInterceptor implementation
 ktl::StatusCode
 KAsyncContextInterceptor::Create(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KSharedPtr<KAsyncContextInterceptor>& Context)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KSharedPtr<KAsyncContextInterceptor>& Context)
 {
     Context = _new(AllocationTag, Allocator) KAsyncContextInterceptor();
     if (Context == nullptr)

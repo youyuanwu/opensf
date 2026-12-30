@@ -49,7 +49,7 @@ NodeTransitionProgress::NodeTransitionProgress(
 {
 }
 
-Common::ErrorCode NodeTransitionProgress::FromPublicApi(FABRIC_NODE_TRANSITION_PROGRESS const & publicProgress)
+Common::ErrorCode NodeTransitionProgress::FromPublicApi(/* [in] */ FABRIC_NODE_TRANSITION_PROGRESS const & publicProgress)
 {
     state_ = TestCommandProgressState::FromPublicApi(publicProgress.State);
 
@@ -67,8 +67,8 @@ Common::ErrorCode NodeTransitionProgress::FromPublicApi(FABRIC_NODE_TRANSITION_P
 }
 
 void NodeTransitionProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_NODE_TRANSITION_PROGRESS & progress) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_TRANSITION_PROGRESS & progress) const
 {        
     if (result_)
     {

@@ -45,7 +45,7 @@ namespace ServiceModel
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                Serialization::FabricTypeInformation & typeInformation) const;
+                /* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
             static AutoScalingTriggerSPtr CreateSPtr(AutoScalingTriggerKind::Enum kind);
 

@@ -20,42 +20,42 @@ namespace Data
             typedef KDelegate<ktl::Awaitable<ktl::StatusCode>(std::int64_t)> WaitForLogFlushUpToLsnCallback;
 
             static CopyStream::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                ReplicatedLogManager & replicatedLogManager,
-                TxnReplicator::IStateProviderManager& stateManager,
-                ICheckpointManager & checkpointManager,
-                WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-                std::int64_t replicaId,
-                std::int64_t uptoLsn,
-                TxnReplicator::OperationDataStream & copyContext,
-                LogRecordLib::CopyStageBuffers & copyStageBuffers,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                bool hasPersistedState,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TxnReplicator::IStateProviderManager& stateManager,
+                /* [in] */ ICheckpointManager & checkpointManager,
+                /* [in] */ WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ std::int64_t uptoLsn,
+                /* [in] */ TxnReplicator::OperationDataStream & copyContext,
+                /* [in] */ LogRecordLib::CopyStageBuffers & copyStageBuffers,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ bool hasPersistedState,
+                /* [in] */ KAllocator & allocator);
 
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                Utilities::OperationData::CSPtr & result) noexcept override;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Utilities::OperationData::CSPtr & result) noexcept override;
 
             void Dispose() override;
 
         private:
             CopyStream(
-                Utilities::PartitionedReplicaId const & traceId,
-                ReplicatedLogManager & replicatedLogManager,
-                TxnReplicator::IStateProviderManager & stateManager,
-                ICheckpointManager & checkpointManager,
-                WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-                std::int64_t replicaId,
-                std::int64_t uptoLsn,
-                TxnReplicator::OperationDataStream & copyContext,
-                LogRecordLib::CopyStageBuffers & copyStageBuffers,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                bool hasPersistedState,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ ICheckpointManager & checkpointManager,
+                /* [in] */ WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ std::int64_t uptoLsn,
+                /* [in] */ TxnReplicator::OperationDataStream & copyContext,
+                /* [in] */ LogRecordLib::CopyStageBuffers & copyStageBuffers,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ bool hasPersistedState,
+                /* [in] */ KAllocator & allocator);
 
             ktl::Awaitable<ktl::StatusCode> GetNextAsyncSafe(
-                ktl::CancellationToken const & cancellationToken,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
                 Utilities::OperationData::CSPtr & result);
 
             //
@@ -68,7 +68,7 @@ namespace Data
             // - uptoSequence number for the copy provided by the volatile replicator
             // - highest possible the state providers could have copied
             //
-            Utilities::OperationData::CSPtr GetCopyMetadata(LogRecordLib::CopyStage::Enum copyStageToWrite);
+            Utilities::OperationData::CSPtr GetCopyMetadata(/* [in] */ LogRecordLib::CopyStage::Enum copyStageToWrite);
 
             Utilities::OperationData::CSPtr GetCopyStateMetadata();
 

@@ -34,7 +34,7 @@ namespace Data
             //
             // Initialized with an optional value for the current pointer
             //
-            ThreadSafeSPtrCache(T * const current)
+            ThreadSafeSPtrCache(/* [in][optional] */ T * const current)
                 : KObject<ThreadSafeSPtrCache<T>>()
                 , current_(current)
                 , lock_()
@@ -56,7 +56,7 @@ namespace Data
             //
             // Thread safe method to re-assign the shared pointer
             //
-            void Put(T * const newCurrent)
+            void Put(/* [in][optional] */ T * const newCurrent)
             {
                 std::lock_guard guard(lock_);
                 current_ = newCurrent;
@@ -65,7 +65,7 @@ namespace Data
             //
             // Moves the SPtr into the the current value
             //
-            void Put(KSharedPtr<T> && newCurrent)
+            void Put(/* [in] */ KSharedPtr<T> && newCurrent)
             {
                 std::lock_guard guard(lock_);
                 current_ = std::move(newCurrent);
@@ -74,7 +74,7 @@ namespace Data
             //
             // Moves the SPtr into the the current value if matches
             //
-            bool PutIf(KSharedPtr<T> && newCurrent, KSharedPtr<T> &current)
+            bool PutIf(/* [in] */ KSharedPtr<T> && newCurrent, /* [in] */ KSharedPtr<T> &current)
             {
                 bool changed = false;
 
@@ -92,7 +92,7 @@ namespace Data
             //
             // Moves the SPtr into the the current value if matches
             //
-            bool PutIf(KSharedPtr<T> && newCurrent, T *current)
+            bool PutIf(/* [in] */ KSharedPtr<T> && newCurrent, /* [in] */ T *current)
             {
                 bool changed = false;
 
@@ -138,7 +138,7 @@ namespace Data
 
         public:
             
-            ThreadSafeCSPtrCache(T const * const current)
+            ThreadSafeCSPtrCache(/* [in][optional] */ T const * const current)
                 : KObject<ThreadSafeCSPtrCache<T>>()
                 , current_(current)
                 , lock_()
@@ -150,13 +150,13 @@ namespace Data
                 current_ = nullptr;
             }
             
-            void Put(T const * const newCurrent)
+            void Put(/* [in][optional] */ T const * const newCurrent)
             {
                 std::lock_guard guard(lock_);
                 current_ = newCurrent;
             }
 
-            void Put(KSharedPtr<const T> && newCurrent)
+            void Put(/* [in] */ KSharedPtr<const T> && newCurrent)
             {
                 std::lock_guard guard(lock_);
                 current_ = std::move(newCurrent);

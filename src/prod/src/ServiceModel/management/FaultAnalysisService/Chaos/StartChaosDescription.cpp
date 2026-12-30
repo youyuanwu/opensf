@@ -65,8 +65,8 @@ Common::ErrorCode StartChaosDescription::FromPublicApi(
 }
 
 void StartChaosDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_START_CHAOS_DESCRIPTION & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_START_CHAOS_DESCRIPTION & result) const
 {
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);

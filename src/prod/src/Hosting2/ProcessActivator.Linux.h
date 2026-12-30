@@ -42,7 +42,7 @@ namespace Hosting2
 
         Common::ErrorCode EndActivate(
             Common::AsyncOperationSPtr const & operation,
-            IProcessActivationContextSPtr & activationContext);
+            /* [out] */ IProcessActivationContextSPtr & activationContext);
 
         Common::AsyncOperationSPtr BeginDeactivate(
             IProcessActivationContextSPtr const & activationContext,

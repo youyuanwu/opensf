@@ -49,8 +49,8 @@ ReplicaHealthStateChunk::~ReplicaHealthStateChunk()
 }
 
 ErrorCode ReplicaHealthStateChunk::ToPublicApi(
-    ScopedHeap &,
-    FABRIC_REPLICA_HEALTH_STATE_CHUNK & publicReplicaHealthStateChunk) const
+    /* [in] */ ScopedHeap &,
+    /* [in][out] */ FABRIC_REPLICA_HEALTH_STATE_CHUNK & publicReplicaHealthStateChunk) const
 {
     publicReplicaHealthStateChunk.HealthState = healthState_;
     publicReplicaHealthStateChunk.ReplicaOrInstanceId = replicaOrInstanceId_;
@@ -67,7 +67,7 @@ ErrorCode ReplicaHealthStateChunk::FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_CHU
     return ErrorCode::Success();
 }
 
-void ReplicaHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ReplicaHealthStateChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ReplicaHealthStateChunk({0}: {1})", replicaOrInstanceId_, healthState_);
 }

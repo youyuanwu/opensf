@@ -57,7 +57,7 @@ namespace Federation
         {
         }
 
-        static bool Create(std::wstring string, TestNodeInfo & testNode);
+        static bool Create(std::wstring string, /* [out] */ TestNodeInfo & testNode);
 
         _declspec(property(get=getNodeId)) NodeId Id;
         _declspec(property(get=getPhase)) NodePhase::Enum Phase;
@@ -83,7 +83,7 @@ namespace Federation
         {
         }
 
-        static bool Create(std::wstring string, TestVoteInfo & testVote);
+        static bool Create(std::wstring string, /* [out] */ TestVoteInfo & testVote);
 
         _declspec(property(get=getId)) NodeId Id;
         _declspec(property(get=getSuperTicket)) Common::StopwatchTime SuperTicket;

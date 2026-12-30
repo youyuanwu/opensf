@@ -34,8 +34,8 @@ ErrorCode ChaosScheduleTimeUtc::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleTimeUtc::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_SCHEDULE_TIME_UTC & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_SCHEDULE_TIME_UTC & result) const
 {
     (void) heap;
 

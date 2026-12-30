@@ -139,7 +139,7 @@ namespace
 }
 
 ktl::StatusCode KVolumeNamespace::CreateFullyQualifiedName(
-    std::wstring_view directory, std::wstring_view name, std::wstring& result)
+    /* [in] */ std::wstring_view directory, /* [in] */ std::wstring_view name, /* [out] */ std::wstring& result)
 {
     try
     {
@@ -153,7 +153,7 @@ ktl::StatusCode KVolumeNamespace::CreateFullyQualifiedName(
 }
 
 ktl::StatusCode KVolumeNamespace::SplitAndNormalizeObjectPath(
-    std::wstring_view path, std::wstring& root, std::wstring& relativePath)
+    /* [in] */ std::wstring_view path, /* [out] */ std::wstring& root, /* [out] */ std::wstring& relativePath)
 try
 {
     auto separator = path.find(L'/');
@@ -172,7 +172,7 @@ try
 catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
 ktl::StatusCode KVolumeNamespace::SplitObjectPathInPathAndFilename(
-    std::wstring_view path, std::wstring& directory, std::wstring& filename)
+    /* [in] */ std::wstring_view path, /* [out] */ std::wstring& directory, /* [out] */ std::wstring& filename)
 try
 {
     auto separator = path.rfind(L'/');
@@ -190,74 +190,74 @@ try
 }
 catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
-ktl::StatusCode KVolumeNamespace::CreateDirectoryW(std::wstring_view path, KAllocator& allocator,
-    Completion completion, KAsyncContextBase* parent)
+ktl::StatusCode KVolumeNamespace::CreateDirectoryW(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+    /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::CreateDirectory), completion, parent);
 }
 
 ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::CreateDirectoryAsync(
-    std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent)
+    /* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::CreateDirectory), parent);
 }
 
-ktl::StatusCode KVolumeNamespace::DeleteFileOrDirectory(std::wstring_view path, KAllocator& allocator,
-    Completion completion, KAsyncContextBase* parent)
+ktl::StatusCode KVolumeNamespace::DeleteFileOrDirectory(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+    /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::Remove), completion, parent);
 }
 
 ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::DeleteFileOrDirectoryAsync(
-    std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent)
+    /* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::Remove), parent);
 }
 
-ktl::StatusCode KVolumeNamespace::QueryDirectories(std::wstring_view path, NameArray& names,
-    KAllocator& allocator, Completion completion, KAsyncContextBase* parent)
+ktl::StatusCode KVolumeNamespace::QueryDirectories(/* [in] */ std::wstring_view path, /* [out] */ NameArray& names,
+    /* [in] */ KAllocator& allocator, /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::Directories, &names), completion, parent);
 }
 
 ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryDirectoriesAsync(
-    std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent)
+    /* [in] */ std::wstring_view path, /* [out] */ NameArray& names, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::Directories, &names), parent);
 }
 
-ktl::StatusCode KVolumeNamespace::QueryFiles(std::wstring_view path, NameArray& names,
-    KAllocator& allocator, Completion completion, KAsyncContextBase* parent)
+ktl::StatusCode KVolumeNamespace::QueryFiles(/* [in] */ std::wstring_view path, /* [out] */ NameArray& names,
+    /* [in] */ KAllocator& allocator, /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::Files, &names), completion, parent);
 }
 
 ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryFilesAsync(
-    std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent)
+    /* [in] */ std::wstring_view path, /* [out] */ NameArray& names, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, Action::Files, &names), parent);
 }
 
-ktl::StatusCode KVolumeNamespace::QueryFullFileAttributes(std::wstring_view path, KAllocator& allocator,
-    FileMetadata& result, Completion completion, KAsyncContextBase* parent)
+ktl::StatusCode KVolumeNamespace::QueryFullFileAttributes(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+    /* [out] */ FileMetadata& result, /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, result), completion, parent);
 }
 
-ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryFullFileAttributesAsync(std::wstring_view path,
-    KAllocator& allocator, FileMetadata& result, KAsyncContextBase* parent)
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::QueryFullFileAttributesAsync(/* [in] */ std::wstring_view path,
+    /* [in] */ KAllocator& allocator, /* [out] */ FileMetadata& result, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, result), parent);
 }
 
-ktl::StatusCode KVolumeNamespace::RenameFile(std::wstring_view from, std::wstring_view to, bool overwrite,
-    KAllocator& allocator, Completion completion, KAsyncContextBase* parent)
+ktl::StatusCode KVolumeNamespace::RenameFile(/* [in] */ std::wstring_view from, /* [in] */ std::wstring_view to, /* [in] */ bool overwrite,
+    /* [in] */ KAllocator& allocator, /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, from, to, overwrite), completion, parent);
 }
 
-ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::RenameFileAsync(std::wstring_view from, std::wstring_view to,
-    bool overwrite, KAllocator& allocator, KAsyncContextBase* parent)
+ktl::Awaitable<ktl::StatusCode> KVolumeNamespace::RenameFileAsync(/* [in] */ std::wstring_view from, /* [in] */ std::wstring_view to,
+    /* [in] */ bool overwrite, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, from, to, overwrite), parent);
 }

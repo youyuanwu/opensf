@@ -58,8 +58,8 @@ namespace Data
         
          template <typename T>
          static ktl::Awaitable<void> WhenAll(
-             KSharedArray<ktl::Awaitable<T>> & awaitables,
-             KAllocator& allocator)
+             /* [in] */ KSharedArray<ktl::Awaitable<T>> & awaitables,
+             /* [in] */ KAllocator& allocator)
          {
              KSharedPtr<KSharedArray<ktl::Awaitable<T>>> tempAwaitables(&awaitables);
              ktl::AwaitableCompletionSource<bool>::SPtr signalCompletion = nullptr;
@@ -84,10 +84,10 @@ namespace Data
       private:
          template <typename T>
          static ktl::Task AwaitAndSignal(
-             ktl::AwaitableCompletionSource<bool>& signalCompletion,
-             KSharedArray<ktl::Awaitable<T>>& awaitables,
-             int index,
-             std::int64_t & counter)
+             /* [in] */ ktl::AwaitableCompletionSource<bool>& signalCompletion,
+             /* [in] */ KSharedArray<ktl::Awaitable<T>>& awaitables,
+             /* [in] */ int index,
+             /* [in] */ std::int64_t & counter)
          {
              ktl::AwaitableCompletionSource<bool>::SPtr tempCompletion(&signalCompletion);
              KSharedPtr<KSharedArray<ktl::Awaitable<T>>> tempAwaitables(&awaitables);

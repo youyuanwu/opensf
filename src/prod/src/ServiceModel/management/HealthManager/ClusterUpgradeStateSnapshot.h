@@ -67,15 +67,15 @@ namespace Management
             // or error otherwise
             Common::ErrorCode TryGetUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                uint32 & errorCount,
-                uint32 & totalCount) const;
+                /* [in][out] */ uint32 & errorCount,
+                /* [in][out] */ uint32 & totalCount) const;
 
             bool IsGlobalDeltaRespected(
                 uint32 errorCount,
                 uint32 totalCount,
                 unsigned char maxPercentDelta) const;
             
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
                         
             FABRIC_FIELDS_02(globalUnhealthyState_, upgradeDomainUnhealthyStates_)
 

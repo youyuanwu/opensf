@@ -20,8 +20,8 @@ using namespace Management::ClusterManager;
 ErrorCode DockerComposeAppTypeNameVersionGenerator::GetTypeNameAndVersion(
     Store::StoreTransaction const &storeTx,
     NamingUri const &,
-    ServiceModelTypeName &typeName,
-    ServiceModelVersion &typeVersion)
+    /* [out] */ ServiceModelTypeName &typeName,
+    /* [out] */ ServiceModelVersion &typeVersion)
 {
     StoreDataSingleInstanceDeploymentCounter deploymentInstanceCounter;
 
@@ -32,7 +32,7 @@ ErrorCode DockerComposeAppTypeNameVersionGenerator::GetNextVersion(
     Store::StoreTransaction const &storeTx,
     wstring const & deploymentName,
     ServiceModelVersion const & currentTypeVersion,
-    ServiceModelVersion &typeVersion)
+    /* [out] */ ServiceModelVersion &typeVersion)
 {
     uint64 currentVersion = 0, previousTargetVersion = 0;
 
@@ -63,7 +63,7 @@ ErrorCode DockerComposeAppTypeNameVersionGenerator::GetNextVersion(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode DockerComposeAppTypeNameVersionGenerator::GetPreviousTargetVersion(Store::StoreTransaction const &storeTx, wstring const &deploymentName, ServiceModelVersion &previousTargetVersion)
+ErrorCode DockerComposeAppTypeNameVersionGenerator::GetPreviousTargetVersion(Store::StoreTransaction const &storeTx, wstring const &deploymentName, /* [out] */ ServiceModelVersion &previousTargetVersion)
 {
     unique_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = make_unique<ComposeDeploymentUpgradeContext>(deploymentName);
 

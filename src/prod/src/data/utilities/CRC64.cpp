@@ -269,17 +269,17 @@ static const std::uint64_t Crc64Table[] = {
 };
 
 std::uint64_t CRC64::ToCRC64(
-   KBuffer const & buffer,
-   std::uint32_t offset,
-   std::uint32_t count)
+   /* [in] */ KBuffer const & buffer,
+   /* [in] */ std::uint32_t offset,
+   /* [in] */ std::uint32_t count)
 {
    return CRC64::ToCRC64(static_cast<std::uint8_t const *>(buffer.GetBuffer()), offset, count);
 }
 
 std::uint64_t CRC64::ToCRC64(
-    std::uint8_t const value[],
-    std::uint32_t offset,
-    std::uint32_t count)
+    /* [in] */ std::uint8_t const value[],
+    /* [in] */ std::uint32_t offset,
+    /* [in] */ std::uint32_t count)
 {
     std::uint64_t crc = 0xffffffffffffffff;
 
@@ -293,9 +293,9 @@ std::uint64_t CRC64::ToCRC64(
 }
 
 std::uint64_t CRC64::ToCRC64(
-    OperationData const & operationData,
-    std::uint32_t offset,
-    std::uint32_t count)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ std::uint32_t offset,
+    /* [in] */ std::uint32_t count)
 {
     std::uint64_t crc = 0xffffffffffffffff;
 
@@ -317,9 +317,9 @@ std::uint64_t CRC64::ToCRC64(
 }
 
 std::uint64_t CRC64::ToCRC64(
-    KArray<OperationData::CSPtr> const & operationDataArray,
-    std::uint32_t offset,
-    std::uint32_t count)
+    /* [in] */ KArray<OperationData::CSPtr> const & operationDataArray,
+    /* [in] */ std::uint32_t offset,
+    /* [in] */ std::uint32_t count)
 {
     std::uint64_t crc = 0xffffffffffffffff;
 

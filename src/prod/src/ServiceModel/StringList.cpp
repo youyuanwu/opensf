@@ -20,9 +20,9 @@ using namespace ServiceModel;
 
 
 void StringList::ToPublicAPI(
-    Common::ScopedHeap & heap,
-    Common::StringCollection const& stringCollection,
-    Common::ReferencePointer<FABRIC_STRING_LIST> & referencePointer)
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [in] */ Common::StringCollection const& stringCollection,
+    /* [out] */ Common::ReferencePointer<FABRIC_STRING_LIST> & referencePointer)
 {
     auto count = stringCollection.size();
     referencePointer->Count = static_cast<uint32>(count);
@@ -44,7 +44,7 @@ void StringList::ToPublicAPI(
     }
 }
 
-Common::ErrorCode StringList::FromPublicApi(FABRIC_STRING_LIST const &publicStringList, Common::StringCollection & stringCollection)
+Common::ErrorCode StringList::FromPublicApi(/* [in] */ FABRIC_STRING_LIST const &publicStringList, /* [out] */ Common::StringCollection & stringCollection)
 {
     for (uint32 i = 0; i < publicStringList.Count; ++i)
     {
@@ -55,7 +55,7 @@ Common::ErrorCode StringList::FromPublicApi(FABRIC_STRING_LIST const &publicStri
 }
 
 void StringList::WriteTo(
-    Common::TextWriter & w,
+    /* [in] */ Common::TextWriter & w,
     std::wstring const & stringCollectionDescription,
     Common::StringCollection const & v)
 {

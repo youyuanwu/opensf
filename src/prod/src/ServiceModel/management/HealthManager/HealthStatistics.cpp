@@ -72,8 +72,8 @@ HealthStateCountMap HealthStatistics::GetHealthCountMap() const
 }
 
 Common::ErrorCode HealthStatistics::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_STATISTICS & publicStats) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_STATISTICS & publicStats) const
 {
     return PublicApiHelper::ToPublicApiList<EntityKindHealthStateCount, FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT, FABRIC_HEALTH_STATISTICS>(
         heap,
@@ -131,7 +131,7 @@ void HealthStatistics::Add(EntityKind::Enum entityKind, FABRIC_HEALTH_STATE heal
     }
 }
 
-void HealthStatistics::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthStatistics::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     for (auto const & entry : healthCounts_)
     {

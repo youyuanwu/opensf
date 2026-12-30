@@ -21,7 +21,7 @@ namespace Api
             Communication::TcpServiceCommunication::ServiceCommunicationTransportSettingsUPtr const & setting,
             IServiceCommunicationMessageHandlerPtr const & notificationHandler,
             IServiceConnectionEventHandlerPtr const & connectionEventHandler,
-            IServiceCommunicationClientPtr & result,
+            /* [out] */ IServiceCommunicationClientPtr & result,
             bool explicitConnect=false) = 0;
 
     };

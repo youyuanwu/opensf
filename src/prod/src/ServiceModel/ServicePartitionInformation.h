@@ -26,7 +26,7 @@ namespace ServiceModel
 
         ServicePartitionInformation(Common::Guid const & partitionId, int64 lowKey, int64 highKey);
 
-        ServicePartitionInformation(FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation);
+        ServicePartitionInformation(/* [in] */ FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation);
 
         ServicePartitionInformation(ServicePartitionInformation && other);
         ServicePartitionInformation & operator=(ServicePartitionInformation && other);
@@ -49,13 +49,13 @@ namespace ServiceModel
         bool AreEqualIgnorePartitionId(ServicePartitionInformation const & other) const;
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_PARTITION_INFORMATION & servicePartitionInformation) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_PARTITION_INFORMATION & servicePartitionInformation) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation);
         void FromPartitionInfo(Common::Guid const &partitionId, Naming::PartitionInfo const &partitionInfo);
 
         FABRIC_FIELDS_05(partitionKind_, partitionId_, partitionName_, lowKey_, highKey_)

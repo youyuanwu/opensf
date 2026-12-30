@@ -13,9 +13,9 @@ using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
 TestDataLossHandler::SPtr TestDataLossHandler::Create(
-    KAllocator & allocator,
-    KString const * const backupFolder,
-    FABRIC_RESTORE_POLICY restorePolicy)
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ KString const * const backupFolder,
+    /* [in][optional] */ FABRIC_RESTORE_POLICY restorePolicy)
 {
     SPtr result = _new(TEST_DATALOSS_HANDLER_TAG, allocator) TestDataLossHandler(backupFolder, restorePolicy);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -25,7 +25,7 @@ TestDataLossHandler::SPtr TestDataLossHandler::Create(
 }
 
 ktl::Awaitable<bool> TestDataLossHandler::DataLossAsync(
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -63,14 +63,14 @@ bool TestDataLossHandler::IsValidFullBackupExist() const noexcept
 }
 
 ktl::StatusCode TestDataLossHandler::Initialize(
-    TxnReplicator::ITransactionalReplicator & replicator) noexcept
+    /* [in] */ TxnReplicator::ITransactionalReplicator & replicator) noexcept
 {
      ktl::StatusCode status = replicator.GetWeakIfRef(transactionalReplicatorWRef_);
      return status;
 }
 
 void TestDataLossHandler::SetBackupPath(
-    KString const * const backupFolderPath) noexcept
+    /* [in][optional] */ KString const * const backupFolderPath) noexcept
 {
     backupFolderPath_ = backupFolderPath;
 }
@@ -86,8 +86,8 @@ ITransactionalReplicator::SPtr TestDataLossHandler::GetTransactionalReplicator()
 }
 
 TestDataLossHandler::TestDataLossHandler(
-    KString const * const backupFolder,
-    FABRIC_RESTORE_POLICY restorePolicy)
+    /* [in][optional] */ KString const * const backupFolder,
+    /* [in][optional] */ FABRIC_RESTORE_POLICY restorePolicy)
     : KObject()
     , KShared()
     , backupFolderPath_(backupFolder)

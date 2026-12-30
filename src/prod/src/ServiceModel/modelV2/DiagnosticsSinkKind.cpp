@@ -48,7 +48,7 @@ namespace ServiceModel
                 }
             }
 
-            Enum FromPublicApi(FABRIC_COMPOSE_DEPLOYMENT_STATUS const & publicComposeStatus)
+            Enum FromPublicApi(/* [in] */ FABRIC_COMPOSE_DEPLOYMENT_STATUS const & publicComposeStatus)
             {
                 switch(publicComposeStatus)
                 {

@@ -23,7 +23,7 @@ StringLiteral const TraceType("ProcessRequest");
     (Action == NamingTcpMessage::UnregisterServiceNotificationFilterRequestAction))
 
 EntreeServiceProxy::RequestAsyncOperationBase::RequestAsyncOperationBase(
-    EntreeServiceProxy &owner,
+    /* [in] */ EntreeServiceProxy &owner,
     MessageUPtr && receivedMessage,
     ISendTarget::SPtr const &to,
     TimeSpan const timeout,
@@ -119,7 +119,7 @@ void EntreeServiceProxy::RequestAsyncOperationBase::SetReplyAndComplete(
     TryComplete(thisSPtr, error);
 }
 
-ErrorCode EntreeServiceProxy::RequestAsyncOperationBase::End(AsyncOperationSPtr const &operation, MessageUPtr &reply)
+ErrorCode EntreeServiceProxy::RequestAsyncOperationBase::End(AsyncOperationSPtr const &operation, /* [out] */ MessageUPtr &reply)
 {
     auto casted = AsyncOperation::End<RequestAsyncOperationBase>(operation);
     if (casted->Error.IsSuccess())

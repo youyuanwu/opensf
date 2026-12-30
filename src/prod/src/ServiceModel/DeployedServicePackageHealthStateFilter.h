@@ -35,7 +35,7 @@ namespace ServiceModel
 		std::shared_ptr<std::wstring> const & get_ServicePackageActivationIdFilterSPtr() const { return servicePackageActivationIdFilterSPtr_; }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, DeployedServicePackageHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ DeployedServicePackageHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
@@ -44,8 +44,8 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER const & publicDeployedServicePackageHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER & publicFilter) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, serviceManifestNameFilter_, servicePackageActivationIdFilterSPtr_);
 

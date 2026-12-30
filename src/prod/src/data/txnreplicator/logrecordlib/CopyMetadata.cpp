@@ -15,13 +15,13 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyMetadata::CopyMetadata(
-    std::uint32_t copyStateMetadataVersion,
-    ProgressVector & progressVector,
-    Epoch & startingEpoch,
-    std::int64_t startingLogicalSequenceNumber,
-    std::int64_t checkpointLsn,
-    std::int64_t uptoLsn,
-    std::int64_t highestStateProviderCopiedLsn)
+    /* [in] */ std::uint32_t copyStateMetadataVersion,
+    /* [in] */ ProgressVector & progressVector,
+    /* [in] */ Epoch & startingEpoch,
+    /* [in] */ std::int64_t startingLogicalSequenceNumber,
+    /* [in] */ std::int64_t checkpointLsn,
+    /* [in] */ std::int64_t uptoLsn,
+    /* [in] */ std::int64_t highestStateProviderCopiedLsn)
     : copyStateMetadataVersion_(copyStateMetadataVersion)
     , progressVector_(&progressVector)
     , startingEpoch_(startingEpoch)
@@ -37,14 +37,14 @@ CopyMetadata::~CopyMetadata()
 }
 
 CopyMetadata::SPtr CopyMetadata::Create(
-    std::uint32_t copyStateMetadataVersion,
-    ProgressVector & progressVector,
-    Epoch & startingEpoch,
-    std::int64_t startingLogicalSequenceNumber,
-    std::int64_t checkpointLsn,
-    std::int64_t uptoLsn,
-    std::int64_t highestStateProviderCopiedLsn,
-    KAllocator & allocator)
+    /* [in] */ std::uint32_t copyStateMetadataVersion,
+    /* [in] */ ProgressVector & progressVector,
+    /* [in] */ Epoch & startingEpoch,
+    /* [in] */ std::int64_t startingLogicalSequenceNumber,
+    /* [in] */ std::int64_t checkpointLsn,
+    /* [in] */ std::int64_t uptoLsn,
+    /* [in] */ std::int64_t highestStateProviderCopiedLsn,
+    /* [in] */ KAllocator & allocator)
 {
     CopyMetadata * pointer = _new(COPYMETADATA_TAG, allocator)CopyMetadata(
         copyStateMetadataVersion, 
@@ -63,8 +63,8 @@ CopyMetadata::SPtr CopyMetadata::Create(
 }
 
 CopyMetadata::SPtr CopyMetadata::Deserialize(
-    OperationData const & operationData,
-    KAllocator & allocator)
+    /* [in] */ OperationData const & operationData,
+    /* [in] */ KAllocator & allocator)
 {
     ProgressVector::SPtr copiedProgressVector = ProgressVector::Create(allocator);
 
@@ -111,8 +111,8 @@ CopyMetadata::SPtr CopyMetadata::Deserialize(
 }
 
 KBuffer::SPtr CopyMetadata::Serialize(
-    CopyMetadata const & copyMetadata,
-    KAllocator & allocator)
+    /* [in] */ CopyMetadata const & copyMetadata,
+    /* [in] */ KAllocator & allocator)
 {
     BinaryWriter bw(allocator);
 

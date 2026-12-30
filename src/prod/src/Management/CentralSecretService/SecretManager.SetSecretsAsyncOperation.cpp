@@ -151,7 +151,7 @@ void SecretManager::SetSecretsAsyncOperation::CompleteStoreOperation(
 
 ErrorCode SecretManager::SetSecretsAsyncOperation::End(
     AsyncOperationSPtr const & operationSPtr,
-    vector<Secret> & secrets)
+    /* [out] */ vector<Secret> & secrets)
 {
     auto setOperation = AsyncOperation::End<SecretManager::SetSecretsAsyncOperation>(operationSPtr);
 

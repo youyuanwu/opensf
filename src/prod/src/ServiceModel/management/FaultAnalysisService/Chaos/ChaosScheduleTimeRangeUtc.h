@@ -27,7 +27,7 @@ namespace Management
             ChaosScheduleTimeUtc const & get_EndTime() const { return endTime_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC const &);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC &) const;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_SCHEDULE_TIME_RANGE_UTC &) const;
 
             FABRIC_FIELDS_02(
                 endTime_,

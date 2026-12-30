@@ -19,7 +19,7 @@ void DllHostHostedDllKind::WriteToTextWriter(TextWriter & w, Enum const & val)
     WriteEnum(w, val);
 }
 
-ErrorCode DllHostHostedDllKind::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, Enum & val)
+ErrorCode DllHostHostedDllKind::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, /* [out] */ Enum & val)
 {
     switch (publicVal)
     {
@@ -49,7 +49,7 @@ FABRIC_DLLHOST_HOSTED_DLL_KIND DllHostHostedDllKind::ToPublicApi(Enum const & va
     }
 }
 
-void WriteToTextWriter(Common::TextWriter & w, ::FABRIC_DLLHOST_HOSTED_DLL_KIND const & val)
+void WriteToTextWriter(/* [in] */ Common::TextWriter & w, ::FABRIC_DLLHOST_HOSTED_DLL_KIND const & val)
 {
     WriteEnum(w, val);
 }

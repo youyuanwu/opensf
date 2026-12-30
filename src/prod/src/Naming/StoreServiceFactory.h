@@ -18,9 +18,9 @@ namespace Naming
 
     public:
         StoreServiceFactory(
-            Reliability::FederationWrapper &,
-            Reliability::ServiceAdminClient &,
-            Reliability::ServiceResolver &,
+            /* [in] */ Reliability::FederationWrapper &,
+            /* [in] */ Reliability::ServiceAdminClient &,
+            /* [in] */ Reliability::ServiceResolver &,
             Api::IClientFactoryPtr const &,
             std::wstring const & replicatorAddress,
             Transport::SecuritySettings const&,
@@ -44,7 +44,7 @@ namespace Naming
             std::vector<byte> const & initializationData, 
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId,
-            Api::IStatefulServiceReplicaPtr & serviceReplica) override;
+            /* [out] */ Api::IStatefulServiceReplicaPtr & serviceReplica) override;
 
     public:
 

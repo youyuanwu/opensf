@@ -203,7 +203,7 @@ std::wstring FabricComponentState::ToString(Win32Long state)
     }
 }
 
-void FabricComponentState::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void FabricComponentState::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     AcquireReadLock grab(stateLock_);
     w << ToString(state_);

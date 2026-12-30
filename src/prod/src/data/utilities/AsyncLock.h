@@ -21,14 +21,14 @@ namespace Data
         public:
 
             static ktl::StatusCode Create(
-                KAllocator& allocator,
-                std::uint32_t tag,
-                AsyncLock::SPtr & result) noexcept;
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ std::uint32_t tag,
+                /* [out] */ AsyncLock::SPtr & result) noexcept;
 
             //
             // Returns true if the lock was acquired within the timeout
             //
-            ktl::Awaitable<bool> AcquireAsync(Common::TimeSpan const & timeout) noexcept;
+            ktl::Awaitable<bool> AcquireAsync(/* [in] */ Common::TimeSpan const & timeout) noexcept;
             
             //
             // Releases the lock

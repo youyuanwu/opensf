@@ -29,7 +29,7 @@ XmlWriter::~XmlWriter()
 {
 }
 
-ErrorCode XmlWriter::Create(wstring const & fileName, XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
+ErrorCode XmlWriter::Create(wstring const & fileName, /* [out] */ XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
 {
     ComProxyXmlLiteWriterUPtr liteWriter;
 
@@ -43,7 +43,7 @@ ErrorCode XmlWriter::Create(wstring const & fileName, XmlWriterUPtr & writer, bo
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode XmlWriter::Create(ComPointer<IUnknown> const& output, XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
+ErrorCode XmlWriter::Create(ComPointer<IUnknown> const& output, /* [out] */ XmlWriterUPtr & writer, bool writeByteOrderMark, bool indent)
 {
     ComProxyXmlLiteWriterUPtr liteWriter;
 

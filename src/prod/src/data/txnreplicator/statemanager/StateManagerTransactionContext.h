@@ -32,11 +32,11 @@ namespace Data
             // operationType            Type of the operation for which the lock was taken.
             //
             static ktl::StatusCode Create(
-                std::int64_t transactionId,
-                StateManagerLockContext & stateManagerLockContext,
-                OperationType::Enum operationType,
-                KAllocator & allocator,
-                StateManagerTransactionContext::SPtr & result) noexcept;
+                /* [in] */ std::int64_t transactionId,
+                /* [in] */ StateManagerLockContext & stateManagerLockContext,
+                /* [in] */ OperationType::Enum operationType,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ StateManagerTransactionContext::SPtr & result) noexcept;
 
             __declspec(property(get = get_TransactionId)) std::int64_t TransactionId;
             std::int64_t StateManagerTransactionContext::get_TransactionId() const
@@ -84,9 +84,9 @@ namespace Data
             // operationType            Type of the operation for which the lock was taken.
             //
             NOFAIL StateManagerTransactionContext(
-                std::int64_t transactionId,
-                StateManagerLockContext & stateManagerLockContext,
-                OperationType::Enum operationType);
+                /* [in] */ std::int64_t transactionId,
+                /* [in] */ StateManagerLockContext & stateManagerLockContext,
+                /* [in] */ OperationType::Enum operationType);
         };
     }
 }

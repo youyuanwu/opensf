@@ -126,7 +126,7 @@ void FailoverUnitProxy::OpenInstanceAsyncOperation::OnGetFactoryAndCreateInstanc
     }
 }
 
-ProxyErrorCode FailoverUnitProxy::OpenInstanceAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ProxyErrorCode FailoverUnitProxy::OpenInstanceAsyncOperation::End(Common::AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {
     auto thisPtr = AsyncOperation::End<FailoverUnitProxy::OpenInstanceAsyncOperation>(asyncOperation);
     serviceLocation.swap(thisPtr->serviceLocation_);

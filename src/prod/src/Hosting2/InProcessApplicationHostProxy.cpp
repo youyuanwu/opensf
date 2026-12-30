@@ -39,8 +39,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            CodePackageActivationId & activationId,
-            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
+            /* [out] */ CodePackageActivationId & activationId,
+            /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -71,7 +71,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerInfo) override;
+            /* [out] */ std::wstring & containerInfo) override;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -201,7 +201,7 @@ class InProcessApplicationHostProxy::OpenAsyncOperation :
 
 public:
     OpenAsyncOperation(
-        InProcessApplicationHostProxy & owner,
+        /* [in] */ InProcessApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -307,7 +307,7 @@ class InProcessApplicationHostProxy::CloseAsyncOperation :
 
 public:
     CloseAsyncOperation(
-        InProcessApplicationHostProxy & owner,
+        /* [in] */ InProcessApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -396,7 +396,7 @@ class InProcessApplicationHostProxy::ApplicationHostCodePackageAsyncOperation :
 {
 public:
     ApplicationHostCodePackageAsyncOperation(
-        InProcessApplicationHostProxy & owner,
+        /* [in] */ InProcessApplicationHostProxy & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -489,8 +489,8 @@ AsyncOperationSPtr InProcessApplicationHostProxy::BeginActivateCodePackage(
 
 ErrorCode InProcessApplicationHostProxy::EndActivateCodePackage(
     Common::AsyncOperationSPtr const & operation,
-    CodePackageActivationId & activationId,
-    CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+    /* [out] */ CodePackageActivationId & activationId,
+    /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
 {
     activationId = codePackageActivationId_;
     codePackageRuntimeInformation = codePackageRuntimeInformation_;
@@ -553,7 +553,7 @@ AsyncOperationSPtr InProcessApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode InProcessApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    wstring & containerInfo)
+    /* [out] */ wstring & containerInfo)
 {
     containerInfo = L"Operation not Supported";
     return CompletedAsyncOperation::End(operation);

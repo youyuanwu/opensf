@@ -55,8 +55,8 @@ DeployedApplicationHealth::~DeployedApplicationHealth()
 }
 
 Common::ErrorCode DeployedApplicationHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_APPLICATION_HEALTH & publicDeployedApplicationHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_APPLICATION_HEALTH & publicDeployedApplicationHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -170,7 +170,7 @@ Common::ErrorCode DeployedApplicationHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void DeployedApplicationHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedApplicationHealth::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

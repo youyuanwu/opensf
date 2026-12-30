@@ -18,11 +18,11 @@ using namespace Data::Log;
 Common::StringLiteral const TraceComponent("LogManagerHandle");
 
 ktl::StatusCode GetStagingLogPath(
-    KStringView const & workDirectory,
-    KGuid const & partitionId,
-    std::int64_t replicaId,
-    KAllocator& allocator,
-    KString::CSPtr& path)
+    /* [in] */ KStringView const & workDirectory,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ KString::CSPtr& path)
 {
     ktl::StatusCode status;
     bool res;
@@ -113,8 +113,8 @@ ktl::StatusCode GetStagingLogPath(
 }
 
 ktl::StatusCode CheckStagingLogPathLength(
-    Common::StringLiteral const & traceId,
-    KStringView const & stagingLogPath)
+    /* [in] */ Common::StringLiteral const & traceId,
+    /* [in] */ KStringView const & stagingLogPath)
 {
     // despite the documentation that it gives the length in code units (the size of which are encoding-defined), this gives
     // the length in WCHAR.  This is only correct when using the windows standard UCS-2 encoding, which has fixed-width code points,
@@ -137,10 +137,10 @@ ktl::StatusCode CheckStagingLogPathLength(
 
 FAILABLE
 LogManagerHandle::LogManagerHandle(
-    long id,
-    LogManager& owner,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    const opensf::utf16::code_unit* workDirectory)
+    /* [in] */ long id,
+    /* [in] */ LogManager& owner,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ const opensf::utf16::code_unit* workDirectory)
     : KAsyncServiceBase()
     , KWeakRefType<LogManagerHandle>()
     , PartitionedReplicaTraceComponent(prId)
@@ -186,12 +186,12 @@ LogManagerHandle::~LogManagerHandle()
 }
 
 ktl::StatusCode LogManagerHandle::Create(
-    KAllocator& allocator,
-    long id,
-    LogManager& owner,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    const opensf::utf16::code_unit* workDirectory,
-    LogManagerHandle::SPtr& handle)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ long id,
+    /* [in] */ LogManager& owner,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ const opensf::utf16::code_unit* workDirectory,
+    /* [out] */ LogManagerHandle::SPtr& handle)
 {
     ktl::StatusCode status;
 
@@ -224,7 +224,7 @@ ktl::StatusCode LogManagerHandle::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<ktl::StatusCode> LogManagerHandle::OpenAsync(CancellationToken const& cancellationToken)
+Awaitable<ktl::StatusCode> LogManagerHandle::OpenAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -259,7 +259,7 @@ void LogManagerHandle::OnServiceOpen()
     CompleteOpen(STATUS_SUCCESS);
 }
 
-Awaitable<ktl::StatusCode> LogManagerHandle::CloseAsync(CancellationToken const & cancellationToken)
+Awaitable<ktl::StatusCode> LogManagerHandle::CloseAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -356,20 +356,20 @@ void LogManagerHandle::Dispose()
     Abort();
 }
 
-KGuid const & ToKGuid(RvdLogId const & logId)
+KGuid const & ToKGuid(/* [in] */ RvdLogId const & logId)
 {
     return static_cast<KGuid&>(const_cast<RvdLogId&>(logId).GetReference());
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::CreateAndOpenPhysicalLogAsync(
-    KString const & pathToCommonContainer,
-    KGuid const & physicalLogId,
-    std::int64_t containerSize,
-    std::uint32_t maximumNumberStreams,
-    std::uint32_t maximumLogicalLogBlockSize,
-    LogCreationFlags creationFlags,
-    CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ KString const & pathToCommonContainer,
+    /* [in] */ KGuid const & physicalLogId,
+    /* [in] */ std::int64_t containerSize,
+    /* [in] */ std::uint32_t maximumNumberStreams,
+    /* [in] */ std::uint32_t maximumLogicalLogBlockSize,
+    /* [in] */ LogCreationFlags creationFlags,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -433,8 +433,8 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::CreateAndOpenPhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::CreateAndOpenPhysicalLogAsync(
-    CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -519,8 +519,8 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::CreateAndOpenPhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::CreateAndOpenStagingLogAsync(
-    ktl::CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ ktl::CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KInvariant(owner_->ktlLoggerMode_ == KtlLoggerMode::InProc);
     KInvariant(stagingLogPath_ != nullptr);
@@ -548,10 +548,10 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::CreateAndOpenStagingLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::OpenPhysicalLogAsync(
-    KString const & pathToCommonContainer,
-    KGuid const & physicalLogId,
-    CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ KString const & pathToCommonContainer,
+    /* [in] */ KGuid const & physicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -603,8 +603,8 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::OpenPhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::OpenPhysicalLogAsync(
-    CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KCoService$ApiEntry(true);
 
@@ -659,8 +659,8 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::OpenPhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::OpenStagingLogAsync(
-    ktl::CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ ktl::CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     KInvariant(owner_->ktlLoggerMode_ == KtlLoggerMode::InProc);
     KInvariant(stagingLogPath_ != nullptr);
@@ -682,9 +682,9 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::OpenStagingLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::DeletePhysicalLogAsync(
-    KString const & pathToCommonPhysicalLog,
-    KGuid const & physicalLogId,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & pathToCommonPhysicalLog,
+    /* [in] */ KGuid const & physicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -737,7 +737,7 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::DeletePhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::DeletePhysicalLogAsync(
-    CancellationToken const & cancellationToken)
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -793,7 +793,7 @@ ktl::Awaitable<ktl::StatusCode> LogManagerHandle::DeletePhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManagerHandle::DeleteStagingLogAsync(
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     KInvariant(owner_->ktlLoggerMode_ == KtlLoggerMode::InProc);
     KInvariant(stagingLogPath_ != nullptr);

@@ -37,7 +37,7 @@ class ServicePackage2::ActivateAsyncOperation
 
 public:
     ActivateAsyncOperation(
-        ServicePackage2 & owner,
+        /* [in] */ ServicePackage2 & owner,
         ServicePackageVersionInstance const & packageVersionInstance,
         bool ensureLatestVersion,
         TimeSpan const timeout,
@@ -283,7 +283,7 @@ class ServicePackage2::UpgradeAsyncOperation
 
 public:
     UpgradeAsyncOperation(
-        ServicePackage2 & owner,
+        /* [in] */ ServicePackage2 & owner,
         ServicePackageDescription const & newPackageDescription,
         ServicePackageVersionInstance newPackageVersionInstance,
         UpgradeType::Enum const upgradeType,
@@ -618,7 +618,7 @@ class ServicePackage2::DeactivateAsyncOperation
 
 public:
     DeactivateAsyncOperation(
-        ServicePackage2 & owner,
+        /* [in] */ ServicePackage2 & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1054,7 +1054,7 @@ ErrorCode ServicePackage2::GetSharedPackageFolders(
 ErrorCode ServicePackage2::AnalyzeApplicationUpgrade(
     ServicePackageVersionInstance const & newPackageVersionInstance,
     UpgradeType::Enum const upgradeType,
-    set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    /* [out] */ set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -1125,7 +1125,7 @@ ServicePackageVersionInstance const & ServicePackage2::get_CurrentVersionInstanc
 
 ErrorCode ServicePackage2::LoadServicePackageDescription(
     ServicePackageVersion const & packageVersion,
-    ServicePackageDescription & packageDescription)
+    /* [out] */ ServicePackageDescription & packageDescription)
 {
     wstring packageFilePath = runLayout_.GetServicePackageFile(
         this->Id.ApplicationId.ToString(), 
@@ -1150,7 +1150,7 @@ ErrorCode ServicePackage2::LoadServicePackageDescription(
 
 ErrorCode ServicePackage2::GetServiceTypes(
     std::wstring const & manifestVersion,
-    std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds)
+    /* [out] */ std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds)
 {
     // The ServiceTypeGroup information is NOT present in ServicePackage,
     // hence getting the ServiceTypeNames that are allowed to register from
@@ -1231,7 +1231,7 @@ void ServicePackage2::NotifyDcaAboutServicePackages()
     }
 }
 
-Common::ErrorCode ServicePackage2::IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const
+Common::ErrorCode ServicePackage2::IsCodePackageLockFilePresent(/* [out] */ bool & isCodePackageLockFilePresent) const
 {
     auto versionedServicePackage = this->GetVersionedServicePackage();
     if(versionedServicePackage)

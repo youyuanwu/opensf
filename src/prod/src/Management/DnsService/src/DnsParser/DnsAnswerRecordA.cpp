@@ -12,10 +12,10 @@ using namespace DNS;
 
 /*static*/
 void DnsAnswerRecordA::Create(
-    DnsAnswerRecordA::SPtr& spRecord,
-    KAllocator& allocator,
-    IDnsRecord& question,
-    ULONG address
+    /* [out] */ DnsAnswerRecordA::SPtr& spRecord,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ IDnsRecord& question,
+    /* [in] */ ULONG address
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerRecordA(question, address);
@@ -23,8 +23,8 @@ void DnsAnswerRecordA::Create(
 }
 
 DnsAnswerRecordA::DnsAnswerRecordA(
-    IDnsRecord& question,
-    ULONG address
+    /* [in] */ IDnsRecord& question,
+    /* [in] */ ULONG address
 ) : DnsAnswerRecordBase(DnsRecordTypeA, question),
     _address(address)
 {
@@ -35,8 +35,8 @@ DnsAnswerRecordA::~DnsAnswerRecordA()
 }
 
 bool DnsAnswerRecordA::Serialize(
-    BinaryWriter& writer,
-    ULONG ttl
+    /* [in] */ BinaryWriter& writer,
+    /* [in] */ ULONG ttl
 ) const
 {
     if (!__super::Serialize(writer, ttl))
@@ -60,10 +60,10 @@ bool DnsAnswerRecordA::Serialize(
 
 /*static*/
 bool DnsAnswerRecordA::Deserialize(
-    DnsAnswerRecordA::SPtr& spRecord,
-    KAllocator& allocator,
-    BinaryReader& reader,
-    IDnsRecord& question
+    /* [out] */ DnsAnswerRecordA::SPtr& spRecord,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ BinaryReader& reader,
+    /* [in] */ IDnsRecord& question
 )
 {
     ULONG address;

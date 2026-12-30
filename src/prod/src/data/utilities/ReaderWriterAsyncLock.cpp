@@ -22,7 +22,7 @@ ReaderWriterAsyncLock::ReaderWriterAsyncLock()
     SetConstructorStatus(waitingWritersList_.Status());
 }
 
-ReaderWriterAsyncLock::ReaderWriterAsyncLock(SignalOwnersTestFunctionType TestSignalOwnersAction)
+ReaderWriterAsyncLock::ReaderWriterAsyncLock(/* [in] */ SignalOwnersTestFunctionType TestSignalOwnersAction)
     : waitingWritersList_(GetThisAllocator())
     , signalOwnersTestAction_(TestSignalOwnersAction)
 {
@@ -35,9 +35,9 @@ ReaderWriterAsyncLock::~ReaderWriterAsyncLock()
 
 ktl::StatusCode
 ReaderWriterAsyncLock::Create(
-    KAllocator& Allocator,
-    std::uint32_t Tag,
-    ReaderWriterAsyncLock::SPtr& result)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [out] */ ReaderWriterAsyncLock::SPtr& result)
 {
     ktl::StatusCode status;
     ReaderWriterAsyncLock::SPtr output = _new(Tag, Allocator) ReaderWriterAsyncLock();
@@ -59,10 +59,10 @@ ReaderWriterAsyncLock::Create(
 
 ktl::StatusCode
 ReaderWriterAsyncLock::Create(
-    SignalOwnersTestFunctionType TestSignalOwnersAction,
-    KAllocator& Allocator,
-    std::uint32_t Tag,
-    ReaderWriterAsyncLock::SPtr& result)
+    /* [in] */ SignalOwnersTestFunctionType TestSignalOwnersAction,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [out] */ ReaderWriterAsyncLock::SPtr& result)
 {
     ktl::StatusCode status;
     ReaderWriterAsyncLock::SPtr output = _new(Tag, Allocator) ReaderWriterAsyncLock(TestSignalOwnersAction);
@@ -132,9 +132,9 @@ void ReaderWriterAsyncLock::Close()
 }
 
 ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
-    ktl::AwaitableCompletionSource<bool> & waitingCompletionSource,
-    bool writer,
-    int timeoutInMilliSeconds)
+    /* [in] */ ktl::AwaitableCompletionSource<bool> & waitingCompletionSource,
+    /* [in] */ bool writer,
+    /* [in] */ int timeoutInMilliSeconds)
 {
     KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingAcs(&waitingCompletionSource);
     bool isLockAcquired = false;
@@ -259,7 +259,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::WaitForLock(
     co_return isLockAcquired;
 }
 
-ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(int timeoutInMilliSeconds)
+ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(/* [in] */ int timeoutInMilliSeconds)
 {
     bool waitForReadLock = false;
     bool isLockAcquired = false;
@@ -323,7 +323,7 @@ ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireReadLockAsync(int timeoutInMi
     co_return isLockAcquired;
 }
 
-ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(int timeoutInMilliSeconds)
+ktl::Awaitable<bool> ReaderWriterAsyncLock::AcquireWriteLockAsync(/* [in] */ int timeoutInMilliSeconds)
 {
     KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingWriterAcs = nullptr;
     ktl::StatusCode status = AwaitableCompletionSource<bool>::Create(GetThisAllocator(), 0, waitingWriterAcs);
@@ -455,7 +455,7 @@ void ReaderWriterAsyncLock::ReleaseWriteLock()
     }
 }
 
-int ReaderWriterAsyncLock::GetIndex(KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingAcs)
+int ReaderWriterAsyncLock::GetIndex(/* [in] */ KSharedPtr<ktl::AwaitableCompletionSource<bool>> waitingAcs)
 {
     for (int i = 0; i < static_cast<int>(waitingWritersList_.Count()); i++)
     {
@@ -469,7 +469,7 @@ int ReaderWriterAsyncLock::GetIndex(KSharedPtr<ktl::AwaitableCompletionSource<bo
     return -1;
 }
 
-void ReaderWriterAsyncLock::SignalCompletionSource(ktl::AwaitableCompletionSource<bool> & tcs)
+void ReaderWriterAsyncLock::SignalCompletionSource(/* [in] */ ktl::AwaitableCompletionSource<bool> & tcs)
 {
     if (signalOwnersTestAction_)
     {

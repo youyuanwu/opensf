@@ -17,16 +17,16 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                BlockHandle & propertiesHandle,
-                std::uint32_t version,
-                KAllocator & allocator,
-                FileFooter::SPtr & result) noexcept;
+                /* [in] */ BlockHandle & propertiesHandle,
+                /* [in] */ std::uint32_t version,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ FileFooter::SPtr & result) noexcept;
 
             static std::uint32_t SerializedSize();
 
             FileFooter(
-                BlockHandle & propertiesHandle,
-                std::uint32_t version);
+                /* [in] */ BlockHandle & propertiesHandle,
+                /* [in] */ std::uint32_t version);
 
             __declspec(property(get = get_Version)) const std::uint32_t Version;
             std::uint32_t get_Version() const { return Version_; }
@@ -35,11 +35,11 @@ namespace Data
             const BlockHandle::SPtr get_PropertiesHandle() const { return PropertiesHandle_; }
 
             static FileFooter::SPtr Read(
-                BinaryReader & binaryReader,
-                BlockHandle const & handle,
-                KAllocator & allocator);
+                /* [in] */ BinaryReader & binaryReader,
+                /* [in] */ BlockHandle const & handle,
+                /* [in] */ KAllocator & allocator);
 
-            void Write(BinaryWriter & binaryWriter);
+            void Write(/* [in] */ BinaryWriter & binaryWriter);
 
         private:
             std::uint32_t Version_;

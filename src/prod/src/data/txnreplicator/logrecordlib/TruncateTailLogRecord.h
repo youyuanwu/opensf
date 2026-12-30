@@ -16,46 +16,46 @@ namespace Data
 
         public:
             static TruncateTailLogRecord::SPtr Create(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             static TruncateTailLogRecord::SPtr Create(
-                std::int64_t lsn,
-                PhysicalLogRecord & linkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & linkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
             virtual std::wstring ToString() const override;
 
         protected:
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
         private:
 
             TruncateTailLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             TruncateTailLogRecord(
-                std::int64_t LSN,
-                PhysicalLogRecord & lastLinkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ std::int64_t LSN,
+                /* [in] */ PhysicalLogRecord & lastLinkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             static const std::uint32_t DiskSpaceUsed;
 

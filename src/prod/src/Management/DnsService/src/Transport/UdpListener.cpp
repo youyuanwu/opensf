@@ -14,12 +14,12 @@ using namespace DNS;
 
 /*static*/
 void UdpListener::Create(
-    UdpListener::SPtr& spServer,
-    KAllocator& allocator,
-    const IDnsTracer::SPtr& spTracer,
-    const INetIoManager::SPtr& spManager,
+    /* [out] */ UdpListener::SPtr& spServer,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ const INetIoManager::SPtr& spManager,
     asio::io_context& context,
-    bool fEnableSocketAddressReuse
+    /* [in] */ bool fEnableSocketAddressReuse
 )
 {
     spServer = _new(TAG, allocator) UdpListener(spTracer, spManager, context, fEnableSocketAddressReuse);
@@ -27,10 +27,10 @@ void UdpListener::Create(
 }
 
 UdpListener::UdpListener(
-    const IDnsTracer::SPtr& spTracer,
-    const INetIoManager::SPtr& spManager,
+    /* [in] */ const IDnsTracer::SPtr& spTracer,
+    /* [in] */ const INetIoManager::SPtr& spManager,
     asio::io_context& context,
-    bool fEnableSocketAddressReuse
+    /* [in] */ bool fEnableSocketAddressReuse
 ) : _spManager(spManager),
     _spTracer(spTracer),
     _port(0),
@@ -89,9 +89,9 @@ void UdpListener::OnCompleted()
 //***************************************
 
 bool UdpListener::StartListener(
-    KAsyncContextBase* const parent,
-    USHORT& port,
-    UdpListenerCallback completionCallback
+    /* [in][optional] */ KAsyncContextBase* const parent,
+    /* [in][out] */ USHORT& port,
+    /* [in] */ UdpListenerCallback completionCallback
 )
 {
     _closeCallback = completionCallback;
@@ -157,10 +157,10 @@ bool UdpListener::CloseAsync()
 }
 
 void UdpListener::ReadAsync(
-    KBuffer& buffer,
-    ISocketAddress& addressFrom,
-    UdpReadOpCompletedCallback readCompletionCallback,
-    ULONG timeoutInMs
+    /* [out] */ KBuffer& buffer,
+    /* [out] */ ISocketAddress& addressFrom,
+    /* [in] */ UdpReadOpCompletedCallback readCompletionCallback,
+    /* [in] */ ULONG timeoutInMs
 )
 {
     UdpReadOp::SPtr spReadOp;
@@ -169,10 +169,10 @@ void UdpListener::ReadAsync(
 }
 
 void UdpListener::WriteAsync(
-    KBuffer& buffer,
-    ULONG numberOfBytesToWrite,
-    ISocketAddress& addressTo,
-    UdpWriteOpCompletedCallback writeCompletionCallback
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ ULONG numberOfBytesToWrite,
+    /* [in] */ ISocketAddress& addressTo,
+    /* [in] */ UdpWriteOpCompletedCallback writeCompletionCallback
 )
 {
     UdpWriteOp::SPtr spWriteOp;

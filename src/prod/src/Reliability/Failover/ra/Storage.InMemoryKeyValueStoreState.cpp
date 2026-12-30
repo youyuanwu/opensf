@@ -24,7 +24,7 @@ using namespace Storage::Api;
 
 ErrorCode InMemoryKeyValueStoreState::Enumerate(
     RowType::Enum type,
-    std::vector<Row>&  rows)
+    /* [out] */ std::vector<Row>&  rows)
 {
     for (auto const & it : state_)
     {

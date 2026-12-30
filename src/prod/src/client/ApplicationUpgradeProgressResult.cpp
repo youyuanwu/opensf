@@ -47,9 +47,9 @@ ApplicationUpgradeState::Enum ApplicationUpgradeProgressResult::GetUpgradeState(
 }
 
 ErrorCode ApplicationUpgradeProgressResult::GetUpgradeDomains(
-    wstring &inProgressDomain,
-    vector<wstring> &pendingDomains,
-    vector<wstring> &completedDomains)
+    /* [out] */ wstring &inProgressDomain,
+    /* [out] */ vector<wstring> &pendingDomains,
+    /* [out] */ vector<wstring> &completedDomains)
 {
     upgradeDescription_.GetUpgradeDomains(inProgressDomain, pendingDomains, completedDomains);
 
@@ -58,8 +58,8 @@ ErrorCode ApplicationUpgradeProgressResult::GetUpgradeDomains(
 
 ErrorCode ApplicationUpgradeProgressResult::GetChangedUpgradeDomains(
     IApplicationUpgradeProgressResultPtr const &previousProgress,
-    wstring &changedInProgressDomain,
-    vector<wstring> &changedCompletedDomains)
+    /* [out] */ wstring &changedInProgressDomain,
+    /* [out] */ vector<wstring> &changedCompletedDomains)
 {
     wstring prevInProgress;
     vector<wstring> prevPending;
@@ -147,16 +147,16 @@ FABRIC_APPLICATION_UPGRADE_STATE ApplicationUpgradeProgressResult::ToPublicUpgra
 }
 
 void ApplicationUpgradeProgressResult::ToPublicUpgradeDomains(
-    Common::ScopedHeap & heap,
-    Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     upgradeDescription_.ToPublicUpgradeDomains(heap, result);
 }
 
 Common::ErrorCode ApplicationUpgradeProgressResult::ToPublicChangedUpgradeDomains(
-    Common::ScopedHeap & heap,
+    /* [in] */ Common::ScopedHeap & heap,
     IApplicationUpgradeProgressResultPtr const & previousProgress,
-    Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    /* [out] */ Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     wstring prevInProgress;
     vector<wstring> prevPending;
@@ -180,8 +180,8 @@ wchar_t const * ApplicationUpgradeProgressResult::ToPublicNextUpgradeDomain() co
 }
 
 void ApplicationUpgradeProgressResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_UPGRADE_PROGRESS & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_UPGRADE_PROGRESS & result) const
 {
     return upgradeDescription_.ToPublicApi(heap, result);
 }

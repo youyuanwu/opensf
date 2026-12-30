@@ -18,7 +18,7 @@ namespace Data
 
         public:
             // Gets the next object that implements IOperation from the underlying IOperationStream
-            virtual ktl::Awaitable<ktl::StatusCode> GetOperationAsync(IOperation::SPtr & result) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> GetOperationAsync(/* [out] */ IOperation::SPtr & result) = 0;
         };
     }
 }

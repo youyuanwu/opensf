@@ -52,10 +52,10 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE BeginOpen( 
-            FABRIC_REPLICA_OPEN_MODE openMode,
-            IFabricStatefulServicePartition *partition,
-            IFabricAsyncOperationCallback *callback,
-            IFabricAsyncOperationContext **context)
+            /* [in] */ FABRIC_REPLICA_OPEN_MODE openMode,
+            /* [in] */ IFabricStatefulServicePartition *partition,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [out] */ IFabricAsyncOperationContext **context)
         {
              (void)openMode;
              (void)partition;
@@ -65,8 +65,8 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE EndOpen( 
-            IFabricAsyncOperationContext *context,
-            IFabricReplicator **replicator
+            /* [in] */ IFabricAsyncOperationContext *context,
+            /* [out] */ IFabricReplicator **replicator
             ) 
         {
              (void)context;
@@ -75,9 +75,9 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE BeginChangeRole( 
-            FABRIC_REPLICA_ROLE newRole,
-            IFabricAsyncOperationCallback *callback,
-            IFabricAsyncOperationContext **context)
+            /* [in] */ FABRIC_REPLICA_ROLE newRole,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [out] */ IFabricAsyncOperationContext **context)
         {
              (void)newRole;
              (void)callback;
@@ -86,8 +86,8 @@ namespace ServiceGroupTests
         }
         
         HRESULT STDMETHODCALLTYPE EndChangeRole( 
-            IFabricAsyncOperationContext *context,
-            IFabricStringResult **serviceAddress)
+            /* [in] */ IFabricAsyncOperationContext *context,
+            /* [out] */ IFabricStringResult **serviceAddress)
         {
             (void)context;
             (void)serviceAddress;
@@ -95,8 +95,8 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE BeginClose( 
-            IFabricAsyncOperationCallback *callback,
-            IFabricAsyncOperationContext **context)
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [out] */ IFabricAsyncOperationContext **context)
         {
              (void)callback;
              (void)context;
@@ -104,7 +104,7 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE EndClose( 
-            IFabricAsyncOperationContext *context)
+            /* [in] */ IFabricAsyncOperationContext *context)
         {
              (void)context;
              return E_NOTIMPL;
@@ -136,9 +136,9 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE BeginOpen( 
-            IFabricStatelessServicePartition *partition,
-            IFabricAsyncOperationCallback *callback,
-            IFabricAsyncOperationContext **context)
+            /* [in] */ IFabricStatelessServicePartition *partition,
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [out] */ IFabricAsyncOperationContext **context)
         {
              (void)partition;
              (void)callback;
@@ -147,8 +147,8 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE EndOpen( 
-            IFabricAsyncOperationContext *context,
-            IFabricStringResult **serviceAddress)
+            /* [in] */ IFabricAsyncOperationContext *context,
+            /* [out] */ IFabricStringResult **serviceAddress)
         {
              (void)context;
              (void)serviceAddress;
@@ -156,8 +156,8 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE BeginClose( 
-            IFabricAsyncOperationCallback *callback,
-            IFabricAsyncOperationContext **context)
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [out] */ IFabricAsyncOperationContext **context)
         {
              (void)callback;
              (void)context;
@@ -165,7 +165,7 @@ namespace ServiceGroupTests
         }
 
         HRESULT STDMETHODCALLTYPE EndClose( 
-            IFabricAsyncOperationContext *context)
+            /* [in] */ IFabricAsyncOperationContext *context)
         {
              (void)context;
              return E_NOTIMPL;
@@ -201,13 +201,13 @@ namespace ServiceGroupTests
         // IFabricStatelessServiceFactory members
         //
          HRESULT STDMETHODCALLTYPE CreateInstance( 
-            LPCWSTR serviceType,
-            FABRIC_URI serviceName,
-            ULONG initializationDataLength,
-            const byte *initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_INSTANCE_ID instanceId,
-            IFabricStatelessServiceInstance **serviceInstance)
+            /* [in] */ LPCWSTR serviceType,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in] */ const byte *initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_INSTANCE_ID instanceId,
+            /* [out] */ IFabricStatelessServiceInstance **serviceInstance)
          {
              (void)serviceName;
              (void)initializationDataLength;
@@ -230,13 +230,13 @@ namespace ServiceGroupTests
          // IFabricStatefulServiceFactory members
          //
          HRESULT STDMETHODCALLTYPE CreateReplica( 
-            LPCWSTR serviceType,
-            FABRIC_URI serviceName,
-            ULONG initializationDataLength,
-            const byte *initializationData,
-            FABRIC_PARTITION_ID partitionId,
-            FABRIC_REPLICA_ID replicaId,
-            IFabricStatefulServiceReplica **serviceReplica)
+            /* [in] */ LPCWSTR serviceType,
+            /* [in] */ FABRIC_URI serviceName,
+            /* [in] */ ULONG initializationDataLength,
+            /* [in] */ const byte *initializationData,
+            /* [in] */ FABRIC_PARTITION_ID partitionId,
+            /* [in] */ FABRIC_REPLICA_ID replicaId,
+            /* [out] */ IFabricStatefulServiceReplica **serviceReplica)
          {
              (void)serviceName;
              (void)initializationDataLength;

@@ -25,37 +25,37 @@ namespace Data
 
         public:
             static HRESULT ConfigurationPackageChangeHandler::Create(
-                Utilities::PartitionedReplicaId const & traceType,
-                IFabricStatefulServicePartition* statefulServicePartition,
-                IFabricPrimaryReplicator* fabricPrimaryReplicator,
-                std::wstring const & configPackageName,
-                std::wstring const & replicatorSettingsSectionName,
-                std::wstring const & replicatorSecuritySectionName,
-                KAllocator & allocator,
-                Common::ComPointer<IFabricConfigurationPackageChangeHandler>& result);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ IFabricStatefulServicePartition* statefulServicePartition,
+                /* [in] */ IFabricPrimaryReplicator* fabricPrimaryReplicator,
+                /* [in] */ std::wstring const & configPackageName,
+                /* [in] */ std::wstring const & replicatorSettingsSectionName,
+                /* [in] */ std::wstring const & replicatorSecuritySectionName,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ Common::ComPointer<IFabricConfigurationPackageChangeHandler>& result);
 
             //
             // IFabricConfigurationPackageChangeHandler
             //
             void STDMETHODCALLTYPE OnPackageAdded(
-                IFabricCodePackageActivationContext *source,
-                IFabricConfigurationPackage *configPackage);
+                /* [in] */ IFabricCodePackageActivationContext *source,
+                /* [in] */ IFabricConfigurationPackage *configPackage);
             void STDMETHODCALLTYPE OnPackageRemoved(
-                IFabricCodePackageActivationContext *source,
-                IFabricConfigurationPackage *configPackage);
+                /* [in] */ IFabricCodePackageActivationContext *source,
+                /* [in] */ IFabricConfigurationPackage *configPackage);
             void STDMETHODCALLTYPE OnPackageModified(
-                IFabricCodePackageActivationContext *source,
-                IFabricConfigurationPackage *previousConfigPackage,
-                IFabricConfigurationPackage *configPackage);
+                /* [in] */ IFabricCodePackageActivationContext *source,
+                /* [in] */ IFabricConfigurationPackage *previousConfigPackage,
+                /* [in] */ IFabricConfigurationPackage *configPackage);
 
         private:
             ConfigurationPackageChangeHandler(
-                Utilities::PartitionedReplicaId const & partitionedReplicId,
-                IFabricStatefulServicePartition* statefulServicePartition,
-                IFabricPrimaryReplicator* fabricPrimaryReplicator,
-                std::wstring const & configPackageName,
-                std::wstring const & replicatorSettingsSectionName,
-                std::wstring const & replicatorSecuritySectionName);
+                /* [in] */ Utilities::PartitionedReplicaId const & partitionedReplicId,
+                /* [in] */ IFabricStatefulServicePartition* statefulServicePartition,
+                /* [in] */ IFabricPrimaryReplicator* fabricPrimaryReplicator,
+                /* [in] */ std::wstring const & configPackageName,
+                /* [in] */ std::wstring const & replicatorSettingsSectionName,
+                /* [in] */ std::wstring const & replicatorSecuritySectionName);
 
             Common::ComPointer<IFabricStatefulServicePartition> statefulServicePartition_;
             Common::ComPointer<IFabricPrimaryReplicator> fabricPrimaryReplicator_;

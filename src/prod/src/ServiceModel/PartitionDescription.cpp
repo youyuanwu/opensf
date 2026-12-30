@@ -113,7 +113,7 @@ bool PartitionDescription::operator != (PartitionDescription const & other) cons
     return !(*this == other);
 }
 
-void PartitionDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void PartitionDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("PartitionDescription { ");
     w.Write("Scheme = {0}, ", Scheme);

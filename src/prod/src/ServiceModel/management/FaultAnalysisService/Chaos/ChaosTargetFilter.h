@@ -28,7 +28,7 @@ namespace Management
             Common::StringCollection const & get_ApplicationInclusionList() const { return applicationInclusionList_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_TARGET_FILTER const &);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_TARGET_FILTER &) const;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_TARGET_FILTER &) const;
 
             Common::ErrorCode Validate() const;
 

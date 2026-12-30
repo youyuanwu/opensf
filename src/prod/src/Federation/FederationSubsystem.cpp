@@ -186,7 +186,7 @@ AsyncOperationSPtr FederationSubsystem::OnBeginRouteRequest(
         parent);
 }
 
-ErrorCode FederationSubsystem::EndRouteRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const
+ErrorCode FederationSubsystem::EndRouteRequest(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply) const
 {
     return siteNode_->EndRouteRequest(operation, reply);
 }
@@ -214,8 +214,8 @@ AsyncOperationSPtr FederationSubsystem::BeginMulticast(
 
 ErrorCode FederationSubsystem::EndMulticast(
     AsyncOperationSPtr const & operation,
-    vector<NodeInstance> & failedTargets,
-    std::vector<NodeInstance> & pendingTargets)
+    /* [out] */ vector<NodeInstance> & failedTargets,
+    /* [out] */ std::vector<NodeInstance> & pendingTargets)
 {
     return siteNode_->EndMulticast(operation, failedTargets, pendingTargets);
 }

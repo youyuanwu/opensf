@@ -18,7 +18,7 @@ using namespace ServiceGroup;
 //
 // Constructor/Destructor.
 //
-CServiceGroupFactoryBuilder::CServiceGroupFactoryBuilder(IFabricCodePackageActivationContext * activationContext) :
+CServiceGroupFactoryBuilder::CServiceGroupFactoryBuilder(/* [in] */ IFabricCodePackageActivationContext * activationContext) :
     activationContext_(NULL)
 {
     WriteNoise(
@@ -61,8 +61,8 @@ CServiceGroupFactoryBuilder::~CServiceGroupFactoryBuilder(void)
 // IFabricServiceGroupFactoryBuilder methods.
 //
 STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
-    LPCWSTR memberServiceType,
-    IFabricStatelessServiceFactory * factory)
+    /* [in] */ LPCWSTR memberServiceType,
+    /* [in] */ IFabricStatelessServiceFactory * factory)
 {
     if (NULL == memberServiceType || NULL == factory)
     {
@@ -130,8 +130,8 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatelessServiceFactory(
 }
 
 STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
-    LPCWSTR memberServiceType,
-    IFabricStatefulServiceFactory * factory)
+    /* [in] */ LPCWSTR memberServiceType,
+    /* [in] */ IFabricStatefulServiceFactory * factory)
 {
     if (NULL == memberServiceType || NULL == factory)
     {
@@ -198,7 +198,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::AddStatefulServiceFactory(
     return S_OK;
 }
 
-STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(LPCWSTR memberServiceType)
+STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(/* [in] */ LPCWSTR memberServiceType)
 {
     if (NULL == memberServiceType)
     {
@@ -255,7 +255,7 @@ STDMETHODIMP CServiceGroupFactoryBuilder::RemoveServiceFactory(LPCWSTR memberSer
     return Common::ComUtility::OnPublicApiReturn(E_INVALIDARG);
 }
 
-STDMETHODIMP CServiceGroupFactoryBuilder::ToServiceGroupFactory(IFabricServiceGroupFactory ** factory)
+STDMETHODIMP CServiceGroupFactoryBuilder::ToServiceGroupFactory(/* [out] */ IFabricServiceGroupFactory ** factory)
 {
     if (NULL == factory)
     {

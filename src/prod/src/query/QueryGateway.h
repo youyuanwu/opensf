@@ -14,7 +14,7 @@ namespace Query
         DENY_COPY(QueryGateway)
 
     public:
-        explicit QueryGateway(Query::QueryMessageHandler & messageHandler);
+        explicit QueryGateway(/* [in] */ Query::QueryMessageHandler & messageHandler);
         
         Common::AsyncOperationSPtr BeginProcessIncomingQuery(
             Transport::Message & gatewayRequestMessage,
@@ -24,11 +24,11 @@ namespace Query
             Common::AsyncOperationSPtr parent);
         Common::ErrorCode EndProcessIncomingQuery(
             Common::AsyncOperationSPtr const & asyncOperation,
-            Transport::MessageUPtr & replyMessage);
+            /* [out] */ Transport::MessageUPtr & replyMessage);
 
         ServiceModel::QueryResult GetQueryList();
 
-        static bool TryGetQueryName(Transport::Message & gatewayRequestMessage, std::wstring &queryName);
+        static bool TryGetQueryName(Transport::Message & gatewayRequestMessage, /* [out] */ std::wstring &queryName);
 
     private:
         class ProcessIncomingQueryOperation;

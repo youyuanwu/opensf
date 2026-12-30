@@ -11,7 +11,7 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::TStore;
 
-StreamPool::StreamPool(StreamPool::StreamFactoryType streamFactory, std::uint32_t maxStreams)
+StreamPool::StreamPool(/* [in] */ StreamPool::StreamFactoryType streamFactory, /* [in] */ std::uint32_t maxStreams)
    :streamFactory_(streamFactory),
    maxStreams_(maxStreams)
 {
@@ -22,10 +22,10 @@ StreamPool::~StreamPool()
 }
 
 ktl::StatusCode StreamPool::Create(
-   StreamFactoryType streamFactory,
-   KAllocator& allocator,
-   StreamPool::SPtr& result,
-   std::uint32_t maxStreams)
+   /* [in] */ StreamFactoryType streamFactory,
+   /* [in] */ KAllocator& allocator,
+   /* [out] */ StreamPool::SPtr& result,
+   /* [in] */ std::uint32_t maxStreams)
 {
    result = _new(STREAMPOOL_TAG, allocator) StreamPool(streamFactory, maxStreams);
 
@@ -59,7 +59,7 @@ ktl::Awaitable<ktl::io::KFileStream::SPtr> StreamPool::AcquireStreamAsync()
    co_return stream;
 }
 
-ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(io::KFileStream& stream)
+ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(/* [in] */ io::KFileStream& stream)
 {
    io::KFileStream::SPtr streamSPtr = &stream;
    bool shouldClose = false;

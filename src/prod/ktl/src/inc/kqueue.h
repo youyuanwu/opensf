@@ -14,7 +14,7 @@ public:
     T& Peek() { return _items.front(); }
     T& PeekTail() { return _items.back(); }
 
-    bool Enq(T value)
+    bool Enq(/* [in] */ T value)
     {
         try
         {
@@ -36,7 +36,7 @@ public:
         return true;
     }
 
-    bool Deq(T& result)
+    bool Deq(/* [out] */ T& result)
     {
         if (_items.empty()) { return false; }
         result = std::move(_items.front());
@@ -46,7 +46,7 @@ public:
     // Deferred network buffers can be enumerated without consuming them.
     void ResetCursor() { _cursor = 0; }
 
-    bool Next(T& result)
+    bool Next(/* [out] */ T& result)
     {
         if (_cursor >= _items.size()) { return false; }
         result = _items[_cursor++];

@@ -17,13 +17,13 @@ namespace Management
 
         public:
             static RepairTaskHealthCheckState::Enum ComputeHealthCheckState(
-                Store::ReplicaActivityId const & replicaActivityId,
-                std::wstring const & taskId,
-                Common::DateTime const & lastErrorAt,
-                Common::DateTime const & lastHealthyAt,
-                Common::DateTime const & healthCheckStart,
-                Common::DateTime const & windowStart,
-                Common::TimeSpan const & timeout);
+                /* [in] */ Store::ReplicaActivityId const & replicaActivityId,
+                /* [in] */ std::wstring const & taskId,
+                /* [in] */ Common::DateTime const & lastErrorAt,
+                /* [in] */ Common::DateTime const & lastHealthyAt,
+                /* [in] */ Common::DateTime const & healthCheckStart,
+                /* [in] */ Common::DateTime const & windowStart,
+                /* [in] */ Common::TimeSpan const & timeout);
         };
     }
 }

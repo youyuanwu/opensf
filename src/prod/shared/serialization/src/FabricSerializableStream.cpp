@@ -54,7 +54,7 @@ struct BlittableValueTester<opensf::guid>
     }
 };
 
-ktl::StatusCode FabricSerializableStream::Create(IFabricSerializableStream ** outPtr, IFabricStreamUPtr && stream)
+ktl::StatusCode FabricSerializableStream::Create(/* [out] */ IFabricSerializableStream ** outPtr, /* [in][optional] */ IFabricStreamUPtr && stream)
 {
     FabricSerializableStream * ptr = nullptr;
     *outPtr = nullptr;
@@ -132,8 +132,8 @@ FabricSerializableStream::~FabricSerializableStream()
 }
 
 ktl::StatusCode FabricSerializableStream::QueryInterface(
-     opensf::guid &,
-    void **Interface
+     /* [in] */ opensf::guid &,
+    /* [out] */ void **Interface
     )
 {
     *Interface = nullptr;
@@ -170,7 +170,7 @@ ktl::StatusCode FabricSerializableStream::WriteStartType()
     return this->WriteMetadata(FabricSerializationTypes::ScopeBegin);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteEndType(FabricCompletionCallback completionCallback, void * state)
+ktl::StatusCode FabricSerializableStream::WriteEndType(/* [in][optional] */ FabricCompletionCallback completionCallback, /* [in][optional] */ void * state)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -315,7 +315,7 @@ ktl::StatusCode FabricSerializableStream::ReadEndType()
     return K_STATUS_SCOPE_END;
 }
 
-ktl::StatusCode FabricSerializableStream::WriteSerializable(IFabricSerializable * object)
+ktl::StatusCode FabricSerializableStream::WriteSerializable(/* [in] */ IFabricSerializable * object)
 {
     ktl::StatusCode status;
 
@@ -447,7 +447,7 @@ ktl::StatusCode FabricSerializableStream::WriteSerializable(IFabricSerializable 
     return this->_stream->SeekToEnd();
 }
 
-ktl::StatusCode FabricSerializableStream::ReadSerializable(IFabricSerializable * object)
+ktl::StatusCode FabricSerializableStream::ReadSerializable(/* [in] */ IFabricSerializable * object)
 {
     ktl::StatusCode status;
 
@@ -527,7 +527,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializable(IFabricSerializable *
     return this->ReadSerializableInternal(object, context);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable ** pointer, FabricActivatorFunction activator)
+ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(/* [out] */ IFabricSerializable ** pointer, /* [in] */ FabricActivatorFunction activator)
 {
     if (pointer == nullptr)
     {
@@ -649,7 +649,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableAsPointer(IFabricSeria
     return this->ReadSerializableInternal(object, context);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadSerializableInternal(IFabricSerializable * object,  ObjectContext context)
+ktl::StatusCode FabricSerializableStream::ReadSerializableInternal(/* [in] */ IFabricSerializable * object,  /* [in] */ ObjectContext context)
 {
     ktl::StatusCode status;
 
@@ -726,7 +726,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableInternal(IFabricSerial
     return status;
 }
 
-ktl::StatusCode FabricSerializableStream::WriteSerializableArray(/* count elements */ IFabricSerializable ** field, std::uint32_t count)
+ktl::StatusCode FabricSerializableStream::WriteSerializableArray(/* [in][size_is(count)] */ IFabricSerializable ** field, /* [in] */ std::uint32_t count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(FabricSerializationTypes::Object);
 
@@ -873,7 +873,7 @@ ktl::StatusCode FabricSerializableStream::ReadSerializableArrayInternal(IFabricS
     return status;
 }
 
-ktl::StatusCode FabricSerializableStream::ReadRawBytes(std::uint32_t size, /* size elements */ void * destination)
+ktl::StatusCode FabricSerializableStream::ReadRawBytes(/* [in] */ std::uint32_t size, /* [out][size_is(size)] */ void * destination)
 {
     return this->_stream->ReadBytes(size, destination);
 }
@@ -883,12 +883,12 @@ ktl::StatusCode FabricSerializableStream::WriteRawBytes(std::uint32_t size, void
     return _stream->WriteBytes(size, source);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteBool(bool field)
+ktl::StatusCode FabricSerializableStream::WriteBool(/* [in] */ bool field)
 {
     return this->WriteBlittableValue<bool, FabricSerializationTypes::Bool>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadBool(bool & field)
+ktl::StatusCode FabricSerializableStream::ReadBool(/* [out] */ bool & field)
 {
     return this->ReadBlittableValue<bool, FabricSerializationTypes::Bool>(field);
 }
@@ -903,12 +903,12 @@ ktl::StatusCode FabricSerializableStream::ReadBoolArray(bool * field, std::uint3
     return this->ReadBlittableArray<bool, FabricSerializationTypes::Bool>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteChar(char field)
+ktl::StatusCode FabricSerializableStream::WriteChar(/* [in] */ char field)
 {
     return this->WriteBlittableValue<char, FabricSerializationTypes::Char>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadChar(char & field)
+ktl::StatusCode FabricSerializableStream::ReadChar(/* [out] */ char & field)
 {
     return this->ReadBlittableValue<char, FabricSerializationTypes::Char>(field);
 }
@@ -923,12 +923,12 @@ ktl::StatusCode FabricSerializableStream::ReadCharArray(char * field, std::uint3
     return this->ReadBlittableArray<char, FabricSerializationTypes::Char>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteUChar(std::uint8_t field)
+ktl::StatusCode FabricSerializableStream::WriteUChar(/* [in] */ std::uint8_t field)
 {
     return this->WriteBlittableValue<std::uint8_t, FabricSerializationTypes::UChar>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadUChar(std::uint8_t & field)
+ktl::StatusCode FabricSerializableStream::ReadUChar(/* [out] */ std::uint8_t & field)
 {
     return this->ReadBlittableValue<std::uint8_t, FabricSerializationTypes::UChar>(field);
 }
@@ -943,12 +943,12 @@ ktl::StatusCode FabricSerializableStream::ReadUCharArray(std::uint8_t * field, s
     return this->ReadBlittableArray<std::uint8_t, FabricSerializationTypes::UChar>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteShort(std::int16_t field)
+ktl::StatusCode FabricSerializableStream::WriteShort(/* [in] */ std::int16_t field)
 {
     return this->WriteCompressableValue<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadShort(std::int16_t & field)
+ktl::StatusCode FabricSerializableStream::ReadShort(/* [out] */ std::int16_t & field)
 {
     return this->ReadCompressableValue<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field);
 }
@@ -963,12 +963,12 @@ ktl::StatusCode FabricSerializableStream::ReadShortArray(std::int16_t * field, s
     return this->ReadCompressableArray<std::int16_t, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteUShort(std::uint16_t field)
+ktl::StatusCode FabricSerializableStream::WriteUShort(/* [in] */ std::uint16_t field)
 {
     return this->WriteCompressableValue<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadUShort(std::uint16_t & field)
+ktl::StatusCode FabricSerializableStream::ReadUShort(/* [out] */ std::uint16_t & field)
 {
     return this->ReadCompressableValue<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
 }
@@ -983,12 +983,12 @@ ktl::StatusCode FabricSerializableStream::ReadUShortArray(std::uint16_t * field,
     return this->ReadCompressableArray<std::uint16_t, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteInt32(std::int32_t field)
+ktl::StatusCode FabricSerializableStream::WriteInt32(/* [in] */ std::int32_t field)
 {
     return this->WriteCompressableValue<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadInt32(std::int32_t & field)
+ktl::StatusCode FabricSerializableStream::ReadInt32(/* [out] */ std::int32_t & field)
 {
     return this->ReadCompressableValue<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
 }
@@ -1003,12 +1003,12 @@ ktl::StatusCode FabricSerializableStream::ReadInt32Array(std::int32_t * field, s
     return this->ReadCompressableArray<std::int32_t, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteUInt32(std::uint32_t field)
+ktl::StatusCode FabricSerializableStream::WriteUInt32(/* [in] */ std::uint32_t field)
 {
     return this->WriteCompressableValue<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadUInt32(std::uint32_t & field)
+ktl::StatusCode FabricSerializableStream::ReadUInt32(/* [out] */ std::uint32_t & field)
 {
     return this->ReadCompressableValue<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
 }
@@ -1023,12 +1023,12 @@ ktl::StatusCode FabricSerializableStream::ReadUInt32Array(std::uint32_t * field,
     return this->ReadCompressableArray<std::uint32_t, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteInt64(std::int64_t field)
+ktl::StatusCode FabricSerializableStream::WriteInt64(/* [in] */ std::int64_t field)
 {
     return this->WriteCompressableValue<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadInt64(std::int64_t & field)
+ktl::StatusCode FabricSerializableStream::ReadInt64(/* [out] */ std::int64_t & field)
 {
     return this->ReadCompressableValue<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
 }
@@ -1043,12 +1043,12 @@ ktl::StatusCode FabricSerializableStream::ReadInt64Array(std::int64_t * field, s
     return this->ReadCompressableArray<std::int64_t, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteUInt64(std::uint64_t field)
+ktl::StatusCode FabricSerializableStream::WriteUInt64(/* [in] */ std::uint64_t field)
 {
     return this->WriteCompressableValue<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadUInt64(std::uint64_t & field)
+ktl::StatusCode FabricSerializableStream::ReadUInt64(/* [out] */ std::uint64_t & field)
 {
     return this->ReadCompressableValue<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
 }
@@ -1063,12 +1063,12 @@ ktl::StatusCode FabricSerializableStream::ReadUInt64Array(std::uint64_t * field,
     return this->ReadCompressableArray<std::uint64_t, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteGuid(opensf::guid field)
+ktl::StatusCode FabricSerializableStream::WriteGuid(/* [in] */ opensf::guid field)
 {
     return this->WriteBlittableValue<opensf::guid, FabricSerializationTypes::Guid>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadGuid(opensf::guid & field)
+ktl::StatusCode FabricSerializableStream::ReadGuid(/* [out] */ opensf::guid & field)
 {
     return this->ReadBlittableValue<opensf::guid, FabricSerializationTypes::Guid>(field);
 }
@@ -1083,17 +1083,17 @@ ktl::StatusCode FabricSerializableStream::ReadGuidArray(opensf::guid * field, st
     return this->ReadBlittableArray<opensf::guid, FabricSerializationTypes::Guid>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteDouble(double field)
+ktl::StatusCode FabricSerializableStream::WriteDouble(/* [in] */ double field)
 {
     return this->WriteBlittableValue<double, FabricSerializationTypes::Double>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadDouble(double & field)
+ktl::StatusCode FabricSerializableStream::ReadDouble(/* [out] */ double & field)
 {
     return this->ReadBlittableValue<double, FabricSerializationTypes::Double>(field);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteDoubleArray(double * field, std::uint32_t count)
+ktl::StatusCode FabricSerializableStream::WriteDoubleArray(/* [in] */ double * field, /* [in] */ std::uint32_t count)
 {
     return this->WriteBlittableArray<double, FabricSerializationTypes::Double>(field, count);
 }
@@ -1103,7 +1103,7 @@ ktl::StatusCode FabricSerializableStream::ReadDoubleArray(double * field, std::u
     return this->ReadBlittableArray<double, FabricSerializationTypes::Double>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteString(opensf::utf16::code_unit * field, std::uint32_t count)
+ktl::StatusCode FabricSerializableStream::WriteString(/* [in] */ opensf::utf16::code_unit * field, /* [in] */ std::uint32_t count)
 {
     return this->WriteBlittableArray<opensf::utf16::code_unit, FabricSerializationTypes::WString>(field, count);
 }
@@ -1113,7 +1113,7 @@ ktl::StatusCode FabricSerializableStream::ReadString(opensf::utf16::code_unit * 
     return this->ReadBlittableArray<opensf::utf16::code_unit, FabricSerializationTypes::WString>(field, count);
 }
 
-ktl::StatusCode FabricSerializableStream::WritePointer(IFabricSerializable * field)
+ktl::StatusCode FabricSerializableStream::WritePointer(/* [in] */ IFabricSerializable * field)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::Pointer;
 
@@ -1134,7 +1134,7 @@ ktl::StatusCode FabricSerializableStream::WritePointer(IFabricSerializable * fie
     return status;
 }
 
-ktl::StatusCode FabricSerializableStream::ReadPointer(IFabricSerializable ** field, FabricActivatorFunction activator)
+ktl::StatusCode FabricSerializableStream::ReadPointer(IFabricSerializable ** field, /* [in] */ FabricActivatorFunction activator)
 {
     FabricSerializationTypes::Enum baseMetadata = FabricSerializationTypes::Pointer;
     FabricSerializationTypes::Enum readMetadata = FabricSerializationTypes::Pointer;
@@ -1180,7 +1180,7 @@ ktl::StatusCode FabricSerializableStream::ReadPointer(IFabricSerializable ** fie
     return status;
 }
 
-ktl::StatusCode FabricSerializableStream::WritePointerArray(/* count elements */ IFabricSerializable ** field, std::uint32_t count)
+ktl::StatusCode FabricSerializableStream::WritePointerArray(/* [in][size_is(count)] */ IFabricSerializable ** field, /* [in] */ std::uint32_t count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(FabricSerializationTypes::Pointer);
 
@@ -1346,7 +1346,7 @@ ktl::StatusCode FabricSerializableStream::ReadPointerArrayInternal(IFabricSerial
     return status;
 }
 
-ktl::StatusCode FabricSerializableStream::WriteByteArrayNoCopy(FabricIOBuffer const * buffers, std::uint32_t count, std::uint32_t)
+ktl::StatusCode FabricSerializableStream::WriteByteArrayNoCopy(/* [in] */ FabricIOBuffer const * buffers, /* [in] */ std::uint32_t count, /* [in] */ std::uint32_t)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::ByteArrayNoCopy;
 
@@ -1507,12 +1507,12 @@ std::uint32_t FabricSerializableStream::Position() const
     return _stream->get_Position();
 }
 
-ktl::StatusCode FabricSerializableStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
+ktl::StatusCode FabricSerializableStream::GetNextBuffer(/* [out] */ FabricIOBuffer & buffer, /* [out] */ bool & isExtensionData)
 {
     return this->_stream->GetNextBuffer(buffer, isExtensionData);
 }
 
-ktl::StatusCode FabricSerializableStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const
+ktl::StatusCode FabricSerializableStream::GetAllBuffers(/* [out] */ FabricIOBuffer* bufferArray, /* [in][out] */ size_t & count) const
 {
     return _stream->GetAllBuffers(bufferArray, count);
 }
@@ -1522,7 +1522,7 @@ ktl::StatusCode FabricSerializableStream::InvokeCallbacks()
     return this->_stream->InvokeCompletionCallbacks();
 }
 
-ktl::StatusCode FabricSerializableStream::WriteUInt32WithNoMetaData(std::uint32_t value)
+ktl::StatusCode FabricSerializableStream::WriteUInt32WithNoMetaData(/* [in] */ std::uint32_t value)
 {
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(std::uint32_t));
     std::uint8_t buffer[Size];
@@ -1539,17 +1539,17 @@ ktl::StatusCode FabricSerializableStream::WriteUInt32WithNoMetaData(std::uint32_
     return this->_stream->WriteBytes(compressedBytesCount, buffer + Size - compressedBytesCount);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadUInt32WithNoMetaData(std::uint32_t & value)
+ktl::StatusCode FabricSerializableStream::ReadUInt32WithNoMetaData(/* [out] */ std::uint32_t & value)
 { 
     return UnsignedByteCompressor::ReadAndUncompress<std::uint32_t>(this, value);
 }
 
-ktl::StatusCode FabricSerializableStream::WriteMetadata(FabricSerializationTypes::Enum value)
+ktl::StatusCode FabricSerializableStream::WriteMetadata(/* [in] */ FabricSerializationTypes::Enum value)
 {
     return this->_stream->WriteBytes(sizeof(value), &value);
 }
 
-ktl::StatusCode FabricSerializableStream::ReadMetadata(FabricSerializationTypes::Enum & value)
+ktl::StatusCode FabricSerializableStream::ReadMetadata(/* [out] */ FabricSerializationTypes::Enum & value)
 {
     std::uint32_t position = this->_stream->get_Position();
 
@@ -1573,7 +1573,7 @@ ktl::StatusCode FabricSerializableStream::SeekToLastMetadataPosition()
     return this->_stream->Seek(this->_lastMetadataPosition);
 }
 
-ktl::StatusCode FabricSerializableStream::SkipCompressedValue(std::uint32_t maxedSkippedBytes)
+ktl::StatusCode FabricSerializableStream::SkipCompressedValue(/* [in] */ std::uint32_t maxedSkippedBytes)
 {       
     std::uint8_t byteTemp = 0;
 
@@ -1888,7 +1888,7 @@ ktl::StatusCode FabricSerializableStream::ReadUnknownObject()
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-ktl::StatusCode FabricSerializableStream::WriteBlittableValue(T field)
+ktl::StatusCode FabricSerializableStream::WriteBlittableValue(/* [in] */ T field)
 {
     FabricSerializationTypes::Enum metadata = ST;
 
@@ -1954,7 +1954,7 @@ ktl::StatusCode FabricSerializableStream::ReadBlittableValue(T & field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-ktl::StatusCode FabricSerializableStream::WriteBlittableArray(T * field, std::uint32_t count)
+ktl::StatusCode FabricSerializableStream::WriteBlittableArray(/* [in] */ T * field, /* [in] */ std::uint32_t count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(ST);
 
@@ -2068,7 +2068,7 @@ ktl::StatusCode FabricSerializableStream::ReadBlittableArray(T * field, std::uin
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-ktl::StatusCode FabricSerializableStream::WriteCompressableValue(T field)
+ktl::StatusCode FabricSerializableStream::WriteCompressableValue(/* [in] */ T field)
 {
     const std::uint32_t Size = MAX_COMPRESSION_SIZE(sizeof(T));
 
@@ -2310,14 +2310,14 @@ ktl::StatusCode FabricSerializableStream::ReadCompressableArray(T * field, std::
 
 #pragma pop
 
-ktl::StatusCode FabricSerializableStream::PushObject(IFabricSerializable * object)
+ktl::StatusCode FabricSerializableStream::PushObject(/* [in] */ IFabricSerializable * object)
 {
     try { _objectStack.emplace_back(object); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode FabricSerializableStream::PopObject(IFabricSerializable ** object)
+ktl::StatusCode FabricSerializableStream::PopObject(/* [out] */ IFabricSerializable ** object)
 {
     if (_objectStack.empty())
     {
@@ -2330,7 +2330,7 @@ ktl::StatusCode FabricSerializableStream::PopObject(IFabricSerializable ** objec
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode FabricSerializableStream::CurrentObjectContext(ObjectContext ** context)
+ktl::StatusCode FabricSerializableStream::CurrentObjectContext(/* [out] */ ObjectContext ** context)
 {
     if (_objectStack.empty())
     {

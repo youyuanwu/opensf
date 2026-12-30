@@ -30,7 +30,7 @@ namespace FailoverManagerUnitTest
         static Reliability::ReplicaRole::Enum ReplicaRoleFromString(std::wstring const& value);
         static std::wstring ReplicaRoleToString(Reliability::ReplicaRole::Enum replicaRole);
 
-        static Reliability::ReplicaInfo ReplicaInfoFromString(std::wstring const& value, Reliability::ReplicaFlags::Enum & flags, bool & isCreating);
+        static Reliability::ReplicaInfo ReplicaInfoFromString(std::wstring const& value, /* [out] */ Reliability::ReplicaFlags::Enum & flags, /* [out] */ bool & isCreating);
 
         static Reliability::Epoch EpochFromString(std::wstring const& value);
         static std::wstring EpochToString(Reliability::Epoch const& epoch);
@@ -64,7 +64,7 @@ namespace FailoverManagerUnitTest
 
         static std::vector<std::wstring> ActionsToString(std::vector<Reliability::FailoverManagerComponent::StateMachineActionUPtr> const& actions);
 
-        static Federation::NodeInstance FailoverUnitInfoFromString(std::wstring const& report, std::unique_ptr<Reliability::FailoverUnitInfo> & failoverUnitInfo);
+        static Federation::NodeInstance FailoverUnitInfoFromString(std::wstring const& report, /* [out] */ std::unique_ptr<Reliability::FailoverUnitInfo> & failoverUnitInfo);
 
         static Reliability::FailoverManagerComponent::FailoverManagerSPtr CreateFauxFM(Common::ComponentRoot const& root, bool useFauxStore = true);
 
@@ -83,7 +83,7 @@ namespace FailoverManagerUnitTest
 
             virtual Common::ErrorCode EndReport(
                 Common::AsyncOperationSPtr const& operation,
-                Transport::MessageUPtr & reply) override;
+                /* [out] */ Transport::MessageUPtr & reply) override;
         };
     };
 }

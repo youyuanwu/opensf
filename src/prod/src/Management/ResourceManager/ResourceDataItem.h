@@ -27,7 +27,7 @@ namespace Management
 
 			FABRIC_FIELDS_02(name_, references_)
 
-			virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const override;
+			virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const override;
 
 		protected:
 			std::wstring ConstructKey() const override { return name_; }

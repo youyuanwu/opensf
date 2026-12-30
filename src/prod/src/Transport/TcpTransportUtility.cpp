@@ -145,8 +145,8 @@ ErrorCode TcpTransportUtility::GetLocalFqdn(std::wstring & hostname)
 
 bool TcpTransportUtility::TryParseHostNameAddress(
     wstring const & hostnameAddress,
-    wstring & hostnameResult,
-    uint16 & portResult)
+    /* [out] */ wstring & hostnameResult,
+    /* [out] */ uint16 & portResult)
 {
     size_t delimiterOffset = hostnameAddress.find(L":");
     if (delimiterOffset == wstring::npos)
@@ -501,7 +501,7 @@ ErrorCode TcpTransportUtility::TryParseHostPortString(std::wstring const & addre
     return ErrorCodeValue::Success;;
 }
 
-bool TcpTransportUtility::TryParsePortString(std::wstring const & portString, uint16 & port)
+bool TcpTransportUtility::TryParsePortString(std::wstring const & portString, /* [out] */ uint16 & port)
 {
     // Replication addresses can carry a demux suffix after the port.
     return StringUtility::TryFromWString(IDatagramTransport::TargetAddressToTransportAddress(portString), port, 10);

@@ -71,8 +71,8 @@ ClusterLoadInformationQueryResult const & ClusterLoadInformationQueryResult::ope
 }
 
 void ClusterLoadInformationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CLUSTER_LOAD_INFORMATION & publicClusterLoadInformationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CLUSTER_LOAD_INFORMATION & publicClusterLoadInformationQueryResult) const
 {
     publicClusterLoadInformationQueryResult.LastBalancingStartTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingStartTimeUtc_);
     publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingEndTimeUtc_);
@@ -93,7 +93,7 @@ void ClusterLoadInformationQueryResult::ToPublicApi(
     publicClusterLoadInformationQueryResult.Reserved = nullptr;
 }
 
-ErrorCode ClusterLoadInformationQueryResult::FromPublicApi(FABRIC_CLUSTER_LOAD_INFORMATION const& publicQueryResult)
+ErrorCode ClusterLoadInformationQueryResult::FromPublicApi(/* [in] */ FABRIC_CLUSTER_LOAD_INFORMATION const& publicQueryResult)
 {    
     lastBalancingStartTimeUtc_ = Common::DateTimeInterop::FromFileTime(publicQueryResult.LastBalancingStartTimeUtc);
     lastBalancingEndTimeUtc_ = Common::DateTimeInterop::FromFileTime(publicQueryResult.LastBalancingEndTimeUtc);

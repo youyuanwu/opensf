@@ -43,10 +43,10 @@ namespace Hosting2
         __declspec(property(get=get_CallbackAddress)) std::wstring const& CallbackAddress;
         std::wstring const& get_CallbackAddress() const { return callbackAddress_; }
 
-        Common::ErrorCode GetDefaultSecurityUser(SecurityUserSPtr & secUser, bool isWinFabAdminGroupMemeber);
+        Common::ErrorCode GetDefaultSecurityUser(/* [out] */ SecurityUserSPtr & secUser, bool isWinFabAdminGroupMemeber);
 
 #if defined(PLATFORM_UNIX)
-        Common::ErrorCode GetDefaultAppSecurityUser(SecurityUserSPtr & secUser);
+        Common::ErrorCode GetDefaultAppSecurityUser(/* [out] */ SecurityUserSPtr & secUser);
 #endif
 
         __declspec(property(get=get_ProcessActivationManager)) ProcessActivationManager & ActivationManager;
@@ -65,8 +65,8 @@ namespace Hosting2
     private:
         Common::ErrorCode GetRequestorUserToken(
             Common::HandleUPtr const & appHostProcessHandle,
-            Common::AccessTokenSPtr & requestorTokenRestricted,
-            Common::AccessTokenSPtr & requestorTokenUnrestricted);
+            /* [out] */ Common::AccessTokenSPtr & requestorTokenRestricted,
+            /* [out] */ Common::AccessTokenSPtr & requestorTokenUnrestricted);
 
     private:
         std::wstring requestorId_;

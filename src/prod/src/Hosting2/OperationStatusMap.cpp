@@ -32,7 +32,7 @@ void OperationStatusMap::Initialize(wstring const & id)
     }
 }
 
-bool OperationStatusMap::TryInitialize(wstring const & id, OperationStatus & initializedStatus)
+bool OperationStatusMap::TryInitialize(wstring const & id, /* [out] */ OperationStatus & initializedStatus)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -68,7 +68,7 @@ OperationStatus OperationStatusMap::Get(wstring const & id) const
     }
 }
 
-bool OperationStatusMap::TryGet(wstring const & id, OperationStatus & status) const
+bool OperationStatusMap::TryGet(wstring const & id, /* [out] */ OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -148,7 +148,7 @@ void OperationStatusMap::SetError(wstring const & id, ErrorCode const & error)
     }
 }
 
-bool OperationStatusMap::TryRemove(std::wstring const & id, OperationStatus & status)
+bool OperationStatusMap::TryRemove(std::wstring const & id, /* [out] */ OperationStatus & status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -180,7 +180,7 @@ void OperationStatusMap::FillEventData(TraceEventContext & context) const
     context.WriteCopy<wstring>(wformatString(*this));
 }
 
-void OperationStatusMap::WriteTo(TextWriter & w, FormatOptions const &) const
+void OperationStatusMap::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     {
         AcquireReadLock lock(lock_);

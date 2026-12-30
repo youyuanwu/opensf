@@ -15,7 +15,7 @@ namespace Management
 
         public:
             explicit ImageBuilderAsyncOperationExecutor(
-                ProcessRolloutContextAsyncOperationBase & owner);
+                /* [in] */ ProcessRolloutContextAsyncOperationBase & owner);
 
             ~ImageBuilderAsyncOperationExecutor();
 

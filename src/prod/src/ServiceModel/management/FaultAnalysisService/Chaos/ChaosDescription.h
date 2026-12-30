@@ -30,7 +30,7 @@ namespace Management
             ChaosScheduleStatus::Enum const & get_ScheduleStatus() const { return scheduleStatus_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_DESCRIPTION const &);
-            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_DESCRIPTION &) const;
+            Common::ErrorCode ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_CHAOS_DESCRIPTION &) const;
 
             FABRIC_FIELDS_03(
                 chaosParametersUPtr_,

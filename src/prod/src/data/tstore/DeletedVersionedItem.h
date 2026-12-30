@@ -16,8 +16,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 result = _new(VERSIONEDITEM_TAG, allocator) DeletedVersionedItem();
 
@@ -39,14 +39,14 @@ namespace Data
                 this->versionSequenceNumber_ = 0;
             }
 
-            void InitializeOnApply(std::int64_t versionSequenceNumber)
+            void InitializeOnApply(/* [in] */ std::int64_t versionSequenceNumber)
             {
                 this->versionSequenceNumber_ = versionSequenceNumber;
             }
 
             void InitializeOnRecovery(
-                std::int64_t versionSequenceNumber,
-                std::uint32_t fileId)
+                /* [in] */ std::int64_t versionSequenceNumber,
+                /* [in] */ std::uint32_t fileId)
             {
                 versionSequenceNumber_ = versionSequenceNumber;
                 fileId_ = fileId;
@@ -62,7 +62,7 @@ namespace Data
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetValue(const TValue&)
+            virtual void SetValue(/* [in] */ const TValue&)
             {
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
@@ -77,7 +77,7 @@ namespace Data
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetOffset(std::int64_t, StoreTraceComponent&)
+            virtual void SetOffset(/* [in] */ std::int64_t, /* [in] */ StoreTraceComponent&)
             {
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
@@ -87,7 +87,7 @@ namespace Data
                 return 0;
             }
 
-            virtual void SetValueSize(int)
+            virtual void SetValueSize(/* [in] */ int)
             {
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
@@ -97,7 +97,7 @@ namespace Data
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetValueChecksum(std::uint64_t)
+            virtual void SetValueChecksum(/* [in] */ std::uint64_t)
             {
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
@@ -107,7 +107,7 @@ namespace Data
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetInUse(bool) override
+            virtual void SetInUse(/* [in] */ bool) override
             {
                 throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
@@ -117,7 +117,7 @@ namespace Data
                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetLockBit(bool) override
+            virtual void SetLockBit(/* [in] */ bool) override
             {
                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
@@ -129,21 +129,21 @@ namespace Data
             }
 
             virtual ktl::Awaitable<TValue> GetValueAsync(
-               MetadataTable&,
-               Data::StateManager::IStateSerializer<TValue>&,
-               ReadMode,
-               StoreTraceComponent &,
-               ktl::CancellationToken const &) override
+               /* [in] */ MetadataTable&,
+               /* [in] */ Data::StateManager::IStateSerializer<TValue>&,
+               /* [in] */ ReadMode,
+               /* [in] */ StoreTraceComponent &,
+               /* [in] */ ktl::CancellationToken const &) override
             {
                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual ktl::Awaitable<TValue> GetValueAsync(
-               FileMetadata&,
-               Data::StateManager::IStateSerializer<TValue>&,
-               ReadMode,
-               StoreTraceComponent &,
-               ktl::CancellationToken const &) override
+               /* [in] */ FileMetadata&,
+               /* [in] */ Data::StateManager::IStateSerializer<TValue>&,
+               /* [in] */ ReadMode,
+               /* [in] */ StoreTraceComponent &,
+               /* [in] */ ktl::CancellationToken const &) override
             {
                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }

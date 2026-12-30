@@ -23,7 +23,7 @@ namespace Naming
     const std::wstring EntreeService::DeleteNetworkAsyncOperation::TraceId = L"DeleteNetwork";
 
     EntreeService::DeleteNetworkAsyncOperation::DeleteNetworkAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

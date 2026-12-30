@@ -16,21 +16,21 @@ namespace Data
 
         public:
             static TruncateHeadLogRecord::SPtr Create(
-                IndexingLogRecord & logHeadRecord,
-                std::int64_t lsn,
-                PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                bool isStable,
-                std::int64_t periodicTruncationTimeStamp,
-                KAllocator & allocator);
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ bool isStable,
+                /* [in] */ std::int64_t periodicTruncationTimeStamp,
+                /* [in] */ KAllocator & allocator);
 
             static TruncateHeadLogRecord::SPtr Create(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                IndexingLogRecord & invalidIndexingLogRecord,
-                KAllocator & allocator);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ IndexingLogRecord & invalidIndexingLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             virtual std::wstring ToString() const override;
 
@@ -60,36 +60,36 @@ namespace Data
                 return periodicTruncationTimeTicks_;
             }
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
         private:
 
             TruncateHeadLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                IndexingLogRecord & invalidIndexingLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ IndexingLogRecord & invalidIndexingLogRecord);
 
             TruncateHeadLogRecord(
-                IndexingLogRecord & logHeadRecord,
-                std::int64_t lsn,
-                PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                bool isStable,
-                std::int64_t periodicTruncationTimeStamp);
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ bool isStable,
+                /* [in] */ std::int64_t periodicTruncationTimeStamp);
 
             static const std::uint32_t DiskSpaceUsed;
 

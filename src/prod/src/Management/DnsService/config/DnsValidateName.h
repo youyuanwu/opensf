@@ -17,5 +17,5 @@ namespace DNS
         DNSNAME_INVALID_NAME
     };
 
-    DNSNAME_STATUS IsDnsNameValid(wchar_t const * name);
+    DNSNAME_STATUS IsDnsNameValid(/* [in] */ wchar_t const * name);
 }

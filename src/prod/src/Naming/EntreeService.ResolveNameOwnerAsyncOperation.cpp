@@ -19,7 +19,7 @@ namespace Naming
     using namespace Reliability;
 
     EntreeService::ResolveNameOwnerAsyncOperation::ResolveNameOwnerAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

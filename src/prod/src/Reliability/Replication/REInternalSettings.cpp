@@ -867,7 +867,7 @@ wstring REInternalSettings::GetFormattedStringForTrailingSettingsToTrace() const
     return string2;
 }
 
-void REInternalSettings::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void REInternalSettings::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("AllowMultipleQuorumSet = {0}, ", this->AllowMultipleQuorumSet);
     w.Write("BatchAcknowledgementInterval = {0}, ", this->BatchAcknowledgementInterval);

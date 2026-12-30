@@ -37,7 +37,7 @@ namespace TxnReplicator
 
         std::wstring ToString() const;
 
-        int WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        int WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
     private:
 
         SLInternalSettings(
@@ -48,9 +48,9 @@ namespace TxnReplicator
         
         template<class T>
         void TraceConfigUpdate(
-            std::wstring configName,
-            T previousConfig,
-            T newConfig);
+            /* [in] */ std::wstring configName,
+            /* [in] */ T previousConfig,
+            /* [in] */ T newConfig);
 
         MUTABLE_RWLOCK(SLInternalSettings, lock_);
 

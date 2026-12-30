@@ -19,34 +19,34 @@ namespace Data
 
         public: // public static.
             static ktl::StatusCode Create(
-                KBuffer const & buffer,
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ KBuffer const & buffer,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public: // KStream APIS.
             ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                KBuffer & Buffer,
-                std::uint32_t& BytesRead,
-                std::uint32_t OffsetIntoBuffer = 0,
-                std::uint32_t Count = 0) override;
+                /* [in] */ KBuffer & Buffer,
+                /* [out] */ std::uint32_t& BytesRead,
+                /* [in] */ std::uint32_t OffsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t Count = 0) override;
 
             ktl::Awaitable<ktl::StatusCode> WriteAsync(
-                KBuffer const & Buffer,
-                std::uint32_t OffsetIntoBuffer = 0,
-                std::uint32_t Count = 0) override;
+                /* [in] */ KBuffer const & Buffer,
+                /* [in] */ std::uint32_t OffsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t Count = 0) override;
 
             ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
             std::int64_t GetPosition() const override;
 
-            void SetPosition(std::int64_t Position) override;
+            void SetPosition(/* [in] */ std::int64_t Position) override;
 
             std::int64_t GetLength() const override;
 
         private:
-            NOFAIL MemoryStream(KBuffer const & buffer) noexcept;
+            NOFAIL MemoryStream(/* [in] */ KBuffer const & buffer) noexcept;
 
         private: // Initialize in the initializer list.
             const KBuffer::CSPtr buffer_;

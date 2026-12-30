@@ -24,5 +24,5 @@ Abstract:
 
 NTSTATUS
 KHashTableTest(
-    int argc, /* argc elements */ WCHAR* args[]
+    /* [in] */ int argc, /* [in][size_is(argc)] */ WCHAR* args[]
     );

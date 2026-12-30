@@ -19,7 +19,7 @@ namespace Data
             // Note: This function must be co_awaited.
             // Ensure to keep the awaitables array alive and unmodified for the duration of the call.
             template<typename Tasks>
-            static ktl::Awaitable<void> WhenAll(Tasks& awaitables)
+            static ktl::Awaitable<void> WhenAll(/* [in] */ Tasks& awaitables)
             {
                 // Wait for all operations to drain.
                 bool exceptionCaught = false;
@@ -48,7 +48,7 @@ namespace Data
                 co_return;
             }
 
-            static ktl::Awaitable<ktl::StatusCode> WhenAll_NoException(std::span<ktl::Awaitable<ktl::StatusCode>> awaitables)
+            static ktl::Awaitable<ktl::StatusCode> WhenAll_NoException(/* [in] */ std::span<ktl::Awaitable<ktl::StatusCode>> awaitables)
             {
                 // Wait for all operations to drain.
                 ktl::StatusCode firstError = STATUS_SUCCESS;

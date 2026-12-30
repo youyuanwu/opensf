@@ -38,10 +38,10 @@ namespace ServiceModel
         ServiceReplicaQueryResult const & operator = (ServiceReplicaQueryResult && other);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicServiceReplicaQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicServiceReplicaQueryResult) const ;
 
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM const& replicaQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM const& replicaQueryResult);
 
         __declspec(property(get=get_Kind)) FABRIC_SERVICE_KIND Kind;
         FABRIC_SERVICE_KIND get_Kind() const { return serviceResultKind_; }

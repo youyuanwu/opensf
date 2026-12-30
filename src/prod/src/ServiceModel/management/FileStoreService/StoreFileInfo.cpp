@@ -94,8 +94,8 @@ void StoreFileInfo::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 void StoreFileInfo::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM & publicImageStoreFileInfo) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM & publicImageStoreFileInfo) const
 {
     publicImageStoreFileInfo.StoreRelativePath = heap.AddString(this->storeRelativePath_);
     publicImageStoreFileInfo.FileVersion = heap.AddString(this->get_StoreFileVersion().ToString());

@@ -53,9 +53,9 @@ KAsyncServiceBase::~KAsyncServiceBase()
 //** Service Open logic
 ktl::StatusCode
 KAsyncServiceBase::StartOpen(      
-    KAsyncContextBase* const ParentAsyncContext,
-    OpenCompletionCallback CallbackPtr,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ OpenCompletionCallback CallbackPtr,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     // Allocate all resources needed to succeed both an Open and Close - or fail the StartOpen
     OpenCloseContext::SPtr  closeContext;
@@ -210,8 +210,8 @@ KAsyncServiceBase::OnOpenCallback(KAsyncContextBase* const Parent, KAsyncContext
 //** Service Close logic
 ktl::StatusCode
 KAsyncServiceBase::StartClose(      
-    KAsyncContextBase* const ParentAsyncContext,
-    CloseCompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ CloseCompletionCallback CallbackPtr)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -543,7 +543,7 @@ KAsyncServiceBase::ScheduleOnServiceClose()
 //
 // Service open/close synchronization implementation
 //
-KServiceSynchronizer::KServiceSynchronizer(bool IsManualReset)
+KServiceSynchronizer::KServiceSynchronizer(/* [in] */ bool IsManualReset)
     :   _Event(IsManualReset, false),
         _CompletionStatus(ktl::status::success)
 {
@@ -569,8 +569,8 @@ KServiceSynchronizer::CloseCompletionCallback()
 
 ktl::StatusCode
 KServiceSynchronizer::WaitForCompletion(
-    std::uint32_t TimeoutInMilliseconds,
-    bool* IsCompleted
+    /* [in][optional] */ std::uint32_t TimeoutInMilliseconds,
+    /* [out][optional] */ bool* IsCompleted
     )
 {
     bool const completed = _Event.WaitUntilSet(TimeoutInMilliseconds);
@@ -587,8 +587,8 @@ KServiceSynchronizer::Reset()
 
 void
 KServiceSynchronizer::OnCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncServiceBase& CompletingOperationService)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncServiceBase& CompletingOperationService)
 {
     static_cast<void>(Parent);
     static_cast<void>(CompletingOperationService);
@@ -596,9 +596,9 @@ KServiceSynchronizer::OnCompletion(
 
 void
 KServiceSynchronizer::AsyncCompletion(
-    KAsyncContextBase* const Parent,
-    KAsyncServiceBase& Service,
-    ktl::StatusCode Status)
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KAsyncServiceBase& Service,
+    /* [in] */ ktl::StatusCode Status)
 {
     _CompletionStatus = Status;
     OnCompletion(Parent, Service);

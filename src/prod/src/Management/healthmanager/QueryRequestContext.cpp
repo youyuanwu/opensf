@@ -19,7 +19,7 @@ using namespace Management::HealthManager;
 
 QueryRequestContext::QueryRequestContext(
     Store::ReplicaActivityId const & replicaActivityId,
-    ServiceModel::QueryArgumentMap & queryArgs)
+    /* [in] */ ServiceModel::QueryArgumentMap & queryArgs)
     : ReplicaActivityTraceComponent(replicaActivityId)
     , queryArgs_(queryArgs)
     , contextKind_(RequestContextKind::Query)
@@ -264,7 +264,7 @@ Common::ErrorCode QueryRequestContext::SetApplicationHealthPolicyMap()
 }
 
 Common::ErrorCode QueryRequestContext::GetPartitionHealthStatsFilter(
-    ServiceModel::PartitionHealthStatisticsFilterUPtr & statsFilter) const
+    /* [in][out] */ ServiceModel::PartitionHealthStatisticsFilterUPtr & statsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
@@ -287,7 +287,7 @@ Common::ErrorCode QueryRequestContext::GetPartitionHealthStatsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetServiceHealthStatsFilter(
-    ServiceModel::ServiceHealthStatisticsFilterUPtr & statsFilter) const
+    /* [in][out] */ ServiceModel::ServiceHealthStatisticsFilterUPtr & statsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
@@ -310,7 +310,7 @@ Common::ErrorCode QueryRequestContext::GetServiceHealthStatsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetApplicationHealthStatsFilter(
-    ServiceModel::ApplicationHealthStatisticsFilterUPtr & statsFilter) const
+    /* [in][out] */ ServiceModel::ApplicationHealthStatisticsFilterUPtr & statsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
@@ -333,7 +333,7 @@ Common::ErrorCode QueryRequestContext::GetApplicationHealthStatsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetDeployedApplicationHealthStatsFilter(
-    ServiceModel::DeployedApplicationHealthStatisticsFilterUPtr & statsFilter) const
+    /* [in][out] */ ServiceModel::DeployedApplicationHealthStatisticsFilterUPtr & statsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
@@ -356,7 +356,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedApplicationHealthStatsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetClusterHealthStatsFilter(
-    ServiceModel::ClusterHealthStatisticsFilterUPtr & statsFilter) const
+    /* [in][out] */ ServiceModel::ClusterHealthStatisticsFilterUPtr & statsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::HealthStatsFilter, filterString))
@@ -383,7 +383,7 @@ Common::ErrorCode QueryRequestContext::GetClusterHealthStatsFilter(
     return ErrorCode::Success();
 }
 
-Common::ErrorCode QueryRequestContext::GetEventsFilter(std::unique_ptr<ServiceModel::HealthEventsFilter> & eventsFilter) const
+Common::ErrorCode QueryRequestContext::GetEventsFilter(/* [in][out] */ std::unique_ptr<ServiceModel::HealthEventsFilter> & eventsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::EventsFilter, filterString))
@@ -406,7 +406,7 @@ Common::ErrorCode QueryRequestContext::GetEventsFilter(std::unique_ptr<ServiceMo
 }
 
 Common::ErrorCode QueryRequestContext::GetServicesFilter(
-    std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> & servicesFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::ServiceHealthStatesFilter> & servicesFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ServicesFilter, filterString))
@@ -429,7 +429,7 @@ Common::ErrorCode QueryRequestContext::GetServicesFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetDeployedApplicationsFilter(
-    std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> & deployedApplicationsFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::DeployedApplicationHealthStatesFilter> & deployedApplicationsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::DeployedApplicationsFilter, filterString))
@@ -452,7 +452,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedApplicationsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetDeployedServicePackagesFilter(
-    std::unique_ptr<ServiceModel::DeployedServicePackageHealthStatesFilter> & deployedServicePackagesFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::DeployedServicePackageHealthStatesFilter> & deployedServicePackagesFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::DeployedServicePackagesFilter, filterString))
@@ -475,7 +475,7 @@ Common::ErrorCode QueryRequestContext::GetDeployedServicePackagesFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetPartitionsFilter(
-    std::unique_ptr<ServiceModel::PartitionHealthStatesFilter> & partitionsFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::PartitionHealthStatesFilter> & partitionsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::PartitionsFilter, filterString))
@@ -498,7 +498,7 @@ Common::ErrorCode QueryRequestContext::GetPartitionsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetNodesFilter(
-    std::unique_ptr<ServiceModel::NodeHealthStatesFilter> & nodesFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::NodeHealthStatesFilter> & nodesFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::NodesFilter, filterString))
@@ -521,7 +521,7 @@ Common::ErrorCode QueryRequestContext::GetNodesFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
-    std::unique_ptr<ServiceModel::ApplicationHealthStatesFilter> & applicationsFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::ApplicationHealthStatesFilter> & applicationsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ApplicationsFilter, filterString))
@@ -544,7 +544,7 @@ Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetReplicasFilter(
-    std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> & replicasFilter) const
+    /* [in][out] */ std::unique_ptr<ServiceModel::ReplicaHealthStatesFilter> & replicasFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ReplicasFilter, filterString))
@@ -567,7 +567,7 @@ Common::ErrorCode QueryRequestContext::GetReplicasFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetNodesFilter(
-    ServiceModel::NodeHealthStateFilterListWrapper & nodesFilter) const
+    /* [in][out] */ ServiceModel::NodeHealthStateFilterListWrapper & nodesFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::NodeFilters, filterString))
@@ -587,7 +587,7 @@ Common::ErrorCode QueryRequestContext::GetNodesFilter(
 }
 
 Common::ErrorCode QueryRequestContext::GetApplicationsFilter(
-    ServiceModel::ApplicationHealthStateFilterListWrapper & applicationsFilter) const
+    /* [in][out] */ ServiceModel::ApplicationHealthStateFilterListWrapper & applicationsFilter) const
 {
     wstring filterString;
     if (queryArgs_.TryGetValue(QueryResourceProperties::Health::ApplicationFilters, filterString))
@@ -640,7 +640,7 @@ void QueryRequestContext::AddQueryListResults(ServiceModel::ListPager<TAggregate
     this->SetQueryResult(QueryResult(move(pager)));
 }
 
-void QueryRequestContext::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void QueryRequestContext::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     // Do not print the continuation token and the max results, since they are not needed on all traces.
     // The query completion trace prints the incoming query arguments, which have the same information.

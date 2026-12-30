@@ -12,10 +12,10 @@ using namespace Data;
 using namespace Data::StateManager;
 
 ktl::StatusCode ActiveStateProviderEnumerator::Create(
-    IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-    StateProviderFilterMode::FilterMode mode,
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+    /* [in] */ StateProviderFilterMode::FilterMode mode,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     result = _new(ACTIVES_STATEPROVIDER_ENUMERATOR, allocator) ActiveStateProviderEnumerator(enumerator, mode);
 
@@ -58,8 +58,8 @@ bool ActiveStateProviderEnumerator::MoveNext()
 }
 
 ActiveStateProviderEnumerator::ActiveStateProviderEnumerator(
-    IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
-    StateProviderFilterMode::FilterMode mode)
+    /* [in] */ IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>> & enumerator,
+    /* [in] */ StateProviderFilterMode::FilterMode mode)
     : enumerator_(&enumerator)
     , mode_(mode)
 {

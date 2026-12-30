@@ -22,8 +22,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                KSharedPtr<IComparer<T>> & result)
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ KSharedPtr<IComparer<T>> & result)
             {
                 SPtr output = _new(DEFAULT_COMPARER_TAG, allocator) DefaultComparer();
                 if (output == nullptr)
@@ -40,7 +40,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            int Compare(const T & lhs, const T & rhs) const override
+            int Compare(/* [in] */ const T & lhs, /* [in] */ const T & rhs) const override
             {
                 return lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
             }

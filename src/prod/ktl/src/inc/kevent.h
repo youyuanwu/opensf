@@ -38,8 +38,8 @@ class KEvent : public KObject<KEvent> {
 
         FAILABLE
         KEvent(
-            bool IsManualReset = true,
-            bool InitialState = false
+            /* [in] */ bool IsManualReset = true,
+            /* [in] */ bool InitialState = false
             );
 
         void
@@ -52,7 +52,7 @@ class KEvent : public KObject<KEvent> {
 
         bool
         WaitUntilSet(
-            std::uint32_t TimeoutInMilliseconds = Infinite
+            /* [in][optional] */ std::uint32_t TimeoutInMilliseconds = Infinite
             );
 
         bool WaitUntil(std::chrono::steady_clock::time_point deadline);

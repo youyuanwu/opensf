@@ -23,14 +23,14 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    ktl::io::KFileStream& keyFileStream,
-                    KeyCheckpointFile& keyCheckpointFile,
-                    SharedBinaryWriter& keyBuffer,
-                    Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                    std::uint64_t logicTimestamp,
-                    StoreTraceComponent & traceComponent,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ ktl::io::KFileStream& keyFileStream,
+                    /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                    /* [in] */ SharedBinaryWriter& keyBuffer,
+                    /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                    /* [in] */ std::uint64_t logicTimestamp,
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -75,7 +75,7 @@ namespace Data
             // 
             // Note: Larges Block supported is 2GB
             // 
-            ktl::Awaitable<void> BlockAlignedWriteKeyAsync(KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item)
+            ktl::Awaitable<void> BlockAlignedWriteKeyAsync(/* [in] */ KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item)
             {
                 STORE_ASSERT(tempKeyBufferSPtr_->Position == 0, "position={1} should be 0", tempKeyBufferSPtr_->Position);
                 keyCheckpointFileSPtr_->WriteItem<TKey, TValue>(*tempKeyBufferSPtr_, item, *keySerializerSPtr_, logicalTimeStamp_);
@@ -207,7 +207,7 @@ namespace Data
                 }
             }
 
-            void GetBlockSize(std::uint32_t recordSize)
+            void GetBlockSize(/* [in] */ std::uint32_t recordSize)
             {
                 // set block size to be a multiple of 4k bigger than the given value size.
                 if (recordSize% BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize == 0)
@@ -304,12 +304,12 @@ namespace Data
             }
 
             KeyBlockAlignedWriter(
-                ktl::io::KFileStream& keyFileStream,
-                KeyCheckpointFile& keyCheckpointFile,
-                SharedBinaryWriter& keyBuffer,
-                Data::StateManager::IStateSerializer<TKey>& keySerializer,
-                std::uint64_t logicTimestamp,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ ktl::io::KFileStream& keyFileStream,
+                /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                /* [in] */ SharedBinaryWriter& keyBuffer,
+                /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+                /* [in] */ std::uint64_t logicTimestamp,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             std::uint32_t blockAlignmentSize_;
             std::uint32_t currentBlockPosition_;
@@ -325,12 +325,12 @@ namespace Data
 
         template<typename TKey, typename TValue>
         KeyBlockAlignedWriter<TKey, TValue>::KeyBlockAlignedWriter(
-            ktl::io::KFileStream& keyFileStream,
-            KeyCheckpointFile& keyCheckpointFile,
-            SharedBinaryWriter& keyBuffer,
-            Data::StateManager::IStateSerializer<TKey>& keySerializer,
-            std::uint64_t logicTimestamp,
-            StoreTraceComponent & traceComponent)
+            /* [in] */ ktl::io::KFileStream& keyFileStream,
+            /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+            /* [in] */ SharedBinaryWriter& keyBuffer,
+            /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+            /* [in] */ std::uint64_t logicTimestamp,
+            /* [in] */ StoreTraceComponent & traceComponent)
             :keyCheckpointFileSPtr_(&keyCheckpointFile),
             keyFileStreamSPtr_(&keyFileStream),
             keyBufferSPtr_(&keyBuffer),

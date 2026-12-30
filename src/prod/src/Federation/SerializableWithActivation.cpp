@@ -44,7 +44,7 @@ SerializableWithActivation::SerializableWithActivation(SerializableWithActivatio
 {
 }
 
-Serialization::Status SerializableWithActivation::GetTypeInformation(FabricTypeInformation & typeInformation) const
+Serialization::Status SerializableWithActivation::GetTypeInformation(/* [out] */ FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&typeId_);
 

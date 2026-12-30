@@ -33,13 +33,13 @@ namespace TxnReplicator
 
         // Invoked when replicator creates transaction/atomic operation from disk during recovery
         static TransactionBase::SPtr CreateTransaction(
-            std::int64_t transactionId,
-            bool isPrimaryTransaction,
-            KAllocator & allocator);
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction,
+            /* [in] */ KAllocator & allocator);
 
         static bool IsRetriableException(ktl::Exception const & e);
         static bool TransactionBase::IsRetriableNTSTATUS(
-            ktl::StatusCode status) noexcept;
+            /* [in] */ ktl::StatusCode status) noexcept;
 
         bool operator==(TransactionBase const & other) const;
         bool operator>(TransactionBase const & other) const;
@@ -86,11 +86,11 @@ namespace TxnReplicator
         {
             return commitLsn_;
         }
-        void set_CommitSequenceNumber(std::int64_t value);
+        void set_CommitSequenceNumber(/* [in] */ std::int64_t value);
 
         virtual void Dispose() override;
 
-        ktl::StatusCode AddLockContext(LockContext & lockContext) noexcept;
+        ktl::StatusCode AddLockContext(/* [in] */ LockContext & lockContext) noexcept;
 
     protected:
 
@@ -99,13 +99,13 @@ namespace TxnReplicator
         static ktl::StatusCode ErrorIfNotPrimaryTransaction(bool isPrimaryTransaction);
 
         TransactionBase(
-            std::int64_t transactionId,
-            bool isPrimaryTransaction);
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction);
 
         TransactionBase(
-            ITransactionManager & replicator,
-            std::int64_t transactionId,
-            bool isPrimaryTransaction);
+            /* [in] */ ITransactionManager & replicator,
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction);
 
         __declspec(property(get = get_IsWriteTransaction, put = set_IsWriteTransaction)) bool IsWriteTransaction;
         bool get_IsWriteTransaction() const
@@ -142,7 +142,7 @@ namespace TxnReplicator
         __declspec(property(get = get_State)) TransactionState::Enum State;
         TransactionState::Enum get_State();
 
-        ktl::StatusCode GetTransactionManager(KSharedPtr<ITransactionManager> & result);
+        ktl::StatusCode GetTransactionManager(/* [out] */ KSharedPtr<ITransactionManager> & result);
 
         void set_State(TransactionState::Enum value)
         {

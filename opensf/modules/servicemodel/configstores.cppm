@@ -48,7 +48,7 @@ export namespace ServiceModel
             ConfigSettingsConfigStore::Preprocessor const & preprocessor = nullptr);
 
     private:
-        Common::ErrorCode LoadConfigSettings(Common::ConfigSettings & settings) override;
+        Common::ErrorCode LoadConfigSettings(/* [out] */ Common::ConfigSettings & settings) override;
 
         std::wstring const servicePackageFileName_;
         std::wstring const configPackageName_;
@@ -71,7 +71,7 @@ export namespace ServiceModel
             bool doNotEnableChangeMonitoring = false);
 
     protected:
-        Common::ErrorCode LoadConfigSettings(Common::ConfigSettings & settings) override;
+        Common::ErrorCode LoadConfigSettings(/* [out] */ Common::ConfigSettings & settings) override;
 
     private:
         std::wstring fileName_;

@@ -41,7 +41,7 @@ CReplicationAtomicGroupOperationCallback::~CReplicationAtomicGroupOperationCallb
 //
 // IFabricAsyncOperationCallback methods.
 //
-void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(IFabricAsyncOperationContext* context)
+void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(/* [in] */ IFabricAsyncOperationContext* context)
 {
     ASSERT_IF(NULL == context, "Unexpected context");
     ASSERT_IF(NULL == externalCallback_, "Unexpected external callback");
@@ -78,7 +78,7 @@ void STDMETHODCALLTYPE CReplicationAtomicGroupOperationCallback::Invoke(IFabricA
 //
 // Initialization/Cleanup for this callback.
 //
-STDMETHODIMP CReplicationAtomicGroupOperationCallback::FinalConstruct(IFabricAsyncOperationCallback* externalCallback, IFabricAsyncOperationContext* internalContext)
+STDMETHODIMP CReplicationAtomicGroupOperationCallback::FinalConstruct(/* [in] */ IFabricAsyncOperationCallback* externalCallback, /* [in] */ IFabricAsyncOperationContext* internalContext)
 {
     ASSERT_IF(NULL == internalContext, "Unexpected internal context");
 
@@ -135,7 +135,7 @@ BOOLEAN STDMETHODCALLTYPE CAtomicGroupAsyncOperationContext::CompletedSynchronou
     return completedSynchronously;
 }
 
-STDMETHODIMP CAtomicGroupAsyncOperationContext::get_Callback(IFabricAsyncOperationCallback** state)
+STDMETHODIMP CAtomicGroupAsyncOperationContext::get_Callback(/* [out] */ IFabricAsyncOperationCallback** state)
 {
     ASSERT_IF(NULL == systemContext_, "Unexpected inner context");
     return systemContext_->get_Callback(state);
@@ -151,7 +151,7 @@ STDMETHODIMP CAtomicGroupAsyncOperationContext::Cancel(void)
 //
 // Initialization/Cleanup for this callback.
 //
-STDMETHODIMP CAtomicGroupAsyncOperationContext::FinalConstruct(FABRIC_OPERATION_TYPE operationType, FABRIC_ATOMIC_GROUP_ID atomicGroupId, const Common::Guid& participant)
+STDMETHODIMP CAtomicGroupAsyncOperationContext::FinalConstruct(/* [in] */ FABRIC_OPERATION_TYPE operationType, /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId, /* [in] */ const Common::Guid& participant)
 {
     operationType_ = operationType;
     atomicGroupId_ = atomicGroupId;
@@ -162,7 +162,7 @@ STDMETHODIMP CAtomicGroupAsyncOperationContext::FinalConstruct(FABRIC_OPERATION_
 //
 // Constructor/Destructor.
 //
-CAtomicGroupCommitRollback::CAtomicGroupCommitRollback(BOOLEAN isCommit)
+CAtomicGroupCommitRollback::CAtomicGroupCommitRollback(/* [in] */ BOOLEAN isCommit)
 {
     WriteNoise(TraceSubComponentAtomicGroupCommitRollbackOperation, "this={0} - ctor", this);
 
@@ -191,7 +191,7 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE CAtomicGroupCommitRollback::
     return &operationMetadata_;
 }
 
-STDMETHODIMP CAtomicGroupCommitRollback::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
+STDMETHODIMP CAtomicGroupCommitRollback::GetData(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
     ASSERT_IF(NULL == innerOperation_, "Unexpected inner operation");
 
@@ -238,10 +238,10 @@ STDMETHODIMP CAtomicGroupCommitRollback::Acknowledge(void)
 // Initialization/Cleanup for this operation.
 //
 STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
-    size_t count,
-    FABRIC_OPERATION_TYPE atomicOperationType,
-    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    IFabricOperation* operation)
+    /* [in] */ size_t count,
+    /* [in] */ FABRIC_OPERATION_TYPE atomicOperationType,
+    /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    /* [in] */ IFabricOperation* operation)
 {
     ASSERT_IF(NULL == operation, "Unexpected inner operation");
     ASSERT_IFNOT(
@@ -295,7 +295,7 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE CUpdateEpochOperation::get_M
     return &operationMetadata_;
 }
 
-STDMETHODIMP CUpdateEpochOperation::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
+STDMETHODIMP CUpdateEpochOperation::GetData(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
     (void)count;
     (void)buffers;

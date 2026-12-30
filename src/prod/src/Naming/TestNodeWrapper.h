@@ -16,7 +16,7 @@ namespace Naming
             DENY_COPY(TestNodeWrapper);
 
         public:
-            TestNodeWrapper(Federation::FederationSubsystem & federation, RouterTestHelper & transport)
+            TestNodeWrapper(/* [in] */ Federation::FederationSubsystem & federation, /* [in] */ RouterTestHelper & transport)
                 : Reliability::FederationWrapper(federation, nullptr),
               transport_(transport)
             {
@@ -29,7 +29,7 @@ namespace Naming
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
 
-            Common::ErrorCode EndRequestToFM(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply);
+            Common::ErrorCode EndRequestToFM(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply);
 
             Common::AsyncOperationSPtr BeginRequestToNode(
                 Transport::MessageUPtr && message,
@@ -39,7 +39,7 @@ namespace Naming
                 Common::TimeSpan const timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent) const;
-            Common::ErrorCode EndRequestToNode(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
+            Common::ErrorCode EndRequestToNode(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply) const;
 
         private:
             RouterTestHelper & transport_;

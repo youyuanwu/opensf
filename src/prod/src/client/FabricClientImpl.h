@@ -227,7 +227,7 @@ namespace Client
 
         Common::ErrorCode EndInternalDeleteService(
             Common::AsyncOperationSPtr const &operation,
-            bool & nameDeleted);
+            /* [in][out] */ bool & nameDeleted);
 
         Common::AsyncOperationSPtr BeginInternalDeleteSystemService(
             Common::NamingUri const& serviceName,
@@ -247,7 +247,7 @@ namespace Client
 
         Common::ErrorCode EndGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description);
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginGetCachedServiceDescription(
             Common::NamingUri const &name,
@@ -257,7 +257,7 @@ namespace Client
 
         Common::ErrorCode EndGetCachedServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description);
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description);
 
         Common::AsyncOperationSPtr BeginResolveServicePartition(
             Common::NamingUri const &serviceName,
@@ -275,10 +275,10 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            Api::IResolvedServicePartitionResultPtr &result);
+            /* [in][out] */ Api::IResolvedServicePartitionResultPtr &result);
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            Naming::ResolvedServicePartitionSPtr &result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginResolveSystemServicePartition(
             Common::NamingUri const & serviceName,
@@ -289,7 +289,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndResolveSystemServicePartition(
             Common::AsyncOperationSPtr const &operation,
-            Naming::ResolvedServicePartitionSPtr &result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginPrefixResolveServicePartition(
             Common::NamingUri const & serviceName,
@@ -301,13 +301,13 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndPrefixResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            Naming::ResolvedServicePartitionSPtr & result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result);
 
         Common::ErrorCode RegisterServicePartitionResolutionChangeHandler(
             Common::NamingUri const &name,
             Naming::PartitionKey const &key,
             Api::ServicePartitionResolutionChangeCallback const &handler,
-            int64 * callbackHandle);
+            /* [in][out] */ int64 * callbackHandle);
 
         Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
             int64 callbackHandle);
@@ -322,7 +322,7 @@ namespace Client
 
         Common::ErrorCode EndGetServiceManifest(
             Common::AsyncOperationSPtr const &,
-            std::wstring &serviceManifest);
+            /* [in][out] */ std::wstring &serviceManifest);
 
         Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
@@ -343,7 +343,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const & operation,
-            uint64 & filterId);
+            /* [out] */ uint64 & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
             uint64 filterId,
@@ -390,7 +390,7 @@ namespace Client
         Common::ErrorCode EndPrefixResolveServicePartitionInternal(
             Common::AsyncOperationSPtr const & operation,
             bool suppressSuccessLogs,
-            Naming::ResolvedServicePartitionSPtr & result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result);
 
         //
         // IApplicationManagementClient methods.
@@ -439,7 +439,7 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationUpgradeProgress(
             Common::AsyncOperationSPtr const &,
-            Api::IApplicationUpgradeProgressResultPtr &upgradeDescription);
+            /* [in][out] */ Api::IApplicationUpgradeProgressResultPtr &upgradeDescription);
 
         Common::AsyncOperationSPtr BeginMoveNextApplicationUpgradeDomain(
             Api::IApplicationUpgradeProgressResultPtr const& progress,
@@ -486,7 +486,7 @@ namespace Client
 
         Common::ErrorCode EndStartInfrastructureTask(
             Common::AsyncOperationSPtr const &,
-            bool & isComplete);
+            /* [out] */ bool & isComplete);
 
         Common::AsyncOperationSPtr BeginFinishInfrastructureTask(
             Management::ClusterManager::TaskInstance const &,
@@ -496,7 +496,7 @@ namespace Client
 
         Common::ErrorCode EndFinishInfrastructureTask(
             Common::AsyncOperationSPtr const &,
-            bool & isComplete);
+            /* [out] */ bool & isComplete);
 
         Common::AsyncOperationSPtr BeginGetApplicationManifest(
             std::wstring const& applicationTypeName,
@@ -507,7 +507,7 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationManifest(
             Common::AsyncOperationSPtr const &,
-            std::wstring &clusterManifest);
+            /* [in][out] */ std::wstring &clusterManifest);
 
         Common::AsyncOperationSPtr BeginRollbackApplicationUpgrade(
             Common::NamingUri const &,
@@ -552,7 +552,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            std::wstring &containerInfo);
+            /* [in][out] */ std::wstring &containerInfo);
 
         Common::AsyncOperationSPtr BeginInvokeContainerApi(
             std::wstring const & nodeName,
@@ -566,7 +566,7 @@ namespace Client
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndInvokeContainerApi(
             Common::AsyncOperationSPtr const &,
-            std::wstring & result) override;
+            /* [in][out] */ std::wstring & result) override;
 
         //
         // IComposeManagementClient methods
@@ -629,8 +629,8 @@ namespace Client
 
         Common::ErrorCode EndGetComposeDeploymentStatusList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::ComposeDeploymentStatusQueryResult> & list,
-            ServiceModel::PagingStatusUPtr & pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::ComposeDeploymentStatusQueryResult> & list,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr & pagingStatus);
 
 
         Common::AsyncOperationSPtr BeginUpgradeComposeDeployment(
@@ -650,7 +650,7 @@ namespace Client
 
         Common::ErrorCode EndGetComposeDeploymentUpgradeProgress(
             Common::AsyncOperationSPtr const &,
-            ServiceModel::ComposeDeploymentUpgradeProgress &result);
+            /* [in][out] */ ServiceModel::ComposeDeploymentUpgradeProgress &result);
 
         Common::AsyncOperationSPtr BeginRollbackComposeDeployment(
             std::wstring const & deploymentName,
@@ -711,7 +711,7 @@ namespace Client
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndCreateOrUpdateApplicationResource(
             Common::AsyncOperationSPtr const &,
-            ServiceModel::ModelV2::ApplicationDescription & description) override;
+            /* [out] */ ServiceModel::ModelV2::ApplicationDescription & description) override;
 
         Common::AsyncOperationSPtr BeginGetApplicationResourceList(
             ServiceModel::ApplicationQueryDescription && applicationQueryDescription,
@@ -756,7 +756,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndGetContainerCodePackageLogs(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring &containerInfo);
+            /* [in][out] */ std::wstring &containerInfo);
 
         //
         // INetworkManagementClient methods
@@ -787,8 +787,8 @@ namespace Client
 
         Common::ErrorCode EndGetNetworkList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetNetworkApplicationList(
             ServiceModel::NetworkApplicationQueryDescription const &queryDescription,
@@ -798,8 +798,8 @@ namespace Client
 
         Common::ErrorCode EndGetNetworkApplicationList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::NetworkApplicationQueryResult> &networkApplicationList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::NetworkApplicationQueryResult> &networkApplicationList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetNetworkNodeList(
             ServiceModel::NetworkNodeQueryDescription const &queryDescription,
@@ -809,8 +809,8 @@ namespace Client
 
         Common::ErrorCode EndGetNetworkNodeList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::NetworkNodeQueryResult> &networkNodeList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::NetworkNodeQueryResult> &networkNodeList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetApplicationNetworkList(
             ServiceModel::ApplicationNetworkQueryDescription const &queryDescription,
@@ -820,8 +820,8 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationNetworkList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::ApplicationNetworkQueryResult> &applicationNetworkList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::ApplicationNetworkQueryResult> &applicationNetworkList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetDeployedNetworkList(
             ServiceModel::DeployedNetworkQueryDescription const &queryDescription,
@@ -831,8 +831,8 @@ namespace Client
 
         Common::ErrorCode EndGetDeployedNetworkList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::DeployedNetworkQueryResult> &deployedNetworkList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::DeployedNetworkQueryResult> &deployedNetworkList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetDeployedNetworkCodePackageList(
             ServiceModel::DeployedNetworkCodePackageQueryDescription const &queryDescription,
@@ -842,8 +842,8 @@ namespace Client
 
         Common::ErrorCode EndGetDeployedNetworkCodePackageList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         //
         // IQueryClient methods
@@ -857,7 +857,7 @@ namespace Client
 
         Common::ErrorCode EndInternalQuery(
             Common::AsyncOperationSPtr const & operation,
-            ServiceModel::QueryResult &queryResult);
+            /* [in][out] */ ServiceModel::QueryResult &queryResult);
 
         Common::AsyncOperationSPtr BeginGetNodeList(
             ServiceModel::NodeQueryDescription const & queryDescription,
@@ -891,8 +891,8 @@ namespace Client
 
         Common::ErrorCode EndGetNodeList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::NodeQueryResult> &nodeList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) override;
+            /* [in][out] */ std::vector<ServiceModel::NodeQueryResult> &nodeList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) override;
 
         Common::AsyncOperationSPtr BeginGetApplicationTypeList(
             std::wstring const &applicationtypeNameFilter,
@@ -902,7 +902,7 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationTypeList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ApplicationTypeQueryResult> &applicationtypeList) override;
+            /* [in][out] */ std::vector<ServiceModel::ApplicationTypeQueryResult> &applicationtypeList) override;
 
         Common::AsyncOperationSPtr BeginGetApplicationTypePagedList(
             ServiceModel::ApplicationTypeQueryDescription const &applicationTypeQueryDescription,
@@ -912,8 +912,8 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationTypePagedList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ApplicationTypeQueryResult> &applicationtypeList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) override;
+            /* [in][out] */ std::vector<ServiceModel::ApplicationTypeQueryResult> &applicationtypeList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) override;
 
         Common::AsyncOperationSPtr BeginGetServiceTypeList(
             std::wstring const &applicationTypeName,
@@ -925,7 +925,7 @@ namespace Client
 
         Common::ErrorCode EndGetServiceTypeList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ServiceTypeQueryResult> &servicetypeList);
+            /* [in][out] */ std::vector<ServiceModel::ServiceTypeQueryResult> &servicetypeList);
 
         Common::AsyncOperationSPtr BeginGetServiceGroupMemberTypeList(
             std::wstring const &applicationTypeName,
@@ -937,7 +937,7 @@ namespace Client
 
         Common::ErrorCode EndGetServiceGroupMemberTypeList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ServiceGroupMemberTypeQueryResult> &servicegroupmembertypeList);
+            /* [in][out] */ std::vector<ServiceModel::ServiceGroupMemberTypeQueryResult> &servicegroupmembertypeList);
 
         Common::AsyncOperationSPtr BeginGetApplicationList(
             ServiceModel::ApplicationQueryDescription const & applicationQueryDescription,
@@ -947,8 +947,8 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::ApplicationQueryResult> &applicationList,
-            ServiceModel::PagingStatusUPtr &pagingStatus)  override;
+            /* [in][out] */ std::vector<ServiceModel::ApplicationQueryResult> &applicationList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)  override;
 
         Common::AsyncOperationSPtr BeginGetServiceList(
             ServiceModel::ServiceQueryDescription const & serviceQueryDescription,
@@ -958,8 +958,8 @@ namespace Client
 
         Common::ErrorCode EndGetServiceList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ServiceQueryResult> &serviceList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) override;
+            /* [in][out] */ std::vector<ServiceModel::ServiceQueryResult> &serviceList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) override;
 
         Common::AsyncOperationSPtr BeginGetServiceGroupMemberList(
             Common::NamingUri const &applicationName,
@@ -970,7 +970,7 @@ namespace Client
 
         Common::ErrorCode EndGetServiceGroupMemberList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ServiceGroupMemberQueryResult> &serviceGroupMemberList);
+            /* [in][out] */ std::vector<ServiceModel::ServiceGroupMemberQueryResult> &serviceGroupMemberList);
 
         Common::AsyncOperationSPtr BeginGetPartitionList(
             Common::NamingUri const &serviceName,
@@ -982,8 +982,8 @@ namespace Client
 
         Common::ErrorCode EndGetPartitionList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ServicePartitionQueryResult> &partitionList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::ServicePartitionQueryResult> &partitionList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetReplicaList(
             Common::Guid const &partitionId,
@@ -996,8 +996,8 @@ namespace Client
 
         Common::ErrorCode EndGetReplicaList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ServiceReplicaQueryResult> &replicaList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::ServiceReplicaQueryResult> &replicaList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetDeployedApplicationList(
             std::wstring const &nodeName,
@@ -1008,7 +1008,7 @@ namespace Client
 
         Common::ErrorCode EndGetDeployedApplicationList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::DeployedApplicationQueryResult> &deployedApplicationList);
+            /* [in][out] */ std::vector<ServiceModel::DeployedApplicationQueryResult> &deployedApplicationList);
 
         Common::AsyncOperationSPtr BeginGetDeployedApplicationPagedList(
             ServiceModel::DeployedApplicationQueryDescription const &queryDescription,
@@ -1018,8 +1018,8 @@ namespace Client
 
         Common::ErrorCode EndGetDeployedApplicationPagedList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::DeployedApplicationQueryResult> &deployedApplicationList,
-            ServiceModel::PagingStatusUPtr &pagingStatus);
+            /* [in][out] */ std::vector<ServiceModel::DeployedApplicationQueryResult> &deployedApplicationList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus);
 
         Common::AsyncOperationSPtr BeginGetDeployedServicePackageList(
             std::wstring const &nodeName,
@@ -1030,7 +1030,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetDeployedServicePackageList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::DeployedServiceManifestQueryResult> &deployedServiceManifestList);
+            /* [out] */ std::vector<ServiceModel::DeployedServiceManifestQueryResult> &deployedServiceManifestList);
 
         Common::AsyncOperationSPtr BeginGetDeployedServiceTypeList(
             std::wstring const &nodeName,
@@ -1042,7 +1042,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetDeployedServiceTypeList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::DeployedServiceTypeQueryResult> &deployedServiceTypeList);
+            /* [out] */ std::vector<ServiceModel::DeployedServiceTypeQueryResult> &deployedServiceTypeList);
 
         Common::AsyncOperationSPtr BeginGetDeployedCodePackageList(
             std::wstring const &nodeName,
@@ -1054,7 +1054,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetDeployedCodePackageList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::DeployedCodePackageQueryResult> &deployedCodePackageList);
+            /* [out] */ std::vector<ServiceModel::DeployedCodePackageQueryResult> &deployedCodePackageList);
 
         Common::AsyncOperationSPtr BeginGetDeployedReplicaList(
             std::wstring const &nodeName,
@@ -1066,7 +1066,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetDeployedReplicaList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::DeployedServiceReplicaQueryResult> &deployedReplicaList);
+            /* [out] */ std::vector<ServiceModel::DeployedServiceReplicaQueryResult> &deployedReplicaList);
 
         Common::AsyncOperationSPtr BeginGetDeployedServiceReplicaDetail(
             std::wstring const &nodeName,
@@ -1077,7 +1077,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetDeployedServiceReplicaDetail(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::DeployedServiceReplicaDetailQueryResult & queryResult);
+            /* [out] */ ServiceModel::DeployedServiceReplicaDetailQueryResult & queryResult);
 
         Common::AsyncOperationSPtr BeginGetClusterLoadInformation(
             Common::TimeSpan const timeout,
@@ -1086,7 +1086,7 @@ namespace Client
 
         Common::ErrorCode EndGetClusterLoadInformation(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::ClusterLoadInformationQueryResult &clusterLoadInformation);
+            /* [in][out] */ ServiceModel::ClusterLoadInformationQueryResult &clusterLoadInformation);
 
         Common::AsyncOperationSPtr BeginGetPartitionLoadInformation(
             Common::Guid const &partitionId,
@@ -1096,7 +1096,7 @@ namespace Client
 
         Common::ErrorCode EndGetPartitionLoadInformation(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::PartitionLoadInformationQueryResult &partitionLoadInformation);
+            /* [in][out] */ ServiceModel::PartitionLoadInformationQueryResult &partitionLoadInformation);
 
         Common::AsyncOperationSPtr BeginGetProvisionedFabricCodeVersionList(
             std::wstring const & codeVersionFilter,
@@ -1105,7 +1105,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetProvisionedFabricCodeVersionList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ProvisionedFabricCodeVersionQueryResultItem> &codeVersionList);
+            /* [out] */ std::vector<ServiceModel::ProvisionedFabricCodeVersionQueryResultItem> &codeVersionList);
 
         Common::AsyncOperationSPtr BeginGetProvisionedFabricConfigVersionList(
             std::wstring const & configVersionFilter,
@@ -1114,7 +1114,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetProvisionedFabricConfigVersionList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::ProvisionedFabricConfigVersionQueryResultItem> &configVersionList);
+            /* [out] */ std::vector<ServiceModel::ProvisionedFabricConfigVersionQueryResultItem> &configVersionList);
 
         Common::AsyncOperationSPtr BeginGetNodeLoadInformation(
             std::wstring const &nodeName,
@@ -1124,7 +1124,7 @@ namespace Client
 
         Common::ErrorCode EndGetNodeLoadInformation(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::NodeLoadInformationQueryResult &nodeLoadInformation);
+            /* [in][out] */ ServiceModel::NodeLoadInformationQueryResult &nodeLoadInformation);
 
         Common::AsyncOperationSPtr BeginGetReplicaLoadInformation(
             Common::Guid const &partitionId,
@@ -1135,7 +1135,7 @@ namespace Client
 
         Common::ErrorCode EndGetReplicaLoadInformation(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::ReplicaLoadInformationQueryResult &replicaLoadInformation);
+            /* [in][out] */ ServiceModel::ReplicaLoadInformationQueryResult &replicaLoadInformation);
 
         Common::AsyncOperationSPtr BeginGetUnplacedReplicaInformation(
             std::wstring const &serviceName,
@@ -1147,7 +1147,7 @@ namespace Client
 
         Common::ErrorCode EndGetUnplacedReplicaInformation(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::UnplacedReplicaInformationQueryResult &unplacedReplicaInformation);
+            /* [in][out] */ ServiceModel::UnplacedReplicaInformationQueryResult &unplacedReplicaInformation);
 
         Common::AsyncOperationSPtr BeginGetApplicationLoadInformation(
             std::wstring const &applicationName,
@@ -1157,7 +1157,7 @@ namespace Client
 
         Common::ErrorCode EndGetApplicationLoadInformation(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::ApplicationLoadInformationQueryResult &applicationLoadInformation);
+            /* [in][out] */ ServiceModel::ApplicationLoadInformationQueryResult &applicationLoadInformation);
 
         Common::AsyncOperationSPtr BeginGetServiceName(
             Common::Guid const &partitionId,
@@ -1166,7 +1166,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetServiceName(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::ServiceNameQueryResult &serviceName);
+            /* [in][out] */ ServiceModel::ServiceNameQueryResult &serviceName);
 
         Common::AsyncOperationSPtr BeginGetApplicationName(
             Common::NamingUri const &serviceName,
@@ -1175,7 +1175,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetApplicationName(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::ApplicationNameQueryResult &applicationName);
+            /* [in][out] */ ServiceModel::ApplicationNameQueryResult &applicationName);
 
         //
         // IClusterManagementClient methods
@@ -1222,7 +1222,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent) override;
         Common::ErrorCode EndGetNodeDeactivationStatus(
             Common::AsyncOperationSPtr const &parent,
-            Reliability::NodeDeactivationStatus::Enum &) override;
+            /* [out] */ Reliability::NodeDeactivationStatus::Enum &) override;
 
         Common::AsyncOperationSPtr BeginNodeStateRemoved(
             std::wstring const &nodeName,
@@ -1301,7 +1301,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent) override;
         Common::ErrorCode EndGetFabricUpgradeProgress(
             Common::AsyncOperationSPtr const &operation,
-            Api::IUpgradeProgressResultPtr &result) override;
+            /* [in][out] */ Api::IUpgradeProgressResultPtr &result) override;
 
         Common::AsyncOperationSPtr BeginMoveNextFabricUpgradeDomain(
             Api::IUpgradeProgressResultPtr const &progress,
@@ -1335,7 +1335,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent) override;
         Common::ErrorCode EndGetClusterManifest(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) override;
+            /* [in][out] */ std::wstring &result) override;
 
         Common::AsyncOperationSPtr BeginGetClusterVersion(
             Common::TimeSpan const timeoutMilliseconds,
@@ -1343,7 +1343,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent) override;
         Common::ErrorCode EndGetClusterVersion(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) override;
+            /* [in][out] */ std::wstring &result) override;
 
         Common::AsyncOperationSPtr BeginToggleVerboseServicePlacementHealthReporting(
             bool enabled,
@@ -1375,7 +1375,7 @@ namespace Client
             Common::AsyncOperationSPtr const &) override;
         Common::ErrorCode EndGetClusterConfigurationUpgradeStatus(
             Common::AsyncOperationSPtr const &,
-            Api::IFabricOrchestrationUpgradeStatusResultPtr &) override;
+            /* [in][out] */ Api::IFabricOrchestrationUpgradeStatusResultPtr &) override;
 
         Common::AsyncOperationSPtr BeginGetUpgradesPendingApproval(
             Common::TimeSpan const timeout,
@@ -1398,7 +1398,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent) override;
         Common::ErrorCode EndGetClusterConfiguration(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) override;
+            /* [in][out] */ std::wstring &result) override;
 
         Common::AsyncOperationSPtr BeginGetUpgradeOrchestrationServiceState(
             Common::TimeSpan const timeout,
@@ -1406,7 +1406,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetUpgradeOrchestrationServiceState(
             Common::AsyncOperationSPtr const &operation,
-            std::wstring &result) override;
+            /* [in][out] */ std::wstring &result) override;
 
         Common::AsyncOperationSPtr BeginSetUpgradeOrchestrationServiceState(
             std::wstring const & state,
@@ -1415,7 +1415,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndSetUpgradeOrchestrationServiceState(
             Common::AsyncOperationSPtr const & operation,
-            Api::IFabricUpgradeOrchestrationServiceStateResultPtr & result) override;
+            /* [in][out] */ Api::IFabricUpgradeOrchestrationServiceStateResultPtr & result) override;
 
         //
         // IRepairManagementClient methods
@@ -1428,7 +1428,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndCreateRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            int64 & commitVersion);
+            /* [out] */ int64 & commitVersion);
 
         Common::AsyncOperationSPtr BeginCancelRepairTask(
             Management::RepairManager::CancelRepairTaskMessageBody const & requestBody,
@@ -1437,7 +1437,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndCancelRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            int64 & commitVersion);
+            /* [out] */ int64 & commitVersion);
 
         Common::AsyncOperationSPtr BeginForceApproveRepairTask(
             Management::RepairManager::ApproveRepairTaskMessageBody const & requestBody,
@@ -1446,7 +1446,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndForceApproveRepairTask(
             Common::AsyncOperationSPtr const & operation,
-            int64 & commitVersion);
+            /* [out] */ int64 & commitVersion);
 
         Common::AsyncOperationSPtr BeginDeleteRepairTask(
             Management::RepairManager::DeleteRepairTaskMessageBody const & requestBody,
@@ -1463,7 +1463,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndUpdateRepairExecutionState(
             Common::AsyncOperationSPtr const & operation,
-            int64 & commitVersion);
+            /* [out] */ int64 & commitVersion);
 
         Common::AsyncOperationSPtr BeginGetRepairTaskList(
             Management::RepairManager::RepairScopeIdentifierBase & scope,
@@ -1475,7 +1475,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetRepairTaskList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<Management::RepairManager::RepairTask> & result);
+            /* [out] */ std::vector<Management::RepairManager::RepairTask> & result);
 
         Common::AsyncOperationSPtr BeginUpdateRepairTaskHealthPolicy(
             Management::RepairManager::UpdateRepairTaskHealthPolicyMessageBody const & requestBody,
@@ -1484,7 +1484,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndUpdateRepairTaskHealthPolicy(
             Common::AsyncOperationSPtr const & operation,
-            int64 & commitVersion);
+            /* [out] */ int64 & commitVersion);
 
         //
         // IHealthClient methods
@@ -1501,7 +1501,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetClusterHealth(
             Common::AsyncOperationSPtr const & operation,
-            ServiceModel::ClusterHealth & clusterHealth) override;
+            /* [in][out] */ ServiceModel::ClusterHealth & clusterHealth) override;
 
         Common::AsyncOperationSPtr BeginGetNodeHealth(
             ServiceModel::NodeHealthQueryDescription const & queryDescription,
@@ -1510,7 +1510,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetNodeHealth(
             Common::AsyncOperationSPtr const & operation,
-            ServiceModel::NodeHealth & nodeHealth) override;
+            /* [in][out] */ ServiceModel::NodeHealth & nodeHealth) override;
 
         Common::AsyncOperationSPtr BeginGetApplicationHealth(
             ServiceModel::ApplicationHealthQueryDescription const & queryDescription,
@@ -1519,7 +1519,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetApplicationHealth(
             Common::AsyncOperationSPtr const & operation,
-            ServiceModel::ApplicationHealth & applicationHealth) override;
+            /* [in][out] */ ServiceModel::ApplicationHealth & applicationHealth) override;
 
         Common::AsyncOperationSPtr BeginGetServiceHealth(
             ServiceModel::ServiceHealthQueryDescription const & queryDescription,
@@ -1528,7 +1528,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetServiceHealth(
             Common::AsyncOperationSPtr const & operation,
-            ServiceModel::ServiceHealth & serviceHealth) override;
+            /* [in][out] */ ServiceModel::ServiceHealth & serviceHealth) override;
 
         Common::AsyncOperationSPtr BeginGetPartitionHealth(
             ServiceModel::PartitionHealthQueryDescription const & queryDescription,
@@ -1537,7 +1537,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetPartitionHealth(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::PartitionHealth & partitionHealth) override;
+            /* [in][out] */ ServiceModel::PartitionHealth & partitionHealth) override;
 
         Common::AsyncOperationSPtr BeginGetReplicaHealth(
             ServiceModel::ReplicaHealthQueryDescription const & queryDescription,
@@ -1546,7 +1546,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetReplicaHealth(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::ReplicaHealth & replicaHealth) override;
+            /* [in][out] */ ServiceModel::ReplicaHealth & replicaHealth) override;
 
         Common::AsyncOperationSPtr BeginGetDeployedApplicationHealth(
             ServiceModel::DeployedApplicationHealthQueryDescription const & queryDescription,
@@ -1555,7 +1555,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetDeployedApplicationHealth(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::DeployedApplicationHealth & deployedApplicationHealth) override;
+            /* [in][out] */ ServiceModel::DeployedApplicationHealth & deployedApplicationHealth) override;
 
         Common::AsyncOperationSPtr BeginGetDeployedServicePackageHealth(
             ServiceModel::DeployedServicePackageHealthQueryDescription const & queryDescription,
@@ -1564,7 +1564,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetDeployedServicePackageHealth(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::DeployedServicePackageHealth & deployedServicePackageHealth) override;
+            /* [in][out] */ ServiceModel::DeployedServicePackageHealth & deployedServicePackageHealth) override;
 
         Common::AsyncOperationSPtr BeginGetClusterHealthChunk(
             ServiceModel::ClusterHealthChunkQueryDescription && queryDescription,
@@ -1573,7 +1573,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) override;
         Common::ErrorCode EndGetClusterHealthChunk(
             Common::AsyncOperationSPtr const & operation,
-            ServiceModel::ClusterHealthChunk & clusterHealthChunk) override;
+            /* [in][out] */ ServiceModel::ClusterHealthChunk & clusterHealthChunk) override;
 
         // IInternalHealthClient methods
         Common::ErrorCode InternalReportHealth(
@@ -1592,7 +1592,7 @@ namespace Client
         Common::ErrorCode HealthGetProgress(
             std::wstring const & sourceId,
             FABRIC_HEALTH_REPORT_KIND kind,
-            FABRIC_SEQUENCE_NUMBER & progress) override;
+            /* [in][out] */ FABRIC_SEQUENCE_NUMBER & progress) override;
         Common::ErrorCode HealthSkipSequence(
             std::wstring const & sourceId,
             FABRIC_HEALTH_REPORT_KIND kind,
@@ -1630,7 +1630,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndNameExists(
             Common::AsyncOperationSPtr const & operation,
-            bool & doesExist);
+            /* [out] */ bool & doesExist);
 
         Common::AsyncOperationSPtr BeginEnumerateSubNames(
             Common::NamingUri const & name,
@@ -1647,7 +1647,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndEnumerateSubNames(
             Common::AsyncOperationSPtr const & operation,
-            Naming::EnumerateSubNamesResult & result);
+            /* [in][out] */ Naming::EnumerateSubNamesResult & result);
 
         Common::AsyncOperationSPtr BeginEnumerateProperties(
             Common::NamingUri const & name,
@@ -1664,7 +1664,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndEnumerateProperties(
             Common::AsyncOperationSPtr const & operation,
-            Naming::EnumeratePropertiesResult & result);
+            /* [in][out] */ Naming::EnumeratePropertiesResult & result);
 
         Common::AsyncOperationSPtr BeginGetPropertyMetadata(
             Common::NamingUri const & name,
@@ -1674,7 +1674,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetPropertyMetadata(
             Common::AsyncOperationSPtr const & operation,
-            Naming::NamePropertyMetadataResult & result);
+            /* [in][out] */ Naming::NamePropertyMetadataResult & result);
 
         Common::AsyncOperationSPtr BeginGetProperty(
             Common::NamingUri const & name,
@@ -1684,7 +1684,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetProperty(
             Common::AsyncOperationSPtr const & operation,
-            Naming::NamePropertyResult & result);
+            /* [in][out] */ Naming::NamePropertyResult & result);
 
         Common::AsyncOperationSPtr BeginSubmitPropertyBatch(
             Naming::NamePropertyOperationBatch && batch,
@@ -1693,10 +1693,10 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndSubmitPropertyBatch(
             Common::AsyncOperationSPtr const & operation,
-            Naming::NamePropertyOperationBatchResult & result);
+            /* [in][out] */ Naming::NamePropertyOperationBatchResult & result);
         Common::ErrorCode EndSubmitPropertyBatch(
             Common::AsyncOperationSPtr const & operation,
-            Api::IPropertyBatchResultPtr & result);
+            /* [in][out] */ Api::IPropertyBatchResultPtr & result);
 
         Common::AsyncOperationSPtr BeginDeleteProperty(
             Common::NamingUri const & name,
@@ -1759,7 +1759,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndGetServiceGroupDescription(
             Common::AsyncOperationSPtr const &,
-            Naming::ServiceGroupDescriptor &);
+            /* [in][out] */ Naming::ServiceGroupDescriptor &);
 
         Common::AsyncOperationSPtr BeginUpdateServiceGroup(
             Common::NamingUri const & name,
@@ -1781,7 +1781,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndInvokeInfrastructureCommand(
             Common::AsyncOperationSPtr const &,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         //
         // IFaultManagementClient methods
@@ -1797,7 +1797,7 @@ namespace Client
             Common::AsyncOperationSPtr const &,
             std::wstring const & nodeName,
             std::wstring const & instanceId,
-            Api::IRestartNodeResultPtr &result);
+            /* [in][out] */ Api::IRestartNodeResultPtr &result);
 
         Common::AsyncOperationSPtr BeginStartNode(
             Management::FaultAnalysisService::StartNodeDescriptionUsingNodeName const & description,
@@ -1807,7 +1807,7 @@ namespace Client
         Common::ErrorCode EndStartNode(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::StartNodeDescriptionUsingNodeName const & description,
-            Api::IStartNodeResultPtr &result);
+            /* [in][out] */ Api::IStartNodeResultPtr &result);
 
         Common::AsyncOperationSPtr BeginStopNode(
             Management::FaultAnalysisService::StopNodeDescriptionUsingNodeName const & description,
@@ -1817,7 +1817,7 @@ namespace Client
         Common::ErrorCode EndStopNode(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::StopNodeDescriptionUsingNodeName const & description,
-            Api::IStopNodeResultPtr &result);
+            /* [in][out] */ Api::IStopNodeResultPtr &result);
 
         Common::AsyncOperationSPtr BeginStopNodeInternal(
             std::wstring const & nodeName,
@@ -1838,7 +1838,7 @@ namespace Client
         Common::ErrorCode EndRestartDeployedCodePackage(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::RestartDeployedCodePackageDescriptionUsingNodeName const & description,
-            Api::IRestartDeployedCodePackageResultPtr &result);
+            /* [in][out] */ Api::IRestartDeployedCodePackageResultPtr &result);
 
         Common::AsyncOperationSPtr BeginMovePrimary(
             Management::FaultAnalysisService::MovePrimaryDescriptionUsingNodeName const & description,
@@ -1848,7 +1848,7 @@ namespace Client
         Common::ErrorCode EndMovePrimary(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::MovePrimaryDescriptionUsingNodeName const & description,
-            Api::IMovePrimaryResultPtr &result);
+            /* [in][out] */ Api::IMovePrimaryResultPtr &result);
 
         Common::AsyncOperationSPtr BeginMoveSecondary(
             Management::FaultAnalysisService::MoveSecondaryDescriptionUsingNodeName const & description,
@@ -1858,7 +1858,7 @@ namespace Client
         Common::ErrorCode EndMoveSecondary(
             Common::AsyncOperationSPtr const &,
             Management::FaultAnalysisService::MoveSecondaryDescriptionUsingNodeName const & description,
-            Api::IMoveSecondaryResultPtr &result);
+            /* [in][out] */ Api::IMoveSecondaryResultPtr &result);
 
         //
         // ITestManagementClient methods
@@ -1879,7 +1879,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode FabricClientImpl::EndGetInvokeDataLossProgress(
             Common::AsyncOperationSPtr const &operation,
-            Api::IInvokeDataLossProgressResultPtr &result);
+            /* [in][out] */ Api::IInvokeDataLossProgressResultPtr &result);
 
         Common::AsyncOperationSPtr BeginInvokeQuorumLoss(
             Management::FaultAnalysisService::InvokeQuorumLossDescription const &,
@@ -1896,7 +1896,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode FabricClientImpl::EndGetInvokeQuorumLossProgress(
             Common::AsyncOperationSPtr const &operation,
-            Api::IInvokeQuorumLossProgressResultPtr &result);
+            /* [in][out] */ Api::IInvokeQuorumLossProgressResultPtr &result);
 
         Common::AsyncOperationSPtr BeginRestartPartition(
             Management::FaultAnalysisService::RestartPartitionDescription const &,
@@ -1913,7 +1913,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode FabricClientImpl::EndGetRestartPartitionProgress(
             Common::AsyncOperationSPtr const &operation,
-            Api::IRestartPartitionProgressResultPtr &result);
+            /* [in][out] */ Api::IRestartPartitionProgressResultPtr &result);
 
         Common::AsyncOperationSPtr BeginGetTestCommandStatusList(
             Common::Win32ULong stateFilter,
@@ -1923,7 +1923,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetTestCommandStatusList(
             Common::AsyncOperationSPtr const &operation,
-            std::vector<ServiceModel::TestCommandListQueryResult> &result);
+            /* [in][out] */ std::vector<ServiceModel::TestCommandListQueryResult> &result);
 
 
         Common::AsyncOperationSPtr BeginCancelTestCommand(
@@ -1952,7 +1952,7 @@ namespace Client
 
         Common::ErrorCode FabricClientImpl::EndGetNodeTransitionProgress(
             Common::AsyncOperationSPtr const &operation,
-            Api::INodeTransitionProgressResultPtr &result);
+            /* [in][out] */ Api::INodeTransitionProgressResultPtr &result);
 
             // Chaos
         Common::AsyncOperationSPtr BeginStartChaos(
@@ -1976,10 +1976,10 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode FabricClientImpl::EndGetChaos(
             Common::AsyncOperationSPtr const &,
-            Api::IChaosDescriptionResultPtr &result);
+            /* [out] */ Api::IChaosDescriptionResultPtr &result);
         Common::ErrorCode FabricClientImpl::EndGetChaos(
             Common::AsyncOperationSPtr const &,
-            Api::ISystemServiceApiResultPtr &result);
+            /* [out] */ Api::ISystemServiceApiResultPtr &result);
 
         Common::AsyncOperationSPtr FabricClientImpl::BeginGetChaosReport(
             Management::FaultAnalysisService::GetChaosReportDescription const &,
@@ -1988,7 +1988,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode FabricClientImpl::EndGetChaosReport(
             Common::AsyncOperationSPtr const &operation,
-            Api::IChaosReportResultPtr &result);
+            /* [in][out] */ Api::IChaosReportResultPtr &result);
 
         Common::AsyncOperationSPtr FabricClientImpl::BeginGetChaosEvents(
             Management::FaultAnalysisService::GetChaosEventsDescription const &,
@@ -1997,10 +1997,10 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode FabricClientImpl::EndGetChaosEvents(
             Common::AsyncOperationSPtr const &operation,
-            Api::IChaosEventsSegmentResultPtr &result);
+            /* [in][out] */ Api::IChaosEventsSegmentResultPtr &result);
         Common::ErrorCode FabricClientImpl::EndGetChaosEvents(
             Common::AsyncOperationSPtr const &operation,
-            Api::ISystemServiceApiResultPtr &result);
+            /* [in][out] */ Api::ISystemServiceApiResultPtr &result);
 
         Common::AsyncOperationSPtr FabricClientImpl::BeginGetChaosSchedule(
             Common::TimeSpan const timeout,
@@ -2008,10 +2008,10 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode FabricClientImpl::EndGetChaosSchedule(
             Common::AsyncOperationSPtr const &operation,
-            Api::IChaosScheduleDescriptionResultPtr &result);
+            /* [in][out] */ Api::IChaosScheduleDescriptionResultPtr &result);
         Common::ErrorCode FabricClientImpl::EndGetChaosSchedule(
             Common::AsyncOperationSPtr const &operation,
-            Api::ISystemServiceApiResultPtr &result);
+            /* [in][out] */ Api::ISystemServiceApiResultPtr &result);
 
         Common::AsyncOperationSPtr FabricClientImpl::BeginSetChaosSchedule(
             Management::FaultAnalysisService::SetChaosScheduleDescription const & setChaosScheduleDescription,
@@ -2061,7 +2061,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode EndRunCommand(
             Common::AsyncOperationSPtr const &,
-            std::wstring & result);
+            /* [out] */ std::wstring & result);
 
         Common::AsyncOperationSPtr BeginReportStartTaskSuccess(
             std::wstring const &taskId,
@@ -2141,7 +2141,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndGetStagingLocation(
             Common::AsyncOperationSPtr const &,
-            std::wstring & stagingLocationShare);
+            /* [out] */ std::wstring & stagingLocationShare);
 
         Common::AsyncOperationSPtr BeginUpload(
             Common::Guid const & targetPartitionId,
@@ -2174,7 +2174,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndCheckExistence(
             Common::AsyncOperationSPtr const &,
-            bool & result);
+            /* [out] */ bool & result);
 
         Common::AsyncOperationSPtr BeginListFiles(
             Common::Guid const & targetPartitionId,
@@ -2188,10 +2188,10 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndListFiles(
             Common::AsyncOperationSPtr const &,
-            std::vector<Management::FileStoreService::StoreFileInfo> & availableFiles,
-            std::vector<Management::FileStoreService::StoreFolderInfo> & availableFolders,
-            std::vector<std::wstring> & availableShares,
-            std::wstring & continuationToken);
+            /* [out] */ std::vector<Management::FileStoreService::StoreFileInfo> & availableFiles,
+            /* [out] */ std::vector<Management::FileStoreService::StoreFolderInfo> & availableFolders,
+            /* [out] */ std::vector<std::wstring> & availableShares,
+            /* [out] */ std::wstring & continuationToken);
 
         Common::AsyncOperationSPtr BeginDelete(
             Common::Guid const & targetPartitionId,
@@ -2210,7 +2210,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndInternalGetStoreLocation(
             Common::AsyncOperationSPtr const &,
-            std::wstring & storeLocationShare);
+            /* [out] */ std::wstring & storeLocationShare);
 
         Common::AsyncOperationSPtr BeginInternalGetStoreLocations(
             Common::Guid const & targetPartitionId,
@@ -2219,7 +2219,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndInternalGetStoreLocations(
             Common::AsyncOperationSPtr const &,
-            std::vector<std::wstring> & secondaryShares);
+            /* [out] */ std::vector<std::wstring> & secondaryShares);
 
         Common::AsyncOperationSPtr BeginInternalListFile(
             Common::NamingUri const & serviceName,
@@ -2230,10 +2230,10 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndInternalListFile(
             Common::AsyncOperationSPtr const &parent,
-            bool & isPresent,
-            Management::FileStoreService::FileState::Enum & currentState,
-            Management::FileStoreService::StoreFileVersion & currentVersion,
-            std::wstring & storeShareLocation);
+            /* [out] */ bool & isPresent,
+            /* [out] */ Management::FileStoreService::FileState::Enum & currentState,
+            /* [out] */ Management::FileStoreService::StoreFileVersion & currentVersion,
+            /* [out] */ std::wstring & storeShareLocation);
 
         Common::AsyncOperationSPtr BeginListUploadSession(
             Common::Guid const & targetPartitionId,
@@ -2244,7 +2244,7 @@ namespace Client
             Common::AsyncOperationSPtr const &parent);
         Common::ErrorCode EndListUploadSession(
             Common::AsyncOperationSPtr const & operation,
-            Management::FileStoreService::UploadSession & uploadSessions);
+            /* [out] */ Management::FileStoreService::UploadSession & uploadSessions);
 
         Common::AsyncOperationSPtr BeginCreateUploadSession(
             Common::Guid const & targetPartitionId,
@@ -2271,8 +2271,8 @@ namespace Client
 
         Common::AsyncOperationSPtr BeginUploadChunkContent(
             Common::Guid const & targetPartitionId,
-            Transport::MessageUPtr & chunkContentMessage,
-            Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
+            /* [in][out] */ Transport::MessageUPtr & chunkContentMessage,
+            /* [in][out] */ Management::FileStoreService::UploadChunkContentDescription & uploadChunkContentDescription,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
@@ -2303,7 +2303,7 @@ namespace Client
         //
         Common::ErrorCode GetNthNamingPartitionId(
             Common::Win32ULong n,
-            Reliability::ConsistencyUnitId &partitionId);
+            /* [in][out] */ Reliability::ConsistencyUnitId &partitionId);
 
         Common::AsyncOperationSPtr BeginResolvePartition(
             Reliability::ConsistencyUnitId const& partitionId,
@@ -2313,11 +2313,11 @@ namespace Client
 
         Common::ErrorCode EndResolvePartition(
             Common::AsyncOperationSPtr const & operation,
-            Api::IResolvedServicePartitionResultPtr &result);
+            /* [in][out] */ Api::IResolvedServicePartitionResultPtr &result);
 
         Common::ErrorCode EndResolvePartition(
             Common::AsyncOperationSPtr const & operation,
-            Naming::ResolvedServicePartitionSPtr &result);
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr &result);
 
         Common::AsyncOperationSPtr BeginResolveNameOwner(
             Common::NamingUri const& name,
@@ -2327,7 +2327,7 @@ namespace Client
 
         Common::ErrorCode EndResolveNameOwner(
             Common::AsyncOperationSPtr const & operation,
-            Api::IResolvedServicePartitionResultPtr &result);
+            /* [in][out] */ Api::IResolvedServicePartitionResultPtr &result);
 
         Common::ErrorCode NodeIdFromNameOwnerAddress(
             std::wstring const& address,
@@ -2338,7 +2338,7 @@ namespace Client
             Federation::NodeId & federationNodeId);
 
         Common::ErrorCode GetCurrentGatewayAddress(
-            std::wstring &result);
+            /* [in][out] */ std::wstring &result);
 
         //
         // IInternalTokenValidationServiceClient methods.
@@ -2351,7 +2351,7 @@ namespace Client
 
         Common::ErrorCode EndGetMetadata(
             Common::AsyncOperationSPtr const &operation,
-            ServiceModel::TokenValidationServiceMetadata &metadata);
+            /* [out] */ ServiceModel::TokenValidationServiceMetadata &metadata);
 
         Common::AsyncOperationSPtr BeginValidateToken(
             std::wstring const &token,
@@ -2361,8 +2361,8 @@ namespace Client
 
         Common::ErrorCode EndValidateToken(
             Common::AsyncOperationSPtr const &operation,
-            Common::TimeSpan &expirationTime,
-            std::vector<ServiceModel::Claim> &claimsList);
+            /* [out] */ Common::TimeSpan &expirationTime,
+            /* [out] */ std::vector<ServiceModel::Claim> &claimsList);
 
         static const ClientEventSource Trace;
         static const Common::StringLiteral CommunicationTraceComponent;
@@ -2375,7 +2375,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndInternalForwardToService(
             Common::AsyncOperationSPtr const &operation,
-            ClientServerReplyMessageUPtr &reply);
+            /* [in][out] */ ClientServerReplyMessageUPtr &reply);
 
         Common::AsyncOperationSPtr BeginInternalLocationChangeNotificationRequest(
             std::vector<Naming::ServiceLocationNotificationRequestData> && requests,
@@ -2385,11 +2385,11 @@ namespace Client
 
         Common::ErrorCode EndInternalLocationChangeNotificationRequest(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<Naming::ResolvedServicePartitionSPtr> & addresses,
-            std::vector<Naming::AddressDetectionFailureSPtr> & failures,
-            bool & updateNonProcessedRequest,
-            std::unique_ptr<Naming::NameRangeTuple> & firstNonProcessedRequest,
-            Transport::FabricActivityHeader & activityHeader);
+            /* [in][out] */ std::vector<Naming::ResolvedServicePartitionSPtr> & addresses,
+            /* [in][out] */ std::vector<Naming::AddressDetectionFailureSPtr> & failures,
+            /* [out] */ bool & updateNonProcessedRequest,
+            /* [in][out] */ std::unique_ptr<Naming::NameRangeTuple> & firstNonProcessedRequest,
+            /* [in][out] */ Transport::FabricActivityHeader & activityHeader);
 
         // ISecretStoreClient methods
         Common::AsyncOperationSPtr BeginGetSecrets(
@@ -2400,7 +2400,7 @@ namespace Client
 
         Common::ErrorCode EndGetSecrets(
             Common::AsyncOperationSPtr const & operation,
-            Management::CentralSecretService::SecretsDescription & result) override;
+            /* [out] */ Management::CentralSecretService::SecretsDescription & result) override;
 
         Common::AsyncOperationSPtr BeginSetSecrets(
             Management::CentralSecretService::SecretsDescription & secretsDescription,
@@ -2410,7 +2410,7 @@ namespace Client
 
         Common::ErrorCode EndSetSecrets(
             Common::AsyncOperationSPtr const & operation,
-            Management::CentralSecretService::SecretsDescription & result) override;
+            /* [out] */ Management::CentralSecretService::SecretsDescription & result) override;
 
         Common::AsyncOperationSPtr BeginRemoveSecrets(
             Management::CentralSecretService::SecretReferencesDescription & secretReferencesDescription,
@@ -2420,7 +2420,7 @@ namespace Client
 
         Common::ErrorCode EndRemoveSecrets(
             Common::AsyncOperationSPtr const & operation,
-            Management::CentralSecretService::SecretReferencesDescription & result) override;
+            /* [out] */ Management::CentralSecretService::SecretReferencesDescription & result) override;
 
         Common::AsyncOperationSPtr BeginGetSecretVersions(
             Management::CentralSecretService::SecretReferencesDescription & secretReferencesDescription,
@@ -2430,7 +2430,7 @@ namespace Client
 
         Common::ErrorCode EndGetSecretVersions(
             Common::AsyncOperationSPtr const & operation,
-            Management::CentralSecretService::SecretReferencesDescription & result) override;
+            /* [out] */ Management::CentralSecretService::SecretReferencesDescription & result) override;
 
         // IResourceManagerClient methods
         Common::AsyncOperationSPtr BeginClaimResource(
@@ -2441,7 +2441,7 @@ namespace Client
 
         Common::ErrorCode EndClaimResource(
             Common::AsyncOperationSPtr const & operation,
-            Management::ResourceManager::ResourceMetadata & result) override;
+            /* [out] */ Management::ResourceManager::ResourceMetadata & result) override;
 
         Common::AsyncOperationSPtr BeginReleaseResource(
             Management::ResourceManager::Claim const & claim,
@@ -2471,7 +2471,7 @@ namespace Client
 
         Common::ErrorCode EndGetAcl(
             Common::AsyncOperationSPtr const & operation,
-            AccessControl::FabricAcl & fabricAcl) override;
+            /* [out] */ AccessControl::FabricAcl & fabricAcl) override;
 
         //
         // IGatewayResourceManager client
@@ -2483,7 +2483,7 @@ namespace Client
             Common::AsyncOperationSPtr const &) override;
         virtual Common::ErrorCode EndCreateOrUpdateGatewayResource(
             Common::AsyncOperationSPtr const &,
-            std::wstring & descriptionStr) override;
+            /* [out] */ std::wstring & descriptionStr) override;
 
         virtual Common::AsyncOperationSPtr BeginGetGatewayResourceList(
             ServiceModel::ModelV2::GatewayResourceQueryDescription && gatewayQueryDescription,
@@ -2507,7 +2507,7 @@ namespace Client
         bool Test_TryGetCachedServiceResolution(
             Common::NamingUri const & name,
             Naming::PartitionKey const & key,
-            Naming::ResolvedServicePartitionSPtr & result);
+            /* [out] */ Naming::ResolvedServicePartitionSPtr & result);
 
         HealthReportingComponent & Test_GetReportingComponent() const { return healthClient_->HealthReportingClient; }
 
@@ -2527,11 +2527,11 @@ namespace Client
 
         Common::ErrorCode EndInternalGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description) override;
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description) override;
 
         Common::ErrorCode EndInternalGetServiceDescription(
             Common::AsyncOperationSPtr const & operation,
-            LruClientCacheEntrySPtr & cacheEntry);
+            /* [in][out] */ LruClientCacheEntrySPtr & cacheEntry);
 
         class RequestReplyAsyncOperation;
 
@@ -2556,7 +2556,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode Test_EndResolveNamespaceManager(
             Common::AsyncOperationSPtr const &,
-            std::wstring &);
+            /* [out] */ std::wstring &);
 
         Common::AsyncOperationSPtr Test_BeginTestNamespaceManager(
             std::wstring const & svcName,
@@ -2569,7 +2569,7 @@ namespace Client
             Common::AsyncOperationSPtr const &);
         Common::ErrorCode Test_EndTestNamespaceManager(
             Common::AsyncOperationSPtr const &,
-            std::vector<byte> & result);
+            /* [out] */ std::vector<byte> & result);
 
     protected:
         Common::ErrorCode OnOpen();
@@ -2594,16 +2594,16 @@ namespace Client
         Common::ErrorCode EnsureOpened();
         void CleanupOnClose();
 
-        Common::ErrorCode GetImageStoreClient(std::wstring const & imageStoreConnectionString, Common::RootedObjectPointer<Management::ImageStore::IImageStore> & imageStore);
+        Common::ErrorCode GetImageStoreClient(std::wstring const & imageStoreConnectionString, /* [out] */ Common::RootedObjectPointer<Management::ImageStore::IImageStore> & imageStore);
 
-        bool GetFabricUri(std::wstring const& uriString, Common::NamingUri &uri, bool allowSystemApplication = true);
+        bool GetFabricUri(std::wstring const& uriString, /* [out] */ Common::NamingUri &uri, bool allowSystemApplication = true);
 
         std::wstring GetLocalGatewayAddress();
 
         Common::ErrorCode EndInternalGetServiceDescription(
             Common::AsyncOperationSPtr const & operation,
-            Naming::PartitionedServiceDescriptor & description,
-            LruClientCacheEntrySPtr & cacheEntry);
+            /* [in][out] */ Naming::PartitionedServiceDescriptor & description,
+            /* [in][out] */ LruClientCacheEntrySPtr & cacheEntry);
 
         void OnConnected(
             ClientConnectionManager::HandlerId,
@@ -2617,7 +2617,7 @@ namespace Client
         Common::ErrorCode OnClaimsRetrieval(
             ClientConnectionManager::HandlerId,
             std::shared_ptr<Transport::ClaimsRetrievalMetadata> const &,
-            std::wstring & token);
+            /* [out] */ std::wstring & token);
         Common::ErrorCode OnNotificationReceived(std::vector<ServiceNotificationResultSPtr> const &);
 
         static bool IsFASOrUOSReconfiguring(Common::ErrorCode const& error);

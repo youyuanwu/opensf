@@ -19,13 +19,13 @@ namespace Query
 
     protected:
         virtual bool IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification);
-        virtual Common::ErrorCode AddEntityKeyFromHealthResult(ServiceModel::QueryResult & queryResult, std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap);
+        virtual Common::ErrorCode AddEntityKeyFromHealthResult(/* [in] */ ServiceModel::QueryResult & queryResult, /* [in][out] */ std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap);
         virtual std::wstring GetEntityKeyFromEntityResult(ServiceModel::ServiceQueryResult const & entityInformation);
 
         virtual Common::ErrorCode OnParallelQueryExecutionComplete(
             Common::ActivityId const & activityId,
             std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-            Transport::MessageUPtr & replyMessage);
+            /* [out] */ Transport::MessageUPtr & replyMessage);
 
     private:
         static bool IsAdhocServicesRequest(ServiceModel::QueryArgumentMap const & queryArgs);

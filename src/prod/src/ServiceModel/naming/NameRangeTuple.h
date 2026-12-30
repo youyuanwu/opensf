@@ -22,7 +22,7 @@ namespace Naming
         __declspec(property(get=get_Info)) PartitionInfo const & Info;
         inline PartitionInfo const & get_Info() const { return info_; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;

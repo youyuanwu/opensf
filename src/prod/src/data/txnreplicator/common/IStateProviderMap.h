@@ -20,8 +20,8 @@ namespace TxnReplicator
         /// If not, return SF_STATUS_NAME_DOES_NOT_EXIST NTSTATUS error code and null SPtr to the reqeusted ISP2.
         /// </returns>
         virtual ktl::StatusCode Get(
-            KUriView const & stateProviderName,
-            IStateProvider2::SPtr & stateProvider) noexcept = 0;
+            /* [in] */ KUriView const & stateProviderName,
+            /* [out] */ IStateProvider2::SPtr & stateProvider) noexcept = 0;
 
         /// <summary>
         /// Adds a state provider from the state manager.
@@ -29,12 +29,12 @@ namespace TxnReplicator
         /// If the state provider exists, return SF_STATUS_NAME_ALREADY_EXISTS NTSTATUS error code.
         /// If not, return STATUS_SUCCESS when add is successful.
         virtual ktl::Awaitable<ktl::StatusCode> AddAsync(
-            Transaction & transaction,
-            KUriView const & stateProviderName,
-            KStringView const & stateProvider,
-            Data::Utilities::OperationData const * const initializationParameters = nullptr,
-            Common::TimeSpan const & timeout = Common::TimeSpan::MaxValue,
-            ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [in] */ KUriView const & stateProviderName,
+            /* [in] */ KStringView const & stateProvider,
+            /* [in][optional] */ Data::Utilities::OperationData const * const initializationParameters = nullptr,
+            /* [in][optional] */ Common::TimeSpan const & timeout = Common::TimeSpan::MaxValue,
+            /* [in][optional] */ ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) noexcept = 0;
 
         /// <summary>
         /// Removes a state provider from the state manager.
@@ -42,17 +42,17 @@ namespace TxnReplicator
         /// If the state provider exists, return STATUS_SUCCESS when remove is successful.
         /// If not, return SF_STATUS_NAME_DOES_NOT_EXIST NTSTATUS error code.
         virtual ktl::Awaitable<ktl::StatusCode> RemoveAsync(
-            Transaction & transaction,
-            KUriView const & stateProviderName,
-            Common::TimeSpan const & timeout = Common::TimeSpan::MaxValue,
-            ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [in] */ KUriView const & stateProviderName,
+            /* [in][optional] */ Common::TimeSpan const & timeout = Common::TimeSpan::MaxValue,
+            /* [in][optional] */ ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) noexcept = 0;
 
         /// <summary>
         /// Gets state providers registered with the state manager.
         /// </summary>
         virtual ktl::StatusCode CreateEnumerator(
-            bool parentsOnly,
-            Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept = 0;
+            /* [in] */ bool parentsOnly,
+            /* [out] */ Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept = 0;
 
         /// <summary>
         /// Get the state provider from the state manager if it exists, otherwise add the state provider to
@@ -67,13 +67,13 @@ namespace TxnReplicator
         /// If any exception is caught, return a NTSTATUS error code.
         /// </returns>
         virtual ktl::Awaitable<ktl::StatusCode> GetOrAddAsync(
-            Transaction & transaction,
-            KUriView const & stateProviderName,
-            KStringView const & stateProviderTypeName,
-            IStateProvider2::SPtr & stateProvider,
-            bool & alreadyExist,
-            Data::Utilities::OperationData const * const initializationParameters = nullptr,
-            Common::TimeSpan const & timeout = Common::TimeSpan::MaxValue,
-            ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) noexcept = 0;
+            /* [in] */ Transaction & transaction,
+            /* [in] */ KUriView const & stateProviderName,
+            /* [in] */ KStringView const & stateProviderTypeName,
+            /* [out] */ IStateProvider2::SPtr & stateProvider,
+            /* [out] */ bool & alreadyExist,
+            /* [in][optional] */ Data::Utilities::OperationData const * const initializationParameters = nullptr,
+            /* [in][optional] */ Common::TimeSpan const & timeout = Common::TimeSpan::MaxValue,
+            /* [in][optional] */ ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) noexcept = 0;
     };
 }

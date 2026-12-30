@@ -76,7 +76,7 @@ DomainUser::~DomainUser()
 {
 }
 
-ErrorCode DomainUser::CreateLogonToken(AccessTokenSPtr & userToken)
+ErrorCode DomainUser::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 {
 //LINUXTODO
 #if defined(PLATFORM_UNIX)

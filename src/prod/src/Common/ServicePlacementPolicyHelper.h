@@ -16,14 +16,14 @@ namespace Common
     public:
 
         static SfResult PolicyDescriptionToPlacementConstraints(
-            const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
-            const std::wstring & domainName,
-            std::wstring & placementConstraints
+            /* [in] */ const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
+            /* [in] */ const std::wstring & domainName,
+            /* [out] */ std::wstring & placementConstraints
             );
 
         static SfResult PolicyDescriptionToDomainName(
-            const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
-            std::wstring & domainName
+            /* [in] */ const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
+            /* [out] */ std::wstring & domainName
             );
 
         static bool IsValidPlacementPolicyType(const FABRIC_PLACEMENT_POLICY_TYPE & policyType);

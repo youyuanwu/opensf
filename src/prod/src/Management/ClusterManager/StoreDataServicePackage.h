@@ -45,7 +45,7 @@ namespace Management
             static Common::ErrorCode ReadServicePackages(
                 Store::StoreTransaction const &, 
                 ServiceModelApplicationId const &, 
-                std::vector<StoreDataServicePackage> &);
+                /* [out] */ std::vector<StoreDataServicePackage> &);
 
             virtual ~StoreDataServicePackage() { }
             virtual std::wstring const & get_Type() const;

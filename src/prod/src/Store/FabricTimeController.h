@@ -15,9 +15,9 @@ namespace Store
         using PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>::get_TraceId;
         DENY_COPY(FabricTimeController);
     public:
-        FabricTimeController(ReplicatedStore & replicatedStore);
+        FabricTimeController(/* [in] */ ReplicatedStore & replicatedStore);
         virtual ~FabricTimeController();
-        Common::ErrorCode GetCurrentStoreTime(int64 & currentStoreTime);
+        Common::ErrorCode GetCurrentStoreTime(/* [out] */ int64 & currentStoreTime);
         void Start(bool setCancelWait = false);
         void Cancel();
 

@@ -95,7 +95,7 @@ bool ReplicationEndpointId::IsEmpty() const
            this->incarnationId_ == Common::Guid::Empty();
 }
 
-void ReplicationEndpointId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicationEndpointId::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     // Trace out the parition id even though it is already available in the type of the trace because this method
     // is used for generating the endpoint as well (overloaded operator << for TextWriter)

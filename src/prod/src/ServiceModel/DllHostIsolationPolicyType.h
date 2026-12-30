@@ -20,9 +20,9 @@ namespace ServiceModel
     namespace CodePackageIsolationPolicyType
     {
         std::wstring ToString(Enum const & val);
-        Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, /* [out] */ Enum & val);
         FABRIC_DLLHOST_ISOLATION_POLICY ToPublicApi(Enum const & val);
 
-        bool TryParseFromString(std::wstring const& string, Enum & val);
+        bool TryParseFromString(std::wstring const& string, /* [out] */ Enum & val);
     };
 }

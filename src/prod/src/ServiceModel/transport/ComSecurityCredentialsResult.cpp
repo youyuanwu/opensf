@@ -74,10 +74,10 @@ Common::SfResult ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(
 }
 
 Common::SfResult ComSecurityCredentialsResult::FromConfig(
-    ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    std::wstring const & configurationPackageName,
-    std::wstring const & sectionName,
-    IFabricSecurityCredentialsResult ** securityCredentialsResult)
+    /* [in] */ ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    /* [in] */ std::wstring const & configurationPackageName,
+    /* [in] */ std::wstring const & sectionName,
+    /* [out] */ IFabricSecurityCredentialsResult ** securityCredentialsResult)
 {
     // Validate code package activation context is not null
     if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
@@ -210,7 +210,7 @@ Common::SfResult ComSecurityCredentialsResult::FromConfig(
 }
  
 Common::SfResult ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig(
-    IFabricSecurityCredentialsResult ** securityCredentialsResult)
+    /* [out] */ IFabricSecurityCredentialsResult ** securityCredentialsResult)
 {
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();  
     FabricNodeConfigSPtr config_ = make_shared<FabricNodeConfig>();

@@ -71,12 +71,12 @@ void FabricGetCrashLeasingApplicationCallback(void *(*callback))
 }
 
 /* [entry] */ HRESULT FabricEncryptText(
-    /* [in] */ LPCWSTR text,
-    /* [in] */ LPCWSTR certThumbPrint,
-    /* [in] */ LPCWSTR certStoreName,
+    /* [in][string] */ LPCWSTR text,
+    /* [in][string] */ LPCWSTR certThumbPrint,
+    /* [in][string] */ LPCWSTR certStoreName,
     /* [in] */ FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [in] */ LPCSTR algorithmOid,
-    /* [out] */ IFabricStringResult **encryptedValue)
+    /* [in][optional][string] */ LPCSTR algorithmOid,
+    /* [out][nullable_result] */ IFabricStringResult **encryptedValue)
 {
     Common::DllConfig::GetConfig();
 
@@ -116,9 +116,9 @@ void FabricGetCrashLeasingApplicationCallback(void *(*callback))
 }
 
 /* [entry] */ HRESULT FabricDecryptText(
-    /* [in] */ LPCWSTR encryptedText,
+    /* [in][string] */ LPCWSTR encryptedText,
     /* [in] */ FABRIC_X509_STORE_LOCATION certStoreLocation,
-    /* [out] */ IFabricStringResult **decryptedText)
+    /* [out][nullable_result] */ IFabricStringResult **decryptedText)
 {
     Common::DllConfig::GetConfig();
 

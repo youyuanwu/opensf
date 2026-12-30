@@ -14,7 +14,7 @@ namespace Naming
     public:
         UpdateServiceAtAuthorityAsyncOperation(
             Common::NamingUri const & name,
-            NamingStore & store,
+            /* [in] */ NamingStore & store,
             bool isUpdateComplete,
             ServiceUpdateDescription const & updateDescription,
             Transport::FabricActivityHeader const & activityHeader,

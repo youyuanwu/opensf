@@ -43,7 +43,7 @@ namespace Hosting2
         ServicePackageOperation const & operator = (ServicePackageOperation const & other);
         ServicePackageOperation const & operator = (ServicePackageOperation && other);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
     private:
         std::wstring packageName_;

@@ -18,7 +18,7 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("ProcessUploadRequestAsyncOperation");
 
 ProcessUploadRequestAsyncOperation::ProcessUploadRequestAsyncOperation(
-    RequestManager & requestManager,
+    /* [in] */ RequestManager & requestManager,
     UploadRequest && uploadRequest,
     IpcReceiverContextUPtr && receiverContext,
     Common::ActivityId const & activityId,
@@ -69,7 +69,7 @@ AsyncOperationSPtr ProcessUploadRequestAsyncOperation::BeginOperation(
 }
 
 ErrorCode ProcessUploadRequestAsyncOperation::EndOperation(
-    Transport::MessageUPtr & reply,
+    /* [out] */ Transport::MessageUPtr & reply,
     Common::AsyncOperationSPtr const & asyncOperation)
 {
     auto errorCode = FileAsyncOperation::End(asyncOperation);
@@ -100,7 +100,7 @@ ErrorCode ProcessUploadRequestAsyncOperation::EndOperation(
 }
 
 
-void ProcessUploadRequestAsyncOperation::OnRequestCompleted(Common::ErrorCode & error)
+void ProcessUploadRequestAsyncOperation::OnRequestCompleted(/* [in][out] */ Common::ErrorCode & error)
 {
     // Override the base to NOT overwrite 'NotPrimary' ErrorCode with 'FileStoreServiceNotReady' since the copying staging has to done at the client side.
     ConvertObjectClosedErrorCode(error);

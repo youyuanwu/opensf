@@ -18,25 +18,25 @@ namespace Serialization
 
         virtual ~FabricSerializable();
 
-        FabricSerializable(FabricSerializable const & serializable);
+        FabricSerializable(/* [in] */ FabricSerializable const & serializable);
 
-        FabricSerializable(FabricSerializable && serializable);
+        FabricSerializable(/* [in] */ FabricSerializable && serializable);
 
-        FabricSerializable & operator=(FabricSerializable && serializable);
+        FabricSerializable & operator=(/* [in] */ FabricSerializable && serializable);
 
-        FabricSerializable & operator=(FabricSerializable  const & serializable);
+        FabricSerializable & operator=(/* [in] */ FabricSerializable  const & serializable);
 
-        bool operator==(FabricSerializable const & serializable) const;
+        bool operator==(/* [in] */ FabricSerializable const & serializable) const;
 
-        virtual ktl::StatusCode GetTypeInformation(FabricTypeInformation & typeInformation) const;
+        virtual ktl::StatusCode GetTypeInformation(/* [out] */ FabricTypeInformation & typeInformation) const;
 
-        virtual ktl::StatusCode Write(IFabricSerializableStream * stream);
+        virtual ktl::StatusCode Write(/* [in] */ IFabricSerializableStream * stream);
 
-        virtual ktl::StatusCode Read(IFabricSerializableStream * stream);
+        virtual ktl::StatusCode Read(/* [in] */ IFabricSerializableStream * stream);
 
-        virtual ktl::StatusCode GetUnknownData(std::uint32_t scope, FabricIOBuffer & data);
+        virtual ktl::StatusCode GetUnknownData(/* [in] */ std::uint32_t scope, /* [out] */ FabricIOBuffer & data);
 
-        virtual ktl::StatusCode SetUnknownData(std::uint32_t scope, FabricIOBuffer buffer);
+        virtual ktl::StatusCode SetUnknownData(/* [in] */ std::uint32_t scope, /* [in] */ FabricIOBuffer buffer);
 
         virtual void ClearUnknownData()
         {

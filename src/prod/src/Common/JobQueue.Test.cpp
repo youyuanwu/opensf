@@ -260,8 +260,8 @@ namespace Common
     {
     public:
         AsyncJobItem(
-            IAsyncJobQueue & jobQueue,
-            atomic_long & activeJobCounter,
+            /* [in] */ IAsyncJobQueue & jobQueue,
+            /* [in] */ atomic_long & activeJobCounter,
             int delayMillis)
             : jobQueue_(jobQueue)
             , activeJobCounter_(activeJobCounter)

@@ -16,7 +16,7 @@ namespace Reliability
 
         public:
             CloseAsyncOperation(
-                Replicator & parent,
+                /* [in] */ Replicator & parent,
                 Common::AsyncCallback const & callback, 
                 Common::AsyncOperationSPtr const & state);
 

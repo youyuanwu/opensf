@@ -41,8 +41,8 @@ PartitionAggregatedHealthState::~PartitionAggregatedHealthState()
 }
 
 Common::ErrorCode PartitionAggregatedHealthState::ToPublicApi(
-    Common::ScopedHeap &,
-    FABRIC_PARTITION_HEALTH_STATE & publicPartitionAggregatedHealthState) const
+    /* [in] */ Common::ScopedHeap &,
+    /* [out] */ FABRIC_PARTITION_HEALTH_STATE & publicPartitionAggregatedHealthState) const
 {
     // Entity information
     publicPartitionAggregatedHealthState.PartitionId = partitionId_.AsGUID();
@@ -65,7 +65,7 @@ Common::ErrorCode PartitionAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void PartitionAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void PartitionAggregatedHealthState::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("PartitionAggregatedHealthState({0}: {1})", partitionId_, aggregatedHealthState_);
 }

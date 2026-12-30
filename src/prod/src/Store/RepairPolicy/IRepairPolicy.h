@@ -16,12 +16,12 @@ namespace Store
         virtual Common::AsyncOperationSPtr BeginGetRepairActionOnOpen(
             RepairDescription const &,
             Common::TimeSpan const &,
-            Common::AsyncCallback const &,
-            Common::AsyncOperationSPtr const &) = 0;
+            /* [in] */ Common::AsyncCallback const &,
+            /* [in] */ Common::AsyncOperationSPtr const &) = 0;
 
         virtual Common::ErrorCode EndGetRepairActionOnOpen(
-            Common::AsyncOperationSPtr const & operation,
-            RepairAction::Enum &) = 0;
+            /* [in] */ Common::AsyncOperationSPtr const & operation,
+            /* [out] */ RepairAction::Enum &) = 0;
     };
 
     typedef std::shared_ptr<IRepairPolicy> IRepairPolicySPtr;

@@ -10,7 +10,7 @@ import opensf.common.tracing;
 
 BOOLEAN
 IsValidProcessHandle(
-    HANDLE UserModeProcessHandle
+    /* [in] */ HANDLE UserModeProcessHandle
     )
     
 /*++
@@ -68,7 +68,7 @@ Return Value:
 BOOLEAN
 IsValidString(
     PWCHAR String,
-    ULONG StringWcharLengthIncludingNullTerminator
+    /* [in] */ ULONG StringWcharLengthIncludingNullTerminator
     )
 
 /*++
@@ -99,7 +99,7 @@ Return Value:
 
 BOOLEAN
 IsValidListenEndpoint(
-    PTRANSPORT_LISTEN_ENDPOINT listenEndpoint
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT listenEndpoint
     )
 {
     ULONG terminatorIndex;
@@ -149,7 +149,7 @@ IsValidListenEndpoint(
 
 BOOLEAN
 IsValidDuration(
-    LONG Duration
+    /* [in] */ LONG Duration
     )
 
 /*++

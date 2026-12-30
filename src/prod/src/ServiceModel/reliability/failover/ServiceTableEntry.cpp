@@ -125,7 +125,7 @@ void ServiceTableEntry::EnsureEmpty(int64 version)
     serviceReplicaSet_ = move(empty);
 }
 
-void ServiceTableEntry::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceTableEntry::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << "ConsistencyUnitId: " << consistencyUnitId_ << ", " << serviceReplicaSet_;
 }

@@ -22,7 +22,7 @@ import opensf.fabricupgradeorchestrationservice.internal;
 // 
 /* [entry] */ HRESULT CreateFabricUpgradeOrchestrationServiceAgent( 
     /* [in] */ REFIID riid,
-    /* [out, retval] */ void ** fabricUpgradeOrchestrationServiceAgent)
+    /* [out, retval][nullable_result] */ void ** fabricUpgradeOrchestrationServiceAgent)
 {
     Common::DllConfig::GetConfig();
 

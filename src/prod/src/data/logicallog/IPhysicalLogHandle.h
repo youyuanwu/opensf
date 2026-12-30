@@ -33,7 +33,7 @@ namespace Data
             ///        will remain open - they have an independent life-span once created.
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the CloseAsync operation</param>
-            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Abort the physical log handle instance synchronously - will occur automatically through GC if CloseAsync is
@@ -70,15 +70,15 @@ namespace Data
             /// <param name="cancellationToken">Used to cancel the CreateAndOpenLogicalLogAsync operation</param>
             /// <returns>The open ILogicalLog (handle) used to further manipulate the related logical log resources</returns>
             virtual ktl::Awaitable<ktl::StatusCode> CreateAndOpenLogicalLogAsync(
-                KGuid const & logicalLogId,
-                KString::CSPtr & optionalLogStreamAlias,
-                KString const & path,
-                KBuffer::SPtr securityDescriptor, // todo: is a SecurityDescriptor (was FileSecurity in managed).  We may want to create a strong KTL type for this backed by a KBuffer.
-                std::int64_t maximumSize,
-                std::uint32_t maximumBlockSize,
-                LogCreationFlags creationFlags,
-                ktl::CancellationToken const & cancellationToken,
-                ILogicalLog::SPtr& logicalLog) = 0;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in][optional] */ KString::CSPtr & optionalLogStreamAlias,
+                /* [in] */ KString const & path,
+                /* [in][optional] */ KBuffer::SPtr securityDescriptor, // todo: is a SecurityDescriptor (was FileSecurity in managed).  We may want to create a strong KTL type for this backed by a KBuffer.
+                /* [in] */ std::int64_t maximumSize,
+                /* [in] */ std::uint32_t maximumBlockSize,
+                /* [in] */ LogCreationFlags creationFlags,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ ILogicalLog::SPtr& logicalLog) = 0;
 
             /// <summary>
             /// Open an existing logical log
@@ -101,18 +101,18 @@ namespace Data
             /// <param name="cancellationToken">Used to cancel the OpenLogicalLogAsync operation</param>
             /// <returns>The open ILogicalLog (handle) used to further manipulate the related logical log resources</returns>
             virtual ktl::Awaitable<ktl::StatusCode> OpenLogicalLogAsync(
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken,
-                ILogicalLog::SPtr& logicalLog) = 0;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ ILogicalLog::SPtr& logicalLog) = 0;
 
             // Delete the logical and maybe the physical log.  BUG: 10286784
             virtual ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogAsync(
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
             // Delete only the logical log
             virtual ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogOnlyAsync(
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Create a named alias for a given logical log
@@ -133,9 +133,9 @@ namespace Data
             /// <param name="alias">Alias to associate with the Log stream id</param>
             /// <param name="cancellationToken">Used to cancel the AssignAliasAsync operation</param>
             virtual ktl::Awaitable<ktl::StatusCode> AssignAliasAsync(
-                KGuid const & logicalLogId,
-                KString const & alias,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Resolves a supplied alias to the corresponding logicalLogId Guid if that alias had been previously 
@@ -151,9 +151,9 @@ namespace Data
             /// <param name="cancellationToken">Used to cancel the ResolveAliasAsync operation</param>
             /// <returns>log stream id associated with the alias</returns>
             virtual ktl::Awaitable<ktl::StatusCode> ResolveAliasAsync(
-                KString const & alias,
-                ktl::CancellationToken const & cancellationToken,
-                KGuid& logicalLogId) = 0;
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KGuid& logicalLogId) = 0;
 
             /// <summary>
             /// Removes an alias to the logicalLogId binding
@@ -167,8 +167,8 @@ namespace Data
             /// <param name="alias">Alias associated with the Log stream id</param>
             /// <param name="cancellationToken">Used to cancel the RemoveAliasAsync operation</param>
             virtual ktl::Awaitable<ktl::StatusCode> RemoveAliasAsync(
-                KString const & alias,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Replaces the associated log for an alias (logAliasName) with another log (sourceLogAliasName) 
@@ -192,10 +192,10 @@ namespace Data
             /// <param name="backupLogAliasName">old contents of logAliasName before the operation</param>
             /// <param name="cancellationToken">Used to cancel the ReplaceAliasLogsAsync operation</param>
             virtual ktl::Awaitable<ktl::StatusCode> ReplaceAliasLogsAsync(
-                KString const & sourceLogAliasName,
-                KString const & logAliasName,
-                KString const & backupLogAliasName,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KString const & sourceLogAliasName,
+                /* [in] */ KString const & logAliasName,
+                /* [in] */ KString const & backupLogAliasName,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Recovers and cleans up after corresponding ReplaceAliasLogsAsync() calls
@@ -211,11 +211,11 @@ namespace Data
             /// <param name="backupLogAliasName">same value passed to corresponding ReplaceAliasLogsAsync() call</param>
             /// <param name="cancellationToken">Used to cancel the RecoverAliasLogsAsync operation</param>
             virtual ktl::Awaitable<ktl::StatusCode> RecoverAliasLogsAsync(
-                KString const & sourceLogAliasName,
-                KString const & logAliasName,
-                KString const & backupLogAliasName,
-                ktl::CancellationToken const & cancellationToken,
-                KGuid& logicalLogId) = 0;
+                /* [in] */ KString const & sourceLogAliasName,
+                /* [in] */ KString const & logAliasName,
+                /* [in] */ KString const & backupLogAliasName,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KGuid& logicalLogId) = 0;
         };
     }
 }

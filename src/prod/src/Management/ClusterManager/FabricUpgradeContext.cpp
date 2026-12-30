@@ -382,7 +382,7 @@ bool FabricUpgradeContext::TryUpdateHealthPolicies(FabricUpgradeDescription cons
 
 bool FabricUpgradeContext::TryModifyUpgrade(
     FabricUpgradeUpdateDescription const & update,
-    wstring & validationErrorMessage)
+    /* [out] */ wstring & validationErrorMessage)
 {
     // Converting from public to internal API already performs these
     // checks, but serializing from JSON does not.

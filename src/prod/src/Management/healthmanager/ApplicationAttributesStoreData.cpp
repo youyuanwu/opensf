@@ -90,7 +90,7 @@ void ApplicationAttributesStoreData::OnCompleteLoadFromStore()
     }
 }
 
-Common::ErrorCode ApplicationAttributesStoreData::GetAppHealthPolicy(ServiceModel::ApplicationHealthPolicySPtr & policy) const
+Common::ErrorCode ApplicationAttributesStoreData::GetAppHealthPolicy(/* [in][out] */ ServiceModel::ApplicationHealthPolicySPtr & policy) const
 {
     if (!this->AttributeSetFlags.IsAppHealthPolicySet())
     {
@@ -180,7 +180,7 @@ void ApplicationAttributesStoreData::SetAttributes(
 Common::ErrorCode ApplicationAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & isMatch) const
+    /* [out] */ bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ApplicationHealthPolicy)
@@ -226,7 +226,7 @@ Common::ErrorCode ApplicationAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ApplicationAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    std::wstring & attributeValue) const
+    /* [in][out] */ std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ApplicationHealthPolicy)
     {
@@ -292,7 +292,7 @@ std::wstring const & ApplicationAttributesStoreData::get_Type() const
     return Constants::StoreType_ApplicationHealthAttributes; 
 }
 
-void ApplicationAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ApplicationAttributesStoreData::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:instance={2},policy={3},{4},{5},{6})",

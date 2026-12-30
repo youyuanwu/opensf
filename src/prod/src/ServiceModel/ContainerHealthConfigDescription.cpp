@@ -101,8 +101,8 @@ Common::ErrorCode ContainerHealthConfigDescription::WriteToXml(XmlWriterUPtr con
 }
 
 ErrorCode ContainerHealthConfigDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION & fabricHealthConfig) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION & fabricHealthConfig) const
 {
     (void)heap;
     

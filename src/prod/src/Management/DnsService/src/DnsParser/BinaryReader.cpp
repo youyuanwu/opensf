@@ -11,8 +11,8 @@ import std;
 using namespace DNS;
 
 BinaryReader::BinaryReader(
-    KBuffer& buffer,
-    std::uint32_t size
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ std::uint32_t size
 ) : _buffer(buffer),
 _size(size),
 _readPosition(0)
@@ -20,9 +20,9 @@ _readPosition(0)
 }
 
 BinaryReader::BinaryReader(
-    KBuffer& buffer,
-    std::uint32_t size,
-    std::uint32_t position
+    /* [in] */ KBuffer& buffer,
+    /* [in] */ std::uint32_t size,
+    /* [in] */ std::uint32_t position
 ) : _buffer(buffer),
 _size(size),
 _readPosition(position)
@@ -40,7 +40,7 @@ bool BinaryReader::CanRead(std::uint32_t length) const
 }
 
 template<class T>
-bool BinaryReader::Peek(T& value) const
+bool BinaryReader::Peek(/* [out] */ T& value) const
 {
     if (!CanRead(sizeof(T))) return false;
     std::memcpy(&value, GetReadBuffer(), sizeof(T));
@@ -50,36 +50,36 @@ bool BinaryReader::Peek(T& value) const
 }
 
 bool BinaryReader::PeekByte(
-    char& value
+    /* [out] */ char& value
 ) const
 {
     return Peek(/*out*/value);
 }
 
 bool BinaryReader::ReadByte(
-    char& value
+    /* [out] */ char& value
 )
 {
     return Read(/*out*/value);
 }
 
 bool BinaryReader::ReadUInt16(
-    std::uint16_t& value
+    /* [out] */ std::uint16_t& value
 )
 {
     return Read(value);
 }
 
 bool BinaryReader::ReadUInt32(
-    std::uint32_t& value
+    /* [out] */ std::uint32_t& value
 )
 {
     return Read(value);
 }
 
 bool BinaryReader::ReadBytes(
-    KBuffer& outBuffer,
-    std::uint32_t readLength
+    /* [out] */ KBuffer& outBuffer,
+    /* [in] */ std::uint32_t readLength
 )
 {
     if (readLength > outBuffer.QuerySize() || !CanRead(readLength))
@@ -94,7 +94,7 @@ bool BinaryReader::ReadBytes(
 }
 
 bool BinaryReader::Skip(
-    std::uint32_t length
+    /* [in] */ std::uint32_t length
 )
 {
     if (!CanRead(length))
@@ -108,7 +108,7 @@ bool BinaryReader::Skip(
 }
 
 void BinaryReader::SetReadPosition(
-    std::uint32_t value
+    /* [in] */ std::uint32_t value
 )
 {
     _readPosition = value;
@@ -116,7 +116,7 @@ void BinaryReader::SetReadPosition(
 }
 
 void BinaryReader::IncrementReadPositionBy(
-    std::uint32_t value
+    /* [in] */ std::uint32_t value
 )
 {
     _readPosition += value;

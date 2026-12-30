@@ -57,15 +57,15 @@ namespace Hosting2
         // Get current security principal.
         // The state transitions back to previous state at the end of the method.
         Common::ErrorCode GetSecurityPrincipalInformation(
-            std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
+            /* [in][out] */ std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
 
         Common::ErrorCode GetSecurityUser(
             std::wstring const & name,
-            SecurityUserSPtr & secUser);
+            /* [out] */ SecurityUserSPtr & secUser);
 
         Common::ErrorCode GetSecurityGroup(
             std::wstring const & name,
-            SecurityGroupSPtr & secGroup);
+            /* [out] */ SecurityGroupSPtr & secGroup);
         // Cleanup of all princiapls belonging to specified NodeId and ApplicationId (if not empty)
         static void CleanupEnvironment(std::wstring const& nodeId = L"", std::wstring const& appId = L"");
 
@@ -83,7 +83,7 @@ namespace Hosting2
     private:
         // Setup of principals specified as part of the description
         Common::ErrorCode SetupApplicationPrincipals(
-            std::vector<ServiceModel::SecurityUserDescription> & failedUsers);
+            /* [in][out] */ std::vector<ServiceModel::SecurityUserDescription> & failedUsers);
 
         // Cleanup of principals created during setup
         void CleanupApplicationPrincipals();
@@ -95,7 +95,7 @@ namespace Hosting2
         // Gets the security principal information without any state checks.
         // State validation must be performed by the caller.
         Common::ErrorCode InternalGetSecurityPrincipalInformation(
-            std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
+            /* [in][out] */ std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
 
         // Checks that transition to targetState was successful.
         // If not, it will log an warning and, if trasitionToFailedOnError is specified, transitions to Failed state.

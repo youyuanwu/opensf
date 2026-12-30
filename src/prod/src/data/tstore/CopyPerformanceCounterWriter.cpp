@@ -11,7 +11,7 @@ import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-CopyPerformanceCounterWriter::CopyPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters)
+CopyPerformanceCounterWriter::CopyPerformanceCounterWriter(/* [in] */ StorePerformanceCountersSPtr & perfCounters)
     : PerformanceCounterWriter(perfCounters != nullptr ? &(perfCounters->CopyDiskTransferBytesPerSec) : nullptr)
     , totalDiskTransferBytes_(0)
     , totalDiskTransferTicks_(0)
@@ -25,7 +25,7 @@ void CopyPerformanceCounterWriter::StartMeasurement()
     diskTransferWatch_.Start();
 }
 
-void CopyPerformanceCounterWriter::StopMeasurement(std::uint32_t bytesTransferred)
+void CopyPerformanceCounterWriter::StopMeasurement(/* [in] */ std::uint32_t bytesTransferred)
 {
     diskTransferWatch_.Stop();
     deltaDiskTransferBytes_ += static_cast<std::uint64_t>(bytesTransferred);
@@ -51,7 +51,7 @@ void CopyPerformanceCounterWriter::UpdatePerformanceCounter()
     deltaDiskTransferBytes_ = 0;
 }
 
-std::uint64_t CopyPerformanceCounterWriter::GetBytesPerSecond(std::uint64_t bytes, std::uint64_t ticks)
+std::uint64_t CopyPerformanceCounterWriter::GetBytesPerSecond(/* [in] */ std::uint64_t bytes, /* [in] */ std::uint64_t ticks)
 {
     return bytes * Constants::TicksPerSecond / (ticks + 1);
 }

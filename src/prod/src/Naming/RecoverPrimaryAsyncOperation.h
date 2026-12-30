@@ -16,8 +16,8 @@ namespace Naming
     {
     public:
         RecoverPrimaryAsyncOperation(
-            StoreService & replica,
-            NamingStore & store,
+            /* [in] */ StoreService & replica,
+            /* [in] */ NamingStore & store,
             StoreServiceProperties const & properties,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);

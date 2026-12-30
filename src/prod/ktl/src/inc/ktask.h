@@ -42,11 +42,11 @@ public:
     //
     virtual ktl::StatusCode
     ExecAsync(
-            KIDomNode::SPtr& InParameters,
-           KIDomNode::SPtr& Result,
-           KIDomNode::SPtr& ErrorDetail,
-        KAsyncContextBase::CompletionCallback Callback,
-        KAsyncContextBase* const ParentContext = nullptr
+            /* [in] */ KIDomNode::SPtr& InParameters,
+           /* [out] */ KIDomNode::SPtr& Result,
+           /* [out] */ KIDomNode::SPtr& ErrorDetail,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback Callback,
+        /* [in][optional] */ KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 };
 
@@ -66,9 +66,9 @@ public:
     //
     virtual ktl::StatusCode
     NewTask(
-          KUri&         TaskTypeId,
-          KSharedPtr<KITaskManager> Manager,
-         KITask::SPtr& NewTask
+          /* [in] */ KUri&         TaskTypeId,
+          /* [in] */ KSharedPtr<KITaskManager> Manager,
+         /* [out] */ KITask::SPtr& NewTask
         ) = 0;;
 };
 
@@ -122,8 +122,8 @@ public:
     //
     virtual ktl::StatusCode
     Query(
-         KStringView& QueryText,
-        KSharedPtr<KIResultSet>& ResultSet
+         /* [in] */ KStringView& QueryText,
+        /* [out] */ KSharedPtr<KIResultSet>& ResultSet
         ) = 0;
 
 
@@ -143,9 +143,9 @@ public:
     //
     virtual ktl::StatusCode
     Get(
-         const KStringView& Key,
-        KIMutableDomNode::SPtr& Row,
-        RowMetadata* Metadata = nullptr
+         /* [in] */ const KStringView& Key,
+        /* [out] */ KIMutableDomNode::SPtr& Row,
+        /* [out] */ RowMetadata* Metadata = nullptr
         ) = 0;
 
 
@@ -168,10 +168,10 @@ public:
     //
     virtual ktl::StatusCode
     Update(
-           const KStringView& Key,
-           KIMutableDomNode::SPtr& Row,
-           std::uint64_t ProposedRowVersion,
-          RowMetadata* Metadata = nullptr
+           /* [in] */ const KStringView& Key,
+           /* [in] */ KIMutableDomNode::SPtr& Row,
+           /* [in] */ std::uint64_t ProposedRowVersion,
+          /* [out] */ RowMetadata* Metadata = nullptr
         ) = 0;
 
     // Insert
@@ -191,9 +191,9 @@ public:
     //
     virtual ktl::StatusCode
     Insert(
-           const KStringView& Key,
-           KIMutableDomNode::SPtr& Row,
-          RowMetadata* Metadata = nullptr
+           /* [in] */ const KStringView& Key,
+           /* [in] */ KIMutableDomNode::SPtr& Row,
+          /* [out] */ RowMetadata* Metadata = nullptr
         ) = 0;
 
     // Delete
@@ -205,7 +205,7 @@ public:
     //
     virtual ktl::StatusCode
     Delete(
-           KStringView& Key
+           /* [in] */ KStringView& Key
         ) = 0;
 
 
@@ -244,9 +244,9 @@ public:
         //
         virtual ktl::StatusCode
         Next(
-              KString::SPtr& Key,
-              KIMutableDomNode::SPtr& Row,
-              RowMetadata* Metadata = nullptr
+              /* [out] */ KString::SPtr& Key,
+              /* [out] */ KIMutableDomNode::SPtr& Row,
+              /* [out] */ RowMetadata* Metadata = nullptr
             ) = 0;
      };
 };
@@ -280,9 +280,9 @@ public:
     //
     virtual ktl::StatusCode
     CreateTable(
-         KUri& TableId,
-         std::uint32_t Flags,
-        KITable::SPtr& Table
+         /* [in] */ KUri& TableId,
+         /* [in] */ std::uint32_t Flags,
+        /* [out] */ KITable::SPtr& Table
         )
         = 0;
 
@@ -294,7 +294,7 @@ public:
     //
     virtual ktl::StatusCode
     DeleteTable(
-        KUri& TableId
+        /* [in] */ KUri& TableId
         ) = 0;
 
     // GetTable
@@ -307,8 +307,8 @@ public:
     //
     virtual ktl::StatusCode
     GetTable(
-         KUri& TableId,
-        KITable::SPtr& Table
+         /* [in] */ KUri& TableId,
+        /* [out] */ KITable::SPtr& Table
         ) = 0;
 };
 
@@ -343,17 +343,17 @@ public:
     //
     virtual ktl::StatusCode
     RegisterTaskFactory(
-          KUri& TaskTypeId,
-          std::uint32_t Flags,
-          KITaskFactory::SPtr& TaskFactory
+          /* [in] */ KUri& TaskTypeId,
+          /* [in] */ std::uint32_t Flags,
+          /* [in] */ KITaskFactory::SPtr& TaskFactory
         ) = 0;
 
     // Creates a task which can be executed.
     //
     virtual ktl::StatusCode
     NewTask(
-         KUri& TaskTypeId,
-        KITask::SPtr& NewInstance
+         /* [in] */ KUri& TaskTypeId,
+        /* [out] */ KITask::SPtr& NewInstance
         ) = 0;
 
 
@@ -363,7 +363,7 @@ public:
     //
     virtual ktl::StatusCode
     GetTaskDb(
-        KIDb::SPtr& Database
+        /* [out] */ KIDb::SPtr& Database
         ) = 0;
 
 };
@@ -381,20 +381,20 @@ class KInMemoryDb : public KIDb
 public:
     virtual ktl::StatusCode
     CreateTable(
-         KUri& TableId,
-         std::uint32_t Flags,
-        KITable::SPtr& Table
+         /* [in] */ KUri& TableId,
+         /* [in] */ std::uint32_t Flags,
+        /* [out] */ KITable::SPtr& Table
         );
 
     virtual ktl::StatusCode
     DeleteTable(
-        KUri& TableId
+        /* [in] */ KUri& TableId
         );
 
     virtual ktl::StatusCode
     GetTable(
-        KUri& TableId,
-        KITable::SPtr& Table
+        /* [in] */ KUri& TableId,
+        /* [in] */ KITable::SPtr& Table
         );
 
 private:
@@ -410,7 +410,7 @@ private:
         KIMutableDomNode::SPtr _RowData;
 
         Row(
-            KAllocator& Alloc
+            /* [in] */ KAllocator& Alloc
             )
             : _Key(Alloc)
             {
@@ -428,8 +428,8 @@ private:
 
         virtual ktl::StatusCode
         Query(
-             KStringView& QueryText,
-            KSharedPtr<KIResultSet>& ResultSet
+             /* [in] */ KStringView& QueryText,
+            /* [out] */ KSharedPtr<KIResultSet>& ResultSet
             )
             {
                 static_cast<void>(QueryText);
@@ -439,29 +439,29 @@ private:
 
         virtual ktl::StatusCode
         Get(
-             const KStringView& Key,
-            KIMutableDomNode::SPtr& Row,
-            RowMetadata* Metadata = nullptr
+             /* [in] */ const KStringView& Key,
+            /* [out] */ KIMutableDomNode::SPtr& Row,
+            /* [out] */ RowMetadata* Metadata = nullptr
             );
 
         virtual ktl::StatusCode
         Update(
-               const KStringView& Key,
-               KIMutableDomNode::SPtr& Row,
-               std::uint64_t ProposedRowVersion,
-              RowMetadata* Metadata = nullptr
+               /* [in] */ const KStringView& Key,
+               /* [in] */ KIMutableDomNode::SPtr& Row,
+               /* [in] */ std::uint64_t ProposedRowVersion,
+              /* [out] */ RowMetadata* Metadata = nullptr
             );
 
         virtual ktl::StatusCode
         Insert(
-               const KStringView& Key,
-               KIMutableDomNode::SPtr& Row,
-              RowMetadata* Metadata = nullptr
+               /* [in] */ const KStringView& Key,
+               /* [in] */ KIMutableDomNode::SPtr& Row,
+              /* [out] */ RowMetadata* Metadata = nullptr
             );
 
         virtual ktl::StatusCode
         Delete(
-               KStringView& Key
+               /* [in] */ KStringView& Key
             );
 
         virtual ktl::StatusCode
@@ -483,23 +483,23 @@ class KLocalTaskManager : public KITaskManager
 public:
     static ktl::StatusCode
     Create(
-         KAllocator& Alloc,
-        KITaskManager::SPtr& TaskMgr
+         /* [in] */ KAllocator& Alloc,
+        /* [out] */ KITaskManager::SPtr& TaskMgr
         );
 
     virtual ktl::StatusCode
     RegisterTaskFactory(
-          KUri& TaskTypeId,
-          std::uint32_t TaskTypeFlags,
-          KITaskFactory::SPtr& TaskFactory
+          /* [in] */ KUri& TaskTypeId,
+          /* [in] */ std::uint32_t TaskTypeFlags,
+          /* [in] */ KITaskFactory::SPtr& TaskFactory
         );
 
     // Creates a task which can be executed.
     //
     virtual ktl::StatusCode
     NewTask(
-         KUri& TaskTypeId,
-        KITask::SPtr& NewInstance
+         /* [in] */ KUri& TaskTypeId,
+        /* [out] */ KITask::SPtr& NewInstance
         );
 
 
@@ -509,7 +509,7 @@ public:
     //
     virtual ktl::StatusCode
     GetTaskDb(
-        KIDb::SPtr& Database
+        /* [out] */ KIDb::SPtr& Database
         );
 
 private:
@@ -523,8 +523,8 @@ private:
 
     bool
     Find(
-        KUri& TaskUri,
-        KITaskFactory::SPtr& _Factory
+        /* [in] */ KUri& TaskUri,
+        /* [out] */ KITaskFactory::SPtr& _Factory
         );
 
     std::vector<TaskReg>   _TaskRegs;

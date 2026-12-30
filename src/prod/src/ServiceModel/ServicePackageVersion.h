@@ -52,10 +52,10 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & servicePackageVersionString, ServicePackageVersion & servicePackageVersion);
+        static Common::ErrorCode FromString(std::wstring const & servicePackageVersionString, /* [out] */ ServicePackageVersion & servicePackageVersion);
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, ServicePackageVersion & servicePackageVersion);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, /* [out] */ ServicePackageVersion & servicePackageVersion);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;

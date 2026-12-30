@@ -56,7 +56,7 @@ COutgoingOperationDataExtendedBuffer::~COutgoingOperationDataExtendedBuffer(void
 //
 // IFabricOperationData methods.
 //
-STDMETHODIMP COutgoingOperationDataExtendedBuffer::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER ** buffers)
+STDMETHODIMP COutgoingOperationDataExtendedBuffer::GetData(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER ** buffers)
 {
     if (NULL == count || NULL == buffers)
     {
@@ -76,11 +76,11 @@ STDMETHODIMP COutgoingOperationDataExtendedBuffer::GetData(ULONG* count, const F
 // Initialization for this operation data.
 //
 STDMETHODIMP COutgoingOperationDataExtendedBuffer::FinalConstruct(
-    FABRIC_OPERATION_TYPE operationType,
-    FABRIC_ATOMIC_GROUP_ID atomicGroupId,
-    IFabricOperationData* operationData,
-    const Common::Guid& partitionId,
-    BOOLEAN emptyOperationIgnored
+    /* [in] */ FABRIC_OPERATION_TYPE operationType,
+    /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId,
+    /* [in] */ IFabricOperationData* operationData,
+    /* [in] */ const Common::Guid& partitionId,
+    /* [in] */ BOOLEAN emptyOperationIgnored
     )
 {
     FABRIC_OPERATION_DATA_BUFFER const * replicaBuffers = NULL;
@@ -210,7 +210,7 @@ const FABRIC_OPERATION_METADATA * STDMETHODCALLTYPE CIncomingOperationExtendedBu
     return &operationMetadata_;
 }
 
-STDMETHODIMP CIncomingOperationExtendedBuffer::GetData(ULONG* count, const FABRIC_OPERATION_DATA_BUFFER** buffers)
+STDMETHODIMP CIncomingOperationExtendedBuffer::GetData(/* [out] */ ULONG* count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** buffers)
 {
     if (NULL == count || NULL == buffers)
     {
@@ -259,7 +259,7 @@ STDMETHODIMP CIncomingOperationExtendedBuffer::Acknowledge(void)
 //
 // Initialization/Cleanup for this operation.
 //
-STDMETHODIMP CIncomingOperationExtendedBuffer::FinalConstruct(FABRIC_OPERATION_TYPE operationType, FABRIC_ATOMIC_GROUP_ID atomicGroupId, IFabricOperation* operation)
+STDMETHODIMP CIncomingOperationExtendedBuffer::FinalConstruct(/* [in] */ FABRIC_OPERATION_TYPE operationType, /* [in] */ FABRIC_ATOMIC_GROUP_ID atomicGroupId, /* [in] */ IFabricOperation* operation)
 {
     ASSERT_IF(NULL == operation, "Unexpected operation");
 

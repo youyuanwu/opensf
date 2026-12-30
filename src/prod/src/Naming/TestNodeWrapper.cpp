@@ -32,7 +32,7 @@ namespace Naming
             return transport_.BeginRouteRequest(std::move(message), NodeId::MinNodeId, 0, true, timeout, callback, parent);
         }
 
-        ErrorCode TestNodeWrapper::EndRequestToFM(AsyncOperationSPtr const & operation, MessageUPtr & reply)
+        ErrorCode TestNodeWrapper::EndRequestToFM(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
         {
             return transport_.EndRouteRequest(operation, reply);
         }
@@ -51,7 +51,7 @@ namespace Naming
             return transport_.BeginRouteRequest(std::move(message), target.Id, target.InstanceId, useExactRouting, timeout, callback, parent); 
         }
 
-        ErrorCode TestNodeWrapper::EndRequestToNode(AsyncOperationSPtr const & operation, MessageUPtr & reply) const
+        ErrorCode TestNodeWrapper::EndRequestToNode(AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply) const
         {
             return transport_.EndRouteRequest(operation, reply);
         }

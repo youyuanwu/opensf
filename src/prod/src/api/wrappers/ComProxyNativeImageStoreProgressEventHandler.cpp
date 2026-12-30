@@ -49,7 +49,7 @@ ComProxyNativeImageStoreProgressEventHandler::~ComProxyNativeImageStoreProgressE
 {
 }
 
-ErrorCode ComProxyNativeImageStoreProgressEventHandler::GetUpdateInterval(TimeSpan & result)
+ErrorCode ComProxyNativeImageStoreProgressEventHandler::GetUpdateInterval(/* [out] */ TimeSpan & result)
 {
     DWORD milliseconds = 0;
     auto hr = comImpl_->GetUpdateInterval(&milliseconds);

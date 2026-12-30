@@ -48,7 +48,7 @@ HealthEvaluationWithChildrenBase::~HealthEvaluationWithChildrenBase()
 
 Common::ErrorCode HealthEvaluationWithChildrenBase::GenerateDescriptionAndTrimIfNeeded(
     size_t maxAllowedSize,
-    size_t & currentSize)
+    /* [in][out] */ size_t & currentSize)
 {
     // First generate description using all children, which may be needed for statistics
     this->SetDescription();
@@ -95,7 +95,7 @@ wstring HealthEvaluationWithChildrenBase::GetUnhealthyEvaluationDescription(wstr
     return ret;
 }
 
-void HealthEvaluationWithChildrenBase::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthEvaluationWithChildrenBase::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

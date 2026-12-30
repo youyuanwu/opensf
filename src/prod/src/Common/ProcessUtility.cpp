@@ -49,7 +49,7 @@ ErrorCode ProcessUtility::OpenProcess(
     DWORD dwDesiredAccess,
     BOOL bInheritHandle,
     DWORD dwProcessId,
-    HandleUPtr & processHandle)
+    /* [out] */ HandleUPtr & processHandle)
 {
     DWORD osErrorCode = 0;
     return OpenProcess(
@@ -75,8 +75,8 @@ ErrorCode ProcessUtility::CreateProcessW(
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
     DWORD dwCreationFlags,
-    HandleUPtr & processHandle,
-    HandleUPtr & threadHandle)
+    /* [out] */ HandleUPtr & processHandle,
+    /* [out] */ HandleUPtr & threadHandle)
 {
     pid_t processId = 0;
     return CreateProcessW(
@@ -200,7 +200,7 @@ wstring ProcessUtility::GetCommandLineW(wstring const & exePath, wstring const &
     return commandLine;
 }
 
-ErrorCode ProcessUtility::CreateDefaultEnvironmentBlock(vector<wchar_t> & envBlock)
+ErrorCode ProcessUtility::CreateDefaultEnvironmentBlock(/* [out] */ vector<wchar_t> & envBlock)
 {
     EnvironmentMap envMap;
     if (!Environment::GetEnvironmentMap(envMap)) { return ErrorCode(ErrorCodeValue::OperationFailed); }

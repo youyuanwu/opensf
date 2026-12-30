@@ -12,12 +12,12 @@ using namespace Data::StateManager;
 using namespace ktl;
 
 ktl::StatusCode CopyOperationDataStream::Create(
-    Data::Utilities::PartitionedReplicaId const & traceType,
-    std::span<SerializableMetadata::CSPtr const> state,
-    FABRIC_REPLICA_ID targetReplicaId,
-    SerializationMode::Enum serailizationMode,
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceType,
+    /* [in] */ std::span<SerializableMetadata::CSPtr const> state,
+    /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
+    /* [in] */ SerializationMode::Enum serailizationMode,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     result = _new(NAMED_OPERATION_DATA_STREAM_TAG, allocator) CopyOperationDataStream(traceType, state, targetReplicaId, serailizationMode);
 
@@ -35,8 +35,8 @@ ktl::StatusCode CopyOperationDataStream::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> CopyOperationDataStream::GetNextAsync(
-    CancellationToken const& cancellationToken,
-    Data::Utilities::OperationData::CSPtr & result) noexcept
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept
 {
     KShared$ApiEntry();
    
@@ -55,10 +55,10 @@ void CopyOperationDataStream::Dispose()
 }
 
 CopyOperationDataStream::CopyOperationDataStream(
-    Data::Utilities::PartitionedReplicaId const & traceType,
-    std::span<SerializableMetadata::CSPtr const> state,
-    FABRIC_REPLICA_ID targetReplicaId,
-    SerializationMode::Enum serailizationMode)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceType,
+    /* [in] */ std::span<SerializableMetadata::CSPtr const> state,
+    /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
+    /* [in] */ SerializationMode::Enum serailizationMode)
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceType)
     , targetReplicaId_(targetReplicaId)

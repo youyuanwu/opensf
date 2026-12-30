@@ -68,8 +68,8 @@ namespace Common
 
         static ErrorCode End(
             AsyncOperationSPtr const& operation,
-            bool & isFirstWaiter,
-            std::shared_ptr<TWaitEntry> & entry)
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ std::shared_ptr<TWaitEntry> & entry)
         {
             auto casted = AsyncOperation::End<LruCacheWaiterAsyncOperation>(operation);
 

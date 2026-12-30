@@ -26,10 +26,10 @@ namespace Federation
         Common::ErrorCode OnClose();
         void OnAbort();
 
-        virtual Common::ErrorCode OnAcquire(NodeConfig & ownerConfig,
+        virtual Common::ErrorCode OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
             Common::TimeSpan ttl,
             bool preempt,
-            VoteOwnerState & state);
+            /* [out] */ VoteOwnerState & state);
         virtual Common::ErrorCode OnSetGlobalTicket(Common::DateTime globalTicket);
         virtual Common::ErrorCode OnSetSuperTicket(Common::DateTime superTicket);
 
@@ -45,10 +45,10 @@ namespace Federation
         virtual Common::ErrorCode EndArbitrate(
             Common::AsyncOperationSPtr const & operation,
             SiteNode & siteNode,
-            ArbitrationReplyBody & result);
+            /* [out] */ ArbitrationReplyBody & result);
 
     private:
-        Common::ErrorCode LoadTickets(VoteOwnerState & state);
+        Common::ErrorCode LoadTickets(/* [out] */ VoteOwnerState & state);
         Common::ErrorCode WriteData(int offset, void const* buffer, int size);
         void Cleanup();
 

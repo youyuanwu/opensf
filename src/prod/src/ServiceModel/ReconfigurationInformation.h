@@ -32,8 +32,8 @@ namespace ServiceModel
         Common::DateTime get_ReconfigurationStartTimeUtc() const { return reconfigurationStartTimeUtc_; }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

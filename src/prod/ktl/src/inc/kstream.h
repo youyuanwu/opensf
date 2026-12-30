@@ -23,10 +23,10 @@ namespace ktl
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - Count will be used.
             //      
 			virtual Awaitable<ktl::StatusCode> ReadAsync(
-				KBuffer& Buffer,
-                std::uint32_t& BytesRead,
-				std::uint32_t OffsetIntoBuffer = 0,
-                std::uint32_t Count = 0
+				/* [in] */ KBuffer& Buffer,
+                /* [out] */ std::uint32_t& BytesRead,
+				/* [in] */ std::uint32_t OffsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t Count = 0
 			) = 0;
 
             //
@@ -38,9 +38,9 @@ namespace ktl
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - Count will be used.
             //  
 			virtual Awaitable<ktl::StatusCode> WriteAsync(
-				KBuffer const & Buffer,
-                std::uint32_t OffsetIntoBuffer = 0,
-                std::uint32_t Count = 0
+				/* [in] */ KBuffer const & Buffer,
+                /* [in] */ std::uint32_t OffsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t Count = 0
 			) = 0;
 
             //
@@ -53,7 +53,7 @@ namespace ktl
             //
             __declspec(property(get = GetPosition, put = SetPosition)) std::int64_t Position;
             virtual std::int64_t GetPosition() const = 0;
-            virtual void SetPosition(std::int64_t Position) = 0;
+            virtual void SetPosition(/* [in] */ std::int64_t Position) = 0;
 
             //
             // The current length of the stream.

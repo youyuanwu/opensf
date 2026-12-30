@@ -49,13 +49,13 @@ namespace Client
         void GetContent(
             int maxNumberOfReports,
             Common::TimeSpan const & sendRetryInterval,
-            std::vector<ServiceModel::HealthReport> & reports,
-            std::vector<Management::HealthManager::SequenceStreamInformation> & sequenceStreams);
+            /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports,
+            /* [in][out] */ std::vector<Management::HealthManager::SequenceStreamInformation> & sequenceStreams);
 
         // Used by system services, typically FM to initialize the progress information for sequence stream
-        Common::ErrorCode PreInitialize(FABRIC_INSTANCE_ID instance, long & updateCount);
+        Common::ErrorCode PreInitialize(FABRIC_INSTANCE_ID instance, /* [out] */ long & updateCount);
         Common::ErrorCode PostInitialize(FABRIC_SEQUENCE_NUMBER sequence, FABRIC_SEQUENCE_NUMBER invalidateSequence);
-        Common::ErrorCode GetProgress(FABRIC_SEQUENCE_NUMBER & progress) const;
+        Common::ErrorCode GetProgress(/* [out] */ FABRIC_SEQUENCE_NUMBER & progress) const;
         Common::ErrorCode HealthSkipSequence(FABRIC_SEQUENCE_NUMBER sequenceToSkip);
 
         Common::ErrorCode UpdateProgress(FABRIC_SEQUENCE_NUMBER const& progress);
@@ -63,8 +63,8 @@ namespace Client
         Common::ErrorCode ProcessReport(
             ServiceModel::HealthReport && healthReport,
             bool sendImmediately,
-            long & updateCount);
-        void ProcessReportResult(Management::HealthManager::HealthReportResult const & reportResult, long & updateCount);
+            /* [out] */ long & updateCount);
+        void ProcessReportResult(Management::HealthManager::HealthReportResult const & reportResult, /* [out] */ long & updateCount);
         void ProcessSequenceResult(
             Management::HealthManager::SequenceStreamResult const& sequenceResult,
             Common::ActivityId const & activityId,

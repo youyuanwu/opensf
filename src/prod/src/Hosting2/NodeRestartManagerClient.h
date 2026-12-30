@@ -15,7 +15,7 @@ namespace Hosting2
     public:
         NodeRestartManagerClient(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting,
+            /* [in] */ HostingSubsystem & hosting,
             std::wstring const & nodeId);
         virtual ~NodeRestartManagerClient();
 
@@ -46,15 +46,15 @@ namespace Hosting2
 
         virtual void OnAbort();
 
-        virtual void ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        virtual void ProcessIpcMessage(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
 
     private:
         void RegisterIpcMessageHandler();
         void UnregisterIpcMessageHandler();
-        void IpcMessageHandler(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
-        void ProcessDisableNodeRequest(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        void IpcMessageHandler(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
+        void ProcessDisableNodeRequest(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
         void OnDisableNodeRequestOperationComplete(Common::AsyncOperationSPtr const & operation);
-        void ProcessEnableNodeRequest(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        void ProcessEnableNodeRequest(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context);
         void OnEnableNodeRequestOperationComplete(Common::AsyncOperationSPtr const & operation);
         void CancelRunningEnableOperation();
         void UnregisterFabricActivatorClient();

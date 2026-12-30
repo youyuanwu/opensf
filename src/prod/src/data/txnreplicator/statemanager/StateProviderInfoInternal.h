@@ -28,16 +28,16 @@ namespace Data
             NOFAIL StateProviderInfoInternal() noexcept;
 
             NOFAIL StateProviderInfoInternal(
-                KString const & typeName,
-                KUri const & name,
-                std::int64_t stateProviderId,
-                TxnReplicator::IStateProvider2 & stateProvider) noexcept;
+                /* [in] */ KString const & typeName,
+                /* [in] */ KUri const & name,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ TxnReplicator::IStateProvider2 & stateProvider) noexcept;
 
             // Copy constructor
             NOFAIL StateProviderInfoInternal(StateProviderInfoInternal const & other) noexcept;
 
             // Copy assignment operator
-            StateProviderInfoInternal& operator=(StateProviderInfoInternal const & other) noexcept;
+            StateProviderInfoInternal& operator=(/* [in] */ StateProviderInfoInternal const & other) noexcept;
 
             // Destructor
             ~StateProviderInfoInternal();

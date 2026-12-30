@@ -16,9 +16,9 @@ namespace Data
             }
 
             LogicalLogReadContext(
-                std::int64_t readLocation,
-                LogicalLogBuffer* readBuffer,
-                LogicalLogReadTask* nextReadTask)
+                /* [in] */ std::int64_t readLocation,
+                /* [in][optional] */ LogicalLogBuffer* readBuffer,
+                /* [in][optional] */ LogicalLogReadTask* nextReadTask)
                 : ReadLocation(readLocation)
                 , ReadBuffer(readBuffer)
                 , NextReadTask(nextReadTask)

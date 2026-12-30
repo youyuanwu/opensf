@@ -54,7 +54,7 @@ ErrorCode SetEtcConfigValue(const wstring & name, const wstring & value)
 	return ErrorCodeValue::Success;
 }
 
-ErrorCode GetEtcConfigValue(const wstring & name, wstring & value)
+ErrorCode GetEtcConfigValue(const wstring & name, /* [out] */ wstring & value)
 {
 	wstring pathToConfigSetting = Path::Combine(FabricConstants::FabricRegistryKeyPath, name);
 	if (!File::Exists(pathToConfigSetting))

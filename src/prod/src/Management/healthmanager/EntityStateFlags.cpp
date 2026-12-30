@@ -140,7 +140,7 @@ void EntityStateFlags::PrepareCleanup()
     isStale_ = false;
 }
 
-void EntityStateFlags::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void EntityStateFlags::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (IsInvalidated)
     {

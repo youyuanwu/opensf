@@ -65,7 +65,7 @@ namespace Management
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             Common::ErrorCode FromPublicApi(FABRIC_START_UPGRADE_DESCRIPTION const &);
-            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_UPGRADE_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_UPGRADE_DESCRIPTION &) const;
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::ClusterConfig, clusterConfig_)

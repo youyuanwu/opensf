@@ -46,10 +46,10 @@ KAWIpcRing::~KAWIpcRing()
 }
 
 KAWIpcRing::KAWIpcRing(
-    std::int32_t OwnerId,
-    KAWIpcSharedMemory& RingSharedMemory,
-    KAWIpcSharedMemory& MessageSharedMemory,
-    bool Initialize
+    /* [in] */ std::int32_t OwnerId,
+    /* [in] */ KAWIpcSharedMemory& RingSharedMemory,
+    /* [in] */ KAWIpcSharedMemory& MessageSharedMemory,
+    /* [in] */ bool Initialize
     )
 {
     _OwnerId = OwnerId;
@@ -73,12 +73,12 @@ KAWIpcRing::KAWIpcRing(
 }
 
 ktl::StatusCode KAWIpcRing::CreateAndInitialize(
-    std::int32_t OwnerId,
-    KAWIpcSharedMemory& RingSharedMemory,
-    KAWIpcSharedMemory& MessageSharedMemory,
-    KAllocator& Allocator,
-    std::uint32_t AllocatorTag,
-    KAWIpcRing::SPtr& Context
+    /* [in] */ std::int32_t OwnerId,
+    /* [in] */ KAWIpcSharedMemory& RingSharedMemory,
+    /* [in] */ KAWIpcSharedMemory& MessageSharedMemory,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocatorTag,
+    /* [out] */ KAWIpcRing::SPtr& Context
     )
 {
     KAWIpcRing::SPtr context;
@@ -100,12 +100,12 @@ ktl::StatusCode KAWIpcRing::CreateAndInitialize(
 }
 
 ktl::StatusCode KAWIpcRing::Create(
-    std::int32_t OwnerId,
-    KAWIpcSharedMemory& RingSharedMemory,
-    KAWIpcSharedMemory& MessageSharedMemory,
-    KAllocator& Allocator,
-    std::uint32_t AllocatorTag,
-    KAWIpcRing::SPtr& Context
+    /* [in] */ std::int32_t OwnerId,
+    /* [in] */ KAWIpcSharedMemory& RingSharedMemory,
+    /* [in] */ KAWIpcSharedMemory& MessageSharedMemory,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocatorTag,
+    /* [out] */ KAWIpcRing::SPtr& Context
     )
 {
     KAWIpcRing::SPtr context;
@@ -131,8 +131,8 @@ ktl::StatusCode KAWIpcRing::Create(
 // STATUS_RING_NEWLY_EMPTY
 
 ktl::StatusCode KAWIpcRing::Enqueue(
-    KAWIpcMessage* Message,
-    bool& WasEmpty
+    /* [in] */ KAWIpcMessage* Message,
+    /* [out] */ bool& WasEmpty
     )
 {
     ktl::StatusCode status;
@@ -194,7 +194,7 @@ ktl::StatusCode KAWIpcRing::Enqueue(
 }
 
 ktl::StatusCode KAWIpcRing::Dequeue(
-    KAWIpcMessage*& Message
+    /* [out] */ KAWIpcMessage*& Message
     )
 {
     ktl::StatusCode status;
@@ -251,7 +251,7 @@ ktl::StatusCode KAWIpcRing::LockForClose(
 }
 
 ktl::StatusCode KAWIpcRing::LockInternal(
-    std::int32_t OwnerId
+    /* [in] */ std::int32_t OwnerId
     )
 {
     ktl::StatusCode status;
@@ -288,7 +288,7 @@ ktl::StatusCode KAWIpcRing::LockInternal(
 
 
 void KAWIpcRing::BreakOwner(
-    std::int32_t OwnerId
+    /* [in] */ std::int32_t OwnerId
 )
 {
     if (std::atomic_ref(_Ring->Lock).compare_exchange_strong(OwnerId, 0))

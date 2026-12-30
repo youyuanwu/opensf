@@ -30,7 +30,7 @@ AsyncOperationSPtr FauxLocalStore::BeginOpen(
 
 ErrorCode FauxLocalStore::EndOpen(
     AsyncOperationSPtr const & asyncOperation, 
-    ComPointer<::IFabricReplicator> &)
+    /* [out] */ ComPointer<::IFabricReplicator> &)
 {
     return CompletedAsyncOperation::End(asyncOperation);
 }
@@ -45,7 +45,7 @@ AsyncOperationSPtr FauxLocalStore::BeginChangeRole(
 
 ErrorCode FauxLocalStore::EndChangeRole(
     AsyncOperationSPtr const & asyncOperation, 
-    std::wstring &)
+    /* [out] */ std::wstring &)
 {
     return CompletedAsyncOperation::End(asyncOperation);
 }
@@ -97,7 +97,7 @@ ErrorCode FauxLocalStore::Insert(
     TransactionSPtr const &,
     std::wstring const &,
     std::wstring const &,
-    void const *,
+    /* [in] */ void const *,
     size_t)
 {
     return ErrorCode::Success();
@@ -109,7 +109,7 @@ ErrorCode FauxLocalStore::Update(
     std::wstring const &,
     FABRIC_SEQUENCE_NUMBER,
     std::wstring const &,
-    void const *,
+    /* [in][optional] */ void const *,
     size_t)
 {
     return ErrorCode::Success();
@@ -164,7 +164,7 @@ AsyncOperationSPtr FauxLocalStore::Transaction::BeginCommit(
 
 ErrorCode FauxLocalStore::Transaction::EndCommit(
     AsyncOperationSPtr const & operation,
-    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    /* [out] */ ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
 {
     // No support for commit sequence number, hence set to default value of 0
     commitSequenceNumber = Store::ILocalStore::SequenceNumberIgnore;
@@ -208,25 +208,25 @@ ErrorCode FauxLocalStore::Enumeration::CurrentLastModifiedOnPrimaryFILETIME(FILE
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentType(
-    std::wstring &)
+    /* [in][out] */ std::wstring &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentKey(
-    std::wstring &)
+    /* [in][out] */ std::wstring &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValue(
-    std::vector<::byte> &)
+    /* [in][out] */ std::vector<::byte> &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValueSize(
-    size_t &)
+    /* [in][out] */ size_t &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }

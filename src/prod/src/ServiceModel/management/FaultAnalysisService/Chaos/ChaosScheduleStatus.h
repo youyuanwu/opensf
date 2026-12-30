@@ -31,7 +31,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-            Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_STATUS const & publicStatus, Enum & status);
+            Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_CHAOS_SCHEDULE_STATUS const & publicStatus, /* [out] */ Enum & status);
             FABRIC_CHAOS_SCHEDULE_STATUS ToPublicApi(Enum const & status);
 
             std::wstring ToString(ChaosScheduleStatus::Enum const & val);

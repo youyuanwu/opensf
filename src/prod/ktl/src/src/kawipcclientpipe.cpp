@@ -36,9 +36,9 @@ Revision History:
 
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClientPipe::OpenAsync(
-    std::uint64_t SocketAddress,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ std::uint64_t SocketAddress,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     ktl::StatusCode status;
     
@@ -156,7 +156,7 @@ KAWIpcClientPipe::KAWIpcClientPipe()
     KInvariant(false);
 }
 
-KAWIpcClientPipe::KAWIpcClientPipe(KAWIpcClient& Client)
+KAWIpcClientPipe::KAWIpcClientPipe(/* [in] */ KAWIpcClient& Client)
 {
     _Client = &Client;
 }
@@ -171,7 +171,7 @@ KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer()
     KInvariant(false);
 }
 
-KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer(KAWIpcClientPipe& Pipe)
+KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer(/* [in] */ KAWIpcClientPipe& Pipe)
 {
     _Cancelled = false;
     _Pipe = &Pipe;
@@ -182,7 +182,7 @@ KAWIpcClientPipe::AsyncConnectToServer::~AsyncConnectToServer()
 }
 
 ktl::StatusCode KAWIpcClientPipe::CreateAsyncConnectToServer(
-    AsyncConnectToServer::SPtr& Context)
+    /* [out] */ AsyncConnectToServer::SPtr& Context)
 {
     KAWIpcClientPipe::AsyncConnectToServer::SPtr context;
     
@@ -204,9 +204,9 @@ ktl::StatusCode KAWIpcClientPipe::CreateAsyncConnectToServer(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcClientPipe::ConnectToServerAsync(
-    std::uint64_t SocketAddress,
-    SOCKETHANDLEFD& SocketHandleFd,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ std::uint64_t SocketAddress,
+    /* [out] */ SOCKETHANDLEFD& SocketHandleFd,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     //

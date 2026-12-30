@@ -217,7 +217,7 @@ ErrorCode Utility::RetriableOperation(std::function<ErrorCode()> const & operati
     return result;
 }
 
-ErrorCode Utility::GetPrimaryAccessToken(Common::AccessTokenSPtr & primaryAccessToken)
+ErrorCode Utility::GetPrimaryAccessToken(/* [in][out] */ Common::AccessTokenSPtr & primaryAccessToken)
 {
     return GetAccessToken(
         Constants::PrimaryFileStoreServiceUser,
@@ -231,7 +231,7 @@ ErrorCode Utility::GetPrimaryAccessToken(Common::AccessTokenSPtr & primaryAccess
         primaryAccessToken);
 }
 
-ErrorCode Utility::GetSecondaryAccessToken(Common::AccessTokenSPtr & secondaryAccessToken)
+ErrorCode Utility::GetSecondaryAccessToken(/* [in][out] */ Common::AccessTokenSPtr & secondaryAccessToken)
 {
     return GetAccessToken(
         Constants::SecondaryFileStoreServiceUser,
@@ -246,8 +246,8 @@ ErrorCode Utility::GetSecondaryAccessToken(Common::AccessTokenSPtr & secondaryAc
 }
 
 ErrorCode Utility::GetAccessTokens(
-    AccessTokensCollection & tokenMap,
-    AccessTokensList & newTokens)
+    /* [in][out] */ AccessTokensCollection & tokenMap,
+    /* [in][out] */ AccessTokensList & newTokens)
 {
     newTokens.clear();
 
@@ -333,8 +333,8 @@ std::vector<Utility::CommonNameConfig> Utility::GetCommonNamesFromConfig()
 }
 
 ErrorCode Utility::GetCommonNamesAccessTokens(
-    AccessTokensCollection & tokenMap,
-    AccessTokensList & newTokens)
+    /* [in][out] */ AccessTokensCollection & tokenMap,
+    /* [in][out] */ AccessTokensList & newTokens)
 {
     auto error(ErrorCode::Success());
 
@@ -421,7 +421,7 @@ bool Utility::HasThumbprintAccountsConfigured()
 }
 
 ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
-    ServiceModel::PrincipalsDescriptionUPtr & principalDescription)
+    /* [in][out] */ ServiceModel::PrincipalsDescriptionUPtr & principalDescription)
 {
     if (!Utility::HasThumbprintAccountsConfigured())
     {
@@ -493,8 +493,8 @@ ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
 
 Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
     std::vector<std::wstring> const & currentThumbprints,
-    ServiceModel::PrincipalsDescriptionUPtr & principalDescription,
-    std::vector<std::wstring> & newThumbprints)
+    /* [in][out] */ ServiceModel::PrincipalsDescriptionUPtr & principalDescription,
+    /* [in][out] */ std::vector<std::wstring> & newThumbprints)
 {
     auto error(ErrorCode::Success());
     newThumbprints.clear();
@@ -562,7 +562,7 @@ Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
 }
 
 PrincipalsDescriptionUPtr Utility::CreateFileStoreServicePrincipalDescription(
-    std::wstring & defaultUserParentApplicationGroupName)
+    /* [out] */ std::wstring & defaultUserParentApplicationGroupName)
 {
     SecurityGroupDescription fileStoreServiceGroupDescription;
     fileStoreServiceGroupDescription.Name = *Constants::FileStoreServiceUserGroup;
@@ -696,7 +696,7 @@ ErrorCode Utility::GetAccessToken(
     wstring const & x509StoreLocationString,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    Common::AccessTokenSPtr & accessToken)
+    /* [in][out] */ Common::AccessTokenSPtr & accessToken)
 {
     ASSERT_IF(accountTypeString.empty(), "GetAccessToken: accountTypeString is empty for {0}", name);
 
@@ -755,7 +755,7 @@ ErrorCode Utility::GetNTLMLocalUserAccessToken(
     wstring const & x509StoreLocationString,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    Common::AccessTokenSPtr & accessToken)
+    /* [in][out] */ Common::AccessTokenSPtr & accessToken)
 {
     X509StoreLocation::Enum storeLocation;
     auto error = X509StoreLocation::Parse(x509StoreLocationString, storeLocation);
@@ -778,7 +778,7 @@ ErrorCode Utility::GetNTLMLocalUserAccessToken(
     X509StoreLocation::Enum x509StoreLocation,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    Common::AccessTokenSPtr & accessToken)
+    /* [in][out] */ Common::AccessTokenSPtr & accessToken)
 {
     wstring ntlmAccountName = AccountHelper::GetAccountName(name, ApplicationIdentifier::FabricSystemAppId->ApplicationNumber, true /*canSkipAddIdentifier*/);
     ErrorCode error;

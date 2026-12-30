@@ -56,7 +56,7 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::UpdateEpochOperation::End(
-        IFabricAsyncOperationContext * context)
+        /* [in] */ IFabricAsyncOperationContext * context)
     {
         if(context == NULL) { return E_POINTER; }
         ComPointer<ComReplicator::UpdateEpochOperation> asyncOperation(

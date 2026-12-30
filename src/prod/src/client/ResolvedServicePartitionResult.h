@@ -14,20 +14,20 @@ namespace Client
         DENY_COPY(ResolvedServicePartitionResult)
     public:
 
-        ResolvedServicePartitionResult(Naming::ResolvedServicePartitionSPtr &rsp);
-        ResolvedServicePartitionResult(Naming::ResolvedServicePartitionSPtr &&rsp);
+        ResolvedServicePartitionResult(/* [in] */ Naming::ResolvedServicePartitionSPtr &rsp);
+        ResolvedServicePartitionResult(/* [in] */ Naming::ResolvedServicePartitionSPtr &&rsp);
 
         __declspec(property(get=get_RSP)) Naming::ResolvedServicePartitionSPtr const & ResolvedServicePartition;
         Naming::ResolvedServicePartitionSPtr const & get_RSP() const { return rsp_; }
 
         Common::ErrorCode GetPartition(
-            Common::ScopedHeap & heap,
-            FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition);
+            /* [in][out] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition);
 
         Reliability::ServiceReplicaSet const& GetServiceReplicaSet();
-        Common::ErrorCode CompareVersion(Api::IResolvedServicePartitionResultPtr other, Common::Win32Long *result);
-        Common::ErrorCode GetFMVersion(int64 *value);
-        Common::ErrorCode GetGeneration(int64 *value);
+        Common::ErrorCode CompareVersion(Api::IResolvedServicePartitionResultPtr other, /* [in][out] */ Common::Win32Long *result);
+        Common::ErrorCode GetFMVersion(/* [in][out] */ int64 *value);
+        Common::ErrorCode GetGeneration(/* [in][out] */ int64 *value);
 
     private:
         Naming::ResolvedServicePartitionSPtr rsp_;

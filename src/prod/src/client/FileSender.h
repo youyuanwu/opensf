@@ -61,7 +61,7 @@ namespace Client
         Common::ErrorCode EndSendFileToGateway(
             Common::AsyncOperationSPtr const &operation,
             Common::Guid const& operationId, 
-            bool &isUsingChunkBasedUpload);
+            /* [out] */ bool &isUsingChunkBasedUpload);
 
         Common::AsyncOperationSPtr BeginSendFileToClient(
             Common::Guid const & operationId,
@@ -107,8 +107,8 @@ namespace Client
         Common::ErrorCode EndSendFile(Common::AsyncOperationSPtr const &operation);
         Common::ErrorCode SendMessage(
             Transport::ISendTarget::SPtr const &sendTarget,
-            std::unique_ptr<Naming::GatewayDescription> &currentGateway,
-            Client::ClientServerRequestMessageUPtr & message,
+            /* [out] */ std::unique_ptr<Naming::GatewayDescription> &currentGateway,
+            /* [out] */ Client::ClientServerRequestMessageUPtr & message,
             Common::TimeSpan timeout);
 
         bool const includeClientVersionHeaderInMessage_;

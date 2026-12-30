@@ -455,7 +455,7 @@ namespace Common
         return StringUtility::AreEqualCaseInsensitive(extension, *SfpkgExtension);
     }
 
-    void Path::AddSfpkgExtension(std::wstring & path)
+    void Path::AddSfpkgExtension(/* [in][out] */ std::wstring & path)
     {
         Path::ChangeExtension(path, *SfpkgExtension);
     }

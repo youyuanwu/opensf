@@ -28,13 +28,13 @@ GetSecretsDescription::~GetSecretsDescription()
 {
 }
 
-Common::ErrorCode GetSecretsDescription::FromPublicApi(FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, unsigned char includeValue)
+Common::ErrorCode GetSecretsDescription::FromPublicApi(/* [in] */ FABRIC_SECRET_REFERENCE_LIST const * secretReferenceList, /* [in] */ unsigned char includeValue)
 {
     this->includeValue_ = includeValue == 0 ? false : true;
     return SecretReferencesDescription::FromPublicApi(secretReferenceList);
 }
 
-Common::ErrorCode GetSecretsDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, unsigned char & includeValue) const
+Common::ErrorCode GetSecretsDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SECRET_REFERENCE_LIST & secretReferenceList, /* [out] */ unsigned char & includeValue) const
 {
     includeValue = this->includeValue_ ? 1 : 0;
     return SecretReferencesDescription::ToPublicApi(heap, secretReferenceList);

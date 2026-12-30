@@ -112,7 +112,7 @@ bool ServicePartitionDescription::operator != (ServicePartitionDescription const
 	return !(*this == other);
 }
 
-void ServicePartitionDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ServicePartitionDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
 	w.Write("ServicePartitionDescription { ");
 	w.Write("Scheme = {0}, ", Scheme);

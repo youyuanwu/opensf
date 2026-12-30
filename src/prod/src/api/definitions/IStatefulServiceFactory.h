@@ -18,6 +18,6 @@ namespace Api
             std::vector<byte> const & initializationData, 
             Common::Guid const & partitionId,
             FABRIC_REPLICA_ID replicaId,
-            IStatefulServiceReplicaPtr & serviceReplica) = 0;
+            /* [out] */ IStatefulServiceReplicaPtr & serviceReplica) = 0;
     };
 }

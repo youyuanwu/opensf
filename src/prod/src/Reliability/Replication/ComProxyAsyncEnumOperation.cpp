@@ -72,7 +72,7 @@ class ComProxyAsyncEnumOperationData::GetNextAsyncOperation :
 {
 public:
     GetNextAsyncOperation(
-        ComProxyAsyncEnumOperationData & enumerator,
+        /* [in] */ ComProxyAsyncEnumOperationData & enumerator,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         :   ComProxyAsyncOperation(callback, parent, true),
@@ -84,8 +84,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation, 
-        bool & isLast,
-        ComPointer<IFabricOperationData> & operation)
+        /* [out] */ bool & isLast,
+        /* [out] */ ComPointer<IFabricOperationData> & operation)
     {
         auto casted = AsyncOperation::End<GetNextAsyncOperation>(asyncOperation);
         if (casted->get_Error().IsSuccess())
@@ -103,14 +103,14 @@ protected:
     }
 
     virtual HRESULT BeginComAsyncOperation(
-        IFabricAsyncOperationCallback * callback,
-        IFabricAsyncOperationContext ** context)
+        /* [in] */ IFabricAsyncOperationCallback * callback,
+        /* [out] */ IFabricAsyncOperationContext ** context)
     {
         return enumerator_.asyncEnumOperationData_->BeginGetNext(callback, context);
     }
      
     virtual HRESULT EndComAsyncOperation(
-        IFabricAsyncOperationContext * context)
+        /* [in] */ IFabricAsyncOperationContext * context)
     {
         HRESULT hr = enumerator_.asyncEnumOperationData_->EndGetNext(
             context, 
@@ -150,7 +150,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & asyncOperation, 
-        bool & isLast)
+        /* [out] */ bool & isLast)
     {
         auto casted = AsyncOperation::End<GetNextEmptyAsyncOperation>(asyncOperation);
         isLast = true;
@@ -185,8 +185,8 @@ Common::AsyncOperationSPtr ComProxyAsyncEnumOperationData::BeginGetNext(
 
 Common::ErrorCode ComProxyAsyncEnumOperationData::EndGetNext(
     Common::AsyncOperationSPtr const & asyncOperation,
-    bool & isLast,
-    ComPointer<IFabricOperationData> & operation)
+    /* [out] */ bool & isLast,
+    /* [out] */ ComPointer<IFabricOperationData> & operation)
 {
     if (asyncEnumOperationData_.GetRawPointer())
     {

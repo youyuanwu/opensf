@@ -50,7 +50,7 @@ void StateMachineBase::DeactivateStateMachine()
 }
 
 void StateMachineBase::ChangeStateAsync(
-    bool fSuccess
+    /* [in] */ bool fSuccess
 )
 {
     QueueItem::SPtr spItem;
@@ -66,8 +66,8 @@ void StateMachineBase::TerminateAsync()
 }
 
 void StateMachineBase::OnDequeue(
-    KAsyncContextBase* const pParentContext,
-    KAsyncContextBase& completedContext
+    /* [in][optional] */ KAsyncContextBase* const pParentContext,
+    /* [in] */ KAsyncContextBase& completedContext
 )
 {
     static_cast<void>(pParentContext);
@@ -94,8 +94,8 @@ void StateMachineBase::OnDequeue(
 }
 
 void StateMachineBase::OnStateMachineQueueCompleted(
-    KAsyncContextBase* const pParentContext,
-    KAsyncContextBase& completedContext
+    /* [in][optional] */ KAsyncContextBase* const pParentContext,
+    /* [in] */ KAsyncContextBase& completedContext
 )
 {
     static_cast<void>(pParentContext);

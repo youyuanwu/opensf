@@ -140,7 +140,7 @@ RolloutVersion RolloutVersion::NextMinor() const
     return RolloutVersion(major_, minor_ + 1);
 }
 
-ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, RolloutVersion & rolloutVersion)
+ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, /* [out] */ RolloutVersion & rolloutVersion)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(rolloutVersionString, tokens, L".");

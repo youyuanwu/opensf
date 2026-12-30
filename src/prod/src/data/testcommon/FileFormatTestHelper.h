@@ -14,11 +14,11 @@ namespace Data
         {
         public:
             static ktl::Awaitable<ktl::StatusCode> CreateBlockFile(
-                KWString& fileName,
-                KAllocator& allocator,
-                ktl::CancellationToken const & cancellationToken,
-                KBlockFile::SPtr & fakeFileSPtr,
-                ktl::io::KFileStream::SPtr & fakeStream
+                /* [in] */ KWString& fileName,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KBlockFile::SPtr & fakeFileSPtr,
+                /* [out] */ ktl::io::KFileStream::SPtr & fakeStream
             )
             {
                 ktl::StatusCode status;
@@ -47,11 +47,11 @@ namespace Data
             }
 
             static ktl::Awaitable<ktl::StatusCode> ForceCreateNewBlockFile(
-                KWString&  fileName,
-                KAllocator& allocator,
-                ktl::CancellationToken const & cancellationToken,
-                KBlockFile::SPtr & fakeFileSPtr,
-                ktl::io::KFileStream::SPtr & fakeStream
+                /* [in] */ KWString&  fileName,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ KBlockFile::SPtr & fakeFileSPtr,
+                /* [out] */ ktl::io::KFileStream::SPtr & fakeStream
             )
             {
                 ktl::StatusCode status;

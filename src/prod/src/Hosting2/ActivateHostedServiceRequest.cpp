@@ -20,7 +20,7 @@ ActivateHostedServiceRequest::ActivateHostedServiceRequest(HostedServiceParamete
 {
 }
 
-void ActivateHostedServiceRequest::WriteTo(TextWriter & w, FormatOptions const &) const
+void ActivateHostedServiceRequest::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ActivateHostedServiceRequest { ");
     w.Write("Params = {0}", params_);

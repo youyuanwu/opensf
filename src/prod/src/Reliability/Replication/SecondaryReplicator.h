@@ -63,7 +63,7 @@ namespace Reliability
                 REPerformanceCountersSPtr const & perfCounters,
                 IReplicatorHealthClientSPtr const & healthClient,
                 ApiMonitoringWrapperSPtr const & apiMonitor,
-                PrimaryReplicatorSPtr & primary);
+                /* [out] */ PrimaryReplicatorSPtr & primary);
 
             // Promote Idle to active secondary
             void PromoteToActiveSecondary(
@@ -82,11 +82,11 @@ namespace Reliability
             void Abort();
 
             Common::ErrorCode GetCurrentProgress(
-                FABRIC_SEQUENCE_NUMBER & lastSequenceNumber);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lastSequenceNumber);
             Common::ErrorCode GetCatchUpCapability(
-                FABRIC_SEQUENCE_NUMBER & firstSequenceNumber);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & firstSequenceNumber);
             Common::ErrorCode GetReplicatorStatus(
-                ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+                /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
             Common::AsyncOperationSPtr BeginUpdateEpoch(
                 FABRIC_EPOCH const & epoch,
@@ -104,7 +104,7 @@ namespace Reliability
                 FABRIC_REPLICA_ID replicaId, 
                 FABRIC_EPOCH const & epoch,
                 bool isLast,
-                bool & progressDone);
+                /* [out] */ bool & progressDone);
             
             bool ProcessReplicationOperation(
                 ReplicationFromHeader const & fromHeader,
@@ -117,29 +117,29 @@ namespace Reliability
                 FABRIC_EPOCH const & epoch,
                 FABRIC_REPLICA_ID replicaId, 
                 FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber,
-                bool & shouldDispatch,
-                bool & startCopyContext);
+                /* [out] */ bool & shouldDispatch,
+                /* [out] */ bool & startCopyContext);
 
             void ProcessInduceFault(std::wstring const & reason);
                               
             // Message handlers
             void ReplicationOperationMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
             void CopyOperationMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
             void StartCopyMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
             void CopyContextAckMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
             void RequestAckMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
             void InduceFaultMessageHandler(
-                Transport::Message & message,
+                /* [in] */ Transport::Message & message,
                 ReplicationFromHeader const & fromHeader);
 
             void SetReportedFault(
@@ -206,16 +206,16 @@ namespace Reliability
 
             // Method used internally and by the CITs
             void GetAck(
-                FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
-                FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN,
-                FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
-                FABRIC_SEQUENCE_NUMBER & copyCompletedLSN,
-                std::wstring & primaryTarget,
-                KBuffer::SPtr & headersStream,
-                Transport::ISendTarget::SPtr & target,
-                int & errorCodeValue,
-                std::vector<SecondaryReplicatorTraceInfo> & pendingReplOpMessages,
-                std::vector<SecondaryReplicatorTraceInfo> & pendingCopyOpMessages);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationCommittedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationCompletedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & copyCompletedLSN,
+                /* [out] */ std::wstring & primaryTarget,
+                /* [out] */ KBuffer::SPtr & headersStream,
+                /* [out] */ Transport::ISendTarget::SPtr & target,
+                /* [out] */ int & errorCodeValue,
+                /* [out] */ std::vector<SecondaryReplicatorTraceInfo> & pendingReplOpMessages,
+                /* [out] */ std::vector<SecondaryReplicatorTraceInfo> & pendingCopyOpMessages);
 
         private:
             class DrainQueueAsyncOperation;
@@ -287,7 +287,7 @@ namespace Reliability
             bool SendTransportMessage(
                 KBuffer::SPtr && sharedHeaders,
                 Transport::ISendTarget::SPtr const & receiverTarget, 
-                Transport::MessageUPtr && message,
+                /* [in] */ Transport::MessageUPtr && message,
                 bool setExpiration);
 
             void CloseDispatchQueues(bool abortCopy, bool abortRepl);

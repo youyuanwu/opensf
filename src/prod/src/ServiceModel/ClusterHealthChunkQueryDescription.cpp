@@ -480,7 +480,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateFilters() const
     return error;
 }
 
-void ClusterHealthChunkQueryDescription::MoveToQueryArguments(QueryArgumentMap & argMap)
+void ClusterHealthChunkQueryDescription::MoveToQueryArguments(/* [in][out] */ QueryArgumentMap & argMap)
 {
     if (healthPolicy_)
     {
@@ -527,7 +527,7 @@ wstring ClusterHealthChunkQueryDescription::ToJsonString() const
 
 ErrorCode ClusterHealthChunkQueryDescription::FromJsonString(
     wstring const & str, 
-    ClusterHealthChunkQueryDescription & queryDescription)
+    /* [in][out] */ ClusterHealthChunkQueryDescription & queryDescription)
 {
     return opensf::deserialize_json(queryDescription, str);
 }

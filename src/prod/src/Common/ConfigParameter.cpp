@@ -113,7 +113,7 @@ void ConfigParameter::ReadFromXml(
     xmlReader->ReadElement();
 }
 
-void ConfigParameter::ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_PARAMETER & publicParameter) const
+void ConfigParameter::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_CONFIGURATION_PARAMETER & publicParameter) const
 {
     publicParameter.Name = heap.AddString(this->Name);
     publicParameter.Value = heap.AddString(this->Value);    

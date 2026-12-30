@@ -149,7 +149,7 @@ size_t FaultInjectionAdapter::FinishPendingCommits()
 
 ErrorCode FaultInjectionAdapter::Enumerate(
     RowType::Enum type,
-    std::vector<Row>&  rows)
+    /* [out] */ std::vector<Row>&  rows)
 {
     return inner_->Enumerate(type, rows);
 }

@@ -20,10 +20,10 @@ public:
 
     void
     StartEnumerateLogs(
-        const KGuid& DiskId,
-        KArray<RvdLogId>& LogIdArray,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ const KGuid& DiskId,
+        /* [out] */ KArray<RvdLogId>& LogIdArray,
+        /* [in] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
 private:
     void
@@ -46,7 +46,7 @@ private:
 };
 
 ktl::StatusCode
-RvdLogManagerImp::CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context)
+RvdLogManagerImp::CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs::SPtr& Context)
 //
 // Public Factory
 {
@@ -80,10 +80,10 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::AsyncEnumerateLogsImp(RvdLogManagerImp*
 
 void
 RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
-    const KGuid& DiskId,
-    KArray<RvdLogId>& LogIdArray,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ const KGuid& DiskId,
+    /* [out] */ KArray<RvdLogId>& LogIdArray,
+    /* [in] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     static_cast<void>(DiskId);
     _LogIdArray = &LogIdArray;

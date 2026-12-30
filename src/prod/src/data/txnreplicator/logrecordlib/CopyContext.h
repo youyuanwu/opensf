@@ -18,29 +18,29 @@ namespace Data
 
         public:
             static CopyContext::SPtr Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                std::int64_t replicaId,
-                ProgressVector & progressVector,
-                IndexingLogRecord const & logHeadRecord,
-                std::int64_t logTailLsn,
-                std::int64_t latestRecoveredAtomicRedoOperationLsn,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ ProgressVector & progressVector,
+                /* [in] */ IndexingLogRecord const & logHeadRecord,
+                /* [in] */ std::int64_t logTailLsn,
+                /* [in] */ std::int64_t latestRecoveredAtomicRedoOperationLsn,
+                /* [in] */ KAllocator & allocator);
 
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                Utilities::OperationData::CSPtr & result) noexcept override;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Utilities::OperationData::CSPtr & result) noexcept override;
 
             void Dispose() override;
 
         private:
             CopyContext(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                std::int64_t replicaId,
-                ProgressVector & progressVector,
-                IndexingLogRecord const & logHeadRecord,
-                std::int64_t logTailLsn,
-                std::int64_t LatestRecoveredAtomicRedoOperationLsn,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ std::int64_t replicaId,
+                /* [in] */ ProgressVector & progressVector,
+                /* [in] */ IndexingLogRecord const & logHeadRecord,
+                /* [in] */ std::int64_t logTailLsn,
+                /* [in] */ std::int64_t LatestRecoveredAtomicRedoOperationLsn,
+                /* [in] */ KAllocator & allocator);
 
             Utilities::OperationData::CSPtr copyData_;
             bool isDone_;

@@ -15,10 +15,10 @@ using namespace TxnReplicator;
 using namespace Data::StateManager;
 
 ktl::StatusCode OpenParameters::Create(
-    bool completeCheckpoint,
-    bool cleanupRestore,
-    KAllocator& allocator,
-    CSPtr & result) noexcept
+    /* [in] */ bool completeCheckpoint,
+    /* [in] */ bool cleanupRestore,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ CSPtr & result) noexcept
 {
     result = _new(STATE_MANAGER_TAG, allocator) OpenParameters(completeCheckpoint, cleanupRestore);
     if (result == nullptr)
@@ -35,8 +35,8 @@ ktl::StatusCode OpenParameters::Create(
 }
 
 OpenParameters::OpenParameters(
-    bool completeCheckpoint,
-    bool cleanupRestore) noexcept
+    /* [in] */ bool completeCheckpoint,
+    /* [in] */ bool cleanupRestore) noexcept
     : completeCheckpoint_(completeCheckpoint)
     , cleanupRestore_(cleanupRestore)
 {

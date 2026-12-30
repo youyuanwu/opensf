@@ -17,16 +17,16 @@ using namespace Data::Utilities;
 std::int32_t UpdateStartingPositionAfterBytes = 1024 * 1024;
 
 LogRecords::LogRecords(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    ILogManagerReadOnly & logManager,
-    std::uint64_t enumerationStartingPosition,
-    std::uint64_t enumerationEndingPosition,
-    std::int64_t enumerationStartedAtLsn,
-    std::int64_t readAheadCacheSize,
-    KStringView const & readerName,
-    LogReaderType::Enum readerType,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & config)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ ILogManagerReadOnly & logManager,
+    /* [in] */ std::uint64_t enumerationStartingPosition,
+    /* [in] */ std::uint64_t enumerationEndingPosition,
+    /* [in] */ std::int64_t enumerationStartedAtLsn,
+    /* [in] */ std::int64_t readAheadCacheSize,
+    /* [in] */ KStringView const & readerName,
+    /* [in] */ LogReaderType::Enum readerType,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & config)
     : IAsyncEnumerator()
     , KObject()
     , KShared()
@@ -78,13 +78,13 @@ LogRecords::LogRecords(
 }
 
 LogRecords::LogRecords(
-    PartitionedReplicaId const & traceId,
-    Data::Log::ILogicalLogReadStream & readStream,
-    InvalidLogRecords & invalidLogRecords,
-    std::uint64_t enumerationStartingPosition,
-    std::uint64_t enumerationEndingPosition,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & config)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ Data::Log::ILogicalLogReadStream & readStream,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ std::uint64_t enumerationStartingPosition,
+    /* [in] */ std::uint64_t enumerationEndingPosition,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & config)
     : IAsyncEnumerator()
     , KObject()
     , KShared()
@@ -123,17 +123,17 @@ LogRecords::~LogRecords()
 }
 
 IAsyncEnumerator<LogRecord::SPtr>::SPtr LogRecords::Create(
-    PartitionedReplicaId const & traceId,
-    ILogManagerReadOnly & logManager,
-    std::uint64_t enumerationStartingPosition,
-    std::uint64_t enumerationEndingPosition,
-    std::int64_t enumerationStartedAtLsn,
-    KStringView const & readerName,
-    LogReaderType::Enum readerType,
-    std::int64_t readAheadCacheSize,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ILogManagerReadOnly & logManager,
+    /* [in] */ std::uint64_t enumerationStartingPosition,
+    /* [in] */ std::uint64_t enumerationEndingPosition,
+    /* [in] */ std::int64_t enumerationStartedAtLsn,
+    /* [in] */ KStringView const & readerName,
+    /* [in] */ LogReaderType::Enum readerType,
+    /* [in] */ std::int64_t readAheadCacheSize,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     LogRecords * pointer = _new(LOGRECORDS_TAG, allocator) LogRecords(
         traceId,
@@ -152,14 +152,14 @@ IAsyncEnumerator<LogRecord::SPtr>::SPtr LogRecords::Create(
 }
 
 LogRecords::SPtr LogRecords::Create(
-    PartitionedReplicaId const & traceId,
-    Data::Log::ILogicalLogReadStream & readStream,
-    InvalidLogRecords & invalidLogRecords,
-    std::uint64_t enumerationStartingPosition,
-    std::uint64_t enumerationEndingPosition,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ Data::Log::ILogicalLogReadStream & readStream,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ std::uint64_t enumerationStartingPosition,
+    /* [in] */ std::uint64_t enumerationEndingPosition,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     LogRecords * pointer = _new(LOGRECORDS_TAG, allocator) LogRecords(
         traceId,
@@ -209,7 +209,7 @@ void LogRecords::Reset()
     lastPhysicalRecord_ = nullptr;
 }
 
-Awaitable<bool> LogRecords::MoveNextAsync(CancellationToken const & cancellationToken)
+Awaitable<bool> LogRecords::MoveNextAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     if (readStream_->GetPosition() <= (std::int64_t)enumerationEndingPosition_ && !isDisposed_)
     {

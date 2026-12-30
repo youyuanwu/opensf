@@ -13,7 +13,7 @@ namespace TxnReplicator
 
     public:
         virtual ktl::Awaitable<bool> UploadBackupAsync(
-            BackupInfo backupInfo,
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ BackupInfo backupInfo,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
     };
 }

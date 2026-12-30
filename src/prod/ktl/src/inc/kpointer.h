@@ -129,7 +129,7 @@ public:
     //  Obj    A pointer to the object to be bound.  This must support AddRef and Release.
     //
     NOFAIL KSharedPtr(
-        T* Obj
+        /* [in][optional] */ T* Obj
         );
 
     //
@@ -138,7 +138,7 @@ public:
     // This cannot fail, since it doesn't allocate
     //
     NOFAIL KSharedPtr(
-        KSharedPtr const & Src
+        /* [in] */ KSharedPtr const & Src
         );
 
     //
@@ -147,7 +147,7 @@ public:
     // This cannot fail, since it doesn't allocate
     //
     NOFAIL KSharedPtr(
-        KSharedPtr&& Src
+        /* [in] */ KSharedPtr&& Src
         );
 
     //
@@ -159,21 +159,21 @@ public:
     // Assignment operator
     //
     NOFAIL KSharedPtr& operator=(
-        KSharedPtr const & Src
+        /* [in] */ KSharedPtr const & Src
         );
 
     //
     // Move assignment operator
     //
     NOFAIL KSharedPtr& operator=(
-        KSharedPtr&& Src
+        /* [in] */ KSharedPtr&& Src
         );
 
     //
     // Assignment operator from a raw pointer
     //
     NOFAIL KSharedPtr& operator=(
-        T* Src
+        /* [in][optional] */ T* Src
         );
 
     //
@@ -214,7 +214,7 @@ public:
     // does an AddRef() at construct-time.
     //
     void Attach(
-        T* Src
+        /* [in] */ T* Src
         );
 
     // Operator ==
@@ -223,7 +223,7 @@ public:
     // is the same.
     //
     bool operator ==(
-        KSharedPtr const & Comparand
+        /* [in] */ KSharedPtr const & Comparand
         )  const;
 
     // Operator ==
@@ -232,7 +232,7 @@ public:
     // the underlying object is the same.
     //
     bool operator ==(
-        T* const Comparand
+        /* [in][optional] */ T* const Comparand
         ) const;
 
     // Operator !=
@@ -241,7 +241,7 @@ public:
     // is different.
     //
     bool operator !=(
-        KSharedPtr const & Comparand
+        /* [in] */ KSharedPtr const & Comparand
         ) const;
 
     // Operator !=
@@ -250,7 +250,7 @@ public:
     // the underlying object is different.
     //
     bool operator !=(
-        T* const Comparand
+        /* [in][optional] */ T* const Comparand
         ) const;
 
     // Used to test for an empty/NULL shared pointer.
@@ -291,13 +291,13 @@ private:
     }
 
 #if DBG
-    inline void AddTrackedSPtr(LinkListEntry* Linkage)
+    inline void AddTrackedSPtr(/* [in][out] */ LinkListEntry* Linkage)
     {
         using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::AddTrackedSPtr((NonConstT&)*_Proxy, Linkage);
     }
 
-    inline void RemoveTrackedSPtr(LinkListEntry* Linkage)
+    inline void RemoveTrackedSPtr(/* [in][out] */ LinkListEntry* Linkage)
     {
         using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::RemoveTrackedSPtr((NonConstT&)*_Proxy, Linkage);
@@ -345,7 +345,7 @@ KSharedPtr<T>::KSharedPtr()
 
 template <class T> inline
 KSharedPtr<T>::KSharedPtr(
-    T* Obj
+    /* [in][optional] */ T* Obj
     )
 {
     _Proxy = Obj;
@@ -357,7 +357,7 @@ KSharedPtr<T>::KSharedPtr(
 
 template <class T> inline
 KSharedPtr<T>::KSharedPtr(
-    KSharedPtr const & Src
+    /* [in] */ KSharedPtr const & Src
     )
 {
     _Proxy = Src._Proxy;
@@ -370,7 +370,7 @@ KSharedPtr<T>::KSharedPtr(
 // Move constructor
 template <class T> inline
 KSharedPtr<T>::KSharedPtr(
-    KSharedPtr&& Src
+    /* [in] */ KSharedPtr&& Src
     )
 {
 
@@ -398,7 +398,7 @@ KSharedPtr<T>::~KSharedPtr()
 
 template <class T> inline
 KSharedPtr<typename T>& KSharedPtr<T>::operator=(
-    KSharedPtr const & Src
+    /* [in] */ KSharedPtr const & Src
     )
 {
     if (&Src != this)
@@ -419,7 +419,7 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 
 template <class T> inline
 KSharedPtr<typename T>& KSharedPtr<T>::operator=(
-    T* Src
+    /* [in][optional] */ T* Src
     )
 {
   if (_Proxy != Src)
@@ -441,7 +441,7 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 // Move assignment
 template <class T> inline
 KSharedPtr<typename T>& KSharedPtr<T>::operator=(
-    KSharedPtr&& Src
+    /* [in] */ KSharedPtr&& Src
     )
 {
     if (&Src != this)
@@ -484,7 +484,7 @@ T* KSharedPtr<T>::RawPtr() const
 
 template <class T> inline
 void KSharedPtr<T>::Attach(
-    T* Src
+    /* [in] */ T* Src
     )
 {
     if (_Proxy)
@@ -534,7 +534,7 @@ bool KSharedPtr<T>::Reset()
 
 template <class T> inline
 bool KSharedPtr<T>::operator==(
-    KSharedPtr const & Comparand
+    /* [in] */ KSharedPtr const & Comparand
     ) const
 {
     return Comparand._Proxy == _Proxy;
@@ -542,7 +542,7 @@ bool KSharedPtr<T>::operator==(
 
 template <class T> inline
 bool KSharedPtr<T>::operator==(
-    T* const Comparand
+    /* [in][optional] */ T* const Comparand
     ) const
 {
     return Comparand == _Proxy;
@@ -550,7 +550,7 @@ bool KSharedPtr<T>::operator==(
 
 template <class T> inline
 bool KSharedPtr<T>::operator!=(
-    KSharedPtr const & Comparand
+    /* [in] */ KSharedPtr const & Comparand
     ) const
 {
     return !(*this == Comparand);
@@ -558,7 +558,7 @@ bool KSharedPtr<T>::operator!=(
 
 template <class T> inline
 bool KSharedPtr<T>::operator!=(
-    T* const Comparand
+    /* [in][optional] */ T* const Comparand
     ) const
 {
     return !(*this == Comparand);
@@ -717,13 +717,13 @@ public:
 
 #if DBG
 
-    void AddTrackedSPtr(LinkListEntry* SptrLinkage)
+    void AddTrackedSPtr(/* [in][out] */ LinkListEntry* SptrLinkage)
     {
         std::lock_guard guard(_ListLock);
         _SharedPtrList.InsertBottom(*SptrLinkage);
     }
 
-    void RemoveTrackedSPtr(LinkListEntry* SptrLinkage)
+    void RemoveTrackedSPtr(/* [in][out] */ LinkListEntry* SptrLinkage)
     {
         std::lock_guard guard(_ListLock);
         SptrLinkage->Remove();
@@ -865,9 +865,9 @@ private:
 #define KDeclareDefaultCreate(className, outputArgName, defaultTag) \
     static ktl::StatusCode \
     Create( \
-        className::SPtr& outputArgName, \
-        KAllocator& Allocator, \
-        std::uint32_t AllocationTag = defaultTag \
+        /* [out] */ className::SPtr& outputArgName, \
+        /* [in] */ KAllocator& Allocator, \
+        /* [in] */ std::uint32_t AllocationTag = defaultTag \
         );
 
 //
@@ -876,9 +876,9 @@ private:
 #define KDefineDefaultCreate(className, outputArgName) \
     ktl::StatusCode \
     className::Create( \
-        className::SPtr& outputArgName, \
-        KAllocator& Allocator, \
-        std::uint32_t AllocationTag \
+        /* [out] */ className::SPtr& outputArgName, \
+        /* [in] */ KAllocator& Allocator, \
+        /* [in] */ std::uint32_t AllocationTag \
         ) \
     { \
         ktl::StatusCode status; \
@@ -910,10 +910,10 @@ private:
 #define KDeclareSingleArgumentCreate(outputClassName, implementationClassName, outputArgName, defaultTag, argType, argName) \
     static ktl::StatusCode \
     Create( \
-        outputClassName##::SPtr& outputArgName, \
-        argType argName, \
-        KAllocator& Allocator, \
-        std::uint32_t AllocationTag = defaultTag \
+        /* [out] */ outputClassName##::SPtr& outputArgName, \
+        /* [in] */ argType argName, \
+        /* [in] */ KAllocator& Allocator, \
+        /* [in] */ std::uint32_t AllocationTag = defaultTag \
         );
 
 //
@@ -922,10 +922,10 @@ private:
 #define KDefineSingleArgumentCreate(outputClassName, implementationClassName, outputArgName, argType, argName) \
     ktl::StatusCode \
     implementationClassName##::Create( \
-        outputClassName##::SPtr& outputArgName, \
-        argType argName, \
-        KAllocator& Allocator, \
-        std::uint32_t AllocationTag\
+        /* [out] */ outputClassName##::SPtr& outputArgName, \
+        /* [in] */ argType argName, \
+        /* [in] */ KAllocator& Allocator, \
+        /* [in] */ std::uint32_t AllocationTag\
         ) \
     { \
         ktl::StatusCode status; \
@@ -987,24 +987,24 @@ public:
     }
 
     // Publish a batch of at least two references, or clear the broker with nullptr.
-    void Put(TShared* const NewCurrent, std::int32_t AllocBlkSize = 100)
+    void Put(/* [in][optional] */ TShared* const NewCurrent, /* [in][optional] */ std::int32_t AllocBlkSize = 100)
     {
         Store(NewCurrent, AllocBlkSize, false);
     }
 
-    void Put(KSharedPtr<TShared>& NewCurrent, std::int32_t AllocBlkSize = 100)
+    void Put(/* [in] */ KSharedPtr<TShared>& NewCurrent, /* [in][optional] */ std::int32_t AllocBlkSize = 100)
     {
         Put(NewCurrent.RawPtr(), AllocBlkSize);
     }
 
-    void Put(KSharedPtr<TShared>&& NewCurrent, std::int32_t AllocBlkSize = 100)
+    void Put(/* [in] */ KSharedPtr<TShared>&& NewCurrent, /* [in][optional] */ std::int32_t AllocBlkSize = 100)
     {
         Store(NewCurrent.Detach(), AllocBlkSize, true);
     }
 
     // Return a snapshot that stays alive across racing Put calls. AllocBlkSize
     // controls the number of new references to acquire when the batch runs low.
-    KSharedPtr<TShared> Get(std::int32_t AllocBlkSize = 100)
+    KSharedPtr<TShared> Get(/* [in][optional] */ std::int32_t AllocBlkSize = 100)
     {
         KSharedPtr<TShared> result;
         result.Attach(static_cast<TShared*>(Take(AllocBlkSize)));
@@ -1273,13 +1273,13 @@ private:
 //
 
 #define K_WEAKREF_INTERFACE(IType) \
-    public:  virtual ktl::StatusCode IType##_GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) = 0; \
-             inline ktl::StatusCode GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) {return IType##_GetWeakIfRef(Result); }
+    public:  virtual ktl::StatusCode IType##_GetWeakIfRef(/* [out] */ KSharedPtr<KWeakRef<IType>>& Result) = 0; \
+             inline ktl::StatusCode GetWeakIfRef(/* [out] */ KSharedPtr<KWeakRef<IType>>& Result) {return IType##_GetWeakIfRef(Result); }
 
 
 #define K_WEAKREF_INTERFACE_IMP(IfType,ImpType) \
     private: \
-        ktl::StatusCode IfType##_GetWeakIfRef(KSharedPtr<KWeakRef<IfType>>& Result) override \
+        ktl::StatusCode IfType##_GetWeakIfRef(/* [out] */ KSharedPtr<KWeakRef<IfType>>& Result) override \
         { \
             KSharedPtr<KWeakRef<ImpType>>    realWeakRefSPtr = GetWeakRef(); \
             \
@@ -1324,7 +1324,7 @@ private:
     friend class KWeakRefType<T>;
 
     NOFAIL
-    KWeakRef(KWeakRefType<T>* TargetObj);
+    KWeakRef(/* [in] */ KWeakRefType<T>* TargetObj);
 
     __inline void
     TargetIsDestructing(KWeakRefType<T>* Target);
@@ -1564,7 +1564,7 @@ KWeakRefType<T>::DetachWeakRef(KWeakRef<T>* WeakRef)
 
 //* KWeakRef<T> Implementation
 template <class T>
-KWeakRef<T>::KWeakRef(KWeakRefType<T>* TargetObj)
+KWeakRef<T>::KWeakRef(/* [in] */ KWeakRefType<T>* TargetObj)
     :   _TargetObj(TargetObj)
 {
     // Can't use static_assert as instantiation needs to occur but call should not occur.

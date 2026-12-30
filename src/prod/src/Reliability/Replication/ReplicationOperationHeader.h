@@ -70,7 +70,7 @@ namespace Reliability
             __declspec(property(get=get_CompletedSequenceNumber)) FABRIC_SEQUENCE_NUMBER CompletedSequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_CompletedSequenceNumber() const { return completedSequenceNumber_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("{0} (PrimaryEpoch = {1}, OperationEpoch = {2}, Sizes:", operationMetadata_, primaryEpoch_, operationEpoch_);
 

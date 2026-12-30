@@ -25,12 +25,12 @@ namespace Data
             K_FORCE_SHARED(SnapshotComponent)
         public:
             static ktl::StatusCode Create(
-                SnapshotContainer<TKey, TValue> & containerSPtr,
-                bool isValueAReferenceType,
-                IComparer<TKey> & keyComparer,
-                StoreTraceComponent & traceComponent,
-                KAllocator & allocator,
-                SPtr& result)
+                /* [in] */ SnapshotContainer<TKey, TValue> & containerSPtr,
+                /* [in] */ bool isValueAReferenceType,
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
 
@@ -63,12 +63,12 @@ namespace Data
                 return static_cast<std::uint32_t>(componentSPtr_->Count);
             }
 
-            void Add(TKey & key, VersionedItem<TValue> & value)
+            void Add(/* [in] */ TKey & key, /* [in] */ VersionedItem<TValue> & value)
             {
                 KSharedPtr<VersionedItem<TValue>> valueSPtr(&value);
 
                 // TODO: Determine whether this is actually needed
-                auto updateFunc = [&](TKey, KSharedPtr<VersionedItem<TValue>> currentValue)
+                auto updateFunc = [&](/* [in] */ TKey, /* [in] */ KSharedPtr<VersionedItem<TValue>> currentValue)
                 {
                     bool shouldUpdate = currentValue->GetVersionSequenceNumber() <= valueSPtr->GetVersionSequenceNumber();
                     if (shouldUpdate)
@@ -93,7 +93,7 @@ namespace Data
                 }
             }
 
-            KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visibilityLSN) const
+            KSharedPtr<VersionedItem<TValue>> Read(/* [in] */ TKey& key, /* [in] */ std::int64_t visibilityLSN) const
             {
                 KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
                 bool result = componentSPtr_->TryGetValue(key, versionedItemSPtr);
@@ -108,7 +108,7 @@ namespace Data
                 return nullptr;
             }
 
-            ktl::Awaitable<KSharedPtr<StoreComponentReadResult<TValue>>> ReadAsync(TKey & key, std::int64_t visibilityLSN, ReadMode readMode)
+            ktl::Awaitable<KSharedPtr<StoreComponentReadResult<TValue>>> ReadAsync(/* [in] */ TKey & key, /* [in] */ std::int64_t visibilityLSN, /* [in] */ ReadMode readMode)
             {
                 KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
                 bool result = componentSPtr_->TryGetValue(key, versionedItemSPtr);
@@ -186,10 +186,10 @@ namespace Data
 
         private:
            SnapshotComponent(
-              SnapshotContainer<TKey, TValue> & containerSPtr,
-              bool isValueAReferenceType,
-              IComparer<TKey> & keyComparer,
-              StoreTraceComponent & traceComponent)
+              /* [in] */ SnapshotContainer<TKey, TValue> & containerSPtr,
+              /* [in] */ bool isValueAReferenceType,
+              /* [in] */ IComparer<TKey> & keyComparer,
+              /* [in] */ StoreTraceComponent & traceComponent)
               : isValueAReferenceType_(isValueAReferenceType),
               containerSPtr_(&containerSPtr),
               componentSPtr_(nullptr),

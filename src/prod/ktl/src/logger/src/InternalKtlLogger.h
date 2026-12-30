@@ -34,19 +34,19 @@ public:
     //* Convert a GUID to an array of ascii characters in the form of:
     //      {12345678-1234-1234-1234-123456789012} - 38 bytes
     //
-    GuidToAcsii(const opensf::guid& Guid, /* 38 bytes */ std::uint8_t* ResultArray);
+    GuidToAcsii(/* [in] */ const opensf::guid& Guid, /* [out][byte_count(38)] */ std::uint8_t* ResultArray);
 
     class AsciiGuid
     {
     public:
         AsciiGuid();
-        AsciiGuid(const opensf::guid& Guid);
+        AsciiGuid(/* [in] */ const opensf::guid& Guid);
 
         const char*
         Get();
 
         void
-        Set(const opensf::guid& Guid);
+        Set(/* [in] */ const opensf::guid& Guid);
 
     private:
         void
@@ -60,13 +60,13 @@ public:
     {
     public:
         AsciiTwinGuid();
-        AsciiTwinGuid(const opensf::guid& Guid0, const opensf::guid& Guid1);
+        AsciiTwinGuid(/* [in] */ const opensf::guid& Guid0, /* [in] */ const opensf::guid& Guid1);
 
         const char*
         Get();
 
         void
-        Set(const opensf::guid& Guid0, const opensf::guid& Guid1);
+        Set(/* [in] */ const opensf::guid& Guid0, /* [in] */ const opensf::guid& Guid1);
 
     private:
         void
@@ -209,18 +209,18 @@ public:
     }
 
     static std::uint32_t __inline
-    ToNumberOfBlocks(std::uint32_t SizeInBytes)
+    ToNumberOfBlocks(/* [in] */ std::uint32_t SizeInBytes)
     {
         return (SizeInBytes + (BlockSize - 1)) / BlockSize;
     }
 
     static std::uint32_t __inline
-    RoundUpToBlockBoundary(std::uint32_t SizeInBytes)
+    RoundUpToBlockBoundary(/* [in] */ std::uint32_t SizeInBytes)
     {
         return ToNumberOfBlocks(SizeInBytes) * BlockSize;
     }
 
-    static bool IsValidLogFileName(std::wstring_view name, KGuid& id);
+    static bool IsValidLogFileName(/* [in] */ std::wstring_view name, /* [out] */ KGuid& id);
     static ktl::StatusCode ValidatePath(std::wstring_view path);
 };
 
@@ -241,23 +241,23 @@ private:
 
 public:
     __inline RvdLogOnDiskConfig();
-    __inline void Set(RvdLogOnDiskConfig& Other);
-    __inline RvdLogOnDiskConfig(RvdLogOnDiskConfig& Other);
+    __inline void Set(/* [in] */ RvdLogOnDiskConfig& Other);
+    __inline RvdLogOnDiskConfig(/* [in] */ RvdLogOnDiskConfig& Other);
     __inline std::uint32_t GetMaxNumberOfStreams();
     __inline std::uint32_t GetMaxRecordSize();
     __inline std::uint32_t GetMaxQueuedWriteDepth();
-    __inline bool Is4KBoundary(std::uint32_t ValueInQuestion);
+    __inline bool Is4KBoundary(/* [in] */ std::uint32_t ValueInQuestion);
     __inline std::uint64_t GetMinFileSize();
     __inline std::uint64_t GetCheckpointInterval();
     __inline std::uint64_t GetStreamCheckpointInterval();
     __inline bool IsValidConfig();
-    __inline bool IsValidConfig(std::uint64_t FileSize);
+    __inline bool IsValidConfig(/* [in] */ std::uint64_t FileSize);
     __inline std::uint32_t GetMaxMetadataSize();
     __inline std::uint32_t GetMaxIoBufferSize();
     __inline std::uint32_t GetMaxUserMetadataSize();
     __inline std::uint64_t GetMinFreeSpace();
-    __inline bool operator==(RvdLogOnDiskConfig& Other);
-    __inline bool operator!=(RvdLogOnDiskConfig& Other);
+    __inline bool operator==(/* [in] */ RvdLogOnDiskConfig& Other);
+    __inline bool operator!=(/* [in] */ RvdLogOnDiskConfig& Other);
 
 public:
     static std::uint32_t const      DefaultMaxRecordSize = _DefaultMaxRecordSize;
@@ -276,13 +276,13 @@ class RvdLogConfig : public KObject<RvdLogConfig>, public RvdLogOnDiskConfig
 {
 public:
     __inline RvdLogConfig();
-    __inline RvdLogConfig(RvdLogOnDiskConfig& OnDiskConfig);
-    __inline RvdLogConfig(std::uint32_t Streams, std::uint32_t MaxRecordSize, std::uint32_t MaxQueuedWriteDepth);
-    __inline RvdLogConfig(std::uint32_t Streams, std::uint32_t MaxRecordSize = _DefaultMaxRecordSize);
+    __inline RvdLogConfig(/* [in] */ RvdLogOnDiskConfig& OnDiskConfig);
+    __inline RvdLogConfig(/* [in] */ std::uint32_t Streams, /* [in] */ std::uint32_t MaxRecordSize, /* [in] */ std::uint32_t MaxQueuedWriteDepth);
+    __inline RvdLogConfig(/* [in] */ std::uint32_t Streams, /* [in] */ std::uint32_t MaxRecordSize = _DefaultMaxRecordSize);
     __inline std::uint32_t const MaxUserRecordSize();
 
 private:
-    __inline static void Init(RvdLogConfig& This, std::uint32_t Streams, std::uint32_t MaxRecordSize, std::uint32_t MaxQueuedWriteDepth);
+    __inline static void Init(/* [in] */ RvdLogConfig& This, /* [in] */ std::uint32_t Streams, /* [in] */ std::uint32_t MaxRecordSize, /* [in] */ std::uint32_t MaxQueuedWriteDepth);
 };
 
 //** Log File Structure Definitions
@@ -322,7 +322,7 @@ public:
     }
 
     __inline bool
-    SetIfLarger(std::int64_t newValue)
+    SetIfLarger(/* [in] */ std::int64_t newValue)
     {
         auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
         while (newValue > oldValue)
@@ -337,7 +337,7 @@ public:
     }
 
     __inline RvdLogLsn
-    operator+=(const std::int64_t Right)
+    operator+=(/* [in] */ const std::int64_t Right)
     {
         KAssert(Right > Null().Get());
         if (Right != 0)
@@ -348,13 +348,13 @@ public:
     }
 
     __inline RvdLogLsn
-    operator+(const std::int64_t Right) const
+    operator+(/* [in] */ const std::int64_t Right) const
     {
         return RvdLogLsn(_Value + Right);
     }
 
     __inline bool
-    SetIfLarger(RvdLogLsn& NewSuggestedLsn)
+    SetIfLarger(/* [in] */ RvdLogLsn& NewSuggestedLsn)
     {
         return SetIfLarger(NewSuggestedLsn.Get());
     }
@@ -464,13 +464,13 @@ struct RvdLogRecordHeader
     //** Utility Functions
     void
     Initialize(
-        RvdLogId const&         LogId1,
-        /* LogSignatureSize elements */ std::uint32_t* const            LogSignature1,
-        RvdLogStreamId const&   LogStreamId1,
-        RvdLogStreamType const& LogStreamType1,
-        std::uint32_t                   HeaderSize,
-        std::uint32_t                   IoBufferSize1,
-        std::uint32_t                   MetaDataSize1)
+        /* [in] */ RvdLogId const&         LogId1,
+        /* [in][size_is(LogSignatureSize)] */ std::uint32_t* const            LogSignature1,
+        /* [in] */ RvdLogStreamId const&   LogStreamId1,
+        /* [in] */ RvdLogStreamType const& LogStreamType1,
+        /* [in] */ std::uint32_t                   HeaderSize,
+        /* [in] */ std::uint32_t                   IoBufferSize1,
+        /* [in] */ std::uint32_t                   MetaDataSize1)
     {
         this->LogId = LogId1;
         KMemCpySafe(&this->LogSignature[0], sizeof(this->LogSignature), LogSignature1, LogSignatureSize);
@@ -486,10 +486,10 @@ struct RvdLogRecordHeader
 
     void
     InitializeLsnProperties(
-        RvdLogLsn const    Lsn1,
-        RvdLogLsn const    HighestCompletedLsn1,
-        RvdLogLsn const    LastCheckPointLsn1,
-        RvdLogLsn const    PrevLsnInLogStream1)
+        /* [in] */ RvdLogLsn const    Lsn1,
+        /* [in] */ RvdLogLsn const    HighestCompletedLsn1,
+        /* [in] */ RvdLogLsn const    LastCheckPointLsn1,
+        /* [in] */ RvdLogLsn const    PrevLsnInLogStream1)
     {
         KAssert(Lsn1 > HighestCompletedLsn1);
         KAssert(Lsn1 > PrevLsnInLogStream1);
@@ -502,7 +502,7 @@ struct RvdLogRecordHeader
     }
 
     static std::uint64_t __inline
-    ToFileAddress(RvdLogLsn Lsn, std::uint64_t LogFileLsnSpace)
+    ToFileAddress(/* [in] */ RvdLogLsn Lsn, /* [in] */ std::uint64_t LogFileLsnSpace)
     // Convert the given Lsn with in the provided LogFileLsnSpace into the mapped file offest.
     //
     {
@@ -512,10 +512,10 @@ struct RvdLogRecordHeader
 
     static std::uint64_t __inline
     ToFileAddress(
-        RvdLogLsn Lsn,
-        std::uint64_t LogFileLsnSpace,
-        std::uint32_t const SizeToMap,
-        std::uint32_t& FirstSegmentSize)
+        /* [in] */ RvdLogLsn Lsn,
+        /* [in] */ std::uint64_t LogFileLsnSpace,
+        /* [in] */ std::uint32_t const SizeToMap,
+        /* [out] */ std::uint32_t& FirstSegmentSize)
     //
     // Map an LSN and length (from that LSN) -> file offset and length of a first segment
     //
@@ -543,10 +543,10 @@ struct RvdLogRecordHeader
 
     static std::uint64_t __inline
     ToFileAddressEx(
-        RvdLogLsn Lsn,
-        std::uint64_t LogFileLsnSpace,
-        std::uint64_t const SizeToMap,
-        std::uint64_t& FirstSegmentSize)
+        /* [in] */ RvdLogLsn Lsn,
+        /* [in] */ std::uint64_t LogFileLsnSpace,
+        /* [in] */ std::uint64_t const SizeToMap,
+        /* [out] */ std::uint64_t& FirstSegmentSize)
     //
     // Map an LSN and length (from that LSN) -> file offset and length of a first segment
     //
@@ -572,12 +572,12 @@ struct RvdLogRecordHeader
 
     bool
     IsBasicallyValid(
-        RvdLogConfig& Config,
-        std::uint64_t const CurrentFileOffset,
-        RvdLogId& LogId1,
-        std::uint32_t (&LogSignature1)[RvdDiskLogConstants::SignatureULongs],
-        std::uint64_t LogFileLsnSpace,
-        RvdLogLsn* const LsnToValidate = nullptr)
+        /* [in] */ RvdLogConfig& Config,
+        /* [in] */ std::uint64_t const CurrentFileOffset,
+        /* [in] */ RvdLogId& LogId1,
+        /* [in] */ std::uint32_t (&LogSignature1)[RvdDiskLogConstants::SignatureULongs],
+        /* [in] */ std::uint64_t LogFileLsnSpace,
+        /* [in][optional] */ RvdLogLsn* const LsnToValidate = nullptr)
     {
         if ((this->MajorVersion != RvdDiskLogConstants::MajorFormatVersion)                                     ||
             (this->MinorVersion != RvdDiskLogConstants::MinorFormatVersion)                                     ||
@@ -600,7 +600,7 @@ struct RvdLogRecordHeader
     }
 
     ktl::StatusCode
-    ChecksumIsValid(std::uint32_t BufferSize)
+    ChecksumIsValid(/* [in] */ std::uint32_t BufferSize)
     {
         std::uint32_t       sizeToCheckSum = sizeof(RvdLogRecordHeader) + this->MetaDataSize;
         std::uint64_t   savedChksum = this->ThisBlockChecksum;
@@ -641,15 +641,15 @@ struct RvdLogUserStreamRecordHeader : public RvdLogRecordHeader
     //** Utility Functions
     void
     Initialize(
-        Type                    RecordType1,
-        RvdLogId const&         LogId1,
-        /* LogSignatureSize elements */ std::uint32_t* const            LogSignature1,
-        RvdLogStreamId const&   LogStreamId1,
-        RvdLogStreamType const& LogStreamType1,
-        std::uint32_t                   HeaderSize1,
-        std::uint32_t                   IoBufferSize1,
-        std::uint32_t                   MetaDataSize1,
-        RvdLogAsn               TruncationPoint1)
+        /* [in] */ Type                    RecordType1,
+        /* [in] */ RvdLogId const&         LogId1,
+        /* [in][size_is(LogSignatureSize)] */ std::uint32_t* const            LogSignature1,
+        /* [in] */ RvdLogStreamId const&   LogStreamId1,
+        /* [in] */ RvdLogStreamType const& LogStreamType1,
+        /* [in] */ std::uint32_t                   HeaderSize1,
+        /* [in] */ std::uint32_t                   IoBufferSize1,
+        /* [in] */ std::uint32_t                   MetaDataSize1,
+        /* [in] */ RvdLogAsn               TruncationPoint1)
     {
         RvdLogRecordHeader::Initialize(
             LogId1,
@@ -692,14 +692,14 @@ struct RvdLogUserRecordHeader : public RvdLogUserStreamRecordHeader
     }
 
     std::uint32_t static __inline
-    ComputeMetaDataSize(std::uint32_t ForUserMetaDataSize)
+    ComputeMetaDataSize(/* [in] */ std::uint32_t ForUserMetaDataSize)
     {
         std::uint32_t       result = ForUserMetaDataSize + (sizeof(RvdLogUserRecordHeader) - sizeof(RvdLogRecordHeader));
         return result;
     }
 
     static std::uint32_t
-    ComputeSizeOnDisk(std::uint32_t MetaDataSize)
+    ComputeSizeOnDisk(/* [in] */ std::uint32_t MetaDataSize)
     //
     //  Compute size of header (including metadata) size on disk - rounded to next BlockSize
     //
@@ -709,7 +709,7 @@ struct RvdLogUserRecordHeader : public RvdLogUserStreamRecordHeader
     }
 
     static std::uint32_t
-    ComputePaddingSize(std::uint32_t MetaDataSize)
+    ComputePaddingSize(/* [in] */ std::uint32_t MetaDataSize)
     //
     //  Compute size of header padding at the end of the headers + metadata
     //
@@ -736,7 +736,7 @@ struct AsnLsnMappingEntry
 
     AsnLsnMappingEntry() {};
 
-    AsnLsnMappingEntry(RvdLogAsn Asn, std::uint64_t Version, RvdLogLsn Lsn, std::uint32_t IoBufferSizeHint)
+    AsnLsnMappingEntry(/* [in] */ RvdLogAsn Asn, /* [in] */ std::uint64_t Version, /* [in] */ RvdLogLsn Lsn, /* [in] */ std::uint32_t IoBufferSizeHint)
         :   RecordAsn(Asn),
             RecordAsnVersion(Version),
             RecordLsn(Lsn),
@@ -788,21 +788,21 @@ struct RvdLogUserStreamCheckPointRecordHeader : public RvdLogUserStreamRecordHea
 
     //** Supporting Utility Functions
     static std::uint32_t
-    ComputeMaxSizeOnDisk(RvdLogConfig& Config)
+    ComputeMaxSizeOnDisk(/* [in] */ RvdLogConfig& Config)
     {
         return Config.GetMaxMetadataSize();
     }
 
     //static ULONG const MaxSinglePartRecordSize = RvdDiskLogConstants::MaxMetadataSize;
     static std::uint32_t __inline
-    GetMaxSinglePartRecordSize(RvdLogConfig& Config)
+    GetMaxSinglePartRecordSize(/* [in] */ RvdLogConfig& Config)
     {
         return Config.GetMaxMetadataSize();
     };
 
     //static ULONG const MaxMultiPartRecordSize = MaxSinglePartRecordSize / 2;
     static std::uint32_t __inline
-    GetMaxMultiPartRecordSize(RvdLogConfig& Config)
+    GetMaxMultiPartRecordSize(/* [in] */ RvdLogConfig& Config)
     {
         return Config.GetMaxMetadataSize() / 2;
     };
@@ -816,10 +816,10 @@ struct RvdLogUserStreamCheckPointRecordHeader : public RvdLogUserStreamRecordHea
     //          NumberOfRecords - Number of records needed to hold contents
     //
     ComputeSizeOnDisk(
-        RvdLogConfig& Config,
-        std::uint32_t NumberOfAsnMappingEntries,
-        std::uint32_t NumberOfLsnEntries,
-        std::uint32_t& NumberOfRecords)
+        /* [in] */ RvdLogConfig& Config,
+        /* [in] */ std::uint32_t NumberOfAsnMappingEntries,
+        /* [in] */ std::uint32_t NumberOfLsnEntries,
+        /* [in] */ std::uint32_t& NumberOfRecords)
     {
         std::uint32_t recordSize = (sizeof(RvdLogUserStreamCheckPointRecordHeader)) +
                            (sizeof(AsnLsnMappingEntry) * NumberOfAsnMappingEntries) +
@@ -875,7 +875,7 @@ struct RvdLogUserStreamCheckPointRecordHeader : public RvdLogUserStreamRecordHea
     }
 
     static std::uint32_t
-    ComputeRecordPaddingSize(RvdLogConfig& Config, std::uint32_t NumberOfAsnMappingEntries, std::uint32_t NumberOfLsnEntries)
+    ComputeRecordPaddingSize(/* [in] */ RvdLogConfig& Config, /* [in] */ std::uint32_t NumberOfAsnMappingEntries, /* [in] */ std::uint32_t NumberOfLsnEntries)
     //
     //  Compute size of header padding at the end of the headers
     //
@@ -911,7 +911,7 @@ struct RvdLogPhysicalCheckpointRecord : public RvdLogRecordHeader
 
     //** Supporting Utility Functions
     static std::uint32_t
-    ComputeSizeOnDisk(std::uint32_t NumberOfLogStreams)
+    ComputeSizeOnDisk(/* [in] */ std::uint32_t NumberOfLogStreams)
     //
     //  Compute size of header size on disk - rounded to next BlockSize
     //
@@ -924,7 +924,7 @@ struct RvdLogPhysicalCheckpointRecord : public RvdLogRecordHeader
     }
 
     static std::uint32_t
-    ComputePaddingSize(std::uint32_t NumberOfLogStreams)
+    ComputePaddingSize(/* [in] */ std::uint32_t NumberOfLogStreams)
     //
     //  Compute size of header padding at the end of the headers
     //
@@ -937,13 +937,13 @@ struct RvdLogPhysicalCheckpointRecord : public RvdLogRecordHeader
     }
 
     static std::uint32_t
-    ComputeMaxSizeOnDisk(RvdLogConfig& Config)
+    ComputeMaxSizeOnDisk(/* [in] */ RvdLogConfig& Config)
     {
         return ComputeSizeOnDisk(Config.GetMaxNumberOfStreams());
     }
 
     static std::uint32_t
-    ComputeMaxSizeOnDisk(RvdLogOnDiskConfig* Config)
+    ComputeMaxSizeOnDisk(/* [in] */ RvdLogOnDiskConfig* Config)
     {
         return ComputeSizeOnDisk(Config->GetMaxNumberOfStreams());
     }
@@ -964,7 +964,7 @@ RvdLogOnDiskConfig::RvdLogOnDiskConfig()
 }
 
 __inline void
-RvdLogOnDiskConfig::Set(RvdLogOnDiskConfig& Other)
+RvdLogOnDiskConfig::Set(/* [in] */ RvdLogOnDiskConfig& Other)
 {
     _MaxNumberOfStreams = Other._MaxNumberOfStreams;
     _MaxRecordSize = Other._MaxRecordSize;
@@ -974,13 +974,13 @@ RvdLogOnDiskConfig::Set(RvdLogOnDiskConfig& Other)
 }
 
 __inline
-RvdLogOnDiskConfig::RvdLogOnDiskConfig(RvdLogOnDiskConfig& Other)
+RvdLogOnDiskConfig::RvdLogOnDiskConfig(/* [in] */ RvdLogOnDiskConfig& Other)
 {
     Set(Other);
 }
 
 __inline bool
-RvdLogOnDiskConfig::Is4KBoundary(std::uint32_t ValueInQuestion)
+RvdLogOnDiskConfig::Is4KBoundary(/* [in] */ std::uint32_t ValueInQuestion)
 {
     return (ValueInQuestion & 0xFFF) == 0;
 }
@@ -1009,7 +1009,7 @@ RvdLogOnDiskConfig::IsValidConfig()
 }
 
 __inline bool
-RvdLogOnDiskConfig::IsValidConfig(std::uint64_t FileSize)
+RvdLogOnDiskConfig::IsValidConfig(/* [in] */ std::uint64_t FileSize)
 {
     return IsValidConfig() && (FileSize >= GetMinFileSize());
 }
@@ -1078,7 +1078,7 @@ RvdLogOnDiskConfig::GetMinFreeSpace()
 }
 
 __inline bool
-RvdLogOnDiskConfig::operator==(RvdLogOnDiskConfig& Other)
+RvdLogOnDiskConfig::operator==(/* [in] */ RvdLogOnDiskConfig& Other)
 {
     return  (_MaxRecordSize == Other._MaxRecordSize)                &&
             (_MaxQueuedWriteDepth == Other._MaxQueuedWriteDepth)    &&
@@ -1087,7 +1087,7 @@ RvdLogOnDiskConfig::operator==(RvdLogOnDiskConfig& Other)
 }
 
 __inline bool
-RvdLogOnDiskConfig::operator!=(RvdLogOnDiskConfig& Other)
+RvdLogOnDiskConfig::operator!=(/* [in] */ RvdLogOnDiskConfig& Other)
 {
     return !(*this == Other);
 }
@@ -1095,7 +1095,7 @@ RvdLogOnDiskConfig::operator!=(RvdLogOnDiskConfig& Other)
 
 //** In-memory version of RvdLogOnDiskConfig - w/soft error detection and indication via KObject::Status()
 __inline void
-RvdLogConfig::Init(RvdLogConfig& This, std::uint32_t Streams, std::uint32_t MaxRecordSize, std::uint32_t MaxQueuedWriteDepth)
+RvdLogConfig::Init(/* [in] */ RvdLogConfig& This, /* [in] */ std::uint32_t Streams, /* [in] */ std::uint32_t MaxRecordSize, /* [in] */ std::uint32_t MaxQueuedWriteDepth)
 {
     This._MaxNumberOfStreams = Streams;
     This._MaxRecordSize = MaxRecordSize;
@@ -1114,7 +1114,7 @@ RvdLogConfig::RvdLogConfig()
 }
 
 _inline
-RvdLogConfig::RvdLogConfig(RvdLogOnDiskConfig& OnDiskConfig)
+RvdLogConfig::RvdLogConfig(/* [in] */ RvdLogOnDiskConfig& OnDiskConfig)
 {
     Init(
         *this,
@@ -1124,13 +1124,13 @@ RvdLogConfig::RvdLogConfig(RvdLogOnDiskConfig& OnDiskConfig)
 }
 
 _inline
-RvdLogConfig::RvdLogConfig(std::uint32_t Streams, std::uint32_t MaxRecordSize, std::uint32_t MaxQueuedWriteDepth)
+RvdLogConfig::RvdLogConfig(/* [in] */ std::uint32_t Streams, /* [in] */ std::uint32_t MaxRecordSize, /* [in] */ std::uint32_t MaxQueuedWriteDepth)
 {
     Init(*this, Streams, MaxRecordSize, MaxQueuedWriteDepth);
 }
 
 _inline
-RvdLogConfig::RvdLogConfig(std::uint32_t Streams, std::uint32_t MaxRecordSize)
+RvdLogConfig::RvdLogConfig(/* [in] */ std::uint32_t Streams, /* [in] */ std::uint32_t MaxRecordSize)
 {
     Init(*this, Streams, MaxRecordSize, MaxRecordSize);
 }
@@ -1201,10 +1201,10 @@ struct RvdLogMasterBlock
     //** Utility functions
     ktl::StatusCode
     Validate(
-        RvdLogId& LogId1,
-        std::uint64_t LogFileSize1,
-        std::uint64_t MasterBlockLocation1,
-        std::uint32_t(* const LogSignature1)[RvdDiskLogConstants::SignatureULongs] = nullptr)
+        /* [in] */ RvdLogId& LogId1,
+        /* [in] */ std::uint64_t LogFileSize1,
+        /* [in] */ std::uint64_t MasterBlockLocation1,
+        /* [in][optional] */ std::uint32_t(* const LogSignature1)[RvdDiskLogConstants::SignatureULongs] = nullptr)
     {
         if ((this->MajorVersion != RvdDiskLogConstants::MajorFormatVersion) ||
             (this->MinorVersion != RvdDiskLogConstants::MinorFormatVersion) ||
@@ -1249,7 +1249,7 @@ typedef KSharedPtr<KWeakRef<RvdLogStreamImp>> StreamWRef;
 class RvdLogLsnEntryTracker
 {
 public:
-    RvdLogLsnEntryTracker(KAllocator& Allocator);
+    RvdLogLsnEntryTracker(/* [in] */ KAllocator& Allocator);
     ~RvdLogLsnEntryTracker();
 
     void
@@ -1266,7 +1266,7 @@ public:
     //      STATUS_INSUFFICIENT_RESOURCES
     //
     ktl::StatusCode
-    AddHigherLsnRecord(RvdLogLsn Lsn, std::uint32_t HeaderSize, std::uint32_t IoBufferSize);
+    AddHigherLsnRecord(/* [in] */ RvdLogLsn Lsn, /* [in] */ std::uint32_t HeaderSize, /* [in] */ std::uint32_t IoBufferSize);
 
     // Returns: Highest Lsn Removed
     RvdLogLsn
@@ -1283,7 +1283,7 @@ public:
     //      STATUS_INSUFFICIENT_RESOURCES
     //
     ktl::StatusCode
-    AddLowerLsnRecord(RvdLogLsn Lsn, std::uint32_t HeaderSize, std::uint32_t IoBufferSize);
+    AddLowerLsnRecord(/* [in] */ RvdLogLsn Lsn, /* [in] */ std::uint32_t HeaderSize, /* [in] */ std::uint32_t IoBufferSize);
 
     //* This routine truncates all LSNs up to NewLowestLsn. Any LSN lower than NewLowestLsn is
     //  removed from the tracking array.
@@ -1292,7 +1292,7 @@ public:
     //       NewLowestLsn    - Supplies a reference to the new lowest LSN.
     //
     void
-    Truncate(RvdLogLsn NewLowestLsn);
+    Truncate(/* [in] */ RvdLogLsn NewLowestLsn);
 
     //* This routine returns the number of log records in the tracking array.
     //
@@ -1315,10 +1315,10 @@ public:
     //
     ktl::StatusCode
     QueryRecord(
-        std::uint32_t              LogRecordIndex,
-        RvdLogLsn&        Lsn,
-        std::uint32_t* const  HeaderAndMetadataSize,
-        std::uint32_t* const  IoBufferSize);
+        /* [in] */ std::uint32_t              LogRecordIndex,
+        /* [out] */ RvdLogLsn&        Lsn,
+        /* [out][optional] */ std::uint32_t* const  HeaderAndMetadataSize,
+        /* [out][optional] */ std::uint32_t* const  IoBufferSize);
 
     //* This routine returns the total size of all log records in the tracking array.
     //
@@ -1341,8 +1341,8 @@ public:
     //
     ktl::StatusCode
     GetAllRecordLsns(
-        std::uint32_t* const                            NumberOfEntries,
-        /* *NumberOfEntries elements */ RvdLogLsnEntry*  ResultingLsnEntries);
+        /* [in][out] */ std::uint32_t* const                            NumberOfEntries,
+        /* [out][size_is(*NumberOfEntries)] */ RvdLogLsnEntry*  ResultingLsnEntries);
 
     //* This routine returns a copy of all log record LSN entries into a supplied KIoBuffer; extending
     //  that KIoBuffer as needed.
@@ -1367,13 +1367,13 @@ public:
     //
     ktl::StatusCode
     GetAllRecordLsnsIntoIoBuffer(
-        std::uint32_t              SegmentSize,
-        std::uint32_t              PreambleSize,
-        KIoBuffer&         IoBuffer,
-        std::uint32_t&          IoBufferOffset,
-        std::uint32_t&            TotalNumberOfEntries,
-        std::uint32_t&            NumberOfEntriesIn1stSegment,
-        std::uint32_t&            NumberOfSegments);
+        /* [in] */ std::uint32_t              SegmentSize,
+        /* [in] */ std::uint32_t              PreambleSize,
+        /* [in] */ KIoBuffer&         IoBuffer,
+        /* [in][out] */ std::uint32_t&          IoBufferOffset,
+        /* [out] */ std::uint32_t&            TotalNumberOfEntries,
+        /* [out] */ std::uint32_t&            NumberOfEntriesIn1stSegment,
+        /* [out] */ std::uint32_t&            NumberOfSegments);
 
     //* This routine, if successful, guarentees the next two calls to AddHigherLsnRecord()
     //  will succeed.
@@ -1395,9 +1395,9 @@ public:
     //
     ktl::StatusCode
     Load(
-        RvdLogLsnEntryTracker& Src,
-        RvdLogLsn *const LowestLsn = nullptr,
-        RvdLogLsn *const HighestLsn = nullptr);
+        /* [in] */ RvdLogLsnEntryTracker& Src,
+        /* [in][optional] */ RvdLogLsn *const LowestLsn = nullptr,
+        /* [in][optional] */ RvdLogLsn *const HighestLsn = nullptr);
 
 private:
 
@@ -1418,7 +1418,7 @@ private:
     RvdLogLsnEntryTracker();
 
     __inline std::uint32_t
-    ComputeTotalRecordSizeOnDisk(std::uint32_t HeaderAndMetaDataSize, std::uint32_t IoBufferSize)
+    ComputeTotalRecordSizeOnDisk(/* [in] */ std::uint32_t HeaderAndMetaDataSize, /* [in] */ std::uint32_t IoBufferSize)
     {
         HeaderAndMetaDataSize = RvdDiskLogConstants::RoundUpToBlockBoundary(HeaderAndMetaDataSize);
         KAssert(((IoBufferSize + HeaderAndMetaDataSize) % RvdDiskLogConstants::BlockSize) == 0);
@@ -1428,10 +1428,10 @@ private:
 
     __inline void
     UnsafeAddRecord(
-        RvdLogLsnEntry& Entry,
-        RvdLogLsn Lsn,
-        std::uint32_t HeaderAndMetaDataSize,
-        std::uint32_t IoBufferSize)
+        /* [in] */ RvdLogLsnEntry& Entry,
+        /* [in] */ RvdLogLsn Lsn,
+        /* [in] */ std::uint32_t HeaderAndMetaDataSize,
+        /* [in] */ std::uint32_t IoBufferSize)
     {
         Entry.Lsn = Lsn;
         Entry.IoBufferSize = IoBufferSize;
@@ -1441,7 +1441,7 @@ private:
     }
 
     ktl::StatusCode
-    UnsafeAllocateRvdLogLsnEntryBlock(RvdLogLsnEntryBlock*& Result);
+    UnsafeAllocateRvdLogLsnEntryBlock(/* [out] */ RvdLogLsnEntryBlock*& Result);
 
 
 private:
@@ -1464,18 +1464,18 @@ class RvdAsnIndexEntry : public KShared<RvdAsnIndexEntry>
 
 public:
     static std::int32_t
-    Comparator(RvdAsnIndexEntry& Left, RvdAsnIndexEntry& Right);
+    Comparator(/* [in] */ RvdAsnIndexEntry& Left, /* [in] */ RvdAsnIndexEntry& Right);
 
     static std::uint32_t
     GetLinksOffset();
 
-    RvdAsnIndexEntry(RvdLogAsn Asn, std::uint64_t Version, std::uint32_t IoBufferSize);
+    RvdAsnIndexEntry(/* [in] */ RvdLogAsn Asn, /* [in] */ std::uint64_t Version, /* [in] */ std::uint32_t IoBufferSize);
     RvdAsnIndexEntry(
-        RvdLogAsn Asn,
-        std::uint64_t Version,
-        std::uint32_t IoBufferSize,
-        RvdLogStream::RecordDisposition Disposition,
-        RvdLogLsn Lsn);
+        /* [in] */ RvdLogAsn Asn,
+        /* [in] */ std::uint64_t Version,
+        /* [in] */ std::uint32_t IoBufferSize,
+        /* [in] */ RvdLogStream::RecordDisposition Disposition,
+        /* [in] */ RvdLogLsn Lsn);
 
     __inline RvdLogAsn const    GetAsn()            { return _MappingEntry.RecordAsn; }
     __inline RvdLogLsn const    GetLsn()            { return _MappingEntry.RecordLsn; }
@@ -1485,7 +1485,7 @@ public:
     __inline std::uint32_t              GetIoBufferSizeHint()
                                                     { return _MappingEntry.IoBufferSizeHint; }
     __inline bool IsIndexedByAsn()    { return _AsnIndexEntryLinks.IsInserted(); }
-    __inline void               SetLowestLsnOfHigherASNs(RvdLogLsn Value)   { _LowestLsnOfHigherASNs = Value; }
+    __inline void               SetLowestLsnOfHigherASNs(/* [in] */ RvdLogLsn Value)   { _LowestLsnOfHigherASNs = Value; }
     __inline RvdLogLsn          GetLowestLsnOfHigherASNs()                  { return _LowestLsnOfHigherASNs; }
 
 #if DBG
@@ -1529,13 +1529,13 @@ public:
 private:
     friend class RvdAsnIndex;
 
-    __inline void SetAsn(RvdLogAsn Asn)            { _MappingEntry.RecordAsn = Asn; }
+    __inline void SetAsn(/* [in] */ RvdLogAsn Asn)            { _MappingEntry.RecordAsn = Asn; }
 
     void
-    Save(SavedState& To);
+    Save(/* [out] */ SavedState& To);
 
     void
-    Restore(SavedState& From);
+    Restore(/* [in] */ SavedState& From);
 
 private:
     KTableEntry                     _AsnIndexEntryLinks;
@@ -1547,7 +1547,7 @@ private:
 class RvdAsnIndex : public KObject<RvdAsnIndex>
 {
 public:
-    RvdAsnIndex(KAllocator& Allocator);
+    RvdAsnIndex(/* [in] */ KAllocator& Allocator);
     ~RvdAsnIndex();
 
     void
@@ -1577,11 +1577,11 @@ public:
     //
     ktl::StatusCode
     AddOrUpdate(
-        RvdAsnIndexEntry::SPtr& IndexEntry,
-        RvdAsnIndexEntry::SPtr& ResultIndexEntry,
-        RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-        bool& PreviousIndexEntryWasStored,
-        std::uint64_t& DuplicateRecordAsnVersion);
+        /* [in] */ RvdAsnIndexEntry::SPtr& IndexEntry,
+        /* [out] */ RvdAsnIndexEntry::SPtr& ResultIndexEntry,
+        /* [out] */ RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
+        /* [out] */ bool& PreviousIndexEntryWasStored,
+        /* [out] */ std::uint64_t& DuplicateRecordAsnVersion);
 
     //  Restore an RvdAsnIndexEntry to the supplied previous state
     //
@@ -1594,58 +1594,58 @@ public:
     //
     void
     Restore(
-        RvdAsnIndexEntry::SPtr& IndexEntry,
-        std::uint64_t ForVersion,
-        RvdAsnIndexEntry::SavedState& EntryStateToRestore);
+        /* [in] */ RvdAsnIndexEntry::SPtr& IndexEntry,
+        /* [in] */ std::uint64_t ForVersion,
+        /* [in] */ RvdAsnIndexEntry::SavedState& EntryStateToRestore);
 
     //*
     // Retrieve the smallest LowestLsnOfHigherASNs value from all of the records
     //
     RvdLogLsn
-        GetLowestLsnOfHigherASNs(RvdLogLsn HighestKnownLsn);
+        GetLowestLsnOfHigherASNs(/* [in] */ RvdLogLsn HighestKnownLsn);
 
     //*
     // Remove IndexEntry from _Table iif ForVersion matches IndexEntry current version
     //
     void
         TryRemove(
-        RvdAsnIndexEntry::SPtr& IndexEntry,
-        std::uint64_t ForVersion);
+        /* [in] */ RvdAsnIndexEntry::SPtr& IndexEntry,
+        /* [in] */ std::uint64_t ForVersion);
 
     //*
     // Remove IndexEntry from _Table iif ForVersion matches IndexEntry current version
     //
     ktl::StatusCode
         TryRemoveForDelete(
-        RvdLogAsn Asn,
-        std::uint64_t ForVersion,
-        RvdLogLsn& TruncatableLsn);
+        /* [in] */ RvdLogAsn Asn,
+        /* [in] */ std::uint64_t ForVersion,
+        /* [out] */ RvdLogLsn& TruncatableLsn);
 
     //*
     //  Returns:    TRUE iif the RvdAsnIndexEntry is for the supplied version - ForVersion. If TRUE, the Disposition
     //              has been updated to NewDisposition.
     bool
     UpdateDisposition(
-        RvdAsnIndexEntry::SPtr& IndexEntry,
-        std::uint64_t ForVersion,
-        RvdLogStream::RecordDisposition NewDisposition);
+        /* [in] */ RvdAsnIndexEntry::SPtr& IndexEntry,
+        /* [in] */ std::uint64_t ForVersion,
+        /* [in] */ RvdLogStream::RecordDisposition NewDisposition);
 
     //*
     //  Returns:    TRUE iif the RvdAsnIndexEntry is for the supplied version - ForVersion. If TRUE, the Disposition and
     //              Lsn have been updated to NewDisposition and NewLsn.
     bool
     UpdateLsnAndDisposition(
-        RvdAsnIndexEntry::SPtr& IndexEntry,
-        std::uint64_t ForVersion,
-        RvdLogStream::RecordDisposition NewDisposition,
-        RvdLogLsn NewLsn);
+        /* [in] */ RvdAsnIndexEntry::SPtr& IndexEntry,
+        /* [in] */ std::uint64_t ForVersion,
+        /* [in] */ RvdLogStream::RecordDisposition NewDisposition,
+        /* [in] */ RvdLogLsn NewLsn);
 
     //* Truncate all RvdAsnIndexEntrys up to (but not including) UpToAsn. Return the highest truncated
     //  LSN. If all RvdAsnIndexEntry are truncated and HighestKnownLsn is higher than any of those
     //  truncated entries, return HighestKnownLsn
     //
     RvdLogLsn
-    Truncate(RvdLogAsn UpToAsn, RvdLogLsn HighestKnownLsn);
+    Truncate(/* [in] */ RvdLogAsn UpToAsn, /* [in] */ RvdLogLsn HighestKnownLsn);
 
     //* This routine returns a copy of all AsnLsnMappingEntry(s) into a supplied KIoBuffer in a segmented
     //  fashion; extending that KIoBuffer as needed. Each segment will be the same size (SegmentSize) and
@@ -1670,13 +1670,13 @@ public:
     //
     ktl::StatusCode
     GetAllEntriesIntoIoBuffer(
-        KAllocator&        Allocator,
-        std::uint32_t              SegmentSize,
-        std::uint32_t              PreambleSize,
-        KIoBuffer&      IoBuffer,
-        std::uint32_t&          IoBufferOffset,
-        std::uint32_t&            NumberOfEntries,
-        std::uint32_t&            TotalSegments);
+        /* [in] */ KAllocator&        Allocator,
+        /* [in] */ std::uint32_t              SegmentSize,
+        /* [in] */ std::uint32_t              PreambleSize,
+        /* [in][out] */ KIoBuffer&      IoBuffer,
+        /* [in][out] */ std::uint32_t&          IoBufferOffset,
+        /* [out] */ std::uint32_t&            NumberOfEntries,
+        /* [out] */ std::uint32_t&            TotalSegments);
 
     //* This routine returns a range of RvdAsnIndexEntrys into a supplied KArray<RvdLogStream::RecordMetadata>
     //
@@ -1693,82 +1693,82 @@ public:
     //
     ktl::StatusCode
     GetEntries(
-        RvdLogAsn LowestAsn,
-        RvdLogAsn HighestAsn,
-        KArray<RvdLogStream::RecordMetadata>& ResultsArray);
+        /* [in] */ RvdLogAsn LowestAsn,
+        /* [in] */ RvdLogAsn HighestAsn,
+        /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray);
 
     void
-    GetAsnRange(RvdLogAsn& LowestAsn, RvdLogAsn& HighestAsn, RvdLogAsn& HighestAsnObserved);
+    GetAsnRange(/* [out] */ RvdLogAsn& LowestAsn, /* [out] */ RvdLogAsn& HighestAsn, /* [in] */ RvdLogAsn& HighestAsnObserved);
 
     void
     GetAsnInformation(
-        RvdLogAsn                          Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in] */ RvdLogAsn                          Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetPreviousAsnInformation(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetNextAsnInformation(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetNextAsnInformationFromNearest(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetPreviousAsnInformationFromNearest(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetContainingAsnInformation(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetNextFromSpecificAsnInformation(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     void
     GetPreviousFromSpecificAsnInformation(
-        RvdLogAsn&                      Asn,
-        std::uint64_t&                        Version,
-        RvdLogStream::RecordDisposition&  RecordDisposition,
-        RvdLogLsn&                        CurrentLsn,
-        std::uint32_t&                            IoBufferSizeHint);
+        /* [in][out] */ RvdLogAsn&                      Asn,
+        /* [out] */ std::uint64_t&                        Version,
+        /* [out] */ RvdLogStream::RecordDisposition&  RecordDisposition,
+        /* [out] */ RvdLogLsn&                        CurrentLsn,
+        /* [out] */ std::uint32_t&                            IoBufferSizeHint);
 
     bool
     CheckForRecordsWithHigherVersion(
-        RvdLogAsn Asn,
-        std::uint64_t Version,
-        std::uint64_t& HigherVersion);
+        /* [in] */ RvdLogAsn Asn,
+        /* [in] */ std::uint64_t Version,
+        /* [out] */ std::uint64_t& HigherVersion);
 
     RvdAsnIndexEntry::SPtr
     UnsafeFirst();
@@ -1777,10 +1777,10 @@ public:
     UnsafeLast();
 
     RvdAsnIndexEntry::SPtr
-    UnsafeNext(RvdAsnIndexEntry::SPtr& Current);
+    UnsafeNext(/* [in] */ RvdAsnIndexEntry::SPtr& Current);
 
     RvdAsnIndexEntry::SPtr
-    UnsafePrev(RvdAsnIndexEntry::SPtr& Current);
+    UnsafePrev(/* [in] */ RvdAsnIndexEntry::SPtr& Current);
 
     std::uint32_t _inline
     GetNumberOfEntries()
@@ -1789,7 +1789,7 @@ public:
     }
 
     ktl::StatusCode
-    Load( RvdAsnIndex& Src);
+    Load( /* [in] */ RvdAsnIndex& Src);
 
     bool
     Validate();
@@ -1804,18 +1804,18 @@ private:
     // such the ASN order of the written records can't be assumed to match the ordering from an LSN spatial
     // assignment point of view.
     void
-    UnsafeUpdateLowestLsnOfHigherASNs(RvdAsnIndexEntry& IndexEntry);
+    UnsafeUpdateLowestLsnOfHigherASNs(/* [in] */ RvdAsnIndexEntry& IndexEntry);
 
     ktl::StatusCode
     UnsafeAddOrUpdate(
-        RvdAsnIndexEntry::SPtr& IndexEntry,
-        RvdAsnIndexEntry::SPtr& ResultIndexEntry,
-        RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
-        bool& PreviousIndexEntryWasStored,
-        std::uint64_t& DuplicateRecordAsnVersion);
+        /* [in] */ RvdAsnIndexEntry::SPtr& IndexEntry,
+        /* [out] */ RvdAsnIndexEntry::SPtr& ResultIndexEntry,
+        /* [out] */ RvdAsnIndexEntry::SavedState& PreviousIndexEntryValue,
+        /* [out] */ bool& PreviousIndexEntryWasStored,
+        /* [out] */ std::uint64_t& DuplicateRecordAsnVersion);
 
     _inline void
-    UnsafeAccountForNewItem(RvdLogStream::RecordDisposition Disposition)
+    UnsafeAccountForNewItem(/* [in] */ RvdLogStream::RecordDisposition Disposition)
     {
         _CountsOfDispositions[Disposition]++;
         KAssert((_CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPending] +
@@ -1824,7 +1824,7 @@ private:
     }
 
     _inline void
-    UnsafeAccountForRemovedItem(RvdLogStream::RecordDisposition Disposition)
+    UnsafeAccountForRemovedItem(/* [in] */ RvdLogStream::RecordDisposition Disposition)
     {
         _CountsOfDispositions[Disposition]--;
         KAssert((_CountsOfDispositions[RvdLogStream::RecordDisposition::eDispositionPending] +
@@ -1834,8 +1834,8 @@ private:
 
     _inline void
     UnsafeAccountForChangedDisposition(
-        RvdLogStream::RecordDisposition OldDisposition,
-        RvdLogStream::RecordDisposition NewDisposition)
+        /* [in] */ RvdLogStream::RecordDisposition OldDisposition,
+        /* [in] */ RvdLogStream::RecordDisposition NewDisposition)
     {
         _CountsOfDispositions[OldDisposition]--;
         _CountsOfDispositions[NewDisposition]++;
@@ -1845,7 +1845,7 @@ private:
     }
 
     static _inline bool
-    UnsafeIsAllocatedLsnDisposition(RvdLogStream::RecordDisposition Disposition)
+    UnsafeIsAllocatedLsnDisposition(/* [in] */ RvdLogStream::RecordDisposition Disposition)
     {
         return (Disposition == RvdLogStream::RecordDisposition::eDispositionPending) ||
                (Disposition == RvdLogStream::RecordDisposition::eDispositionPersisted);
@@ -1877,37 +1877,37 @@ class RvdLogManagerImp : public RvdLogManager
 public:
     ktl::StatusCode
     Activate(
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     void
     Deactivate();
 
     ktl::StatusCode
-    CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context);
+    CreateAsyncEnumerateLogsContext(/* [out] */ AsyncEnumerateLogs::SPtr& Context);
     
     ktl::StatusCode
-    CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context);
+    CreateAsyncCreateLogContext(/* [out] */ AsyncCreateLog::SPtr& Context);
 
     ktl::StatusCode
-    CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context);
+    CreateAsyncOpenLogContext(/* [out] */ AsyncOpenLog::SPtr& Context);
 
     ktl::StatusCode
-    CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context);
+    CreateAsyncQueryLogIdContext(/* [out] */ AsyncQueryLogId::SPtr& Context);
 
     ktl::StatusCode
-    CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context);
+    CreateAsyncDeleteLogContext(/* [out] */ AsyncDeleteLog::SPtr& Context);
 
     ktl::StatusCode
     RegisterVerificationCallback(
-        const RvdLogStreamType& LogStreamType,
-        VerificationCallback Callback);
+        /* [in] */ const RvdLogStreamType& LogStreamType,
+        /* [in] */ VerificationCallback Callback);
 
     VerificationCallback
-    UnRegisterVerificationCallback(const RvdLogStreamType& LogStreamType);
+    UnRegisterVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType);
 
     VerificationCallback
-    QueryVerificationCallback(const RvdLogStreamType& LogStreamType);
+    QueryVerificationCallback(/* [in] */ const RvdLogStreamType& LogStreamType);
 
     // forward define strongly typed DiskLog derivation of RvdLog
     class RvdOnDiskLog;
@@ -1923,11 +1923,11 @@ private:
 
     // Friendly relations
     friend ktl::StatusCode RvdLogManager::Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        RvdLogManager::SPtr& Result);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ RvdLogManager::SPtr& Result);
 
-    RvdLogManagerImp(std::uint32_t MaxNumberOfLogsHint);
+    RvdLogManagerImp(/* [in] */ std::uint32_t MaxNumberOfLogsHint);
 
     void
     OnStart();
@@ -1943,17 +1943,17 @@ private:
 
     ktl::StatusCode
     FindOrCreateLog(
-        bool const MustCreate,
-        KGuid& DiskId,
-        RvdLogId& LogId,
-        std::wstring_view OptionalLoggerPath,
-        KSharedPtr<RvdOnDiskLog>& ResultRvdLog);
+        /* [in] */ bool const MustCreate,
+        /* [in] */ KGuid& DiskId,
+        /* [in] */ RvdLogId& LogId,
+        /* [in] */ std::wstring_view OptionalLoggerPath,
+        /* [out] */ KSharedPtr<RvdOnDiskLog>& ResultRvdLog);
 
     ktl::StatusCode                // Returns STATUS_PENDING iif async recovery is taking place
     TryDiskRecovery(
-        KGuid DiskId,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ KGuid DiskId,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     void
     DiskLogDestructed();
@@ -2043,7 +2043,7 @@ class LogState : public KObject<LogState>, public KShared<LogState>
 
 public:
     static ktl::StatusCode
-    Create(std::uint32_t AllocationTag, KAllocator& Allocator, LogState::SPtr& Result);
+    Create(/* [in] */ std::uint32_t AllocationTag, /* [in] */ KAllocator& Allocator, /* [out] */ LogState::SPtr& Result);
 
     class StreamDescriptor
     {
@@ -2101,16 +2101,16 @@ public:
     QueryLogStreamUsage() override ;
 
     void
-    QueryLogStreamType(RvdLogStreamType& LogStreamType) override;
+    QueryLogStreamType(/* [out] */ RvdLogStreamType& LogStreamType) override;
 
     void
-    QueryLogStreamId(RvdLogStreamId& LogStreamId) override;
+    QueryLogStreamId(/* [out] */ RvdLogStreamId& LogStreamId) override;
 
     ktl::StatusCode
     QueryRecordRange(
-        RvdLogAsn* const LowestAsn,
-        RvdLogAsn* const HighestAsn,
-        RvdLogAsn* const LogTruncationAsn) override;
+        /* [out][optional] */ RvdLogAsn* const LowestAsn,
+        /* [out][optional] */ RvdLogAsn* const HighestAsn,
+        /* [out][optional] */ RvdLogAsn* const LogTruncationAsn) override;
 
     std::uint64_t
     QueryCurrentReservation() override
@@ -2119,57 +2119,57 @@ public:
     }
 
     ktl::StatusCode
-    CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr& Context) override;
+    CreateAsyncWriteContext(/* [out] */ RvdLogStream::AsyncWriteContext::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateAsyncReadContext(RvdLogStream::AsyncReadContext::SPtr& Context) override;
+    CreateAsyncReadContext(/* [out] */ RvdLogStream::AsyncReadContext::SPtr& Context) override;
 
     ktl::StatusCode
-    CreateUpdateReservationContext(RvdLogStream::AsyncReservationContext::SPtr& Context) override;
-
-    ktl::StatusCode
-    QueryRecord(
-        RvdLogAsn RecordAsn,
-        std::uint64_t* const Version,
-        RecordDisposition* const Disposition,
-        std::uint32_t* const IoBufferSize,
-        std::uint64_t* const DebugInfo1) override;
+    CreateUpdateReservationContext(/* [out] */ RvdLogStream::AsyncReservationContext::SPtr& Context) override;
 
     ktl::StatusCode
     QueryRecord(
-        RvdLogAsn& RecordAsn,
-        RvdLogStream::AsyncReadContext::ReadType Type,
-        std::uint64_t* const Version,
-        RecordDisposition* const Disposition,
-        std::uint32_t* const IoBufferSize,
-        std::uint64_t* const DebugInfo1) override;
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [out][optional] */ std::uint64_t* const Version,
+        /* [out][optional] */ RecordDisposition* const Disposition,
+        /* [out][optional] */ std::uint32_t* const IoBufferSize,
+        /* [out][optional] */ std::uint64_t* const DebugInfo1) override;
+
+    ktl::StatusCode
+    QueryRecord(
+        /* [in][out] */ RvdLogAsn& RecordAsn,
+        /* [in] */ RvdLogStream::AsyncReadContext::ReadType Type,
+        /* [out][optional] */ std::uint64_t* const Version,
+        /* [out][optional] */ RecordDisposition* const Disposition,
+        /* [out][optional] */ std::uint32_t* const IoBufferSize,
+        /* [out][optional] */ std::uint64_t* const DebugInfo1) override;
 
     ktl::StatusCode
     QueryRecords(
-        RvdLogAsn LowestAsn,
-        RvdLogAsn HighestAsn,
-        KArray<RecordMetadata>& ResultsArray) override;
+        /* [in] */ RvdLogAsn LowestAsn,
+        /* [in] */ RvdLogAsn HighestAsn,
+        /* [in] */ KArray<RecordMetadata>& ResultsArray) override;
 
     ktl::StatusCode
     DeleteRecord(
-        RvdLogAsn RecordAsn,
-        std::uint64_t Version) override;
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ std::uint64_t Version) override;
 
     void
-    Truncate(RvdLogAsn TruncationPoint, RvdLogAsn PreferredTruncationPoint) override;
+    Truncate(/* [in] */ RvdLogAsn TruncationPoint, /* [in] */ RvdLogAsn PreferredTruncationPoint) override;
 
     void
-    TruncateBelowVersion(RvdLogAsn TruncationPoint, std::uint64_t Version) override;
+    TruncateBelowVersion(/* [in] */ RvdLogAsn TruncationPoint, std::uint64_t Version) override;
 
     ktl::StatusCode
-    SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal) override;
+    SetTruncationCompletionEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) override;
         
     //** Test support API
 
 #define GetRvdLogStreamActivityId() ((KActivityId)_LogStreamDescriptor.Info.LogStreamId.Get().Data1)
                 
     void
-    GetPhysicalExtent(RvdLogLsn& Lowest, RvdLogLsn& Highest);
+    GetPhysicalExtent(/* [out] */ RvdLogLsn& Lowest, /* [out] */ RvdLogLsn& Highest);
 
     LogStreamDescriptor&
     UnsafeGetLogStreamDescriptor()
@@ -2179,9 +2179,9 @@ public:
 
     //** API supporting RvdLogManagerImp::RvdOnDiskLog
     RvdLogStreamImp(
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        LogStreamDescriptor& StreamDesc,
-        std::uint32_t UniqueInstanceId);
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ LogStreamDescriptor& StreamDesc,
+        /* [in] */ std::uint32_t UniqueInstanceId);
 
     LogStreamDescriptor& GetLogStreamDescriptor() { return _LogStreamDescriptor; };
 
@@ -2194,7 +2194,7 @@ public:
     typedef KDelegate<void()> StreamDestructionCallback;
 
     void
-    SetStreamDestructionCallback(const StreamDestructionCallback& Callback)
+    SetStreamDestructionCallback(/* [in][optional] */ const StreamDestructionCallback& Callback)
     {
         if (Callback)
         {
@@ -2212,8 +2212,8 @@ private:
 
     void
     OnTruncationComplete(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase&       CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase&       CompletingSubOp);
 
 private:
     // BUG, richhas, xxxxx, revisit what state needs to be carried here - e.g. does _StreamId need to be here given
@@ -2280,20 +2280,20 @@ public:
 
     KInstrumentedComponent::SPtr    _InstrumentedComponent; 
 public:
-    LogStreamDescriptor(KAllocator& Allocator, RvdLogStreamInformation& StreamInfo);
+    LogStreamDescriptor(/* [in] */ KAllocator& Allocator, /* [in] */ RvdLogStreamInformation& StreamInfo);
 
     ktl::StatusCode
     BuildStreamCheckPointRecordTables(
-        KAllocator& Allocator,
-        KIoBuffer& RecordBuffer,
-        RvdLogConfig& Config,
-        std::uint32_t& SizeWrittenInRecordBuffer);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ KIoBuffer& RecordBuffer,
+        /* [in] */ RvdLogConfig& Config,
+        /* [out] */ std::uint32_t& SizeWrittenInRecordBuffer);
 
     bool
-    Truncate(RvdLogAsn UpToAsn);    // returns TRUE if UpToAsn caused LsnTruncationPointForStream to advance
+    Truncate(/* [in] */ RvdLogAsn UpToAsn);    // returns TRUE if UpToAsn caused LsnTruncationPointForStream to advance
 
     void
-    GetAsnRange(RvdLogAsn& LowestAsn, RvdLogAsn& HighestAsn);
+    GetAsnRange(/* [out] */ RvdLogAsn& LowestAsn, /* [out] */ RvdLogAsn& HighestAsn);
 
 private:
     LogStreamDescriptor();
@@ -2317,18 +2317,18 @@ public:
     const wchar_t* LogContainerText = L"LogContainer";
 
     ktl::StatusCode
-    QueryLogType(std::wstring& LogType);
+    QueryLogType(/* [out] */ std::wstring& LogType);
 
     void
-    QueryLogId(KGuid& DiskId, RvdLogId& LogId);
+    QueryLogId(/* [out] */ KGuid& DiskId, /* [out] */ RvdLogId& LogId);
 
     void
-    QuerySpaceInformation(std::uint64_t* const TotalSpace, std::uint64_t* const FreeSpace);
+    QuerySpaceInformation(/* [out][optional] */ std::uint64_t* const TotalSpace, /* [out][optional] */ std::uint64_t* const FreeSpace);
 
     std::uint64_t QueryReservedSpace() override ;
 
     void
-    QueryCacheSize(std::int64_t* const ReadCacheSizeLimit, std::int64_t* const ReadCacheUsage);
+    QueryCacheSize(/* [out][optional] */ std::int64_t* const ReadCacheSizeLimit, /* [out][optional] */ std::int64_t* const ReadCacheUsage);
 
     std::uint64_t
     QueryCurrentReservation() override
@@ -2362,45 +2362,45 @@ public:
 
     void
     QueryLsnRangeInformation(
-        std::int64_t& LowestLsn,
-        std::int64_t& HighestLsn,
-        RvdLogStreamId& LowestLsnStreamId
+        /* [out] */ std::int64_t& LowestLsn,
+        /* [out] */ std::int64_t& HighestLsn,
+        /* [out] */ RvdLogStreamId& LowestLsnStreamId
         ) override ;
     
     void
-    SetCacheSize(std::int64_t CacheSizeLimit);
+    SetCacheSize(/* [in] */ std::int64_t CacheSizeLimit);
 
     ktl::StatusCode
-    CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context);
+    CreateAsyncCreateLogStreamContext(/* [out] */ AsyncCreateLogStreamContext::SPtr& Context);
 
     ktl::StatusCode
-    CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context);
+    CreateAsyncDeleteLogStreamContext(/* [out] */ AsyncDeleteLogStreamContext::SPtr& Context);
 
     ktl::StatusCode
-    CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context);
+    CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Context);
 
     ktl::StatusCode
-    UnsafeSnapLogState(LogState::SPtr& Result, std::uint32_t const AllocationTag, KAllocator& Allocator);
+    UnsafeSnapLogState(/* [out] */ LogState::SPtr& Result, /* [in] */ std::uint32_t const AllocationTag, /* [in] */ KAllocator& Allocator);
 
     ktl::StatusCode
-    PopulateLogState(LogState::SPtr& State);
+    PopulateLogState(/* [in] */ LogState::SPtr& State);
 
     //** Test support API
     bool
-    IsStreamIdValid(RvdLogStreamId StreamId);
+    IsStreamIdValid(/* [in] */ RvdLogStreamId StreamId);
 
     bool
     GetStreamState(
-        RvdLogStreamId StreamId,
-        bool * const IsOpen = nullptr,
-        bool * const IsClosed = nullptr,
-        bool * const IsDeleted = nullptr);
+        /* [in] */ RvdLogStreamId StreamId,
+        /* [out][optional] */ bool * const IsOpen = nullptr,
+        /* [out][optional] */ bool * const IsClosed = nullptr,
+        /* [out][optional] */ bool * const IsDeleted = nullptr);
 
     bool
     IsLogFlushed();
 
     void
-    GetPhysicalExtent(std::int64_t& Lowest, std::int64_t& NextLsn);
+    GetPhysicalExtent(/* [out] */ std::int64_t& Lowest, /* [out] */ std::int64_t& NextLsn);
 
     std::uint64_t
     GetAvailableLsnSpace()
@@ -2415,7 +2415,7 @@ public:
     GetNumberOfStreams();
 
     std::uint32_t
-    GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams);
+    GetStreams(/* [in] */ std::uint32_t MaxResults, /* [in] */ RvdLogStreamId* Streams);
 
     std::uint64_t
     GetQuotaGateState();
@@ -2427,7 +2427,7 @@ public:
     }
 
     void
-    SetBlockDevice(KBlockDevice& BlockDevice)
+    SetBlockDevice(/* [in] */ KBlockDevice& BlockDevice)
     {
         _BlockDevice = &BlockDevice;
     }
@@ -2444,7 +2444,7 @@ public:
         K_FORCE_SHARED(AsyncMountLog);
 
     public:
-        AsyncMountLog(RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
+        AsyncMountLog(/* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
 
         //
         // This method asynchronously mounts a log.
@@ -2466,38 +2466,38 @@ public:
         //
         void
         StartMount(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     private:
         void
         OnStart();
 
         void
-        DoComplete(ktl::StatusCode Status);
+        DoComplete(/* [in] */ ktl::StatusCode Status);
 
         void
-        GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
+        GateAcquireComplete(/* [in] */ std::uint8_t IsAcquired, /* [in] */ KAsyncLock& LockAttempted);
 
         void
         LogFileCheckCreationFlags(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         LogFileReadMasterBlock(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         LogFileOpenComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         RecoveryComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     private:
         class Recovery;
@@ -2509,7 +2509,7 @@ public:
     };
 
     ktl::StatusCode
-    CreateAsyncMountLog(AsyncMountLog::SPtr& Context);
+    CreateAsyncMountLog(/* [out] */ AsyncMountLog::SPtr& Context);
 
     class AsyncCreateLog : public KAsyncContextBase
     {
@@ -2536,54 +2536,54 @@ public:
         //
         void
         StartCreateLog(
-            RvdLogConfig& Config,
-            std::wstring_view LogType,
-            std::int64_t const LogSize,
-            bool hasCustomPath,
-            std::uint32_t CreationFlags,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in] */ RvdLogConfig& Config,
+            /* [in] */ std::wstring_view LogType,
+            /* [in] */ std::int64_t const LogSize,
+            /* [in] */ bool hasCustomPath,
+            /* [in] */ std::uint32_t CreationFlags,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     private:
         void
         OnStart();
 
         void
-        GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
+        GateAcquireComplete(/* [in] */ std::uint8_t IsAcquired, /* [in] */ KAsyncLock& LockAttempted);
 
         void
-        DoComplete(ktl::StatusCode Status);
+        DoComplete(/* [in] */ ktl::StatusCode Status);
 
         void
-        DoCompleteWithDelete(ktl::StatusCode Status);
+        DoCompleteWithDelete(/* [in] */ ktl::StatusCode Status);
 
         void
         LogDirCreateComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         OnLogDirCreateComplete();
 
         void
         LogFileCreateComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         HeaderWriteComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         TrailerWriteComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
         void
         LogFileDeleteComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     private:
         RvdOnDiskLog::SPtr  _Owner;
@@ -2597,14 +2597,14 @@ public:
     };
 
     ktl::StatusCode
-    CreateAsyncCreateLog(AsyncCreateLog::SPtr& Context);
+    CreateAsyncCreateLog(/* [out] */ AsyncCreateLog::SPtr& Context);
 
     class AsyncDeleteLog : public KAsyncContextBase
     {
         K_FORCE_SHARED(AsyncDeleteLog);
 
     public:
-        AsyncDeleteLog(RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
+        AsyncDeleteLog(/* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr Owner);
 
         //
         // This method asynchronously deletes a log.
@@ -2621,39 +2621,39 @@ public:
         //
         void
         StartDelete(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     private:
         void
         OnStart();
 
         void
-        DoComplete(ktl::StatusCode Status);
+        DoComplete(/* [in] */ ktl::StatusCode Status);
 
         void
-        GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
+        GateAcquireComplete(/* [in] */ std::uint8_t IsAcquired, /* [in] */ KAsyncLock& LockAttempted);
 
         void
         LogFileDeleteComplete(
-            KAsyncContextBase* const Parent,
-            KAsyncContextBase& CompletingSubOp);
+            /* [in][optional] */ KAsyncContextBase* const Parent,
+            /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     private:
         RvdOnDiskLog::SPtr          _Owner;
     };
 
     ktl::StatusCode
-    CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Context);
+    CreateAsyncDeleteLog(/* [out] */ AsyncDeleteLog::SPtr& Context);
 
     ktl::StatusCode
-    SetShutdownEvent(KAsyncEvent* const EventToSignal) override;
+    SetShutdownEvent(/* [in][optional] */ KAsyncEvent* const EventToSignal) override;
 
     RvdOnDiskLog(
-        RvdLogManagerImp* const LogManager,
-        KGuid& DiskId,
-        RvdLogId& LogId,
-        std::wstring&& FullyQualifiedLogName);
+        /* [in] */ RvdLogManagerImp* const LogManager,
+        /* [in] */ KGuid& DiskId,
+        /* [in] */ RvdLogId& LogId,
+        /* [in] */ std::wstring&& FullyQualifiedLogName);
 
 private:
     friend class RvdLogStreamImp;
@@ -2664,61 +2664,61 @@ private:
     friend class AsyncDeleteLogStreamContextImp;
 
     ktl::StatusCode
-    CompleteActivation(RvdLogConfig& Config);
+    CompleteActivation(/* [in] */ RvdLogConfig& Config);
 
     ktl::StatusCode
     FindOrCreateStream(
-        bool const MustCreate,
-        const RvdLogStreamId& LogStreamId,
-        const RvdLogStreamType& LogStreamType,
-        KSharedPtr<RvdLogStreamImp>& ResultStream,
-        LogStreamDescriptor*& ResultStreamDesc);
+        /* [in] */ bool const MustCreate,
+        /* [in] */ const RvdLogStreamId& LogStreamId,
+        /* [in] */ const RvdLogStreamType& LogStreamType,
+        /* [out] */ KSharedPtr<RvdLogStreamImp>& ResultStream,
+        /* [out] */ LogStreamDescriptor*& ResultStreamDesc);
 
     std::uint32_t
     UnsafeAllocateStreamInfo();
 
     void
-    UnsafeDeallocateStreamInfo(RvdLogStreamInformation& EntryToFree);
+    UnsafeDeallocateStreamInfo(/* [in][out] */ RvdLogStreamInformation& EntryToFree);
 
     ktl::StatusCode
     UnsafeAllocateLogStreamDescriptor(
-        const RvdLogStreamId& LogStreamId,
-        const RvdLogStreamType& LogStreamType,
-        LogStreamDescriptor*& Result);
+        /* [in] */ const RvdLogStreamId& LogStreamId,
+        /* [in] */ const RvdLogStreamType& LogStreamType,
+        /* [out] */ LogStreamDescriptor*& Result);
 
     std::uint32_t
-    SnapSafeCopyOfStreamsTable(RvdLogStreamInformation* DestLocation);
+    SnapSafeCopyOfStreamsTable(/* [out] */ RvdLogStreamInformation* DestLocation);
 
     ktl::StatusCode
     StartDeleteStream(
-        RvdLogStreamId& LogStreamId,
-        KSharedPtr<RvdLogStreamImp>& ResultStreamSPtr,
-        LogStreamDescriptor*& ResultStream);
+        /* [in] */ RvdLogStreamId& LogStreamId,
+        /* [out] */ KSharedPtr<RvdLogStreamImp>& ResultStreamSPtr,
+        /* [out] */ LogStreamDescriptor*& ResultStream);
 
     void
-    FinishDeleteStream(LogStreamDescriptor* const LogStreamDescriptor);
+    FinishDeleteStream(/* [in] */ LogStreamDescriptor* const LogStreamDescriptor);
 
     void
-    StreamClosed(LogStreamDescriptor& LogStreamDescriptor, std::uint32_t StreamImpInstanceId);
+    StreamClosed(/* [in] */ LogStreamDescriptor& LogStreamDescriptor, /* [in] */ std::uint32_t StreamImpInstanceId);
 
     RvdLogLsn
     ComputeLowestUsedLsn();
 
     void
         ComputeUnusedFileRanges(
-        std::uint64_t& FromRange1,
-        std::uint64_t& ToRange1,
-        std::uint64_t& FromRange2,
-        std::uint64_t& ToRange2
+        /* [out] */ std::uint64_t& FromRange1,
+        /* [out] */ std::uint64_t& ToRange1,
+        /* [out] */ std::uint64_t& FromRange2,
+        /* [out] */ std::uint64_t& ToRange2
         );
 
     ktl::StatusCode
-    EnqueueStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
+    EnqueueStreamWriteOp(/* [in] */ RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
 
     void
     IncomingStreamWriteDequeueCallback(
-        KAsyncContextBase* const ParentAsync,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     void
     SuspendIncomingStreamWriteDequeuing();
@@ -2727,7 +2727,7 @@ private:
     ResumeIncomingStreamWriteDequeuing();
 
     ktl::StatusCode
-    EnqueueCompletedStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
+    EnqueueCompletedStreamWriteOp(/* [in] */ RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
 
     bool
     IsIncomingStreamWriteOpQueueDispatched()
@@ -2737,21 +2737,21 @@ private:
 
     void
     CompletingStreamWriteLsnOrderedGateCallback(
-        KAsyncContextBase* const ParentAsync,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     // LSN/File Space Related Utility Functions
     std::uint64_t
-    ToFileAddress(RvdLogLsn Lsn)
+    ToFileAddress(/* [in] */ RvdLogLsn Lsn)
     {
         return RvdLogRecordHeader::ToFileAddress(Lsn, _LogFileLsnSpace);
     }
 
     std::uint64_t
     ToFileAddress(
-        RvdLogLsn Lsn,
-        std::uint32_t const SizeToMap,
-        std::uint32_t& FirstSegmentSize)
+        /* [in] */ RvdLogLsn Lsn,
+        /* [in] */ std::uint32_t const SizeToMap,
+        /* [out] */ std::uint32_t& FirstSegmentSize)
     //
     // Map an LSN and length (from that LSN) -> file offset and length of a first segment
     //
@@ -2855,77 +2855,77 @@ public:
     //** UserWriteOp specific API
     void
     StartWrite(
-        RvdLogAsn RecordAsn,
-        std::uint64_t Version,
-        const KBuffer::SPtr& MetaDataBuffer,
-        const KIoBuffer::SPtr& IoBuffer,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ std::uint64_t Version,
+        /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+        /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     void
     StartWrite(
-        bool LowPriorityIO,
-        RvdLogAsn RecordAsn,
-        std::uint64_t Version,
-        const KBuffer::SPtr& MetaDataBuffer,
-        const KIoBuffer::SPtr& IoBuffer,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ bool LowPriorityIO,
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ std::uint64_t Version,
+        /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+        /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     void
     StartReservedWrite(
-        std::uint64_t ReserveToUse,
-        RvdLogAsn RecordAsn,
-        std::uint64_t Version,
-        const KBuffer::SPtr& MetaDataBuffer,
-        const KIoBuffer::SPtr& IoBuffer,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ std::uint64_t ReserveToUse,
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ std::uint64_t Version,
+        /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+        /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     void
     StartReservedWrite(
-        std::uint64_t ReserveToUse,
-        RvdLogAsn RecordAsn,
-        std::uint64_t Version,
-        const KBuffer::SPtr& MetaDataBuffer,
-        const KIoBuffer::SPtr& IoBuffer,
-        std::uint64_t& LogSize,
-        std::uint64_t& LogSpaceRemaining,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ std::uint64_t ReserveToUse,
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ std::uint64_t Version,
+        /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+        /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+        /* [out] */ std::uint64_t& LogSize,
+        /* [out] */ std::uint64_t& LogSpaceRemaining,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     void
         StartReservedWrite(
-        bool LowPriorityIO,
-        std::uint64_t ReserveToUse,
-        RvdLogAsn RecordAsn,
-        std::uint64_t Version,
-        const KBuffer::SPtr& MetaDataBuffer,
-        const KIoBuffer::SPtr& IoBuffer,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ bool LowPriorityIO,
+        /* [in] */ std::uint64_t ReserveToUse,
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ std::uint64_t Version,
+        /* [in] */ const KBuffer::SPtr& MetaDataBuffer,
+        /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
 
     void
     StartForcedCheckpointWrite(
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** TruncateWriteOp specific API
     void
     StartTruncation(
-        bool ForceTruncation,
-        RvdLogLsn LsnTruncationPointForStream,
-        RvdLogManagerImp::RvdOnDiskLog::SPtr& Log,             // This is passed because TruncateWriteOps don't keep
-        KAsyncContextBase *const ParentAsyncContext,       // a sptr ref to its Log while its ts not an active operation.
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ bool ForceTruncation,
+        /* [in] */ RvdLogLsn LsnTruncationPointForStream,
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog::SPtr& Log,             // This is passed because TruncateWriteOps don't keep
+        /* [in][optional] */ KAsyncContextBase *const ParentAsyncContext,       // a sptr ref to its Log while its ts not an active operation.
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** UpdateReservationOp specific API
     void
     StartUpdateReservation(
-        std::int64_t DeltaReserve,                                 // Amount to adjust the current reserve by
-        KAsyncContextBase *const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ std::int64_t DeltaReserve,                                 // Amount to adjust the current reserve by
+        /* [in][optional] */ KAsyncContextBase *const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** Methods required by KAsyncOrderedGate<>
     RvdLogLsn
@@ -2946,7 +2946,7 @@ private:
     friend class RvdLogStreamImp;
     friend class AsyncCreateLogStreamContextImp;
     friend class AsyncDeleteLogStreamContextImp;
-    friend ktl::StatusCode RvdLogStreamImp::CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr&);
+    friend ktl::StatusCode RvdLogStreamImp::CreateAsyncWriteContext(/* [out] */ RvdLogStream::AsyncWriteContext::SPtr&);
 
     //*** Extended API to support special write forms
     enum Type
@@ -2961,15 +2961,15 @@ private:
 
     //** UpdateReservationOp specific API
     static ktl::StatusCode CreateUpdateReservationAsyncWriteContext(
-        KAllocator& Allocator,
-        RvdLogStreamImp& Owner,
-        KSharedPtr<AsyncWriteStream>& Context);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ RvdLogStreamImp& Owner,
+        /* [out] */ KSharedPtr<AsyncWriteStream>& Context);
 
     static ktl::StatusCode CreateUpdateReservationAsyncWriteContext(
-        KAllocator& Allocator,
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        LogStreamDescriptor& LogStreamDescriptor,
-        KSharedPtr<AsyncWriteStream>& Context);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ LogStreamDescriptor& LogStreamDescriptor,
+        /* [out] */ KSharedPtr<AsyncWriteStream>& Context);
 
     void
     OnStartUpdateReservation();
@@ -2978,98 +2978,98 @@ private:
     OnContinueUpdateReservation();
 
     //** UserWriteOp specific API
-    AsyncWriteStream(RvdLogStreamImp* const Owner);
-    AsyncWriteStream(RvdLogManagerImp::RvdOnDiskLog& Log, LogStreamDescriptor& ForStreamDesc);
+    AsyncWriteStream(/* [in] */ RvdLogStreamImp* const Owner);
+    AsyncWriteStream(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log, /* [in] */ LogStreamDescriptor& ForStreamDesc);
 
     void
-    UserWriteOpCtorInit(RvdLogManagerImp::RvdOnDiskLog& Log);
+    UserWriteOpCtorInit(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log);
 
     //** TruncateWriteOp specific API
     static ktl::StatusCode CreateTruncationAsyncWriteContext(
-        KAllocator& Allocator,
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        LogStreamDescriptor& ForStreamDesc,
-        KSharedPtr<AsyncWriteStream>& Context);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ LogStreamDescriptor& ForStreamDesc,
+        /* [out] */ KSharedPtr<AsyncWriteStream>& Context);
 
     //** PhysicalCheckPointWriteOp specific API
     static ktl::StatusCode CreateCheckpointStreamAsyncWriteContext(
-        KAllocator& Allocator,
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        KSharedPtr<AsyncWriteStream>& Context);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [out] */ KSharedPtr<AsyncWriteStream>& Context);
 
-    AsyncWriteStream(RvdLogManagerImp::RvdOnDiskLog& Log);
+    AsyncWriteStream(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log);
 
     void
     PrepareForPhysicalCheckPointWrite(
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        RvdLogLsn WriteAt,
-        RvdLogLsn HighestCompletedLsn,
-        RvdLogLsn LastCheckPointStreamLsn,
-        RvdLogLsn PreviousLsnInStream,
-        std::uint64_t& ResultingLsnSpace,
-        RvdLogLsn& HighestLsnGenerated);
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ RvdLogLsn WriteAt,
+        /* [in] */ RvdLogLsn HighestCompletedLsn,
+        /* [in] */ RvdLogLsn LastCheckPointStreamLsn,
+        /* [in] */ RvdLogLsn PreviousLsnInStream,
+        /* [out] */ std::uint64_t& ResultingLsnSpace,
+        /* [out] */ RvdLogLsn& HighestLsnGenerated);
 
     void
     CancelPrepareForPhysicalCheckPointWrite();
 
     void
     StartPhysicalCheckPointWrite(
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** LogicalCheckPointWriteOp specific API
     static ktl::StatusCode CreateCheckpointRecordAsyncWriteContext(
-        KAllocator& Allocator,
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        LogStreamDescriptor& ForStreamDesc,
-        KSharedPtr<AsyncWriteStream>& Context);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ LogStreamDescriptor& ForStreamDesc,
+        /* [out] */ KSharedPtr<AsyncWriteStream>& Context);
 
     ktl::StatusCode
     PrepareForCheckPointRecordWrite(
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        RvdLogLsn WriteAt,
-        RvdLogLsn HighestCompletedLsn,
-        RvdLogLsn LastCheckPointStreamLsn,
-        RvdLogLsn PreviousLsnInStream,
-        std::uint32_t& ResultingLsnSpace,
-        RvdLogLsn& HighestRecordLsnGenerated);
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ RvdLogLsn WriteAt,
+        /* [in] */ RvdLogLsn HighestCompletedLsn,
+        /* [in] */ RvdLogLsn LastCheckPointStreamLsn,
+        /* [in] */ RvdLogLsn PreviousLsnInStream,
+        /* [out] */ std::uint32_t& ResultingLsnSpace,
+        /* [out] */ RvdLogLsn& HighestRecordLsnGenerated);
 
     void
     CancelPrepareForCheckPointRecordWrite();
 
     void
     StartCheckPointRecordWrite(
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** LogicalCheckPointSegmentWriteOp specific API
     static ktl::StatusCode CreateCheckpointAsyncSegmentWriteContext(
-        KAllocator& Allocator,
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        LogStreamDescriptor& ForStreamDesc,
-        KSharedPtr<AsyncWriteStream>& Context);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ LogStreamDescriptor& ForStreamDesc,
+        /* [out] */ KSharedPtr<AsyncWriteStream>& Context);
 
     void
     StartCheckPointRecordSegmentWrite(
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        RvdLogLsn WriteAt,
-        KIoBuffer::SPtr BaseIoBuffer,
-        std::uint32_t BaseIoBufferOffset,
-        std::uint32_t SizeToWrite,
-        RvdLogLsn HighestCompletedLsn,
-        RvdLogLsn LastCheckPointStreamLsn,
-        RvdLogLsn PreviousLsnInStream,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ RvdLogLsn WriteAt,
+        /* [in] */ KIoBuffer::SPtr BaseIoBuffer,
+        /* [in] */ std::uint32_t BaseIoBufferOffset,
+        /* [in] */ std::uint32_t SizeToWrite,
+        /* [in] */ RvdLogLsn HighestCompletedLsn,
+        /* [in] */ RvdLogLsn LastCheckPointStreamLsn,
+        /* [in] */ RvdLogLsn PreviousLsnInStream,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** Common imp methods
     AsyncWriteStream(
-        RvdLogManagerImp::RvdOnDiskLog& Log,
-        LogStreamDescriptor& StreamDesc,
-        AsyncWriteStream::Type InstanceType);
+        /* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log,
+        /* [in] */ LogStreamDescriptor& StreamDesc,
+        /* [in] */ AsyncWriteStream::Type InstanceType);
 
     ktl::StatusCode
-    CommonCtorInit(RvdLogManagerImp::RvdOnDiskLog& Log);
+    CommonCtorInit(/* [in] */ RvdLogManagerImp::RvdOnDiskLog& Log);
 
     void
     OnStart() override;
@@ -3078,25 +3078,25 @@ private:
     OnCompleted() override;
 
     void
-    DoCommonComplete(ktl::StatusCode Status);
+    DoCommonComplete(/* [in] */ ktl::StatusCode Status);
 
     void
     RelieveAsyncActivity();
 
     void
-    QuantaAcquiredCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& CompletingSubOp);
+    QuantaAcquiredCompletion(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     ktl::StatusCode
     ContinueRecordWrite();
 
     ktl::StatusCode
     ComputePhysicalWritePlan(
-        KIoBuffer& CompleteRecordBuffer,
-        std::uint64_t& FirstSegmentFileOffset,
-        std::uint64_t& SecondSegmentFileOffset);
+        /* [in] */ KIoBuffer& CompleteRecordBuffer,
+        /* [out] */ std::uint64_t& FirstSegmentFileOffset,
+        /* [out] */ std::uint64_t& SecondSegmentFileOffset);
 
     void
-    LogFileWriteCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& CompletingSubOp);
+    LogFileWriteCompletion(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     ktl::StatusCode
     ContinueRecordWriteCompletion();
@@ -3113,7 +3113,7 @@ private:
     OnCompletedUserRecordWrite();
 
     void
-    DoUserRecordWriteComplete(ktl::StatusCode Status);
+    DoUserRecordWriteComplete(/* [in] */ ktl::StatusCode Status);
 
     void
     OnUserRecordWriteQuantaAcquired();
@@ -3126,13 +3126,13 @@ private:
 
     static void
     SubCheckpointWriteCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     void
     ForcedCheckpointWriteCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     //*     TruncateWriteOp specific
     void
@@ -3145,23 +3145,23 @@ private:
     OnTruncationQuantaAcquired();
 
     void
-    DoTruncationComplete(ktl::StatusCode Status);
+    DoTruncationComplete(/* [in] */ ktl::StatusCode Status);
 
     ktl::StatusCode
     OnContinueTruncation();
 
     void
     TruncateTrimComplete(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     void
     ReleaseTruncateActivity();
 
     void
     TruncateCheckPointWriteComplete(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     void
     TruncationCompleted();
@@ -3171,22 +3171,22 @@ private:
     OnCheckPointRecordWriteStart();
 
     void
-    DoCheckPointRecordWriteComplete(ktl::StatusCode Status);
+    DoCheckPointRecordWriteComplete(/* [in] */ ktl::StatusCode Status);
 
     void
     OnCheckpointSegmentWriteCompletion(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     void
-    ScheduleNextSegmentWrite(AsyncWriteStream& SegWriteOp);
+    ScheduleNextSegmentWrite(/* [in] */ AsyncWriteStream& SegWriteOp);
 
     //*     LogicalCheckPointSegmentWriteOp specific
     void
     OnCheckPointRecordSegmentWriteStart();
 
     void
-    DoCheckPointRecordSegmentWriteComplete(ktl::StatusCode Status);
+    DoCheckPointRecordSegmentWriteComplete(/* [in] */ ktl::StatusCode Status);
 
     ktl::StatusCode
     OnCheckPointRecordSegmentWriteCompletion();
@@ -3196,7 +3196,7 @@ private:
     OnStartPhysicalCheckPointWrite();
 
     void
-    DoPhysicalCheckPointWriteComplete(ktl::StatusCode Status);
+    DoPhysicalCheckPointWriteComplete(/* [in] */ ktl::StatusCode Status);
 
     ktl::StatusCode
     OnPhysicalCheckPointWriteCompletion();
@@ -3207,7 +3207,7 @@ private:
     CommonCheckpointCtorInit();
 
     void
-    CompleteHeaderAndStartWrites(KIoBuffer& FullRecordBuffer, std::uint32_t FullRecordSize);
+    CompleteHeaderAndStartWrites(/* [in][out] */ KIoBuffer& FullRecordBuffer, /* [in] */ std::uint32_t FullRecordSize);
 
 private:
     KListEntry                              _WriteQueueLinks;
@@ -3338,14 +3338,14 @@ class RvdLogStreamImp::AsyncReserveStream : public RvdLogStream::AsyncReservatio
 public:
     void
     StartUpdateReservation(
-        std::int64_t Delta,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        /* [in] */ std::int64_t Delta,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-    AsyncReserveStream(RvdLogStreamImp& Owner);
+    AsyncReserveStream(/* [in] */ RvdLogStreamImp& Owner);
 
 private:
-    void OnReserveUpdated(KAsyncContextBase* const Parent, KAsyncContextBase& SubOp);
+    void OnReserveUpdated(/* [in][optional] */ KAsyncContextBase* const Parent, /* [in] */ KAsyncContextBase& SubOp);
     void OnStart() override;
 
 private:
@@ -3363,17 +3363,17 @@ class AsyncParseLogFilename : public KAsyncContextBase
 public:
     static ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        AsyncParseLogFilename::SPtr& Result);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ AsyncParseLogFilename::SPtr& Result);
 
     void
     StartParseFilename(
-        std::wstring_view Filename,
-        KGuid& DiskId,
-        RvdLogId& LogId,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ std::wstring_view Filename,
+        /* [out] */ KGuid& DiskId,
+        /* [out] */ RvdLogId& LogId,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
 private:
     void OnStart() override;
@@ -3384,13 +3384,13 @@ private:
     
     void
     OnLogFileAliasOpenComplete(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
 
     void
     OnLogFileHeaderReadComplete(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
+        /* [in][optional] */ KAsyncContextBase* const Parent,
+        /* [in] */ KAsyncContextBase& CompletingSubOp);
     
     //
     // Parameters

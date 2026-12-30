@@ -69,27 +69,27 @@ namespace Reliability
             Common::ErrorCode ResetReplicationQueue(FABRIC_SEQUENCE_NUMBER newProgress);
 
             Common::ErrorCode GetCurrentProgress(
-                FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const;
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lastSequenceNumber) const;
 
             Common::ErrorCode GetCatchUpCapability(
-                FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const;
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & firstSequenceNumber) const;
 
             Common::ErrorCode GetLastSequenceNumber(
-                FABRIC_SEQUENCE_NUMBER & sequenceNumber) const;
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber) const;
 
             bool GetQueueProgressForCatchup(
-                bool & hasEnoughReplicasForQuorum,
-                FABRIC_SEQUENCE_NUMBER & quorumAckLSN,
-                FABRIC_SEQUENCE_NUMBER & allAckLSN,
-                FABRIC_SEQUENCE_NUMBER & latestLSN,
-                FABRIC_SEQUENCE_NUMBER & previousConfigCatchupLsn,
-                FABRIC_SEQUENCE_NUMBER & lowestLSNAmongstMustCatchupReplicas) const;
+                /* [out] */ bool & hasEnoughReplicasForQuorum,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & quorumAckLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & allAckLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & latestLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & previousConfigCatchupLsn,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lowestLSNAmongstMustCatchupReplicas) const;
 
             Common::ErrorCode GetReplicationQueueCounters(
-                FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
+                /* [out] */ FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
 
             Common::ErrorCode GetReplicatorStatus(
-                ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+                /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
             // ******************************************
             // Method that is used to wait for the 
@@ -125,8 +125,8 @@ namespace Reliability
             // Add an idle replica
             Common::ErrorCode TryAddIdleReplica(
                 ReplicaInformation const & replica,
-                ReplicationSessionSPtr & session,
-                FABRIC_SEQUENCE_NUMBER & replicationStartSeq);
+                /* [out] */ ReplicationSessionSPtr & session,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & replicationStartSeq);
                         
             // Removes idle replica.
             // Returns true if the replica was found and removed.
@@ -139,7 +139,7 @@ namespace Reliability
             ReplicationSessionSPtr GetReplica(
                 std::wstring const & address, 
                 ReplicationEndpointId const & endpointUniqueId,
-                FABRIC_REPLICA_ROLE & role);
+                /* [out] */ FABRIC_REPLICA_ROLE & role);
 
             // Update the replicas with the new configuration.
             // When reconfiguration is completed,
@@ -159,23 +159,23 @@ namespace Reliability
             Common::ErrorCode AddReplicateOperation(
                 Common::AsyncOperationSPtr const & thisSPtr,
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
-                bool & operationCommitted,
-                ComOperationCPtr & opComPtr);
+                /* [out] */ bool & operationCommitted,
+                /* [out] */ ComOperationCPtr & opComPtr);
         
             std::wstring ToString() const;
 
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
             // Used by CITs
             bool Test_TryGetProgress(
-                std::wstring & currentActiveReplicas,
-                std::wstring & previousActiveReplicas,
-                std::wstring & idleReplicas,
-                FABRIC_SEQUENCE_NUMBER & committedLSN,
-                FABRIC_SEQUENCE_NUMBER & completedLSN,
-                bool & replicationAckProcessingInProgress);
+                /* [out] */ std::wstring & currentActiveReplicas,
+                /* [out] */ std::wstring & previousActiveReplicas,
+                /* [out] */ std::wstring & idleReplicas,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & committedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & completedLSN,
+                /* [out] */ bool & replicationAckProcessingInProgress);
             
             Common::ErrorCode Open();
             Common::ErrorCode Close(bool creatingSecondary);
@@ -196,9 +196,9 @@ namespace Reliability
             Common::ErrorCode AddReplicateOperationPrivate(
                 Common::AsyncOperationSPtr const & thisSPtr,
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
-                uint & replicationQueueUsagePercent,
-                bool & operationCommitted,
-                ComOperationCPtr & opComPtr);
+                /* [out] */ uint & replicationQueueUsagePercent,
+                /* [out] */ bool & operationCommitted,
+                /* [out] */ ComOperationCPtr & opComPtr);
 
             // Update active and idle replicas.
             // Returns true if the configuration is different than the current one
@@ -217,30 +217,30 @@ namespace Reliability
                 Common::Win32ULong previousWriteQuorum,
                 ReplicaInformationVector const & previousReplicas, 
                 ReplicaInformationVector const & currentReplicas, 
-                ReplicationSessionPendingOperationsMap & secondariesWithPendingOps);
+                /* [out] */ ReplicationSessionPendingOperationsMap & secondariesWithPendingOps);
            
             bool ProcessActiveReplicaCallerHoldsLock(
                 ReplicaInformationVector const & previousReplicas, 
                 ReplicaInformationVector const & currentReplicas, 
                 ReplicationSessionSPtr const & session,
                 bool previousReplicasDone,
-                std::vector<bool> & processedReplicas,
-                std::vector<bool> & processedPreviousReplicas,
-                ReplicationSessionVector & replicasToClose);
+                /* [in][out] */ std::vector<bool> & processedReplicas,
+                /* [in][out] */ std::vector<bool> & processedPreviousReplicas,
+                /* [in][out] */ ReplicationSessionVector & replicasToClose);
 
             bool ProcessIdleReplicaCallerHoldsLock(
                 ReplicaInformationVector const & currentReplicas,
                 ReplicaInformationVector const & previousReplicas,
                 ReplicationSessionSPtr const & session,
-                std::vector<bool> & processedReplicas,
-                std::vector<bool> & processedPreviousReplicas);
+                /* [in][out] */ std::vector<bool> & processedReplicas,
+                /* [in][out] */ std::vector<bool> & processedPreviousReplicas);
 
             // If there are enough replicas for quorum,
             // gets the replicas progress,
             // updates the replication queue
             // and returns true; otherwise, returns false
             bool TryGetAndUpdateProgressCallerHoldsLock(
-                std::vector<Common::AsyncOperationSPtr> & operationsToComplete);
+                /* [out] */ std::vector<Common::AsyncOperationSPtr> & operationsToComplete);
 
             bool HasEnoughReplicas(
                 ReplicationSessionVector const & replicas, 
@@ -249,26 +249,26 @@ namespace Reliability
             // Get the committed and completed LSNs based
             // on all replicas last Acked LSN
             void GetProgressCallerHoldsLock(
-                FABRIC_SEQUENCE_NUMBER & committedLSN,
-                FABRIC_SEQUENCE_NUMBER & completedLSN);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & committedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & completedLSN);
 
             // and update the replication queue
             void UpdateProgressInQueueCallerHoldsLock(
                 FABRIC_SEQUENCE_NUMBER committedLSN,
                 FABRIC_SEQUENCE_NUMBER completedLSN,
-                FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
-                FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
-                bool & removedItemsFromQueue);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
+                /* [out] */ bool & removedItemsFromQueue);
 
             ReplicationSessionSPtr CreateReplica(ReplicaInformation const & replica);
             bool GetPendingOperationsCallerHoldsLock(
                 ReplicationSessionSPtr const & session,
-                ReplicationSessionPendingOperationsMap & secondariesWithPendingOps);
+                /* [out] */ ReplicationSessionPendingOperationsMap & secondariesWithPendingOps);
             bool FindReplicaCallerHoldsLock(
                 ReplicaInformation const & replica,
                 ReplicationSessionSPtr & session);
             void GetReplicasImpactingQueueUsageCallerHoldsLock(
-                ReplicationSessionVector & session) const;
+                /* [out] */ ReplicationSessionVector & session) const;
 
             void CompleteReplicateOperationsCallerHoldsLock(
                 std::vector<Common::AsyncOperationSPtr> & operationsToComplete);

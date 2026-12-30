@@ -12,8 +12,8 @@ using namespace Data;
 using namespace StateManager;
 
 ktl::StatusCode OperationDataEnumerator::Create(
-    KAllocator& allocator,
-    SPtr & result)
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr & result)
 {
     result = _new(OPERATION_DATA_ENUMERATOR, allocator) OperationDataEnumerator();
 
@@ -55,7 +55,7 @@ bool OperationDataEnumerator::MoveNext()
     return false;
 }
 
-ktl::StatusCode OperationDataEnumerator::Add(KBuffer const & buffer)
+ktl::StatusCode OperationDataEnumerator::Add(/* [in] */ KBuffer const & buffer)
 {
     ASSERT_IFNOT(
         isReadCalled_ == false,

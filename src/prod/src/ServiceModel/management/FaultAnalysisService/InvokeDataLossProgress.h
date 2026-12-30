@@ -28,8 +28,8 @@ namespace Management
             TestCommandProgressState::Enum const & get_State() const { return state_; }
             std::shared_ptr<Management::FaultAnalysisService::InvokeDataLossResult> const & get_Result() const { return result_; }
             
-            Common::ErrorCode FromPublicApi(FABRIC_PARTITION_DATA_LOSS_PROGRESS const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_PARTITION_DATA_LOSS_PROGRESS &) const;
+            Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_PARTITION_DATA_LOSS_PROGRESS const &);
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_PARTITION_DATA_LOSS_PROGRESS &) const;
 
             FABRIC_FIELDS_02(
                 state_,

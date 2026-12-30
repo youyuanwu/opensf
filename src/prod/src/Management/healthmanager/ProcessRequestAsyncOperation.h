@@ -17,7 +17,7 @@ namespace Management
             DENY_COPY(ProcessRequestAsyncOperation)
         public:
             ProcessRequestAsyncOperation(
-                EntityCacheManager & entityManager,
+                /* [in] */ EntityCacheManager & entityManager,
                 Store::PartitionedReplicaId const & partitionedReplicaId,
                 Common::ActivityId const & activityId,
                 Transport::MessageUPtr && request,
@@ -27,7 +27,7 @@ namespace Management
                 Common::AsyncOperationSPtr const & parent);
 
             ProcessRequestAsyncOperation(
-                EntityCacheManager & entityManager,
+                /* [in] */ EntityCacheManager & entityManager,
                 Store::PartitionedReplicaId const & partitionedReplicaId,
                 Common::ActivityId const & activityId,
                 Common::ErrorCode && passedThroughError,
@@ -41,8 +41,8 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply,
-                Federation::RequestReceiverContextUPtr & requestContext);
+                /* [out] */ Transport::MessageUPtr & reply,
+                /* [out] */ Federation::RequestReceiverContextUPtr & requestContext);
             
         protected:
             

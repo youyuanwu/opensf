@@ -15,23 +15,23 @@ public:
     using HashFunctionType = KDelegate<std::uint32_t(Key const&)>;
     using EqualityComparisonFunctionType = KDelegate<std::uint8_t(Key const&, Key const&)>;
 
-    explicit KHashTable(KAllocator&) {}
-    KHashTable(std::uint32_t size, HashFunctionType hash, KAllocator&)
+    explicit KHashTable(/* [in] */ KAllocator&) {}
+    KHashTable(/* [in] */ std::uint32_t size, /* [in] */ HashFunctionType hash, /* [in] */ KAllocator&)
     {
         this->SetConstructorStatus(Initialize(size, std::move(hash)));
     }
-    KHashTable(std::uint32_t size, HashFunctionType hash, EqualityComparisonFunctionType equal, KAllocator&)
+    KHashTable(/* [in] */ std::uint32_t size, /* [in] */ HashFunctionType hash, /* [in] */ EqualityComparisonFunctionType equal, /* [in] */ KAllocator&)
     {
         this->SetConstructorStatus(Initialize(size, std::move(hash), std::move(equal)));
     }
 
-    KHashTable(KHashTable&& other) noexcept
+    KHashTable(/* [in] */ KHashTable&& other) noexcept
         : _items(std::move(other._items)), _next(std::exchange(other._next, std::nullopt))
     {
         this->SetConstructorStatus(other.Status());
     }
 
-    KHashTable& operator=(KHashTable&& other) noexcept
+    KHashTable& operator=(/* [in] */ KHashTable&& other) noexcept
     {
         if (this != &other)
         {
@@ -42,8 +42,8 @@ public:
         return *this;
     }
 
-    ktl::StatusCode Initialize(std::uint32_t size, HashFunctionType hash,
-                        EqualityComparisonFunctionType equal = +[](Key const& a, Key const& b) -> std::uint8_t { return a == b; })
+    ktl::StatusCode Initialize(/* [in] */ std::uint32_t size, /* [in] */ HashFunctionType hash,
+                        /* [in] */ EqualityComparisonFunctionType equal = +[](Key const& a, Key const& b) -> std::uint8_t { return a == b; })
     {
         try
         {
@@ -56,7 +56,7 @@ public:
         catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    ktl::StatusCode Get(Key const& key, Value& value) const
+    ktl::StatusCode Get(/* [in] */ Key const& key, /* [out] */ Value& value) const
     {
         auto found = _items.find(key);
         if (found == _items.end()) { return ktl::status::not_found; }
@@ -64,7 +64,7 @@ public:
         return ktl::status::success;
     }
 
-    ktl::StatusCode GetPtr(Key const& key, Value*& value) const
+    ktl::StatusCode GetPtr(/* [in] */ Key const& key, /* [out] */ Value*& value) const
     {
         auto found = _items.find(key);
         if (found == _items.end()) { return ktl::status::not_found; }
@@ -72,7 +72,7 @@ public:
         return ktl::status::success;
     }
 
-    ktl::StatusCode Put(Key const& key, Value const& value, bool replace = true, Value* previous = nullptr)
+    ktl::StatusCode Put(/* [in] */ Key const& key, /* [in] */ Value const& value, /* [in] */ bool replace = true, /* [out][optional] */ Value* previous = nullptr)
     {
         try
         {
@@ -90,7 +90,7 @@ public:
         catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    ktl::StatusCode Remove(Key const& key, Value* value = nullptr)
+    ktl::StatusCode Remove(/* [in] */ Key const& key, /* [out][optional] */ Value* value = nullptr)
     {
         auto found = _items.find(key);
         if (found == _items.end()) { return ktl::status::not_found; }
@@ -100,13 +100,13 @@ public:
         return ktl::status::success;
     }
 
-    bool ContainsKey(Key const& key) const { return _items.contains(key); }
+    bool ContainsKey(/* [in] */ Key const& key) const { return _items.contains(key); }
     std::uint32_t Count() const { return static_cast<std::uint32_t>(_items.size()); }
     std::uint32_t Size() const { return static_cast<std::uint32_t>(_items.bucket_count()); }
     std::uint32_t Saturation() const { return Saturation(Size()); }
     std::uint32_t Saturation(std::uint32_t size) const { return size ? static_cast<std::uint32_t>(_items.size() * 100 / size) : 0; }
 
-    ktl::StatusCode Resize(std::uint32_t size)
+    ktl::StatusCode Resize(/* [in] */ std::uint32_t size)
     {
         try
         {
@@ -120,7 +120,7 @@ public:
     void Clear() { Reset(); _items.clear(); }
     void Reset() { _next.reset(); }
 
-    ktl::StatusCode NextPtr(Key const*& key, Value*& value)
+    ktl::StatusCode NextPtr(/* [out] */ Key const*& key, /* [out] */ Value*& value)
     {
         if (!_next) { _next = _items.begin(); }
         if (*_next == _items.end()) { return ktl::status::no_more_entries; }
@@ -130,7 +130,7 @@ public:
         return ktl::status::success;
     }
 
-    ktl::StatusCode Next(Key& key, Value& value)
+    ktl::StatusCode Next(/* [out] */ Key& key, /* [out] */ Value& value)
     {
         Key const* k;
         Value* v;
@@ -161,11 +161,11 @@ public:
     // KNodeHashTable constructor
     FAILABLE
     KNodeHashTable(
-        std::uint32_t Size,
-        HashFunctionType Func,
-        std::uint32_t KeyOffset,
-        std::uint32_t LinkOffset,
-        KAllocator& Alloc
+        /* [in] */ std::uint32_t Size,
+        /* [in] */ HashFunctionType Func,
+        /* [in] */ std::uint32_t KeyOffset,
+        /* [in] */ std::uint32_t LinkOffset,
+        /* [in] */ KAllocator& Alloc
         )
         :   _Table(nullptr)
     {
@@ -191,11 +191,11 @@ public:
     //
     ktl::StatusCode
     Initialize(
-        std::uint32_t Size,
-        HashFunctionType Func,
-        std::uint32_t KeyOffset,
-        std::uint32_t LinkOffset,
-        KAllocator&
+        /* [in] */ std::uint32_t Size,
+        /* [in] */ HashFunctionType Func,
+        /* [in] */ std::uint32_t KeyOffset,
+        /* [in] */ std::uint32_t LinkOffset,
+        /* [in] */ KAllocator&
         )
     {
         ClearAndZero();
@@ -266,8 +266,8 @@ public:
     //    STATUS_NOT_FOUND      The item was not present.
     //
     ktl::StatusCode
-    Get(  KeyType& Key,
-         ItemType*& Item
+    Get(  /* [in] */ KeyType& Key,
+         /* [out] */ ItemType*& Item
         ) const
     {
 #ifdef KTL_HASH_STATS
@@ -332,9 +332,9 @@ public:
     //      STATUS_OBJECT_NAME_EXISTS - Item replaced a previous item.
     //
     ktl::StatusCode
-    Put( ItemType*  Item,
-         bool ForceUpdate = true,
-        ItemType** PreviousValue = nullptr
+    Put( /* [in] */ ItemType*  Item,
+         /* [in] */ bool ForceUpdate = true,
+        /* [out][optional] */ ItemType** PreviousValue = nullptr
         )
     {
         KeyType* PutKey = GetKeyPtr(Item);
@@ -401,7 +401,7 @@ public:
     //      STATUS_NOT_FOUND
     //
     ktl::StatusCode
-    Remove(ItemType* Item)
+    Remove(/* [in] */ ItemType* Item)
     {
         KeyType* PutKey = GetKeyPtr(Item);
         std::uint32_t Locus = _HashFunction(*PutKey) % _Size;
@@ -466,7 +466,7 @@ public:
     //
     // Returns a value that indicates whether the specified key is in the hashtable.
     //
-    bool ContainsKey(KeyType & Key) const
+    bool ContainsKey(/* [in] */ KeyType & Key) const
     {
         ItemType* Item = nullptr;
 
@@ -538,10 +538,10 @@ public:
 #ifdef KTL_HASH_STATS
     void
     GetStatistics(
-        std::uint32_t& Search1,
-        std::uint32_t& Search2,
-        std::uint32_t& Search3,
-        std::uint32_t& Worst
+        /* [out] */ std::uint32_t& Search1,
+        /* [out] */ std::uint32_t& Search2,
+        /* [out] */ std::uint32_t& Search3,
+        /* [out] */ std::uint32_t& Worst
         ) const
     {
         Search1 = _Search1;
@@ -560,7 +560,7 @@ public:
     //
     //
     ktl::StatusCode
-    Resize(std::uint32_t NewSize)
+    Resize(/* [in] */ std::uint32_t NewSize)
     {
         // Create the new hash bucket table
         if (!NewSize) { return ktl::status::invalid_parameter; }
@@ -614,7 +614,7 @@ public:
     // Retrieves the next key/data pair in the table during an enumeration started by Reset().
     //
     ktl::StatusCode
-    Next(ItemType*& Item)
+    Next(/* [out] */ ItemType*& Item)
     {
         if (!_NodeCursor)
         {
@@ -681,25 +681,25 @@ private:
 // Default hash functions for various item types.
 //
 inline std::uint32_t
-K_DefaultHashFunction(const std::uint32_t& Key)
+K_DefaultHashFunction(/* [in] */ const std::uint32_t& Key)
 {
     return Key;
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const std::uint64_t& Key)
+K_DefaultHashFunction(/* [in] */ const std::uint64_t& Key)
 {
     return std::uint32_t(Key ^ (Key >> 32));
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const std::int64_t& Key)
+K_DefaultHashFunction(/* [in] */ const std::int64_t& Key)
 {
     return K_DefaultHashFunction((const std::uint64_t&)Key);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const opensf::guid& Key)
+K_DefaultHashFunction(/* [in] */ const opensf::guid& Key)
 {
     auto words = std::bit_cast<std::array<std::uint32_t, 4>>(Key);
     return words[0] ^ words[1] ^ words[2] ^ words[3];
@@ -710,13 +710,13 @@ K_DefaultHashFunction(const opensf::guid& Key)
 // required to make a good hash.
 //
 inline std::uint32_t
-K_DefaultHashFunction(const KMemRef& Mem)
+K_DefaultHashFunction(/* [in] */ const KMemRef& Mem)
 {
     return KChecksum::Crc32(Mem._Address, Mem._Size, 0);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const KWString& Str)
+K_DefaultHashFunction(/* [in] */ const KWString& Str)
 {
     KMemRef Mem;
     Mem._Address = static_cast<wchar_t*>(Str);
@@ -726,7 +726,7 @@ K_DefaultHashFunction(const KWString& Str)
 
 
 inline std::uint32_t
-K_DefaultHashFunction(KStringView& StrView)
+K_DefaultHashFunction(/* [in] */ KStringView& StrView)
 {
     KMemRef Mem;
     Mem._Address = static_cast<wchar_t*>(StrView);
@@ -735,7 +735,7 @@ K_DefaultHashFunction(KStringView& StrView)
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const KStringView& StrView)
+K_DefaultHashFunction(/* [in] */ const KStringView& StrView)
 {
     KMemRef Mem;
     Mem._Address = static_cast<wchar_t*>(StrView);
@@ -744,40 +744,40 @@ K_DefaultHashFunction(const KStringView& StrView)
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(KString::SPtr const & StrSPtr)
+K_DefaultHashFunction(/* [in] */ KString::SPtr const & StrSPtr)
 {
     return K_DefaultHashFunction(*StrSPtr);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(KString::CSPtr const & StrCSPtr)
+K_DefaultHashFunction(/* [in] */ KString::CSPtr const & StrCSPtr)
 {
     return K_DefaultHashFunction(*StrCSPtr);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(KUriView& UriView)
+K_DefaultHashFunction(/* [in] */ KUriView& UriView)
 {
     KStringView strView = UriView;
     return K_DefaultHashFunction(strView);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(const KUriView& UriView)
+K_DefaultHashFunction(/* [in] */ const KUriView& UriView)
 {
     KStringView strView = UriView.Get(KUriView::eRaw);
     return K_DefaultHashFunction(strView);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(KUri::SPtr const & UriView)
+K_DefaultHashFunction(/* [in] */ KUri::SPtr const & UriView)
 {
     KStringView strView = *UriView;
     return K_DefaultHashFunction(strView);
 }
 
 inline std::uint32_t
-K_DefaultHashFunction(KUri::CSPtr const & UriView)
+K_DefaultHashFunction(/* [in] */ KUri::CSPtr const & UriView)
 {
     return K_DefaultHashFunction(*UriView);
 }

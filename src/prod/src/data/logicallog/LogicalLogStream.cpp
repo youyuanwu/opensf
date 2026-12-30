@@ -14,11 +14,11 @@ using namespace Data::Log;
 Common::StringLiteral const TraceComponent("LogManagerStream");
 
 LogicalLogStream::LogicalLogStream(
-    LogicalLog& parent,
-    std::uint16_t interfaceVersion,
-    std::int32_t sequentialAccessReadSize,
-    std::uint32_t streamArrayIndex,
-    Data::Utilities::PartitionedReplicaId const & prId)
+    /* [in] */ LogicalLog& parent,
+    /* [in] */ std::uint16_t interfaceVersion,
+    /* [in] */ std::int32_t sequentialAccessReadSize,
+    /* [in] */ std::uint32_t streamArrayIndex,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId)
     : KObject()
     , KShared()
     , KWeakRefType<LogicalLogStream>()
@@ -64,14 +64,14 @@ LogicalLogStream::Cleanup()
 }
 
 ktl::StatusCode LogicalLogStream::Create(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    LogicalLog& parent,
-    std::uint16_t interfaceVersion,
-    std::int32_t sequentialAccessReadSize,
-    std::uint32_t streamArrayIndex,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    LogicalLogStream::SPtr& stream)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ LogicalLog& parent,
+    /* [in] */ std::uint16_t interfaceVersion,
+    /* [in] */ std::int32_t sequentialAccessReadSize,
+    /* [in] */ std::uint32_t streamArrayIndex,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [out] */ LogicalLogStream::SPtr& stream)
 {
     ktl::StatusCode status;
 
@@ -111,7 +111,7 @@ void LogicalLogStream::InvalidateReadAhead()
     readContext_.ReadBuffer = nullptr;
 }
 
-void LogicalLogStream::SetSequentialAccessReadSize(std::int32_t sequentialAccessReadSize)
+void LogicalLogStream::SetSequentialAccessReadSize(/* [in] */ std::int32_t sequentialAccessReadSize)
 {
     KShared$ApiEntry();
 
@@ -153,10 +153,10 @@ Awaitable<ktl::StatusCode> LogicalLogStream::FlushAsync()
 }
 
 Awaitable<ktl::StatusCode> LogicalLogStream::ReadAsync(
-    KBuffer& buffer,
-    std::uint32_t& bytesRead,
-    std::uint32_t offsetIntoBuffer,
-    std::uint32_t count)
+    /* [in] */ KBuffer& buffer,
+    /* [out] */ std::uint32_t& bytesRead,
+    /* [in] */ std::uint32_t offsetIntoBuffer,
+    /* [in] */ std::uint32_t count)
 {
     KShared$ApiEntry();
 
@@ -193,9 +193,9 @@ Awaitable<ktl::StatusCode> LogicalLogStream::ReadAsync(
 }
 
 Awaitable<ktl::StatusCode> LogicalLogStream::WriteAsync(
-    KBuffer const &,
-    std::uint32_t,
-    std::uint32_t)
+    /* [in] */ KBuffer const &,
+    /* [in] */ std::uint32_t,
+    /* [in] */ std::uint32_t)
 {
     KShared$ApiEntry();
 
@@ -203,8 +203,8 @@ Awaitable<ktl::StatusCode> LogicalLogStream::WriteAsync(
 }
 
 std::int64_t LogicalLogStream::Seek(
-    std::int64_t offset,
-    Common::SeekOrigin::Enum seekOrigin)
+    /* [in] */ std::int64_t offset,
+    /* [in] */ Common::SeekOrigin::Enum seekOrigin)
 {
     KShared$ApiEntry();
 

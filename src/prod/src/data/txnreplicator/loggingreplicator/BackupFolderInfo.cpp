@@ -22,11 +22,11 @@ using namespace ktl;
 Common::StringLiteral const TraceComponent("BackupFolderInfo");
 
 BackupFolderInfo::SPtr BackupFolderInfo::Create(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    KGuid const & id,
-    KString const & backupFolder,
-    KAllocator & allocator,
-    bool test_doNotVerifyLogFile)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KGuid const & id,
+    /* [in] */ KString const & backupFolder,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ bool test_doNotVerifyLogFile)
 {
     BackupFolderInfo * pointer = _new(BACKUP_FOLDER_INFO_TAG, allocator) BackupFolderInfo(
         traceId,
@@ -86,7 +86,7 @@ KString::SPtr BackupFolderInfo::get_FullBackupFolderPath() const
 // 2. Trim the chain so that it only contains the longest chain.
 // 3. Verify whether or not the input folder is restore-able.
 ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -157,10 +157,10 @@ ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
 // to user re-try the BackupAsync call. In this case, two same backups may be uploaded to the same folder, so we allow
 // two same keys(BackupVersion) added to the array.
 ktl::Awaitable<void> BackupFolderInfo::AddFolderAsync(
-    FABRIC_BACKUP_OPTION backupOption,
-    wstring const & backupDirectoryPath,
-    wstring const & backupMetadataFilePath,
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ wstring const & backupDirectoryPath,
+    /* [in] */ wstring const & backupMetadataFilePath,
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -408,7 +408,7 @@ void BackupFolderInfo::Trim()
 }
 
 ktl::Awaitable<void> BackupFolderInfo::VerifyAsync(
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -502,7 +502,7 @@ void BackupFolderInfo::VerifyMetadataList()
 }
 
 ktl::Awaitable<void> BackupFolderInfo::VerifyLogFilesAsync(
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -525,8 +525,8 @@ ktl::Awaitable<void> BackupFolderInfo::VerifyLogFilesAsync(
 }
 
 void BackupFolderInfo::TraceException(
-    Common::WStringLiteral const & message,
-    Exception & exception) const
+    /* [in] */ Common::WStringLiteral const & message,
+    /* [in] */ Exception & exception) const
 {
     EventSource::Events->BackupFolderWarning(
         TracePartitionId,
@@ -537,8 +537,8 @@ void BackupFolderInfo::TraceException(
 }
 
 void BackupFolderInfo::ThrowIfNecessary(
-    ktl::StatusCode status,
-    std::wstring const & message) const
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ std::wstring const & message) const
 {
     if (ktl::status::succeeded(status))
     {
@@ -553,10 +553,10 @@ void BackupFolderInfo::ThrowIfNecessary(
 }
 
 BackupFolderInfo::BackupFolderInfo(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    KGuid const & id,
-    KString const & backupFolder,
-    bool test_doNotVerifyLogFile)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KGuid const & id,
+    /* [in] */ KString const & backupFolder,
+    /* [in] */ bool test_doNotVerifyLogFile)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)

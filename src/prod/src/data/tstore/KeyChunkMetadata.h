@@ -17,7 +17,7 @@ namespace Data
 
         public:
 
-            KeyChunkMetadata(std::uint32_t blockSize);
+            KeyChunkMetadata(/* [in] */ std::uint32_t blockSize);
 
             //
             // int for size field and 4 bytes of reserved space.
@@ -30,9 +30,9 @@ namespace Data
                 return blockSize_;
             }
 
-            static KeyChunkMetadata Read(BinaryReader& reader);
+            static KeyChunkMetadata Read(/* [in] */ BinaryReader& reader);
 
-            void Write(BinaryWriter& writer);
+            void Write(/* [in] */ BinaryWriter& writer);
 
         private:
             std::uint32_t blockSize_;

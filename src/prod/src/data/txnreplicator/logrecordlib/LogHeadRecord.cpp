@@ -17,11 +17,11 @@ using namespace Data::Utilities;
 const std::uint32_t LogHeadRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(std::uint64_t) + (4 * sizeof(std::int64_t));
 
 LogHeadRecord::LogHeadRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    IndexingLogRecord & invalidIndexingLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ IndexingLogRecord & invalidIndexingLogRecord)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , logHeadLsn_(Constants::InvalidLsn)
     , logHeadPsn_(Constants::InvalidPsn)
@@ -32,11 +32,11 @@ LogHeadRecord::LogHeadRecord(
 }
 
 LogHeadRecord::LogHeadRecord(
-    LogRecordType::Enum recordType,
-    IndexingLogRecord & logHeadRecord,
-    std::int64_t lsn,
-    PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ IndexingLogRecord & logHeadRecord,
+    /* [in] */ std::int64_t lsn,
+    /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalRecord)
     : PhysicalLogRecord(recordType, lsn, lastLinkedPhysicalRecord, invalidPhysicalRecord)
     , logHeadLsn_(logHeadRecord.Lsn)
     , logHeadPsn_(logHeadRecord.Psn)
@@ -57,8 +57,8 @@ void LogHeadRecord::UpdateApproximateDiskSize()
 }
 
 void LogHeadRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
@@ -96,10 +96,10 @@ void LogHeadRecord::Read(
 }
 
 void LogHeadRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
     std::uint32_t startingPosition = binaryWriter.Position;
@@ -145,8 +145,8 @@ void LogHeadRecord::Write(
 }
 
 bool LogHeadRecord::FreePreviousLinksLowerThanPsn(
-    std::int64_t newHeadPsn,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ std::int64_t newHeadPsn,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
 {
     bool ret = __super::FreePreviousLinksLowerThanPsn(
         newHeadPsn,
@@ -169,7 +169,7 @@ bool LogHeadRecord::FreePreviousLinksLowerThanPsn(
     return ret;
 }
 
-bool LogHeadRecord::Test_Equals(LogRecord const & other) const
+bool LogHeadRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     LogHeadRecord const & otherLogHeadRecord = dynamic_cast<LogHeadRecord const &>(other);
 

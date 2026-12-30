@@ -16,8 +16,8 @@ using namespace Data::StateManager;
 using namespace TestCommon;
 
 TestLockContext::SPtr TestLockContext::Create(
-    AsyncLock & lock,
-    KAllocator & allocator)
+    /* [in] */ AsyncLock & lock,
+    /* [in] */ KAllocator & allocator)
 {
     TestLockContext * pointer = _new(TEST_Lock_Context_TAG, allocator) TestLockContext(lock);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -30,7 +30,7 @@ void TestLockContext::Unlock()
     lock_->ReleaseLock();
 }
 
-TestLockContext::TestLockContext(AsyncLock & lock)
+TestLockContext::TestLockContext(/* [in] */ AsyncLock & lock)
     : lock_(&lock)
 {
 }

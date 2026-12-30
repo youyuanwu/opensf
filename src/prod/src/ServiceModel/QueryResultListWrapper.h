@@ -28,7 +28,7 @@ namespace ServiceModel
             serviceModelTypeList_.push_back(queryResultItem);
         }
 
-        virtual void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT_LIST & list)
+        virtual void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT_LIST & list)
         {
             (void)heap;
             list.Count = 0;

@@ -115,7 +115,7 @@ DEFINE_SYSTEM_SERVICE_NAMES( LocalSecretService, LSS)
 DEFINE_SYSTEM_SERVICE_NAMES( EventStoreService, ES)
 DEFINE_SYSTEM_SERVICE_NAMES( GatewayResourceManager, GRM)
 
-bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, wstring & applicationName)
+bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, /* [out] */ wstring & applicationName)
 {
     if (serviceTypeId.IsSystemServiceType())
     {

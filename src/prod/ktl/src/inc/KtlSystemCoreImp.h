@@ -45,7 +45,7 @@ protected:
     static std::mutex             gs_SingletonLock;
 
     static ktl::StatusCode
-    Create(KtlSystemCoreImp*& ResultSystem);
+    Create(/* [out] */ KtlSystemCoreImp*& ResultSystem);
 
     KtlSystemCoreImp();
     virtual ~KtlSystemCoreImp();

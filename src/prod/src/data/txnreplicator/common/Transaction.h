@@ -21,26 +21,26 @@ namespace TxnReplicator
 
         // Invoked when users create transactions
         static Transaction::SPtr CreateTransaction(
-            ITransactionManager & replicator,
-            KAllocator & allocator);
+            /* [in] */ ITransactionManager & replicator,
+            /* [in] */ KAllocator & allocator);
 
         //
         // Adds an operation in the context of this transaction
         //
         ktl::StatusCode AddOperation(
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const undo,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext) noexcept;
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext) noexcept;
 
         ktl::Awaitable<ktl::StatusCode> CommitAsync() noexcept override;
  
         ktl::Awaitable<ktl::StatusCode> CommitAsync(
-            Common::TimeSpan const & timeout,
-            ktl::CancellationToken const & cancellationToken) noexcept override;
+            /* [in] */ Common::TimeSpan const & timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept override;
 
-        ktl::Awaitable<ktl::StatusCode> GetVisibilitySequenceNumberAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept;
+        ktl::Awaitable<ktl::StatusCode> GetVisibilitySequenceNumberAsync(/* [out] */ FABRIC_SEQUENCE_NUMBER & vsn) noexcept;
 
         ktl::StatusCode Abort() noexcept override;
 
@@ -62,12 +62,12 @@ namespace TxnReplicator
         public:
 
             static FirstOperation::CSPtr Create(
-                Data::Utilities::OperationData const * const metaData,
-                Data::Utilities::OperationData const * const undo,
-                Data::Utilities::OperationData const * const redo,
-                std::int64_t stateProviderId,
-                OperationContext const * const operationContext,
-                KAllocator & allocator);
+                /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+                /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+                /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in][optional] */ OperationContext const * const operationContext,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_Metadata)) Data::Utilities::OperationData::CSPtr Metadata;
             Data::Utilities::OperationData::CSPtr get_Metadata() const
@@ -102,11 +102,11 @@ namespace TxnReplicator
         private:
 
             FirstOperation(
-                Data::Utilities::OperationData const * const metaData,
-                Data::Utilities::OperationData const * const undo,
-                Data::Utilities::OperationData const * const redo,
-                std::int64_t stateProviderId,
-                OperationContext const * const operationContext);
+                /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+                /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+                /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in][optional] */ OperationContext const * const operationContext);
 
             Data::Utilities::OperationData::CSPtr metaData_;
             Data::Utilities::OperationData::CSPtr redo_;
@@ -116,30 +116,30 @@ namespace TxnReplicator
         };
 
         Transaction(
-            std::int64_t transactionId,
-            bool isPrimaryTransaction);
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction);
 
         Transaction(
-            ITransactionManager & transactionalReplicator,
-            std::int64_t transactionId,
-            bool isPrimaryTransaction);
+            /* [in] */ ITransactionManager & transactionalReplicator,
+            /* [in] */ std::int64_t transactionId,
+            /* [in] */ bool isPrimaryTransaction);
 
         ktl::StatusCode PrivateAddOperation(
-            Data::Utilities::OperationData const * const metaData,
-            Data::Utilities::OperationData const * const undo,
-            Data::Utilities::OperationData const * const redo,
-            std::int64_t stateProviderId,
-            OperationContext const * const operationContext) noexcept;
+            /* [in][optional] */ Data::Utilities::OperationData const * const metaData,
+            /* [in][optional] */ Data::Utilities::OperationData const * const undo,
+            /* [in][optional] */ Data::Utilities::OperationData const * const redo,
+            /* [in] */ std::int64_t stateProviderId,
+            /* [in][optional] */ OperationContext const * const operationContext) noexcept;
 
         ktl::Awaitable<ktl::StatusCode> PrivateCommitAsync(
-            Common::TimeSpan const & timeout,
-            ktl::CancellationToken const & cancellationToken) noexcept;
+            /* [in] */ Common::TimeSpan const & timeout,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         ktl::Awaitable<void> PrivateAbortTask() noexcept;
 
         ktl::Awaitable<ktl::StatusCode> AbortTransactionAsync() noexcept;
 
-        ktl::Awaitable<ktl::StatusCode> PrivateGetVisibilitySequenceNumberAsync(FABRIC_SEQUENCE_NUMBER & lsn) noexcept;
+        ktl::Awaitable<ktl::StatusCode> PrivateGetVisibilitySequenceNumberAsync(/* [out] */ FABRIC_SEQUENCE_NUMBER & lsn) noexcept;
 
         Common::atomic_bool isReplicatorAbortingBadTransaction_;
 

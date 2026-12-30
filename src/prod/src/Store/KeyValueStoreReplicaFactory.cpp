@@ -38,7 +38,7 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica(
     IStoreEventHandlerPtr const & storeEventHandler,
     ISecondaryEventHandlerPtr const & secondaryEventHandler,
     IClientFactoryPtr const & clientFactory,
-    IKeyValueStoreReplicaPtr & kvs)
+    /* [out] */ IKeyValueStoreReplicaPtr & kvs)
 {
     if (StoreConfig::GetConfig().Test_EnableTStore)
     {
@@ -83,7 +83,7 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica_V1(
     IStoreEventHandlerPtr const & storeEventHandler,
     ISecondaryEventHandlerPtr const & secondaryEventHandler,
     IClientFactoryPtr const & clientFactory,
-    IKeyValueStoreReplicaPtr & kvs)
+    /* [out] */ IKeyValueStoreReplicaPtr & kvs)
 {
     if (storeName.empty())
     {
@@ -141,7 +141,7 @@ ErrorCode KeyValueStoreReplicaFactory::ForceCreateKeyValueStoreReplica_V2(
     void * publicLocalStoreSettings,
     Api::IStoreEventHandlerPtr const & storeEventHandler,
     Api::ISecondaryEventHandlerPtr const & secondaryEventHandler,
-    Api::IKeyValueStoreReplicaPtr & kvs)
+    /* [out] */ Api::IKeyValueStoreReplicaPtr & kvs)
 {
     EseLocalStoreSettings eseSettings;
     auto error = GetEseLocalStoreSettings(storeKind, publicLocalStoreSettings, eseSettings);
@@ -177,7 +177,7 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica_V2(
     FABRIC_REPLICATOR_SETTINGS const & publicReplicatorSettings,
     IStoreEventHandlerPtr const & storeEventHandler,
     ISecondaryEventHandlerPtr const & secondaryEventHandler,
-    IKeyValueStoreReplicaPtr & kvs)
+    /* [out] */ IKeyValueStoreReplicaPtr & kvs)
 {
     TSReplicatedStoreSettingsUPtr storeSettings;
     auto error = TSReplicatedStoreSettings::FromPublicApi(publicStoreSettings, storeSettings);
@@ -200,7 +200,7 @@ ErrorCode KeyValueStoreReplicaFactory::CreateKeyValueStoreReplica_V2(
 ErrorCode KeyValueStoreReplicaFactory::GetEseLocalStoreSettings(
     FABRIC_LOCAL_STORE_KIND storeKind,
     void * publicLocalStoreSettings,
-    EseLocalStoreSettings & eseSettings)
+    /* [out] */ EseLocalStoreSettings & eseSettings)
 {
     if (storeKind != FABRIC_LOCAL_STORE_KIND::FABRIC_LOCAL_STORE_KIND_ESE)
     {

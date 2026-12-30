@@ -28,7 +28,7 @@ ServiceWrapper::ServiceWrapper()
 }
 
 ServiceWrapper::ServiceWrapper(
-    CreateServiceFactory CreateUnderlyingService
+    /* [in] */ CreateServiceFactory CreateUnderlyingService
     ) : _CreateUnderlyingService(CreateUnderlyingService),
         _ObjectState(Closed),
         _UnderlyingService(nullptr),
@@ -61,7 +61,7 @@ ServiceWrapper::~ServiceWrapper()
 }
 
 ServiceWrapper::WaitForQueueToDeactiveContext::WaitForQueueToDeactiveContext(
-    ServiceWrapper& Service
+    /* [in] */ ServiceWrapper& Service
     )
 {
     _Service = &Service;
@@ -73,8 +73,8 @@ ServiceWrapper::WaitForQueueToDeactiveContext::~WaitForQueueToDeactiveContext()
 
 void
 ServiceWrapper::DroppedItemCallback(
-    KAsyncQueue<Operation>& DeactivatingQueue,
-    Operation& DroppedItem
+    /* [in] */ KAsyncQueue<Operation>& DeactivatingQueue,
+    /* [in] */ Operation& DroppedItem
     )
 {
     static_cast<void>(DeactivatingQueue);
@@ -86,8 +86,8 @@ ServiceWrapper::DroppedItemCallback(
 
 void
 ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(Async);
@@ -107,7 +107,7 @@ ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
 
 void
 ServiceWrapper::DeactivateQueue(
-    DeactivateQueueCallback Callback
+    /* [in][optional] */ DeactivateQueueCallback Callback
     )
 {
     _WaitForDeactivate->_DeactivateQueueCallback = Callback;
@@ -177,8 +177,8 @@ ServiceWrapper::StartDequeueNextOperation(
 
 void
 ServiceWrapper::DequeueCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -255,9 +255,9 @@ ServiceWrapper::DequeueCompletion(
 
 void
 ServiceWrapper::OpenCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncServiceBase& Async,
-    ktl::StatusCode Status
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncServiceBase& Async,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     static_cast<void>(Async);
@@ -305,8 +305,8 @@ ServiceWrapper::OpenCompletion(
 }
 
 ktl::StatusCode ServiceWrapper::OperationOpenWorker(
-    Operation& Op,
-    KAsyncServiceBase::OpenCompletionCallback OpenCompletion
+    /* [in] */ Operation& Op,
+    /* [in] */ KAsyncServiceBase::OpenCompletionCallback OpenCompletion
     )
 {
     ktl::StatusCode status;
@@ -371,7 +371,7 @@ ktl::StatusCode ServiceWrapper::OperationOpenWorker(
 }
 
 void ServiceWrapper::OnOperationOpen(
-    Operation& Op
+    /* [in] */ Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -388,9 +388,9 @@ void ServiceWrapper::OnOperationOpen(
 
 void
 ServiceWrapper::CloseCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncServiceBase& Async,
-    ktl::StatusCode Status
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncServiceBase& Async,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     static_cast<void>(Async);
@@ -438,9 +438,9 @@ ServiceWrapper::CloseCompletion(
 }
 
 ktl::StatusCode ServiceWrapper::OpenToCloseTransitionWorker(
-    ktl::StatusCode Status,
-    Operation& Op,
-    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
+    /* [in] */ ktl::StatusCode Status,
+    /* [in] */ Operation& Op,
+    /* [in] */ KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
     if (ktl::status::succeeded(Status))
@@ -469,8 +469,8 @@ ktl::StatusCode ServiceWrapper::OpenToCloseTransitionWorker(
 }
 
 ktl::StatusCode ServiceWrapper::OperationCloseWorker(
-    Operation& Op,
-    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
+    /* [in] */ Operation& Op,
+    /* [in] */ KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
     ktl::StatusCode status;
@@ -505,7 +505,7 @@ ktl::StatusCode ServiceWrapper::OperationCloseWorker(
 }
 
 void ServiceWrapper::OnOperationClose(
-    Operation& Op
+    /* [in] */ Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -554,9 +554,9 @@ void ServiceWrapper::OnOperationClose(
 
 void
 ServiceWrapper::ForceCloseCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncServiceBase& Async,
-    ktl::StatusCode Status
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncServiceBase& Async,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     static_cast<void>(Async);
@@ -611,7 +611,7 @@ ServiceWrapper::ForceCloseCompletion(
 }
 
 void ServiceWrapper::OnOperationDeleteOrShutdown(
-    Operation& Op
+    /* [in] */ Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -663,7 +663,7 @@ void ServiceWrapper::OnOperationDeleteOrShutdown(
 }
 
 void ServiceWrapper::OnOperationCreate(
-    Operation& Op
+    /* [in] */ Operation& Op
     )
 {
     //
@@ -673,7 +673,7 @@ void ServiceWrapper::OnOperationCreate(
 }
 
 void ServiceWrapper::OnOperationDelete(
-    Operation& Op
+    /* [in] */ Operation& Op
     )
 {
     //
@@ -684,9 +684,9 @@ void ServiceWrapper::OnOperationDelete(
 
 void
 ServiceWrapper::RecoveryOpenCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncServiceBase& Async,
-    ktl::StatusCode Status
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncServiceBase& Async,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     static_cast<void>(Async);
@@ -728,7 +728,7 @@ ServiceWrapper::RecoveryOpenCompletion(
 }
 
 void ServiceWrapper::OuterOperationRecover(
-    Operation& Op
+    /* [in] */ Operation& Op
     )
 {
     ktl::StatusCode status;
@@ -758,7 +758,7 @@ void ServiceWrapper::OuterOperationRecover(
 // Operation sub-op
 //
 ServiceWrapper::GlobalContext::GlobalContext(
-    KActivityId ActivityId
+    /* [in] */ KActivityId ActivityId
     ) :
     KAsyncGlobalContext(ActivityId)
 {
@@ -773,10 +773,10 @@ ServiceWrapper::GlobalContext::~GlobalContext()
 }
 
 ktl::StatusCode ServiceWrapper::GlobalContext::Create(
-    KGuid Id,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    ServiceWrapper::GlobalContext::SPtr& GlobalContext
+    /* [in] */ KGuid Id,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [out] */ ServiceWrapper::GlobalContext::SPtr& GlobalContext
     )
 {
     KActivityId activityId = (KActivityId)Id.Data1;
@@ -804,16 +804,16 @@ ServiceWrapper::Operation::~Operation()
 }
 
 ServiceWrapper::Operation::Operation(
-    ServiceWrapper& Service
+    /* [in] */ ServiceWrapper& Service
     ) : _Service(&Service)
 {
 }
 
 ktl::StatusCode ServiceWrapper::Operation::Create(
-    Operation::SPtr& Context,
-    ServiceWrapper& Service,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ Operation::SPtr& Context,
+    /* [in] */ ServiceWrapper& Service,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     ktl::StatusCode status;
@@ -845,8 +845,8 @@ ServiceWrapper::Operation::OnStart()
 
 void
 ServiceWrapper::Operation::StartAndQueueOperation(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     ktl::StatusCode status;
@@ -871,8 +871,8 @@ ServiceWrapper::Operation::StartAndQueueOperation(
    
 void
 ServiceWrapper::Operation::StartOpenOperation(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Open;
@@ -881,9 +881,9 @@ ServiceWrapper::Operation::StartOpenOperation(
 
 void
 ServiceWrapper::Operation::StartCloseOperation(
-    void* ClosingService,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ void* ClosingService,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Close;
@@ -893,8 +893,8 @@ ServiceWrapper::Operation::StartCloseOperation(
 
 void
 ServiceWrapper::Operation::StartCreateOperation(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Creation;
@@ -903,8 +903,8 @@ ServiceWrapper::Operation::StartCreateOperation(
 
 void
 ServiceWrapper::Operation::StartShutdownOperation(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Shutdown;
@@ -913,8 +913,8 @@ ServiceWrapper::Operation::StartShutdownOperation(
 
 void
 ServiceWrapper::Operation::StartRecoverOperation(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Recover;
@@ -923,8 +923,8 @@ ServiceWrapper::Operation::StartRecoverOperation(
 
 void
 ServiceWrapper::Operation::StartDeleteOperation(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Delete;
@@ -933,7 +933,7 @@ ServiceWrapper::Operation::StartDeleteOperation(
 
 void
 ServiceWrapper::Operation::CompleteOpAndStartNext(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KDbgCheckpointWDataInformational(

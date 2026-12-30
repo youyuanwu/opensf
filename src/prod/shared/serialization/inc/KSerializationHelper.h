@@ -74,7 +74,7 @@ namespace Serialization
             return this->stream_->WritePointer(object);
         }
 
-        ktl::StatusCode Read(IFabricSerializable ** object, FabricActivatorFunction activator)
+        ktl::StatusCode Read(/* [out] */ IFabricSerializable ** object, /* [in] */ FabricActivatorFunction activator)
         {
             return this->stream_->ReadPointer(object, activator);
         }
@@ -86,7 +86,7 @@ namespace Serialization
         }
 
         template <class T>
-        ktl::StatusCode Read(KUniquePtr<T> & object, FabricActivatorFunction activator = nullptr)
+        ktl::StatusCode Read(KUniquePtr<T> & object, /* [in] */ FabricActivatorFunction activator = nullptr)
         {
             IFabricSerializable * pointer = nullptr;
 
@@ -185,7 +185,7 @@ namespace Serialization
         }
 
         template <class T>
-        ktl::StatusCode Read(KArray<KUniquePtr<T>> & field, FabricActivatorFunction activator = nullptr)
+        ktl::StatusCode Read(KArray<KUniquePtr<T>> & field, /* [in] */ FabricActivatorFunction activator = nullptr)
         {
             if (activator == nullptr)
             {

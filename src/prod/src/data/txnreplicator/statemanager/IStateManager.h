@@ -19,23 +19,23 @@ namespace Data
 
         public: // Life cycle
             virtual void Initialize(
-                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                TxnReplicator::ILoggingReplicator & loggingReplicator) = 0;
+                /* [in] */ TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                /* [in] */ TxnReplicator::ILoggingReplicator & loggingReplicator) = 0;
 
             virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
-                bool completeCheckpoint,
-                bool cleanupRestore,
-                ktl::CancellationToken & cancellationToken) = 0;
+                /* [in] */ bool completeCheckpoint,
+                /* [in] */ bool cleanupRestore,
+                /* [in] */ ktl::CancellationToken & cancellationToken) = 0;
 
             virtual ktl::Awaitable<void> ChangeRoleAsync(
-                FABRIC_REPLICA_ROLE newRole,
-                ktl::CancellationToken & cancellationToken) = 0;
+                /* [in] */ FABRIC_REPLICA_ROLE newRole,
+                /* [in] */ ktl::CancellationToken & cancellationToken) = 0;
 
-            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken & cancellationToken) = 0;
 
         public: // Notification APIs
             virtual ktl::StatusCode RegisterStateManagerChangeHandler(
-                TxnReplicator::IStateManagerChangeHandler & stateManagerChangeHandler) noexcept  = 0;
+                /* [in] */ TxnReplicator::IStateManagerChangeHandler & stateManagerChangeHandler) noexcept  = 0;
 
             virtual ktl::StatusCode UnRegisterStateManagerChangeHandler() noexcept = 0;
         };

@@ -128,8 +128,8 @@ void ServicePartitionQueryResult::SetRenameAsPrimaryEpoch(bool renameAsPrimaryEp
 }
 
 void ServicePartitionQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM & publicServicePartitionQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM & publicServicePartitionQueryResult) const
 {
     publicServicePartitionQueryResult.Kind = serviceResultKind_;
 
@@ -165,7 +165,7 @@ void ServicePartitionQueryResult::ToPublicApi(
     }
 }
 
-ErrorCode ServicePartitionQueryResult::FromPublicApi(FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult)
+ErrorCode ServicePartitionQueryResult::FromPublicApi(/* [in] */ FABRIC_SERVICE_PARTITION_QUERY_RESULT_ITEM const& partitionQueryResult)
 {
     ErrorCode error = ErrorCode::Success();
     serviceResultKind_ = partitionQueryResult.Kind;

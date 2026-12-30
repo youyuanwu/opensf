@@ -21,7 +21,7 @@ namespace Hosting2
         __declspec(property(get=get_Graceful)) bool Graceful;
         bool get_Graceful() const { return graceful_; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_02(serviceName_, graceful_);
 

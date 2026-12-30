@@ -24,7 +24,7 @@ namespace Federation
 
         Common::AsyncOperationSPtr BeginReceive(Common::TimeSpan timeout, Common::AsyncCallback const & callback, Common::AsyncOperationSPtr const & parent);
 
-        Common::ErrorCode EndReceive(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & message, NodeInstance & replySender);
+        Common::ErrorCode EndReceive(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & message, /* [out] */ NodeInstance & replySender);
 
         void OnReply(Transport::MessageUPtr && message, NodeIdRange const & range);
 

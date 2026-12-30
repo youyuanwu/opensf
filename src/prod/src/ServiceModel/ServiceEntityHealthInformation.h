@@ -32,14 +32,14 @@ namespace ServiceModel
         FABRIC_INSTANCE_ID get_InstanceId() const { return instanceId_; }
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-            FABRIC_HEALTH_REPORT & healthReport) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [in] */ FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+            /* [out] */ FABRIC_HEALTH_REPORT & healthReport) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_REPORT const & healthReport,
-            HealthInformation & commonHealthInformation,
-            AttributeList & attributes);
+            /* [in][out] */ HealthInformation & commonHealthInformation,
+            /* [out] */ AttributeList & attributes);
 
         FABRIC_FIELDS_03(kind_, serviceName_, instanceId_);
 

@@ -63,10 +63,10 @@ namespace Reliability
 
             // Use a single method to get both these at the same time as there could be inconsistent values if read separately
             void GetProgress(
-                FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
-                FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
-                Common::DateTime & lastAckProcessedTime,
-                FABRIC_SEQUENCE_NUMBER completedLsn = Constants::InvalidLSN);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
+                /* [out] */ Common::DateTime & lastAckProcessedTime,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER completedLsn = Constants::InvalidLSN);
 
             void UpdateCompletedLsnCallerHoldsLock(FABRIC_SEQUENCE_NUMBER completedLsn);
 
@@ -93,15 +93,15 @@ namespace Reliability
             
             std::wstring ToString() const;
             // Never call from under lock_
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             void FillEventData(Common::TraceEventContext & context) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
             // CIT only
             void Test_GetPendingOperationsCopy(
-                std::list<std::pair<ComOperationRawPtr, Common::DateTime>> & ops,
-                bool & timerActive,
-                size_t & sendWindowSize);
+                /* [out] */ std::list<std::pair<ComOperationRawPtr, Common::DateTime>> & ops,
+                /* [out] */ bool & timerActive,
+                /* [out] */ size_t & sendWindowSize);
  
             // Ascending Sorted List of LSN's with the respective operations' receive ACK and apply ACK duration
             // OnAck() is invoked on every ACK and is hence expected to be fast
@@ -128,8 +128,8 @@ namespace Reliability
                     FABRIC_SEQUENCE_NUMBER applyAck);
 
                 void ComputeAverageAckDuration(
-                    Common::TimeSpan & receiveAckDuration,
-                    Common::TimeSpan & applyAckDuration);
+                    /* [out] */ Common::TimeSpan & receiveAckDuration,
+                    /* [out] */ Common::TimeSpan & applyAckDuration);
 
                 void Clear();
 
@@ -150,8 +150,8 @@ namespace Reliability
             void OnTimerCallback();
             void RemoveOperationsCallerHoldsLock(FABRIC_SEQUENCE_NUMBER lastReceivedLSN);
             void GetNextSendAndSetTimerCallerHoldsLock(
-                bool & requestAck,
-                std::vector<ComOperationCPtr> & operations);
+                /* [out] */ bool & requestAck,
+                /* [out] */ std::vector<ComOperationCPtr> & operations);
             
             FABRIC_SEQUENCE_NUMBER NotReceivedCountCallerHoldsLock() const;
             FABRIC_SEQUENCE_NUMBER ReceivedAndNotAppliedCountCallerHoldsLock() const;

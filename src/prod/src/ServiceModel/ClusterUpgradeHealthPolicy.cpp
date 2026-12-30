@@ -76,12 +76,12 @@ std::wstring ClusterUpgradeHealthPolicy::ToString() const
 
 ErrorCode ClusterUpgradeHealthPolicy::FromString(
     std::wstring const & clusterHealthPolicyStr, 
-    ClusterUpgradeHealthPolicy & clusterHealthPolicy)
+    /* [in][out] */ ClusterUpgradeHealthPolicy & clusterHealthPolicy)
 {
     return opensf::deserialize_json(clusterHealthPolicy, clusterHealthPolicyStr);
 }
 
-void ClusterUpgradeHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) const
+void ClusterUpgradeHealthPolicy::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ClusterUpgradeHealthPolicy = {0}", ToString());
 }
@@ -102,8 +102,8 @@ ErrorCode ClusterUpgradeHealthPolicy::FromPublicApi(FABRIC_CLUSTER_UPGRADE_HEALT
 }
 
 ErrorCode ClusterUpgradeHealthPolicy::ToPublicApi(
-    ScopedHeap &,
-    FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const
+    /* [in] */ ScopedHeap &,
+    /* [in][out] */ FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const
 {
     publicClusterUpgradeHealthPolicy.MaxPercentDeltaUnhealthyNodes = maxPercentDeltaUnhealthyNodes_;
     publicClusterUpgradeHealthPolicy.MaxPercentUpgradeDomainDeltaUnhealthyNodes = maxPercentUpgradeDomainDeltaUnhealthyNodes_;
@@ -111,7 +111,7 @@ ErrorCode ClusterUpgradeHealthPolicy::ToPublicApi(
     return ErrorCode::Success();
 }
 
-bool ClusterUpgradeHealthPolicy::TryValidate(std::wstring & validationErrorMessage) const
+bool ClusterUpgradeHealthPolicy::TryValidate(/* [in][out] */ std::wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentDeltaUnhealthyNodes, Constants::MaxPercentDeltaUnhealthyNodes);
     if (error.IsSuccess())

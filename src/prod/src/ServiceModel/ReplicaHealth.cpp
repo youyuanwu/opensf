@@ -49,8 +49,8 @@ ReplicaHealth::~ReplicaHealth()
 }
 
 Common::ErrorCode ReplicaHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REPLICA_HEALTH & publicReplicaHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICA_HEALTH & publicReplicaHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

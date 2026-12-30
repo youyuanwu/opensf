@@ -15,11 +15,11 @@ namespace Data
         public:
             virtual const TKey& GetFirstKey() const = 0;
             virtual int Count() = 0;
-            virtual void Add(const TKey& key, const TValue& value) = 0;
-            virtual const TKey& GetKey(int index) const = 0;
-            virtual const TValue& GetValue(int index) const = 0;
-            virtual void UpdateValue(int index, const TValue& value) = 0;
-            virtual int BinarySearch(const TKey& key, const IComparer<TKey>& comparer) = 0;
+            virtual void Add(/* [in] */ const TKey& key, /* [in] */ const TValue& value) = 0;
+            virtual const TKey& GetKey(/* [in] */ int index) const = 0;
+            virtual const TValue& GetValue(/* [in] */ int index) const = 0;
+            virtual void UpdateValue(/* [in] */ int index, /* [in] */ const TValue& value) = 0;
+            virtual int BinarySearch(/* [in] */ const TKey& key, /* [in] */ const IComparer<TKey>& comparer) = 0;
         };
     }
 }

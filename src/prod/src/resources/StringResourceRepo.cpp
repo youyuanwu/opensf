@@ -47,7 +47,7 @@ StringResourceRepo::StringResourceRepo()
 }
 
 
-int LoadStringResource(unsigned id, wchar_t* buffer, int bufferMax)
+int LoadStringResource(unsigned id, /* [out][size_is(bufferMax)] */ wchar_t* buffer, int bufferMax)
 {
     wstring str = StringResourceRepo::Get_Singleton()->GetResource(id);
     int size = str.size();

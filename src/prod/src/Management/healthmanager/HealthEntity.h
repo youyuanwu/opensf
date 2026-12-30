@@ -48,7 +48,7 @@ namespace Management
 
             bool Match(AttributesMap const & matchAttributes) const;
 
-            bool IsCleanedUp(Common::ActivityId const & activityId, bool & hasPendingWork);
+            bool IsCleanedUp(Common::ActivityId const & activityId, /* [out] */ bool & hasPendingWork);
 
             bool ShouldBeCleanedUp() const;
 
@@ -76,13 +76,13 @@ namespace Management
             Common::ErrorCode GetEventsHealthState(
                 Common::ActivityId const & activityId,
                 bool considerWarningAsError,
-                FABRIC_HEALTH_STATE & eventsHealthState);
+                /* [out] */ FABRIC_HEALTH_STATE & eventsHealthState);
 
             Common::ErrorCode GetEventsHealthState(
                 Common::ActivityId const & activityId,
                 bool considerWarningAsError,
-                FABRIC_HEALTH_STATE & eventsHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                /* [out] */ FABRIC_HEALTH_STATE & eventsHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             // For each request:
             // Check whether the new request can be accepted.
@@ -94,11 +94,11 @@ namespace Management
             // The cleanup will happen when the cleanup task runs.
             void StartProcessReport(
                 IHealthJobItemSPtr const & jobItem,
-                std::vector<ReportRequestContext> & contexts,
+                /* [in] */ std::vector<ReportRequestContext> & contexts,
                 bool isDeleteRequest);
 
             void EndProcessReport(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation,
                 bool isDeleteRequest);
 
@@ -107,7 +107,7 @@ namespace Management
                 IHealthJobItemSPtr const & jobItem);
 
             void EndDeleteEntity(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             // Check whether the entity should be removed from store.
@@ -120,7 +120,7 @@ namespace Management
                 FABRIC_SEQUENCE_NUMBER invalidateLsn);
 
             void EndCleanupEntity(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             // Cleanup expired transient events from store
@@ -128,7 +128,7 @@ namespace Management
                 IHealthJobItemSPtr const & jobItem);
 
             void EndCleanupExpiredTransientEvents(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             // Auto-cleanup of events when the entity has too many reports.
@@ -138,14 +138,14 @@ namespace Management
                 IHealthJobItemSPtr const & jobItem);
 
             void EndAutoCleanupEvents(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             // Process queries
             // First check parent state: If the entity needs to be deleted/unhealthy/not set,
             // complete query with error.
             // Otherwise, serve immediately based on in-memory events and attributes
-            Common::ErrorCode ProcessQuery(QueryRequestContext & context);
+            Common::ErrorCode ProcessQuery(/* [in] */ QueryRequestContext & context);
 
             // Gets the health events read by the cache and populates internal structures
             // It's done before any events are processed, so there's nothing in the cache yet.
@@ -174,10 +174,10 @@ namespace Management
             //
             template <class TEntityId>
             static Common::ErrorCode LoadStoreEvents(
-                HealthManagerReplica & hm,
+                /* [in] */ HealthManagerReplica & hm,
                 Common::ActivityId const & activityId,
                 std::wstring const & entityIdString,
-                std::vector<HealthEventStoreDataUPtr> & healthEvents);
+                /* [in][out] */ std::vector<HealthEventStoreDataUPtr> & healthEvents);
 
             template <class TAttributesType>
             static TAttributesType & GetCastedAttributes(AttributesStoreDataSPtr const & attributes);
@@ -190,16 +190,16 @@ namespace Management
                 std::wstring const & entityString,
                 Common::ActivityId const & activityId,
                 std::wstring const & listPagerItemId,
-                bool & hasError,
-                bool & errorBenign);
+                /* [out] */ bool & hasError,
+                /* [out] */ bool & errorBenign);
 
             // *******************************************
             // Test hooks
             // *******************************************
             bool Test_GetData(
-                HealthEntityState::Enum & entityState,
-                AttributesStoreDataSPtr & attributes,
-                std::vector<ServiceModel::HealthEvent> & events) const;
+                /* [out] */ HealthEntityState::Enum & entityState,
+                /* [in][out] */ AttributesStoreDataSPtr & attributes,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvent> & events) const;
             bool Test_HasHierarchySystemReport() const;
             bool Test_CorruptEntity(
                 Common::ActivityId const & activityId,
@@ -209,13 +209,13 @@ namespace Management
                 std::vector<ServiceModel::HealthInformation> && addReports,
                 std::vector<std::pair<std::wstring, std::wstring>> const & deleteEventKeys,
                 std::vector<std::tuple<std::wstring, std::wstring, FABRIC_HEALTH_STATE>> const & scrambleEventKeys,
-                HealthEntityState::Enum & entityState,
-                size_t & eventCount);
+                /* [in][out] */ HealthEntityState::Enum & entityState,
+                /* [in][out] */ size_t & eventCount);
 
         protected:
             HealthEntity(
                 AttributesStoreDataSPtr && attributes,
-                HealthManagerReplica & healthManagerReplica,
+                /* [in] */ HealthManagerReplica & healthManagerReplica,
                 bool considerSystemErrorUnhealthy,
                 bool expectSystemReports,
                 HealthEntityState::Enum entityState);
@@ -228,7 +228,7 @@ namespace Management
 
             virtual Common::ErrorCode LoadEventsFromStore(
                 Common::ActivityId const & activityId,
-                std::vector<HealthEventStoreDataUPtr> & events) = 0;
+                /* [in][out] */ std::vector<HealthEventStoreDataUPtr> & events) = 0;
 
             HealthEventStoreDataUPtr GetStoreData(ReportRequestContext const & context) const { return GetStoreData(context.Report, context.Priority, context.ReplicaActivityId); }
 
@@ -240,7 +240,7 @@ namespace Management
             virtual Common::ErrorCode HasAttributeMatchCallerHoldsLock(
                 std::wstring const & attributeName,
                 std::wstring const & attributeValue,
-                bool & hasMatch) const;
+                /* [out] */ bool & hasMatch) const;
 
             virtual void UpdateParents(Common::ActivityId const &) {}
             virtual bool DeleteDueToParentsCallerHoldsLock() const { return false; }
@@ -251,20 +251,20 @@ namespace Management
             virtual void OnEntityReadyToAcceptRequests(Common::ActivityId const &) {}
 
             virtual Common::ErrorCode UpdateContextHealthPoliciesCallerHoldsLock(
-                QueryRequestContext & context) = 0;
+                /* [in] */ QueryRequestContext & context) = 0;
 
             virtual Common::ErrorCode SetDetailQueryResult(
-                QueryRequestContext & context,
+                /* [in] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState,
                 std::vector<ServiceModel::HealthEvent> && queryEvents,
                 std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations) = 0;
 
             virtual Common::ErrorCode SetEntityHealthState(
-                QueryRequestContext & context,
+                /* [in] */ QueryRequestContext & context,
                 FABRIC_HEALTH_STATE entityEventsState);
 
             virtual Common::ErrorCode SetChildrenAggregatedHealthQueryResult(
-                QueryRequestContext & context);
+                /* [in] */ QueryRequestContext & context);
 
             // If the entity is not persisted to store and has no children, is considered cleaned up,
             // so the cache can remove it from its list
@@ -284,15 +284,15 @@ namespace Management
                 Common::ActivityId const & activityId,
                 bool considerWarningAsError,
                 bool setUnhealthyEvaluations,
-                FABRIC_HEALTH_STATE & eventsHealthState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
+                /* [out] */ FABRIC_HEALTH_STATE & eventsHealthState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations);
 
             bool UpdateHealthState(
                 Common::ActivityId activityId,
                 HealthEntityKind::Enum childrenType,
                 HealthCount const & healthCount,
                 unsigned char maxUnhealthy,
-                FABRIC_HEALTH_STATE & aggregatedHealthState);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState);
 
         private:
             bool HasSystemReportCallerHoldsLock();
@@ -301,12 +301,12 @@ namespace Management
                 ReportRequestContext const & context,
                 bool replaceAttributes,
                 bool isDeleteRequest,
-                bool & hasAttributeChanges);
+                /* [out] */ bool & hasAttributeChanges);
 
             bool IsDeletedOrCleanedUpCallerHoldsLock() const;
 
             bool TryCreatePendingReportInformationCallerHoldsLock(
-                ReportRequestContext & context,
+                /* [in] */ ReportRequestContext & context,
                 bool isDeleteRequest);
 
             void UpdateInMemoryDataCallerHoldsLock(Store::ReplicaActivityId const & replicaActivityId);
@@ -318,18 +318,18 @@ namespace Management
             //
             Common::ErrorCode PreparePersistCurrentDataTx(
                 Store::ReplicaActivityId const & replicaActivityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             void StartPersistCurrentData(
                 IHealthJobItemSPtr const & jobItem,
                 Common::TimeSpan const & timeout);
 
             void OnPersistCurrentDataCompleted(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             void OnProcessReportFailed(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::ErrorCode const & error);
 
             //
@@ -338,14 +338,14 @@ namespace Management
             //
             Common::ErrorCode PreparePersistDeleteEntityTx(
                 Store::ReplicaActivityId const & replicaActivityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             void StartPersistDeleteEntity(
                 IHealthJobItemSPtr const & jobItem,
                 Common::TimeSpan const & timeout);
 
             void OnPersistDeleteEntityCompleted(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             //
@@ -354,13 +354,13 @@ namespace Management
             //
             Common::ErrorCode PreparePersistCleanupEntityTx(
                 Store::ReplicaActivityId const & replicaActivityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             void StartPersistCleanupEntity(
                 IHealthJobItemSPtr const & jobItem);
 
             void OnPersistCleanupEntityCompleted(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             //
@@ -369,13 +369,13 @@ namespace Management
             //
             Common::ErrorCode PreparePersistExpiredEventChangesTx(
                 Store::ReplicaActivityId const & replicaActivityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             void StartPersistExpiredEventChanges(
                 IHealthJobItemSPtr const & jobItem);
 
             void OnPersistExpiredEventChangesCompleted(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             //
@@ -383,13 +383,13 @@ namespace Management
             //
             Common::ErrorCode PreparePersistAutoCleanupEventsTx(
                 Store::ReplicaActivityId const & replicaActivityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             void StartPersistAutoCleanupEvents(
                 IHealthJobItemSPtr const & jobItem);
 
             void OnPersistAutoCleanupEventsCompleted(
-                IHealthJobItem & jobItem,
+                /* [in] */ IHealthJobItem & jobItem,
                 Common::AsyncOperationSPtr const & operation);
 
             void ResetPendingEventsCallerHoldsLock();
@@ -398,8 +398,8 @@ namespace Management
                 Common::ActivityId const & activityId,
                 bool considerWarningAsError,
                 bool setUnhealthyEvaluations,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                std::vector<ServiceModel::HealthEvent> & nonPersistedEvents);
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvent> & nonPersistedEvents);
 
             std::wstring GetMissingAuthorityReportHealthDescription() const;
 
@@ -414,9 +414,9 @@ namespace Management
                 std::wstring && reportDescription,
                 bool setUnhealthyEvaluations,
                 bool considerWarningAsError,
-                FABRIC_HEALTH_STATE & aggregatedState,
-                std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-                std::vector<ServiceModel::HealthEvent> & nonPersistedEvents);
+                /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedState,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+                /* [in][out] */ std::vector<ServiceModel::HealthEvent> & nonPersistedEvents);
             
             ServiceModel::HealthEvent GenerateNonPersistedEvent(
                 Common::ActivityId const & activityId,
@@ -433,25 +433,25 @@ namespace Management
 
             void UpdateSystemDataCallerHoldsLock(
                 HealthEventStoreData const & event,
-                bool & hasSystemReport,
-                int & systemErrorCount) const;
+                /* [out] */ bool & hasSystemReport,
+                /* [out] */ int & systemErrorCount) const;
 
             // Update the health report in the provided context so that the EntityInformation field is congruent with the
             // latest instance of the entity. This will not override existing values, but instead, update to the latest
             // instance only if an instance is not already provided.
             void UpdateEntityInstanceInHealthReport(
-                ReportRequestContext & context);
+                /* [in] */ ReportRequestContext & context);
 
             Common::ErrorCode AddDeleteEventsToTx(
                 Common::ActivityId const & activityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [in] */ Store::IStoreBase::TransactionSPtr & tx);
 
             void UpdateDeletedEventsCallerHoldsLock();
 
             void AppendEventDataForTrace(
-                Common::StringWriter & writer,
+                /* [in] */ Common::StringWriter & writer,
                 HealthEventStoreDataUPtr const & entry,
-                int & traceCount);
+                /* [in][out] */ int & traceCount);
 
         private:
             // Id of the entity.
@@ -504,10 +504,10 @@ namespace Management
         //
         template <class TEntityId>
         Common::ErrorCode HealthEntity::LoadStoreEvents(
-            HealthManagerReplica & hm,
+            /* [in] */ HealthManagerReplica & hm,
             Common::ActivityId const & activityId,
             std::wstring const & entityIdString,
-            std::vector<HealthEventStoreDataUPtr> & healthEvents)
+            /* [in][out] */ std::vector<HealthEventStoreDataUPtr> & healthEvents)
         {
             auto tx = hm.StoreWrapper.CreateTransaction(activityId);
 
@@ -545,12 +545,12 @@ namespace Management
     public: \
         static ATTRIB_TYPE & GetCastedAttributes(AttributesStoreDataSPtr const & attributes); \
     protected: \
-        virtual Common::ErrorCode LoadEventsFromStore(Common::ActivityId const & activityId, std::vector<HealthEventStoreDataUPtr> & events) override; \
+        virtual Common::ErrorCode LoadEventsFromStore(Common::ActivityId const & activityId, /* [in][out] */ std::vector<HealthEventStoreDataUPtr> & events) override; \
         virtual HealthEventStoreDataUPtr GetStoreData(ServiceModel::HealthInformation const & healthInfo, ServiceModel::Priority::Enum priority, Store::ReplicaActivityId const & replicaActivityId) const override; \
 
 
 #define HEALTH_ENTITY_TEMPLATED_METHODS_DEFINITIONS( ATTRIB_TYPE, ENTITY, ENTITY_ID ) \
-    Common::ErrorCode ENTITY::LoadEventsFromStore(Common::ActivityId const & activityId, std::vector<HealthEventStoreDataUPtr> & healthEvents) { \
+    Common::ErrorCode ENTITY::LoadEventsFromStore(Common::ActivityId const & activityId, /* [in][out] */ std::vector<HealthEventStoreDataUPtr> & healthEvents) { \
         return HealthEntity::LoadStoreEvents<ENTITY_ID>(this->HealthManagerReplicaObj, activityId, this->EntityIdString, healthEvents); \
     } \
     HealthEventStoreDataUPtr ENTITY::GetStoreData(ServiceModel::HealthInformation const & healthInfo, ServiceModel::Priority::Enum priority, Store::ReplicaActivityId const & replicaActivityId) const { \

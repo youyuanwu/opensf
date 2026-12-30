@@ -35,7 +35,7 @@ ComFabricServiceCommunicationClientFactory::~ComFabricServiceCommunicationClient
     /* [in] */ const FABRIC_SERVICE_TRANSPORT_SETTINGS *settings,
     /* [in] */ IFabricCommunicationMessageHandler *notificationHandler,
     /* [in] */ IFabricServiceConnectionEventHandler *connectionEventHandler,
-    /* [out, retval] */ IFabricServiceCommunicationClient ** client)
+    /* [out, retval][nullable_result] */ IFabricServiceCommunicationClient ** client)
 {
 
     if (riid != IID_IFabricServiceCommunicationClient && riid != IID_IFabricServiceCommunicationClient2)

@@ -26,7 +26,7 @@ namespace Management
 
             FABRIC_APPLICATION_PACKAGE_CLEANUP_POLICY ToPublicApi(Enum const&);
             Enum FromPublicApi(FABRIC_APPLICATION_PACKAGE_CLEANUP_POLICY toConvert);
-            void WriteToTextWriter(Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e);
 
             DECLARE_ENUM_STRUCTURED_TRACE( ApplicationPackageCleanupPolicy )
 

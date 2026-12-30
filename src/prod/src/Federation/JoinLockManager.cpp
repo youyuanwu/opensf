@@ -33,7 +33,7 @@ JoinLockManager::JoinLockManager(SiteNode & site)
 {
 }
 
-void JoinLockManager::LockRequestHandler(Message &, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::LockRequestHandler(/* [in] */ Message &, OneWayReceiverContext & oneWayReceiverContext)
 {
     NodeInstance from = oneWayReceiverContext.From->Instance;
     oneWayReceiverContext.Accept();
@@ -85,7 +85,7 @@ void JoinLockManager::LockRequestHandler(Message &, OneWayReceiverContext & oneW
     }
 }
 
-void JoinLockManager::LockRenewHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::LockRenewHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -142,7 +142,7 @@ void JoinLockManager::LockRenewHandler(Message & message, OneWayReceiverContext 
     site_.Send(FederationMessage::GetLockGrant().CreateMessage(lock), oneWayReceiverContext.From);
 }
 
-void JoinLockManager::LockReleaseHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::LockReleaseHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -157,7 +157,7 @@ void JoinLockManager::LockReleaseHandler(Message & message, OneWayReceiverContex
     ReleaseLock(lockId, oneWayReceiverContext.From->Instance);
 }
 
-void JoinLockManager::UnlockHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::UnlockHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -251,7 +251,7 @@ void JoinLockManager::RefreshCompeting(NodeIdRange const & range)
     }
 }
 
-void JoinLockManager::AddThrottleHeaderIfNeeded(Transport::Message & message, NodeId id)
+void JoinLockManager::AddThrottleHeaderIfNeeded(/* [in] */ Transport::Message & message, NodeId id)
 {
     FederationConfig const & config = FederationConfig::GetConfig();
     NodeIdRange range = site_.Table.GetHoodRange();

@@ -25,7 +25,7 @@ namespace Naming
         __declspec(property(get=get_Kind)) FABRIC_PROPERTY_TYPE_ID const & Kind;
         FABRIC_PROPERTY_TYPE_ID const & get_Kind() const { return kind_; }
 
-        virtual Common::ErrorCode GetValueBytes(Common::ByteBuffer & buffer)
+        virtual Common::ErrorCode GetValueBytes(/* [out] */ Common::ByteBuffer & buffer)
         {
             (void)buffer;
             return Common::ErrorCodeValue::InvalidArgument;
@@ -76,7 +76,7 @@ namespace Naming
             __declspec(property(get=get_Value)) Type const & Value;                                 \
             Type const & get_Value() const { return value_; }                                       \
                                                                                                     \
-            Common::ErrorCode GetValueBytes(Common::ByteBuffer & buffer) override;            \
+            Common::ErrorCode GetValueBytes(/* [out] */ Common::ByteBuffer & buffer) override;            \
                                                                                                     \
             Common::ErrorCode Verify()                                                              \
             {                                                                                       \

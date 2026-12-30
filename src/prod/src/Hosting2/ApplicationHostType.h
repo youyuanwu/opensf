@@ -20,6 +20,6 @@ namespace Hosting2
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
         std::wstring ToString(Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & str, Enum & val);
+        Common::ErrorCode FromString(std::wstring const & str, /* [out] */ Enum & val);
     }
 }

@@ -22,7 +22,7 @@ TransactionSettings::TransactionSettings(Common::Win32ULong serializationBlockSi
 {
 } 
 
-ErrorCode TransactionSettings::FromPublicApi(FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const& publicSettings)
+ErrorCode TransactionSettings::FromPublicApi(/* [in] */ FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const& publicSettings)
 {
     serializationBlockSize_ = publicSettings.SerializationBlockSize;
 

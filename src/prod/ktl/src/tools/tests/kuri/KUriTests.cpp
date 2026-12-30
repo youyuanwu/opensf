@@ -129,7 +129,7 @@ VOID PrintStr(KStringView& v)
 }
 
 VOID DumpUri(
-    KDynUri& Uri
+    /* [in] */ KDynUri& Uri
     )
 {
     KTestPrintf("\n---Uri Parse Result:---\n");
@@ -705,7 +705,7 @@ ComposeTests()
 
 VOID
 DumpOutput(
-    std::vector<KDomPath::PToken>& Output
+    /* [in] */ std::vector<KDomPath::PToken>& Output
     )
 {
     KTestPrintf("\n-------------------------\n");
@@ -1066,7 +1066,7 @@ TestSequence()
 
 
 VOID TestCommandLineUri(
-    LPCWSTR Test
+    /* [in] */ LPCWSTR Test
     )
 {
     KDynUri v(*g_Allocator);

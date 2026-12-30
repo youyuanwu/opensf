@@ -18,7 +18,7 @@ using namespace Management::HealthManager;
 SequenceStreamRequestContext::SequenceStreamRequestContext(
     Store::ReplicaActivityId const & replicaActivityId,
     Common::AsyncOperationSPtr const & owner,
-    ISequenceStreamRequestContextProcessor & requestProcessor,
+    /* [in] */ ISequenceStreamRequestContextProcessor & requestProcessor,
     SequenceStreamInformation && sequenceStream)
     : RequestContext(replicaActivityId, owner)
     , sequenceStream_(move(sequenceStream))
@@ -54,7 +54,7 @@ void SequenceStreamRequestContext::OnRequestCompleted()
     requestProcessor_.OnSequenceStreamProcessed(this->Owner, *this, this->Error);
 }
 
-void SequenceStreamRequestContext::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void SequenceStreamRequestContext::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}:SequenceStreamContext({1}+{2}:{3} [{4}, {5}), invalidate:{6})", 

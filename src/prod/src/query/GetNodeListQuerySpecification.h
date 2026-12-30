@@ -18,7 +18,7 @@ namespace Query
          virtual Common::ErrorCode OnParallelQueryExecutionComplete(
              Common::ActivityId const & activityId,
              std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-             Transport::MessageUPtr & replyMessage);
+             /* [out] */ Transport::MessageUPtr & replyMessage);
 
          virtual Common::TimeSpan GetParallelQueryExecutionTimeout(
              QuerySpecificationSPtr const& querySpecification,

@@ -20,11 +20,11 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            ISweepProvider & sweepProvider,
-            ConsolidationManager<TKey, TValue>& consolidationManager,
-            StoreTraceComponent & traceComponent,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ ISweepProvider & sweepProvider,
+            /* [in] */ ConsolidationManager<TKey, TValue>& consolidationManager,
+            /* [in] */ StoreTraceComponent & traceComponent,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(CONSOLIDATIONMANAGER_TAG, allocator) SweepManager(sweepProvider, consolidationManager, traceComponent);
@@ -57,7 +57,7 @@ namespace Data
             return memoryBufferSize_;
          }
 
-         void set_MemoryBufferSize(std::int64_t value)
+         void set_MemoryBufferSize(/* [in] */ std::int64_t value)
          {
             memoryBufferSize_ = value;
          }
@@ -69,7 +69,7 @@ namespace Data
              return timeoutInMS_;
          }
 
-         void set_TimeoutInMS(std::uint32_t timeout)
+         void set_TimeoutInMS(/* [in] */ std::uint32_t timeout)
          {
              timeoutInMS_ = timeout;
          }
@@ -193,9 +193,9 @@ namespace Data
          }
 
          void SweepUntilMemoryIsBelowThreshold(
-            std::uint32_t maxSweepCycles,
-            ktl::CancellationToken const & cancellationToken,
-            std::int64_t memorySize = 0)
+            /* [in] */ std::uint32_t maxSweepCycles,
+            /* [in] */ ktl::CancellationToken const & cancellationToken,
+            /* [in][optional] */ std::int64_t memorySize = 0)
          {
             currentSweepCycle_ = 0;
 
@@ -229,9 +229,9 @@ namespace Data
          private:
 
             SweepManager(
-               ISweepProvider & sweepProvider,
-               ConsolidationManager<TKey, TValue> & consolidationManager,
-               StoreTraceComponent & traceComponent);
+               /* [in] */ ISweepProvider & sweepProvider,
+               /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+               /* [in] */ StoreTraceComponent & traceComponent);
 
             std::uint32_t timeoutInMS_ = 5 * 60 * 1000;
 
@@ -252,9 +252,9 @@ namespace Data
 
          template <typename TKey, typename TValue>
          SweepManager<TKey, TValue>::SweepManager(
-            ISweepProvider & sweepProvider,
-            ConsolidationManager<TKey, TValue> & consolidationManager,
-            StoreTraceComponent & traceComponent) :
+            /* [in] */ ISweepProvider & sweepProvider,
+            /* [in] */ ConsolidationManager<TKey, TValue> & consolidationManager,
+            /* [in] */ StoreTraceComponent & traceComponent) :
             sweepProviderSPtr_(&sweepProvider),
             consolidationManagerSPtr_(&consolidationManager),
             traceComponent_(&traceComponent)

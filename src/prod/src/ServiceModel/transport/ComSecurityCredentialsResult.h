@@ -21,13 +21,13 @@ namespace Transport
 
     public:
         static HRESULT FromConfig(
-            Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-            std::wstring const & configurationPackageName,
-            std::wstring const & sectionName,
-            IFabricSecurityCredentialsResult ** securityCredentialsResult);
+            /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+            /* [in] */ std::wstring const & configurationPackageName,
+            /* [in] */ std::wstring const & sectionName,
+            /* [out] */ IFabricSecurityCredentialsResult ** securityCredentialsResult);
 
         static HRESULT ClusterSecuritySettingsFromConfig(
-            IFabricSecurityCredentialsResult ** securityCredentialsResult);
+            /* [out] */ IFabricSecurityCredentialsResult ** securityCredentialsResult);
         
         ComSecurityCredentialsResult(SecuritySettings const & value);
         virtual ~ComSecurityCredentialsResult();

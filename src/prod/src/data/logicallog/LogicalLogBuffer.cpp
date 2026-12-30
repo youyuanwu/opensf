@@ -13,11 +13,11 @@ using namespace Data::Log;
 Common::StringLiteral const TraceComponent("LogicalLogBuffer");
 
 LogicalLogBuffer::LogicalLogBuffer(
-    std::uint32_t blockMetadataSize,
-    std::int64_t startingStreamPosition,
-    KIoBuffer& metadataBuffer,
-    KIoBuffer& pageAlignedKIoBuffer,
-    Data::Utilities::PartitionedReplicaId const & prId)
+    /* [in] */ std::uint32_t blockMetadataSize,
+    /* [in] */ std::int64_t startingStreamPosition,
+    /* [in] */ KIoBuffer& metadataBuffer,
+    /* [in] */ KIoBuffer& pageAlignedKIoBuffer,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(prId)
@@ -62,12 +62,12 @@ LogicalLogBuffer::LogicalLogBuffer(
 }
 
 LogicalLogBuffer::LogicalLogBuffer(
-    std::uint32_t blockMetadataSize,
-    std::uint32_t maxBlockSize,
-    std::int64_t streamLocation,
-    std::int64_t opNumber,
-    KGuid streamId,
-    Data::Utilities::PartitionedReplicaId const & prId)
+    /* [in] */ std::uint32_t blockMetadataSize,
+    /* [in] */ std::uint32_t maxBlockSize,
+    /* [in] */ std::int64_t streamLocation,
+    /* [in] */ std::int64_t opNumber,
+    /* [in] */ KGuid streamId,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(prId)
@@ -181,15 +181,15 @@ LogicalLogBuffer::~LogicalLogBuffer()
 }
 
 ktl::StatusCode LogicalLogBuffer::CreateWriteBuffer(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    std::uint32_t blockMetadataSize,
-    std::uint32_t maxBlockSize,
-    std::int64_t streamLocation,
-    std::int64_t opNumber,
-    KGuid streamId,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    LogicalLogBuffer::SPtr& writeBuffer)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ std::uint32_t blockMetadataSize,
+    /* [in] */ std::uint32_t maxBlockSize,
+    /* [in] */ std::int64_t streamLocation,
+    /* [in] */ std::int64_t opNumber,
+    /* [in] */ KGuid streamId,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [out] */ LogicalLogBuffer::SPtr& writeBuffer)
 {
     ktl::StatusCode status;
 
@@ -218,14 +218,14 @@ ktl::StatusCode LogicalLogBuffer::CreateWriteBuffer(
 }
 
 ktl::StatusCode LogicalLogBuffer::CreateReadBuffer(
-    std::uint32_t allocationTag,
-    KAllocator& allocator,
-    std::uint32_t blockMetadataSize,
-    std::int64_t startingStreamPosition,
-    KIoBuffer& metadataBuffer,
-    KIoBuffer& pageAlignedKIoBuffer,
-    Data::Utilities::PartitionedReplicaId const & prId,
-    LogicalLogBuffer::SPtr& readBuffer)
+    /* [in] */ std::uint32_t allocationTag,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ std::uint32_t blockMetadataSize,
+    /* [in] */ std::int64_t startingStreamPosition,
+    /* [in] */ KIoBuffer& metadataBuffer,
+    /* [in] */ KIoBuffer& pageAlignedKIoBuffer,
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [out] */ LogicalLogBuffer::SPtr& readBuffer)
 {
     ktl::StatusCode status;
 
@@ -252,7 +252,7 @@ ktl::StatusCode LogicalLogBuffer::CreateReadBuffer(
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode LogicalLogBuffer::OpenForRead(std::int64_t streamPosition)
+ktl::StatusCode LogicalLogBuffer::OpenForRead(/* [in] */ std::int64_t streamPosition)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
     bool res = true;
@@ -345,7 +345,7 @@ void LogicalLogBuffer::Dispose()
     Dispose(true);
 }
 
-void LogicalLogBuffer::Dispose(bool isDisposing)
+void LogicalLogBuffer::Dispose(/* [in] */ bool isDisposing)
 {
     if (isDisposing)
     {
@@ -377,9 +377,9 @@ void LogicalLogBuffer::Dispose(bool isDisposing)
 }
 
 ktl::StatusCode LogicalLogBuffer::Intersects(
-    bool& intersects,
-    std::int64_t streamOffset,
-    std::int32_t size) const
+    /* [out] */ bool& intersects,
+    /* [in] */ std::int64_t streamOffset,
+    /* [in] */ std::int32_t size) const
 {
     if (size <= 0)
     {
@@ -408,7 +408,7 @@ ktl::StatusCode LogicalLogBuffer::Intersects(
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode LogicalLogBuffer::SetPosition(std::int64_t bufferOffset)
+ktl::StatusCode LogicalLogBuffer::SetPosition(/* [in] */ std::int64_t bufferOffset)
 {
     if ((bufferOffset > UINT32_MAX) || (bufferOffset < 0))
     {
@@ -444,9 +444,9 @@ ktl::StatusCode LogicalLogBuffer::SetPosition(std::int64_t bufferOffset)
 
 
 ktl::StatusCode LogicalLogBuffer::Put(
-    std::uint32_t& bytesWritten,
-    std::uint8_t const * toWrite,
-    std::uint32_t size)
+    /* [out] */ std::uint32_t& bytesWritten,
+    /* [in] */ std::uint8_t const * toWrite,
+    /* [in] */ std::uint32_t size)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 
@@ -475,10 +475,10 @@ ktl::StatusCode LogicalLogBuffer::Put(
 }
 
 ktl::StatusCode LogicalLogBuffer::Put(
-    std::uint32_t& bytesWritten,
-    std::uint8_t const * buffer,
-    std::int32_t offset,
-    std::uint32_t count)
+    /* [out] */ std::uint32_t& bytesWritten,
+    /* [in] */ std::uint8_t const * buffer,
+    /* [in] */ std::int32_t offset,
+    /* [in] */ std::uint32_t count)
 {
     KAssert(offset >= 0);
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -504,9 +504,9 @@ ktl::StatusCode LogicalLogBuffer::Put(
 }
 
 ktl::StatusCode LogicalLogBuffer::Get(
-    std::uint8_t* dest,
-    std::uint32_t& bytesRead,
-    std::uint32_t size)
+    /* [out] */ std::uint8_t* dest,
+    /* [out] */ std::uint32_t& bytesRead,
+    /* [in] */ std::uint32_t size)
 {
     std::uint32_t todo = std::min(size, combinedBufferStream_.Length - combinedBufferStream_.GetPosition());
     if (todo > 0)
@@ -532,10 +532,10 @@ ktl::StatusCode LogicalLogBuffer::Get(
 }
 
 ktl::StatusCode LogicalLogBuffer::Get(
-    std::uint8_t* buffer,
-    std::uint32_t& bytesRead,
-    std::int32_t offset,
-    std::uint32_t size)
+    /* [out] */ std::uint8_t* buffer,
+    /* [out] */ std::uint32_t& bytesRead,
+    /* [in] */ std::int32_t offset,
+    /* [in] */ std::uint32_t size)
 {
     KAssert(offset >= 0);
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -568,8 +568,8 @@ public:
 
     ktl::StatusCode
     HashFunc(
-        void* ioBufferFragment,
-        std::uint32_t& fragmentSize)
+        /* [in] */ void* ioBufferFragment,
+        /* [in][out] */ std::uint32_t& fragmentSize)
     {
         dataCrc_ = KChecksum::Crc64(ioBufferFragment, fragmentSize, dataCrc_);
         return STATUS_SUCCESS;
@@ -584,14 +584,14 @@ private:
 };
 
 ktl::StatusCode LogicalLogBuffer::SealForWrite(
-    std::int64_t currentHeadTruncationPoint,
-    bool isBarrier,
-    KIoBuffer::SPtr& metadataBuffer,
-    std::uint32_t& metadataSize,
-    KIoBuffer::SPtr& pageAlignedBuffer,
-    std::int64_t& userSizeOfStreamData,
-    std::int64_t& asnOfRecord,
-    std::int64_t& opOfRecord)
+    /* [in] */ std::int64_t currentHeadTruncationPoint,
+    /* [in] */ bool isBarrier,
+    /* [out] */ KIoBuffer::SPtr& metadataBuffer,
+    /* [out] */ std::uint32_t& metadataSize,
+    /* [out] */ KIoBuffer::SPtr& pageAlignedBuffer,
+    /* [out] */ std::int64_t& userSizeOfStreamData,
+    /* [out] */ std::int64_t& asnOfRecord,
+    /* [out] */ std::int64_t& opOfRecord)
 {
     ktl::StatusCode status = STATUS_SUCCESS;
 

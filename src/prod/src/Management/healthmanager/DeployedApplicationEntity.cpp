@@ -21,7 +21,7 @@ StringLiteral const TraceComponent("DeployedApplicationEntity");
 
 DeployedApplicationEntity::DeployedApplicationEntity(
     AttributesStoreDataSPtr && attributes,
-    HealthManagerReplica & healthManagerReplica,
+    /* [in] */ HealthManagerReplica & healthManagerReplica,
     HealthEntityState::Enum entityState)
     : HealthEntity(
         move(attributes),
@@ -58,7 +58,7 @@ void DeployedApplicationEntity::AddDeployedServicePackage(DeployedServicePackage
 // Return value is only used internally, so do not set the error message
 Common::ErrorCode DeployedApplicationEntity::GetUpgradeDomain(
     Common::ActivityId const & activityId,
-    std::wstring & upgradeDomain)
+    /* [in][out] */ std::wstring & upgradeDomain)
 {
     parentNode_.Update(activityId);
     auto nodeAttributes = parentNode_.Attributes;
@@ -83,7 +83,7 @@ Common::ErrorCode DeployedApplicationEntity::GetUpgradeDomain(
 Common::ErrorCode DeployedApplicationEntity::HasAttributeMatchCallerHoldsLock(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & hasMatch) const
+    /* [out] */ bool & hasMatch) const
 {
     auto error = this->InternalAttributes->HasAttributeMatch(attributeName, attributeValue, /*out*/hasMatch);
     if (!error.IsError(ErrorCodeValue::InvalidArgument))
@@ -142,8 +142,8 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState, unhealthyEvaluations);
@@ -161,8 +161,8 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateFilteredHealth(
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     ServiceModel::DeployedServicePackageHealthStateFilterList const & deployedServicePackageFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::DeployedServicePackageHealthStateChunkList & deployedServicePackages)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::DeployedServicePackageHealthStateChunkList & deployedServicePackages)
 {
     aggregatedHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
     auto error = GetEventsHealthState(activityId, healthPolicy.ConsiderWarningAsError, aggregatedHealthState);
@@ -176,7 +176,7 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateFilteredHealth(
 
 Common::ErrorCode DeployedApplicationEntity::GetCachedApplicationHealthPolicy(
     Common::ActivityId const & activityId,
-    std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy)
+    /* [out] */ std::shared_ptr<ServiceModel::ApplicationHealthPolicy> & appHealthPolicy)
 {
     parentApplication_.Update(activityId);
     auto application = parentApplication_.GetLockedParent();
@@ -193,7 +193,7 @@ Common::ErrorCode DeployedApplicationEntity::GetCachedApplicationHealthPolicy(
 }
 
 Common::ErrorCode DeployedApplicationEntity::UpdateContextHealthPoliciesCallerHoldsLock(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     if (!context.ApplicationPolicy)
     {
@@ -225,8 +225,8 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateDeployedServicePackageChunk
     Common::ActivityId const & activityId,
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     ServiceModel::DeployedServicePackageHealthStateFilterList const & deployedServicePackageFilters,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    ServiceModel::DeployedServicePackageHealthStateChunkList & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ ServiceModel::DeployedServicePackageHealthStateChunkList & childrenHealthStates)
 {
     auto deployedServicePackages = GetDeployedServicePackages();
 
@@ -318,9 +318,9 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateDeployedServicePackages(
     ServiceModel::ApplicationHealthPolicy const & healthPolicy,
     std::unique_ptr<DeployedServicePackageHealthStatesFilter> const & filter,
     HealthStatisticsUPtr const & healthStats,
-    FABRIC_HEALTH_STATE & aggregatedHealthState,
-    std::vector<HealthEvaluation> & unhealthyEvaluations,
-    vector<DeployedServicePackageAggregatedHealthState> & childrenHealthStates)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState,
+    /* [in][out] */ std::vector<HealthEvaluation> & unhealthyEvaluations,
+    /* [in][out] */ vector<DeployedServicePackageAggregatedHealthState> & childrenHealthStates)
 {
     auto deployedServicePackages = GetDeployedServicePackages();
 
@@ -395,7 +395,7 @@ Common::ErrorCode DeployedApplicationEntity::EvaluateDeployedServicePackages(
 }
 
 Common::ErrorCode DeployedApplicationEntity::GetDeployedServicePackagesAggregatedHealthStates(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     ASSERT_IFNOT(context.ApplicationPolicy, "{0}: health policy not set", context);
 
@@ -466,7 +466,7 @@ Common::ErrorCode DeployedApplicationEntity::GetDeployedServicePackagesAggregate
 }
 
 Common::ErrorCode DeployedApplicationEntity::SetDetailQueryResult(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE entityEventsState,
     std::vector<ServiceModel::HealthEvent> && queryEvents,
     std::vector<ServiceModel::HealthEvaluation> && unhealthyEvaluations)
@@ -538,7 +538,7 @@ Common::ErrorCode DeployedApplicationEntity::SetDetailQueryResult(
 }
 
 Common::ErrorCode DeployedApplicationEntity::SetChildrenAggregatedHealthQueryResult(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     ASSERT_IF(
         context.ChildrenKind != HealthEntityKind::DeployedServicePackage,

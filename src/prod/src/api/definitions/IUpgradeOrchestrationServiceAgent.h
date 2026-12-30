@@ -18,7 +18,7 @@ namespace Api
             ::FABRIC_PARTITION_ID,
             ::FABRIC_REPLICA_ID,
             IUpgradeOrchestrationServicePtr const &,
-            std::wstring & serviceAddress) = 0;
+            /* [out] */ std::wstring & serviceAddress) = 0;
 
         virtual void UnregisterUpgradeOrchestrationService(
             ::FABRIC_PARTITION_ID,

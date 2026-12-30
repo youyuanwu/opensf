@@ -15,7 +15,7 @@ namespace Management
 
         public:
             FileDeleteAsyncOperation(
-                RequestManager & requestManager,
+                /* [in] */ RequestManager & requestManager,
                 std::wstring const & storeRelativePath,
                 Common::ActivityId const & activityId,
                 Common::TimeSpan const & timeout,

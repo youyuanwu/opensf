@@ -103,8 +103,8 @@ bool GetServicePartitionReplicaListQuerySpecification::IsEntityInformationQuery(
 }
 
 Common::ErrorCode GetServicePartitionReplicaListQuerySpecification::AddEntityKeyFromHealthResult(
-    ServiceModel::QueryResult & queryResult,
-    std::map<int64, FABRIC_HEALTH_STATE> & healthStateMap)
+    /* [in] */ ServiceModel::QueryResult & queryResult,
+    /* [in][out] */ std::map<int64, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ReplicaAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

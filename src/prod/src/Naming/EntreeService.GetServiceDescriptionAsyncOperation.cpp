@@ -22,7 +22,7 @@ namespace Naming
     StringLiteral const TraceComponent("GetServiceDescription");
 
     EntreeService::GetServiceDescriptionAsyncOperation::GetServiceDescriptionAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -38,7 +38,7 @@ namespace Naming
     }
 
     EntreeService::GetServiceDescriptionAsyncOperation::GetServiceDescriptionAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         NamingUri const & name,
         FabricActivityHeader const & activityHeader,
         TimeSpan const timeout,
@@ -55,7 +55,7 @@ namespace Naming
     }
 
     EntreeService::GetServiceDescriptionAsyncOperation::GetServiceDescriptionAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         NamingUri const & name,
         FabricActivityHeader const & activityHeader,
         bool expectsReplyMessage,
@@ -74,7 +74,7 @@ namespace Naming
 
     ErrorCode EntreeService::GetServiceDescriptionAsyncOperation::End(
         AsyncOperationSPtr const & operation, 
-        PartitionedServiceDescriptorSPtr & psd)
+        /* [out] */ PartitionedServiceDescriptorSPtr & psd)
     {
         auto casted = AsyncOperation::End<GetServiceDescriptionAsyncOperation>(operation);
 
@@ -88,8 +88,8 @@ namespace Naming
 
     ErrorCode EntreeService::GetServiceDescriptionAsyncOperation::End(
         AsyncOperationSPtr const & operation, 
-        PartitionedServiceDescriptorSPtr & psd,
-        int64 & storeVersion)
+        /* [out] */ PartitionedServiceDescriptorSPtr & psd,
+        /* [out] */ int64 & storeVersion)
     {
         auto casted = AsyncOperation::End<GetServiceDescriptionAsyncOperation>(operation);
 
@@ -104,7 +104,7 @@ namespace Naming
     }
 
     AsyncOperationSPtr EntreeService::GetServiceDescriptionAsyncOperation::BeginGetCached(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         NamingUri const & name,
         FabricActivityHeader const & activityHeader,
         TimeSpan const timeout,
@@ -132,15 +132,15 @@ namespace Naming
 
     ErrorCode EntreeService::GetServiceDescriptionAsyncOperation::EndGetCached(
         AsyncOperationSPtr const & operation, 
-        PartitionedServiceDescriptorSPtr & psd)
+        /* [out] */ PartitionedServiceDescriptorSPtr & psd)
     {
         return GetServiceDescriptionAsyncOperation::End(operation, psd);
     }
 
     ErrorCode EntreeService::GetServiceDescriptionAsyncOperation::EndGetCached(
         AsyncOperationSPtr const & operation, 
-        PartitionedServiceDescriptorSPtr & psd,
-        int64 & storeVersion)
+        /* [out] */ PartitionedServiceDescriptorSPtr & psd,
+        /* [out] */ int64 & storeVersion)
     {
         return GetServiceDescriptionAsyncOperation::End(operation, psd, storeVersion);
     }

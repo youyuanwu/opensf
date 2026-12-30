@@ -50,17 +50,17 @@ namespace ReplicationUnitTest
 
         static void CreateReplicator(
             ComReplicatorFactory & factory,
-            FABRIC_REPLICATOR_SETTINGS *settings,
-            ComPointer<IFabricStateReplicator> & replicator)
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS *settings,
+            /* [out] */ ComPointer<IFabricStateReplicator> & replicator)
         {
             return CreateReplicator(factory, settings, S_OK, replicator);
         }
 
         static void CreateReplicator(
             ComReplicatorFactory & factory,
-            FABRIC_REPLICATOR_SETTINGS *settings,
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS *settings,
             HRESULT expectedHr,
-            ComPointer<IFabricStateReplicator> & replicator)
+            /* [out] */ ComPointer<IFabricStateReplicator> & replicator)
         {
             expect(factory.Open(L"0").IsSuccess()) << "ComReplicatorFactory opened" << fatal;
             Guid partitionId = Guid::NewGuid();

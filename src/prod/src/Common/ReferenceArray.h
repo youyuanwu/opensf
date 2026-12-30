@@ -17,7 +17,7 @@ namespace Common
         typedef TItem ItemType;
 
         explicit ReferenceArray() throw() : count_(0), array_(nullptr) { }
-        ReferenceArray(size_t count, TItem * array) throw() : count_(count), array_(array) { }
+        ReferenceArray(size_t count, /* [in] */ TItem * array) throw() : count_(count), array_(array) { }
 
         ReferenceArray<TItem> const & operator = (ReferenceArray const & other) throw()
         {

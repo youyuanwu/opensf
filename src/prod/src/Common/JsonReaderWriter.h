@@ -532,7 +532,7 @@ namespace Common
     {
     public:
         template<typename T>
-        static ErrorCode Serialize(T &object, ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Serialize(T &object, /* [out][optional] */ ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             JsonOutput output;
             auto bufferUPtr = std::make_unique<ByteBuffer>();
@@ -555,7 +555,7 @@ namespace Common
         }
 
         template<typename T>
-        static ErrorCode Serialize(std::vector<T> &objectArray, ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Serialize(std::vector<T> &objectArray, /* [out][optional] */ ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             JsonOutput output;
             auto bufferUPtr = std::make_unique<ByteBuffer>();
@@ -584,7 +584,7 @@ namespace Common
         }
 
         template<typename T>
-        static ErrorCode Serialize(T &object, std::wstring &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Serialize(T &object, /* [out][optional] */ std::wstring &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             ByteBufferUPtr bytes;
             auto error = Serialize(object, bytes, serializerFlags);
@@ -608,13 +608,13 @@ namespace Common
         // Deserialize UTF-8 encoded character buffer.
         //
         template<typename T>
-        static ErrorCode Deserialize(T &object, ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
+        static ErrorCode Deserialize(T &object, /* [in] */ ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
 
         //
         // Deserialize a UTF-16 string.
         //
         template<typename T>
-        static ErrorCode Deserialize(T &object, std::wstring const &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Deserialize(T &object, /* [in] */ std::wstring const &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             if (jsonString.empty() || jsonString.find(L'\0') != std::wstring::npos)
             {
@@ -638,14 +638,14 @@ namespace Common
         template<typename T>
         static ErrorCode Deserialize(
             std::vector<T> &object,
-            ByteBufferUPtr const &bytesUPtr,
+            /* [in] */ ByteBufferUPtr const &bytesUPtr,
             JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
 
         // Deserialize vector of objects from json string
         template<typename T>
         static ErrorCode Deserialize(
             std::vector<T> &object,
-            std::wstring const &jsonString,
+            /* [in] */ std::wstring const &jsonString,
             JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             return Deserialize<std::vector<T>>(object, jsonString, serializerFlags);

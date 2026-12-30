@@ -18,24 +18,24 @@ namespace Data
         public:
             template<typename TProperties>
             static KSharedPtr<TProperties> Read(
-                BinaryReader & reader,
-                BlockHandle const & handle,
-                KAllocator & allocator);
+                /* [in] */ BinaryReader & reader,
+                /* [in] */ BlockHandle const & handle,
+                /* [in] */ KAllocator & allocator);
 
         public:
-            virtual void Write(BinaryWriter & binaryWriter) = 0;
+            virtual void Write(/* [in] */ BinaryWriter & binaryWriter) = 0;
 
             virtual void ReadProperty(
-                BinaryReader & reader,
-                KStringView const & property,
-                std::uint32_t valueSize);
+                /* [in] */ BinaryReader & reader,
+                /* [in] */ KStringView const & property,
+                /* [in] */ std::uint32_t valueSize);
         };
 
         template<typename TProperties>
         KSharedPtr<TProperties> FileProperties::Read(
-            BinaryReader & reader,
-            BlockHandle const & handle,
-            KAllocator & allocator)
+            /* [in] */ BinaryReader & reader,
+            /* [in] */ BlockHandle const & handle,
+            /* [in] */ KAllocator & allocator)
         {
             KSharedPtr<TProperties> properties;
             ktl::StatusCode status = TProperties::Create(allocator, properties);

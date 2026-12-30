@@ -15,7 +15,7 @@ namespace Data
             K_WEAKREF_INTERFACE(IFlushCallbackProcessor)
 
             public:
-                virtual void ProcessFlushedRecordsCallback(LoggedRecords const & loggedRecords) noexcept = 0;
+                virtual void ProcessFlushedRecordsCallback(/* [in] */ LoggedRecords const & loggedRecords) noexcept = 0;
         };
     }
 }

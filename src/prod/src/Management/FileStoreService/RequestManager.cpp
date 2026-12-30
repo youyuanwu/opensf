@@ -685,15 +685,15 @@ bool RequestManager::IsDataLossExpected()
 }
 
 AsyncOperationSPtr RequestManager::BeginOnDataLoss(
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & parent)
+    /* [in] */ AsyncCallback const & callback,
+    /* [in] */ AsyncOperationSPtr const & parent)
 {
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(callback, parent);
 }
 
 ErrorCode RequestManager::EndOnDataLoss(
-    AsyncOperationSPtr const & operation,
-    bool & isStateChanged)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [out] */ bool & isStateChanged)
 {
     {
         AcquireReadLock lock(recoveryOperationLock_);
@@ -1569,7 +1569,7 @@ void RequestManager::OnProcessRequestComplete(AsyncOperationSPtr const & operati
     }
 }
 
-bool RequestManager::ValidateClientMessage(Transport::MessageUPtr & message, wstring & rejectReason)
+bool RequestManager::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ wstring & rejectReason)
 {
     bool success = true;
 

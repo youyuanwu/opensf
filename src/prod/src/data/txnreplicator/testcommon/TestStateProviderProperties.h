@@ -16,21 +16,21 @@ namespace TxnReplicator
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result) noexcept;
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result) noexcept;
 
         public:
             __declspec(property(get = get_TestStateProviderInfoHandle, put = put_TestStateProviderInfoHandle)) Data::Utilities::BlockHandle::SPtr TestStateProviderInfoHandle;
             Data::Utilities::BlockHandle::SPtr get_TestStateProviderInfoHandle() const { return testStateProviderInfoHandle_; }
-            void put_TestStateProviderInfoHandle(Data::Utilities::BlockHandle & blocksHandle) { testStateProviderInfoHandle_ = &blocksHandle; }
+            void put_TestStateProviderInfoHandle(/* [in] */ Data::Utilities::BlockHandle & blocksHandle) { testStateProviderInfoHandle_ = &blocksHandle; }
 
         public:
-            void Write(Data::Utilities::BinaryWriter & writer) override;
+            void Write(/* [in] */ Data::Utilities::BinaryWriter & writer) override;
 
             void ReadProperty(
-                Data::Utilities::BinaryReader & reader,
-                KStringView const & property,
-                std::uint32_t) override;
+                /* [in] */ Data::Utilities::BinaryReader & reader,
+                /* [in] */ KStringView const & property,
+                /* [in] */ std::uint32_t) override;
 
         private:
             // Keys for the properties

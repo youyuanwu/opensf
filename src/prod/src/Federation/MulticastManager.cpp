@@ -118,8 +118,8 @@ AsyncOperationSPtr MulticastManager::BeginMulticast(
 
 ErrorCode MulticastManager::EndMulticast(
     AsyncOperationSPtr const & operation, 
-    vector<NodeInstance> & failedTargets,
-    std::vector<NodeInstance> & pendingTargets)
+    /* [out] */ vector<NodeInstance> & failedTargets,
+    /* [out] */ std::vector<NodeInstance> & pendingTargets)
 {
     auto multicastOperation = AsyncOperation::End<MulticastOperation>(operation);
     multicastOperation->MoveResults(failedTargets, pendingTargets);

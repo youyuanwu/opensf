@@ -17,7 +17,7 @@ namespace Store
     StringLiteral const TraceComponent("Transaction");
 
     ReplicatedStore::Transaction::Transaction(
-        Store::ReplicatedStore & store,
+        /* [in] */ Store::ReplicatedStore & store,
         shared_ptr<TransactionReplicator> const & txReplicator,
         TransactionSPtr const & innerTransactionSPtr,
         IReplicatedStoreTxEventHandlerWPtr const & txEventHandler,
@@ -67,7 +67,7 @@ namespace Store
         this->OnDtor();
     }
 
-    ErrorCode ReplicatedStore::Transaction::TryGetInnerTransaction(TransactionSPtr & txSPtr)
+    ErrorCode ReplicatedStore::Transaction::TryGetInnerTransaction(/* [out] */ TransactionSPtr & txSPtr)
     {
         AcquireExclusiveLock lock(txLock_);
 
@@ -160,7 +160,7 @@ namespace Store
 
     ErrorCode ReplicatedStore::Transaction::EndCommit(
         AsyncOperationSPtr const & operation,
-        ::FABRIC_SEQUENCE_NUMBER & operationLSN)
+        /* [out] */ ::FABRIC_SEQUENCE_NUMBER & operationLSN)
     {
         auto error = ReplicateAsyncOperation<Transaction>::End(operation, operationLSN);
 

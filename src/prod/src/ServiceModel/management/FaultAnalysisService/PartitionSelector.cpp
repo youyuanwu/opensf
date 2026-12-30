@@ -129,7 +129,7 @@ Common::ErrorCode PartitionSelector::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void PartitionSelector::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_SELECTOR & result) const
+void PartitionSelector::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_PARTITION_SELECTOR & result) const
 {    
     result.ServiceName = heap.AddString(serviceName_.Name); 
     switch (partitionSelectorType_)
@@ -154,7 +154,7 @@ void PartitionSelector::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_SELECTOR
     result.PartitionKey = heap.AddString(partitionKey_);    
 }
 
-void PartitionSelector::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void PartitionSelector::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << "[ " << serviceName_ << ", " << partitionSelectorType_ << ", " << partitionKey_ << " ]";
 }

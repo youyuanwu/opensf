@@ -66,7 +66,7 @@ namespace
         GenerationHeader const & generationHeader,
         Federation::NodeInstance const & from,
         typename MessageContext<TBody, TEntity>::MessageProcessorFunctionPtr messageProcessor,
-        EntityJobItemBaseSPtr & jobItem)
+        /* [out] */ EntityJobItemBaseSPtr & jobItem)
     {
         TBody body;
         if (!TryGetMessageBody(ra.NodeInstanceIdStr, message, body))
@@ -833,7 +833,7 @@ EntityJobItemBaseSPtr MessageHandler::CreateJobItemForFTMessage(
 bool MessageHandler::ReadAndCheckGenerationHeader(
     Message & message,
     Federation::NodeInstance const & from,
-    GenerationHeader & generationHeader)
+    /* [out] */ GenerationHeader & generationHeader)
 {
     generationHeader = GenerationHeader::ReadFromMessage(message);
 

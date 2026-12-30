@@ -64,10 +64,10 @@ namespace Naming
             FABRIC_PARTITION_KEY_TYPE keyType,
             const void * partitionKey);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         static std::string AddField(Common::TraceEvent &traceEvent, std::string const& name);
-        void FillEventData(Common::TraceEventContext &) const;
+        void FillEventData(/* [in] */ Common::TraceEventContext &) const;
 
         FABRIC_FIELDS_04(keyType_, intKey_, stringKey_, isWholeService_);
 

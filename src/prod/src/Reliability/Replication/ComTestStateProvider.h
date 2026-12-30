@@ -114,7 +114,7 @@ namespace ReplicationUnitTest
     protected:
         virtual HRESULT CreateOperation(
             bool lastOp,
-            Common::ComPointer<IFabricOperationData> & op) const;
+            /* [out] */ Common::ComPointer<IFabricOperationData> & op) const;
 
     private:
         typedef std::pair<FABRIC_EPOCH, FABRIC_SEQUENCE_NUMBER> ProgressVectorEntry;

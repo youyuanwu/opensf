@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         ForwardToFileStoreServiceAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback, 

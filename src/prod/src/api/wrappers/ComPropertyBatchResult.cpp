@@ -27,7 +27,7 @@ ComPropertyBatchResult::ComPropertyBatchResult(
 
 HRESULT STDMETHODCALLTYPE ComPropertyBatchResult::GetProperty(
     ULONG operationIndexInRequest,
-    IFabricPropertyValueResult ** property)
+    /* [out] */ IFabricPropertyValueResult ** property)
 {
     if (property == NULL)
     {

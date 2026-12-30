@@ -35,8 +35,8 @@ namespace Api
             Common::AsyncOperationSPtr const & operation) = 0;
         virtual Common::ErrorCode EndGetNetworkList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceModel::ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
+            /* [in][out] */ std::vector<ServiceModel::ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetNetworkApplicationList(
             ServiceModel::NetworkApplicationQueryDescription const &queryDescription,
@@ -45,8 +45,8 @@ namespace Api
             Common::AsyncOperationSPtr const & operation) = 0;
         virtual Common::ErrorCode EndGetNetworkApplicationList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceModel::NetworkApplicationQueryResult> &networkApplicationList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
+            /* [in][out] */ std::vector<ServiceModel::NetworkApplicationQueryResult> &networkApplicationList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetNetworkNodeList(
             ServiceModel::NetworkNodeQueryDescription const &queryDescription,
@@ -55,8 +55,8 @@ namespace Api
             Common::AsyncOperationSPtr const & operation) = 0;
         virtual Common::ErrorCode EndGetNetworkNodeList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceModel::NetworkNodeQueryResult> &networkNodeList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
+            /* [in][out] */ std::vector<ServiceModel::NetworkNodeQueryResult> &networkNodeList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetApplicationNetworkList(
             ServiceModel::ApplicationNetworkQueryDescription const &queryDescription,
@@ -65,8 +65,8 @@ namespace Api
             Common::AsyncOperationSPtr const & operation) = 0;
         virtual Common::ErrorCode EndGetApplicationNetworkList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceModel::ApplicationNetworkQueryResult> &applicationNetworkList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
+            /* [in][out] */ std::vector<ServiceModel::ApplicationNetworkQueryResult> &applicationNetworkList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetDeployedNetworkList(
             ServiceModel::DeployedNetworkQueryDescription const &queryDescription,
@@ -75,8 +75,8 @@ namespace Api
             Common::AsyncOperationSPtr const & operation) = 0;
         virtual Common::ErrorCode EndGetDeployedNetworkList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceModel::DeployedNetworkQueryResult> &deployedNetworkList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
+            /* [in][out] */ std::vector<ServiceModel::DeployedNetworkQueryResult> &deployedNetworkList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetDeployedNetworkCodePackageList(
             ServiceModel::DeployedNetworkCodePackageQueryDescription const &queryDescription,
@@ -85,7 +85,7 @@ namespace Api
             Common::AsyncOperationSPtr const & operation) = 0;
         virtual Common::ErrorCode EndGetDeployedNetworkCodePackageList(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceModel::DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
-            ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
+            /* [in][out] */ std::vector<ServiceModel::DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
+            /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus) = 0;
     };
 }

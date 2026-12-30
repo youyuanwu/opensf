@@ -60,7 +60,7 @@ wstring PartitionHealthStatisticsFilter::ToString() const
 
 ErrorCode PartitionHealthStatisticsFilter::FromString(
     wstring const & str,
-    PartitionHealthStatisticsFilter & filter)
+    /* [out] */ PartitionHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

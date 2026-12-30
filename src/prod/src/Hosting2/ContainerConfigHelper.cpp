@@ -24,7 +24,7 @@ using namespace ServiceModel;
 
 StringLiteral TraceType_ContainerConfigHelper = "ContainerConfigHelper";
 
-ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue, std::wstring & decryptedValue)
+ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue, /* [out] */ std::wstring & decryptedValue)
 {
     SecureString decryptedString;
     auto error = CryptoUtility::DecryptText(encryptedValue, decryptedString);
@@ -37,7 +37,7 @@ ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue
     return error;
 }
 
-ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDescription> const& driverOpts, map<wstring, wstring> & logDriverOpts)
+ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDescription> const& driverOpts, /* [out] */ map<wstring, wstring> & logDriverOpts)
 {
     ErrorCode error(ErrorCodeValue::Success);
 

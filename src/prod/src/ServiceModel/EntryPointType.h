@@ -28,9 +28,9 @@ namespace ServiceModel
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-        Common::ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND const & publicVal, Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND const & publicVal, /* [out] */ Enum & val);
         FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND ToPublicApi(Enum const & val);
-        bool TryParseFromString(std::wstring const& string, Enum & val);
+        bool TryParseFromString(std::wstring const& string, /* [out] */ Enum & val);
 
         DECLARE_ENUM_STRUCTURED_TRACE(EntryPointType);
     };

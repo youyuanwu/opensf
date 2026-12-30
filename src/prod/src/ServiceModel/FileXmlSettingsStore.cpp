@@ -57,7 +57,7 @@ FileXmlSettingsStoreSPtr FileXmlSettingsStore::Create(
      return store;
  }
 
-ErrorCode FileXmlSettingsStore::LoadConfigSettings(Common::ConfigSettings & settings)
+ErrorCode FileXmlSettingsStore::LoadConfigSettings(/* [out] */ Common::ConfigSettings & settings)
 {
     auto error = ServiceModel::Parser::ParseConfigSettings(fileName_, settings);
 

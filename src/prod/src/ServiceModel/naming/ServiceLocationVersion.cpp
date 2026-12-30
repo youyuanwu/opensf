@@ -47,7 +47,7 @@ namespace Naming
         }
     }
 
-    void ServiceLocationVersion::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceLocationVersion::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "ServiceLocationVersion(generation=" << generationNumber_
             << ",fmVer=" << fmVersion_

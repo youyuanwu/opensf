@@ -176,7 +176,7 @@ void ComFabricTransportMessage::SetBuffers(ULONG headerSize)
     
 }
 
-void ComFabricTransportMessage::SetBodyBuffer(vector<Common::const_buffer> const & body,size_t bufferIndex,ULONG bytesReadFromFirstBuffer)
+void ComFabricTransportMessage::SetBodyBuffer(/* [in] */ vector<Common::const_buffer> const & body,size_t bufferIndex,ULONG bytesReadFromFirstBuffer)
 {
     auto bodyBufferSize = body.size() - bufferIndex;
     this->bodybuffer_ = heap_.AddArray<FABRIC_TRANSPORT_MESSAGE_BUFFER>(bodyBufferSize);

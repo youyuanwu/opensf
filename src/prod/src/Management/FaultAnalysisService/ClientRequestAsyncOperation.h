@@ -17,14 +17,14 @@ namespace Management
         public:
 
             ClientRequestAsyncOperation(
-                FaultAnalysisServiceAgent &,
+                /* [in] */ FaultAnalysisServiceAgent &,
                 Common::ActivityId const &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
             ClientRequestAsyncOperation(
-                FaultAnalysisServiceAgent &,
+                /* [in] */ FaultAnalysisServiceAgent &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,
@@ -32,7 +32,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
 
             ClientRequestAsyncOperation(
-                FaultAnalysisServiceAgent &,
+                /* [in] */ FaultAnalysisServiceAgent &,
                 Common::ErrorCode const &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
@@ -44,8 +44,8 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply,
-                Transport::IpcReceiverContextUPtr & receiverContext);
+                /* [out] */ Transport::MessageUPtr & reply,
+                /* [out] */ Transport::IpcReceiverContextUPtr & receiverContext);
 
             __declspec(property(get = get_Timeout)) Common::TimeSpan Timeout;
             __declspec(property(get = get_RequestMessageId)) Transport::MessageId const & RequestMessageId;

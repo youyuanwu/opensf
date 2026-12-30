@@ -23,7 +23,7 @@ namespace Management
                 LAST_STATE = CheckInMemoryEntityData,
             };
 
-            void WriteToTextWriter(Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e);
 
             std::wstring const & GetTypeString(HealthJobItemKind::Enum kind);
 

@@ -61,9 +61,9 @@ public:
     //
     static ktl::StatusCode
     Create(
-        std::uint32_t AllocationTag,
-        KAllocator& Allocator,
-        KSharedPtr<KQuotaGate>& Context);
+        /* [in] */ std::uint32_t AllocationTag,
+        /* [in] */ KAllocator& Allocator,
+        /* [out] */ KSharedPtr<KQuotaGate>& Context);
 
     //* Activate an instance of a KQuotaGate Service.
     //
@@ -79,9 +79,9 @@ public:
     //
     ktl::StatusCode
     Activate(
-        std::uint64_t InitialFreeQuanta,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback Callback);
+        /* [in] */ std::uint64_t InitialFreeQuanta,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback Callback);
 
     //* Trigger shutdown on an active KQuotaGate Service instance.
     //
@@ -97,7 +97,7 @@ public:
     //  StartAcquire() method.
     //
     void
-    ReleaseQuanta(std::uint64_t QuantaToRelease);
+    ReleaseQuanta(/* [in] */ std::uint64_t QuantaToRelease);
 
     //* Current Quanta value accessor
     std::uint64_t
@@ -122,9 +122,9 @@ public:
         // Otherwise STATUS_SUCCESS is always returned.
         void
         StartAcquire(
-            std::uint64_t DesiredQuanta,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr);
+            /* [in] */ std::uint64_t DesiredQuanta,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
         #if defined(K_UseResumable)
         // Start an awaitable AcquireContext operation
@@ -136,8 +136,8 @@ public:
         //			NTSTATUS status = co_await myAcquireCtx->StartAcquireAsync(qToAcquire, nullptr)
         //
         ktl::Awaitable<ktl::StatusCode> StartAcquireAsync(
-            std::uint64_t DesiredQuanta,
-            KAsyncContextBase* const Parent) noexcept
+            /* [in] */ std::uint64_t DesiredQuanta,
+            /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
         {
             _DesiredQuanta = DesiredQuanta;
             co_return co_await ktl::kasync::InplaceStartAwaiter(*this, Parent, nullptr);
@@ -169,7 +169,7 @@ public:
 
     //* Factory method for creating instances of AcquireContext
     virtual ktl::StatusCode
-    CreateAcquireContext(AcquireContext::SPtr& Context);
+    CreateAcquireContext(/* [out] */ AcquireContext::SPtr& Context);
 
     #if defined(K_UseResumable)
     // Start an awaitable AcquireContext operation
@@ -181,8 +181,8 @@ public:
     //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
     //
     ktl::Awaitable<ktl::StatusCode> StartAcquireAsync(
-        std::uint64_t DesiredQuanta,
-        KAsyncContextBase* const Parent) noexcept
+        /* [in] */ std::uint64_t DesiredQuanta,
+        /* [in][optional] */ KAsyncContextBase* const Parent) noexcept
     {
         AcquireContext::SPtr    ctx;
         ktl::StatusCode    status = CreateAcquireContext(ctx);
@@ -245,9 +245,9 @@ public:
     //      STATUS_SUCCESS                  - Context points to an allocated KQuotaGate instance
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    static ktl::StatusCode Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedPtr<KCoQuotaGate>& Context);
+    static ktl::StatusCode Create(/* [in] */ std::uint32_t AllocationTag, /* [in] */ KAllocator& Allocator, /* [out] */ KSharedPtr<KCoQuotaGate>& Context);
 
-    ktl::Awaitable<ktl::StatusCode> ActivateAsync(std::uint64_t InitialFreeQuanta)
+    ktl::Awaitable<ktl::StatusCode> ActivateAsync(/* [in] */ std::uint64_t InitialFreeQuanta)
     {
         // Prime our internal start awaiter
         _awaiter.Reuse(*this, nullptr, nullptr);

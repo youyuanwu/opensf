@@ -18,9 +18,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                    int maxSize,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ int maxSize,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(KEYVALUELIST_TAG, allocator) KeyValueList(maxSize);
@@ -41,10 +41,10 @@ namespace Data
             }
             
             static ktl::StatusCode Create(
-                    int initialSize,
-                    int maxSize,
-                    KAllocator& allocator,
-                    SPtr& result)
+                    /* [in] */ int initialSize,
+                    /* [in] */ int maxSize,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(KEYVALUELIST_TAG, allocator) KeyValueList(initialSize, maxSize);
@@ -70,7 +70,7 @@ namespace Data
                 return keyList_.Count();
             }
 
-            void Add(const TKey& key, const TValue& value)
+            void Add(/* [in] */ const TKey& key, /* [in] */ const TValue& value)
             {
                 if (Count() == maxSize_)
                 {
@@ -81,26 +81,26 @@ namespace Data
                 valueList_.Append(value);
             }
 
-            const TKey& GetKey(int index) const
+            const TKey& GetKey(/* [in] */ int index) const
             {
                 ThrowArgumentOutOfRangeIfNecessary(index);
                 return keyList_[index];
             }
 
-            const TValue& GetValue(int index) const
+            const TValue& GetValue(/* [in] */ int index) const
             {
                 ThrowArgumentOutOfRangeIfNecessary(index);
                 return valueList_[index];
             }
 
-            void UpdateValue(int index, const TValue& value)
+            void UpdateValue(/* [in] */ int index, /* [in] */ const TValue& value)
             {
                 ThrowArgumentOutOfRangeIfNecessary(index);
 
                 valueList_[index] = value;
             }
 
-            int BinarySearch(const TKey& key, const IComparer<TKey>& comparer) const
+            int BinarySearch(/* [in] */ const TKey& key, /* [in] */ const IComparer<TKey>& comparer) const
             {
                 return InternalBinarySearch(key, comparer);
             }
@@ -110,7 +110,7 @@ namespace Data
             // Returns the index, if value is present. If not, returns the negative result. Bitwise complement operator can be applied to the negative result to get the index 
             // of the fisrt element taht is larger tahn the given search value.
             //
-            int InternalBinarySearch(const TKey& key, const IComparer<TKey>& comparer) const
+            int InternalBinarySearch(/* [in] */ const TKey& key, /* [in] */ const IComparer<TKey>& comparer) const
             {
                 int low = 0;
                 int high = keyList_.Count()-1;
@@ -136,7 +136,7 @@ namespace Data
                 return ~low;
             }
 
-            void ThrowArgumentOutOfRangeIfNecessary(int& index) const
+            void ThrowArgumentOutOfRangeIfNecessary(/* [in] */ int& index) const
             {
                 if (index >= Count())
                 {
@@ -147,12 +147,12 @@ namespace Data
             KArray<TKey> keyList_;
             KArray<TValue> valueList_;
             int maxSize_;
-            KeyValueList(int maxSize);
-            KeyValueList(int initialSize, int maxSize);
+            KeyValueList(/* [in] */ int maxSize);
+            KeyValueList(/* [in] */ int initialSize, /* [in] */ int maxSize);
         };
 
         template <typename TKey, typename TValue>
-        KeyValueList<TKey, TValue>::KeyValueList(int maxSize) :
+        KeyValueList<TKey, TValue>::KeyValueList(/* [in] */ int maxSize) :
             // todo: hard-coding it for now.
             keyList_(this->GetThisAllocator(), maxSize, 50),
             valueList_(this->GetThisAllocator(), maxSize, 50),
@@ -162,7 +162,7 @@ namespace Data
         }
 
         template <typename TKey, typename TValue>
-        KeyValueList<TKey, TValue>::KeyValueList(int initialSize, int maxSize) :
+        KeyValueList<TKey, TValue>::KeyValueList(/* [in] */ int initialSize, /* [in] */ int maxSize) :
             // todo: hard-coding it for now.
             keyList_(this->GetThisAllocator(), maxSize, 50),
             valueList_(this->GetThisAllocator(), maxSize, 50),

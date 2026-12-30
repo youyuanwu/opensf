@@ -71,7 +71,7 @@ ErrorCode DeployedNetworkCodePackageQueryDescription::FromPublicApi(FABRIC_DEPLO
     return ErrorCode::Success();
 }
 
-void DeployedNetworkCodePackageQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
+void DeployedNetworkCodePackageQueryDescription::GetQueryArgumentMap(/* [out] */ QueryArgumentMap & argMap) const
 {
     // NodeName is a mandatory query parameter.
     argMap.Insert(

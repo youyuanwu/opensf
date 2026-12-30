@@ -328,10 +328,10 @@ ErrorCode CodePackageDescription::FromPublicApi(FABRIC_CODE_PACKAGE_DESCRIPTION 
 }
 
 void CodePackageDescription::ToPublicApi(
-    ScopedHeap & heap,
-    std::wstring const& serviceManifestName,
-    wstring const& serviceManifestVersion,
-    FABRIC_CODE_PACKAGE_DESCRIPTION & publicDescription) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in] */ std::wstring const& serviceManifestName,
+    /* [in] */ wstring const& serviceManifestVersion,
+    /* [out] */ FABRIC_CODE_PACKAGE_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Version = heap.AddString(this->Version);

@@ -46,17 +46,17 @@ namespace Management
                 Common::AsyncOperationSPtr const & operation,
                 bool expectedCompletedSynchronously);
 
-            void UpdateHealthCheckStartInfo(Common::AsyncOperationSPtr const & thisSPtr);
-            void UpdateHealthCheckEndInfo(Common::AsyncOperationSPtr const & thisSPtr);
+            void UpdateHealthCheckStartInfo(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr);
+            void UpdateHealthCheckEndInfo(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr);
 
             void OnUpdateHealthCheckStartInfoComplete(
-                Common::AsyncOperationSPtr const & operation,
-                bool expectedCompletedSynchronously);
+                /* [in] */ Common::AsyncOperationSPtr const & operation,
+                /* [in] */ bool expectedCompletedSynchronously);
             void OnHealthCheckEndComplete(
-                Common::AsyncOperationSPtr const & operation,
-                bool expectedCompletedSynchronously);
+                /* [in] */ Common::AsyncOperationSPtr const & operation,
+                /* [in] */ bool expectedCompletedSynchronously);
 
-            void UpdateHealthCheckResultInStore(Common::AsyncOperationSPtr const & thisSPtr);
+            void UpdateHealthCheckResultInStore(/* [in] */ Common::AsyncOperationSPtr const & thisSPtr);
             Common::ErrorCode PerformRepairTaskHealthCheck();
 
         private:

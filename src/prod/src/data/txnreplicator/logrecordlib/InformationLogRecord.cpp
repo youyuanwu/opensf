@@ -23,10 +23,10 @@ InformationLogRecord::InformationLogRecord()
 }
 
 InformationLogRecord::InformationLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , informationEvent_(InformationEvent::Enum::Invalid)
 {
@@ -34,10 +34,10 @@ InformationLogRecord::InformationLogRecord(
 }
 
 InformationLogRecord::InformationLogRecord(
-    std::int64_t lsn,
-    PhysicalLogRecord * const linkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    InformationEvent::Enum informationEvent)
+    /* [in] */ std::int64_t lsn,
+    /* [in][optional] */ PhysicalLogRecord * const linkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ InformationEvent::Enum informationEvent)
     : PhysicalLogRecord(LogRecordType::Enum::Information, lsn, linkedPhysicalRecord, invalidPhysicalLogRecord)
     , informationEvent_(informationEvent)
 {
@@ -49,11 +49,11 @@ InformationLogRecord::~InformationLogRecord()
 }
 
 InformationLogRecord::SPtr InformationLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     InformationLogRecord* pointer = _new(INFORMATIONLOGRECORD_TAG, allocator) InformationLogRecord(
         recordType, 
@@ -77,11 +77,11 @@ std::wstring InformationLogRecord::ToString() const
 }
 
 InformationLogRecord::SPtr InformationLogRecord::Create(
-    std::int64_t lsn,
-    PhysicalLogRecord * const linkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    InformationEvent::Enum informationEvent,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t lsn,
+    /* [in][optional] */ PhysicalLogRecord * const linkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ InformationEvent::Enum informationEvent,
+    /* [in] */ KAllocator & allocator)
 {
     InformationLogRecord* pointer = _new(INFORMATIONLOGRECORD_TAG, allocator) InformationLogRecord(
         lsn, 
@@ -99,8 +99,8 @@ void InformationLogRecord::UpdateApproximateDiskSize()
 }
 
 void InformationLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
@@ -124,10 +124,10 @@ void InformationLogRecord::Read(
 }
 
 void InformationLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -146,7 +146,7 @@ void InformationLogRecord::Write(
     operationData.Append(*kBuffer);
 }
 
-bool InformationLogRecord::Test_Equals(LogRecord const & other) const
+bool InformationLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     InformationLogRecord const & otherInformationLogRecord = dynamic_cast<InformationLogRecord const &>(other);
 

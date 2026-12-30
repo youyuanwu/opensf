@@ -13,6 +13,6 @@ namespace Api
         virtual ~IInfrastructureServiceAgentFactory() {};
 
         virtual Common::ErrorCode CreateInfrastructureServiceAgent(
-            IInfrastructureServiceAgentPtr &) = 0;
+            /* [out] */ IInfrastructureServiceAgentPtr &) = 0;
     };
 }

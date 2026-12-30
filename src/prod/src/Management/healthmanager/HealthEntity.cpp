@@ -22,7 +22,7 @@ StringLiteral const TraceComponent("HealthEntity");
 
 HealthEntity::HealthEntity(
     AttributesStoreDataSPtr && attributes,
-    HealthManagerReplica & healthManagerReplica,
+    /* [in] */ HealthManagerReplica & healthManagerReplica,
     bool considerSystemErrorUnhealthy,
     bool expectSystemReports,
     HealthEntityState::Enum entityState)
@@ -53,7 +53,7 @@ HealthEntity::~HealthEntity()
 
 bool HealthEntity::IsCleanedUp(
     ActivityId const & activityId,
-    bool & hasPendingWork)
+    /* [out] */ bool & hasPendingWork)
 {
     bool noChildren = CleanupChildren();
 
@@ -342,7 +342,7 @@ bool HealthEntity::ShouldInvalidate(
 Common::ErrorCode HealthEntity::HasAttributeMatchCallerHoldsLock(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    bool & hasMatch) const
+    /* [out] */ bool & hasMatch) const
 {
     // By default, only check this entity;
     // if the entity has parents, the derived class should check parent entities as well
@@ -425,7 +425,7 @@ Common::ErrorCode HealthEntity::Close()
 Common::ErrorCode HealthEntity::GetEventsHealthState(
     Common::ActivityId const & activityId,
     bool considerWarningAsError,
-    FABRIC_HEALTH_STATE & eventsHealthState)
+    /* [out] */ FABRIC_HEALTH_STATE & eventsHealthState)
 {
     std::vector<ServiceModel::HealthEvaluation> unhealthyEvaluations;
     return GetEventsHealthState(activityId, considerWarningAsError, false, eventsHealthState, unhealthyEvaluations);
@@ -434,8 +434,8 @@ Common::ErrorCode HealthEntity::GetEventsHealthState(
 Common::ErrorCode HealthEntity::GetEventsHealthState(
     Common::ActivityId const & activityId,
     bool considerWarningAsError,
-    FABRIC_HEALTH_STATE & eventsHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [out] */ FABRIC_HEALTH_STATE & eventsHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     return GetEventsHealthState(activityId, considerWarningAsError, true, eventsHealthState, unhealthyEvaluations);
 }
@@ -444,8 +444,8 @@ Common::ErrorCode HealthEntity::GetEventsHealthState(
     Common::ActivityId const & activityId,
     bool considerWarningAsError,
     bool setUnhealthyEvaluations,
-    FABRIC_HEALTH_STATE & eventsHealthState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
+    /* [out] */ FABRIC_HEALTH_STATE & eventsHealthState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations)
 {
     eventsHealthState = FABRIC_HEALTH_STATE_UNKNOWN;
 
@@ -526,7 +526,7 @@ Common::ErrorCode HealthEntity::GetEventsHealthState(
 // Query processing
 //
 Common::ErrorCode HealthEntity::ProcessQuery(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     std::vector<ServiceModel::HealthEvent> queryEvents;
     FABRIC_HEALTH_STATE entityEventsState = FABRIC_HEALTH_STATE_INVALID;
@@ -682,7 +682,7 @@ Common::ErrorCode HealthEntity::ProcessQuery(
 //
 void HealthEntity::StartProcessReport(
     IHealthJobItemSPtr const & jobItem,
-    vector<ReportRequestContext> & contexts,
+    /* [in] */ vector<ReportRequestContext> & contexts,
     bool isDeleteRequest)
 {
     // Contexts preprocessing:
@@ -829,7 +829,7 @@ void HealthEntity::StartProcessReport(
 }
 
 void HealthEntity::EndProcessReport(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation,
     bool isDeleteRequest)
 {
@@ -844,7 +844,7 @@ void HealthEntity::EndProcessReport(
 }
 
 bool HealthEntity::TryCreatePendingReportInformationCallerHoldsLock(
-    ReportRequestContext & context,
+    /* [in] */ ReportRequestContext & context,
     bool isDeleteRequest)
 {
     auto error = context.Report.ValidateReport();
@@ -1663,7 +1663,7 @@ void HealthEntity::StartDeleteEntity(
 }
 
 void HealthEntity::EndDeleteEntity(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     OnPersistDeleteEntityCompleted(jobItem, operation);
@@ -1696,7 +1696,7 @@ void HealthEntity::StartCleanupEntity(
 }
 
 void HealthEntity::EndCleanupEntity(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     OnPersistCleanupEntityCompleted(jobItem, operation);
@@ -1734,7 +1734,7 @@ void HealthEntity::StartAutoCleanupEvents(
 }
 
 void HealthEntity::EndAutoCleanupEvents(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     OnPersistAutoCleanupEventsCompleted(jobItem, operation);
@@ -1772,7 +1772,7 @@ void HealthEntity::StartCleanupExpiredTransientEvents(
 }
 
 void HealthEntity::EndCleanupExpiredTransientEvents(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     OnPersistExpiredEventChangesCompleted(jobItem, operation);
@@ -1802,7 +1802,7 @@ void HealthEntity::ReplaceInMemoryAttributes(AttributesStoreDataSPtr && attribut
 //
 Common::ErrorCode HealthEntity::PreparePersistCurrentDataTx(
     Store::ReplicaActivityId const & replicaActivityId,
-    Store::IStoreBase::TransactionSPtr & tx)
+    /* [out] */ Store::IStoreBase::TransactionSPtr & tx)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -1913,11 +1913,11 @@ void HealthEntity::StartPersistCurrentData(
 {
     auto error = healthManagerReplica_.StartCommitJobItem(
         jobItem,
-        [this](ReplicaActivityId const & replicaActivityId, Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
+        [this](ReplicaActivityId const & replicaActivityId, /* [out] */ Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
         {
             return this->PreparePersistCurrentDataTx(replicaActivityId, tx);
         },
-        [this] (IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
+        [this] (/* [in] */ IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
         {
             this->OnPersistCurrentDataCompleted(jobItem, operation);
         },
@@ -1930,7 +1930,7 @@ void HealthEntity::StartPersistCurrentData(
 }
 
 void HealthEntity::OnProcessReportFailed(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::ErrorCode const & error)
 {
     { //lock
@@ -1949,7 +1949,7 @@ void HealthEntity::OnProcessReportFailed(
 }
 
 void HealthEntity::OnPersistCurrentDataCompleted(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     auto error = ReplicatedStoreWrapper::EndCommit(operation);
@@ -2028,7 +2028,7 @@ void HealthEntity::OnPersistCurrentDataCompleted(
 //
 Common::ErrorCode HealthEntity::PreparePersistDeleteEntityTx(
     Store::ReplicaActivityId const & replicaActivityId,
-    Store::IStoreBase::TransactionSPtr & tx)
+    /* [out] */ Store::IStoreBase::TransactionSPtr & tx)
 {
     ASSERT_IFNOT(pendingEvents_.empty(), "{0}: StartPersistDeleteEntity: pending events should not exist: count = {1}", replicaActivityId.TraceId, pendingEvents_.size());
     ASSERT_IFNOT(pendingAttributes_, "{0}: {1}: StartPersistDeleteEntity: pending attributes should exist", replicaActivityId.TraceId, *attributes_);
@@ -2069,11 +2069,11 @@ void HealthEntity::StartPersistDeleteEntity(
 {
     auto error = healthManagerReplica_.StartCommitJobItem(
         jobItem,
-        [this](ReplicaActivityId const & replicaActivityId, Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
+        [this](ReplicaActivityId const & replicaActivityId, /* [out] */ Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
         {
             return this->PreparePersistDeleteEntityTx(replicaActivityId, tx);
         },
-        [this] (IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
+        [this] (/* [in] */ IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
         {
             this->OnPersistDeleteEntityCompleted(jobItem, operation);
         },
@@ -2098,7 +2098,7 @@ void HealthEntity::StartPersistDeleteEntity(
 }
 
 void HealthEntity::OnPersistDeleteEntityCompleted(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     auto error = ReplicatedStoreWrapper::EndCommit(operation);
@@ -2156,7 +2156,7 @@ void HealthEntity::OnPersistDeleteEntityCompleted(
 
 Common::ErrorCode HealthEntity::AddDeleteEventsToTx(
     Common::ActivityId const & activityId,
-    Store::IStoreBase::TransactionSPtr & tx)
+    /* [in] */ Store::IStoreBase::TransactionSPtr & tx)
 {
     if (events_.empty())
     {
@@ -2232,9 +2232,9 @@ void HealthEntity::UpdateDeletedEventsCallerHoldsLock()
 }
 
 void HealthEntity::AppendEventDataForTrace(
-    StringWriter & writer,
+    /* [in] */ StringWriter & writer,
     HealthEventStoreDataUPtr const & entry,
-    int & traceCount)
+    /* [in][out] */ int & traceCount)
 {
     static int maxTraceCount = 50;
     if (++traceCount <= maxTraceCount)
@@ -2255,7 +2255,7 @@ void HealthEntity::AppendEventDataForTrace(
 //
 Common::ErrorCode HealthEntity::PreparePersistCleanupEntityTx(
     Store::ReplicaActivityId const & replicaActivityId,
-    Store::IStoreBase::TransactionSPtr & tx)
+    /* [out] */ Store::IStoreBase::TransactionSPtr & tx)
 {
     // If the entity is not in store and has no events, there's nothing to be cleaned up.
     if (entityState_.IsPendingFirstReport)
@@ -2310,11 +2310,11 @@ void HealthEntity::StartPersistCleanupEntity(
 {
     auto error = healthManagerReplica_.StartCommitJobItem(
         jobItem,
-        [this](Store::ReplicaActivityId const & replicaActivityId, Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
+        [this](Store::ReplicaActivityId const & replicaActivityId, /* [out] */ Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
         {
             return this->PreparePersistCleanupEntityTx(replicaActivityId, tx);
         },
-        [this] (IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
+        [this] (/* [in] */ IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
         {
             this->OnPersistCleanupEntityCompleted(jobItem, operation);
         },
@@ -2324,7 +2324,7 @@ void HealthEntity::StartPersistCleanupEntity(
 }
 
 void HealthEntity::OnPersistCleanupEntityCompleted(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     auto error = ReplicatedStoreWrapper::EndCommit(operation);
@@ -2367,7 +2367,7 @@ void HealthEntity::OnPersistCleanupEntityCompleted(
 //
 Common::ErrorCode HealthEntity::PreparePersistAutoCleanupEventsTx(
     Store::ReplicaActivityId const & replicaActivityId,
-    Store::IStoreBase::TransactionSPtr & tx)
+    /* [out] */ Store::IStoreBase::TransactionSPtr & tx)
 {
     auto error = healthManagerReplica_.StoreWrapper.CreateSimpleTransaction(replicaActivityId.ActivityId, tx);
     if (!error.IsSuccess())
@@ -2473,11 +2473,11 @@ void HealthEntity::StartPersistAutoCleanupEvents(
 {
     auto error = healthManagerReplica_.StartCommitJobItem(
         jobItem,
-        [this](Store::ReplicaActivityId const & replicaActivityId, Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
+        [this](Store::ReplicaActivityId const & replicaActivityId, /* [out] */ Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
         {
             return this->PreparePersistAutoCleanupEventsTx(replicaActivityId, tx);
         },
-            [this](IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
+            [this](/* [in] */ IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
         {
             this->OnPersistAutoCleanupEventsCompleted(jobItem, operation);
         },
@@ -2487,7 +2487,7 @@ void HealthEntity::StartPersistAutoCleanupEvents(
 }
 
 void HealthEntity::OnPersistAutoCleanupEventsCompleted(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     auto error = ReplicatedStoreWrapper::EndCommit(operation);
@@ -2536,7 +2536,7 @@ void HealthEntity::OnPersistAutoCleanupEventsCompleted(
 //
 Common::ErrorCode HealthEntity::PreparePersistExpiredEventChangesTx(
     Store::ReplicaActivityId const & replicaActivityId,
-    Store::IStoreBase::TransactionSPtr & tx)
+    /* [out] */ Store::IStoreBase::TransactionSPtr & tx)
 {
     auto error = healthManagerReplica_.StoreWrapper.CreateSimpleTransaction(replicaActivityId.ActivityId, tx);
     if (!error.IsSuccess())
@@ -2667,11 +2667,11 @@ void HealthEntity::StartPersistExpiredEventChanges(
 {
     auto error = healthManagerReplica_.StartCommitJobItem(
         jobItem,
-        [this](Store::ReplicaActivityId const & replicaActivityId, Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
+        [this](Store::ReplicaActivityId const & replicaActivityId, /* [out] */ Store::IStoreBase::TransactionSPtr & tx)->ErrorCode
         {
             return this->PreparePersistExpiredEventChangesTx(replicaActivityId, tx);
         },
-        [this] (IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
+        [this] (/* [in] */ IHealthJobItem & jobItem, AsyncOperationSPtr const & operation)
         {
             this->OnPersistExpiredEventChangesCompleted(jobItem, operation);
         },
@@ -2681,7 +2681,7 @@ void HealthEntity::StartPersistExpiredEventChanges(
 }
 
 void HealthEntity::OnPersistExpiredEventChangesCompleted(
-    IHealthJobItem & jobItem,
+    /* [in] */ IHealthJobItem & jobItem,
     Common::AsyncOperationSPtr const & operation)
 {
     auto error = ReplicatedStoreWrapper::EndCommit(operation);
@@ -2797,8 +2797,8 @@ void HealthEntity::ResetPendingEventsCallerHoldsLock()
 
 void HealthEntity::UpdateSystemDataCallerHoldsLock(
     HealthEventStoreData const & event,
-    bool & hasSystemReport,
-    int & systemErrorCount) const
+    /* [out] */ bool & hasSystemReport,
+    /* [out] */ int & systemErrorCount) const
 {
     if (attributes_->ExpectSystemReports && event.IsSystemReport)
     {
@@ -2810,7 +2810,7 @@ void HealthEntity::UpdateSystemDataCallerHoldsLock(
     }
 }
 
-void HealthEntity::UpdateEntityInstanceInHealthReport(ReportRequestContext & context)
+void HealthEntity::UpdateEntityInstanceInHealthReport(/* [in] */ ReportRequestContext & context)
 {
     // In EntityHealthInformation, check that HasUnknownInstance is true before updating the EntityInstance value
     auto & entity = context.Report.EntityInformation;
@@ -2825,7 +2825,7 @@ void HealthEntity::CreatePendingAttributesCallerHoldsLock(
     ReportRequestContext const & context,
     bool replaceAttributesMetadata,
     bool isDeleteRequest,
-    bool & hasAttributeChanges)
+    /* [out] */ bool & hasAttributeChanges)
 {
     auto const & healthReport = context.Report;
 
@@ -2891,8 +2891,8 @@ FABRIC_HEALTH_STATE HealthEntity::GetEventsHealthStateCallerHoldsLock(
     Common::ActivityId const & activityId,
     bool considerWarningAsError,
     bool setUnhealthyEvaluations,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-    std::vector<ServiceModel::HealthEvent> & nonPersistedEvents)
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvent> & nonPersistedEvents)
 {
     // Compute the latest count of different health states
 
@@ -3121,9 +3121,9 @@ void HealthEntity::AddGeneratedEventsCallerHoldsLock(
     std::wstring && reportDescription,
     bool setUnhealthyEvaluations,
     bool considerWarningAsError,
-    FABRIC_HEALTH_STATE & aggregatedState,
-    std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
-    std::vector<ServiceModel::HealthEvent> & nonPersistedEvents)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedState,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvaluation> & unhealthyEvaluations,
+    /* [in][out] */ std::vector<ServiceModel::HealthEvent> & nonPersistedEvents)
 {
     bool evaluationsNotSet = false;
     if (aggregatedState < reportState)
@@ -3224,7 +3224,7 @@ bool HealthEntity::UpdateHealthState(
     HealthEntityKind::Enum childrenType,
     HealthCount const & healthCount,
     unsigned char maxUnhealthy,
-    FABRIC_HEALTH_STATE & aggregatedHealthState)
+    /* [in][out] */ FABRIC_HEALTH_STATE & aggregatedHealthState)
 {
     if (aggregatedHealthState != FABRIC_HEALTH_STATE_ERROR)
     {
@@ -3249,13 +3249,13 @@ bool HealthEntity::UpdateHealthState(
 }
 
 ErrorCode HealthEntity::SetChildrenAggregatedHealthQueryResult(
-    QueryRequestContext & context)
+    /* [in] */ QueryRequestContext & context)
 {
     Assert::CodingError("{0}: {1} is not supported", this->EntityIdString, context);
 }
 
 ErrorCode HealthEntity::SetEntityHealthState(
-    QueryRequestContext & context,
+    /* [in] */ QueryRequestContext & context,
     FABRIC_HEALTH_STATE)
 {
     Assert::CodingError("{0}: {1} is not supported", this->EntityIdString, context);
@@ -3266,8 +3266,8 @@ void HealthEntity::CheckListPagerErrorAndTrace(
     std::wstring const & entityString,
     Common::ActivityId const & activityId,
     std::wstring const & listPagerItemId,
-    bool & hasError,
-    bool & errorBenign)
+    /* [out] */ bool & hasError,
+    /* [out] */ bool & errorBenign)
 {
     errorBenign = true;
     hasError = false;
@@ -3319,9 +3319,9 @@ bool HealthEntity::Test_HasHierarchySystemReport() const
 }
 
 bool HealthEntity::Test_GetData(
-    HealthEntityState::Enum & entityState,
-    shared_ptr<AttributesStoreData> & attributes,
-    vector<HealthEvent> & events) const
+    /* [out] */ HealthEntityState::Enum & entityState,
+    /* [in][out] */ shared_ptr<AttributesStoreData> & attributes,
+    /* [in][out] */ vector<HealthEvent> & events) const
 {
     AcquireReadLock lock(lock_);
     entityState = entityState_.State;
@@ -3351,8 +3351,8 @@ bool HealthEntity::Test_CorruptEntity(
     std::vector<ServiceModel::HealthInformation> && addReports,
     std::vector<std::pair<std::wstring, std::wstring>> const & deleteEventKeys,
     std::vector<std::tuple<std::wstring, std::wstring, FABRIC_HEALTH_STATE>> const & scrambleEventKeys,
-    HealthEntityState::Enum & entityState,
-    size_t & eventCount)
+    /* [in][out] */ HealthEntityState::Enum & entityState,
+    /* [in][out] */ size_t & eventCount)
 {
     AcquireWriteLock lock(lock_);
     if (entityState_.IsClosed)

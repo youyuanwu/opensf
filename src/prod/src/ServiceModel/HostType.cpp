@@ -47,7 +47,7 @@ namespace ServiceModel
 			}
 		}
 
-		ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, Enum & val)
+		ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, /* [out] */ Enum & val)
 		{
 			switch (publicVal)
 			{

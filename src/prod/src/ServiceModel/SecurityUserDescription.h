@@ -22,8 +22,8 @@ namespace ServiceModel
         bool operator == (SecurityUserDescription const & other) const;
         bool operator != (SecurityUserDescription const & other) const;
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
-        void ToPublicApi(Common::ScopedHeap & heap, std::map<std::wstring, std::wstring> const& sids, FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [in] */ std::map<std::wstring, std::wstring> const& sids, /* [out] */ FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const;
 
         void clear();
         FABRIC_FIELDS_10(Name, AccountName, AccountType, Password, IsPasswordEncrypted, ParentSystemGroups, ParentApplicationGroups, PerformInteractiveLogon, LoadProfile, NTLMAuthenticationPolicy);

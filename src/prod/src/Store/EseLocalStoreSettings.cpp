@@ -161,10 +161,10 @@ namespace Store
     }
 
     HRESULT EseLocalStoreSettings::FromConfig(
-        IFabricCodePackageActivationContext const * codePackageActivationContextPtr,
-        LPCWSTR configurationPackageNamePtr,
-        LPCWSTR sectionNamePtr,
-        Api::IEseLocalStoreSettingsResultPtr & settingsResult)
+        /* [in] */ IFabricCodePackageActivationContext const * codePackageActivationContextPtr,
+        /* [in] */ LPCWSTR configurationPackageNamePtr,
+        /* [in] */ LPCWSTR sectionNamePtr,
+        /* [out] */ Api::IEseLocalStoreSettingsResultPtr & settingsResult)
     {
         if (codePackageActivationContextPtr == NULL) 
         { 
@@ -366,7 +366,7 @@ namespace Store
         return ErrorCodeValue::Success;
     }
 
-    void EseLocalStoreSettings::ToPublicApi(ScopedHeap & heap, FABRIC_ESE_LOCAL_STORE_SETTINGS & publicSettings) const
+    void EseLocalStoreSettings::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_ESE_LOCAL_STORE_SETTINGS & publicSettings) const
     {
         publicSettings.DbFolderPath = heap.AddString(dbFolderPath_, true); // nullIfEmpty = true
         publicSettings.LogFileSizeInKB = logFileSizeInKB_;

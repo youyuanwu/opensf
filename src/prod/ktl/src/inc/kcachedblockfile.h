@@ -28,11 +28,11 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
     FAILABLE
     KCachedBlockFile(
-        const opensf::guid& FileId,
-        KBlockFile& File,
-        KReadCache& ReadCache,
-        bool NoCachingOnWrite,
-        std::uint32_t AllocationTag
+        /* [in] */ const opensf::guid& FileId,
+        /* [in][out] */ KBlockFile& File,
+        /* [in][out] */ KReadCache& ReadCache,
+        /* [in] */ bool NoCachingOnWrite,
+        /* [in] */ std::uint32_t AllocationTag
         );
 
     public:
@@ -43,8 +43,8 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
             FAILABLE
             SetFileSizeContext(
-                KCachedBlockFile& CachedFile,
-                std::uint32_t AllocationTag
+                /* [in] */ KCachedBlockFile& CachedFile,
+                /* [in] */ std::uint32_t AllocationTag
                 );
 
             public:
@@ -53,14 +53,14 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
                 ktl::StatusCode
                 Initialize(
-                    KCachedBlockFile& CachedFile,
-                    std::uint32_t AllocationTag
+                    /* [in] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ std::uint32_t AllocationTag
                     );
 
                 void
                 InitializeForSetFileSize(
-                    KCachedBlockFile& CachedFile,
-                    std::uint64_t FileSize
+                    /* [in] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ std::uint64_t FileSize
                     );
 
                 void
@@ -77,14 +77,14 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
                 void
                 RangeLockCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 SetFileSizeCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 friend class KCachedBlockFile;
@@ -102,8 +102,8 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
             FAILABLE
             ReadContext(
-                KCachedBlockFile& CachedFile,
-                std::uint32_t AllocationTag
+                /* [in] */ KCachedBlockFile& CachedFile,
+                /* [in] */ std::uint32_t AllocationTag
                 );
 
             public:
@@ -112,17 +112,17 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
                 ktl::StatusCode
                 Initialize(
-                    KCachedBlockFile& CachedFile,
-                    std::uint32_t AllocationTag
+                    /* [in] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ std::uint32_t AllocationTag
                     );
 
                 void
                 InitializeForRead(
-                    KCachedBlockFile& CachedFile,
-                    KBlockFile::IoPriority Priority,
-                    std::uint64_t Offset,
-                    std::uint32_t Length,
-                    KIoBuffer::SPtr& IoBuffer
+                    /* [in] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ KBlockFile::IoPriority Priority,
+                    /* [in] */ std::uint64_t Offset,
+                    /* [in] */ std::uint32_t Length,
+                    /* [out] */ KIoBuffer::SPtr& IoBuffer
                     );
 
                 void
@@ -139,14 +139,14 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
                 void
                 RangeLockCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 ReadCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 friend class KCachedBlockFile;
@@ -171,8 +171,8 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
             FAILABLE
             TransferContext(
-                KCachedBlockFile& CachedFile,
-                std::uint32_t AllocationTag
+                /* [in] */ KCachedBlockFile& CachedFile,
+                /* [in] */ std::uint32_t AllocationTag
                 );
 
             public:
@@ -181,41 +181,41 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
                 ktl::StatusCode
                 Initialize(
-                    KCachedBlockFile& CachedFile,
-                    std::uint32_t AllocationTag
+                    /* [in] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ std::uint32_t AllocationTag
                     );
 
                 void
                 InitializeForReadSingle(
-                    KCachedBlockFile& CachedFile,
-                    KBlockFile::IoPriority Priority,
-                    std::uint64_t Offset,
-                    KIoBufferElement::SPtr& IoBufferElement
+                    /* [in][out] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ KBlockFile::IoPriority Priority,
+                    /* [in] */ std::uint64_t Offset,
+                    /* [in][out] */ KIoBufferElement::SPtr& IoBufferElement
                     );
 
                 void
                 InitializeForWrite(
-                    KCachedBlockFile& CachedFile,
-                    KBlockFile::IoPriority Priority,
-                    std::uint64_t Offset,
-                    KIoBufferElement& IoBufferElement
+                    /* [in][out] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ KBlockFile::IoPriority Priority,
+                    /* [in] */ std::uint64_t Offset,
+                    /* [in] */ KIoBufferElement& IoBufferElement
                     );
 
                 void
                 InitializeForWriteIoBuffer(
-                    KCachedBlockFile& CachedFile,
-                    KBlockFile::IoPriority Priority,
-                    std::uint64_t Offset,
-                    KIoBuffer& IoBuffer
+                    /* [in][out] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ KBlockFile::IoPriority Priority,
+                    /* [in] */ std::uint64_t Offset,
+                    /* [in] */ KIoBuffer& IoBuffer
                     );
 
                 void
                 InitializeForCopy(
-                    KCachedBlockFile& CachedFile,
-                    KBlockFile::IoPriority Priority,
-                    std::uint64_t SourceOffset,
-                    std::uint64_t TargetOffset,
-                    KIoBufferElement& IoBufferElement
+                    /* [in][out] */ KCachedBlockFile& CachedFile,
+                    /* [in] */ KBlockFile::IoPriority Priority,
+                    /* [in] */ std::uint64_t SourceOffset,
+                    /* [in] */ std::uint64_t TargetOffset,
+                    /* [in] */ KIoBufferElement& IoBufferElement
                     );
 
                 void
@@ -232,20 +232,20 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
                 void
                 RangeLockCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 SecondRangeLockCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 void
                 TransferCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
                 friend class KCachedBlockFile;
@@ -273,13 +273,13 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         static
         ktl::StatusCode
         Create(
-            const opensf::guid& FileId,
-            KBlockFile& File,
-            KReadCache& ReadCache,
-            KCachedBlockFile::SPtr& CachedFile,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE,
-            bool NoCachingOnWrite = false
+            /* [in] */ const opensf::guid& FileId,
+            /* [in][out] */ KBlockFile& File,
+            /* [in][out] */ KReadCache& ReadCache,
+            /* [out] */ KCachedBlockFile::SPtr& CachedFile,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE,
+            /* [in] */ bool NoCachingOnWrite = false
             );
 
         const wchar_t*
@@ -296,98 +296,98 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
         void
         QueryFileId(
-            opensf::guid& FileId
+            /* [out] */ opensf::guid& FileId
             );
 
         ktl::StatusCode
         AllocateSetFileSize(
-            SetFileSizeContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
+            /* [out] */ SetFileSizeContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
         ktl::StatusCode
         SetFileSize(
-            std::uint64_t FileSize,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            SetFileSizeContext* Async = NULL
+            /* [in] */ std::uint64_t FileSize,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ SetFileSizeContext* Async = NULL
             );
 
         ktl::StatusCode
         AllocateRead(
-            ReadContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
+            /* [out] */ ReadContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
         ktl::StatusCode
         Read(
-            KBlockFile::IoPriority Priority,
-            std::uint64_t Offset,
-            std::uint32_t Length,
-            KIoBuffer::SPtr& IoBuffer,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            ReadContext* Async = NULL
+            /* [in] */ KBlockFile::IoPriority Priority,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ std::uint32_t Length,
+            /* [out] */ KIoBuffer::SPtr& IoBuffer,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ ReadContext* Async = NULL
             );
 
         ktl::StatusCode
         AllocateTransfer(
-            TransferContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
+            /* [out] */ TransferContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
         ktl::StatusCode
         ReadSingle(
-            KBlockFile::IoPriority Priority,
-            std::uint64_t Offset,
-            KIoBufferElement::SPtr& IoBufferElement,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ KBlockFile::IoPriority Priority,
+            /* [in] */ std::uint64_t Offset,
+            /* [in][out] */ KIoBufferElement::SPtr& IoBufferElement,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             );
 
         ktl::StatusCode
         Write(
-            KBlockFile::IoPriority Priority,
-            std::uint64_t Offset,
-            KIoBufferElement& IoBufferElement,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ KBlockFile::IoPriority Priority,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ KIoBufferElement& IoBufferElement,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             );
 
         ktl::StatusCode
         Write(
-            KBlockFile::IoPriority Priority,
-            std::uint64_t Offset,
-            KIoBuffer& IoBuffer,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ KBlockFile::IoPriority Priority,
+            /* [in] */ std::uint64_t Offset,
+            /* [in] */ KIoBuffer& IoBuffer,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             );
 
         ktl::StatusCode
         Copy(
-            KBlockFile::IoPriority Priority,
-            std::uint64_t SourceOffset,
-            std::uint64_t TargetOffset,
-            KIoBufferElement& IoBufferElement,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            TransferContext* Async = NULL
+            /* [in] */ KBlockFile::IoPriority Priority,
+            /* [in] */ std::uint64_t SourceOffset,
+            /* [in] */ std::uint64_t TargetOffset,
+            /* [in] */ KIoBufferElement& IoBufferElement,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ TransferContext* Async = NULL
             );
 
         ktl::StatusCode
         AllocateFlush(
-            KBlockFile::FlushContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
+            /* [out] */ KBlockFile::FlushContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
         ktl::StatusCode
         Flush(
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL,
-            KBlockFile::FlushContext* Async = NULL
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL,
+            /* [in][optional] */ KBlockFile::FlushContext* Async = NULL
             );
 
         void
@@ -400,7 +400,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
         void
         SetBackgroundQueueLength(
-            std::uint32_t BackgroundQueueLength
+            /* [in] */ std::uint32_t BackgroundQueueLength
             );
 
         void
@@ -411,32 +411,32 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
         ktl::StatusCode
         AllocateRegisterForEviction(
-            KReadCache::RegisterForEvictionContext::SPtr& Async,
-            std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
+            /* [out] */ KReadCache::RegisterForEvictionContext::SPtr& Async,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
         void
         RegisterForEviction(
-            KReadCache::RegisterForEvictionContext& Async,
-            std::uint64_t FileOffset,
-            KAsyncContextBase::CompletionCallback Completion,
-            KAsyncContextBase* const ParentAsync = NULL
+            /* [in][out] */ KReadCache::RegisterForEvictionContext& Async,
+            /* [in] */ std::uint64_t FileOffset,
+            /* [in] */ KAsyncContextBase::CompletionCallback Completion,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync = NULL
             );
 
         void
         Touch(
-            KReadCache::RegisterForEvictionContext& Async
+            /* [in] */ KReadCache::RegisterForEvictionContext& Async
             );
 
     private:
 
         ktl::StatusCode
         Initialize(
-            const opensf::guid& FileId,
-            KBlockFile& File,
-            KReadCache& ReadCache,
-            bool NoCachingOnWrite,
-            std::uint32_t AllocationTag
+            /* [in] */ const opensf::guid& FileId,
+            /* [in][out] */ KBlockFile& File,
+            /* [in][out] */ KReadCache& ReadCache,
+            /* [in] */ bool NoCachingOnWrite,
+            /* [in] */ std::uint32_t AllocationTag
             );
 
         opensf::guid _FileId;

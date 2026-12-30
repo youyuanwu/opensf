@@ -22,25 +22,25 @@ namespace Data
         public:
 
             static KLogManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                TxnReplicator::IRuntimeFolders const & runtimeFolders,
-                Data::Log::LogManager & appHostLogManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ TxnReplicator::IRuntimeFolders const & runtimeFolders,
+                /* [in] */ Data::Log::LogManager & appHostLogManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+                /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ KAllocator & allocator);
 
             ktl::Awaitable<ktl::StatusCode> CreateCopyLogAsync(
-                TxnReplicator::Epoch const startingEpoch,
-                std::int64_t startingLsn,
-                LogRecordLib::IndexingLogRecord::SPtr & newHead) override;
+                /* [in] */ TxnReplicator::Epoch const startingEpoch,
+                /* [in] */ std::int64_t startingLsn,
+                /* [out] */ LogRecordLib::IndexingLogRecord::SPtr & newHead) override;
 
             ktl::Awaitable<ktl::StatusCode> DeleteLogAsync() override;
 
             ktl::Awaitable<ktl::StatusCode> RenameCopyLogAtomicallyAsync() override;
 
-            ktl::Awaitable<ktl::StatusCode> InitializeAsync(KString const & dedicatedLogPath) override;
+            ktl::Awaitable<ktl::StatusCode> InitializeAsync(/* [in] */ KString const & dedicatedLogPath) override;
 
             void Dispose() override;
 
@@ -53,15 +53,15 @@ namespace Data
         protected:
 
             ktl::Awaitable<ktl::StatusCode> CreateLogFileAsync(
-                bool createNew,
-                ktl::CancellationToken const & cancellationToken,
-                Data::Log::ILogicalLog::SPtr & result) override;
+                /* [in] */ bool createNew,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Data::Log::ILogicalLog::SPtr & result) override;
 
         private:
 
             static ktl::StatusCode StringToGuid(
-                std::wstring const & string,
-                KGuid& guid
+                /* [in] */ std::wstring const & string,
+                /* [out] */ KGuid& guid
                 );
 
             static Common::Guid ToCommonGuid(KGuid & g)
@@ -70,17 +70,17 @@ namespace Data
             }
 
             KLogManager(
-                Utilities::PartitionedReplicaId const & traceId,
-                TxnReplicator::IRuntimeFolders const & runtimeFolders,
-                Data::Log::LogManager & appHostLogManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ TxnReplicator::IRuntimeFolders const & runtimeFolders,
+                /* [in] */ Data::Log::LogManager & appHostLogManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+                /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient);
 
             ktl::Awaitable<void> DeleteLogFileAsync(
-                KString const & alias,
-                ktl::CancellationToken & cancellationToken);
+                /* [in] */ KString const & alias,
+                /* [in] */ ktl::CancellationToken & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode> OpenPhysicalLogHandleAsync();
 

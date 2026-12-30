@@ -14,10 +14,10 @@ using namespace Data::StateManager;
 using namespace TxnReplicator;
 
 ktl::StatusCode NamedOperationContext::Create(
-    OperationContext const* operationContext,
-    std::int64_t stateProviderId,
-    KAllocator& allocator,
-    SPtr& result) noexcept
+    /* [in] */ OperationContext const* operationContext,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr& result) noexcept
 {
     result = _new(NAMED_OPERATION_CONTEXT_TAG, allocator) NamedOperationContext(operationContext, stateProviderId);
     if (result == nullptr)
@@ -44,8 +44,8 @@ std::int64_t NamedOperationContext::get_StateProviderId() const
 }
 
 NamedOperationContext::NamedOperationContext(
-    OperationContext const* operationContext,
-    std::int64_t stateProviderId)
+    /* [in] */ OperationContext const* operationContext,
+    /* [in] */ std::int64_t stateProviderId)
     : TxnReplicator::OperationContext()
     , operationContextCSPtr_(operationContext)
     , stateProviderId_(stateProviderId)

@@ -25,7 +25,7 @@ namespace ServiceModel
         FABRIC_PROGRESS_UNIT_TYPE ToPublicApi(Enum val);
         Enum FromPublicApi(FABRIC_PROGRESS_UNIT_TYPE val);
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum val);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum val);
 
         DECLARE_ENUM_STRUCTURED_TRACE( ProgressUnitType )
     };

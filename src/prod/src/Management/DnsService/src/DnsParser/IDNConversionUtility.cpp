@@ -17,28 +17,28 @@ using icu::IDNAInfo;
 using icu::UnicodeString;
 
 void WideCharToChar(
-    /* length elements */ LPCWSTR wideCharInput,
-    int length,
-    LPSTR output
+    /* [in][size_is(length)] */ LPCWSTR wideCharInput,
+    /* [in] */ int length,
+    /* [out] */ LPSTR output
 );
 
 void UnsignedcharToWideChar(
-    /* length elements */ UChar* input,
-    int length,
-    LPWSTR wideCharOutput
+    /* [in][size_is(length)] */ UChar* input,
+    /* [in] */ int length,
+    /* [out] */ LPWSTR wideCharOutput
 );
 
 bool IsUTF8(
-    /* inputSize elements */ LPCWSTR input,
-    int inputSize
+    /* [in][size_is(inputSize)] */ LPCWSTR input,
+    /* [in] */ int inputSize
 );
 
 int DNS::IdnToAscii(
-    unsigned long dwFlags,
-    /* unicodeLength elements */ LPCWSTR unicodestr,
-    int unicodeLength,
-    /* asciisize elements */ LPWSTR asciistr,
-    int asciisize
+    /* [in] */ unsigned long dwFlags,
+    /* [in][size_is(unicodeLength)] */ LPCWSTR unicodestr,
+    /* [in] */ int unicodeLength,
+    /* [out][size_is(asciisize)] */ LPWSTR asciistr,
+    /* [in] */ int asciisize
 )
 {
     //pre-processing check
@@ -122,11 +122,11 @@ int DNS::IdnToAscii(
 }
 
 int DNS::IdnToUnicode (
-    unsigned long dwFlags,
-    /* cchASCIIChar elements */ LPCWSTR lpASCIICharStr,
-    int cchASCIIChar,
-    /* cchUnicodeChar elements */ LPWSTR lpUnicodeCharStr,
-    int cchUnicodeChar
+    /* [in] */ unsigned long dwFlags,
+    /* [in][size_is(cchASCIIChar)] */ LPCWSTR lpASCIICharStr,
+    /* [in] */ int cchASCIIChar,
+    /* [out][size_is(cchUnicodeChar)] */ LPWSTR lpUnicodeCharStr,
+    /* [in] */ int cchUnicodeChar
 )
 {
     //pre-processing check
@@ -210,9 +210,9 @@ int DNS::IdnToUnicode (
 }
 
 void WideCharToChar(
-    /* length elements */ LPCWSTR wideCharInput,
-    int length,
-    LPSTR output
+    /* [in][size_is(length)] */ LPCWSTR wideCharInput,
+    /* [in] */ int length,
+    /* [out] */ LPSTR output
 )
 {
     for (int i = 0; i < length; i++) 
@@ -223,9 +223,9 @@ void WideCharToChar(
 }
 
 void UnsignedcharToWideChar(
-    /* length elements */ UChar* input,
-    int length,
-    LPWSTR wideCharOutput
+    /* [in][size_is(length)] */ UChar* input,
+    /* [in] */ int length,
+    /* [out] */ LPWSTR wideCharOutput
 )
 {
     for (int i = 0; i < length; i++) 
@@ -236,8 +236,8 @@ void UnsignedcharToWideChar(
 }
 
 bool IsUTF8(
-    /* inputSize elements */ LPCWSTR input,
-    int inputSize
+    /* [in][size_is(inputSize)] */ LPCWSTR input,
+    /* [in] */ int inputSize
 )
 {
     for (int i = 0; i < inputSize; i++) 

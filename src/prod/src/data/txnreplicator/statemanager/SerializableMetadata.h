@@ -21,21 +21,21 @@ namespace Data
             // Name and typeString can not be null, thus we use copy by referance here. However initializationParameters can be null, use pointer
             // For type less than 8 bytes, use copy by value
             static ktl::StatusCode Create(
-                KUri const & name,
-                KString const & typeString,
-                std::int64_t stateProviderId,
-                std::int64_t parentStateProviderId,
-                FABRIC_SEQUENCE_NUMBER createLSN,
-                FABRIC_SEQUENCE_NUMBER deleteLSN,
-                MetadataMode::Enum metadataMode,
-                KAllocator & allocator,
-                Utilities::OperationData const * const initializationParameters,
-                CSPtr & result) noexcept;
+                /* [in] */ KUri const & name,
+                /* [in] */ KString const & typeString,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ std::int64_t parentStateProviderId,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER createLSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER deleteLSN,
+                /* [in] */ MetadataMode::Enum metadataMode,
+                /* [in] */ KAllocator & allocator,
+                /* [in][optional] */ Utilities::OperationData const * const initializationParameters,
+                /* [out] */ CSPtr & result) noexcept;
 
             static ktl::StatusCode Create(
-                Metadata const & metadata,
-                KAllocator & allocator,
-                CSPtr & result) noexcept;
+                /* [in] */ Metadata const & metadata,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ CSPtr & result) noexcept;
 
         public:
             // All property get with const keyword, making sure can't change member variables
@@ -66,14 +66,14 @@ namespace Data
 
         private: // Constructor
             SerializableMetadata(
-                KUri const & name,
-                KString const & typeString,
-                std::int64_t stateProviderId,
-                std::int64_t parentStateProviderId,
-                FABRIC_SEQUENCE_NUMBER createLSN,
-                FABRIC_SEQUENCE_NUMBER deleteLSN,
-                MetadataMode::Enum metadataMode,
-                Utilities::OperationData const * const initializationParameters) noexcept;
+                /* [in] */ KUri const & name,
+                /* [in] */ KString const & typeString,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ std::int64_t parentStateProviderId,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER createLSN,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER deleteLSN,
+                /* [in] */ MetadataMode::Enum metadataMode,
+                /* [in][optional] */ Utilities::OperationData const * const initializationParameters) noexcept;
 
         private: 
             // For SerializableMetadata, all members are initialized in the constructor and will not be changed later, so set all members to const

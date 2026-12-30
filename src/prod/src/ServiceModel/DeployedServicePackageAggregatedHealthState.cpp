@@ -51,8 +51,8 @@ DeployedServicePackageAggregatedHealthState::~DeployedServicePackageAggregatedHe
 }
 
 Common::ErrorCode DeployedServicePackageAggregatedHealthState::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE & publicDeployedServicePackageAggregatedHealthState) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE & publicDeployedServicePackageAggregatedHealthState) const
 {
     // Entity information
     publicDeployedServicePackageAggregatedHealthState.ApplicationName = heap.AddString(applicationName_);
@@ -116,7 +116,7 @@ Common::ErrorCode DeployedServicePackageAggregatedHealthState::FromPublicApi(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DeployedServicePackageAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedServicePackageAggregatedHealthState::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write(
         "DeployedServicePackageAggregatedHealthState({0}+{1}+{2}+{3}: {4})",

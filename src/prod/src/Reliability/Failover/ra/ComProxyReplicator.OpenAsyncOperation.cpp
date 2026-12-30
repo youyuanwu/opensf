@@ -40,7 +40,7 @@ HRESULT ComProxyReplicator::OpenAsyncOperation::EndComAsyncOperation(IFabricAsyn
     return hr;
 }
 
-ErrorCode ComProxyReplicator::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint)
+ErrorCode ComProxyReplicator::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & replicationEndpoint)
 {
     auto thisPtr = AsyncOperation::End<ComProxyReplicator::OpenAsyncOperation>(asyncOperation);
 

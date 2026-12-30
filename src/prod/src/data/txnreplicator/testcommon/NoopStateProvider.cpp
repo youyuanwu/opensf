@@ -19,8 +19,8 @@ Common::StringLiteral const TraceComponent = "NoopStateProvider";
 KStringView const NoopStateProvider::TypeName = L"NoopStateProvider";
 
 NoopStateProvider::SPtr NoopStateProvider::Create(
-    FactoryArguments const & factoryArguments,
-    KAllocator & allocator)
+    /* [in] */ FactoryArguments const & factoryArguments,
+    /* [in] */ KAllocator & allocator)
 {
     NoopStateProvider * pointer = _new(TEST_STATE_PROVIDER_TAG, allocator) NoopStateProvider(factoryArguments);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -29,11 +29,11 @@ NoopStateProvider::SPtr NoopStateProvider::Create(
 }
 
 ktl::StatusCode NoopStateProvider::AddOperation(
-    Transaction & transaction,
-    Data::Utilities::OperationData const * const metadata,
-    Data::Utilities::OperationData const * const undo,
-    Data::Utilities::OperationData const * const redo,
-    TxnReplicator::OperationContext const * const context)
+    /* [in] */ Transaction & transaction,
+    /* [in] */ Data::Utilities::OperationData const * const metadata,
+    /* [in] */ Data::Utilities::OperationData const * const undo,
+    /* [in] */ Data::Utilities::OperationData const * const redo,
+    /* [in] */ TxnReplicator::OperationContext const * const context)
 {    
     return transaction.AddOperation(metadata, undo, redo, stateProviderId_, context);
 }
@@ -56,7 +56,7 @@ OperationData::CSPtr NoopStateProvider::GetInitializationParameters() const
 }
 
 KArray<StateProviderInfo> NoopStateProvider::GetChildren(
-    KUriView const & rootName)
+    /* [in] */ KUriView const & rootName)
 {
     ASSERT_IFNOT(
         rootName.Compare(*name_) == true,
@@ -74,9 +74,9 @@ KArray<StateProviderInfo> NoopStateProvider::GetChildren(
 }
 
 void NoopStateProvider::Initialize(
-    KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
-    KStringView const& workFolder,
-    KSharedArray<IStateProvider2::SPtr> const * const children)
+    /* [in] */ KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
+    /* [in] */ KStringView const& workFolder,
+    /* [in] */ KSharedArray<IStateProvider2::SPtr> const * const children)
 {
     (void)children;
 
@@ -112,7 +112,7 @@ void NoopStateProvider::Initialize(
         ToStringLiteral(workFolder));
 }
 
-Awaitable<void> NoopStateProvider::OpenAsync(CancellationToken const& cancellationToken)
+Awaitable<void> NoopStateProvider::OpenAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -120,8 +120,8 @@ Awaitable<void> NoopStateProvider::OpenAsync(CancellationToken const& cancellati
 }
 
 Awaitable<void> NoopStateProvider::ChangeRoleAsync(
-    FABRIC_REPLICA_ROLE newRole,
-    CancellationToken const& cancellationToken)
+    /* [in] */ FABRIC_REPLICA_ROLE newRole,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     (void)newRole;
     (void)cancellationToken;
@@ -140,7 +140,7 @@ void NoopStateProvider::Abort() noexcept
 {
 }
 
-void NoopStateProvider::PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN)
+void NoopStateProvider::PrepareCheckpoint(/* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN)
 {
     Trace.WriteInfo(
         TraceComponent,
@@ -152,7 +152,7 @@ void NoopStateProvider::PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN)
 }
 
 // PerformCheckpoint will create a actual file and save the information to the file
-Awaitable<void> NoopStateProvider::PerformCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> NoopStateProvider::PerformCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -161,7 +161,7 @@ Awaitable<void> NoopStateProvider::PerformCheckpointAsync(CancellationToken cons
     co_return;
 }
 
-Awaitable<void> NoopStateProvider::CompleteCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> NoopStateProvider::CompleteCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -171,8 +171,8 @@ Awaitable<void> NoopStateProvider::CompleteCheckpointAsync(CancellationToken con
 }
 
 void NoopStateProvider::TraceAndThrowOnFailure(
-    ktl::StatusCode status,
-    std::wstring const & traceInfo) const
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ std::wstring const & traceInfo) const
 {
     if (!ktl::status::succeeded(status))
     {
@@ -188,7 +188,7 @@ void NoopStateProvider::TraceAndThrowOnFailure(
     }
 }
 
-Awaitable<void> NoopStateProvider::RecoverCheckpointAsync(CancellationToken const & cancellationToken)
+Awaitable<void> NoopStateProvider::RecoverCheckpointAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -198,8 +198,8 @@ Awaitable<void> NoopStateProvider::RecoverCheckpointAsync(CancellationToken cons
 }
 
 Awaitable<void> NoopStateProvider::BackupCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)backupDirectory;
     (void)cancellationToken;
@@ -208,8 +208,8 @@ Awaitable<void> NoopStateProvider::BackupCheckpointAsync(
 }
 
 Awaitable<void> NoopStateProvider::RestoreCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -217,7 +217,7 @@ Awaitable<void> NoopStateProvider::RestoreCheckpointAsync(
 }
 
 Awaitable<void> NoopStateProvider::RemoveStateAsync(
-    CancellationToken const& cancellationToken)
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     (void)cancellationToken;
 
@@ -235,9 +235,9 @@ ktl::Awaitable<void> NoopStateProvider::BeginSettingCurrentStateAsync()
 }
 
 Awaitable<void> NoopStateProvider::SetCurrentStateAsync(
-    std::int64_t stateRecordNumber,
-    OperationData const & copyOperationData,
-    CancellationToken const & cancellationToken)
+    /* [in] */ std::int64_t stateRecordNumber,
+    /* [in] */ OperationData const & copyOperationData,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)stateRecordNumber;
     (void)copyOperationData;
@@ -247,7 +247,7 @@ Awaitable<void> NoopStateProvider::SetCurrentStateAsync(
 }
 
 Awaitable<void> NoopStateProvider::EndSettingCurrentStateAsync(
-    CancellationToken const & cancellationToken)
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -262,8 +262,8 @@ Awaitable<void> NoopStateProvider::EndSettingCurrentStateAsync(
 }
 
 Awaitable<void> NoopStateProvider::PrepareForRemoveAsync(
-    TransactionBase const & transactionBase,
-    CancellationToken const & cancellationToken)
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     (void)transactionBase;
     (void)cancellationToken;
@@ -272,22 +272,22 @@ Awaitable<void> NoopStateProvider::PrepareForRemoveAsync(
 }
 
 Awaitable<OperationContext::CSPtr> NoopStateProvider::ApplyAsync(
-    FABRIC_SEQUENCE_NUMBER logicalSequenceNumber,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    OperationData const * const metadataPtr,
-    OperationData const * const dataPtr)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER logicalSequenceNumber,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in][optional] */ OperationData const * const metadataPtr,
+    /* [in][optional] */ OperationData const * const dataPtr)
 {
     co_return nullptr;
 }
 
-void NoopStateProvider::Unlock(OperationContext const & operationContext)
+void NoopStateProvider::Unlock(/* [in] */ OperationContext const & operationContext)
 {
     (void)operationContext;
 }
 
 NoopStateProvider::NoopStateProvider(
-    FactoryArguments const & factoryArguments)
+    /* [in] */ FactoryArguments const & factoryArguments)
     : KObject()
     , KShared()
     , name_()

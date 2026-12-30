@@ -24,16 +24,16 @@ namespace TxnReplicator
             /// <param name="stateProviderWorkDirectory">Work directory for state provider checkpoint files.</param>
             /// <param name="childrenStateProviders">Children state providers.</param>
         virtual void Initialize(
-            KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
-            KStringView const & workFolder,
-            KSharedArray<SPtr> const * const children) = 0;
+            /* [in] */ KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
+            /* [in] */ KStringView const & workFolder,
+            /* [in][optional] */ KSharedArray<SPtr> const * const children) = 0;
 
         /// <summary>
         /// Called when replica is being opened.
         /// </summary>
         /// <param name="cancellationToken">cancellation token.</param>
         /// <returns>Task that represents the asynchronous operation.</returns>
-        virtual ktl::Awaitable<void> OpenAsync(ktl::CancellationToken const & cancellationToken) = 0;
+        virtual ktl::Awaitable<void> OpenAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
         /// <summary>
         /// ChangeRole is called whenever the replica role is being changed.
@@ -42,8 +42,8 @@ namespace TxnReplicator
         /// <param name="cancellationToken">cancellation token.</param>
         /// <returns>Task that represents the asynchronous operation.</returns>
         virtual ktl::Awaitable<void> ChangeRoleAsync(
-            FABRIC_REPLICA_ROLE newRole,
-            ktl::CancellationToken const & cancellationToken
+            /* [in] */ FABRIC_REPLICA_ROLE newRole,
+            /* [in] */ ktl::CancellationToken const & cancellationToken
         ) = 0;
 
         /// <summary>
@@ -52,7 +52,7 @@ namespace TxnReplicator
         /// <param name="cancellationToken">cancellation token.</param>
         /// <returns>Task that represents the asynchronous operation.</returns>
         virtual ktl::Awaitable<void> CloseAsync(
-            ktl::CancellationToken const & cancellationToken
+            /* [in] */ ktl::CancellationToken const & cancellationToken
         ) = 0;
 
         /// <summary>
@@ -62,18 +62,18 @@ namespace TxnReplicator
 
     public: // Checkpoint APIs
         virtual void PrepareCheckpoint(
-            std::int64_t checkpointLSN) = 0;
+            /* [in] */ std::int64_t checkpointLSN) = 0;
         virtual ktl::Awaitable<void> PerformCheckpointAsync(
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
         virtual ktl::Awaitable<void> CompleteCheckpointAsync(
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
         /// <summary>
         /// Called when replica is being opened.
         /// </summary>
         /// <returns>Task that represents the asynchronous operation.</returns>
         virtual ktl::Awaitable<void> RecoverCheckpointAsync(
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
         /// <summary>
         /// Backup the existing checkpoint state on local disk (if any) to the given directory.
@@ -82,8 +82,8 @@ namespace TxnReplicator
         /// <param name="cancellationToken">Request cancellation of the checkpoint backup.</param>
         /// <returns>Task that represents the asynchronous operation.</returns>
         virtual ktl::Awaitable<void> BackupCheckpointAsync(
-            KString const & backupDirectory,
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ KString const & backupDirectory,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
         /// <summary>
         /// Restore the checkpoint state from the given directory.
@@ -96,15 +96,15 @@ namespace TxnReplicator
         /// checkpoint is not recovered from.
         /// </remarks>
         virtual ktl::Awaitable<void> RestoreCheckpointAsync(
-            KString const & backupDirectory,
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ KString const & backupDirectory,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
         /// <summary>
         /// Remove state.
         /// </summary>
         /// <returns>Task that represents the asynchronous operation.</returns>
         virtual ktl::Awaitable<void> RemoveStateAsync(
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
         /// <summary>
         /// Gets current copy state from primary.
@@ -124,34 +124,34 @@ namespace TxnReplicator
         /// <param name="data">data that needs to be copied to the secondary.</param>
         /// <returns>Task that represents the asynchronous operation.</returns>
         virtual ktl::Awaitable<void> SetCurrentStateAsync(
-            std::int64_t stateRecordNumber,
-            Data::Utilities::OperationData const & operationData,
-            ktl::CancellationToken const& cancellationToken) = 0;
+            /* [in] */ std::int64_t stateRecordNumber,
+            /* [in] */ Data::Utilities::OperationData const & operationData,
+            /* [in] */ ktl::CancellationToken const& cancellationToken) = 0;
 
         /// <summary>
         /// Called at the end of set state. This API will not get called if copy process gets aborted in the middle.
         /// </summary>
         virtual ktl::Awaitable<void> EndSettingCurrentStateAsync(
-            ktl::CancellationToken const& cancellationToken) = 0;
+            /* [in] */ ktl::CancellationToken const& cancellationToken) = 0;
 
     public: // Remove State Provider operations.
         virtual ktl::Awaitable<void> PrepareForRemoveAsync(
-            TransactionBase const & transactionBase,
-            ktl::CancellationToken const & cancellationToken) = 0;
+            /* [in] */ TransactionBase const & transactionBase,
+            /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
     public: // State Provider Operations
         virtual ktl::Awaitable<OperationContext::CSPtr> ApplyAsync(
-            std::int64_t logicalSequenceNumber,
-            TransactionBase const & transactionBase,
-            ApplyContext::Enum applyContext,
-            Data::Utilities::OperationData const * const metadataPtr,
-            Data::Utilities::OperationData const * const dataPtr) = 0;
+            /* [in] */ std::int64_t logicalSequenceNumber,
+            /* [in] */ TransactionBase const & transactionBase,
+            /* [in] */ ApplyContext::Enum applyContext,
+            /* [in][optional] */ Data::Utilities::OperationData const * const metadataPtr,
+            /* [in][optional] */ Data::Utilities::OperationData const * const dataPtr) = 0;
 
         // TODO: Consider: Should operationContext be const?
         // Today we are passing in a constant operation context.
         // This is because we are taking it in as constant (promising user to not change it).
         // This makes it interesting since we do not allow the user to change their own object.
         // One workaround would be to const cast at SM just before dispatching.
-        virtual void Unlock(OperationContext const & operationContext) = 0;
+        virtual void Unlock(/* [in] */ OperationContext const & operationContext) = 0;
     };
 }

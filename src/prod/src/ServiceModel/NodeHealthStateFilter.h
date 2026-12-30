@@ -32,15 +32,15 @@ namespace ServiceModel
         void set_NodeNameFilter(std::wstring const & value) { nodeNameFilter_ = value; }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, NodeHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ NodeHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_NODE_HEALTH_STATE_FILTER const & publicNodeHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_02(healthStateFilter_, nodeNameFilter_);
 

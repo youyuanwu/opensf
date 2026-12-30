@@ -20,44 +20,44 @@ namespace DNS
 
     public:
         static void Create(
-            UdpListener::SPtr& spServer,
-            KAllocator& allocator,
-            const IDnsTracer::SPtr& spTracer,
-            const INetIoManager::SPtr& spManager,
+            /* [out] */ UdpListener::SPtr& spServer,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ const INetIoManager::SPtr& spManager,
             asio::io_context& context,
-            bool fEnableSocketAddressReuse
+            /* [in] */ bool fEnableSocketAddressReuse
         );
 
     private:
         UdpListener(
-            const IDnsTracer::SPtr& spTracer,
-            const INetIoManager::SPtr& spManager,
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ const INetIoManager::SPtr& spManager,
             asio::io_context& context,
-            bool fEnableSocketAddressReuse
+            /* [in] */ bool fEnableSocketAddressReuse
         );
 
     public:
         // IUdpListener Impl.
         virtual bool StartListener(
-            KAsyncContextBase* const parent,
-            USHORT& port,
-            UdpListenerCallback completionCallback
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in][out] */ USHORT& port,
+            /* [in] */ UdpListenerCallback completionCallback
         ) override;
 
         virtual bool CloseAsync() override;
 
         virtual void ReadAsync(
-            KBuffer& buffer,
-            ISocketAddress& addressFrom,
-            UdpReadOpCompletedCallback readCallback,
-            ULONG timeoutInMs
+            /* [out] */ KBuffer& buffer,
+            /* [out] */ ISocketAddress& addressFrom,
+            /* [in] */ UdpReadOpCompletedCallback readCallback,
+            /* [in] */ ULONG timeoutInMs
         ) override;
 
         virtual void WriteAsync(
-            KBuffer& buffer,
-            ULONG numberOfBytesToWrite,
-            ISocketAddress& addressTo,
-            UdpWriteOpCompletedCallback writeCallback
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG numberOfBytesToWrite,
+            /* [in] */ ISocketAddress& addressTo,
+            /* [in] */ UdpWriteOpCompletedCallback writeCallback
         ) override;
 
     private:

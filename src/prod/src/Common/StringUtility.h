@@ -528,18 +528,18 @@ namespace Common
             return FormatValue(item);
         }
 
-        static SfResult LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output);
-        static SfResult LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
-        static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, std::wstring & output);
-        static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
-        static SfResult LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path);
-        static ErrorCode LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
+        static SfResult LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, /* [in][out] */ std::wstring & output);
+        static SfResult LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output);
+        static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, /* [in][out] */ std::wstring & output);
+        static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output);
+        static SfResult LpcwstrToFilePath(wchar_t const * ptr, /* [out] */ std::wstring & path);
+        static ErrorCode LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, /* [in][out] */ std::wstring & output);
 
-        static bool TruncateIfNeeded(std::wstring & s, size_t maxSize);
-        static void ReplaceEndWithTruncateMarker(std::wstring & s);
-        static std::wstring LimitNumberOfCharacters(const std::wstring & s, wchar_t token, size_t maxSize);
-        static bool TruncateStartIfNeeded(std::wstring & s, size_t maxSize);
-        static void ReplaceStartWithTruncateMarker(std::wstring & s);
+        static bool TruncateIfNeeded(/* [in] */ std::wstring & s, size_t maxSize);
+        static void ReplaceEndWithTruncateMarker(/* [in] */ std::wstring & s);
+        static std::wstring LimitNumberOfCharacters(/* [in] */ const std::wstring & s, wchar_t token, size_t maxSize);
+        static bool TruncateStartIfNeeded(/* [in] */ std::wstring & s, size_t maxSize);
+        static void ReplaceStartWithTruncateMarker(/* [in] */ std::wstring & s);
 
         // -----------------------------------------------------
         // Convert from wstring to basic types
@@ -548,7 +548,7 @@ namespace Common
         template <typename T>
         static bool TryFromWString(
             std::wstring const & string,
-            T & parsed)
+            /* [out] */ T & parsed)
         {
             return TryFromWString(string, parsed, 0);
         }
@@ -556,7 +556,7 @@ namespace Common
         template <>
         bool TryFromWString<double>(
             std::wstring const & string,
-            double & parsed)
+            /* [out] */ double & parsed)
         {
             return TraceParseReturn(
                 TryParseDouble(string, parsed),
@@ -579,7 +579,7 @@ namespace Common
         template <typename T>
         static bool TryFromWString(
             std::wstring const & string,
-            T & parsed,
+            /* [out] */ T & parsed,
             uint base)
         {
             static_assert(std::is_integral<T>::value, "must be integral types");
@@ -596,7 +596,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                TInt & parsed,
+                /* [out] */ TInt & parsed,
                 uint base);
         };
 
@@ -605,7 +605,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                TInt & parsed,
+                /* [out] */ TInt & parsed,
                 uint base)
             {
                 uint64 value = 0;
@@ -620,7 +620,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                TInt & parsed,
+                /* [out] */ TInt & parsed,
                 uint base)
             {
                 int64 value = 0;
@@ -634,7 +634,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                bool & parsed)
+                /* [out] */ bool & parsed)
             {
                 if (AreEqualCaseInsensitive(string, L"true"))
                 {
@@ -654,7 +654,7 @@ namespace Common
         // -----------------------------------------------------
         // Convert from NATIVE type
         // -----------------------------------------------------
-        static SfResult FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output);
+        static SfResult FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, /* [out] */ std::vector<std::wstring> & output);
 
         static Win32ULong GetDataLength(wchar_t const * data)
         {
@@ -680,7 +680,7 @@ namespace Common
     };
 
     template <>
-    bool StringUtility::TryFromWString<bool>(std::wstring const & string, bool & parsed);
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, /* [out] */ bool & parsed);
 
     template<class StringType>
     struct IsLessCaseInsensitiveComparer

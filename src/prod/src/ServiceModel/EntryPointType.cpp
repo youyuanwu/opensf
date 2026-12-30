@@ -41,7 +41,7 @@ namespace ServiceModel
             }
         }
 
-        ErrorCode EntryPointType::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND const & publicVal, Enum & val)
+        ErrorCode EntryPointType::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND const & publicVal, /* [out] */ Enum & val)
         {
             switch (publicVal)
             {
@@ -81,7 +81,7 @@ namespace ServiceModel
             }
         }
 
-        bool EntryPointType::TryParseFromString(std::wstring const& string, Enum & val)
+        bool EntryPointType::TryParseFromString(std::wstring const& string, /* [out] */ Enum & val)
         {
             val = EntryPointType::None;
 

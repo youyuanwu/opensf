@@ -98,7 +98,7 @@ namespace Common
             return *this;
         }
 
-        void Swap(ComPointer<TComInterface> & other) throw()
+        void Swap(/* [in] */ ComPointer<TComInterface> & other) throw()
         {
             TComInterface * p = p_;
             p_ = other.p_;
@@ -149,7 +149,7 @@ namespace Common
             return reinterpret_cast<void **>(&p_);
         }
 
-        void SetNoAddRef(TComInterface * p) throw()
+        void SetNoAddRef(/* [in][optional] */ TComInterface * p) throw()
         {
             if (p != p_)
             {
@@ -158,7 +158,7 @@ namespace Common
             }
         }
 
-        void SetAndAddRef(TComInterface * p) throw()
+        void SetAndAddRef(/* [in][optional] */ TComInterface * p) throw()
         {
             if (p != p_)
             {

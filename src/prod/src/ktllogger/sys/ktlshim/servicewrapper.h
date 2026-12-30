@@ -34,7 +34,7 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
         
         void
         DeactivateQueue(
-            DeactivateQueueCallback Callback
+            /* [in][optional] */ DeactivateQueueCallback Callback
             );
 
         //
@@ -50,15 +50,15 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
             K_FORCE_SHARED(GlobalContext);
 
             GlobalContext(
-                KActivityId ActivityId
+                /* [in] */ KActivityId ActivityId
                 );
 
         public:
             static ktl::StatusCode Create(
-                KGuid Id,
-                KAllocator& Allocator,
-                std::uint32_t AllocationTag,
-                GlobalContext::SPtr& GlobalContext);
+                /* [in] */ KGuid Id,
+                /* [in] */ KAllocator& Allocator,
+                /* [in] */ std::uint32_t AllocationTag,
+                /* [out] */ GlobalContext::SPtr& GlobalContext);
         };
         
 
@@ -103,15 +103,15 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
             
             protected:
                 Operation(
-                    ServiceWrapper& Service
+                    /* [in] */ ServiceWrapper& Service
                 );
                 
             public:
                 static ktl::StatusCode Create(
-                    Operation::SPtr& Context,
-                    ServiceWrapper& Service,
-                    KAllocator& Allocator,
-                    std::uint32_t AllocationTag
+                    /* [out] */ Operation::SPtr& Context,
+                    /* [in] */ ServiceWrapper& Service,
+                    /* [in] */ KAllocator& Allocator,
+                    /* [in] */ std::uint32_t AllocationTag
                 );
                 
                 typedef enum { Open, Close, Shutdown, Creation, Delete, Recover } OperationType;
@@ -136,8 +136,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // start.
                 //
                 void StartOpenOperation(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
                 //
@@ -146,9 +146,9 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // will be closed.
                 //
                 void StartCloseOperation(
-                    void* ClosingService,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ void* ClosingService,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
                 //
@@ -158,8 +158,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // with the service wrapper.
                 //
                 void StartShutdownOperation(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
                 //
@@ -168,8 +168,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // this does not instantiate the service object. 
                 //
                 void StartCreateOperation(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
                 //
@@ -178,8 +178,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // this does not instantiate the service object. 
                 //
                 void StartDeleteOperation(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
                 
                 //
@@ -189,8 +189,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // the underlying service
                 //
                 void StartRecoverOperation(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
                 
                 //
@@ -200,7 +200,7 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 // the next operation in the queue
                 //
                 void CompleteOpAndStartNext(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
                 
             protected:
@@ -213,8 +213,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 
             private:
                 void StartAndQueueOperation(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
 
             protected:
@@ -227,15 +227,15 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
         };
 
         typedef ktl::StatusCode (*CreateServiceFactory)(
-            KSharedPtr<WrappedServiceBase>& Context,
-            ServiceWrapper& FreeService,
-            ServiceWrapper::Operation& OperationOpen,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ KSharedPtr<WrappedServiceBase>& Context,
+            /* [in] */ ServiceWrapper& FreeService,
+            /* [in] */ ServiceWrapper::Operation& OperationOpen,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
         
         ServiceWrapper::ServiceWrapper(
-            CreateServiceFactory CreateUnderlyingService
+            /* [in] */ CreateServiceFactory CreateUnderlyingService
             );
         
         
@@ -247,7 +247,7 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
             friend ServiceWrapper;
             
             WaitForQueueToDeactiveContext(
-                ServiceWrapper& Service
+                /* [in] */ ServiceWrapper& Service
             );
 
             private:
@@ -260,8 +260,8 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
                 }
 
                 void DeactivateCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
             private:
@@ -275,21 +275,21 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
         // OnOperationDeleteOrShutdown should not be overridden.
         //
         void OnOperationOpen(
-            Operation& Op
+            /* [in] */ Operation& Op
         );
         
         virtual ktl::StatusCode OpenToCloseTransitionWorker(
-            ktl::StatusCode Status,
-            ServiceWrapper::Operation& Op,
-            KAsyncServiceBase::CloseCompletionCallback CloseCompletion
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ ServiceWrapper::Operation& Op,
+            /* [in] */ KAsyncServiceBase::CloseCompletionCallback CloseCompletion
             );
         
         void OnOperationClose(
-            Operation& Op
+            /* [in] */ Operation& Op
         );
 
         void OnOperationDeleteOrShutdown(
-            Operation& Op
+            /* [in] */ Operation& Op
         );
 
         //
@@ -298,11 +298,11 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
         // successfully and dequeues the next item
         //
         virtual void OnOperationCreate(
-            Operation& Op
+            /* [in] */ Operation& Op
         );
 
         virtual void OnOperationDelete(
-            Operation& Op
+            /* [in] */ Operation& Op
         );
 
     public:
@@ -325,55 +325,55 @@ class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWra
 
         void
         DroppedItemCallback(
-            KAsyncQueue<Operation>& DeactivatingQueue,
-            Operation& DroppedItem
+            /* [in] */ KAsyncQueue<Operation>& DeactivatingQueue,
+            /* [in] */ Operation& DroppedItem
             );
 
         void DequeueCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
 
         void
         OpenCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncServiceBase& Async,
-            ktl::StatusCode Status
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncServiceBase& Async,
+            /* [in] */ ktl::StatusCode Status
             );
 
         void
         CloseCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncServiceBase& Async,
-            ktl::StatusCode Status
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncServiceBase& Async,
+            /* [in] */ ktl::StatusCode Status
             );
         
         void
         RecoveryOpenCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncServiceBase& Async,
-            ktl::StatusCode Status
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncServiceBase& Async,
+            /* [in] */ ktl::StatusCode Status
             );
 
         void OuterOperationRecover(
-            Operation& Op
+            /* [in] */ Operation& Op
             );
 
         ktl::StatusCode OperationCloseWorker(
-            Operation& Op,
-            KAsyncServiceBase::CloseCompletionCallback CloseCompletion
+            /* [in] */ Operation& Op,
+            /* [in] */ KAsyncServiceBase::CloseCompletionCallback CloseCompletion
             );
 
         ktl::StatusCode OperationOpenWorker(
-            Operation& Op,
-            KAsyncServiceBase::OpenCompletionCallback OpenCompletion
+            /* [in] */ Operation& Op,
+            /* [in] */ KAsyncServiceBase::OpenCompletionCallback OpenCompletion
             );              
         
         void
         ForceCloseCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncServiceBase& Async,
-            ktl::StatusCode Status
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncServiceBase& Async,
+            /* [in] */ ktl::StatusCode Status
             );
         
     private:
@@ -414,22 +414,22 @@ class WrappedServiceBase abstract : public KAsyncServiceBase
     
     protected:
         static ktl::StatusCode CreateUnderlyingService(
-            WrappedServiceBase::SPtr& Context,
-            ServiceWrapper& FreeService,
-            ServiceWrapper::Operation& OperationOpen,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ WrappedServiceBase::SPtr& Context,
+            /* [in] */ ServiceWrapper& FreeService,
+            /* [in] */ ServiceWrapper::Operation& OperationOpen,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         virtual ktl::StatusCode StartServiceOpen(
-            KAsyncContextBase* const ParentAsync,
-            OpenCompletionCallback OpenCallbackPtr,
-            KAsyncGlobalContext* const GlobalContextOverride = nullptr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+            /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr
         ) = 0;
 
         virtual ktl::StatusCode StartServiceClose(
-            KAsyncContextBase* const ParentAsync,
-            CloseCompletionCallback CloseCallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
         ) = 0;      
 };
 

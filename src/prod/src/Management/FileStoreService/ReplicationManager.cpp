@@ -539,10 +539,10 @@ void ReplicationManager::TryRefreshShareLocations(wstring const & relativeStoreP
 //
 ErrorCode ReplicationManager::IsFilePresentInPrimary(
     std::wstring const & relativeStorePath,
-    bool & isPresent,
-    FileState::Enum & fileState,
-    StoreFileVersion & currentFileVersion,
-    std::wstring & primaryStoreShare) const
+    /* [out] */ bool & isPresent,
+    /* [out] */ FileState::Enum & fileState,
+    /* [out] */ StoreFileVersion & currentFileVersion,
+    /* [out] */ std::wstring & primaryStoreShare) const
 {
     ManualResetEvent operationCompleted;
     ErrorCode error;
@@ -623,8 +623,8 @@ ErrorCode ReplicationManager::EnsurePrimaryStoreShareLocation()
 void ReplicationManager::GetReplicationFileAction(
     FileState::Enum fileState, 
     wstring const & key, 
-    bool & shouldCopy,
-    bool & shouldDelete)
+    /* [out] */ bool & shouldCopy,
+    /* [out] */ bool & shouldDelete)
 {
     switch (fileState)
     {

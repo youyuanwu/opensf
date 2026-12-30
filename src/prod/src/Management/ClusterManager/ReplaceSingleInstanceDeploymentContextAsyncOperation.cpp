@@ -24,8 +24,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ReplaceSingleInstanceDeploymentContextAsyncOperation");
 
 ReplaceSingleInstanceDeploymentContextAsyncOperation::ReplaceSingleInstanceDeploymentContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    SingleInstanceDeploymentContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ SingleInstanceDeploymentContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

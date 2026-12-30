@@ -509,13 +509,13 @@ void RolloutManager::ExternallyFailUpgrade(RolloutContext const & context)
     }
 }
 
-void RolloutManager::PostRolloutContextProcessing(RolloutContext & context)
+void RolloutManager::PostRolloutContextProcessing(/* [in] */ RolloutContext & context)
 {
     auto root = replica_.CreateComponentRoot();
     context.SetRetryTimer([this, root, &context]() { this->ProcessRolloutContext(context); }, replica_.ContextProcessingDelay);
 }
 
-void RolloutManager::ScheduleRolloutContextProcessing(RolloutContext & context, TimeSpan const retryDelay)
+void RolloutManager::ScheduleRolloutContextProcessing(/* [in] */ RolloutContext & context, TimeSpan const retryDelay)
 {
     if (!this->IsActive)
     {
@@ -533,7 +533,7 @@ void RolloutManager::ScheduleRolloutContextProcessing(RolloutContext & context, 
     }
 }
 
-void RolloutManager::ProcessRolloutContext(RolloutContext & context)
+void RolloutManager::ProcessRolloutContext(/* [in] */ RolloutContext & context)
 {
     // Root the hierarchy long enough for any async operations to start
     auto snap = replicaSPtr_;
@@ -892,7 +892,7 @@ void RolloutManager::ProcessRolloutContext(RolloutContext & context)
 }
 
 void RolloutManager::FinishProcessingRolloutContext(
-    RolloutContext & context,
+    /* [in] */ RolloutContext & context,
     AsyncOperationSPtr const & operation,
     bool expectedCompletedSynchronously)
 {
@@ -910,7 +910,7 @@ void RolloutManager::FinishProcessingRolloutContext(
     }
 }
 
-void RolloutManager::ProcessPendingApplicationType(ApplicationTypeContext & context)
+void RolloutManager::ProcessPendingApplicationType(/* [in] */ ApplicationTypeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessApplicationTypeContextAsyncOperation>(
         *this,
@@ -922,7 +922,7 @@ void RolloutManager::ProcessPendingApplicationType(ApplicationTypeContext & cont
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingApplication(ApplicationContext & context)
+void RolloutManager::ProcessPendingApplication(/* [in] */ ApplicationContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessApplicationContextAsyncOperation>(
         *this,
@@ -934,7 +934,7 @@ void RolloutManager::ProcessPendingApplication(ApplicationContext & context)
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingComposeDeployment(ComposeDeploymentContext & context)
+void RolloutManager::ProcessPendingComposeDeployment(/* [in] */ ComposeDeploymentContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessComposeDeploymentContextAsyncOperation>(
         *this,
@@ -945,7 +945,7 @@ void RolloutManager::ProcessPendingComposeDeployment(ComposeDeploymentContext & 
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingSingleInstanceDeployment(SingleInstanceDeploymentContext & context)
+void RolloutManager::ProcessPendingSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessSingleInstanceDeploymentContextAsyncOperation>(
         *this,
@@ -956,7 +956,7 @@ void RolloutManager::ProcessPendingSingleInstanceDeployment(SingleInstanceDeploy
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingSingleInstanceDeploymentUpgrade(SingleInstanceDeploymentUpgradeContext &context)
+void RolloutManager::ProcessPendingSingleInstanceDeploymentUpgrade(/* [in] */ SingleInstanceDeploymentUpgradeContext &context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation>(
         *this,
@@ -967,7 +967,7 @@ void RolloutManager::ProcessPendingSingleInstanceDeploymentUpgrade(SingleInstanc
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingComposeDeploymentUpgrade(ComposeDeploymentUpgradeContext &context)
+void RolloutManager::ProcessPendingComposeDeploymentUpgrade(/* [in] */ ComposeDeploymentUpgradeContext &context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessComposeDeploymentUpgradeAsyncOperation>(
         *this,
@@ -978,7 +978,7 @@ void RolloutManager::ProcessPendingComposeDeploymentUpgrade(ComposeDeploymentUpg
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingApplicationUpdate(ApplicationUpdateContext & context, bool failed)
+void RolloutManager::ProcessPendingApplicationUpdate(/* [in] */ ApplicationUpdateContext & context, bool failed)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessApplicationContextUpdateAsyncOperation>(
         *this,
@@ -991,7 +991,7 @@ void RolloutManager::ProcessPendingApplicationUpdate(ApplicationUpdateContext & 
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingService(ServiceContext & context)
+void RolloutManager::ProcessPendingService(/* [in] */ ServiceContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessServiceContextAsyncOperation>(
         *this,
@@ -1003,7 +1003,7 @@ void RolloutManager::ProcessPendingService(ServiceContext & context)
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingApplicationUpgrade(ApplicationUpgradeContext & context)
+void RolloutManager::ProcessPendingApplicationUpgrade(/* [in] */ ApplicationUpgradeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessApplicationUpgradeContextAsyncOperation>(
         *this,
@@ -1014,7 +1014,7 @@ void RolloutManager::ProcessPendingApplicationUpgrade(ApplicationUpgradeContext 
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingFabricProvision(FabricProvisionContext & context)
+void RolloutManager::ProcessPendingFabricProvision(/* [in] */ FabricProvisionContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessFabricProvisionContextAsyncOperation>(
         *this,
@@ -1026,7 +1026,7 @@ void RolloutManager::ProcessPendingFabricProvision(FabricProvisionContext & cont
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingFabricUpgrade(FabricUpgradeContext & context)
+void RolloutManager::ProcessPendingFabricUpgrade(/* [in] */ FabricUpgradeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessFabricUpgradeContextAsyncOperation>(
         *this,
@@ -1037,7 +1037,7 @@ void RolloutManager::ProcessPendingFabricUpgrade(FabricUpgradeContext & context)
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessPendingInfrastructureTask(InfrastructureTaskContext & context)
+void RolloutManager::ProcessPendingInfrastructureTask(/* [in] */ InfrastructureTaskContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ProcessInfrastructureTaskContextAsyncOperation>(
         *this,
@@ -1049,7 +1049,7 @@ void RolloutManager::ProcessPendingInfrastructureTask(InfrastructureTaskContext 
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::DeletePendingApplicationType(ApplicationTypeContext & context)
+void RolloutManager::DeletePendingApplicationType(/* [in] */ ApplicationTypeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<DeleteApplicationTypeContextAsyncOperation>(
         *this,
@@ -1061,7 +1061,7 @@ void RolloutManager::DeletePendingApplicationType(ApplicationTypeContext & conte
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::DeletePendingApplication(ApplicationContext & context)
+void RolloutManager::DeletePendingApplication(/* [in] */ ApplicationContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<DeleteApplicationContextAsyncOperation>(
         *this,
@@ -1073,7 +1073,7 @@ void RolloutManager::DeletePendingApplication(ApplicationContext & context)
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::DeletePendingComposeDeployment(ComposeDeploymentContext & context)
+void RolloutManager::DeletePendingComposeDeployment(/* [in] */ ComposeDeploymentContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<DeleteComposeDeploymentContextAsyncOperation>(
         *this,
@@ -1085,7 +1085,7 @@ void RolloutManager::DeletePendingComposeDeployment(ComposeDeploymentContext & c
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::DeletePendingSingleInstanceDeployment(SingleInstanceDeploymentContext & context)
+void RolloutManager::DeletePendingSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<DeleteSingleInstanceDeploymentContextAsyncOperation>(
         *this,
@@ -1097,7 +1097,7 @@ void RolloutManager::DeletePendingSingleInstanceDeployment(SingleInstanceDeploym
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::DeletePendingService(ServiceContext & context)
+void RolloutManager::DeletePendingService(/* [in] */ ServiceContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<DeleteServiceContextAsyncOperation>(
         *this,
@@ -1109,7 +1109,7 @@ void RolloutManager::DeletePendingService(ServiceContext & context)
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ClearPendingApplicationUpgrade(ApplicationUpgradeContext & context)
+void RolloutManager::ClearPendingApplicationUpgrade(/* [in] */ ApplicationUpgradeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ClearApplicationUpgradeContextAsyncOperation>(
         *this,
@@ -1121,7 +1121,7 @@ void RolloutManager::ClearPendingApplicationUpgrade(ApplicationUpgradeContext & 
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ClearPendingComposeDeploymentUpgrade(ComposeDeploymentUpgradeContext & context)
+void RolloutManager::ClearPendingComposeDeploymentUpgrade(/* [in] */ ComposeDeploymentUpgradeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ClearComposeDeploymentUpgradeContextAsyncOperation>(
         *this,
@@ -1133,7 +1133,7 @@ void RolloutManager::ClearPendingComposeDeploymentUpgrade(ComposeDeploymentUpgra
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ClearPendingSingleInstanceDeploymentUpgrade(SingleInstanceDeploymentUpgradeContext & context)
+void RolloutManager::ClearPendingSingleInstanceDeploymentUpgrade(/* [in] */ SingleInstanceDeploymentUpgradeContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ClearSingleInstanceDeploymentUpgradeContextAsyncOperation>(
         *this,
@@ -1144,7 +1144,7 @@ void RolloutManager::ClearPendingSingleInstanceDeploymentUpgrade(SingleInstanceD
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessFailedComposeDeployment(ComposeDeploymentContext &context)
+void RolloutManager::ProcessFailedComposeDeployment(/* [in] */ ComposeDeploymentContext &context)
 {
     //
     // The delete operation uses the context state - Failed vs DeletePending to distinguish cleanup(rollback) vs actual delete
@@ -1182,7 +1182,7 @@ void RolloutManager::OnProcessFailedComposeDeploymentComplete(
     }
 }
 
-void RolloutManager::ProcessFailedSingleInstanceDeployment(SingleInstanceDeploymentContext &context)
+void RolloutManager::ProcessFailedSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext &context)
 {
     //
     // The delete operation uses the context state - Failed vs DeletePending to distinguish cleanup(rollback) vs actual delete
@@ -1221,7 +1221,7 @@ void RolloutManager::OnProcessFailedSingleInstanceDeploymentComplete(
     }
 }
 
-void RolloutManager::ProcessReplacingSingleInstanceDeployment(SingleInstanceDeploymentContext & context)
+void RolloutManager::ProcessReplacingSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext & context)
 {
     auto operation = AsyncOperation::CreateAndStart<ReplaceSingleInstanceDeploymentContextAsyncOperation>(
         *this,
@@ -1233,7 +1233,7 @@ void RolloutManager::ProcessReplacingSingleInstanceDeployment(SingleInstanceDepl
     this->FinishProcessingRolloutContext(context, operation, true);
 }
 
-void RolloutManager::ProcessUnknown(RolloutContext & context)
+void RolloutManager::ProcessUnknown(/* [in] */ RolloutContext & context)
 {
     ErrorCode error = Refresh(context);
 
@@ -1247,7 +1247,7 @@ void RolloutManager::ProcessUnknown(RolloutContext & context)
     }
 }
 
-void RolloutManager::ProcessCompleted(RolloutContext & context)
+void RolloutManager::ProcessCompleted(/* [in] */ RolloutContext & context)
 {
     // Keep in queue for another round of rollout.
     // This flag is saved for "replacement" context.
@@ -1267,7 +1267,7 @@ void RolloutManager::ProcessCompleted(RolloutContext & context)
     }
 }
 
-void RolloutManager::ProcessFailed(RolloutContext & context, RolloutStatus::Enum status)
+void RolloutManager::ProcessFailed(/* [in] */ RolloutContext & context, RolloutStatus::Enum status)
 {
     // Do not complete the client request until after clean-up of the context
     // is successful, which will result in ProcessCompleted() getting called.
@@ -1310,7 +1310,7 @@ void RolloutManager::ProcessFailed(RolloutContext & context, RolloutStatus::Enum
 }
 
 void RolloutManager::OnProcessFailedCommitComplete(
-    RolloutContext & context,
+    /* [in] */ RolloutContext & context,
     RolloutStatus::Enum status,
     AsyncOperationSPtr const & operation, 
     bool expectedCompletedSynchronously)
@@ -1374,7 +1374,7 @@ TimeSpan RolloutManager::GetOperationRetry(RolloutContext const & context, Commo
     return (exponentialRetry < maxExponentialRetry) ? exponentialRetry : maxExponentialRetry;
 }
 
-void RolloutManager::OnProcessingError(RolloutContext & context, ErrorCode const & error)
+void RolloutManager::OnProcessingError(/* [in] */ RolloutContext & context, ErrorCode const & error)
 {
     if (context.ShouldTerminateProcessing())
     {
@@ -1515,7 +1515,7 @@ void RolloutManager::OnProcessingError(RolloutContext & context, ErrorCode const
 }
 
 void RolloutManager::OnRetryTimeoutCommitComplete(
-    RolloutContext & context,
+    /* [in] */ RolloutContext & context,
     AsyncOperationSPtr const & operation,
     bool expectedCompletedSynchronously)
 {
@@ -1548,7 +1548,7 @@ void RolloutManager::OnRetryTimeoutCommitComplete(
 }
 
 
-ErrorCode RolloutManager::Refresh(RolloutContext & context) const
+ErrorCode RolloutManager::Refresh(/* [in] */ RolloutContext & context) const
 {
     auto storeTx = StoreTransaction::Create(replica_.ReplicatedStore, replica_.PartitionedReplicaId, context.ActivityId);
 
@@ -1573,7 +1573,7 @@ ErrorCode RolloutManager::Refresh(RolloutContext & context) const
     return error;
 }
 
-void RolloutManager::OnUnknownContextType(RolloutContext & context)
+void RolloutManager::OnUnknownContextType(/* [in] */ RolloutContext & context)
 {
     Assert::TestAssert("{0}: Unknown context type {1}", this->TraceId, context.ContextType);
 }
@@ -1633,7 +1633,7 @@ bool RolloutManager::IsRetryable(ErrorCode const & error)
 
 bool RolloutManager::TryAddActiveContextCallerHoldsLock(
     shared_ptr<RolloutContext> const & context,
-    shared_ptr<RolloutContext> & activeContext)
+    /* [out] */ shared_ptr<RolloutContext> & activeContext)
 {
     auto const & mapKey = context->MapKey;
 
@@ -1656,7 +1656,7 @@ bool RolloutManager::TryAddActiveContextCallerHoldsLock(
     }
 }
 
-void RolloutManager::RemoveActiveContext(RolloutContext & context)
+void RolloutManager::RemoveActiveContext(/* [in] */ RolloutContext & context)
 {
     AcquireExclusiveLock lock(contextsLock_);
 
@@ -1671,24 +1671,24 @@ void RolloutManager::RemoveActiveContext(RolloutContext & context)
 // Template functions
 // ******************
 
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationUpgradeContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<FabricProvisionContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<FabricUpgradeContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<InfrastructureTaskContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationUpgradeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<FabricProvisionContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<FabricUpgradeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<InfrastructureTaskContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &);
 
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &, vector<ApplicationTypeContext> &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &, vector<ApplicationContext> &);
-template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, wstring const &, ActivityId &, size_t &, vector<ServiceContext> &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationTypeContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &, /* [out] */ vector<ApplicationTypeContext> &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ApplicationContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &, /* [out] */ vector<ApplicationContext> &);
+template ErrorCode RolloutManager::RecoverRolloutContexts<ServiceContext>(StoreTransaction const &, wstring const &, /* [in][out] */ ActivityId &, /* [out] */ size_t &, /* [out] */ vector<ServiceContext> &);
 
 template <class T>
 ErrorCode RolloutManager::RecoverRolloutContexts(
     StoreTransaction const & storeTx, 
     std::wstring const & type, 
-    ActivityId & activityId,
-    size_t & recoveryCount)
+    /* [in][out] */ ActivityId & activityId,
+    /* [out] */ size_t & recoveryCount)
 {
     vector<T> unused;
     return RecoverRolloutContexts(storeTx, type, activityId, recoveryCount, unused);
@@ -1698,9 +1698,9 @@ template <class T>
 ErrorCode RolloutManager::RecoverRolloutContexts(
     StoreTransaction const & storeTx, 
     std::wstring const & type, 
-    ActivityId & activityId,
-    size_t & recoveryCount,
-    vector<T> & allContexts)
+    /* [in][out] */ ActivityId & activityId,
+    /* [out] */ size_t & recoveryCount,
+    /* [out] */ vector<T> & allContexts)
 {
     size_t count = 0;
     vector<T> typedContexts;

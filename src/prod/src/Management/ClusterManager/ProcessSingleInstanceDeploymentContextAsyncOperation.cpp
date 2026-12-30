@@ -25,12 +25,12 @@ class ProcessSingleInstanceDeploymentContextAsyncOperation::CreateSingleInstance
 {
 public:
     CreateSingleInstanceApplicationContextAsyncOperation(
-        ProcessSingleInstanceDeploymentContextAsyncOperation & owner,
-        RolloutManager & rolloutManager,
-        ApplicationContext & applicationContext,
-        ApplicationTypeContext & applicationTypeContext,
+        /* [in] */ ProcessSingleInstanceDeploymentContextAsyncOperation & owner,
+        /* [in] */ RolloutManager & rolloutManager,
+        /* [in] */ ApplicationContext & applicationContext,
+        /* [in] */ ApplicationTypeContext & applicationTypeContext,
         DeploymentType::Enum deploymentType,
-        shared_ptr<StoreData> & storeData,
+        /* [in] */ shared_ptr<StoreData> & storeData,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -535,8 +535,8 @@ class ProcessSingleInstanceDeploymentContextAsyncOperation::CreateSingleInstance
 
 public:
     CreateSingleInstanceDeploymentRetryableAsyncOperation(
-        CreateSingleInstanceApplicationContextAsyncOperation & owner,
-        RolloutContext & context,
+        /* [in] */ CreateSingleInstanceApplicationContextAsyncOperation & owner,
+        /* [in] */ RolloutContext & context,
         long count,
         ParallelOperationCallback const & operationCallback,
         Common::AsyncCallback const & callback,
@@ -596,8 +596,8 @@ private:
 };
 
 ProcessSingleInstanceDeploymentContextAsyncOperation::ProcessSingleInstanceDeploymentContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    SingleInstanceDeploymentContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ SingleInstanceDeploymentContext & context,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
     : ProcessRolloutContextAsyncOperationBase(

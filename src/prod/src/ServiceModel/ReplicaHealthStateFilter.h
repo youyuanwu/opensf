@@ -32,15 +32,15 @@ namespace ServiceModel
         void set_ReplicaOrInstanceIdFilter(FABRIC_REPLICA_ID value) { replicaOrInstanceIdFilter_ = value; }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, ReplicaHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ ReplicaHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_FILTER const & publicReplicaHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_02(healthStateFilter_, replicaOrInstanceIdFilter_);
 

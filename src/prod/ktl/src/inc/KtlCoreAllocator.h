@@ -34,7 +34,7 @@ public:
     virtual ~KtlCoreAllocator();
 
     void*
-    Alloc(size_t Size);
+    Alloc(/* [in] */ size_t Size);
 
     KtlSystem&
     GetKtlSystem();
@@ -84,10 +84,10 @@ public:
     explicit KtlCoreNonPageAlignedAllocator(KtlSystemBase* system) : KtlCoreAllocator(system) {}
 
     void*
-    AllocWithTag(size_t Size, std::uint32_t Tag);
+    AllocWithTag(/* [in] */ size_t Size, /* [in] */ std::uint32_t Tag);
 
     void
-    Free(void* Mem);
+    Free(/* [in] */ void* Mem);
 
     std::uint64_t
     GetAllocsRemaining();
@@ -133,10 +133,10 @@ public:
     virtual ~KtlCorePageAlignedAllocator();
 
     void*
-    AllocWithTag(size_t Size, std::uint32_t Tag);
+    AllocWithTag(/* [in] */ size_t Size, /* [in] */ std::uint32_t Tag);
 
     void
-    Free(void* Mem);
+    Free(/* [in] */ void* Mem);
 
     std::uint64_t
     GetAllocsRemaining();

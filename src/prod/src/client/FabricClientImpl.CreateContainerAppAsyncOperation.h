@@ -13,7 +13,7 @@ namespace Client
     {
     public:
         CreateContainerAppAsyncOperation(
-            FabricClientImpl &client,
+            /* [in] */ FabricClientImpl &client,
             std::wstring const &deploymentName,
             std::wstring const &composeFilePath,
             std::wstring const &overridesFilepath,

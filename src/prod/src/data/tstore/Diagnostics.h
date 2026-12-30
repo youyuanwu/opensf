@@ -18,8 +18,8 @@ namespace Data
         public:
             static void Validate(ktl::StatusCode status);
             static void GetExceptionStackTrace(
-                ktl::Exception const & exception,
-                KDynStringA& stackString);
+                /* [in] */ ktl::Exception const & exception,
+                /* [out] */ KDynStringA& stackString);
 
             static std::uint64_t GetProcessMemoryUsageBytes();
         };

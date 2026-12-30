@@ -460,8 +460,8 @@ namespace ReplicationUnitTest
         FABRIC_EPOCH const & epoch,
         FABRIC_REPLICA_ROLE role,
         bool hasPersistedState,
-        ReplicatorSPtr & replicator,
-        ComPointer<ComTestStateProvider> & stateProvider)
+        /* [out] */ ReplicatorSPtr & replicator,
+        /* [out] */ ComPointer<ComTestStateProvider> & stateProvider)
     {
         REConfigSPtr config = CreateGenericConfig();
         ComponentRoot const & root = GetRoot();
@@ -505,7 +505,7 @@ namespace ReplicationUnitTest
         FABRIC_REPLICA_ID replicaId,
         wstring const & endpoint,
         FABRIC_REPLICA_ROLE role,
-        vector<ReplicaInformation> & replicas,
+        /* [in] */ vector<ReplicaInformation> & replicas,
         FABRIC_SEQUENCE_NUMBER progressLSN)
     {
         replicas.push_back(
@@ -519,7 +519,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::Copy(
-        Replicator & repl,
+        /* [in] */ Replicator & repl,
         vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;
@@ -549,7 +549,7 @@ namespace ReplicationUnitTest
         copyDoneEvent.WaitOne();  
     }
     
-    void TestChangeRole::Catchup(Replicator & repl)
+    void TestChangeRole::Catchup(/* [in] */ Replicator & repl)
     {
         ManualResetEvent completeEvent;
         repl.BeginWaitForCatchUpQuorum(
@@ -565,7 +565,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::ChangeRole(
-        Replicator & repl,
+        /* [in] */ Replicator & repl,
         FABRIC_EPOCH const & epoch,
         FABRIC_REPLICA_ROLE newRole)
     {
@@ -590,7 +590,7 @@ namespace ReplicationUnitTest
         }
     }
 
-    void TestChangeRole::StartCopyOperationPump(Replicator & repl)
+    void TestChangeRole::StartCopyOperationPump(/* [in] */ Replicator & repl)
     {
         OperationStreamSPtr stream;
         ErrorCode error = repl.GetCopyStream(stream);
@@ -598,7 +598,7 @@ namespace ReplicationUnitTest
         StartGetOperation(repl, stream);
     }
 
-    void TestChangeRole::StartReplicationOperationPump(Replicator & repl)
+    void TestChangeRole::StartReplicationOperationPump(/* [in] */ Replicator & repl)
     {
         OperationStreamSPtr stream;
         ErrorCode error = repl.GetReplicationStream(stream);
@@ -606,7 +606,7 @@ namespace ReplicationUnitTest
         StartGetOperation(repl, stream);
     }
 
-    void TestChangeRole::StartGetOperation(Replicator & repl, OperationStreamSPtr const & stream)
+    void TestChangeRole::StartGetOperation(/* [in] */ Replicator & repl, OperationStreamSPtr const & stream)
     {
         for(;;)
         {
@@ -629,7 +629,7 @@ namespace ReplicationUnitTest
     }
 
     bool TestChangeRole::EndGetOperation(
-        Replicator & repl,
+        /* [in] */ Replicator & repl,
         AsyncOperationSPtr const & asyncOp, 
         OperationStreamSPtr const & stream)
     {
@@ -679,7 +679,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::Open(
-        Replicator & repl)
+        /* [in] */ Replicator & repl)
     {
         ManualResetEvent openCompleteEvent;
         repl.BeginOpen(
@@ -701,7 +701,7 @@ namespace ReplicationUnitTest
         expect(openCompleteEvent.WaitOne(10000)) << "Open should succeed" << fatal;
     }
 
-    void TestChangeRole::Close(Replicator & repl)
+    void TestChangeRole::Close(/* [in] */ Replicator & repl)
     {
         ManualResetEvent closeCompleteEvent;
         repl.BeginClose(
@@ -719,7 +719,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::Replicate(
-        Replicator & repl,
+        /* [in] */ Replicator & repl,
         FABRIC_SEQUENCE_NUMBER expectedSequenceNumber)
     {
         ManualResetEvent replicateDoneEvent;
@@ -746,7 +746,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::Replicate(
-        Replicator & repl,
+        /* [in] */ Replicator & repl,
         const ErrorCode expectedError)
     {
         auto operation = make_com<ComTestOperation, IFabricOperationData>(L"ReplicatorChangeRole - test replicate operation");
@@ -766,9 +766,9 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::StartReplicate(
-        Replicator & repl,
-        ManualResetEvent & replicateDoneEvent,
-        DateTime & replicateDoneTime,
+        /* [in] */ Replicator & repl,
+        /* [in] */ ManualResetEvent & replicateDoneEvent,
+        /* [in] */ DateTime & replicateDoneTime,
         FABRIC_SEQUENCE_NUMBER expectedSequenceNumber)
     {
         auto operation = make_com<ComTestOperation,IFabricOperationData>(L"ReplicatorChangeRole - test replicate operation");
@@ -795,7 +795,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::EndReplicate(
-        ManualResetEvent & replicateDoneEvent,
+        /* [in] */ ManualResetEvent & replicateDoneEvent,
         DateTime const & replicateDoneTime,
         DateTime const & compareTime)
     {
@@ -804,7 +804,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::UpdateCatchUpReplicaSetConfiguration(
-        Replicator & repl,
+        /* [in] */ Replicator & repl,
         vector<ReplicaInformation> const & replicas)
     {
         ULONG quorum = static_cast<ULONG>((replicas.size() + 1) / 2 + 1);
@@ -823,7 +823,7 @@ namespace ReplicationUnitTest
     }
 
     void TestChangeRole::CheckProgressVector(
-        ComPointer<ComTestStateProvider> & sp,
+        /* [in] */ ComPointer<ComTestStateProvider> & sp,
         wstring const & expectedProgressVector)
     {
         wstring progressVector = sp->GetProgressVectorString();

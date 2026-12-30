@@ -130,8 +130,8 @@ ErrorCode IImageStore::DownloadToCache(
     bool checkForArchive,
     bool isStaging,
     Common::TimeSpan const timeout,
-    std::wstring & cacheObject,
-    bool & alreadyInCache)
+    /* [out] */ std::wstring & cacheObject,
+    /* [out] */ bool & alreadyInCache)
 {
     Trace.WriteInfo(
         ImageStoreLiteral,
@@ -771,7 +771,7 @@ ErrorCode IImageStore::UploadContent(
 
 ErrorCode IImageStore::DoesContentExistInCache(
     std::wstring const & object,
-    bool & objectExists)
+    /* [out] */ bool & objectExists)
 {
     objectExists = false;
 
@@ -810,7 +810,7 @@ ErrorCode IImageStore::DoesContentExistInCache(
 ErrorCode IImageStore::DoesContentExist(
     std::vector<std::wstring> const & remoteObjects, 
     Common::TimeSpan const timeout,
-    std::map<std::wstring, bool> & objectExistsMap)
+    /* [out] */ std::map<std::wstring, bool> & objectExistsMap)
 {
     return OnDoesContentExistInStore(remoteObjects, timeout, objectExistsMap);
 }
@@ -980,7 +980,7 @@ ErrorCode IImageStore::CopyObjects(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, std::wstring & checksumValue)
+ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, /* [in][out] */ std::wstring & checksumValue)
 {
     wstring textW;
     try
@@ -1016,7 +1016,7 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, std::wstr
     return ErrorCodeValue::Success;
 }
 
-ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile, wstring & checksum)
+ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile, /* [in][out] */ wstring & checksum)
 {
     wstring tempDir = Path::Combine(cacheRoot_, IImageStore::CacheTempDirectory);
     ErrorCode error;
@@ -1094,7 +1094,7 @@ ErrorCode IImageStore::ReplaceErrorCode(ErrorCode const & errorCode)
     return errorCode;
 }
 
-ErrorCode IImageStore::DoesArchiveExistInStore(wstring const & archive, TimeSpan const timeout, bool & result)
+ErrorCode IImageStore::DoesArchiveExistInStore(wstring const & archive, TimeSpan const timeout, /* [out] */ bool & result)
 {
     result = false;
 

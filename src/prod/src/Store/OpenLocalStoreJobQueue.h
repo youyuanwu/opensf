@@ -17,7 +17,7 @@ namespace Store
         static OpenLocalStoreJobQueue & GetGlobalQueue();
 
         Common::AsyncOperationSPtr BeginEnqueueOpenLocalStore(
-            ReplicatedStore &,
+            /* [in] */ ReplicatedStore &,
             bool databaseShouldExist,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
@@ -29,9 +29,9 @@ namespace Store
 
         OpenLocalStoreJobQueue(
             std::wstring const & name,
-            Common::ComponentRoot & root);
+            /* [in] */ Common::ComponentRoot & root);
 
-        bool TryEnqueue(ReplicatedStore &, Common::AsyncOperationSPtr const & operation);
+        bool TryEnqueue(/* [in] */ ReplicatedStore &, Common::AsyncOperationSPtr const & operation);
         void UnregisterAndClose();
 
         void OnConfigUpdate();
@@ -43,8 +43,8 @@ namespace Store
     {
     public:
         OpenLocalStoreAsyncOperation(
-            OpenLocalStoreJobQueue & jobQueue,
-            ReplicatedStore & store,
+            /* [in] */ OpenLocalStoreJobQueue & jobQueue,
+            /* [in] */ ReplicatedStore & store,
             bool databaseShouldExist,
             Common::AsyncCallback const & callback, 
             Common::AsyncOperationSPtr const & parent);

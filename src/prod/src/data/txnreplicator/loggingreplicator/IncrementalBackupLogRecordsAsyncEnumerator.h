@@ -24,10 +24,10 @@ namespace Data
 
         public: // Static creator
             static SPtr Create(
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
-                LogRecordLib::BackupLogRecord const & backupLogRecord,
-                IReplicatedLogManager const & loggingReplicator,
-                KAllocator & allocator);
+                /* [in] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
+                /* [in] */ LogRecordLib::BackupLogRecord const & backupLogRecord,
+                /* [in] */ IReplicatedLogManager const & loggingReplicator,
+                /* [in] */ KAllocator & allocator);
 
         public: // Properties
             __declspec(property(get = get_StartingEpoch)) TxnReplicator::Epoch StartingEpoch;
@@ -45,7 +45,7 @@ namespace Data
         public: // IAsyncEnumerator
             LogRecordLib::LogRecord::SPtr GetCurrent() override;
 
-            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<bool> MoveNextAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             void Reset() override;
 
@@ -58,9 +58,9 @@ namespace Data
 
         private:
             NOFAIL IncrementalBackupLogRecordsAsyncEnumerator(
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
-                LogRecordLib::BackupLogRecord const & backupLogRecord,
-                IReplicatedLogManager const & loggingReplicator) noexcept;
+                /* [in] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
+                /* [in] */ LogRecordLib::BackupLogRecord const & backupLogRecord,
+                /* [in] */ IReplicatedLogManager const & loggingReplicator) noexcept;
 
         private: // Initializer list initalized consts.
             const LogRecordLib::BackupLogRecord::CSPtr backupLogRecordCSPtr_;

@@ -28,7 +28,7 @@ namespace Management
             bool operator != (NodeImpact const & other) const;
 
             Common::ErrorCode FromPublicApi(FABRIC_REPAIR_NODE_IMPACT const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_NODE_IMPACT &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_REPAIR_NODE_IMPACT &) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 

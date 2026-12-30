@@ -18,15 +18,15 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    KAllocator& allocator,
-                    KeyCheckpointFileProperties::SPtr& result);
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ KeyCheckpointFileProperties::SPtr& result);
 
             __declspec(property(get = get_KeysHandle, put = set_KeysHandle)) BlockHandle::SPtr KeysHandle;
             BlockHandle::SPtr get_KeysHandle() const
             {
                 return keysHandleSPtr_;
             }
-            void set_KeysHandle(BlockHandle& value)
+            void set_KeysHandle(/* [in] */ BlockHandle& value)
             {
                 keysHandleSPtr_ = &value;
             }
@@ -36,7 +36,7 @@ namespace Data
             {
                 return keyCount_;
             }            
-            void set_KeyCount(std::uint64_t value)
+            void set_KeyCount(/* [in] */ std::uint64_t value)
             {
                 keyCount_ = value;
             }
@@ -46,7 +46,7 @@ namespace Data
             {
                 return fileId_;
             }
-            void set_FileId(std::uint32_t value)
+            void set_FileId(/* [in] */ std::uint32_t value)
             {
                 fileId_ = value;
             }
@@ -73,15 +73,15 @@ namespace Data
             // FileId          bytes       4
             // RESERVED                    4
             // 
-            void Write(BinaryWriter& writer) override;
+            void Write(/* [in] */ BinaryWriter& writer) override;
 
             //
             // Read the given property value.
             //
             void ReadProperty(
-                BinaryReader& reader,
-                std::uint32_t property,
-                std::uint32_t valueSize) override;
+                /* [in] */ BinaryReader& reader,
+                /* [in] */ std::uint32_t property,
+                /* [in] */ std::uint32_t valueSize) override;
 
         private:
 

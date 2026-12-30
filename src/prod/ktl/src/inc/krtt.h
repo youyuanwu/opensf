@@ -62,7 +62,7 @@ public:
 
     virtual bool
     IsType(
-      TypeAddr Candidate
+      /* [in] */ TypeAddr Candidate
       )
       {
           // This is the last function called in the chain, so if there is no match, it always return FALSE
@@ -80,7 +80,7 @@ public:
     const char* _TypeInquiry_(){ return __FUNCTION__; }\
     bool \
     IsType( \
-      KRTT::TypeAddr Candidate\
+      /* [in] */ KRTT::TypeAddr Candidate\
       ) override \
       { \
          if (Candidate == (KRTT::TypeAddr) &Class::_TypeInquiry_) return true;\

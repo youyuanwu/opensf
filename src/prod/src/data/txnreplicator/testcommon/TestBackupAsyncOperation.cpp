@@ -16,13 +16,13 @@ using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
 ErrorCode TestBackupAsyncOperation::End(
-    AsyncOperationSPtr const & operation)
+    /* [in] */ AsyncOperationSPtr const & operation)
 {
     return AsyncOperation::End<TestBackupAsyncOperation>(operation)->Error;
 }
 
 void TestBackupAsyncOperation::OnStart(
-    AsyncOperationSPtr const & proxySPtr)
+    /* [in] */ AsyncOperationSPtr const & proxySPtr)
 {
     DoBackup(proxySPtr);
 }
@@ -33,7 +33,7 @@ void TestBackupAsyncOperation::OnCompleted()
 }
 
 ktl::Task TestBackupAsyncOperation::DoBackup(
-    AsyncOperationSPtr const & operation) noexcept
+    /* [in] */ AsyncOperationSPtr const & operation) noexcept
 {
     AsyncOperationSPtr const snap = operation;
     BackupInfo result;

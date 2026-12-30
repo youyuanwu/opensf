@@ -17,20 +17,20 @@ using namespace Data::Utilities;
 const std::uint32_t CompleteCheckPointLogRecord::DiskSpaceUsed = sizeof(std::int32_t);
 
 CompleteCheckPointLogRecord::CompleteCheckPointLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    IndexingLogRecord & invalidIndexingLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ IndexingLogRecord & invalidIndexingLogRecord)
     : LogHeadRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidIndexingLogRecord)
 {
 }
 
 CompleteCheckPointLogRecord::CompleteCheckPointLogRecord(
-    std::int64_t lsn,
-    IndexingLogRecord & logHeadRecord,
-    PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ IndexingLogRecord & logHeadRecord,
+    /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogHeadRecord(LogRecordType::Enum::CompleteCheckpoint, logHeadRecord, lsn, lastLinkedPhysicalRecord, invalidPhysicalLogRecord)
 {
     UpdateApproximateDiskSize();
@@ -41,12 +41,12 @@ CompleteCheckPointLogRecord::~CompleteCheckPointLogRecord()
 }
 
 CompleteCheckPointLogRecord::SPtr CompleteCheckPointLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    IndexingLogRecord & invalidIndexingLogRecord,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ IndexingLogRecord & invalidIndexingLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     CompleteCheckPointLogRecord* pointer = _new(COMPLETECHECKPOINTLOGRECORD_TAG, allocator) CompleteCheckPointLogRecord(
         recordType, 
@@ -60,11 +60,11 @@ CompleteCheckPointLogRecord::SPtr CompleteCheckPointLogRecord::Create(
 }
 
 CompleteCheckPointLogRecord::SPtr CompleteCheckPointLogRecord::Create(
-    std::int64_t lsn,
-    IndexingLogRecord & logHeadRecord,
-    PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ IndexingLogRecord & logHeadRecord,
+    /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     CompleteCheckPointLogRecord* pointer = _new(COMPLETECHECKPOINTLOGRECORD_TAG, allocator) CompleteCheckPointLogRecord(
         lsn, 
@@ -89,8 +89,8 @@ void CompleteCheckPointLogRecord::UpdateApproximateDiskSize()
 }
 
 void CompleteCheckPointLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
@@ -111,10 +111,10 @@ void CompleteCheckPointLogRecord::Read(
 }
 
 void CompleteCheckPointLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
     std::uint32_t startingPosition = binaryWriter.Position;

@@ -52,7 +52,7 @@ namespace Reliability
         bool TryGetServiceTableEntry(
             Common::ActivityId const &,
             Common::VersionRangeCollectionSPtr const & clientVersions,
-            ServiceTableEntryNotificationSPtr &);
+            /* [out] */ ServiceTableEntryNotificationSPtr &);
 
     private:
         // This must be a deep copy of the underlying cache entry. Otherwise,

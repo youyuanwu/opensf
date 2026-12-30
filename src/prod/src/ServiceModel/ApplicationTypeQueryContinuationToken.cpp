@@ -32,7 +32,7 @@ bool ServiceModel::ApplicationTypeQueryContinuationToken::IsValid() const
     return !applicationTypeName_.empty() && !applicationTypeVersion_.empty();
 }
 
-void ServiceModel::ApplicationTypeQueryContinuationToken::TakeContinuationTokenComponents(std::wstring & typeName, std::wstring & typeVersion)
+void ServiceModel::ApplicationTypeQueryContinuationToken::TakeContinuationTokenComponents(/* [out] */ std::wstring & typeName, /* [out] */ std::wstring & typeVersion)
 {
     typeName = move(applicationTypeName_);
     typeVersion = move(applicationTypeVersion_);

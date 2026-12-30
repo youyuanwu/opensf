@@ -38,7 +38,7 @@ namespace Naming
     {
     }
 
-    ErrorCode EnumerateSubNamesToken::Create(std::wstring const & escapedToken, EnumerateSubNamesToken & token)
+    ErrorCode EnumerateSubNamesToken::Create(std::wstring const & escapedToken, /* [out] */ EnumerateSubNamesToken & token)
     {
         std::wstring unescapedToken;
         auto error = NamingUri::UnescapeString(escapedToken, unescapedToken);
@@ -78,7 +78,7 @@ namespace Naming
         return ErrorCode::Success();
     }
 
-    ErrorCode EnumerateSubNamesToken::ToEscapedString(std::wstring & escapedToken) const
+    ErrorCode EnumerateSubNamesToken::ToEscapedString(/* [out] */ std::wstring & escapedToken) const
     {
         std::wstring token;
         token += lastEnumeratedName_.ToString();
@@ -88,7 +88,7 @@ namespace Naming
         return NamingUri::EscapeString(token, escapedToken);
     }
 
-    void EnumerateSubNamesToken::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void EnumerateSubNamesToken::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         if (isValid_)
         {

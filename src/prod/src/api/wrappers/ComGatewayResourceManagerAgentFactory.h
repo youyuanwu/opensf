@@ -15,7 +15,7 @@ namespace Api
 
         /* [entry] */ HRESULT CreateFabricGatewayResourceManagerAgent(
             /* [in] */ REFIID riid,
-            /* [out, retval] */ void ** fabricGatewayResourceManagerAgent);
+            /* [out, retval][nullable_result] */ void ** fabricGatewayResourceManagerAgent);
 
     private:
         IGatewayResourceManagerAgentFactoryPtr impl_;

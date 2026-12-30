@@ -97,7 +97,7 @@ bool ReplicaHealthId::operator < (ReplicaHealthId const & other) const
     }
 }
 
-void ReplicaHealthId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReplicaHealthId::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}{1}{2}",
@@ -113,8 +113,8 @@ std::wstring ReplicaHealthId::ToString() const
 
 bool ReplicaHealthId::TryParse(
     std::wstring const & entityIdStr,
-    PartitionHealthId & partitionId,
-    FABRIC_REPLICA_ID & replicaId)
+    /* [in][out] */ PartitionHealthId & partitionId,
+    /* [in][out] */ FABRIC_REPLICA_ID & replicaId)
 {
     std::vector<wstring> tokens;
     StringUtility::Split<wstring>(entityIdStr, tokens, Constants::TokenDelimeter);

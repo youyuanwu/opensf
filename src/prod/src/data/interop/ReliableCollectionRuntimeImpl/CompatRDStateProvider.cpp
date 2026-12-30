@@ -20,9 +20,9 @@ Common::StringLiteral const TraceComponent = "CompatRDStateProvider";
 const wstring CompatRDStateProvider::RelativePathForDataStore(L"dataStore");
 
 ktl::StatusCode CompatRDStateProvider::Create(
-    FactoryArguments const & factoryArguments,
-    KAllocator & allocator,
-    CompatRDStateProvider::SPtr& dummyStateProvider)
+    /* [in] */ FactoryArguments const & factoryArguments,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ CompatRDStateProvider::SPtr& dummyStateProvider)
 {
     CompatRDStateProvider *pointer = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) CompatRDStateProvider(factoryArguments);
     if (pointer == nullptr)
@@ -38,7 +38,7 @@ KUriView const CompatRDStateProvider::GetName() const
 }
 
 KArray<TxnReplicator::StateProviderInfo> CompatRDStateProvider::GetChildren(
-    KUriView const & rootName)
+    /* [in] */ KUriView const & rootName)
 {
     ASSERT_IFNOT(
         rootName.Compare(*name_) == true,
@@ -81,9 +81,9 @@ KArray<TxnReplicator::StateProviderInfo> CompatRDStateProvider::GetChildren(
 }
 
 void CompatRDStateProvider::Initialize(
-    KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
-    KStringView const& workFolder,
-    KSharedArray<IStateProvider2::SPtr> const * const children)
+    /* [in] */ KWeakRef<ITransactionalReplicator> & transactionalReplicatorWRef,
+    /* [in] */ KStringView const& workFolder,
+    /* [in] */ KSharedArray<IStateProvider2::SPtr> const * const children)
 {
     static_cast<void>(workFolder);
     static_cast<void>(transactionalReplicatorWRef.IsAlive());
@@ -119,7 +119,7 @@ void CompatRDStateProvider::Initialize(
         ToStringLiteral(name_->Get(KUriView::eRaw)));
 }
 
-Awaitable<void> CompatRDStateProvider::OpenAsync(CancellationToken const& cancellationToken)
+Awaitable<void> CompatRDStateProvider::OpenAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -127,8 +127,8 @@ Awaitable<void> CompatRDStateProvider::OpenAsync(CancellationToken const& cancel
 }
 
 Awaitable<void> CompatRDStateProvider::ChangeRoleAsync(
-    FABRIC_REPLICA_ROLE newRole,
-    CancellationToken const& cancellationToken)
+    /* [in] */ FABRIC_REPLICA_ROLE newRole,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(newRole);
     static_cast<void>(cancellationToken);
@@ -146,19 +146,19 @@ void CompatRDStateProvider::Abort() noexcept
 {
 }
 
-void CompatRDStateProvider::PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN)
+void CompatRDStateProvider::PrepareCheckpoint(/* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN)
 {
     static_cast<void>(checkpointLSN);
 }
 
-Awaitable<void> CompatRDStateProvider::PerformCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> CompatRDStateProvider::PerformCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
     co_return;
 }
 
-Awaitable<void> CompatRDStateProvider::CompleteCheckpointAsync(CancellationToken const& cancellationToken)
+Awaitable<void> CompatRDStateProvider::CompleteCheckpointAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -167,8 +167,8 @@ Awaitable<void> CompatRDStateProvider::CompleteCheckpointAsync(CancellationToken
 
 
 void CompatRDStateProvider::TraceAndThrowOnFailure(
-    ktl::StatusCode status,
-    wstring const & traceInfo) const
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ wstring const & traceInfo) const
 {
     if (!ktl::status::succeeded(status))
     {
@@ -183,7 +183,7 @@ void CompatRDStateProvider::TraceAndThrowOnFailure(
 }
 
 
-Awaitable<void> CompatRDStateProvider::RecoverCheckpointAsync(CancellationToken const & cancellationToken)
+Awaitable<void> CompatRDStateProvider::RecoverCheckpointAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -191,8 +191,8 @@ Awaitable<void> CompatRDStateProvider::RecoverCheckpointAsync(CancellationToken 
 }
 
 Awaitable<void> CompatRDStateProvider::BackupCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(backupDirectory);
     static_cast<void>(cancellationToken);
@@ -201,8 +201,8 @@ Awaitable<void> CompatRDStateProvider::BackupCheckpointAsync(
 }
 
 Awaitable<void> CompatRDStateProvider::RestoreCheckpointAsync(
-    KString const & backupDirectory,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupDirectory,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(backupDirectory);
     static_cast<void>(cancellationToken);
@@ -211,7 +211,7 @@ Awaitable<void> CompatRDStateProvider::RestoreCheckpointAsync(
 }
 
 Awaitable<void> CompatRDStateProvider::RemoveStateAsync(
-    CancellationToken const& cancellationToken)
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(cancellationToken);
 
@@ -229,15 +229,15 @@ ktl::Awaitable<void> CompatRDStateProvider::BeginSettingCurrentStateAsync()
 }
 
 ktl::Awaitable<void> CompatRDStateProvider::EndSettingCurrentStateAsync(
-    ktl::CancellationToken const& cancellationToken)
+    /* [in] */ ktl::CancellationToken const& cancellationToken)
 {
     co_return;
 }
 
 Awaitable<void> CompatRDStateProvider::SetCurrentStateAsync(
-    std::int64_t stateRecordNumber,
-    OperationData const & copyOperationData,
-    CancellationToken const & cancellationToken)
+    /* [in] */ std::int64_t stateRecordNumber,
+    /* [in] */ OperationData const & copyOperationData,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(stateRecordNumber);
     static_cast<void>(copyOperationData);
@@ -247,8 +247,8 @@ Awaitable<void> CompatRDStateProvider::SetCurrentStateAsync(
 }
 
 Awaitable<void> CompatRDStateProvider::PrepareForRemoveAsync(
-    TransactionBase const& transactionBase,
-    CancellationToken const& cancellationToken)
+    /* [in] */ TransactionBase const& transactionBase,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     static_cast<void>(transactionBase);
     static_cast<void>(cancellationToken);
@@ -257,11 +257,11 @@ Awaitable<void> CompatRDStateProvider::PrepareForRemoveAsync(
 }
 
 Awaitable<OperationContext::CSPtr> CompatRDStateProvider::ApplyAsync(
-    std::int64_t logicalSequenceNumber,
-    TransactionBase const & transactionBase,
-    ApplyContext::Enum applyContext,
-    OperationData const * const metadataPtr,
-    OperationData const * const dataPtr)
+    /* [in] */ std::int64_t logicalSequenceNumber,
+    /* [in] */ TransactionBase const & transactionBase,
+    /* [in] */ ApplyContext::Enum applyContext,
+    /* [in][optional] */ OperationData const * const metadataPtr,
+    /* [in][optional] */ OperationData const * const dataPtr)
 {
     static_cast<void>(logicalSequenceNumber);
     static_cast<void>(transactionBase);
@@ -272,7 +272,7 @@ Awaitable<OperationContext::CSPtr> CompatRDStateProvider::ApplyAsync(
     co_return nullptr;
 }
 
-void CompatRDStateProvider::Unlock(OperationContext const & operationContext)
+void CompatRDStateProvider::Unlock(/* [in] */ OperationContext const & operationContext)
 {
     static_cast<void>(operationContext);
     // TODO ASSERT
@@ -299,7 +299,7 @@ Data::StateProviderKind CompatRDStateProvider::GetKind() const
 #pragma endregion IStateProviderInfo
 
 CompatRDStateProvider::CompatRDStateProvider(
-    FactoryArguments const & factoryArguments)
+    /* [in] */ FactoryArguments const & factoryArguments)
      : KObject()
     , KShared()
     , name_(factoryArguments.Name)

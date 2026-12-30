@@ -237,7 +237,7 @@ namespace Communication
             void CheckHRESULT(HRESULT hr, HRESULT expectedHr);
             FABRIC_X509_CREDENTIALS CreateSecurityCredential(LPCWSTR *);
             void CreateServiceCommunicationListener(FABRIC_TRANSPORT_SETTINGS const & settings,
-                IServiceCommunicationListenerPtr & result);
+                /* [out] */ IServiceCommunicationListenerPtr & result);
             ComPointer<IFabricTransportClient> CreateClient(wstring serverAddress,
                 bool secure,
                 IFabricTransportCallbackMessageHandler * notificationHandler,

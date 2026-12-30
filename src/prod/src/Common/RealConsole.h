@@ -78,7 +78,7 @@ namespace Common
 
 #pragma prefast(push) // Begin disable Warning 38020 - ANSI API ('WriteConsoleA') should not be called from Unicode modules    
 #pragma prefast(disable:38020, "Explicitly called by WriteLine and Write formatters")
-        void WriteAsciiBuffer(std::span<char const> buffer) override
+        void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) override
         {
             if (buffer.empty()) return;
             coding_error_if_not(std::in_range<DWORD>(buffer.size()), "Console write exceeds the byte count limit");
@@ -94,7 +94,7 @@ namespace Common
         }
 #pragma prefast(pop) // end disable Warning 38020 - ANSI API ('WriteConsoleA') should not be called from Unicode modules
 
-        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override
+        void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) override
         {
             if (buffer.empty()) return;
             if(consoleOutput_)

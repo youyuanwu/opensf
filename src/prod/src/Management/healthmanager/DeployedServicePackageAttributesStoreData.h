@@ -52,7 +52,7 @@ namespace Management
             std::wstring const & get_NodeName() const { return nodeName_; }
             void set_NodeName(std::wstring const & value) { nodeName_ = value; attributeFlags_.SetNodeName(); }
 
-            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             FABRIC_FIELDS_06(deployedServicePackageId_, instanceId_, nodeName_, nodeInstanceId_, stateFlags_, attributeFlags_);

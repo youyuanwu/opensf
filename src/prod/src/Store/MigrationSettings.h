@@ -37,7 +37,7 @@ namespace Store
         void SetBackupDirectory(std::wstring const & value) { backupDirectory_ = value; }
         void SetBackupConnectionString(std::wstring const & value) { backupConnectionString_ = value; }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w << "batchSize=" << migrationBatchSize_;
             w << " commitTimeout=" << commitTimeout_;

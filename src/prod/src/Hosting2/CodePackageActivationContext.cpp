@@ -56,7 +56,7 @@ public:
         }
     }
 
-    ErrorCode Get(wstring const& directoryName, wstring & directoryPath)
+    ErrorCode Get(wstring const& directoryName, /* [out] */ wstring & directoryPath)
     {
         {
             auto iter = workDirectoriesMap_.find(directoryName);
@@ -320,10 +320,10 @@ ErrorCode CodePackageActivationContext::EnsureData()
 }
 
 Common::ErrorCode CodePackageActivationContext::ReadData(
-    ApplicationPackageDescription & applicationPackageDescriptionResult,
-    ServicePackageDescription & servicePackageResult,
-    ServiceManifestDescription & serviceManifestResult,
-    ConfigSettingsMap & configSettingsMapResult)
+    /* [in][out] */ ApplicationPackageDescription & applicationPackageDescriptionResult,
+    /* [in][out] */ ServicePackageDescription & servicePackageResult,
+    /* [in][out] */ ServiceManifestDescription & serviceManifestResult,
+    /* [in][out] */ ConfigSettingsMap & configSettingsMapResult)
 {
     wstring applicationPackageFileName = runLayout_.GetApplicationPackageFile(
         applicationId_,
@@ -343,9 +343,9 @@ Common::ErrorCode CodePackageActivationContext::ReadData(
 }
 
 ErrorCode CodePackageActivationContext::ReadData(
-    ServicePackageDescription & servicePackageResult,
-    ServiceManifestDescription & serviceManifestResult,
-    ConfigSettingsMap & configSettingsMapResult)
+    /* [in][out] */ ServicePackageDescription & servicePackageResult,
+    /* [in][out] */ ServiceManifestDescription & serviceManifestResult,
+    /* [in][out] */ ConfigSettingsMap & configSettingsMapResult)
 {
 
     wstring currentServicePackageFileName = runLayout_.GetCurrentServicePackageFile(
@@ -563,7 +563,7 @@ ErrorCode CodePackageActivationContext::GetDataPackage(wstring const& dataPackag
 }
 
 ErrorCode CodePackageActivationContext::GetServiceManifestDescription(
-    std::shared_ptr<ServiceModel::ServiceManifestDescription> & serviceManifest)
+    /* [out] */ std::shared_ptr<ServiceModel::ServiceManifestDescription> & serviceManifest)
 {
     {
         AcquireReadLock lock(dataLock_);
@@ -612,7 +612,7 @@ Common::ErrorCode CodePackageActivationContext::ReportDeployedServicePackageHeal
 
 Common::ErrorCode CodePackageActivationContext::GetDirectory(
     std::wstring const& logicalDirectoryName,
-    std::wstring & directoryPath)
+    /* [out] */ std::wstring & directoryPath)
 {
     return workDirectoriesUPtr_->Get(logicalDirectoryName, directoryPath);
 }

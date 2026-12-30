@@ -34,7 +34,7 @@ SecurityPrincipalsProvider::~SecurityPrincipalsProvider()
 
 ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
     wstring const & nodeId,
-    NodeEnvironmentManagerSPtr & envMgr)
+    /* [out] */ NodeEnvironmentManagerSPtr & envMgr)
 {
     auto error = this->envManagerMap_.Get(nodeId, envMgr);
     if(error.IsSuccess())
@@ -59,7 +59,7 @@ ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
 
 ErrorCode SecurityPrincipalsProvider::Setup(
     ConfigureSecurityPrincipalRequest && request,
-    vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     if (State.Value != FabricComponentState::Opened)
     {
@@ -165,7 +165,7 @@ ErrorCode SecurityPrincipalsProvider::GetSecurityUser(
     wstring const & nodeId,
     wstring const & applicationId,
     wstring const & name,
-    SecurityUserSPtr & secUser)
+    /* [out] */ SecurityUserSPtr & secUser)
 {
     NodeEnvironmentManagerSPtr envMgr;
     auto error = this->envManagerMap_.Get(nodeId, envMgr);
@@ -186,7 +186,7 @@ ErrorCode SecurityPrincipalsProvider::GetSecurityGroup(
     wstring const & nodeId,
     wstring const & applicationId,
     wstring const & name,
-    SecurityGroupSPtr & secGroup)
+    /* [out] */ SecurityGroupSPtr & secGroup)
 {
     NodeEnvironmentManagerSPtr envMgr;
     auto error = this->envManagerMap_.Get(nodeId, envMgr);

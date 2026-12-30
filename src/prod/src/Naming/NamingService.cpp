@@ -459,7 +459,7 @@ namespace Naming
 
     ErrorCode NamingService::CreateSystemServiceDescriptionFromTemplate(
         ServiceDescription const & svcTemplate,
-        ServiceDescription & svcResult)
+        /* [out] */ ServiceDescription & svcResult)
     {
         return CreateSystemServiceDescriptionFromTemplate(ActivityId(), svcTemplate, svcResult);
     }
@@ -467,7 +467,7 @@ namespace Naming
     ErrorCode NamingService::CreateSystemServiceDescriptionFromTemplate(
         ActivityId const & activityId,
         ServiceDescription const & svcTemplate,
-        ServiceDescription & svcResult)
+        /* [out] */ ServiceDescription & svcResult)
     {
         if (svcTemplate.Type.ServiceTypeName == ServiceTypeIdentifier::NamespaceManagerServiceTypeId->ServiceTypeName)
         {

@@ -128,7 +128,7 @@ export namespace Hosting2
         // Only Unloads an account. No deletion
         virtual void UnloadAccount();
 
-        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(/* [out] */ Common::AccessTokenSPtr & userToken);
 
     private:
         static Common::GlobalWString PasswordPrefix;
@@ -139,7 +139,7 @@ export namespace Hosting2
         Common::ErrorCode GeneratePasswordForNTLMAuthenticatedUser(
             std::wstring const & accountName,
             ServiceModel::NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-            std::wstring & password);
+            /* [out] */ std::wstring & password);
 
         static Common::ErrorCode DeleteUserAccount(
             std::wstring const & accountName,
@@ -169,7 +169,7 @@ export namespace Hosting2
         virtual ~ServiceAccount();
 
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
-        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(/* [out] */ Common::AccessTokenSPtr & userToken);
 
     private:
 
@@ -189,7 +189,7 @@ export namespace Hosting2
         virtual ~TokenSecurityAccount();
 
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
-        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(/* [out] */ Common::AccessTokenSPtr & userToken);
 
     private:
         Common::AccessTokenSPtr accessToken_;

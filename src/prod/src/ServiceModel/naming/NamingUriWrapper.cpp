@@ -19,14 +19,14 @@ NamingUriWrapper::NamingUriWrapper(wstring const &uri)
 {
 }
 
-ErrorCode NamingUriWrapper::FromPublicApi(FABRIC_URI const & uriString)
+ErrorCode NamingUriWrapper::FromPublicApi(/* [in] */ FABRIC_URI const & uriString)
 {
     if (uriString == nullptr) { return ErrorCodeValue::InvalidArgument; }
     uriString_ = uriString;
     return ErrorCode::Success();
 }
 
-void NamingUriWrapper::ToPublicApi(Common::ScopedHeap & heap, FABRIC_URI & uriString) const
+void NamingUriWrapper::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_URI & uriString) const
 {
     uriString = heap.AddString(uriString_);
 }

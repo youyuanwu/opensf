@@ -93,7 +93,7 @@ wstring ApplicationVersion::ToString() const
     return value_.ToString();
 }
 
-ErrorCode ApplicationVersion::FromString(std::wstring const & applicationVersionString, ApplicationVersion & applicationVersion)
+ErrorCode ApplicationVersion::FromString(std::wstring const & applicationVersionString, /* [out] */ ApplicationVersion & applicationVersion)
 {
     RolloutVersion value;
     auto error = RolloutVersion::FromString(applicationVersionString, value);

@@ -69,7 +69,7 @@ ErrorCode ApplicationServiceMap::AddCallerHoldsLock(
 ErrorCode ApplicationServiceMap::Contains(
     wstring const & parentId,
     wstring const & applicationId,
-    bool & contains)
+    /* [out] */ bool & contains)
 {
     ApplicationServiceSPtr appService;
     auto error = this->Get(parentId, applicationId, appService);
@@ -92,7 +92,7 @@ ErrorCode ApplicationServiceMap::Contains(
 
 ErrorCode ApplicationServiceMap::ContainsParentId(
     wstring const & parentId,
-    bool & contains)
+    /* [out] */ bool & contains)
 {
     {
         AcquireReadLock lock(lock_);
@@ -161,7 +161,7 @@ vector<ApplicationServiceSPtr> ApplicationServiceMap::RemoveAllByParentId(wstrin
 ErrorCode ApplicationServiceMap::Get(
     wstring const & parentId,
     wstring const & applicationId,
-    ApplicationServiceSPtr & appService)
+    /* [out] */ ApplicationServiceSPtr & appService)
 {
     {
         AcquireReadLock lock(lock_);
@@ -189,7 +189,7 @@ ErrorCode ApplicationServiceMap::GetCallerHoldsLock(
     wstring const & parentId,
     wstring const & applicationId,
     map<wstring, map<std::wstring, ApplicationServiceSPtr>> & map,
-    ApplicationServiceSPtr & appService)
+    /* [out] */ ApplicationServiceSPtr & appService)
 {
     {
         if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
@@ -336,7 +336,7 @@ map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::GetAll
     }
 }
 
-void ApplicationServiceMap::GetCount(size_t & containersCount, size_t & applicationsCount)
+void ApplicationServiceMap::GetCount(/* [out] */ size_t & containersCount, /* [out] */ size_t & applicationsCount)
 {
     {
         AcquireWriteLock writelock(lock_);

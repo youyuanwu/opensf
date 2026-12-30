@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         DeleteSystemServiceAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && request,
             Common::TimeSpan const timeout,
             Common::AsyncCallback const & callback,

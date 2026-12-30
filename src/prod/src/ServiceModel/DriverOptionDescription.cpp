@@ -112,8 +112,8 @@ void DriverOptionDescription::clear()
 }
 
 ErrorCode DriverOptionDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION & fabricDriverOptionDesc) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION & fabricDriverOptionDesc) const
 {
     fabricDriverOptionDesc.Name = heap.AddString(this->Name);
     fabricDriverOptionDesc.Value = heap.AddString(this->Value);

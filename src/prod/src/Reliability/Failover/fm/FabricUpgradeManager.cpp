@@ -286,7 +286,7 @@ void FabricUpgradeManager::CompleteFabricUpgradeCallerHoldsWriteLock()
 bool FabricUpgradeManager::IsFabricUpgradeNeeded(
     FabricVersionInstance const& incomingVersionInstance,
     wstring const& upgradeDomain,
-    FabricVersionInstance & targetVersionInstance)
+    /* [out] */ FabricVersionInstance & targetVersionInstance)
 {
     if (fm_.IsMaster || !FailoverConfig::GetConfig().IsFabricUpgradeGatekeepingEnabled)
     {

@@ -27,7 +27,7 @@ StringLiteral const TraceType("EndpointsHelper");
 ErrorCode EndpointsHelper::ConvertToJsonString(
     wstring const & serviceInfo,
     vector<EndpointDescription> const & endpointDescriptions,
-    wstring & endpointsJsonString)
+    /* [out] */ wstring & endpointsJsonString)
 {
     if (endpointDescriptions.size() == 0)
     {

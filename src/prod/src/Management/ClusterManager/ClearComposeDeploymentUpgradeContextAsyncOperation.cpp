@@ -24,8 +24,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ClearComposeDeploymentUpgradeContextAsyncOperation");
 
 ClearComposeDeploymentUpgradeContextAsyncOperation::ClearComposeDeploymentUpgradeContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    ComposeDeploymentUpgradeContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ComposeDeploymentUpgradeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

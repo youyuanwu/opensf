@@ -90,7 +90,7 @@ bool ApplicationCapacityDescription::operator != (ApplicationCapacityDescription
     return !(*this == other);
 }
 
-Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(const FABRIC_APPLICATION_CAPACITY_DESCRIPTION * nativeDescription)
+Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(/* [in] */ const FABRIC_APPLICATION_CAPACITY_DESCRIPTION * nativeDescription)
 {
     minimumNodes_ = nativeDescription->MinimumNodes;
     maximumNodes_ = nativeDescription->MaximumNodes;
@@ -112,7 +112,7 @@ Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(const FABRIC_APP
     return ErrorCode::Success();
 }
 
-bool ApplicationCapacityDescription::TryValidate(wstring & validationErrorMessage) const
+bool ApplicationCapacityDescription::TryValidate(/* [out] */ wstring & validationErrorMessage) const
 {
     ErrorCode error;
     if (minimumNodes_ > maximumNodes_)

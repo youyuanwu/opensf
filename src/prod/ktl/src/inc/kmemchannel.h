@@ -16,8 +16,8 @@ public:
     using UPtr = KUniquePtr<KMemChannel>;
     enum { eFromBegin = 1, eBeforeEnd, eAfterCurrent, eBeforeCurrent };
 
-    explicit KMemChannel(KAllocator& allocator, std::uint32_t firstBlockSize = DefaultBlockSize,
-                         std::uint32_t minGrowBy = DefaultBlockSize, std::uint32_t maxGrowBy = DefaultBlockSize)
+    explicit KMemChannel(/* [in] */ KAllocator& allocator, /* [in] */ std::uint32_t firstBlockSize = DefaultBlockSize,
+                         /* [in] */ std::uint32_t minGrowBy = DefaultBlockSize, /* [in] */ std::uint32_t maxGrowBy = DefaultBlockSize)
         : _allocator(allocator), _firstBlockSize(firstBlockSize), _minGrowBy(minGrowBy), _maxGrowBy(maxGrowBy) {}
 
     // The allocator is for decoded KTL objects, not channel storage.
@@ -25,18 +25,18 @@ public:
     void Log(ktl::StatusCode) const {}
     void SetReadFullRequired(bool required) { _requireFull = required; }
     void Reset();
-    void Reset(std::uint32_t firstBlockSize, std::uint32_t minGrowBy, std::uint32_t maxGrowBy);
+    void Reset(/* [in] */ std::uint32_t firstBlockSize, /* [in] */ std::uint32_t minGrowBy, /* [in] */ std::uint32_t maxGrowBy);
     std::uint32_t Size() const { return _size; }
     std::uint32_t GetCursor() const { return _cursor; }
     std::uint32_t Remaining() const { return _size - _cursor; }
     bool Eof() const { return _cursor == _size; }
-    ktl::StatusCode SetCursor(std::uint32_t distance, std::uint32_t origin);
+    ktl::StatusCode SetCursor(/* [in] */ std::uint32_t distance, /* [in] */ std::uint32_t origin);
     ktl::StatusCode ResetCursor() { return SetCursor(0, eFromBegin); }
-    ktl::StatusCode Write(std::uint32_t count, void const* source);
-    ktl::StatusCode Read(std::uint32_t count, void* destination, std::uint32_t* actuallyRead = nullptr);
+    ktl::StatusCode Write(/* [in] */ std::uint32_t count, /* [in][byte_count(count)] */ void const* source);
+    ktl::StatusCode Read(/* [in] */ std::uint32_t count, /* [out][byte_count(count)][bytes_written(*actuallyRead)] */ void* destination, /* [out][optional] */ std::uint32_t* actuallyRead = nullptr);
 
     std::uint32_t GetBlockCount() const { return static_cast<std::uint32_t>(_blocks.size()); }
-    ktl::StatusCode GetBlock(std::uint32_t index, KMemRef& block) const;
+    ktl::StatusCode GetBlock(/* [in] */ std::uint32_t index, /* [out] */ KMemRef& block) const;
     // Append a filled segment without copying. Its owner must keep it alive until reset.
     ktl::StatusCode CaptureBorrowed(std::span<std::uint8_t> bytes);
     ktl::StatusCode TakeBlocks(KMemChannel& source);
@@ -50,7 +50,7 @@ private:
     };
 
     ktl::StatusCode Fail(ktl::StatusCode status) { SetStatus(status); return status; }
-    ktl::StatusCode Grow(std::uint32_t hint);
+    ktl::StatusCode Grow(/* [in] */ std::uint32_t hint);
     KAllocator& _allocator;
     std::uint32_t _firstBlockSize;
     std::uint32_t _minGrowBy;

@@ -20,23 +20,23 @@ namespace Hosting2
         static Common::ErrorCode NonActivatedApplicationHost::Create(
             KtlSystem *,
             std::wstring const & runtimeServiceAddress,
-            ApplicationHostSPtr & applicationHost);
+            /* [out] */ ApplicationHostSPtr & applicationHost);
 
         static Common::ErrorCode NonActivatedApplicationHost::Create2(
             KtlSystem *,
             std::wstring const & runtimeServiceAddress,
             std::wstring const & hostId,
-            ApplicationHostSPtr & applicationHost);
+            /* [out] */ ApplicationHostSPtr & applicationHost);
 
     protected:
         virtual Common::ErrorCode OnCreateAndAddFabricRuntime(
             FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,           
             Common::ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-            FabricRuntimeImplSPtr & fabricRuntime);
+            /* [out] */ FabricRuntimeImplSPtr & fabricRuntime);
 
         virtual Common::ErrorCode OnGetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            CodePackageActivationContextSPtr & codePackageActivationContext);
+            /* [out] */ CodePackageActivationContextSPtr & codePackageActivationContext);
 
         virtual Common::ErrorCode OnUpdateCodePackageContext(
             CodePackageContext const & codeContext);

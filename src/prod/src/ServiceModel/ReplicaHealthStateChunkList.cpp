@@ -38,8 +38,8 @@ ReplicaHealthStateChunkList::~ReplicaHealthStateChunkList()
 }
 
 ErrorCode ReplicaHealthStateChunkList::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST & publicReplicaHealthStateChunkList) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST & publicReplicaHealthStateChunkList) const
 {
     publicReplicaHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<ReplicaHealthStateChunk, FABRIC_REPLICA_HEALTH_STATE_CHUNK, FABRIC_REPLICA_HEALTH_STATE_CHUNK_LIST>(

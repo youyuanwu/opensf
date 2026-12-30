@@ -78,7 +78,7 @@ wstring HealthEvaluationBase::GetUnhealthyEvaluationDescription(wstring const & 
     return result;
 }
 
-Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_t maxAllowedSize, size_t & currentSize)
+Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_t maxAllowedSize, /* [in][out] */ size_t & currentSize)
 {
     this->SetDescription();
     return this->TryAdd(maxAllowedSize, currentSize);
@@ -88,7 +88,7 @@ Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_
 // If the total size doesn't respect maxAllowedSize, return error.
 Common::ErrorCode HealthEvaluationBase::TryAdd(
     size_t maxAllowedSize,
-    size_t & currentSize)
+    /* [in][out] */ size_t & currentSize)
 {
     currentSize += EstimateSize();
     if (currentSize >= maxAllowedSize)
@@ -107,8 +107,8 @@ Common::ErrorCode HealthEvaluationBase::TryAdd(
 }
 
 ErrorCode HealthEvaluationBase::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     (void)heap;
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_INVALID;
@@ -251,14 +251,14 @@ HealthEvaluationBaseSPtr HealthEvaluationBase::CreateSPtr(FABRIC_HEALTH_EVALUATI
 }
 
 Common::SfStatus HealthEvaluationBase::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }
 
-void HealthEvaluationBase::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthEvaluationBase::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     writer.WriteLine();
     writer.Write("{0}: {1}: [{2}]", kind_, aggregatedHealthState_, description_);

@@ -32,7 +32,7 @@ namespace Transport
             }
         }
 
-        ErrorCode TryParse(std::wstring const & stringInput, Enum & roleMask)
+        ErrorCode TryParse(std::wstring const & stringInput, /* [out] */ Enum & roleMask)
         {
             roleMask = None;
 
@@ -62,7 +62,7 @@ namespace Transport
             return ErrorCodeValue::InvalidArgument;
         }
 
-        ErrorCode TryParse(FABRIC_CLIENT_ROLE clientRole, Enum & roleMask)
+        ErrorCode TryParse(FABRIC_CLIENT_ROLE clientRole, /* [out] */ Enum & roleMask)
         {
             roleMask = None;
 

@@ -35,8 +35,8 @@ ServiceTypeQueryResult::ServiceTypeQueryResult(
 }
 
 void ServiceTypeQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM & publicServiceTypeQueryResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM & publicServiceTypeQueryResult) const
 {
     publicServiceTypeQueryResult.ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
 
@@ -54,7 +54,7 @@ void ServiceTypeQueryResult::ToPublicApi(
     publicServiceTypeQueryResultEx2->IsServiceGroup = isServiceGroup_;
 }
 
-ErrorCode ServiceTypeQueryResult::FromPublicApi(FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM const& publicServiceTypeQueryResult)
+ErrorCode ServiceTypeQueryResult::FromPublicApi(/* [in] */ FABRIC_SERVICE_TYPE_QUERY_RESULT_ITEM const& publicServiceTypeQueryResult)
 {
     auto hr = StringUtility::LpcwstrToWstring(
         publicServiceTypeQueryResult.ServiceManifestVersion,

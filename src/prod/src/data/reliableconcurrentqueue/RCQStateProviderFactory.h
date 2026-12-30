@@ -20,10 +20,10 @@ namespace Data
         public:
 
             ktl::StatusCode Create(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
 
-            static SPtr CreateBufferFactory(KAllocator& allocator);
+            static SPtr CreateBufferFactory(/* [in] */ KAllocator& allocator);
 
             enum FactoryDataType : int
             {
@@ -33,10 +33,10 @@ namespace Data
         private:
 
             void CreateBufferValueRCQ(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider);
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider);
 
-            RCQStateProviderFactory(FactoryDataType type);
+            RCQStateProviderFactory(/* [in] */ FactoryDataType type);
 
             FactoryDataType type_;
         };

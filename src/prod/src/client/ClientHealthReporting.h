@@ -16,7 +16,7 @@ namespace Client
     public:
         ClientHealthReporting(
             Common::ComponentRoot const & root,
-            FabricClientImpl &client,
+            /* [in] */ FabricClientImpl &client,
             std::wstring const & traceContext);
 
         __declspec(property(get=get_ReportingComponent)) HealthReportingComponent & HealthReportingClient;
@@ -34,7 +34,7 @@ namespace Client
         public:
             FabricClientHealthReportTransport(
                 Common::ComponentRoot const & root,
-                FabricClientImpl &client);
+                /* [in] */ FabricClientImpl &client);
 
             virtual Common::AsyncOperationSPtr BeginReport(
                 Transport::MessageUPtr && message,
@@ -44,7 +44,7 @@ namespace Client
 
             virtual Common::ErrorCode EndReport(
                 Common::AsyncOperationSPtr const & operation,
-                Transport::MessageUPtr & reply);
+                /* [out] */ Transport::MessageUPtr & reply);
 
         private:
             FabricClientImpl &client_;

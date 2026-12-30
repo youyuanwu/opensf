@@ -418,10 +418,10 @@ ErrorCode ServiceUpdateDescription::IsValid() const
 }
 
 ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
-    PartitionedServiceDescriptor & psd,
-    bool & isUpdated,
-    std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
-    std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const
+    /* [in][out] */ PartitionedServiceDescriptor & psd,
+    /* [out] */ bool & isUpdated,
+    /* [out] */ std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
+    /* [out] */ std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const
 {
     auto & serviceDescription = psd.MutableService;
 
@@ -464,8 +464,8 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 }
 
 ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
-    ServiceDescription & serviceDescription,
-    bool & isUpdated) const
+    /* [in][out] */ ServiceDescription & serviceDescription,
+    /* [out] */ bool & isUpdated) const
 {
     return this->TryUpdateServiceDescription(
         serviceDescription,
@@ -474,9 +474,9 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 }
 
 ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
-    ServiceDescription & serviceDescription,
+    /* [in][out] */ ServiceDescription & serviceDescription,
     bool allowRepartition,
-    bool & isUpdated) const
+    /* [out] */ bool & isUpdated) const
 {
     isUpdated = false;
 
@@ -588,10 +588,10 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 }
 
 ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
-    Naming::PartitionedServiceDescriptor & targetPsd,
-    Naming::PartitionedServiceDescriptor & activePsd,
-    shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
-    shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult)
+    /* [in] */ Naming::PartitionedServiceDescriptor & targetPsd,
+    /* [in] */ Naming::PartitionedServiceDescriptor & activePsd,
+    /* [out] */ shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
+    /* [out] */ shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult)
 {
     auto updateDescription = make_shared<ServiceUpdateDescription>();
     auto rollbackUpdateDescription = make_shared<ServiceUpdateDescription>();
@@ -798,7 +798,7 @@ void ServiceUpdateDescription::WriteToEtw(uint16 contextSequenceId) const
         initializationData_.get() == nullptr ? -1 : static_cast<int>(initializationData_->size()));
 }
 
-void ServiceUpdateDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
+void ServiceUpdateDescription::WriteTo(/* [in] */ Common::TextWriter& w, Common::FormatOptions const&) const
 {
     w << "flags=" << updateFlags_;
     w << ", target=" << targetReplicaSetSize_;

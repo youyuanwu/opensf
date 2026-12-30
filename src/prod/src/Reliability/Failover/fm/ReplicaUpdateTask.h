@@ -52,7 +52,7 @@ namespace Reliability
                 bool isFullyProcessed_;
             };
 
-            void ProcessNormalReplica(LockedFailoverUnitPtr & failoverUnit, bool & isDropped, bool & isFullyProcessed);
+            void ProcessNormalReplica(LockedFailoverUnitPtr & failoverUnit, /* [out] */ bool & isDropped, /* [out] */ bool & isFullyProcessed);
             void ProcessDroppedReplica(LockedFailoverUnitPtr & failoverUnit);
 
             FailoverManager & fm_;

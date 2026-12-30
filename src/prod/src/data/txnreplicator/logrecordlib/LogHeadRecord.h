@@ -25,7 +25,7 @@ namespace Data
             {
                 return logHeadRecord_;
             }
-            void set_indexingLogRecord(IndexingLogRecord & head)
+            void set_indexingLogRecord(/* [in] */ IndexingLogRecord & head)
             {
                 logHeadRecord_ = &head;
             }
@@ -61,10 +61,10 @@ namespace Data
             }
 
             virtual bool FreePreviousLinksLowerThanPsn(
-                std::int64_t newHeadPsn,
-                InvalidLogRecords & invalidLogRecords) override;
+                /* [in] */ std::int64_t newHeadPsn,
+                /* [in] */ InvalidLogRecords & invalidLogRecords) override;
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
@@ -72,28 +72,28 @@ namespace Data
             // Used during recovery
             //
             LogHeadRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                IndexingLogRecord & invalidIndexingLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ IndexingLogRecord & invalidIndexingLogRecord);
 
             LogHeadRecord(
-                LogRecordType::Enum recordType,
-                IndexingLogRecord & logHeadRecord,
-                std::int64_t lsn,
-                PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ IndexingLogRecord & logHeadRecord,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
         private:
 

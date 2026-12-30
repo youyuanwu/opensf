@@ -22,14 +22,14 @@ namespace Management
             using Store::ReplicaActivityTraceComponent<Common::TraceTaskCodes::RepairManager>::get_ActivityId;
 
             ClientRequestAsyncOperation(
-                RepairManagerServiceReplica &,
+                /* [in] */ RepairManagerServiceReplica &,
                 Common::ActivityId const &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
             ClientRequestAsyncOperation(
-                RepairManagerServiceReplica &,
+                /* [in] */ RepairManagerServiceReplica &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,
@@ -37,7 +37,7 @@ namespace Management
                 Common::AsyncOperationSPtr const &);
 
             ClientRequestAsyncOperation(
-                RepairManagerServiceReplica &,
+                /* [in] */ RepairManagerServiceReplica &,
                 Common::ErrorCode const &,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
@@ -49,8 +49,8 @@ namespace Management
 
             static Common::ErrorCode End(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                Transport::MessageUPtr & reply,
-                Transport::IpcReceiverContextUPtr & receiverContext);
+                /* [out] */ Transport::MessageUPtr & reply,
+                /* [out] */ Transport::IpcReceiverContextUPtr & receiverContext);
 
             __declspec(property(get=get_Timeout)) Common::TimeSpan Timeout;
             __declspec(property(get=get_RequestMessageId)) Transport::MessageId const & RequestMessageId;

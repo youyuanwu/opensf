@@ -14,7 +14,7 @@ import std;
 using namespace Data::LoggingReplicator;
 using namespace ktl;
 
-ktl::StatusCode NotificationKeyComparer::Create(KAllocator & allocator, SPtr & result) noexcept
+ktl::StatusCode NotificationKeyComparer::Create(/* [in] */ KAllocator & allocator, /* [out] */ SPtr & result) noexcept
 {
     result = _new(NOTIFICATION_KEY_COMPARER_TAG, allocator) NotificationKeyComparer();
 
@@ -31,7 +31,7 @@ ktl::StatusCode NotificationKeyComparer::Create(KAllocator & allocator, SPtr & r
     return STATUS_SUCCESS;
 }
 
-int NotificationKeyComparer::Compare(const NotificationKey::SPtr & x, const NotificationKey::SPtr & y) const
+int NotificationKeyComparer::Compare(/* [in] */ const NotificationKey::SPtr & x, /* [in] */ const NotificationKey::SPtr & y) const
 {
     if (x->StateProviderId == y->StateProviderId && x->VisibilitySeqeuenceNumber == y->VisibilitySeqeuenceNumber)
     {

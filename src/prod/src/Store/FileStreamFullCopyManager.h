@@ -22,7 +22,7 @@ namespace Store
         , public PartitionedReplicaTraceComponent<Common::TraceTaskCodes::ReplicatedStore>
     {
     public:
-        FileStreamFullCopyManager(ReplicatedStore &);
+        FileStreamFullCopyManager(/* [in] */ ReplicatedStore &);
 
         Common::AsyncOperationSPtr BeginGetFileStreamCopyContext(
             Common::ActivityId const &,
@@ -32,7 +32,7 @@ namespace Store
 
         Common::ErrorCode EndGetFileStreamCopyContext(
             Common::AsyncOperationSPtr const &,
-            std::shared_ptr<FileStreamFullCopyContext> &);
+            /* [out] */ std::shared_ptr<FileStreamFullCopyContext> &);
 
         Common::ErrorCode ReleaseFileStreamCopyContext(
             Common::ActivityId const &,

@@ -28,7 +28,7 @@ namespace ServiceGroup
         //
         // Constructor/Destructor.
         //
-        CStatelessServiceUnit(FABRIC_PARTITION_ID partitionId, FABRIC_INSTANCE_ID instanceId);
+        CStatelessServiceUnit(/* [in] */ FABRIC_PARTITION_ID partitionId, /* [in] */ FABRIC_INSTANCE_ID instanceId);
         virtual ~CStatelessServiceUnit(void);
     
         BEGIN_COM_INTERFACE_LIST(CStatelessServiceUnit)
@@ -43,66 +43,66 @@ namespace ServiceGroup
         // IFabricStatelessServiceInstance methods.
         //
         STDMETHOD(BeginOpen)(
-            IFabricStatelessServicePartition* partition,
-            IFabricAsyncOperationCallback* callback,
-            IFabricAsyncOperationContext** context
+            /* [in] */ IFabricStatelessServicePartition* partition,
+            /* [in] */ IFabricAsyncOperationCallback* callback,
+            /* [out] */ IFabricAsyncOperationContext** context
             );
         STDMETHOD(EndOpen)(
-            IFabricAsyncOperationContext* context,
-            IFabricStringResult** serviceEndpoint
+            /* [in] */ IFabricAsyncOperationContext* context,
+            /* [out] */ IFabricStringResult** serviceEndpoint
             );
         STDMETHOD(BeginClose)(
-            IFabricAsyncOperationCallback* callback,
-            IFabricAsyncOperationContext** context
+            /* [in] */ IFabricAsyncOperationCallback* callback,
+            /* [out] */ IFabricAsyncOperationContext** context
             );
-        STDMETHOD(EndClose)(IFabricAsyncOperationContext* context);
+        STDMETHOD(EndClose)(/* [in] */ IFabricAsyncOperationContext* context);
         STDMETHOD_(void, Abort)();
         //
         // IFabricStatelessServicePartition methods.
         //
-        STDMETHOD(GetPartitionInfo)(const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue);
+        STDMETHOD(GetPartitionInfo)(/* [out] */ const FABRIC_SERVICE_PARTITION_INFORMATION** bufferedValue);
         STDMETHOD(ReportLoad)(
-            ULONG metricCount,
-            const FABRIC_LOAD_METRIC* metrics
+            /* [in] */ ULONG metricCount,
+            /* [in] */ const FABRIC_LOAD_METRIC* metrics
             );
         STDMETHOD(ReportFault)(
-            FABRIC_FAULT_TYPE faultType
+            /* [in] */ FABRIC_FAULT_TYPE faultType
             );
         //
         // IFabricStatelessServicePartition1 methods.
         //
         STDMETHOD(ReportMoveCost)(
-            FABRIC_MOVE_COST moveCost
+            /* [in] */ FABRIC_MOVE_COST moveCost
             );
         //
         // IFabricStatelessServicePartition2 methods
         //
-        STDMETHOD(ReportInstanceHealth)(const FABRIC_HEALTH_INFORMATION* healthInformation);
-        STDMETHOD(ReportPartitionHealth)(const FABRIC_HEALTH_INFORMATION* healthInformation);
+        STDMETHOD(ReportInstanceHealth)(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation);
+        STDMETHOD(ReportPartitionHealth)(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation);
         //
         // IFabricStatefulServicePartition3 methods.
         //
-        STDMETHOD(ReportInstanceHealth2)(const FABRIC_HEALTH_INFORMATION* healthInformation, const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
-        STDMETHOD(ReportPartitionHealth2)(const FABRIC_HEALTH_INFORMATION* healthInformation, const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
+        STDMETHOD(ReportInstanceHealth2)(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation, const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
+        STDMETHOD(ReportPartitionHealth2)(/* [in] */ const FABRIC_HEALTH_INFORMATION* healthInformation, const FABRIC_HEALTH_REPORT_SEND_OPTIONS *sendOptions);
         //
         // IFabricServiceGroupPartition methods.
         //
         STDMETHOD(ResolveMember)(
-            FABRIC_URI name,
-            REFIID riid,
-            void ** member);
+            /* [in] */ FABRIC_URI name,
+            /* [in] */ REFIID riid,
+            /* [out] */ void ** member);
         //
         // Initializes the stateless service unit. Overrides from base class.
         //
         STDMETHOD(FinalConstruct)(
-            ServiceModel::CServiceGroupMemberDescription* serviceActivationInfo,
-            IFabricStatelessServiceFactory* factory
+            /* [in] */ ServiceModel::CServiceGroupMemberDescription* serviceActivationInfo,
+            /* [in] */ IFabricStatelessServiceFactory* factory
             );
         STDMETHOD(FinalDestruct)(void);
         //
         // Inner stateless service instance query interface.
         //
-        HRESULT InnerQueryInterface(REFIID riid, void ** ppvObject);
+        HRESULT InnerQueryInterface(/* [in] */ REFIID riid, /* [out] */ void ** ppvObject);
         //
         // Used to release resources acquired during open.
         //

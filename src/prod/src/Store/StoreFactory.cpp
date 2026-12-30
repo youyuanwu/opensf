@@ -41,7 +41,7 @@ namespace Store
     ErrorCode StoreFactory::CreateLocalStore(
         StoreFactoryParameters const & parameters, 
         ILocalStoreSPtr & store,
-        HealthReport & healthReport)
+        /* [out] */ HealthReport & healthReport)
     {
         switch (parameters.Type)
         {
@@ -89,7 +89,7 @@ namespace Store
         }
     }
     
-    ErrorCode StoreFactory::CreateEseLocalStore(StoreFactoryParameters const & parameters, ILocalStoreSPtr & store)
+    ErrorCode StoreFactory::CreateEseLocalStore(StoreFactoryParameters const & parameters, /* [out] */ ILocalStoreSPtr & store)
     {
 #ifdef PLATFORM_UNIX
         (void)parameters;
@@ -114,7 +114,7 @@ namespace Store
 #endif
     }
 
-    void StoreFactory::CreateTSLocalStore(StoreFactoryParameters const & parameters, ILocalStoreSPtr & store)
+    void StoreFactory::CreateTSLocalStore(StoreFactoryParameters const & parameters, /* [out] */ ILocalStoreSPtr & store)
     {
         store = make_shared<TSLocalStore>(
             make_unique<TSReplicatedStoreSettings>(parameters.DirectoryPath),
@@ -233,8 +233,8 @@ namespace Store
 
     void StoreFactory::CreateHealthReportAttributes(
         StoreFactoryParameters const & parameters, 
-        EntityHealthInformationSPtr & entity,
-        AttributeList & attributes)
+        /* [out] */ EntityHealthInformationSPtr & entity,
+        /* [out] */ AttributeList & attributes)
     {
         auto const & nodeInstance = parameters.NodeInstance;
         auto const & nodeName = parameters.NodeName;

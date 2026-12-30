@@ -138,7 +138,7 @@ wstring ServicePackageVersionInstance::ToString() const
 
 ErrorCode ServicePackageVersionInstance::FromString(
     wstring const & servicePackageVersionInstanceString, 
-    ServicePackageVersionInstance & servicePackageVersionInstance)
+    /* [out] */ ServicePackageVersionInstance & servicePackageVersionInstance)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(servicePackageVersionInstanceString, tokens, Delimiter);
@@ -173,7 +173,7 @@ void ServicePackageVersionInstance::ToEnvironmentMap(EnvironmentMap & envMap) co
 
 ErrorCode ServicePackageVersionInstance::FromEnvironmentMap(
     EnvironmentMap const & envMap, 
-    ServicePackageVersionInstance & servicePackageVersionInstance)
+    /* [out] */ ServicePackageVersionInstance & servicePackageVersionInstance)
 {
     auto servicePackageVersionInstanceIter = envMap.find(ServicePackageVersionInstance::EnvVarName_ServicePackageVersionInstance);
 

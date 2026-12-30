@@ -29,26 +29,26 @@ namespace TxnReplicator
     public:
  
         static NTSTATUS Create(
-            Data::Utilities::PartitionedReplicaId const & traceId,
-            IOperationDataStream & innerDataStream,
-            KAllocator & allocator,
-            Common::ComPointer<IFabricOperationDataStream> & object) noexcept;
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+            /* [in] */ IOperationDataStream & innerDataStream,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ Common::ComPointer<IFabricOperationDataStream> & object) noexcept;
 
         STDMETHOD_(HRESULT, BeginGetNext)(
-            IFabricAsyncOperationCallback * callback,
-            IFabricAsyncOperationContext ** context) noexcept override;
+            /* [in] */ IFabricAsyncOperationCallback * callback,
+            /* [out] */ IFabricAsyncOperationContext ** context) noexcept override;
 
         STDMETHOD_(HRESULT, EndGetNext)(
-            IFabricAsyncOperationContext * context,
-            IFabricOperationData **operationData) noexcept override;
+            /* [in] */ IFabricAsyncOperationContext * context,
+            /* [out] */ IFabricOperationData **operationData) noexcept override;
 
         STDMETHOD_(void, Dispose)(void) override;
 
     private:
 
         ComOperationDataStream(
-            Data::Utilities::PartitionedReplicaId const & traceId,
-            IOperationDataStream & innerOperationDataStream);
+            /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+            /* [in] */ IOperationDataStream & innerOperationDataStream);
 
         IOperationDataStream::SPtr innerOperationDataStream_;
     };

@@ -12,7 +12,7 @@ import opensf.servicemodel.manifest;
 using namespace Common;
 using namespace ServiceModel;
 
-void PartitionSchemeDescription::WriteToTextWriter(TextWriter & w, Enum const & val)
+void PartitionSchemeDescription::WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & val)
 {
     switch (val)
     {

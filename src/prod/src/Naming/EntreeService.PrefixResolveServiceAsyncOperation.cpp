@@ -22,7 +22,7 @@ namespace Naming
     StringLiteral const TraceComponent("PrefixResolveServiceAsyncOperation");
 
     EntreeService::PrefixResolveServiceAsyncOperation::PrefixResolveServiceAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

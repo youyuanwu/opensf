@@ -11,7 +11,7 @@ using namespace ktl;
 using namespace Data::Collections;
 using namespace Common;
 
-RCQStateProviderFactory::SPtr RCQStateProviderFactory::CreateBufferFactory(KAllocator& allocator)
+RCQStateProviderFactory::SPtr RCQStateProviderFactory::CreateBufferFactory(/* [in] */ KAllocator& allocator)
 {
     SPtr result = _new(RCQ_STATE_PROVIDER_FACTORY_TAG, allocator) RCQStateProviderFactory(FactoryDataType::Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -20,8 +20,8 @@ RCQStateProviderFactory::SPtr RCQStateProviderFactory::CreateBufferFactory(KAllo
 }
 
 ktl::StatusCode RCQStateProviderFactory::Create(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     try
     {
@@ -44,8 +44,8 @@ ktl::StatusCode RCQStateProviderFactory::Create(
 }
 
 void RCQStateProviderFactory::CreateBufferValueRCQ(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     KUri::SPtr stateProviderName;
     ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
@@ -80,7 +80,7 @@ void RCQStateProviderFactory::CreateBufferValueRCQ(
     stateProvider = rcqSPtr.RawPtr();
 }
 
-RCQStateProviderFactory::RCQStateProviderFactory(FactoryDataType type)
+RCQStateProviderFactory::RCQStateProviderFactory(/* [in] */ FactoryDataType type)
     : KObject()
     , KShared()
     , type_(type)

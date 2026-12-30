@@ -16,7 +16,7 @@ namespace Hosting2
     public:
         FabricUpgradeImpl(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting);
+            /* [in] */ HostingSubsystem & hosting);
         virtual ~FabricUpgradeImpl();
 
         Common::AsyncOperationSPtr BeginDownload(
@@ -32,7 +32,7 @@ namespace Hosting2
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndValidateAndAnalyze(      
-            bool & shouldCloseReplica,
+            /* [out] */ bool & shouldCloseReplica,
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginUpgrade(

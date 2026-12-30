@@ -129,7 +129,7 @@ void CodePackageContext::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("}");
 }
 
-ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, CodePackageContext & codePackageContext)
+ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, /* [out] */ CodePackageContext & codePackageContext)
 {
     auto servicePackageInstanceSeqNumIter = envMap.find(CodePackageContext::EnvVarName_ServicePackageInstanceSeqNum);
     auto codePackageInstanceSeqNumIter = envMap.find(CodePackageContext::EnvVarName_CodePackageInstanceSeqNum);

@@ -38,19 +38,19 @@ namespace Reliability
             void GetUpdatesCallerHoldingLock(
                 size_t pageSizeLimit,
                 Common::VersionRangeCollection const& knownVersionRangeCollection,
-                std::vector<ServiceTableEntry> & entriesToUpdate,
-                Common::VersionRangeCollection & versionRangesToUpdate) const;
+                /* [out] */ std::vector<ServiceTableEntry> & entriesToUpdate,
+                /* [out] */ Common::VersionRangeCollection & versionRangesToUpdate) const;
 
             bool GetUpdates(
                 size_t pageSizeLimit,
                 GenerationNumber const& generation,
                 std::vector<ConsistencyUnitId> const& consistencyUnitIds,
                 Common::VersionRangeCollection && knownVersionRangeCollection,
-                std::vector<ServiceTableEntry> & entriesToUpdate,
-                Common::VersionRangeCollection & versionRangesToUpdate,
-                int64 & endVersion) const;
+                /* [out] */ std::vector<ServiceTableEntry> & entriesToUpdate,
+                /* [out] */ Common::VersionRangeCollection & versionRangesToUpdate,
+                /* [out] */ int64 & endVersion) const;
 
-            bool TryGetServiceTableUpdateMessageBody(ServiceTableUpdateMessageBody & body);
+            bool TryGetServiceTableUpdateMessageBody(/* [out] */ ServiceTableUpdateMessageBody & body);
 
             void Dispose();
 

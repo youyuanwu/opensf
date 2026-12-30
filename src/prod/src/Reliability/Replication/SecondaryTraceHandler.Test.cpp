@@ -60,8 +60,8 @@ namespace ReplicationUnitTest
         }
 
         void AddPendingTraceMessages(
-            int64 numberOfOperations,
-            FABRIC_SEQUENCE_NUMBER startingLsn)
+            /* [in] */ int64 numberOfOperations,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER startingLsn)
         {
             int64 operationsToAdd = numberOfOperations;
             currentLsn_ = startingLsn;

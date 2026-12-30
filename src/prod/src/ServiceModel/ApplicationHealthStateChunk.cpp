@@ -59,8 +59,8 @@ ApplicationHealthStateChunk::~ApplicationHealthStateChunk()
 }
 
 ErrorCode ApplicationHealthStateChunk::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_APPLICATION_HEALTH_STATE_CHUNK & publicApplicationHealthStateChunk) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_APPLICATION_HEALTH_STATE_CHUNK & publicApplicationHealthStateChunk) const
 {
     publicApplicationHealthStateChunk.ApplicationName = heap.AddString(applicationName_);
 
@@ -136,7 +136,7 @@ ErrorCode ApplicationHealthStateChunk::FromPublicApi(FABRIC_APPLICATION_HEALTH_S
     return ErrorCode::Success();
 }
 
-void ApplicationHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ApplicationHealthStateChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ApplicationHealthStateChunk({0}: app type {1}, {2}, {3} services, {4} deployed apps)", applicationName_, applicationTypeName_, healthState_, serviceHealthStateChunks_.Count, deployedApplicationHealthStateChunks_.Count);
 }

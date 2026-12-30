@@ -502,7 +502,7 @@ constexpr size_t SecurityContextSsl::DecryptedPendingMax()
     return 16*1024; // TLS record size max 
 }
 
-SecurityStatus SecurityContextSsl::Decrypt(void* buffer, int64& len)
+SecurityStatus SecurityContextSsl::Decrypt(void* buffer, /* [in][out] */ int64& len)
 {
     auto pending = BIO_ctrl_pending(inBio_);
     auto bufferSize = len;

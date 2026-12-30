@@ -32,7 +32,7 @@ namespace SystemServices
             ::FABRIC_REPLICA_ID,
             int64 replicaInstance,
             std::wstring const & hostAddress,
-            SystemServiceLocation &);
+            /* [out] */ SystemServiceLocation &);
 
         __declspec(property(get=get_NodeInstance)) Federation::NodeInstance const & NodeInstance;
         __declspec(property(get=get_PartitionId)) Common::Guid PartitionId;
@@ -58,12 +58,12 @@ namespace SystemServices
 
         static bool TryParse(
             std::wstring const & serviceLocation, 
-            SystemServiceLocation &);
+            /* [out] */ SystemServiceLocation &);
 
         static bool TryParse(
             std::wstring const & serviceLocation, 
             bool isFabSrvService,
-            SystemServiceLocation &);
+            /* [out] */ SystemServiceLocation &);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);

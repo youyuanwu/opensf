@@ -47,7 +47,7 @@ int64 const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks fo
 
 StringLiteral TraceType_AccountHelper = "AccountHelper";
 
-ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, wstring & userName, wstring & domain, wstring & dlnFormatName)
+ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, /* [out] */ wstring & userName, /* [out] */ wstring & domain, /* [out] */ wstring & dlnFormatName)
 {
     vector<wstring> names;
     if(StringUtility::Contains<wstring>(accountName, UPNDelimiter))
@@ -90,7 +90,7 @@ ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, wstring &
     return ErrorCodeValue::Success;
 }
 
-ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, wstring & serviceName, wstring & domain, wstring & dlnFormatName)
+ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, /* [out] */ wstring & serviceName, /* [out] */ wstring & domain, /* [out] */ wstring & dlnFormatName)
 {
     vector<wstring> names;
     if(StringUtility::Contains<wstring>(accountName, UPNDelimiter))
@@ -163,7 +163,7 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
     X509StoreLocation::Enum storeLocation,
     std::wstring const & storeName,
     bool generateV1Account,
-    std::map<std::wstring, std::wstring> & accountNamesMap)
+    /* [in][out] */ std::map<std::wstring, std::wstring> & accountNamesMap)
 {
     TraceInfo(
         TraceTaskCodes::Common,
@@ -273,7 +273,7 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
     return ErrorCode::Success();
 }
 
-void AccountHelper::ReplaceAccountInvalidChars(std::wstring & accountName)
+void AccountHelper::ReplaceAccountInvalidChars(/* [in][out] */ std::wstring & accountName)
 {
     // Account names invalid characters: " / \ [ ] : ; | = , + * ? < >
     // Base64 encoding returns digits, letters and /, + and =
@@ -455,7 +455,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     X509StoreLocation::Enum storeLocation,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    SecureString & password)
+    /* [in][out] */ SecureString & password)
 {
     TraceInfo(
         TraceTaskCodes::Common,
@@ -697,7 +697,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const& accountName, SecureString const & passwordSecret, SecureString & password)
+ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const& accountName, SecureString const & passwordSecret, /* [in][out] */ SecureString & password)
 {
 #if defined(PLATFORM_UNIX)
 

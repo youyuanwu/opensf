@@ -19,7 +19,7 @@ namespace Management
         {
             using enum FABRIC_HEALTH_ENTITY_KIND;
 
-            void WriteToTextWriter(Common::TextWriter & w, Enum e)
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e)
             {
                 switch(e)
                 {

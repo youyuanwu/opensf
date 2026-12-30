@@ -21,7 +21,7 @@
 KtlTraceCallback g_KtlTraceCallback;
 
 void RegisterKtlTraceCallback(
-    KtlTraceCallback Callback
+    /* [in] */ KtlTraceCallback Callback
     )
 {
     g_KtlTraceCallback = Callback;

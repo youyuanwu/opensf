@@ -19,8 +19,8 @@ using namespace Hosting2;
 DEFINE_SINGLETON_COMPONENT_CONFIG(HostingConfig)
 
 ErrorCode HostingConfig::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_HOSTING_SETTINGS & settings) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_HOSTING_SETTINGS & settings) const
 {
     map<wstring, wstring> settingsMap;
 

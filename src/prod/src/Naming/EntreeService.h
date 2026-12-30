@@ -17,9 +17,9 @@ namespace Naming
 
     public:
         EntreeService(
-            Federation::IRouter & innerRingCommunication,
-            Reliability::ServiceResolver & fmClient,
-            Reliability::ServiceAdminClient & adminClient,
+            /* [in] */ Federation::IRouter & innerRingCommunication,
+            /* [in] */ Reliability::ServiceResolver & fmClient,
+            /* [in] */ Reliability::ServiceAdminClient & adminClient,
             IGatewayManagerSPtr const &gatewayManager,
             Federation::NodeInstance const & instance,
             std::wstring const & listenAddress,
@@ -52,7 +52,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &);
+            /* [out] */ Transport::MessageUPtr &);
 
         bool RegisterGatewayMessageHandler(
             Transport::Actor::Enum actor,
@@ -70,7 +70,7 @@ namespace Naming
 
         virtual Common::ErrorCode EndReport(
             Common::AsyncOperationSPtr const & operation,
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
         __declspec (property(get=get_EntreeServiceListenAddress)) std::wstring const& EntreeServiceListenAddress;
         std::wstring const& get_EntreeServiceListenAddress() const { return listenAddress_; }
@@ -98,7 +98,7 @@ namespace Naming
 
         virtual Common::ErrorCode EndDispatchGatewayMessage(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
         virtual Common::AsyncOperationSPtr BeginProcessQuery(
             Query::QueryNames::Enum queryName, 
@@ -109,7 +109,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
         virtual Common::ErrorCode EndProcessQuery(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
         Common::AsyncOperationSPtr EntreeService::BeginGetQueryListOperation(
             Common::TimeSpan timeout,
@@ -118,7 +118,7 @@ namespace Naming
 
         Common::ErrorCode EntreeService::EndGetQueryListOperation(
             Common::AsyncOperationSPtr const & operation, 
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
         Common::AsyncOperationSPtr EntreeService::BeginGetApplicationNameOperation(
             ServiceModel::QueryArgumentMap const & queryArgs,
@@ -129,7 +129,7 @@ namespace Naming
 
         Common::ErrorCode EntreeService::EndGetApplicationNameOperation(
             Common::AsyncOperationSPtr const & operation, 
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
 
         virtual Common::AsyncOperationSPtr BeginForwardMessage(
             std::wstring const & childAddressSegment, 
@@ -140,7 +140,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & parent);
         virtual Common::ErrorCode EndForwardMessage(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            Transport::MessageUPtr & reply);
+            /* [out] */ Transport::MessageUPtr & reply);
         Common::AsyncOperationSPtr StartSendQueryToNodeOperation(
             std::wstring const & nodeName,
             Transport::MessageUPtr & message,
@@ -207,8 +207,8 @@ namespace Naming
         class GetApplicationNameAsyncOperation;
 
         typedef std::function<Common::AsyncOperationSPtr(
-            GatewayProperties &,
-            Transport::MessageUPtr &,
+            /* [in] */ GatewayProperties &,
+            /* [in] */ Transport::MessageUPtr &,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &)> ProcessRequestHandler;
@@ -222,8 +222,8 @@ namespace Naming
 
         template <class TAsyncOperation>
         static Common::AsyncOperationSPtr CreateHandler(
-            GatewayProperties &,
-            Transport::MessageUPtr &,
+            /* [in] */ GatewayProperties &,
+            /* [in] */ Transport::MessageUPtr &,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);

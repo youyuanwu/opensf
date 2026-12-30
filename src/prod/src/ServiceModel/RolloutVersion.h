@@ -52,7 +52,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & rolloutVersionString, RolloutVersion & rolloutVersion);
+        static Common::ErrorCode FromString(std::wstring const & rolloutVersionString, /* [out] */ RolloutVersion & rolloutVersion);
 
         FABRIC_FIELDS_02(major_, minor_);
 

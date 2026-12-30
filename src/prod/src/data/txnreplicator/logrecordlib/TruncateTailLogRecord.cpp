@@ -17,10 +17,10 @@ using namespace Data::Utilities;
 const std::uint32_t TruncateTailLogRecord::DiskSpaceUsed = sizeof(std::int32_t);
 
 TruncateTailLogRecord::TruncateTailLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
 {
     ASSERT_IFNOT(
@@ -29,9 +29,9 @@ TruncateTailLogRecord::TruncateTailLogRecord(
 }
 
 TruncateTailLogRecord::TruncateTailLogRecord(
-    std::int64_t lsn,
-    PhysicalLogRecord & lastLinkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & lastLinkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(LogRecordType::Enum::TruncateTail, lsn, &lastLinkedPhysicalRecord, invalidPhysicalLogRecord)
 {
     UpdateApproximateDiskSize();
@@ -42,11 +42,11 @@ TruncateTailLogRecord::~TruncateTailLogRecord()
 }
 
 TruncateTailLogRecord::SPtr TruncateTailLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     TruncateTailLogRecord* pointer = _new(TRUNCATETAILLOGRECORD_TAG, allocator) TruncateTailLogRecord(
         recordType, 
@@ -59,10 +59,10 @@ TruncateTailLogRecord::SPtr TruncateTailLogRecord::Create(
 }
 
 TruncateTailLogRecord::SPtr TruncateTailLogRecord::Create(
-    std::int64_t lsn,
-    PhysicalLogRecord & linkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & linkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     TruncateTailLogRecord* pointer = _new(TRUNCATETAILLOGRECORD_TAG, allocator) TruncateTailLogRecord(
         lsn, 
@@ -79,8 +79,8 @@ void TruncateTailLogRecord::UpdateApproximateDiskSize()
 }
 
 void TruncateTailLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
@@ -100,10 +100,10 @@ void TruncateTailLogRecord::Read(
 }
 
 void TruncateTailLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
     std::uint32_t logicalStartingPosition = binaryWriter.Position;
@@ -121,7 +121,7 @@ void TruncateTailLogRecord::Write(
     operationData.Append(*kBuffer);
 }
 
-bool TruncateTailLogRecord::Test_Equals(LogRecord const & other) const
+bool TruncateTailLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     return __super::Test_Equals(other);
 }

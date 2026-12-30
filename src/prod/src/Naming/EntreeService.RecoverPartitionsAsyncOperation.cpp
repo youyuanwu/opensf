@@ -16,7 +16,7 @@ namespace Naming
     using namespace Transport;
 
     EntreeService::RecoverPartitionsAsyncOperation::RecoverPartitionsAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback, 

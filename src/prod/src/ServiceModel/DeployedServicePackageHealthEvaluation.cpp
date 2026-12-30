@@ -52,8 +52,8 @@ DeployedServicePackageHealthEvaluation::~DeployedServicePackageHealthEvaluation(
 }
 
 ErrorCode DeployedServicePackageHealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicDeployedServicePackageHealthEvaluation = heap.AddItem<FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_EVALUATION>();
 

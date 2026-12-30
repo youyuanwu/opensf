@@ -45,8 +45,8 @@ NodeAggregatedHealthState::~NodeAggregatedHealthState()
 }
 
 Common::ErrorCode NodeAggregatedHealthState::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_HEALTH_STATE & publicNodeAggregatedHealthState) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_HEALTH_STATE & publicNodeAggregatedHealthState) const
 {
     // Entity information
     
@@ -75,7 +75,7 @@ Common::ErrorCode NodeAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void NodeAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void NodeAggregatedHealthState::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("NodeAggregatedHealthState({0} : {1})", nodeName_, aggregatedHealthState_);
 }

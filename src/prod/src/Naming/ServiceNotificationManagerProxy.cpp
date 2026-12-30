@@ -51,7 +51,7 @@ public:
 
     virtual void OnStartRequest(AsyncOperationSPtr const &thisSPtr) = 0;
 
-    static ErrorCode End(AsyncOperationSPtr const& operation, MessageUPtr &reply)
+    static ErrorCode End(AsyncOperationSPtr const& operation, /* [out] */ MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<NotificationAsyncOperationBase>(operation);
         if (casted->Error.IsSuccess())
@@ -382,7 +382,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const &operation, MessageUPtr &reply)
+    static ErrorCode End(AsyncOperationSPtr const &operation, /* [out] */ MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<ProcessNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -571,7 +571,7 @@ ErrorCode ServiceNotificationManagerProxy::OnOpen()
         {
             return this->BeginProcessNotification(message, timespan, callback, parent);
         },
-        [this, root](AsyncOperationSPtr const&operation, MessageUPtr &reply) -> ErrorCode
+        [this, root](AsyncOperationSPtr const&operation, /* [out] */ MessageUPtr &reply) -> ErrorCode
         {
             return this->EndProcessNotification(operation, reply);
         });
@@ -676,7 +676,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessRequest(
 
 ErrorCode ServiceNotificationManagerProxy::EndProcessRequest(
     AsyncOperationSPtr const &operation,
-    MessageUPtr &reply)
+    /* [out] */ MessageUPtr &reply)
 {
     if (operation->FailedSynchronously)
     {
@@ -801,7 +801,7 @@ AsyncOperationSPtr ServiceNotificationManagerProxy::BeginProcessNotification(
 
 ErrorCode ServiceNotificationManagerProxy::EndProcessNotification(
     AsyncOperationSPtr const &operation,
-    MessageUPtr &reply)
+    /* [out] */ MessageUPtr &reply)
 {
     return ProcessNotificationAsyncOperation::End(operation, reply);
 }
@@ -834,7 +834,7 @@ bool ServiceNotificationManagerProxy::TryAddOrUpdateClientRegistration(
 bool ServiceNotificationManagerProxy::TryGetClientRegistration(
     Transport::ISendTarget::SPtr const &target, 
     wstring const &clientId,
-    ClientIdentityHeader &clientRegn)
+    /* [out] */ ClientIdentityHeader &clientRegn)
 {
     AcquireReadLock readLock(lock_);
     auto it = sendTargetToClientRegistrationMap_.find(target->Id());
@@ -852,7 +852,7 @@ bool ServiceNotificationManagerProxy::TryGetClientRegistration(
 
 bool ServiceNotificationManagerProxy::TryGetSendTarget(
     ClientIdentityHeader const &clientRegn,
-    ISendTarget::SPtr &target)
+    /* [out] */ ISendTarget::SPtr &target)
 {
     AcquireReadLock readLock(lock_);
     auto it = clientRegistrationToSendTargetMap_.find(clientRegn);
@@ -867,7 +867,7 @@ bool ServiceNotificationManagerProxy::TryGetSendTarget(
 
 bool ServiceNotificationManagerProxy::TryRemoveClientRegistration(
     ISendTarget const &target,
-    ClientIdentityHeader &clientRegn)
+    /* [out] */ ClientIdentityHeader &clientRegn)
 {
     AcquireWriteLock writeLock(lock_);
     auto it = sendTargetToClientRegistrationMap_.find(target.Id());

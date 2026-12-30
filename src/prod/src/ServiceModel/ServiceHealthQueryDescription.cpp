@@ -119,7 +119,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
     return ErrorCode::Success();
 }
 
-void ServiceHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void ServiceHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Service::ServiceName, serviceName_.Name);
 

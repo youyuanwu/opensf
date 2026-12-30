@@ -74,8 +74,8 @@ void QueryHelper::ProcessMessage(
 
 QueryMessageUtility::QueryMessageParseResult::Enum QueryHelper::ParseQueryMessage(
     Transport::Message & requestMessage,
-    QueryRequestMessageBodyInternal & messageBodyOut,
-    wstring & activityIdOut)
+    /* [out] */ QueryRequestMessageBodyInternal & messageBodyOut,
+    /* [out] */ wstring & activityIdOut)
 {
     // Parse the message
     wstring addressSegment, addressSegmentMetadata; //unused
@@ -96,7 +96,7 @@ QueryMessageUtility::QueryMessageParseResult::Enum QueryHelper::ParseQueryMessag
 // Selects appropriate queryHandler and entityEntries.
 ErrorCode QueryHelper::TryGetQueryHandler(
     QueryRequestMessageBodyInternal & messageBody,
-    IQueryHandlerSPtr & handler) const
+    /* [out] */ IQueryHandlerSPtr & handler) const
 {
     switch (messageBody.QueryName)
     {

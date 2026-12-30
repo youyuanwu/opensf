@@ -52,13 +52,13 @@ namespace ServiceModel
         __declspec(property(get=get_RemoveWhenExpired)) bool RemoveWhenExpired;
         bool get_RemoveWhenExpired() const { return removeWhenExpired_; }
 
-        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter&, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
         std::wstring ToString() const;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_HEALTH_EVENT & healthEventInformation) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_HEALTH_EVENT & healthEventInformation) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVENT const & healthInformation);

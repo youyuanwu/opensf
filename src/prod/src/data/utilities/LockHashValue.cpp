@@ -31,8 +31,8 @@ LockHashValue::~LockHashValue()
 }
 
 ktl::StatusCode LockHashValue::Create(
-   KAllocator& allocator,
-   LockHashValue::SPtr& result)
+   /* [in] */ KAllocator& allocator,
+   /* [out] */ LockHashValue::SPtr& result)
 {
    result = _new(LOCKHASHVALUE_TAG, allocator) LockHashValue();
 

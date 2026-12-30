@@ -15,8 +15,8 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 LoggedRecords::LoggedRecords(
-    LogRecord & record,
-    ktl::StatusCode logError)
+    /* [in] */ LogRecord & record,
+    /* [in] */ ktl::StatusCode logError)
     : KShared()
     , KObject()
     , logError_(logError)
@@ -27,7 +27,7 @@ LoggedRecords::LoggedRecords(
     THROW_ON_FAILURE(status);
 }
 
-LoggedRecords::LoggedRecords(KArray<LogRecord::SPtr> const & records)
+LoggedRecords::LoggedRecords(/* [in] */ KArray<LogRecord::SPtr> const & records)
     : KShared()
     , KObject()
     , logError_(STATUS_SUCCESS)
@@ -37,8 +37,8 @@ LoggedRecords::LoggedRecords(KArray<LogRecord::SPtr> const & records)
 }
 
 LoggedRecords::LoggedRecords(
-    KArray<LogRecord::SPtr> const & records,
-    ktl::StatusCode logError)
+    /* [in] */ KArray<LogRecord::SPtr> const & records,
+    /* [in] */ ktl::StatusCode logError)
     : KShared()
     , KObject()
     , logError_(logError)
@@ -52,9 +52,9 @@ LoggedRecords::~LoggedRecords()
 }
 
 LoggedRecords::SPtr LoggedRecords::Create(
-    LogRecord & record,
-    ktl::StatusCode logError,
-    KAllocator & allocator)
+    /* [in] */ LogRecord & record,
+    /* [in] */ ktl::StatusCode logError,
+    /* [in] */ KAllocator & allocator)
 {
     LoggedRecords* pointer = _new(LOGGEDRECORDS_TAG, allocator) LoggedRecords(
         record, 
@@ -65,8 +65,8 @@ LoggedRecords::SPtr LoggedRecords::Create(
 }
 
 LoggedRecords::SPtr LoggedRecords::Create(
-    KArray<LogRecord::SPtr> const & records,
-    KAllocator & allocator)
+    /* [in] */ KArray<LogRecord::SPtr> const & records,
+    /* [in] */ KAllocator & allocator)
 { 
     LoggedRecords* pointer = _new(LOGGEDRECORDS_TAG, allocator) LoggedRecords(records);
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -74,9 +74,9 @@ LoggedRecords::SPtr LoggedRecords::Create(
 }
 
 LoggedRecords::CSPtr LoggedRecords::Create(
-    KArray<LogRecord::SPtr> const & records,
-    ktl::StatusCode logError,
-    KAllocator & allocator)
+    /* [in] */ KArray<LogRecord::SPtr> const & records,
+    /* [in] */ ktl::StatusCode logError,
+    /* [in] */ KAllocator & allocator)
 { 
     LoggedRecords * pointer = _new(LOGGEDRECORDS_TAG, allocator) LoggedRecords(
         records, 

@@ -110,8 +110,8 @@ Common::ErrorCode GetChaosReportDescription::FromPublicApi(
 }
 
 void GetChaosReportDescription::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_GET_CHAOS_REPORT_DESCRIPTION & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_GET_CHAOS_REPORT_DESCRIPTION & result) const
 {
     auto publicReportFilterPtr = heap.AddItem<FABRIC_CHAOS_REPORT_FILTER>();
     filterSPtr_->ToPublicApi(heap, *publicReportFilterPtr);

@@ -15,7 +15,7 @@ using namespace Management::FileStoreService;
 StringLiteral const TraceComponent("UploadSessionMap");
 
 UploadSessionMap::UploadSessionMap(
-    RequestManager & requestManager,
+    /* [in] */ RequestManager & requestManager,
     Common::ComponentRootSPtr const & root)
     : ReplicaActivityTraceComponent(requestManager.ReplicaObj.PartitionedReplicaId, Common::ActivityId(Guid::NewGuid()))
     , root_(root)
@@ -94,7 +94,7 @@ ErrorCode UploadSessionMap::CreateUploadSessionMapEntry(
 
 ErrorCode UploadSessionMap::DeleteUploadSessionMapEntry(
     Common::Guid const & sessionId,
-    std::vector<std::wstring> & stagingLocation)
+    /* [out] */ std::vector<std::wstring> & stagingLocation)
 {
     Common::AcquireWriteLock grab(this->lock_);
 

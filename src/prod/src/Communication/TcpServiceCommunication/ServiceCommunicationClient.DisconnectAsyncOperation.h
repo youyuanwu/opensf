@@ -18,7 +18,7 @@ namespace Communication
 
         public:
             DisconnectAsyncOperation(
-                ServiceCommunicationClient  & client,
+                /* [in] */ ServiceCommunicationClient  & client,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);

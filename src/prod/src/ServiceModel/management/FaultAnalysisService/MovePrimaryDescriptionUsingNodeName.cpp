@@ -73,8 +73,8 @@ Common::ErrorCode MovePrimaryDescriptionUsingNodeName::FromPublicApi(
 }
 
 void MovePrimaryDescriptionUsingNodeName::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_MOVE_PRIMARY_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.NodeName = heap.AddString(newPrimaryNodeName_);
 

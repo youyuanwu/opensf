@@ -47,8 +47,8 @@ namespace Common
         void SetPrev(std::shared_ptr<EmbeddedListEntry<TListEntry>> const & prev) const { prev_ = prev; }
         void SetNext(std::shared_ptr<EmbeddedListEntry<TListEntry>> const & next) const { next_ = next; }
 
-        void SwapPrev(std::shared_ptr<EmbeddedListEntry<TListEntry>> & prev) const { prev_.swap(prev); }
-        void SwapNext(std::shared_ptr<EmbeddedListEntry<TListEntry>> & next) const { next_.swap(next); }
+        void SwapPrev(/* [in][out] */ std::shared_ptr<EmbeddedListEntry<TListEntry>> & prev) const { prev_.swap(prev); }
+        void SwapNext(/* [in][out] */ std::shared_ptr<EmbeddedListEntry<TListEntry>> & next) const { next_.swap(next); }
 
         std::shared_ptr<EmbeddedListEntry<TListEntry>> const & GetPrev() const { return prev_; }
         std::shared_ptr<EmbeddedListEntry<TListEntry>> const & GetNext() const { return next_; }
@@ -118,7 +118,7 @@ namespace Common
         ListEntrySPtr const & GetHead() const { return head_; }
         ListEntrySPtr const & GetTail() const { return tail_; }
 
-        ListEntrySPtr UpdateHead(ListEntrySPtr const & entry)
+        ListEntrySPtr UpdateHead(/* [in] */ ListEntrySPtr const & entry)
         {
             if (entry)
             {

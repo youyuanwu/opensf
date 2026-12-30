@@ -18,9 +18,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                int maxsize,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ int maxsize,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PARTITION_TAG, allocator) Partition(maxsize);
@@ -42,10 +42,10 @@ namespace Data
             }
 
             static ktl::StatusCode Create(
-                int maxSize,
-                int initialSize,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ int maxSize,
+                /* [in] */ int initialSize,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(PARTITION_TAG, allocator) Partition(maxSize, initialSize);
@@ -76,46 +76,46 @@ namespace Data
                 return keyValueListSPtr_->Count();
             }
 
-            void Add(const TKey& key, const TValue& value)
+            void Add(/* [in] */ const TKey& key, /* [in] */ const TValue& value)
             {
                 return keyValueListSPtr_->Add(key, value);
             }
 
-            const TKey& GetKey(int index) const
+            const TKey& GetKey(/* [in] */ int index) const
             {
                 return keyValueListSPtr_->GetKey(index);
             }
 
-            const TValue& GetValue(int index) const
+            const TValue& GetValue(/* [in] */ int index) const
             {
                 return keyValueListSPtr_->GetValue(index);
             }
 
-            void UpdateValue(int index, const TValue& value)
+            void UpdateValue(/* [in] */ int index, /* [in] */ const TValue& value)
             {
                 return keyValueListSPtr_->UpdateValue(index, value);
             }
 
-            int BinarySearch(const TKey& key, const IComparer<TKey>& comparer)
+            int BinarySearch(/* [in] */ const TKey& key, /* [in] */ const IComparer<TKey>& comparer)
             {
                 return keyValueListSPtr_->BinarySearch(key, comparer);
             }
 
         private:
-            Partition(int maxSize);
-            Partition(int initialSize, int maxSize);
+            Partition(/* [in] */ int maxSize);
+            Partition(/* [in] */ int initialSize, /* [in] */ int maxSize);
             KSharedPtr<KeyValueList<TKey, TValue>> keyValueListSPtr_;
         };
 
         template <typename TKey, typename TValue>
-        Partition<TKey, TValue>::Partition(int maxSize)
+        Partition<TKey, TValue>::Partition(/* [in] */ int maxSize)
         {
            ktl::StatusCode status = KeyValueList<TKey, TValue>::Create(maxSize, this->GetThisAllocator(), keyValueListSPtr_);
            this->SetConstructorStatus(status);
         }
 
         template <typename TKey, typename TValue>
-        Partition<TKey, TValue>::Partition(int initialSize, int maxSize)
+        Partition<TKey, TValue>::Partition(/* [in] */ int initialSize, /* [in] */ int maxSize)
         {
            ktl::StatusCode status = KeyValueList<TKey, TValue>::Create(initialSize, maxSize, this->GetThisAllocator(), keyValueListSPtr_);
            this->SetConstructorStatus(status);

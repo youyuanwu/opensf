@@ -34,7 +34,7 @@ namespace Common
         static ErrorCode IsValidTruncated(
             wchar_t const * param,
             size_t minAllowedLength,
-            size_t & length);
+            /* [in][out] */ size_t & length);
 
         static ErrorCode ValidatePercentValue(unsigned char percentValue, Common::WStringLiteral const & parameterName);
 
@@ -43,7 +43,7 @@ namespace Common
             wchar_t const * param,
             size_t minAllowedLength,
             size_t maxAllowedLength,
-            size_t & length);
+            /* [in][out] */ size_t & length);
 
         static ErrorCode TraceAndCreateError(ErrorCodeValue::Enum, std::wstring && errorMessage);
     };

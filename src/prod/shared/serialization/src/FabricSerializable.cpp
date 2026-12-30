@@ -7,15 +7,15 @@ using namespace Serialization;
 
 FabricSerializable::FabricSerializable() = default;
 FabricSerializable::~FabricSerializable() = default;
-FabricSerializable::FabricSerializable(FabricSerializable&&) = default;
-FabricSerializable& FabricSerializable::operator=(FabricSerializable&&) = default;
+FabricSerializable::FabricSerializable(/* [in] */ FabricSerializable&&) = default;
+FabricSerializable& FabricSerializable::operator=(/* [in] */ FabricSerializable&&) = default;
 
-FabricSerializable::FabricSerializable(FabricSerializable const& other)
+FabricSerializable::FabricSerializable(/* [in] */ FabricSerializable const& other)
 {
     *this = other;
 }
 
-FabricSerializable& FabricSerializable::operator=(FabricSerializable const& other)
+FabricSerializable& FabricSerializable::operator=(/* [in] */ FabricSerializable const& other)
 {
     if (this != &other)
     {
@@ -28,22 +28,22 @@ FabricSerializable& FabricSerializable::operator=(FabricSerializable const& othe
     return *this;
 }
 
-bool FabricSerializable::operator==(FabricSerializable const& other) const
+bool FabricSerializable::operator==(/* [in] */ FabricSerializable const& other) const
 {
     if (!unknownScopeData_ || !other.unknownScopeData_) { return unknownScopeData_ == other.unknownScopeData_; }
     return *unknownScopeData_ == *other.unknownScopeData_;
 }
 
-ktl::StatusCode FabricSerializable::GetTypeInformation(FabricTypeInformation& typeInformation) const
+ktl::StatusCode FabricSerializable::GetTypeInformation(/* [out] */ FabricTypeInformation& typeInformation) const
 {
     typeInformation.Clear();
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode FabricSerializable::Write(IFabricSerializableStream*) { return STATUS_SUCCESS; }
-ktl::StatusCode FabricSerializable::Read(IFabricSerializableStream*) { return STATUS_SUCCESS; }
+ktl::StatusCode FabricSerializable::Write(/* [in] */ IFabricSerializableStream*) { return STATUS_SUCCESS; }
+ktl::StatusCode FabricSerializable::Read(/* [in] */ IFabricSerializableStream*) { return STATUS_SUCCESS; }
 
-ktl::StatusCode FabricSerializable::GetUnknownData(std::uint32_t scope, FabricIOBuffer& data)
+ktl::StatusCode FabricSerializable::GetUnknownData(/* [in] */ std::uint32_t scope, /* [out] */ FabricIOBuffer& data)
 {
     data.Clear();
     if (!unknownScopeData_ || scope >= unknownScopeData_->size()) { return K_STATUS_NO_MORE_UNKNOWN_BUFFERS; }
@@ -53,7 +53,7 @@ ktl::StatusCode FabricSerializable::GetUnknownData(std::uint32_t scope, FabricIO
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode FabricSerializable::SetUnknownData(std::uint32_t scope, FabricIOBuffer buffer)
+ktl::StatusCode FabricSerializable::SetUnknownData(/* [in] */ std::uint32_t scope, /* [in] */ FabricIOBuffer buffer)
 {
     if (!buffer.buffer || !buffer.length) { return STATUS_INVALID_PARAMETER; }
     try

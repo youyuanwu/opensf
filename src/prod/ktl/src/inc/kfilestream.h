@@ -30,13 +30,13 @@ namespace ktl
                 typedef KUniquePtr<BufferState> UPtr;
 
                 FAILABLE
-                BufferState(std::uint32_t BufferSize, KAllocator& Allocator);
+                BufferState(/* [in] */ std::uint32_t BufferSize, /* [in] */ KAllocator& Allocator);
                 
                 static ktl::StatusCode Create(
-                    BufferState::UPtr& bufferState,
-                    std::uint32_t BufferSize,
-                    KAllocator& Allocator,
-                    std::uint32_t AllocationTag);
+                    /* [out] */ BufferState::UPtr& bufferState,
+                    /* [in] */ std::uint32_t BufferSize,
+                    /* [in] */ KAllocator& Allocator,
+                    /* [in] */ std::uint32_t AllocationTag);
 
                 bool _IsInitialized; // False until buffer has been filled with data from disk for the first time.
                 bool _IsValid; // True iff InvalidateForWrite has been called with a write intersecting the current buffer.  Set to FALSE once the buffer is re-read from disk.
@@ -69,11 +69,11 @@ namespace ktl
             //  Open the file stream.
             //
             Awaitable<ktl::StatusCode> OpenAsync(
-                KBlockFile& File,
-                std::uint32_t BufferSize = DefaultBufferSize,
-                std::uint32_t FileLengthPadSize = DefaultFileLengthPadSize,
-                KAsyncContextBase* const ParentAsync = nullptr,
-                KAsyncGlobalContext* const GlobalContextOverride = nullptr);
+                /* [in] */ KBlockFile& File,
+                /* [in][optional] */ std::uint32_t BufferSize = DefaultBufferSize,
+                /* [in][optional] */ std::uint32_t FileLengthPadSize = DefaultFileLengthPadSize,
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync = nullptr,
+                /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride = nullptr);
 
             //
             //  Close and flush the file stream.
@@ -100,10 +100,10 @@ namespace ktl
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
             //      
             Awaitable<ktl::StatusCode> ReadAsync(
-                KBuffer& Buffer,
-                std::uint32_t& BytesRead,
-                std::uint32_t OffsetIntoBuffer = 0,
-                std::uint32_t Count = 0) override;
+                /* [out] */ KBuffer& Buffer,
+                /* [out] */ std::uint32_t& BytesRead,
+                /* [in] */ std::uint32_t OffsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t Count = 0) override;
 
             //
             //  Read __min(EOF - Buffer.QuerySize(), Buffer.QuerySize()) bytes from the stream into "Buffer"
@@ -119,7 +119,7 @@ namespace ktl
             //  Parameters:
             //      Buffer - The buffer to read into.
             //
-            Awaitable<ktl::StatusCode> ReadAsync(KIoBuffer& Buffer);
+            Awaitable<ktl::StatusCode> ReadAsync(/* [out] */ KIoBuffer& Buffer);
             
             //
             //  Write "Count" bytes to the stream from "Buffer" starting at buffer offset "OffsetIntoBuffer"
@@ -141,9 +141,9 @@ namespace ktl
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
             // 
             Awaitable<ktl::StatusCode> WriteAsync(
-                KBuffer const & Buffer,
-                std::uint32_t OffsetIntoBuffer = 0,
-                std::uint32_t Count = 0) override;
+                /* [in] */ KBuffer const & Buffer,
+                /* [in] */ std::uint32_t OffsetIntoBuffer = 0,
+                /* [in] */ std::uint32_t Count = 0) override;
 
             //
             //  Write the contents of "Buffer" to the stream.
@@ -160,7 +160,7 @@ namespace ktl
             //
             //  Parameters:
             //      Buffer - The buffer to write from.
-            Awaitable<ktl::StatusCode> WriteAsync(KIoBuffer & Buffer);
+            Awaitable<ktl::StatusCode> WriteAsync(/* [in] */ KIoBuffer & Buffer);
 
             //
             //  If necessary, flush any buffered writes to disk, and update the disk metadata to reflect the cached EOF.
@@ -182,7 +182,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            ktl::StatusCode InvalidateForTruncate(std::int64_t EndOfFile);
+            ktl::StatusCode InvalidateForTruncate(/* [in] */ std::int64_t EndOfFile);
 
             //
             //  Invalidate the buffer for reads if a write at "FilePosition" with length "Count" would intersect.
@@ -192,7 +192,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            ktl::StatusCode InvalidateForWrite(std::int64_t FilePosition, std::int64_t Count);
+            ktl::StatusCode InvalidateForWrite(/* [in] */ std::int64_t FilePosition, /* [in] */ std::int64_t Count);
 
             //
             //  Get the current file offset that the stream will read from and/or write to.
@@ -205,7 +205,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            void SetPosition(std::int64_t Position) override;
+            void SetPosition(/* [in] */ std::int64_t Position) override;
 
             //
             //  Get the cached EOF.  Will not reflect modifications to the file not performed by this stream unless InvalidateForWrite

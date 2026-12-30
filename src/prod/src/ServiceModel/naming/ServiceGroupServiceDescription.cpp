@@ -251,7 +251,7 @@ namespace Naming
         return Common::HResultValues::Success;
     }
 
-    Common::SfResult ServiceGroupServiceDescription::AddLoadMetric(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
+    Common::SfResult ServiceGroupServiceDescription::AddLoadMetric(/* [in] */ FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
     {
         wstring name;
         auto hr = StringUtility::LpcwstrToWstring(loadMetric.Name, false /*acceptNull*/, name);

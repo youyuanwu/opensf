@@ -23,15 +23,15 @@ namespace Data
 
             ProgressVectorEntry();
 
-            ProgressVectorEntry(ProgressVectorEntry const & other);
+            ProgressVectorEntry(/* [in] */ ProgressVectorEntry const & other);
 
-            ProgressVectorEntry(UpdateEpochLogRecord const & record);
+            ProgressVectorEntry(/* [in] */ UpdateEpochLogRecord const & record);
 
             ProgressVectorEntry(
-                TxnReplicator::Epoch const & epoch,
-                std::int64_t lsn,
-                std::int64_t primaryReplicaId,
-                Common::DateTime timeStamp);
+                /* [in] */ TxnReplicator::Epoch const & epoch,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ std::int64_t primaryReplicaId,
+                /* [in] */ Common::DateTime timeStamp);
 
             __declspec(property(get = get_Lsn, put = set_Lsn)) std::int64_t Lsn;
             std::int64_t get_Lsn() const
@@ -57,22 +57,22 @@ namespace Data
                 return timeStamp_;
             }
 
-            bool operator==(ProgressVectorEntry const & other) const;
-            bool operator>(ProgressVectorEntry const & other) const;
-            bool operator>=(ProgressVectorEntry const & other) const;
-            bool operator!=(ProgressVectorEntry const & other) const;
-            bool operator<(ProgressVectorEntry const & other) const;
-            bool operator<=(ProgressVectorEntry const & other) const;
+            bool operator==(/* [in] */ ProgressVectorEntry const & other) const;
+            bool operator>(/* [in] */ ProgressVectorEntry const & other) const;
+            bool operator>=(/* [in] */ ProgressVectorEntry const & other) const;
+            bool operator!=(/* [in] */ ProgressVectorEntry const & other) const;
+            bool operator<(/* [in] */ ProgressVectorEntry const & other) const;
+            bool operator<=(/* [in] */ ProgressVectorEntry const & other) const;
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead);
 
-            void Write(Utilities::BinaryWriter & binaryWriter);
+            void Write(/* [in] */ Utilities::BinaryWriter & binaryWriter);
 
             std::wstring ToString() const;
 
-            bool IsDataLossBetween(ProgressVectorEntry const & other) const;
+            bool IsDataLossBetween(/* [in] */ ProgressVectorEntry const & other) const;
 
         private:
 

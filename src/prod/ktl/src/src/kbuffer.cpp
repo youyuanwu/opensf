@@ -33,19 +33,19 @@ class KBufferStandard : public KBuffer
 
     FAILABLE
     KBufferStandard(
-        std::uint32_t Size,
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t Size,
+        /* [in] */ std::uint32_t AllocationTag
         );
 
     NOFAIL
-    KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse);
+    KBufferStandard(/* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse);
 
 private:
     ktl::StatusCode
     SetSize(
-        std::uint32_t NewSize,
-        bool PreserveOldContents = false,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in] */ std::uint32_t NewSize,
+        /* [in] */ bool PreserveOldContents = false,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) override;
 
     void const *
@@ -62,47 +62,47 @@ private:
 
     void
     Zero(
-        std::uint32_t Offset,
-        std::uint32_t Length
+        /* [in] */ std::uint32_t Offset,
+        /* [in] */ std::uint32_t Length
         ) override;
 
     void
     CopyFrom(
-        std::uint32_t TargetOffset,
-        KBuffer const & SourceBuffer,
-        std::uint32_t SourceOffset,
-        std::uint32_t Length
+        /* [in] */ std::uint32_t TargetOffset,
+        /* [in] */ KBuffer const & SourceBuffer,
+        /* [in] */ std::uint32_t SourceOffset,
+        /* [in] */ std::uint32_t Length
         ) override;
 
     ktl::StatusCode
     CloneFrom(
-        KBuffer const & SourceBuffer,
-        std::uint32_t AllocationTag = KTL_TAG_BUFFER
+        /* [in] */ KBuffer const & SourceBuffer,
+        /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) override;        
 
     void
     Move(
-        std::uint32_t TargetOffset,
-        std::uint32_t SourceOffset,
-        std::uint32_t Length
+        /* [in] */ std::uint32_t TargetOffset,
+        /* [in] */ std::uint32_t SourceOffset,
+        /* [in] */ std::uint32_t Length
         ) override;
 
     bool
     operator==(
-        KBuffer const & Right
+        /* [in] */ KBuffer const & Right
         ) override;
         
     bool
     operator!=(
-        KBuffer const & Right
+        /* [in] */ KBuffer const & Right
         ) override;
 
 private:
     ktl::StatusCode
     Initialize(
-        std::uint32_t Size,
-        bool PreserveOldContents,
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t Size,
+        /* [in] */ bool PreserveOldContents,
+        /* [in] */ std::uint32_t AllocationTag
         );
 
 private:
@@ -123,14 +123,14 @@ KBuffer::KBuffer()
 KBufferStandard::~KBufferStandard() = default;
 
 KBufferStandard::KBufferStandard(
-    std::uint32_t Size,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     SetConstructorStatus(Initialize(Size, false, AllocationTag));
 }
 
-KBufferStandard::KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse)
+KBufferStandard::KBufferStandard(/* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse)
     : _Content(std::move(AllocationToUse))
 {
     if (_Content)
@@ -146,10 +146,10 @@ KBufferStandard::KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse)
 
 ktl::StatusCode
 KBuffer::Create(
-    KUniquePtr<std::uint8_t>& AllocationToUse,
-    KBuffer::SPtr& Buffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KUniquePtr<std::uint8_t>& AllocationToUse,
+    /* [out] */ KBuffer::SPtr& Buffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -189,10 +189,10 @@ Return Value:
 
 ktl::StatusCode
 KBuffer::Create(
-    std::uint32_t Size,
-    KBuffer::SPtr& Buffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [out] */ KBuffer::SPtr& Buffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -241,12 +241,12 @@ Return Value:
 
 ktl::StatusCode
 KBuffer::CreateOrCopyFrom(
-    KBuffer::SPtr& TargetBuffer,
-    KBuffer const & SourceBuffer,
-    std::uint32_t SourceOffset,
-    std::uint32_t Length,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in][out] */ KBuffer::SPtr& TargetBuffer,
+    /* [in] */ KBuffer const & SourceBuffer,
+    /* [in] */ std::uint32_t SourceOffset,
+    /* [in] */ std::uint32_t Length,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -298,10 +298,10 @@ Return Value:
 
 ktl::StatusCode
 KBuffer::CreateOrCopy(
-    KBuffer::SPtr& TargetBuffer,
-    KBuffer const * SourceBuffer,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in][out] */ KBuffer::SPtr& TargetBuffer,
+    /* [in][optional] */ KBuffer const * SourceBuffer,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     ktl::StatusCode status = ktl::status::success;
@@ -317,11 +317,11 @@ KBuffer::CreateOrCopy(
 
 ktl::StatusCode
 KBuffer::CreateOrCopy(
-    KBuffer::SPtr& TargetBuffer,
-    /* SourceBufferSize bytes */ const void* SourceBuffer,
-    std::uint32_t SourceBufferSize,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in][out] */ KBuffer::SPtr& TargetBuffer,
+    /* [in][byte_count(SourceBufferSize)] */ const void* SourceBuffer,
+    /* [in] */ std::uint32_t SourceBufferSize,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -377,9 +377,9 @@ Return Value:
 
 ktl::StatusCode
 KBufferStandard::SetSize(
-    std::uint32_t NewSize,
-    bool PreserveOldContents,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t NewSize,
+    /* [in] */ bool PreserveOldContents,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     return Initialize(NewSize, PreserveOldContents, AllocationTag);
@@ -413,8 +413,8 @@ KBufferStandard::Zero()
 
 void
 KBufferStandard::Zero(
-    std::uint32_t Offset,
-    std::uint32_t Length
+    /* [in] */ std::uint32_t Offset,
+    /* [in] */ std::uint32_t Length
     )
 {
     KFatal(Offset <= _Size);
@@ -426,10 +426,10 @@ KBufferStandard::Zero(
 
 void
 KBufferStandard::CopyFrom(
-    std::uint32_t TargetOffset,
-    KBuffer const & SourceBuffer,
-    std::uint32_t SourceOffset,
-    std::uint32_t Length
+    /* [in] */ std::uint32_t TargetOffset,
+    /* [in] */ KBuffer const & SourceBuffer,
+    /* [in] */ std::uint32_t SourceOffset,
+    /* [in] */ std::uint32_t Length
     )
 {
     KInvariant(TargetOffset <= _Size);
@@ -444,8 +444,8 @@ KBufferStandard::CopyFrom(
 
 ktl::StatusCode
 KBufferStandard::CloneFrom(
-    KBuffer const & SourceBuffer,
-    std::uint32_t AllocationTag
+    /* [in] */ KBuffer const & SourceBuffer,
+    /* [in] */ std::uint32_t AllocationTag
     )
 {
     std::uint32_t length = SourceBuffer.QuerySize();
@@ -462,9 +462,9 @@ KBufferStandard::CloneFrom(
 
 void
 KBufferStandard::Move(
-    std::uint32_t TargetOffset,
-    std::uint32_t SourceOffset,
-    std::uint32_t Length
+    /* [in] */ std::uint32_t TargetOffset,
+    /* [in] */ std::uint32_t SourceOffset,
+    /* [in] */ std::uint32_t Length
     )
 {
     KFatal(SourceOffset <= _Size);
@@ -478,9 +478,9 @@ KBufferStandard::Move(
 
 ktl::StatusCode
 KBufferStandard::Initialize(
-    std::uint32_t Size,
-    bool PreserveOldContents,
-    std::uint32_t AllocationTag
+    /* [in] */ std::uint32_t Size,
+    /* [in] */ bool PreserveOldContents,
+    /* [in] */ std::uint32_t AllocationTag
     )
 
 /*++
@@ -522,7 +522,7 @@ Return Value:
 
 bool
 KBufferStandard::operator==(
-    KBuffer const & Right
+    /* [in] */ KBuffer const & Right
     )
 {
     if (QuerySize() != Right.QuerySize())
@@ -535,7 +535,7 @@ KBufferStandard::operator==(
 
 bool
 KBufferStandard::operator!=(
-    KBuffer const & Right
+    /* [in] */ KBuffer const & Right
     )
 {
     return !(*this == Right);

@@ -18,7 +18,7 @@ namespace Store
         __declspec(property(get=get_SerializationBlockSize)) Common::Win32ULong SerializationBlockSize;
         Common::Win32ULong get_SerializationBlockSize() const { return serializationBlockSize_; }
 
-        Common::ErrorCode FromPublicApi(FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const&);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const&);
 
     private:
         Common::Win32ULong serializationBlockSize_;

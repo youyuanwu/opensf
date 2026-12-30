@@ -44,7 +44,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetServiceGroupDescription(
             Common::AsyncOperationSPtr const &,
-            Naming::ServiceGroupDescriptor &) = 0;
+            /* [in][out] */ Naming::ServiceGroupDescriptor &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpdateServiceGroup(
             Common::NamingUri const & name,

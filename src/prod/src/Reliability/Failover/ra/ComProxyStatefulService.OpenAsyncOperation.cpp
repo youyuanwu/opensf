@@ -31,7 +31,7 @@ HRESULT ComProxyStatefulService::OpenAsyncOperation::EndComAsyncOperation(IFabri
     return hr;
 }
 
-ErrorCode ComProxyStatefulService::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, ComProxyReplicatorUPtr & replication)
+ErrorCode ComProxyStatefulService::OpenAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, /* [out] */ ComProxyReplicatorUPtr & replication)
 {
     auto thisPtr = AsyncOperation::End<ComProxyStatefulService::OpenAsyncOperation>(asyncOperation);
 

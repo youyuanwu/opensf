@@ -77,7 +77,7 @@ namespace Reliability
                 EntityMap<T> const & entityMap,
                 JobItemCheck::Enum checks,
                 std::function<bool (ReadOnlyLockedEntityPtr<T> &)> filter,
-                Diagnostics::FilterEntityMapPerformanceData & performanceData)
+                /* [in][out] */ Diagnostics::FilterEntityMapPerformanceData & performanceData)
             {
                 performanceData.OnStarted();
 

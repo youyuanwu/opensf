@@ -26,10 +26,10 @@ public:
     
     void
     StartOpenLogStream(
-        const RvdLogStreamId& LogStreamId,
-        RvdLogStream::SPtr& LogStream,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ const RvdLogStreamId& LogStreamId,
+        /* [out] */ RvdLogStream::SPtr& LogStream,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     AsyncOpenLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
@@ -313,7 +313,7 @@ AsyncOpenLogStreamContextImp::Recovery::~Recovery()
 
 //** AsyncOpenLogStreamContext Implementation
 ktl::StatusCode
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Result)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(/* [out] */ AsyncOpenLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogStreamContextImp(this);
     if (Result == nullptr)
@@ -349,10 +349,10 @@ AsyncOpenLogStreamContextImp::~AsyncOpenLogStreamContextImp()
 
 void
 AsyncOpenLogStreamContextImp::StartOpenLogStream(
-    const RvdLogStreamId& LogStreamId,
-    RvdLogStream::SPtr& LogStream,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ const RvdLogStreamId& LogStreamId,
+    /* [out] */ RvdLogStream::SPtr& LogStream,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogStreamId = LogStreamId;
     _ResultLogStream = &LogStream;

@@ -47,8 +47,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            CodePackageActivationId & activationId,
-            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
+            /* [out] */ CodePackageActivationId & activationId,
+            /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -69,7 +69,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerInfo) override;
+            /* [out] */ std::wstring & containerInfo) override;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -115,20 +115,20 @@ namespace Hosting2
         virtual void OnAbort() override;
 
     private:
-        Common::ErrorCode GetProcessDescription(ProcessDescriptionUPtr & processDescription);
+        Common::ErrorCode GetProcessDescription(/* [out] */ ProcessDescriptionUPtr & processDescription);
 
         Common::ErrorCode GetContainerNetworkConfigDescription(
-            ContainerNetworkConfigDescription & networkConfig,
-            std::wstring & assignedIpAddresses);
+            /* [out] */ ContainerNetworkConfigDescription & networkConfig,
+            /* [out] */ std::wstring & assignedIpAddresses);
 
         Common::ErrorCode GetAssignedNetworkResources(
-            std::wstring & openNetworkAssignedIpAddress,
-            std::map<std::wstring, std::wstring> & overlayNetworkResources,
-            std::wstring & assignedIpAddresses);
+            /* [out] */ std::wstring & openNetworkAssignedIpAddress,
+            /* [out] */ std::map<std::wstring, std::wstring> & overlayNetworkResources,
+            /* [out] */ std::wstring & assignedIpAddresses);
 
         Common::ErrorCode GetContainerDnsServerConfiguration(
             ContainerNetworkConfigDescription const & networkConfig,
-            std::vector<std::wstring> & dnsServers);
+            /* [out] */ std::vector<std::wstring> & dnsServers);
 
         std::wstring GetUniqueName();
         void NotifyTermination();

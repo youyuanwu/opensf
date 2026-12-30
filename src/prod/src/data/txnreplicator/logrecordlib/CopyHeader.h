@@ -20,18 +20,18 @@ namespace Data
 
         public:
             static CopyHeader::SPtr Create(
-                std::uint32_t version,
-                CopyStage::Enum copyStage,
-                std::int64_t primaryReplicaId,
-                KAllocator & allocator);
+                /* [in] */ std::uint32_t version,
+                /* [in] */ CopyStage::Enum copyStage,
+                /* [in] */ std::int64_t primaryReplicaId,
+                /* [in] */ KAllocator & allocator);
             
             static CopyHeader::SPtr Deserialize(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator);
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator);
             
             static KBuffer::SPtr Serialize(
-                CopyHeader const & copyHeader,
-                KAllocator & allocator);
+                /* [in] */ CopyHeader const & copyHeader,
+                /* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_Version)) std::uint32_t Version;
             std::uint32_t get_Version() const
@@ -54,9 +54,9 @@ namespace Data
         private:
             // Initializes a new instance of the CopyHeader class.
             CopyHeader(
-                std::uint32_t version,
-                CopyStage::Enum copyStage,
-                std::int64_t primaryReplicaId);
+                /* [in] */ std::uint32_t version,
+                /* [in] */ CopyStage::Enum copyStage,
+                /* [in] */ std::int64_t primaryReplicaId);
 
             // The version.
             std::uint32_t version_;

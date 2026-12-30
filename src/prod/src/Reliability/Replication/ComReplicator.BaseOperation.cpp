@@ -24,7 +24,7 @@ namespace Reliability
 
         HRESULT STDMETHODCALLTYPE ComReplicator::BaseOperation::Initialize(
             Common::ComponentRootSPtr const & rootSPtr,
-            IFabricAsyncOperationCallback * callback)
+            /* [in][optional] */ IFabricAsyncOperationCallback * callback)
         {
             HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
             if (FAILED(hr)) { return hr; }

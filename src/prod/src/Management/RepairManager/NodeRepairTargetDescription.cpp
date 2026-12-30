@@ -66,7 +66,7 @@ ErrorCode NodeRepairTargetDescription::FromPublicApi(FABRIC_REPAIR_TARGET_DESCRI
     return ErrorCode::Success();
 }
 
-void NodeRepairTargetDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_TARGET_DESCRIPTION & result) const
+void NodeRepairTargetDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_TARGET_DESCRIPTION & result) const
 {
     auto publicNodeList = heap.AddItem<FABRIC_STRING_LIST>();
     StringList::ToPublicAPI(heap, nodeList_, publicNodeList);

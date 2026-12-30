@@ -17,10 +17,10 @@ using namespace Data::Utilities;
 const std::uint32_t IndexingLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + (2 * sizeof(std::int64_t));
 
 IndexingLogRecord::IndexingLogRecord(
-    Epoch const & currentEpoch,
-    std::int64_t lsn,
-    PhysicalLogRecord * const linkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ Epoch const & currentEpoch,
+    /* [in] */ std::int64_t lsn,
+    /* [in][optional] */ PhysicalLogRecord * const linkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(LogRecordType::Enum::Indexing, lsn, linkedPhysicalRecord, invalidPhysicalLogRecord)
     , recordEpoch_(currentEpoch)
 {
@@ -28,10 +28,10 @@ IndexingLogRecord::IndexingLogRecord(
 }
 
 IndexingLogRecord::IndexingLogRecord(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(recordType, lsn, recordPosition, invalidPhysicalLogRecord)
     , recordEpoch_(Epoch::InvalidEpoch())
 {
@@ -48,11 +48,11 @@ IndexingLogRecord::~IndexingLogRecord()
 }
 
 IndexingLogRecord::SPtr IndexingLogRecord::Create(
-    Epoch const & currentEpoch,
-    std::int64_t lsn,
-    PhysicalLogRecord * const linkedPhysicalRecord,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ Epoch const & currentEpoch,
+    /* [in] */ std::int64_t lsn,
+    /* [in][optional] */ PhysicalLogRecord * const linkedPhysicalRecord,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     IndexingLogRecord* pointer = _new(INDEXINGLOGRECORD_TAG, allocator) IndexingLogRecord(
         currentEpoch, 
@@ -65,11 +65,11 @@ IndexingLogRecord::SPtr IndexingLogRecord::Create(
 }
 
 IndexingLogRecord::SPtr IndexingLogRecord::Create(
-    LogRecordType::Enum recordType,
-    std::uint64_t recordPosition,
-    std::int64_t lsn,
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ LogRecordType::Enum recordType,
+    /* [in] */ std::uint64_t recordPosition,
+    /* [in] */ std::int64_t lsn,
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     IndexingLogRecord* pointer = _new(INDEXINGLOGRECORD_TAG, allocator) IndexingLogRecord(
         recordType, 
@@ -82,8 +82,8 @@ IndexingLogRecord::SPtr IndexingLogRecord::Create(
 }
 
 IndexingLogRecord::SPtr IndexingLogRecord::CreateZeroIndexingLogRecord(
-    PhysicalLogRecord & invalidPhysicalLogRecord,
-    KAllocator & allocator)
+    /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+    /* [in] */ KAllocator & allocator)
 {
     IndexingLogRecord* pointer = _new(INDEXINGLOGRECORD_TAG, allocator) IndexingLogRecord(
         Epoch::ZeroEpoch(), 
@@ -101,8 +101,8 @@ void IndexingLogRecord::UpdateApproximateDiskSize()
 }
 
 void IndexingLogRecord::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
@@ -129,10 +129,10 @@ void IndexingLogRecord::Read(
 }
 
 void IndexingLogRecord::Write(
-    BinaryWriter & binaryWriter,
-    OperationData & operationData,
-    bool isPhysicalWrite,
-    bool forceRecomputeOffsets)
+    /* [in] */ BinaryWriter & binaryWriter,
+    /* [in][out] */ OperationData & operationData,
+    /* [in] */ bool isPhysicalWrite,
+    /* [in] */ bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
@@ -153,9 +153,9 @@ void IndexingLogRecord::Write(
 }
 
 void IndexingLogRecord::OnTruncateHead(
-    InvalidLogRecords & invalidLogRecords,
-    std::uint32_t & freeLinkCallCount,
-    std::uint32_t & freeLinkCallTrueCount)
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [out] */ std::uint32_t & freeLinkCallCount,
+    /* [out] */ std::uint32_t & freeLinkCallTrueCount)
 {
     freeLinkCallCount = 0;
     freeLinkCallTrueCount = 0;
@@ -185,7 +185,7 @@ void IndexingLogRecord::OnTruncateHead(
     } while (true);
 }
 
-bool IndexingLogRecord::Test_Equals(LogRecord const & other) const
+bool IndexingLogRecord::Test_Equals(/* [in] */ LogRecord const & other) const
 {
     IndexingLogRecord const & otherIndexingLogRecord = dynamic_cast<IndexingLogRecord const &>(other);    
 

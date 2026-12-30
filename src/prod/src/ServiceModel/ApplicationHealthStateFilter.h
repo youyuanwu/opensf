@@ -47,15 +47,15 @@ namespace ServiceModel
 
         std::wstring ToJsonString() const;
 
-        static Common::ErrorCode FromJsonString(std::wstring const & str, ApplicationHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, /* [in][out] */ ApplicationHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_STATE_FILTER const & publicApplicationHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_05(healthStateFilter_, applicationNameFilter_, serviceFilters_, deployedApplicationFilters_, applicationTypeNameFilter_);
 

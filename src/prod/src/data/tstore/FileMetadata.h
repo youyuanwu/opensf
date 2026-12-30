@@ -19,16 +19,16 @@ namespace Data
 
          static ktl::StatusCode
             Create(
-               std::uint32_t fileId,
-               KString& fileName,
-               std::uint64_t totalNumberOfEntries,
-               std::uint64_t numberOfValidEntries,
-               std::uint64_t logicalTimeStamp,
-               std::uint64_t numberOfDeletedEntries,
-               bool canBeDeleted,
-               KAllocator& allocator,
-               StoreTraceComponent & traceComponent,
-               FileMetadata::SPtr& result);
+               /* [in] */ std::uint32_t fileId,
+               /* [in] */ KString& fileName,
+               /* [in] */ std::uint64_t totalNumberOfEntries,
+               /* [in] */ std::uint64_t numberOfValidEntries,
+               /* [in] */ std::uint64_t logicalTimeStamp,
+               /* [in] */ std::uint64_t numberOfDeletedEntries,
+               /* [in] */ bool canBeDeleted,
+               /* [in] */ KAllocator& allocator,
+               /* [in] */ StoreTraceComponent & traceComponent,
+               /* [out] */ FileMetadata::SPtr& result);
 
          __declspec(property(get = get_NumberOfValidEntries, put = set_NumberOfValidEntries)) std::int64_t NumberOfValidEntries;
          std::int64_t get_NumberOfValidEntries() const
@@ -119,23 +119,23 @@ namespace Data
              return checkpointFileSPtr_;
          }
 
-         void set_CheckpointFile(CheckpointFile& value)
+         void set_CheckpointFile(/* [in] */ CheckpointFile& value)
          {
              checkpointFileSPtr_ = &value;
          }
 
          ktl::Awaitable<void> CloseAsync();
          ktl::Awaitable<std::uint64_t> GetFileSizeAsync();
-         void Write(BinaryWriter& writer);
+         void Write(/* [in] */ BinaryWriter& writer);
 
          static FileMetadata::SPtr Read(
-             BinaryReader& reader,
-             KAllocator& allocator,
-             StoreTraceComponent & traceComponent);
+             /* [in] */ BinaryReader& reader,
+             /* [in] */ KAllocator& allocator,
+             /* [in] */ StoreTraceComponent & traceComponent);
 
          void DecrementValidEntries();
 
-         static std::uint32_t HashFunction(const FileMetadata::SPtr & key);
+         static std::uint32_t HashFunction(/* [in] */ const FileMetadata::SPtr & key);
 
          bool TryAddReference();
          void AddReference();
@@ -156,14 +156,14 @@ namespace Data
          StoreTraceComponent::SPtr traceComponent_;
 
          FileMetadata(
-            std::uint32_t fileId,
-            KString& fileName,
-            std::uint64_t totalNumberOfEntries,
-            std::int64_t numberOfValidEntries,
-            std::uint64_t logicalTimeStamp,
-            std::uint64_t numberOfDeletedEntries,
-            bool canBeDeleted,
-            StoreTraceComponent & traceComponent);
+            /* [in] */ std::uint32_t fileId,
+            /* [in] */ KString& fileName,
+            /* [in] */ std::uint64_t totalNumberOfEntries,
+            /* [in] */ std::int64_t numberOfValidEntries,
+            /* [in] */ std::uint64_t logicalTimeStamp,
+            /* [in] */ std::uint64_t numberOfDeletedEntries,
+            /* [in] */ bool canBeDeleted,
+            /* [in] */ StoreTraceComponent & traceComponent);
       };
    }
 }

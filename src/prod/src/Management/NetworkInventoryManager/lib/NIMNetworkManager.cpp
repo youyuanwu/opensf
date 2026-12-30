@@ -29,7 +29,7 @@ class NetworkManager::InvokeActionAsyncOperation : public AsyncOperation
 public:
 
     InvokeActionAsyncOperation(
-        NetworkManager & owner,
+        /* [in] */ NetworkManager & owner,
         TRequest & request,
         TimeSpan const timeout,
         InvokeMethod<TRequest, TReply> const & invokeMethod,
@@ -44,7 +44,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation,
-        std::shared_ptr<TReply> & reply)
+        /* [out] */ std::shared_ptr<TReply> & reply)
     {
         auto thisPtr = AsyncOperation::End<InvokeActionAsyncOperation>(operation);
         reply = move(thisPtr->reply_);
@@ -237,7 +237,7 @@ void NetworkManager::SetIPv4AddressPool(NIMNetworkIPv4AddressPoolStoreDataSPtr &
 // Adquires an IP block from a particular node on this network.
 ErrorCode NetworkManager::AcquireIPBlockAsync(
     const Management::NetworkInventoryManager::NetworkAllocationRequestMessage & allocationRequest,
-    std::shared_ptr<NetworkAllocationResponseMessage> & allocationResponse,
+    /* [out] */ std::shared_ptr<NetworkAllocationResponseMessage> & allocationResponse,
     Common::AsyncOperationSPtr const & operation)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -421,7 +421,7 @@ ErrorCode NetworkManager::PersistData()
 // Remove the network and its allocations.
 ErrorCode NetworkManager::NetworkRemoveAsync(
     const Management::NetworkInventoryManager::NetworkRemoveRequestMessage & request,
-    std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
+    /* [out] */ std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
     Common::AsyncOperationSPtr const & operation)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::Success);
@@ -494,7 +494,7 @@ ErrorCode NetworkManager::NetworkRemoveAsync(
 // Remove the node from the network and its allocations.
 ErrorCode NetworkManager::NetworkNodeRemoveAsync(
     const Management::NetworkInventoryManager::NetworkRemoveRequestMessage & request,
-    std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
+    /* [out] */ std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
     Common::AsyncOperationSPtr const & operation)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::Success);
@@ -529,7 +529,7 @@ ErrorCode NetworkManager::NetworkNodeRemoveAsync(
 ErrorCode NetworkManager::ReleaseAllIpsForNodeAsync(
     NodeInfoSPtr & nodeInfo,
     bool releaseAllInstances,
-    std::shared_ptr<InternalError> & response,
+    /* [out] */ std::shared_ptr<InternalError> & response,
     Common::AsyncOperationSPtr const & operation)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::Success);
@@ -789,7 +789,7 @@ Common::AsyncOperationSPtr NetworkManager::BeginAcquireEntryBlock(
 
 Common::ErrorCode NetworkManager::EndAcquireEntryBlock(
     Common::AsyncOperationSPtr const & operation,
-    std::shared_ptr<NetworkAllocationResponseMessage> & reply)
+    /* [out] */ std::shared_ptr<NetworkAllocationResponseMessage> & reply)
 {
     WriteNoise(NIMNetworkManagerProvider, "NetworkManager::AcquireIPBlockAsync: ending.");
     return NetworkManager::InvokeActionAsyncOperation<NetworkAllocationRequestMessage, NetworkAllocationResponseMessage>::End(
@@ -819,7 +819,7 @@ Common::AsyncOperationSPtr NetworkManager::BeginNetworkRemove(
 // Complete invoke request and get the reply.
 Common::ErrorCode NetworkManager::EndNetworkRemove(
     Common::AsyncOperationSPtr const & operation,
-    std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
+    /* [out] */ std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
 {
     WriteNoise(NIMNetworkManagerProvider, "NetworkManager::EndNetworkRemove: ending.");
     return NetworkManager::InvokeActionAsyncOperation<NetworkRemoveRequestMessage, NetworkErrorCodeResponseMessage>::End(
@@ -850,7 +850,7 @@ Common::AsyncOperationSPtr NetworkManager::BeginNetworkNodeRemove(
 // Complete invoke request and get the reply.
 Common::ErrorCode NetworkManager::EndNetworkNodeRemove(
     Common::AsyncOperationSPtr const & operation,
-    std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
+    /* [out] */ std::shared_ptr<NetworkErrorCodeResponseMessage> & reply)
 {
     WriteNoise(NIMNetworkManagerProvider, "NetworkManager::EndNetworkNodeRemove: ending.");
     return NetworkManager::InvokeActionAsyncOperation<NetworkRemoveRequestMessage, NetworkErrorCodeResponseMessage>::End(
@@ -881,7 +881,7 @@ Common::AsyncOperationSPtr NetworkManager::BeginReleaseAllIpsForNode(
 // Complete invoke request and get the reply.
 Common::ErrorCode NetworkManager::EndReleaseAllIpsForNode(
     Common::AsyncOperationSPtr const & operation,
-    std::shared_ptr<InternalError> & reply)
+    /* [out] */ std::shared_ptr<InternalError> & reply)
 {
     WriteNoise(NIMNetworkManagerProvider, "NetworkManager::EndReleaseAllIpsForNode: ending.");
     return NetworkManager::InvokeActionAsyncOperation<NodeInfoSPtr, InternalError>::End(
@@ -914,7 +914,7 @@ Common::AsyncOperationSPtr NetworkManager::BeginUpdatePersistentData(
 // Complete invoke request and get the reply.
 Common::ErrorCode NetworkManager::EndUpdatePersistentData(
     Common::AsyncOperationSPtr const & operation,
-    std::shared_ptr<ErrorCode> & reply)
+    /* [out] */ std::shared_ptr<ErrorCode> & reply)
 {
     return NetworkManager::InvokeActionAsyncOperation<std::vector<NIMNetworkNodeAllocationStoreDataSPtr>, ErrorCode>::End(
         operation,

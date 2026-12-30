@@ -23,7 +23,7 @@ IFaultAnalysisServiceAgentFactoryPtr FaultAnalysisServiceAgentFactory::Create()
     return RootedObjectPointer<IFaultAnalysisServiceAgentFactory>(factorySPtr.get(), factorySPtr->CreateComponentRoot());
 }
 
-ErrorCode FaultAnalysisServiceAgentFactory::CreateFaultAnalysisServiceAgent(IFaultAnalysisServiceAgentPtr & result)
+ErrorCode FaultAnalysisServiceAgentFactory::CreateFaultAnalysisServiceAgent(/* [out] */ IFaultAnalysisServiceAgentPtr & result)
 {
     shared_ptr<FaultAnalysisServiceAgent> agentSPtr;
     ErrorCode error = FaultAnalysisServiceAgent::Create(agentSPtr);

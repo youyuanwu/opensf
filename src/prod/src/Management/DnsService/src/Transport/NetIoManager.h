@@ -23,53 +23,53 @@ namespace DNS
 
     public:
         static void Create(
-            NetIoManager::SPtr& spManager,
-            KAllocator& allocator,
-            const IDnsTracer::SPtr& spTracer,
-            ULONG numberOfConcurrentQueries
+            /* [out] */ NetIoManager::SPtr& spManager,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ ULONG numberOfConcurrentQueries
         );
 
     private:
         NetIoManager(
-            const IDnsTracer::SPtr& spTracer,
-            ULONG numberOfConcurrentQueries
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ ULONG numberOfConcurrentQueries
         );
 
     public:
         // INetIoManager Impl.
         virtual void StartManager(
-            KAsyncContextBase* const parent
+            /* [in][optional] */ KAsyncContextBase* const parent
         ) override;
 
         virtual void CloseAsync() override;
 
         virtual void CreateUdpListener(
-            IUdpListener::SPtr& spListener,
-            bool fEnableSocketAddressReuse
+            /* [out] */ IUdpListener::SPtr& spListener,
+            /* [in] */ bool fEnableSocketAddressReuse
         ) override;
 
 #if defined(PLATFORM_UNIX)
         virtual bool RegisterSocket(
-            int socket
+            /* [in] */ int socket
         ) override;
 
         virtual void UnregisterSocket(
-            int socket
+            /* [in] */ int socket
         ) override;
 
         virtual int ReadAsync(
-            int socket,
-            IUdpAsyncOp& overlapOp,
-            ULONG& bytesRead
+            /* [in] */ int socket,
+            /* [in] */ IUdpAsyncOp& overlapOp,
+            /* [out] */ ULONG& bytesRead
         ) override;
 
         virtual int WriteAsync(
-            int socket,
-            KBuffer& buffer,
-            ULONG count,
-            ISocketAddress& address,
-            IUdpAsyncOp& overlapOp,
-            ULONG& bytesWritten
+            /* [in] */ int socket,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG count,
+            /* [in] */ ISocketAddress& address,
+            /* [in] */ IUdpAsyncOp& overlapOp,
+            /* [out] */ ULONG& bytesWritten
         ) override;
 #endif
 
@@ -87,17 +87,17 @@ namespace DNS
 
 #if defined(PLATFORM_UNIX)
         int ReadInternal(
-            int socket,
-            IUdpAsyncOp& overlapOp,
-            ULONG& bytesRead
+            /* [in] */ int socket,
+            /* [in] */ IUdpAsyncOp& overlapOp,
+            /* [out] */ ULONG& bytesRead
         );
 
         int WriteInternal(
-            int socket,
-            KBuffer& buffer,
-            ULONG count,
-            ISocketAddress& address,
-            ULONG& bytesWritten
+            /* [in] */ int socket,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG count,
+            /* [in] */ ISocketAddress& address,
+            /* [out] */ ULONG& bytesWritten
         );
 #endif
 

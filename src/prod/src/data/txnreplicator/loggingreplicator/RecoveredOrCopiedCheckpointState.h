@@ -20,7 +20,7 @@ namespace Data
 
         public:
 
-            static RecoveredOrCopiedCheckpointState::SPtr Create(KAllocator & allocator);
+            static RecoveredOrCopiedCheckpointState::SPtr Create(/* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_Lsn)) std::int64_t Lsn;
             std::int64_t get_Lsn() const

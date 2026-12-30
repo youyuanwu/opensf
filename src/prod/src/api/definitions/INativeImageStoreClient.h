@@ -77,12 +77,12 @@ namespace Api
             std::wstring const & remoteLocation,
             bool isRecursive,
             Common::TimeSpan const timeout,
-            Management::FileStoreService::StoreContentInfo & result) = 0;
+            /* [out] */ Management::FileStoreService::StoreContentInfo & result) = 0;
 
         virtual Common::ErrorCode ListPagedContent(
             Management::ImageStore::ImageStoreListDescription const & listDescription,
             Common::TimeSpan const timeout,
-            Management::FileStoreService::StorePagedContentInfo & result) = 0;
+            /* [out] */ Management::FileStoreService::StorePagedContentInfo & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginListContent(
             std::wstring const & remoteLocation,
@@ -108,7 +108,7 @@ namespace Api
         virtual Common::ErrorCode DoesContentExist(
             std::wstring const & remoteLocation,
             Common::TimeSpan const timeout,
-            bool & result) = 0;
+            /* [out] */ bool & result) = 0;
 
         virtual Common::ErrorCode DeleteContent(
             std::wstring const & remoteLocation,

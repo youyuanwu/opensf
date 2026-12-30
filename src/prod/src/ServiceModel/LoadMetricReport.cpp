@@ -56,8 +56,8 @@ LoadMetricReport & LoadMetricReport::operator=(LoadMetricReport && other)
 }
 
 ErrorCode LoadMetricReport::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_LOAD_METRIC_REPORT & publicResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_LOAD_METRIC_REPORT & publicResult) const
 {
     publicResult.Name = heap.AddString(name_);
     publicResult.Value = static_cast<Common::Win32ULong>(value_);
@@ -71,7 +71,7 @@ ErrorCode LoadMetricReport::ToPublicApi(
     return ErrorCode::Success();
 }
 
-Common::ErrorCode LoadMetricReport::FromPublicApi(FABRIC_LOAD_METRIC_REPORT const& publicResult)
+Common::ErrorCode LoadMetricReport::FromPublicApi(/* [in] */ FABRIC_LOAD_METRIC_REPORT const& publicResult)
 {
     name_ = wstring(publicResult.Name);
     value_ = static_cast<Common::Win32ULong>(publicResult.Value);

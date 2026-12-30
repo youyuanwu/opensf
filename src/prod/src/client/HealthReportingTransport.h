@@ -23,6 +23,6 @@ namespace Client
             Common::AsyncOperationSPtr const & parent) = 0; 
         virtual Common::ErrorCode EndReport(
             Common::AsyncOperationSPtr const & operation,
-            Transport::MessageUPtr & reply) = 0;
+            /* [out] */ Transport::MessageUPtr & reply) = 0;
     };
 }

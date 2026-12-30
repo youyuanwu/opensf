@@ -18,10 +18,10 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                bool completeCheckpoint,
-                bool cleanupRestore,
-                KAllocator& allocator,
-                CSPtr & result) noexcept;
+                /* [in] */ bool completeCheckpoint,
+                /* [in] */ bool cleanupRestore,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ CSPtr & result) noexcept;
 
             __declspec(property(get = get_CompleteCheckpoint)) bool CompleteCheckpoint;
             bool OpenParameters::get_CompleteCheckpoint() const { return completeCheckpoint_; }
@@ -31,8 +31,8 @@ namespace Data
 
         private:
             NOFAIL OpenParameters(
-                bool completeCheckpoint,
-                bool cleanupRestor) noexcept;
+                /* [in] */ bool completeCheckpoint,
+                /* [in] */ bool cleanupRestor) noexcept;
 
         private:
             bool const completeCheckpoint_;

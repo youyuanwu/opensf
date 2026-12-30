@@ -40,7 +40,7 @@ namespace Management
             static Common::TimeSpan GetOperationTimeout(RolloutContext const &);
             static Common::TimeSpan GetOperationRetry(RolloutContext const &, Common::ErrorCode const &);
 
-            Common::ErrorCode Refresh(RolloutContext &) const;
+            Common::ErrorCode Refresh(/* [in] */ RolloutContext &) const;
 
             // Forcefully failing upgrade. It is used by application and compose now.
             void ExternallyFailUpgrade(RolloutContext const &);
@@ -58,68 +58,68 @@ namespace Management
             Common::ErrorCode RecoverRolloutContexts(
                 Store::StoreTransaction const &, 
                 std::wstring const & type, 
-                Common::ActivityId &,
-                size_t & recoveryCount);
+                /* [in][out] */ Common::ActivityId &,
+                /* [out] */ size_t & recoveryCount);
 
             template <class T>
             Common::ErrorCode RecoverRolloutContexts(
                 Store::StoreTransaction const &, 
                 std::wstring const & type, 
-                Common::ActivityId &,
-                size_t & recoveryCount,
-                std::vector<T> & allContexts);
+                /* [in][out] */ Common::ActivityId &,
+                /* [out] */ size_t & recoveryCount,
+                /* [out] */ std::vector<T> & allContexts);
 
-            void ScheduleRolloutContextProcessing(RolloutContext &, Common::TimeSpan const retryDelay);
-            void PostRolloutContextProcessing(RolloutContext &);
-            void ProcessRolloutContext(RolloutContext &);
-            void FinishProcessingRolloutContext(RolloutContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
+            void ScheduleRolloutContextProcessing(/* [in] */ RolloutContext &, Common::TimeSpan const retryDelay);
+            void PostRolloutContextProcessing(/* [in] */ RolloutContext &);
+            void ProcessRolloutContext(/* [in] */ RolloutContext &);
+            void FinishProcessingRolloutContext(/* [in] */ RolloutContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
-            void ProcessPendingApplicationType(ApplicationTypeContext &);
-            void ProcessPendingApplication(ApplicationContext &);
-            void ProcessPendingApplicationUpdate(ApplicationUpdateContext &, bool);
+            void ProcessPendingApplicationType(/* [in] */ ApplicationTypeContext &);
+            void ProcessPendingApplication(/* [in] */ ApplicationContext &);
+            void ProcessPendingApplicationUpdate(/* [in] */ ApplicationUpdateContext &, bool);
 
-            void ProcessPendingComposeDeployment(ComposeDeploymentContext &);
-            void ProcessPendingComposeDeploymentUpgrade(ComposeDeploymentUpgradeContext &);
+            void ProcessPendingComposeDeployment(/* [in] */ ComposeDeploymentContext &);
+            void ProcessPendingComposeDeploymentUpgrade(/* [in] */ ComposeDeploymentUpgradeContext &);
 
-            void ProcessPendingSingleInstanceDeployment(SingleInstanceDeploymentContext &);
-            void ProcessPendingSingleInstanceDeploymentUpgrade(SingleInstanceDeploymentUpgradeContext &);
+            void ProcessPendingSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext &);
+            void ProcessPendingSingleInstanceDeploymentUpgrade(/* [in] */ SingleInstanceDeploymentUpgradeContext &);
 
-            void ProcessPendingService(ServiceContext &);
-            void ProcessPendingApplicationUpgrade(ApplicationUpgradeContext &);
-            void ProcessPendingFabricProvision(FabricProvisionContext &);
-            void ProcessPendingFabricUpgrade(FabricUpgradeContext &);
-            void ProcessPendingInfrastructureTask(InfrastructureTaskContext &);
+            void ProcessPendingService(/* [in] */ ServiceContext &);
+            void ProcessPendingApplicationUpgrade(/* [in] */ ApplicationUpgradeContext &);
+            void ProcessPendingFabricProvision(/* [in] */ FabricProvisionContext &);
+            void ProcessPendingFabricUpgrade(/* [in] */ FabricUpgradeContext &);
+            void ProcessPendingInfrastructureTask(/* [in] */ InfrastructureTaskContext &);
 
-            void DeletePendingApplicationType(ApplicationTypeContext &);
-            void DeletePendingApplication(ApplicationContext &);
-            void DeletePendingService(ServiceContext &);
-            void DeletePendingComposeDeployment(ComposeDeploymentContext &);
-            void DeletePendingSingleInstanceDeployment(SingleInstanceDeploymentContext &);
-            void ClearPendingApplicationUpgrade(ApplicationUpgradeContext &);
-            void ClearPendingComposeDeploymentUpgrade(ComposeDeploymentUpgradeContext &);
-            void ClearPendingSingleInstanceDeploymentUpgrade(SingleInstanceDeploymentUpgradeContext &);
+            void DeletePendingApplicationType(/* [in] */ ApplicationTypeContext &);
+            void DeletePendingApplication(/* [in] */ ApplicationContext &);
+            void DeletePendingService(/* [in] */ ServiceContext &);
+            void DeletePendingComposeDeployment(/* [in] */ ComposeDeploymentContext &);
+            void DeletePendingSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext &);
+            void ClearPendingApplicationUpgrade(/* [in] */ ApplicationUpgradeContext &);
+            void ClearPendingComposeDeploymentUpgrade(/* [in] */ ComposeDeploymentUpgradeContext &);
+            void ClearPendingSingleInstanceDeploymentUpgrade(/* [in] */ SingleInstanceDeploymentUpgradeContext &);
 
-            void ProcessFailedComposeDeployment(ComposeDeploymentContext &);
-            void OnProcessFailedComposeDeploymentComplete(RolloutContext &, Common::AsyncOperationSPtr const &, bool);
+            void ProcessFailedComposeDeployment(/* [in] */ ComposeDeploymentContext &);
+            void OnProcessFailedComposeDeploymentComplete(/* [in] */ RolloutContext &, Common::AsyncOperationSPtr const &, bool);
 
-            void ProcessFailedSingleInstanceDeployment(SingleInstanceDeploymentContext & context);
-            void OnProcessFailedSingleInstanceDeploymentComplete(RolloutContext &, Common::AsyncOperationSPtr const &, bool);
+            void ProcessFailedSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext & context);
+            void OnProcessFailedSingleInstanceDeploymentComplete(/* [in] */ RolloutContext &, Common::AsyncOperationSPtr const &, bool);
             
-            void ProcessReplacingSingleInstanceDeployment(SingleInstanceDeploymentContext &);
+            void ProcessReplacingSingleInstanceDeployment(/* [in] */ SingleInstanceDeploymentContext &);
 
-            void ProcessUnknown(RolloutContext &);
-            void ProcessCompleted(RolloutContext &);
-            void ProcessFailed(RolloutContext &, RolloutStatus::Enum);
-            void OnProcessFailedCommitComplete(RolloutContext &, RolloutStatus::Enum, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
+            void ProcessUnknown(/* [in] */ RolloutContext &);
+            void ProcessCompleted(/* [in] */ RolloutContext &);
+            void ProcessFailed(/* [in] */ RolloutContext &, RolloutStatus::Enum);
+            void OnProcessFailedCommitComplete(/* [in] */ RolloutContext &, RolloutStatus::Enum, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
-            void OnProcessingError(RolloutContext &, Common::ErrorCode const &);
-            void OnRetryTimeoutCommitComplete(RolloutContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
+            void OnProcessingError(/* [in] */ RolloutContext &, Common::ErrorCode const &);
+            void OnRetryTimeoutCommitComplete(/* [in] */ RolloutContext &, Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
             
-            void OnUnknownContextType(RolloutContext &);
+            void OnUnknownContextType(/* [in] */ RolloutContext &);
 
         private:
-            bool TryAddActiveContextCallerHoldsLock(std::shared_ptr<RolloutContext> const &, std::shared_ptr<RolloutContext> & activeContext);
-            void RemoveActiveContext(RolloutContext &);
+            bool TryAddActiveContextCallerHoldsLock(std::shared_ptr<RolloutContext> const &, /* [out] */ std::shared_ptr<RolloutContext> & activeContext);
+            void RemoveActiveContext(/* [in] */ RolloutContext &);
 
             Common::TimerSPtr recoveryTimer_;
             Common::ExclusiveLock timerLock_;

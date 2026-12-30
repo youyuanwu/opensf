@@ -31,7 +31,7 @@ namespace Reliability
 
             virtual ~UpdateEpochOperation() { }
 
-            static HRESULT End(IFabricAsyncOperationContext *context);
+            static HRESULT End(/* [in] */ IFabricAsyncOperationContext *context);
 
         protected:
 

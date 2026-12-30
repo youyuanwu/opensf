@@ -13,8 +13,8 @@ namespace Management
         {
         public:
             ProcessSingleInstanceDeploymentUpgradeContextAsyncOperation(
-                RolloutManager &,
-                SingleInstanceDeploymentUpgradeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ SingleInstanceDeploymentUpgradeContext &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 

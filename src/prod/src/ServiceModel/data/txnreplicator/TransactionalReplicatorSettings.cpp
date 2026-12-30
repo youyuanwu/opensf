@@ -46,8 +46,8 @@ TransactionalReplicatorSettings::TransactionalReplicatorSettings()
 }
 
 ErrorCode TransactionalReplicatorSettings::FromPublicApi(
-    TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
-    TransactionalReplicatorSettingsUPtr & output)
+    /* [in] */ TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
+    /* [out] */ TransactionalReplicatorSettingsUPtr & output)
 {
     TransactionalReplicatorSettingsUPtr created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
 
@@ -140,8 +140,8 @@ ErrorCode TransactionalReplicatorSettings::FromPublicApi(
 }
 
 ErrorCode TransactionalReplicatorSettings::FromConfig(
-    TRConfigBase const & trConfig,
-    TransactionalReplicatorSettingsUPtr & output)
+    /* [in] */ TRConfigBase const & trConfig,
+    /* [out] */ TransactionalReplicatorSettingsUPtr & output)
 {
     TransactionalReplicatorSettingsUPtr created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
 
@@ -214,10 +214,10 @@ ErrorCode TransactionalReplicatorSettings::FromConfig(
 }
 
 Common::SfResult TxnReplicator::TransactionalReplicatorSettings::FromConfig(
-    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    std::wstring const & configurationPackageName,
-    std::wstring const & sectionName,
-    IFabricTransactionalReplicatorSettingsResult ** replicatorSettings)
+    /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    /* [in] */ std::wstring const & configurationPackageName,
+    /* [in] */ std::wstring const & sectionName,
+    /* [out] */ IFabricTransactionalReplicatorSettingsResult ** replicatorSettings)
 {
     // Validate code package activation context is not null
     if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
@@ -266,7 +266,7 @@ Common::SfResult TxnReplicator::TransactionalReplicatorSettings::FromConfig(
     }
 }
 
-void TransactionalReplicatorSettings::ToPublicApi(TRANSACTIONAL_REPLICATOR_SETTINGS & transactionalReplicatorSettings)
+void TransactionalReplicatorSettings::ToPublicApi(/* [out] */ TRANSACTIONAL_REPLICATOR_SETTINGS & transactionalReplicatorSettings)
 {
     transactionalReplicatorSettings.Reserved = nullptr;
     transactionalReplicatorSettings.Flags = flags_;
@@ -354,10 +354,10 @@ void TransactionalReplicatorSettings::ToPublicApi(TRANSACTIONAL_REPLICATOR_SETTI
 }
 
 Common::ErrorCode TxnReplicator::TransactionalReplicatorSettings::ReadFromConfigurationPackage(
-    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-    std::wstring const & sectionName,
-    TransactionalReplicatorSettingsUPtr & output)
+    /* [in] */ Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    /* [in] */ Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+    /* [in] */ std::wstring const & sectionName,
+    /* [out] */ TransactionalReplicatorSettingsUPtr & output)
 {
     ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
     ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
@@ -692,8 +692,8 @@ Common::TimeSpan TransactionalReplicatorSettings::get_TruncationInterval() const
 }
 
 ErrorCode TransactionalReplicatorSettings::MoveIfValid(
-    TransactionalReplicatorSettingsUPtr && toBeValidated,
-    TransactionalReplicatorSettingsUPtr & output)
+    /* [in] */ TransactionalReplicatorSettingsUPtr && toBeValidated,
+    /* [in] */ TransactionalReplicatorSettingsUPtr & output)
 {
     wstring errorMessage;
     StringWriter messageWriter(errorMessage);
@@ -791,9 +791,9 @@ ErrorCode TransactionalReplicatorSettings::MoveIfValid(
 }
 
 int64 TransactionalReplicatorSettings::GetThrottleThresholdInMB(
-    int64 throttleThresholdFactor,
-    int64 checkpointThresholdInMB,
-    int64 minLogSizeInMb)
+    /* [in] */ int64 throttleThresholdFactor,
+    /* [in] */ int64 checkpointThresholdInMB,
+    /* [in] */ int64 minLogSizeInMb)
 {
     int64 throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInMB * throttleThresholdFactor;
     int64 throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInMb * throttleThresholdFactor;
@@ -801,9 +801,9 @@ int64 TransactionalReplicatorSettings::GetThrottleThresholdInMB(
 }
 
 ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
-    Common::StringWriter & messageWriter,
-    TransactionalReplicatorSettingsUPtr & toBeValidated,
-    std::shared_ptr<TRConfigValues> & defaultValues)
+    /* [in] */ Common::StringWriter & messageWriter,
+    /* [in] */ TransactionalReplicatorSettingsUPtr & toBeValidated,
+    /* [in] */ std::shared_ptr<TRConfigValues> & defaultValues)
 {
     ErrorCode e;
 
@@ -928,8 +928,8 @@ ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
 }
 
 Common::ErrorCode TransactionalReplicatorSettings::ValidateLoggerSettings(
-    Common::StringWriter & messageWriter,
-    TransactionalReplicatorSettingsUPtr & toBeValidated)
+    /* [in] */ Common::StringWriter & messageWriter,
+    /* [in] */ TransactionalReplicatorSettingsUPtr & toBeValidated)
 {
     if(toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_WRITE_QUEUE_DEPTH_KB)
     {
@@ -1034,9 +1034,9 @@ Common::ErrorCode TransactionalReplicatorSettings::ValidateLoggerSettings(
 }
 
 Common::ErrorCode TransactionalReplicatorSettings::ValidateLogIOHealthReportSettings(
-    Common::StringWriter & messageWriter,
-    TransactionalReplicatorSettingsUPtr & toBeValidated,
-    std::shared_ptr<TRConfigValues> & defaultValues)
+    /* [in] */ Common::StringWriter & messageWriter,
+    /* [in] */ TransactionalReplicatorSettingsUPtr & toBeValidated,
+    /* [in] */ std::shared_ptr<TRConfigValues> & defaultValues)
 {
     if (toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_DURATION_SECONDS &&
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_TIME_THRESHOLD_SECONDS)
@@ -1075,9 +1075,9 @@ Common::ErrorCode TransactionalReplicatorSettings::ValidateLogIOHealthReportSett
 }
 
 Common::ErrorCode TransactionalReplicatorSettings::GetMinLogSizeInMB(
-    Common::StringWriter & messageWriter,
-    int64 checkpointThresholdInMB,
-    int64 & minLogSizeInMB)
+    /* [in] */ Common::StringWriter & messageWriter,
+    /* [in] */ int64 checkpointThresholdInMB,
+    /* [out] */ int64 & minLogSizeInMB)
 {
     if(minLogSizeInMB < 0)
     {

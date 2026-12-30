@@ -25,17 +25,17 @@ namespace Store
         StoreTransactionTemplate<TReplicatedStore> & operator=(StoreTransactionTemplate<TReplicatedStore> &&);
 
         static StoreTransactionTemplate<TReplicatedStore> CreateInvalid(
-            TReplicatedStore *,
-            Store::PartitionedReplicaId const &);
+            /* [in] */ TReplicatedStore *,
+            /* [in] */ Store::PartitionedReplicaId const &);
 
         static StoreTransactionTemplate<TReplicatedStore> Create(
-            TReplicatedStore *,
-            Store::PartitionedReplicaId const &,
+            /* [in] */ TReplicatedStore *,
+            /* [in] */ Store::PartitionedReplicaId const &,
             Common::ActivityId const & = Common::ActivityId());
 
         static StoreTransactionTemplate<TReplicatedStore> CreateSimpleTransaction(
-            TReplicatedStore *,
-            Store::PartitionedReplicaId const &,
+            /* [in] */ TReplicatedStore *,
+            /* [in] */ Store::PartitionedReplicaId const &,
             Common::ActivityId const & = Common::ActivityId());
 
         __declspec(property(get=get_Transaction)) IStoreBase::TransactionSPtr const & Transaction;
@@ -51,19 +51,19 @@ namespace Store
         Common::ErrorCode Delete(StoreData const &, bool checkSequenceNumber = true) const;
 
         Common::ErrorCode Exists(StoreData const &) const;
-        Common::ErrorCode ReadExact(StoreData &) const;
+        Common::ErrorCode ReadExact(/* [in][out] */ StoreData &) const;
 
         template <class TStoreData>
         Common::ErrorCode ReadPrefix(
             std::wstring const & type,
             std::wstring const & keyPrefix,
-            std::vector<TStoreData> &) const;
+            /* [out] */ std::vector<TStoreData> &) const;
 
-        Common::ErrorCode TryReadOrInsertIfNotFound(StoreData &, bool & readExisting) const;
-        Common::ErrorCode InsertIfNotFound(StoreData &, bool & inserted) const;
-        Common::ErrorCode InsertIfNotFound(StoreData &) const;
-        Common::ErrorCode DeleteIfFound(StoreData &) const;
-        Common::ErrorCode UpdateOrInsertIfNotFound(StoreData &) const;
+        Common::ErrorCode TryReadOrInsertIfNotFound(/* [in][out] */ StoreData &, /* [out] */ bool & readExisting) const;
+        Common::ErrorCode InsertIfNotFound(/* [in] */ StoreData &, /* [out] */ bool & inserted) const;
+        Common::ErrorCode InsertIfNotFound(/* [in] */ StoreData &) const;
+        Common::ErrorCode DeleteIfFound(/* [in] */ StoreData &) const;
+        Common::ErrorCode UpdateOrInsertIfNotFound(/* [in] */ StoreData &) const;
 
         void CommitReadOnly() const;
         void Rollback() const;
@@ -75,13 +75,13 @@ namespace Store
             Common::AsyncOperationSPtr const &);
         static Common::AsyncOperationSPtr BeginCommit(
             StoreTransactionTemplate<TReplicatedStore> &&,
-            StoreData &,
+            /* [in] */ StoreData &,
             Common::TimeSpan const, 
             Common::AsyncCallback const &, 
             Common::AsyncOperationSPtr const &);
         static Common::AsyncOperationSPtr BeginCommit(
             StoreTransactionTemplate<TReplicatedStore> &&,
-            StoreData &,
+            /* [in] */ StoreData &,
             Common::AsyncCallback const &, 
             Common::AsyncOperationSPtr const &);
         static Common::ErrorCode EndCommit(Common::AsyncOperationSPtr const &);
@@ -96,12 +96,12 @@ namespace Store
 
         Common::ErrorCode OnInsert(
             StoreData const &,
-            KBuffer &) const;
+            /* [in] */ KBuffer &) const;
 
         Common::ErrorCode OnUpdate(
             StoreData const &,
             ::FABRIC_SEQUENCE_NUMBER,
-            KBuffer &) const;
+            /* [in] */ KBuffer &) const;
 
         Common::ErrorCode OnDelete(
             StoreData const &,
@@ -110,20 +110,20 @@ namespace Store
         Common::ErrorCode OnCreateEnumeration(
             std::wstring const & type,
             std::wstring const & key,
-            IStoreBase::EnumerationSPtr &) const;
+            /* [out] */ IStoreBase::EnumerationSPtr &) const;
 
         Common::ErrorCode OnReadExact(
             std::wstring const & type,
             std::wstring const & key,
-            std::vector<byte> &,
-            int64 &) const;
+            /* [out] */ std::vector<byte> &,
+            /* [out] */ int64 &) const;
 
     private:
 
         class CommitAsyncOperation;
 
         StoreTransactionTemplate(
-            TReplicatedStore *,
+            /* [in] */ TReplicatedStore *,
             bool isValid,
             bool isSimpleTransaction,
             Store::PartitionedReplicaId const & partitionedReplicaId,
@@ -132,7 +132,7 @@ namespace Store
         Common::ErrorCode InternalReadExact(
             std::wstring const & type,
             std::wstring const & key,
-            StoreData *) const;
+            /* [in][out] */ StoreData *) const;
 
         TReplicatedStore * store_;
         IStoreBase::TransactionSPtr txSPtr_;
@@ -146,7 +146,7 @@ namespace Store
     Common::ErrorCode StoreTransactionTemplate<TReplicatedStore>::ReadPrefix(
         std::wstring const & type,
         std::wstring const & keyPrefix,
-        std::vector<TStoreData> & results) const
+        /* [out] */ std::vector<TStoreData> & results) const
     {
         if (!storeError_.IsSuccess()) { return storeError_; }
 

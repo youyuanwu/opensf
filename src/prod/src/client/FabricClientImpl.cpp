@@ -292,7 +292,7 @@ namespace Client
         {
             this->OnDisconnected(id, st, g, err);
         },
-            [this, root](ClientConnectionManager::HandlerId id, shared_ptr<ClaimsRetrievalMetadata> const & m, wstring & t)
+            [this, root](ClientConnectionManager::HandlerId id, shared_ptr<ClaimsRetrievalMetadata> const & m, /* [out] */ wstring & t)
         {
             return this->OnClaimsRetrieval(id, m, t);
         });
@@ -744,7 +744,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceDescription(
         AsyncOperationSPtr const & operation,
-        Naming::PartitionedServiceDescriptor & description)
+        /* [in][out] */ Naming::PartitionedServiceDescriptor & description)
     {
         return GetServiceDescriptionAsyncOperation::EndGetServiceDescription(operation, description);
     }
@@ -770,7 +770,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetCachedServiceDescription(
         AsyncOperationSPtr const & operation,
-        Naming::PartitionedServiceDescriptor & description)
+        /* [in][out] */ Naming::PartitionedServiceDescriptor & description)
     {
         return GetServiceDescriptionAsyncOperation::EndGetServiceDescription(operation, description);
     }
@@ -877,7 +877,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        Api::IResolvedServicePartitionResultPtr & result)
+        /* [in][out] */ Api::IResolvedServicePartitionResultPtr & result)
     {
         ResolvedServicePartitionSPtr rsp;
         auto error = EndResolveServicePartition(operation, rsp);
@@ -894,7 +894,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        ResolvedServicePartitionSPtr & rsp)
+        /* [in][out] */ ResolvedServicePartitionSPtr & rsp)
     {
         ErrorCode error;
         ActivityId activityId;
@@ -962,7 +962,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndResolveSystemServicePartition(
         AsyncOperationSPtr const & operation,
-        ResolvedServicePartitionSPtr & rsp)
+        /* [in][out] */ ResolvedServicePartitionSPtr & rsp)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, reply);
@@ -1017,7 +1017,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndPrefixResolveServicePartition(
         AsyncOperationSPtr const & operation,
-        ResolvedServicePartitionSPtr & rsp)
+        /* [in][out] */ ResolvedServicePartitionSPtr & rsp)
     {
         return EndPrefixResolveServicePartitionInternal(
             operation,
@@ -1107,7 +1107,7 @@ namespace Client
     ErrorCode FabricClientImpl::EndPrefixResolveServicePartitionInternal(
         AsyncOperationSPtr const & operation,
         bool suppressSuccessLogs,
-        ResolvedServicePartitionSPtr & rsp)
+        /* [in][out] */ ResolvedServicePartitionSPtr & rsp)
     {
         ErrorCode error;
         ActivityId activityId;
@@ -1145,7 +1145,7 @@ namespace Client
         NamingUri const& name,
         PartitionKey const& key,
         Api::ServicePartitionResolutionChangeCallback const &handler,
-        int64 * callbackHandle)
+        /* [in][out] */ int64 * callbackHandle)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess())
@@ -1215,7 +1215,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceManifest(
         AsyncOperationSPtr const &operation,
-        wstring &serviceManifest)
+        /* [in][out] */ wstring &serviceManifest)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -1306,7 +1306,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndRegisterServiceNotificationFilter(
         AsyncOperationSPtr const & operation,
-        uint64 & filterId)
+        /* [out] */ uint64 & filterId)
     {
         if (operation->FailedSynchronously)
         {
@@ -1480,7 +1480,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalQuery(
         AsyncOperationSPtr const & asyncOperation,
-        QueryResult & queryResult)
+        /* [in][out] */ QueryResult & queryResult)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(asyncOperation, reply);
@@ -1573,8 +1573,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNodeList(
         AsyncOperationSPtr const &operation,
-        vector<NodeQueryResult> &nodeList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<NodeQueryResult> &nodeList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1655,8 +1655,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetComposeDeploymentStatusList(
         AsyncOperationSPtr const & operation,
-        vector<ComposeDeploymentStatusQueryResult> & dockerComposeDeploymentList,
-        PagingStatusUPtr & pagingStatus)
+        /* [in][out] */ vector<ComposeDeploymentStatusQueryResult> & dockerComposeDeploymentList,
+        /* [in][out] */ PagingStatusUPtr & pagingStatus)
     {
         QueryResult queryResult;
         ErrorCode error = this->EndInternalQuery(operation, queryResult);
@@ -1693,7 +1693,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationTypeList(
         AsyncOperationSPtr const &operation,
-        vector<ApplicationTypeQueryResult> &applicationtypeList)
+        /* [in][out] */ vector<ApplicationTypeQueryResult> &applicationtypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1763,8 +1763,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationTypePagedList(
         AsyncOperationSPtr const &operation,
-        vector<ApplicationTypeQueryResult> &applicationtypeList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ApplicationTypeQueryResult> &applicationtypeList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1811,7 +1811,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceTypeList(
         AsyncOperationSPtr const &operation,
-        vector<ServiceTypeQueryResult> &servicetypeList)
+        /* [in][out] */ vector<ServiceTypeQueryResult> &servicetypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1857,7 +1857,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceGroupMemberTypeList(
         AsyncOperationSPtr const &operation,
-        vector<ServiceGroupMemberTypeQueryResult> &servicegroupmembertypeList)
+        /* [in][out] */ vector<ServiceGroupMemberTypeQueryResult> &servicegroupmembertypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1890,8 +1890,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationList(
         AsyncOperationSPtr const & operation,
-        vector<ApplicationQueryResult> &applicationList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ApplicationQueryResult> &applicationList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -1960,8 +1960,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceList(
         AsyncOperationSPtr const &operation,
-        vector<ServiceQueryResult> &serviceList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ServiceQueryResult> &serviceList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2007,7 +2007,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceGroupMemberList(
         AsyncOperationSPtr const &operation,
-        vector<ServiceGroupMemberQueryResult> &serviceGroupMemberList)
+        /* [in][out] */ vector<ServiceGroupMemberQueryResult> &serviceGroupMemberList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2060,8 +2060,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetPartitionList(
         AsyncOperationSPtr const &operation,
-        vector<ServicePartitionQueryResult> &partitionList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ServicePartitionQueryResult> &partitionList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2120,8 +2120,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetReplicaList(
         AsyncOperationSPtr const &operation,
-        vector<ServiceReplicaQueryResult> &replicaList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ServiceReplicaQueryResult> &replicaList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2163,7 +2163,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedApplicationList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedApplicationQueryResult> &deployedApplicationList)
+        /* [in][out] */ vector<DeployedApplicationQueryResult> &deployedApplicationList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2196,8 +2196,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedApplicationPagedList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedApplicationQueryResult> &deployedApplicationList,
-        ServiceModel::PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<DeployedApplicationQueryResult> &deployedApplicationList,
+        /* [in][out] */ ServiceModel::PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2245,7 +2245,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedServicePackageList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedServiceManifestQueryResult> &deployedServiceManifestList)
+        /* [out] */ vector<DeployedServiceManifestQueryResult> &deployedServiceManifestList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2300,7 +2300,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedServiceTypeList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedServiceTypeQueryResult> &deployedServiceTypeList)
+        /* [out] */ vector<DeployedServiceTypeQueryResult> &deployedServiceTypeList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2667,7 +2667,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedCodePackageList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedCodePackageQueryResult> &deployedCodePackageList)
+        /* [out] */ vector<DeployedCodePackageQueryResult> &deployedCodePackageList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2722,7 +2722,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedReplicaList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedServiceReplicaQueryResult> &deployedReplicaList)
+        /* [out] */ vector<DeployedServiceReplicaQueryResult> &deployedReplicaList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2766,7 +2766,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedServiceReplicaDetail(
         AsyncOperationSPtr const &operation,
-        DeployedServiceReplicaDetailQueryResult & outResult)
+        /* [out] */ DeployedServiceReplicaDetailQueryResult & outResult)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2794,7 +2794,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterLoadInformation(
         AsyncOperationSPtr const &operation,
-        ClusterLoadInformationQueryResult & clusterLoadInformation)
+        /* [in][out] */ ClusterLoadInformationQueryResult & clusterLoadInformation)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2828,7 +2828,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetPartitionLoadInformation(
         AsyncOperationSPtr const &operation,
-        PartitionLoadInformationQueryResult &partitionInformation)
+        /* [in][out] */ PartitionLoadInformationQueryResult &partitionInformation)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2865,7 +2865,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetProvisionedFabricCodeVersionList(
         AsyncOperationSPtr const &operation,
-        vector<ProvisionedFabricCodeVersionQueryResultItem> &codeVersionList)
+        /* [out] */ vector<ProvisionedFabricCodeVersionQueryResultItem> &codeVersionList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2902,7 +2902,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetProvisionedFabricConfigVersionList(
         AsyncOperationSPtr const &operation,
-        vector<ProvisionedFabricConfigVersionQueryResultItem> &configVersionList)
+        /* [out] */ vector<ProvisionedFabricConfigVersionQueryResultItem> &configVersionList)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2936,7 +2936,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNodeLoadInformation(
         AsyncOperationSPtr const &operation,
-        NodeLoadInformationQueryResult & nodeLoadInformation)
+        /* [in][out] */ NodeLoadInformationQueryResult & nodeLoadInformation)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -2975,7 +2975,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetReplicaLoadInformation(
         AsyncOperationSPtr const &operation,
-        ReplicaLoadInformationQueryResult &replicaLoadInformation)
+        /* [in][out] */ ReplicaLoadInformationQueryResult &replicaLoadInformation)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -3019,7 +3019,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetUnplacedReplicaInformation(
         AsyncOperationSPtr const &operation,
-        UnplacedReplicaInformationQueryResult &unplacedReplicaInformation)
+        /* [in][out] */ UnplacedReplicaInformationQueryResult &unplacedReplicaInformation)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -3053,7 +3053,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationLoadInformation(
         AsyncOperationSPtr const &operation,
-        ApplicationLoadInformationQueryResult & applicationLoadInformation)
+        /* [in][out] */ ApplicationLoadInformationQueryResult & applicationLoadInformation)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -3087,7 +3087,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceName(
         AsyncOperationSPtr const &operation,
-        ServiceNameQueryResult & serviceName)
+        /* [in][out] */ ServiceNameQueryResult & serviceName)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -3121,7 +3121,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationName(
         AsyncOperationSPtr const &operation,
-        ApplicationNameQueryResult & applicationName)
+        /* [in][out] */ ApplicationNameQueryResult & applicationName)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -3449,7 +3449,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetComposeDeploymentUpgradeProgress(
         AsyncOperationSPtr const & operation,
-        ComposeDeploymentUpgradeProgress & result)
+        /* [in][out] */ ComposeDeploymentUpgradeProgress & result)
     {
         QueryResult queryResult;
         ErrorCode error = this->EndInternalQuery(operation, queryResult);
@@ -3553,7 +3553,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCreateOrUpdateApplicationResource(
         AsyncOperationSPtr const &operation,
-        ModelV2::ApplicationDescription & description)
+        /* [out] */ ModelV2::ApplicationDescription & description)
     {
         // TODO get the description with the status.
         ClientServerReplyMessageUPtr reply;
@@ -3738,7 +3738,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetContainerCodePackageLogs(
         AsyncOperationSPtr const & operation,
-        wstring &containerInfo)
+        /* [in][out] */ wstring &containerInfo)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -4174,7 +4174,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationUpgradeProgress(
         AsyncOperationSPtr const &operation,
-        IApplicationUpgradeProgressResultPtr &upgradeDescriptionPtr)
+        /* [in][out] */ IApplicationUpgradeProgressResultPtr &upgradeDescriptionPtr)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -4326,7 +4326,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationManifest(
         AsyncOperationSPtr const &operation,
-        wstring &applicationManifest)
+        /* [in][out] */ wstring &applicationManifest)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -4644,7 +4644,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNodeDeactivationStatus(
         AsyncOperationSPtr const &operation,
-        NodeDeactivationStatus::Enum & status)
+        /* [out] */ NodeDeactivationStatus::Enum & status)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = RequestReplyAsyncOperation::End(operation, reply);
@@ -4978,7 +4978,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetFabricUpgradeProgress(
         AsyncOperationSPtr const &operation,
-        IUpgradeProgressResultPtr &result)
+        /* [in][out] */ IUpgradeProgressResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5029,7 +5029,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetInvokeDataLossProgress(
         AsyncOperationSPtr const &operation,
-        IInvokeDataLossProgressResultPtr &result)
+        /* [in][out] */ IInvokeDataLossProgressResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5102,7 +5102,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetInvokeQuorumLossProgress(
         AsyncOperationSPtr const &operation,
-        IInvokeQuorumLossProgressResultPtr &result)
+        /* [in][out] */ IInvokeQuorumLossProgressResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5175,7 +5175,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetRestartPartitionProgress(
         AsyncOperationSPtr const &operation,
-        IRestartPartitionProgressResultPtr &result)
+        /* [in][out] */ IRestartPartitionProgressResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5245,7 +5245,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetTestCommandStatusList(
         AsyncOperationSPtr const &operation,
-        vector<TestCommandListQueryResult> &result)
+        /* [in][out] */ vector<TestCommandListQueryResult> &result)
     {
         QueryResult queryResult;
 
@@ -5310,7 +5310,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNodeTransitionProgress(
         AsyncOperationSPtr const &operation,
-        INodeTransitionProgressResultPtr &result)
+        /* [in][out] */ INodeTransitionProgressResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5452,7 +5452,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterManifest(
         AsyncOperationSPtr const &operation,
-        wstring &clusterManifest)
+        /* [in][out] */ wstring &clusterManifest)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -5480,7 +5480,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterVersion(
         AsyncOperationSPtr const &operation,
-        std::wstring &clusterVersion)
+        /* [in][out] */ std::wstring &clusterVersion)
     {
         QueryResult queryResult;
         auto err = EndInternalQuery(operation, queryResult);
@@ -5614,7 +5614,7 @@ namespace Client
             move(error));
     }
 
-    ErrorCode FabricClientImpl::EndStartInfrastructureTask(AsyncOperationSPtr const &operation, bool & isComplete)
+    ErrorCode FabricClientImpl::EndStartInfrastructureTask(AsyncOperationSPtr const &operation, /* [out] */ bool & isComplete)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5666,7 +5666,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndFinishInfrastructureTask(
         AsyncOperationSPtr const &operation,
-        bool & isComplete)
+        /* [out] */ bool & isComplete)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5716,7 +5716,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterConfiguration(
         AsyncOperationSPtr const &operation,
-        wstring &clusterConfiguration)
+        /* [in][out] */ wstring &clusterConfiguration)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5757,7 +5757,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetUpgradeOrchestrationServiceState(
         AsyncOperationSPtr const &operation,
-        wstring &result)
+        /* [in][out] */ wstring &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5805,7 +5805,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndSetUpgradeOrchestrationServiceState(
         AsyncOperationSPtr const & operation,
-        Api::IFabricUpgradeOrchestrationServiceStateResultPtr & result)
+        /* [in][out] */ Api::IFabricUpgradeOrchestrationServiceStateResultPtr & result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -5889,7 +5889,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetSecrets(
         AsyncOperationSPtr const & operation,
-        SecretsDescription & result)
+        /* [out] */ SecretsDescription & result)
     {
         ClientServerReplyMessageUPtr reply;
 
@@ -5960,7 +5960,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndSetSecrets(
         AsyncOperationSPtr const & operation,
-        SecretsDescription & result)
+        /* [out] */ SecretsDescription & result)
     {
         if (dynamic_cast<CompletedAsyncOperation*>(operation.get()) != NULL)
         {
@@ -6030,7 +6030,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndRemoveSecrets(
         AsyncOperationSPtr const & operation,
-        SecretReferencesDescription & result)
+        /* [out] */ SecretReferencesDescription & result)
     {
         if (dynamic_cast<CompletedAsyncOperation*>(operation.get()) != NULL)
         {
@@ -6100,7 +6100,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetSecretVersions(
         AsyncOperationSPtr const & operation,
-        SecretReferencesDescription & result)
+        /* [out] */ SecretReferencesDescription & result)
     {
         if (dynamic_cast<CompletedAsyncOperation*>(operation.get()) != NULL)
         {
@@ -6164,7 +6164,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndClaimResource(
         AsyncOperationSPtr const & operation,
-        ResourceMetadata & result)
+        /* [out] */ ResourceMetadata & result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -6259,7 +6259,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCreateRepairTask(
         AsyncOperationSPtr const & operation,
-        int64 & commitVersion)
+        /* [out] */ int64 & commitVersion)
     {
         commitVersion = 0;
 
@@ -6317,7 +6317,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCancelRepairTask(
         AsyncOperationSPtr const & operation,
-        int64 & commitVersion)
+        /* [out] */ int64 & commitVersion)
     {
         commitVersion = 0;
 
@@ -6374,7 +6374,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndForceApproveRepairTask(
         AsyncOperationSPtr const & operation,
-        int64 & commitVersion)
+        /* [out] */ int64 & commitVersion)
     {
         commitVersion = 0;
 
@@ -6475,7 +6475,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndUpdateRepairExecutionState(
         AsyncOperationSPtr const & operation,
-        int64 & commitVersion)
+        /* [out] */ int64 & commitVersion)
     {
         commitVersion = 0;
 
@@ -6537,7 +6537,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetRepairTaskList(
         AsyncOperationSPtr const & operation,
-        vector<RepairTask> & result)
+        /* [out] */ vector<RepairTask> & result)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -6581,7 +6581,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndUpdateRepairTaskHealthPolicy(
         AsyncOperationSPtr const & operation,
-        int64 & commitVersion)
+        /* [out] */ int64 & commitVersion)
     {
         commitVersion = 0;
 
@@ -6697,8 +6697,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNetworkList(
         AsyncOperationSPtr const &operation,
-        vector<ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
-        PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ModelV2::NetworkResourceDescriptionQueryResult> &networkList,
+        /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -6731,8 +6731,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNetworkApplicationList(
         AsyncOperationSPtr const &operation,
-        vector<NetworkApplicationQueryResult> &networkApplicationList,
-        PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<NetworkApplicationQueryResult> &networkApplicationList,
+        /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -6765,8 +6765,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNetworkNodeList(
         AsyncOperationSPtr const &operation,
-        vector<NetworkNodeQueryResult> &networkNodeList,
-        PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<NetworkNodeQueryResult> &networkNodeList,
+        /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -6799,8 +6799,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationNetworkList(
         AsyncOperationSPtr const &operation,
-        vector<ApplicationNetworkQueryResult> &applicationNetworkList,
-        PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<ApplicationNetworkQueryResult> &applicationNetworkList,
+        /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -6833,8 +6833,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedNetworkList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedNetworkQueryResult> &deployedNetworkList,
-        PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<DeployedNetworkQueryResult> &deployedNetworkList,
+        /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -6867,8 +6867,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedNetworkCodePackageList(
         AsyncOperationSPtr const &operation,
-        vector<DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
-        PagingStatusUPtr &pagingStatus)
+        /* [in][out] */ vector<DeployedNetworkCodePackageQueryResult> &deployedNetworkCodePackageList,
+        /* [in][out] */ PagingStatusUPtr &pagingStatus)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -7014,7 +7014,7 @@ namespace Client
             move(error));
     }
 
-    ErrorCode FabricClientImpl::EndNameExists(AsyncOperationSPtr const & operation, bool & nameExists)
+    ErrorCode FabricClientImpl::EndNameExists(AsyncOperationSPtr const & operation, /* [out] */ bool & nameExists)
     {
         ClientServerReplyMessageUPtr reply;
         NamingUri name;
@@ -7080,7 +7080,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndEnumerateSubNames(
         AsyncOperationSPtr const & operation,
-        EnumerateSubNamesResult & result)
+        /* [in][out] */ EnumerateSubNamesResult & result)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, reply);
@@ -7135,7 +7135,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndEnumerateProperties(
         AsyncOperationSPtr const & operation,
-        EnumeratePropertiesResult & result)
+        /* [in][out] */ EnumeratePropertiesResult & result)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, reply);
@@ -7186,7 +7186,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndSubmitPropertyBatch(
         AsyncOperationSPtr const & operation,
-        NamePropertyOperationBatchResult & result)
+        /* [in][out] */ NamePropertyOperationBatchResult & result)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, reply);
@@ -7203,7 +7203,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndSubmitPropertyBatch(
         AsyncOperationSPtr const & operation,
-        IPropertyBatchResultPtr & resultPtr)
+        /* [in][out] */ IPropertyBatchResultPtr & resultPtr)
     {
         NamePropertyOperationBatchResult result;
         ErrorCode error = EndSubmitPropertyBatch(operation, result);
@@ -7356,7 +7356,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetProperty(
         AsyncOperationSPtr const & operation,
-        NamePropertyResult & result)
+        /* [in][out] */ NamePropertyResult & result)
     {
         if (dynamic_cast<CompletedAsyncOperation*>(operation.get()) != NULL)
         {
@@ -7408,7 +7408,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetPropertyMetadata(
         AsyncOperationSPtr const & operation,
-        NamePropertyMetadataResult & result)
+        /* [in][out] */ NamePropertyMetadataResult & result)
     {
         if (dynamic_cast<CompletedAsyncOperation*>(operation.get()) != NULL)
         {
@@ -7560,7 +7560,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceGroupDescription(
         AsyncOperationSPtr const & operation,
-        ServiceGroupDescriptor & serviceGroupResult)
+        /* [in][out] */ ServiceGroupDescriptor & serviceGroupResult)
     {
         return GetServiceDescriptionAsyncOperation::EndGetServiceGroupDescription(operation, serviceGroupResult);
     }
@@ -7611,7 +7611,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInvokeInfrastructureCommand(
         AsyncOperationSPtr const & operation,
-        wstring & result)
+        /* [out] */ wstring & result)
     {
         ClientServerReplyMessageUPtr reply;
 
@@ -7671,7 +7671,7 @@ namespace Client
         AsyncOperationSPtr const & operation,
         wstring const & nodeName,
         wstring const & instanceId,
-        Api::IRestartNodeResultPtr &result)
+        /* [in][out] */ Api::IRestartNodeResultPtr &result)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -7739,7 +7739,7 @@ namespace Client
     ErrorCode FabricClientImpl::EndStartNode(
         AsyncOperationSPtr const &operation,
         StartNodeDescriptionUsingNodeName const & description,
-        Api::IStartNodeResultPtr &result)
+        /* [in][out] */ Api::IStartNodeResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, reply);
@@ -7832,7 +7832,7 @@ namespace Client
     ErrorCode FabricClientImpl::EndStopNode(
         AsyncOperationSPtr const &operation,
         StopNodeDescriptionUsingNodeName const & description,
-        Api::IStopNodeResultPtr &result)
+        /* [in][out] */ Api::IStopNodeResultPtr &result)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -7895,7 +7895,7 @@ namespace Client
     ErrorCode FabricClientImpl::EndRestartDeployedCodePackage(
         AsyncOperationSPtr const &operation,
         RestartDeployedCodePackageDescriptionUsingNodeName const & description,
-        Api::IRestartDeployedCodePackageResultPtr &result)
+        /* [in][out] */ Api::IRestartDeployedCodePackageResultPtr &result)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -7976,7 +7976,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInvokeContainerApi(
         AsyncOperationSPtr const &operation,
-        wstring & result)
+        /* [in][out] */ wstring & result)
     {
         if (auto completedAsyncOperation = dynamic_cast<CompletedAsyncOperation*>(operation.get()))
         {
@@ -8044,7 +8044,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetContainerInfo(
         AsyncOperationSPtr const &operation,
-        wstring &containerInfo)
+        /* [in][out] */ wstring &containerInfo)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -8091,7 +8091,7 @@ namespace Client
     ErrorCode FabricClientImpl::EndMovePrimary(
         AsyncOperationSPtr const &operation,
         MovePrimaryDescriptionUsingNodeName const & description,
-        Api::IMovePrimaryResultPtr &result)
+        /* [in][out] */ Api::IMovePrimaryResultPtr &result)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -8149,7 +8149,7 @@ namespace Client
     ErrorCode FabricClientImpl::EndMoveSecondary(
         AsyncOperationSPtr const &operation,
         MoveSecondaryDescriptionUsingNodeName const & description,
-        Api::IMoveSecondaryResultPtr &result)
+        /* [in][out] */ Api::IMoveSecondaryResultPtr &result)
     {
         QueryResult queryResult;
         auto error = this->EndInternalQuery(operation, queryResult);
@@ -8241,7 +8241,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetClusterConfigurationUpgradeStatus(
         Common::AsyncOperationSPtr const & operation,
-        IFabricOrchestrationUpgradeStatusResultPtr &result)
+        /* [out] */ IFabricOrchestrationUpgradeStatusResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8627,7 +8627,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaos(
         Common::AsyncOperationSPtr const & operation,
-        IChaosDescriptionResultPtr &result)
+        /* [out] */ IChaosDescriptionResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8672,7 +8672,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaos(
         Common::AsyncOperationSPtr const & operation,
-        ISystemServiceApiResultPtr &result)
+        /* [out] */ ISystemServiceApiResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8730,7 +8730,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaosReport(
         Common::AsyncOperationSPtr const &operation,
-        Api::IChaosReportResultPtr &result)
+        /* [in][out] */ Api::IChaosReportResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8819,7 +8819,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaosEvents(
         Common::AsyncOperationSPtr const &operation,
-        Api::IChaosEventsSegmentResultPtr &result)
+        /* [in][out] */ Api::IChaosEventsSegmentResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8862,7 +8862,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaosEvents(
         Common::AsyncOperationSPtr const &operation,
-        Api::ISystemServiceApiResultPtr &result)
+        /* [in][out] */ Api::ISystemServiceApiResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8930,7 +8930,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaosSchedule(
         Common::AsyncOperationSPtr const &operation,
-        Api::IChaosScheduleDescriptionResultPtr &result)
+        /* [in][out] */ Api::IChaosScheduleDescriptionResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -8974,7 +8974,7 @@ namespace Client
 
     Common::ErrorCode FabricClientImpl::EndGetChaosSchedule(
         Common::AsyncOperationSPtr const &operation,
-        Api::ISystemServiceApiResultPtr &result)
+        /* [in][out] */ Api::ISystemServiceApiResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -9473,7 +9473,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetStagingLocation(
         AsyncOperationSPtr const & operation,
-        wstring & stagingLocationShare)
+        /* [out] */ wstring & stagingLocationShare)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9616,7 +9616,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCheckExistence(
         AsyncOperationSPtr const & operation,
-        bool & result)
+        /* [out] */ bool & result)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9674,10 +9674,10 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndListFiles(
         AsyncOperationSPtr const & operation,
-        vector<StoreFileInfo> & availableFiles,
-        vector<StoreFolderInfo> & availableFolders,
-        vector<wstring> & availableShares,
-        wstring & continuationToken)
+        /* [out] */ vector<StoreFileInfo> & availableFiles,
+        /* [out] */ vector<StoreFolderInfo> & availableFolders,
+        /* [out] */ vector<wstring> & availableShares,
+        /* [out] */ wstring & continuationToken)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9780,7 +9780,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalGetStoreLocation(
         AsyncOperationSPtr const & operation,
-        wstring & storeLocationShare)
+        /* [out] */ wstring & storeLocationShare)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9830,7 +9830,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalGetStoreLocations(
         AsyncOperationSPtr const & operation,
-        vector<wstring> & secondaryShares)
+        /* [out] */ vector<wstring> & secondaryShares)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9888,10 +9888,10 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalListFile(
         AsyncOperationSPtr const &operation,
-        bool & isPresent,
-        Management::FileStoreService::FileState::Enum & currentState,
-        Management::FileStoreService::StoreFileVersion & currentVersion,
-        wstring & storeShareLocation)
+        /* [out] */ bool & isPresent,
+        /* [out] */ Management::FileStoreService::FileState::Enum & currentState,
+        /* [out] */ Management::FileStoreService::StoreFileVersion & currentVersion,
+        /* [out] */ wstring & storeShareLocation)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -9946,7 +9946,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndListUploadSession(
         Common::AsyncOperationSPtr const & operation,
-        UploadSession & uploadSessions)
+        /* [out] */ UploadSession & uploadSessions)
     {
         ClientServerReplyMessageUPtr reply;
         ActivityId activityId;
@@ -10216,7 +10216,7 @@ namespace Client
             move(error));
     }
 
-    ErrorCode FabricClientImpl::EndGetMetadata(AsyncOperationSPtr const &operation, TokenValidationServiceMetadata &metadata)
+    ErrorCode FabricClientImpl::EndGetMetadata(AsyncOperationSPtr const &operation, /* [out] */ TokenValidationServiceMetadata &metadata)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = RequestReplyAsyncOperation::End(operation, reply);
@@ -10268,8 +10268,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndValidateToken(
         AsyncOperationSPtr const &operation,
-        TimeSpan &expirationTime,
-        vector<ServiceModel::Claim> &claimsList)
+        /* [out] */ TimeSpan &expirationTime,
+        /* [out] */ vector<ServiceModel::Claim> &claimsList)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = RequestReplyAsyncOperation::End(operation, reply);
@@ -10322,7 +10322,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndCreateOrUpdateGatewayResource(
         AsyncOperationSPtr const &operation,
-        std::wstring & descriptionStr)
+        /* [out] */ std::wstring & descriptionStr)
     {
         ClientServerReplyMessageUPtr reply;
         auto error = ForwardToServiceAsyncOperation::End(operation, reply);
@@ -10412,7 +10412,7 @@ namespace Client
     //
     ErrorCode FabricClientImpl::GetNthNamingPartitionId(
         Win32ULong n,
-        Reliability::ConsistencyUnitId &partitionId)
+        /* [in][out] */ Reliability::ConsistencyUnitId &partitionId)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess()) { return error; }
@@ -10453,7 +10453,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndResolvePartition(
         AsyncOperationSPtr const & operation,
-        IResolvedServicePartitionResultPtr &result)
+        /* [in][out] */ IResolvedServicePartitionResultPtr &result)
     {
         ResolvedServicePartitionSPtr rspSPtr;
         auto error = EndResolvePartition(operation, rspSPtr);
@@ -10471,7 +10471,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndResolvePartition(
         AsyncOperationSPtr const & operation,
-        ResolvedServicePartitionSPtr &result)
+        /* [in][out] */ ResolvedServicePartitionSPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, reply);
@@ -10525,7 +10525,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndResolveNameOwner(
         AsyncOperationSPtr const & operation,
-        IResolvedServicePartitionResultPtr &result)
+        /* [in][out] */ IResolvedServicePartitionResultPtr &result)
     {
         ClientServerReplyMessageUPtr reply;
         ErrorCode error = RequestReplyAsyncOperation::End(operation, /*out*/reply);
@@ -10592,7 +10592,7 @@ namespace Client
     }
 
     ErrorCode FabricClientImpl::GetCurrentGatewayAddress(
-        wstring &result)
+        /* [in][out] */ wstring &result)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess()) { return error; }
@@ -10647,7 +10647,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalGetServiceDescription(
         AsyncOperationSPtr const & operation,
-        LruClientCacheEntrySPtr & cacheEntry)
+        /* [in][out] */ LruClientCacheEntrySPtr & cacheEntry)
     {
         PartitionedServiceDescriptor description;
         return this->EndInternalGetServiceDescription(
@@ -10658,7 +10658,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalGetServiceDescription(
         AsyncOperationSPtr const & operation,
-        Naming::PartitionedServiceDescriptor & description)
+        /* [in][out] */ Naming::PartitionedServiceDescriptor & description)
     {
         LruClientCacheEntrySPtr cacheEntry;
         return this->EndInternalGetServiceDescription(
@@ -10669,8 +10669,8 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalGetServiceDescription(
         AsyncOperationSPtr const & operation,
-        Naming::PartitionedServiceDescriptor & description,
-        LruClientCacheEntrySPtr & cacheEntry)
+        /* [in][out] */ Naming::PartitionedServiceDescriptor & description,
+        /* [in][out] */ LruClientCacheEntrySPtr & cacheEntry)
     {
         ClientServerReplyMessageUPtr reply;
         NamingUri name;
@@ -10719,7 +10719,7 @@ namespace Client
             move(error));
     }
 
-    ErrorCode FabricClientImpl::EndInternalForwardToService(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply)
+    ErrorCode FabricClientImpl::EndInternalForwardToService(AsyncOperationSPtr const & operation, /* [in][out] */ ClientServerReplyMessageUPtr & reply)
     {
         return RequestReplyAsyncOperation::End(operation, reply);
     }
@@ -10749,7 +10749,7 @@ namespace Client
             parent);
     }
 
-    ErrorCode FabricClientImpl::EndInternalDeleteService(AsyncOperationSPtr const & operation, bool & nameDeleted)
+    ErrorCode FabricClientImpl::EndInternalDeleteService(AsyncOperationSPtr const & operation, /* [in][out] */ bool & nameDeleted)
     {
         ClientServerReplyMessageUPtr reply;
         NamingUri name;
@@ -10849,11 +10849,11 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndInternalLocationChangeNotificationRequest(
         AsyncOperationSPtr const & operation,
-        vector<ResolvedServicePartitionSPtr> & addresses,
-        vector<AddressDetectionFailureSPtr> & failures,
-        bool & updateNonProcessedRequest,
-        unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
-        FabricActivityHeader & activityHeader)
+        /* [in][out] */ vector<ResolvedServicePartitionSPtr> & addresses,
+        /* [in][out] */ vector<AddressDetectionFailureSPtr> & failures,
+        /* [out] */ bool & updateNonProcessedRequest,
+        /* [in][out] */ unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
+        /* [in][out] */ FabricActivityHeader & activityHeader)
     {
         return LocationChangeNotificationAsyncOperation::End(
             operation,
@@ -10956,7 +10956,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::Test_EndResolveNamespaceManager(
         AsyncOperationSPtr const &operation,
-        wstring & result)
+        /* [out] */ wstring & result)
     {
         if (operation->FailedSynchronously)
         {
@@ -11007,7 +11007,7 @@ namespace Client
             parent);
     }
 
-    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, vector<::byte> & result)
+    ErrorCode FabricClientImpl::Test_EndTestNamespaceManager(AsyncOperationSPtr const &operation, /* [out] */ vector<::byte> & result)
     {
         (void)result;
         if (operation->FailedSynchronously)
@@ -11248,7 +11248,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterHealth(
         AsyncOperationSPtr const &operation,
-        ClusterHealth & clusterHealth)
+        /* [in][out] */ ClusterHealth & clusterHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11281,7 +11281,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetNodeHealth(
         AsyncOperationSPtr const &operation,
-        NodeHealth & nodeHealth)
+        /* [in][out] */ NodeHealth & nodeHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11314,7 +11314,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetApplicationHealth(
         AsyncOperationSPtr const &operation,
-        ApplicationHealth & applicationHealth)
+        /* [in][out] */ ApplicationHealth & applicationHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11347,7 +11347,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetServiceHealth(
         AsyncOperationSPtr const &operation,
-        ServiceHealth & serviceHealth)
+        /* [in][out] */ ServiceHealth & serviceHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11380,7 +11380,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetPartitionHealth(
         AsyncOperationSPtr const &operation,
-        PartitionHealth & partitionHealth)
+        /* [in][out] */ PartitionHealth & partitionHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11413,7 +11413,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetReplicaHealth(
         AsyncOperationSPtr const &operation,
-        ReplicaHealth & replicaHealth)
+        /* [in][out] */ ReplicaHealth & replicaHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11446,7 +11446,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedApplicationHealth(
         AsyncOperationSPtr const &operation,
-        DeployedApplicationHealth & deployedApplicationHealth)
+        /* [in][out] */ DeployedApplicationHealth & deployedApplicationHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11479,7 +11479,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetDeployedServicePackageHealth(
         AsyncOperationSPtr const &operation,
-        DeployedServicePackageHealth & deployedServicePackageHealth)
+        /* [in][out] */ DeployedServicePackageHealth & deployedServicePackageHealth)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11512,7 +11512,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::EndGetClusterHealthChunk(
         AsyncOperationSPtr const &operation,
-        ClusterHealthChunk & clusterHealthChunk)
+        /* [in][out] */ ClusterHealthChunk & clusterHealthChunk)
     {
         QueryResult queryResult;
         auto error = EndInternalQuery(operation, queryResult);
@@ -11558,7 +11558,7 @@ namespace Client
     ErrorCode FabricClientImpl::HealthGetProgress(
         wstring const & sourceId,
         FABRIC_HEALTH_REPORT_KIND kind,
-        FABRIC_SEQUENCE_NUMBER & progress)
+        /* [in][out] */ FABRIC_SEQUENCE_NUMBER & progress)
     {
         auto error = EnsureOpened();
         if (!error.IsSuccess()) { return error; }
@@ -11661,7 +11661,7 @@ namespace Client
     bool FabricClientImpl::Test_TryGetCachedServiceResolution(
         NamingUri const & name,
         PartitionKey const & key,
-        ResolvedServicePartitionSPtr & result)
+        /* [out] */ ResolvedServicePartitionSPtr & result)
     {
         switch (key.KeyType)
         {
@@ -11689,7 +11689,7 @@ namespace Client
         }
     }
 
-    bool FabricClientImpl::GetFabricUri(wstring const& uriString, NamingUri &uri, bool allowSystemApplication)
+    bool FabricClientImpl::GetFabricUri(wstring const& uriString, /* [out] */ NamingUri &uri, bool allowSystemApplication)
     {
         if (!allowSystemApplication)
         {
@@ -11704,7 +11704,7 @@ namespace Client
 
     ErrorCode FabricClientImpl::GetImageStoreClient(
         wstring const & imageStoreConnectionString,
-        RootedObjectPointer<IImageStore> & imageStore)
+        /* [out] */ RootedObjectPointer<IImageStore> & imageStore)
     {
         AcquireExclusiveLock lock(mapLock_);
         auto iter = imageStoreClientsMap_.find(imageStoreConnectionString);
@@ -11828,7 +11828,7 @@ namespace Client
     ErrorCode FabricClientImpl::OnClaimsRetrieval(
         ClientConnectionManager::HandlerId,
         shared_ptr<ClaimsRetrievalMetadata> const & metadata,
-        wstring & token)
+        /* [out] */ wstring & token)
     {
         IClientConnectionEventHandlerPtr handler;
         {

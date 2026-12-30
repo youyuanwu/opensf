@@ -18,7 +18,7 @@ StringLiteral const TraceComponent("FileAsyncOperation");
 StringLiteral const RetryTimerTag("FileAsyncOperation.RetryTimer");
 
 FileAsyncOperation::FileAsyncOperation(
-    RequestManager & requestManager,
+    /* [in] */ RequestManager & requestManager,
     bool useSimpleTx,
     wstring const & storeRelativePath,    
     bool useTwoPhaseCommit,

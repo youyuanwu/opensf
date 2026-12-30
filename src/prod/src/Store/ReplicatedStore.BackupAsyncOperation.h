@@ -15,14 +15,14 @@ namespace Store
         
     public:
         BackupAsyncOperation(
-            ReplicatedStore & owner,
-            Common::ErrorCode createError,
-            std::wstring const & backupDir,
-            StoreBackupOption::Enum backupOption,
-            Api::IStorePostBackupHandlerPtr const & postBackupHandler,
-            StoreBackupRequester::Enum backupRequester,
-            Common::AsyncCallback const & callback,
-            Common::AsyncOperationSPtr const & parent)
+            /* [in] */ ReplicatedStore & owner,
+            /* [in] */ Common::ErrorCode createError,
+            /* [in] */ std::wstring const & backupDir,
+            /* [in] */ StoreBackupOption::Enum backupOption,
+            /* [in] */ Api::IStorePostBackupHandlerPtr const & postBackupHandler,
+            /* [in] */ StoreBackupRequester::Enum backupRequester,
+            /* [in] */ Common::AsyncCallback const & callback,
+            /* [in] */ Common::AsyncOperationSPtr const & parent)
             : Common::AsyncOperation(callback, parent, true)
             , owner_(owner)            
             , createError_(createError)
@@ -51,13 +51,13 @@ namespace Store
     private:        
         void InvokeUserPostBackupHandler(Common::AsyncOperationSPtr const & operation);
 
-        void OnUserPostBackupCompleted(Common::AsyncOperationSPtr const & operation);
+        void OnUserPostBackupCompleted(/* [in] */ Common::AsyncOperationSPtr const & operation);
         
         void DoBackup(Common::AsyncOperationSPtr const & operation);
 
         Common::ErrorCode DisableIncrementalBackup();
         Common::ErrorCode EnableIncrementalBackup();
-        Common::ErrorCode PrepareForPostBackup(bool & invokeUserPostBackupHandler);
+        Common::ErrorCode PrepareForPostBackup(/* [out] */ bool & invokeUserPostBackupHandler);
 
         ReplicatedStore & owner_;
         Common::ErrorCode createError_;

@@ -91,7 +91,7 @@ std::wstring DeployedNetworkCodePackageQueryResult::ToString() const
         containerAddress_);
 }
 
-Common::ErrorCode DeployedNetworkCodePackageQueryResult::FromPublicApi(FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM const &deployedNetworkCodePackageQueryResult)
+Common::ErrorCode DeployedNetworkCodePackageQueryResult::FromPublicApi(/* [in] */ FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM const &deployedNetworkCodePackageQueryResult)
 {    
     auto hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.ApplicationName, false, applicationName_);
     if (hr < 0) { return ErrorCode::FromHResult(hr); }
@@ -121,8 +121,8 @@ Common::ErrorCode DeployedNetworkCodePackageQueryResult::FromPublicApi(FABRIC_DE
 }
 
 void DeployedNetworkCodePackageQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedNetworkCodePackageQueryResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedNetworkCodePackageQueryResult) const
 {
     publicDeployedNetworkCodePackageQueryResult.ApplicationName = heap.AddString(applicationName_);
     publicDeployedNetworkCodePackageQueryResult.NetworkName = heap.AddString(networkName_);

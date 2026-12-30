@@ -15,24 +15,24 @@ namespace Data
 
         public:
 
-            static CopyModeResult CreateCopyNoneResult(SharedProgressVectorEntry const & sharedProgressVectorEntry);
+            static CopyModeResult CreateCopyNoneResult(/* [in] */ SharedProgressVectorEntry const & sharedProgressVectorEntry);
 
             static CopyModeResult CreateFullCopyResult(
-                SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                FullCopyReason::Enum fullCopyReason);
+                /* [in] */ SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                /* [in] */ FullCopyReason::Enum fullCopyReason);
 
             static CopyModeResult CreatePartialCopyResult(
-                SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                std::int64_t sourceStartingLsn,
-                std::int64_t targetStartingLsn);
+                /* [in] */ SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                /* [in] */ std::int64_t sourceStartingLsn,
+                /* [in] */ std::int64_t targetStartingLsn);
 
             static CopyModeResult CreateFalseProgressCopyResult(
-                std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget,
-                SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                std::int64_t sourceStartingLsn,
-                std::int64_t targetStartingLsn);
+                /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget,
+                /* [in] */ SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                /* [in] */ std::int64_t sourceStartingLsn,
+                /* [in] */ std::int64_t targetStartingLsn);
 
-            CopyModeResult(CopyModeResult const & other);
+            CopyModeResult(/* [in] */ CopyModeResult const & other);
 
             __declspec(property(get = get_CopyMode)) int CopyModeEnum;
             int get_CopyMode() const
@@ -69,11 +69,11 @@ namespace Data
             CopyModeResult();
 
             CopyModeResult(
-                int copyMode,
-                FullCopyReason::Enum fullCopyReason,
-                SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                std::int64_t sourceStartingLsn,
-                std::int64_t targetStartingLsn);
+                /* [in] */ int copyMode,
+                /* [in] */ FullCopyReason::Enum fullCopyReason,
+                /* [in] */ SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                /* [in] */ std::int64_t sourceStartingLsn,
+                /* [in] */ std::int64_t targetStartingLsn);
 
             int const copyMode_;
             FullCopyReason::Enum const fullCopyReason_;

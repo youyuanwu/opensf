@@ -36,8 +36,8 @@ ReconfigurationInformation::ReconfigurationInformation(
 }
 
 void ReconfigurationInformation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const
 {
     (void)heap;
     reconfigurationInformationQueryResult.PreviousConfigurationRole = previousConfigurationRole_;

@@ -13,20 +13,20 @@ namespace Client
 
     public:
         LocationChangeNotificationAsyncOperation(
-            FabricClientImpl & client,
+            /* [in] */ FabricClientImpl & client,
             std::vector<Naming::ServiceLocationNotificationRequestData> && requests,
             Transport::FabricActivityHeader && activityHeader,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent,
-            Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
+            /* [in][optional] */ Common::ErrorCode && passThroughError = Common::ErrorCode::Success());
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<Naming::ResolvedServicePartitionSPtr> & partitions,
-            std::vector<Naming::AddressDetectionFailureSPtr> & failures,
-            bool & updateNonProcessedRequest,
-            std::unique_ptr<Naming::NameRangeTuple> & firstNonProcessedRequest,
-            Transport::FabricActivityHeader & activityHeader);
+            /* [out] */ std::vector<Naming::ResolvedServicePartitionSPtr> & partitions,
+            /* [out] */ std::vector<Naming::AddressDetectionFailureSPtr> & failures,
+            /* [out] */ bool & updateNonProcessedRequest,
+            /* [out] */ std::unique_ptr<Naming::NameRangeTuple> & firstNonProcessedRequest,
+            /* [out] */ Transport::FabricActivityHeader & activityHeader);
 
     protected:
         void OnStartOperation(Common::AsyncOperationSPtr const & thisSPtr);
@@ -47,7 +47,7 @@ namespace Client
         bool TryAddToReply(
             Naming::ResolvedServicePartitionSPtr && entry,
             Naming::ServiceLocationNotificationRequestData const & request,
-            std::vector<Naming::ResolvedServicePartitionSPtr> & partitions);
+            /* [in] */ std::vector<Naming::ResolvedServicePartitionSPtr> & partitions);
     
         FabricClientInternalSettingsHolder settingsHolder_;
         std::vector<Naming::ServiceLocationNotificationRequestData> requests_;

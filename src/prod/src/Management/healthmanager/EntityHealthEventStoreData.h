@@ -40,7 +40,7 @@ namespace Management
             virtual std::wstring const & get_Type() const;
 
             // Create new event based on diff to be inserted into store
-            virtual void GetDiffEvent(Store::ReplicaActivityId const & replicaActivityId, HealthEventStoreDataUPtr & newEvent) const override;
+            virtual void GetDiffEvent(Store::ReplicaActivityId const & replicaActivityId, /* [in][out] */ HealthEventStoreDataUPtr & newEvent) const override;
 
             FABRIC_FIELDS_14(entityId_, sourceId_, property_, state_, lastModifiedUtc_, sourceUtcTimestamp_, timeToLive_, description_, reportSequenceNumber_, removeWhenExpired_, lastOkTransitionAt_, lastWarningTransitionAt_, lastErrorTransitionAt_, persistedIsExpired_);
 

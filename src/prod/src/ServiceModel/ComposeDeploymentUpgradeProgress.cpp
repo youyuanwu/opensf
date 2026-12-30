@@ -179,8 +179,8 @@ FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_STATE ComposeDeploymentUpgradeProgress::ToPubl
 }
 
 void ComposeDeploymentUpgradeProgress::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS & publicResult) const
 {
     publicResult.DeploymentName = heap.AddString(deploymentName_);
     publicResult.ApplicationName = heap.AddString(applicationName_.ToString());

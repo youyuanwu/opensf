@@ -19,11 +19,11 @@ namespace Hosting2
             Common::ComponentRoot const & root,
             Federation::FederationSubsystem & federation,
             std::wstring const & nodeWorkingDirectory,
-            Common::FabricNodeConfigSPtr const & fabricNodeConfig,
-            Transport::IpcServer & ipcServer,
+            /* [in] */ Common::FabricNodeConfigSPtr const & fabricNodeConfig,
+            /* [in] */ Transport::IpcServer & ipcServer,
             bool serviceTypeBlocklistingEnabled,
             std::wstring const & deploymentFolder,
-            KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode);
+            /* [in] */ KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode);
         virtual ~HostingSubsystem();
 
         ServiceTypeRegisteredEventHHandler RegisterServiceTypeRegisteredEventHandler(ServiceTypeRegisteredEventHandler const & handler);
@@ -48,19 +48,19 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             Reliability::ServiceDescription const & serviceDescription,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            uint64 & sequenceNumber,
-            ServiceTypeRegistrationSPtr & registration);
+            /* [out] */ uint64 & sequenceNumber,
+            /* [out] */ ServiceTypeRegistrationSPtr & registration);
 
         Common::ErrorCode GetHostId(
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             std::wstring const & applicationName,
-            std::wstring & hostId);
+            /* [out] */ std::wstring & hostId);
 
         Common::ErrorCode GetHostId(
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             std::wstring const & applicationName,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            std::wstring & hostId);
+            /* [out] */ std::wstring & hostId);
 
         void InitializeHealthReportingComponent(Client::HealthReportingComponentSPtr const & healthClient) override;
         void InitializePassThroughClientFactory(Api::IClientFactoryPtr const &clientFactoryPtr) override;
@@ -77,7 +77,7 @@ namespace Hosting2
 
         Common::ErrorCode AnalyzeApplicationUpgrade(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
-            CaseInsensitiveStringSet & affectedRuntimeIds);
+            /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
         Common::AsyncOperationSPtr BeginUpgradeApplication(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
@@ -102,7 +102,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
 
         Common::ErrorCode EndValidateFabricUpgrade(
-            bool & shouldRestartReplica,
+            /* [out] */ bool & shouldRestartReplica,
             Common::AsyncOperationSPtr const & operation);
 
         Common::AsyncOperationSPtr BeginFabricUpgrade(
@@ -137,7 +137,7 @@ namespace Hosting2
 
         Common::ErrorCode EndRestartDeployedPackage(
             Common::AsyncOperationSPtr const &operation,
-            Transport::MessageUPtr& reply) override;
+            /* [out] */ Transport::MessageUPtr& reply) override;
 
         Common::AsyncOperationSPtr BeginTerminateServiceHost(
             std::wstring const & hostId,
@@ -282,27 +282,27 @@ namespace Hosting2
         Common::ErrorCode GetTypeHostPath(std::wstring & typeHostPath, bool useSFReplicatedStore);
 
         static Common::ErrorCode GetDeploymentFolder(
-            Common::FabricNodeConfig & fabricNodeConfig,
+            /* [in] */ Common::FabricNodeConfig & fabricNodeConfig,
             std::wstring const & nodeWorkingDirectory,
-            std::wstring & deploymentFolder);
+            /* [out] */ std::wstring & deploymentFolder);
 
-        static std::wstring GetFabricUpgradeDeploymentFolder(Common::FabricNodeConfig & fabricNodeConfig, std::wstring const & nodeWorkingDirectory);
-        static std::wstring GetImageCacheFolder(Common::FabricNodeConfig & fabricNodeConfig, std::wstring const & nodeWorkingDirectory);
+        static std::wstring GetFabricUpgradeDeploymentFolder(/* [in] */ Common::FabricNodeConfig & fabricNodeConfig, std::wstring const & nodeWorkingDirectory);
+        static std::wstring GetImageCacheFolder(/* [in] */ Common::FabricNodeConfig & fabricNodeConfig, std::wstring const & nodeWorkingDirectory);
 
         bool TryGetServicePackagePublicActivationId(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            std::wstring & activationId);
+            /* [out] */ std::wstring & activationId);
 
         bool HostingSubsystem::TryGetExclusiveServicePackageServiceName(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-			std::wstring & serviceName) const;
+			/* [out] */ std::wstring & serviceName) const;
 
         bool TryGetServicePackagePublicApplicationName(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            std::wstring & applicationName) const;
+            /* [out] */ std::wstring & applicationName) const;
 
         std::wstring GetOrAddServicePackagePublicActivationId(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
@@ -353,8 +353,8 @@ namespace Hosting2
 
         Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &,
-            Federation::RequestReceiverContextUPtr &);
+            /* [out] */ Transport::MessageUPtr &,
+            /* [out] */ Federation::RequestReceiverContextUPtr &);
 
         void OnProcessRequestComplete(Common::ActivityId const &, Common::AsyncOperationSPtr const &);
 

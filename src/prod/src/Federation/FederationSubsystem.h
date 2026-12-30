@@ -55,7 +55,7 @@ namespace Federation
 
         Common::ErrorCode EndRoute(Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
+        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, /* [out] */ Transport::MessageUPtr & reply) const;
 
         void Broadcast(Transport::MessageUPtr && message);
 
@@ -71,8 +71,8 @@ namespace Federation
 
         Common::ErrorCode EndMulticast(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<NodeInstance> & failedTargets,
-            std::vector<NodeInstance> & pendingTargets);
+            /* [out] */ std::vector<NodeInstance> & failedTargets,
+            /* [out] */ std::vector<NodeInstance> & pendingTargets);
 
         IMultipleReplyContextSPtr MulticastRequest(Transport::MessageUPtr && message, std::vector<NodeInstance> && destinations);
 

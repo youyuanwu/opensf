@@ -16,7 +16,7 @@ namespace ServiceModel
         public:
             VolumeQueryDescription() = default;
 
-            void GetQueryArgumentMap(ServiceModel::QueryArgumentMap & argMap) const;
+            void GetQueryArgumentMap(/* [out] */ ServiceModel::QueryArgumentMap & argMap) const;
             Common::ErrorCode GetDescriptionFromQueryArgumentMap(ServiceModel::QueryArgumentMap const & queryArgs);
 
             __declspec(property(get = get_VolumeNameFilter, put = set_VolumeNameFilter)) std::wstring const & VolumeNameFilter;

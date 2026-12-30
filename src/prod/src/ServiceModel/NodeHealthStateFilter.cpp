@@ -58,7 +58,7 @@ wstring NodeHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode NodeHealthStateFilter::FromJsonString(wstring const & str, NodeHealthStateFilter & filter)
+ErrorCode NodeHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ NodeHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -87,8 +87,8 @@ ErrorCode NodeHealthStateFilter::FromPublicApi(FABRIC_NODE_HEALTH_STATE_FILTER c
 }
 
 Common::ErrorCode NodeHealthStateFilter::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const
 {
     publicFilter.HealthStateFilter = healthStateFilter_;
     publicFilter.NodeNameFilter = heap.AddString(nodeNameFilter_);

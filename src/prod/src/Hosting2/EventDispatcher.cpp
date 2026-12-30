@@ -54,7 +54,7 @@ StringLiteral const TraceType("EventDispatcher");
 
 EventDispatcher::EventDispatcher(
     Common::ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     enableDisableQueue_(),

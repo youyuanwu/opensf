@@ -174,8 +174,8 @@ namespace Management
                 ServiceModelVersion const &);
             bool TryGetTargetServicePackage(
                 ServiceModelTypeName const &, 
-                ServiceModelPackageName &,
-                ServiceModelVersion &);
+                /* [out] */ ServiceModelPackageName &,
+                /* [out] */ ServiceModelVersion &);
             void ClearTargetServicePackages();
 
             __declspec(property(get=get_AddedDefaultServices)) std::vector<ServiceContext> const & AddedDefaultServices;
@@ -251,7 +251,7 @@ namespace Management
             bool TryInterrupt();
             bool TryModifyUpgrade(
                 ApplicationUpgradeUpdateDescription const &,
-                std::wstring & validationErrorMessage);
+                /* [out] */ std::wstring & validationErrorMessage);
                 
             FABRIC_FIELDS_27(
                 upgradeDescription_, 

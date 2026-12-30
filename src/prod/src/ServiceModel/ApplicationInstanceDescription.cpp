@@ -90,7 +90,7 @@ ApplicationInstanceDescription const & ApplicationInstanceDescription::operator 
     return *this;
 }
 
-void ApplicationInstanceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
+void ApplicationInstanceDescription::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationInstanceDescription: { ");
     

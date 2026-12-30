@@ -35,7 +35,7 @@ ErrorCode EventContextMap::FromPublicApi(FABRIC_EVENT_CONTEXT_MAP const & public
 
 Common::ErrorCode EventContextMap::FromPublicApiMap(
     FABRIC_EVENT_CONTEXT_MAP const & publicEventContextMap,
-    std::map<wstring, wstring> & map)
+    /* [in][out] */ std::map<wstring, wstring> & map)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -83,8 +83,8 @@ Common::ErrorCode EventContextMap::FromPublicApiMap(
 }
 
 ErrorCode EventContextMap::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_EVENT_CONTEXT_MAP & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_EVENT_CONTEXT_MAP & result) const
 {
     result.Count = 0;
 

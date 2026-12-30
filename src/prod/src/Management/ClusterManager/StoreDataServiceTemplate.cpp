@@ -46,7 +46,7 @@ StoreDataServiceTemplate::StoreDataServiceTemplate(
 Common::ErrorCode StoreDataServiceTemplate::ReadServiceTemplates(
     StoreTransaction const & storeTx, 
     ServiceModelApplicationId const & appId, 
-    std::vector<StoreDataServiceTemplate> & templates)
+    /* [out] */ std::vector<StoreDataServiceTemplate> & templates)
 {
     return storeTx.ReadPrefix(Constants::StoreType_ServiceTemplate, ApplicationContext::GetKeyPrefix(appId), templates);
 }

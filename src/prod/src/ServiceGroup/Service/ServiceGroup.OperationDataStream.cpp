@@ -38,7 +38,7 @@ COperationDataStream::~COperationDataStream(void)
 //
 // IFabricOperationDataStream methods.
 //
-STDMETHODIMP COperationDataStream::BeginGetNext(IFabricAsyncOperationCallback* callback, IFabricAsyncOperationContext ** context)
+STDMETHODIMP COperationDataStream::BeginGetNext(/* [in] */ IFabricAsyncOperationCallback* callback, /* [out] */ IFabricAsyncOperationContext ** context)
 {
     HRESULT hr = E_FAIL;
     IFabricOperationData* operationCompleted = NULL;
@@ -245,7 +245,7 @@ STDMETHODIMP COperationDataStream::BeginGetNext(IFabricAsyncOperationCallback* c
     return S_OK;
 }
 
-STDMETHODIMP COperationDataStream::EndGetNext(IFabricAsyncOperationContext* context, IFabricOperationData** operationData)
+STDMETHODIMP COperationDataStream::EndGetNext(/* [in] */ IFabricAsyncOperationContext* context, /* [out] */ IFabricOperationData** operationData)
 {
     if (NULL == context || NULL == operationData)
     {
@@ -293,8 +293,8 @@ HRESULT COperationDataStream::FinalConstruct(void)
 // Additional methods.
 //
 HRESULT COperationDataStream::EnqueueOperationData(
-    HRESULT errorCode,
-    IFabricOperationData* operationData)
+    /* [in] */ HRESULT errorCode,
+    /* [in][optional] */ IFabricOperationData* operationData)
 {
     CGetOperationDataAsyncOperationContext* contextCompleted = NULL;
     IFabricOperationData* operationDataCompleted = NULL;
@@ -487,7 +487,7 @@ HRESULT COperationDataStream::EnqueueOperationData(
     return hr;
 }
 
-HRESULT COperationDataStream::ForceDrain(HRESULT errorCode)
+HRESULT COperationDataStream::ForceDrain(/* [in] */ HRESULT errorCode)
 {
     std::list<CGetOperationDataAsyncOperationContext*> waitersCompleted;
 
@@ -532,9 +532,9 @@ HRESULT COperationDataStream::ForceDrain(HRESULT errorCode)
 }
 
 void COperationDataStream::CompleteWaiter(
-    HRESULT errorCode,
-    CGetOperationDataAsyncOperationContext* contextCompleted,
-    IFabricOperationData* operationCompleted)
+    /* [in] */ HRESULT errorCode,
+    /* [in] */ CGetOperationDataAsyncOperationContext* contextCompleted,
+    /* [in] */ IFabricOperationData* operationCompleted)
 {
     IFabricAsyncOperationCallback* callbackCompleted = NULL;
     contextCompleted->set_OperationData(errorCode, operationCompleted);
@@ -553,9 +553,9 @@ void COperationDataStream::CompleteWaiter(
 }
 
 void COperationDataStream::CompleteWaiterOnThreadPool(
-    HRESULT errorCode,
-    CGetOperationDataAsyncOperationContext* contextCompleted,
-    IFabricOperationData* operationCompleted)
+    /* [in] */ HRESULT errorCode,
+    /* [in] */ CGetOperationDataAsyncOperationContext* contextCompleted,
+    /* [in] */ IFabricOperationData* operationCompleted)
 {
     BOOL threadPoolPostSuccess = true;
     try

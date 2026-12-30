@@ -63,7 +63,7 @@ namespace Api
 
         virtual Common::ErrorCode EndInternalDeleteService(
             Common::AsyncOperationSPtr const &,
-            bool & nameDeleted) = 0;
+            /* [in][out] */ bool & nameDeleted) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetServiceDescription(
             Common::NamingUri const & name,
@@ -72,7 +72,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetServiceDescription(
             Common::AsyncOperationSPtr const & operation,
-            Naming::PartitionedServiceDescriptor & description) = 0;
+            /* [in][out] */ Naming::PartitionedServiceDescriptor & description) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetCachedServiceDescription(
             Common::NamingUri const & name,
@@ -81,7 +81,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndGetCachedServiceDescription(
             Common::AsyncOperationSPtr const & operation,
-            Naming::PartitionedServiceDescriptor & description) = 0;
+            /* [in][out] */ Naming::PartitionedServiceDescriptor & description) = 0;
 
         virtual Common::AsyncOperationSPtr BeginInternalGetServiceDescription(
             Common::NamingUri  const &name,
@@ -91,7 +91,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndInternalGetServiceDescription(
             Common::AsyncOperationSPtr const &operation,
-            Naming::PartitionedServiceDescriptor &description) = 0;
+            /* [in][out] */ Naming::PartitionedServiceDescriptor &description) = 0;
 
         virtual Common::AsyncOperationSPtr BeginResolveServicePartition(
             Common::NamingUri const & serviceName,
@@ -109,10 +109,10 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            IResolvedServicePartitionResultPtr & result) = 0;
+            /* [in][out] */ IResolvedServicePartitionResultPtr & result) = 0;
         virtual Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            Naming::ResolvedServicePartitionSPtr & result) = 0;
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginResolveSystemServicePartition(
             Common::NamingUri const & serviceName,
@@ -123,7 +123,7 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndResolveSystemServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            Naming::ResolvedServicePartitionSPtr & result) = 0;
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginPrefixResolveServicePartition(
             Common::NamingUri const & serviceName,
@@ -135,13 +135,13 @@ namespace Api
             Common::AsyncOperationSPtr const & parent) = 0;
         virtual Common::ErrorCode EndPrefixResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            Naming::ResolvedServicePartitionSPtr & result) = 0;
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result) = 0;
 
         virtual Common::ErrorCode RegisterServicePartitionResolutionChangeHandler(
             Common::NamingUri const& name,
             Naming::PartitionKey const& key,
             ServicePartitionResolutionChangeCallback const &handler,
-            int64 * callbackHandle) = 0;
+            /* [in][out] */ int64 * callbackHandle) = 0;
         virtual Common::ErrorCode UnRegisterServicePartitionResolutionChangeHandler(
             int64 callbackHandle) = 0;
 
@@ -154,7 +154,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetServiceManifest(
             Common::AsyncOperationSPtr const &,
-            std::wstring &serviceManifest) = 0;
+            /* [in][out] */ std::wstring &serviceManifest) = 0;
 
         virtual Common::AsyncOperationSPtr BeginReportFault(
             std::wstring const & nodeName,
@@ -175,7 +175,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndRegisterServiceNotificationFilter(
             Common::AsyncOperationSPtr const &,
-            uint64 & filterId) = 0;
+            /* [out] */ uint64 & filterId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUnregisterServiceNotificationFilter(
             uint64 filterId,
@@ -225,6 +225,6 @@ namespace Api
         virtual Common::ErrorCode EndPrefixResolveServicePartitionInternal(
             Common::AsyncOperationSPtr const & operation,
             bool suppressSuccessLogs,
-            Naming::ResolvedServicePartitionSPtr & result) = 0;
+            /* [in][out] */ Naming::ResolvedServicePartitionSPtr & result) = 0;
     };
 }

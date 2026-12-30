@@ -75,8 +75,8 @@ void StoreFolderInfo::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 void StoreFolderInfo::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM & publicImageStoreFolderInfo) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_IMAGE_STORE_FOLDER_INFO_QUERY_RESULT_ITEM & publicImageStoreFolderInfo) const
 {
     publicImageStoreFolderInfo.StoreRelativePath = heap.AddString(this->storeRelativePath_);
     publicImageStoreFolderInfo.FileCount = heap.AddString(StringUtility::ToWString(fileCount_));

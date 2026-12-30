@@ -84,7 +84,7 @@ namespace Management
             bool DoesNotImpactHealth() const;
 
             // Create new event based on diff to be inserted into store
-            virtual void GetDiffEvent(Store::ReplicaActivityId const & replicaActivityId, HealthEventStoreDataUPtr & newEvent) const = 0;
+            virtual void GetDiffEvent(Store::ReplicaActivityId const & replicaActivityId, /* [in][out] */ HealthEventStoreDataUPtr & newEvent) const = 0;
 
             // Gets the evaluated health state based on the policy
             FABRIC_HEALTH_STATE GetEvaluatedHealthState(bool considerWarningAsError) const;
@@ -103,7 +103,7 @@ namespace Management
             // Update event with new event and maintain the state transition history
             void Update(HealthEventStoreData && other);
                         
-            virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             virtual void WriteToEtw(uint16 contextSequenceId) const;
 
             bool CanUpdateEvent(

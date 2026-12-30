@@ -88,8 +88,8 @@ ErrorCode ChaosSchedule::FromPublicApi(
 }
 
 ErrorCode ChaosSchedule::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_SCHEDULE & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_SCHEDULE & result) const
 {
     result.StartDate = Common::DateTimeInterop::ToFileTime(startDate_);
     result.ExpiryDate = Common::DateTimeInterop::ToFileTime(expiryDate_);

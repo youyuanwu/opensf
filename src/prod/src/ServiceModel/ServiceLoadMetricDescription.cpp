@@ -199,7 +199,7 @@ ErrorCode ServiceLoadMetricDescription::WriteToXml(XmlWriterUPtr const & xmlWrit
 	return er = xmlWriter->WriteEndElement();
 }
 
-void ServiceLoadMetricDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION & publicDescription) const
+void ServiceLoadMetricDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);    
     publicDescription.Weight = WeightType::ToPublicApi(this->Weight);
@@ -207,7 +207,7 @@ void ServiceLoadMetricDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE
     publicDescription.SecondaryDefaultLoad = this->SecondaryDefaultLoad;
 }
 
-Common::ErrorCode ServiceLoadMetricDescription::FromPublicApi(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & publicDescription)
+Common::ErrorCode ServiceLoadMetricDescription::FromPublicApi(/* [in] */ FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & publicDescription)
 {
     this->Name = publicDescription.Name;
     this->Weight = WeightType::FromPublicApi(publicDescription.Weight);

@@ -26,7 +26,7 @@ ProgressVector::~ProgressVector()
 {
 }
 
-ProgressVector::SPtr ProgressVector::Create(KAllocator & allocator)
+ProgressVector::SPtr ProgressVector::Create(/* [in] */ KAllocator & allocator)
 {
     ProgressVector * pointer = _new(PROGRESSVECTOR_TAG, allocator) ProgressVector();
     THROW_ON_ALLOCATION_FAILURE(pointer);
@@ -34,24 +34,24 @@ ProgressVector::SPtr ProgressVector::Create(KAllocator & allocator)
     return ProgressVector::SPtr(pointer);
 }
 
-ProgressVector::SPtr ProgressVector::CreateZeroProgressVector(KAllocator & allocator)
+ProgressVector::SPtr ProgressVector::CreateZeroProgressVector(/* [in] */ KAllocator & allocator)
 {
     ProgressVector::SPtr progressVector = Create(allocator);
     progressVector->Append(ProgressVectorEntry::ZeroProgressVectorEntry());
     return progressVector;
 }
 
-void ProgressVector::Test_SetProgressVectorMaxEntries(std::uint32_t progressVectorMaxEntries)
+void ProgressVector::Test_SetProgressVectorMaxEntries(/* [in] */ std::uint32_t progressVectorMaxEntries)
 {
     progressVectorMaxEntries_ = progressVectorMaxEntries;
 }
 
 ProgressVector::SPtr ProgressVector::Clone(
-    ProgressVector & progressVector,
-    std::uint32_t progressVectorMaxEntries,
-    Epoch const & highestBackedUpEpoch,
-    Epoch const & headEpoch,
-    KAllocator & allocator)
+    /* [in] */ ProgressVector & progressVector,
+    /* [in] */ std::uint32_t progressVectorMaxEntries,
+    /* [in] */ Epoch const & highestBackedUpEpoch,
+    /* [in] */ Epoch const & headEpoch,
+    /* [in] */ KAllocator & allocator)
 {
     //try trimming the progress vector before cloning
     progressVector.TrimProgressVectorIfNeeded(highestBackedUpEpoch, headEpoch);
@@ -67,7 +67,7 @@ ProgressVector::SPtr ProgressVector::Clone(
     return copiedVector;
 }
 
-bool ProgressVector::Equals(ProgressVector & other) const
+bool ProgressVector::Equals(/* [in] */ ProgressVector & other) const
 {
     if (vectors_.Count() != other.vectors_.Count())
     {
@@ -94,9 +94,9 @@ bool ProgressVector::IsBrandNewReplica(CopyContextParameters const & copyContext
 }
 
 CopyModeResult ProgressVector::FindCopyMode(
-    CopyContextParameters const & sourceParameters,
-    CopyContextParameters const & targetParameters,
-    std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget)
+    /* [in] */ CopyContextParameters const & sourceParameters,
+    /* [in] */ CopyContextParameters const & targetParameters,
+    /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget)
 {
     CopyModeResult result = FindCopyModePrivate(
         sourceParameters,
@@ -132,9 +132,9 @@ CopyModeResult ProgressVector::FindCopyMode(
 }
 
 CopyModeResult ProgressVector::FindCopyModePrivate(
-    CopyContextParameters const & sourceParameters,
-    CopyContextParameters const & targetParameters,
-    std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget)
+    /* [in] */ CopyContextParameters const & sourceParameters,
+    /* [in] */ CopyContextParameters const & targetParameters,
+    /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget)
 {
     // We can perform the check for CASE 1(Shown Below) before finding the shared ProgressVectorEntry.
     // However, we do not do that because the shared ProgressVectorEntry method provides additional checks of epoch history
@@ -262,9 +262,9 @@ CopyModeResult ProgressVector::FindCopyModePrivate(
 }
 
 bool ProgressVector::DecrementIndexUntilLeq(
-    std::uint32_t & index,
-    ProgressVector const & vector,
-    ProgressVectorEntry const & comparand)
+    /* [in][out] */ std::uint32_t & index,
+    /* [in] */ ProgressVector const & vector,
+    /* [in] */ ProgressVectorEntry const & comparand)
 {
     do
     {
@@ -286,9 +286,9 @@ bool ProgressVector::DecrementIndexUntilLeq(
 }
 
 ProgressVectorEntry ProgressVector::DecrementIndexUntilLsnIsEqual(
-    std::uint32_t & index,
-    ProgressVector const & vector,
-    std::int64_t lsn)
+    /* [in][out] */ std::uint32_t & index,
+    /* [in] */ ProgressVector const & vector,
+    /* [in] */ std::int64_t lsn)
 {
     while (index > 0)
     {
@@ -306,8 +306,8 @@ ProgressVectorEntry ProgressVector::DecrementIndexUntilLsnIsEqual(
 }
 
 SharedProgressVectorEntry ProgressVector::FindSharedVector(
-    ProgressVector & sourceProgressVector,
-    ProgressVector & targetProgressVector)
+    /* [in] */ ProgressVector & sourceProgressVector,
+    /* [in] */ ProgressVector & targetProgressVector)
 {
     std::uint32_t sourceIndex = sourceProgressVector.Length - 1;
     std::uint32_t targetIndex = targetProgressVector.Length - 1;
@@ -483,7 +483,7 @@ SharedProgressVectorEntry ProgressVector::FindSharedVector(
         FullCopyReason::Enum::Invalid);
 }
 
-void ProgressVector::Append(ProgressVectorEntry const & progressVectorEntry)
+void ProgressVector::Append(/* [in] */ ProgressVectorEntry const & progressVectorEntry)
 {
     ASSERT_IFNOT(
         vectors_.Count() == 0 ||
@@ -496,7 +496,7 @@ void ProgressVector::Append(ProgressVectorEntry const & progressVectorEntry)
     THROW_ON_FAILURE(status);
 }
 
-bool ProgressVector::Insert(ProgressVectorEntry const & progressVectorEntry)
+bool ProgressVector::Insert(/* [in] */ ProgressVectorEntry const & progressVectorEntry)
 {
     for (std::int32_t i = vectors_.Count() - 1; i >= 0; i--)
     {
@@ -528,7 +528,7 @@ bool ProgressVector::Insert(ProgressVectorEntry const & progressVectorEntry)
     return true;
 }
 
-ProgressVectorEntry ProgressVector::Find(Epoch const & epoch) const
+ProgressVectorEntry ProgressVector::Find(/* [in] */ Epoch const & epoch) const
 {
     for (std::int32_t i = vectors_.Count() - 1; i >= 0 ; i--)
     {
@@ -543,7 +543,7 @@ ProgressVectorEntry ProgressVector::Find(Epoch const & epoch) const
     return ProgressVectorEntry();
 }
 
-Epoch ProgressVector::FindEpoch(std::int64_t lsn) const
+Epoch ProgressVector::FindEpoch(/* [in] */ std::int64_t lsn) const
 {
     if (vectors_.Count() == 0)
     {
@@ -568,7 +568,7 @@ Epoch ProgressVector::FindEpoch(std::int64_t lsn) const
     return Epoch(-1, -1);
 }
 
-void ProgressVector::TruncateTail(ProgressVectorEntry const & lastProgressVectorEntry)
+void ProgressVector::TruncateTail(/* [in] */ ProgressVectorEntry const & lastProgressVectorEntry)
 {
     ASSERT_IFNOT(vectors_.Count() > 0, "No progress vector entry during truncate tail");
 
@@ -587,8 +587,8 @@ void ProgressVector::TruncateTail(ProgressVectorEntry const & lastProgressVector
 }
 
 void ProgressVector::Read(
-    BinaryReader & binaryReader,
-    bool isPhysicalRead)
+    /* [in] */ BinaryReader & binaryReader,
+    /* [in] */ bool isPhysicalRead)
 {
     std::uint32_t count;
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -603,7 +603,7 @@ void ProgressVector::Read(
     }
 }
 
-void ProgressVector::Write(BinaryWriter & binaryWriter)
+void ProgressVector::Write(/* [in] */ BinaryWriter & binaryWriter)
 {
     binaryWriter.Write(static_cast<std::uint32_t>(vectors_.Count()));
     for (std::uint32_t i = 0; i < vectors_.Count(); i++)
@@ -613,8 +613,8 @@ void ProgressVector::Write(BinaryWriter & binaryWriter)
 }
 
 void ProgressVector::TrimProgressVectorIfNeeded(
-    Epoch const & highestBackedUpEpoch,
-    Epoch const & headEpoch)
+    /* [in] */ Epoch const & highestBackedUpEpoch,
+    /* [in] */ Epoch const & headEpoch)
 {
     if (ProgressVectorMaxEntries == 0)
     {
@@ -648,8 +648,8 @@ void ProgressVector::TrimProgressVectorIfNeeded(
 }
 
 bool ProgressVector::ValidateIfDebugEnabled(
-    bool condition,
-    std::string const & msg)
+    /* [in] */ bool condition,
+    /* [in] */ std::string const & msg)
 {
 #ifdef DBG
     ASSERT_IFNOT(condition, Common::StringLiteral(msg.data(), msg.data() + msg.size()));
@@ -666,7 +666,7 @@ std::wstring ProgressVector::ToString() const
 }
 
 std::wstring ProgressVector::ToString(
-    std::int64_t maxVectorStringLengthInKb) const
+    /* [in] */ std::int64_t maxVectorStringLengthInKb) const
 {
     // Print entries from the latest value until the maximum allowed vector string length is exceeded. 
     return ToString(
@@ -675,8 +675,8 @@ std::wstring ProgressVector::ToString(
 }
 
 std::wstring ProgressVector::ToString(
-    std::uint32_t targetIndex,
-    std::int64_t maxVectorStringLengthInKb) const
+    /* [in] */ std::uint32_t targetIndex,
+    /* [in] */ std::int64_t maxVectorStringLengthInKb) const
 {
     /*
         The progress vector ToString method provides functionality to capture vector context

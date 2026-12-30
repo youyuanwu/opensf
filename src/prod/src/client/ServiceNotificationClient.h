@@ -23,8 +23,8 @@ namespace Client
         ServiceNotificationClient(
             std::wstring const & clientId, 
             INotificationClientSettingsUPtr &&,
-            ClientConnectionManager &,
-            INotificationClientCache &,
+            /* [in] */ ClientConnectionManager &,
+            /* [in] */ INotificationClientCache &,
             NotificationHandler const &,
             Common::ComponentRoot const &);
 
@@ -57,7 +57,7 @@ namespace Client
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndRegisterFilter(
             Common::AsyncOperationSPtr const & operation,
-            uint64 & filterId);
+            /* [out] */ uint64 & filterId);
 
         Common::AsyncOperationSPtr BeginUnregisterFilter(
             Common::ActivityId const &,
@@ -109,7 +109,7 @@ namespace Client
             PendingServiceNotificationResultsItemSPtr &&);
 
         void TryAcceptNotification(
-            std::vector<ServiceNotificationResultSPtr> & updates,
+            /* [in] */ std::vector<ServiceNotificationResultSPtr> & updates,
             Naming::ServiceNotificationPageId const &,
             ServiceNotificationResultSPtr const &);
 
@@ -117,8 +117,8 @@ namespace Client
             std::vector<ServiceNotificationResultSPtr> &&);
 
         void OnNotificationReceived(
-            Transport::Message & request,
-            Transport::ReceiverContextUPtr & receiverContext);
+            /* [in] */ Transport::Message & request,
+            /* [in] */ Transport::ReceiverContextUPtr & receiverContext);
 
         void OnProcessNotificationComplete(
             Common::AsyncOperationSPtr const & operation,

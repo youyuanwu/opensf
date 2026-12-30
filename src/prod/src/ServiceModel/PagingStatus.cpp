@@ -53,8 +53,8 @@ PagingStatus::~PagingStatus()
 }
 
 void PagingStatus::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PAGING_STATUS & publicPagingStatus) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_PAGING_STATUS & publicPagingStatus) const
 {
     publicPagingStatus.ContinuationToken = heap.AddString(continuationToken_);
 }
@@ -78,7 +78,7 @@ ErrorCode PagingStatus::FromPublicApi(FABRIC_PAGING_STATUS const & publicPagingS
 // This will return an error if the continuation token is empty (same as other specializations of this template's base template)
 template <> ErrorCode PagingStatus::GetContinuationTokenData<wstring>(
     std::wstring const & continuationToken,
-    wstring & data)
+    /* [in][out] */ wstring & data)
 {
     if (continuationToken.empty())
     {
@@ -102,7 +102,7 @@ template <> std::wstring PagingStatus::CreateContinuationToken<NodeId>(NodeId co
 
 template <> ErrorCode PagingStatus::GetContinuationTokenData<NodeId>(
     std::wstring const & continuationToken,
-    NodeId & nodeId)
+    /* [in][out] */ NodeId & nodeId)
 {
     if (!NodeId::TryParse(continuationToken, nodeId))
     {
@@ -121,7 +121,7 @@ template <> std::wstring PagingStatus::CreateContinuationToken<Guid>(Guid const 
 
 template <> ErrorCode PagingStatus::GetContinuationTokenData<Guid>(
     std::wstring const & continuationToken,
-    Guid & guid)
+    /* [in][out] */ Guid & guid)
 {
     if (!Guid::TryParse(continuationToken, guid))
     {
@@ -140,7 +140,7 @@ template <> std::wstring PagingStatus::CreateContinuationToken<FABRIC_REPLICA_ID
 
 template <> ErrorCode PagingStatus::GetContinuationTokenData<FABRIC_REPLICA_ID>(
     std::wstring const & continuationToken,
-    FABRIC_REPLICA_ID & replicaId)
+    /* [in][out] */ FABRIC_REPLICA_ID & replicaId)
 {
     if (!StringUtility::TryFromWString<FABRIC_REPLICA_ID>(continuationToken, replicaId))
     {

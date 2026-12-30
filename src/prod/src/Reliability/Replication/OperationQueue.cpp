@@ -463,7 +463,7 @@ ComOperationRawPtr OperationQueue::GetOperation(
 
 bool OperationQueue::GetOperations(
     FABRIC_SEQUENCE_NUMBER first,
-    ComOperationRawPtrVector & operations) const
+    /* [out] */ ComOperationRawPtrVector & operations) const
 {
     if (first >= tail_)
     {
@@ -1291,7 +1291,7 @@ void OperationQueue::DiscardPendingOperations(
         
 void OperationQueue::RemoveItem(
     FABRIC_SEQUENCE_NUMBER sequenceNumber, 
-    TimeSpan & elapsedTime)
+    /* [out] */ TimeSpan & elapsedTime)
 {
     size_t pos = GetPosition(sequenceNumber);
 
@@ -1405,7 +1405,7 @@ wstring OperationQueue::ToString() const
     return content;
 }
         
-void OperationQueue::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void OperationQueue::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << description_ << " [" << completedHead_ << ", " << head_ << ", " << committedHead_ << ", " << tail_ << "] totalMemorySize=" << totalMemorySize_ << "; completedMemorySize=" << completedMemorySize_ << "; completedOperationCount=" << completedOperationCount_ << "; maxMemorySize = " << maxMemorySize_;
 }

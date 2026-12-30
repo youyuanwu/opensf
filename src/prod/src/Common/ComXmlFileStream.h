@@ -35,7 +35,7 @@ namespace Common
         static Common::ErrorCode Open(
             std::wstring fileName, 
             bool fWrite, 
-            ComPointer<IStream> & xmlFileStream);
+            /* [out] */ ComPointer<IStream> & xmlFileStream);
 
     private:
         HANDLE hFile_;

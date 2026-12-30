@@ -37,23 +37,23 @@ class RvdLogStreamImp::AsyncReadStream : public RvdLogStream::AsyncReadContext
 public:
     void
     StartRead(
-        RvdLogAsn RecordAsn,
-        std::uint64_t* const Version,
-        KBuffer::SPtr& MetaDataBuffer,
-        KIoBuffer::SPtr& IoBuffer,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [out][optional] */ std::uint64_t* const Version,
+        /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+        /* [out] */ KIoBuffer::SPtr& IoBuffer,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
     void
     StartRead(
-        RvdLogAsn RecordAsn,
-        ReadType Type,
-        RvdLogAsn* const ActualRecordAsn,
-        std::uint64_t* const Version,
-        KBuffer::SPtr& MetaDataBuffer,
-        KIoBuffer::SPtr& IoBuffer,
-        KAsyncContextBase* const ParentAsyncContext,
-        KAsyncContextBase::CompletionCallback CallbackPtr);
+        /* [in] */ RvdLogAsn RecordAsn,
+        /* [in] */ ReadType Type,
+        /* [out][optional] */ RvdLogAsn* const ActualRecordAsn,
+        /* [out][optional] */ std::uint64_t* const Version,
+        /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+        /* [out] */ KIoBuffer::SPtr& IoBuffer,
+        /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+        /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
     
     AsyncReadStream(RvdLogStreamImp* const Owner);
 
@@ -124,7 +124,7 @@ RvdLogStreamImp::AsyncReadStream::~AsyncReadStream()
 }
 
 ktl::StatusCode
-RvdLogStreamImp::CreateAsyncReadContext(RvdLogStream::AsyncReadContext::SPtr& Context)
+RvdLogStreamImp::CreateAsyncReadContext(/* [out] */ RvdLogStream::AsyncReadContext::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncReadStream(this);
     if (!Context)
@@ -142,12 +142,12 @@ RvdLogStreamImp::CreateAsyncReadContext(RvdLogStream::AsyncReadContext::SPtr& Co
 
 void
 RvdLogStreamImp::AsyncReadStream::StartRead(
-    RvdLogAsn RecordAsn,
-    std::uint64_t* const Version,
-    KBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _RecordAsn = RecordAsn;
     _OptResultRecordAsn = NULL;
@@ -169,14 +169,14 @@ RvdLogStreamImp::AsyncReadStream::StartRead(
 
 void
 RvdLogStreamImp::AsyncReadStream::StartRead(
-    RvdLogAsn RecordAsn,
-    ReadType Type,
-    RvdLogAsn* ActualRecordAsn,
-    std::uint64_t* const Version,
-    KBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ RvdLogAsn RecordAsn,
+    /* [in] */ ReadType Type,
+    /* [out][optional] */ RvdLogAsn* ActualRecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ KBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _RecordAsn = RecordAsn;
     _OptResultVersion = Version;

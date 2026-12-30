@@ -18,16 +18,16 @@ namespace DNS
 
     public:
         static void Create(
-            DnsMessage::SPtr& spMessage,
-            KAllocator& allocator,
-            USHORT id,
-            USHORT flags
+            /* [out] */ DnsMessage::SPtr& spMessage,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ USHORT id,
+            /* [in] */ USHORT flags
         );
 
     private:
         DnsMessage(
-            USHORT id,
-            USHORT flags
+            /* [in] */ USHORT id,
+            /* [in] */ USHORT flags
         );
 
     public:

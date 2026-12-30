@@ -421,8 +421,8 @@ ErrorCode CrashDumpConfigurationManager::DisableCrashDumpCollection(
 }
 
 void CrashDumpConfigurationManager::ProcessConfigureCrashDumpRequest(
-    Transport::Message & message,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::Message & message,
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     ErrorCode error;
     ConfigureCrashDumpRequest request;
@@ -473,7 +473,7 @@ void CrashDumpConfigurationManager::ProcessConfigureCrashDumpRequest(
 
 void CrashDumpConfigurationManager::SendConfigureCrashDumpReply(
     ErrorCode const & error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     auto replyBody = make_unique<ConfigureCrashDumpReply>(error);
     Transport::MessageUPtr reply = make_unique<Transport::Message>(*replyBody);

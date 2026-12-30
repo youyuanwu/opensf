@@ -48,7 +48,7 @@ std::shared_ptr<ApplicationHealthPolicy> ApplicationHealthPolicyMap::GetApplicat
     }
 }
 
-bool ApplicationHealthPolicyMap::TryValidate(wstring & validationErrorMessage) const
+bool ApplicationHealthPolicyMap::TryValidate(/* [in][out] */ wstring & validationErrorMessage) const
 {
     for (auto const & entry : map_)
     {
@@ -98,7 +98,7 @@ wstring ApplicationHealthPolicyMap::ToString() const
     return objectString;
 }
 
-ErrorCode ApplicationHealthPolicyMap::FromString(wstring const & applicationHealthPolicyStr, ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
+ErrorCode ApplicationHealthPolicyMap::FromString(wstring const & applicationHealthPolicyStr, /* [out] */ ApplicationHealthPolicyMap & ApplicationHealthPolicyMap)
 {
     return opensf::deserialize_json(ApplicationHealthPolicyMap, applicationHealthPolicyStr);
 }
@@ -109,8 +109,8 @@ ErrorCode ApplicationHealthPolicyMap::FromPublicApi(FABRIC_APPLICATION_HEALTH_PO
 }
 
 void ApplicationHealthPolicyMap::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_HEALTH_POLICY_MAP & publicAppHealthPolicyMap) const
 {
     publicAppHealthPolicyMap.Count = static_cast<Common::Win32ULong>(map_.size());
 
@@ -133,7 +133,7 @@ void ApplicationHealthPolicyMap::ToPublicApi(
 
 Common::ErrorCode ApplicationHealthPolicyMap::FromPublicApiMap(
     FABRIC_APPLICATION_HEALTH_POLICY_MAP const & publicAppHealthPolicyMap,
-    std::map<std::wstring, ApplicationHealthPolicy> & map)
+    /* [in][out] */ std::map<std::wstring, ApplicationHealthPolicy> & map)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (size_t i = 0; i < publicAppHealthPolicyMap.Count; ++i)

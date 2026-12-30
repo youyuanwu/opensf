@@ -28,8 +28,8 @@ namespace ServiceModel
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
-        Common::ErrorCode FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE sharingScope, Enum & val);
-        Common::ErrorCode ToPublic(Enum const & val, FABRIC_PACKAGE_SHARING_POLICY_SCOPE & sharingScope);
+        Common::ErrorCode FromString(std::wstring const & value, /* [out] */ Enum & val);
+        Common::ErrorCode FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE sharingScope, /* [out] */ Enum & val);
+        Common::ErrorCode ToPublic(Enum const & val, /* [out] */ FABRIC_PACKAGE_SHARING_POLICY_SCOPE & sharingScope);
     };
 }

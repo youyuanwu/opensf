@@ -60,8 +60,8 @@ ChaosEventBase::~ChaosEventBase()
 }
 
 ErrorCode ChaosEventBase::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & publicChaosEvent) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & publicChaosEvent) const
 {
     (void)heap;
     publicChaosEvent.Kind = FABRIC_CHAOS_EVENT_KIND_INVALID;
@@ -135,7 +135,7 @@ ChaosEventBaseSPtr ChaosEventBase::CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind)
 }
 
 Common::SfStatus ChaosEventBase::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);

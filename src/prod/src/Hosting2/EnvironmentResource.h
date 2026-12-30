@@ -31,7 +31,7 @@ namespace Hosting2
             ServiceModel::GrantAccessType::Enum accessType);
 
         Common::ErrorCode GetDefaultSecurityAccess(
-            ResourceAccess & securityAccess) const;
+            /* [out] */ ResourceAccess & securityAccess) const;
             
     private:
         std::vector<ResourceAccess> resourceAccessEntries_;

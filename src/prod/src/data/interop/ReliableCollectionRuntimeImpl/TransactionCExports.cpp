@@ -13,27 +13,27 @@ using namespace Data::Interop;
 using namespace Data::Utilities;
 
 extern "C" void Transaction_Release(
-    TransactionHandle txn) noexcept
+    /* [in] */ TransactionHandle txn) noexcept
 {
     Transaction::SPtr txnSPtr;
     txnSPtr.Attach((Transaction*)txn);
 }
 
 extern "C" void Transaction_Dispose(
-    TransactionHandle txn) noexcept
+    /* [in] */ TransactionHandle txn) noexcept
 {
     ((Transaction*)txn)->Dispose();
 }
 
 extern "C" void Transaction_AddRef(
-    TransactionHandle txn) noexcept
+    /* [in] */ TransactionHandle txn) noexcept
 {
     Transaction::SPtr txnSPtr((Transaction*)txn);
     txnSPtr.Detach();
 }
 
 extern "C" HRESULT Transaction_Abort(
-    TransactionHandle txn) noexcept
+    /* [in] */ TransactionHandle txn) noexcept
 {
     NTSTATUS status = ((Transaction*)txn)->Abort();
     return StatusConverter::ToHResult(status);
@@ -62,10 +62,10 @@ ktl::Task TransactionCommitAsyncInternal(
 }
 
 extern "C" HRESULT Transaction_CommitAsync(
-    TransactionHandle txn,
-    fnNotifyAsyncCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete) noexcept
+    /* [in] */ TransactionHandle txn,
+    /* [in] */ fnNotifyAsyncCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete) noexcept
 {
     NTSTATUS status;
     TransactionCommitAsyncInternal((Transaction*)txn, callback, ctx, status, *synchronousComplete);
@@ -79,7 +79,7 @@ struct Transaction_Info_v1
     int64_t Id;
 };
 
-extern "C" HRESULT Transaction_GetInfo(TransactionHandle txnHandle, Transaction_Info *info)
+extern "C" HRESULT Transaction_GetInfo(/* [in] */ TransactionHandle txnHandle, /* [out] */ Transaction_Info *info)
 {
     auto txn = reinterpret_cast<Transaction *>(txnHandle);
 
@@ -118,11 +118,11 @@ ktl::Task TransactionGetVisibilitySequenceNumberAsyncInternal(
 }
 
 extern "C" HRESULT Transaction_GetVisibilitySequenceNumberAsync(
-    TransactionHandle txnHandle,
-    int64_t *sequenceNumber,
-    fnNotifyGetVisibilitySequenceNumberCompletion callback,
-    void* ctx,
-    BOOL* synchronousComplete)
+    /* [in] */ TransactionHandle txnHandle,
+    /* [out] */ int64_t *sequenceNumber,
+    /* [in] */ fnNotifyGetVisibilitySequenceNumberCompletion callback,
+    /* [in] */ void* ctx,
+    /* [out] */ BOOL* synchronousComplete)
 {
     if (sequenceNumber == nullptr || synchronousComplete == nullptr)
         return Common::HResultValues::InvalidArgument;

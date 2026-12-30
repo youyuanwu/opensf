@@ -31,7 +31,7 @@ namespace Federation
             return typeId_;
         }
 
-        virtual Serialization::Status GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const;
+        virtual Serialization::Status GetTypeInformation(/* [out] */ Serialization::FabricTypeInformation & typeInformation) const;
 
     protected:
         SerializableWithActivation(SerializableWithActivationTypes::Enum typeId);

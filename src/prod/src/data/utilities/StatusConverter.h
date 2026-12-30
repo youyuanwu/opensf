@@ -45,18 +45,18 @@ namespace Data
             // 
             // Returned boolean indicates whether the input HRESULT is a SF HRESULT.
             // TODO: ForceInline and Inline cause build warning LNK4221.
-            static bool IsSFHResult(Common::SfResult hResult) noexcept;
+            static bool IsSFHResult(/* [in] */ Common::SfResult hResult) noexcept;
 
             // Summary:
             // This method converts an SF HRESULT (ERROR_CODE_VALUE) into SF STATUS.
             // 
             // Returned boolean indicates whether conversion was successful.
             // TODO: ForceInline and Inline cause build warning LNK4221.
-            static bool TryConvertToSFSTATUS(Common::SfResult hResult, ktl::StatusCode & status) noexcept;
+            static bool TryConvertToSFSTATUS(/* [in] */ Common::SfResult hResult, /* [out] */ ktl::StatusCode & status) noexcept;
             
             // Summary:
             // Same as TryConvertToSFSTATUS, expect that the method asserts if the conversion is not successful
-            static ktl::StatusCode ConvertToSFSTATUS(Common::SfResult hResult) noexcept;
+            static ktl::StatusCode ConvertToSFSTATUS(/* [in] */ Common::SfResult hResult) noexcept;
 
             // Summary:
             // This method converts an HRESULT into NTSTATUS.
@@ -66,11 +66,11 @@ namespace Data
             // 
             // Returned boolean indicates whether conversion was successful.
             // TODO: ForceInline and Inline cause build warning LNK4221.
-            static bool TryConvert(Common::SfResult hResult, ktl::StatusCode & status) noexcept;
+            static bool TryConvert(/* [in] */ Common::SfResult hResult, /* [out] */ ktl::StatusCode & status) noexcept;
  
             // Summary:
             // Same as TryConvert, expect that the method asserts if the conversion is not successful
-            static ktl::StatusCode Convert(Common::SfResult hResult) noexcept;
+            static ktl::StatusCode Convert(/* [in] */ Common::SfResult hResult) noexcept;
 
         public: // NTSTATUS to HRESULT
             // Summary:
@@ -78,14 +78,14 @@ namespace Data
             // 
             // Returned boolean indicates whether the input HRESULT is a SF HRESULT.
             // TODO: ForceInline and Inline cause build warning LNK4221.
-            static bool IsSFStatus(ktl::StatusCode status) noexcept;
+            static bool IsSFStatus(/* [in] */ ktl::StatusCode status) noexcept;
 
             // Summary:
             // This method converts a SF STATUS in to SF HRESULT (ERROR_CODE_VALUE).
             // 
             // Returned boolean indicates whether conversion was successful.
             // TODO: ForceInline and Inline cause build warning LNK4221.
-            static bool ToSFHResult(ktl::StatusCode status, Common::SfResult & hResult) noexcept;
+            static bool ToSFHResult(/* [in] */ ktl::StatusCode status, /* [out] */ Common::SfResult & hResult) noexcept;
 
             // Summary:
             // This method converts an NTSTATUS into HRESULT.
@@ -93,19 +93,19 @@ namespace Data
             // this method falls back to conversion dictionary for well known error codes.
             // If input status is not SF STATUS and not in the well known dictionary, wrapping is used.
             // 
-            static Common::SfResult ToHResult(ktl::StatusCode status) noexcept;
+            static Common::SfResult ToHResult(/* [in] */ ktl::StatusCode status) noexcept;
 
         private:
-            static bool MapToNTStatus(Common::SfResult hResult, ktl::StatusCode & status) noexcept;
-            static bool MapToHResult(ktl::StatusCode status, Common::SfResult & hResult) noexcept;
+            static bool MapToNTStatus(/* [in] */ Common::SfResult hResult, /* [out] */ ktl::StatusCode & status) noexcept;
+            static bool MapToHResult(/* [in] */ ktl::StatusCode status, /* [out] */ Common::SfResult & hResult) noexcept;
 
         private:
             // System error code is from 0x0 - 0x3E7F. To build the HRESULT, it masks the error code with 0x8007FFFF.
             // So if it is a Win32 error, the first four bytes should be 0x8007. And to get the win32 error code, we
             // get the last four bytes.
             static bool TryConvertWin32ErrorCode(
-                Common::SfResult hResult,
-                ktl::StatusCode & status) noexcept;
+                /* [in] */ Common::SfResult hResult,
+                /* [out] */ ktl::StatusCode & status) noexcept;
 
         private:
             static const Common::SfResult HighMask = 0x80071800;

@@ -20,7 +20,7 @@ using namespace Management::ClusterManager;
 static StringLiteral const TraceComponent("ImageBuilderAsyncOperationExecutor");
 
 ImageBuilderAsyncOperationExecutor::ImageBuilderAsyncOperationExecutor(
-    ProcessRolloutContextAsyncOperationBase & owner)
+    /* [in] */ ProcessRolloutContextAsyncOperationBase & owner)
     : owner_(owner)
     , imageBuilderAsyncOperation_()
     , imageBuilderAsyncOperationLock_()

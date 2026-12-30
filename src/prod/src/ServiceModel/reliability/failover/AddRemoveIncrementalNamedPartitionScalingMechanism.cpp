@@ -74,8 +74,8 @@ void AddRemoveIncrementalNamedPartitionScalingMechanism::WriteTo(TextWriter& wri
 }
 
 void AddRemoveIncrementalNamedPartitionScalingMechanism::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SCALING_MECHANISM & scalingMechanism) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SCALING_MECHANISM & scalingMechanism) const
 {
     auto arMechanism = heap.AddItem<FABRIC_SCALING_MECHANISM_ADD_REMOVE_INCREMENTAL_NAMED_PARTITION>();
     arMechanism->Reserved = nullptr;

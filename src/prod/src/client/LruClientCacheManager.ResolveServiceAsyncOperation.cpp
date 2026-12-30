@@ -20,7 +20,7 @@ using namespace ClientServerTransport;
 StringLiteral const TraceComponent("CacheManager.ResolveServiceAsyncOperation");
 
 LruClientCacheManager::ResolveServiceAsyncOperation::ResolveServiceAsyncOperation(
-    LruClientCacheManager & owner,
+    /* [in] */ LruClientCacheManager & owner,
     NamingUri const & name,
     ServiceResolutionRequestData const & request,
     ResolvedServicePartitionMetadataSPtr const & previousRspMetadata,
@@ -37,8 +37,8 @@ LruClientCacheManager::ResolveServiceAsyncOperation::ResolveServiceAsyncOperatio
 
 ErrorCode LruClientCacheManager::ResolveServiceAsyncOperation::End(
     AsyncOperationSPtr const & operation,
-    ResolvedServicePartitionSPtr & result,
-    Common::ActivityId & activityId)
+    /* [out] */ ResolvedServicePartitionSPtr & result,
+    /* [out] */ Common::ActivityId & activityId)
 {
     auto casted = AsyncOperation::End<ResolveServiceAsyncOperation>(operation);
 
@@ -223,7 +223,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::OnRequestComplete(
 // Overridden in LruClientCacheManager.PrefixResolveServiceAsyncOperation
 //
 void LruClientCacheManager::ResolveServiceAsyncOperation::ProcessReply(
-    ErrorCode & error,
+    /* [in] */ ErrorCode & error,
     ClientServerReplyMessageUPtr && reply,
     LruClientCacheEntrySPtr const & cacheEntry,
     AsyncOperationSPtr const & thisSPtr)

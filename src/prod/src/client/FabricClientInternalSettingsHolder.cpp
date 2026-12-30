@@ -13,7 +13,7 @@ using namespace Common;
 using namespace Client;
 
 FabricClientInternalSettingsHolder::FabricClientInternalSettingsHolder(
-    FabricClientImpl & client)
+    /* [in] */ FabricClientImpl & client)
     : client_(&client)
     , settings_()
 {

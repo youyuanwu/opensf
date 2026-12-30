@@ -26,50 +26,50 @@ public:
         bool isDirectory = false;
     };
 
-    static ktl::StatusCode CreateFullyQualifiedName(std::wstring_view directory, std::wstring_view name, std::wstring& result);
+    static ktl::StatusCode CreateFullyQualifiedName(/* [in] */ std::wstring_view directory, /* [in] */ std::wstring_view name, /* [out] */ std::wstring& result);
 
     // Linux has no volume prefix. Absolute paths are returned intact in relativePath.
-    static ktl::StatusCode SplitAndNormalizeObjectPath(std::wstring_view path, std::wstring& root, std::wstring& relativePath);
+    static ktl::StatusCode SplitAndNormalizeObjectPath(/* [in] */ std::wstring_view path, /* [out] */ std::wstring& root, /* [out] */ std::wstring& relativePath);
     static ktl::StatusCode SplitObjectPathInPathAndFilename(
-        std::wstring_view path, std::wstring& directory, std::wstring& filename);
+        /* [in] */ std::wstring_view path, /* [out] */ std::wstring& directory, /* [out] */ std::wstring& filename);
 
     // The SDK macro historically exported CreateDirectoryW. Keep both spellings
     // available regardless of whether windows.h was included before ktl.h.
-    static ktl::StatusCode CreateDirectoryW(std::wstring_view path, KAllocator& allocator,
-        Completion completion, KAsyncContextBase* parent = nullptr);
+    static ktl::StatusCode CreateDirectoryW(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+        /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 #pragma push_macro("CreateDirectory")
 #undef CreateDirectory
-    static ktl::StatusCode CreateDirectory(std::wstring_view path, KAllocator& allocator,
-        Completion completion, KAsyncContextBase* parent = nullptr)
+    static ktl::StatusCode CreateDirectory(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+        /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr)
     {
         return CreateDirectoryW(path, allocator, completion, parent);
     }
 #pragma pop_macro("CreateDirectory")
     static ktl::Awaitable<ktl::StatusCode> CreateDirectoryAsync(
-        std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent = nullptr);
+        /* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 
-    static ktl::StatusCode DeleteFileOrDirectory(std::wstring_view path, KAllocator& allocator,
-        Completion completion, KAsyncContextBase* parent = nullptr);
+    static ktl::StatusCode DeleteFileOrDirectory(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+        /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
     static ktl::Awaitable<ktl::StatusCode> DeleteFileOrDirectoryAsync(
-        std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent = nullptr);
+        /* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 
-    static ktl::StatusCode QueryDirectories(std::wstring_view path, NameArray& names, KAllocator& allocator,
-        Completion completion, KAsyncContextBase* parent = nullptr);
+    static ktl::StatusCode QueryDirectories(/* [in] */ std::wstring_view path, /* [out] */ NameArray& names, /* [in] */ KAllocator& allocator,
+        /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
     static ktl::Awaitable<ktl::StatusCode> QueryDirectoriesAsync(
-        std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent = nullptr);
+        /* [in] */ std::wstring_view path, /* [out] */ NameArray& names, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 
-    static ktl::StatusCode QueryFiles(std::wstring_view path, NameArray& names, KAllocator& allocator,
-        Completion completion, KAsyncContextBase* parent = nullptr);
+    static ktl::StatusCode QueryFiles(/* [in] */ std::wstring_view path, /* [out] */ NameArray& names, /* [in] */ KAllocator& allocator,
+        /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
     static ktl::Awaitable<ktl::StatusCode> QueryFilesAsync(
-        std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent = nullptr);
+        /* [in] */ std::wstring_view path, /* [out] */ NameArray& names, /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 
-    static ktl::StatusCode QueryFullFileAttributes(std::wstring_view path, KAllocator& allocator,
-        FileMetadata& result, Completion completion, KAsyncContextBase* parent = nullptr);
-    static ktl::Awaitable<ktl::StatusCode> QueryFullFileAttributesAsync(std::wstring_view path, KAllocator& allocator,
-        FileMetadata& result, KAsyncContextBase* parent = nullptr);
+    static ktl::StatusCode QueryFullFileAttributes(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+        /* [out] */ FileMetadata& result, /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
+    static ktl::Awaitable<ktl::StatusCode> QueryFullFileAttributesAsync(/* [in] */ std::wstring_view path, /* [in] */ KAllocator& allocator,
+        /* [out] */ FileMetadata& result, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 
-    static ktl::StatusCode RenameFile(std::wstring_view from, std::wstring_view to, bool overwrite,
-        KAllocator& allocator, Completion completion, KAsyncContextBase* parent = nullptr);
-    static ktl::Awaitable<ktl::StatusCode> RenameFileAsync(std::wstring_view from, std::wstring_view to, bool overwrite,
-        KAllocator& allocator, KAsyncContextBase* parent = nullptr);
+    static ktl::StatusCode RenameFile(/* [in] */ std::wstring_view from, /* [in] */ std::wstring_view to, /* [in] */ bool overwrite,
+        /* [in] */ KAllocator& allocator, /* [in] */ Completion completion, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
+    static ktl::Awaitable<ktl::StatusCode> RenameFileAsync(/* [in] */ std::wstring_view from, /* [in] */ std::wstring_view to, /* [in] */ bool overwrite,
+        /* [in] */ KAllocator& allocator, /* [in][optional] */ KAsyncContextBase* parent = nullptr);
 };

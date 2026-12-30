@@ -1227,7 +1227,7 @@ protected:
 #if !defined(PLATFORM_UNIX)
     static DWORD WINAPI ThreadProc(_In_ LPVOID lpParameter);
 #else
-    static void* ThreadProc(void* context);
+    static void* ThreadProc(/* [in] */ void* context);
 #endif
 
 
@@ -1284,7 +1284,7 @@ DWORD WINAPI AsyncFunWaitEvent::ThreadProc(_In_ LPVOID lpParameter)
     return 0;
 }
 #else
-void* AsyncFunWaitEvent::ThreadProc(void* context)
+void* AsyncFunWaitEvent::ThreadProc(/* [in] */ void* context)
 {
     ((AsyncFunWaitEvent*)context)->Execute();
     return(nullptr);

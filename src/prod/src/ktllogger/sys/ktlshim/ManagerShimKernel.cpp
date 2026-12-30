@@ -26,7 +26,7 @@ KtlLogManagerKernel::~KtlLogManagerKernel()
 //
 #if defined(KDRIVER) || defined(UDRIVER) || defined(DAEMON)
 KtlLogManagerKernel::KtlLogManagerKernel(
-    OverlayManager& GlobalOverlayManager
+    /* [in] */ OverlayManager& GlobalOverlayManager
     )
 {
     _OverlayManager = &GlobalOverlayManager;
@@ -40,9 +40,9 @@ KtlLogManagerKernel::KtlLogManagerKernel(
 #ifdef KDRIVER
 ktl::StatusCode
 KtlLogManager::CreateDriver(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KtlLogManager::SPtr& Result
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KtlLogManager::SPtr& Result
     )
 {
     static_cast<void>(AllocationTag);
@@ -59,9 +59,9 @@ KtlLogManager::CreateDriver(
 
 ktl::StatusCode
 KtlLogManager::CreateInproc(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KtlLogManager::SPtr& Result
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KtlLogManager::SPtr& Result
     )
 {
     static_cast<void>(AllocationTag);
@@ -80,9 +80,9 @@ KtlLogManager::CreateInproc(
 #ifdef UDRIVER
 ktl::StatusCode
 KtlLogManager::CreateInproc(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KtlLogManager::SPtr& Result
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KtlLogManager::SPtr& Result
 )
 {
     static_cast<void>(AllocationTag);
@@ -126,9 +126,9 @@ KtlLogManagerKernel::KtlLogManagerKernel() = default;
 #if defined(PLATFORM_UNIX)
 ktl::StatusCode
 KtlLogManager::CreateDriver(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KtlLogManager::SPtr& Result
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KtlLogManager::SPtr& Result
     )
 {
     static_cast<void>(AllocationTag);
@@ -146,9 +146,9 @@ KtlLogManager::CreateDriver(
 
 ktl::StatusCode
 KtlLogManager::CreateInproc(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    KtlLogManager::SPtr& Result
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ KtlLogManager::SPtr& Result
     )
 {
     ktl::StatusCode status;
@@ -236,9 +236,9 @@ KtlLogManagerKernel::OnServiceReuse(
 
 ktl::StatusCode
 KtlLogManagerKernel::StartOpenLogManager(  
-    KAsyncContextBase* const ParentAsync,
-    OpenCompletionCallback OpenCallbackPtr,
-    KAsyncGlobalContext* const GlobalContextOverride
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride
     )
 {
     ktl::StatusCode status;
@@ -256,8 +256,8 @@ KtlLogManagerKernel::StartOpenLogManager(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::OpenLogManagerAsync(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride
     )
 {
     ktl::kservice::OpenAwaiter::SPtr awaiter;
@@ -282,8 +282,8 @@ KtlLogManagerKernel::OpenLogManagerAsync(
 
 ktl::StatusCode
 KtlLogManagerKernel::StartCloseLogManager(
-    KAsyncContextBase* const ParentAsync,
-    CloseCompletionCallback CloseCallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
     )
 {
     ktl::StatusCode status;
@@ -300,7 +300,7 @@ KtlLogManagerKernel::StartCloseLogManager(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::CloseLogManagerAsync(
-    KAsyncContextBase* const ParentAsync
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync
     )
 {
     ktl::kservice::CloseAwaiter::SPtr awaiter;
@@ -336,8 +336,8 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnCompleted(
 
 void
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::LogContainerCreated(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -450,14 +450,14 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::OnStart(
 
 void
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
-    KGuid const& DiskId,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KGuid const& DiskId,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -473,14 +473,14 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
 
 void
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
-    KString const & Path,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KString const & Path,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     opensf::guid nullGUID = { 0 };
@@ -498,15 +498,15 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
 
 void
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
-    KGuid const& DiskId,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    std::uint32_t Flags,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KGuid const& DiskId,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [in] */ std::uint32_t Flags,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -522,15 +522,15 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
 
 void
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
-    KString const & Path,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    std::uint32_t Flags,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KString const & Path,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [in] */ std::uint32_t Flags,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     opensf::guid nullGUID = { 0 };
@@ -549,13 +549,13 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::StartCreateLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
-    KGuid const& DiskId,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KGuid const& DiskId,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     ktl::StatusCode status;
@@ -576,13 +576,13 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
 
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
-    KString const & Path,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KString const & Path,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     ktl::StatusCode status;
@@ -605,14 +605,14 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
 
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
-    KGuid const& DiskId,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    std::uint32_t Flags,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KGuid const& DiskId,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [in] */ std::uint32_t Flags,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     ktl::StatusCode status;
@@ -633,14 +633,14 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
 
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncCreateLogContainerKernel::CreateLogContainerAsync(
-    KString const & Path,
-    KtlLogContainerId const& LogContainerId,
-    std::int64_t LogSize,
-    std::uint32_t MaximumNumberStreams,
-    std::uint32_t MaximumRecordSize,
-    std::uint32_t Flags,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KString const & Path,
+    /* [in] */ KtlLogContainerId const& LogContainerId,
+    /* [in] */ std::int64_t LogSize,
+    /* [in] */ std::uint32_t MaximumNumberStreams,
+    /* [in] */ std::uint32_t MaximumRecordSize,
+    /* [in] */ std::uint32_t Flags,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     ktl::StatusCode status;
@@ -687,7 +687,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::~AsyncCreateLogContainerKern
 
 ktl::StatusCode
 KtlLogManagerKernel::CreateAsyncCreateLogContainerContext(
-    AsyncCreateLogContainer::SPtr& Context
+    /* [out] */ AsyncCreateLogContainer::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -731,8 +731,8 @@ KtlLogManagerKernel::CreateAsyncCreateLogContainerContext(
 //
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -742,7 +742,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerCompletion(
 
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::DoComplete(
-    ktl::StatusCode status
+    /* [in] */ ktl::StatusCode status
     )
 {
     _Path = nullptr;
@@ -753,7 +753,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::DoComplete(
 
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerCompletion);
@@ -899,11 +899,11 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OnStart(
 
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
-    const KGuid& DiskId,
-    const KtlLogContainerId& LogContainerId,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ const KGuid& DiskId,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -917,10 +917,10 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
-    const KGuid& DiskId,
-    const KtlLogContainerId& LogContainerId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KtlLogContainer::SPtr& LogContainer
+    /* [in] */ const KGuid& DiskId,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer
 )
 {
     ktl::StatusCode status;
@@ -938,11 +938,11 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
 
 void
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
-    KString const & Path,
-    const KtlLogContainerId& LogContainerId,
-    KtlLogContainer::SPtr& LogContainer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KString const & Path,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     opensf::guid nullGUID = { 0 };
@@ -958,10 +958,10 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::StartOpenLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerAsync(
-    KString const & Path,
-    const KtlLogContainerId& LogContainerId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KtlLogContainer::SPtr& LogContainer
+    /* [in] */ KString const & Path,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [out] */ KtlLogContainer::SPtr& LogContainer
 )
 {
     ktl::StatusCode status;
@@ -1006,7 +1006,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::~AsyncOpenLogContainerKernel()
 
 ktl::StatusCode
 KtlLogManagerKernel::CreateAsyncOpenLogContainerContext(
-    AsyncOpenLogContainer::SPtr& Context
+    /* [out] */ AsyncOpenLogContainer::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1056,7 +1056,7 @@ KtlLogManagerKernel::CreateAsyncOpenLogContainerContext(
 //
 void
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _Path = nullptr;
@@ -1066,8 +1066,8 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DoComplete(
 
 void
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1077,7 +1077,7 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerCompletion
 
 void
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerFSM(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerCompletion);
@@ -1212,10 +1212,10 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::OnStart(
 
 void
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::StartDeleteLogContainer(
-    const KGuid& DiskId,
-    const KtlLogContainerId& LogContainerId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ const KGuid& DiskId,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -1227,10 +1227,10 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::StartDeleteLogContainer(
 
 void
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::StartDeleteLogContainer(
-    KString const & Path,
-    const KtlLogContainerId& LogContainerId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KString const & Path,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     opensf::guid nullGUID = { 0 };
@@ -1246,9 +1246,9 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::StartDeleteLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogManagerKernel::AsyncDeleteLogContainerKernel::DeleteLogContainerAsync(
-    KString const & Path,
-    const KtlLogContainerId& LogContainerId,
-    KAsyncContextBase* const ParentAsyncContext)
+    /* [in] */ KString const & Path,
+    /* [in] */ const KtlLogContainerId& LogContainerId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext)
 {
     ktl::StatusCode status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
@@ -1291,7 +1291,7 @@ KtlLogManagerKernel::AsyncDeleteLogContainerKernel::~AsyncDeleteLogContainerKern
 
 ktl::StatusCode
 KtlLogManagerKernel::CreateAsyncDeleteLogContainerContext(
-    AsyncDeleteLogContainer::SPtr& Context
+    /* [out] */ AsyncDeleteLogContainer::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1339,8 +1339,8 @@ KtlLogManagerKernel::CreateAsyncDeleteLogContainerContext(
 //
 void
 KtlLogManagerKernel::AsyncEnumerateLogContainersKernel::LogContainersEnumerated(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1371,10 +1371,10 @@ KtlLogManagerKernel::AsyncEnumerateLogContainersKernel::OnStart(
 
 void
 KtlLogManagerKernel::AsyncEnumerateLogContainersKernel::StartEnumerateLogContainers(
-    const KGuid& DiskId,
-    KArray<KtlLogContainerId>& LogIdArray,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ const KGuid& DiskId,
+    /* [out] */ KArray<KtlLogContainerId>& LogIdArray,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -1408,7 +1408,7 @@ KtlLogManagerKernel::AsyncEnumerateLogContainersKernel::~AsyncEnumerateLogContai
 
 ktl::StatusCode
 KtlLogManagerKernel::CreateAsyncEnumerateLogContainersContext(
-    AsyncEnumerateLogContainers::SPtr& Context
+    /* [out] */ AsyncEnumerateLogContainers::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1452,8 +1452,8 @@ KtlLogManagerKernel::CreateAsyncEnumerateLogContainersContext(
 //
 void
 KtlLogManagerKernel::AsyncConfigureContextKernel::ConfigureCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1507,12 +1507,12 @@ KtlLogManagerKernel::AsyncConfigureContextKernel::OnStart(
 
 void
 KtlLogManagerKernel::AsyncConfigureContextKernel::StartConfigure(
-    std::uint32_t Code,
-    KBuffer* const InBuffer,
-    std::uint32_t& Result,
-    KBuffer::SPtr& OutBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ std::uint32_t Code,
+    /* [in][optional] */ KBuffer* const InBuffer,
+    /* [out] */ std::uint32_t& Result,
+    /* [out] */ KBuffer::SPtr& OutBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Code = Code;
@@ -1551,7 +1551,7 @@ KtlLogManagerKernel::AsyncConfigureContextKernel::~AsyncConfigureContextKernel()
 
 ktl::StatusCode
 KtlLogManagerKernel::CreateAsyncConfigureContext(
-    AsyncConfigureContext::SPtr& Context
+    /* [out] */ AsyncConfigureContext::SPtr& Context
     )
 {
     ktl::StatusCode status;

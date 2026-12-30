@@ -46,17 +46,17 @@ Common::StringLiteral const TraceComponent("TransactionalReplicator");
     }) \
 
 TransactionalReplicator::TransactionalReplicator(
-    PartitionedReplicaId const& traceId,
-    IRuntimeFolders & runtimeFolders,
-    IStatefulPartition & partition,
-    LoggingReplicator::IStateReplicator & stateReplicator,
-    StateManager::IStateProvider2Factory & stateProviderFactoryFunction,
-    TRInternalSettingsSPtr && transactionalReplicatorConfig,
-    SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
-    Log::LogManager & logManager,
-    IDataLossHandler & dataLossHandler,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    bool hasPersistedState)
+    /* [in] */ PartitionedReplicaId const& traceId,
+    /* [in] */ IRuntimeFolders & runtimeFolders,
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ LoggingReplicator::IStateReplicator & stateReplicator,
+    /* [in] */ StateManager::IStateProvider2Factory & stateProviderFactoryFunction,
+    /* [in] */ TRInternalSettingsSPtr && transactionalReplicatorConfig,
+    /* [in] */ SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
+    /* [in] */ Log::LogManager & logManager,
+    /* [in] */ IDataLossHandler & dataLossHandler,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    /* [in] */ bool hasPersistedState)
     : KAsyncServiceBase()
     , KWeakRefType<TransactionalReplicator>()
     , PartitionedReplicaTraceComponent(traceId)
@@ -136,18 +136,18 @@ TransactionalReplicator::~TransactionalReplicator()
 }
 
 TransactionalReplicator::SPtr TransactionalReplicator::Create(
-    PartitionedReplicaId const& traceId,
-    IRuntimeFolders & runtimeFolders,
-    IStatefulPartition & partition,
-    LoggingReplicator::IStateReplicator & stateReplicator,
-    StateManager::IStateProvider2Factory & stateProviderFactory,
-    TRInternalSettingsSPtr && transactionalReplicatorConfig,
-    SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
-    Log::LogManager & logManager,
-    IDataLossHandler & dataLossHandler,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-    bool hasPersistedState,
-    KAllocator& allocator)
+    /* [in] */ PartitionedReplicaId const& traceId,
+    /* [in] */ IRuntimeFolders & runtimeFolders,
+    /* [in] */ IStatefulPartition & partition,
+    /* [in] */ LoggingReplicator::IStateReplicator & stateReplicator,
+    /* [in] */ StateManager::IStateProvider2Factory & stateProviderFactory,
+    /* [in] */ TRInternalSettingsSPtr && transactionalReplicatorConfig,
+    /* [in] */ SLInternalSettingsSPtr && ktlLoggerSharedLogConfig,
+    /* [in] */ Log::LogManager & logManager,
+    /* [in] */ IDataLossHandler & dataLossHandler,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+    /* [in] */ bool hasPersistedState,
+    /* [in] */ KAllocator& allocator)
 {
     TransactionalReplicator::SPtr result = _new(TRANSACTIONALREPLICATOR_TAG, allocator) TransactionalReplicator(
         traceId, 
@@ -168,7 +168,7 @@ TransactionalReplicator::SPtr TransactionalReplicator::Create(
 }
 
 ktl::StatusCode TransactionalReplicator::RegisterTransactionChangeHandler(
-    ITransactionChangeHandler& transactionChangeHandler) noexcept
+    /* [in] */ ITransactionChangeHandler& transactionChangeHandler) noexcept
 {
     return loggingReplicator_->RegisterTransactionChangeHandler(transactionChangeHandler);
 }
@@ -179,7 +179,7 @@ ktl::StatusCode TransactionalReplicator::UnRegisterTransactionChangeHandler() no
 }
 
 ktl::StatusCode TransactionalReplicator::RegisterStateManagerChangeHandler(
-    IStateManagerChangeHandler& stateManagerChangeHandler) noexcept
+    /* [in] */ IStateManagerChangeHandler& stateManagerChangeHandler) noexcept
 {
     return stateManager_->RegisterStateManagerChangeHandler(stateManagerChangeHandler);
 }
@@ -190,8 +190,8 @@ ktl::StatusCode TransactionalReplicator::UnRegisterStateManagerChangeHandler() n
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::BackupAsync(
-    IBackupCallbackHandler & backupCallbackHandler,
-    BackupInfo & result) noexcept
+    /* [in] */ IBackupCallbackHandler & backupCallbackHandler,
+    /* [out] */ BackupInfo & result) noexcept
 {
     ApiEntryAsync();
 
@@ -201,11 +201,11 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::BackupAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::BackupAsync(
-    IBackupCallbackHandler & backupCallbackHandler,
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken,
-    BackupInfo & result) noexcept
+    /* [in] */ IBackupCallbackHandler & backupCallbackHandler,
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ BackupInfo & result) noexcept
 {
     ApiEntryAsync();
 
@@ -220,7 +220,7 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::BackupAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::RestoreAsync(
-    KString const & backupFolder) noexcept
+    /* [in] */ KString const & backupFolder) noexcept
 {
     ApiEntryAsync();
 
@@ -230,10 +230,10 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::RestoreAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::RestoreAsync(
-    KString const & backupFolder,
-    FABRIC_RESTORE_POLICY restorePolicy,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ KString const & backupFolder,
+    /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -388,7 +388,7 @@ void TransactionalReplicator::Abort()
     ToTask(task);
 }
 
-Awaitable<ktl::StatusCode> TransactionalReplicator::ChangeRoleAsync(FABRIC_REPLICA_ROLE newRole)
+Awaitable<ktl::StatusCode> TransactionalReplicator::ChangeRoleAsync(/* [in] */ FABRIC_REPLICA_ROLE newRole)
 {
     TREventSource::Events->ChangeRole(
         TracePartitionId,
@@ -553,8 +553,8 @@ Task TransactionalReplicator::OnServiceCloseAsync() noexcept
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::TryRemoveCheckpointAsync(
-    std::int64_t checkpointLsnToBeRemoved,
-    std::int64_t nextCheckpointLsn) noexcept
+    /* [in] */ std::int64_t checkpointLsnToBeRemoved,
+    /* [in] */ std::int64_t nextCheckpointLsn) noexcept
 {
     ApiEntryAsync();
     
@@ -564,16 +564,16 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::TryRemoveCheckpointAsync(
 }
 
 ktl::StatusCode TransactionalReplicator::TryRemoveVersion(
-    std::int64_t stateProviderId,
-    std::int64_t commitLsn,
-    std::int64_t nextCommitLsn,
-    TryRemoveVersionResult::SPtr & result) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t commitLsn,
+    /* [in] */ std::int64_t nextCommitLsn,
+    /* [out] */ TryRemoveVersionResult::SPtr & result) noexcept
 {
     ApiEntry();
     return loggingReplicator_->TryRemoveVersion(stateProviderId, commitLsn, nextCommitLsn, result);
 }
 
-Awaitable<ktl::StatusCode> TransactionalReplicator::RegisterAsync(std::int64_t & lsn) noexcept
+Awaitable<ktl::StatusCode> TransactionalReplicator::RegisterAsync(/* [out] */ std::int64_t & lsn) noexcept
 {
     ApiEntryAsync();
     
@@ -582,7 +582,7 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::RegisterAsync(std::int64_t &
     co_return status;
 }
 
-ktl::StatusCode TransactionalReplicator::UnRegister(std::int64_t visibilityVersionNumber) noexcept
+ktl::StatusCode TransactionalReplicator::UnRegister(/* [in] */ std::int64_t visibilityVersionNumber) noexcept
 {
     ApiEntry();
     return loggingReplicator_->UnRegister(visibilityVersionNumber);
@@ -627,8 +627,8 @@ ktl::StatusCode TransactionalReplicator::CreateAtomicRedoOperation(AtomicRedoOpe
 }
 
 ktl::StatusCode TransactionalReplicator::SingleOperationTransactionAbortUnlock(
-    std::int64_t stateProviderId,
-    OperationContext const & operationContext) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ OperationContext const & operationContext) noexcept
 {
     ApiEntry();
 
@@ -638,8 +638,8 @@ ktl::StatusCode TransactionalReplicator::SingleOperationTransactionAbortUnlock(
 }
 
 ktl::StatusCode TransactionalReplicator::ErrorIfStateProviderIsNotRegistered(
-    std::int64_t stateProviderId,
-    std::int64_t transactionId) noexcept
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t transactionId) noexcept
 {
     ApiEntry();
 
@@ -647,12 +647,12 @@ ktl::StatusCode TransactionalReplicator::ErrorIfStateProviderIsNotRegistered(
 }
 
 ktl::StatusCode TransactionalReplicator::BeginTransaction(
-    Transaction & transaction,
-    Utilities::OperationData const * const metaData,
-    Utilities::OperationData const * const undo,
-    Utilities::OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ Utilities::OperationData const * const metaData,
+    /* [in][optional] */ Utilities::OperationData const * const undo,
+    /* [in][optional] */ Utilities::OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     ApiEntry();
 
@@ -666,13 +666,13 @@ ktl::StatusCode TransactionalReplicator::BeginTransaction(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::BeginTransactionAsync(
-    Transaction & transaction,
-    Utilities::OperationData const * const metaData,
-    Utilities::OperationData const * const undo,
-    Utilities::OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ Utilities::OperationData const * const metaData,
+    /* [in][optional] */ Utilities::OperationData const * const undo,
+    /* [in][optional] */ Utilities::OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -689,12 +689,12 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::BeginTransactionAsync(
 }
 
 ktl::StatusCode TransactionalReplicator::AddOperation(
-    Transaction & transaction,
-    Utilities::OperationData const * const metaData,
-    Utilities::OperationData const * const undo,
-    Utilities::OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in][optional] */ Utilities::OperationData const * const metaData,
+    /* [in][optional] */ Utilities::OperationData const * const undo,
+    /* [in][optional] */ Utilities::OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext) noexcept
 {
     ApiEntry();
 
@@ -708,13 +708,13 @@ ktl::StatusCode TransactionalReplicator::AddOperation(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::AddOperationAsync(
-    AtomicOperation & atomicOperation,
-    Utilities::OperationData const * const metaData,
-    Utilities::OperationData const * const undo,
-    Utilities::OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ AtomicOperation & atomicOperation,
+    /* [in][optional] */ Utilities::OperationData const * const metaData,
+    /* [in][optional] */ Utilities::OperationData const * const undo,
+    /* [in][optional] */ Utilities::OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -731,12 +731,12 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::AddOperationAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::AddOperationAsync(
-    AtomicRedoOperation & atomicRedoOperation,
-    Utilities::OperationData const * const metaData,
-    Utilities::OperationData const * const redo,
-    std::int64_t stateProviderId,
-    OperationContext const * const operationContext,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ AtomicRedoOperation & atomicRedoOperation,
+    /* [in][optional] */ Utilities::OperationData const * const metaData,
+    /* [in][optional] */ Utilities::OperationData const * const redo,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in][optional] */ OperationContext const * const operationContext,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -752,8 +752,8 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::AddOperationAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::CommitTransactionAsync(
-    Transaction & transaction,
-    std::int64_t & commitLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [out] */ std::int64_t & commitLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -763,8 +763,8 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::CommitTransactionAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::AbortTransactionAsync(
-    Transaction & transaction,
-    std::int64_t & abortLsn) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [out] */ std::int64_t & abortLsn) noexcept
 {
     ApiEntryAsync();
 
@@ -774,8 +774,8 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::AbortTransactionAsync(
 }
 
 ktl::StatusCode TransactionalReplicator::Get(
-    KUriView const & stateProviderName,
-    IStateProvider2::SPtr & stateProvider) noexcept
+    /* [in] */ KUriView const & stateProviderName,
+    /* [out] */ IStateProvider2::SPtr & stateProvider) noexcept
 {
     ApiEntry();
 
@@ -785,12 +785,12 @@ ktl::StatusCode TransactionalReplicator::Get(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::AddAsync(
-    Transaction & transaction,
-    KUriView const & stateProviderName,
-    KStringView const & stateProvider,
-    OperationData const * const initializationParameters,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ KStringView const & stateProvider,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -806,10 +806,10 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::AddAsync(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::RemoveAsync(
-    Transaction & transaction,
-    KUriView const & stateProviderName,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const & stateProviderName,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -823,8 +823,8 @@ Awaitable<ktl::StatusCode> TransactionalReplicator::RemoveAsync(
 }
 
 ktl::StatusCode TransactionalReplicator::CreateEnumerator(
-    bool parentsOnly,
-    IEnumerator<KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
+    /* [in] */ bool parentsOnly,
+    /* [out] */ IEnumerator<KeyValuePair<KUri::CSPtr, IStateProvider2::SPtr>>::SPtr & outEnumerator) noexcept
 {
     ApiEntry();
 
@@ -832,14 +832,14 @@ ktl::StatusCode TransactionalReplicator::CreateEnumerator(
 }
 
 Awaitable<ktl::StatusCode> TransactionalReplicator::GetOrAddAsync(
-    Transaction & transaction,
-    KUriView const& stateProviderName,
-    KStringView const & stateProviderTypeName,
-    IStateProvider2::SPtr & stateProvider,
-    bool & alreadyExist,
-    OperationData const * const initializationParameters,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Transaction & transaction,
+    /* [in] */ KUriView const& stateProviderName,
+    /* [in] */ KStringView const & stateProviderTypeName,
+    /* [out] */ IStateProvider2::SPtr & stateProvider,
+    /* [out] */ bool & alreadyExist,
+    /* [in][optional] */ OperationData const * const initializationParameters,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken) noexcept
 {
     ApiEntryAsync();
 
@@ -874,21 +874,21 @@ IStatefulPartition::SPtr TransactionalReplicator::get_StatefulPartition() const
     return partition_;
 }
 
-ktl::StatusCode TransactionalReplicator::GetLastStableSequenceNumber(std::int64_t & lsn) noexcept
+ktl::StatusCode TransactionalReplicator::GetLastStableSequenceNumber(/* [out] */ std::int64_t & lsn) noexcept
 {
     ApiEntry();
 
     return loggingReplicator_->GetLastStableSequenceNumber(lsn);
 }
 
-ktl::StatusCode TransactionalReplicator::GetLastCommittedSequenceNumber(std::int64_t & lsn) noexcept
+ktl::StatusCode TransactionalReplicator::GetLastCommittedSequenceNumber(/* [out] */ std::int64_t & lsn) noexcept
 {
     ApiEntry();
 
     return loggingReplicator_->GetLastCommittedSequenceNumber(lsn);
 }
 
-ktl::StatusCode TransactionalReplicator::GetCurrentEpoch(FABRIC_EPOCH & result) noexcept
+ktl::StatusCode TransactionalReplicator::GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & result) noexcept
 {
     ApiEntry();
 
@@ -903,8 +903,8 @@ ktl::StatusCode TransactionalReplicator::Test_RequestCheckpointAfterNextTransact
 }
 
 ktl::StatusCode TransactionalReplicator::Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
-    std::int64_t & lastPeriodicCheckpointTimeTicks,
-    std::int64_t & lastPeriodicTruncationTimeTicks) noexcept
+    /* [out] */ std::int64_t & lastPeriodicCheckpointTimeTicks,
+    /* [out] */ std::int64_t & lastPeriodicTruncationTimeTicks) noexcept
 {
     return loggingReplicator_->Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
         lastPeriodicCheckpointTimeTicks,

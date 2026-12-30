@@ -20,7 +20,7 @@ namespace ReplicationComponent {
     using Common::ErrorCode;
 
     Replicator::BuildIdleAsyncOperation::BuildIdleAsyncOperation(
-        Replicator & parent,
+        /* [in] */ Replicator & parent,
         ReplicaInformation const & replica,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & state)

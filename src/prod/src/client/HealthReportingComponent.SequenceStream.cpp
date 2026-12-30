@@ -61,24 +61,24 @@ public:
 
     Common::ErrorCode ProcessReport(
         ServiceModel::HealthReport && report,
-        HealthReportWrapperPtr & insertedReport,
-        long & updateCount);
+        /* [in][out] */ HealthReportWrapperPtr & insertedReport,
+        /* [out] */ long & updateCount);
 
     Common::ErrorCode ProcessReportResult(
         Management::HealthManager::HealthReportResult const & reportResult,
-        long & updateCount);
+        /* [out] */ long & updateCount);
 
     void GetContent(
         size_t maxNumberOfReports,
         Common::TimeSpan const & sendRetryInterval,
-        std::vector<ServiceModel::HealthReport> & reports) const;
+        /* [in][out] */ std::vector<ServiceModel::HealthReport> & reports) const;
 
     void GetSortedContent(
         size_t maxNumberOfReports,
         FABRIC_SEQUENCE_NUMBER lastAcceptedSN,
-        std::vector<ServiceModel::HealthReport> & reports,
-        size_t & currentReportCount,
-        FABRIC_SEQUENCE_NUMBER & lastLsn) const;
+        /* [out] */ std::vector<ServiceModel::HealthReport> & reports,
+        /* [out] */ size_t & currentReportCount,
+        /* [out] */ FABRIC_SEQUENCE_NUMBER & lastLsn) const;
     
 private:
     using ReportsIterator = std::map<std::wstring, HealthReportWrapperUPtr>::const_iterator;
@@ -87,20 +87,20 @@ private:
 
     Common::ErrorCode CanAcceptReport(
         ServiceModel::HealthReport const & report,
-        bool & found) const;
+        /* [out] */ bool & found) const;
 
     Common::ErrorCode GetReport(
         std::wstring const & reportEntityPropertyId,
-        ReportsIterator & reportsIter) const;
+        /* [in][out] */ ReportsIterator & reportsIter) const;
 
-    void AddSortedHealthReport(HealthReportWrapperPtr const reportPtr);
-    void RemoveSortedHealthReport(HealthReportWrapperPtr const reportPtr);
+    void AddSortedHealthReport(/* [in] */ HealthReportWrapperPtr const reportPtr);
+    void RemoveSortedHealthReport(/* [in] */ HealthReportWrapperPtr const reportPtr);
 
-    void RemoveEntityHealthReport(std::vector<HealthReportWrapperPtr> & entityReports, HealthReportWrapperPtr const report);
-    void ReplaceEntityHealthReport(std::vector<HealthReportWrapperPtr> & entityReports, HealthReportWrapperPtr const report, HealthReportWrapperPtr const newReport);
+    void RemoveEntityHealthReport(/* [in] */ std::vector<HealthReportWrapperPtr> & entityReports, /* [in] */ HealthReportWrapperPtr const report);
+    void ReplaceEntityHealthReport(/* [in] */ std::vector<HealthReportWrapperPtr> & entityReports, /* [in] */ HealthReportWrapperPtr const report, /* [in] */ HealthReportWrapperPtr const newReport);
 
-    void CleanEntityReports(std::vector<HealthReportWrapperPtr> & entityReports, long & updateCount);
-    void RemoveReport(HealthReportsMap::ReportsIterator reportsIter, std::vector<HealthReportWrapperPtr> & entityReports, long & updateCount);
+    void CleanEntityReports(/* [in] */ std::vector<HealthReportWrapperPtr> & entityReports, /* [out] */ long & updateCount);
+    void RemoveReport(HealthReportsMap::ReportsIterator reportsIter, /* [in] */ std::vector<HealthReportWrapperPtr> & entityReports, /* [out] */ long & updateCount);
 
 private:
     // References kept alive by the parent sequence stream.
@@ -163,7 +163,7 @@ bool HealthReportingComponent::SequenceStream::get_IsPreInitializing() const
     return state_ == SequenceStreamState::PreInitializing;
 }
 
-ErrorCode HealthReportingComponent::SequenceStream::PreInitialize(FABRIC_INSTANCE_ID instance, long & updateCount)
+ErrorCode HealthReportingComponent::SequenceStream::PreInitialize(FABRIC_INSTANCE_ID instance, /* [out] */ long & updateCount)
 {
     AcquireWriteLock grab(lock_);
 
@@ -204,7 +204,7 @@ ErrorCode HealthReportingComponent::SequenceStream::PostInitialize(FABRIC_SEQUEN
     return ErrorCodeValue::Success;
 }
 
-ErrorCode HealthReportingComponent::SequenceStream::GetProgress(FABRIC_SEQUENCE_NUMBER & progress) const
+ErrorCode HealthReportingComponent::SequenceStream::GetProgress(/* [out] */ FABRIC_SEQUENCE_NUMBER & progress) const
 {
     AcquireReadLock grab(lock_);
 
@@ -243,7 +243,7 @@ ErrorCode HealthReportingComponent::SequenceStream::HealthSkipSequence(FABRIC_SE
 ErrorCode HealthReportingComponent::SequenceStream::ProcessReport(
     HealthReport && report,
     bool sendImmediately,
-    long & updateCount)
+    /* [out] */ long & updateCount)
 {
     AcquireWriteLock grab(lock_);
 
@@ -305,7 +305,7 @@ ErrorCode HealthReportingComponent::SequenceStream::ProcessReport(
     return error;
 }
 
-void HealthReportingComponent::SequenceStream::ProcessReportResult(HealthReportResult const & reportResult, long & updateCount)
+void HealthReportingComponent::SequenceStream::ProcessReportResult(HealthReportResult const & reportResult, /* [out] */ long & updateCount)
 {
     updateCount = 0;
 
@@ -403,8 +403,8 @@ void HealthReportingComponent::SequenceStream::ProcessSequenceResult(
 void HealthReportingComponent::SequenceStream::GetContent(
     int maxNumberOfReports,
     Common::TimeSpan const & sendRetryInterval,
-    vector<HealthReport> & reports,
-    vector<SequenceStreamInformation> & sequenceStreams)
+    /* [in][out] */ vector<HealthReport> & reports,
+    /* [in][out] */ vector<SequenceStreamInformation> & sequenceStreams)
 {
     ASSERT_IF(maxNumberOfReports <= 0,
         "Invalid value for maxNumberOfReports {0}. this={1}", maxNumberOfReports, *this);
@@ -499,8 +499,8 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::Clear()
 
 Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::ProcessReport(
     ServiceModel::HealthReport && report,
-    HealthReportWrapperPtr & insertedReport,
-    long & updateCount)
+    /* [in][out] */ HealthReportWrapperPtr & insertedReport,
+    /* [out] */ long & updateCount)
 {
     // First, look for the report in the map of reports per entity
     bool replaceReport = false;
@@ -603,7 +603,7 @@ Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::Pr
 
 Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::ProcessReportResult(
     HealthReportResult const & reportResult,
-    long & updateCount)
+    /* [out] */ long & updateCount)
 {
     HealthReportingComponent::SequenceStream::HealthReportsMap::ReportsIterator reportsIter;
     auto error = GetReport(reportResult.EntityPropertyId, reportsIter);
@@ -640,7 +640,7 @@ Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::Pr
 
 Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::CanAcceptReport(
     ServiceModel::HealthReport const & report,
-    bool & found) const
+    /* [out] */ bool & found) const
 {
     auto reportsIter = reports_.find(report.EntityPropertyId);
     if (reportsIter == reports_.end())
@@ -665,7 +665,7 @@ Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::Ca
 
 Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::GetReport(
     std::wstring const & reportEntityPropertyId,
-    ReportsIterator & reportsIter) const
+    /* [in][out] */ ReportsIterator & reportsIter) const
 {
     reportsIter = reports_.find(reportEntityPropertyId);
     if (reportsIter == reports_.end())
@@ -679,7 +679,7 @@ Common::ErrorCode HealthReportingComponent::SequenceStream::HealthReportsMap::Ge
 void HealthReportingComponent::SequenceStream::HealthReportsMap::GetContent(
     size_t maxNumberOfReports,
     Common::TimeSpan const & sendRetryInterval,
-    vector<HealthReport> & reports) const
+    /* [in][out] */ vector<HealthReport> & reports) const
 {
     ASSERT_IF(useSequenceStreamProtocol_, "{0}: GetContent: use sequence stream protocol, should not get reports from list of reports, but sorted reports list.", ownerId_);
     size_t currentReportCount = 0;
@@ -696,9 +696,9 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::GetContent(
 void HealthReportingComponent::SequenceStream::HealthReportsMap::GetSortedContent(
     size_t maxNumberOfReports,
     FABRIC_SEQUENCE_NUMBER lastAcceptedSN,
-    std::vector<ServiceModel::HealthReport> & reports,
-    size_t & currentReportCount,
-    FABRIC_SEQUENCE_NUMBER & lastLsn) const
+    /* [out] */ std::vector<ServiceModel::HealthReport> & reports,
+    /* [out] */ size_t & currentReportCount,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastLsn) const
 {
     ASSERT_IFNOT(useSequenceStreamProtocol_, "{0}: GetSortedContent: use sequence stream protocol is false, should not get reports from list of sorted reports list.", ownerId_);
     sortedHealthReports_.GetContentUpTo(maxNumberOfReports, lastAcceptedSN, reports, currentReportCount, lastLsn);
@@ -709,7 +709,7 @@ size_t HealthReportingComponent::SequenceStream::HealthReportsMap::EstimateHealt
     return (report.Report.EntityPropertyId.size() + 1) * sizeof(wchar_t) + report.Report.EstimateSize();
 }
 
-void HealthReportingComponent::SequenceStream::HealthReportsMap::AddSortedHealthReport(HealthReportWrapperPtr const report)
+void HealthReportingComponent::SequenceStream::HealthReportsMap::AddSortedHealthReport(/* [in] */ HealthReportWrapperPtr const report)
 {
     if (useSequenceStreamProtocol_)
     {
@@ -718,7 +718,7 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::AddSortedHealth
     }
 }
 
-void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveSortedHealthReport(HealthReportWrapperPtr const report)
+void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveSortedHealthReport(/* [in] */ HealthReportWrapperPtr const report)
 {
     if (useSequenceStreamProtocol_)
     {
@@ -728,8 +728,8 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveSortedHea
 }
 
 void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveEntityHealthReport(
-    std::vector<HealthReportWrapperPtr> & entityReports,
-    HealthReportWrapperPtr const report)
+    /* [in] */ std::vector<HealthReportWrapperPtr> & entityReports,
+    /* [in] */ HealthReportWrapperPtr const report)
 {
     // Find the report in the vector using pointer comparison. O(n)
     // To remove it, swap last entry with the found one, since order is not important. O(1)
@@ -740,9 +740,9 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveEntityHea
 }
 
 void HealthReportingComponent::SequenceStream::HealthReportsMap::ReplaceEntityHealthReport(
-    std::vector<HealthReportWrapperPtr> & entityReports,
-    HealthReportWrapperPtr const report,
-    HealthReportWrapperPtr const newReport)
+    /* [in] */ std::vector<HealthReportWrapperPtr> & entityReports,
+    /* [in] */ HealthReportWrapperPtr const report,
+    /* [in] */ HealthReportWrapperPtr const newReport)
 {
     auto it = find(entityReports.begin(), entityReports.end(), report);
     ASSERT_IF(it == entityReports.end(), "{0}: Error removing {1} from entity reports list: not found", ownerId_, *report);
@@ -751,8 +751,8 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::ReplaceEntityHe
 
 void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveReport(
     HealthReportingComponent::SequenceStream::HealthReportsMap::ReportsIterator reportsIter,
-    std::vector<HealthReportWrapperPtr> & entityReports,
-    long & updateCount)
+    /* [in] */ std::vector<HealthReportWrapperPtr> & entityReports,
+    /* [out] */ long & updateCount)
 {
     HealthReportWrapperPtr oldReport = (reportsIter->second).get();
 
@@ -770,8 +770,8 @@ void HealthReportingComponent::SequenceStream::HealthReportsMap::RemoveReport(
 }
 
 void HealthReportingComponent::SequenceStream::HealthReportsMap::CleanEntityReports(
-    std::vector<HealthReportWrapperPtr> & entityReports,
-    long & updateCount)
+    /* [in] */ std::vector<HealthReportWrapperPtr> & entityReports,
+    /* [out] */ long & updateCount)
 {
     for (auto const & oldReport : entityReports)
     {

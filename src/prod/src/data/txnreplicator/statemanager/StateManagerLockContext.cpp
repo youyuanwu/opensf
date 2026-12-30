@@ -15,11 +15,11 @@ using namespace TxnReplicator;
 using namespace Data::StateManager;
 
 ktl::StatusCode StateManagerLockContext::Create(
-    KUri const & key,
-    std::int64_t stateProviderId,
-    MetadataManager& metadataManager,
-    KAllocator& allocator,
-    SPtr & result) noexcept
+    /* [in] */ KUri const & key,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ MetadataManager& metadataManager,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(SM_TRANSACTIONCONTEXT_TAG, allocator) StateManagerLockContext(key, stateProviderId, metadataManager);
     if (result == nullptr)
@@ -36,8 +36,8 @@ ktl::StatusCode StateManagerLockContext::Create(
 }
 
 ktl::Awaitable<ktl::StatusCode> StateManagerLockContext::AcquireReadLockAsync(
-    TimeSpan const& timeout,
-    CancellationToken const& cancellationToken) noexcept
+    /* [in] */ TimeSpan const& timeout,
+    /* [in] */ CancellationToken const& cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -74,8 +74,8 @@ ktl::Awaitable<ktl::StatusCode> StateManagerLockContext::AcquireReadLockAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> StateManagerLockContext::AcquireWriteLockAsync(
-    TimeSpan const& timeout,
-    CancellationToken const& cancellationToken) noexcept
+    /* [in] */ TimeSpan const& timeout,
+    /* [in] */ CancellationToken const& cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -111,7 +111,7 @@ ktl::Awaitable<ktl::StatusCode> StateManagerLockContext::AcquireWriteLockAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::StatusCode StateManagerLockContext::ReleaseLock(std::int64_t transactionId) noexcept
+ktl::StatusCode StateManagerLockContext::ReleaseLock(/* [in] */ std::int64_t transactionId) noexcept
 {
     MetadataManager::SPtr metadataManagerSPtr(metadataManagerSPtr_->TryGetTarget());
 
@@ -167,7 +167,7 @@ ktl::StatusCode StateManagerLockContext::ReleaseLock(std::int64_t transactionId)
     return STATUS_SUCCESS;
 }
 
-ktl::StatusCode StateManagerLockContext::Unlock(StateManagerTransactionContext & transactionContext) noexcept
+ktl::StatusCode StateManagerLockContext::Unlock(/* [in] */ StateManagerTransactionContext & transactionContext) noexcept
 {
     MetadataManager::SPtr metadataManagerSPtr = nullptr;
 
@@ -192,9 +192,9 @@ void StateManagerLockContext::Dispose()
 }
 
 NOFAIL StateManagerLockContext::StateManagerLockContext(
-    KUri const & key,
-    std::int64_t stateProviderId,
-    MetadataManager & metadataManager)
+    /* [in] */ KUri const & key,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ MetadataManager & metadataManager)
     : key_(&key)
     , stateProviderId_(stateProviderId)
     , metadataManagerSPtr_(metadataManager.GetWeakRef())

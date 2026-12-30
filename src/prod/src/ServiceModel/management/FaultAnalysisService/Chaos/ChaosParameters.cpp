@@ -93,8 +93,8 @@ Common::ErrorCode ChaosParameters::FromPublicApi(
 }
 
 void ChaosParameters::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_PARAMETERS & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_PARAMETERS & result) const
 {
     result.MaxClusterStabilizationTimeoutInSeconds = maxClusterStabilizationTimeoutInSeconds_;
     result.WaitTimeBetweenIterationsInSeconds = waitTimeBetweenIterationsInSeconds_;

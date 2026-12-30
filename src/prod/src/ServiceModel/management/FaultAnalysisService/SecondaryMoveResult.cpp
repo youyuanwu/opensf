@@ -64,7 +64,7 @@ ErrorCode SecondaryMoveResult::FromPublicApi(FABRIC_MOVE_SECONDARY_RESULT const 
     return ErrorCodeValue::Success;
 }
 
-void SecondaryMoveResult::ToPublicApi(ScopedHeap & heap, FABRIC_MOVE_SECONDARY_RESULT & publicResult) const
+void SecondaryMoveResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_MOVE_SECONDARY_RESULT & publicResult) const
 {
     publicResult.CurrentNodeName = heap.AddString(currentSecondaryNodeName_);
 

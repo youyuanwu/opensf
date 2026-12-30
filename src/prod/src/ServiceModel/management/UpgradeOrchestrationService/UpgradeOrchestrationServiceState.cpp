@@ -65,7 +65,7 @@ UpgradeOrchestrationServiceState::UpgradeOrchestrationServiceState(
 { 
 }
 
-void UpgradeOrchestrationServiceState::ToPublicApi(Common::ScopedHeap & heap, FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE & state) const
+void UpgradeOrchestrationServiceState::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE & state) const
 {
 	state.CurrentCodeVersion = heap.AddString(currentCodeVersion_);
 	state.CurrentManifestVersion = heap.AddString(currentManifestVersion_);

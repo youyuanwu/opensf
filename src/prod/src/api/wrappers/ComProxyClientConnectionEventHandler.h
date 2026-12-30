@@ -25,7 +25,7 @@ namespace Api
 
         Common::ErrorCode OnDisconnected(Naming::GatewayDescription const &, Common::ErrorCode const &);
 
-        Common::ErrorCode OnClaimsRetrieval(std::shared_ptr<Transport::ClaimsRetrievalMetadata> const &, std::wstring &);
+        Common::ErrorCode OnClaimsRetrieval(std::shared_ptr<Transport::ClaimsRetrievalMetadata> const &, /* [out] */ std::wstring &);
             
     private:
         Common::ComPointer<IFabricClientConnectionEventHandler> const comImpl_;

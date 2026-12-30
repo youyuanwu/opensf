@@ -259,7 +259,7 @@ namespace Naming
     ErrorCode PartitionedServiceDescriptor::Create(
         ServiceDescription const & serviceDescription,
         vector<ConsistencyUnitDescription> const & inputDescriptions,
-        PartitionedServiceDescriptor & result)
+        /* [out] */ PartitionedServiceDescriptor & result)
     {
         if (inputDescriptions.empty())
         {
@@ -389,7 +389,7 @@ namespace Naming
         ServiceDescription const & service,
         int64 minPartitionIdInclusive,
         int64 maxPartitionIdInclusive,
-        PartitionedServiceDescriptor & result)
+        /* [out] */ PartitionedServiceDescriptor & result)
     {
         PartitionedServiceDescriptor psd(service, minPartitionIdInclusive, maxPartitionIdInclusive, -1);
 
@@ -410,7 +410,7 @@ namespace Naming
 
     ErrorCode PartitionedServiceDescriptor::Create(
         ServiceDescription const & service,
-        PartitionedServiceDescriptor & result)
+        /* [out] */ PartitionedServiceDescriptor & result)
     {
         PartitionedServiceDescriptor psd(service);
 
@@ -432,7 +432,7 @@ namespace Naming
     ErrorCode PartitionedServiceDescriptor::Create(
         ServiceDescription const & service,
         std::vector<std::wstring> const & partitionNames,
-        PartitionedServiceDescriptor & result)
+        /* [out] */ PartitionedServiceDescriptor & result)
     {
         PartitionedServiceDescriptor psd(service, partitionNames, -1);
 
@@ -465,7 +465,7 @@ namespace Naming
 
     bool PartitionedServiceDescriptor::TryGetPartitionInfo(
         Reliability::ConsistencyUnitId const & cuid,
-        PartitionInfo & result) const
+        /* [out] */ PartitionInfo & result) const
     {
         switch (partitionScheme_)
         {
@@ -582,7 +582,7 @@ namespace Naming
 
     bool PartitionedServiceDescriptor::TryGetCuid(
         PartitionKey const & key, 
-        Reliability::ConsistencyUnitId & cuid) const
+        /* [out] */ Reliability::ConsistencyUnitId & cuid) const
     {
         int partitionIndex;
         if (TryGetPartitionIndex(key, partitionIndex))
@@ -787,7 +787,7 @@ namespace Naming
     }
 
     // NOTE: Removes service type qualification
-    void PartitionedServiceDescriptor::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
+    void PartitionedServiceDescriptor::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
     {
         Common::Win32ULong const initDataSize = static_cast<const Common::Win32ULong>(Service.get_InitializationData().size());
         auto initData = heap.AddArray<std::uint8_t>(initDataSize);
@@ -2187,7 +2187,7 @@ namespace Naming
         cuids_ = move(cuids);
     }
 
-    ErrorCode PartitionedServiceDescriptor::AddNamedPartitions(vector<wstring> const & names, vector<ConsistencyUnitDescription> & cuidResults)
+    ErrorCode PartitionedServiceDescriptor::AddNamedPartitions(vector<wstring> const & names, /* [out] */ vector<ConsistencyUnitDescription> & cuidResults)
     {
         if (partitionScheme_ != FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_NAMED)
         {
@@ -2222,7 +2222,7 @@ namespace Naming
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode PartitionedServiceDescriptor::RemoveNamedPartitions(vector<wstring> const & names, vector<ConsistencyUnitDescription> & cuidResults)
+    ErrorCode PartitionedServiceDescriptor::RemoveNamedPartitions(vector<wstring> const & names, /* [out] */ vector<ConsistencyUnitDescription> & cuidResults)
     {
         if (partitionScheme_ != FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_NAMED)
         {
@@ -2430,7 +2430,7 @@ namespace Naming
         return ErrorCode::Success();
     }
 
-    void PartitionedServiceDescriptor::GetPartitionRange(int partitionIndex, int64 & partitionLowKey, int64 & partitionHighKey) const
+    void PartitionedServiceDescriptor::GetPartitionRange(int partitionIndex, /* [out] */ int64 & partitionLowKey, /* [out] */ int64 & partitionHighKey) const
     {
         if (!TryGetPartitionRange(lowRange_, highRange_, service_.get_PartitionCount(), partitionIndex, partitionLowKey, partitionHighKey))
         {
@@ -2444,7 +2444,7 @@ namespace Naming
 
     bool PartitionedServiceDescriptor::TryGetPartitionIndex(
         PartitionKey const & key, 
-        int & partitionIndex) const
+        /* [out] */ int & partitionIndex) const
     {
         switch (key.KeyType)
         {
@@ -2570,8 +2570,8 @@ namespace Naming
         int64 serviceHighKey,
         int numPartitions, 
         int partitionIndex, 
-        int64 & partitionLowKey,
-        int64 & partitionHighKey)
+        /* [out] */ int64 & partitionLowKey,
+        /* [out] */ int64 & partitionHighKey)
     {
        if ((serviceLowKey > serviceHighKey) || (numPartitions <= 0) || (partitionIndex >= numPartitions))
        {
@@ -2648,7 +2648,7 @@ namespace Naming
         return true;
     }
 
-    bool PartitionedServiceDescriptor::TryGetPartitionIndex( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int64 key, int & partitionIndex)
+    bool PartitionedServiceDescriptor::TryGetPartitionIndex( int64 serviceLowKey, int64 serviceHighKey, int numPartitions, int64 key, /* [out] */ int & partitionIndex)
     {
         if ((key < serviceLowKey) || (key > serviceHighKey) || (numPartitions <= 0))
         {
@@ -2732,7 +2732,7 @@ namespace Naming
     bool PartitionedServiceDescriptor::PartitionIndexCache<TKey>::TryGetPartitionIndex(
         TKey const & key, 
         vector<TKey> const & keys,
-        size_t & index)
+        /* [out] */ size_t & index)
     {
         {
             AcquireReadLock lock(indexCacheLock_);

@@ -23,9 +23,9 @@ namespace Store
 
     public:
         TransactionReplicator(
-            ReplicatedStore & replicatedStore,
-            Common::ComPointer<IFabricStateReplicator> const& innerReplicator,
-            Common::ComPointer<IFabricInternalStateReplicator> const& innerInternalReplicator);
+            /* [in] */ ReplicatedStore & replicatedStore,
+            /* [in] */ Common::ComPointer<IFabricStateReplicator> const& innerReplicator,
+            /* [in] */ Common::ComPointer<IFabricInternalStateReplicator> const& innerInternalReplicator);
 
         virtual ~TransactionReplicator();
 
@@ -42,25 +42,25 @@ namespace Store
         bool IsThrottleNeeded();
 
         Common::AsyncOperationSPtr BeginReplicate(
-            Store::ReplicatedStore::Transaction &,
-            Common::TimeSpan const timeout,
+            /* [in] */ Store::ReplicatedStore::Transaction &,
+            /* [in] */ Common::TimeSpan const timeout,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         Common::AsyncOperationSPtr BeginReplicate(
-            Store::ReplicatedStore::SimpleTransactionGroup &,
+            /* [in] */ Store::ReplicatedStore::SimpleTransactionGroup &,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         Common::AsyncOperationSPtr BeginReplicate(
-            Store::ReplicatedStore::SimpleTransaction &,
-            Common::TimeSpan const timeout,
+            /* [in] */ Store::ReplicatedStore::SimpleTransaction &,
+            /* [in] */ Common::TimeSpan const timeout,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         Common::AsyncOperationSPtr BeginReplicate(
-            Common::ErrorCode const & creationError,
-            Store::ReplicaActivityId const & activityId,
+            /* [in] */ Common::ErrorCode const & creationError,
+            /* [in] */ Store::ReplicaActivityId const & activityId,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
-        Common::ErrorCode EndReplicate(Common::AsyncOperationSPtr const &, ::FABRIC_SEQUENCE_NUMBER &);
+        Common::ErrorCode EndReplicate(Common::AsyncOperationSPtr const &, /* [out] */ ::FABRIC_SEQUENCE_NUMBER &);
 
         void Cleanup();
 
@@ -79,9 +79,9 @@ namespace Store
         void DrainReadyCommits(::FABRIC_SEQUENCE_NUMBER currentLsn, Common::ErrorCode const &);
         void FlushCommits();
         void ApplyReadyCommits(
-            std::queue<ReplicationAsyncOperationSPtr> &,
+            /* [in] */ std::queue<ReplicationAsyncOperationSPtr> &,
             ::FABRIC_SEQUENCE_NUMBER currentLsn,
-            Common::ErrorCode &);
+            /* [in] */ Common::ErrorCode &);
         Common::ErrorCode StartLocalCommit(ReplicationAsyncOperationSPtr const &);
         void OnCommitComplete(Common::AsyncOperationSPtr const &);
         
@@ -92,8 +92,8 @@ namespace Store
         bool IsThrottleNeededInternalCallerHoldsLock();
         void ScheduleThrottleNotificationCallerHoldsLock(bool enableThrottle);
 
-        bool ShouldScheduleThrottleNotification(bool & enableThrottle);
-        bool ShouldScheduleThrottleNotificationCallerHoldsLock(bool & enableThrottle);
+        bool ShouldScheduleThrottleNotification(/* [out] */ bool & enableThrottle);
+        bool ShouldScheduleThrottleNotificationCallerHoldsLock(/* [out] */ bool & enableThrottle);
 
         Common::ErrorCode InitializeThrottleCallerHoldsLock();
 

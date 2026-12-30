@@ -44,8 +44,8 @@ NodeHealth::~NodeHealth()
 }
 
 Common::ErrorCode NodeHealth::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_HEALTH & publicNodeHealth) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_HEALTH & publicNodeHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

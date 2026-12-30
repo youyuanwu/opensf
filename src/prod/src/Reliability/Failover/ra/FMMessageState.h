@@ -52,7 +52,7 @@ namespace Reliability
 
             bool ShouldRetry(
                 Common::StopwatchTime now,
-                int64 & sequenceNumber) const;
+                /* [out] */ int64 & sequenceNumber) const;
 
             void OnRetry(
                 Common::StopwatchTime now,

@@ -21,38 +21,38 @@ namespace TxnReplicator
         virtual ~ComTransactionalReplicatorFactory();
 
         HRESULT CreateReplicator(
-            FABRIC_REPLICA_ID replicaId,
-            Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-            IFabricStatefulServicePartition * partition,
-            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-            TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-            KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-            IFabricCodePackageActivationContext & codePackage,
-            BOOLEAN hasPersistedState,
-            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            IFabricStateProvider2Factory * factory,
-            IFabricDataLossHandler * userDataLossHandler,
-            IFabricPrimaryReplicator ** primaryReplicator,
-            PHANDLE transactionalReplicatorHandle) override;
+            /* [in] */ FABRIC_REPLICA_ID replicaId,
+            /* [in] */ Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+            /* [in] */ IFabricStatefulServicePartition * partition,
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+            /* [in][optional] */ TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+            /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+            /* [in] */ IFabricCodePackageActivationContext & codePackage,
+            /* [in] */ BOOLEAN hasPersistedState,
+            /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            /* [in] */ IFabricStateProvider2Factory * factory,
+            /* [in] */ IFabricDataLossHandler * userDataLossHandler,
+            /* [out] */ IFabricPrimaryReplicator ** primaryReplicator,
+            /* [out] */ PHANDLE transactionalReplicatorHandle) override;
 
         HRESULT CreateReplicator(
-            FABRIC_REPLICA_ID replicaId,
-            Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-            IFabricStatefulServicePartition * partition,
-            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-            TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-            KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-            IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
-            BOOLEAN hasPersistedState,
-            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            IFabricStateProvider2Factory * factory,
-            IFabricDataLossHandler * userDataLossHandler,
-            IFabricPrimaryReplicator ** primaryReplicator,
-            PHANDLE transactionalReplicatorHandle) override;
+            /* [in] */ FABRIC_REPLICA_ID replicaId,
+            /* [in] */ Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+            /* [in] */ IFabricStatefulServicePartition * partition,
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+            /* [in][optional] */ TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+            /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+            /* [in] */ IFabricTransactionalReplicatorRuntimeConfigurations * runtimeConfigurations,
+            /* [in] */ BOOLEAN hasPersistedState,
+            /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            /* [in] */ IFabricStateProvider2Factory * factory,
+            /* [in] */ IFabricDataLossHandler * userDataLossHandler,
+            /* [out] */ IFabricPrimaryReplicator ** primaryReplicator,
+            /* [out] */ PHANDLE transactionalReplicatorHandle) override;
 
         Common::ErrorCode Open(
-            KtlSystem & ktlSystem,
-            Data::Log::LogManager & logManager) override;
+            /* [in] */ KtlSystem & ktlSystem,
+            /* [in] */ Data::Log::LogManager & logManager) override;
  
     protected:
         virtual Common::ErrorCode OnOpen();
@@ -62,19 +62,19 @@ namespace TxnReplicator
     private:
 
         HRESULT CreateReplicatorPrivate(
-            FABRIC_REPLICA_ID replicaId,
-            Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
-            IFabricStatefulServicePartition * partition,
-            FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
-            IRuntimeFolders & runtimeFolders,
-            BOOLEAN hasPersistedState,
-            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
-            IFabricStateProvider2Factory * factory,
-            IFabricDataLossHandler * userDataLossHandler,
-            TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
-            KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
-            IFabricPrimaryReplicator ** primaryReplicator,
-            PHANDLE transactionalReplicatorHandle);
+            /* [in] */ FABRIC_REPLICA_ID replicaId,
+            /* [in] */ Reliability::ReplicationComponent::IReplicatorFactory & replicatorFactory,
+            /* [in] */ IFabricStatefulServicePartition * partition,
+            /* [in][optional] */ FABRIC_REPLICATOR_SETTINGS const * replicatorSettings,
+            /* [in] */ IRuntimeFolders & runtimeFolders,
+            /* [in] */ BOOLEAN hasPersistedState,
+            /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr && healthClient,
+            /* [in] */ IFabricStateProvider2Factory * factory,
+            /* [in] */ IFabricDataLossHandler * userDataLossHandler,
+            /* [in][optional] */ TRANSACTIONAL_REPLICATOR_SETTINGS const * transactionalReplicatorSettings,
+            /* [in][optional] */ KTLLOGGER_SHARED_LOG_SETTINGS const * ktlloggerSharedSettings,
+            /* [out] */ IFabricPrimaryReplicator ** primaryReplicator,
+            /* [out] */ PHANDLE transactionalReplicatorHandle);
 
         KtlSystem * ktlSystem_;
         Data::Log::LogManager::SPtr logManager_;

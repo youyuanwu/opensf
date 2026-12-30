@@ -50,7 +50,7 @@ namespace Common
         void WriteTo(TextWriter&, FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static ErrorCode FromString(std::wstring const & fabricVersionInstanceString, FabricVersionInstance & fabricVersionInstance);
+        static ErrorCode FromString(std::wstring const & fabricVersionInstanceString, /* [out] */ FabricVersionInstance & fabricVersionInstance);
 
         static std::string AddField(TraceEvent & traceEvent, std::string const & name);
         void FillEventData(TraceEventContext & context) const;        

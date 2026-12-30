@@ -252,8 +252,8 @@ void OperationManager::WriteTo(TextWriter & writer, FormatOptions const & option
 }
 
 void OperationManager::GetDetailsForQuery(
-    std::vector<ApiMonitoring::ApiName::Enum> & operations,
-    Common::DateTime & startTime) const
+    /* [out] */ std::vector<ApiMonitoring::ApiName::Enum> & operations,
+    /* [out] */ Common::DateTime & startTime) const
 {
     startTime = DateTime::Zero;
 

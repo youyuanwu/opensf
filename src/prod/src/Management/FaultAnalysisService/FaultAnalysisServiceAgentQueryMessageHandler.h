@@ -13,8 +13,8 @@ namespace Management
         {
         public:
             FaultAnalysisServiceAgentQueryMessageHandler(
-                FaultAnalysisServiceAgent &,
-                Query::QueryMessageHandlerUPtr & queryMessageHandler,
+                /* [in] */ FaultAnalysisServiceAgent &,
+                /* [in] */ Query::QueryMessageHandlerUPtr & queryMessageHandler,
                 Transport::MessageUPtr &&,
                 Transport::IpcReceiverContextUPtr &&,
                 Common::TimeSpan const,

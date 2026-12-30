@@ -46,7 +46,7 @@ ErrorCode NodeResult::FromPublicApi(FABRIC_NODE_RESULT const & publicResult)
     return ErrorCodeValue::Success;
 }
 
-void NodeResult::ToPublicApi(ScopedHeap & heap, FABRIC_NODE_RESULT & publicResult) const
+void NodeResult::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_NODE_RESULT & publicResult) const
 {
     publicResult.NodeName = heap.AddString(nodeName_);
 

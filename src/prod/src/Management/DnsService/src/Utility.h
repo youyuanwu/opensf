@@ -22,7 +22,7 @@ namespace DNS
             }
         }
 
-        HandleSPtr(HANDLE handle, HANDLE invalidValue) :
+        HandleSPtr(/* [in] */ HANDLE handle, /* [in][optional] */ HANDLE invalidValue) :
             Handle(handle), InvalidValue(invalidValue)
         {}
 
@@ -34,8 +34,8 @@ namespace DNS
 #endif
 
     void ExecuteCommandLine(
-        std::string const & cmdline,
-        std::string & output,
-        ULONG timeoutInSec,
-        IDnsTracer & tracer);
+        /* [in] */ std::string const & cmdline,
+        /* [out] */ std::string & output,
+        /* [in] */ ULONG timeoutInSec,
+        /* [in] */ IDnsTracer & tracer);
 }

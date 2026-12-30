@@ -26,7 +26,7 @@ namespace Common
 
         ULONG AddRef() override { return ++refCount_; }
         ULONG Release() override { return --refCount_; }
-        HRESULT QueryInterface(IID const & riid, void ** p) override;
+        HRESULT QueryInterface(/* [in] */ IID const & riid, /* [out] */ void ** p) override;
         int Method1() override { return 1; }
 
         ULONG refCount_;
@@ -46,7 +46,7 @@ namespace Common
 
         ULONG AddRef() override { return ++refCount_; }
         ULONG Release() override { return --refCount_; }
-        HRESULT QueryInterface(IID const & riid, void ** p) override { return owner_.QueryInterface(riid, p); }
+        HRESULT QueryInterface(/* [in] */ IID const & riid, /* [out] */ void ** p) override { return owner_.QueryInterface(riid, p); }
         int Method2() override { return 2; }
 
         ULONG refCount_;
@@ -54,8 +54,8 @@ namespace Common
     };
 
     HRESULT Component1::QueryInterface(
-        IID const & riid,
-        void ** p)
+        /* [in] */ IID const & riid,
+        /* [out] */ void ** p)
     {
         IUnknown * result = NULL;
 
@@ -296,7 +296,7 @@ namespace Common
         {
             struct FailedQuery : Component1
             {
-                HRESULT QueryInterface(IID const &, void ** result) override
+                HRESULT QueryInterface(/* [in] */ IID const &, /* [out] */ void ** result) override
                 {
                     *result = static_cast<ITest1 *>(this);
                     return E_NOINTERFACE;

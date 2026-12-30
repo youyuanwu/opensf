@@ -41,7 +41,7 @@ ServiceCache::ServiceTypeNotificationAsyncOperation::~ServiceTypeNotificationAsy
 
 ErrorCode ServiceCache::ServiceTypeNotificationAsyncOperation::End(
     AsyncOperationSPtr const& operation,
-    vector<ServiceTypeInfo> & processedInfos)
+    /* [out] */ vector<ServiceTypeInfo> & processedInfos)
 {
     auto thisPtr = AsyncOperation::End<ServiceTypeNotificationAsyncOperation>(operation);
 

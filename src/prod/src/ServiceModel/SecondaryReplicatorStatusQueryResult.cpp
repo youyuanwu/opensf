@@ -102,8 +102,8 @@ SecondaryReplicatorStatusQueryResult const & SecondaryReplicatorStatusQueryResul
 }
 
 ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
     ErrorCode ec;
 
@@ -143,7 +143,7 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
 }
 
 ErrorCode SecondaryReplicatorStatusQueryResult::FromPublicApi(
-    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    /* [in] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr)
     {

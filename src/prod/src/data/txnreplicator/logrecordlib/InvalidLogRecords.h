@@ -17,7 +17,7 @@ namespace Data
 
         public:
 
-            static InvalidLogRecords::SPtr Create(KAllocator & allocator);
+            static InvalidLogRecords::SPtr Create(/* [in] */ KAllocator & allocator);
 
             __declspec(property(get = get_InvLogRecord)) LogRecord::SPtr Inv_LogRecord;
             LogRecord::SPtr get_InvLogRecord() const
@@ -71,14 +71,14 @@ namespace Data
 
         private:
 
-            static LogRecord::SPtr InvalidLogRecord(KAllocator & allocator);
-            static LogicalLogRecord::SPtr InvalidLogicalLogRecord(KAllocator & allocator);
-            static PhysicalLogRecord::SPtr InvalidPhysicalLogRecord(KAllocator & allocator);
-            static TransactionLogRecord::SPtr InvalidTransactionLogRecord(KAllocator & allocator);
-            static BeginTransactionOperationLogRecord::SPtr InvalidBeginTransactionOperationLogRecord(KAllocator & allocator);
-            static IndexingLogRecord::SPtr InvalidIndexingLogRecord(KAllocator & allocator);
-            static BeginCheckpointLogRecord::SPtr InvalidBeginCheckpointLogRecord(KAllocator & allocator);
-            static InformationLogRecord::SPtr InvalidInformationLogRecord(KAllocator & allocator);
+            static LogRecord::SPtr InvalidLogRecord(/* [in] */ KAllocator & allocator);
+            static LogicalLogRecord::SPtr InvalidLogicalLogRecord(/* [in] */ KAllocator & allocator);
+            static PhysicalLogRecord::SPtr InvalidPhysicalLogRecord(/* [in] */ KAllocator & allocator);
+            static TransactionLogRecord::SPtr InvalidTransactionLogRecord(/* [in] */ KAllocator & allocator);
+            static BeginTransactionOperationLogRecord::SPtr InvalidBeginTransactionOperationLogRecord(/* [in] */ KAllocator & allocator);
+            static IndexingLogRecord::SPtr InvalidIndexingLogRecord(/* [in] */ KAllocator & allocator);
+            static BeginCheckpointLogRecord::SPtr InvalidBeginCheckpointLogRecord(/* [in] */ KAllocator & allocator);
+            static InformationLogRecord::SPtr InvalidInformationLogRecord(/* [in] */ KAllocator & allocator);
 
             LogRecord::SPtr invalidLogRecord_;
             LogicalLogRecord::SPtr invalidLogicalLogRecord_;

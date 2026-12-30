@@ -62,9 +62,9 @@ class MultiCodePackageApplicationHost::ActivateCodePackageRequestAsyncProcessor 
 
 public:
     ActivateCodePackageRequestAsyncProcessor(
-        MultiCodePackageApplicationHost & owner,
-        ActivateCodePackageRequest && requestBody,
-        IpcReceiverContextUPtr & receiverContext,
+        /* [in] */ MultiCodePackageApplicationHost & owner,
+        /* [in] */ ActivateCodePackageRequest && requestBody,
+        /* [in] */ IpcReceiverContextUPtr & receiverContext,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -430,9 +430,9 @@ class MultiCodePackageApplicationHost::DeactivateCodePackageRequestAsyncProcesso
 
 public:
     DeactivateCodePackageRequestAsyncProcessor(
-        MultiCodePackageApplicationHost & owner,
-        DeactivateCodePackageRequest && requestBody,
-        IpcReceiverContextUPtr & receiverContext,
+        /* [in] */ MultiCodePackageApplicationHost & owner,
+        /* [in] */ DeactivateCodePackageRequest && requestBody,
+        /* [in] */ IpcReceiverContextUPtr & receiverContext,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -569,7 +569,7 @@ class MultiCodePackageApplicationHost::CodePackageTerminationAsyncHandler :
 
 public:
     CodePackageTerminationAsyncHandler(
-        MultiCodePackageApplicationHost & owner,
+        /* [in] */ MultiCodePackageApplicationHost & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
         AsyncCallback const & callback,
@@ -754,7 +754,7 @@ MultiCodePackageApplicationHost::~MultiCodePackageApplicationHost()
 ErrorCode MultiCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    FabricRuntimeImplSPtr & fabricRuntime)
+    /* [out] */ FabricRuntimeImplSPtr & fabricRuntime)
 {
     if (fabricExitHandler.GetRawPointer() != nullptr)
     {
@@ -802,7 +802,7 @@ ErrorCode MultiCodePackageApplicationHost::Create(
     PCCertContext certContext,
     wstring const & serverThumbprint,
     ComPointer<IFabricCodePackageHost> codePackageHost,
-    ApplicationHostSPtr & host)
+    /* [out] */ ApplicationHostSPtr & host)
 {
     host = make_shared<MultiCodePackageApplicationHost>(
         hostId,
@@ -815,8 +815,8 @@ ErrorCode MultiCodePackageApplicationHost::Create(
 }
 
 void MultiCodePackageApplicationHost::ProcessIpcMessage(
-    Message & message,
-    IpcReceiverContextUPtr & context)
+    /* [in] */ Message & message,
+    /* [in] */ IpcReceiverContextUPtr & context)
 {
     if (message.Action == Hosting2::Protocol::Actions::ActivateCodePackageRequest)
     {
@@ -836,7 +836,7 @@ void MultiCodePackageApplicationHost::ProcessIpcMessage(
 
 void MultiCodePackageApplicationHost::ProcessActivateCodePackageRequest(
     Message & message,
-    IpcReceiverContextUPtr & context)
+    /* [in] */ IpcReceiverContextUPtr & context)
 {
     ActivateCodePackageRequest requestBody;
     if (!message.GetBody<ActivateCodePackageRequest>(requestBody))
@@ -881,7 +881,7 @@ void MultiCodePackageApplicationHost::FinishProcessActivateCodePackageRequest(
 
 void MultiCodePackageApplicationHost::ProcessDeactivateCodePackageRequest(
     Message & message,
-    IpcReceiverContextUPtr & context)
+    /* [in] */ IpcReceiverContextUPtr & context)
 {
     DeactivateCodePackageRequest requestBody;
     if (!message.GetBody<DeactivateCodePackageRequest>(requestBody))
@@ -958,7 +958,7 @@ void MultiCodePackageApplicationHost::FinishCodePackageTerminationHandler(
 
 Common::ErrorCode MultiCodePackageApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    CodePackageActivationContextSPtr &)
+    /* [out] */ CodePackageActivationContextSPtr &)
 {
     Assert::CodingError(
         "MultiCodePackageApplicationHost::OnGetCodePackageActivationContext should never be called. CodePackage {0}",

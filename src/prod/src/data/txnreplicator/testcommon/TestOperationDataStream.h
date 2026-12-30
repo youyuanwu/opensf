@@ -21,26 +21,26 @@ namespace TxnReplicator
  
         public:
             static SPtr Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                FABRIC_STATE_PROVIDER_ID stateProviderId,
-                FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
-                VersionedState const & data,
-                KAllocator & allocator) noexcept;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ FABRIC_STATE_PROVIDER_ID stateProviderId,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
+                /* [in] */ VersionedState const & data,
+                /* [in] */ KAllocator & allocator) noexcept;
 
         public:
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                Data::Utilities::OperationData::CSPtr & result) noexcept override;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept override;
 
         public:
             void Dispose() override;
 
         private:
             TestOperationDataStream(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                FABRIC_STATE_PROVIDER_ID stateProviderId,
-                FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
-                VersionedState const & data) noexcept;
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ FABRIC_STATE_PROVIDER_ID stateProviderId,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLSN,      // prepare checkpoint LSN of the last completed checkpoint.
+                /* [in] */ VersionedState const & data) noexcept;
 
         private:
             // For tracing only.

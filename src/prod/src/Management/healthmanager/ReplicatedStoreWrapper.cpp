@@ -53,7 +53,7 @@ private:
 };
 
 ReplicatedStoreWrapper::ReplicatedStoreWrapper(
-    Store::IReplicatedStore * store,
+    /* [in] */ Store::IReplicatedStore * store,
     Store::PartitionedReplicaId const & partitionedReplicaId)
     : store_(store)
     , partitionedReplicaId_(partitionedReplicaId)
@@ -93,21 +93,21 @@ StoreTransaction ReplicatedStoreWrapper::CreateTransaction(
 
 Common::ErrorCode ReplicatedStoreWrapper::CreateTransaction(
     ActivityId const & activityId,
-    IStoreBase::TransactionSPtr & tx)
+    /* [out] */ IStoreBase::TransactionSPtr & tx)
 {
     return store_->CreateTransaction(activityId, tx);
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::CreateSimpleTransaction(
     ActivityId const & activityId,
-    IStoreBase::TransactionSPtr & tx)
+    /* [out] */ IStoreBase::TransactionSPtr & tx)
 {
     return store_->CreateSimpleTransaction(activityId, tx);
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::ReadExact(
     Common::ActivityId const & activityId,
-    Store::StoreData & storeData)
+    /* [in] */ Store::StoreData & storeData)
 {
     auto tx = CreateTransaction(activityId);
     auto error = tx.ReadExact(storeData);
@@ -116,7 +116,7 @@ Common::ErrorCode ReplicatedStoreWrapper::ReadExact(
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::Insert(
-    IStoreBase::TransactionSPtr & tx,
+    /* [in] */ IStoreBase::TransactionSPtr & tx,
     Store::StoreData const & storeData) const
 {
     ASSERT_IFNOT(tx, "{0}: Insert: tx should exist", storeData.TraceId);
@@ -146,7 +146,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::Update(
-    IStoreBase::TransactionSPtr & tx,
+    /* [in] */ IStoreBase::TransactionSPtr & tx,
     Store::StoreData const & storeData) const
 {
     ASSERT_IFNOT(tx, "{0}: Update: tx should exist", storeData.TraceId);
@@ -175,7 +175,7 @@ Common::ErrorCode ReplicatedStoreWrapper::Update(
 }
 
 Common::ErrorCode ReplicatedStoreWrapper::Delete(
-    IStoreBase::TransactionSPtr & tx,
+    /* [in] */ IStoreBase::TransactionSPtr & tx,
     Store::StoreData const & storeData) const
 {
     ASSERT_IFNOT(tx, "{0}: Delete: tx should exist", storeData.TraceId);

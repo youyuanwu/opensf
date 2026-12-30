@@ -34,7 +34,7 @@ namespace ServiceModel
         // If the maxResults value is invalid, then we will simply ignore the value
         // Value is invalid if it is zero or negative.
         void SetMaxResults(int64 maxResults);
-        void OverrideContinuationTokenManual(std::wstring & continuationToken);
+        void OverrideContinuationTokenManual(/* [in] */ std::wstring & continuationToken);
 
         Common::ErrorCode TryAdd(T && entry);
 

@@ -281,7 +281,7 @@ FABRIC_QUERY_SERVICE_STATUS ServiceContext::GetQueryStatus() const
 Common::ErrorCode ServiceContext::ReadApplicationServices(
     StoreTransaction const & storeTx, 
     ServiceModelApplicationId const & appId, 
-    std::vector<ServiceContext> & contexts)
+    /* [out] */ std::vector<ServiceContext> & contexts)
 {
     return storeTx.ReadPrefix(Constants::StoreType_ServiceContext, ApplicationContext::GetKeyPrefix(appId), contexts);
 }

@@ -16,16 +16,16 @@ namespace Data
 
         public:
             virtual ktl::Awaitable<void> EnqueueAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TValue value,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [in] */ TValue value,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             virtual ktl::Awaitable<bool> TryDequeueAsync(
-                TxnReplicator::TransactionBase& replicatorTransaction,
-                TValue& value,
-                Common::TimeSpan timeout,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ TxnReplicator::TransactionBase& replicatorTransaction,
+                /* [out] */ TValue& value,
+                /* [in] */ Common::TimeSpan timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             // Call it GetQueueCount to avoid conflicting with IStore (trigger ambiguity failure everywhere)
             virtual std::int64_t GetQueueCount() const = 0;

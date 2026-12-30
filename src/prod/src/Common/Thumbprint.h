@@ -30,8 +30,8 @@ namespace Common
         typedef std::shared_ptr<Thumbprint> SPtr;
         static constexpr std::size_t DefaultHashSize = 20;
 
-        static ErrorCode Create(std::wstring const & str, SPtr & result);
-        static ErrorCode Create(PCCertContext certContext, SPtr & result);
+        static ErrorCode Create(std::wstring const & str, /* [out] */ SPtr & result);
+        static ErrorCode Create(PCCertContext certContext, /* [out] */ SPtr & result);
 
         Thumbprint();
         Thumbprint(Thumbprint const & other);

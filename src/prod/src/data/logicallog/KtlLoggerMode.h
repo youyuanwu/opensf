@@ -16,6 +16,6 @@ namespace Data
             OutOfProc  = 2  // choose the appropriate outofproc mode (driver, in the future daemon)
         };
 
-        bool IsValidKtlLoggerMode(KtlLoggerMode const & ktlLoggerMode);
+        bool IsValidKtlLoggerMode(/* [in] */ KtlLoggerMode const & ktlLoggerMode);
     }
 }

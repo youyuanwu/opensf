@@ -57,14 +57,14 @@ class MBInfoAccess : public KAsyncContextBase
         // AllocationTag - tag used with allocator
         //
         static ktl::StatusCode Create(
-            MBInfoAccess::SPtr& Context,
-            KGuid DiskId,
-            std::optional<std::wstring_view> Path,
-            KtlLogContainerId ContainerId,
-            std::uint32_t NumberOfBlocks,
-            std::uint32_t BlockSize,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ MBInfoAccess::SPtr& Context,
+            /* [in] */ KGuid DiskId,
+            /* [in][optional] */ std::optional<std::wstring_view> Path,
+            /* [in] */ KtlLogContainerId ContainerId,
+            /* [in] */ std::uint32_t NumberOfBlocks,
+            /* [in] */ std::uint32_t BlockSize,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
 
@@ -76,9 +76,9 @@ class MBInfoAccess : public KAsyncContextBase
         // initialized then this will return an error.
         //
         void StartInitializeMetadataBlock(
-            KArray<KIoBuffer::SPtr>* const InitializationData,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KArray<KIoBuffer::SPtr>* const InitializationData,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -86,8 +86,8 @@ class MBInfoAccess : public KAsyncContextBase
         // metadata block was initialized.
         //
         void StartCleanupMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -96,8 +96,8 @@ class MBInfoAccess : public KAsyncContextBase
         // the metadata block is closed using StartCloseMetadataBlock
         //
         void StartOpenMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -105,8 +105,8 @@ class MBInfoAccess : public KAsyncContextBase
         // metadata block. 
         //
         void StartCloseMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -169,10 +169,10 @@ class MBInfoAccess : public KAsyncContextBase
         // This method validates the section data read
         //
         ktl::StatusCode ValidateSection(
-            KIoBuffer::SPtr& SectionData,
-            CopyTypeEnum CopyType,
-            std::uint64_t FileOffset,
-            MBInfoHeader*& Header
+            /* [in] */ KIoBuffer::SPtr& SectionData,
+            /* [in] */ CopyTypeEnum CopyType,
+            /* [in] */ std::uint64_t FileOffset,
+            /* [out] */ MBInfoHeader*& Header
         );
 
         //
@@ -180,17 +180,17 @@ class MBInfoAccess : public KAsyncContextBase
         // within it
         //
         ktl::StatusCode ChecksumSection(
-            KIoBuffer::SPtr& SectionData,
-            CopyTypeEnum CopyType,
-            std::uint64_t GenerationNumber,
-            std::uint64_t FileOffset
+            /* [in] */ KIoBuffer::SPtr& SectionData,
+            /* [in] */ CopyTypeEnum CopyType,
+            /* [in] */ std::uint64_t GenerationNumber,
+            /* [in] */ std::uint64_t FileOffset
         );
 
         //
         // This method determines if the file offset is valid for use
         //
         bool IsValidFileOffset(
-            std::uint64_t FileOffset
+            /* [in] */ std::uint64_t FileOffset
         )
         {
             if (((FileOffset % _BlockSize) != 0) ||
@@ -207,8 +207,8 @@ class MBInfoAccess : public KAsyncContextBase
         // copy to be used
         //
         std::uint64_t ActualFileOffset(
-            CopyTypeEnum CopyType,
-            std::uint64_t FileOffset
+            /* [in] */ CopyTypeEnum CopyType,
+            /* [in] */ std::uint64_t FileOffset
         )
         {
             KInvariant((CopyType == CopyA) || (CopyType == CopyB));
@@ -253,32 +253,32 @@ class MBInfoAccess : public KAsyncContextBase
                Completed, CompletedWithError } _OperationState;
 
         void DoComplete(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
                 
         void InitializeMetadataFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void CleanupMetadataFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void OpenMetadataFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void CloseMetadataFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
 
         void DispatchToFSM(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
         
         void MBInfoAccessCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
         
     private:
@@ -337,12 +337,12 @@ class MBInfoAccess : public KAsyncContextBase
             
             public:
                 void StartReadSection(
-                    std::uint64_t FileOffset,
-                    std::uint32_t SectionSize,
-                    bool CacheResults,
-                    KIoBuffer::SPtr* SectionData,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ std::uint64_t FileOffset,
+                    /* [in] */ std::uint32_t SectionSize,
+                    /* [in] */ bool CacheResults,
+                    /* [out] */ KIoBuffer::SPtr* SectionData,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -359,16 +359,16 @@ class MBInfoAccess : public KAsyncContextBase
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void ReadSectionFSM(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
             
                 void ReadSectionCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
             private:
@@ -395,7 +395,7 @@ class MBInfoAccess : public KAsyncContextBase
         
         friend AsyncReadSectionContext;
         
-        ktl::StatusCode CreateAsyncReadSectionContext(AsyncReadSectionContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncReadSectionContext(/* [out] */ AsyncReadSectionContext::SPtr& Context);
             
         //
         // This async is used to write a section from the metadata
@@ -409,10 +409,10 @@ class MBInfoAccess : public KAsyncContextBase
             
             public:             
                 void StartWriteSection(
-                    std::uint64_t FileOffset,
-                    KIoBuffer::SPtr& SectionData,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ std::uint64_t FileOffset,
+                    /* [in] */ KIoBuffer::SPtr& SectionData,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
             protected:
                 void
@@ -428,16 +428,16 @@ class MBInfoAccess : public KAsyncContextBase
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void WriteSectionFSM(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
             
                 void WriteSectionCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
 
@@ -463,7 +463,7 @@ class MBInfoAccess : public KAsyncContextBase
 
         friend AsyncWriteSectionContext;
         
-        ktl::StatusCode CreateAsyncWriteSectionContext(AsyncWriteSectionContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncWriteSectionContext(/* [out] */ AsyncWriteSectionContext::SPtr& Context);
 
         //
         // This async is used to acquire an exclusive lock on the
@@ -477,8 +477,8 @@ class MBInfoAccess : public KAsyncContextBase
             
             public:             
                 void StartAcquireExclusive(
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
                 ktl::StatusCode ReleaseExclusive(
@@ -491,8 +491,8 @@ class MBInfoAccess : public KAsyncContextBase
 
             private:
                 void AcquireExclusiveCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );              
                 
             private:
@@ -514,7 +514,7 @@ class MBInfoAccess : public KAsyncContextBase
 
         friend AsyncAcquireExclusiveContext;
         
-        ktl::StatusCode CreateAsyncAcquireExclusiveContext(AsyncAcquireExclusiveContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncAcquireExclusiveContext(/* [out] */ AsyncAcquireExclusiveContext::SPtr& Context);
 
 };
 
@@ -532,13 +532,13 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         // shared log container metadata block information.
         //
         static ktl::StatusCode Create(
-            SharedLCMBInfoAccess::SPtr& Context,
-            KGuid DiskId,
-            std::optional<std::wstring_view> Path,
-            KtlLogContainerId ContainerId,
-            std::uint32_t MaxNumberStreams,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ SharedLCMBInfoAccess::SPtr& Context,
+            /* [in] */ KGuid DiskId,
+            /* [in][optional] */ std::optional<std::wstring_view> Path,
+            /* [in] */ KtlLogContainerId ContainerId,
+            /* [in] */ std::uint32_t MaxNumberStreams,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
         //
@@ -623,8 +623,8 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
 
     private:
         bool IsValidSection(
-            SharedLCSection* Section,
-            std::uint32_t EntryIndex
+            /* [in] */ SharedLCSection* Section,
+            /* [in] */ std::uint32_t EntryIndex
         )
         {
             std::uint32_t sectionIndex = EntryIndex / _EntriesPerSection;
@@ -645,8 +645,8 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         }
 
         void SetSectionHeader(
-            SharedLCSection* Section,
-            std::uint32_t EntryIndex
+            /* [in] */ SharedLCSection* Section,
+            /* [in] */ std::uint32_t EntryIndex
         )
         {
             std::uint32_t sectionIndex = EntryIndex / _EntriesPerSection;
@@ -665,8 +665,8 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         // initialized then this will return an error
         //
         void StartInitializeMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -675,8 +675,8 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         // called when the container associated with it is deleted.
         //
         void StartCleanupMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -717,10 +717,10 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             
             private:
                 void StartCallback(
-                    SharedLCEntry& Entry,
-                    LCEntryEnumCallback EnumCallback,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ SharedLCEntry& Entry,
+                    /* [in] */ LCEntryEnumCallback EnumCallback,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -736,9 +736,9 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         };
         
         void StartOpenMetadataBlock(
-            LCEntryEnumCallback EnumCallback,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ LCEntryEnumCallback EnumCallback,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -746,28 +746,28 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         // SharedLCMB metadata block. 
         //
         void StartCloseMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
     private:        
         ktl::StatusCode AllocateAvailableEntry(
-            std::uint32_t& Index
+            /* [out] */ std::uint32_t& Index
             );
         
         void FreeAvailableEntry(
-            std::uint32_t Index
+            /* [in] */ std::uint32_t Index
         );
 
         std::uint32_t EntryIndexToFileOffset(
-            std::uint32_t Index
+            /* [in] */ std::uint32_t Index
         )
         {
             return( (Index/_EntriesPerSection) * sizeof(SharedLCSection) );
         }
 
         std::uint32_t EntryIndexToSectionIndex(
-            std::uint32_t Index
+            /* [in] */ std::uint32_t Index
         )
         {
             return( (Index % _EntriesPerSection) );
@@ -795,37 +795,37 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
 
 
         void DoComplete(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
                 
         void InitializeMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void CleanupMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void OpenMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void CloseMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void DispatchToFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
         
         void SharedLCMBInfoAccessCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
         
 
@@ -836,15 +836,15 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
 
             public:
                 LCSectionAsync(
-                    SharedLCMBInfoAccess& LCMBInfo
+                    /* [in] */ SharedLCMBInfoAccess& LCMBInfo
                 );
                 
                 void
                 StartProcessLCSection(
-                    std::uint32_t BlockIndex,
-                    LCEntryEnumCallback EnumCallback,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ std::uint32_t BlockIndex,
+                    /* [in][optional] */ LCEntryEnumCallback EnumCallback,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                     );
                 
             protected:
@@ -868,12 +868,12 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
                 enum { Initial, ReadLCSection, ProcessLCSection } _State;
                 
                 void FSMContinue(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
                 
                 void OperationCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
 
 
@@ -900,7 +900,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         
         ktl::StatusCode
         CreateLCSectionAsync(
-            LCSectionAsync::SPtr& Context
+            /* [out] */ LCSectionAsync::SPtr& Context
             );
         
 
@@ -911,8 +911,8 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         }
         
         inline void MarkAvailableEntry(
-            std::uint32_t EntryIndex,
-            bool Available
+            /* [in] */ std::uint32_t EntryIndex,
+            /* [in] */ bool Available
         )
         {
             // CONSIDER: Is this thread safe ?
@@ -962,16 +962,16 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             
             public:             
                 void StartAddEntry(
-                    KtlLogStreamId StreamId,
-                    std::uint32_t MaxLLMetadataSize,
-                    std::uint32_t MaxRecordSize,
-                    std::int64_t StreamSize,
-                    DispositionFlags Flags,
-                    KStringView const * DedicatedContainerPath,
-                    KStringView const * Alias,
-                    std::uint32_t* EntryIndex,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ KtlLogStreamId StreamId,
+                    /* [in] */ std::uint32_t MaxLLMetadataSize,
+                    /* [in] */ std::uint32_t MaxRecordSize,
+                    /* [in] */ std::int64_t StreamSize,
+                    /* [in] */ DispositionFlags Flags,
+                    /* [in] */ KStringView const * DedicatedContainerPath,
+                    /* [in] */ KStringView const * Alias,
+                    /* [out] */ std::uint32_t* EntryIndex,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -988,16 +988,16 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void AddEntryFSM(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
             
                 void AddEntryCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
             private:
@@ -1031,7 +1031,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         
         friend AsyncAddEntryContext;
         
-        ktl::StatusCode CreateAsyncAddEntryContext(AsyncAddEntryContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncAddEntryContext(/* [out] */ AsyncAddEntryContext::SPtr& Context);
 
                 
         //
@@ -1045,14 +1045,14 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
             
             public:             
                 void StartUpdateEntry(
-                    KtlLogStreamId StreamId,
-                    KStringView const * DedicatedContainerPath,
-                    KStringView const * Alias,
-                    DispositionFlags Flags,
-                    bool RemoveEntry,
-                    std::uint32_t EntryIndex,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ KtlLogStreamId StreamId,
+                    /* [in] */ KStringView const * DedicatedContainerPath,
+                    /* [in] */ KStringView const * Alias,
+                    /* [in] */ DispositionFlags Flags,
+                    /* [in] */ bool RemoveEntry,
+                    /* [in] */ std::uint32_t EntryIndex,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -1069,16 +1069,16 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void UpdateEntryFSM(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
             
                 void UpdateEntryCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
             private:
@@ -1109,7 +1109,7 @@ class SharedLCMBInfoAccess : public KAsyncContextBase
         
         friend AsyncUpdateEntryContext;
         
-        ktl::StatusCode CreateAsyncUpdateEntryContext(AsyncUpdateEntryContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncUpdateEntryContext(/* [out] */ AsyncUpdateEntryContext::SPtr& Context);
 };
 
 //
@@ -1126,16 +1126,16 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         // dedicated log container metadata block information.
         //
         static ktl::StatusCode Create(
-            DedicatedLCMBInfoAccess::SPtr& Context,
-            KGuid DiskId,
-            std::optional<std::wstring_view> Path,
-            KtlLogContainerId ContainerId,
-            std::uint32_t MaxMetadataSize,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag
+            /* [out] */ DedicatedLCMBInfoAccess::SPtr& Context,
+            /* [in] */ KGuid DiskId,
+            /* [in][optional] */ std::optional<std::wstring_view> Path,
+            /* [in] */ KtlLogContainerId ContainerId,
+            /* [in] */ std::uint32_t MaxMetadataSize,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag
         );
 
-        void CompleteRequest(ktl::StatusCode Status)
+        void CompleteRequest(/* [in] */ ktl::StatusCode Status)
         {
             Complete(Status);
         }
@@ -1170,7 +1170,7 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         static_assert( (sizeof(DedicatedLCHeader) == 0x1000), "DedicatedLCHeader must be 4K in size" );     
 
         bool IsValidHeader(
-            DedicatedLCHeader* Header
+            /* [in] */ DedicatedLCHeader* Header
         )
         {
             return( (Header->MaxMetadataSize == _MaxMetadataSize) &&
@@ -1188,9 +1188,9 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         // initialized then this will return an error
         //
         void StartInitializeMetadataBlock(
-            KBuffer::SPtr& SecurityDescriptor,
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in] */ KBuffer::SPtr& SecurityDescriptor,
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -1199,8 +1199,8 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         // called when the container associated with it is deleted.
         //
         void StartCleanupMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -1209,8 +1209,8 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         // the metadata block is closed using StartCloseMetadataBlock.
         //        
         void StartOpenMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
         //
@@ -1218,8 +1218,8 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         // DedicatedLCMB metadata block. 
         //
         void StartCloseMetadataBlock(
-            KAsyncContextBase* const ParentAsyncContext,
-            KAsyncContextBase::CompletionCallback CallbackPtr
+            /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+            /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
         );
 
     protected:
@@ -1244,37 +1244,37 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
                Completed, CompletedWithError } _OperationState;
 
         void DoComplete(
-            ktl::StatusCode Status
+            /* [in] */ ktl::StatusCode Status
             );
                 
         void InitializeMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void CleanupMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void OpenMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void CloseMetadataFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
 
         void DispatchToFSM(
-            ktl::StatusCode Status,
-            KAsyncContextBase* Async
+            /* [in] */ ktl::StatusCode Status,
+            /* [in] */ KAsyncContextBase* Async
             );
         
         void DedicatedLCMBInfoAccessCompletion(
-            KAsyncContextBase* const ParentAsync,
-            KAsyncContextBase& Async
+            /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+            /* [in] */ KAsyncContextBase& Async
             );
         
     private:
@@ -1311,9 +1311,9 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
             
             public:             
                 void StartWriteMetadata(
-                    KIoBuffer::SPtr& LLMetadata,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [in] */ KIoBuffer::SPtr& LLMetadata,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -1330,16 +1330,16 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void WriteMetadataFSM(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
             
                 void WriteMetadataCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
             private:
@@ -1363,7 +1363,7 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         
         friend AsyncWriteMetadataContext;
         
-        ktl::StatusCode CreateAsyncWriteMetadataContext(AsyncWriteMetadataContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncWriteMetadataContext(/* [out] */ AsyncWriteMetadataContext::SPtr& Context);
 
                 
         //
@@ -1377,9 +1377,9 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
             
             public:             
                 void StartReadMetadata(
-                    KIoBuffer::SPtr& LLMetadata,
-                    KAsyncContextBase* const ParentAsyncContext,
-                    KAsyncContextBase::CompletionCallback CallbackPtr
+                    /* [out] */ KIoBuffer::SPtr& LLMetadata,
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
                 );
 
             protected:
@@ -1396,16 +1396,16 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
                        Completed, CompletedWithError } _State;
 
                 void DoComplete(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
 
                 void ReadMetadataFSM(
-                    ktl::StatusCode Status
+                    /* [in] */ ktl::StatusCode Status
                     );
             
                 void ReadMetadataCompletion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async
+                    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async
                     );
                 
             private:
@@ -1429,5 +1429,5 @@ class DedicatedLCMBInfoAccess : public KAsyncContextBase
         
         friend AsyncReadMetadataContext;
         
-        ktl::StatusCode CreateAsyncReadMetadataContext(AsyncReadMetadataContext::SPtr& Context);
+        ktl::StatusCode CreateAsyncReadMetadataContext(/* [out] */ AsyncReadMetadataContext::SPtr& Context);
 };

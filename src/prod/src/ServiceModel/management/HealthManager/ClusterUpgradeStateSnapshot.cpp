@@ -116,8 +116,8 @@ bool ClusterUpgradeStateSnapshot::HasUpgradeDomainEntry(std::wstring const & upg
 
 Common::ErrorCode ClusterUpgradeStateSnapshot::TryGetUpgradeDomainEntry(
     std::wstring const & upgradeDomainName,
-    uint32 & errorCount,
-    uint32 & totalCount) const
+    /* [in][out] */ uint32 & errorCount,
+    /* [in][out] */ uint32 & totalCount) const
 {
     auto it = upgradeDomainUnhealthyStates_.find(upgradeDomainName);
     if (it == upgradeDomainUnhealthyStates_.end())
@@ -155,7 +155,7 @@ bool ClusterUpgradeStateSnapshot::IsDeltaRespected(
     return newUnhealthyPercent - baseUnhealthyPercent <= static_cast<float>(maxPercentDelta);
 }
 
-void ClusterUpgradeStateSnapshot::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ClusterUpgradeStateSnapshot::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (!IsValid())
     {

@@ -20,7 +20,7 @@ namespace Management
     {
         namespace ApplicationPackageCleanupPolicy
         {
-            void WriteToTextWriter(Common::TextWriter & w, Enum e)
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e)
             {
                 switch (e)
                 {

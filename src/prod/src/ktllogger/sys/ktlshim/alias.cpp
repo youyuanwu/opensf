@@ -10,7 +10,7 @@
 #include "KtlLogShimKernel.h"
 
 AliasToStreamEntry::AliasToStreamEntry(
-    KtlLogStreamId& LogStreamId
+    /* [in] */ KtlLogStreamId& LogStreamId
     ) : _StreamId(LogStreamId)
 {
 }
@@ -20,8 +20,8 @@ AliasToStreamEntry::~AliasToStreamEntry()
 }
 
 ContainerAliasToStreamTable::ContainerAliasToStreamTable(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     ) :
         GlobalTable<AliasToStreamEntry, KString::CSPtr>(Allocator, AllocationTag)
 {
@@ -55,7 +55,7 @@ ContainerAliasToStreamTable::Clear()
 }
 
 StreamToAliasEntry::StreamToAliasEntry(
-    KString const & Alias
+    /* [in] */ KString const & Alias
     ) : _Alias(&Alias)
 {
 }
@@ -65,8 +65,8 @@ StreamToAliasEntry::~StreamToAliasEntry()
 }
 
 ContainerStreamToAliasTable::ContainerStreamToAliasTable(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     ) :
         GlobalTable<StreamToAliasEntry, KtlLogStreamId>(Allocator, AllocationTag)
 {
@@ -102,8 +102,8 @@ ContainerStreamToAliasTable::Clear()
 
 ktl::StatusCode
 OverlayLog::LookupAlias(
-    KString const & Alias,
-    KtlLogStreamId& LogStreamId
+    /* [in] */ KString const & Alias,
+    /* [out] */ KtlLogStreamId& LogStreamId
     )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -125,8 +125,8 @@ OverlayLog::LookupAlias(
 
 ktl::StatusCode
 OverlayLog::AddOrUpdateAlias(
-    KString const & Alias,
-    KtlLogStreamId& LogStreamId
+    /* [in] */ KString const & Alias,
+    /* [in] */ KtlLogStreamId& LogStreamId
     )
 {
     ktl::StatusCode status;
@@ -184,8 +184,8 @@ OverlayLog::AddOrUpdateAlias(
 
 ktl::StatusCode
 OverlayLog::RemoveAliasByAliasNoLock(
-    KString const & Alias,
-    KtlLogStreamId& StreamId
+    /* [in] */ KString const & Alias,
+    /* [out] */ KtlLogStreamId& StreamId
     )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -220,8 +220,8 @@ OverlayLog::RemoveAliasByAliasNoLock(
 
 ktl::StatusCode
 OverlayLog::RemoveAliasByAlias(
-    KString const & Alias,
-    KtlLogStreamId& StreamId
+    /* [in] */ KString const & Alias,
+    /* [out] */ KtlLogStreamId& StreamId
     )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -236,7 +236,7 @@ OverlayLog::RemoveAliasByAlias(
 
 ktl::StatusCode
 OverlayLog::RemoveAliasByStreamId(
-    KtlLogStreamId& StreamId
+    /* [in] */ KtlLogStreamId& StreamId
     )
 {
     ktl::StatusCode status = STATUS_SUCCESS;
@@ -281,7 +281,7 @@ OverlayLog::AliasOperationContext::OnCompleted(
 }
 
 void OverlayLog::AliasOperationContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AliasOperationContext::OperationCompletion);
@@ -410,10 +410,10 @@ void OverlayLog::AliasOperationContext::FSMContinue(
 }
 
 void OverlayLog::AliasOperationContext::StartUpdateAlias(
-    KString const & Alias,
-    KtlLogStreamId LogStreamId,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KString const & Alias,
+    /* [in] */ KtlLogStreamId LogStreamId,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     KInvariant(_State == Unassigned);
@@ -426,9 +426,9 @@ void OverlayLog::AliasOperationContext::StartUpdateAlias(
 }
 
 void OverlayLog::AliasOperationContext::StartRemoveAlias(
-    KString const & Alias,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KString const & Alias,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     KInvariant(_State == Unassigned);
@@ -449,8 +449,8 @@ OverlayLog::AliasOperationContext::OnStart(
 }
 
 void OverlayLog::AliasOperationContext::OperationCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -477,7 +477,7 @@ OverlayLog::AliasOperationContext::OnReuse(
 }
 
 OverlayLog::AliasOperationContext::AliasOperationContext(
-    OverlayLog& OC
+    /* [in] */ OverlayLog& OC
     ) : _OverlayLog(&OC),
         _State(Unassigned)
 {
@@ -497,7 +497,7 @@ OverlayLog::AliasOperationContext::~AliasOperationContext()
 
 ktl::StatusCode
 OverlayLog::CreateAsyncAliasOperationContext(
-    OverlayLog::AliasOperationContext::SPtr& Context
+    /* [out] */ OverlayLog::AliasOperationContext::SPtr& Context
     )
 {
     ktl::StatusCode status;

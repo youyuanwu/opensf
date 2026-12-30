@@ -34,8 +34,8 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION & publicDescription) const;
-        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & publicDescription);
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION & publicDescription) const;
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & publicDescription);
 
         void clear();
 

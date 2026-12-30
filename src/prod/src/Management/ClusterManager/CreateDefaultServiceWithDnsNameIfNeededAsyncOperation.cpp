@@ -18,7 +18,7 @@ using namespace Management::ClusterManager;
 
 CreateDefaultServiceWithDnsNameIfNeededAsyncOperation::CreateDefaultServiceWithDnsNameIfNeededAsyncOperation(
     ServiceContext const &defaultServiceContext,
-    ProcessRolloutContextAsyncOperationBase &owner,
+    /* [in] */ ProcessRolloutContextAsyncOperationBase &owner,
     Common::ActivityId const &activityId,
     TimeSpan timeout,
     AsyncCallback callback,

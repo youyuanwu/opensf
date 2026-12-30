@@ -50,9 +50,9 @@ namespace Data
             K_FORCE_SHARED(ConcurrentSkipList)
 
         public:
-            typedef KDelegate<int(const TKey& KeyOne, const TKey& KeyTwo)> ComparisonFunctionType;
-            typedef KDelegate<TValue(const TKey& Key, const TValue& Value)> UpdateFunctionType;
-            typedef KDelegate<TValue(const TKey& Key)> ValueFactoryType;
+            typedef KDelegate<int(/* [in] */ const TKey& KeyOne, /* [in] */ const TKey& KeyTwo)> ComparisonFunctionType;
+            typedef KDelegate<TValue(/* [in] */ const TKey& Key, /* [in] */ const TValue& Value)> UpdateFunctionType;
+            typedef KDelegate<TValue(/* [in] */ const TKey& Key)> ValueFactoryType;
 
         private:
             struct SearchResult;
@@ -79,8 +79,8 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 KSharedPtr<IComparer<TKey>> comparer;
@@ -98,9 +98,9 @@ namespace Data
             }
 
             static ktl::StatusCode Create(
-                KSharedPtr<IComparer<TKey>> const & comparer,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KSharedPtr<IComparer<TKey>> const & comparer,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 return Create(comparer,
                               DefaultNumberOfLevels,
@@ -110,11 +110,11 @@ namespace Data
             }
 
             static ktl::StatusCode Create(
-                KSharedPtr<IComparer<TKey>> const & comparer,
-                std::int32_t numberOfLevels,
-                double promotionProbability,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ KSharedPtr<IComparer<TKey>> const & comparer,
+                /* [in] */ std::int32_t numberOfLevels,
+                /* [in] */ double promotionProbability,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 ktl::StatusCode status;
                 SPtr output = _new(CONCURRENTSKIPLIST_TAG, allocator) ConcurrentSkipList(comparer, numberOfLevels, promotionProbability, allocator);
@@ -136,10 +136,10 @@ namespace Data
 
         private:
             FAILABLE ConcurrentSkipList(
-                KSharedPtr<IComparer<TKey>> const & keyComparer,
-                int numberOfLevels,
-                double promotionProbability,
-                KAllocator & allocator)
+                /* [in] */ KSharedPtr<IComparer<TKey>> const & keyComparer,
+                /* [in] */ int numberOfLevels,
+                /* [in] */ double promotionProbability,
+                /* [in] */ KAllocator & allocator)
                 : keyComparer_(keyComparer),
                   numberOfLevels_(numberOfLevels),
                   topLevel_(numberOfLevels - 1),
@@ -205,7 +205,7 @@ namespace Data
                 }
             }
 
-            bool ContainsKey(TKey const & key) const
+            bool ContainsKey(/* [in] */ TKey const & key) const
             {
                 auto searchResult = this->WeakSearchForRead(key);
 
@@ -224,13 +224,13 @@ namespace Data
             }
 
             // Finds the node for the key >= the given key
-            KSharedPtr<Node> FindNode(TKey const & key) const
+            KSharedPtr<Node> FindNode(/* [in] */ TKey const & key) const
             {
                 auto searchResult = this->WeakSearchForRead(key);
                 return searchResult.SearchNode;
             }
 
-            bool TryGetValue(TKey const & key, TValue & value)
+            bool TryGetValue(/* [in] */ TKey const & key, /* [out] */ TValue & value)
             {
                 auto searchResult = WeakSearchForRead(key);
                 if (!searchResult.IsFound)
@@ -261,11 +261,11 @@ namespace Data
             template <typename ValueFactory,
                       typename UpdateValueFactory>
             TValue AddOrUpdate(
-                TKey const & key,
-                ValueFactory valueFactory,
-                UpdateValueFactory updateValueFactory)
+                /* [in] */ TKey const & key,
+                /* [in] */ ValueFactory valueFactory,
+                /* [in] */ UpdateValueFactory updateValueFactory)
             {
-                auto nodeUpdateFunc = [&] (typename Node::SPtr & node)
+                auto nodeUpdateFunc = [&] (/* [in] */ typename Node::SPtr & node)
                 {
                     node->Value = updateValueFactory(key, node->Value);
                 };
@@ -274,9 +274,9 @@ namespace Data
 
             template <typename UpdateValueFactory>
             TValue AddOrUpdate(
-                TKey const & key,
-                TValue const & value,
-                UpdateValueFactory updateValueFactory)
+                /* [in] */ TKey const & key,
+                /* [in] */ TValue const & value,
+                /* [in] */ UpdateValueFactory updateValueFactory)
             {
                 auto valueFactory = [&] (TKey const &)
                 {
@@ -287,11 +287,11 @@ namespace Data
 
             template <typename ValueFactoryFunc>
             TValue GetOrAdd(
-                TKey const & key,
-                ValueFactoryFunc valueFactory,
-                bool * added = nullptr)
+                /* [in] */ TKey const & key,
+                /* [in] */ ValueFactoryFunc valueFactory,
+                /* [out][optional] */ bool * added = nullptr)
             {
-                auto nodeUpdateFunc = [] (typename Node::SPtr &)
+                auto nodeUpdateFunc = [] (/* [in] */ typename Node::SPtr &)
                 {
                     return;
                 };
@@ -299,8 +299,8 @@ namespace Data
             }
 
             TValue GetOrAdd(
-                TKey const & key,
-                TValue const & value)
+                /* [in] */ TKey const & key,
+                /* [in] */ TValue const & value)
             {
                 auto valueFactory = [&] (TKey const &)
                 {
@@ -310,8 +310,8 @@ namespace Data
             }
 
             bool TryAdd(
-                TKey const & key,
-                TValue const & value)
+                /* [in] */ TKey const & key,
+                /* [in] */ TValue const & value)
             {
                 bool added = false;
                 auto valueFactory = [&] (TKey const &)
@@ -324,10 +324,10 @@ namespace Data
 
             template <typename ValueEqualFunc>
             bool TryUpdate(
-                TKey const & key,
-                TValue const & newValue,
-                TValue const & comparisonValue,
-                ValueEqualFunc valueEqualFunc)
+                /* [in] */ TKey const & key,
+                /* [in] */ TValue const & newValue,
+                /* [in] */ TValue const & comparisonValue,
+                /* [in] */ ValueEqualFunc valueEqualFunc)
             {
                 auto searchResult = this->WeakSearch(key);
 
@@ -363,11 +363,11 @@ namespace Data
             }
 
             bool TryUpdate(
-                TKey const & key,
-                TValue const & newValue,
-                TValue const & comparisonValue)
+                /* [in] */ TKey const & key,
+                /* [in] */ TValue const & newValue,
+                /* [in] */ TValue const & comparisonValue)
             {
-                auto valueEqualFunc = [] (TValue const & lhs, TValue const & rhs)
+                auto valueEqualFunc = [] (/* [in] */ TValue const & lhs, /* [in] */ TValue const & rhs)
                 {
                     return lhs == rhs;
                 };
@@ -375,8 +375,8 @@ namespace Data
             }
 
             void Update(
-                TKey const & key,
-                TValue const & value)
+                /* [in] */ TKey const & key,
+                /* [in] */ TValue const & value)
             {
                 auto searchResult = this->WeakSearch(key);
 
@@ -414,8 +414,8 @@ namespace Data
             }
 
             void Update(
-                TKey const & key,
-                UpdateFunctionType updateFunction)
+                /* [in] */ TKey const & key,
+                /* [in] */ UpdateFunctionType updateFunction)
             {
                 auto searchResult = this->WeakSearch(key);
 
@@ -453,8 +453,8 @@ namespace Data
             }
 
             bool TryRemove(
-                TKey const & key,
-                TValue & value)
+                /* [in] */ TKey const & key,
+                /* [out] */ TValue & value)
             {
                 // Node to be deleted (if it exists).
                 typename Node::SPtr nodeToBeDeleted = nullptr;
@@ -559,10 +559,10 @@ namespace Data
             template <typename ValueFactory,
                       typename NodeUpdateFunc>
             TValue GetOrAddOrUpdate(
-                TKey const & key,
-                ValueFactory valueFactory,
-                NodeUpdateFunc nodeUpdateFunc,
-                bool * added = nullptr)
+                /* [in] */ TKey const & key,
+                /* [in] */ ValueFactory valueFactory,
+                /* [in] */ NodeUpdateFunc nodeUpdateFunc,
+                /* [out][optional] */ bool * added = nullptr)
             {
                 int insertLevel = this->GenerateLevel();
 
@@ -671,7 +671,7 @@ namespace Data
                 }
             }
 
-            int GetCount(int level)
+            int GetCount(/* [in] */ int level)
             {
                 int count = 0;
                 typename Node::SPtr current = this->head_.Get();
@@ -706,7 +706,7 @@ namespace Data
                 }
             }
 
-            inline void WaitUntilIsInserted(typename Node::SPtr const & node)
+            inline void WaitUntilIsInserted(/* [in] */ typename Node::SPtr const & node)
             {
                 while (node->IsInserted == false)
                 {
@@ -737,7 +737,7 @@ namespace Data
 
             }
 
-            SearchResult WeakSearch(TKey const & key) const
+            SearchResult WeakSearch(/* [in] */ TKey const & key) const
             {
                 int levelFound = InvalidLevel;
 
@@ -777,7 +777,7 @@ namespace Data
                 return result;
             }
 
-            SearchResultForRead WeakSearchForRead(TKey const & key) const
+            SearchResultForRead WeakSearchForRead(/* [in] */ TKey const & key) const
             {
                 int levelFound = InvalidLevel;
                 typename Node::SPtr predecessor = this->head_.Get();
@@ -851,7 +851,7 @@ namespace Data
                     Data = 2
                 };
 
-                Node(NodeType nodeType, int height)
+                Node(/* [in] */ NodeType nodeType, /* [in] */ int height)
                     : nextNodeArray_(new (std::nothrow) Link[height + 1]),
                       topLevel_(height),
                       nodeType_(nodeType),
@@ -863,7 +863,7 @@ namespace Data
                     if (!nextNodeArray_) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
                 }
 
-                Node(TKey const & key, TValue const & value, int height)
+                Node(/* [in] */ TKey const & key, /* [in] */ TValue const & value, /* [in] */ int height)
                     : nextNodeArray_(new (std::nothrow) Link[height + 1]),
                       topLevel_(height),
                       nodeType_(NodeType::Data),
@@ -923,12 +923,12 @@ namespace Data
                     return topLevel_;
                 }
 
-                SPtr GetNextNode(int height) const
+                SPtr GetNextNode(/* [in] */ int height) const
                 {
                     return nextNodeArray_[height].Get();
                 }
 
-                void SetNextNode(int height, SPtr const & next)
+                void SetNextNode(/* [in] */ int height, /* [in] */ SPtr const & next)
                 {
                     typename Node::SPtr nextCast = const_cast<Node *>(next.RawPtr());
                     nextNodeArray_[height].Put(std::move(nextCast));

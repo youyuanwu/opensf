@@ -40,7 +40,7 @@ namespace Management
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             Common::ErrorCode FromPublicApi(FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION const &);
-            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION &) const;
 
             FABRIC_FIELDS_03(
                 operationId_, 

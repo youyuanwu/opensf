@@ -102,7 +102,7 @@ ErrorCode SecurityPrincipalHelper::DeleteGroupAccount(wstring const & name)
     return Accounts().DeleteGroup(LookupName(name));
 }
 
-ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, wstring & comment)
+ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, /* [out] */ wstring & comment)
 {
     auto name = LookupName(accountName);
     auto error = CheckGroup(name);

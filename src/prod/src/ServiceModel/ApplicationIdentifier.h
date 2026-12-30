@@ -56,10 +56,10 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationIdString, ApplicationIdentifier & applicationId);
+        static Common::ErrorCode FromString(std::wstring const & applicationIdString, /* [out] */ ApplicationIdentifier & applicationId);
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const& envMap, ApplicationIdentifier & applicationId);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const& envMap, /* [out] */ ApplicationIdentifier & applicationId);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 

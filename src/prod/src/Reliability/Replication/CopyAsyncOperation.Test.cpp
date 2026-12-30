@@ -72,8 +72,8 @@ namespace ReplicationUnitTest
         }
 
         void TestGetCopyProgress(
-            CopyAsyncOperation * copyOp,
-            FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount)
+            /* [in] */ CopyAsyncOperation * copyOp,
+            /* [out] */ FABRIC_SEQUENCE_NUMBER & notReceivedCopyCount)
         {
             FABRIC_SEQUENCE_NUMBER copyReceivedLSN;
             FABRIC_SEQUENCE_NUMBER copyAppliedLSN;

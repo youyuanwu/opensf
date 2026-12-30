@@ -39,7 +39,7 @@ ComFabricServiceCommunicationListenerFactory::~ComFabricServiceCommunicationList
     /* [in] */ const FABRIC_SERVICE_LISTENER_ADDRESS * address,
     /* [in] */ IFabricCommunicationMessageHandler *clientRequestHandler,
     /* [in] */ IFabricServiceConnectionHandler *clientConnectionHandler,
-    /* [out, retval] */ IFabricServiceCommunicationListener ** listener)
+    /* [out, retval][nullable_result] */ IFabricServiceCommunicationListener ** listener)
 {
     if (riid != IID_IFabricServiceCommunicationListener) { return ComUtility::OnPublicApiReturn(E_NOINTERFACE); }
     if (listener == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }

@@ -52,8 +52,8 @@ ClusterHealthChunk::~ClusterHealthChunk()
 }
 
 ErrorCode ClusterHealthChunk::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_CLUSTER_HEALTH_CHUNK & publicClusterStateChunk) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_CLUSTER_HEALTH_CHUNK & publicClusterStateChunk) const
 {
     publicClusterStateChunk.HealthState = healthState_;
 
@@ -105,7 +105,7 @@ ErrorCode ClusterHealthChunk::FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK const & 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void ClusterHealthChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ClusterHealthChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ClusterHealthChunk({0}, {1} apps, {2} nodes)", healthState_, applicationHealthStateChunks_.Count, nodeHealthStateChunks_.Count);
 }

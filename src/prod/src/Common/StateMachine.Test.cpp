@@ -100,7 +100,7 @@ namespace Common
         DENY_COPY(OpenAsyncOperation)
     public:
         OpenAsyncOperation(
-            MyStateMachine & owner,
+            /* [in] */ MyStateMachine & owner,
             TimeSpan const completeAfter,
             bool failOperation,
             AsyncCallback const &callback,
@@ -197,7 +197,7 @@ namespace Common
         DENY_COPY(ModifyAsyncOperation)
     public:
         ModifyAsyncOperation(
-            MyStateMachine & owner,
+            /* [in] */ MyStateMachine & owner,
             TimeSpan const completeAfter,
             bool failOperation,
             AsyncCallback const &callback,
@@ -286,7 +286,7 @@ namespace Common
         DENY_COPY(CloseAsyncOperation)
     public:
         CloseAsyncOperation(
-            MyStateMachine & owner,
+            /* [in] */ MyStateMachine & owner,
             TimeSpan const completeAfter,
             bool failOperation,
             AsyncCallback const &callback,

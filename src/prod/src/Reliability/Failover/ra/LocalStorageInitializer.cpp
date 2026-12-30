@@ -71,8 +71,8 @@ ErrorCode LocalStorageInitializer::LoadLFUM()
 
 ErrorCode LocalStorageInitializer::DeserializeLfum(
     vector<Storage::Api::Row> & rows,
-    Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
-    Infrastructure::EntityEntryBaseList & entries)
+    /* [out] */ Infrastructure::LocalFailoverUnitMap::InMemoryState & lfumState,
+    /* [out] */ Infrastructure::EntityEntryBaseList & entries)
 {
     // TODO: Can we parallelize this to use all cores
     LocalFailoverUnitMap::InMemoryState innerState;

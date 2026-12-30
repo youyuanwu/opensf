@@ -39,7 +39,7 @@ Revision History:
 
 
 ktl::StatusCode KAWIpcServerPipeEndpoint::CreateServerPipe(
-    KSharedPtr<KAWIpcServerPipe>& Context
+    /* [out] */ KSharedPtr<KAWIpcServerPipe>& Context
 )
 {
     KAWIpcServerPipe::SPtr context;
@@ -67,7 +67,7 @@ ktl::StatusCode KAWIpcServerPipeEndpoint::CreateServerPipe(
 // Server's OnIncomingConnection. 
 //
 Task KAWIpcServerPipeEndpoint::ProcessIncomingConnection(
-    SOCKETHANDLEFD SocketHandleFd
+    /* [in] */ SOCKETHANDLEFD SocketHandleFd
     )
 {
     //
@@ -412,10 +412,10 @@ ktl::Awaitable<void> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServerPipeEndpoint::OpenAsync(
-    KAWIpcServer& Server,
-    std::uint64_t SocketAddress,
-    KAsyncContextBase* const ParentAsync,
-    KAsyncGlobalContext* const GlobalContextOverride)
+    /* [in] */ KAWIpcServer& Server,
+    /* [in] */ std::uint64_t SocketAddress,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride)
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OpenAsync");
 
@@ -596,7 +596,7 @@ KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::~AsyncWaitForIncomingC
 }
 
 ktl::StatusCode KAWIpcServerPipeEndpoint::CreateAsyncWaitForIncomingConnection(
-    AsyncWaitForIncomingConnection::SPtr& Context)
+    /* [out] */ AsyncWaitForIncomingConnection::SPtr& Context)
 {
     KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::SPtr context;
     
@@ -618,9 +618,9 @@ ktl::StatusCode KAWIpcServerPipeEndpoint::CreateAsyncWaitForIncomingConnection(
 }
 
 ktl::Awaitable<ktl::StatusCode> KAWIpcServerPipeEndpoint::WaitForIncomingConnectionAsync(
-    SOCKETHANDLEFD ListeningSocketHandleFd,
-    SOCKETHANDLEFD& SocketHandleFd,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ SOCKETHANDLEFD ListeningSocketHandleFd,
+    /* [out] */ SOCKETHANDLEFD& SocketHandleFd,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     KCoService$ApiEntry(true);

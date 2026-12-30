@@ -18,12 +18,12 @@ namespace TxnReplicator
             K_SHARED_INTERFACE_IMP(IStateProvider2Factory)
 
         public:
-            static SPtr Create(KAllocator& allocator);
+            static SPtr Create(/* [in] */ KAllocator& allocator);
 
         public:
             ktl::StatusCode Create(
-                Data::StateManager::FactoryArguments const & factoryArguments,
-                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
+                /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+                /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept override;
         };
     }
 }

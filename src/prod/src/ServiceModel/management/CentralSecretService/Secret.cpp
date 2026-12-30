@@ -64,7 +64,7 @@ Secret::~Secret()
     opensf::os::secure_erase(std::as_writable_bytes(std::span(value_)));
 }
 
-ErrorCode Secret::FromPublicApi(FABRIC_SECRET const & secret)
+ErrorCode Secret::FromPublicApi(/* [in] */ FABRIC_SECRET const & secret)
 {
     ErrorCode error = StringUtility::LpcwstrToWstring2(secret.Name, false, this->name_);
     if (!error.IsSuccess())
@@ -99,7 +99,7 @@ ErrorCode Secret::FromPublicApi(FABRIC_SECRET const & secret)
     return ErrorCode::Success();
 }
 
-ErrorCode Secret::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET & secret) const
+ErrorCode Secret::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_SECRET & secret) const
 {
     secret.Name = heap.AddString(this->name_);
     secret.Version = heap.AddString(this->version_);
@@ -242,7 +242,7 @@ Common::ErrorCode Secret::ValidateAsVersionedSecretValue(Secret const & secret)
     return ErrorCode::Success();
 }
 
-void Secret::WriteTo(TextWriter & writer, FormatOptions const & options) const
+void Secret::WriteTo(/* [in] */ TextWriter & writer, FormatOptions const & options) const
 {
     static_cast<void>(options);
 

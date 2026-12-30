@@ -18,7 +18,7 @@ namespace Client
 
     public:
         UpdateServiceTableEntryAsyncOperation(
-            LruClientCacheManager &,
+            /* [in] */ LruClientCacheManager &,
             Common::NamingUri const &,
             Reliability::ServiceTableEntrySPtr const &,
             Reliability::GenerationNumber const &,
@@ -29,7 +29,7 @@ namespace Client
 
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const &,
-            ServiceNotificationResultSPtr &);
+            /* [out] */ ServiceNotificationResultSPtr &);
 
         void OnStart(Common::AsyncOperationSPtr const &);
 

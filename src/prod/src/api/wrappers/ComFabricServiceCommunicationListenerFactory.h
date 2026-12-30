@@ -20,7 +20,7 @@ namespace Api
             /* [in] */ const FABRIC_SERVICE_LISTENER_ADDRESS * address,
             /* [in] */ IFabricCommunicationMessageHandler *clientRequestHandler,
             /* [in] */ IFabricServiceConnectionHandler *clientConnectionHandler,
-            /* [out, retval] */ IFabricServiceCommunicationListener ** listener);
+            /* [out, retval][nullable_result] */ IFabricServiceCommunicationListener ** listener);
 
     private:
         IServiceCommunicationListenerFactory & impl_;

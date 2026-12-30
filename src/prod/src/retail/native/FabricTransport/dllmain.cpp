@@ -23,7 +23,7 @@ import opensf.fabrictransport.internal;
     /* [in] */ IFabricTransportMessageHandler *clientRequestHandler,
     /* [in] */ IFabricTransportConnectionHandler *clientConnectionHandler,
     /* [in] */ IFabricTransportMessageDisposer *diposeProcessor,
-    /* [out, retval] */ IFabricTransportListener ** listener)
+    /* [out, retval][nullable_result] */ IFabricTransportListener ** listener)
 {
     auto &providerFactory = Communication::TcpServiceCommunication::ServiceCommunicationListenerFactory::GetServiceCommunicationListenerFactory();
 
@@ -40,7 +40,7 @@ HRESULT CreateFabricTransportClient(
     /* [in] */ IFabricTransportCallbackMessageHandler *notificationHandler,
     /* [in] */ IFabricTransportClientEventHandler *connectionEventHandler,
     /* [in] */ IFabricTransportMessageDisposer *messageDisposer,
-    /* [out, retval] */ IFabricTransportClient **client)
+    /* [out, retval][nullable_result] */ IFabricTransportClient **client)
 {
 
     auto &comFactory = Api::ComFabricTransportClientFactory::GetComFabricTransportClientFactory(messageDisposer);

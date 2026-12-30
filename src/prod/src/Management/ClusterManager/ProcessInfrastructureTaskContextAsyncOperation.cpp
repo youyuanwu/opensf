@@ -31,7 +31,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::ProcessNodesAsyncOperation
 {
 public:
     ProcessNodesAsyncOperationBase(
-        ProcessInfrastructureTaskContextAsyncOperation & owner,
+        /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
         vector<NodeTaskDescription> const & tasks,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -43,7 +43,7 @@ public:
     }
 
 protected:
-    ErrorCode GetNodeId(wstring &nodeName, NodeId & nodeId)
+    ErrorCode GetNodeId(wstring &nodeName, /* [out] */ NodeId & nodeId)
     {
         if (NodeId::TryParse(nodeName, nodeId))
         {
@@ -68,7 +68,7 @@ protected:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode CreateDeactivateNodesRequest(map<NodeId, NodeDeactivationIntent::Enum> & request)
+    ErrorCode CreateDeactivateNodesRequest(/* [out] */ map<NodeId, NodeDeactivationIntent::Enum> & request)
     {
         map<NodeId, NodeDeactivationIntent::Enum> nodesMap;
 
@@ -126,7 +126,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::PreProcessNodesAsyncOperat
 {
 public:
     PreProcessNodesAsyncOperation(
-        ProcessInfrastructureTaskContextAsyncOperation & owner,
+        /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
         vector<NodeTaskDescription> const & tasks,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -258,7 +258,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::PostProcessNodesAsyncOpera
 {
 public:
     PostProcessNodesAsyncOperation(
-        ProcessInfrastructureTaskContextAsyncOperation & owner,
+        /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
         vector<NodeTaskDescription> const & tasks,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -416,7 +416,7 @@ class ProcessInfrastructureTaskContextAsyncOperation::HealthCheckAsyncOperation 
 {
 public:
     HealthCheckAsyncOperation(
-        ProcessInfrastructureTaskContextAsyncOperation & owner,
+        /* [in] */ ProcessInfrastructureTaskContextAsyncOperation & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : ProcessNodesAsyncOperationBase(owner, vector<NodeTaskDescription>(), TimeSpan::MaxValue, callback, parent)
@@ -711,8 +711,8 @@ private:
 //
 
 ProcessInfrastructureTaskContextAsyncOperation::ProcessInfrastructureTaskContextAsyncOperation(
-    RolloutManager & rolloutManager,
-    InfrastructureTaskContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ InfrastructureTaskContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

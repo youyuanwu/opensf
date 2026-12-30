@@ -107,7 +107,7 @@ namespace Common
             return waitersTable_.GetWaiterCount(key);
         }
 
-        bool TryPutOrGet(std::shared_ptr<TEntry> & item)
+        bool TryPutOrGet(/* [in][out] */ std::shared_ptr<TEntry> & item)
         {
             if (!item) { return false; }
 
@@ -191,7 +191,7 @@ namespace Common
             }
         }
 
-        bool TryGet(TKey const & key, std::shared_ptr<TEntry> & result) const
+        bool TryGet(TKey const & key, /* [out] */ std::shared_ptr<TEntry> & result) const
         {
             bool found = false;
 
@@ -255,8 +255,8 @@ namespace Common
 
         ErrorCode EndTryGet(
             AsyncOperationSPtr const & operation, 
-            bool & isFirstWaiter,
-            std::shared_ptr<TEntry> & entry)
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ std::shared_ptr<TEntry> & entry)
         {
             return LruCacheWaiterAsyncOperation<TEntry>::End(operation, isFirstWaiter, entry);
         }
@@ -277,8 +277,8 @@ namespace Common
 
         ErrorCode EndTryRefresh(
             AsyncOperationSPtr const & operation, 
-            bool & isFirstWaiter,
-            std::shared_ptr<TEntry> & entry)
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ std::shared_ptr<TEntry> & entry)
         {
             return EndTryInvalidate(operation, isFirstWaiter, entry);
         }
@@ -297,8 +297,8 @@ namespace Common
 
         ErrorCode EndTryInvalidate(
             AsyncOperationSPtr const & operation, 
-            bool & isFirstWaiter,
-            std::shared_ptr<TEntry> & entry)
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ std::shared_ptr<TEntry> & entry)
         {
             return LruCacheWaiterAsyncOperation<TEntry>::End(operation, isFirstWaiter, entry);
         }

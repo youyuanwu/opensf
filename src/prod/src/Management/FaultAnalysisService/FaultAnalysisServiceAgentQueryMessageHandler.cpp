@@ -18,8 +18,8 @@ using namespace Management::FaultAnalysisService;
 StringLiteral const TraceComponent("FaultAnalysisServiceAgentQueryMessageHandler");
 
 FaultAnalysisServiceAgentQueryMessageHandler::FaultAnalysisServiceAgentQueryMessageHandler(
-    FaultAnalysisServiceAgent & owner,
-    QueryMessageHandlerUPtr & queryMessageHandler,
+    /* [in] */ FaultAnalysisServiceAgent & owner,
+    /* [in] */ QueryMessageHandlerUPtr & queryMessageHandler,
     MessageUPtr && request,
     IpcReceiverContextUPtr && requestContext,
     TimeSpan const timeout,

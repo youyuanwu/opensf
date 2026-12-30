@@ -32,9 +32,9 @@ Abstract:
 
 NTSTATUS
 SlowCrc32(
-    /* Size bytes */ VOID* Buffer,
-    ULONG Size,
-    ULONG& Crc
+    /* [in][byte_count(Size)] */ VOID* Buffer,
+    /* [in] */ ULONG Size,
+    /* [out] */ ULONG& Crc
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -83,9 +83,9 @@ Finish:
 
 NTSTATUS
 SlowCrc64(
-    /* Size bytes */ VOID* Buffer,
-    ULONG Size,
-    ULONGLONG& Crc
+    /* [in][byte_count(Size)] */ VOID* Buffer,
+    /* [in] */ ULONG Size,
+    /* [out] */ ULONGLONG& Crc
     )
 {
     NTSTATUS status = STATUS_SUCCESS;

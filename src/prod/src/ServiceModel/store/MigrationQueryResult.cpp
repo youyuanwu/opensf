@@ -17,8 +17,8 @@ using namespace Common;
 using namespace Store;
 
 void MigrationQueryResult::ToPublicApi(
-    Common::ScopedHeap &,
-    FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT & publicResult) const
+    /* [in] */ Common::ScopedHeap &,
+    /* [out] */ FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT & publicResult) const
 {
     publicResult.CurrentPhase = MigrationPhase::ToPublic(this->CurrentPhase);
     publicResult.State = MigrationState::ToPublic(this->State);
@@ -26,7 +26,7 @@ void MigrationQueryResult::ToPublicApi(
 }
 
 ErrorCode MigrationQueryResult::FromPublicApi(
-    FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT const & publicResult)
+    /* [in] */ FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT const & publicResult)
 {
     currentPhase_ = MigrationPhase::FromPublic(publicResult.CurrentPhase);
     state_ = MigrationState::FromPublic(publicResult.State);

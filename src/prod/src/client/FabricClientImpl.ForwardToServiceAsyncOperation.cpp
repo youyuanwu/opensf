@@ -17,13 +17,13 @@ namespace Client
     using namespace ClientServerTransport;
 
     FabricClientImpl::ForwardToServiceAsyncOperation::ForwardToServiceAsyncOperation(
-        FabricClientImpl & client,
-        ClientServerRequestMessageUPtr && message,
+        /* [in] */ FabricClientImpl & client,
+        /* [in][optional] */ ClientServerRequestMessageUPtr && message,
         NamingUri const & name,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const & callback,
         Common::AsyncOperationSPtr const & parent,
-        ErrorCode && passThroughError)
+        /* [in][optional] */ ErrorCode && passThroughError)
         : ClientAsyncOperationBase(
             client,
             message ? FabricActivityHeader(message->ActivityId) : FabricActivityHeader(Guid::Empty()),
@@ -64,18 +64,18 @@ namespace Client
         TryComplete(operation->Parent, error);
     }
 
-    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply, Common::ActivityId & activityId)
+    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply, /* [out] */ Common::ActivityId & activityId)
     {
         return ForwardToServiceAsyncOperation::InternalEnd(operation, reply, activityId);
     }
 
-    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply)
+    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply)
     {
         Common::ActivityId activityId;
         return ForwardToServiceAsyncOperation::InternalEnd(operation, reply, activityId);
     }
 
-    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::InternalEnd(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply, Common::ActivityId & activityId)
+    ErrorCode FabricClientImpl::ForwardToServiceAsyncOperation::InternalEnd(AsyncOperationSPtr const & operation, /* [out] */ ClientServerReplyMessageUPtr & reply, /* [out] */ Common::ActivityId & activityId)
     {
         auto casted = AsyncOperation::End<ForwardToServiceAsyncOperation>(operation);
         reply.swap(casted->reply_);

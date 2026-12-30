@@ -68,12 +68,12 @@ OverlayLog::CommonConstructor()
 }
 
 OverlayLog::OverlayLog(
-    OverlayManager& OM,
-    RvdLogManager& BaseLogManager,
-    const KGuid& DiskId,
-    KString const * const Path,
-    const KtlLogContainerId& ContainerId,
-    ThrottledKIoBufferAllocator& ThrottledAllocator
+    /* [in] */ OverlayManager& OM,
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ const KGuid& DiskId,
+    /* [in] */ KString const * const Path,
+    /* [in] */ const KtlLogContainerId& ContainerId,
+    /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator
     ) : _OverlayManager(&OM),
         _StreamsTable(GetThisAllocator(),
                       GetThisAllocationTag()),
@@ -101,11 +101,11 @@ OverlayLog::OverlayLog(
 }
 
 OverlayLog::OverlayLog(
-    RvdLogManager& BaseLogManager,
-    KGuid& DiskId,
-    KString const * const Path,
-    KtlLogContainerId& ContainerId,
-    ThrottledKIoBufferAllocator& ThrottledAllocator
+    /* [in] */ RvdLogManager& BaseLogManager,
+    /* [in] */ KGuid& DiskId,
+    /* [in] */ KString const * const Path,
+    /* [in] */ KtlLogContainerId& ContainerId,
+    /* [in] */ ThrottledKIoBufferAllocator& ThrottledAllocator
     ) : _OverlayManager(NULL),
         _StreamsTable(GetThisAllocator(),
                       GetThisAllocationTag()),
@@ -134,11 +134,11 @@ OverlayLog::OverlayLog(
 
 ktl::StatusCode
 OverlayLog::CreateUnderlyingService(
-    WrappedServiceBase::SPtr& Context,
-    ServiceWrapper& FreeService,
-    ServiceWrapper::Operation& OperationOpen,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [out] */ WrappedServiceBase::SPtr& Context,
+    /* [in] */ ServiceWrapper& FreeService,
+    /* [in] */ ServiceWrapper::Operation& OperationOpen,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
 )
 {
     static_cast<void>(OperationOpen);
@@ -181,8 +181,8 @@ OverlayLog::CreateUnderlyingService(
 //
 void
 OverlayLog::StreamRecoveryCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     SharedLCMBInfoAccess::LCEntryEnumAsync* enumAsync;
@@ -319,8 +319,8 @@ OverlayLog::StreamRecoveryCompletion(
 
 void
 OverlayLog::StreamFailedRecoveryCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     SharedLCMBInfoAccess::LCEntryEnumAsync* enumAsync;
@@ -373,7 +373,7 @@ OverlayLog::StreamFailedRecoveryCompletion(
 
 void
 OverlayLog::StreamFailedRecoveryQueueDeactivated(
-    ServiceWrapper& Service
+    /* [in] */ ServiceWrapper& Service
     )
 {
     static_cast<void>(Service);
@@ -384,7 +384,7 @@ OverlayLog::StreamFailedRecoveryQueueDeactivated(
 
 ktl::StatusCode
 OverlayLog::LCEntryCallback(
-    SharedLCMBInfoAccess::LCEntryEnumAsync& Async
+    /* [in] */ SharedLCMBInfoAccess::LCEntryEnumAsync& Async
     )
 {
     ktl::StatusCode status;
@@ -539,7 +539,7 @@ OverlayLog::LCEntryCallback(
 
 void
 OverlayLog::OpenServiceFSM(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::OpenServiceCompletion);
@@ -845,8 +845,8 @@ OverlayLog::OpenServiceFSM(
 
 void
 OverlayLog::OpenServiceCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -858,7 +858,7 @@ OverlayLog::OpenServiceCompletion(
 
 void
 OverlayLog::StreamQueueDeactivatedOnCleanup(
-    ServiceWrapper& Service
+    /* [in] */ ServiceWrapper& Service
     )
 {
     static_cast<void>(Service);
@@ -888,7 +888,7 @@ OverlayLog::OnServiceReuse(
 //
 void
 OverlayLog::CloseServiceFSM(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::CloseServiceCompletion);
@@ -1071,8 +1071,8 @@ OverlayLog::CloseServiceFSM(
 
 void
 OverlayLog::CloseServiceCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1084,7 +1084,7 @@ OverlayLog::CloseServiceCompletion(
 
 void
 OverlayLog::StreamQueueDeactivated(
-    ServiceWrapper& Service
+    /* [in] */ ServiceWrapper& Service
     )
 {
     static_cast<void>(Service);
@@ -1126,9 +1126,9 @@ OverlayLog::ReleaseRequestRef()
 
 ktl::StatusCode
 OverlayLog::StartServiceOpen(
-    KAsyncContextBase* const ParentAsync,
-    OpenCompletionCallback OpenCallbackPtr,
-    KAsyncGlobalContext* const GlobalContextOverride
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ OpenCompletionCallback OpenCallbackPtr,
+    /* [in][optional] */ KAsyncGlobalContext* const GlobalContextOverride
 )
 {
     ktl::StatusCode status;
@@ -1140,8 +1140,8 @@ OverlayLog::StartServiceOpen(
 
 ktl::StatusCode
 OverlayLog::StartServiceClose(
-    KAsyncContextBase* const ParentAsync,
-    CloseCompletionCallback CloseCallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
 )
 {
     ktl::StatusCode status;
@@ -1153,7 +1153,7 @@ OverlayLog::StartServiceClose(
 
 void
 OverlayLog::AccountForStreamOpen(
-    OverlayStream& Os
+    /* [in] */ OverlayStream& Os
     )
 {
     OverlayStream::SPtr os = &Os;
@@ -1165,7 +1165,7 @@ OverlayLog::AccountForStreamOpen(
 
 void
 OverlayLog::AccountForStreamClosed(
-    OverlayStream& Os
+    /* [in] */ OverlayStream& Os
     )
 {
     OverlayStream::SPtr os = &Os;
@@ -1176,8 +1176,8 @@ OverlayLog::AccountForStreamClosed(
 
 bool
 OverlayLog::IsUnderThrottleLimit(
-    std::uint64_t& TotalSpace,
-    std::uint64_t& FreeSpace
+    /* [out] */ std::uint64_t& TotalSpace,
+    /* [out] */ std::uint64_t& FreeSpace
     )
 {
     _BaseLogContainer->QuerySpaceInformation(&TotalSpace,
@@ -1187,8 +1187,8 @@ OverlayLog::IsUnderThrottleLimit(
 
 void
 OverlayLog::AccelerateFlushTimerCompletion(
-    KAsyncContextBase* const,
-    KAsyncContextBase&
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase&
 )
 {
     ktl::StatusCode status;
@@ -1393,8 +1393,8 @@ OverlayLog::AccelerateFlushesIfNeeded(
 
 void
 OverlayLog::TruncateCompletedCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
 )
 {
     static_cast<void>(ParentAsync);
@@ -1425,12 +1425,12 @@ OverlayLog::TruncateCompletedCompletion(
 
 bool
 OverlayLog::ShouldThrottleSharedLog(
-    OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext,
-    std::uint64_t& TotalSpace,
-    std::uint64_t& FreeSpace,
-    std::int64_t& LowestLsn,
-    std::int64_t& HighestLsn,
-    RvdLogStreamId& LowestLsnStreamId
+    /* [in] */ OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext,
+    /* [out] */ std::uint64_t& TotalSpace,
+    /* [out] */ std::uint64_t& FreeSpace,
+    /* [out] */ std::int64_t& LowestLsn,
+    /* [out] */ std::int64_t& HighestLsn,
+    /* [out] */ RvdLogStreamId& LowestLsnStreamId
 )
 {
 
@@ -1460,7 +1460,7 @@ OverlayLog::ShouldThrottleSharedLog(
 
 void
 OverlayLog::ShouldUnthrottleSharedLog(
-    bool ReleaseOne
+    /* [in] */ bool ReleaseOne
 )
 {    
     bool continueUnthrottling = true;
@@ -1508,8 +1508,8 @@ OverlayLog::ShouldUnthrottleSharedLog(
 
 void
 OverlayLog::RecomputeStreamQuotas(
-    bool IncludeClosedStreams,
-    std::uint64_t TotalDedicatedSpace
+    /* [in] */ bool IncludeClosedStreams,
+    /* [in] */ std::uint64_t TotalDedicatedSpace
     )
 {
     std::uint64_t totalSharedSpace;
@@ -1582,8 +1582,8 @@ OverlayLog::RecomputeStreamQuotas(
 
 ktl::StatusCode
 OverlayLog::GetStreamQuota(
-    KtlLogStreamId StreamId,
-    std::uint64_t& Quota
+    /* [in] */ KtlLogStreamId StreamId,
+    /* [out] */ std::uint64_t& Quota
     )
 {
     ktl::StatusCode status;

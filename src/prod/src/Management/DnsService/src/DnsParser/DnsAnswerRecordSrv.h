@@ -17,18 +17,18 @@ namespace DNS
 
     public:
         static void Create(
-            DnsAnswerRecordSrv::SPtr& spRecord,
-            KAllocator& allocator,
-            IDnsRecord& question,
-            KString& strHost,
-            USHORT port
+            /* [out] */ DnsAnswerRecordSrv::SPtr& spRecord,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strHost,
+            /* [in] */ USHORT port
         );
 
     private:
         DnsAnswerRecordSrv(
-            IDnsRecord& question,
-            KString& strHost,
-            USHORT port
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KString& strHost,
+            /* [in] */ USHORT port
         );
 
     public:
@@ -40,8 +40,8 @@ namespace DNS
 
     public:
         bool Serialize(
-            BinaryWriter& writer,
-            ULONG ttl
+            /* [in] */ BinaryWriter& writer,
+            /* [in] */ ULONG ttl
         ) const;
 
     private:

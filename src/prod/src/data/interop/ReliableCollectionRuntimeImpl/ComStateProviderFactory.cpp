@@ -13,8 +13,8 @@ using namespace Data::Utilities;
 using namespace Data::Interop;
 
 HRESULT ComStateProviderFactory::Create(
-    KAllocator & allocator,
-    ComPointer<IFabricStateProvider2Factory>& result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComPointer<IFabricStateProvider2Factory>& result)
 {
     NTSTATUS status;
     StateProviderFactory::SPtr factory;
@@ -31,8 +31,8 @@ HRESULT ComStateProviderFactory::Create(
 }
 
 HRESULT ComStateProviderFactory::Create(
-    FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
-    HANDLE * stateProvider) // IStateProvider2* *
+    /* [in] */ FABRIC_STATE_PROVIDER_FACTORY_ARGUMENTS const * factoryArguments,
+    /* [out] */ HANDLE * stateProvider) // IStateProvider2* *
 {
     KString::SPtr typeString = KString::Create(factoryArguments->typeName, GetThisAllocator());
     if (!typeString)
@@ -83,7 +83,7 @@ HRESULT ComStateProviderFactory::Create(
     return S_OK;
 }
 
-ComStateProviderFactory::ComStateProviderFactory(Data::StateManager::IStateProvider2Factory & factory)
+ComStateProviderFactory::ComStateProviderFactory(/* [in] */ Data::StateManager::IStateProvider2Factory & factory)
     : KObject()
     , KShared()
     , innerFactory_(&factory)

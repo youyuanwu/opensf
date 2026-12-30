@@ -21,7 +21,7 @@
 
 struct KGuid : public opensf::guid
 {
-    KGuid(bool Zero = true)
+    KGuid(/* [in] */ bool Zero = true)
     {
         if (Zero)
         {
@@ -30,17 +30,17 @@ struct KGuid : public opensf::guid
     }
 
     KGuid(
-        std::uint32_t const    Data1,
-        std::uint16_t const   Data2,
-        std::uint16_t const   Data3,
-        std::uint8_t const    Data4,
-        std::uint8_t const    Data5,
-        std::uint8_t const    Data6,
-        std::uint8_t const    Data7,
-        std::uint8_t const    Data8,
-        std::uint8_t const    Data9,
-        std::uint8_t const    Data10,
-        std::uint8_t const    Data11)
+        /* [in] */ std::uint32_t const    Data1,
+        /* [in] */ std::uint16_t const   Data2,
+        /* [in] */ std::uint16_t const   Data3,
+        /* [in] */ std::uint8_t const    Data4,
+        /* [in] */ std::uint8_t const    Data5,
+        /* [in] */ std::uint8_t const    Data6,
+        /* [in] */ std::uint8_t const    Data7,
+        /* [in] */ std::uint8_t const    Data8,
+        /* [in] */ std::uint8_t const    Data9,
+        /* [in] */ std::uint8_t const    Data10,
+        /* [in] */ std::uint8_t const    Data11)
     {
         this->Data1 = Data1;
         this->Data2 = Data2;
@@ -55,38 +55,38 @@ struct KGuid : public opensf::guid
         this->Data4[7] = Data11;
     }
 
-    KGuid(const opensf::guid& Right) : opensf::guid(Right) {}
+    KGuid(/* [in] */ const opensf::guid& Right) : opensf::guid(Right) {}
 
-    KGuid(const KGuid& Right) : opensf::guid(Right) {}
+    KGuid(/* [in] */ const KGuid& Right) : opensf::guid(Right) {}
 
-    KGuid& operator=(const opensf::guid& Right)
+    KGuid& operator=(/* [in] */ const opensf::guid& Right)
     {
         Set(Right);
         return *this;
     }
 
-    KGuid& operator=(const KGuid& Right)
+    KGuid& operator=(/* [in] */ const KGuid& Right)
     {
         Set(Right);
         return *this;
     }
 
-    bool operator==(const opensf::guid& Right) const
+    bool operator==(/* [in] */ const opensf::guid& Right) const
     {
         return static_cast<opensf::guid const&>(*this) == Right;
     }
 
-    bool operator==(const KGuid& Right) const
+    bool operator==(/* [in] */ const KGuid& Right) const
     {
         return *this == static_cast<opensf::guid const&>(Right);
     }
 
-    bool operator!=(const opensf::guid& Right) const
+    bool operator!=(/* [in] */ const opensf::guid& Right) const
     {
         return !(*this == Right);
     }
 
-    bool operator!=(const KGuid& Right) const
+    bool operator!=(/* [in] */ const KGuid& Right) const
     {
         return !(*this == Right);
     }
@@ -101,7 +101,7 @@ struct KGuid : public opensf::guid
         Set({});
     }
 
-    void Set(const opensf::guid& Right)
+    void Set(/* [in] */ const opensf::guid& Right)
     {
         static_cast<opensf::guid&>(*this) = Right;
     }

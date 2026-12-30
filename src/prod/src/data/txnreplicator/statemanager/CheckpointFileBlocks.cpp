@@ -12,9 +12,9 @@ using namespace Data::StateManager;
 using namespace Data::Utilities;
 
 ktl::StatusCode CheckpointFileBlocks::Create(
-    std::vector<std::uint32_t> recordBlockSizes,
-    KAllocator & allocator,
-    SPtr& result) noexcept
+    /* [in] */ std::vector<std::uint32_t> recordBlockSizes,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr& result) noexcept
 {
     result = _new(CHECKPOINTFILEBLOCKS_TAG, allocator) CheckpointFileBlocks(std::move(recordBlockSizes));
     if (result == nullptr)
@@ -31,9 +31,9 @@ ktl::StatusCode CheckpointFileBlocks::Create(
 }
 
 CheckpointFileBlocks::SPtr CheckpointFileBlocks::Read(
-    BinaryReader & reader,
-    BlockHandle const & handle,
-    KAllocator & allocator)
+    /* [in] */ BinaryReader & reader,
+    /* [in] */ BlockHandle const & handle,
+    /* [in] */ KAllocator & allocator)
 {
     if (handle.Size == 0)
     {
@@ -69,7 +69,7 @@ CheckpointFileBlocks::SPtr CheckpointFileBlocks::Read(
     return blocks;
 }
 
-void CheckpointFileBlocks::Write(BinaryWriter & writer)
+void CheckpointFileBlocks::Write(/* [in] */ BinaryWriter & writer)
 {
     writer.Write(static_cast<std::int32_t>(RecordBlockSizes.size()));
     for (auto size : RecordBlockSizes)
@@ -78,7 +78,7 @@ void CheckpointFileBlocks::Write(BinaryWriter & writer)
     }
 }
 
-CheckpointFileBlocks::CheckpointFileBlocks(std::vector<std::uint32_t> recordBlockSizes) noexcept
+CheckpointFileBlocks::CheckpointFileBlocks(/* [in] */ std::vector<std::uint32_t> recordBlockSizes) noexcept
     : KObject()
     , KShared()
     , RecordBlockSizes(std::move(recordBlockSizes))

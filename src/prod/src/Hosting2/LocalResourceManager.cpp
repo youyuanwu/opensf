@@ -25,8 +25,8 @@ StringLiteral const Trace_LocalResourceManager("LocalResourceManager");
 
 LocalResourceManager::LocalResourceManager(
     Common::ComponentRoot const & root,
-    FabricNodeConfigSPtr const & fabricNodeConfig,
-    HostingSubsystem & hosting)
+    /* [in] */ FabricNodeConfigSPtr const & fabricNodeConfig,
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     fabricNodeConfig_(fabricNodeConfig),
     hosting_(hosting),

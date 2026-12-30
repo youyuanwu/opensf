@@ -36,15 +36,15 @@ namespace Management
             bool operator != (ReplicaHealthId const & other) const;
             bool operator < (ReplicaHealthId const & other) const;
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
             std::wstring ToString() const;
 
             FABRIC_FIELDS_02(partitionId_, replicaId_);
             
             static bool TryParse(
                 std::wstring const & entityIdStr,
-                PartitionHealthId & partitionId,
-                FABRIC_REPLICA_ID & replicaId);
+                /* [in][out] */ PartitionHealthId & partitionId,
+                /* [in][out] */ FABRIC_REPLICA_ID & replicaId);
             
         private:
             PartitionHealthId partitionId_;

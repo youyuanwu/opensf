@@ -38,7 +38,7 @@ NodeEnvironmentManager::~NodeEnvironmentManager()
 
 ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
     ConfigureSecurityPrincipalRequest && request,
-    vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    /* [in][out] */ vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     if (request.HasEmptyGroupsAndUsers())
     {
@@ -235,7 +235,7 @@ ErrorCode NodeEnvironmentManager::Cleanup(wstring const & applicationId, bool co
 ErrorCode NodeEnvironmentManager::GetSecurityUser(
     wstring const & applicationId,
     wstring const & name,
-    SecurityUserSPtr & secUser)
+    /* [out] */ SecurityUserSPtr & secUser)
 {
     AcquireReadLock lock(lock_);
     auto it = this->applicationPrincipalsMap_.find(applicationId);
@@ -265,7 +265,7 @@ ErrorCode NodeEnvironmentManager::GetSecurityUser(
 ErrorCode NodeEnvironmentManager::GetSecurityGroup(
     wstring const & applicationId,
     wstring const & name,
-    SecurityGroupSPtr & secGroup)
+    /* [out] */ SecurityGroupSPtr & secGroup)
 {
     AcquireReadLock lock(lock_);
     auto it = this->applicationPrincipalsMap_.find(applicationId);

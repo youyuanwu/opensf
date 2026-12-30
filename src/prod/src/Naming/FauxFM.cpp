@@ -71,8 +71,8 @@ namespace Naming
 
             static ErrorCode End(
                 AsyncOperationSPtr const & asyncOperation,
-                wstring & operation,
-                vector<ServiceTableEntry> & result)
+                /* [out] */ wstring & operation,
+                /* [out] */ vector<ServiceTableEntry> & result)
             {
                 auto casted = AsyncOperation::End<ServiceOperationAsyncOperation>(asyncOperation);
                 swap(casted->locations_, result);
@@ -257,7 +257,7 @@ namespace Naming
 
         ErrorCode FauxFM::EndProcessRequest(
             AsyncOperationSPtr const & asyncOperation,
-            MessageUPtr & reply)
+            /* [out] */ MessageUPtr & reply)
         {
             vector<ServiceTableEntry> result;
             wstring operation;
@@ -370,7 +370,7 @@ namespace Naming
         }
 
         void FauxFM::FMMessageHandler(
-            Message & message,
+            /* [in] */ Message & message,
             RequestReceiverContextUPtr && requestReceiverContext)
         {
             Trace.WriteNoise(Constants::TestSource, "Sending message {0} to the FauxFM", message);

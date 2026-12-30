@@ -29,17 +29,17 @@ export namespace Common
         static HRESULT FabricGetConfigStore(
             HMODULE dllModule,
             /* [in] */ IID const & riid,
-            /* [in] */ IFabricConfigStoreUpdateHandler *updateHandler,
+            /* [in][optional] */ IFabricConfigStoreUpdateHandler *updateHandler,
             /* [out, retval] */ void ** configStore);
 
         static HRESULT FabricGetConfigStoreEnvironmentVariable(
-            /* [out] */ IFabricStringResult **envVariableName,
-            /* [out] */ IFabricStringResult **envVariableValue);
+            /* [out][nullable_result] */ IFabricStringResult **envVariableName,
+            /* [out][nullable_result] */ IFabricStringResult **envVariableValue);
 
     private:
         ConfigStoreSPtr FabricGetConfigStore(HMODULE dllModule);
         ErrorCode CreateConfigStore_CallerHoldsLock(HMODULE dllModule);
-        void FabricGetConfigStoreEnvironmentVariable(std::wstring & envVariableName, std::wstring & envVariableValue);
+        void FabricGetConfigStoreEnvironmentVariable(/* [out] */ std::wstring & envVariableName, /* [out] */ std::wstring & envVariableValue);
 
         static void MakeAbsolute(std::wstring & storeLocation);
 
@@ -48,16 +48,16 @@ export namespace Common
         static Common::ErrorCode GenerateNodeIds(Common::ConfigSettings & configSettings);
         static Common::ErrorCode ReplaceIPAddresses(Common::ConfigSettings & configSettings);
         static Common::ErrorCode ReplaceIPAddress(
-            std::wstring & ipv4Address,
-            std::wstring & ipv6Address,
+            /* [in][out] */ std::wstring & ipv4Address,
+            /* [in][out] */ std::wstring & ipv6Address,
             std::wstring const & input,
-            std::wstring & output);
+            /* [out] */ std::wstring & output);
         static void ReplaceSpecifiedAddressOrFQDN(
             std::wstring const & ipAddressOrFQDN,
             std::wstring const & input, 
-            std::wstring & output);
-        static Common::ErrorCode GetIPv4Address(std::wstring & ipv4Address);
-        static Common::ErrorCode GetIPv6Address(std::wstring & ipv6Address);
+            /* [out] */ std::wstring & output);
+        static Common::ErrorCode GetIPv4Address(/* [out] */ std::wstring & ipv4Address);
+        static Common::ErrorCode GetIPv6Address(/* [out] */ std::wstring & ipv6Address);
         static std::wstring GetIPAddressOrFQDN(Common::ConfigSettings & configSettings);
 
     private:

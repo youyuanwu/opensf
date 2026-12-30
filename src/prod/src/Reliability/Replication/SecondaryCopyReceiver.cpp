@@ -163,8 +163,8 @@ void SecondaryCopyReceiver::DiscardOutOfOrderOperations()
 }
 
 void SecondaryCopyReceiver::GetAck(
-    FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
-    FABRIC_SEQUENCE_NUMBER & copyCompletedLSN)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & copyCommittedLSN,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & copyCompletedLSN)
 {
     if (copyQueue_)
     {
@@ -191,10 +191,10 @@ void SecondaryCopyReceiver::GetAck(
 bool SecondaryCopyReceiver::ProcessCopyOperation(
     ComOperationCPtr && operation,
     bool isLast,
-    bool & progressDone,
-    bool & shouldCloseDispatchQueue,
-    bool & checkForceSendAck,
-    bool & checkCopySender)
+    /* [out] */ bool & progressDone,
+    /* [out] */ bool & shouldCloseDispatchQueue,
+    /* [out] */ bool & checkForceSendAck,
+    /* [out] */ bool & checkCopySender)
 {
     progressDone = false;
     shouldCloseDispatchQueue = false;
@@ -306,7 +306,7 @@ void SecondaryCopyReceiver::DispatchCopyOperation(ComOperationCPtr const & opera
 
 bool SecondaryCopyReceiver::OnAckCopyOperation(
     ComOperation const & operation,
-    bool & checkCopySender)
+    /* [out] */ bool & checkCopySender)
 {
     checkCopySender = false;
     
@@ -413,7 +413,7 @@ void SecondaryCopyReceiver::CreateCopyQueue()
     copyQueue_ = move(queue);
 }
 
-bool SecondaryCopyReceiver::TryDispatchCopy(bool & checkForceSendAck)
+bool SecondaryCopyReceiver::TryDispatchCopy(/* [out] */ bool & checkForceSendAck)
 {
     checkForceSendAck = false;
     if (requireServiceAck_)

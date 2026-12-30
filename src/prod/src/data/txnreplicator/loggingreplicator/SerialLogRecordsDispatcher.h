@@ -17,10 +17,10 @@ namespace Data
         public:
 
             static LogRecordsDispatcher::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                IOperationProcessor & processor,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IOperationProcessor & processor,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ KAllocator & allocator);
 
         protected:
 
@@ -29,9 +29,9 @@ namespace Data
         private:
 
             SerialLogRecordsDispatcher(
-                Utilities::PartitionedReplicaId const & traceId,
-                IOperationProcessor & processor,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IOperationProcessor & processor,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
         };
     }
 }

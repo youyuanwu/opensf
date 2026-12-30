@@ -56,27 +56,27 @@ namespace Common
         }
     }
 
-    void RWLockBase::AcquireExclusive()
+    /* [acquires_exclusive_lock(lock_)] */ void RWLockBase::AcquireExclusive()
     {
         CheckOwners();
         lock_.lock();
         AddOwner();
     }
 
-    void RWLockBase::ReleaseExclusive()
+    /* [releases_exclusive_lock(lock_)] */ void RWLockBase::ReleaseExclusive()
     {
         RemoveOwner();
         lock_.unlock();
     }
 
-    void RWLockBase::AcquireShared()
+    /* [acquires_shared_lock(lock_)] */ void RWLockBase::AcquireShared()
     {
         CheckOwners();
         lock_.lock_shared();
         AddOwner();
     }
 
-    void RWLockBase::ReleaseShared()
+    /* [releases_shared_lock(lock_)] */ void RWLockBase::ReleaseShared()
     {
         RemoveOwner();
         lock_.unlock_shared();

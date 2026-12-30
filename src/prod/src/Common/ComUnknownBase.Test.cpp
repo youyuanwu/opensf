@@ -39,24 +39,24 @@ namespace Common
     {
     public:
         virtual HRESULT GetPlantImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid) = 0;
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid) = 0;
     };
 
     class IFruit : public IPlant
     {
     public:
         virtual HRESULT GetFruitImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid) = 0;
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid) = 0;
     };
 
     class IColor : public IUnknown
     {
     public:
         virtual HRESULT GetColorImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid) = 0;
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid) = 0;
     };
 
     //
@@ -75,8 +75,8 @@ namespace Common
             IPlant)
     public:
         virtual HRESULT GetPlantImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComPlant;
             *iid = IID_IPlant;
@@ -97,8 +97,8 @@ namespace Common
             IFruit)
     public:
         virtual HRESULT GetPlantImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComFruit1;
             *iid = IID_IPlant;
@@ -106,8 +106,8 @@ namespace Common
         }
 
         virtual HRESULT GetFruitImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComFruit1;
             *iid = IID_IFruit;
@@ -128,15 +128,15 @@ namespace Common
 
     public:
         virtual HRESULT GetPlantImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             return this->ComPlant::GetPlantImplementor(implementor, iid);
         }
 
         virtual HRESULT GetFruitImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComFruit2;
             *iid = IID_IFruit;
@@ -159,8 +159,8 @@ namespace Common
 
     public:
         virtual HRESULT GetPlantImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComOrange;
             *iid = IID_IPlant;
@@ -168,8 +168,8 @@ namespace Common
         }
 
         virtual HRESULT GetFruitImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComOrange;
             *iid = IID_IFruit;
@@ -177,8 +177,8 @@ namespace Common
         }
 
         virtual HRESULT GetColorImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComOrange;
             *iid = IID_IColor;
@@ -186,8 +186,8 @@ namespace Common
         }
 
         HRESULT GetOrangeImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComOrange;
             *iid = IID_ComOrange;
@@ -208,8 +208,8 @@ namespace Common
 
     public:
         virtual HRESULT GetPlantImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComEggplant1;
             *iid = IID_IPlant;
@@ -217,8 +217,8 @@ namespace Common
         }
 
         virtual HRESULT GetColorImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComEggplant1;
             *iid = IID_IColor;
@@ -239,8 +239,8 @@ namespace Common
 
     public:
         virtual HRESULT GetColorImplementor(
-            Implementor::Enum * implementor,
-            GUID * iid)
+            /* [out] */ Implementor::Enum * implementor,
+            /* [out] */ GUID * iid)
         {
             *implementor = Implementor::ComEggplant2;
             *iid = IID_IColor;
@@ -249,8 +249,8 @@ namespace Common
     };
 
     void CheckPlant(
-        ComPointer<IUnknown> & unknown,
-        Implementor::Enum expectedImplementor)
+        /* [in] */ ComPointer<IUnknown> & unknown,
+        /* [in] */ Implementor::Enum expectedImplementor)
     {
         Implementor::Enum actualImplementor;
         GUID actualIID;
@@ -262,8 +262,8 @@ namespace Common
     }
 
     void CheckFruit(
-        ComPointer<IUnknown> & unknown,
-        Implementor::Enum expectedImplementor)
+        /* [in] */ ComPointer<IUnknown> & unknown,
+        /* [in] */ Implementor::Enum expectedImplementor)
     {
         Implementor::Enum actualImplementor;
         GUID actualIID;
@@ -275,8 +275,8 @@ namespace Common
     }
 
     void CheckColor(
-        ComPointer<IUnknown> & unknown,
-        Implementor::Enum expectedImplementor)
+        /* [in] */ ComPointer<IUnknown> & unknown,
+        /* [in] */ Implementor::Enum expectedImplementor)
     {
         Implementor::Enum actualImplementor;
         GUID actualIID;
@@ -288,8 +288,8 @@ namespace Common
     }
 
     void CheckOrange(
-        ComPointer<IUnknown> & unknown,
-        Implementor::Enum expectedImplementor)
+        /* [in] */ ComPointer<IUnknown> & unknown,
+        /* [in] */ Implementor::Enum expectedImplementor)
     {
         Implementor::Enum actualImplementor;
         GUID actualIID;
@@ -300,19 +300,19 @@ namespace Common
         expect(actualIID == IID_ComOrange) << fatal;
     }
 
-    void CheckNotFruit(ComPointer<IUnknown> & unknown)
+    void CheckNotFruit(/* [in] */ ComPointer<IUnknown> & unknown)
     {
         ComPointer<IFruit> fruit(unknown, IID_IFruit);
         expect(!(fruit)) << fatal;
     }
 
-    void CheckNotColor(ComPointer<IUnknown> & unknown)
+    void CheckNotColor(/* [in] */ ComPointer<IUnknown> & unknown)
     {
         ComPointer<IColor> color(unknown, IID_IColor);
         expect(!(color)) << fatal;
     }
 
-    void CheckNotOrange(ComPointer<IUnknown> & unknown)
+    void CheckNotOrange(/* [in] */ ComPointer<IUnknown> & unknown)
     {
         ComPointer<ComOrange> orange(unknown, IID_ComOrange);
         expect(!(orange)) << fatal;

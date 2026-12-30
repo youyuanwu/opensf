@@ -12,7 +12,7 @@ namespace Reliability
         DENY_COPY(ServiceResolverTransport)
 
     public:
-        ServiceResolverTransport(FederationWrapper & federation) : federation_(federation) {}
+        ServiceResolverTransport(/* [in] */ FederationWrapper & federation) : federation_(federation) {}
         virtual ~ServiceResolverTransport() = 0 {} ;
 
         virtual Common::AsyncOperationSPtr BeginRequest(
@@ -33,8 +33,8 @@ namespace Reliability
     public:
         ServiceResolverImpl(
             std::wstring const & tag,
-            ServiceResolverTransport & transport,
-            Common::Event & broadcastProcessedEvent,
+            /* [in] */ ServiceResolverTransport & transport,
+            /* [in] */ Common::Event & broadcastProcessedEvent,
             Common::ComponentRoot const & root);
 
         __declspec(property(get=get_Cache)) IServiceTableEntryCache & Cache;
@@ -57,13 +57,13 @@ namespace Reliability
 
         Common::ErrorCode EndResolveServicePartition(
             Common::AsyncOperationSPtr const & operation,
-            std::vector<ServiceTableEntry> & serviceLocations,
-            GenerationNumber & generation);
+            /* [out] */ std::vector<ServiceTableEntry> & serviceLocations,
+            /* [out] */ GenerationNumber & generation);
 
         bool TryGetCachedEntry(
             ConsistencyUnitId const & cuid,
-            ServiceTableEntry & entry,
-            GenerationNumber & generation);
+            /* [out] */ ServiceTableEntry & entry,
+            /* [out] */ GenerationNumber & generation);
 
         void ProcessServiceTableUpdate(
             ServiceTableUpdateMessageBody const & body,

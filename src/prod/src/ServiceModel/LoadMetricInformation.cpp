@@ -143,7 +143,7 @@ LoadMetricInformation const & LoadMetricInformation::operator=(LoadMetricInforma
     return *this;
 }
 
-void LoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_LOAD_METRIC_INFORMATION & publicValue) const
+void LoadMetricInformation::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_LOAD_METRIC_INFORMATION & publicValue) const
 {
     publicValue.Name = heap.AddString(name_);
     publicValue.IsBalancedAfter = isBlanacedAfter_;
@@ -183,7 +183,7 @@ void LoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_LOAD_METRIC_IN
     publicValueEx2->Reserved = publicValueEx3.GetRawPointer();
 }
 
-Common::ErrorCode LoadMetricInformation::FromPublicApi(FABRIC_LOAD_METRIC_INFORMATION const & publicValue)
+Common::ErrorCode LoadMetricInformation::FromPublicApi(/* [in] */ FABRIC_LOAD_METRIC_INFORMATION const & publicValue)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicValue.Name, false, name_);
     if (hr < 0)

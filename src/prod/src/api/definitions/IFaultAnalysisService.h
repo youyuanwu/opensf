@@ -30,7 +30,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetPartitionDataLossProgress(
             Common::AsyncOperationSPtr const &operation,
-            IFabricPartitionDataLossProgressResult ** result) = 0;
+            /* [out] */ IFabricPartitionDataLossProgressResult ** result) = 0;
 
         // Invoke Quorum Loss
         virtual Common::AsyncOperationSPtr BeginStartPartitionQuorumLoss(
@@ -48,7 +48,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetPartitionQuorumLossProgress(
             Common::AsyncOperationSPtr const &operation,
-            IFabricPartitionQuorumLossProgressResult ** result) = 0;
+            /* [out] */ IFabricPartitionQuorumLossProgressResult ** result) = 0;
 
         // Restart Partition
         virtual Common::AsyncOperationSPtr BeginStartPartitionRestart(
@@ -66,7 +66,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetPartitionRestartProgress(
             Common::AsyncOperationSPtr const &operation,
-            IFabricPartitionRestartProgressResult ** result) = 0;
+            /* [out] */ IFabricPartitionRestartProgressResult ** result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetTestCommandStatusList(
             FABRIC_TEST_COMMAND_LIST_DESCRIPTION * description,
@@ -75,7 +75,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetTestCommandStatusList(
             Common::AsyncOperationSPtr const &operation,
-            IFabricTestCommandStatusResult ** result) = 0;
+            /* [out] */ IFabricTestCommandStatusResult ** result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCancelTestCommand(
             FABRIC_CANCEL_TEST_COMMAND_DESCRIPTION* descriptin,
@@ -108,7 +108,7 @@ namespace Api
             Common::AsyncOperationSPtr const &parent) = 0;
         virtual Common::ErrorCode EndGetChaosReport(
             Common::AsyncOperationSPtr const &operation,
-            IFabricChaosReportResult ** result) = 0;
+            /* [out] */ IFabricChaosReportResult ** result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetStoppedNodeList(
             Common::TimeSpan const timeout,
@@ -117,7 +117,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetStoppedNodeList(
             Common::AsyncOperationSPtr const & asyncOperation,
-            std::wstring & reply) = 0;
+            /* [out] */ std::wstring & reply) = 0;
 
         virtual Common::AsyncOperationSPtr BeginStartNodeTransition(
             FABRIC_NODE_TRANSITION_DESCRIPTION* description,
@@ -149,6 +149,6 @@ namespace Api
 			Common::AsyncOperationSPtr const & parent) = 0;
 		virtual Common::ErrorCode EndCallSystemService(
 			Common::AsyncOperationSPtr const & asyncOperation,
-			std::wstring & outputBlob) = 0;
+			/* [in][out] */ std::wstring & outputBlob) = 0;
     };
 }

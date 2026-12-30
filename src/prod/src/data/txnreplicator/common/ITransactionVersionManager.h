@@ -12,7 +12,7 @@ namespace TxnReplicator
         K_SHARED_INTERFACE(ITransactionVersionManager)
 
     public:
-        virtual ktl::Awaitable<ktl::StatusCode> RegisterAsync(std::int64_t & versionNumber) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> RegisterAsync(/* [out] */ std::int64_t & versionNumber) noexcept = 0;
 
         virtual ktl::StatusCode UnRegister(std::int64_t visibilityVersionNumber) noexcept = 0;
     };

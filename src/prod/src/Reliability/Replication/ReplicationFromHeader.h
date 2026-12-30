@@ -29,7 +29,7 @@ namespace Reliability
             __declspec(property(get=get_DemuxerActor)) ReplicationEndpointId const & DemuxerActor;
             ReplicationEndpointId const & get_DemuxerActor() const { return demuxerActor_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("{0}/{1}", address_, demuxerActor_);
             }

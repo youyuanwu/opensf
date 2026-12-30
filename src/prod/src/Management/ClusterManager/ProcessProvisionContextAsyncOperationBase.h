@@ -24,8 +24,8 @@ namespace Management
         {
         public:
             ProcessProvisionContextAsyncOperationBase(
-                RolloutManager &,
-                ApplicationTypeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ ApplicationTypeContext &,
                 Common::StringLiteral const traceComponent,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,

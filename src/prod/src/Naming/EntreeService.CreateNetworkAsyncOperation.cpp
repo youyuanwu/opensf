@@ -23,7 +23,7 @@ namespace Naming
     const std::wstring EntreeService::CreateNetworkAsyncOperation::TraceId = L"CreateNetwork";
 
     EntreeService::CreateNetworkAsyncOperation::CreateNetworkAsyncOperation(
-        GatewayProperties & properties,
+        /* [in] */ GatewayProperties & properties,
         MessageUPtr && receivedMessage,
         TimeSpan timeout,
         AsyncCallback const & callback,

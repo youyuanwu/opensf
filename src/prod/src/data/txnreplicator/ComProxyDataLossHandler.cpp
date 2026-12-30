@@ -15,9 +15,9 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 
 NTSTATUS ComProxyDataLossHandler::Create(
-    ComPointer<IFabricDataLossHandler> & dataLossHandler,
-    KAllocator & allocator,
-    ComProxyDataLossHandler::SPtr & result)
+    /* [in] */ ComPointer<IFabricDataLossHandler> & dataLossHandler,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ ComProxyDataLossHandler::SPtr & result)
 {
     ComProxyDataLossHandler::SPtr tmpPtr(_new(COM_PROXY_DATALOSS_HANDLER_TAG, allocator)ComProxyDataLossHandler(dataLossHandler));
 
@@ -35,7 +35,7 @@ NTSTATUS ComProxyDataLossHandler::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(CancellationToken const & cancellationToken)
+Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(/* [in] */ CancellationToken const & cancellationToken)
 {
     (void)cancellationToken;
 
@@ -58,7 +58,7 @@ Awaitable<bool> ComProxyDataLossHandler::DataLossAsync(CancellationToken const &
     co_return result == true;
 }
 
-Awaitable<NTSTATUS> ComProxyDataLossHandler::AsyncDataLossContext::DataLossAsync(BOOLEAN * isStateChanged)
+Awaitable<NTSTATUS> ComProxyDataLossHandler::AsyncDataLossContext::DataLossAsync(/* [out] */ BOOLEAN * isStateChanged)
 {
     NTSTATUS status = AwaitableCompletionSource<NTSTATUS>::Create(GetThisAllocator(), COM_PROXY_DATALOSS_HANDLER_TAG, tcs_);
     if (!ktl::status::succeeded(status))
@@ -93,7 +93,7 @@ Awaitable<NTSTATUS> ComProxyDataLossHandler::AsyncDataLossContext::DataLossAsync
     co_return status;
 }
 
-HRESULT ComProxyDataLossHandler::AsyncDataLossContext::OnEnd(IFabricAsyncOperationContext & context)
+HRESULT ComProxyDataLossHandler::AsyncDataLossContext::OnEnd(/* [in] */ IFabricAsyncOperationContext & context)
 {
     ASSERT_IFNOT(tcs_ != nullptr, "AwaitableCompletionSource should not be nullptr");
 
@@ -118,7 +118,7 @@ ComProxyDataLossHandler::AsyncDataLossContext::~AsyncDataLossContext()
 {
 }
 
-ComProxyDataLossHandler::ComProxyDataLossHandler(Common::ComPointer<IFabricDataLossHandler> & dataLossHandler)
+ComProxyDataLossHandler::ComProxyDataLossHandler(/* [in] */ Common::ComPointer<IFabricDataLossHandler> & dataLossHandler)
     : KObject()
     , KShared()
     , dataLossHandler_(dataLossHandler)

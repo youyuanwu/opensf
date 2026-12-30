@@ -24,27 +24,27 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceType,
-                std::span<SerializableMetadata::CSPtr const> state,
-                FABRIC_REPLICA_ID targetReplicaId,
-                SerializationMode::Enum serailizationMode,
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ std::span<SerializableMetadata::CSPtr const> state,
+                /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
+                /* [in] */ SerializationMode::Enum serailizationMode,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
         public:
             ktl::Awaitable<ktl::StatusCode> GetNextAsync(
-                ktl::CancellationToken const & cancellationToken,
-                Utilities::OperationData::CSPtr & result) noexcept override;
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ Utilities::OperationData::CSPtr & result) noexcept override;
 
         public:
             void Dispose() override;
 
         private:
             CopyOperationDataStream(
-                Utilities::PartitionedReplicaId const & traceType,
-                std::span<SerializableMetadata::CSPtr const> state,
-                FABRIC_REPLICA_ID targetReplicaId,
-                SerializationMode::Enum serailizationMode);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceType,
+                /* [in] */ std::span<SerializableMetadata::CSPtr const> state,
+                /* [in] */ FABRIC_REPLICA_ID targetReplicaId,
+                /* [in] */ SerializationMode::Enum serailizationMode);
 
         private:
             FABRIC_REPLICA_ID const targetReplicaId_;

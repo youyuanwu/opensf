@@ -84,8 +84,8 @@ void RunAsPolicyDescription::WriteTo(TextWriter & w, FormatOptions const &) cons
 }
 
 void RunAsPolicyDescription::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_RUNAS_POLICY_DESCRIPTION & publicDescription) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_RUNAS_POLICY_DESCRIPTION & publicDescription) const
 {
     publicDescription.UserName = heap.AddString(this->UserRef, true);
 }

@@ -73,7 +73,7 @@ namespace TestHooks
             return true;
         }
 
-        void WriteTo(TextWriter & w, FormatOptions const &) const
+        void WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
         {
             w.Write("[error={0} transient={1} exp={2} node='{3}' service='{4}']",
                 error_,
@@ -179,7 +179,7 @@ namespace TestHooks
 
     bool FaultInjector::TryReadError(
         wstring const & key,
-        ErrorCodeValue::Enum & error)
+        /* [out] */ ErrorCodeValue::Enum & error)
     {
         return this->TryReadError(key, L"", L"", error);
     }
@@ -187,7 +187,7 @@ namespace TestHooks
     bool FaultInjector::TryReadError(
         wstring const & key,
         TestHookContext const & testHookContext,
-        ErrorCodeValue::Enum & error)
+        /* [out] */ ErrorCodeValue::Enum & error)
     {
         return this->TryReadError(
             key, 
@@ -200,7 +200,7 @@ namespace TestHooks
         wstring const & key,
         wstring const & nodeId,
         wstring const & service,
-        ErrorCodeValue::Enum & error)
+        /* [out] */ ErrorCodeValue::Enum & error)
     {
         bool shouldRemove = false;
         {

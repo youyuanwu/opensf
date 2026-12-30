@@ -29,8 +29,8 @@ namespace Management
             TestCommandProgressState::Enum const & get_State() const { return state_; }
             std::shared_ptr<Management::FaultAnalysisService::NodeTransitionResult> const & get_Result() const { return result_; }
 
-            Common::ErrorCode FromPublicApi(FABRIC_NODE_TRANSITION_PROGRESS const &);
-            void ToPublicApi(Common::ScopedHeap &, FABRIC_NODE_TRANSITION_PROGRESS &) const;
+            Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_NODE_TRANSITION_PROGRESS const &);
+            void ToPublicApi(/* [in] */ Common::ScopedHeap &, /* [out] */ FABRIC_NODE_TRANSITION_PROGRESS &) const;
 
             FABRIC_FIELDS_02(
                 state_,

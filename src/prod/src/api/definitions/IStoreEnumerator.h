@@ -16,22 +16,22 @@ namespace Api
             std::wstring const & type,
             std::wstring const & keyPrefix,
             bool strictPrefix,
-            IStoreItemEnumeratorPtr & itemEnumerator) = 0;
+            /* [out] */ IStoreItemEnumeratorPtr & itemEnumerator) = 0;
 
         virtual Common::ErrorCode EnumerateMetadata(
             std::wstring const & type,
             std::wstring const & keyPrefix,
             bool strictPrefix,
-            IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
+            /* [out] */ IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
 
         virtual Common::ErrorCode EnumerateKeyValueStore(
             std::wstring const & keyPrefix,
             bool strictPrefix,
-            IStoreItemEnumeratorPtr & itemEnumerator) = 0;
+            /* [out] */ IStoreItemEnumeratorPtr & itemEnumerator) = 0;
 
         virtual Common::ErrorCode EnumerateKeyValueStoreMetadata(
             std::wstring const & keyPrefix,
             bool strictPrefix,
-            IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
+            /* [out] */ IStoreItemMetadataEnumeratorPtr & itemMetadataEnumerator) = 0;
     };
 }

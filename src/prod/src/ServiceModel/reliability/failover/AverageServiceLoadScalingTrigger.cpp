@@ -83,8 +83,8 @@ void AverageServiceLoadScalingTrigger::WriteTo(TextWriter& writer, FormatOptions
 }
 
 void AverageServiceLoadScalingTrigger::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_SCALING_TRIGGER & scalingPolicy) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_SCALING_TRIGGER & scalingPolicy) const
 {
     auto averageSrvLoadLoad = heap.AddItem<FABRIC_SCALING_TRIGGER_AVERAGE_SERVICE_LOAD>();
     averageSrvLoadLoad->MetricName = heap.AddString(metricName_);

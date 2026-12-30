@@ -17,7 +17,7 @@ using namespace Reliability::NodeDeactivationIntent;
 
 ErrorCode Reliability::NodeDeactivationIntent::FromPublic(
     FABRIC_NODE_DEACTIVATION_INTENT publicDeactivationIntent,
-    Enum & deactivationIntent)
+    /* [out] */ Enum & deactivationIntent)
 {
     ErrorCode error(ErrorCodeValue::Success);
 

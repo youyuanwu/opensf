@@ -53,7 +53,7 @@ wstring PartitionHealthStatesFilter::ToString() const
 
 ErrorCode PartitionHealthStatesFilter::FromString(
     wstring const & str,
-    PartitionHealthStatesFilter & filter)
+    /* [out] */ PartitionHealthStatesFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

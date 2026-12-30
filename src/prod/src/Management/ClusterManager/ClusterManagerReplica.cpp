@@ -70,13 +70,13 @@ class ClusterManagerReplica::FinishAcceptRequestAsyncOperation : public AsyncOpe
 {
 public:
     FinishAcceptRequestAsyncOperation(
-        ClusterManagerReplica &,
+        /* [in] */ ClusterManagerReplica &,
         ErrorCode &&,
         AsyncCallback const &,
         AsyncOperationSPtr const &);
 
     FinishAcceptRequestAsyncOperation(
-        ClusterManagerReplica &,
+        /* [in] */ ClusterManagerReplica &,
         StoreTransaction &&,
         shared_ptr<RolloutContext> &&,
         ErrorCode &&,
@@ -119,9 +119,9 @@ private:
 ClusterManagerReplica::ClusterManagerReplica(
     Guid const & partitionId,
     FABRIC_REPLICA_ID replicaId,
-    FederationWrapper & federation,
-    ServiceResolver & resolver,
-    IImageBuilder & imageBuilder,
+    /* [in] */ FederationWrapper & federation,
+    /* [in] */ ServiceResolver & resolver,
+    /* [in] */ IImageBuilder & imageBuilder,
     Api::IClientFactoryPtr const & clientFactory,
     wstring const & workingDir,
     std::wstring const & nodeName,
@@ -185,7 +185,7 @@ HealthManagerReplicaSPtr ClusterManagerReplica::GetHealthManagerReplica() const
 }
 
 // class HealthManagerReplica is forward declared in headers
-Common::ErrorCode ClusterManagerReplica::GetHealthAggregator(HealthManager::IHealthAggregatorSPtr & healthAggregator) const
+Common::ErrorCode ClusterManagerReplica::GetHealthAggregator(/* [in][out] */ HealthManager::IHealthAggregatorSPtr & healthAggregator) const
 {
     HealthManagerReplicaSPtr hm = GetHealthManagerReplica();
     if (!hm)
@@ -203,7 +203,7 @@ Common::ErrorCode ClusterManagerReplica::GetHealthAggregator(HealthManager::IHea
 
 bool ClusterManagerReplica::TryAcceptRequestByString(
     std::wstring const & key,
-    ClientRequestSPtr & clientRequest)
+    /* [in] */ ClientRequestSPtr & clientRequest)
 {
     if (clientRequest->IsLocalRetry()) { return true; }
 
@@ -227,7 +227,7 @@ bool ClusterManagerReplica::TryAcceptRequestByString(
 
 bool ClusterManagerReplica::TryAcceptRequestByName(
     Common::NamingUri const & key,
-    ClientRequestSPtr & clientRequest)
+    /* [in] */ ClientRequestSPtr & clientRequest)
 {
     if (clientRequest->IsLocalRetry()) { return true; }
 
@@ -250,7 +250,7 @@ bool ClusterManagerReplica::TryAcceptRequestByName(
 }
 
 bool ClusterManagerReplica::TryAcceptClusterOperationRequest(
-    ClientRequestSPtr & clientRequest)
+    /* [in] */ ClientRequestSPtr & clientRequest)
 {
     return this->TryAcceptRequestByName(NamingUri::RootNamingUri, clientRequest);
 }
@@ -340,7 +340,7 @@ bool Management::ClusterManager::ClusterManagerReplica::QueueAutomaticCleanupApp
 void ClusterManagerReplica::MarkUsedAppTypeVersions(
     vector<ApplicationTypeContext> const & tempAppTypeContexts,
     std::wstring const &targetVersion, 
-    vector<bool> &usedApplicationVersions)
+    /* [out] */ vector<bool> &usedApplicationVersions)
 {
     auto it = std::find_if(tempAppTypeContexts.begin(), tempAppTypeContexts.end(),
         [&targetVersion](const ApplicationTypeContext & v) { return v.TypeVersion.Value == targetVersion; });
@@ -356,7 +356,7 @@ Common::ErrorCode ClusterManagerReplica::FindUsedAppTypeVersionVersion(
     vector<ApplicationTypeContext> const & tempAppTypeContexts,
     vector<ApplicationContext> const & appContexts,
     wstring const &appTypeName,
-    vector<bool> &usedApplicationVersions)
+    /* [out] */ vector<bool> &usedApplicationVersions)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (auto const & appContext : appContexts)
@@ -1834,7 +1834,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplication(
 }
 
 AsyncOperationSPtr ClusterManagerReplica::BeginAcceptCreateService(
-    PartitionedServiceDescriptor & psd,
+    /* [in] */ PartitionedServiceDescriptor & psd,
     ClientRequestSPtr && clientRequest,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -3563,7 +3563,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateApplicationUpgrade(
 ErrorCode ClusterManagerReplica::GetApplicationUpgradeStatus(
     Common::NamingUri const & applicationName,
     ClientRequestSPtr const & clientRequest,
-    ApplicationUpgradeStatusDescription & statusResult)
+    /* [out] */ ApplicationUpgradeStatusDescription & statusResult)
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
@@ -4404,7 +4404,7 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
     ApplicationDefinitionKind::Enum const applicationDefinitionKind,
     uint64 instanceId,
     uint64 sequenceNumber,
-    vector<HealthReport> & reports) const
+    /* [in][out] */ vector<HealthReport> & reports) const
 {
     AttributeList attributes;
 
@@ -4436,7 +4436,7 @@ void ClusterManagerReplica::CreateApplicationHealthReport(
     ApplicationContext const & appContext,
     Common::SystemHealthReportCode::Enum reportCode,
     std::wstring && applicationPolicyString,
-    vector<HealthReport> & reports) const
+    /* [in][out] */ vector<HealthReport> & reports) const
 {
     this->CreateApplicationHealthReport(
         appContext.ApplicationName,
@@ -4453,7 +4453,7 @@ void ClusterManagerReplica::CreateDeleteApplicationHealthReport(
     std::wstring const & applicationName,
     uint64 instanceId,
     uint64 sequenceNumber,
-    vector<HealthReport> & reports) const
+    /* [in][out] */ vector<HealthReport> & reports) const
 {
     auto appInfo = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName, instanceId);
     auto healthReport = HealthReport::CreateSystemDeleteEntityHealthReport(
@@ -4691,7 +4691,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginAcceptUpdateFabricUpgrade(
 
 ErrorCode ClusterManagerReplica::GetFabricUpgradeStatus(
     ClientRequestSPtr const & clientRequest,
-    FabricUpgradeStatusDescription & statusResult)
+    /* [out] */ FabricUpgradeStatusDescription & statusResult)
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId, clientRequest->ActivityId);
 
@@ -5233,7 +5233,7 @@ ErrorCode ClusterManagerReplica::CloseHealthManagerReplica()
     return ErrorCode::Success();
 }
 
-ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, wstring & serviceLocation)
+ErrorCode ClusterManagerReplica::OnChangeRole(::FABRIC_REPLICA_ROLE newRole, /* [out] */ wstring & serviceLocation)
 {
     CMEvents::Trace->ReplicaChangeRole(
         this->PartitionedReplicaId,
@@ -5491,9 +5491,9 @@ void ClusterManagerReplica::AddHandler(map<wstring, ProcessRequestHandler> & tem
 
 template <class TAsyncOperation>
 AsyncOperationSPtr ClusterManagerReplica::CreateHandler(
-    ClusterManagerReplica & replica,
-    MessageUPtr & request,
-    RequestReceiverContextUPtr & requestContext,
+    /* [in] */ ClusterManagerReplica & replica,
+    /* [in] */ MessageUPtr & request,
+    /* [in] */ RequestReceiverContextUPtr & requestContext,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -5507,7 +5507,7 @@ AsyncOperationSPtr ClusterManagerReplica::CreateHandler(
         parent);
 }
 
-bool ClusterManagerReplica::ValidateClientMessage(Transport::MessageUPtr & message, wstring & rejectReason)
+bool ClusterManagerReplica::ValidateClientMessage(/* [in] */ Transport::MessageUPtr & message, /* [out] */ wstring & rejectReason)
 {
     bool success = true;
     {
@@ -5569,7 +5569,7 @@ void ClusterManagerReplica::InitializeMessageHandler()
         {
             return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
         },
-        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, /* [out] */ MessageUPtr & reply)
         {
             return this->EndProcessQuery(operation, reply);
         });
@@ -5577,7 +5577,7 @@ void ClusterManagerReplica::InitializeMessageHandler()
     queryMessageHandler_->RegisterQueryForwardHandler(
             [this] (wstring const & childAddressSegment, wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
                 { return BeginForwardMessage(childAddressSegment, childAddressSegmentMetadata, message, timeout, callback, parent); },
-            [this](AsyncOperationSPtr const & asyncOperation, MessageUPtr & reply)
+            [this](AsyncOperationSPtr const & asyncOperation, /* [out] */ MessageUPtr & reply)
                 { return EndForwardMessage(asyncOperation, reply); });
 
     auto error = queryMessageHandler_->Open();
@@ -5631,7 +5631,7 @@ Common::AsyncOperationSPtr ClusterManagerReplica::BeginProcessQuery(
 
 Common::ErrorCode ClusterManagerReplica::EndProcessQuery(
     Common::AsyncOperationSPtr const & operation,
-    Transport::MessageUPtr & reply)
+    /* [out] */ Transport::MessageUPtr & reply)
 {
     return ProcessQueryAsyncOperation::End(operation, reply);
 }
@@ -5642,7 +5642,7 @@ ErrorCode ClusterManagerReplica::ProcessQuery(
     QueryArgumentMap const & queryArgs,
     ActivityId const & activityId,
     TimeSpan const timeout,
-    MessageUPtr & reply)
+    /* [out] */ MessageUPtr & reply)
 {
     Store::ReplicaActivityId replicaActivityId(this->PartitionedReplicaId, activityId);
 
@@ -5765,7 +5765,7 @@ AsyncOperationSPtr ClusterManagerReplica::BeginForwardMessage(
 
 ErrorCode ClusterManagerReplica::EndForwardMessage(
     AsyncOperationSPtr const & asyncOperation,
-    MessageUPtr & reply)
+    /* [out] */ MessageUPtr & reply)
 {
     reply = nullptr;
 
@@ -5788,7 +5788,7 @@ ErrorCode ClusterManagerReplica::EndForwardMessage(
 ErrorCode ClusterManagerReplica::GetApplicationContextForQuery(
     wstring const & applicationName,
     Store::ReplicaActivityId const & replicaActivityId,
-    unique_ptr<ApplicationContext> & applicationContext)
+    /* [out] */ unique_ptr<ApplicationContext> & applicationContext)
 {
     Common::NamingUri applicationNameUri;
     if (!Common::NamingUri::TryParse(applicationName, applicationNameUri))
@@ -6280,7 +6280,7 @@ ServiceModel::QueryResult ClusterManagerReplica::GetApplicationTypesPaged(QueryA
 ErrorCode ClusterManagerReplica::GetComposeDeploymentContextForQuery(
     wstring const & deploymentName,
     Store::ReplicaActivityId const & replicaActivityId,
-    unique_ptr<ComposeDeploymentContext> & composeDeploymentContext)
+    /* [out] */ unique_ptr<ComposeDeploymentContext> & composeDeploymentContext)
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
     // Search for deployment name
@@ -7250,7 +7250,7 @@ ErrorCode ClusterManagerReplica::GetServiceTypesFromStore(
     wstring applicationTypeName,
     wstring applicationTypeVersion,
     Store::ReplicaActivityId const & replicaActivityId,
-    vector<ServiceModelServiceManifestDescription> & serviceManifests)
+    /* [out] */ vector<ServiceModelServiceManifestDescription> & serviceManifests)
 {
        // Read the application types using the prefix
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
@@ -7463,7 +7463,7 @@ void ClusterManagerReplica::InitializeCachedFilePtrs()
 
     error = CachedFile::Create(
         clusterManifestFilePath,
-        [](wstring const & filePath, wstring & content)
+        [](/* [in] */ wstring const & filePath, /* [out] */ wstring & content)
         {
             return XmlReader::ReadXmlFile(
                 filePath,
@@ -8203,8 +8203,8 @@ AsyncOperationSPtr ClusterManagerReplica::BeginProcessRequest(
 
 ErrorCode ClusterManagerReplica::EndProcessRequest(
     AsyncOperationSPtr const & asyncOperation,
-    Transport::MessageUPtr & reply,
-    Federation::RequestReceiverContextUPtr & requestContext)
+    /* [out] */ Transport::MessageUPtr & reply,
+    /* [out] */ Federation::RequestReceiverContextUPtr & requestContext)
 {
     return ClientRequestAsyncOperation::End(asyncOperation, reply, requestContext);
 }
@@ -8279,7 +8279,7 @@ void ClusterManagerReplica::Test_SetProcessingDelay(TimeSpan const & delay)
     contextProcessingDelay_ = delay;
 }
 
-ErrorCode ClusterManagerReplica::Test_GetApplicationId(NamingUri const & appName, ServiceModelApplicationId & appId) const
+ErrorCode ClusterManagerReplica::Test_GetApplicationId(NamingUri const & appName, /* [out] */ ServiceModelApplicationId & appId) const
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
 
@@ -8300,7 +8300,7 @@ ErrorCode ClusterManagerReplica::Test_GetApplicationId(NamingUri const & appName
     return error;
 }
 
-ErrorCode ClusterManagerReplica::Test_GetComposeDeployment(wstring const & deploymentName, ServiceModelApplicationId & appId, wstring & typeName, wstring & typeVersion) const
+ErrorCode ClusterManagerReplica::Test_GetComposeDeployment(wstring const & deploymentName, /* [out] */ ServiceModelApplicationId & appId, /* [out] */ wstring & typeName, /* [out] */ wstring & typeVersion) const
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
 
@@ -8327,7 +8327,7 @@ ErrorCode ClusterManagerReplica::Test_GetComposeDeployment(wstring const & deplo
 
 ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentUpgradeState(
     wstring const & deploymentName,
-    ComposeDeploymentUpgradeState::Enum & state) const
+    /* [out] */ ComposeDeploymentUpgradeState::Enum & state) const
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
 
@@ -8349,13 +8349,13 @@ ErrorCode ClusterManagerReplica::ScheduleNamingAsyncWork(
     return namingJobQueue_->Enqueue(AsyncOperationWorkJobItem(beginCallback, endCallback));
 }
 
-ErrorCode ClusterManagerReplica::GetApplicationContexts(std::vector<ApplicationContext> & contexts) const
+ErrorCode ClusterManagerReplica::GetApplicationContexts(/* [out] */ std::vector<ApplicationContext> & contexts) const
 {
     return ReadPrefix<ApplicationContext>(Constants::StoreType_ApplicationContext, contexts);
 }
 
 ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingApplicationContexts(
-    std::vector<ApplicationContext> & contexts,
+    /* [out] */ std::vector<ApplicationContext> & contexts,
     bool isQuery) const
 {
     ErrorCode error = ReadPrefix<ApplicationContext>(Constants::StoreType_ApplicationContext, contexts);
@@ -8381,7 +8381,7 @@ ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingApplicationContexts(
 }
 
 ErrorCode ClusterManagerReplica::GetComposeDeploymentContexts(
-    vector<ComposeDeploymentContext> & contexts) const
+    /* [out] */ vector<ComposeDeploymentContext> & contexts) const
 {
     ErrorCode error = ReadPrefix<ComposeDeploymentContext>(Constants::StoreType_ComposeDeploymentContext, contexts);
 
@@ -8402,7 +8402,7 @@ ErrorCode ClusterManagerReplica::GetComposeDeploymentContexts(
 ErrorCode ClusterManagerReplica::GetApplicationManifestContexts(
     wstring const & keyPrefix,
     bool excludeManifest,
-    vector<pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>>> & result) const
+    /* [out] */ vector<pair<ApplicationTypeContext, shared_ptr<StoreDataApplicationManifest>>> & result) const
 {
     result.clear();
 
@@ -8604,14 +8604,14 @@ ServiceModel::QueryResult ClusterManagerReplica::GetProvisionedApplicationTypePa
     }
 }
 
-ErrorCode ClusterManagerReplica::Test_GetServiceContexts(std::vector<ServiceContext> & contexts) const
+ErrorCode ClusterManagerReplica::Test_GetServiceContexts(/* [out] */ std::vector<ServiceContext> & contexts) const
 {
     return ReadPrefix<ServiceContext>(Constants::StoreType_ServiceContext, contexts);
 }
 
 ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentContexts(
-    vector<ComposeDeploymentContext> &composeApplicationContexts,
-    vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
+    /* [out] */ vector<ComposeDeploymentContext> &composeApplicationContexts,
+    /* [out] */ vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
 {
     auto error = ReadPrefix<ComposeDeploymentContext>(Constants::StoreType_ComposeDeploymentContext, composeApplicationContexts);
     if (error.IsSuccess())
@@ -8624,7 +8624,7 @@ ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentContexts(
 
 ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentInstanceData(
     wstring const & deploymentName,
-    vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
+    /* [out] */ vector<StoreDataComposeDeploymentInstance> &composeDeploymentInstances) const
 {
     StoreDataComposeDeploymentInstance instance(deploymentName, ServiceModelVersion());
 
@@ -8634,12 +8634,12 @@ ErrorCode ClusterManagerReplica::Test_GetComposeDeploymentInstanceData(
         composeDeploymentInstances);
 }
 
-ErrorCode ClusterManagerReplica::Test_GetServiceTemplates(std::vector<StoreDataServiceTemplate> & templates) const
+ErrorCode ClusterManagerReplica::Test_GetServiceTemplates(/* [out] */ std::vector<StoreDataServiceTemplate> & templates) const
 {
     return ReadPrefix<StoreDataServiceTemplate>(Constants::StoreType_ServiceTemplate, templates);
 }
 
-ErrorCode ClusterManagerReplica::Test_GetServicePackages(std::vector<StoreDataServicePackage> & packages) const
+ErrorCode ClusterManagerReplica::Test_GetServicePackages(/* [out] */ std::vector<StoreDataServicePackage> & packages) const
 {
     return ReadPrefix<StoreDataServicePackage>(Constants::StoreType_ServicePackage, packages);
 }
@@ -8685,13 +8685,13 @@ void ClusterManagerReplica::EraseMockImageBuilderParameter(wstring const & appNa
 }
 
 template <class T>
-ErrorCode ClusterManagerReplica::ReadPrefix(std::wstring const & storeType, std::vector<T> & contexts) const
+ErrorCode ClusterManagerReplica::ReadPrefix(std::wstring const & storeType, /* [out] */ std::vector<T> & contexts) const
 {
     return ReadPrefix(storeType, L"", contexts);
 }
 
 template <class T>
-ErrorCode ClusterManagerReplica::ReadPrefix(std::wstring const & storeType, std::wstring const & keyPrefix, std::vector<T> & contexts) const
+ErrorCode ClusterManagerReplica::ReadPrefix(std::wstring const & storeType, std::wstring const & keyPrefix, /* [out] */ std::vector<T> & contexts) const
 {
     std::vector<T> result;
 
@@ -8712,7 +8712,7 @@ ErrorCode ClusterManagerReplica::ReadPrefix(std::wstring const & storeType, std:
 }
 
 template <class T>
-ErrorCode ClusterManagerReplica::ReadExact(T & context) const
+ErrorCode ClusterManagerReplica::ReadExact(/* [in][out] */ T & context) const
 {
     auto storeTx = StoreTransaction::Create(this->ReplicatedStore, this->PartitionedReplicaId);
     Common::ErrorCode error = storeTx.ReadExact(context);
@@ -8736,7 +8736,7 @@ ErrorCode ClusterManagerReplica::ReadExact(T & context) const
 
 ErrorCode ClusterManagerReplica::GetSingleInstanceDeploymentContext(
     StoreTransaction const & storeTx,
-    SingleInstanceDeploymentContext & context) const
+    /* [in][out] */ SingleInstanceDeploymentContext & context) const
 {
     ErrorCode error = storeTx.ReadExact(context);
     if (error.IsError(ErrorCodeValue::NotFound))
@@ -8761,7 +8761,7 @@ ErrorCode ClusterManagerReplica::GetSingleInstanceDeploymentContext(
 
 ErrorCode ClusterManagerReplica::GetComposeDeploymentContext(
     StoreTransaction const & storeTx,
-    ComposeDeploymentContext & composeDeploymentContext) const
+    /* [in][out] */ ComposeDeploymentContext & composeDeploymentContext) const
 {
     ErrorCode error = storeTx.ReadExact(composeDeploymentContext);
 
@@ -8790,7 +8790,7 @@ ErrorCode ClusterManagerReplica::GetComposeDeploymentContext(
 
 ErrorCode ClusterManagerReplica::GetApplicationContext(
     StoreTransaction const & storeTx,
-    ApplicationContext & appContext) const
+    /* [out] */ ApplicationContext & appContext) const
 {
     ErrorCode error = storeTx.ReadExact(appContext);
 
@@ -8968,7 +8968,7 @@ ErrorCode ClusterManagerReplica::CheckApplicationContextForServiceProcessing(App
 
 ErrorCode ClusterManagerReplica::GetCompletedApplicationContext(
     StoreTransaction const & storeTx,
-    ApplicationContext & result) const
+    /* [out] */ ApplicationContext & result) const
 {
     ErrorCode error = this->GetApplicationContext(storeTx, result);
 
@@ -8982,7 +8982,7 @@ ErrorCode ClusterManagerReplica::GetCompletedApplicationContext(
 
 ErrorCode ClusterManagerReplica::GetDeletableApplicationContext(
     StoreTransaction const & storeTx,
-    ApplicationContext & result) const
+    /* [out] */ ApplicationContext & result) const
 {
     ErrorCode error = this->GetApplicationContext(storeTx, result);
 
@@ -8996,7 +8996,7 @@ ErrorCode ClusterManagerReplica::GetDeletableApplicationContext(
 
 ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingApplicationContext(
     StoreTransaction const & storeTx,
-    ApplicationContext & result) const
+    /* [in][out] */ ApplicationContext & result) const
 {
     ErrorCode error = this->GetApplicationContext(storeTx, result);
 
@@ -9010,7 +9010,7 @@ ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingApplicationContext(
 
 ErrorCode ClusterManagerReplica::GetValidApplicationContext(
     StoreTransaction const & storeTx,
-    ApplicationContext & result) const
+    /* [in][out] */ ApplicationContext & result) const
 {
     ErrorCode error = this->GetApplicationContext(storeTx, result);
 
@@ -9024,7 +9024,7 @@ ErrorCode ClusterManagerReplica::GetValidApplicationContext(
 
 ErrorCode ClusterManagerReplica::GetApplicationContextForServiceProcessing(
     StoreTransaction const & storeTx,
-    ApplicationContext & result) const
+    /* [out] */ ApplicationContext & result) const
 {
     ErrorCode error = this->GetApplicationContext(storeTx, result);
 
@@ -9115,17 +9115,17 @@ ErrorCode ClusterManagerReplica::GetStoreData(
 template
 ErrorCode ClusterManagerReplica::ClearVerifiedUpgradeDomains<StoreDataVerifiedUpgradeDomains>(
     StoreTransaction const & storeTx,
-    StoreDataVerifiedUpgradeDomains & storeData) const;
+    /* [in][out] */ StoreDataVerifiedUpgradeDomains & storeData) const;
 
 template
 ErrorCode ClusterManagerReplica::ClearVerifiedUpgradeDomains<StoreDataVerifiedFabricUpgradeDomains>(
     StoreTransaction const & storeTx,
-    StoreDataVerifiedFabricUpgradeDomains & storeData) const;
+    /* [in][out] */ StoreDataVerifiedFabricUpgradeDomains & storeData) const;
 
 template <class TStoreData>
 ErrorCode ClusterManagerReplica::ClearVerifiedUpgradeDomains(
     StoreTransaction const & storeTx,
-    TStoreData & storeData) const
+    /* [in][out] */ TStoreData & storeData) const
 {
     auto error = storeTx.ReadExact(storeData);
 
@@ -9176,7 +9176,7 @@ TimeSpan ClusterManagerReplica::GetRollbackReplicaSetCheckTimeout(TimeSpan const
 
 ErrorCode ClusterManagerReplica::GetApplicationTypeContext(
     StoreTransaction const & storeTx,
-    ApplicationTypeContext & context) const
+    /* [in][out] */ ApplicationTypeContext & context) const
 {
     auto error = storeTx.ReadExact(context);
 
@@ -9199,7 +9199,7 @@ ErrorCode ClusterManagerReplica::GetApplicationTypeContext(
 
 ErrorCode ClusterManagerReplica::GetCompletedApplicationTypeContext(
     StoreTransaction const & storeTx,
-    ApplicationTypeContext & context)
+    /* [in][out] */ ApplicationTypeContext & context)
 {
     // Create/Upgrade application is case-sensitive on application type name+version
     // since there are a lot of dependent database objects indexed by type name+version
@@ -9225,7 +9225,7 @@ ErrorCode ClusterManagerReplica::GetCompletedApplicationTypeContext(
 
 ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingComposeDeploymentContext(
     StoreTransaction const & storeTx,
-    ComposeDeploymentContext & context) const
+    /* [in][out] */ ComposeDeploymentContext & context) const
 {
     ErrorCode error = this->GetComposeDeploymentContext(storeTx, context);
 
@@ -9249,7 +9249,7 @@ ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingComposeDeploymentContext
 
 ErrorCode ClusterManagerReplica::GetCompletedComposeDeploymentContext(
     StoreTransaction const & storeTx,
-    ComposeDeploymentContext & context) const
+    /* [in][out] */ ComposeDeploymentContext & context) const
 {
     ErrorCode error = this->GetComposeDeploymentContext(storeTx, context);
 
@@ -9273,7 +9273,7 @@ ErrorCode ClusterManagerReplica::GetCompletedComposeDeploymentContext(
 
 ErrorCode ClusterManagerReplica::GetDeletableComposeDeploymentContext(
     StoreTransaction const & storeTx,
-    ComposeDeploymentContext & context) const
+    /* [in][out] */ ComposeDeploymentContext & context) const
 {
     ErrorCode error = this->GetComposeDeploymentContext(storeTx, context);
 
@@ -9314,7 +9314,7 @@ ErrorCode ClusterManagerReplica::GetDeletableComposeDeploymentContext(
 
 ErrorCode ClusterManagerReplica::GetDeletableSingleInstanceDeploymentContext(
     StoreTransaction const & storeTx,
-    SingleInstanceDeploymentContext & context) const
+    /* [in][out] */ SingleInstanceDeploymentContext & context) const
 {
     ErrorCode error = this->GetSingleInstanceDeploymentContext(storeTx, context);
     if (error.IsSuccess() && !context.IsComplete && !context.IsFailed)
@@ -9339,7 +9339,7 @@ ErrorCode ClusterManagerReplica::GetFabricVersionInfo(
     wstring const & codeFilepath,
     wstring const & clusterManifestFilepath,
     TimeSpan const timeout,
-    FabricVersion & version) const
+    /* [out] */ FabricVersion & version) const
 {
     if (isFabricImageBuilderOperationActive_.exchange(true))
     {
@@ -9360,8 +9360,8 @@ ErrorCode ClusterManagerReplica::GetFabricVersionInfo(
 ErrorCode ClusterManagerReplica::GetProvisionedFabricContext(
     StoreTransaction const & storeTx,
     Common::FabricVersion const & fabricVersion,
-    FabricProvisionContext & context,
-    bool & containsVersion) const
+    /* [in][out] */ FabricProvisionContext & context,
+    /* [out] */ bool & containsVersion) const
 {
     ErrorCode error = storeTx.ReadExact(context);
 
@@ -9634,9 +9634,9 @@ AsyncOperationSPtr ClusterManagerReplica::RejectInvalidMessage(
 //
 ErrorCode ClusterManagerReplica::UpdateOperationTimeout(
     StoreTransaction const & storeTx,
-    RolloutContext & context,
+    /* [in] */ RolloutContext & context,
     TimeSpan const timeout,
-    bool & shouldCommit) const
+    /* [out] */ bool & shouldCommit) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -9660,7 +9660,7 @@ ErrorCode ClusterManagerReplica::EndAcceptRequest(Common::AsyncOperationSPtr con
 }
 
 ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsyncOperation(
-    ClusterManagerReplica & owner,
+    /* [in] */ ClusterManagerReplica & owner,
     ErrorCode && error,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -9677,7 +9677,7 @@ ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsy
 }
 
 ClusterManagerReplica::FinishAcceptRequestAsyncOperation::FinishAcceptRequestAsyncOperation(
-    ClusterManagerReplica & owner,
+    /* [in] */ ClusterManagerReplica & owner,
     StoreTransaction && storeTx,
     shared_ptr<RolloutContext> && context,
     ErrorCode && error,
@@ -9805,8 +9805,8 @@ bool ClusterManagerReplica::FinishAcceptRequestAsyncOperation::ShouldEnqueue()
 void ClusterManagerReplica::CheckAddUniquePackages(
     wstring const & serviceManifestName,
     map<wstring, wstring> const & packages,
-    set<wstring> & packageMap,
-    vector<wstring> & uniquePackages)
+    /* [in][out] */ set<wstring> & packageMap,
+    /* [in][out] */ vector<wstring> & uniquePackages)
 {
     for(auto itPkg = packages.begin(); itPkg != packages.end(); itPkg++)
     {
@@ -9906,7 +9906,7 @@ Common::ErrorCode ClusterManagerReplica::ValidateServiceDnsNameForPartitionedQue
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ClusterManagerReplica::ValidateAndGetComposeDeploymentName(wstring const &applicationName, NamingUri &appNameUri)
+ErrorCode ClusterManagerReplica::ValidateAndGetComposeDeploymentName(wstring const &applicationName, /* [out] */ NamingUri &appNameUri)
 {
     wstring applicationNameAuthority;
     NamingUri::FabricNameToId(applicationName, applicationNameAuthority);

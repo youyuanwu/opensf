@@ -21,37 +21,37 @@ namespace KtlLogger
             static constexpr std::uint32_t WorkDirectoryCapacity = 1024;
 
             static ktl::StatusCode Create(
-                KAllocator& Allocator,
-                std::uint32_t AllocationTag,
-                KtlLoggerNode* KtlLoggerNode,
-                KtlLoggerInitializationContext::SPtr& Context
+                /* [in] */ KAllocator& Allocator,
+                /* [in] */ std::uint32_t AllocationTag,
+                /* [in] */ KtlLoggerNode* KtlLoggerNode,
+                /* [out] */ KtlLoggerInitializationContext::SPtr& Context
             );
 
             void
             StartInitializeKtlLogger(
-                bool UseInprocLogger,
-                KtlLogManager::MemoryThrottleLimits& MemoryLimits,
-                KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
-                KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
-                wchar_t const * NodeWorkDirectory,
-                KAsyncContextBase* const ParentAsyncContext,
-                KAsyncContextBase::CompletionCallback CallbackPtr);
+                /* [in] */ bool UseInprocLogger,
+                /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryLimits,
+                /* [in] */ KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
+                /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
+                /* [in] */ wchar_t const * NodeWorkDirectory,
+                /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+                /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr);
 
         protected:
             void OperationCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncContextBase& Async
+                /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncContextBase& Async
                 );
 
             void OpenCloseCompletion(
-                KAsyncContextBase* const ParentAsync,
-                KAsyncServiceBase& Async,
-                ktl::StatusCode Status);
+                /* [in] */ KAsyncContextBase* const ParentAsync,
+                /* [in] */ KAsyncServiceBase& Async,
+                /* [in] */ ktl::StatusCode Status);
 
             void CloseContainerCompletion(
-                KAsyncContextBase* const Parent,
-                KtlLogContainer& LogContainer,
-                ktl::StatusCode Status
+                /* [in][optional] */ KAsyncContextBase* const Parent,
+                /* [in] */ KtlLogContainer& LogContainer,
+                /* [in] */ ktl::StatusCode Status
             );
                     
             void
@@ -81,7 +81,7 @@ namespace KtlLogger
 
             void
             FSMContinue(
-                ktl::StatusCode Status
+                /* [in] */ ktl::StatusCode Status
                 );
 
 

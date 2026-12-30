@@ -21,13 +21,13 @@ namespace ServiceModel
             FABRIC_SERVICE_TYPE_REGISTRATION_STATUS registrationStatus);
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM & publicDeployedServiceTypeQueryResult) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM & publicDeployedServiceTypeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult);
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult);
 
         __declspec(property(get = get_ServiceTypeName)) std::wstring const & ServiceTypeName;
         std::wstring const& get_ServiceTypeName() const { return serviceTypeName_; }

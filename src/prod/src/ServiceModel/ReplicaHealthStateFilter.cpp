@@ -52,7 +52,7 @@ wstring ReplicaHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode ReplicaHealthStateFilter::FromJsonString(wstring const & str, ReplicaHealthStateFilter & filter)
+ErrorCode ReplicaHealthStateFilter::FromJsonString(wstring const & str, /* [in][out] */ ReplicaHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -71,8 +71,8 @@ ErrorCode ReplicaHealthStateFilter::FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_FI
 }
 
 Common::ErrorCode ReplicaHealthStateFilter::ToPublicApi(
-    Common::ScopedHeap &,
-    FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const
+    /* [in] */ Common::ScopedHeap &,
+    /* [out] */ FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const
 {
     publicFilter.HealthStateFilter = healthStateFilter_;
     publicFilter.ReplicaOrInstanceIdFilter = replicaOrInstanceIdFilter_;

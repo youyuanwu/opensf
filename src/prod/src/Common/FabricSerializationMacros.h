@@ -70,7 +70,7 @@ template <> struct FabricSerializableTraits<USER_TYPE>                          
 #define DEFINE_USER_ARRAY_UTILITY(TYPE)                                                                         \
 template <> struct ArrayUtility<TYPE>                                                                           \
 {                                                                                                               \
-    static Serialization::Status WriteArray(Serialization::IFabricSerializableStream * stream, TYPE * data, Serialization::UInt32 count) \
+    static Serialization::Status WriteArray(/* [in] */ Serialization::IFabricSerializableStream * stream, /* [in] */ TYPE * data, /* [in] */ Serialization::UInt32 count) \
     {                                                                                                           \
         Serialization::IFabricSerializable ** ptrArray = new Serialization::IFabricSerializable*[count];        \
                                                                                                                 \
@@ -92,7 +92,7 @@ template <> struct ArrayUtility<TYPE>                                           
         return _status;                                                                                          \
     }                                                                                                           \
                                                                                                                 \
-    static Serialization::Status ReadArray(Serialization::IFabricSerializableStream * stream, TYPE * data, Serialization::UInt32 & count) \
+    static Serialization::Status ReadArray(/* [in] */ Serialization::IFabricSerializableStream * stream, /* [out] */ TYPE * data, /* [in][out] */ Serialization::UInt32 & count) \
     {                                                                                                           \
         if (count == 0)                                                                                         \
         {                                                                                                       \

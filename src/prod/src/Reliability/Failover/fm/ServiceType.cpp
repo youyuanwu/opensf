@@ -135,7 +135,7 @@ bool ServiceType::IsServiceTypeDisabled(NodeId const& nodeId) const
     return false;
 }
 
-bool ServiceType::TryGetCodePackageName(wstring & codePackageName) const
+bool ServiceType::TryGetCodePackageName(/* [out] */ wstring & codePackageName) const
 {
     if (codePackages_.empty())
     {
@@ -146,7 +146,7 @@ bool ServiceType::TryGetCodePackageName(wstring & codePackageName) const
     return true;
 }
 
-bool ServiceType::TryGetServicePackageVersionInstance(ServiceModel::ServicePackageVersionInstance & servicePackageVersionInstance) const
+bool ServiceType::TryGetServicePackageVersionInstance(/* [out] */ ServiceModel::ServicePackageVersionInstance & servicePackageVersionInstance) const
 {
     if (codePackages_.empty())
     {

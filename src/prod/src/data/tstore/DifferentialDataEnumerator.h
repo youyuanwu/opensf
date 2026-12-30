@@ -26,12 +26,12 @@ namespace Data
          using Queue = KPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>;
 
          static ktl::StatusCode Create(
-            Queue&& priorityQueue,
-            IComparer<TKey>& comparer,
-            ConsolidationManager<TKey, TValue>& consolidationManager,
-            MetadataTable& metadataTable,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ Queue&& priorityQueue,
+            /* [in] */ IComparer<TKey>& comparer,
+            /* [in] */ ConsolidationManager<TKey, TValue>& consolidationManager,
+            /* [in] */ MetadataTable& metadataTable,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialDataEnumerator(std::move(priorityQueue), comparer, consolidationManager, metadataTable);
@@ -155,10 +155,10 @@ namespace Data
       private:
 
          DifferentialDataEnumerator(
-            Queue&& priorityQueue,
-            IComparer<TKey>& comparer,
-            ConsolidationManager<TKey, TValue>& consolidationManager,
-            MetadataTable& metadataTable);
+            /* [in] */ Queue&& priorityQueue,
+            /* [in] */ IComparer<TKey>& comparer,
+            /* [in] */ ConsolidationManager<TKey, TValue>& consolidationManager,
+            /* [in] */ MetadataTable& metadataTable);
 
          Queue priorityQueue_;
          KSharedPtr<DifferentialData<TKey, TValue>> currentDifferentialDataSPtr_ = nullptr;
@@ -169,10 +169,10 @@ namespace Data
 
       template <typename TKey, typename TValue>
       DifferentialDataEnumerator<TKey, TValue>::DifferentialDataEnumerator(
-         Queue&& priorityQueue,
-         IComparer<TKey>& comparer,
-         ConsolidationManager<TKey, TValue>& consolidationManager,
-         MetadataTable& metadataTable)
+         /* [in] */ Queue&& priorityQueue,
+         /* [in] */ IComparer<TKey>& comparer,
+         /* [in] */ ConsolidationManager<TKey, TValue>& consolidationManager,
+         /* [in] */ MetadataTable& metadataTable)
          : priorityQueue_(std::move(priorityQueue)),
          keyComparerSPtr_(&comparer),
          consolidationManagerSPtr_(&consolidationManager),

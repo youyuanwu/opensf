@@ -58,7 +58,7 @@ static wstring ExeHostWorkingFolder::EnumToString(ExeHostWorkingFolder::Enum val
 		Assert::CodingError("Unknown ExeHostWorkingFolder value {0}", (int)val);
 	}
 }
-ErrorCode ExeHostWorkingFolder::FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, Enum & val)
+ErrorCode ExeHostWorkingFolder::FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, /* [out] */ Enum & val)
 {
     switch (publicVal)
     {
@@ -93,7 +93,7 @@ FABRIC_EXEHOST_WORKING_FOLDER ExeHostWorkingFolder::ToPublicApi(Enum const & val
     }
 }
 
-bool ExeHostWorkingFolder::TryParseFromString(std::wstring const& string, Enum & val)
+bool ExeHostWorkingFolder::TryParseFromString(std::wstring const& string, /* [out] */ Enum & val)
 {
     val = ExeHostWorkingFolder::Invalid;
 
@@ -421,7 +421,7 @@ ErrorCode ExeEntryPointDescription::FromPublicApi(FABRIC_EXEHOST_ENTRY_POINT_DES
     return ExeHostWorkingFolder::FromPublicApi(description.WorkingFolder, this->WorkingFolder);
 }
 
-void ExeEntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void ExeEntryPointDescription::ToPublicApi(/* [in] */ ScopedHeap & heap, /* [out] */ FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     publicDescription.Program = heap.AddString(this->Program);
 

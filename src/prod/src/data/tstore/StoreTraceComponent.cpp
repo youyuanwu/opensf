@@ -13,11 +13,11 @@ using namespace Data::TStore;
 using namespace Common;
 
 ktl::StatusCode StoreTraceComponent::Create(
-    KGuid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    std::int64_t stateProviderId,
-    KAllocator & allocator,
-    SPtr & result)
+    /* [in] */ KGuid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -39,9 +39,9 @@ ktl::StatusCode StoreTraceComponent::Create(
 }
 
 StoreTraceComponent::StoreTraceComponent(
-    KGuid partitionId,
-    FABRIC_REPLICA_ID replicaId,
-    std::int64_t stateProviderId)
+    /* [in] */ KGuid partitionId,
+    /* [in] */ FABRIC_REPLICA_ID replicaId,
+    /* [in] */ std::int64_t stateProviderId)
 {
     traceTagString_.FromLONGLONG(replicaId);
     traceTagString_.Concat(KStringView(L":"));

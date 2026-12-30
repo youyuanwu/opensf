@@ -391,7 +391,7 @@ public:
     {
     }
 
-    static ErrorCode GetContaninerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, wstring & containerInfo)
+    static ErrorCode GetContaninerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContaninerInfoAsyncOperation>(operation);
         if (thisPtr->Error.ReadValue() == ErrorCodeValue::Success)
@@ -631,7 +631,7 @@ class CodePackageInstance::ApplicationHostCodePackageOperation :
 {
 public:
     ApplicationHostCodePackageOperation(
-        CodePackageInstance & owner,
+        /* [in] */ CodePackageInstance & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -864,7 +864,7 @@ AsyncOperationSPtr CodePackageInstance::BeginGetContainerInfo(
         parent);
 }
 
-ErrorCode CodePackageInstance::EndGetContainerInfo(AsyncOperationSPtr const & operation, wstring & containerInfo)
+ErrorCode CodePackageInstance::EndGetContainerInfo(AsyncOperationSPtr const & operation, /* [out] */ wstring & containerInfo)
 {
     return GetContaninerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1071,7 +1071,7 @@ void CodePackageInstance::CleanupTimer()
     }
 }
 
-void CodePackageInstance::GetCodePackageActivationId(CodePackageActivationId & activationId)
+void CodePackageInstance::GetCodePackageActivationId(/* [out] */ CodePackageActivationId & activationId)
 {
     {
         AcquireReadLock lock(this->Lock);

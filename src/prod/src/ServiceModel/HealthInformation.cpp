@@ -89,8 +89,8 @@ HealthInformation::~HealthInformation()
 }
 
 ErrorCode HealthInformation::ToCommonPublicApi(
-    ScopedHeap & heap,
-    FABRIC_HEALTH_INFORMATION & healthInformation) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_INFORMATION & healthInformation) const
 {
     if (sourceId_.empty())
     {
@@ -289,7 +289,7 @@ Common::ErrorCode HealthInformation::TryAcceptUserOrSystemReport()
     return ErrorCode::Success();
 }
 
-void HealthInformation::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthInformation::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "HealthInfo(source={0} property={1} ttl={2} state={3} desc={4} seq={5} removeWhenExpired={6})",

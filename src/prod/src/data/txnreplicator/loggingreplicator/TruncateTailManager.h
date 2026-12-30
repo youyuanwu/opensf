@@ -22,31 +22,31 @@ namespace Data
         public:
 
             static TruncateTailManager::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                ReplicatedLogManager & replicatedLogManager,
-                TransactionMap & transactionsMap,
-                TxnReplicator::IStateProviderManager & stateManager,
-                IBackupLog & backupManager,
-                std::int64_t tailLsn,
-                TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
-                LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TransactionMap & transactionsMap,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ IBackupLog & backupManager,
+                /* [in] */ std::int64_t tailLsn,
+                /* [in] */ TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
+                /* [in] */ LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ KAllocator & allocator);
 
-            ktl::Awaitable<ktl::StatusCode> TruncateTailAsync(LogRecordLib::LogRecord::SPtr & newTail) noexcept;
+            ktl::Awaitable<ktl::StatusCode> TruncateTailAsync(/* [out] */ LogRecordLib::LogRecord::SPtr & newTail) noexcept;
 
         private:
 
             TruncateTailManager(
-                Utilities::PartitionedReplicaId const & traceId,
-                ReplicatedLogManager & replicatedLogManager,
-                TransactionMap & transactionsMap,
-                TxnReplicator::IStateProviderManager & stateManager,
-                IBackupLog & backupManager,
-                std::int64_t tailLsn,
-                TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
-                LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TransactionMap & transactionsMap,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ IBackupLog & backupManager,
+                /* [in] */ std::int64_t tailLsn,
+                /* [in] */ TxnReplicator::ApplyContext::Enum falseProgressApplyContext,
+                /* [in] */ LogRecordLib::RecoveryPhysicalLogReader & recoveryLogsReader,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
             ReplicatedLogManager::SPtr const replicatedLogManager_;
             TransactionMap::SPtr const transactionsMap_;

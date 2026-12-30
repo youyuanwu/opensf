@@ -76,10 +76,10 @@ namespace Federation
 
         virtual std::wstring const& GetRingName() const { return ringName_; }
 
-        virtual Common::ErrorCode OnAcquire(NodeConfig & ownerConfig,
+        virtual Common::ErrorCode OnAcquire(/* [in][out] */ NodeConfig & ownerConfig,
             Common::TimeSpan ttl,
             bool preempt,
-            VoteOwnerState & state);
+            /* [out] */ VoteOwnerState & state);
         virtual Common::ErrorCode OnSetGlobalTicket(Common::DateTime globalTicket);
         virtual Common::ErrorCode OnSetSuperTicket(Common::DateTime superTicket);
 
@@ -93,7 +93,7 @@ namespace Federation
         virtual Common::ErrorCode EndArbitrate(
             Common::AsyncOperationSPtr const & operation,
             SiteNode & siteNode,
-            ArbitrationReplyBody & result);
+            /* [out] */ ArbitrationReplyBody & result);
 
     private:    
         class VoteOwnerData : public Serialization::FabricSerializable

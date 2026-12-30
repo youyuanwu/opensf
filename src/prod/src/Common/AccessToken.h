@@ -52,7 +52,7 @@ namespace Common
             Win32ULong logonProvider,
             bool loadProfile,
             SidPointer const & sid,
-            AccessTokenSPtr & accessToken);
+            /* [out] */ AccessTokenSPtr & accessToken);
         static Common::ErrorCode CreateUserToken(
             std::wstring const & accountName,
             std::wstring const & domain,
@@ -61,7 +61,7 @@ namespace Common
             Win32ULong logonProvider,
             bool loadProfile,
             SidPointer const & sid,
-            AccessTokenUPtr & accessToken);
+            /* [out] */ AccessTokenUPtr & accessToken);
 
         static Common::ErrorCode CreateDomainUserToken(
             std::wstring const & username,
@@ -70,7 +70,7 @@ namespace Common
             bool interactiveLogon,
             bool loadProfile,
             SidPointer const & sid,
-            AccessTokenSPtr & accessToken);
+            /* [out] */ AccessTokenSPtr & accessToken);
 
         static Common::ErrorCode CreateServiceAccountToken(
             std::wstring const & serviceAccountName,
@@ -78,9 +78,9 @@ namespace Common
             std::wstring const & password,
             bool loadProfile,
             SidPointer const & sid,
-            AccessTokenSPtr & accessToken);
+            /* [out] */ AccessTokenSPtr & accessToken);
 
-        static Common::ErrorCode CreateProcessToken(NativeHandle processHandle, Win32ULong desiredAccess, AccessTokenSPtr & accessToken);
+        static Common::ErrorCode CreateProcessToken(NativeHandle processHandle, Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken);
 
         static Common::ErrorCode UpdateCachedCredentials(std::wstring const & username, std::wstring const & domain, std::wstring const & password);
 
@@ -90,16 +90,16 @@ namespace Common
         __declspec(property(get = get_ProfileHandle)) ProfileHandleSPtr const & ProfileHandle;
         ProfileHandleSPtr const & get_ProfileHandle() const { return this->profileHandle_; }
 
-        Common::ErrorCode IsAllowedPrivilege(std::wstring const & privilege, bool & isAllowed);
-        Common::ErrorCode EnablePrivilege(std::wstring const & privilege);
-        Common::ErrorCode CreateRestrictedToken(AccessTokenSPtr & restrictedToken);
-        Common::ErrorCode CreateRestrictedToken(SidPointer sidToDeny, AccessTokenSPtr & restrictedToken);
-        Common::ErrorCode GetUserSid(SidSPtr & sid);
-        Common::ErrorCode CreateSecurityDescriptor(Win32ULong access, SecurityDescriptorSPtr & sd);
+        Common::ErrorCode IsAllowedPrivilege(/* [in] */ std::wstring const & privilege, /* [out] */ bool & isAllowed);
+        Common::ErrorCode EnablePrivilege(/* [in] */ std::wstring const & privilege);
+        Common::ErrorCode CreateRestrictedToken(/* [out] */ AccessTokenSPtr & restrictedToken);
+        Common::ErrorCode CreateRestrictedToken(SidPointer sidToDeny, /* [out] */ AccessTokenSPtr & restrictedToken);
+        Common::ErrorCode GetUserSid(/* [out] */ SidSPtr & sid);
+        Common::ErrorCode CreateSecurityDescriptor(Win32ULong access, /* [out] */ SecurityDescriptorSPtr & sd);
 
-        Common::ErrorCode Impersonate(ImpersonationContextUPtr & impersonationContext);
+        Common::ErrorCode Impersonate(/* [out] */ ImpersonationContextUPtr & impersonationContext);
 
-        Common::ErrorCode DuplicateToken(Win32ULong desiredAccess, AccessTokenSPtr & accessToken);
+        Common::ErrorCode DuplicateToken(Win32ULong desiredAccess, /* [out] */ AccessTokenSPtr & accessToken);
 
 #if !defined(PLATFORM_UNIX)
     private:

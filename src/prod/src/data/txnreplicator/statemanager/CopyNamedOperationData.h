@@ -51,18 +51,18 @@ namespace Data
             // Creates an CopyNamedOperationData::SPtr from inputs.
             // Used in the IN path.
             static ktl::StatusCode Create(
-                std::int64_t stateProviderId,
-                SerializationMode::Enum serailizationMode,
-                KAllocator & allocator,
-                OperationData const & userOperationData,
-                CSPtr & result) noexcept;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ SerializationMode::Enum serailizationMode,
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ OperationData const & userOperationData,
+                /* [out] */ CSPtr & result) noexcept;
 
             // Creates an CopyNamedOperationData::SPtr by de-serializing the OperationData from LoggingReplicator.
             // Used in the OUT path.
             static ktl::StatusCode Create(
-                KAllocator & allocator,
-                Utilities::OperationData const & inputOperationData,
-                CSPtr & result) noexcept;
+                /* [in] */ KAllocator & allocator,
+                /* [in] */ Utilities::OperationData const & inputOperationData,
+                /* [out] */ CSPtr & result) noexcept;
 
         public: // Properties
             __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
@@ -73,29 +73,29 @@ namespace Data
 
         private: // Static header reader
             static ktl::StatusCode DeserializeContext(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator,
-                std::uint32_t & metadataOperationDataCount,
-                std::int64_t & stateProviderId,
-                OperationData::CSPtr & userOperationData) noexcept;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint32_t & metadataOperationDataCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ OperationData::CSPtr & userOperationData) noexcept;
 
             static ktl::StatusCode DeserializeNativeContext(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator,
-                std::uint32_t & metadataOperationDataCount,
-                std::int64_t & stateProviderId,
-                OperationData::CSPtr & userOperationData) noexcept;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint32_t & metadataOperationDataCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ OperationData::CSPtr & userOperationData) noexcept;
 
             static ktl::StatusCode DeserializeManagedContext(
-                Utilities::OperationData const & operationData,
-                KAllocator & allocator,
-                std::uint32_t & metadataOperationDataCount,
-                std::int64_t & stateProviderId,
-                OperationData::CSPtr & userOperationData) noexcept;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ std::uint32_t & metadataOperationDataCount,
+                /* [out] */ std::int64_t & stateProviderId,
+                /* [out] */ OperationData::CSPtr & userOperationData) noexcept;
 
         private:
             ktl::StatusCode Serialize(
-                SerializationMode::Enum mode) noexcept;
+                /* [in] */ SerializationMode::Enum mode) noexcept;
 
             ktl::StatusCode CreateNativeContext() noexcept;
 
@@ -105,16 +105,16 @@ namespace Data
         private: // Constructor
             // Constructor for read path (deserialization)
             FAILABLE CopyNamedOperationData(
-                std::uint32_t metadataCount,
-                std::int64_t stateProviderId,
-                Utilities::OperationData const & inputOperationData) noexcept;
+                /* [in] */ std::uint32_t metadataCount,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ Utilities::OperationData const & inputOperationData) noexcept;
 
             // Constructor for write path (serialization)
             FAILABLE CopyNamedOperationData(
-                std::uint32_t metadataCount,
-                std::int64_t stateProviderId,
-                SerializationMode::Enum mode,
-                Utilities::OperationData const & userOperationData) noexcept;
+                /* [in] */ std::uint32_t metadataCount,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ SerializationMode::Enum mode,
+                /* [in] */ Utilities::OperationData const & userOperationData) noexcept;
 
         private: // Statics
             static const std::uint32_t NativeContextHeaderSize;

@@ -26,12 +26,12 @@ namespace Reliability
             private:
                 static ::Query::QueryMessageUtility::QueryMessageParseResult::Enum ParseQueryMessage(
                     Transport::Message & requestMessage,
-                    ::Query::QueryRequestMessageBodyInternal & messageBodyOut,
-                    std::wstring & activityIdOut);
+                    /* [out] */ ::Query::QueryRequestMessageBodyInternal & messageBodyOut,
+                    /* [out] */ std::wstring & activityIdOut);
 
                 Common::ErrorCode TryGetQueryHandler(
                     ::Query::QueryRequestMessageBodyInternal & messageBody,
-                    IQueryHandlerSPtr & handler) const;
+                    /* [out] */ IQueryHandlerSPtr & handler) const;
 
             private:
                 ReconfigurationAgent & ra_;

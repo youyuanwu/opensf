@@ -52,12 +52,12 @@ ErrorCode TSComponent::TryCatchError(StringLiteral const & tag, std::function<Er
     }
 }
 
-ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, ktl::Awaitable<void> && awaitable) const
+ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, /* [in] */ ktl::Awaitable<void> && awaitable) const
 {
     return this->TryCatchAsync(tag, awaitable);
 }
 
-ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, ktl::Awaitable<void> & awaitable) const
+ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, /* [in] */ ktl::Awaitable<void> & awaitable) const
 {
     try
     {
@@ -71,7 +71,7 @@ ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, 
     }
 }
 
-ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, ktl::Awaitable<ErrorCode> & awaitable) const
+ktl::Awaitable<ErrorCode> TSComponent::TryCatchAsync(StringLiteral const & tag, /* [in] */ ktl::Awaitable<ErrorCode> & awaitable) const
 {
     try
     {
@@ -120,8 +120,8 @@ ErrorCode TSComponent::FromNtStatus(StringLiteral const & tag, Common::SfStatus 
 
 void TSComponent::SplitKey(
     KString::SPtr const & kString,
-    wstring & type,
-    wstring & key)
+    /* [out] */ wstring & type,
+    /* [out] */ wstring & key)
 {
     wstring input = this->ToWString(kString);
     StringUtility::SplitOnce(input, type, key, *TypeKeyDelimiter);
@@ -130,8 +130,8 @@ void TSComponent::SplitKey(
 ErrorCode TSComponent::CreateKey(
     wstring const & type,
     wstring const & key,
-    KAllocator & allocator,
-    KString::SPtr & result)
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ KString::SPtr & result)
 {
     if (StringUtility::Contains(type, *TypeKeyDelimiter))
     {

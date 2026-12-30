@@ -14,11 +14,11 @@ using namespace Data::TStore;
 using namespace Common;
 
 ktl::StatusCode CopyManager::Create(
-    KStringView const & directory,
-    StoreTraceComponent & traceComponent,
-    KAllocator & allocator,
-    StorePerformanceCountersSPtr & perfCounters,
-    SPtr & result)
+    /* [in] */ KStringView const & directory,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KAllocator & allocator,
+    /* [in] */ StorePerformanceCountersSPtr & perfCounters,
+    /* [out] */ SPtr & result)
 {
     ktl::StatusCode status;
 
@@ -40,9 +40,9 @@ ktl::StatusCode CopyManager::Create(
 }
 
 CopyManager::CopyManager(
-    KStringView const & directory,
-    StoreTraceComponent & traceComponent,
-    StorePerformanceCountersSPtr & perfCounters) :
+    /* [in] */ KStringView const & directory,
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ StorePerformanceCountersSPtr & perfCounters) :
     copyCompleted_(true), // Starting at true in case of empty copy
     currentCopyFileNameSPtr_(nullptr),
     currentCopyFileStreamSPtr_(nullptr),
@@ -60,7 +60,7 @@ CopyManager::~CopyManager()
 {
 }
 
-ktl::Awaitable<void> CopyManager::AddCopyDataAsync(OperationData const & data)
+ktl::Awaitable<void> CopyManager::AddCopyDataAsync(/* [in] */ OperationData const & data)
 {
     OperationData::CSPtr dataCSPtr = &data;
     std::uint32_t receivedBytes = 0;
@@ -75,7 +75,7 @@ ktl::Awaitable<void> CopyManager::AddCopyDataAsync(OperationData const & data)
     StoreEventSource::Events->CopyManagerAddCopyDataAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, receivedBytes);
 }
 
-ktl::Awaitable<std::uint32_t> CopyManager::ProcessCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<std::uint32_t> CopyManager::ProcessCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     KBuffer::SPtr dataSPtr = &data;
     STORE_ASSERT(dataSPtr->QuerySize() > 0, "OperationData buffer is empty");
@@ -125,7 +125,7 @@ ktl::Awaitable<std::uint32_t> CopyManager::ProcessCopyOperationAsync(KStringView
     co_return dataSPtr->QuerySize();
 }
 
-ktl::Awaitable<void> CopyManager::ProcessVersionCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessVersionCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     copyCompleted_ = false; // Copy has actually started
     SharedException::CSPtr exceptionCSPtr = nullptr;
@@ -162,7 +162,7 @@ ktl::Awaitable<void> CopyManager::ProcessVersionCopyOperationAsync(KStringView c
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessMetadataTableCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessMetadataTableCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
@@ -197,7 +197,7 @@ ktl::Awaitable<void> CopyManager::ProcessMetadataTableCopyOperationAsync(KString
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessStartKeyFileCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessStartKeyFileCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
     
@@ -284,7 +284,7 @@ ktl::Awaitable<void> CopyManager::ProcessStartKeyFileCopyOperationAsync(KStringV
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessWriteKeyFileCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessWriteKeyFileCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
@@ -324,7 +324,7 @@ ktl::Awaitable<void> CopyManager::ProcessWriteKeyFileCopyOperationAsync(KStringV
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessEndKeyFileCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessEndKeyFileCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
@@ -375,7 +375,7 @@ ktl::Awaitable<void> CopyManager::ProcessEndKeyFileCopyOperationAsync(KStringVie
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessStartValueFileCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessStartValueFileCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
@@ -445,7 +445,7 @@ ktl::Awaitable<void> CopyManager::ProcessStartValueFileCopyOperationAsync(KStrin
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessWriteValueFileCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessWriteValueFileCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
@@ -484,7 +484,7 @@ ktl::Awaitable<void> CopyManager::ProcessWriteValueFileCopyOperationAsync(KStrin
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessEndValueFileCopyOperationAsync(KStringView const & directory, KBuffer & data)
+ktl::Awaitable<void> CopyManager::ProcessEndValueFileCopyOperationAsync(/* [in] */ KStringView const & directory, /* [in] */ KBuffer & data)
 {
     SharedException::CSPtr exceptionCSPtr = nullptr;
 
@@ -535,7 +535,7 @@ ktl::Awaitable<void> CopyManager::ProcessEndValueFileCopyOperationAsync(KStringV
     }
 }
 
-ktl::Awaitable<void> CopyManager::ProcessCompleteCopyOperationAsync(KStringView const & directory)
+ktl::Awaitable<void> CopyManager::ProcessCompleteCopyOperationAsync(/* [in] */ KStringView const & directory)
 {
     perfCounterWriter_.UpdatePerformanceCounter();
     SharedException::CSPtr exceptionCSPtr = nullptr;
@@ -609,7 +609,7 @@ ktl::Awaitable<void> CopyManager::CloseAsync()
     copyProtocolVersion_ = StoreCopyOperation::Enum::Version;
 }
 
-KString::SPtr CopyManager::CombinePaths(KStringView const & directory, KStringView const & filename)
+KString::SPtr CopyManager::CombinePaths(/* [in] */ KStringView const & directory, /* [in] */ KStringView const & filename)
 {
     KString::SPtr filePathSPtr;
     auto status = KString::Create(filePathSPtr, GetThisAllocator(), L"");
@@ -624,7 +624,7 @@ KString::SPtr CopyManager::CombinePaths(KStringView const & directory, KStringVi
     return filePathSPtr;
 }
 
-ktl::Awaitable<KBlockFile::SPtr> CopyManager::OpenFileAsync(KStringView const & filename)
+ktl::Awaitable<KBlockFile::SPtr> CopyManager::OpenFileAsync(/* [in] */ KStringView const & filename)
 {
     ktl::io::KFileStream::SPtr fileStreamSPtr = nullptr;
     KWString pathWString(GetThisAllocator(), filename);
@@ -659,7 +659,7 @@ ktl::Awaitable<KBlockFile::SPtr> CopyManager::OpenFileAsync(KStringView const & 
     co_return blockFileSPtr;
 }
 
-std::uint32_t CopyManager::GetULONG32(KBuffer & buffer, std::uint32_t offsetBytes)
+std::uint32_t CopyManager::GetULONG32(/* [in] */ KBuffer & buffer, /* [in] */ std::uint32_t offsetBytes)
 {
     unsigned char* data = static_cast<unsigned char *>(buffer.GetBuffer());
     void* valueAddress = static_cast<void *>(&data[offsetBytes]);
@@ -667,7 +667,7 @@ std::uint32_t CopyManager::GetULONG32(KBuffer & buffer, std::uint32_t offsetByte
     return *valuePtr;
 }
 
-void CopyManager::TraceException(KStringView const & methodName, ktl::Exception const & exception)
+void CopyManager::TraceException(/* [in] */ KStringView const & methodName, /* [in] */ ktl::Exception const & exception)
 {
     static_cast<void>(methodName);
     KDynStringA stackString(this->GetThisAllocator());

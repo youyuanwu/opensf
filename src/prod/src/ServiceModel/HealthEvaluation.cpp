@@ -41,7 +41,7 @@ HealthEvaluation::HealthEvaluation(
 {
 }
 
-void HealthEvaluation::GenerateDescription(std::vector<HealthEvaluation> & evaluations)
+void HealthEvaluation::GenerateDescription(/* [in] */ std::vector<HealthEvaluation> & evaluations)
 {
     for (auto & eval : evaluations)
     {
@@ -63,9 +63,9 @@ wstring HealthEvaluation::GetUnhealthyEvaluationDescription(vector<HealthEvaluat
 }
 
 Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
-    std::vector<HealthEvaluation> & evaluations,
+    /* [in] */ std::vector<HealthEvaluation> & evaluations,
     size_t maxAllowedSize,
-    size_t & currentSize)
+    /* [in][out] */ size_t & currentSize)
 {
     // Reset the evaluations and add only the ones that fit, trimmed if needed
     vector<HealthEvaluation> temp = move(evaluations);
@@ -100,8 +100,8 @@ Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
 }
 
 ErrorCode HealthEvaluation::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     if (evaluation_)
     {
@@ -137,7 +137,7 @@ wstring HealthEvaluation::ToString() const
     return objectString;
 }
 
-void HealthEvaluation::WriteTo(TextWriter& writer, FormatOptions const &) const
+void HealthEvaluation::WriteTo(/* [in] */ TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("{0}", *evaluation_);
 }

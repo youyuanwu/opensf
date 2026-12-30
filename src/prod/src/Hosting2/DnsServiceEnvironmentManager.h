@@ -16,7 +16,7 @@ namespace Hosting2
     public:
         DnsServiceEnvironmentManager(
             Common::ComponentRoot const & root,
-            HostingSubsystem & hosting);
+            /* [in] */ HostingSubsystem & hosting);
 
         virtual ~DnsServiceEnvironmentManager();
 

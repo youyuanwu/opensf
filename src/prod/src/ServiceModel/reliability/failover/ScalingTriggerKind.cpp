@@ -10,7 +10,7 @@ import opensf.servicemodel.failover;
 using namespace Common;
 using namespace Reliability;
 
-void ScalingTriggerKind::WriteToTextWriter(TextWriter & w, Enum const & val)
+void ScalingTriggerKind::WriteToTextWriter(/* [in] */ TextWriter & w, Enum const & val)
 {
     switch (val)
     {

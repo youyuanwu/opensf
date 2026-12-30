@@ -17,16 +17,16 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("OperationProcessor");
 
 OperationProcessor::OperationProcessor(
-    PartitionedReplicaId const & traceId,
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    RoleContextDrainState & roleContextDrainState,
-    ILoggingReplicatorToVersionManager & versionManager,
-    ICheckpointManager & checkpointManager,
-    IStateProviderManager & stateManager,
-    IBackupLog & backupManager,
-    InvalidLogRecords & invalidLogRecords,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    ITransactionalReplicator & transactionalReplicator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ RoleContextDrainState & roleContextDrainState,
+    /* [in] */ ILoggingReplicatorToVersionManager & versionManager,
+    /* [in] */ ICheckpointManager & checkpointManager,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ ITransactionalReplicator & transactionalReplicator)
     : IOperationProcessor()
     , KObject()
     , KShared()
@@ -96,17 +96,17 @@ OperationProcessor::~OperationProcessor()
 }
 
 OperationProcessor::SPtr OperationProcessor::Create(
-    PartitionedReplicaId const & traceId,
-    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    RoleContextDrainState & roleContextDrainState,
-    ILoggingReplicatorToVersionManager & versionManager,
-    ICheckpointManager & checkpointManager,
-    IStateProviderManager & stateManager,
-    IBackupLog & backupManager,
-    InvalidLogRecords & invalidLogRecords,
-    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    ITransactionalReplicator & transactionalReplicator,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    /* [in] */ RoleContextDrainState & roleContextDrainState,
+    /* [in] */ ILoggingReplicatorToVersionManager & versionManager,
+    /* [in] */ ICheckpointManager & checkpointManager,
+    /* [in] */ IStateProviderManager & stateManager,
+    /* [in] */ IBackupLog & backupManager,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ ITransactionalReplicator & transactionalReplicator,
+    /* [in] */ KAllocator & allocator)
 {
     OperationProcessor * pointer = _new(OPERATIONPROCESSOR_TAG, allocator)OperationProcessor(
         traceId,
@@ -151,12 +151,12 @@ void OperationProcessor::Reuse()
         TraceId);
 }
 
-void OperationProcessor::TruncateTail(LogRecord & currentRecord)
+void OperationProcessor::TruncateTail(/* [in] */ LogRecord & currentRecord)
 {
     lastAppliedBarrierRecord_.Put(&currentRecord);
 }
 
-RecordProcessingMode::Enum OperationProcessor::IdentifyProcessingModeForRecord(LogRecord const & record)
+RecordProcessingMode::Enum OperationProcessor::IdentifyProcessingModeForRecord(/* [in] */ LogRecord const & record)
 {
     DrainingStream::Enum stream = roleContextDrainState_->DrainStream;
 
@@ -232,9 +232,9 @@ RecordProcessingMode::Enum OperationProcessor::IdentifyProcessingModeForRecord(L
 }
 
 Awaitable<void> OperationProcessor::ImmediatelyProcessRecordAsync(
-    LogRecord & logRecord,
-    ktl::StatusCode flushErrorCode,
-    RecordProcessingMode::Enum processingMode)
+    /* [in] */ LogRecord & logRecord,
+    /* [in] */ ktl::StatusCode flushErrorCode,
+    /* [in] */ RecordProcessingMode::Enum processingMode)
 {
     LogRecord::SPtr logRecordSPtr = &logRecord;
 
@@ -333,7 +333,7 @@ void OperationProcessor::PrepareToProcessPhysicalRecord()
     numberOfPhysicalRecordsBeingProcessed_++;
 }
 
-Awaitable<void> OperationProcessor::ProcessLoggedRecordAsync(LogRecord & logRecord)
+Awaitable<void> OperationProcessor::ProcessLoggedRecordAsync(/* [in] */ LogRecord & logRecord)
 {
     LogRecord::SPtr logRecordSPtr = &logRecord;
 
@@ -361,12 +361,12 @@ Awaitable<void> OperationProcessor::ProcessLoggedRecordAsync(LogRecord & logReco
     co_return;
 }
         
-void OperationProcessor::UpdateDispatchingBarrierTask(CompletionTask & barrierTask)
+void OperationProcessor::UpdateDispatchingBarrierTask(/* [in] */ CompletionTask & barrierTask)
 {
     versionManager_->UpdateDispatchingBarrierTask(barrierTask);
 }
             
-void OperationProcessor::Unlock(LogicalLogRecord & record)
+void OperationProcessor::Unlock(/* [in] */ LogicalLogRecord & record)
 {
     ASSERT_IFNOT(
         record.IsApplied,
@@ -618,7 +618,7 @@ void OperationProcessor::Unlock(LogicalLogRecord & record)
     ProcessedLogicalRecord(record);
 }
 
-void OperationProcessor::FireCommitNotification(TransactionBase const & transaction)
+void OperationProcessor::FireCommitNotification(/* [in] */ TransactionBase const & transaction)
 {
     ITransactionChangeHandler::SPtr eventHandler = changeHandlerCache_.Get();
 
@@ -638,7 +638,7 @@ void OperationProcessor::FireCommitNotification(TransactionBase const & transact
     }
 }
 
-Awaitable<void> OperationProcessor::ApplyCallback(LogRecord & record) noexcept
+Awaitable<void> OperationProcessor::ApplyCallback(/* [in] */ LogRecord & record) noexcept
 {
     LogRecord::SPtr recordSPtr = &record;
 
@@ -970,9 +970,9 @@ Awaitable<void> OperationProcessor::ApplyCallback(LogRecord & record) noexcept
 }
 
 ktl::StatusCode OperationProcessor::ProcessServiceError(
-    KStringView const & component,
-    LogRecord const & record,
-    ktl::StatusCode errorCode)
+    /* [in] */ KStringView const & component,
+    /* [in] */ LogRecord const & record,
+    /* [in] */ ktl::StatusCode errorCode)
 {
     ProcessError(
         component, 
@@ -993,9 +993,9 @@ ktl::StatusCode OperationProcessor::ProcessServiceError(
 }
 
 void OperationProcessor::ProcessLogError(
-    KStringView const & component,
-    LogRecord const & record,
-    ktl::StatusCode errorCode)
+    /* [in] */ KStringView const & component,
+    /* [in] */ LogRecord const & record,
+    /* [in] */ ktl::StatusCode errorCode)
 {
     bool isClosedException = ProcessError(
         component,
@@ -1017,9 +1017,9 @@ void OperationProcessor::ProcessLogError(
 }
 
 bool OperationProcessor::ProcessError(
-    KStringView const & component,
-    LogRecord const & record,
-    ktl::StatusCode errorCode)
+    /* [in] */ KStringView const & component,
+    /* [in] */ LogRecord const & record,
+    /* [in] */ ktl::StatusCode errorCode)
 {
     LR_TRACE_EXCEPTIONRECORD(
         ToStringLiteral(component),
@@ -1029,7 +1029,7 @@ bool OperationProcessor::ProcessError(
     return (errorCode == Data::Utilities::StatusConverter::ObjectClosed);
 }
 
-void OperationProcessor::ProcessedLogicalRecord(LogicalLogRecord & logicalRecord)
+void OperationProcessor::ProcessedLogicalRecord(/* [in] */ LogicalLogRecord & logicalRecord)
 {
     if (!ktl::status::succeeded(logicalRecord.FlushError))
     {
@@ -1057,7 +1057,7 @@ void OperationProcessor::ProcessedLogicalRecord(LogicalLogRecord & logicalRecord
     // Do not access anything more here as the replicator could possibly destruct after the trysetresult above
 }
 
-void OperationProcessor::ProcessedPhysicalRecord(PhysicalLogRecord & physicalRecord)
+void OperationProcessor::ProcessedPhysicalRecord(/* [in] */ PhysicalLogRecord & physicalRecord)
 {
     if (!ktl::status::succeeded(physicalRecord.FlushError))
     {
@@ -1196,7 +1196,7 @@ Awaitable<void> OperationProcessor::WaitForAllRecordsProcessingAsync()
 
 
 ktl::StatusCode OperationProcessor::RegisterTransactionChangeHandler(
-    ITransactionChangeHandler & transactionChangeHandler) noexcept
+    /* [in] */ ITransactionChangeHandler & transactionChangeHandler) noexcept
 {
     changeHandlerCache_.Put(&transactionChangeHandler);
     return STATUS_SUCCESS;

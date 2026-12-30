@@ -12,8 +12,8 @@ namespace Naming
     public:
         ProcessEnumeratePropertiesRequestAsyncOperation(
             Transport::MessageUPtr && request,
-            NamingStore &,
-            StoreServiceProperties &,
+            /* [in] */ NamingStore &,
+            /* [in] */ StoreServiceProperties &,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & root);
@@ -29,7 +29,7 @@ namespace Naming
     private:
         Common::ErrorCode InitializeEnumeration(
             TransactionSPtr const &,
-            EnumerationSPtr &);
+            /* [out] */ EnumerationSPtr &);
 
         Common::ErrorCode EnumerateProperties(
             EnumerationSPtr const &);

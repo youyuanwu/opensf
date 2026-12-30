@@ -28,8 +28,8 @@ namespace TxnReplicator
 
         public:
             static Common::ComPointer<IFabricStateProvider2Factory> Create(
-                Data::StateManager::IStateProvider2Factory & innerFactory,
-                KAllocator & allocator);
+                /* [in] */ Data::StateManager::IStateProvider2Factory & innerFactory,
+                /* [in] */ KAllocator & allocator);
 
             // Returns a pointer to a HANDLE (PHANDLE).
             // HANDLE is IStateProvider2*.
@@ -38,7 +38,7 @@ namespace TxnReplicator
                 /* [retval][out] */ HANDLE * stateProvider) override;
 
         private:
-            TestComStateProvider2Factory(Data::StateManager::IStateProvider2Factory & innerFactory);
+            TestComStateProvider2Factory(/* [in] */ Data::StateManager::IStateProvider2Factory & innerFactory);
 
         private:
             Data::StateManager::IStateProvider2Factory::SPtr innerFactory_;

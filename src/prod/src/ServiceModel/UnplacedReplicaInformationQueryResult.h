@@ -26,10 +26,10 @@ namespace ServiceModel
         std::vector<std::wstring> & get_UnplacedReplicaDetails() { return unplacedReplicaDetails_; }
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_UNPLACED_REPLICA_INFORMATION & ) const ;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_UNPLACED_REPLICA_INFORMATION & ) const ;
 
-        Common::ErrorCode FromPublicApi(FABRIC_UNPLACED_REPLICA_INFORMATION const& );
+        Common::ErrorCode FromPublicApi(/* [in] */ FABRIC_UNPLACED_REPLICA_INFORMATION const& );
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::ServiceName, serviceName_)

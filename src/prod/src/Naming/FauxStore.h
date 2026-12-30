@@ -64,7 +64,7 @@ namespace Naming
             Common::AsyncOperationSPtr const &) { return Common::AsyncOperationSPtr(); }
         virtual Common::ErrorCode EndRequestReplyToPeer(
             Common::AsyncOperationSPtr const &,
-            Transport::MessageUPtr &) { return Common::ErrorCodeValue::NotImplemented; }
+            /* [out] */ Transport::MessageUPtr &) { return Common::ErrorCodeValue::NotImplemented; }
 
         virtual bool ShouldAbortProcessing() { return false; }
 
@@ -101,7 +101,7 @@ namespace Naming
             std::vector<byte> PropertyValue;
         };
 
-        bool TryGetProperty(Common::NamingUri const & name, std::wstring const & propName, PropertyData & propData);
+        bool TryGetProperty(Common::NamingUri const & name, std::wstring const & propName, /* [out] */ PropertyData & propData);
 
     private:
 

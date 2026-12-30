@@ -129,7 +129,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DeployedServicePackageHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
+void DeployedServicePackageHealthQueryDescription::SetQueryArguments(/* [in] */ QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Application::ApplicationName, applicationName_.Name);
     argMap.Insert(Query::QueryResourceProperties::Node::Name, nodeName_);

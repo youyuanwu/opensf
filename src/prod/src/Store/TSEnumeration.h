@@ -49,13 +49,13 @@ namespace Store
 
         virtual Common::ErrorCode MoveNext() override;
 
-        virtual Common::ErrorCode CurrentOperationLSN(int64 & operationNumber) override;
-        virtual Common::ErrorCode CurrentLastModifiedFILETIME(FILETIME & fileTime) override;
-        virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(FILETIME & fileTime) override;
-        virtual Common::ErrorCode CurrentType(std::wstring & buffer) override;
-        virtual Common::ErrorCode CurrentKey(std::wstring & buffer) override;
-        virtual Common::ErrorCode CurrentValue(std::vector<byte> & buffer) override;
-        virtual Common::ErrorCode CurrentValueSize(size_t & size) override;
+        virtual Common::ErrorCode CurrentOperationLSN(/* [in][out] */ int64 & operationNumber) override;
+        virtual Common::ErrorCode CurrentLastModifiedFILETIME(/* [in][out] */ FILETIME & fileTime) override;
+        virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(/* [in][out] */ FILETIME & fileTime) override;
+        virtual Common::ErrorCode CurrentType(/* [in][out] */ std::wstring & buffer) override;
+        virtual Common::ErrorCode CurrentKey(/* [in][out] */ std::wstring & buffer) override;
+        virtual Common::ErrorCode CurrentValue(/* [in][out] */ std::vector<byte> & buffer) override;
+        virtual Common::ErrorCode CurrentValueSize(/* [in][out] */ size_t & size) override;
 
     protected:
 
@@ -78,7 +78,7 @@ namespace Store
     private:
 
         Common::ErrorCode InnerMoveNext();
-        Common::ErrorCode InnerGetCurrentEntry(IKvsGetEntry & result);
+        Common::ErrorCode InnerGetCurrentEntry(/* [out] */ IKvsGetEntry & result);
 
         IKvs::SPtr innerStore_;
         IKvsTransaction::SPtr storeTx_;

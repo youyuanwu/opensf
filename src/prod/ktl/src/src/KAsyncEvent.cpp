@@ -15,7 +15,7 @@
 #include "ktl.h"
 
 //** KAsyncEvent implementation
-KAsyncEvent::KAsyncEvent(bool IsManualReset, bool InitialState)
+KAsyncEvent::KAsyncEvent(/* [in] */ bool IsManualReset, /* [in] */ bool InitialState)
     :   _IsManualReset(IsManualReset),
         _IsSignaled(InitialState),
         _Waiters(FIELD_OFFSET(WaitContext, _Links))
@@ -153,9 +153,9 @@ KAsyncEvent::ChangeMode(bool IsManualReset)
 
 ktl::StatusCode
 KAsyncEvent::CreateWaitContext(
-    std::uint32_t AllocationTag,
-    KAllocator& Allocator,
-    WaitContext::SPtr& Context)
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KAllocator& Allocator,
+    /* [out] */ WaitContext::SPtr& Context)
 {
     Context = _new(AllocationTag, Allocator) WaitContext(this);
     if (!Context)
@@ -183,8 +183,8 @@ KAsyncEvent::WaitContext::~WaitContext()
 
 void
 KAsyncEvent::WaitContext::StartWaitUntilSet(
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }

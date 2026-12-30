@@ -60,7 +60,7 @@ class KDeferredCall<R(Args...)> : public KThreadPool::WorkItem
     K_DENY_COPY(KDeferredCall);
 
 public:
-    explicit KDeferredCall(KtlSystem& system) : _system(system) {}
+    explicit KDeferredCall(/* [in] */ KtlSystem& system) : _system(system) {}
 
     void Bind(R (*function)(Args...)) { _callback.Bind(function); }
 

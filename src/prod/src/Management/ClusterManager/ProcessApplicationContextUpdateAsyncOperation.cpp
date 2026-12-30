@@ -20,8 +20,8 @@ using namespace Store;
 StringLiteral const TraceComponent("ApplicationContextUpdateAsyncOperation");
 
 ProcessApplicationContextUpdateAsyncOperation::ProcessApplicationContextUpdateAsyncOperation(
-    RolloutManager & rolloutManager,
-    ApplicationUpdateContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationUpdateContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root,

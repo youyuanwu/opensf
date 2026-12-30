@@ -46,7 +46,7 @@ namespace Common
         typedef LruCacheWaiterTable<TKey, TEntry> WaiterTableType;
         typedef std::function<TKey(NamingUri const &)> InnerCacheKeyMapper;
 
-        LruPrefixCache(InnerCacheType & innerCache)
+        LruPrefixCache(/* [in] */ InnerCacheType & innerCache)
             : innerCache_(innerCache)
             , waitersTable_()
             , innerCacheKeyMapper_(DefaultInnerCacheKeyMapper)
@@ -54,7 +54,7 @@ namespace Common
         }
 
         LruPrefixCache(
-            InnerCacheType & innerCache,
+            /* [in] */ InnerCacheType & innerCache,
             InnerCacheKeyMapper const & func)
             : innerCache_(innerCache)
             , waitersTable_()
@@ -104,13 +104,13 @@ namespace Common
 
         ErrorCode EndTryGet(
             AsyncOperationSPtr const & operation, 
-            bool & isFirstWaiter,
-            std::shared_ptr<TEntry> & entry)
+            /* [out] */ bool & isFirstWaiter,
+            /* [out] */ std::shared_ptr<TEntry> & entry)
         {
             return LruCacheWaiterAsyncOperation<TEntry>::End(operation, isFirstWaiter, entry);
         }
 
-        bool TryPutOrGet(NamingUri const & key, std::shared_ptr<TEntry> & item)
+        bool TryPutOrGet(NamingUri const & key, /* [in][out] */ std::shared_ptr<TEntry> & item)
         {
             bool putResult = innerCache_.TryPutOrGet(item);
 

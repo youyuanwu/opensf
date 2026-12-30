@@ -13,7 +13,7 @@ using namespace TxnReplicator;
 using namespace TxnReplicator::TestCommon;
 
 TestAsyncOnDataLossContext::TestAsyncOnDataLossContext(
-    TxnReplicator::IDataLossHandler * const dataLossHandler)
+    /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler)
     : dataLossHandlerSPtr_(dataLossHandler)
 {
 }
@@ -23,8 +23,8 @@ TestAsyncOnDataLossContext::~TestAsyncOnDataLossContext()
 }
 
 TestAsyncOnDataLossContext::SPtr TestAsyncOnDataLossContext::Create(
-    KAllocator & allocator,
-    TxnReplicator::IDataLossHandler * const dataLossHandler)
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ TxnReplicator::IDataLossHandler * const dataLossHandler)
 {
     TestAsyncOnDataLossContext::SPtr tmpPtr(_new(TEST_ASYNC_ONDATALOSS_CONTEXT_TAG, allocator)TestAsyncOnDataLossContext(dataLossHandler));
 
@@ -35,8 +35,8 @@ TestAsyncOnDataLossContext::SPtr TestAsyncOnDataLossContext::Create(
 }
 
 HRESULT TestAsyncOnDataLossContext::StartOnDataLoss(
-    KAsyncContextBase * const parentAsyncContext,
-    KAsyncContextBase::CompletionCallback callback)
+    /* [in][optional] */ KAsyncContextBase * const parentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback callback)
 {
     Start(parentAsyncContext, callback);
 
@@ -49,7 +49,7 @@ void TestAsyncOnDataLossContext::OnStart()
 }
 
 HRESULT TestAsyncOnDataLossContext::GetResult(
-    BOOLEAN & isStateChanged)
+    /* [out] */ BOOLEAN & isStateChanged)
 {
     isStateChanged = isStateChanged_;
     return Result();

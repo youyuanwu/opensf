@@ -21,8 +21,8 @@ namespace Naming
 
     StoreService::ProcessNameExistsRequestAsyncOperation::ProcessNameExistsRequestAsyncOperation(
         MessageUPtr && request,
-        NamingStore & namingStore,
-        StoreServiceProperties & properties,
+        /* [in] */ NamingStore & namingStore,
+        /* [in] */ StoreServiceProperties & properties,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & root)
@@ -65,7 +65,7 @@ namespace Naming
         this->TryComplete(thisSPtr, error);
     }
     
-    ErrorCode StoreService::ProcessNameExistsRequestAsyncOperation::GetNonHierarchyName(NameData & nameDataResult)
+    ErrorCode StoreService::ProcessNameExistsRequestAsyncOperation::GetNonHierarchyName(/* [out] */ NameData & nameDataResult)
     {
         TransactionSPtr txSPtr;
         EnumerationSPtr enumSPtr;

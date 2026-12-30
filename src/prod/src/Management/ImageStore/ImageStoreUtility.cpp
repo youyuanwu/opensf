@@ -24,7 +24,7 @@ Common::ErrorCode ImageStoreUtility::GenerateSfpkg(
     std::wstring const & destinationDirectory,
     bool applyCompression,
     std::wstring const & sfpkgName,
-    std::wstring & sfpkgFilePath)
+    /* [out] */ std::wstring & sfpkgFilePath)
 {
     if (!Directory::Exists(appPackageRootDirectory))
     {
@@ -255,7 +255,7 @@ ErrorCode ImageStoreUtility::ArchiveApplicationPackage(
 ErrorCode ImageStoreUtility::TryExtractApplicationPackage(
     wstring const & appPackageRootDirectory,
     INativeImageStoreProgressEventHandlerPtr const & progressHandler,
-    bool & archiveExists)
+    /* [out] */ bool & archiveExists)
 {
     archiveExists = false;
 

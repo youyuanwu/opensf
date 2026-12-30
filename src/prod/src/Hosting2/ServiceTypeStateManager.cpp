@@ -104,7 +104,7 @@ public:
 
 ServiceTypeStateManager::ServiceTypeStateManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     sequenceNumber_(0),
@@ -121,7 +121,7 @@ ServiceTypeStateManager::~ServiceTypeStateManager()
 
 ErrorCode ServiceTypeStateManager::Test_GetStateIfPresent(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId,
-    ServiceTypeState & state)
+    /* [out] */ ServiceTypeState & state)
 {
     EntrySPtr entry;
     {
@@ -141,7 +141,7 @@ ErrorCode ServiceTypeStateManager::Test_GetStateIfPresent(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, ServiceTypeState & state)
+ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, /* [out] */ ServiceTypeState & state)
 {            
     {
         AcquireWriteLock lock(lock_);
@@ -172,7 +172,7 @@ ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const 
 ErrorCode ServiceTypeStateManager::CreateNewServiceTypeEntry_CallerHoldsLock(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, 
     wstring const & applicationName, 
-    EntrySPtr & entry)
+    /* [out] */ EntrySPtr & entry)
 {    
     WriteNoise(                
         TraceType,
@@ -405,8 +405,8 @@ void ServiceTypeStateManager::Test_GetServiceTypeEntryInStoredOrder(vector<Servi
 
 ErrorCode ServiceTypeStateManager::Test_GetHostAndRuntime(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId,
-    std::wstring & hostId,
-    std::wstring & runtimeId)
+    /* [out] */ std::wstring & hostId,
+    /* [out] */ std::wstring & runtimeId)
 {
     ServiceTypeState state;
     auto error = GetState(serviceTypeInstanceId, state);
@@ -940,12 +940,12 @@ void ServiceTypeStateManager::ProcessServiceTypeUnregistered_CallerHoldsLock(
     bool isRuntimeClosed,
     wstring const & runtimeOrHostId,
     uint64 sequenceNumber,
-    vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
-    vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
-    vector<ServiceTypeIdentifier> & serviceTypeIds,
-    ServicePackageInstanceIdentifier & servicePackageInstanceId,
-    ServicePackageActivationContext & activationContext,
-    wstring & servicePackageActivationId)
+    /* [out] */ vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
+    /* [out] */ vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
+    /* [out] */ vector<ServiceTypeIdentifier> & serviceTypeIds,
+    /* [out] */ ServicePackageInstanceIdentifier & servicePackageInstanceId,
+    /* [out] */ ServicePackageActivationContext & activationContext,
+    /* [out] */ wstring & servicePackageActivationId)
 {
     for (auto const & kvPair : map_)
     {
@@ -1086,7 +1086,7 @@ void ServiceTypeStateManager::OnApplicationHostClosed(
 void ServiceTypeStateManager::ProcessApplicationHostOrRuntimeClosed(
     EntrySPtr const & entry, 
     uint64 sequenceNumber, 
-    vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
+    /* [out] */ vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
 {
     WriteNoise(
         TraceType,

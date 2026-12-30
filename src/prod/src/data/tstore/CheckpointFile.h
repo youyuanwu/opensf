@@ -23,12 +23,12 @@ namespace Data
 
             static ktl::StatusCode
                 Create(
-                    KStringView const& filename,
-                    KeyCheckpointFile& keyCheckpointFile,
-                    ValueCheckpointFile& valueCheckpointFile,
-                    StoreTraceComponent & traceComponent,
-                    KAllocator& allocator,
-                    SPtr& result);
+                    /* [in] */ KStringView const& filename,
+                    /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                    /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+                    /* [in] */ StoreTraceComponent & traceComponent,
+                    /* [in] */ KAllocator& allocator,
+                    /* [out] */ SPtr& result);
 
             __declspec(property(get = get_KeyCheckpointFileName)) KString::SPtr KeyCheckpointFileNameSPtr;
             KString::SPtr get_KeyCheckpointFileName() const
@@ -72,33 +72,33 @@ namespace Data
                 return valueCheckpointFileSPtr_->PropertiesSPtr->ValuesHandle;
             }
 
-            ktl::Awaitable<std::uint64_t> GetTotalFileSizeAsync(KAllocator& allocator);
+            ktl::Awaitable<std::uint64_t> GetTotalFileSizeAsync(/* [in] */ KAllocator& allocator);
 
             //
             // Opens a TStore checkpoint from the given file name.
             // file to open that contains an existing checkpoint.</param>
             //
             static ktl::Awaitable<KSharedPtr<CheckpointFile>> OpenAsync(
-                KStringView& filename,
-                StoreTraceComponent & traceComponent,
-                KAllocator& allocator,
-                bool isValueReferenceType);
+                /* [in] */ KStringView& filename,
+                /* [in] */ StoreTraceComponent & traceComponent,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ bool isValueReferenceType);
 
             //
             // From the given file, serializing the given key-values into the file.
             //
             template<typename TKey, typename TValue>
             static ktl::Awaitable<KSharedPtr<CheckpointFile>> CreateAsync(
-               std::uint32_t fileId,
-               KStringView const& filename,
-               IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>& sortedItemData,
-               Data::StateManager::IStateSerializer<TKey>& keySerializer,
-               Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-               std::uint64_t logicalTimeStamp,
-               KAllocator& allocator,
-               StoreTraceComponent & traceComponent,
-               StorePerformanceCountersSPtr & perfCounters,
-               bool isValueAReferenceType)
+               /* [in] */ std::uint32_t fileId,
+               /* [in] */ KStringView const& filename,
+               /* [in] */ IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>& sortedItemData,
+               /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer,
+               /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+               /* [in] */ std::uint64_t logicalTimeStamp,
+               /* [in] */ KAllocator& allocator,
+               /* [in] */ StoreTraceComponent & traceComponent,
+               /* [in] */ StorePerformanceCountersSPtr & perfCounters,
+               /* [in] */ bool isValueAReferenceType)
             {
                 SharedException::CSPtr exceptionSPtr = nullptr;
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> sortedItemDataSPtr(&sortedItemData);
@@ -202,8 +202,8 @@ namespace Data
             //
             template<typename TValue>
             ktl::Awaitable<TValue> ReadValueAsync(
-                VersionedItem<TValue>& item,
-                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                /* [in] */ VersionedItem<TValue>& item,
+                /* [in] */ Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 return valueCheckpointFileSPtr_->ReadValueAsync(item, valueSerializer);
             }
@@ -212,14 +212,14 @@ namespace Data
             // Read the given value from disk.
             //
             template<typename TValue>
-            ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(VersionedItem<TValue>& item)
+            ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(/* [in] */ VersionedItem<TValue>& item)
             {
                 return valueCheckpointFileSPtr_->ReadValueAsync(item);
             }
 
             template<typename TKey, typename TValue>
             KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> GetAsyncEnumerator(
-                Data::StateManager::IStateSerializer<TKey>& keySerializer)
+                /* [in] */ Data::StateManager::IStateSerializer<TKey>& keySerializer)
             {
                  KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> enumeratorSPtr = nullptr;
                  ktl::StatusCode status = KeyCheckpointFileAsyncEnumerator<TKey, TValue>::Create(
@@ -243,14 +243,14 @@ namespace Data
         private:
 
             ktl::Awaitable<std::uint64_t> GetFileSizeAsync(
-                KString& filename,
-                KAllocator& allocator);
+                /* [in] */ KString& filename,
+                /* [in] */ KAllocator& allocator);
 
             CheckpointFile(
-                KStringView const& filename,
-                KeyCheckpointFile& keyCheckpointFile,
-                ValueCheckpointFile& valueCheckpointFile,
-                StoreTraceComponent & traceComponent);
+                /* [in] */ KStringView const& filename,
+                /* [in] */ KeyCheckpointFile& keyCheckpointFile,
+                /* [in] */ ValueCheckpointFile& valueCheckpointFile,
+                /* [in] */ StoreTraceComponent & traceComponent);
 
             KString::SPtr fileNameBaseSPtr_;
             KString::SPtr keyFileNameSPtr_;

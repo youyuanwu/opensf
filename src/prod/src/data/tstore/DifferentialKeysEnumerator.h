@@ -22,9 +22,9 @@ namespace Data
 
       public:
          static ktl::StatusCode Create(
-            IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
          {
             ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialKeysEnumerator(dictionary);
@@ -69,11 +69,11 @@ namespace Data
          // Note: TKey should have default constructor.
          TKey currentKey_;
 
-         DifferentialKeysEnumerator(IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary);
+         DifferentialKeysEnumerator(/* [in] */ IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary);
       };
 
       template <typename TKey, typename TValue>
-      DifferentialKeysEnumerator<TKey, TValue>::DifferentialKeysEnumerator(IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary)
+      DifferentialKeysEnumerator<TKey, TValue>::DifferentialKeysEnumerator(/* [in] */ IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary)
          : componentEnumeratorSPtr_(dictionary.GetEnumerator())
       {
       }

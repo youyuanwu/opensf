@@ -27,7 +27,7 @@ namespace ServiceModel
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 		
 		::FABRIC_HOST_TYPE ToPublicApi(Enum const & val);
-        Common::ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, /* [out] */ Enum & val);
 
         Enum FromEntryPointType(EntryPointType::Enum const & entryPointType);
 

@@ -52,8 +52,8 @@ PartitionHealthStateChunk::~PartitionHealthStateChunk()
 }
 
 ErrorCode PartitionHealthStateChunk::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_PARTITION_HEALTH_STATE_CHUNK & publicPartitionHealthStateChunk) const
+    /* [in] */ ScopedHeap & heap,
+    /* [in][out] */ FABRIC_PARTITION_HEALTH_STATE_CHUNK & publicPartitionHealthStateChunk) const
 {
     publicPartitionHealthStateChunk.PartitionId = partitionId_.AsGUID();
 
@@ -90,7 +90,7 @@ ErrorCode PartitionHealthStateChunk::FromPublicApi(FABRIC_PARTITION_HEALTH_STATE
     return ErrorCode::Success();
 }
 
-void PartitionHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void PartitionHealthStateChunk::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("PartitionHealthStateChunk({0}: {1}, {2} replicas)", partitionId_, healthState_, replicaHealthStateChunks_.Count);
 }

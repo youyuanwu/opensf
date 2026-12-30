@@ -14,14 +14,14 @@ using namespace Data::TStore;
 using namespace Data::Utilities;
 
 FileMetadata::FileMetadata(
-   std::uint32_t fileId,
-   KString& fileName,
-   std::uint64_t totalNumberOfEntries,
-   std::int64_t numberOfValidEntries,
-   std::uint64_t logicalTimeStamp,
-   std::uint64_t numberOfDeletedEntries,
-   bool canBeDeleted,
-    StoreTraceComponent & traceComponent)
+   /* [in] */ std::uint32_t fileId,
+   /* [in] */ KString& fileName,
+   /* [in] */ std::uint64_t totalNumberOfEntries,
+   /* [in] */ std::int64_t numberOfValidEntries,
+   /* [in] */ std::uint64_t logicalTimeStamp,
+   /* [in] */ std::uint64_t numberOfDeletedEntries,
+   /* [in] */ bool canBeDeleted,
+    /* [in] */ StoreTraceComponent & traceComponent)
    : fileId_(fileId),
    fileName_(&fileName),
    totalNumberOfEntries_(totalNumberOfEntries),
@@ -41,16 +41,16 @@ FileMetadata:: ~FileMetadata()
 }
 
 ktl::StatusCode FileMetadata::Create(
-   std::uint32_t fileId,
-   KString& fileName,
-   std::uint64_t totalNumberOfEntries,
-   std::uint64_t numberOfValidEntries,
-   std::uint64_t logicalTimeStamp,
-   std::uint64_t numberOfDeletedEntries,
-   bool canBeDeleted,
-   KAllocator& allocator,
-   StoreTraceComponent & traceComponent,
-   FileMetadata::SPtr& result)
+   /* [in] */ std::uint32_t fileId,
+   /* [in] */ KString& fileName,
+   /* [in] */ std::uint64_t totalNumberOfEntries,
+   /* [in] */ std::uint64_t numberOfValidEntries,
+   /* [in] */ std::uint64_t logicalTimeStamp,
+   /* [in] */ std::uint64_t numberOfDeletedEntries,
+   /* [in] */ bool canBeDeleted,
+   /* [in] */ KAllocator& allocator,
+   /* [in] */ StoreTraceComponent & traceComponent,
+   /* [out] */ FileMetadata::SPtr& result)
 {
    result = _new(FILEMETADATA_Tag, allocator) FileMetadata(
       fileId,
@@ -83,7 +83,7 @@ ktl::Awaitable<std::uint64_t> FileMetadata::GetFileSizeAsync()
     return checkpointFileSPtr_->GetTotalFileSizeAsync(GetThisAllocator());
 }
 
-void FileMetadata::Write(BinaryWriter& writer)
+void FileMetadata::Write(/* [in] */ BinaryWriter& writer)
 {
     // Asert is aligned
     writer.Write(totalNumberOfEntries_);
@@ -104,9 +104,9 @@ void FileMetadata::Write(BinaryWriter& writer)
 //
 // Padding is needd for fileId, fileName and canBeDleted flags.
 FileMetadata::SPtr FileMetadata::Read(
-    BinaryReader& reader,
-    KAllocator& allocator,
-    StoreTraceComponent & traceComponent)
+    /* [in] */ BinaryReader& reader,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ StoreTraceComponent & traceComponent)
 {
     std::uint64_t totalNumberOfEntries = 0;
     reader.Read(totalNumberOfEntries);

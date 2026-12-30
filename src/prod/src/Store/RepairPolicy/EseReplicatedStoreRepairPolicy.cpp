@@ -55,7 +55,7 @@ namespace Store
     public:
 
         GetRepairActionOnOpenAsyncOperation(
-            EseReplicatedStoreRepairPolicy & owner,
+            /* [in] */ EseReplicatedStoreRepairPolicy & owner,
             RepairDescription const & description,
             TimeSpan const & timeout,
             AsyncCallback const & callback,
@@ -77,7 +77,7 @@ namespace Store
             this->Evaluate(thisSPtr);
         }
 
-        static ErrorCode End(AsyncOperationSPtr const & operation, RepairAction::Enum & result)
+        static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ RepairAction::Enum & result)
         {
             auto casted = AsyncOperation::End<GetRepairActionOnOpenAsyncOperation>(operation);
 
@@ -359,7 +359,7 @@ namespace Store
     //
 
     EseReplicatedStoreRepairPolicy::EseReplicatedStoreRepairPolicy(
-        IQueryClientPtr & queryClientPtr,
+        /* [in] */ IQueryClientPtr & queryClientPtr,
         NamingUri const & serviceName,
         bool allowRepairUpToQuorum,
         PartitionedReplicaTraceComponent const & traceComponent)
@@ -375,7 +375,7 @@ namespace Store
         NamingUri const & serviceName,
         bool allowRepairUpToQuorum,
         PartitionedReplicaTraceComponent const & traceComponent,
-        shared_ptr<IRepairPolicy> & result)
+        /* [out] */ shared_ptr<IRepairPolicy> & result)
     {
         IQueryClientPtr queryClientPtr;
         auto error = clientFactoryPtr->CreateQueryClient(queryClientPtr);
@@ -395,8 +395,8 @@ namespace Store
     AsyncOperationSPtr EseReplicatedStoreRepairPolicy::BeginGetRepairActionOnOpen(
         RepairDescription const & description,
         TimeSpan const & timeout,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent)
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent)
     {
         return AsyncOperation::CreateAndStart<GetRepairActionOnOpenAsyncOperation>(
             *this,
@@ -407,8 +407,8 @@ namespace Store
     }
 
     ErrorCode EseReplicatedStoreRepairPolicy::EndGetRepairActionOnOpen(
-        AsyncOperationSPtr const & operation,
-        RepairAction::Enum & result)
+        /* [in] */ AsyncOperationSPtr const & operation,
+        /* [out] */ RepairAction::Enum & result)
     {
         return GetRepairActionOnOpenAsyncOperation::End(operation, result);
     }

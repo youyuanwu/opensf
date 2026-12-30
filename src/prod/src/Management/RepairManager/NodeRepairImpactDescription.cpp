@@ -60,7 +60,7 @@ ErrorCode NodeRepairImpactDescription::FromPublicApi(FABRIC_REPAIR_IMPACT_DESCRI
     return ErrorCode::Success();
 }
 
-void NodeRepairImpactDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
+void NodeRepairImpactDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
 {
     auto impactList = heap.AddItem<FABRIC_REPAIR_NODE_IMPACT_LIST>();
     auto impactCount = nodeImpactList_.size();

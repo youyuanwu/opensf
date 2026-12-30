@@ -21,8 +21,8 @@ using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
 ProcessProvisionContextAsyncOperationBase::ProcessProvisionContextAsyncOperationBase(
-    RolloutManager & rolloutManager,
-    ApplicationTypeContext & context,
+    /* [in] */ RolloutManager & rolloutManager,
+    /* [in] */ ApplicationTypeContext & context,
     StringLiteral const traceComponent,
     TimeSpan const timeout,
     AsyncCallback const & callback,

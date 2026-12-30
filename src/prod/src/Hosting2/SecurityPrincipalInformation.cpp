@@ -103,7 +103,7 @@ bool SecurityPrincipalInformation::operator != (SecurityPrincipalInformation con
     return !(*this == other);
 }
 
-void SecurityPrincipalInformation::WriteTo(TextWriter & w, FormatOptions const &) const
+void SecurityPrincipalInformation::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecurityPrincipalInformation { ");
     w.Write("Name = {0}, ", name_);

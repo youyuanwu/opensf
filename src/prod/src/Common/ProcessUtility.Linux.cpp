@@ -30,8 +30,8 @@ ErrorCode ProcessUtility::OpenProcess(
     Win32ULong dwDesiredAccess,
     int bInheritHandle,
     Win32ULong dwProcessId,
-    Common::HandleUPtr & processHandle,
-    Win32ULong & osErrorCode)
+    /* [out] */ Common::HandleUPtr & processHandle,
+    /* [out] */ Win32ULong & osErrorCode)
 {
     if (dwProcessId == 0 || !std::in_range<pid_t>(dwProcessId))
     {
@@ -48,8 +48,8 @@ ErrorCode ProcessUtility::CreateProcessW(
     wstring const & workingDirectory,
     vector<wchar_t> & environmentBlock,
     Win32ULong dwCreationFlags,
-    HandleUPtr & processHandle,
-    HandleUPtr & threadHandle,
+    /* [out] */ HandleUPtr & processHandle,
+    /* [out] */ HandleUPtr & threadHandle,
     pid_t & processId)
 {
     processId = 0;

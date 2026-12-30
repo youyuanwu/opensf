@@ -32,7 +32,7 @@ StringLiteral const TraceComponent("MigrateDataAsyncOperation");
 //    and persisted by the HM during application creation.
 //
 MigrateDataAsyncOperation::MigrateDataAsyncOperation(
-    RolloutManager & rolloutManager,
+    /* [in] */ RolloutManager & rolloutManager,
     Common::ActivityId const & activityId,
     vector<ApplicationTypeContext> && recoveredApplicationTypeContexts,
     vector<ApplicationContext> && recoveredApplicationContexts,
@@ -218,7 +218,7 @@ void MigrateDataAsyncOperation::MigrateApplications(AsyncOperationSPtr const & t
     }
 }
 
-void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
+void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(/* [in] */ ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
 {
     if (error.IsSuccess())
     {
@@ -241,7 +241,7 @@ void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(ApplicationCon
     }
 }
 
-void MigrateDataAsyncOperation::OnCommitApplicationContextComplete(ApplicationContext & context, AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
+void MigrateDataAsyncOperation::OnCommitApplicationContextComplete(/* [in] */ ApplicationContext & context, AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -250,7 +250,7 @@ void MigrateDataAsyncOperation::OnCommitApplicationContextComplete(ApplicationCo
     this->FinishMigrateApplications(context, operation->Parent, error);
 }
 
-void MigrateDataAsyncOperation::FinishMigrateApplications(ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
+void MigrateDataAsyncOperation::FinishMigrateApplications(/* [in] */ ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
 {
     WriteInfo(TraceComponent, "{0} migration of '{1}' completed with {2}", this->TraceId, context.ApplicationName, error);
 

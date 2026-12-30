@@ -17,10 +17,10 @@ namespace Data
         public:
 
             CopyContextParameters(
-                ProgressVector & pv,
-                TxnReplicator::Epoch const & logHeadEpoch,
-                std::int64_t logHeadLsn,
-                std::int64_t logTailLsn)
+                /* [in] */ ProgressVector & pv,
+                /* [in] */ TxnReplicator::Epoch const & logHeadEpoch,
+                /* [in] */ std::int64_t logHeadLsn,
+                /* [in] */ std::int64_t logTailLsn)
                 : KObject()
                 , progressVector_(&pv)
                 , logHeadEpoch_(logHeadEpoch)

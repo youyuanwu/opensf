@@ -13,8 +13,8 @@ namespace Management
         {
         public:
             ClusterManagerQueryMessageHandler(
-                ClusterManagerReplica &,
-                Query::QueryMessageHandlerUPtr & queryMessageHandler,
+                /* [in] */ ClusterManagerReplica &,
+                /* [in] */ Query::QueryMessageHandlerUPtr & queryMessageHandler,
                 Transport::MessageUPtr &&,
                 Federation::RequestReceiverContextUPtr &&,
                 Common::TimeSpan const,

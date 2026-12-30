@@ -23,23 +23,23 @@ namespace Data
             // Used during recovery
             //
             static BarrierLogRecord::SPtr Create(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             static BarrierLogRecord::SPtr Create(
-                std::int64_t lastStableLsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ std::int64_t lastStableLsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             //
             // Used during initialization of a brand new log by the logmanager
             //
             static BarrierLogRecord::SPtr CreateOneBarrierRecord(
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                KAllocator & allocator);
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ KAllocator & allocator);
 
             virtual std::wstring ToString() const override;
             
@@ -52,7 +52,7 @@ namespace Data
                 return lastStableLsn_;
             }
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
@@ -60,24 +60,24 @@ namespace Data
             // Read LogRecord.h base member for more info
             //
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             //
             // Read LogRecord.h base member for more info
             //
             void ReadLogical(
-                Utilities::OperationData const & operationData,
-                int & index) override;
+                /* [in] */ Utilities::OperationData const & operationData,
+                /* [in][out] */ int & index) override;
 
             //
             // Read LogRecord.h base member for more info
             //
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
             //
             // Read LogRecord.h base member for more info
@@ -87,23 +87,23 @@ namespace Data
         private:
 
             BarrierLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             BarrierLogRecord(
-                std::int64_t lastStableLsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ std::int64_t lastStableLsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             BarrierLogRecord(
-                std::int64_t lsn,
-                std::int64_t lastStableLsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord);
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ std::int64_t lastStableLsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord);
 
             void ReadPrivate(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead);
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead);
 
             static const std::uint32_t DiskSpaceUsed;
             static const std::uint32_t SizeOnWireIncrement;

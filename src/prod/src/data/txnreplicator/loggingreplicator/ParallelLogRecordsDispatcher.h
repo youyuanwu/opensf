@@ -21,10 +21,10 @@ namespace Data
         public:
 
             static LogRecordsDispatcher::SPtr Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                IOperationProcessor & processor,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                KAllocator & allocator);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IOperationProcessor & processor,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ KAllocator & allocator);
 
         protected:
 
@@ -35,22 +35,22 @@ namespace Data
             typedef KSharedArray<LogRecordLib::TransactionLogRecord::SPtr>::SPtr TransactionChainSPtr;
 
             ParallelLogRecordsDispatcher(
-                Utilities::PartitionedReplicaId const & traceId,
-                IOperationProcessor & processor,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ IOperationProcessor & processor,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
-            ktl::Awaitable<void> ProcessAtomicOperation(LogRecordLib::LogRecord & atomicOperation);
+            ktl::Awaitable<void> ProcessAtomicOperation(/* [in] */ LogRecordLib::LogRecord & atomicOperation);
 
-            void ProcessConcurrentTransactions(std::unordered_map<std::int64_t, TransactionChainSPtr> & concurrentTransactions);
+            void ProcessConcurrentTransactions(/* [in] */ std::unordered_map<std::int64_t, TransactionChainSPtr> & concurrentTransactions);
 
-            void ProcessConcurrentAtomicOperations(KArray<LogRecordLib::LogRecord::SPtr> & atomicOperations);
+            void ProcessConcurrentAtomicOperations(/* [in] */ KArray<LogRecordLib::LogRecord::SPtr> & atomicOperations);
 
             //
             // Dispatches apply for a single transaction in order
             //
-            ktl::Task ProcessSpawnedTransaction(TransactionChainSPtr & transaction);
+            ktl::Task ProcessSpawnedTransaction(/* [in] */ TransactionChainSPtr & transaction);
 
-            ktl::Task ProcessSpawnedAtomicOperation(LogRecordLib::LogRecord & atomicOperation);
+            ktl::Task ProcessSpawnedAtomicOperation(/* [in] */ LogRecordLib::LogRecord & atomicOperation);
 
             //
             // Invoked after processing a transaction or atomic operation
@@ -60,7 +60,7 @@ namespace Data
             //
             // Dispatches apply for a single transaction in order
             //
-            ktl::Awaitable<void> ProcessTransaction(TransactionChainSPtr & transaction);
+            ktl::Awaitable<void> ProcessTransaction(/* [in] */ TransactionChainSPtr & transaction);
 
             //
             // Determines the parallel apply logic amongst a set of unrelated transactions

@@ -15,7 +15,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
     protected:        
         RequestMarshaller(
-            std::uint32_t AllocationTag
+            /* [in] */ std::uint32_t AllocationTag
             );
 
     public:
@@ -30,7 +30,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         
     protected:
         inline bool IsValidObjectType(
-            OBJECT_TYPE ObjectType
+            /* [in] */ OBJECT_TYPE ObjectType
         )
         {
             if ((ObjectType != NullObject) &&
@@ -53,7 +53,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         static const std::uint32_t REQUEST_VERSION_5 = 5;
 
         inline bool IsValidRequestVersion(
-            std::uint32_t RequestVersion
+            /* [in] */ std::uint32_t RequestVersion
             )
         {
             return ((RequestVersion == REQUEST_VERSION_1)
@@ -164,8 +164,8 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
     protected:
         __inline std::uint32_t AlignmentNeeded(
-            std::uint32_t Value,
-            std::uint32_t Alignment
+            /* [in] */ std::uint32_t Value,
+            /* [in] */ std::uint32_t Alignment
         )
         {
             return(((Value + (Alignment-1)) & (~(Alignment-1))) - Value);
@@ -181,13 +181,13 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         // Methods to write to the buffer
         //
         ktl::StatusCode SetWriteIndex(
-            std::uint32_t WriteIndex
+            /* [in] */ std::uint32_t WriteIndex
         );
 
         ktl::StatusCode WriteBytes(
-            /* ByteCount bytes */ std::uint8_t* Bytes,
-            std::uint32_t ByteCount,
-            std::uint32_t Alignment
+            /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+            /* [in] */ std::uint32_t ByteCount,
+            /* [in] */ std::uint32_t Alignment
         );
 
     public:
@@ -202,7 +202,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         ktl::StatusCode WritePVOID(
-            void* Pvoid
+            /* [in] */ void* Pvoid
         )
         {
             std::uint64_t u = (std::uint64_t)Pvoid;
@@ -213,11 +213,11 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         ktl::StatusCode WriteKBuffer(
-            KBuffer::SPtr& Buffer
+            /* [in] */ KBuffer::SPtr& Buffer
         );
 
         ktl::StatusCode WriteGuid(
-            KGuid& Guid
+            /* [in] */ KGuid& Guid
         )
         {
             return(WriteBytes((std::uint8_t*)(&Guid),
@@ -226,7 +226,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         ktl::StatusCode WriteKtlLogContainerId(
-            KtlLogContainerId& Id
+            /* [in] */ KtlLogContainerId& Id
         )
         {
             return(WriteBytes((std::uint8_t*)(&Id),
@@ -237,14 +237,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         ktl::StatusCode
         RequestMarshaller::WriteKtlLogContainerIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            KArray<RvdLogId>& Array
+            /* [in] */ KArray<RvdLogId>& Array
         #else
-            KArray<KtlLogContainerId>& Array
+            /* [in] */ KArray<KtlLogContainerId>& Array
         #endif
         );      
         
         ktl::StatusCode WriteKtlLogStreamId(
-            KtlLogStreamId& Id
+            /* [in] */ KtlLogStreamId& Id
         )
         {
             return(WriteBytes((std::uint8_t*)(&Id),
@@ -255,14 +255,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         ktl::StatusCode
         RequestMarshaller::WriteKtlLogStreamIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            KArray<RvdLogStreamId>& Array
+            /* [in] */ KArray<RvdLogStreamId>& Array
         #else
-            KArray<KtlLogStreamId>& Array
+            /* [in] */ KArray<KtlLogStreamId>& Array
         #endif
         );      
         
         ktl::StatusCode WriteKtlLogStreamType(
-            KtlLogStreamType& Type
+            /* [in] */ KtlLogStreamType& Type
         )
         {
             return(WriteBytes((std::uint8_t*)(&Type),
@@ -272,22 +272,22 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         
         ktl::StatusCode WriteRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-            RvdLogStream::RecordMetadata& Record
+            /* [in] */ RvdLogStream::RecordMetadata& Record
 #else
-            RecordMetadata& Record
+            /* [in] */ RecordMetadata& Record
 #endif
         );
         
         ktl::StatusCode WriteRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-            KArray<RvdLogStream::RecordMetadata>& Array
+            /* [in] */ KArray<RvdLogStream::RecordMetadata>& Array
 #else
-            KArray<RecordMetadata>& Array
+            /* [in] */ KArray<RecordMetadata>& Array
 #endif
         );
         
         ktl::StatusCode WriteString(
-            KString::CSPtr String
+            /* [in] */ KString::CSPtr String
             );
         
         //
@@ -296,13 +296,13 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
     protected:
         
         ktl::StatusCode SetReadIndex(
-            std::uint32_t ReadIndex
+            /* [in] */ std::uint32_t ReadIndex
         );
 
         ktl::StatusCode ReadBytes(
-            /* ByteCount bytes */ std::uint8_t* Bytes,
-            std::uint32_t ByteCount,
-            std::uint32_t Alignment
+            /* [in][byte_count(ByteCount)] */ std::uint8_t* Bytes,
+            /* [in] */ std::uint32_t ByteCount,
+            /* [in] */ std::uint32_t Alignment
         );
 
     public:
@@ -316,11 +316,11 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
 
         ktl::StatusCode ReadObjectTypeAndId(
-            OBJECT_TYPEANDID& ObjectTypeAndId
+            /* [out] */ OBJECT_TYPEANDID& ObjectTypeAndId
         );
                 
         ktl::StatusCode ReadKtlLogContainerId(
-            KtlLogContainerId& Id
+            /* [out] */ KtlLogContainerId& Id
         )
         {
             return(ReadBytes((std::uint8_t*)(&Id),
@@ -331,14 +331,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         ktl::StatusCode
         RequestMarshaller::ReadKtlLogContainerIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            KArray<RvdLogId>& Array
+            /* [in] */ KArray<RvdLogId>& Array
         #else
-            KArray<KtlLogContainerId>& Array
+            /* [in] */ KArray<KtlLogContainerId>& Array
         #endif
         );
         
         ktl::StatusCode ReadKtlLogStreamId(
-            KtlLogStreamId& Id
+            /* [out] */ KtlLogStreamId& Id
         )
         {
             return(ReadBytes((std::uint8_t*)(&Id),
@@ -349,15 +349,15 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         ktl::StatusCode
         RequestMarshaller::ReadKtlLogStreamIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            KArray<RvdLogStreamId>& Array
+            /* [in] */ KArray<RvdLogStreamId>& Array
         #else
-            KArray<KtlLogStreamId>& Array
+            /* [in] */ KArray<KtlLogStreamId>& Array
         #endif
         );
         
         
         ktl::StatusCode ReadKtlLogStreamType(
-            KtlLogStreamType& Type
+            /* [out] */ KtlLogStreamType& Type
         )
         {
             return(ReadBytes((std::uint8_t*)(&Type),
@@ -367,7 +367,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         
         
         ktl::StatusCode ReadReadType(
-            RvdLogStream::AsyncReadContext::ReadType& ReadType
+            /* [out] */ RvdLogStream::AsyncReadContext::ReadType& ReadType
         )
         {
             ReadType = RvdLogStream::AsyncReadContext::ReadTypeNotSpecified;
@@ -377,14 +377,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
 
         ktl::StatusCode ReadKBuffer(
-            KBuffer::SPtr& Buffer
+            /* [out] */ KBuffer::SPtr& Buffer
         );
         
         ktl::StatusCode ReadRecordDisposition(
 #ifdef USE_RVDLOGGER_OBJECTS
-            RvdLogStream::RecordDisposition& Disposition
+            /* [out] */ RvdLogStream::RecordDisposition& Disposition
 #else
-            KtlLogStream::RecordDisposition& Disposition
+            /* [out] */ KtlLogStream::RecordDisposition& Disposition
 #endif
         )
         {
@@ -400,22 +400,22 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
         ktl::StatusCode ReadRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-            RvdLogStream::RecordMetadata& Record
+            /* [in] */ RvdLogStream::RecordMetadata& Record
 #else
-            RecordMetadata& Record
+            /* [in] */ RecordMetadata& Record
 #endif
         );
         
         ktl::StatusCode ReadRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-            KArray<RvdLogStream::RecordMetadata>& Array
+            /* [in] */ KArray<RvdLogStream::RecordMetadata>& Array
 #else
-            KArray<RecordMetadata>& Array
+            /* [in] */ KArray<RecordMetadata>& Array
 #endif
         );
         
         ktl::StatusCode ReadGuid(
-            KGuid& Guid
+            /* [out] */ KGuid& Guid
         )
         {
             return(ReadBytes((std::uint8_t*)(&Guid),
@@ -424,15 +424,15 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         ktl::StatusCode ReadString(
-            KString::CSPtr& String
+            /* [out] */ KString::CSPtr& String
         );
         
         ktl::StatusCode ReadString(
-            KString::SPtr& String
+            /* [out] */ KString::SPtr& String
         );
 
         ktl::StatusCode ReadPVOID(
-            void*& Pvoid
+            /* [out] */ void*& Pvoid
         )
         {
             ktl::StatusCode status;

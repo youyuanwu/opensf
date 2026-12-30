@@ -40,8 +40,8 @@ extern "C" DllImport int IsAdminRole(
 
 ErrorCode ServerWrapper::ValidateClaims(
     wstring const & jwt,
-    wstring & claims,
-    TimeSpan & expiration)
+    /* [out] */ wstring & claims,
+    /* [out] */ TimeSpan & expiration)
 {
 #if DotNetCoreClrIOT
     return ValidateClaims_CoreIOT(jwt, claims, expiration);
@@ -55,8 +55,8 @@ ErrorCode ServerWrapper::ValidateClaims(
 #if !defined(PLATFORM_UNIX)
 ErrorCode ServerWrapper::ValidateClaims_Windows(
     wstring const & jwt,
-    wstring & claims,
-    TimeSpan & expiration)
+    /* [out] */ wstring & claims,
+    /* [out] */ TimeSpan & expiration)
 {
     claims.clear();
 
@@ -127,8 +127,8 @@ ErrorCode ServerWrapper::ValidateClaims_Windows(
 
 ErrorCode ServerWrapper::ValidateClaims_Linux(
     wstring const &,
-    wstring &,
-    TimeSpan &)
+    /* [out] */ wstring &,
+    /* [out] */ TimeSpan &)
 {
     Trace.WriteError(
         TraceComponent,
@@ -140,8 +140,8 @@ ErrorCode ServerWrapper::ValidateClaims_Linux(
 #if DotNetCoreClrIOT
 ErrorCode ServerWrapper::ValidateClaims_CoreIOT(
     wstring const &,
-    wstring &,
-    TimeSpan &)
+    /* [out] */ wstring &,
+    /* [out] */ TimeSpan &)
 {
     Trace.WriteError(
         TraceComponent,

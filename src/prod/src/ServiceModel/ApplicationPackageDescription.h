@@ -19,7 +19,7 @@ namespace ServiceModel
         ApplicationPackageDescription const & operator = (ApplicationPackageDescription const & other);
         ApplicationPackageDescription const & operator = (ApplicationPackageDescription && other);
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         
         void clear();
     

@@ -71,7 +71,7 @@ class ComProxyServiceCommunicationMessageHandler::ProcessRequestAsyncOperation :
 
 public:
     ProcessRequestAsyncOperation(
-        IFabricCommunicationMessageHandler & comImpl,
+        /* [in] */ IFabricCommunicationMessageHandler & comImpl,
         wstring const & clientId,
         MessageUPtr && request,
         TimeSpan const & timeout,

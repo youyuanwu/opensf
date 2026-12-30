@@ -20,7 +20,7 @@ namespace Data
          ktl::StatusCode AddGranted(LockControlBlock::SPtr const& request);
          ktl::StatusCode Enqueue(LockControlBlock::SPtr const& request);
          LockControlBlock::SPtr FindGranted(std::int64_t owner) const;
-         bool IsSingleLockOwnerGranted(std::int64_t owner) const;
+         bool IsSingleLockOwnerGranted(/* [in] */ std::int64_t owner) const;
          bool HasClients() const { return !GrantedList.empty() || !WaitingQueue.empty(); }
       };
    }

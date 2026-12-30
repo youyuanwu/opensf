@@ -15,24 +15,24 @@ namespace Data
         {
         public:
             static std::uint64_t ToCRC64(
-                KBuffer const & buffer,
-                std::uint32_t offset,
-                std::uint32_t count);
+                /* [in] */ KBuffer const & buffer,
+                /* [in] */ std::uint32_t offset,
+                /* [in] */ std::uint32_t count);
 
             static std::uint64_t ToCRC64(
-                std::uint8_t const value[],
-                std::uint32_t offset,
-                std::uint32_t count);
+                /* [in] */ std::uint8_t const value[],
+                /* [in] */ std::uint32_t offset,
+                /* [in] */ std::uint32_t count);
 
             static std::uint64_t ToCRC64(
-                OperationData const & operationData,
-                std::uint32_t offset,
-                std::uint32_t count);
+                /* [in] */ OperationData const & operationData,
+                /* [in] */ std::uint32_t offset,
+                /* [in] */ std::uint32_t count);
 
             static std::uint64_t ToCRC64(
-                KArray<KSharedPtr<const OperationData>> const & operationDataArray,
-                std::uint32_t offset,
-                std::uint32_t count);
+                /* [in] */ KArray<KSharedPtr<const OperationData>> const & operationDataArray,
+                /* [in] */ std::uint32_t offset,
+                /* [in] */ std::uint32_t count);
         };
     }
 }

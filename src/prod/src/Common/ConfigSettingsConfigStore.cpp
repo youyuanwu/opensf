@@ -72,7 +72,7 @@ void ConfigSettingsConfigStore::GetKeys(wstring const & sectionName, StringColle
     }
 }
 
-wstring ConfigSettingsConfigStore::ReadString(wstring const & section, wstring const & key, bool & isEncrypted) const
+wstring ConfigSettingsConfigStore::ReadString(wstring const & section, wstring const & key, /* [out] */ bool & isEncrypted) const
 {
     AcquireReadLock lock(lock_);
 
@@ -157,7 +157,7 @@ bool ConfigSettingsConfigStore::Update(ConfigSettings const & updatedSettings)
 
 void ConfigSettingsConfigStore::ProcessAddedOrRemovedSection(
     ConfigSection const & section,
-    vector<pair<wstring, wstring>> & changes)
+    /* [in][out] */ vector<pair<wstring, wstring>> & changes)
 {
     for(auto paramIter = section.Parameters.begin(); 
         paramIter != section.Parameters.end(); 
@@ -170,7 +170,7 @@ void ConfigSettingsConfigStore::ProcessAddedOrRemovedSection(
 void ConfigSettingsConfigStore::ProcessModifiedSection(
     ConfigSection const & existingSection,
     ConfigSection const & updatedSection,
-    vector<pair<wstring, wstring>> & changes)
+    /* [in][out] */ vector<pair<wstring, wstring>> & changes)
 {
     for(auto existingParamIter = existingSection.Parameters.begin(); 
         existingParamIter != existingSection.Parameters.end(); 

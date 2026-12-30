@@ -35,7 +35,7 @@ namespace Reliability
             __declspec(property(get=get_IsLast)) bool IsLast;
             bool get_IsLast() const { return isLast_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write(operationMetadata_);
                 

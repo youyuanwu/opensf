@@ -23,8 +23,8 @@ namespace Hosting2
         ContainerApiExecutionArgs(ContainerApiExecutionArgs && other) = default;
 
         Common::ErrorCode ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_CONTAINER_API_EXECUTION_ARGS & apiExecutionArgs) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_CONTAINER_API_EXECUTION_ARGS & apiExecutionArgs) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

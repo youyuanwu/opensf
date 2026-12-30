@@ -17,7 +17,7 @@ using namespace Management::HealthManager;
 
 DeployedApplicationsCache::DeployedApplicationsCache(
     Common::ComponentRoot const & root,
-    HealthManagerReplica & healthManagerReplica)
+    /* [in] */ HealthManagerReplica & healthManagerReplica)
     : HealthEntityCache(root, healthManagerReplica)
 {
 }

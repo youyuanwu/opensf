@@ -32,8 +32,8 @@ CodePackageEntryPointStatistics::CodePackageEntryPointStatistics()
 }
 
 void CodePackageEntryPointStatistics::ToPublicApi(
-    Common::ScopedHeap & ,
-    FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS & publicCodePackageEntryPointStatistics) const
+    /* [in] */ Common::ScopedHeap & ,
+    /* [out] */ FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS & publicCodePackageEntryPointStatistics) const
 {
     
     publicCodePackageEntryPointStatistics.LastExitCode = LastExitCode;
@@ -69,7 +69,7 @@ wstring CodePackageEntryPointStatistics::ToString() const
         wformatString("ExitCount = {0},  ExitFailureCount = {1}, ContinuousExitFailureCount = {2}", ExitCount, ExitFailureCount, ContinuousExitFailureCount));
 }
 
-ErrorCode CodePackageEntryPointStatistics::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS const & publicCodePackageEntryPointStatistics)
+ErrorCode CodePackageEntryPointStatistics::FromPublicApi(/* [in] */ FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS const & publicCodePackageEntryPointStatistics)
 {
     LastExitCode = publicCodePackageEntryPointStatistics.LastExitCode;
     LastActivationTime = Common::DateTimeInterop::FromFileTime(publicCodePackageEntryPointStatistics.LastActivationUtc);

@@ -27,8 +27,8 @@ namespace SystemServices
     {
     public:
         static ServiceDirectMessagingClientSPtr Create(
-            Transport::IDatagramTransport &,
-            SystemServiceResolver &,
+            /* [in] */ Transport::IDatagramTransport &,
+            /* [in] */ SystemServiceResolver &,
             Common::ComponentRoot const &);
 
         Common::AsyncOperationSPtr BeginResolve(
@@ -40,13 +40,13 @@ namespace SystemServices
 
         Common::ErrorCode EndResolve(
             Common::AsyncOperationSPtr const &, 
-            SystemServiceLocation & primaryLocation,
-            Transport::ISendTarget::SPtr & primaryTarget);
+            /* [out] */ SystemServiceLocation & primaryLocation,
+            /* [out] */ Transport::ISendTarget::SPtr & primaryTarget);
 
     private:
         ServiceDirectMessagingClient(
-            Transport::IDatagramTransport &,
-            SystemServiceResolver &,
+            /* [in] */ Transport::IDatagramTransport &,
+            /* [in] */ SystemServiceResolver &,
             Common::ComponentRoot const &);
 
         class Impl;

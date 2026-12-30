@@ -29,7 +29,7 @@ namespace Naming
     {
         RouteAsyncOperation::RouteAsyncOperation(
             MessageUPtr && request, 
-            INamingStoreServiceRouter & messageProcessor,
+            /* [in] */ INamingStoreServiceRouter & messageProcessor,
             TimeSpan const timeout,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
@@ -80,7 +80,7 @@ namespace Naming
         {
         }
 
-        void RouterTestHelper::Initialize(INamingStoreServiceRouter & messageProcessor, NodeId predNodeId, NodeId succNodeId)
+        void RouterTestHelper::Initialize(/* [in] */ INamingStoreServiceRouter & messageProcessor, NodeId predNodeId, NodeId succNodeId)
         {
             NodeId thisNodeId = messageProcessor.Id;
             NodeIdRange range(

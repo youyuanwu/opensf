@@ -15,8 +15,8 @@ using namespace TStore;
 using namespace Data::Interop;
 
 ktl::StatusCode StateProviderFactory::Create(
-     KAllocator& allocator,
-     StateProviderFactory::SPtr& factory)
+     /* [in] */ KAllocator& allocator,
+     /* [out] */ StateProviderFactory::SPtr& factory)
 {
     StoreStateProviderFactory::SPtr storeFactory = StoreStateProviderFactory::CreateStringUTF16BufferFactory(allocator);
     if (!storeFactory)
@@ -35,8 +35,8 @@ ktl::StatusCode StateProviderFactory::Create(
 }
 
 ktl::StatusCode StateProviderFactory::Create(
-    Data::StateManager::FactoryArguments const & factoryArguments,
-    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+    /* [in] */ Data::StateManager::FactoryArguments const & factoryArguments,
+    /* [out] */ TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     ktl::StatusCode status = STATUS_SUCCESS;
     StateProviderInfo::SPtr stateProviderInfo;
@@ -107,8 +107,8 @@ ktl::StatusCode StateProviderFactory::Create(
 }
 
 StateProviderFactory::StateProviderFactory(
-    Data::StateManager::IStateProvider2Factory* storeFactory,
-    Data::StateManager::IStateProvider2Factory* rcqFactory)
+    /* [in] */ Data::StateManager::IStateProvider2Factory* storeFactory,
+    /* [in] */ Data::StateManager::IStateProvider2Factory* rcqFactory)
     : KObject()
     , KShared()
     , storeFactory_(storeFactory)

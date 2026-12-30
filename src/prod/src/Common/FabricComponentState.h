@@ -40,7 +40,7 @@ namespace Common
             return state_;   
         }
 
-        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::wstring ToString(Win32Long state);
     
         static const Win32Long Created  = 1;

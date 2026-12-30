@@ -135,7 +135,7 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApiInternal(
     return error;
 }
 
-void ServiceGroupFromTemplateDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceGroupFromTemplateDescription::WriteTo(/* [in] */ Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write(
         "ServiceGroupFromTemplateDescription(ApplicationName={0}, ServiceName={1}, ServiceTypeName={2}, ServicePackageActivationMode={3})",

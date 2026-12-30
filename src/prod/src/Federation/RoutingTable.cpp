@@ -2180,7 +2180,7 @@ namespace Federation
         return lastPredEdgeProbe_ + config.EdgeProbeInterval;
     }
 
-    void RoutingTable::EdgeProbeOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+    void RoutingTable::EdgeProbeOneWayMessageHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
         NodeId from = oneWayReceiverContext.From->Id;
         oneWayReceiverContext.Accept();
@@ -2253,7 +2253,7 @@ namespace Federation
         site_.Send(move(reply), oneWayReceiverContext.From);
     }
 
-    void RoutingTable::RingAdjustOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
+    void RoutingTable::RingAdjustOneWayMessageHandler(/* [in] */ Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
         NodeId from = oneWayReceiverContext.From->Id;
         oneWayReceiverContext.Accept();

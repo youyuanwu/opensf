@@ -30,7 +30,7 @@ namespace Store
     { 
     }
 
-    ErrorCode ReplicatedStore::StateMachine::StartTransactionEvent(ReplicatedStoreState::Enum & stateResult)
+    ErrorCode ReplicatedStore::StateMachine::StartTransactionEvent(/* [out] */ ReplicatedStoreState::Enum & stateResult)
     {
         ErrorCode errorResult;
 

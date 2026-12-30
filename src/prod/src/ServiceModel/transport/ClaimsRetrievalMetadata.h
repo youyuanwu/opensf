@@ -59,8 +59,8 @@ namespace Transport
         void WriteTo(Common::TextWriter&, Common::FormatOptions const&) const;
 
         void ToPublicApi(
-            Common::ScopedHeap &,
-            FABRIC_CLAIMS_RETRIEVAL_METADATA &) const;
+            /* [in] */ Common::ScopedHeap &,
+            /* [out] */ FABRIC_CLAIMS_RETRIEVAL_METADATA &) const;
 
         FABRIC_FIELDS_02(type_, metadata_);
 

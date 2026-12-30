@@ -11,12 +11,12 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 
 ktl::StatusCode MetadataOperationData::Create(
-   std::uint32_t version,
-   StoreModificationType::Enum modificationType,
-   std::int64_t transactionId,
-   OperationData::SPtr operationData,
-   KAllocator& allocator,
-   MetadataOperationData::CSPtr & result)
+   /* [in] */ std::uint32_t version,
+   /* [in] */ StoreModificationType::Enum modificationType,
+   /* [in] */ std::int64_t transactionId,
+   /* [in][optional] */ OperationData::SPtr operationData,
+   /* [in] */ KAllocator& allocator,
+   /* [out] */ MetadataOperationData::CSPtr & result)
 {
    ktl::StatusCode status;
    CSPtr output = _new(MetadataOperationData_TAG, allocator) MetadataOperationData(version, modificationType, transactionId, operationData);
@@ -63,9 +63,9 @@ void MetadataOperationData::Serialize()
 }
 
 MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
-   std::uint32_t version,
-   KAllocator & allocator,
-   OperationData::CSPtr operationData)
+   /* [in] */ std::uint32_t version,
+   /* [in] */ KAllocator & allocator,
+   /* [in][optional] */ OperationData::CSPtr operationData)
 {
    KInvariant(operationData != nullptr);
    KInvariant(operationData->BufferCount > 0);
@@ -135,10 +135,10 @@ MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
 // Operation data can be null - revisit convention.
 //
 MetadataOperationData::MetadataOperationData(
-   std::uint32_t version,
-   StoreModificationType::Enum modificationType,
-   std::int64_t transactionId,
-   OperationData::SPtr operationData):
+   /* [in] */ std::uint32_t version,
+   /* [in] */ StoreModificationType::Enum modificationType,
+   /* [in] */ std::int64_t transactionId,
+   /* [in][optional] */ OperationData::SPtr operationData):
    version_(version),
    modificationType_(modificationType),
    transactionId_(transactionId),

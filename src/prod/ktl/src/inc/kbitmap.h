@@ -31,7 +31,7 @@ class KBitmap : public KObject<KBitmap> {
         static
         std::uint32_t
         QueryRequiredBufferSize(
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         ~KBitmap(
@@ -43,16 +43,16 @@ class KBitmap : public KObject<KBitmap> {
 
         FAILABLE
         KBitmap(
-            /* BitmapBufferSize bytes */ void* BitmapBuffer,
-            std::uint32_t BitmapBufferSize,
-            std::uint32_t NumberOfBits
+            /* [in][out][byte_count(BitmapBufferSize)] */ void* BitmapBuffer,
+            /* [in] */ std::uint32_t BitmapBufferSize,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         ktl::StatusCode
         Reuse(
-            /* BitmapBufferSize bytes */ void* BitmapBuffer,
-            std::uint32_t BitmapBufferSize,
-            std::uint32_t NumberOfBits
+            /* [in][out][byte_count(BitmapBufferSize)] */ void* BitmapBuffer,
+            /* [in] */ std::uint32_t BitmapBufferSize,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         void*
@@ -69,19 +69,19 @@ class KBitmap : public KObject<KBitmap> {
 
         void
         ClearBits(
-            std::uint32_t StartingBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartingBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         void
         SetBits(
-            std::uint32_t StartingBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartingBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         bool
         CheckBit(
-            std::uint32_t BitNumber
+            /* [in] */ std::uint32_t BitNumber
             );
 
         void
@@ -98,28 +98,28 @@ class KBitmap : public KObject<KBitmap> {
 
         bool
         AreBitsClear(
-            std::uint32_t StartingBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartingBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         bool
         AreBitsSet(
-            std::uint32_t StartingBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartingBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         std::uint32_t
         QueryRunLength(
-            std::uint32_t StartingBit,
-            bool& BitValue,
-            std::uint32_t MaxRunLength = 0
+            /* [in] */ std::uint32_t StartingBit,
+            /* [out] */ bool& BitValue,
+            /* [in][optional] */ std::uint32_t MaxRunLength = 0
             );
 
         std::uint32_t
         QueryPrecedingRunLength(
-            std::uint32_t StartingBit,
-            bool& IsAllocated,
-            std::uint32_t MaxRunLength = 0
+            /* [in] */ std::uint32_t StartingBit,
+            /* [out] */ bool& IsAllocated,
+            /* [in][optional] */ std::uint32_t MaxRunLength = 0
             );
 
     private:
@@ -138,15 +138,15 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
 
     FAILABLE
     KAllocationBitmap(
-        std::uint32_t NumberOfBits,
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t NumberOfBits,
+        /* [in] */ std::uint32_t AllocationTag
         );
 
     FAILABLE
     KAllocationBitmap(
-        std::uint32_t NumberOfBits,
-        KIoBufferElement& IoBufferElement,
-        std::uint32_t AllocationTag
+        /* [in] */ std::uint32_t NumberOfBits,
+        /* [in][out] */ KIoBufferElement& IoBufferElement,
+        /* [in] */ std::uint32_t AllocationTag
         );
 
     public:
@@ -154,20 +154,20 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
         static
         ktl::StatusCode
         Create(
-            std::uint32_t NumberOfBits,
-            KAllocationBitmap::SPtr& AllocatorBitmap,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag = KTL_TAG_BITMAP
+            /* [in] */ std::uint32_t NumberOfBits,
+            /* [out] */ KAllocationBitmap::SPtr& AllocatorBitmap,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BITMAP
             );
 
         static
         ktl::StatusCode
         CreateFromIoBufferElement(
-            std::uint32_t NumberOfBits,
-            KIoBufferElement& IoBufferElement,
-            KAllocationBitmap::SPtr& AllocatorBitmap,
-            KAllocator& Allocator,
-            std::uint32_t AllocationTag = KTL_TAG_BITMAP
+            /* [in] */ std::uint32_t NumberOfBits,
+            /* [in][out] */ KIoBufferElement& IoBufferElement,
+            /* [out] */ KAllocationBitmap::SPtr& AllocatorBitmap,
+            /* [in] */ KAllocator& Allocator,
+            /* [in] */ std::uint32_t AllocationTag = KTL_TAG_BITMAP
             );
 
         std::uint32_t
@@ -176,38 +176,38 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
 
         bool
         Allocate(
-            std::uint32_t NumberOfBits,
-            std::uint32_t& StartBit
+            /* [in] */ std::uint32_t NumberOfBits,
+            /* [out] */ std::uint32_t& StartBit
             );
 
         void
         Free(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         void
         SetAsAllocated(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         void
         SetAsFree(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         bool
         CheckIfFree(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         bool
         CheckIfAllocated(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         std::uint32_t
@@ -216,16 +216,16 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
 
         std::uint32_t
         QueryRunLength(
-            std::uint32_t StartingBit,
-            bool& IsAllocated,
-            std::uint32_t MaxRunLength = 0
+            /* [in] */ std::uint32_t StartingBit,
+            /* [out] */ bool& IsAllocated,
+            /* [in][optional] */ std::uint32_t MaxRunLength = 0
             );
 
         std::uint32_t
         QueryPrecedingRunLength(
-            std::uint32_t StartingBit,
-            bool& IsAllocated,
-            std::uint32_t MaxRunLength = 0
+            /* [in] */ std::uint32_t StartingBit,
+            /* [out] */ bool& IsAllocated,
+            /* [in][optional] */ std::uint32_t MaxRunLength = 0
             );
 
         bool
@@ -257,15 +257,15 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
 
         ktl::StatusCode
         Initialize(
-            std::uint32_t NumberOfBits,
-            std::uint32_t AllocationTag
+            /* [in] */ std::uint32_t NumberOfBits,
+            /* [in] */ std::uint32_t AllocationTag
             );
 
         ktl::StatusCode
         Initialize(
-            std::uint32_t NumberOfBits,
-            KIoBufferElement& IoBufferElement,
-            std::uint32_t AllocationTag
+            /* [in] */ std::uint32_t NumberOfBits,
+            /* [in][out] */ KIoBufferElement& IoBufferElement,
+            /* [in] */ std::uint32_t AllocationTag
             );
 
         ktl::StatusCode
@@ -274,49 +274,49 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
 
         void
         SetupRunsList(
-            BitmapRun* ScanStartRun,
-            std::uint32_t ScanStart,
-            std::uint32_t KnownLargestRun
+            /* [in][optional] */ BitmapRun* ScanStartRun,
+            /* [in] */ std::uint32_t ScanStart,
+            /* [in] */ std::uint32_t KnownLargestRun
             );
 
         void
         FreeWorker(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits,
-            bool BitsMayNotBeAllocated
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits,
+            /* [in] */ bool BitsMayNotBeAllocated
             );
 
         void
         SetAllocatedAsFree(
-            std::uint32_t StartBit,
-            std::uint32_t NumberOfBits
+            /* [in] */ std::uint32_t StartBit,
+            /* [in] */ std::uint32_t NumberOfBits
             );
 
         std::uint32_t
         LongestRun(
-            std::uint32_t Start,
-            std::uint32_t End,
-            std::uint32_t UpperBoundForLargestRun
+            /* [in] */ std::uint32_t Start,
+            /* [in] */ std::uint32_t End,
+            /* [in] */ std::uint32_t UpperBoundForLargestRun
             );
 
         void
         SetFreeAsAllocated(
-            std::uint32_t  StartBit,
-            std::uint32_t  NumberOfBits
+            /* [in] */ std::uint32_t  StartBit,
+            /* [in] */ std::uint32_t  NumberOfBits
             );
 
         static
         std::int32_t
         StartCompare(
-            BitmapRun& First,
-            BitmapRun& Second
+            /* [in] */ BitmapRun& First,
+            /* [in] */ BitmapRun& Second
             );
 
         static
         std::int32_t
         LengthCompare(
-            BitmapRun& First,
-            BitmapRun& Second
+            /* [in] */ BitmapRun& First,
+            /* [in] */ BitmapRun& Second
             );
 
         KBuffer::SPtr _Buffer;

@@ -20,7 +20,7 @@ namespace Management
 
         namespace HealthEntityState 
         {
-            void WriteToTextWriter(Common::TextWriter & w, Enum e)
+            void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum e)
             {
                 switch(e)
                 {

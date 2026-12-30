@@ -83,8 +83,8 @@ NodeDeactivationTaskId::~NodeDeactivationTaskId()
 }
 
 ErrorCode NodeDeactivationTaskId::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_DEACTIVATION_TASK_ID & publicNodeDeactivationTaskId) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_DEACTIVATION_TASK_ID & publicNodeDeactivationTaskId) const
 {
     publicNodeDeactivationTaskId.Id = heap.AddString(id_);
     publicNodeDeactivationTaskId.Type = type_;
@@ -93,7 +93,7 @@ ErrorCode NodeDeactivationTaskId::ToPublicApi(
     return ErrorCode::Success();
 }
 
-Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(FABRIC_NODE_DEACTIVATION_TASK_ID const& publicNodeDeactivationTaskId)
+Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(/* [in] */ FABRIC_NODE_DEACTIVATION_TASK_ID const& publicNodeDeactivationTaskId)
 {
     id_ = publicNodeDeactivationTaskId.Id;
     type_ = publicNodeDeactivationTaskId.Type;
@@ -152,8 +152,8 @@ NodeDeactivationTask::~NodeDeactivationTask()
 }
 
 ErrorCode NodeDeactivationTask::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_DEACTIVATION_TASK & publicNodeDeactivationTask) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_DEACTIVATION_TASK & publicNodeDeactivationTask) const
 {
     auto publicNodeDeactivationTaskId = heap.AddItem<FABRIC_NODE_DEACTIVATION_TASK_ID>();
     taskId_.ToPublicApi(heap, *publicNodeDeactivationTaskId);
@@ -165,7 +165,7 @@ ErrorCode NodeDeactivationTask::ToPublicApi(
     return ErrorCode::Success();
 }
 
-Common::ErrorCode NodeDeactivationTask::FromPublicApi(FABRIC_NODE_DEACTIVATION_TASK const& publicNodeDeactivationTask)
+Common::ErrorCode NodeDeactivationTask::FromPublicApi(/* [in] */ FABRIC_NODE_DEACTIVATION_TASK const& publicNodeDeactivationTask)
 {
     ErrorCode error = taskId_.FromPublicApi(*publicNodeDeactivationTask.TaskId);
     if (error.IsSuccess())
@@ -237,8 +237,8 @@ NodeDeactivationQueryResult::~NodeDeactivationQueryResult()
 }
 
 ErrorCode NodeDeactivationQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM & publicNodeDeactivationQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM & publicNodeDeactivationQueryResult) const
 {
     publicNodeDeactivationQueryResult.EffectiveIntent = effectiveIntent_;
     publicNodeDeactivationQueryResult.Status = status_;
@@ -266,7 +266,7 @@ ErrorCode NodeDeactivationQueryResult::ToPublicApi(
     return error;
 }
 
-Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM const& publicNodeDeactivationQueryResult)
+Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(/* [in] */ FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM const& publicNodeDeactivationQueryResult)
 {
     effectiveIntent_ = publicNodeDeactivationQueryResult.EffectiveIntent;
     status_ = publicNodeDeactivationQueryResult.Status;

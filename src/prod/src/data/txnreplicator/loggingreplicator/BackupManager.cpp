@@ -34,15 +34,15 @@ KStringView const BackupManager::StateManagerBackupFolderName(L"sm");
 #define NumberOfBytesInKB 1024
 
 BackupManager::SPtr BackupManager::Create(
-    PartitionedReplicaId const & traceId,
-    KString const & workFolder,
-    TxnReplicator::IStateProviderManager & stateManager,
-    IReplicatedLogManager & replicatedLogManager,
-    ILogManager & logManager,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    InvalidLogRecords & invalidLogRecords,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KString const & workFolder,
+    /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+    /* [in] */ IReplicatedLogManager & replicatedLogManager,
+    /* [in] */ ILogManager & logManager,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ InvalidLogRecords & invalidLogRecords,
+    /* [in] */ KAllocator & allocator)
 {
     BackupManager * pointer = _new(BACKUP_MANAGER_TAG, allocator) BackupManager(
         traceId,
@@ -60,9 +60,9 @@ BackupManager::SPtr BackupManager::Create(
 }
 
 void BackupManager::Initialize(
-    TxnReplicator::IBackupRestoreProvider & backupRestoreProvider,
-    ICheckpointManager & checkpointManager,
-    IOperationProcessor & operationProcessor)
+    /* [in] */ TxnReplicator::IBackupRestoreProvider & backupRestoreProvider,
+    /* [in] */ ICheckpointManager & checkpointManager,
+    /* [in] */ IOperationProcessor & operationProcessor)
 {
     ktl::StatusCode status = backupRestoreProvider.GetWeakIfRef(backupRestoreProviderWRef_);
     THROW_ON_FAILURE(status);
@@ -75,7 +75,7 @@ void BackupManager::Initialize(
 }
 
 void BackupManager::SetLastCompletedBackupLogRecord(
-    BackupLogRecord const & backupLogRecord)
+    /* [in] */ BackupLogRecord const & backupLogRecord)
 {
     lastCompletedBackupLogRecordThreadSafeCache_.Put(&backupLogRecord);
 }
@@ -142,7 +142,7 @@ bool BackupManager::IsLogUnavailableDueToRestore() const noexcept
 }
 
 ktl::Awaitable<TxnReplicator::BackupInfo> BackupManager::BackupAsync(
-    TxnReplicator::IBackupCallbackHandler & backupCallbackHandler)
+    /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler)
 {
     KShared$ApiEntry();
 
@@ -168,10 +168,10 @@ ktl::Awaitable<TxnReplicator::BackupInfo> BackupManager::BackupAsync(
 // TODO: Not implementing timeout - waiting for timer solution.
 // Port Note: The backup folder are calculated at construction instead of during this call.
 ktl::Awaitable<TxnReplicator::BackupInfo> BackupManager::BackupAsync(
-    TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -414,7 +414,7 @@ ktl::Awaitable<TxnReplicator::BackupInfo> BackupManager::BackupAsync(
 }
 
 ktl::Awaitable<void> BackupManager::RestoreAsync(
-    KString const & backupFolder)
+    /* [in] */ KString const & backupFolder)
 {
     KShared$ApiEntry();
 
@@ -423,10 +423,10 @@ ktl::Awaitable<void> BackupManager::RestoreAsync(
 }
 
 ktl::Awaitable<void> BackupManager::RestoreAsync(
-    KString const & backupFolder,
-    FABRIC_RESTORE_POLICY restorePolicy,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ KString const & backupFolder,
+    /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(timeout);
 
@@ -647,10 +647,10 @@ ktl::StatusCode BackupManager::DeletePersistedState() noexcept
 }
 
 KString::CSPtr BackupManager::CreateBackupFolderPath(
-    KString const & workFolder,
-    KGuid const & partitionId,
-    std::int64_t replicaId,
-    KAllocator & allocator)
+    /* [in] */ KString const & workFolder,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ KAllocator & allocator)
 {
     ASSERT_IF(workFolder.IsNull() || workFolder.IsEmpty(), "{0}:{1} CreateBackupFolderPath: WorkFolder cannot be nullptr or empty", Common::Guid(partitionId), replicaId);
     ASSERT_IF(workFolder[0] == L'\0', "{0}:{1} workFolder cannot be empty", Common::Guid(partitionId), replicaId);
@@ -673,10 +673,10 @@ KString::CSPtr BackupManager::CreateBackupFolderPath(
 }
 
 KString::CSPtr BackupManager::CreateRestoreFolderPath(
-    KString const & workFolder,
-    KGuid const & partitionId,
-    std::int64_t replicaId,
-    KAllocator & allocator)
+    /* [in] */ KString const & workFolder,
+    /* [in] */ KGuid const & partitionId,
+    /* [in] */ std::int64_t replicaId,
+    /* [in] */ KAllocator & allocator)
 {
     ASSERT_IF(workFolder.IsNull() || workFolder.IsEmpty(), "{0}:{1} CreateRestoreFolderPath: WorkFolder cannot be nullptr or empty", Common::Guid(partitionId), replicaId);
     ASSERT_IF(workFolder[0] == L'\0', "{0}:{1} workFolder cannot be empty", Common::Guid(partitionId), replicaId);
@@ -712,8 +712,8 @@ Common::Guid BackupManager::GenerateBackupId()
 }
 
 void BackupManager::ThrowIfFullBackupIsMissing(
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::Guid const & backupId)
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::Guid const & backupId)
 {
     if (backupOption == FABRIC_BACKUP_OPTION_FULL)
     {
@@ -792,8 +792,8 @@ void BackupManager::ThrowIfFullBackupIsMissing(
 }
 
 ktl::Awaitable<void> BackupManager::PrepareBackupFolderAsync(
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::Guid backupId)
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::Guid backupId)
 {
     KShared$ApiEntry();
 
@@ -910,10 +910,10 @@ ktl::Awaitable<void> BackupManager::PrepareBackupFolderAsync(
 }
 
 ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::BackupStateManagerAndGetReplicatorLogsToBeBackedUpAsync(
-    Common::Guid backupId,
-    KString const & stateManagerBackupFolderPath,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Common::Guid backupId,
+    /* [in] */ KString const & stateManagerBackupFolderPath,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -1001,9 +1001,9 @@ ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::BackupSta
 /// So the stream can be truncated until creation of physical log reader (and isValid).
 /// </remarks>
 ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::GetIncrementalLogRecordsAsync(
-    Common::Guid backupId,
-    Common::TimeSpan const & timeout,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Common::Guid backupId,
+    /* [in] */ Common::TimeSpan const & timeout,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     static_cast<void>(timeout);
 
@@ -1107,8 +1107,8 @@ ktl::Awaitable<IAsyncEnumerator<LogRecord::SPtr>::SPtr> BackupManager::GetIncrem
 }
 
 IAsyncEnumerator<LogRecord::SPtr>::SPtr BackupManager::GetLogRecordsCallerHoldsLock(
-    LogRecord const & logRecord,
-    KString const & lockTakerName)
+    /* [in] */ LogRecord const & logRecord,
+    /* [in] */ KString const & lockTakerName)
 {
     std::uint64_t startingRecordPosition = logRecord.RecordPosition;
 
@@ -1156,7 +1156,7 @@ IAsyncEnumerator<LogRecord::SPtr>::SPtr BackupManager::GetLogRecordsCallerHoldsL
 /// 2. Use the backwards physical log record link to find the first indexing log record less than earliest pending transaction.
 /// </devnote>
 IndexingLogRecord::CSPtr BackupManager::GetIndexingLogRecordForFullBackup(
-    IReplicatedLogManager & replicatedLogManager)
+    /* [in] */ IReplicatedLogManager & replicatedLogManager)
 {
     // Stage 1: Find the last completed begin checkpoint and the relevant earliest pending transaction.
     Data::LogRecordLib::EndCheckpointLogRecord::SPtr lastCompeltedEndCheckpointLogRecord = replicatedLogManager.LastCompletedEndCheckpointRecord;
@@ -1223,11 +1223,11 @@ IndexingLogRecord::CSPtr BackupManager::GetIndexingLogRecordForFullBackup(
 }
 
 ktl::Awaitable<ReplicatorBackup> BackupManager::BackupReplicatorAsync(
-    Common::Guid backupId,
-    FABRIC_BACKUP_OPTION backupOption,
-    KString const & replicatorBackupFolder,
-    Data::Utilities::IAsyncEnumerator<LogRecord::SPtr> & logRecordsAsyncEnumerator,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Common::Guid backupId,
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ KString const & replicatorBackupFolder,
+    /* [in] */ Data::Utilities::IAsyncEnumerator<LogRecord::SPtr> & logRecordsAsyncEnumerator,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     // Port Note: Difference with managed
     // We do not need to verify that call back is not nullptr.
@@ -1307,8 +1307,8 @@ ktl::Awaitable<ReplicatorBackup> BackupManager::BackupReplicatorAsync(
 // However, if incremental backups are coming in at high rate that can be much earlier.
 // This could cause unnecessary IO reading the ahead in the log until we find the log record to backup.
 LogRecord::CSPtr BackupManager::FindFirstLogRecordForIncrementalBackup(
-    FABRIC_SEQUENCE_NUMBER highestBackedUpLSN,
-    Common::Guid const & backupId)
+    /* [in] */ FABRIC_SEQUENCE_NUMBER highestBackedUpLSN,
+    /* [in] */ Common::Guid const & backupId)
 {
     PhysicalLogRecord::SPtr previousPhysicalRecord(logManagerSPtr_->CurrentLogTailRecord->PreviousPhysicalRecord);
     ASSERT_IF(LogRecord::IsInvalid(previousPhysicalRecord.RawPtr()), "{0}: Last physical log record cannot be invalid.", TraceId);
@@ -1336,9 +1336,9 @@ LogRecord::CSPtr BackupManager::FindFirstLogRecordForIncrementalBackup(
 }
 
 void BackupManager::ThrowIfAccumulatedIncrementalBackupLogsIsTooLarge(
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::Guid const & backupId,
-    ReplicatorBackup const & replicatorBackup)
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::Guid const & backupId,
+    /* [in] */ ReplicatorBackup const & replicatorBackup)
 {
     if (backupOption != FABRIC_BACKUP_OPTION_FULL)
     {
@@ -1388,11 +1388,11 @@ void BackupManager::ThrowIfAccumulatedIncrementalBackupLogsIsTooLarge(
 // Summary: Writes the backup metadata file.
 // 
 Awaitable<ktl::StatusCode> BackupManager::WriteBackupMetadataFileAsync(
-    FABRIC_BACKUP_OPTION backupOption,
-    Common::Guid backupId,
-    Common::Guid parentBackupId,
-    ReplicatorBackup const & replicatorBackup,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+    /* [in] */ Common::Guid backupId,
+    /* [in] */ Common::Guid parentBackupId,
+    /* [in] */ ReplicatorBackup const & replicatorBackup,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -1435,10 +1435,10 @@ Awaitable<ktl::StatusCode> BackupManager::WriteBackupMetadataFileAsync(
 //
 // TODO: We need to use api monitor here.
 Awaitable<ktl::StatusCode> BackupManager::CallBackupCallbackAsync(
-    Common::Guid const & backupId,
-    TxnReplicator::BackupInfo const & backupInfo,
-    TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-    ktl::CancellationToken const & cancellationToken) noexcept
+    /* [in] */ Common::Guid const & backupId,
+    /* [in] */ TxnReplicator::BackupInfo const & backupInfo,
+    /* [in] */ TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+    /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -1482,8 +1482,8 @@ Awaitable<ktl::StatusCode> BackupManager::CallBackupCallbackAsync(
 //
 // Port Note: (Managed difference) This has been moved in to the backup manager.
 Awaitable<ktl::StatusCode> BackupManager::ReplicateBackupLogRecordAsync(
-    Common::Guid const & backupId,
-    ReplicatorBackup const & replicatorBackup) noexcept
+    /* [in] */ Common::Guid const & backupId,
+    /* [in] */ ReplicatorBackup const & replicatorBackup) noexcept
 {
     KShared$ApiEntry();
 
@@ -1524,7 +1524,7 @@ Awaitable<ktl::StatusCode> BackupManager::ReplicateBackupLogRecordAsync(
 }
 
 Awaitable<ktl::StatusCode> BackupManager::ReplicateAndAwaitBarrierLogRecordAsync(
-    Common::Guid const & backupId) noexcept
+    /* [in] */ Common::Guid const & backupId) noexcept
 {
     KShared$ApiEntry();
 
@@ -1578,7 +1578,7 @@ Awaitable<ktl::StatusCode> BackupManager::ReplicateAndAwaitBarrierLogRecordAsync
 }
 
 Awaitable<ktl::StatusCode> BackupManager::UnlockOnceApplyAndReplicationCompletesAsync(
-    BackupLogRecord & backupLogRecord) noexcept
+    /* [in] */ BackupLogRecord & backupLogRecord) noexcept
 {
     IOperationProcessor::SPtr operationProcessor = GetOperationProcessor();
 
@@ -1590,9 +1590,9 @@ Awaitable<ktl::StatusCode> BackupManager::UnlockOnceApplyAndReplicationCompletes
 }
 
 Awaitable<ktl::StatusCode> BackupManager::RecoverRestoreDataAsync(
-    TxnReplicator::IBackupRestoreProvider & loggingReplicator,
-    Common::Guid & restoreId,
-    BackupFolderInfo const & backupFolderInfo) noexcept
+    /* [in] */ TxnReplicator::IBackupRestoreProvider & loggingReplicator,
+    /* [in] */ Common::Guid & restoreId,
+    /* [in] */ BackupFolderInfo const & backupFolderInfo) noexcept
 {
     KShared$ApiEntry();
 
@@ -1619,8 +1619,8 @@ Awaitable<ktl::StatusCode> BackupManager::RecoverRestoreDataAsync(
 }
 
 Awaitable<ktl::StatusCode> BackupManager::FinishRestoreAsync(
-    TxnReplicator::IBackupRestoreProvider & loggingReplicator,
-    TxnReplicator::Epoch & dataLossEpoch) noexcept
+    /* [in] */ TxnReplicator::IBackupRestoreProvider & loggingReplicator,
+    /* [in] */ TxnReplicator::Epoch & dataLossEpoch) noexcept
 {
     KShared$ApiEntry();
 
@@ -1645,7 +1645,7 @@ bool BackupManager::CheckIfRestoreTokenExists()
 }
 
 ktl::Awaitable<void> BackupManager::CreateRestoreTokenAsync(
-    Common::Guid const & id)
+    /* [in] */ Common::Guid const & id)
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     wstring restoreTokenPath(*restoreTokenFolderPathCSPtr_);
@@ -1715,7 +1715,7 @@ ktl::Awaitable<void> BackupManager::CreateRestoreTokenAsync(
 }
 
 void BackupManager::DeleteRestoreToken(
-    Common::Guid const & id)
+    /* [in] */ Common::Guid const & id)
 {
     if (testFlagNoOpDeleteRestoreToken_)
     {
@@ -1763,9 +1763,9 @@ void BackupManager::DeleteRestoreToken(
 }
 
 ktl::Awaitable<void> BackupManager::AcquireEntryLock(
-    Common::Guid const & id,
-    Common::TimeSpan timeout,
-    LockRequester requester)
+    /* [in] */ Common::Guid const & id,
+    /* [in] */ Common::TimeSpan timeout,
+    /* [in] */ LockRequester requester)
 {
     bool isAcquired = false;
     try
@@ -1854,7 +1854,7 @@ void BackupManager::ThrowIfOnDataLossIsNotInflight()
 }
 
 void BackupManager::ThrowIfInvalidState(
-    Common::Guid const & restoreId)
+    /* [in] */ Common::Guid const & restoreId)
 {
     bool isTokenExists = CheckIfRestoreTokenExists();
     if (isTokenExists == true)
@@ -1871,9 +1871,9 @@ void BackupManager::ThrowIfInvalidState(
 }
 
 void BackupManager::ThrowIfNotSafe(
-    FABRIC_RESTORE_POLICY restorePolicy,
-    BackupFolderInfo const & backupFolderInfo,
-    Common::Guid const & restoreId)
+    /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+    /* [in] */ BackupFolderInfo const & backupFolderInfo,
+    /* [in] */ Common::Guid const & restoreId)
 {
     if (restorePolicy != FABRIC_RESTORE_POLICY_SAFE)
     {
@@ -1933,9 +1933,9 @@ IOperationProcessor::SPtr BackupManager::GetOperationProcessor()
 }
 
 void BackupManager::TraceException(
-    Common::Guid const & backupId,
-    std::wstring const & message,
-    Exception & exception) const
+    /* [in] */ Common::Guid const & backupId,
+    /* [in] */ std::wstring const & message,
+    /* [in] */ Exception & exception) const
 {
     KDynStringA stackString(GetThisAllocator());
     bool getStack = exception.ToString(stackString);
@@ -1951,14 +1951,14 @@ void BackupManager::TraceException(
 }
 
 BackupManager::BackupManager(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    KString const & workFolder,
-    TxnReplicator::IStateProviderManager & stateManager,
-    IReplicatedLogManager & replicatedLogManager,
-    ILogManager & logManager,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    InvalidLogRecords & invalidLogRecords)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ KString const & workFolder,
+    /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+    /* [in] */ IReplicatedLogManager & replicatedLogManager,
+    /* [in] */ ILogManager & logManager,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    /* [in] */ InvalidLogRecords & invalidLogRecords)
     : KShared()
     , KObject()
     , IBackupManager()

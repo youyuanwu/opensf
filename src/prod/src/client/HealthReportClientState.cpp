@@ -15,7 +15,7 @@ namespace Client
 {
     namespace HealthReportClientState
     {
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e)
         {
             switch (e)
             {

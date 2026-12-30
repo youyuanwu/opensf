@@ -74,7 +74,7 @@ namespace Common
 
             STDMETHOD_(ULONG, AddRef)() { return ++refCount_; }
             STDMETHOD_(ULONG, Release)() { return --refCount_; }
-            STDMETHOD(QueryInterface)(REFIID, void ** p)
+            STDMETHOD(QueryInterface)(/* [in] */ REFIID, /* [out] */ void ** p)
             {
                 AddRef();
                 *p = static_cast<void*>(this);

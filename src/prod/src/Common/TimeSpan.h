@@ -64,7 +64,7 @@ namespace Common
         TimeSpan SubtractWithMaxAndMinValueCheck (TimeSpan const& rhs) const;
         std::wstring ToString() const;
         std::wstring ToIsoString() const;
-        static bool TryFromIsoString(std::wstring & str, TimeSpan &);
+        static bool TryFromIsoString(std::wstring & str, /* [out] */ TimeSpan &);
         void WriteTo(TextWriter& w, FormatOptions const &) const;
 
         int get_Milliseconds() const 

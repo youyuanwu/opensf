@@ -21,12 +21,12 @@ namespace Data
         public:
 
             static ktl::StatusCode Create(
-                std::uint32_t allocationTag,
-                KAllocator& allocator,
-                KtlLogStream& underlyingStream,
-                LogicalLogReadTask::SPtr& readTask);
+                /* [in] */ std::uint32_t allocationTag,
+                /* [in] */ KAllocator& allocator,
+                /* [in] */ KtlLogStream& underlyingStream,
+                /* [out] */ LogicalLogReadTask::SPtr& readTask);
 
-            bool IsInRange(std::int64_t offset) const;
+            bool IsInRange(/* [in] */ std::int64_t offset) const;
 
             __declspec(property(get = GetOffset)) std::int64_t Offset;
             std::int64_t GetOffset() const;
@@ -38,17 +38,17 @@ namespace Data
 
             void InvalidateRead();
 
-            bool HandleWriteThrough(std::int64_t writeOffset, std::int32_t writeLength);
+            bool HandleWriteThrough(/* [in] */ std::int64_t writeOffset, /* [in] */ std::int32_t writeLength);
 
-            void StartRead(std::int64_t offset, std::int32_t length);
+            void StartRead(/* [in] */ std::int64_t offset, /* [in] */ std::int32_t length);
 
-            ktl::Awaitable<ktl::StatusCode> GetReadResults(PhysicalLogStreamReadResults& results);
+            ktl::Awaitable<ktl::StatusCode> GetReadResults(/* [out] */ PhysicalLogStreamReadResults& results);
 
         private:
 
             ktl::Task StartReadInternal();
 
-            LogicalLogReadTask(KtlLogStream& underlyingStream);
+            LogicalLogReadTask(/* [in] */ KtlLogStream& underlyingStream);
 
             KtlLogStream::SPtr const underlyingStream_;
 

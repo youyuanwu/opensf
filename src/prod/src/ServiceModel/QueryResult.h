@@ -83,7 +83,7 @@ namespace ServiceModel
         }
 
         template<class TServiceModel>
-        Common::ErrorCode MoveList(std::vector<TServiceModel> & itemList)
+        Common::ErrorCode MoveList(/* [out] */ std::vector<TServiceModel> & itemList)
         {
             if (!queryProcessingError_.IsSuccess())
             {
@@ -103,7 +103,7 @@ namespace ServiceModel
         }
 
         template<class TServiceModel>
-        Common::ErrorCode GetList(std::vector<TServiceModel> & itemList)
+        Common::ErrorCode GetList(/* [out] */ std::vector<TServiceModel> & itemList)
         {
             if (!queryProcessingError_.IsSuccess())
             {
@@ -120,7 +120,7 @@ namespace ServiceModel
         }
 
         template<class TServiceModel>
-        Common::ErrorCode MoveItem(TServiceModel & item)
+        Common::ErrorCode MoveItem(/* [out] */ TServiceModel & item)
         {
             if (!queryProcessingError_.IsSuccess())
             {
@@ -152,14 +152,14 @@ namespace ServiceModel
             return *resultWrapper_;
         }
 
-        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_RESULT & queryResult);
+        void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_QUERY_RESULT & queryResult);
 
         FABRIC_FIELDS_04(resultKind_, resultWrapper_, queryProcessingError_, pagingStatus_)
 
     private:
 
         template<class TServiceModel>
-        Common::ErrorCode CastWrapper(QueryResultListWrapper<TServiceModel>* & queryResultWrapper)
+        Common::ErrorCode CastWrapper(/* [out] */ QueryResultListWrapper<TServiceModel>* & queryResultWrapper)
         {
             queryResultWrapper = dynamic_cast<QueryResultListWrapper<TServiceModel>*>(resultWrapper_.get());
 

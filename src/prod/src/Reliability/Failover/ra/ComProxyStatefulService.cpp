@@ -58,7 +58,7 @@ AsyncOperationSPtr ComProxyStatefulService::BeginOpen(
     return AsyncOperation::CreateAndStart<OpenAsyncOperation>(openMode, partition, *this, callback, parent);
 }
 
-ErrorCode ComProxyStatefulService::EndOpen(AsyncOperationSPtr const & asyncOperation, ComProxyReplicatorUPtr & replication)
+ErrorCode ComProxyStatefulService::EndOpen(AsyncOperationSPtr const & asyncOperation, /* [out] */ ComProxyReplicatorUPtr & replication)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return OpenAsyncOperation::End(asyncOperation, replication);
@@ -69,7 +69,7 @@ AsyncOperationSPtr ComProxyStatefulService::BeginChangeRole(::FABRIC_REPLICA_ROL
     return AsyncOperation::CreateAndStart<ChangeRoleAsyncOperation>(newRole, *this, callback, parent);
 }
 
-ErrorCode ComProxyStatefulService::EndChangeRole(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
+ErrorCode ComProxyStatefulService::EndChangeRole(AsyncOperationSPtr const & asyncOperation, /* [out] */ std::wstring & serviceLocation)
 {
     ASSERT_IFNOT(asyncOperation, "asyncOperation cannot be null.");
     return ChangeRoleAsyncOperation::End(asyncOperation, serviceLocation);
@@ -91,7 +91,7 @@ void ComProxyStatefulService::Abort()
     service_->Abort();
 }
 
-ErrorCode ComProxyStatefulService::GetQueryResult(ReplicaStatusQueryResultSPtr & result)
+ErrorCode ComProxyStatefulService::GetQueryResult(/* [out] */ ReplicaStatusQueryResultSPtr & result)
 {
     HRESULT hr = E_NOINTERFACE;
 

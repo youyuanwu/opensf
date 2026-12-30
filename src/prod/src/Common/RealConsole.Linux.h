@@ -49,8 +49,8 @@ namespace Common
 
         int Read() const;
         bool ReadLine( std::wstring& buffer ) const;
-        void WriteAsciiBuffer(std::span<char const> buffer) override;
-        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
+        void WriteAsciiBuffer(/* [in] */ std::span<char const> buffer) override;
+        void WriteUnicodeBuffer(/* [in] */ std::span<wchar_t const> buffer) override;
 
         void Flush() override
         {

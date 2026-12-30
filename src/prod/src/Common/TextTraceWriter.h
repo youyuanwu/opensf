@@ -232,7 +232,7 @@ namespace Common
 		detail::WriteLegacyTrace(&writer, type, args...);
 	}
 
-	void ServiceFabricKtlTraceCallback(wchar_t const * typeText, uint16 level, char const * textA);
+	void ServiceFabricKtlTraceCallback(/* [in] */ wchar_t const * typeText, /* [in] */ uint16 level, /* [in] */ char const * textA);
 
 }
 

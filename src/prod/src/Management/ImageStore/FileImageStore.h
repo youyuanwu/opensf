@@ -42,7 +42,7 @@ namespace Management
             virtual Common::ErrorCode OnDoesContentExistInStore(
                 std::vector<std::wstring> const & remoteObjects,
                 Common::TimeSpan const timeout,
-                std::map<std::wstring, bool> & objectExistsMap);
+                /* [out] */ std::map<std::wstring, bool> & objectExistsMap);
                                                                                                                     
         private:
             std::wstring GetRemoteFileName(std::wstring const & tag);
@@ -51,7 +51,7 @@ namespace Management
             static Common::ErrorCode CreateAndAclTempDirectory(                 
                 Common::SidSPtr const & sid,
                 Common::Win32ULong const accessMask,
-                std::unique_ptr<Common::ResourceHolder<std::wstring>> & directoryHolder);
+                /* [out] */ std::unique_ptr<Common::ResourceHolder<std::wstring>> & directoryHolder);
 
             std::wstring rootUri_;
             ImageStoreAccessDescriptionUPtr accessDescription_;

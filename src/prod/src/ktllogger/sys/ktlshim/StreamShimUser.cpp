@@ -16,7 +16,7 @@
 //
 //************************************************************************************
 KtlLogStreamUser::KtlLogStreamUser(
-    OpenCloseDriver::SPtr DeviceHandle
+    /* [in] */ OpenCloseDriver::SPtr DeviceHandle
 )
 {
     ktl::StatusCode status;
@@ -65,8 +65,8 @@ KtlLogStreamUser::KtlLogStreamUser(
 #if UINTPTR_MAX == UINT64_MAX
 void
 KtlLogStreamUser::DeleteObjectCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -138,7 +138,7 @@ void* KtlLogStreamUser::GetKernelPointer()
 // Stream specific routines
 //
 void
-KtlLogStreamUser::QueryLogStreamId(KtlLogStreamId& LogStreamId
+KtlLogStreamUser::QueryLogStreamId(/* [out] */ KtlLogStreamId& LogStreamId
     )
 {
     //
@@ -165,8 +165,8 @@ bool KtlLogStreamUser::IsFunctional(
 //
 void
 KtlLogStreamUser::AsyncQueryRecordRangeContextUser::RecordRangeQueried(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -275,11 +275,11 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncQueryRecordRangeContextUser::StartQueryRecordRange(
-    KtlLogAsn* const LowestAsn,
-    KtlLogAsn* const HighestAsn,
-    KtlLogAsn* const LogTruncationAsn,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [out][optional] */ KtlLogAsn* const LowestAsn,
+    /* [out][optional] */ KtlLogAsn* const HighestAsn,
+    /* [out][optional] */ KtlLogAsn* const LogTruncationAsn,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _LowestAsn = LowestAsn;
@@ -308,7 +308,7 @@ KtlLogStreamUser::AsyncQueryRecordRangeContextUser::~AsyncQueryRecordRangeContex
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncQueryRecordRangeContext(
-    AsyncQueryRecordRangeContext::SPtr& Context
+    /* [out] */ AsyncQueryRecordRangeContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -357,8 +357,8 @@ KtlLogStreamUser::CreateAsyncQueryRecordRangeContext(
 //
 void
 KtlLogStreamUser::AsyncQueryRecordContextUser::QueryRecordCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -498,17 +498,17 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncQueryRecordContextUser::StartQueryRecord(
-    KtlLogAsn RecordAsn,
-    std::uint64_t* const Version,
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
 #ifdef USE_RVDLOGGER_OBJECTS
-    RvdLogStream::RecordDisposition* const Disposition,
+    /* [out][optional] */ RvdLogStream::RecordDisposition* const Disposition,
 #else
-    KtlLogStream::RecordDisposition* const Disposition,
+    /* [out][optional] */ KtlLogStream::RecordDisposition* const Disposition,
 #endif
-    std::uint32_t* const IoBufferSize,
-    std::uint64_t* const DebugInfo,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [out][optional] */ std::uint32_t* const IoBufferSize,
+    /* [out][optional] */ std::uint64_t* const DebugInfo,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _RecordAsn = RecordAsn;
@@ -538,7 +538,7 @@ KtlLogStreamUser::AsyncQueryRecordContextUser::~AsyncQueryRecordContextUser()
 }
 
 ktl::StatusCode
-KtlLogStreamUser::CreateAsyncQueryRecordContext(AsyncQueryRecordContext::SPtr& Context
+KtlLogStreamUser::CreateAsyncQueryRecordContext(/* [out] */ AsyncQueryRecordContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -586,8 +586,8 @@ KtlLogStreamUser::CreateAsyncQueryRecordContext(AsyncQueryRecordContext::SPtr& C
 //
 void
 KtlLogStreamUser::AsyncQueryRecordsContextUser::QueryRecordsCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -687,15 +687,15 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncQueryRecordsContextUser::StartQueryRecords(
-    KtlLogAsn LowestAsn,
-    KtlLogAsn HighestAsn,
+    /* [in] */ KtlLogAsn LowestAsn,
+    /* [in] */ KtlLogAsn HighestAsn,
 #ifdef USE_RVDLOGGER_OBJECTS
-    KArray<RvdLogStream::RecordMetadata>& ResultsArray,
+    /* [in] */ KArray<RvdLogStream::RecordMetadata>& ResultsArray,
 #else
-    KArray<RecordMetadata>& ResultsArray,
+    /* [in] */ KArray<RecordMetadata>& ResultsArray,
 #endif
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _LowestAsn = LowestAsn;
@@ -724,7 +724,7 @@ KtlLogStreamUser::AsyncQueryRecordsContextUser::~AsyncQueryRecordsContextUser()
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncQueryRecordsContext(
-    AsyncQueryRecordsContext::SPtr& Context
+    /* [out] */ AsyncQueryRecordsContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -769,8 +769,8 @@ KtlLogStreamUser::CreateAsyncQueryRecordsContext(
 
 void
 KtlLogStreamUser::AsyncWriteContextUser::WriteCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -953,14 +953,14 @@ KtlLogStreamUser::AsyncWriteContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
-    KtlLogAsn RecordAsn,
-    std::uint64_t Version,
-    std::uint32_t MetaDataLength,
-    const KIoBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint64_t ReservationSpace,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint32_t MetaDataLength,
+    /* [in] */ const KIoBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ std::uint64_t ReservationSpace,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
 	_InstrumentedOperation.BeginOperation();
@@ -979,16 +979,16 @@ KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
 
 void
 KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
-    KtlLogAsn RecordAsn,
-    std::uint64_t Version,
-    std::uint32_t MetaDataLength,
-    const KIoBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint64_t ReservationSpace,
-    std::uint64_t& LogSize,
-    std::uint64_t& LogSpaceRemaining,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint32_t MetaDataLength,
+    /* [in] */ const KIoBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ std::uint64_t ReservationSpace,
+    /* [out] */ std::uint64_t& LogSize,
+    /* [out] */ std::uint64_t& LogSpaceRemaining,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _InstrumentedOperation.BeginOperation();
@@ -1008,13 +1008,13 @@ KtlLogStreamUser::AsyncWriteContextUser::StartWrite(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
-    KtlLogAsn RecordAsn,
-    std::uint64_t Version,
-    std::uint32_t MetaDataLength,
-    const KIoBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint64_t ReservationSpace,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint32_t MetaDataLength,
+    /* [in] */ const KIoBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ std::uint64_t ReservationSpace,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
 	_InstrumentedOperation.BeginOperation();
@@ -1037,15 +1037,15 @@ KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
 
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncWriteContextUser::WriteAsync(
-    KtlLogAsn RecordAsn,
-    std::uint64_t Version,
-    std::uint32_t MetaDataLength,
-    const KIoBuffer::SPtr& MetaDataBuffer,
-    const KIoBuffer::SPtr& IoBuffer,
-    std::uint64_t ReservationSpace,
-    std::uint64_t& LogSize,
-    std::uint64_t& LogSpaceRemaining,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [in] */ std::uint64_t Version,
+    /* [in] */ std::uint32_t MetaDataLength,
+    /* [in] */ const KIoBuffer::SPtr& MetaDataBuffer,
+    /* [in] */ const KIoBuffer::SPtr& IoBuffer,
+    /* [in] */ std::uint64_t ReservationSpace,
+    /* [out] */ std::uint64_t& LogSize,
+    /* [out] */ std::uint64_t& LogSpaceRemaining,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
 )
 {
     _InstrumentedOperation.BeginOperation();
@@ -1085,7 +1085,7 @@ KtlLogStreamUser::AsyncWriteContextUser::~AsyncWriteContextUser()
 }
 
 ktl::StatusCode
-KtlLogStreamUser::CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context
+KtlLogStreamUser::CreateAsyncWriteContext(/* [out] */ AsyncWriteContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1134,8 +1134,8 @@ KtlLogStreamUser::CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context
 //
 void
 KtlLogStreamUser::AsyncReservationContextUser::ReservationSizeChanged(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1220,9 +1220,9 @@ KtlLogStreamUser::AsyncReservationContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncReservationContextUser::StartExtendReservation(
-    std::uint64_t ReservationSize,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ std::uint64_t ReservationSize,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _ReservationDelta = ReservationSize;
@@ -1232,9 +1232,9 @@ KtlLogStreamUser::AsyncReservationContextUser::StartExtendReservation(
 
 void
 KtlLogStreamUser::AsyncReservationContextUser::StartContractReservation(
-    std::uint64_t ReservationSize,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ std::uint64_t ReservationSize,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     //
@@ -1271,7 +1271,7 @@ KtlLogStreamUser::QueryReservationSpace(
 }
 
 ktl::StatusCode
-KtlLogStreamUser::CreateAsyncReservationContext(AsyncReservationContext::SPtr& Context
+KtlLogStreamUser::CreateAsyncReservationContext(/* [out] */ AsyncReservationContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1319,7 +1319,7 @@ KtlLogStreamUser::CreateAsyncReservationContext(AsyncReservationContext::SPtr& C
 //
 void
 KtlLogStreamUser::AsyncReadContextUser::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _PreAllocMetadataBuffer = nullptr;
@@ -1330,8 +1330,8 @@ KtlLogStreamUser::AsyncReadContextUser::DoComplete(
 
 void
 KtlLogStreamUser::AsyncReadContextUser::ReadCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1552,13 +1552,13 @@ KtlLogStreamUser::AsyncReadContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncReadContextUser::StartRead(
-    KtlLogAsn RecordAsn,
-    std::uint64_t* const Version,
-    std::uint32_t& MetaDataLength,
-    KIoBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ std::uint32_t& MetaDataLength,
+    /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
@@ -1574,14 +1574,14 @@ KtlLogStreamUser::AsyncReadContextUser::StartRead(
 
 void
 KtlLogStreamUser::AsyncReadContextUser::StartReadPrevious(
-    KtlLogAsn PreviousRecordAsn,
-    KtlLogAsn* RecordAsn,
-    std::uint64_t* const Version,
-    std::uint32_t& MetaDataLength,
-    KIoBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn PreviousRecordAsn,
+    /* [out][optional] */ KtlLogAsn* RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ std::uint32_t& MetaDataLength,
+    /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
 
@@ -1598,14 +1598,14 @@ KtlLogStreamUser::AsyncReadContextUser::StartReadPrevious(
 
 void
 KtlLogStreamUser::AsyncReadContextUser::StartReadNext(
-    KtlLogAsn NextRecordAsn,
-    KtlLogAsn* RecordAsn,
-    std::uint64_t* const Version,
-    std::uint32_t& MetaDataLength,
-    KIoBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn NextRecordAsn,
+    /* [out][optional] */ KtlLogAsn* RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ std::uint32_t& MetaDataLength,
+    /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
 
@@ -1622,14 +1622,14 @@ KtlLogStreamUser::AsyncReadContextUser::StartReadNext(
 
 void
 KtlLogStreamUser::AsyncReadContextUser::StartReadContaining(
-    KtlLogAsn ContainingRecordAsn,
-    KtlLogAsn* RecordAsn,
-    std::uint64_t* const Version,
-    std::uint32_t& MetaDataLength,
-    KIoBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn ContainingRecordAsn,
+    /* [out][optional] */ KtlLogAsn* RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ std::uint32_t& MetaDataLength,
+    /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
 
@@ -1647,13 +1647,13 @@ KtlLogStreamUser::AsyncReadContextUser::StartReadContaining(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncReadContextUser::ReadContainingAsync(
-    KtlLogAsn ContainingRecordAsn,
-    KtlLogAsn* RecordAsn,
-    std::uint64_t* const Version,
-    std::uint32_t& MetaDataLength,
-    KIoBuffer::SPtr& MetaDataBuffer,
-    KIoBuffer::SPtr& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KtlLogAsn ContainingRecordAsn,
+    /* [out][optional] */ KtlLogAsn* RecordAsn,
+    /* [out][optional] */ std::uint64_t* const Version,
+    /* [out] */ std::uint32_t& MetaDataLength,
+    /* [out] */ KIoBuffer::SPtr& MetaDataBuffer,
+    /* [out] */ KIoBuffer::SPtr& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     _ReadType = RvdLogStream::AsyncReadContext::ReadContainingRecord;
@@ -1691,7 +1691,7 @@ KtlLogStreamUser::AsyncReadContextUser::~AsyncReadContextUser()
 }
 
 ktl::StatusCode
-KtlLogStreamUser::CreateAsyncReadContext(AsyncReadContext::SPtr& Context
+KtlLogStreamUser::CreateAsyncReadContext(/* [out] */ AsyncReadContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1739,7 +1739,7 @@ KtlLogStreamUser::CreateAsyncReadContext(AsyncReadContext::SPtr& Context
 //
 void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     Complete(Status);
@@ -1747,8 +1747,8 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::DoComplete(
 
 void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -1864,11 +1864,11 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::StartRead(
-    KtlLogAsn RecordAsn,
-    KIoBuffer& MetaDataBuffer,
-    KIoBuffer& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [out] */ KIoBuffer& MetaDataBuffer,
+    /* [out] */ KIoBuffer& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _RecordAsn = RecordAsn;
@@ -1881,10 +1881,10 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::StartRead(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncMultiRecordReadContextUser::ReadAsync(
-    KtlLogAsn RecordAsn,
-    KIoBuffer& MetaDataBuffer,
-    KIoBuffer& IoBuffer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ KtlLogAsn RecordAsn,
+    /* [in][out] */ KIoBuffer& MetaDataBuffer,
+    /* [in][out] */ KIoBuffer& IoBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     ktl::StatusCode status;
@@ -1917,7 +1917,7 @@ KtlLogStreamUser::AsyncMultiRecordReadContextUser::~AsyncMultiRecordReadContextU
 }
 
 ktl::StatusCode
-KtlLogStreamUser::CreateAsyncMultiRecordReadContext(AsyncMultiRecordReadContext::SPtr& Context
+KtlLogStreamUser::CreateAsyncMultiRecordReadContext(/* [out] */ AsyncMultiRecordReadContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -1965,8 +1965,8 @@ KtlLogStreamUser::CreateAsyncMultiRecordReadContext(AsyncMultiRecordReadContext:
 //
 void
 KtlLogStreamUser::AsyncTruncateContextUser::TruncationCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2044,10 +2044,10 @@ KtlLogStreamUser::AsyncTruncateContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncTruncateContextUser::StartTruncate(
-    KtlLogAsn TruncationPoint,
-    KtlLogAsn PreferredTruncationPoint,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ KtlLogAsn TruncationPoint,
+    /* [in] */ KtlLogAsn PreferredTruncationPoint,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _TruncationPoint = TruncationPoint;
@@ -2075,8 +2075,8 @@ KtlLogStreamUser::AsyncTruncateContextUser::~AsyncTruncateContextUser()
 
 void
 KtlLogStreamUser::AsyncTruncateContextUser::Truncate(
-    KtlLogAsn TruncationPoint,
-    KtlLogAsn PreferredTruncationPoint
+    /* [in] */ KtlLogAsn TruncationPoint,
+    /* [in] */ KtlLogAsn PreferredTruncationPoint
     )
 {
     StartTruncate(TruncationPoint, PreferredTruncationPoint, nullptr, nullptr); 
@@ -2084,7 +2084,7 @@ KtlLogStreamUser::AsyncTruncateContextUser::Truncate(
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncTruncateContext(
-    AsyncTruncateContext::SPtr& Context
+    /* [out] */ AsyncTruncateContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -2132,8 +2132,8 @@ KtlLogStreamUser::CreateAsyncTruncateContext(
 //
 void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::WaitCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2211,10 +2211,10 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncStreamNotificationContextUser::StartWaitForNotification(
-    ThresholdTypeEnum ThresholdType,
-    std::uint64_t ThresholdValue,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ ThresholdTypeEnum ThresholdType,
+    /* [in] */ std::uint64_t ThresholdValue,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _ThresholdType = ThresholdType;
@@ -2248,7 +2248,7 @@ KtlLogStreamUser::AsyncStreamNotificationContextUser::~AsyncStreamNotificationCo
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncStreamNotificationContext(
-    AsyncStreamNotificationContext::SPtr& Context
+    /* [out] */ AsyncStreamNotificationContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -2296,8 +2296,8 @@ KtlLogStreamUser::CreateAsyncStreamNotificationContext(
 //
 void
 KtlLogStreamUser::AsyncWriteMetadataContextUser::WriteMetadataCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2378,9 +2378,9 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncWriteMetadataContextUser::StartWriteMetadata(
-    const KIoBuffer::SPtr& MetadataBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ const KIoBuffer::SPtr& MetadataBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
 
@@ -2408,7 +2408,7 @@ KtlLogStreamUser::AsyncWriteMetadataContextUser::~AsyncWriteMetadataContextUser(
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncWriteMetadataContext(
-    AsyncWriteMetadataContext::SPtr& Context
+    /* [out] */ AsyncWriteMetadataContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -2456,7 +2456,7 @@ KtlLogStreamUser::CreateAsyncWriteMetadataContext(
 //
 void
 KtlLogStreamUser::AsyncReadMetadataContextUser::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _PreAllocMetadataBuffer = nullptr;
@@ -2466,8 +2466,8 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::DoComplete(
 
 void
 KtlLogStreamUser::AsyncReadMetadataContextUser::ReadMetadataCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2597,9 +2597,9 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncReadMetadataContextUser::StartReadMetadata(
-    KIoBuffer::SPtr& MetadataBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [out] */ KIoBuffer::SPtr& MetadataBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
 
@@ -2627,7 +2627,7 @@ KtlLogStreamUser::AsyncReadMetadataContextUser::~AsyncReadMetadataContextUser()
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncReadMetadataContext(
-    AsyncReadMetadataContext::SPtr& Context
+    /* [out] */ AsyncReadMetadataContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -2676,7 +2676,7 @@ KtlLogStreamUser::CreateAsyncReadMetadataContext(
 //
 void
 KtlLogStreamUser::AsyncIoctlContextUser::DoComplete(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     _InBuffer = nullptr;
@@ -2686,8 +2686,8 @@ KtlLogStreamUser::AsyncIoctlContextUser::DoComplete(
 
 void
 KtlLogStreamUser::AsyncIoctlContextUser::IoctlCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -2802,12 +2802,12 @@ KtlLogStreamUser::AsyncIoctlContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncIoctlContextUser::StartIoctl(
-    std::uint32_t ControlCode,
-    KBuffer* const InBuffer,
-    std::uint32_t& Result,
-    KBuffer::SPtr& OutBuffer,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr
+    /* [in] */ std::uint32_t ControlCode,
+    /* [in][optional] */ KBuffer* const InBuffer,
+    /* [out] */ std::uint32_t& Result,
+    /* [out] */ KBuffer::SPtr& OutBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _ControlCode = ControlCode;
@@ -2821,11 +2821,11 @@ KtlLogStreamUser::AsyncIoctlContextUser::StartIoctl(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncIoctlContextUser::IoctlAsync(
-    std::uint32_t ControlCode,
-    KBuffer* const InBuffer,
-    std::uint32_t& Result,
-    KBuffer::SPtr& OutBuffer,
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in] */ std::uint32_t ControlCode,
+    /* [in][optional] */ KBuffer* const InBuffer,
+    /* [out] */ std::uint32_t& Result,
+    /* [out] */ KBuffer::SPtr& OutBuffer,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     _ControlCode = ControlCode;
@@ -2860,7 +2860,7 @@ KtlLogStreamUser::AsyncIoctlContextUser::~AsyncIoctlContextUser()
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncIoctlContext(
-    AsyncIoctlContext::SPtr& Context
+    /* [out] */ AsyncIoctlContext::SPtr& Context
     )
 {
     ktl::StatusCode status;
@@ -2909,8 +2909,8 @@ KtlLogStreamUser::CreateAsyncIoctlContext(
 //
 ktl::StatusCode
 KtlLogStreamUser::StartClose(
-    KAsyncContextBase* const ParentAsyncContext,
-    CloseCompletionCallback CloseCallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
 )
 {
     ktl::StatusCode status;
@@ -2928,7 +2928,7 @@ KtlLogStreamUser::StartClose(
 
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
-KtlLogStreamUser::CloseAsync(KAsyncContextBase* const ParentAsyncContext)
+KtlLogStreamUser::CloseAsync(/* [in][optional] */ KAsyncContextBase* const ParentAsyncContext)
 {
     ktl::StatusCode status;
     KtlLogStreamUser::AsyncCloseContextUser::SPtr closeContext;
@@ -2957,8 +2957,8 @@ KtlLogStreamUser::AsyncCloseContextUser::OnCompleted(
 
 void
 KtlLogStreamUser::AsyncCloseContextUser::CloseCompleted(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -3024,8 +3024,8 @@ KtlLogStreamUser::AsyncCloseContextUser::OnStart(
 
 void
 KtlLogStreamUser::AsyncCloseContextUser::StartClose(
-    KAsyncContextBase* const ParentAsyncContext,
-    CloseCompletionCallback CloseCallbackPtr
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ CloseCompletionCallback CloseCallbackPtr
     )
 {
     _CloseCallbackPtr = CloseCallbackPtr;
@@ -3036,7 +3036,7 @@ KtlLogStreamUser::AsyncCloseContextUser::StartClose(
 #if defined(K_UseResumable)
 ktl::Awaitable<ktl::StatusCode>
 KtlLogStreamUser::AsyncCloseContextUser::CloseAsync(
-    KAsyncContextBase* const ParentAsyncContext
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext
     )
 {
     ktl::StatusCode status;
@@ -3068,7 +3068,7 @@ KtlLogStreamUser::AsyncCloseContextUser::~AsyncCloseContextUser()
 
 ktl::StatusCode
 KtlLogStreamUser::CreateAsyncCloseContext(
-    AsyncCloseContextUser::SPtr& Context
+    /* [out] */ AsyncCloseContextUser::SPtr& Context
     )
 {
     ktl::StatusCode status;

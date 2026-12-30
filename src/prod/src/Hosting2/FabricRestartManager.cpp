@@ -201,7 +201,7 @@ void FabricRestartManager::UnregisterIpcRequestHandler()
     this->fabricHost_.IpcServerObj.UnregisterMessageHandler(Actor::RestartManager);
 }
 
-void FabricRestartManager::ProcessIpcMessage(Message & message, IpcReceiverContextUPtr & context)
+void FabricRestartManager::ProcessIpcMessage(/* [in] */ Message & message, /* [in] */ IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     WriteNoise(TraceType_FabricRestartManager,
@@ -240,7 +240,7 @@ void FabricRestartManager::ProcessIpcMessage(Message & message, IpcReceiverConte
     }
 }
 
-void FabricRestartManager::ProcessNodeEnabledNotification(Transport::Message & message, Transport::IpcReceiverContextUPtr & context)
+void FabricRestartManager::ProcessNodeEnabledNotification(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     NodeEnabledNotification enableNotification;
     if (!message.GetBody<NodeEnabledNotification>(enableNotification))
@@ -265,7 +265,7 @@ void FabricRestartManager::ProcessNodeEnabledNotification(Transport::Message & m
     context->Reply(move(response));
 }
 
-void FabricRestartManager::ProcessNodeDisabledNotification(Transport::Message & message, Transport::IpcReceiverContextUPtr & context)
+void FabricRestartManager::ProcessNodeDisabledNotification(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     NodeDisabledNotification disableNotification;
     if (!message.GetBody<NodeDisabledNotification>(disableNotification))

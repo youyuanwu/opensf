@@ -158,10 +158,10 @@ FABRIC_SEQUENCE_NUMBER ReliableOperationSender::get_LastAckedSequenceNumber() co
 }
 
 void ReliableOperationSender::GetProgress(
-    FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
-    FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
-    DateTime & lastAckProcessedTime,
-    FABRIC_SEQUENCE_NUMBER completedLsn)
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
+    /* [out] */ FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
+    /* [out] */ DateTime & lastAckProcessedTime,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER completedLsn)
 {
     AcquireWriteLock lock(lock_);
 
@@ -718,8 +718,8 @@ bool ReliableOperationSender::ProcessOnAck(
 // If no operations exist, send requestACK if there are pending quorum ACKs.
 // Otherwise, disable timer.
 void ReliableOperationSender::GetNextSendAndSetTimerCallerHoldsLock(
-    bool & requestAck,
-    std::vector<ComOperationCPtr> & operationsToSend)
+    /* [out] */ bool & requestAck,
+    /* [out] */ std::vector<ComOperationCPtr> & operationsToSend)
 {
     requestAck = false;
     
@@ -842,7 +842,7 @@ void ReliableOperationSender::GetNextSendAndSetTimerCallerHoldsLock(
     return content;
 }
 
-void ReliableOperationSender::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+void ReliableOperationSender::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     AcquireReadLock lock(lock_);
     FABRIC_SEQUENCE_NUMBER notReceivedCount = NotReceivedCountCallerHoldsLock();
@@ -895,9 +895,9 @@ void ReliableOperationSender::FillEventData(Common::TraceEventContext & context)
 
 // Used by CITs only
 void ReliableOperationSender::Test_GetPendingOperationsCopy(
-    std::list<RawOperationPair> & ops,
-    bool & timerActive,
-    size_t & sendWindowSize)
+    /* [out] */ std::list<RawOperationPair> & ops,
+    /* [out] */ bool & timerActive,
+    /* [out] */ size_t & sendWindowSize)
 {
     AcquireWriteLock lock(lock_);
     for (auto op : pendingOperations_)

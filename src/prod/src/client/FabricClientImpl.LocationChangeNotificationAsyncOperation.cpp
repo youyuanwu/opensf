@@ -20,12 +20,12 @@ namespace Client
     StringLiteral const TraceComponent("FabricClient.ServiceLocationNotification");
 
     FabricClientImpl::LocationChangeNotificationAsyncOperation::LocationChangeNotificationAsyncOperation(
-        FabricClientImpl & client,
+        /* [in] */ FabricClientImpl & client,
         vector<ServiceLocationNotificationRequestData> && requests,
         FabricActivityHeader && activityHeader,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent,
-        ErrorCode && passThroughError)
+        /* [in][optional] */ ErrorCode && passThroughError)
       : ClientAsyncOperationBase(client, move(activityHeader), move(passThroughError), TimeSpan::MaxValue, callback, parent)
       , settingsHolder_(client)
       , requests_(std::move(requests))
@@ -39,11 +39,11 @@ namespace Client
 
     ErrorCode FabricClientImpl::LocationChangeNotificationAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        vector<ResolvedServicePartitionSPtr> & partitions,
-        vector<AddressDetectionFailureSPtr> & failures,
-        bool & updateNonProcessedRequest,
-        std::unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
-        FabricActivityHeader & activityHeader)
+        /* [out] */ vector<ResolvedServicePartitionSPtr> & partitions,
+        /* [out] */ vector<AddressDetectionFailureSPtr> & failures,
+        /* [out] */ bool & updateNonProcessedRequest,
+        /* [out] */ std::unique_ptr<NameRangeTuple> & firstNonProcessedRequest,
+        /* [out] */ FabricActivityHeader & activityHeader)
     {
         auto casted = AsyncOperation::End<FabricClientImpl::LocationChangeNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -271,7 +271,7 @@ namespace Client
     bool FabricClientImpl::LocationChangeNotificationAsyncOperation::TryAddToReply(
         ResolvedServicePartitionSPtr && entry,
         ServiceLocationNotificationRequestData const & request,
-        vector<ResolvedServicePartitionSPtr> & partitions)
+        /* [in] */ vector<ResolvedServicePartitionSPtr> & partitions)
     {
         if (!ShouldAddEntry(entry, request))
         {

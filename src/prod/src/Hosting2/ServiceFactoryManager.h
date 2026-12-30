@@ -43,8 +43,8 @@ namespace Hosting2
 
         Common::ErrorCode EndGetStatelessServiceFactory(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & originalServiceTypeName,
-            ComProxyStatelessServiceFactorySPtr & factory);
+            /* [out] */ std::wstring & originalServiceTypeName,
+            /* [out] */ ComProxyStatelessServiceFactorySPtr & factory);
 
         Common::AsyncOperationSPtr BeginGetStatefulServiceFactory(
 			ServiceModel::ServiceTypeIdentifier const & serviceTypeId,
@@ -53,8 +53,8 @@ namespace Hosting2
 
         Common::ErrorCode EndGetStatefulServiceFactory(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & originalServiceTypeName,
-            ComProxyStatefulServiceFactorySPtr & factory);
+            /* [out] */ std::wstring & originalServiceTypeName,
+            /* [out] */ ComProxyStatefulServiceFactorySPtr & factory);
 
         //For Test Only
         bool Test_IsServiceTypeInvalid(ServiceModel::ServiceTypeIdentifier const & serviceTypeInstanceId) const;

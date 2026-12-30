@@ -33,7 +33,7 @@ AsyncCallInAdapterBase::CompletedSynchronously()
 }
 
 HRESULT STDMETHODCALLTYPE 
-AsyncCallInAdapterBase::get_Callback(IFabricAsyncOperationCallback** Callback)
+AsyncCallInAdapterBase::get_Callback(/* [out] */ IFabricAsyncOperationCallback** Callback)
 {
     if (nullptr == Callback)
     {
@@ -136,7 +136,7 @@ AsyncCallInAdapter::~AsyncCallInAdapter()
 }
 
 NTSTATUS 
-AsyncCallInAdapter::Create(KAllocator& Allocator, AsyncCallInAdapter::SPtr& Adapter)
+AsyncCallInAdapter::Create(/* [in] */ KAllocator& Allocator, /* [out] */ AsyncCallInAdapter::SPtr& Adapter)
 {
     Adapter = _new(COMMON_ALLOCATION_TAG, Allocator) AsyncCallInAdapter();
     if (!Adapter)
@@ -165,8 +165,8 @@ AsyncCallInAdapter::Cancel()
 
 VOID 
 AsyncCallInAdapter::OnOperationCompleted(
-    KAsyncContextBase * const Parent,
-    KAsyncContextBase& Context)
+    /* [in] */ KAsyncContextBase * const Parent,
+    /* [in] */ KAsyncContextBase& Context)
 {
     (void)Parent;
 

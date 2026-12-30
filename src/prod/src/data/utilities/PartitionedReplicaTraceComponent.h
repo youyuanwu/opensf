@@ -21,17 +21,17 @@ namespace Data
         {
 
         public:
-            PartitionedReplicaTraceComponent(PartitionedReplicaTraceComponent const & other)
+            PartitionedReplicaTraceComponent(/* [in] */ PartitionedReplicaTraceComponent const & other)
                 : partitionedReplicaId_(other.partitionedReplicaId_)
             {
             }
 
-            PartitionedReplicaTraceComponent(PartitionedReplicaTraceComponent && other)
+            PartitionedReplicaTraceComponent(/* [in] */ PartitionedReplicaTraceComponent && other)
                 : partitionedReplicaId_(std::move(other.partitionedReplicaId_))
             {
             }
 
-            PartitionedReplicaTraceComponent(PartitionedReplicaId const & partitionedReplicaId)
+            PartitionedReplicaTraceComponent(/* [in] */ PartitionedReplicaId const & partitionedReplicaId)
                 : partitionedReplicaId_(&partitionedReplicaId)
             {
             }

@@ -22,15 +22,15 @@ FilePropertySection::~FilePropertySection()
 {
 }
 
-void FilePropertySection::Write(BinaryWriter&)
+void FilePropertySection::Write(/* [in] */ BinaryWriter&)
 {
     // Base class has no properties to write.
 }
 
 void FilePropertySection::ReadProperty(
-    BinaryReader& reader,
-    std::uint32_t property,
-    std::uint32_t valueSize)
+    /* [in] */ BinaryReader& reader,
+    /* [in] */ std::uint32_t property,
+    /* [in] */ std::uint32_t valueSize)
 {
     static_cast<void>(property);
 

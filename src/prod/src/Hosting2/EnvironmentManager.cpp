@@ -46,7 +46,7 @@ class EnvironmentManager::OpenAsyncOperation
 
 public:
     OpenAsyncOperation(
-        EnvironmentManager & owner,
+        /* [in] */ EnvironmentManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -278,7 +278,7 @@ class EnvironmentManager::CloseAsyncOperation
 
 public:
     CloseAsyncOperation(
-        EnvironmentManager & owner,
+        /* [in] */ EnvironmentManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -453,7 +453,7 @@ class EnvironmentManager::SetupApplicationAsyncOperation
 
 public:
     SetupApplicationAsyncOperation(
-        EnvironmentManager & owner,
+        /* [in] */ EnvironmentManager & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationPackageDescription const & appPackageDescription,
         TimeSpan const timeout,
@@ -476,7 +476,7 @@ public:
 
     static ErrorCode SetupApplicationAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        ApplicationEnvironmentContextSPtr & appEnvironmentContext)
+        /* [out] */ ApplicationEnvironmentContextSPtr & appEnvironmentContext)
     {
         auto thisPtr = AsyncOperation::End<SetupApplicationAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -994,7 +994,7 @@ class EnvironmentManager::SetupServicePackageInstanceAsyncOperation
 
 public:
     SetupServicePackageInstanceAsyncOperation(
-        EnvironmentManager & owner,
+        /* [in] */ EnvironmentManager & owner,
         ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
         wstring const & applicationName,
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
@@ -1032,7 +1032,7 @@ public:
 
     static ErrorCode SetupServicePackageInstanceAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
+        /* [out] */ ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
     {
         auto thisPtr = AsyncOperation::End<SetupServicePackageInstanceAsyncOperation>(operation);
 
@@ -2777,7 +2777,7 @@ private:
 
 EnvironmentManager::EnvironmentManager(
     ComponentRoot const & root,
-    HostingSubsystem & hosting)
+    /* [in] */ HostingSubsystem & hosting)
     : RootedObject(root),
     AsyncFabricComponent(),
     hosting_(hosting),
@@ -2880,7 +2880,7 @@ AsyncOperationSPtr EnvironmentManager::BeginSetupApplicationEnvironment(
 
 ErrorCode EnvironmentManager::EndSetupApplicationEnvironment(
     AsyncOperationSPtr const & asyncOperation,
-    ApplicationEnvironmentContextSPtr & context)
+    /* [out] */ ApplicationEnvironmentContextSPtr & context)
 {
     return SetupApplicationAsyncOperation::End(asyncOperation, context);
 }
@@ -2970,7 +2970,7 @@ AsyncOperationSPtr EnvironmentManager::BeginSetupServicePackageInstanceEnvironme
 
 ErrorCode EnvironmentManager::EndSetupServicePackageInstanceEnvironment(
     AsyncOperationSPtr const & asyncOperation,
-    ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
+    /* [out] */ ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
 {
     return SetupServicePackageInstanceAsyncOperation::End(asyncOperation, packageEnvironmentContext);
 }

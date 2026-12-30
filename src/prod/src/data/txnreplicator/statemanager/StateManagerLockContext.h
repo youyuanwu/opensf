@@ -32,11 +32,11 @@ namespace Data
             // metadataManager          Type of the operation for which the lock was taken.
             //
             static ktl::StatusCode Create(
-                KUri const & key,
-                std::int64_t stateProviderId,
-                MetadataManager & metadataManager,
-                KAllocator & allocator,
-                StateManagerLockContext::SPtr & result) noexcept;
+                /* [in] */ KUri const & key,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ MetadataManager & metadataManager,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ StateManagerLockContext::SPtr & result) noexcept;
 
             __declspec(property(get = get_Key)) KUri::CSPtr Key;
             KUri::CSPtr StateManagerLockContext::get_Key() const
@@ -56,7 +56,7 @@ namespace Data
                 return grantorCount_;
             }
 
-            void StateManagerLockContext::put_GrantorCount(std::int32_t value)
+            void StateManagerLockContext::put_GrantorCount(/* [in] */ std::int32_t value)
             {
                 grantorCount_ = value;
             }
@@ -74,8 +74,8 @@ namespace Data
             // Note that TryGetStateProvider is lock free.
             //
             ktl::Awaitable<ktl::StatusCode> AcquireReadLockAsync(
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             //
             // Acquire write lock.
@@ -83,8 +83,8 @@ namespace Data
             // Use: All write operations
             //
             ktl::Awaitable<ktl::StatusCode> AcquireWriteLockAsync(
-                Common::TimeSpan const & timeout,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ Common::TimeSpan const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             //
             // Release the lock outside of the Txn:LockContext.
@@ -98,7 +98,7 @@ namespace Data
             //      - Upgrading a lock (Read to Write)
             //      - Unlocking during transaction unlock.
             //
-            ktl::StatusCode ReleaseLock(std::int64_t transactionId) noexcept;
+            ktl::StatusCode ReleaseLock(/* [in] */ std::int64_t transactionId) noexcept;
 
             //
             // Simply forwards the Unlock call.
@@ -106,7 +106,7 @@ namespace Data
             // Called when transaction unlocks (commit or abort).
             // 11908685: Remove LockContext from between TransactionContext and SPMM. Let TransactionContext call unlock directly.
             // 
-            ktl::StatusCode Unlock(StateManagerTransactionContext & transactionContext) noexcept;
+            ktl::StatusCode Unlock(/* [in] */ StateManagerTransactionContext & transactionContext) noexcept;
 
             //
             // Closes the lock. This is called when SM Metadata Manager needs to be destructed.
@@ -152,9 +152,9 @@ namespace Data
             // metadataManager      Handle to the metadata manager.
             //
             NOFAIL StateManagerLockContext(
-                KUri const & key,
-                std::int64_t stateProviderId,
-                MetadataManager & metadataManager);
+                /* [in] */ KUri const & key,
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ MetadataManager & metadataManager);
         };
     }
 }

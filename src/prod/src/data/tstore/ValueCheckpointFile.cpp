@@ -14,10 +14,10 @@ using namespace Data::Utilities;
 
 
 ValueCheckpointFile::ValueCheckpointFile(
-    KString& filename,
-    std::uint32_t fileId,
-    KBlockFile & file,
-    StoreTraceComponent & traceComponent) :
+    /* [in] */ KString& filename,
+    /* [in] */ std::uint32_t fileId,
+    /* [in] */ KBlockFile & file,
+    /* [in] */ StoreTraceComponent & traceComponent) :
     filenameSPtr_(&filename),
     fileSPtr_(&file),
     traceComponent_(&traceComponent)
@@ -43,9 +43,9 @@ ValueCheckpointFile::ValueCheckpointFile(
 
 //reserved for openAsync
 ValueCheckpointFile::ValueCheckpointFile(
-    KString& filename,
-    KBlockFile & file,
-    StoreTraceComponent & traceComponent) :
+    /* [in] */ KString& filename,
+    /* [in] */ KBlockFile & file,
+    /* [in] */ StoreTraceComponent & traceComponent) :
     filenameSPtr_(&filename),
     fileSPtr_(&file),
     traceComponent_(&traceComponent)
@@ -73,11 +73,11 @@ ValueCheckpointFile::~ValueCheckpointFile()
 //reserved for openAsync
 ktl::StatusCode
 ValueCheckpointFile::Create(
-    StoreTraceComponent & traceComponent,
-    KString& filename,
-    KBlockFile & file,
-    KAllocator& allocator,
-    ValueCheckpointFile::SPtr& result)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString& filename,
+    /* [in] */ KBlockFile & file,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ ValueCheckpointFile::SPtr& result)
 {
     ktl::StatusCode status;
 
@@ -100,12 +100,12 @@ ValueCheckpointFile::Create(
 
 ktl::StatusCode
 ValueCheckpointFile::Create(
-    StoreTraceComponent & traceComponent,
-    KString& filename,
-    std::uint32_t fileId,
-    KBlockFile & file,
-    KAllocator& allocator,
-    ValueCheckpointFile::SPtr& result)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString& filename,
+    /* [in] */ std::uint32_t fileId,
+    /* [in] */ KBlockFile & file,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ ValueCheckpointFile::SPtr& result)
 {
     ktl::StatusCode status;
 
@@ -127,9 +127,9 @@ ValueCheckpointFile::Create(
 }
 
 ktl::Awaitable<ValueCheckpointFile::SPtr> ValueCheckpointFile::CreateAsync(
-    StoreTraceComponent & traceComponent,
-    KString & filename,
-    KAllocator & allocator)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString & filename,
+    /* [in] */ KAllocator & allocator)
 {
     KBlockFile::SPtr fileSPtr = nullptr;
     ValueCheckpointFile::SPtr checkpointFileSPtr = nullptr;
@@ -158,10 +158,10 @@ ktl::Awaitable<ValueCheckpointFile::SPtr> ValueCheckpointFile::CreateAsync(
 }
 
 ktl::Awaitable<ValueCheckpointFile::SPtr> ValueCheckpointFile::CreateAsync(
-    StoreTraceComponent & traceComponent,
-    KString & filename,
-    std::uint32_t fileId,
-    KAllocator & allocator)
+    /* [in] */ StoreTraceComponent & traceComponent,
+    /* [in] */ KString & filename,
+    /* [in] */ std::uint32_t fileId,
+    /* [in] */ KAllocator & allocator)
 {
     KBlockFile::SPtr fileSPtr = nullptr;
     ValueCheckpointFile::SPtr checkpointFileSPtr = nullptr;
@@ -190,9 +190,9 @@ ktl::Awaitable<ValueCheckpointFile::SPtr> ValueCheckpointFile::CreateAsync(
 }
 
 ktl::Awaitable<KSharedPtr<ValueCheckpointFile>> ValueCheckpointFile::OpenAsync(
-    KAllocator& allocator,
-    KString& filename,
-    StoreTraceComponent & traceComponent)
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KString& filename,
+    /* [in] */ StoreTraceComponent & traceComponent)
 {
     StoreEventSource::Events->ValueCheckpointFileOpenAsync(traceComponent.PartitionId, traceComponent.TraceTag, ToStringLiteral(filename), L"starting");
     bool exists = StorageFile::Exists(filename.operator wchar_t const *());
@@ -227,8 +227,8 @@ ktl::Awaitable<KSharedPtr<ValueCheckpointFile>> ValueCheckpointFile::OpenAsync(
 
 
 ktl::Awaitable<void> ValueCheckpointFile::FlushAsync(
-    ktl::io::KFileStream& fileStream,
-    SharedBinaryWriter& writer)
+    /* [in] */ ktl::io::KFileStream& fileStream,
+    /* [in] */ SharedBinaryWriter& writer)
 {
     // If there's any buffered keys in memory, flush them to disk first.
     ktl::io::KFileStream::SPtr fileStreamSPtr(&fileStream);
@@ -268,8 +268,8 @@ ktl::Awaitable<void> ValueCheckpointFile::FlushAsync(
 
 
 ktl::Awaitable<void> ValueCheckpointFile::FlushMemoryBufferAsync(
-    ktl::io::KFileStream& fileStream,
-    SharedBinaryWriter& writer)
+    /* [in] */ ktl::io::KFileStream& fileStream,
+    /* [in] */ SharedBinaryWriter& writer)
 {
     // The values are each individually checksummed, so we don't need to separately checksum the block being written.
 
@@ -357,9 +357,9 @@ ktl::Awaitable<void> ValueCheckpointFile::ReadMetadataAsync()
 }
 
 ktl::Awaitable<KBlockFile::SPtr> ValueCheckpointFile::CreateBlockFileAsync(
-    KString& filename,
-    KAllocator& allocator,
-    KBlockFile::CreateDisposition createType)
+    /* [in] */ KString& filename,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ KBlockFile::CreateDisposition createType)
 {
     KWString filePath(allocator, filename);
 

@@ -18,7 +18,7 @@ using namespace Api;
 namespace Client
 {
     ServiceAddressTracker::ServiceAddressTracker(
-        FabricClientImpl & client,
+        /* [in] */ FabricClientImpl & client,
         NamingUri const & name,
         PartitionKey const & partitionKey,
         NamingUri && requestDataName)
@@ -49,7 +49,7 @@ namespace Client
     ErrorCode ServiceAddressTracker::AddRequest(
         Api::ServicePartitionResolutionChangeCallback const& handler,
         FabricActivityHeader const & activityHeader,
-        int64 & handlerId)
+        /* [out] */ int64 & handlerId)
     {
         handlerId = -1;
         bool raiseCallbacks = false;
@@ -397,7 +397,7 @@ namespace Client
         }
     }
 
-    void ServiceAddressTracker::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceAddressTracker::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "Tracker(" << name_;
         w << ", pk='" << partitionKey_ << "'";

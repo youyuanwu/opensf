@@ -111,48 +111,48 @@ class UnicodeOutputStreamImp : public KDom::UnicodeOutputStream
 public:
     ktl::StatusCode
     static Create(
-        KDom::UnicodeOutputStream::SPtr& Result,
-        KAllocator& Allocator,
-        std::uint32_t Tag,
-        std::uint32_t InitialSize);
+        /* [out] */ KDom::UnicodeOutputStream::SPtr& Result,
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ std::uint32_t Tag,
+        /* [in] */ std::uint32_t InitialSize);
 
 private:        // KIOutoutStream
     ktl::StatusCode
-    Put(wchar_t Value) override;
+    Put(/* [in] */ wchar_t Value) override;
 
     ktl::StatusCode
-    Put(std::int32_t Value) override;
+    Put(/* [in] */ std::int32_t Value) override;
 
     ktl::StatusCode
-    Put(std::uint32_t Value) override;
+    Put(/* [in] */ std::uint32_t Value) override;
 
     ktl::StatusCode
-    Put(std::int64_t Value) override;
+    Put(/* [in] */ std::int64_t Value) override;
 
     ktl::StatusCode
-    Put(std::uint64_t Value) override;
+    Put(/* [in] */ std::uint64_t Value) override;
 
     ktl::StatusCode
-    Put(opensf::guid& Value) override;
+    Put(/* [in] */ opensf::guid& Value) override;
 
     ktl::StatusCode
-    Put(/* null-terminated */ const wchar_t* Value) override;
+    Put(/* [in][string] */ const wchar_t* Value) override;
 
     virtual
     ktl::StatusCode
-    Put(KUri::SPtr Value) override;
+    Put(/* [in] */ KUri::SPtr Value) override;
 
     ktl::StatusCode
-    Put(KString::SPtr Value) override;
+    Put(/* [in] */ KString::SPtr Value) override;
 
     ktl::StatusCode
-    Put(KDateTime Value) override;
+    Put(/* [in] */ KDateTime Value) override;
 
     ktl::StatusCode
-    Put(KDuration Value) override;
+    Put(/* [in] */ KDuration Value) override;
 
     ktl::StatusCode
-    Put(bool Value) override;
+    Put(/* [in] */ bool Value) override;
 
     KBuffer::SPtr
     GetBuffer() override;
@@ -170,7 +170,7 @@ private:
     NextBufferAddr();
 
     __inline ktl::StatusCode
-    AppendToBuffer(/* WCSize elements */ wchar_t* Source, std::uint32_t WCSize);
+    AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t* Source, /* [in] */ std::uint32_t WCSize);
 
 private:
     KBuffer::SPtr       _Buffer;
@@ -200,80 +200,80 @@ public:     // KIMutableDomNode and KIDomNode override
     GetValueKtlType() override;
 
     ktl::StatusCode
-    GetAttribute(const QName& AttributeName, KVariant& Value) override;
+    GetAttribute(/* [in] */ const QName& AttributeName, /* [out] */ KVariant& Value) override;
 
     ktl::StatusCode
-    GetAllAttributeNames(KArray<QName>& Names) override;
+    GetAllAttributeNames(/* [out] */ KArray<QName>& Names) override;
 
     ktl::StatusCode
-    GetChild(const QName& ChildNodeName, KIDomNode::SPtr& Child, std::int32_t Index) override;
+    GetChild(/* [in] */ const QName& ChildNodeName, /* [out] */ KIDomNode::SPtr& Child, /* [in] */ std::int32_t Index) override;
 
     ktl::StatusCode
-    GetChildValue(const QName& ChildNodeName, KVariant& Value, std::int32_t Index) override;
+    GetChildValue(/* [in] */ const QName& ChildNodeName, /* [out] */ KVariant& Value, /* [in] */ std::int32_t Index) override;
 
     ktl::StatusCode
-    GetAllChildren(KArray<KIDomNode::SPtr>& Children) override;
+    GetAllChildren(/* [out] */ KArray<KIDomNode::SPtr>& Children) override;
 
     ktl::StatusCode
-    GetChildren(const QName& ChildNodeName, KArray<KIDomNode::SPtr>& Children) override;
+    GetChildren(/* [in] */ const QName& ChildNodeName, /* [out] */ KArray<KIDomNode::SPtr>& Children) override;
 
     ktl::StatusCode
     Select(
-        KArray<KIDomNode::SPtr>& Results,
-        WherePredicate Where,
-        void* Context ) override;
+        /* [out] */ KArray<KIDomNode::SPtr>& Results,
+        /* [in] */ WherePredicate Where,
+        /* [in][optional] */ void* Context ) override;
 
     ktl::StatusCode
-    SetName(const QName& NodeName) override;
+    SetName(/* [in] */ const QName& NodeName) override;
 
     ktl::StatusCode
-    SetValue(const KVariant& Value) override;
+    SetValue(/* [in] */ const KVariant& Value) override;
 
     ktl::StatusCode
-    SetValueKtlType(bool IsKtlType) override;
+    SetValueKtlType(/* [in] */ bool IsKtlType) override;
 
     ktl::StatusCode
-    SetAttribute(const QName& AttributeName, const KVariant& Value) override;
+    SetAttribute(/* [in] */ const QName& AttributeName, /* [in] */ const KVariant& Value) override;
 
     ktl::StatusCode
-    DeleteAttribute(const QName& AttributeName) override;
+    DeleteAttribute(/* [in] */ const QName& AttributeName) override;
 
     ktl::StatusCode
-    AddChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index) override;
+    AddChild(/* [in] */ const QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildAdded, /* [in] */ std::int32_t Index) override;
 
     ktl::StatusCode
-    DeleteChild(const QName& ChildNodeName, std::int32_t Index) override;
+    DeleteChild(/* [in] */ const QName& ChildNodeName, /* [in] */ std::int32_t Index) override;
 
     ktl::StatusCode
-    DeleteChildren(QName& ChildNodeName) override;
+    DeleteChildren(/* [in] */ QName& ChildNodeName) override;
 
     ktl::StatusCode
-    AppendChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildCreated) override;
+    AppendChild(/* [in] */ const QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildCreated) override;
 
     ktl::StatusCode
-    SetChildValue(const QName& ChildNodeName, KVariant& Value, std::int32_t Index) override;
+    SetChildValue(/* [in] */ const QName& ChildNodeName, /* [in] */ KVariant& Value, /* [in] */ std::int32_t Index) override;
 
     ktl::StatusCode
-    AddChildDom(KIMutableDomNode& DomToAdd, std::int32_t Index = -1) override;
+    AddChildDom(/* [in] */ KIMutableDomNode& DomToAdd, /* [in] */ std::int32_t Index = -1) override;
 
     ktl::StatusCode
-    GetValue(const KDomPath& Path, KVariant& Value);
+    GetValue(/* [in] */ const KDomPath& Path, /* [out] */ KVariant& Value);
 
     ktl::StatusCode
-    GetNode(const KDomPath& Path, KIDomNode::SPtr& Value);
+    GetNode(/* [in] */ const KDomPath& Path, /* [out] */ KIDomNode::SPtr& Value);
 
     ktl::StatusCode
-    GetNodes(const KDomPath& Path, KArray<KIDomNode::SPtr>& ResultSet);
+    GetNodes(/* [in] */ const KDomPath& Path, /* [out] */ KArray<KIDomNode::SPtr>& ResultSet);
 
     ktl::StatusCode
-    GetCount(const KDomPath& Path, std::uint32_t& Count);
+    GetCount(/* [in] */ const KDomPath& Path, /* [out] */ std::uint32_t& Count);
 
     ktl::StatusCode
-    GetPath(KString::SPtr& PathToThis);
+    GetPath(/* [out] */ KString::SPtr& PathToThis);
 
 public:
     ktl::StatusCode
-    static Create(DomNode& GraphRoot, DomNode& BackingNode, DomNodeApi::SPtr& Result, KAllocator& Allocator);
+    static Create(/* [in] */ DomNode& GraphRoot, /* [in] */ DomNode& BackingNode, /* [out] */ DomNodeApi::SPtr& Result, /* [in] */ KAllocator& Allocator);
 
     __inline DomNode*
     GetBackingNode()
@@ -326,7 +326,7 @@ public:
         }
 
         ktl::StatusCode
-        ToStream(KIOutputStream& Output);
+        ToStream(/* [in] */ KIOutputStream& Output);
 
     public:
         std::shared_ptr<std::wstring const> _Namespace;
@@ -340,7 +340,7 @@ public:
     }
 
     __inline void
-    SetName(FQN& Fqn)
+    SetName(/* [in] */ FQN& Fqn)
     {
         _FQN = Fqn;
     }
@@ -352,7 +352,7 @@ public:
     }
 
     __inline void
-    SetValue(const KVariant& Value)
+    SetValue(/* [in] */ const KVariant& Value)
     {
         _Value = Value;
     }
@@ -410,10 +410,10 @@ protected:
     DomNode(DomNode&& From, DomNode& Parent);
 
     ktl::StatusCode
-    static Create(bool IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result, KAllocator& Allocator);
+    static Create(/* [in] */ bool IsMutable, /* [in] */ FQN& Fqn, /* [in] */ DomNode& Parent, /* [out] */ DomNode::SPtr& Result, /* [in] */ KAllocator& Allocator);
 
     ktl::StatusCode
-    CreateFromBuffer(KBuffer::SPtr& Source, DomNode::ParserHookBase& ParserHook);
+    CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source, /* [in] */ DomNode::ParserHookBase& ParserHook);
 
     virtual bool
     IsDomRoot()
@@ -423,10 +423,10 @@ protected:
 
 public:
     ktl::StatusCode
-    ToStream(KIOutputStream& Output);
+    ToStream(/* [in] */ KIOutputStream& Output);
 
     ktl::StatusCode
-    CloneAs(bool Mutable, DomNode::SPtr& Result);
+    CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result);
 
     ktl::StatusCode
     GetApiObject(KIDomNode::SPtr& Result);
@@ -460,125 +460,125 @@ public:     // KIDomNode
     GetValueKtlType();
 
     ktl::StatusCode
-    GetAttribute(const KIDomNode::QName& AttributeName, KVariant& Value);
+    GetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, /* [out] */ KVariant& Value);
 
     ktl::StatusCode
-    GetAllAttributeNames(KArray<KIDomNode::QName>& Names);
+    GetAllAttributeNames(/* [out] */ KArray<KIDomNode::QName>& Names);
 
     ktl::StatusCode
-    GetChild(const KIDomNode::QName& ChildNodeName, KIDomNode::SPtr& Child, std::int32_t Index);
+    GetChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KIDomNode::SPtr& Child, /* [in] */ std::int32_t Index);
 
     ktl::StatusCode
-    GetChildValue(const KIDomNode::QName& ChildNodeName, KVariant& Value, std::int32_t Index);
+    GetChildValue(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KVariant& Value, /* [in] */ std::int32_t Index);
 
     ktl::StatusCode
-    GetAllChildren(KArray<KIDomNode::SPtr>& Children);
+    GetAllChildren(/* [out] */ KArray<KIDomNode::SPtr>& Children);
 
     ktl::StatusCode
-    GetChildren(const KIDomNode::QName& ChildNodeName, KArray<KIDomNode::SPtr>& Children);
+    GetChildren(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KArray<KIDomNode::SPtr>& Children);
 
     ktl::StatusCode
-    Select(KArray<KIDomNode::SPtr>& Results, KIDomNode::WherePredicate Where, void* Context);
+    Select(/* [out] */ KArray<KIDomNode::SPtr>& Results, /* [in] */ KIDomNode::WherePredicate Where, /* [in][optional] */ void* Context);
 
     ktl::StatusCode
-    GetValue(KDomPath& Path, KVariant& Value);
+    GetValue(/* [in] */ KDomPath& Path, /* [out] */ KVariant& Value);
 
     ktl::StatusCode
-    GetNode(KDomPath& Path, KIDomNode::SPtr& Value);
+    GetNode(/* [in] */ KDomPath& Path, /* [out] */ KIDomNode::SPtr& Value);
 
     ktl::StatusCode
-    GetNodes(KDomPath& Path, KArray<KIDomNode::SPtr>& ResultSet);
+    GetNodes(/* [in] */ KDomPath& Path, /* [out] */ KArray<KIDomNode::SPtr>& ResultSet);
 
     ktl::StatusCode
-    GetCount(KDomPath& Path, std::uint32_t& Count);
+    GetCount(/* [in] */ KDomPath& Path, /* [out] */ std::uint32_t& Count);
 
     ktl::StatusCode
-    GetPath(KString::SPtr& PathToThis);
+    GetPath(/* [out] */ KString::SPtr& PathToThis);
 
 public:
     //      KIMutableDomNode
     ktl::StatusCode
-    SetName(const KIDomNode::QName& NodeName);
+    SetName(/* [in] */ const KIDomNode::QName& NodeName);
 
     ktl::StatusCode
-    SetValue(const KVariant& Value);
+    SetValue(/* [in] */ const KVariant& Value);
 
     ktl::StatusCode
-    SetValueKtlType(bool IsKtlType);
+    SetValueKtlType(/* [in] */ bool IsKtlType);
 
     ktl::StatusCode
-    SetAttribute(const KIDomNode::QName& AttributeName, const KVariant& Value);
+    SetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, /* [in] */ const KVariant& Value);
 
     ktl::StatusCode
-    DeleteAttribute(const KIDomNode::QName& AttributeName);
+    DeleteAttribute(/* [in] */ const KIDomNode::QName& AttributeName);
 
     ktl::StatusCode
-    AddChild(const KIDomNode::QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index);
+    AddChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildAdded, /* [in] */ std::int32_t Index);
 
     ktl::StatusCode
-    DeleteChild(const KIDomNode::QName& ChildNodeName, std::int32_t Index);
+    DeleteChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [in] */ std::int32_t Index);
 
     ktl::StatusCode
-    DeleteChildren(KIDomNode::QName& ChildNodeName);
+    DeleteChildren(/* [in] */ KIDomNode::QName& ChildNodeName);
 
     ktl::StatusCode
     AppendChild(
-        const KIDomNode::QName& ChildNodeName,
-        KIMutableDomNode::SPtr& UpdatableChildCreated);
+        /* [in] */ const KIDomNode::QName& ChildNodeName,
+        /* [out] */ KIMutableDomNode::SPtr& UpdatableChildCreated);
 
     ktl::StatusCode
-    SetChildValue(const KIDomNode::QName& ChildNodeName, KVariant& Value, std::int32_t Index);
+    SetChildValue(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [in] */ KVariant& Value, /* [in] */ std::int32_t Index);
 
     ktl::StatusCode
-    AddChildDom(DomNode& DomToAdd, std::int32_t Index);
+    AddChildDom(/* [in] */ DomNode& DomToAdd, /* [in] */ std::int32_t Index);
 
 protected:
     ktl::StatusCode
     FindChild(
-        const KIDomNode::QName& ChildNodeName,
-        DomNode::SPtr& Child,
-        std::int32_t Index);
+        /* [in] */ const KIDomNode::QName& ChildNodeName,
+        /* [out] */ DomNode::SPtr& Child,
+        /* [in] */ std::int32_t Index);
 
     ktl::StatusCode
     FindChildCount(
-         KIDomNode::QName& ChildNodeName,
-        std::uint32_t& Count);
+         /* [in] */ KIDomNode::QName& ChildNodeName,
+        /* [out] */ std::uint32_t& Count);
 
     ktl::StatusCode
     FindIndexOfChild(
-         DomNode::SPtr Target,
-        std::uint32_t& Index
+         /* [in] */ DomNode::SPtr Target,
+        /* [out] */ std::uint32_t& Index
         );
 
     ktl::StatusCode
-    AddChild(DomNode& NewChild, std::int32_t AtOrBefore);
+    AddChild(/* [in] */ DomNode& NewChild, /* [in] */ std::int32_t AtOrBefore);
 
     ktl::StatusCode
-    RemoveChild(const KIDomNode::QName& ChildNodeName, std::int32_t At = -1);
+    RemoveChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [in] */ std::int32_t At = -1);
 
     DomElementAttribute::SPtr
-    FindAttribute(const KIDomNode::QName& AttributeName);
+    FindAttribute(/* [in] */ const KIDomNode::QName& AttributeName);
 
     virtual ktl::StatusCode
-    GetOrCreateQName(const KIDomNode::QName& QName, FQN& Fqn);
+    GetOrCreateQName(/* [in] */ const KIDomNode::QName& QName, /* [out] */ FQN& Fqn);
 
     ktl::StatusCode
     AddAttribute(DomElementAttribute::SPtr NewAttr);
 
     ktl::StatusCode
-    InternalSetAttribute(const KIDomNode::QName& AttributeName, const KVariant& Value);
+    InternalSetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, /* [in] */ const KVariant& Value);
 
     ktl::StatusCode
-    RemoveAttribute(const KIDomNode::QName& QName);
+    RemoveAttribute(/* [in] */ const KIDomNode::QName& QName);
 
     ktl::StatusCode
-    AttributuesToStream(KIOutputStream& Output);
+    AttributuesToStream(/* [in] */ KIOutputStream& Output);
 
     ktl::StatusCode
     GetApiObject(DomNodeApi::SPtr& Result);
 
     ktl::StatusCode
-    CommonAddChild(const KIDomNode::QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index = -1);
+    CommonAddChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildAdded, /* [in] */ std::int32_t Index = -1);
 
 private:
     bool const                   _IsMutable;
@@ -616,21 +616,21 @@ class DomRoot : public DomNode
 
 public:
     ktl::StatusCode
-    static Create(bool IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
+    static Create(/* [in] */ bool IsMutable, /* [out] */ DomRoot::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag);
 
     ktl::StatusCode
-    CreateFromBuffer(KBuffer::SPtr& Source);
+    CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source);
 
     ktl::StatusCode
     GetOrCreateQName(
-        wchar_t* Namespace,
-        std::uint32_t NamespaceSize,
-        wchar_t* Name,
-        std::uint32_t NameSize,
-        NamedDomValue::FQN& Fqn);
+        /* [in] */ wchar_t* Namespace,
+        /* [in] */ std::uint32_t NamespaceSize,
+        /* [in] */ wchar_t* Name,
+        /* [in] */ std::uint32_t NameSize,
+        /* [out] */ NamedDomValue::FQN& Fqn);
 
     ktl::StatusCode
-    GetOrCreateQName(const KIDomNode::QName& QName, NamedDomValue::FQN& Fqn);
+    GetOrCreateQName(/* [in] */ const KIDomNode::QName& QName, /* [out] */ NamedDomValue::FQN& Fqn);
 
     bool
     IsDomRoot()
@@ -645,9 +645,9 @@ private:
 
     ktl::StatusCode
     GetOrCreateQName(
-        std::wstring_view NamespaceKey,
-        std::wstring_view NameKey,
-        NamedDomValue::FQN& Fqn);
+        /* [in] */ std::wstring_view NamespaceKey,
+        /* [in] */ std::wstring_view NameKey,
+        /* [out] */ NamedDomValue::FQN& Fqn);
 
 private:
     std::shared_ptr<std::wstring const> Intern(std::wstring_view text);
@@ -683,36 +683,36 @@ private:
 private:    // IHook implementation
     ktl::StatusCode
     OpenElement(
-        /* ElementNsLength elements */ wchar_t* ElementNs,
-        std::uint32_t  ElementNsLength,
-        /* ElementNameLength elements */ wchar_t* ElementName,
-        std::uint32_t  ElementNameLength,
-        /* null-terminated */ const wchar_t* StartElementSection);
+        /* [in][size_is(ElementNsLength)] */ wchar_t* ElementNs,
+        /* [in] */ std::uint32_t  ElementNsLength,
+        /* [in][size_is(ElementNameLength)] */ wchar_t* ElementName,
+        /* [in] */ std::uint32_t  ElementNameLength,
+        /* [in][string] */ const wchar_t* StartElementSection);
 
     ktl::StatusCode
     AddAttribute(
-        bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
-        /* AttributeNsLength elements */ wchar_t* AttributeNs,
-        std::uint32_t  AttributeNsLength,
-        /* AttributeNameLength elements */ wchar_t* AttributeName,
-        std::uint32_t  AttributeNameLength,
-        /* ValueLength elements */ wchar_t* Value,
-        std::uint32_t  ValueLength);
+        /* [in] */ bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
+        /* [in][size_is(AttributeNsLength)] */ wchar_t* AttributeNs,
+        /* [in] */ std::uint32_t  AttributeNsLength,
+        /* [in][size_is(AttributeNameLength)] */ wchar_t* AttributeName,
+        /* [in] */ std::uint32_t  AttributeNameLength,
+        /* [in][size_is(ValueLength)] */ wchar_t* Value,
+        /* [in] */ std::uint32_t  ValueLength);
 
     ktl::StatusCode
     CloseAllAttributes();
 
     ktl::StatusCode AddContent(
-        std::uint32_t  ContentIndex,
-        std::uint32_t  ContentType,
-        /* ContentLength elements */ wchar_t* ContentText,
-        std::uint32_t  ContentLength);
+        /* [in] */ std::uint32_t  ContentIndex,
+        /* [in] */ std::uint32_t  ContentType,
+        /* [in][size_is(ContentLength)] */ wchar_t* ContentText,
+        /* [in] */ std::uint32_t  ContentLength);
 
     ktl::StatusCode
-    CloseElement(std::uint32_t ElementSectionLength);
+    CloseElement(/* [in] */ std::uint32_t ElementSectionLength);
 
     ktl::StatusCode
-    Done(bool Error);
+    Done(/* [in] */ bool Error);
 
     bool
     ElementWhitespacePreserved();
@@ -725,7 +725,7 @@ private:    // IHook implementation
 
 //* Serialize an FQN instance to an KIOutputStream (as text)
 ktl::StatusCode
-NamedDomValue::FQN::ToStream(KIOutputStream& Output)
+NamedDomValue::FQN::ToStream(/* [in] */ KIOutputStream& Output)
 {
     ktl::StatusCode        status;
 
@@ -782,9 +782,9 @@ std::shared_ptr<std::wstring const> DomRoot::Intern(std::wstring_view text)
 
 ktl::StatusCode
 DomRoot::GetOrCreateQName(
-    std::wstring_view NamespaceKey,
-    std::wstring_view NameKey,
-    NamedDomValue::FQN& Fqn)
+    /* [in] */ std::wstring_view NamespaceKey,
+    /* [in] */ std::wstring_view NameKey,
+    /* [out] */ NamedDomValue::FQN& Fqn)
 {
     if (NamespaceKey.size() > UINT16_MAX || NameKey.size() > UINT16_MAX) { return ktl::status::invalid_parameter; }
     try
@@ -797,11 +797,11 @@ DomRoot::GetOrCreateQName(
 
 ktl::StatusCode
 DomRoot::GetOrCreateQName(
-    wchar_t* Namespace,
-    std::uint32_t NamespaceSize,
-    wchar_t* Name,
-    std::uint32_t NameSize,
-    NamedDomValue::FQN& Fqn)
+    /* [in] */ wchar_t* Namespace,
+    /* [in] */ std::uint32_t NamespaceSize,
+    /* [in] */ wchar_t* Name,
+    /* [in] */ std::uint32_t NameSize,
+    /* [out] */ NamedDomValue::FQN& Fqn)
 {
     return GetOrCreateQName(Namespace ? std::wstring_view(Namespace, NamespaceSize) : std::wstring_view{},
                             std::wstring_view(Name, NameSize), Fqn);
@@ -809,14 +809,14 @@ DomRoot::GetOrCreateQName(
 
 ktl::StatusCode
 DomRoot::GetOrCreateQName(
-    const KIDomNode::QName& QName,
-    FQN& Fqn)
+    /* [in] */ const KIDomNode::QName& QName,
+    /* [out] */ FQN& Fqn)
 {
     return GetOrCreateQName(QName.Namespace ? QName.Namespace : L"", QName.Name ? QName.Name : L"", Fqn);
 }
 
 ktl::StatusCode
-DomRoot::Create(bool IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
+DomRoot::Create(/* [in] */ bool IsMutable, /* [out] */ DomRoot::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag)
 {
     Result = _new(Tag, Allocator) DomRoot(IsMutable);
     if (Result == nullptr)
@@ -834,7 +834,7 @@ DomRoot::Create(bool IsMutable, DomRoot::SPtr& Result, KAllocator& Allocator, st
 }
 
 ktl::StatusCode
-DomRoot::CreateFromBuffer(KBuffer::SPtr& Source)
+DomRoot::CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source)
 {
     struct Local
     {
@@ -947,7 +947,7 @@ DomNode::~DomNode()
 }
 
 ktl::StatusCode
-DomNode::Create(bool IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result, KAllocator& Allocator)
+DomNode::Create(/* [in] */ bool IsMutable, /* [in] */ FQN& Fqn, /* [in] */ DomNode& Parent, /* [out] */ DomNode::SPtr& Result, /* [in] */ KAllocator& Allocator)
 {
     Result = _new(KTL_TAG_DOM, Allocator) DomNode(IsMutable, Fqn, &Parent);
     if (Result == nullptr)
@@ -966,7 +966,7 @@ DomNode::Create(bool IsMutable, FQN& Fqn, DomNode& Parent, DomNode::SPtr& Result
 
 //* Deserialize a read-only DOM graph node from the contents of a supplied source KBuffer
 ktl::StatusCode
-DomNode::CreateFromBuffer(KBuffer::SPtr& Source, DomNode::ParserHookBase& ParserHook)
+DomNode::CreateFromBuffer(/* [in] */ KBuffer::SPtr& Source, /* [in] */ DomNode::ParserHookBase& ParserHook)
 {
      if (Source->QuerySize() < sizeof(wchar_t))
      {
@@ -1111,7 +1111,7 @@ DomNode::WalkGraph(GraphWalker Walker)
 //  call stack - kernel friendly
 //
 ktl::StatusCode
-DomNode::ToStream(KIOutputStream& Output)
+DomNode::ToStream(/* [in] */ KIOutputStream& Output)
 {
     // Local helper methods
     struct Local
@@ -1238,7 +1238,7 @@ DomNode::ToStream(KIOutputStream& Output)
 
 //* Clone this graph branch as a Mutable or non-Mutable copy
 ktl::StatusCode
-DomNode::CloneAs(bool Mutable, DomNode::SPtr& Result)
+DomNode::CloneAs(/* [in] */ bool Mutable, /* [out] */ DomNode::SPtr& Result)
 {
     // Local helper methods
     class Local
@@ -1386,7 +1386,7 @@ DomNode::CloneAs(bool Mutable, DomNode::SPtr& Result)
 
 //* Serialize a DOM graph node's attributes into a supplied KIOutputStream
 ktl::StatusCode
-DomNode::AttributuesToStream(KIOutputStream& Output)
+DomNode::AttributuesToStream(/* [in] */ KIOutputStream& Output)
 {
     ktl::StatusCode                status = ktl::status::success;
     DomElementAttribute*    currentAttr = _Attributes.PeekHead();
@@ -1488,7 +1488,7 @@ DomNode::GetValueKtlType()
 }
 
 ktl::StatusCode
-DomNode::GetAttribute(const KIDomNode::QName& AttributeName, KVariant& Value)
+DomNode::GetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, /* [out] */ KVariant& Value)
 {
     DomElementAttribute::SPtr    da = FindAttribute(AttributeName);
     if (da != nullptr)
@@ -1502,7 +1502,7 @@ DomNode::GetAttribute(const KIDomNode::QName& AttributeName, KVariant& Value)
 }
 
 ktl::StatusCode
-DomNode::GetAllAttributeNames(KArray<KIDomNode::QName>& Names)
+DomNode::GetAllAttributeNames(/* [out] */ KArray<KIDomNode::QName>& Names)
 {
     Names.Clear();
     DomElementAttribute*    currentAttr = _Attributes.PeekHead();
@@ -1527,7 +1527,7 @@ DomNode::GetAllAttributeNames(KArray<KIDomNode::QName>& Names)
 }
 
 ktl::StatusCode
-DomNode::GetChild(const KIDomNode::QName& ChildNodeName, KIDomNode::SPtr& Child, std::int32_t Index)
+DomNode::GetChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KIDomNode::SPtr& Child, /* [in] */ std::int32_t Index)
 {
     DomNode::SPtr       child;
     ktl::StatusCode            status = FindChild(ChildNodeName, child, Index);
@@ -1542,7 +1542,7 @@ DomNode::GetChild(const KIDomNode::QName& ChildNodeName, KIDomNode::SPtr& Child,
 }
 
 ktl::StatusCode
-DomNode::GetChildValue(const KIDomNode::QName& ChildNodeName, KVariant& Value, std::int32_t Index)
+DomNode::GetChildValue(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KVariant& Value, /* [in] */ std::int32_t Index)
 {
     DomNode::SPtr   child;
     ktl::StatusCode        status = FindChild(ChildNodeName, child, Index);
@@ -1564,7 +1564,7 @@ DomNode::GetChildValue(const KIDomNode::QName& ChildNodeName, KVariant& Value, s
 }
 
 ktl::StatusCode
-DomNode::GetAllChildren(KArray<KIDomNode::SPtr>& Children)
+DomNode::GetAllChildren(/* [out] */ KArray<KIDomNode::SPtr>& Children)
 {
     Children.Clear();
 
@@ -1588,7 +1588,7 @@ DomNode::GetAllChildren(KArray<KIDomNode::SPtr>& Children)
 }
 
 ktl::StatusCode
-DomNode::GetChildren(const KIDomNode::QName& ChildNodeName, KArray<KIDomNode::SPtr>& Children)
+DomNode::GetChildren(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KArray<KIDomNode::SPtr>& Children)
 {
     Children.Clear();
 
@@ -1615,7 +1615,7 @@ DomNode::GetChildren(const KIDomNode::QName& ChildNodeName, KArray<KIDomNode::SP
 }
 
 ktl::StatusCode
-DomNode::Select(KArray<KIDomNode::SPtr>& Results, KIDomNode::WherePredicate Where, void* Context)
+DomNode::Select(/* [out] */ KArray<KIDomNode::SPtr>& Results, /* [in] */ KIDomNode::WherePredicate Where, /* [in][optional] */ void* Context)
 {
     static_cast<void>(Results);
     static_cast<void>(Where);
@@ -1625,7 +1625,7 @@ DomNode::Select(KArray<KIDomNode::SPtr>& Results, KIDomNode::WherePredicate Wher
 }
 
 ktl::StatusCode
-DomNode::FindChild(const KIDomNode::QName& ChildNodeName, DomNode::SPtr& Child, std::int32_t Index)
+DomNode::FindChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ DomNode::SPtr& Child, /* [in] */ std::int32_t Index)
 {
     if (Index >= 0)
     {
@@ -1663,7 +1663,7 @@ DomNode::FindChild(const KIDomNode::QName& ChildNodeName, DomNode::SPtr& Child, 
 }
 
 ktl::StatusCode
-DomNode::FindChildCount(KIDomNode::QName& ChildNodeName, std::uint32_t& Count)
+DomNode::FindChildCount(/* [in] */ KIDomNode::QName& ChildNodeName, /* [out] */ std::uint32_t& Count)
 {
     Count = 0;
 
@@ -1680,7 +1680,7 @@ DomNode::FindChildCount(KIDomNode::QName& ChildNodeName, std::uint32_t& Count)
 
 
 ktl::StatusCode
-DomNode::FindIndexOfChild(DomNode::SPtr Target, std::uint32_t& Index)
+DomNode::FindIndexOfChild(/* [in] */ DomNode::SPtr Target, /* [out] */ std::uint32_t& Index)
 {
     std::int32_t count = -1;
 
@@ -1703,7 +1703,7 @@ DomNode::FindIndexOfChild(DomNode::SPtr Target, std::uint32_t& Index)
 
 
 ktl::StatusCode
-DomNode::AddChild(DomNode& NewChild, std::int32_t AtOrBefore)
+DomNode::AddChild(/* [in] */ DomNode& NewChild, /* [in] */ std::int32_t AtOrBefore)
 try
 {
     if (AtOrBefore != -1)
@@ -1733,7 +1733,7 @@ try
 catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
 ktl::StatusCode
-DomNode::RemoveChild(const KIDomNode::QName& ChildNodeName, std::int32_t At)
+DomNode::RemoveChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [in] */ std::int32_t At)
 {
     if (At >= 0)
     {
@@ -1772,7 +1772,7 @@ DomNode::RemoveChild(const KIDomNode::QName& ChildNodeName, std::int32_t At)
 
 
 DomElementAttribute::SPtr
-DomNode::FindAttribute(const KIDomNode::QName& AttributeName)
+DomNode::FindAttribute(/* [in] */ const KIDomNode::QName& AttributeName)
 {
     DomElementAttribute*    currentAttr = _Attributes.PeekHead();
     while (currentAttr != nullptr)
@@ -1788,7 +1788,7 @@ DomNode::FindAttribute(const KIDomNode::QName& AttributeName)
 }
 
 ktl::StatusCode
-DomNode::GetOrCreateQName(const KIDomNode::QName& QName, FQN& Fqn)
+DomNode::GetOrCreateQName(/* [in] */ const KIDomNode::QName& QName, /* [out] */ FQN& Fqn)
 {
     return GetRoot().GetOrCreateQName(QName, Fqn);
 }
@@ -1802,7 +1802,7 @@ DomNode::AddAttribute(DomElementAttribute::SPtr NewAttr)
 }
 
 ktl::StatusCode
-DomNode::InternalSetAttribute(const KIDomNode::QName& AttributeName, const KVariant& Value)
+DomNode::InternalSetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, /* [in] */ const KVariant& Value)
 {
     FQN         fqn;
     ktl::StatusCode    status = GetOrCreateQName(AttributeName, fqn);
@@ -1830,7 +1830,7 @@ DomNode::InternalSetAttribute(const KIDomNode::QName& AttributeName, const KVari
 }
 
 ktl::StatusCode
-DomNode::RemoveAttribute(const KIDomNode::QName& QName)
+DomNode::RemoveAttribute(/* [in] */ const KIDomNode::QName& QName)
 {
     DomElementAttribute*    currentAttr = _Attributes.PeekHead();
     while (currentAttr != nullptr)
@@ -1910,7 +1910,7 @@ DomNode::GetApiObject(KIMutableDomNode::SPtr& Result)
 }
 
 ktl::StatusCode
-DomNode::SetName(const KIDomNode::QName& NodeName)
+DomNode::SetName(/* [in] */ const KIDomNode::QName& NodeName)
 {
     if (!_IsMutable)
     {
@@ -1930,7 +1930,7 @@ DomNode::SetName(const KIDomNode::QName& NodeName)
 }
 
 ktl::StatusCode
-DomNode::SetValue(const KVariant& Value)
+DomNode::SetValue(/* [in] */ const KVariant& Value)
 {
     if (!_IsMutable)
     {
@@ -1942,7 +1942,7 @@ DomNode::SetValue(const KVariant& Value)
 }
 
 ktl::StatusCode
-DomNode::SetValueKtlType(bool IsKtlType)
+DomNode::SetValueKtlType(/* [in] */ bool IsKtlType)
 {
     if (!_IsMutable)
     {
@@ -1954,7 +1954,7 @@ DomNode::SetValueKtlType(bool IsKtlType)
 }
 
 ktl::StatusCode
-DomNode::SetAttribute(const KIDomNode::QName& AttributeName, const KVariant& Value)
+DomNode::SetAttribute(/* [in] */ const KIDomNode::QName& AttributeName, /* [in] */ const KVariant& Value)
 {
     if (!_IsMutable)
     {
@@ -1964,7 +1964,7 @@ DomNode::SetAttribute(const KIDomNode::QName& AttributeName, const KVariant& Val
 }
 
 ktl::StatusCode
-DomNode::DeleteAttribute(const KIDomNode::QName& AttributeName)
+DomNode::DeleteAttribute(/* [in] */ const KIDomNode::QName& AttributeName)
 {
     if (!_IsMutable)
     {
@@ -1974,7 +1974,7 @@ DomNode::DeleteAttribute(const KIDomNode::QName& AttributeName)
 }
 
 ktl::StatusCode
-DomNode::AddChild(const KIDomNode::QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index)
+DomNode::AddChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildAdded, /* [in] */ std::int32_t Index)
 {
     if (!_IsMutable)
     {
@@ -1984,7 +1984,7 @@ DomNode::AddChild(const KIDomNode::QName& ChildNodeName, KIMutableDomNode::SPtr&
 }
 
 ktl::StatusCode
-DomNode::DeleteChild(const KIDomNode::QName& ChildNodeName, std::int32_t Index)
+DomNode::DeleteChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [in] */ std::int32_t Index)
 {
     if (!_IsMutable)
     {
@@ -1994,7 +1994,7 @@ DomNode::DeleteChild(const KIDomNode::QName& ChildNodeName, std::int32_t Index)
 }
 
 ktl::StatusCode
-DomNode::DeleteChildren(KIDomNode::QName& ChildNodeName)
+DomNode::DeleteChildren(/* [in] */ KIDomNode::QName& ChildNodeName)
 {
     if (!_IsMutable)
     {
@@ -2014,8 +2014,8 @@ DomNode::DeleteChildren(KIDomNode::QName& ChildNodeName)
 
 ktl::StatusCode
 DomNode::AppendChild(
-    const KIDomNode::QName& ChildNodeName,
-    KIMutableDomNode::SPtr& UpdatableChildCreated)
+    /* [in] */ const KIDomNode::QName& ChildNodeName,
+    /* [out] */ KIMutableDomNode::SPtr& UpdatableChildCreated)
 {
     if (!_IsMutable)
     {
@@ -2025,7 +2025,7 @@ DomNode::AppendChild(
 }
 
 ktl::StatusCode
-DomNode::AddChildDom(DomNode& DomToAdd, std::int32_t Index)
+DomNode::AddChildDom(/* [in] */ DomNode& DomToAdd, /* [in] */ std::int32_t Index)
 {
     if (!_IsMutable)
     {
@@ -2100,7 +2100,7 @@ DomNode::AddChildDom(DomNode& DomToAdd, std::int32_t Index)
 }
 
 ktl::StatusCode
-DomNode::SetChildValue(const KIDomNode::QName& ChildNodeName, KVariant& Value, std::int32_t Index)
+DomNode::SetChildValue(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [in] */ KVariant& Value, /* [in] */ std::int32_t Index)
 {
     if (!_IsMutable)
     {
@@ -2119,7 +2119,7 @@ DomNode::SetChildValue(const KIDomNode::QName& ChildNodeName, KVariant& Value, s
 }
 
 ktl::StatusCode
-DomNode::CommonAddChild(const KIDomNode::QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index)
+DomNode::CommonAddChild(/* [in] */ const KIDomNode::QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildAdded, /* [in] */ std::int32_t Index)
 {
     UpdatableChildAdded = nullptr;
 
@@ -2165,11 +2165,11 @@ DomNode::ParserHookBase::~ParserHookBase()
 
 ktl::StatusCode
 DomNode::ParserHookBase::OpenElement(
-    /* ElementNsLength elements */ wchar_t* ElementNs,
-    std::uint32_t  ElementNsLength,
-    /* ElementNameLength elements */ wchar_t* ElementName,
-    std::uint32_t  ElementNameLength,
-    /* null-terminated */ const wchar_t* StartElementSection)
+    /* [in][size_is(ElementNsLength)] */ wchar_t* ElementNs,
+    /* [in] */ std::uint32_t  ElementNsLength,
+    /* [in][size_is(ElementNameLength)] */ wchar_t* ElementName,
+    /* [in] */ std::uint32_t  ElementNameLength,
+    /* [in][string] */ const wchar_t* StartElementSection)
 {
     ktl::StatusCode                status = ktl::status::success;
     NamedDomValue::FQN      elementName;
@@ -2212,13 +2212,13 @@ DomNode::ParserHookBase::OpenElement(
 
 ktl::StatusCode
 DomNode::ParserHookBase::AddAttribute(
-    bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
-    /* AttributeNsLength elements */ wchar_t* AttributeNs,
-    std::uint32_t  AttributeNsLength,
-    /* AttributeNameLength elements */ wchar_t* AttributeName,
-    std::uint32_t  AttributeNameLength,
-    /* ValueLength elements */ wchar_t* Value,
-    std::uint32_t  ValueLength)
+    /* [in] */ bool HeaderAttributes,    // Set to true if these are the <?xml header attributes
+    /* [in][size_is(AttributeNsLength)] */ wchar_t* AttributeNs,
+    /* [in] */ std::uint32_t  AttributeNsLength,
+    /* [in][size_is(AttributeNameLength)] */ wchar_t* AttributeName,
+    /* [in] */ std::uint32_t  AttributeNameLength,
+    /* [in][size_is(ValueLength)] */ wchar_t* Value,
+    /* [in] */ std::uint32_t  ValueLength)
 {
     // Drop header attributes
     if (HeaderAttributes)
@@ -2351,10 +2351,10 @@ DomNode::ParserHookBase::CloseAllAttributes()
 
 ktl::StatusCode
 DomNode::ParserHookBase::AddContent(
-    std::uint32_t  ContentIndex,
-    std::uint32_t  ContentType,
-    /* ContentLength elements */ wchar_t* ContentText,
-    std::uint32_t  ContentLength)
+    /* [in] */ std::uint32_t  ContentIndex,
+    /* [in] */ std::uint32_t  ContentType,
+    /* [in][size_is(ContentLength)] */ wchar_t* ContentText,
+    /* [in] */ std::uint32_t  ContentLength)
 {
     ktl::StatusCode        status = ktl::status::success;
 
@@ -2513,7 +2513,7 @@ DomNode::ParserHookBase::AddContent(
 }
 
 ktl::StatusCode
-DomNode::ParserHookBase::CloseElement(std::uint32_t ElementSectionLength)
+DomNode::ParserHookBase::CloseElement(/* [in] */ std::uint32_t ElementSectionLength)
 {
     static_cast<void>(ElementSectionLength);
     
@@ -2541,7 +2541,7 @@ DomNode::ParserHookBase::CloseElement(std::uint32_t ElementSectionLength)
 }
 
 ktl::StatusCode
-DomNode::ParserHookBase::Done(bool Error)
+DomNode::ParserHookBase::Done(/* [in] */ bool Error)
 {
     static_cast<void>(Error);
     return ktl::status::success;
@@ -2556,7 +2556,7 @@ DomNode::ParserHookBase::ElementWhitespacePreserved()
 
 //*** DomNodeApi implementation
 ktl::StatusCode
-DomNodeApi::Create(DomNode& GraphRoot, DomNode& BackingNode, DomNodeApi::SPtr& Result, KAllocator& Allocator)
+DomNodeApi::Create(/* [in] */ DomNode& GraphRoot, /* [in] */ DomNode& BackingNode, /* [out] */ DomNodeApi::SPtr& Result, /* [in] */ KAllocator& Allocator)
 {
     // Create a API wrapper object
     Result = _new(KTL_TAG_DOM, Allocator) DomNodeApi(GraphRoot, BackingNode);
@@ -2639,7 +2639,7 @@ DomNodeApi::GetValueKtlType()
 }
 
 ktl::StatusCode
-DomNodeApi::GetAttribute(const QName& AttributeName, KVariant& Value)
+DomNodeApi::GetAttribute(/* [in] */ const QName& AttributeName, /* [out] */ KVariant& Value)
 {
     if (_BackingNode == nullptr)
     {
@@ -2650,7 +2650,7 @@ DomNodeApi::GetAttribute(const QName& AttributeName, KVariant& Value)
 }
 
 ktl::StatusCode
-DomNodeApi::GetAllAttributeNames(KArray<QName>& Names)
+DomNodeApi::GetAllAttributeNames(/* [out] */ KArray<QName>& Names)
 {
     if (_BackingNode == nullptr)
     {
@@ -2661,7 +2661,7 @@ DomNodeApi::GetAllAttributeNames(KArray<QName>& Names)
 }
 
 ktl::StatusCode
-DomNodeApi::GetChild(const QName& ChildNodeName, KIDomNode::SPtr& Child, std::int32_t Index)
+DomNodeApi::GetChild(/* [in] */ const QName& ChildNodeName, /* [out] */ KIDomNode::SPtr& Child, /* [in] */ std::int32_t Index)
 {
     if (_BackingNode == nullptr)
     {
@@ -2672,7 +2672,7 @@ DomNodeApi::GetChild(const QName& ChildNodeName, KIDomNode::SPtr& Child, std::in
 }
 
 ktl::StatusCode
-DomNodeApi::GetChildValue(const QName& ChildNodeName, KVariant& Value, std::int32_t Index)
+DomNodeApi::GetChildValue(/* [in] */ const QName& ChildNodeName, /* [out] */ KVariant& Value, /* [in] */ std::int32_t Index)
 {
     if (_BackingNode == nullptr)
     {
@@ -2683,7 +2683,7 @@ DomNodeApi::GetChildValue(const QName& ChildNodeName, KVariant& Value, std::int3
 }
 
 ktl::StatusCode
-DomNodeApi::GetAllChildren(KArray<KIDomNode::SPtr>& Children)
+DomNodeApi::GetAllChildren(/* [out] */ KArray<KIDomNode::SPtr>& Children)
 {
     if (_BackingNode == nullptr)
     {
@@ -2694,7 +2694,7 @@ DomNodeApi::GetAllChildren(KArray<KIDomNode::SPtr>& Children)
 }
 
 ktl::StatusCode
-DomNodeApi::GetChildren(const QName& ChildNodeName, KArray<KIDomNode::SPtr>& Children)
+DomNodeApi::GetChildren(/* [in] */ const QName& ChildNodeName, /* [out] */ KArray<KIDomNode::SPtr>& Children)
 {
     if (_BackingNode == nullptr)
     {
@@ -2706,9 +2706,9 @@ DomNodeApi::GetChildren(const QName& ChildNodeName, KArray<KIDomNode::SPtr>& Chi
 
 ktl::StatusCode
 DomNodeApi::Select(
-    KArray<KIDomNode::SPtr>& Results,
-    WherePredicate Where,
-    void* Context )
+    /* [out] */ KArray<KIDomNode::SPtr>& Results,
+    /* [in] */ WherePredicate Where,
+    /* [in][optional] */ void* Context )
 {
     if (_BackingNode == nullptr)
     {
@@ -2719,7 +2719,7 @@ DomNodeApi::Select(
 }
 
 ktl::StatusCode
-DomNodeApi::SetName(const QName& NodeName)
+DomNodeApi::SetName(/* [in] */ const QName& NodeName)
 {
     if (_BackingNode == nullptr)
     {
@@ -2730,7 +2730,7 @@ DomNodeApi::SetName(const QName& NodeName)
 }
 
 ktl::StatusCode
-DomNodeApi::SetValue(const KVariant& Value)
+DomNodeApi::SetValue(/* [in] */ const KVariant& Value)
 {
     if (_BackingNode == nullptr)
     {
@@ -2741,7 +2741,7 @@ DomNodeApi::SetValue(const KVariant& Value)
 }
 
 ktl::StatusCode
-DomNodeApi::SetValueKtlType(bool IsKtlType)
+DomNodeApi::SetValueKtlType(/* [in] */ bool IsKtlType)
 {
     if (_BackingNode == nullptr)
     {
@@ -2752,7 +2752,7 @@ DomNodeApi::SetValueKtlType(bool IsKtlType)
 }
 
 ktl::StatusCode
-DomNodeApi::SetAttribute(const QName& AttributeName, const KVariant& Value)
+DomNodeApi::SetAttribute(/* [in] */ const QName& AttributeName, /* [in] */ const KVariant& Value)
 {
     if (_BackingNode == nullptr)
     {
@@ -2763,7 +2763,7 @@ DomNodeApi::SetAttribute(const QName& AttributeName, const KVariant& Value)
 }
 
 ktl::StatusCode
-DomNodeApi::DeleteAttribute(const QName& AttributeName)
+DomNodeApi::DeleteAttribute(/* [in] */ const QName& AttributeName)
 {
     if (_BackingNode == nullptr)
     {
@@ -2774,7 +2774,7 @@ DomNodeApi::DeleteAttribute(const QName& AttributeName)
 }
 
 ktl::StatusCode
-DomNodeApi::AddChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index)
+DomNodeApi::AddChild(/* [in] */ const QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildAdded, /* [in] */ std::int32_t Index)
 {
     if (_BackingNode == nullptr)
     {
@@ -2785,7 +2785,7 @@ DomNodeApi::AddChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& Updatab
 }
 
 ktl::StatusCode
-DomNodeApi::DeleteChild(const QName& ChildNodeName, std::int32_t Index)
+DomNodeApi::DeleteChild(/* [in] */ const QName& ChildNodeName, /* [in] */ std::int32_t Index)
 {
     if (_BackingNode == nullptr)
     {
@@ -2796,7 +2796,7 @@ DomNodeApi::DeleteChild(const QName& ChildNodeName, std::int32_t Index)
 }
 
 ktl::StatusCode
-DomNodeApi::DeleteChildren(QName& ChildNodeName)
+DomNodeApi::DeleteChildren(/* [in] */ QName& ChildNodeName)
 {
     if (_BackingNode == nullptr)
     {
@@ -2807,7 +2807,7 @@ DomNodeApi::DeleteChildren(QName& ChildNodeName)
 }
 
 ktl::StatusCode
-DomNodeApi::AppendChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildCreated)
+DomNodeApi::AppendChild(/* [in] */ const QName& ChildNodeName, /* [out] */ KIMutableDomNode::SPtr& UpdatableChildCreated)
 {
     if (_BackingNode == nullptr)
     {
@@ -2818,7 +2818,7 @@ DomNodeApi::AppendChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& Upda
 }
 
 ktl::StatusCode
-DomNodeApi::SetChildValue(const QName& ChildNodeName, KVariant& Value, std::int32_t Index)
+DomNodeApi::SetChildValue(/* [in] */ const QName& ChildNodeName, /* [in] */ KVariant& Value, /* [in] */ std::int32_t Index)
 {
     if (_BackingNode == nullptr)
     {
@@ -2829,7 +2829,7 @@ DomNodeApi::SetChildValue(const QName& ChildNodeName, KVariant& Value, std::int3
 }
 
 ktl::StatusCode
-DomNodeApi::AddChildDom(KIMutableDomNode& DomToAdd, std::int32_t Index)
+DomNodeApi::AddChildDom(/* [in] */ KIMutableDomNode& DomToAdd, /* [in] */ std::int32_t Index)
 {
     if ((_BackingNode == nullptr) || (((DomNodeApi*)&DomToAdd)->_BackingNode == nullptr))
     {
@@ -2841,7 +2841,7 @@ DomNodeApi::AddChildDom(KIMutableDomNode& DomToAdd, std::int32_t Index)
 
 
 ktl::StatusCode
-DomNodeApi::GetValue(const KDomPath& Path, KVariant& Value)
+DomNodeApi::GetValue(/* [in] */ const KDomPath& Path, /* [out] */ KVariant& Value)
 {
     std::vector<KDomPath::PToken> ParseOutput;
     ktl::StatusCode Res = Path.Parse(ParseOutput);
@@ -2930,7 +2930,7 @@ DomNodeApi::GetValue(const KDomPath& Path, KVariant& Value)
 }
 
 ktl::StatusCode
-DomNodeApi::GetNode(const KDomPath& Path, KIDomNode::SPtr& TargetNode)
+DomNodeApi::GetNode(/* [in] */ const KDomPath& Path, KIDomNode::SPtr& TargetNode)
 {
     std::vector<KDomPath::PToken> ParseOutput;
     ktl::StatusCode Res = Path.Parse(ParseOutput);
@@ -3017,7 +3017,7 @@ DomNodeApi::GetNode(const KDomPath& Path, KIDomNode::SPtr& TargetNode)
 }
 
 ktl::StatusCode
-DomNodeApi::GetNodes(const KDomPath& Path, KArray<KIDomNode::SPtr>& ResultSet)
+DomNodeApi::GetNodes(/* [in] */ const KDomPath& Path, /* [out] */ KArray<KIDomNode::SPtr>& ResultSet)
 {
     std::vector<KDomPath::PToken> ParseOutput;
     ktl::StatusCode Res = Path.Parse(ParseOutput);
@@ -3065,7 +3065,7 @@ DomNodeApi::GetNodes(const KDomPath& Path, KArray<KIDomNode::SPtr>& ResultSet)
 }
 
 ktl::StatusCode
-DomNodeApi::GetCount(const KDomPath& Path, std::uint32_t& Count)
+DomNodeApi::GetCount(/* [in] */ const KDomPath& Path, /* [out] */ std::uint32_t& Count)
 {
     std::vector<KDomPath::PToken> ParseOutput;
     ktl::StatusCode Res = Path.Parse(ParseOutput);
@@ -3172,7 +3172,7 @@ DomNodeApi::GetCount(const KDomPath& Path, std::uint32_t& Count)
 }
 
 ktl::StatusCode
-DomNodeApi::GetPath(KString::SPtr& PathToThis)
+DomNodeApi::GetPath(/* [out] */ KString::SPtr& PathToThis)
 try
 {
     std::vector<DomNode::SPtr> nodes;
@@ -3202,7 +3202,7 @@ try
 catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
 ktl::StatusCode
-KIDomNode::ValidateNamespaceAttribute(/* null-terminated */ const wchar_t* Namespace)
+KIDomNode::ValidateNamespaceAttribute(/* [in][string] */ const wchar_t* Namespace)
 {
     ktl::StatusCode status = ktl::status::success;
     KVariant ns;
@@ -3277,10 +3277,10 @@ UnicodeOutputStreamImp::~UnicodeOutputStreamImp()
 
 ktl::StatusCode
 UnicodeOutputStreamImp::Create(
-    KDom::UnicodeOutputStream::SPtr& Result,
-    KAllocator& Allocator,
-    std::uint32_t Tag,
-    std::uint32_t InitialSize)
+    /* [out] */ KDom::UnicodeOutputStream::SPtr& Result,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [in] */ std::uint32_t InitialSize)
 {
     Result = _new(Tag, Allocator) UnicodeOutputStreamImp(InitialSize);
     if (Result == nullptr)
@@ -3321,7 +3321,7 @@ UnicodeOutputStreamImp::NextBufferAddr()
 }
 
 __inline ktl::StatusCode
-UnicodeOutputStreamImp::AppendToBuffer(/* WCSize elements */ wchar_t* Source, std::uint32_t WCSize)
+UnicodeOutputStreamImp::AppendToBuffer(/* [in][size_is(WCSize)] */ wchar_t* Source, /* [in] */ std::uint32_t WCSize)
 {
     ktl::StatusCode    status = GuaranteeSpace(WCSize + 1);
     if (!ktl::status::succeeded(status))
@@ -3355,7 +3355,7 @@ UnicodeOutputStreamImp::GetStreamSize()
 
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(wchar_t Value)
+UnicodeOutputStreamImp::Put(/* [in] */ wchar_t Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(1);
     if (!ktl::status::succeeded(status))
@@ -3373,7 +3373,7 @@ UnicodeOutputStreamImp::Put(wchar_t Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(std::int32_t Value)
+UnicodeOutputStreamImp::Put(/* [in] */ std::int32_t Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(12);
     if (!ktl::status::succeeded(status))
@@ -3391,7 +3391,7 @@ UnicodeOutputStreamImp::Put(std::int32_t Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(std::uint32_t Value)
+UnicodeOutputStreamImp::Put(/* [in] */ std::uint32_t Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(12);
     if (!ktl::status::succeeded(status))
@@ -3408,7 +3408,7 @@ UnicodeOutputStreamImp::Put(std::uint32_t Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(std::int64_t Value)
+UnicodeOutputStreamImp::Put(/* [in] */ std::int64_t Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(21);
     if (!ktl::status::succeeded(status))
@@ -3425,7 +3425,7 @@ UnicodeOutputStreamImp::Put(std::int64_t Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(std::uint64_t Value)
+UnicodeOutputStreamImp::Put(/* [in] */ std::uint64_t Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(21);
     if (!ktl::status::succeeded(status))
@@ -3442,7 +3442,7 @@ UnicodeOutputStreamImp::Put(std::uint64_t Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(opensf::guid& Value)
+UnicodeOutputStreamImp::Put(/* [in] */ opensf::guid& Value)
 {
     ktl::StatusCode    status = GuaranteeSpace(39);
     if (!ktl::status::succeeded(status))
@@ -3460,13 +3460,13 @@ UnicodeOutputStreamImp::Put(opensf::guid& Value)
 
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(/* null-terminated */ const wchar_t* Value)
+UnicodeOutputStreamImp::Put(/* [in][string] */ const wchar_t* Value)
 {
     return AppendToBuffer(const_cast<wchar_t*>(Value), (std::uint32_t)wcslen(Value));
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(KUri::SPtr Value)
+UnicodeOutputStreamImp::Put(/* [in] */ KUri::SPtr Value)
 {
     KStringView view = *Value;
     return AppendToBuffer(static_cast<wchar_t*>(view), view.Length());
@@ -3474,14 +3474,14 @@ UnicodeOutputStreamImp::Put(KUri::SPtr Value)
 
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(KString::SPtr Value)
+UnicodeOutputStreamImp::Put(/* [in] */ KString::SPtr Value)
 {
     KStringView view = *Value;
     return AppendToBuffer(static_cast<wchar_t*>(view), view.Length());
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(KDateTime Value)
+UnicodeOutputStreamImp::Put(/* [in] */ KDateTime Value)
 {
     KString::SPtr tmp;
     ktl::StatusCode status = Value.ToString(GetThisAllocator(), tmp);
@@ -3494,7 +3494,7 @@ UnicodeOutputStreamImp::Put(KDateTime Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(KDuration Value)
+UnicodeOutputStreamImp::Put(/* [in] */ KDuration Value)
 {
     KString::SPtr tmp;
     ktl::StatusCode status = Value.ToString(GetThisAllocator(), tmp);
@@ -3507,7 +3507,7 @@ UnicodeOutputStreamImp::Put(KDuration Value)
 }
 
 ktl::StatusCode
-UnicodeOutputStreamImp::Put(bool Value)
+UnicodeOutputStreamImp::Put(/* [in] */ bool Value)
 {
     KVariant v(Value); // Use the string converter in KVariant for this
     KString::SPtr tmp;
@@ -3522,7 +3522,7 @@ UnicodeOutputStreamImp::Put(bool Value)
 
 //*** KDom static class implementation
 ktl::StatusCode
-KDom::CreateEmpty(KIMutableDomNode::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
+KDom::CreateEmpty(/* [out] */ KIMutableDomNode::SPtr& Result, /* [in] */ KAllocator& Allocator, /* [in] */ std::uint32_t Tag)
 {
     DomRoot::SPtr           result;
     ktl::StatusCode                status = DomRoot::Create(true, result, Allocator, Tag);
@@ -3536,10 +3536,10 @@ KDom::CreateEmpty(KIMutableDomNode::SPtr& Result, KAllocator& Allocator, std::ui
 
 ktl::StatusCode
 KDom::CreateFromBuffer(
-    KBuffer::SPtr Source,
-    KAllocator& Allocator,
-    std::uint32_t Tag,
-    KIMutableDomNode::SPtr& Result)
+    /* [in] */ KBuffer::SPtr Source,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [out] */ KIMutableDomNode::SPtr& Result)
 {
     DomRoot::SPtr           result;
     ktl::StatusCode                status = DomRoot::Create(true, result, Allocator, Tag);
@@ -3559,10 +3559,10 @@ KDom::CreateFromBuffer(
 
 ktl::StatusCode
 KDom::CreateReadOnlyFromBuffer(
-    KBuffer::SPtr Source,
-    KAllocator& Allocator,
-    std::uint32_t Tag,
-    KIDomNode::SPtr& Result)
+    /* [in] */ KBuffer::SPtr Source,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [out] */ KIDomNode::SPtr& Result)
 {
     DomRoot::SPtr           result;
     ktl::StatusCode                status = DomRoot::Create(false, result, Allocator, Tag);
@@ -3581,7 +3581,7 @@ KDom::CreateReadOnlyFromBuffer(
 }
 
 ktl::StatusCode
-KDom::CloneAs(const KIDomNode::SPtr& Source, KIMutableDomNode::SPtr& Result)
+KDom::CloneAs(/* [in] */ const KIDomNode::SPtr& Source, /* [out] */ KIMutableDomNode::SPtr& Result)
 {
     DomNode::SPtr   result = nullptr;
     ktl::StatusCode        status = ktl::status::success;
@@ -3596,7 +3596,7 @@ KDom::CloneAs(const KIDomNode::SPtr& Source, KIMutableDomNode::SPtr& Result)
 }
 
 ktl::StatusCode
-KDom::CloneAs(KIDomNode::SPtr& Source, KIDomNode::SPtr& Result)
+KDom::CloneAs(/* [in] */ KIDomNode::SPtr& Source, /* [out] */ KIDomNode::SPtr& Result)
 {
     DomNode::SPtr   result = nullptr;
     ktl::StatusCode        status;
@@ -3611,7 +3611,7 @@ KDom::CloneAs(KIDomNode::SPtr& Source, KIDomNode::SPtr& Result)
 }
 
 ktl::StatusCode
-KDom::CloneAs(KIMutableDomNode::SPtr& Source, KIMutableDomNode::SPtr& Result)
+KDom::CloneAs(/* [in] */ KIMutableDomNode::SPtr& Source, /* [out] */ KIMutableDomNode::SPtr& Result)
 {
     KIDomNode::SPtr proxy = Source.RawPtr();
     return CloneAs(proxy, Result);
@@ -3619,23 +3619,23 @@ KDom::CloneAs(KIMutableDomNode::SPtr& Source, KIMutableDomNode::SPtr& Result)
 
 
 ktl::StatusCode
-KDom::ToStream(const KIDomNode::SPtr& Source, KIOutputStream& Result)
+KDom::ToStream(/* [in] */ const KIDomNode::SPtr& Source, /* [out] */ KIOutputStream& Result)
 {
     return ((DomNodeApi*)(Source.RawPtr()))->GetBackingNode()->ToStream(Result);
 }
 
 ktl::StatusCode
-KDom::ToStream(KIMutableDomNode::SPtr& Source, KIOutputStream& Result)
+KDom::ToStream(/* [in] */ KIMutableDomNode::SPtr& Source, /* [out] */ KIOutputStream& Result)
 {
     return ((DomNodeApi*)(Source.RawPtr()))->GetBackingNode()->ToStream(Result);
 }
 
 ktl::StatusCode
 KDom::CreateOutputStream(
-    KSharedPtr<UnicodeOutputStream>& Result,
-    KAllocator& Allocator,
-    std::uint32_t Tag,
-    std::uint32_t InitialStreamSize)
+    /* [out] */ KSharedPtr<UnicodeOutputStream>& Result,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t Tag,
+    /* [in] */ std::uint32_t InitialStreamSize)
 {
     return UnicodeOutputStreamImp::Create(Result, Allocator, Tag, InitialStreamSize);
 }
@@ -3643,9 +3643,9 @@ KDom::CreateOutputStream(
 
 ktl::StatusCode
 KDom::ToString(
-     KIDomNode::SPtr Source,
-     KAllocator& Allocator,
-    KString::SPtr& String)
+     /* [in] */ KIDomNode::SPtr Source,
+     /* [in] */ KAllocator& Allocator,
+    /* [out] */ KString::SPtr& String)
 {
     if (!Source)
     {
@@ -3690,9 +3690,9 @@ KDom::ToString(
 
 ktl::StatusCode
 KDom::ToString(
-     KIMutableDomNode::SPtr Source,
-     KAllocator& Allocator,
-    KString::SPtr& String)
+     /* [in] */ KIMutableDomNode::SPtr Source,
+     /* [in] */ KAllocator& Allocator,
+    /* [out] */ KString::SPtr& String)
 {
     KIDomNode::SPtr Root = Source.RawPtr();
     return ToString(Root, Allocator, String);
@@ -3702,9 +3702,9 @@ KDom::ToString(
 
 ktl::StatusCode
 KDom::FromString(
-     KStringView& Src,
-     KAllocator& Allocator,
-    KIMutableDomNode::SPtr& Dom)
+     /* [in] */ KStringView& Src,
+     /* [in] */ KAllocator& Allocator,
+    /* [out] */ KIMutableDomNode::SPtr& Dom)
 {
     ktl::StatusCode status;
     if (Src.IsEmpty())
@@ -3740,9 +3740,9 @@ KDom::FromString(
 
 ktl::StatusCode
 KDom::FromString(
-     KStringView& Src,
-     KAllocator& Allocator,
-    KIDomNode::SPtr& Dom)
+     /* [in] */ KStringView& Src,
+     /* [in] */ KAllocator& Allocator,
+    /* [out] */ KIDomNode::SPtr& Dom)
 {
     KIMutableDomNode::SPtr tmp;
     ktl::StatusCode res = FromString(Src, Allocator, tmp);

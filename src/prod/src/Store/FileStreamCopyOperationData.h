@@ -35,7 +35,7 @@ namespace Store
         __declspec(property(get=get_IsLastChunk)) bool IsLastChunk;
         bool get_IsLastChunk() const { return isLastChunk_; }
 
-        Common::ErrorCode TakeData(Common::ByteBuffer & data)
+        Common::ErrorCode TakeData(/* [out] */ Common::ByteBuffer & data)
         {
             data = std::move(data_);
             return Common::ErrorCodeValue::Success;

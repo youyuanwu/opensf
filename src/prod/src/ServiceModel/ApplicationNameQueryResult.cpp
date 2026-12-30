@@ -26,8 +26,8 @@ ApplicationNameQueryResult::ApplicationNameQueryResult(Uri const & applicationNa
 }
 
 void ApplicationNameQueryResult::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_APPLICATION_NAME_QUERY_RESULT & publicQueryResult) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_APPLICATION_NAME_QUERY_RESULT & publicQueryResult) const
 {
     publicQueryResult.ApplicationName = heap.AddString(applicationName_.ToString());
 }

@@ -15,7 +15,7 @@ using namespace std;
 using namespace Client;
 
 FabricClientImpl::ClientAsyncOperationBase::ClientAsyncOperationBase(
-    FabricClientImpl & client,
+    /* [in] */ FabricClientImpl & client,
     Transport::FabricActivityHeader && activityHeader,
     Common::ErrorCode && passThroughError,
     Common::TimeSpan const timeout,

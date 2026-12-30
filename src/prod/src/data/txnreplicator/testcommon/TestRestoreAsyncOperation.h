@@ -17,11 +17,11 @@ namespace TxnReplicator
 
         public:
             TestRestoreAsyncOperation(
-                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                KString const & backupFolderPath,
-                FABRIC_RESTORE_POLICY restorePolicy,
-                Common::AsyncCallback const & callback,
-                Common::AsyncOperationSPtr const & parent)
+                /* [in] */ TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                /* [in] */ KString const & backupFolderPath,
+                /* [in] */ FABRIC_RESTORE_POLICY restorePolicy,
+                /* [in] */ Common::AsyncCallback const & callback,
+                /* [in] */ Common::AsyncOperationSPtr const & parent)
                 : Common::AsyncOperation(callback, parent, true)
                 , txnReplicator_(transactionalReplicator)
                 , backupFolderPath_(&backupFolderPath)
@@ -34,15 +34,15 @@ namespace TxnReplicator
             }
 
             static Common::ErrorCode End(
-                Common::AsyncOperationSPtr const &);
+                /* [in] */ Common::AsyncOperationSPtr const &);
 
         protected:
             void OnStart(
-                Common::AsyncOperationSPtr const & proxySPtr) override;
+                /* [in] */ Common::AsyncOperationSPtr const & proxySPtr) override;
 
         private:
             void DoRestore(
-                Common::AsyncOperationSPtr const & operation);
+                /* [in] */ Common::AsyncOperationSPtr const & operation);
 
             TxnReplicator::ITransactionalReplicator & txnReplicator_;
             KString::CSPtr backupFolderPath_;

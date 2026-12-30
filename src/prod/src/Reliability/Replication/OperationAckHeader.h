@@ -25,7 +25,7 @@ namespace Reliability
             __declspec(property(get=get_IncarnationId)) Common::Guid const & IncarnationId;
             Common::Guid const & get_IncarnationId() const { return incarnationId_; }
 
-            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+            void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("IncarnationId:{0}", incarnationId_);
             }

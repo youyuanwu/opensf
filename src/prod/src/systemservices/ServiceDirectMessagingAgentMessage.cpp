@@ -35,7 +35,7 @@ MessageUPtr ServiceDirectMessagingAgentMessage::CreateFailureMessage(ErrorCode c
     return message;
 }
 
-void ServiceDirectMessagingAgentMessage::WrapServiceRequest(Message & message, SystemServiceLocation const & primaryLocation)
+void ServiceDirectMessagingAgentMessage::WrapServiceRequest(/* [in][out] */ Message & message, SystemServiceLocation const & primaryLocation)
 {
     message.Headers.Replace(ServiceDirectMessagingHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::DirectMessagingAgent));
@@ -43,7 +43,7 @@ void ServiceDirectMessagingAgentMessage::WrapServiceRequest(Message & message, S
     message.Headers.Replace(primaryLocation.CreateFilterHeader());
 }
 
-void ServiceDirectMessagingAgentMessage::WrapServiceRequest(Client::ClientServerRequestMessage & message, SystemServiceLocation const & primaryLocation)
+void ServiceDirectMessagingAgentMessage::WrapServiceRequest(/* [in][out] */ Client::ClientServerRequestMessage & message, SystemServiceLocation const & primaryLocation)
 {
     message.Headers.Replace(ServiceDirectMessagingHeader(message.Actor, message.Action));
     message.Headers.Replace(ActorHeader(Actor::DirectMessagingAgent));
@@ -51,7 +51,7 @@ void ServiceDirectMessagingAgentMessage::WrapServiceRequest(Client::ClientServer
     message.Headers.Replace(primaryLocation.CreateFilterHeader());
 }
 
-ErrorCode ServiceDirectMessagingAgentMessage::UnwrapFromTransport(Message & message)
+ErrorCode ServiceDirectMessagingAgentMessage::UnwrapFromTransport(/* [in][out] */ Message & message)
 {
     ServiceDirectMessagingHeader dmHeader;
     if (!message.Headers.TryReadFirst(dmHeader))
@@ -77,7 +77,7 @@ ErrorCode ServiceDirectMessagingAgentMessage::UnwrapFromTransport(Message & mess
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(Message & message)
+ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(/* [in][out] */ Message & message)
 {
     if (message.Action == ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction)
     {
@@ -95,7 +95,7 @@ ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(Message & messa
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(Client::ClientServerReplyMessage & message)
+ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(/* [in][out] */ Client::ClientServerReplyMessage & message)
 {
     if (message.Action == ServiceDirectMessagingAgentMessage::DirectMessagingFailureAction)
     {

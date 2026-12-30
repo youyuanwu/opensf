@@ -50,7 +50,7 @@ namespace
 }
 
 #pragma region Callbacks
-void __cdecl OnLeaseEstablished( HANDLE leaseHandle, LPCWSTR remoteLeasingApplicationId, PVOID context )
+void __cdecl OnLeaseEstablished( /* [in] */ HANDLE leaseHandle, /* [in] */ LPCWSTR remoteLeasingApplicationId, /* [in] */ PVOID context )
 {
     if (context != NULL)
     {
@@ -59,7 +59,7 @@ void __cdecl OnLeaseEstablished( HANDLE leaseHandle, LPCWSTR remoteLeasingApplic
     }
 }
 
-void __cdecl OnLeaseFailed( PVOID context )
+void __cdecl OnLeaseFailed( /* [in] */ PVOID context )
 {
     if (context != NULL)
     {
@@ -68,7 +68,7 @@ void __cdecl OnLeaseFailed( PVOID context )
     }
 }
 
-void __cdecl OnRemoteLeasingApplicationFailed( LPCWSTR remoteLeasingApplicationId, PVOID context)
+void __cdecl OnRemoteLeasingApplicationFailed( /* [in] */ LPCWSTR remoteLeasingApplicationId, /* [in] */ PVOID context)
 {
     if (context != NULL)
     {
@@ -78,13 +78,13 @@ void __cdecl OnRemoteLeasingApplicationFailed( LPCWSTR remoteLeasingApplicationI
 }
 
 void __cdecl Dummy_OnArbitration(
-    HANDLE localApplicationHandle,
-    LONGLONG localInstance,
-    LONG localTTL,
-    LPCWSTR remoteSocketAddress,
-    LONGLONG remoteInstance,
-    LONG remoteTTL,
-    PVOID context)
+    /* [in] */ HANDLE localApplicationHandle,
+    /* [in] */ LONGLONG localInstance,
+    /* [in] */ LONG localTTL,
+    /* [in] */ LPCWSTR remoteSocketAddress,
+    /* [in] */ LONGLONG remoteInstance,
+    /* [in] */ LONG remoteTTL,
+    /* [in] */ PVOID context)
 {
     if (context != NULL)
     {
@@ -94,18 +94,18 @@ void __cdecl Dummy_OnArbitration(
 }
 
 void __cdecl OnArbitration(
-    HANDLE localApplicationHandle,
-    LONGLONG localInstance,
-    LONG localTTL,
-    PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
-    LONGLONG remoteInstance,
-    LONG remoteTTL,
-    USHORT remoteVersion,
-    LONGLONG monitorLeaseInstance,
-    LONGLONG subjectLeaseInstance,
-    LONG remoteArbitrationDurationUpperBound,
-    LPCWSTR RemoteLeasingApplicationIdentifier,
-    PVOID context)
+    /* [in] */ HANDLE localApplicationHandle,
+    /* [in] */ LONGLONG localInstance,
+    /* [in] */ LONG localTTL,
+    /* [in] */ PTRANSPORT_LISTEN_ENDPOINT remoteSocketAddress,
+    /* [in] */ LONGLONG remoteInstance,
+    /* [in] */ LONG remoteTTL,
+    /* [in] */ USHORT remoteVersion,
+    /* [in] */ LONGLONG monitorLeaseInstance,
+    /* [in] */ LONGLONG subjectLeaseInstance,
+    /* [in] */ LONG remoteArbitrationDurationUpperBound,
+    /* [in] */ LPCWSTR RemoteLeasingApplicationIdentifier,
+    /* [in] */ PVOID context)
 {
     RemoteLeasingApplicationIdentifier; //TODO value is unused
 
@@ -388,7 +388,7 @@ BOOL LeaseAgent::GetRemoteLeaseExpirationTime(wstring const & remoteLeasingAppli
 BOOL LeaseAgent::CompleteArbitrationSuccessProcessing(
     HANDLE appHandle,
     LONGLONG localInstance,
-    LPCWSTR remoteLeaseAddress,
+    /* [in] */ LPCWSTR remoteLeaseAddress,
     LONGLONG remoteInstance,
     LONG localTTL,
     LONG remoteTTL,
@@ -979,7 +979,7 @@ AsyncOperationSPtr LeaseAgent::BeginEstablish(
     return lease->Establish(leaseTimeoutType, timeout, callback, context );
 }
 
-ErrorCode LeaseAgent::EndEstablish(AsyncOperationSPtr const & operation)
+ErrorCode LeaseAgent::EndEstablish(/* [in] */ AsyncOperationSPtr const & operation)
 {    
     auto thisPtr = AsyncOperation::End<AsyncOperation>(operation);
     return thisPtr->Error;
@@ -1166,7 +1166,7 @@ long ConvertTimeSpanToMilliseconds(TimeSpan ttl)
     return (ttl == TimeSpan::MaxValue ? opensf::lease::MaxLong : static_cast<long>(ttl.TotalMilliseconds()));
 }
 
-void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, TimeSpan localTTL, TimeSpan remoteTTL, BOOL isDelayed)
+void LeaseAgent::CompleteArbitrationSuccessProcessing(LONGLONG localInstance, /* [in] */ LPCWSTR remoteLeaseAddress, LONGLONG remoteInstance, TimeSpan localTTL, TimeSpan remoteTTL, BOOL isDelayed)
 {
     AcquireExclusiveLock lock(leaseAgentLock_);
     if (!appHandle_)

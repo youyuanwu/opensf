@@ -29,23 +29,23 @@ namespace Data
         public:
 
             static CheckpointManager::SPtr Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                ILogTruncationManager & logtruncationManager,
-                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                ReplicatedLogManager & replicatedLogManager,
-                TransactionMap & transactionMap,
-                TxnReplicator::IStateProviderManager & stateManager,
-                IBackupLog & backupManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords,
-                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                KAllocator & allocator);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ILogTruncationManager & logtruncationManager,
+                /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TransactionMap & transactionMap,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ IBackupLog & backupManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords,
+                /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ KAllocator & allocator);
 
             static std::uint32_t CalculateTruncationTimerDurationMs(
-                Common::DateTime lastPeriodicCheckpointTime,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                PeriodicCheckpointTruncationState::Enum const & state);
+                /* [in] */ Common::DateTime lastPeriodicCheckpointTime,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ PeriodicCheckpointTruncationState::Enum const & state);
 
             __declspec(property(get = get_LastStableLsn)) std::int64_t LastStableLsn;
             std::int64_t get_LastStableLsn() const override
@@ -104,43 +104,43 @@ namespace Data
             // Locking around completeCheckpoint ensures that all checkpoint files being backed up belong to the same checkpoint.
             //
             ktl::Awaitable<bool> AcquireBackupAndCopyConsistencyLockAsync(
-                KStringView const locker,
-                KDuration const & timeout,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KStringView const locker,
+                /* [in] */ KDuration const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<bool> AcquireBackupAndCopyConsistencyLockAsync(KStringView const locker);
+            ktl::Awaitable<bool> AcquireBackupAndCopyConsistencyLockAsync(/* [in] */ KStringView const locker);
 
             //
             // Protects backup, preparecheckpoint and performcheckpoint
             //
             ktl::Awaitable<bool> AcquireStateManagerApiLockAsync(
-                KStringView const locker,
-                KDuration const & timeout,
-                ktl::CancellationToken const & cancellationToken) override;
+                /* [in] */ KStringView const locker,
+                /* [in] */ KDuration const & timeout,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> CancelFirstCheckpointOnIdleDueToIncompleteCopy(
-                LogRecordLib::BeginCheckpointLogRecord & checkpointRecord,
-                std::int64_t copiedUptoLsn
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord & checkpointRecord,
+                /* [in] */ std::int64_t copiedUptoLsn
             );
 
             ktl::Awaitable<void> CompleteFirstCheckpointOnIdleAndRenameLog(
-                LogRecordLib::BeginCheckpointLogRecord & checkpointRecord,
-                std::int64_t copiedUptoLsn
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord & checkpointRecord,
+                /* [in] */ std::int64_t copiedUptoLsn
             );
 
-            void AppendBarrierOnSecondary(LogRecordLib::BarrierLogRecord & barrierRecord);
+            void AppendBarrierOnSecondary(/* [in] */ LogRecordLib::BarrierLogRecord & barrierRecord);
 
             //
             // Calls prepare, waits for the lsn to become stable and marks the log record as applied if
             // record was successfully flushed and prepared.
             //
             ktl::Awaitable<void> ApplyCheckpointIfPermittedAsync(
-                LogRecordLib::LogRecord & record,
-                ktl::StatusCode flushError) override;
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ ktl::StatusCode flushError) override;
 
             void ApplyLogHeadTruncationIfPermitted(
-                LogRecordLib::LogRecord & record,
-                ktl::StatusCode flushError) override;
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ ktl::StatusCode flushError) override;
 
             //
             // If a pending checkpoint or log truncation is taking too long, secondary stops pumping additional operations until the pending operation completes
@@ -158,16 +158,16 @@ namespace Data
             // It needs to go through the checkpoint manager as a checkpoint could alter the state of the log records to be copied
             //
             LogRecordLib::CopyModeFlag::Enum GetLogRecordsToCopy(
-                LogRecordLib::ProgressVector & targetProgressVector,
-                TxnReplicator::Epoch const & targetLogHeadEpoch,
-                std::int64_t targetLogHeadLsn,
-                std::int64_t targetLogTailLsn,
-                std::int64_t lastRecoveredAtomicRedoOperationLsn,
-                std::int64_t targetReplicaId,
-                std::int64_t & sourceStartingLsn,
-                std::int64_t & targetStartingLsn,
-                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr & logRecordsToCopy,
-                LogRecordLib::BeginCheckpointLogRecord::SPtr & completedBeginCheckpointRecord) override;
+                /* [in] */ LogRecordLib::ProgressVector & targetProgressVector,
+                /* [in] */ TxnReplicator::Epoch const & targetLogHeadEpoch,
+                /* [in] */ std::int64_t targetLogHeadLsn,
+                /* [in] */ std::int64_t targetLogTailLsn,
+                /* [in] */ std::int64_t lastRecoveredAtomicRedoOperationLsn,
+                /* [in] */ std::int64_t targetReplicaId,
+                /* [out] */ std::int64_t & sourceStartingLsn,
+                /* [out] */ std::int64_t & targetStartingLsn,
+                /* [out] */ Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr>::SPtr & logRecordsToCopy,
+                /* [out] */ LogRecordLib::BeginCheckpointLogRecord::SPtr & completedBeginCheckpointRecord) override;
 
             //
             // Uses the truncation manager to decide to index or truncate the log
@@ -175,41 +175,41 @@ namespace Data
             void InsertPhysicalRecordsIfNecessary();
 
             void InsertPhysicalRecordsIfNecessary(
-                bool & addedIndex,
-                bool & addedTruncateHead);
+                /* [out] */ bool & addedIndex,
+                /* [out] */ bool & addedTruncateHead);
 
             void InsertPhysicalRecordsIfNecessaryOnSecondary(
-                std::int64_t copiedUptoLsn,
-                DrainingStream::Enum drainingStream,
-                LogRecordLib::LogicalLogRecord & record);
+                /* [in] */ std::int64_t copiedUptoLsn,
+                /* [in] */ DrainingStream::Enum drainingStream,
+                /* [in] */ LogRecordLib::LogicalLogRecord & record);
 
             //
             // Uses the truncation manager to decide to checkpoint based on the thresholds.
             // Additionally, this is invoked by the ReplicatedLogManager when it has a group commit(barrier) record appended
             //
-            LogRecordLib::BeginCheckpointLogRecord::SPtr CheckpointIfNecessary(bool isPrimary);
+            LogRecordLib::BeginCheckpointLogRecord::SPtr CheckpointIfNecessary(/* [in] */ bool isPrimary);
 
-            void ReleaseBackupAndCopyConsistencyLock(KStringView const & lockReleaser) override;
+            void ReleaseBackupAndCopyConsistencyLock(/* [in] */ KStringView const & lockReleaser) override;
 
-            void ReleaseStateManagerApiLock(KStringView const & lockReleaser) override;
+            void ReleaseStateManagerApiLock(/* [in] */ KStringView const & lockReleaser) override;
 
-            ktl::StatusCode ReplicateBarrier(LogRecordLib::BarrierLogRecord::SPtr & result);
+            ktl::StatusCode ReplicateBarrier(/* [out] */ LogRecordLib::BarrierLogRecord::SPtr & result);
 
             //
             // Used by the primary to request a new group commit after a commit transaction
             //
             void RequestGroupCommit();
 
-            void ResetStableLsn(std::int64_t lsn);
+            void ResetStableLsn(/* [in] */ std::int64_t lsn);
 
             void Reuse();
 
-            ktl::StatusCode ErrorIfThrottled(LogRecordLib::LogicalLogRecord const & record) noexcept;
+            ktl::StatusCode ErrorIfThrottled(/* [in] */ LogRecordLib::LogicalLogRecord const & record) noexcept;
 
             // Resume the periodic checkpoint/truncation lifecycle as necessary
             void Recover(
-                Data::LogRecordLib::BeginCheckpointLogRecord::SPtr & lastCompletedBeginCheckpointRecord,
-                std::int64_t recoveredTruncationTime);
+                /* [in] */ Data::LogRecordLib::BeginCheckpointLogRecord::SPtr & lastCompletedBeginCheckpointRecord,
+                /* [in] */ std::int64_t recoveredTruncationTime);
 
             void CancelPeriodicCheckpointTimer();
 
@@ -226,7 +226,7 @@ namespace Data
                 K_FORCE_SHARED(GroupCommitWorkItem)
 
             public:
-                GroupCommitWorkItem(CheckpointManager & parent);
+                GroupCommitWorkItem(/* [in] */ CheckpointManager & parent);
 
                 void Execute();
 
@@ -249,9 +249,9 @@ namespace Data
 
             public:
                 AbortOldTransactionsWorkItem(
-                    CheckpointManager & parent,
-                    KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> && abortTxList,
-                    std::int64_t checkpointPreventedAtLsn);
+                    /* [in] */ CheckpointManager & parent,
+                    /* [in] */ KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> && abortTxList,
+                    /* [in] */ std::int64_t checkpointPreventedAtLsn);
 
                 void Execute();
 
@@ -262,88 +262,88 @@ namespace Data
             };
 
             CheckpointManager(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                ILogTruncationManager & logtruncationManager,
-                RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-                ReplicatedLogManager & replicatedLogManager,
-                TransactionMap & transactionMap,
-                TxnReplicator::IStateProviderManager & stateManager,
-                IBackupLog & backupManager,
-                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                LogRecordLib::InvalidLogRecords & invalidLogRecords);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ ILogTruncationManager & logtruncationManager,
+                /* [in] */ RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+                /* [in] */ ReplicatedLogManager & replicatedLogManager,
+                /* [in] */ TransactionMap & transactionMap,
+                /* [in] */ TxnReplicator::IStateProviderManager & stateManager,
+                /* [in] */ IBackupLog & backupManager,
+                /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                /* [in] */ TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                /* [in] */ Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                /* [in] */ LogRecordLib::InvalidLogRecords & invalidLogRecords);
 
             void AbortOldTransactions(
-                KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> && abortTxList,
-                std::int64_t checkpointPreventedAtLsn);
+                /* [in] */ KArray<LogRecordLib::BeginTransactionOperationLogRecord::SPtr> && abortTxList,
+                /* [in] */ std::int64_t checkpointPreventedAtLsn);
 
-            ktl::Awaitable<bool> AcquireStateManagerApiLockAsync(KStringView const locker);
+            ktl::Awaitable<bool> AcquireStateManagerApiLockAsync(/* [in] */ KStringView const locker);
 
             void ApplyCheckpointOrLogHeadTruncationIfNecessaryCallerHoldsLock();
 
             ktl::Task ArmGroupCommitCallerHoldsLock();
 
-            ktl::Task ArmGroupCommitTimerCallerHoldsLock(std::uint32_t delayInMilliseconds);
+            ktl::Task ArmGroupCommitTimerCallerHoldsLock(/* [in] */ std::uint32_t delayInMilliseconds);
 
-            void CheckpointApply(ktl::StatusCode flushError);
+            void CheckpointApply(/* [in] */ ktl::StatusCode flushError);
 
-            ktl::Awaitable<ktl::StatusCode> CompleteStateProviderCheckpointAsync(LogRecordLib::BeginCheckpointLogRecord & checkpointRecord);
+            ktl::Awaitable<ktl::StatusCode> CompleteStateProviderCheckpointAsync(/* [in] */ LogRecordLib::BeginCheckpointLogRecord & checkpointRecord);
 
             ktl::Task GroupCommit();
 
             bool IndexIfNecessary();
 
             ktl::Task InitiateCheckpoint(
-                bool isPrimary,
-                bool isFirstCheckpointOnFullCopy,
-                LogRecordLib::BeginCheckpointLogRecord::SPtr & beginCheckpoint);
+                /* [in] */ bool isPrimary,
+                /* [in] */ bool isFirstCheckpointOnFullCopy,
+                /* [out] */ LogRecordLib::BeginCheckpointLogRecord::SPtr & beginCheckpoint);
 
             void LogHeadTruncationApply(
-                LogRecordLib::TruncateHeadLogRecord & truncateHeadRecord,
-                ktl::StatusCode flushError);
+                /* [in] */ LogRecordLib::TruncateHeadLogRecord & truncateHeadRecord,
+                /* [in] */ ktl::StatusCode flushError);
 
             ktl::Awaitable<void> LogHeadTruncationProcessAsync();
 
-            ktl::Task PerformCheckpointAsync(ktl::StatusCode processingError);
+            ktl::Task PerformCheckpointAsync(/* [in] */ ktl::StatusCode processingError);
 
-            ktl::Awaitable<ktl::StatusCode> PerformStateProviderCheckpointAsync(LogRecordLib::BeginCheckpointLogRecord & checkpointRecord);
+            ktl::Awaitable<ktl::StatusCode> PerformStateProviderCheckpointAsync(/* [in] */ LogRecordLib::BeginCheckpointLogRecord & checkpointRecord);
 
             ktl::Awaitable<ktl::StatusCode> CompleteCheckpointAndRenameIfNeeded(
-                LogRecordLib::BeginCheckpointLogRecord & checkpointRecord,
-                bool renameCopyLog);
+                /* [in] */ LogRecordLib::BeginCheckpointLogRecord & checkpointRecord,
+                /* [in] */ bool renameCopyLog);
 
             void ProcessBarrierRecord(
-                LogRecordLib::BarrierLogRecord & barrierRecord,
-                ktl::StatusCode errorCode,
-                bool isPrimary);
+                /* [in] */ LogRecordLib::BarrierLogRecord & barrierRecord,
+                /* [in] */ ktl::StatusCode errorCode,
+                /* [in] */ bool isPrimary);
 
-            ktl::Task ProcessBarrierRecordOnSecondaryAsync(LogRecordLib::BarrierLogRecord & barrierRecord);
+            ktl::Task ProcessBarrierRecordOnSecondaryAsync(/* [in] */ LogRecordLib::BarrierLogRecord & barrierRecord);
 
             void ProcessError(
-                LogRecordLib::LogRecord & record,
-                KStringView const & messagePrefix,
-                ktl::StatusCode errorCode);
+                /* [in] */ LogRecordLib::LogRecord & record,
+                /* [in] */ KStringView const & messagePrefix,
+                /* [in] */ ktl::StatusCode errorCode);
 
             void ProcessStableLsnCallerHoldsLock(
-                std::int64_t stableLsn,
-                LogRecordLib::BarrierLogRecord & barrierRecord);
+                /* [in] */ std::int64_t stableLsn,
+                /* [in] */ LogRecordLib::BarrierLogRecord & barrierRecord);
 
-            ktl::StatusCode ReplicateBarrier(LogRecordLib::BarrierLogRecord & record);
+            ktl::StatusCode ReplicateBarrier(/* [in] */ LogRecordLib::BarrierLogRecord & record);
 
-            ktl::Task ScheduleProcessingOnPrimary(LogRecordLib::BarrierLogRecord & record);
+            ktl::Task ScheduleProcessingOnPrimary(/* [in] */ LogRecordLib::BarrierLogRecord & record);
 
             ktl::Task TruncateHeadIfNecessary(bool addedTruncateHead);
 
-            void InvokeLogicalRecordProcessedCallback(LogRecordLib::LogicalLogRecord & logicalRecord);
+            void InvokeLogicalRecordProcessedCallback(/* [in] */ LogRecordLib::LogicalLogRecord & logicalRecord);
 
-            void InvokePhysicalRecordProcessedCallback(LogRecordLib::PhysicalLogRecord & physicalRecord);
+            void InvokePhysicalRecordProcessedCallback(/* [in] */ LogRecordLib::PhysicalLogRecord & physicalRecord);
 
-            void OnCompletePendingLogHeadTruncation(Data::LogRecordLib::TruncationState::Enum truncationState);
+            void OnCompletePendingLogHeadTruncation(/* [in] */ Data::LogRecordLib::TruncationState::Enum truncationState);
  
             void OnCompletePendingCheckpoint(
-                ktl::StatusCode status,
-                Data::LogRecordLib::CheckpointState::Enum checkpointState);
+                /* [in] */ ktl::StatusCode status,
+                /* [in] */ Data::LogRecordLib::CheckpointState::Enum checkpointState);
 
             void TimerCallback();
 

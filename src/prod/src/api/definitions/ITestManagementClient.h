@@ -28,7 +28,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetInvokeDataLossProgress(
             Common::AsyncOperationSPtr const &,
-            IInvokeDataLossProgressResultPtr &result) = 0;
+            /* [out] */ IInvokeDataLossProgressResultPtr &result) = 0;
 
         // Invoke Quorum Loss
         virtual Common::AsyncOperationSPtr BeginInvokeQuorumLoss(
@@ -46,7 +46,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetInvokeQuorumLossProgress(
             Common::AsyncOperationSPtr const &,
-            IInvokeQuorumLossProgressResultPtr &result) = 0;
+            /* [out] */ IInvokeQuorumLossProgressResultPtr &result) = 0;
 
         // Restart Partition
         virtual Common::AsyncOperationSPtr BeginRestartPartition(
@@ -64,7 +64,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetRestartPartitionProgress(
             Common::AsyncOperationSPtr const &,
-            IRestartPartitionProgressResultPtr &result) = 0;
+            /* [out] */ IRestartPartitionProgressResultPtr &result) = 0;
 
 
         virtual Common::AsyncOperationSPtr BeginGetTestCommandStatusList(
@@ -76,7 +76,7 @@ namespace Api
 
         virtual Common::ErrorCode EndGetTestCommandStatusList(
             Common::AsyncOperationSPtr const &,
-            std::vector<ServiceModel::TestCommandListQueryResult> &result) = 0;
+            /* [in][out] */ std::vector<ServiceModel::TestCommandListQueryResult> &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCancelTestCommand(
             Management::FaultAnalysisService::CancelTestCommandDescription const &,
@@ -108,10 +108,10 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetChaos(
             Common::AsyncOperationSPtr const &,
-            IChaosDescriptionResultPtr &result) = 0;
+            /* [out] */ IChaosDescriptionResultPtr &result) = 0;
         virtual Common::ErrorCode EndGetChaos(
             Common::AsyncOperationSPtr const &,
-            ISystemServiceApiResultPtr &result) = 0;
+            /* [out] */ ISystemServiceApiResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetChaosReport(
             Management::FaultAnalysisService::GetChaosReportDescription const &,
@@ -120,7 +120,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetChaosReport(
             Common::AsyncOperationSPtr const &,
-            IChaosReportResultPtr &result) = 0;
+            /* [out] */ IChaosReportResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetChaosEvents(
             Management::FaultAnalysisService::GetChaosEventsDescription const &,
@@ -129,10 +129,10 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetChaosEvents(
             Common::AsyncOperationSPtr const &,
-            IChaosEventsSegmentResultPtr &result) = 0;
+            /* [out] */ IChaosEventsSegmentResultPtr &result) = 0;
         virtual Common::ErrorCode EndGetChaosEvents(
             Common::AsyncOperationSPtr const &,
-            ISystemServiceApiResultPtr &result) = 0;
+            /* [out] */ ISystemServiceApiResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginStartNodeTransition(
             Management::FaultAnalysisService::StartNodeTransitionDescription const &,
@@ -149,7 +149,7 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetNodeTransitionProgress(
             Common::AsyncOperationSPtr const &,
-            INodeTransitionProgressResultPtr &result) = 0;
+            /* [out] */ INodeTransitionProgressResultPtr &result) = 0;
 
         // Chaos - Scheduler
 	    virtual Common::AsyncOperationSPtr BeginGetChaosSchedule(
@@ -158,10 +158,10 @@ namespace Api
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetChaosSchedule(
             Common::AsyncOperationSPtr const &,
-            IChaosScheduleDescriptionResultPtr &result) = 0;
+            /* [out] */ IChaosScheduleDescriptionResultPtr &result) = 0;
         virtual Common::ErrorCode EndGetChaosSchedule(
             Common::AsyncOperationSPtr const &,
-            ISystemServiceApiResultPtr &result) = 0;
+            /* [out] */ ISystemServiceApiResultPtr &result) = 0;
 
         virtual Common::AsyncOperationSPtr BeginSetChaosSchedule(
             Management::FaultAnalysisService::SetChaosScheduleDescription const & setChaosScheduleDescription,

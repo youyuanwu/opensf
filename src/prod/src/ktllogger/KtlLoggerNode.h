@@ -41,7 +41,7 @@ namespace KtlLogger
             Common::AsyncCallback const &, 
             Common::AsyncOperationSPtr const &) override ;
 
-        Common::ErrorCode OnEndOpen(Common::AsyncOperationSPtr const &) override;
+        Common::ErrorCode OnEndOpen(/* [in] */ Common::AsyncOperationSPtr const &) override;
 
         Common::AsyncOperationSPtr OnBeginClose(
             Common::TimeSpan,
@@ -100,9 +100,9 @@ namespace KtlLogger
             }
 
             static Common::ErrorCode End(
-                Common::AsyncOperationSPtr const & operation,
-                std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& applicationSharedLogSettings,
-                std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& systemServicesSharedLogSettings)
+                /* [in] */ Common::AsyncOperationSPtr const & operation,
+                /* [out] */ std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& applicationSharedLogSettings,
+                /* [out] */ std::unique_ptr<KtlLogManager::SharedLogContainerSettings>& systemServicesSharedLogSettings)
             {
                 auto thisPtr = Common::AsyncOperation::End<OpenAsyncOperation>(operation);
                 

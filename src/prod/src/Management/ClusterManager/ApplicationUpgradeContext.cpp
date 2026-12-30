@@ -315,8 +315,8 @@ void ApplicationUpgradeContext::AddTargetServicePackage(
 
 bool ApplicationUpgradeContext::TryGetTargetServicePackage(
     ServiceModelTypeName const & typeName, 
-    ServiceModelPackageName & packageName,
-    ServiceModelVersion & packageVersion)
+    /* [out] */ ServiceModelPackageName & packageName,
+    /* [out] */ ServiceModelVersion & packageVersion)
 {
     auto findIt = targetServicePackages_.find(typeName);
 
@@ -507,7 +507,7 @@ bool ApplicationUpgradeContext::TryInterrupt()
 
 bool ApplicationUpgradeContext::TryModifyUpgrade(
     ApplicationUpgradeUpdateDescription const & update,
-    wstring & validationErrorMessage)
+    /* [out] */ wstring & validationErrorMessage)
 {
     // Converting from public to internal API already performs these
     // checks, but serializing from JSON does not.

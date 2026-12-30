@@ -20,7 +20,7 @@ namespace Naming
 
     RemoveServiceAtNameOwnerAsyncOperation::RemoveServiceAtNameOwnerAsyncOperation(
         NamingUri const & name,
-        NamingStore & store,
+        /* [in] */ NamingStore & store,
         bool isDeletionComplete,
         FabricActivityHeader const & activityHeader,
         TimeSpan const timeout,
@@ -45,7 +45,7 @@ namespace Naming
 
     ErrorCode RemoveServiceAtNameOwnerAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        FABRIC_SEQUENCE_NUMBER & result)
+        /* [out] */ FABRIC_SEQUENCE_NUMBER & result)
     {
         auto casted = AsyncOperation::End<RemoveServiceAtNameOwnerAsyncOperation>(operation);
 

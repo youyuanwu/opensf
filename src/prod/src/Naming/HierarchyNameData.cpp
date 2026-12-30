@@ -61,7 +61,7 @@ namespace Naming
         }
     }
 
-    void HierarchyNameData::Flags::WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const
+    void HierarchyNameData::Flags::WriteTo(/* [in] */ Common::TextWriter & writer, Common::FormatOptions const &) const
     {
         writer << (IsImplicit() ? "I" : "E");
     }

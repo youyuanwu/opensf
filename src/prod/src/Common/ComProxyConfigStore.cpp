@@ -139,7 +139,7 @@ void ComProxyConfigStore::SetIgnoreUpdateFailures(bool value)
 wstring ComProxyConfigStore::ReadString(
     wstring const & section,
     wstring const & key,
-    bool & isEncrypted) const
+    /* [out] */ bool & isEncrypted) const
 {
     HRESULT hr;
     ComPointer<IFabricStringResult> result;
@@ -267,7 +267,7 @@ ConfigStoreSPtr ComProxyConfigStore::Create(GetConfigStoreImpl const & getConfig
     return proxyStore;
 }
 
-ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(wstring & envVarName, wstring & envVarValue)
+ErrorCode ComProxyConfigStore::FabricGetConfigStoreEnvironmentVariable(/* [out] */ wstring & envVarName, /* [out] */ wstring & envVarValue)
 {
     ComPointer<IFabricStringResult> envVarNameResult;
     ComPointer<IFabricStringResult> envVarValueResult;

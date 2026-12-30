@@ -183,7 +183,7 @@ Common::ErrorCode StartUpgradeDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StartUpgradeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_UPGRADE_DESCRIPTION & result) const
+void StartUpgradeDescription::ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_START_UPGRADE_DESCRIPTION & result) const
 {
     result.ClusterConfig = heap.AddString(clusterConfig_);
     result.HealthCheckWaitDurationInSeconds = ToPublicTimeInSeconds(healthCheckWaitDuration_);

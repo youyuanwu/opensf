@@ -17,11 +17,11 @@ using namespace DNS;
 
 /*static*/
 void DnsNodeCacheMonitor::Create(
-    DnsNodeCacheMonitor::SPtr& spCache,
-    KAllocator& allocator,
-    const DnsServiceParams& params,
-    IDnsTracer& tracer,
-    IDnsCache& dnsCache
+    /* [out] */ DnsNodeCacheMonitor::SPtr& spCache,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const DnsServiceParams& params,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ IDnsCache& dnsCache
 )
 {
     spCache = _new(TAG, allocator) DnsNodeCacheMonitor(params, tracer, dnsCache);
@@ -29,9 +29,9 @@ void DnsNodeCacheMonitor::Create(
 }
 
 DnsNodeCacheMonitor::DnsNodeCacheMonitor(
-    const DnsServiceParams& params,
-    IDnsTracer& tracer,
-    IDnsCache& dnsCache
+    /* [in] */ const DnsServiceParams& params,
+    /* [in] */ IDnsTracer& tracer,
+    /* [in] */ IDnsCache& dnsCache
 ) : _params(params),
 _tracer(tracer),
 _cache(dnsCache)
@@ -43,7 +43,7 @@ DnsNodeCacheMonitor::~DnsNodeCacheMonitor()
 }
 
 bool DnsNodeCacheMonitor::StartMonitor(
-    KAsyncContextBase* const parent
+    /* [in][optional] */ KAsyncContextBase* const parent
 )
 {
 #if !defined(PLATFORM_UNIX)    
@@ -121,7 +121,7 @@ bool DnsNodeCacheMonitor::FlushCache()
 }
 
 void DnsNodeCacheMonitor::OnDnsCachePut(
-    KString& dnsName
+    /* [in] */ KString& dnsName
 )
 {
 #if !defined(PLATFORM_UNIX)

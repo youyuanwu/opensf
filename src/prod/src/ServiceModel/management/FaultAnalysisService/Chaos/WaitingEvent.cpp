@@ -79,8 +79,8 @@ ErrorCode WaitingEvent::FromPublicApi(
 }
 
 ErrorCode WaitingEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & result) const
 {
     auto publicWaitingEvent = heap.AddItem<FABRIC_WAITING_EVENT>();
     publicWaitingEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);

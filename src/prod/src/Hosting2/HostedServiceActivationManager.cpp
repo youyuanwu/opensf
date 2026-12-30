@@ -295,7 +295,7 @@ class HostedServiceActivationManager::CloseAsyncOperation : public AsyncOperatio
 {
 public:
     CloseAsyncOperation(
-        HostedServiceActivationManager & owner,
+        /* [in] */ HostedServiceActivationManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -467,11 +467,11 @@ class HostedServiceActivationManager::StartHostedServiceAsyncOperation : public 
 public:
 
     StartHostedServiceAsyncOperation(
-        HostedServiceActivationManager& owner,
-        HostedServiceSPtr const & hostedService,
-        IpcReceiverContextUPtr context,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent)
+        /* [in] */ HostedServiceActivationManager& owner,
+        /* [in] */ HostedServiceSPtr const & hostedService,
+        /* [in][optional] */ IpcReceiverContextUPtr context,
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
         hostedService_(hostedService),
@@ -549,12 +549,12 @@ class HostedServiceActivationManager::UpdateHostedServiceAsyncOperation : public
 public:
 
     UpdateHostedServiceAsyncOperation(
-        HostedServiceActivationManager& owner,
-        HostedServiceSPtr const & hostedService,
-        HostedServiceParameters const & params,
-        IpcReceiverContextUPtr context,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent)
+        /* [in] */ HostedServiceActivationManager& owner,
+        /* [in] */ HostedServiceSPtr const & hostedService,
+        /* [in] */ HostedServiceParameters const & params,
+        /* [in] */ IpcReceiverContextUPtr context,
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
         hostedService_(hostedService),
@@ -566,11 +566,11 @@ public:
     }
 
     UpdateHostedServiceAsyncOperation(
-        HostedServiceActivationManager& owner,
-        HostedServiceSPtr const & hostedService,
-        wstring const & section,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent)
+        /* [in] */ HostedServiceActivationManager& owner,
+        /* [in] */ HostedServiceSPtr const & hostedService,
+        /* [in] */ wstring const & section,
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
         hostedService_(hostedService),
@@ -704,12 +704,12 @@ class HostedServiceActivationManager::StopHostedServiceAsyncOperation : public A
 public:
 
     StopHostedServiceAsyncOperation(
-        HostedServiceActivationManager& owner,
-        HostedServiceSPtr const & hostedService,
-        bool stopGracefully,
-        IpcReceiverContextUPtr context,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent)
+        /* [in] */ HostedServiceActivationManager& owner,
+        /* [in] */ HostedServiceSPtr const & hostedService,
+        /* [in] */ bool stopGracefully,
+        /* [in][optional] */ IpcReceiverContextUPtr context,
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
         owner_(owner),
         hostedService_(hostedService),
@@ -882,7 +882,7 @@ ErrorCode HostedServiceActivationManager::ValidateRunasParams(wstring AccountNam
 
 void HostedServiceActivationManager::SendReply(
     Common::ErrorCode error,
-    Transport::IpcReceiverContextUPtr & context)
+    /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     FabricHostOperationReply replyBody(error);
     MessageUPtr reply = make_unique<Message>(replyBody);
@@ -897,7 +897,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(
     wstring const & runasAccountName,
     wstring const & runasPassword,
     bool runasPasswordEncrypted,
-    SecurityUserSPtr & secUser)
+    /* [out] */ SecurityUserSPtr & secUser)
 {
     secUser = nullptr;
     if (!runasSpecified)
@@ -960,7 +960,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode HostedServiceActivationManager::CreateSecurityUser(HostedServiceParameters const & params, SecurityUserSPtr & secUser)
+ErrorCode HostedServiceActivationManager::CreateSecurityUser(HostedServiceParameters const & params, /* [out] */ SecurityUserSPtr & secUser)
 {
     return CreateSecurityUser(
         params.ServiceName,
@@ -973,7 +973,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(HostedServiceParame
         secUser);
 }
 
-ErrorCode HostedServiceActivationManager::CreateSecurityUser(wstring const & section, StringMap const & entries, SecurityUserSPtr & secUser)
+ErrorCode HostedServiceActivationManager::CreateSecurityUser(wstring const & section, StringMap const & entries, /* [out] */ SecurityUserSPtr & secUser)
 {
     wstring runasAccountName;
     SecurityPrincipalAccountType::Enum runasAccountType = SecurityPrincipalAccountType::NetworkService;
@@ -1028,7 +1028,7 @@ ErrorCode HostedServiceActivationManager::CreateSecurityUser(wstring const & sec
         secUser);
 }
 
-void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(StringMap const & entries, wstring & thumbprint)
+void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(StringMap const & entries, /* [out] */ wstring & thumbprint)
 {
     auto iter = entries.find(Constants::HostedServiceSSLCertFindValue);
     if (iter == entries.end())
@@ -1040,7 +1040,7 @@ void HostedServiceActivationManager::GetHostedServiceCertificateThumbprint(Strin
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 ErrorCode HostedServiceActivationManager::CreateContainerActivatorService(
-    HostedServiceSPtr & containerActivatorSerivce)
+    /* [out] */ HostedServiceSPtr & containerActivatorSerivce)
 {
     wstring fabricCodePath;
     auto error = FabricEnvironment::GetFabricCodePath(fabricCodePath);
@@ -1693,8 +1693,8 @@ void HostedServiceActivationManager::UnregisterIpcRequestHandler()
 }
 
 void HostedServiceActivationManager::ProcessIpcMessage(
-    Message & message,
-    IpcReceiverContextUPtr & context)
+    /* [in] */ Message & message,
+    /* [in] */ IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     WriteNoise(
@@ -1722,8 +1722,8 @@ void HostedServiceActivationManager::ProcessIpcMessage(
 }
 
 void HostedServiceActivationManager::ProcessActivateHostedServiceRequest(
-    Message & message,
-    IpcReceiverContextUPtr & context)
+    /* [in] */ Message & message,
+    /* [in] */ IpcReceiverContextUPtr & context)
 {
     ActivateHostedServiceRequest request;
     ErrorCode error;
@@ -1881,8 +1881,8 @@ void HostedServiceActivationManager::ProcessActivateHostedServiceRequest(
 }
 
 void HostedServiceActivationManager::ProcessDeactivateHostedServiceRequest(
-    Message & message,
-    IpcReceiverContextUPtr & context)
+    /* [in] */ Message & message,
+    /* [in] */ IpcReceiverContextUPtr & context)
 {
     DeactivateHostedServiceRequest request;
     ErrorCode error;
@@ -1952,8 +1952,8 @@ void HostedServiceActivationManager::ProcessDeactivateHostedServiceRequest(
 }
 
 void HostedServiceActivationManager::StartHostedService(
-    HostedServiceSPtr const & hostedService,
-    IpcReceiverContextUPtr context)
+    /* [in] */ HostedServiceSPtr const & hostedService,
+    /* [in][optional] */ IpcReceiverContextUPtr context)
 {
     auto op = AsyncOperation::CreateAndStart<StartHostedServiceAsyncOperation>(
         *this,
@@ -1986,9 +1986,9 @@ void HostedServiceActivationManager::FinishStartHostedService(AsyncOperationSPtr
 }
 
 void HostedServiceActivationManager::UpdateHostedService(
-    HostedServiceSPtr const & hostedService,
-    HostedServiceParameters const & params,
-    IpcReceiverContextUPtr context)
+    /* [in] */ HostedServiceSPtr const & hostedService,
+    /* [in] */ HostedServiceParameters const & params,
+    /* [in] */ IpcReceiverContextUPtr context)
 {
     auto op =  AsyncOperation::CreateAndStart<UpdateHostedServiceAsyncOperation>(
         *this,
@@ -2005,8 +2005,8 @@ void HostedServiceActivationManager::UpdateHostedService(
 }
 
 void HostedServiceActivationManager::UpdateHostedService(
-    HostedServiceSPtr const & hostedService,
-    wstring const & section)
+    /* [in] */ HostedServiceSPtr const & hostedService,
+    /* [in] */ wstring const & section)
 {
     auto op =  AsyncOperation::CreateAndStart<UpdateHostedServiceAsyncOperation>(
         *this,
@@ -2039,9 +2039,9 @@ void HostedServiceActivationManager::FinishUpdateHostedService(AsyncOperationSPt
 }
 
 void HostedServiceActivationManager::StopHostedService(
-    HostedServiceSPtr const & hostedService,
-    bool stopGracefully,
-    IpcReceiverContextUPtr context)
+    /* [in] */ HostedServiceSPtr const & hostedService,
+    /* [in] */ bool stopGracefully,
+    /* [in][optional] */ IpcReceiverContextUPtr context)
 {
     auto op =  AsyncOperation::CreateAndStart<StopHostedServiceAsyncOperation>(
         *this,

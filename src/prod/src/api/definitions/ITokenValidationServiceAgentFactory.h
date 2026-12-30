@@ -13,6 +13,6 @@ namespace Api
         virtual ~ITokenValidationServiceAgentFactory() {};
 
         virtual Common::ErrorCode CreateTokenValidationServiceAgent(
-            ITokenValidationServiceAgentPtr &) = 0;
+            /* [out] */ ITokenValidationServiceAgentPtr &) = 0;
     };
 }

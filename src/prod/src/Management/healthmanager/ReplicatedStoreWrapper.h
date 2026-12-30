@@ -15,7 +15,7 @@ namespace Management
 
         public:
             ReplicatedStoreWrapper(
-                Store::IReplicatedStore * store,
+                /* [in] */ Store::IReplicatedStore * store,
                 Store::PartitionedReplicaId const & partitionedReplicaId);
 
             ~ReplicatedStoreWrapper();
@@ -27,36 +27,36 @@ namespace Management
 
             Common::ErrorCode CreateTransaction(
                 Common::ActivityId const & activityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             Common::ErrorCode CreateSimpleTransaction(
                 Common::ActivityId const & activityId,
-                Store::IStoreBase::TransactionSPtr & tx);
+                /* [out] */ Store::IStoreBase::TransactionSPtr & tx);
 
             Store::StoreTransaction CreateTransaction(
                 Common::ActivityId const & activityId);
 
             Common::ErrorCode Insert(
-                Store::IStoreBase::TransactionSPtr & tx,
+                /* [in] */ Store::IStoreBase::TransactionSPtr & tx,
                 Store::StoreData const & storeData) const;
 
             Common::ErrorCode Update(
-                Store::IStoreBase::TransactionSPtr & tx,
+                /* [in] */ Store::IStoreBase::TransactionSPtr & tx,
                 Store::StoreData const & storeData) const;
 
             Common::ErrorCode Delete(
-                Store::IStoreBase::TransactionSPtr & tx,
+                /* [in] */ Store::IStoreBase::TransactionSPtr & tx,
                 Store::StoreData const & storeData) const;
             
             Common::ErrorCode ReadExact(
                 Common::ActivityId const & activityId,
-                Store::StoreData & storeData);
+                /* [in] */ Store::StoreData & storeData);
 
             template <class T>
             Common::ErrorCode ReadPrefix(
-                Store::StoreTransaction & tx,
+                /* [in] */ Store::StoreTransaction & tx,
                 std::wstring const & prefix,
-                std::vector<T> & entries);
+                /* [in][out] */ std::vector<T> & entries);
 
             static Common::AsyncOperationSPtr BeginCommit(
                 Store::ReplicaActivityId const & replicaActivityId,
@@ -78,9 +78,9 @@ namespace Management
 
         template <class T>
         Common::ErrorCode ReplicatedStoreWrapper::ReadPrefix(
-            Store::StoreTransaction & tx,
+            /* [in] */ Store::StoreTransaction & tx,
             std::wstring const & prefix,
-            std::vector<T> & entries)
+            /* [in][out] */ std::vector<T> & entries)
         {
             T dummy;
             auto error = tx.ReadPrefix<T>(

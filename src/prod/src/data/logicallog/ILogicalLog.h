@@ -42,7 +42,7 @@ namespace Data
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the CloseAsync operation</param>
             /// <returns></returns>
-            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) = 0;
 
             /// <summary>
             /// Abort (rude close) the logical log use synchronously - will occur automatically through GC if CloseAsync is not called
@@ -109,14 +109,14 @@ namespace Data
             /// Return an abstract Stream reference for this ILogicalLog optimized for sequential or random reads
             /// </summary>
             /// <param name="SequentialAccessReadSize">Number of bytes to read and cache on each read request for sequential access. Zero for random access with no read ahead.</param>
-            virtual ktl::StatusCode CreateReadStream(ILogicalLogReadStream::SPtr& stream, std::int32_t sequentialAccessReadSize) = 0;
+            virtual ktl::StatusCode CreateReadStream(/* [out] */ ILogicalLogReadStream::SPtr& stream, /* [in] */ std::int32_t sequentialAccessReadSize) = 0;
 
             /// <summary>
             /// Set the read size for a sequential access stream
             /// </summary>
             /// <param name="LogStream">Sequential access LogicalLogStream on which to set the size</param>
             /// <param name="SequentialAccessReadSize">Number of bytes to read and cache on each read request. Zero for random access with no read ahead.</param>
-            virtual void SetSequentialAccessReadSize(ILogicalLogReadStream& logStream, std::int32_t sequentialAccessReadSize) = 0;
+            virtual void SetSequentialAccessReadSize(/* [in] */ ILogicalLogReadStream& logStream, /* [in] */ std::int32_t sequentialAccessReadSize) = 0;
 
             /// <summary>
             ///  Read a sequence of bytes from the current logical log, advancing the ReadPosition within the stream by the 
@@ -138,12 +138,12 @@ namespace Data
             /// <param name="cancellationToken">Used to cancel the ReadAsync operation</param>
             /// <returns>The number of bytes actually read - a zero indicates end-of-stream (WritePosition)</returns>
             virtual ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                std::int32_t& bytesRead,
-                KBuffer& buffer,
-                std::uint32_t offset,
-                std::uint32_t count,
-                std::uint32_t bytesToRead,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [out] */ std::int32_t& bytesRead,
+                /* [in] */ KBuffer& buffer,
+                /* [in] */ std::uint32_t offset,
+                /* [in] */ std::uint32_t count,
+                /* [in] */ std::uint32_t bytesToRead,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Set the ReadPosition within the current ILogicalLog
@@ -159,7 +159,7 @@ namespace Data
             /// <param name="offset">Offset to the new ReadPosition</param>
             /// <param name="origin">Starting position: current, start, or end</param>
             /// <returns>New ReadLocation</returns>
-            virtual ktl::StatusCode SeekForRead(std::int64_t offset, Common::SeekOrigin::Enum origin) = 0;
+            virtual ktl::StatusCode SeekForRead(/* [in] */ std::int64_t offset, /* [in] */ Common::SeekOrigin::Enum origin) = 0;
 
             /// <summary>
             /// Write a sequence of bytes to the current stream at WriteLocation, advancing the position within 
@@ -177,10 +177,10 @@ namespace Data
             /// <param name="count">Size of the write</param>
             /// <param name="cancellationToken">Used to cancel the AppendAsync operation</param>
             virtual ktl::Awaitable<ktl::StatusCode> AppendAsync(
-                KBuffer const & buffer,
-                std::int32_t offsetIntoBuffer,
-                std::uint32_t count,
-                ktl::CancellationToken const & cancellationToken) = 0;
+                /* [in] */ KBuffer const & buffer,
+                /* [in] */ std::int32_t offsetIntoBuffer,
+                /* [in] */ std::uint32_t count,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Cause any new buffered data from AppendAsync() to be written to the underlying device
@@ -193,7 +193,7 @@ namespace Data
             ///     
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the FlushAsync</param>
-            virtual ktl::Awaitable<ktl::StatusCode> FlushAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> FlushAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Cause any new buffered data from AppendAsync() to be written to the underlying device aLONGLONG with the
@@ -207,13 +207,13 @@ namespace Data
             ///     
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the FlushWithMarkerAsync</param>
-            virtual ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Trigger the background truncation of the stream-space [0, StreamOffset]
             /// </summary>
             /// <param name="StreamOffset">New HeadTruncationPosition</param>
-            virtual ktl::Awaitable<ktl::StatusCode> TruncateHead(std::int64_t StreamOffset) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> TruncateHead(/* [in] */ std::int64_t StreamOffset) = 0;
 
             /// <summary>
             /// Truncation the stream-space [StreamOffset, WritePosition] - repositions WritePosition
@@ -228,7 +228,7 @@ namespace Data
             /// </summary>
             /// <param name="StreamOffset">New WritePosition</param>
             /// <param name="cancellationToken">Used to cancel the TruncateTail</param>
-            virtual ktl::Awaitable<ktl::StatusCode> TruncateTail(std::int64_t StreamOffset, ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> TruncateTail(/* [in] */ std::int64_t StreamOffset, /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously wait for a given percentage of the logical log's stream-space to be used
@@ -241,7 +241,7 @@ namespace Data
             /// </summary>
             /// <param name="percentOfSpaceUsed">Percentage full trigger point</param>
             /// <param name="cancellationToken">Used to cancel the WaitCapacityNotificationAsync</param>
-            virtual ktl::Awaitable<ktl::StatusCode> WaitCapacityNotificationAsync(std::uint32_t PercentOfSpaceUsed, ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> WaitCapacityNotificationAsync(/* [in] */ std::uint32_t PercentOfSpaceUsed, /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously wait for the write buffer of a current logical log to come close to full
@@ -252,7 +252,7 @@ namespace Data
             ///     
             /// </summary>
             /// <param name="cancellationToken">Used to cancel the WaitBufferFullNotificationAsync</param>
-            virtual ktl::Awaitable<ktl::StatusCode> WaitBufferFullNotificationAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> WaitBufferFullNotificationAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously configure logical log to use dedicated log only
@@ -263,7 +263,7 @@ namespace Data
             ///     FabricObjectClosedException
             ///     
             /// </summary>
-            virtual ktl::Awaitable<ktl::StatusCode> ConfigureWritesToOnlyDedicatedLogAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> ConfigureWritesToOnlyDedicatedLogAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously configure logical log to use both shared and dedicated log
@@ -274,7 +274,7 @@ namespace Data
             ///     FabricObjectClosedException
             ///     
             /// </summary>
-            virtual ktl::Awaitable<ktl::StatusCode> ConfigureWritesToSharedAndDedicatedLogAsync(ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> ConfigureWritesToSharedAndDedicatedLogAsync(/* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
 
             /// <summary>
             /// Asynchronously query the percentage usage of the logical log
@@ -285,7 +285,7 @@ namespace Data
             ///     FabricObjectClosedException
             ///     
             /// </summary>
-            virtual ktl::Awaitable<ktl::StatusCode> QueryLogUsageAsync(std::uint32_t& PercentUsage, ktl::CancellationToken const & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> QueryLogUsageAsync(/* [out] */ std::uint32_t& PercentUsage, /* [in] */ ktl::CancellationToken const & cancellationToken) = 0;
         };
     }
 }

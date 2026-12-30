@@ -20,7 +20,7 @@ namespace Naming
 
     UpdateServiceAtAuthorityAsyncOperation::UpdateServiceAtAuthorityAsyncOperation(
         NamingUri const & name,
-        NamingStore & store,
+        /* [in] */ NamingStore & store,
         bool isUpdateComplete,
         ServiceUpdateDescription const & updateDescription,
         FabricActivityHeader const & activityHeader,

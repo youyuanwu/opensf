@@ -100,8 +100,8 @@ namespace ServiceModel
 
 
         void ToPublicApi(
-            Common::ScopedHeap & heap,
-            FABRIC_CLIENT_SETTINGS & settings) const;
+            /* [in] */ Common::ScopedHeap & heap,
+            /* [out] */ FABRIC_CLIENT_SETTINGS & settings) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_CLIENT_SETTINGS const & settings);

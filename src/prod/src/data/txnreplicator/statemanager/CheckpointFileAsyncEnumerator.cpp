@@ -19,12 +19,12 @@ const std::int64_t CheckpointFileAsyncEnumerator::CheckSumSectionSize = sizeof(s
 const std::uint32_t CheckpointFileAsyncEnumerator::DesiredBlockSize = 32 * 1024;
 
 ktl::StatusCode CheckpointFileAsyncEnumerator::Create(
-    PartitionedReplicaId const & traceId,
-    KWString const & fileName,
-    CheckpointFileBlocks const & blocks,
-    CheckpointFileProperties const & properties,
-    KAllocator & allocator,
-    SPtr & result) noexcept
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KWString const & fileName,
+    /* [in] */ CheckpointFileBlocks const & blocks,
+    /* [in] */ CheckpointFileProperties const & properties,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SPtr & result) noexcept
 {
     result = _new(Checkpoint_FILE_ASYNC_ENUMERATOR_TAG, allocator) CheckpointFileAsyncEnumerator(
         traceId,
@@ -51,8 +51,8 @@ ktl::StatusCode CheckpointFileAsyncEnumerator::Create(
 // 2. Read from the cache if available.
 // 3. Read the next block and populate the cache if available.
 ktl::Awaitable<ktl::StatusCode> CheckpointFileAsyncEnumerator::GetNextAsync(
-    CancellationToken const & cancellationToken,
-    SerializableMetadata::CSPtr & result) noexcept
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ SerializableMetadata::CSPtr & result) noexcept
 {
     (void)cancellationToken;
 
@@ -283,10 +283,10 @@ ktl::Awaitable<ktl::StatusCode> CheckpointFileAsyncEnumerator::ReadBlockAsync() 
 // 2. Check any data corruption 
 // 3. Create the serializable metadata
 ktl::StatusCode CheckpointFileAsyncEnumerator::ReadMetadata(
-    Data::Utilities::PartitionedReplicaId const & traceId,
-    Utilities::BinaryReader & reader,
-    KAllocator & allocator,
-    SerializableMetadata::CSPtr & result) noexcept
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+    /* [in] */ Utilities::BinaryReader & reader,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ SerializableMetadata::CSPtr & result) noexcept
 {
     ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
@@ -368,9 +368,9 @@ ktl::StatusCode CheckpointFileAsyncEnumerator::ReadMetadata(
 }
 
 ktl::StatusCode CheckpointFileAsyncEnumerator::DeSerialize(
-    Data::Utilities::BinaryReader & binaryReader,
-    KAllocator & allocator,
-    Data::Utilities::OperationData::CSPtr & result) noexcept
+    /* [in] */ Data::Utilities::BinaryReader & binaryReader,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ Data::Utilities::OperationData::CSPtr & result) noexcept
 {
     result = nullptr;
 
@@ -446,10 +446,10 @@ void CheckpointFileAsyncEnumerator::Dispose()
 }
 
 CheckpointFileAsyncEnumerator::CheckpointFileAsyncEnumerator(
-    PartitionedReplicaId const & traceId,
-    KWString const & fileName,
-    CheckpointFileBlocks const & blocks,
-    CheckpointFileProperties const & properties) noexcept
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ KWString const & fileName,
+    /* [in] */ CheckpointFileBlocks const & blocks,
+    /* [in] */ CheckpointFileProperties const & properties) noexcept
     : KObject<CheckpointFileAsyncEnumerator>()
     , KShared<CheckpointFileAsyncEnumerator>()
     , PartitionedReplicaTraceComponent(traceId)

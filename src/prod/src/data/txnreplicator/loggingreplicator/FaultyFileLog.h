@@ -27,9 +27,9 @@ namespace Data
 
         public:
             static ktl::StatusCode Create(
-                Data::Utilities::PartitionedReplicaId const & traceId,
-                KAllocator& allocator,
-                FaultyFileLog::SPtr& fileLogicalLog);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KAllocator& allocator,
+                /* [out] */ FaultyFileLog::SPtr& fileLogicalLog);
 
             //
             // Milliseconds to delay when appending to appending to the logical log
@@ -99,22 +99,22 @@ namespace Data
             }
 
             ktl::Awaitable<ktl::StatusCode> AppendAsync(
-                KBuffer const& buffer,
-                std::int32_t offsetIntoBuffer,
-                std::uint32_t count,
-                ktl::CancellationToken const& cancellationToken
+                /* [in] */ KBuffer const& buffer,
+                /* [in] */ std::int32_t offsetIntoBuffer,
+                /* [in] */ std::uint32_t count,
+                /* [in] */ ktl::CancellationToken const& cancellationToken
             ) override;
 
-            ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(ktl::CancellationToken const& cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(/* [in] */ ktl::CancellationToken const& cancellationToken) override;
 
-            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override
             {
                 co_return co_await __super::CloseAsync(cancellationToken);
             }
         protected:
 
             FaultyFileLog(
-                Data::Utilities::PartitionedReplicaId const & traceId);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & traceId);
 
             std::uint32_t appendAsyncDelayInMs_;
             std::uint32_t flushWithMarkerAsyncDelayInMs_;

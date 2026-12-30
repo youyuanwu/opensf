@@ -45,12 +45,12 @@ namespace ktl
             public:
 
                 static NTSTATUS
-                Create(TestContext::SPtr& Context);
+                Create(/* [out] */ TestContext::SPtr& Context);
 
                 VOID
                 Completion(
-                    KAsyncContextBase* const ParentAsync,
-                    KAsyncContextBase& Async);
+                    /* [in] */ KAsyncContextBase* const ParentAsync,
+                    /* [in] */ KAsyncContextBase& Async);
 
                 NTSTATUS
                 Wait();
@@ -63,15 +63,15 @@ namespace ktl
 
             NTSTATUS
             CreateTestFile(
-                BOOLEAN SparseFile,
-                BOOLEAN IsWriteThrough,
-                BOOLEAN UseFileSystemOnly,
-                ULONGLONG FileSize,
-                ULONG QueueDepth,
-                KWString& TestDirName,
-                KWString& TestFileName,
-                KBlockFile::SPtr& File,
-                LPCWSTR partialFileName = nullptr);
+                /* [in] */ BOOLEAN SparseFile,
+                /* [in] */ BOOLEAN IsWriteThrough,
+                /* [in] */ BOOLEAN UseFileSystemOnly,
+                /* [in] */ ULONGLONG FileSize,
+                /* [in] */ ULONG QueueDepth,
+                /* [out] */ KWString& TestDirName,
+                /* [out] */ KWString& TestFileName,
+                /* [out] */ KBlockFile::SPtr& File,
+                /* [in][optional] */ LPCWSTR partialFileName = nullptr);
         }
     }
 }

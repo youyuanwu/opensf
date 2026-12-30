@@ -52,7 +52,7 @@ namespace Reliability
                 // If returns true then it returns the sequence number for this retry
                 bool ShouldRetry(
                     Common::StopwatchTime now,
-                    int64 & sequenceNumber) const
+                    /* [out] */ int64 & sequenceNumber) const
                 {
                     sequenceNumber = 0;
 

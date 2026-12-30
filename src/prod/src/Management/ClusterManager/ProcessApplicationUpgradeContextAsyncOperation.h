@@ -26,14 +26,14 @@ namespace Management
             // ***************************************************************
             //
             ProcessApplicationUpgradeContextAsyncOperation(
-                RolloutManager &,
-                ApplicationUpgradeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ ApplicationUpgradeContext &,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
             
             ProcessApplicationUpgradeContextAsyncOperation(
-                RolloutManager &,
-                ApplicationUpgradeContext &,
+                /* [in] */ RolloutManager &,
+                /* [in] */ ApplicationUpgradeContext &,
                 std::string const & traceComponent,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
@@ -49,8 +49,8 @@ namespace Management
             virtual Common::TimeSpan GetUpgradeStatusPollInterval();
             virtual Common::TimeSpan GetHealthCheckInterval();
 
-            virtual Common::ErrorCode LoadRollforwardMessageBody(Reliability::UpgradeApplicationRequestMessageBody &);
-            virtual Common::ErrorCode LoadRollbackMessageBody(Reliability::UpgradeApplicationRequestMessageBody &);
+            virtual Common::ErrorCode LoadRollforwardMessageBody(/* [out] */ Reliability::UpgradeApplicationRequestMessageBody &);
+            virtual Common::ErrorCode LoadRollbackMessageBody(/* [out] */ Reliability::UpgradeApplicationRequestMessageBody &);
 
             virtual void TraceQueryableUpgradeStart();
             virtual void TraceQueryableUpgradeDomainComplete(std::vector<std::wstring> & recentlyCompletedUDs);
@@ -82,14 +82,14 @@ namespace Management
 
             virtual Common::ErrorCode EvaluateHealth(
                 Common::AsyncOperationSPtr const &,
-                bool & isHealthy,
-                std::vector<ServiceModel::HealthEvaluation> &);
+                /* [out] */ bool & isHealthy,
+                /* [out] */ std::vector<ServiceModel::HealthEvaluation> &);
 
             virtual Common::ErrorCode LoadVerifiedUpgradeDomains(
-                Store::StoreTransaction &,
-                std::vector<std::wstring> &);
+                /* [in] */ Store::StoreTransaction &,
+                /* [out] */ std::vector<std::wstring> &);
             virtual Common::ErrorCode UpdateVerifiedUpgradeDomains(
-                Store::StoreTransaction &,
+                /* [in] */ Store::StoreTransaction &,
                 std::vector<std::wstring> &&);
 
         private:
@@ -175,7 +175,7 @@ namespace Management
             void OnFinishRollbackCommitComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
             void TryScheduleFinishRollback(Common::ErrorCode const &, Common::AsyncOperationSPtr const &);
             Common::ErrorCode FinishRollbackServicePackages(Store::StoreTransaction const &);
-            bool TryAcceptGoalStateUpgrade(Common::AsyncOperationSPtr const &, Store::StoreTransaction &);
+            bool TryAcceptGoalStateUpgrade(Common::AsyncOperationSPtr const &, /* [in] */ Store::StoreTransaction &);
             void OnFinishAcceptGoalStateUpgrade(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         protected:
@@ -183,7 +183,7 @@ namespace Management
             {
             public:
                 InitializeUpgradeAsyncOperation(
-                    ProcessApplicationUpgradeContextAsyncOperation & owner,
+                    /* [in] */ ProcessApplicationUpgradeContextAsyncOperation & owner,
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent);
 
@@ -250,7 +250,7 @@ namespace Management
             Common::ErrorCode EndValidateNetworks(
                 Common::AsyncOperationSPtr const &);
             Common::ErrorCode LoadUpgradePolicies();
-            Common::ErrorCode LoadHealthPolicy(ServiceModelVersion const &, ServiceModel::ApplicationHealthPolicy &);
+            Common::ErrorCode LoadHealthPolicy(ServiceModelVersion const &, /* [out] */ ServiceModel::ApplicationHealthPolicy &);
             Common::ErrorCode LoadActiveServices();
             Common::ErrorCode ValidateRemovedServiceTypes();
             Common::ErrorCode ValidateMovedServiceTypes(std::vector<StoreDataServicePackage> const &);
@@ -272,7 +272,7 @@ namespace Management
                 std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::ServicePackageResourceGovernanceDescription> &&,
                 std::map<ServiceModel::ServicePackageIdentifier, ServiceModel::CodePackageContainersImagesDescription> &&,
                 std::vector<std::wstring> &&,
-                Reliability::UpgradeApplicationRequestMessageBody &);
+                /* [out] */ Reliability::UpgradeApplicationRequestMessageBody &);
 
             void AppendDynamicUpgradeStatusDetails(std::wstring const &);
             void SetDynamicUpgradeStatusDetails(std::wstring const &);

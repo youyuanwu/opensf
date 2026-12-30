@@ -43,7 +43,7 @@ ErrorCode HttpConfig::TryValidate(wstring const &traceId) const
     return error;
 }
 
-void HttpConfig::WriteTo(TextWriter & w, FormatOptions const &) const
+void HttpConfig::WriteTo(/* [in] */ TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

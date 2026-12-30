@@ -107,19 +107,19 @@ namespace Reliability
             class CloseAsyncOperation;
 
             // Message handlers
-            void ReplicaOpenMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply, bool & isRemoveFailoverUnitProxy);
-            void ReplicaCloseMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply, bool & isRemoveFailoverUnitProxy);
-            void StatefulServiceReopenMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply, bool & isRemoveFailoverUnitProxy);
-            void UpdateConfigurationMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void ReplicatorBuildIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void ReplicatorRemoveIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void ReplicatorGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void ReplicatorUpdateEpochAndGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void CancelCatchupReplicaSetMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void ReplicaEndpointUpdatedReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void ReadWriteStatusRevokedNotificationReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void UpdateServiceDescriptionMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
-            void QueryMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, Transport::MessageUPtr & reply);
+            void ReplicaOpenMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply, /* [out] */ bool & isRemoveFailoverUnitProxy);
+            void ReplicaCloseMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply, /* [out] */ bool & isRemoveFailoverUnitProxy);
+            void StatefulServiceReopenMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply, /* [out] */ bool & isRemoveFailoverUnitProxy);
+            void UpdateConfigurationMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void ReplicatorBuildIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void ReplicatorRemoveIdleReplicaMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void ReplicatorGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void ReplicatorUpdateEpochAndGetStatusMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void CancelCatchupReplicaSetMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void ReplicaEndpointUpdatedReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void ReadWriteStatusRevokedNotificationReplyMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void UpdateServiceDescriptionMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
+            void QueryMessageHandler(FailoverUnitProxyContext<ProxyRequestMessageBody> & msgContext, /* [out] */ Transport::MessageUPtr & reply);
 
             // Callbacks
             void ReplicatorGetQueryCompletionCallback(Common::AsyncOperationSPtr const & ActionListExecutorAsyncOperation);

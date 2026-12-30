@@ -22,9 +22,9 @@ GET_TR_CONFIG_METHOD_BODY()
 
 template<class T>
 inline void TRInternalSettings::TraceConfigUpdate(
-    std::wstring configName,
-    T previousConfig,
-    T newConfig)
+    /* [in] */ std::wstring configName,
+    /* [in] */ T previousConfig,
+    /* [in] */ T newConfig)
 {
     Trace.WriteInfo(
         TraceComponent,
@@ -822,7 +822,7 @@ std::wstring TRInternalSettings::ToString() const
     return content;
 }
 
-int TRInternalSettings::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
+int TRInternalSettings::WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const
 {
     int i = 0;
 

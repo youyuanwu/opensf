@@ -28,10 +28,10 @@ namespace ServiceModel
             LastValidEnum = ExclusiveProcess
         };
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(/* [in] */ Common::TextWriter & w, Enum const & e);
 
-        ::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(Enum);
-        Common::ErrorCode FromPublicApi(::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE, Enum &);
+        ::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(/* [in] */ Enum);
+        Common::ErrorCode FromPublicApi(/* [in] */ ::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE, /* [out] */ Enum &);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ServicePackageActivationMode)
 
@@ -83,14 +83,14 @@ namespace ServiceModel
         
         static Common::ErrorCode FromString(
             std::wstring const & isolationContextStr, 
-            ServicePackageActivationContext & isolationContext);
+            /* [out] */ ServicePackageActivationContext & isolationContext);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap,
-            ServicePackageActivationContext & isolationContext);
+            /* [out] */ ServicePackageActivationContext & isolationContext);
 
         FABRIC_FIELDS_02(activationGuid_, activationMode_);
 

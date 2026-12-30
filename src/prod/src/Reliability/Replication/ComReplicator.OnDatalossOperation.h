@@ -29,8 +29,8 @@ namespace Reliability
             virtual ~OnDataLossOperation() { }
 
             static HRESULT End(
-                IFabricAsyncOperationContext * context,
-                BOOLEAN * isStateChanged);
+                /* [in] */ IFabricAsyncOperationContext * context,
+                /* [out] */ BOOLEAN * isStateChanged);
 
         protected:
 

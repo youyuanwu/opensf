@@ -54,7 +54,7 @@ namespace Naming
             mockReplicatorCPtr_.SetNoAddRef(NULL);
         }
 
-        HRESULT STDMETHODCALLTYPE GetPartitionInfo(::FABRIC_SERVICE_PARTITION_INFORMATION const ** value)
+        HRESULT STDMETHODCALLTYPE GetPartitionInfo(/* [out] */ ::FABRIC_SERVICE_PARTITION_INFORMATION const ** value)
         {
             if (value == NULL) { return E_POINTER; }
 
@@ -62,7 +62,7 @@ namespace Naming
             return S_OK;
         }
 
-        HRESULT STDMETHODCALLTYPE GetReadStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS * readStatus)
+        HRESULT STDMETHODCALLTYPE GetReadStatus(/* [out] */ ::FABRIC_SERVICE_PARTITION_ACCESS_STATUS * readStatus)
         {
             if (readStatus == NULL) { return E_POINTER; }
 
@@ -70,7 +70,7 @@ namespace Naming
             return S_OK;
         }
 
-        HRESULT STDMETHODCALLTYPE GetWriteStatus(::FABRIC_SERVICE_PARTITION_ACCESS_STATUS * writeStatus)
+        HRESULT STDMETHODCALLTYPE GetWriteStatus(/* [out] */ ::FABRIC_SERVICE_PARTITION_ACCESS_STATUS * writeStatus)
         {
             if (writeStatus == NULL) { return E_POINTER; }
 
@@ -79,10 +79,10 @@ namespace Naming
         }
 
         HRESULT STDMETHODCALLTYPE CreateReplicator(
-            IFabricStateProvider * stateProvider,
-            ::FABRIC_REPLICATOR_SETTINGS const *,
-            IFabricReplicator ** replicator,
-            IFabricStateReplicator ** stateReplicator)
+            /* [in] */ IFabricStateProvider * stateProvider,
+            /* [in][optional] */ ::FABRIC_REPLICATOR_SETTINGS const *,
+            /* [out] */ IFabricReplicator ** replicator,
+            /* [out] */ IFabricStateReplicator ** stateReplicator)
         {
             if (stateProvider == NULL || replicator == NULL || stateReplicator == NULL) { return E_POINTER; }
 
@@ -99,7 +99,7 @@ namespace Naming
             return hr;
         }
 
-        HRESULT STDMETHODCALLTYPE ReportLoad(ULONG metricCount, ::FABRIC_LOAD_METRIC const * metrics)
+        HRESULT STDMETHODCALLTYPE ReportLoad(/* [in] */ ULONG metricCount, /* [in] */ ::FABRIC_LOAD_METRIC const * metrics)
         {
             (void)metricCount;
             (void)metrics;
@@ -107,7 +107,7 @@ namespace Naming
             return E_NOTIMPL;
         }
 
-        HRESULT STDMETHODCALLTYPE ReportFault(::FABRIC_FAULT_TYPE faultType)
+        HRESULT STDMETHODCALLTYPE ReportFault(/* [in] */ ::FABRIC_FAULT_TYPE faultType)
         {
             (void)faultType;
 

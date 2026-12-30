@@ -19,7 +19,7 @@ using namespace Management::HealthManager;
 StringLiteral const TraceComponent("ProcessRequestAO");
 
 ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
-     EntityCacheManager & entityManager,
+     /* [in] */ EntityCacheManager & entityManager,
     Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId,
     Transport::MessageUPtr && request,
@@ -37,7 +37,7 @@ ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
 }
 
 ProcessRequestAsyncOperation::ProcessRequestAsyncOperation(
-    EntityCacheManager & entityManager,
+    /* [in] */ EntityCacheManager & entityManager,
     Store::PartitionedReplicaId const & partitionedReplicaId,
     Common::ActivityId const & activityId,
     Common::ErrorCode && passedThroughError,
@@ -96,8 +96,8 @@ void ProcessRequestAsyncOperation::HandleRequest(AsyncOperationSPtr const &)
 
 ErrorCode ProcessRequestAsyncOperation::End(
     AsyncOperationSPtr const & asyncOperation,
-    MessageUPtr & reply,
-    RequestReceiverContextUPtr & requestContext)
+    /* [out] */ MessageUPtr & reply,
+    /* [out] */ RequestReceiverContextUPtr & requestContext)
 {
     auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(asyncOperation);
     auto error = casted->Error;

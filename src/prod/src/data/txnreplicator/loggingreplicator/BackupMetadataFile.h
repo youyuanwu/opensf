@@ -27,10 +27,10 @@ namespace Data
 
         public: // Static functions.
             static ktl::StatusCode Create(
-                Utilities::PartitionedReplicaId const & traceId,
-                KWString const & filePath,
-                KAllocator & allocator,
-                SPtr & result);
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KWString const & filePath,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result);
 
         public: // Properties.
             __declspec(property(get = get_FileName)) KWString const FileName;
@@ -66,39 +66,39 @@ namespace Data
         public:
             // Create a new BackupMetadataFile and write it to the given file.    
             ktl::Awaitable<ktl::StatusCode> WriteAsync(
-                FABRIC_BACKUP_OPTION backupOption,
-                KGuid const & parentBackupId,
-                KGuid const & backupId,
-                KGuid const & partitionId,
-                FABRIC_REPLICA_ID replicaId,
-                TxnReplicator::Epoch const & startingEpoch,
-                FABRIC_SEQUENCE_NUMBER startingLSN,
-                TxnReplicator::Epoch const & backupEpoch,
-                FABRIC_SEQUENCE_NUMBER backupLSN,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ FABRIC_BACKUP_OPTION backupOption,
+                /* [in] */ KGuid const & parentBackupId,
+                /* [in] */ KGuid const & backupId,
+                /* [in] */ KGuid const & partitionId,
+                /* [in] */ FABRIC_REPLICA_ID replicaId,
+                /* [in] */ TxnReplicator::Epoch const & startingEpoch,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER startingLSN,
+                /* [in] */ TxnReplicator::Epoch const & backupEpoch,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER backupLSN,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             // Open a existing BackupMetadataFile
             ktl::Awaitable<ktl::StatusCode> ReadAsync(
-                KGuid const & readId,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ KGuid const & readId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         public:
-            bool Equals(BackupMetadataFile const & other) const noexcept;
+            bool Equals(/* [in] */ BackupMetadataFile const & other) const noexcept;
 
         private:
             ktl::Awaitable<ktl::StatusCode> ReadFooterAsync(
-                ktl::io::KFileStream & fileStream,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ ktl::io::KFileStream & fileStream,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<ktl::StatusCode> ReadPropertiesAsync(
-                ktl::io::KFileStream & fileStream,
-                ktl::CancellationToken const & cancellationToken) noexcept;
+                /* [in] */ ktl::io::KFileStream & fileStream,
+                /* [in] */ ktl::CancellationToken const & cancellationToken) noexcept;
 
         private: // Constructor
             BackupMetadataFile::BackupMetadataFile(
-                Utilities::PartitionedReplicaId const & traceId,
-                KWString const & filePath,
-                BackupMetadataFileProperties & properties) noexcept;
+                /* [in] */ Utilities::PartitionedReplicaId const & traceId,
+                /* [in] */ KWString const & filePath,
+                /* [in] */ BackupMetadataFileProperties & properties) noexcept;
 
         private:
             static const std::uint32_t Version = 1;

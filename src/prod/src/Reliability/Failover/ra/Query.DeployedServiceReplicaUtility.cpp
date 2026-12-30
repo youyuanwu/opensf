@@ -26,7 +26,7 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
     wstring const & applicationName,
     wstring const & serviceManifestName,
-    DeployedServiceReplicaQueryResult & replicaQueryResult)
+    /* [out] */ DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     ErrorCode error;
     ExecuteUnderReadLock<FailoverUnit>(
@@ -43,11 +43,11 @@ ErrorCode DeployedServiceReplicaUtility::GetReplicaQueryResult(
     EntityEntryBaseSPtr const & entityEntry,
     wstring const & serviceManifestName,
     int64 const & replicaId,
-    wstring & runtimeId,
-    FailoverUnitDescription & failoverUnitDescription,
-    ReplicaDescription & replicaDescription,
-    wstring & hostId,
-    DeployedServiceReplicaQueryResult & replicaQueryResult)
+    /* [out] */ wstring & runtimeId,
+    /* [out] */ FailoverUnitDescription & failoverUnitDescription,
+    /* [out] */ ReplicaDescription & replicaDescription,
+    /* [out] */ wstring & hostId,
+    /* [out] */ DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     ErrorCode error;
     ExecuteUnderReadLock<FailoverUnit>(
@@ -94,7 +94,7 @@ ErrorCode DeployedServiceReplicaUtility::GetDeployedServiceReplicaQueryResult(
     ReadOnlyLockedFailoverUnitPtr & lock,
     wstring const & applicationName,
     wstring const & serviceManifestName,
-    DeployedServiceReplicaQueryResult & replicaQueryResult)
+    /* [out] */ DeployedServiceReplicaQueryResult & replicaQueryResult)
 {
     if (!lock)
     {
@@ -249,7 +249,7 @@ AsyncOperationSPtr DeployedServiceReplicaUtility::BeginGetReplicaDetailQuery(
 
 ErrorCode DeployedServiceReplicaUtility::EndGetReplicaDetailQuery(
     AsyncOperationSPtr const & asyncOperation,
-    ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult)
+    /* [out] */ ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult)
 {
     auto hostQueryAsyncOp = static_pointer_cast<HostQueryAsyncOperation>(asyncOperation);
 

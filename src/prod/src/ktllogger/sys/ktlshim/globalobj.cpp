@@ -13,8 +13,8 @@
 // Streams table
 //
 GlobalStreamsTable::GlobalStreamsTable(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     ) :
         GlobalTable<OverlayStreamFreeService, KtlLogStreamId>(Allocator, AllocationTag)
 {
@@ -26,15 +26,15 @@ GlobalStreamsTable::~GlobalStreamsTable()
 
 ktl::StatusCode
 GlobalStreamsTable::CreateOrGetOverlayStream(
-    bool ReadOnly,
-    KtlLogStreamId& StreamId,
-    KGuid& DiskId,
-    KString const * const Path,
-    std::uint32_t MaxRecordSize,
-    std::int64_t StreamSize,
-    std::uint32_t StreamMetadataSize,
-    OverlayStreamFreeService::SPtr& OS,
-    bool& StreamCreated
+    /* [in] */ bool ReadOnly,
+    /* [in] */ KtlLogStreamId& StreamId,
+    /* [in] */ KGuid& DiskId,
+    /* [in][optional] */ KString const * const Path,
+    /* [in] */ std::uint32_t MaxRecordSize,
+    /* [in] */ std::int64_t StreamSize,
+    /* [in] */ std::uint32_t StreamMetadataSize,
+    /* [out] */ OverlayStreamFreeService::SPtr& OS,
+    /* [out] */ bool& StreamCreated
     )
 {
     static_cast<void>(ReadOnly);
@@ -143,8 +143,8 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
 
 ktl::StatusCode
 GlobalStreamsTable::FindOverlayStream(
-    const KtlLogStreamId& StreamId,
-    OverlayStreamFreeService::SPtr& OS
+    /* [in] */ const KtlLogStreamId& StreamId,
+    /* [out] */ OverlayStreamFreeService::SPtr& OS
     )
 {
     ktl::StatusCode status;
@@ -173,7 +173,7 @@ GlobalStreamsTable::FindOverlayStream(
 
 bool
 GlobalStreamsTable::ReleaseOverlayStream(
-    OverlayStreamFreeService& OS
+    /* [in] */ OverlayStreamFreeService& OS
     )
 {
     bool RemoveFromList = false;
@@ -202,7 +202,7 @@ GlobalStreamsTable::ReleaseOverlayStream(
 
 ktl::StatusCode
 GlobalStreamsTable::GetFirstStream(
-    OverlayStreamFreeService::SPtr& OS
+    /* [out] */ OverlayStreamFreeService::SPtr& OS
     )
 {
     ktl::StatusCode status = STATUS_NOT_FOUND;
@@ -223,9 +223,9 @@ GlobalStreamsTable::GetFirstStream(
 // Containers table
 //
 GlobalContainersTable::GlobalContainersTable(
-    OverlayManager& OM,
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag
+    /* [in] */ OverlayManager& OM,
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag
     ) :
         GlobalTable<OverlayLogFreeService, KtlLogContainerId>(Allocator, AllocationTag),
         _OverlayManager(OM)
@@ -238,10 +238,10 @@ GlobalContainersTable::~GlobalContainersTable()
 
 ktl::StatusCode
 GlobalContainersTable::CreateOrGetOverlayContainer(
-    const KGuid& DiskId,
-    const KtlLogContainerId& ContainerId,
-    OverlayLogFreeService::SPtr& OC,
-    bool& ContainerCreated
+    /* [in] */ const KGuid& DiskId,
+    /* [in] */ const KtlLogContainerId& ContainerId,
+    /* [out] */ OverlayLogFreeService::SPtr& OC,
+    /* [out] */ bool& ContainerCreated
     )
 {
     ktl::StatusCode status;
@@ -342,7 +342,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
 
 bool
 GlobalContainersTable::ReleaseOverlayContainer(
-    OverlayLogFreeService& OC
+    /* [in] */ OverlayLogFreeService& OC
     )
 {
     bool RemoveFromList = false;
@@ -371,7 +371,7 @@ GlobalContainersTable::ReleaseOverlayContainer(
 
 ktl::StatusCode
 GlobalContainersTable::GetFirstContainer(
-    OverlayLogFreeService::SPtr& OC
+    /* [out] */ OverlayLogFreeService::SPtr& OC
     )
 {
     ktl::StatusCode status = STATUS_NOT_FOUND;

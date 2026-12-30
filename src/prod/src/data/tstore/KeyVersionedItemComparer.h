@@ -21,9 +21,9 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
         public:
             static ktl::StatusCode Create(
-                IComparer<TKey> & keyComparer,
-                KAllocator & allocator,
-                SPtr & result)
+                /* [in] */ IComparer<TKey> & keyComparer,
+                /* [in] */ KAllocator & allocator,
+                /* [out] */ SPtr & result)
             {
                 result = _new(KEY_VERSIONEDITEM_COMPARER_TAG, allocator) KeyVersionedItemComparer<TKey, TValue>(keyComparer);
                 if (!result)
@@ -34,7 +34,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            int Compare(const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & x, const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & y) const override
+            int Compare(/* [in] */ const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & x, /* [in] */ const KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & y) const override
             {
                 int keyComparison = keyComparerSPtr_->Compare(x.Key, y.Key);
                 
@@ -65,13 +65,13 @@ namespace Data
             }
 
         private:
-            KeyVersionedItemComparer(IComparer<TKey> & keyComparer);
+            KeyVersionedItemComparer(/* [in] */ IComparer<TKey> & keyComparer);
 
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
         };
 
         template<typename TKey, typename TValue>
-        KeyVersionedItemComparer<TKey, TValue>::KeyVersionedItemComparer(IComparer<TKey> & keyComparer)
+        KeyVersionedItemComparer<TKey, TValue>::KeyVersionedItemComparer(/* [in] */ IComparer<TKey> & keyComparer)
         {
             keyComparerSPtr_ = &keyComparer;
         }

@@ -43,7 +43,7 @@ ComXmlFileStream::~ComXmlFileStream()
 Common::ErrorCode ComXmlFileStream::Open(
     std::wstring fileName, 
     bool fWrite, 
-    ComPointer<IStream> & xmlFileStream)
+    /* [out] */ ComPointer<IStream> & xmlFileStream)
 {
     HANDLE hFile = ::CreateFileW(
         fileName.c_str(), 

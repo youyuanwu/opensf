@@ -35,7 +35,7 @@ namespace Common
         }
     }
 
-    void KtlProxyAsyncOperation::OnKtlOperationCompleted(KAsyncContextBase *const, KAsyncContextBase &)
+    void KtlProxyAsyncOperation::OnKtlOperationCompleted(/* [in] */ KAsyncContextBase *const, /* [in] */ KAsyncContextBase &)
     {
         //
         // KTL operations are completed on KTL worker thread and User callback 

@@ -85,7 +85,7 @@ ReplicatorStatusQueryResult * ReplicatorStatusQueryResult::CreateNew(FABRIC_REPL
 }
 
 Common::SfStatus ReplicatorStatusQueryResult::GetTypeInformation(
-    Serialization::FabricTypeInformation & typeInformation) const
+    /* [out] */ Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&role_);
     typeInformation.length = sizeof(role_);   
@@ -93,8 +93,8 @@ Common::SfStatus ReplicatorStatusQueryResult::GetTypeInformation(
 }
 
 ErrorCode ReplicatorStatusQueryResult::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
     static_cast<void>(heap);
     static_cast<void>(publicResult);
@@ -104,7 +104,7 @@ ErrorCode ReplicatorStatusQueryResult::ToPublicApi(
 }
 
 ErrorCode ReplicatorStatusQueryResult::FromPublicApi(
-    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    /* [in] */ FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
     static_cast<void>(publicResult);
     this->role_ = FABRIC_REPLICA_ROLE_UNKNOWN;

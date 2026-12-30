@@ -450,7 +450,7 @@ namespace Common
 
     ErrorCode Directory::Exists(
         std::wstring const & path,
-        bool & exists)
+        /* [out] */ bool & exists)
     {
         auto result = ::GetFileAttributesW(Path::ConvertToNtPath(path).c_str());
         ErrorCode error(ErrorCodeValue::Success);
@@ -1157,7 +1157,7 @@ namespace Common
         return fileExtension == L".ReaderLock" || fileExtension == L".WriterLock";
     }
 
-    ErrorCode Directory::GetLastWriteTime(std::wstring const & path, DateTime & lastWriteTime)
+    ErrorCode Directory::GetLastWriteTime(std::wstring const & path, /* [out] */ DateTime & lastWriteTime)
     {
         WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
         auto ntPath = Path::ConvertToNtPath(path);

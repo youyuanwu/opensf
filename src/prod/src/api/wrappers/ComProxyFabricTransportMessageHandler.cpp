@@ -27,7 +27,7 @@ class ComProxyFabricTransportMessageHandler::ProcessRequestAsyncOperation : publ
 
 public:
     ProcessRequestAsyncOperation(
-        IFabricTransportMessageHandler & comImpl,
+        /* [in] */ IFabricTransportMessageHandler & comImpl,
         wstring const & clientId,
         MessageUPtr && request,
         TimeSpan const & timeout,

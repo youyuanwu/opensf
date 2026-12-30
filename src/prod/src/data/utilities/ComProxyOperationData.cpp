@@ -13,10 +13,10 @@ using namespace Data;
 using namespace Data::Utilities;
 
 ktl::StatusCode ComProxyOperationData::Create(
-    std::uint32_t count,
-    FABRIC_OPERATION_DATA_BUFFER const * const buffers,
-    KAllocator & allocator,
-    OperationData::CSPtr & result)
+    /* [in] */ std::uint32_t count,
+    /* [in] */ FABRIC_OPERATION_DATA_BUFFER const * const buffers,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ OperationData::CSPtr & result)
 {
     if (!buffers)
     {

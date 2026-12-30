@@ -12,7 +12,7 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::Utilities;
 
-Partition::Partition(IFabricStatefulServicePartition & partition)
+Partition::Partition(/* [in] */ IFabricStatefulServicePartition & partition)
     : fabricServicePartition_()
 {
     fabricServicePartition_.SetAndAddRef(&partition);
@@ -23,9 +23,9 @@ Partition::~Partition()
 }
 
 NTSTATUS Partition::Create(
-    IFabricStatefulServicePartition & fabricPartition,
-    KAllocator& allocator,
-    IStatefulPartition::SPtr & result)
+    /* [in] */ IFabricStatefulServicePartition & fabricPartition,
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ IStatefulPartition::SPtr & result)
 {
     NTSTATUS status;
     SPtr output = _new(STATEFUL_SERVICE_PARTITION_TAG, allocator) Partition(fabricPartition);
@@ -46,7 +46,7 @@ NTSTATUS Partition::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS Partition::ReportFault(FABRIC_FAULT_TYPE faultType)
+NTSTATUS Partition::ReportFault(/* [in] */ FABRIC_FAULT_TYPE faultType)
 {
     HRESULT hr = fabricServicePartition_->ReportFault(faultType);
     NTSTATUS status = StatusConverter::Convert(hr);
@@ -54,7 +54,7 @@ NTSTATUS Partition::ReportFault(FABRIC_FAULT_TYPE faultType)
     return status;
 }
 
-NTSTATUS Partition::GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS * readStatus)
+NTSTATUS Partition::GetReadStatus(/* [out] */ FABRIC_SERVICE_PARTITION_ACCESS_STATUS * readStatus)
 {
     HRESULT hr = fabricServicePartition_->GetReadStatus(readStatus);
     NTSTATUS status = StatusConverter::Convert(hr);
@@ -62,7 +62,7 @@ NTSTATUS Partition::GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS * readS
     return status;
 }
 
-NTSTATUS Partition::GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS * writeStatus)
+NTSTATUS Partition::GetWriteStatus(/* [out] */ FABRIC_SERVICE_PARTITION_ACCESS_STATUS * writeStatus)
 {
     HRESULT hr = fabricServicePartition_->GetWriteStatus(writeStatus);
     NTSTATUS status = StatusConverter::Convert(hr);
@@ -70,7 +70,7 @@ NTSTATUS Partition::GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS * writ
     return status;
 }
 
-NTSTATUS Partition::GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue)
+NTSTATUS Partition::GetPartitionInfo(/* [out] */ const FABRIC_SERVICE_PARTITION_INFORMATION** BufferedValue)
 {
     HRESULT hr = fabricServicePartition_->GetPartitionInfo(BufferedValue);
     NTSTATUS status = StatusConverter::Convert(hr);

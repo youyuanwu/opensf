@@ -12,16 +12,16 @@ using namespace Data;
 using namespace Data::StateManager;
 
 ktl::StatusCode SerializableMetadata::Create(
-    KUri const & name,
-    KString const & typeString,
-    std::int64_t stateProviderId,
-    std::int64_t parentStateProviderId,
-    FABRIC_SEQUENCE_NUMBER createLSN,
-    FABRIC_SEQUENCE_NUMBER deleteLSN,
-    MetadataMode::Enum metadataMode,
-    KAllocator & allocator,
-    Utilities::OperationData const * const initializationParameters,
-    CSPtr & result) noexcept
+    /* [in] */ KUri const & name,
+    /* [in] */ KString const & typeString,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER createLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER deleteLSN,
+    /* [in] */ MetadataMode::Enum metadataMode,
+    /* [in] */ KAllocator & allocator,
+    /* [in][optional] */ Utilities::OperationData const * const initializationParameters,
+    /* [out] */ CSPtr & result) noexcept
 {
     // EmptyStateProviderId is state manager id, thus state provider id can't be EmptyStateProviderId
     ASSERT_IFNOT(stateProviderId != Constants::EmptyStateProviderId, "Empty state provider id specified");
@@ -43,9 +43,9 @@ ktl::StatusCode SerializableMetadata::Create(
 }
 
 ktl::StatusCode SerializableMetadata::Create(
-    Metadata const & metadata,
-    KAllocator & allocator,
-    CSPtr & result) noexcept
+    /* [in] */ Metadata const & metadata,
+    /* [in] */ KAllocator & allocator,
+    /* [out] */ CSPtr & result) noexcept
 {
     return Create(
         *metadata.Name,
@@ -78,14 +78,14 @@ FABRIC_SEQUENCE_NUMBER SerializableMetadata::get_DeleteLSN() const { return dele
 MetadataMode::Enum SerializableMetadata::get_MetadataMode() const { return metadataMode_; }
 
 SerializableMetadata::SerializableMetadata(
-    KUri const & name,
-    KString const & typeString,
-    std::int64_t stateProviderId,
-    std::int64_t parentStateProviderId,
-    FABRIC_SEQUENCE_NUMBER createLSN,
-    FABRIC_SEQUENCE_NUMBER deleteLSN,
-    MetadataMode::Enum metadataMode,
-    Utilities::OperationData const * const initializationParameters) noexcept
+    /* [in] */ KUri const & name,
+    /* [in] */ KString const & typeString,
+    /* [in] */ std::int64_t stateProviderId,
+    /* [in] */ std::int64_t parentStateProviderId,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER createLSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER deleteLSN,
+    /* [in] */ MetadataMode::Enum metadataMode,
+    /* [in][optional] */ Utilities::OperationData const * const initializationParameters) noexcept
     : KObject()
     , KShared()
     , name_(&name)

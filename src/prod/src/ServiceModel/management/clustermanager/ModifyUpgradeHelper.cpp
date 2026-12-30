@@ -20,24 +20,24 @@ using namespace Management::ClusterManager;
 
 template bool ModifyUpgradeHelper::TryModifyUpgrade
 <ApplicationUpgradeDescription, ApplicationUpgradeUpdateDescription>(
-    ApplicationUpgradeDescription &,
+    /* [in] */ ApplicationUpgradeDescription &,
     ApplicationUpgradeUpdateDescription const &,
-    std::wstring &);
+    /* [out] */ std::wstring &);
 
 template bool ModifyUpgradeHelper::TryModifyUpgrade
 <FabricUpgradeDescription, FabricUpgradeUpdateDescription>(
-    FabricUpgradeDescription &,
+    /* [in] */ FabricUpgradeDescription &,
     FabricUpgradeUpdateDescription const &,
-    std::wstring &);
+    /* [out] */ std::wstring &);
 
 // use template instead of base class for version compatibility
 // (fields can only be extended now in derived classes)
 //
 template <class TUpgradeDescription, class TUpdateDescription>
 bool ModifyUpgradeHelper::TryModifyUpgrade(
-    TUpgradeDescription & upgrade,
+    /* [in] */ TUpgradeDescription & upgrade,
     TUpdateDescription const & update,
-    std::wstring & validationErrorMessage)
+    /* [out] */ std::wstring & validationErrorMessage)
 {
     shared_ptr<RollingUpgradeUpdateDescription> updateDescription = update.UpdateDescription;
 
@@ -144,12 +144,12 @@ bool ModifyUpgradeHelper::TryModifyUpgrade(
 
 template ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription
 <ApplicationUpgradeUpdateDescription, FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION, ApplicationHealthPolicy, FABRIC_APPLICATION_HEALTH_POLICY>(
-    ApplicationUpgradeUpdateDescription & internalDescription,
+    /* [in] */ ApplicationUpgradeUpdateDescription & internalDescription,
     FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION const & publicDescription);
 
 template ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription
 <FabricUpgradeUpdateDescription, FABRIC_UPGRADE_UPDATE_DESCRIPTION, ClusterHealthPolicy, FABRIC_CLUSTER_HEALTH_POLICY>(
-    FabricUpgradeUpdateDescription & internalDescription,
+    /* [in] */ FabricUpgradeUpdateDescription & internalDescription,
     FABRIC_UPGRADE_UPDATE_DESCRIPTION const & publicDescription);
 
 template <
@@ -158,7 +158,7 @@ template <
     class TInternalHealthPolicy, 
     class TPublicHealthPolicy>
 ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
-    TInternalDescription & internalDescription,
+    /* [in] */ TInternalDescription & internalDescription,
     TPublicDescription const & publicDescription)
 {
     int expectedKind = FABRIC_UPGRADE_KIND_ROLLING;

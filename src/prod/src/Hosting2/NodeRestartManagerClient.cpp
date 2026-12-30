@@ -160,7 +160,7 @@ class NodeRestartManagerClient::CloseAsyncOperation : public AsyncOperation
 {
 public:
     CloseAsyncOperation(
-        NodeRestartManagerClient & owner,
+        /* [in] */ NodeRestartManagerClient & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -250,7 +250,7 @@ class NodeRestartManagerClient::DisableNodeRequestAsyncOperation : public AsyncO
 {
 public:
     DisableNodeRequestAsyncOperation(
-        NodeRestartManagerClient & owner,
+        /* [in] */ NodeRestartManagerClient & owner,
         wstring const & disableReason,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -578,7 +578,7 @@ class NodeRestartManagerClient::EnableNodeRequestAsyncOperation : public AsyncOp
 {
 public:
     EnableNodeRequestAsyncOperation(
-        NodeRestartManagerClient & owner,
+        /* [in] */ NodeRestartManagerClient & owner,
         wstring const & disableReason,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -883,7 +883,7 @@ private:
 
 NodeRestartManagerClient::NodeRestartManagerClient(
     ComponentRoot const & root,
-    HostingSubsystem & hosting,
+    /* [in] */ HostingSubsystem & hosting,
     wstring const & nodeId)
     : RootedObject(root)
     , hosting_(hosting)
@@ -1038,7 +1038,7 @@ bool NodeRestartManagerClient::IsIpcClientInitialized()
     return (ipcClient_ != nullptr);
 }
 
-void NodeRestartManagerClient::IpcMessageHandler(Message & message, IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::IpcMessageHandler(/* [in] */ Message & message, /* [in] */ IpcReceiverContextUPtr & context)
 {
     WriteNoise(TraceType_RestartManagerClient, Root.TraceId, "Received message: actor={0}, action={1}", message.Actor, message.Action);
 
@@ -1052,7 +1052,7 @@ void NodeRestartManagerClient::IpcMessageHandler(Message & message, IpcReceiverC
     }
 }
 
-void NodeRestartManagerClient::ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::ProcessIpcMessage(/* [in] */ Transport::Message & message, /* [in] */ Transport::IpcReceiverContextUPtr & context)
 {
     if (message.Action == Hosting2::Protocol::Actions::DisableNodeRequest)
     {
@@ -1067,7 +1067,7 @@ void NodeRestartManagerClient::ProcessIpcMessage(Transport::Message & message, T
     }
 }
 
-void NodeRestartManagerClient::ProcessDisableNodeRequest(Message & message, IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::ProcessDisableNodeRequest(/* [in] */ Message & message, /* [in] */ IpcReceiverContextUPtr & context)
 {
     DisableNodeRequest disableNodeRequest;
 
@@ -1114,7 +1114,7 @@ void NodeRestartManagerClient::OnDisableNodeRequestOperationComplete(AsyncOperat
     this->disableNodeRequestOperation_ = nullptr;
 }
 
-void NodeRestartManagerClient::ProcessEnableNodeRequest(Message & message, IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::ProcessEnableNodeRequest(/* [in] */ Message & message, /* [in] */ IpcReceiverContextUPtr & context)
 {
     EnableNodeRequest enableNodeRequest;
 

@@ -71,7 +71,7 @@ ErrorCode PortAclMap::GetOrAdd(
 ErrorCode PortAclMap::Find(
     wstring const & principalSid,
     uint port,
-    PortAclRefSPtr & portAclRef) const
+    /* [out] */ PortAclRefSPtr & portAclRef) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -180,7 +180,7 @@ ErrorCode PortAclMap::GetCertRef(
 
 ErrorCode PortAclMap::FindCertRef(
     uint port,
-    PortCertRefSPtr & portCertRef) const
+    /* [out] */ PortCertRefSPtr & portCertRef) const
 {
     {
         AcquireReadLock readlock(certLock_);

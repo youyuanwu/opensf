@@ -28,7 +28,7 @@ namespace Store
 
         void SetSequenceNumber(FABRIC_SEQUENCE_NUMBER);
                 
-        virtual void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const = 0;
+        virtual void WriteTo(/* [in] */ Common::TextWriter & w, Common::FormatOptions const &) const = 0;
 
     protected:
         StoreData();

@@ -29,7 +29,7 @@ KtlLoggerInitializationContext::OnCompleted(
 
 void
 KtlLoggerInitializationContext::FSMContinue(
-    ktl::StatusCode Status
+    /* [in] */ ktl::StatusCode Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLoggerInitializationContext::OperationCompletion);
@@ -478,9 +478,9 @@ StartCleanupOnError:
 
 void
 KtlLoggerInitializationContext::CloseContainerCompletion(
-    KAsyncContextBase* const Parent,
-    KtlLogContainer& LogContainer,
-    ktl::StatusCode Status
+    /* [in][optional] */ KAsyncContextBase* const Parent,
+    /* [in] */ KtlLogContainer& LogContainer,
+    /* [in] */ ktl::StatusCode Status
     )
 {
     static_cast<void>(Parent);
@@ -490,9 +490,9 @@ KtlLoggerInitializationContext::CloseContainerCompletion(
 }    
 
 void KtlLoggerInitializationContext::OpenCloseCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncServiceBase& Async,
-    ktl::StatusCode Status)
+    /* [in] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncServiceBase& Async,
+    /* [in] */ ktl::StatusCode Status)
 {
     static_cast<void>(ParentAsync);
     static_cast<void>(Async);
@@ -501,8 +501,8 @@ void KtlLoggerInitializationContext::OpenCloseCompletion(
 
 void
 KtlLoggerInitializationContext::OperationCompletion(
-    KAsyncContextBase* const ParentAsync,
-    KAsyncContextBase& Async
+    /* [in][optional] */ KAsyncContextBase* const ParentAsync,
+    /* [in] */ KAsyncContextBase& Async
     )
 {
     static_cast<void>(ParentAsync);
@@ -529,13 +529,13 @@ KtlLoggerInitializationContext::OnStart(
 
 void
 KtlLoggerInitializationContext::StartInitializeKtlLogger(
-    bool UseInprocLogger,
-    KtlLogManager::MemoryThrottleLimits& MemoryLimits,
-    KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
-    KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
-    wchar_t const * NodeWorkDirectory,
-    KAsyncContextBase* const ParentAsyncContext,
-    KAsyncContextBase::CompletionCallback CallbackPtr)
+    /* [in] */ bool UseInprocLogger,
+    /* [in] */ KtlLogManager::MemoryThrottleLimits& MemoryLimits,
+    /* [in] */ KtlLogManager::AcceleratedFlushLimits& AccelerateFlushLimits,
+    /* [in] */ KtlLogManager::SharedLogContainerSettings& SharedLogSettings,
+    /* [in] */ wchar_t const * NodeWorkDirectory,
+    /* [in][optional] */ KAsyncContextBase* const ParentAsyncContext,
+    /* [in][optional] */ KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _UseInprocLogger = UseInprocLogger;
     _MemoryLimits = MemoryLimits;
@@ -576,10 +576,10 @@ KtlLoggerInitializationContext::~KtlLoggerInitializationContext()
 
 ktl::StatusCode
 KtlLoggerInitializationContext::Create(
-    KAllocator& Allocator,
-    std::uint32_t AllocationTag,
-    KtlLoggerNode* KtlLoggerNode,
-    KtlLoggerInitializationContext::SPtr& Context
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ std::uint32_t AllocationTag,
+    /* [in] */ KtlLoggerNode* KtlLoggerNode,
+    /* [out] */ KtlLoggerInitializationContext::SPtr& Context
     )
 {
     ktl::StatusCode status;

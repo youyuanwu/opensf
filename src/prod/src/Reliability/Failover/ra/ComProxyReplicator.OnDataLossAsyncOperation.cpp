@@ -42,7 +42,7 @@ HRESULT ComProxyReplicator::OnDataLossAsyncOperation::EndComAsyncOperation(IFabr
     return hr;
 }
 
-ErrorCode ComProxyReplicator::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, bool & isStateChanged)
+ErrorCode ComProxyReplicator::OnDataLossAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, /* [out] */ bool & isStateChanged)
 {
     auto thisPtr = AsyncOperation::End<OnDataLossAsyncOperation>(asyncOperation);
     isStateChanged = thisPtr->isStateChanged_;

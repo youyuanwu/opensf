@@ -27,10 +27,10 @@ namespace Data
 
          static ktl::StatusCode
             Create(
-               StreamFactoryType streamFactory,
-               KAllocator& allocator,
-               StreamPool::SPtr& result,
-               std::uint32_t maxStreams = DefaultMaxStreams);
+               /* [in] */ StreamFactoryType streamFactory,
+               /* [in] */ KAllocator& allocator,
+               /* [out] */ StreamPool::SPtr& result,
+               /* [in] */ std::uint32_t maxStreams = DefaultMaxStreams);
 
          //
          // Acquire a re-usable stream for exclusive use.  This will either return an existing
@@ -41,7 +41,7 @@ namespace Data
          //
          // Return a stream to the pool, or close it when the pool cannot keep it.
          //
-         ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(ktl::io::KFileStream& stream);
+         ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(/* [in] */ ktl::io::KFileStream& stream);
          ktl::Awaitable<void> CloseAsync();
 
          //
@@ -51,7 +51,7 @@ namespace Data
 
       private:
 
-         StreamPool(StreamPool::StreamFactoryType streamFactory, std::uint32_t maxStreams);
+         StreamPool(/* [in] */ StreamPool::StreamFactoryType streamFactory, /* [in] */ std::uint32_t maxStreams);
 
          static const std::uint32_t DefaultMaxStreams = 16;
 

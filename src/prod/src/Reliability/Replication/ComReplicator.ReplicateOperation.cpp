@@ -27,8 +27,8 @@ namespace Reliability
     }
 
     HRESULT ComReplicator::ReplicateOperation::End(
-        IFabricAsyncOperationContext * context,
-        FABRIC_SEQUENCE_NUMBER * sequenceNumber)
+        /* [in] */ IFabricAsyncOperationContext * context,
+        /* [out] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber)
     {
         if(context == NULL) { return E_POINTER; }
 

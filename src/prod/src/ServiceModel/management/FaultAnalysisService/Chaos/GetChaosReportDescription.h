@@ -29,7 +29,7 @@ namespace Management
             std::wstring const& get_Token() const { return continuationToken_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_GET_CHAOS_REPORT_DESCRIPTION const &);
-            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_GET_CHAOS_REPORT_DESCRIPTION &) const;
+            void ToPublicApi(/* [in] */ Common::ScopedHeap & heap, /* [out] */ FABRIC_GET_CHAOS_REPORT_DESCRIPTION &) const;
 
             FABRIC_FIELDS_03(
                 filterSPtr_,

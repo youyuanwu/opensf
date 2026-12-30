@@ -27,7 +27,7 @@ namespace Naming
 
         void UpdateCacheEntry(StoreServicePsdCacheEntrySPtr & entry, FABRIC_SEQUENCE_NUMBER lsn = 0);
         void RemoveCacheEntry(std::wstring const & name, FABRIC_SEQUENCE_NUMBER lsn);
-        bool TryGetCacheEntry(std::wstring const & name, StoreServicePsdCacheEntrySPtr & entry);
+        bool TryGetCacheEntry(std::wstring const & name, /* [out] */ StoreServicePsdCacheEntrySPtr & entry);
 
         FABRIC_SEQUENCE_NUMBER GetServicesLsn();
         void UpdateServicesLsn(FABRIC_SEQUENCE_NUMBER lsn);

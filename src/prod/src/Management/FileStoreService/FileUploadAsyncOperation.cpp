@@ -149,7 +149,7 @@ private:
 };
 
 FileUploadAsyncOperation::FileUploadAsyncOperation(
-    RequestManager & requestManager,
+    /* [in] */ RequestManager & requestManager,
     wstring const & stagingFullPath,
     wstring const & storeRelativePath,
     bool shouldOverwrite,

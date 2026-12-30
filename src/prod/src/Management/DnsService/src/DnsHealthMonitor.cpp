@@ -22,10 +22,10 @@ WCHAR DescriptionEnvironmentFailure[] = L"FabricDnsService is not preferred DNS 
 
 /*static*/
 void DnsHealthMonitor::Create(
-    DnsHealthMonitor::SPtr& spHealth,
-    KAllocator& allocator,
-    const DnsServiceParams& params,
-    IFabricStatelessServicePartition2& fabricHealth
+    /* [out] */ DnsHealthMonitor::SPtr& spHealth,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const DnsServiceParams& params,
+    /* [in] */ IFabricStatelessServicePartition2& fabricHealth
 )
 {
     spHealth = _new(TAG, allocator) DnsHealthMonitor(params, fabricHealth);
@@ -33,8 +33,8 @@ void DnsHealthMonitor::Create(
 }
 
 DnsHealthMonitor::DnsHealthMonitor(
-    const DnsServiceParams& params,
-    IFabricStatelessServicePartition2& fabricHealth
+    /* [in] */ const DnsServiceParams& params,
+    /* [in] */ IFabricStatelessServicePartition2& fabricHealth
 ) : _params(params),
 _fabricHealth(fabricHealth),
 _lastStateEnvironment(FABRIC_HEALTH_STATE_UNKNOWN)
@@ -51,7 +51,7 @@ DnsHealthMonitor::~DnsHealthMonitor()
 }
 
 bool DnsHealthMonitor::StartMonitor(
-    KAsyncContextBase* const parent
+    /* [in][optional] */ KAsyncContextBase* const parent
 )
 {
     Start(parent, nullptr/*callback*/);
@@ -77,8 +77,8 @@ void DnsHealthMonitor::StartTimer()
 }
 
 void DnsHealthMonitor::OnTimer(
-    KAsyncContextBase* const,
-    KAsyncContextBase& context
+    /* [in][optional] */ KAsyncContextBase* const,
+    /* [in] */ KAsyncContextBase& context
 )
 {
     if (context.Status() == STATUS_SUCCESS)

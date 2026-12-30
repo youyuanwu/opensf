@@ -22,41 +22,41 @@ namespace Data
             // Used during initialization of a brand new log by the logmanager
             //
             static BeginCheckpointLogRecord::SPtr CreateZeroBeginCheckpointLogRecord(
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BeginTransactionOperationLogRecord & invalidBeginTx,
-                KAllocator & allocator);
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BeginTransactionOperationLogRecord & invalidBeginTx,
+                /* [in] */ KAllocator & allocator);
 
             //
             // Used during recovery
             //
             static BeginCheckpointLogRecord::SPtr Create(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BeginTransactionOperationLogRecord & invalidBeginTx,
-                KAllocator & allocator);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BeginTransactionOperationLogRecord & invalidBeginTx,
+                /* [in] */ KAllocator & allocator);
 
             static BeginCheckpointLogRecord::SPtr Create(
-                bool isFirstCheckpointOnFullCopy,
-                ProgressVector & progressVector,
-                BeginTransactionOperationLogRecord * const earliestPendingTransaction,
-                TxnReplicator::Epoch const & headEpoch,
-                TxnReplicator::Epoch const & epoch,
-                std::int64_t lsn,
-                PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BackupLogRecord const & lastCompletedBackupLogRecord,
-                std::uint32_t progressVectorMaxEntries,
-                std::int64_t periodicCheckpointTimeTicks,
-                std::int64_t periodicTruncationTimeTicks,
-                KAllocator & allocator);
+                /* [in] */ bool isFirstCheckpointOnFullCopy,
+                /* [in] */ ProgressVector & progressVector,
+                /* [in][optional] */ BeginTransactionOperationLogRecord * const earliestPendingTransaction,
+                /* [in] */ TxnReplicator::Epoch const & headEpoch,
+                /* [in] */ TxnReplicator::Epoch const & epoch,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BackupLogRecord const & lastCompletedBackupLogRecord,
+                /* [in] */ std::uint32_t progressVectorMaxEntries,
+                /* [in] */ std::int64_t periodicCheckpointTimeTicks,
+                /* [in] */ std::int64_t periodicTruncationTimeTicks,
+                /* [in] */ KAllocator & allocator);
 
             ktl::Awaitable<ktl::StatusCode> AwaitCompletionPhase1FirstCheckpointOnFullCopy();
 
             virtual std::wstring ToString() const override;
 
-            void SignalExceptionForPhase1OfFirstCheckpointOnFullCopy(ktl::StatusCode error);
+            void SignalExceptionForPhase1OfFirstCheckpointOnFullCopy(/* [in] */ ktl::StatusCode error);
 
             void SignalCompletionPhase1FirstCheckpointOnFullCopy();
 
@@ -129,7 +129,7 @@ namespace Data
 
                 return earliestPendingTransaction_;
             }
-            void set_EarliestPendingTransaction(BeginTransactionOperationLogRecord * const value)
+            void set_EarliestPendingTransaction(/* [in][optional] */ BeginTransactionOperationLogRecord * const value)
             {
                 ASSERT_IFNOT(
                     LogRecord::IsInvalid(earliestPendingTransaction_.RawPtr()), 
@@ -223,50 +223,50 @@ namespace Data
             }
 
             bool FreePreviousLinksLowerThanPsn(
-                std::int64_t newHeadPsn,
-                InvalidLogRecords & invalidLogRecords) override;
+                /* [in] */ std::int64_t newHeadPsn,
+                /* [in] */ InvalidLogRecords & invalidLogRecords) override;
 
-            bool Test_Equals(LogRecord const & other) const override;
+            bool Test_Equals(/* [in] */ LogRecord const & other) const override;
 
         protected:
 
             void Read(
-                Utilities::BinaryReader & binaryReader,
-                bool isPhysicalRead) override;
+                /* [in] */ Utilities::BinaryReader & binaryReader,
+                /* [in] */ bool isPhysicalRead) override;
 
             void Write(
-                Utilities::BinaryWriter & binaryWriter,
-                Utilities::OperationData & operationData,
-                bool isPhysicalWrite,
-                bool forceRecomputeOffsets) override;
+                /* [in] */ Utilities::BinaryWriter & binaryWriter,
+                /* [in][out] */ Utilities::OperationData & operationData,
+                /* [in] */ bool isPhysicalWrite,
+                /* [in] */ bool forceRecomputeOffsets) override;
 
         private:
 
             BeginCheckpointLogRecord(
-                LogRecordType::Enum recordType,
-                std::uint64_t recordPosition,
-                std::int64_t lsn,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BeginTransactionOperationLogRecord & invalidBeginTx);
+                /* [in] */ LogRecordType::Enum recordType,
+                /* [in] */ std::uint64_t recordPosition,
+                /* [in] */ std::int64_t lsn,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BeginTransactionOperationLogRecord & invalidBeginTx);
 
             BeginCheckpointLogRecord(
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BeginTransactionOperationLogRecord & invalidBeginTx,
-                bool dummy);
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BeginTransactionOperationLogRecord & invalidBeginTx,
+                /* [in] */ bool dummy);
 
             BeginCheckpointLogRecord(
-                bool isFirstCheckpointOnFullCopy,
-                ProgressVector & progressVector,
-                BeginTransactionOperationLogRecord * const earliestPendingTransaction,
-                TxnReplicator::Epoch const & headEpoch,
-                TxnReplicator::Epoch const & epoch,
-                std::int64_t lsn,
-                PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                PhysicalLogRecord & invalidPhysicalLogRecord,
-                BackupLogRecord const & lastCompletedBackupLogRecord,
-                std::uint32_t progressVectorMaxEntries,
-                std::int64_t periodicCheckpointTimeTicks,
-                std::int64_t periodicTruncationTimeTicks);
+                /* [in] */ bool isFirstCheckpointOnFullCopy,
+                /* [in] */ ProgressVector & progressVector,
+                /* [in][optional] */ BeginTransactionOperationLogRecord * const earliestPendingTransaction,
+                /* [in] */ TxnReplicator::Epoch const & headEpoch,
+                /* [in] */ TxnReplicator::Epoch const & epoch,
+                /* [in] */ std::int64_t lsn,
+                /* [in][optional] */ PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                /* [in] */ PhysicalLogRecord & invalidPhysicalLogRecord,
+                /* [in] */ BackupLogRecord const & lastCompletedBackupLogRecord,
+                /* [in] */ std::uint32_t progressVectorMaxEntries,
+                /* [in] */ std::int64_t periodicCheckpointTimeTicks,
+                /* [in] */ std::int64_t periodicTruncationTimeTicks);
 
             static const std::uint32_t DiskSpaceUsed;
 

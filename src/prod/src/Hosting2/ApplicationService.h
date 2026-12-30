@@ -101,7 +101,7 @@ namespace Hosting2
 
         void OnServiceProcessTerminated(uint32 exitCode);
 
-        Common::ErrorCode GetProcessId(uint32 & processId);
+        Common::ErrorCode GetProcessId(/* [out] */ uint32 & processId);
 
         bool IsApplicationHostProcess(uint32 processId);
         void ResumeProcessIfNeeded();

@@ -102,7 +102,7 @@ ErrorCode BuiltinServiceAccount::ConfigureAccount()
     return error;
 }
 
-ErrorCode BuiltinServiceAccount::CreateLogonToken(AccessTokenSPtr & userToken)
+ErrorCode BuiltinServiceAccount::CreateLogonToken(/* [out] */ AccessTokenSPtr & userToken)
 {
     AcquireExclusiveLock grab(userLock_);
     ErrorCode error;

@@ -95,7 +95,7 @@ namespace Federation
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;
 
-        static bool TryParse(std::wstring const & data, NodeInstance & nodeInstance);
+        static bool TryParse(std::wstring const & data, /* [out] */ NodeInstance & nodeInstance);
 
     private:
         // The node id of the node which this instance is of.

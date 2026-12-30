@@ -29,7 +29,7 @@ namespace Communication
                 ServiceCommunicationTransportSettingsUPtr const & setting,
                 Api::IServiceCommunicationMessageHandlerPtr const & notificationHandler,
                 Api::IServiceConnectionEventHandlerPtr const & connectionEventHandler,
-                Api::IServiceCommunicationClientPtr & result,
+                /* [out] */ Api::IServiceCommunicationClientPtr & result,
                 bool explicitConnect = false);
         };
     }

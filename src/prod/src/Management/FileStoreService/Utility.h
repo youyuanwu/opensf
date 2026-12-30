@@ -34,21 +34,21 @@ namespace Management
 
             // tokenMap is the full list, while newTokens contains the values which are not in the original tokenMap
             static Common::ErrorCode GetAccessTokens(
-                AccessTokensCollection & tokenMap,
-                AccessTokensList & newTokens);
+                /* [in][out] */ AccessTokensCollection & tokenMap,
+                /* [in][out] */ AccessTokensList & newTokens);
 
             static bool HasAccountsConfigured();
             static bool HasCommonNameAccountsConfigured();
             static bool HasThumbprintAccountsConfigured();
 
             static Common::ErrorCode GetPrincipalsDescriptionFromConfigByThumbprint(
-                ServiceModel::PrincipalsDescriptionUPtr & principalDescription);
+                /* [in][out] */ ServiceModel::PrincipalsDescriptionUPtr & principalDescription);
 
             // newThumbprints contains values which are not in currentThumbprints
             static Common::ErrorCode GetPrincipalsDescriptionFromConfigByCommonName(
                 std::vector<std::wstring> const & currentThumbprints,
-                ServiceModel::PrincipalsDescriptionUPtr & principalDescription,
-                std::vector<std::wstring> & newThumbprints);
+                /* [in][out] */ ServiceModel::PrincipalsDescriptionUPtr & principalDescription,
+                /* [in][out] */ std::vector<std::wstring> & newThumbprints);
 
         private:
 
@@ -90,7 +90,7 @@ namespace Management
             static std::vector<Utility::CommonNameConfig> GetCommonNamesFromConfig();
 
             static ServiceModel::PrincipalsDescriptionUPtr CreateFileStoreServicePrincipalDescription(
-                std::wstring & defaultUserParentApplicationGroupName);
+                /* [out] */ std::wstring & defaultUserParentApplicationGroupName);
 
             static void AddUser(
                 ServiceModel::PrincipalsDescriptionUPtr const & principalDescription,
@@ -98,12 +98,12 @@ namespace Management
                 std::wstring const & defaultUserParentApplicationGroupName);
 
             static Common::ErrorCode GetPrimaryAccessToken(
-                Common::AccessTokenSPtr & primaryAccessToken);
+                /* [in][out] */ Common::AccessTokenSPtr & primaryAccessToken);
             static Common::ErrorCode GetSecondaryAccessToken(
-                Common::AccessTokenSPtr & secondaryAccessToken);
+                /* [in][out] */ Common::AccessTokenSPtr & secondaryAccessToken);
             static Common::ErrorCode GetCommonNamesAccessTokens(
-                AccessTokensCollection & tokenMap,
-                AccessTokensList & newTokens);
+                /* [in][out] */ AccessTokensCollection & tokenMap,
+                /* [in][out] */ AccessTokensList & newTokens);
 
             static Common::ErrorCode GetAccessToken(
                 std::wstring const & name,
@@ -114,7 +114,7 @@ namespace Management
                 std::wstring const & x509StoreLocation,
                 std::wstring const & x509StoreName,
                 std::wstring const & x509Thumbprint,
-                Common::AccessTokenSPtr & accessToken);
+                /* [in][out] */ Common::AccessTokenSPtr & accessToken);
 
             static ServiceModel::SecurityUserDescription GetSecurityUser(
                 std::wstring const & accountName,
@@ -142,7 +142,7 @@ namespace Management
                 std::wstring const & x509StoreLocationString,
                 std::wstring const & x509StoreName,
                 std::wstring const & x509Thumbprint,
-                Common::AccessTokenSPtr & accessToken);
+                /* [in][out] */ Common::AccessTokenSPtr & accessToken);
 
             static Common::ErrorCode GetNTLMLocalUserAccessToken(
                 std::wstring const & name,
@@ -150,7 +150,7 @@ namespace Management
                 Common::X509StoreLocation::Enum x509StoreLocation,
                 std::wstring const & x509StoreName,
                 std::wstring const & x509Thumbprint,
-                Common::AccessTokenSPtr & accessToken);
+                /* [in][out] */ Common::AccessTokenSPtr & accessToken);
         };
     }
 }

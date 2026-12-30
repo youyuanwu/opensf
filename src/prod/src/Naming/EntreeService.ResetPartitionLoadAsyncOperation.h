@@ -11,7 +11,7 @@ namespace Naming
     {
     public:
         ResetPartitionLoadAsyncOperation(
-            GatewayProperties & properties,
+            /* [in] */ GatewayProperties & properties,
             Transport::MessageUPtr && receivedMessage,
             Common::TimeSpan timeout,
             Common::AsyncCallback const & callback, 

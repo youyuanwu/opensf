@@ -14,7 +14,7 @@ namespace Management \
         { \
         public: \
             Operation##AsyncOperation( \
-                ClusterManagerReplica & owner, \
+                /* [in] */ ClusterManagerReplica & owner, \
                 Transport::MessageUPtr && request, \
                 Federation::RequestReceiverContextUPtr && requestContext, \
                 Common::TimeSpan const timeout, \

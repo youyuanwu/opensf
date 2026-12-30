@@ -33,12 +33,12 @@ class OpenLogManagerFabricAsyncOperation : public KtlAwaitableProxyAsyncOperatio
 public:
 
     OpenLogManagerFabricAsyncOperation(
-        LogManager& owner,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent,
-        CancellationToken const & cancellationToken,
-        KtlLogger::SharedLogSettingsSPtr sharedLogSettings,
-        KtlLoggerMode ktlLoggerMode)
+        /* [in] */ LogManager& owner,
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent,
+        /* [in] */ CancellationToken const & cancellationToken,
+        /* [in][optional] */ KtlLogger::SharedLogSettingsSPtr sharedLogSettings,
+        /* [in][optional] */ KtlLoggerMode ktlLoggerMode)
         : KtlAwaitableProxyAsyncOperation(callback, parent)
         , owner_(&owner)
         , cancellationToken_(cancellationToken)
@@ -83,11 +83,11 @@ private:
 
 AsyncOperationSPtr
 LogManager::BeginOpen(
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & parent,
-    CancellationToken const & cancellationToken,
-    KtlLogger::SharedLogSettingsSPtr sharedLogSettings,
-    KtlLoggerMode ktlLoggerMode)
+    /* [in] */ AsyncCallback const & callback,
+    /* [in] */ AsyncOperationSPtr const & parent,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [in][optional] */ KtlLogger::SharedLogSettingsSPtr sharedLogSettings,
+    /* [in][optional] */ KtlLoggerMode ktlLoggerMode)
 {
     SetBeginOpenStarted();
     return AsyncOperation::CreateAndStart<OpenLogManagerFabricAsyncOperation>(
@@ -100,7 +100,7 @@ LogManager::BeginOpen(
 }
 
 ErrorCode
-LogManager::EndOpen(AsyncOperationSPtr const & asyncOperation)
+LogManager::EndOpen(/* [in] */ AsyncOperationSPtr const & asyncOperation)
 {
     return OpenLogManagerFabricAsyncOperation::End(asyncOperation);
 }
@@ -112,10 +112,10 @@ class CloseLogManagerFabricAsyncOperation : public KtlAwaitableProxyAsyncOperati
 public:
 
     CloseLogManagerFabricAsyncOperation(
-        LogManager& owner,
-        AsyncCallback const & callback,
-        AsyncOperationSPtr const & parent,
-        CancellationToken const & cancellationToken)
+        /* [in] */ LogManager& owner,
+        /* [in] */ AsyncCallback const & callback,
+        /* [in] */ AsyncOperationSPtr const & parent,
+        /* [in] */ CancellationToken const & cancellationToken)
         : KtlAwaitableProxyAsyncOperation(callback, parent)
         , owner_(&owner)
         , cancellationToken_(cancellationToken)
@@ -150,9 +150,9 @@ private:
 
 AsyncOperationSPtr
 LogManager::BeginClose(
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & parent,
-    CancellationToken const & cancellationToken)
+    /* [in] */ AsyncCallback const & callback,
+    /* [in] */ AsyncOperationSPtr const & parent,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     return AsyncOperation::CreateAndStart<CloseLogManagerFabricAsyncOperation>(
         *this,
@@ -162,7 +162,7 @@ LogManager::BeginClose(
 }
 
 ErrorCode
-LogManager::EndClose(AsyncOperationSPtr const & asyncOperation)
+LogManager::EndClose(/* [in] */ AsyncOperationSPtr const & asyncOperation)
 {
     return CloseLogManagerFabricAsyncOperation::End(asyncOperation);
 }
@@ -184,8 +184,8 @@ LogManager::~LogManager()
 }
 
 ktl::StatusCode LogManager::Create(
-    KAllocator& allocator,
-    LogManager::SPtr& logManager)
+    /* [in] */ KAllocator& allocator,
+    /* [out] */ LogManager::SPtr& logManager)
 {
     ktl::StatusCode status;
 
@@ -218,9 +218,9 @@ ktl::StatusCode LogManager::Create(
 }
 
 Awaitable<ktl::StatusCode> LogManager::OpenAsync(
-    CancellationToken const& cancellationToken,
-    KtlLogger::SharedLogSettingsSPtr sharedLogSettings,
-    KtlLoggerMode ktlLoggerMode)
+    /* [in] */ CancellationToken const& cancellationToken,
+    /* [in][optional] */ KtlLogger::SharedLogSettingsSPtr sharedLogSettings,
+    /* [in][optional] */ KtlLoggerMode ktlLoggerMode)
 {
     ktl::StatusCode status;
 
@@ -301,7 +301,7 @@ ktl::Task LogManager::OpenTask()
     co_return;
 }
 
-Awaitable<ktl::StatusCode> LogManager::CloseAsync(CancellationToken const& cancellationToken)
+Awaitable<ktl::StatusCode> LogManager::CloseAsync(/* [in] */ CancellationToken const& cancellationToken)
 {
     ktl::StatusCode status;
 
@@ -383,10 +383,10 @@ Task LogManager::AbortTask()
 }
 
 Awaitable<ktl::StatusCode> LogManager::GetHandle(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    const opensf::utf16::code_unit* workDirectory,
-    CancellationToken const & cancellationToken,
-    ILogManagerHandle::SPtr& handle)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ const opensf::utf16::code_unit* workDirectory,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ ILogManagerHandle::SPtr& handle)
 {
     KCoService$ApiEntry(true);
 
@@ -583,9 +583,9 @@ Awaitable<ktl::StatusCode> LogManager::GetHandle(
 }
 
 Awaitable<ktl::StatusCode> LogManager::OnCloseHandle(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    ILogManagerHandle& toClose,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ ILogManagerHandle& toClose,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     // close may be started but waiting for activities to be released
 
@@ -621,15 +621,15 @@ Awaitable<ktl::StatusCode> LogManager::OnCloseHandle(
 }
 
 Awaitable<ktl::StatusCode> LogManager::OnCreateAndOpenPhysicalLogAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    KString const & pathToCommonContainer,
-    KGuid const & physicalLogId,
-    std::int64_t containerSize,
-    std::uint32_t maximumNumberStreams,
-    std::uint32_t maximumLogicalLogBlockSize,
-    LogCreationFlags creationFlags,
-    CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ KString const & pathToCommonContainer,
+    /* [in] */ KGuid const & physicalLogId,
+    /* [in] */ std::int64_t containerSize,
+    /* [in] */ std::uint32_t maximumNumberStreams,
+    /* [in] */ std::uint32_t maximumLogicalLogBlockSize,
+    /* [in] */ LogCreationFlags creationFlags,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     // close may be started but waiting for activities to be released
 
@@ -880,11 +880,11 @@ Awaitable<ktl::StatusCode> LogManager::OnCreateAndOpenPhysicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> LogManager::OnOpenPhysicalLogAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    KString const & pathToCommonContainer,
-    KGuid const & physicalLogId,
-    CancellationToken const & cancellationToken,
-    IPhysicalLogHandle::SPtr& physicalLog)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ KString const & pathToCommonContainer,
+    /* [in] */ KGuid const & physicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken,
+    /* [out] */ IPhysicalLogHandle::SPtr& physicalLog)
 {
     // close may be started but waiting for activities to be released
 
@@ -1146,13 +1146,13 @@ Awaitable<ktl::StatusCode> LogManager::OnOpenPhysicalLogAsync(
 }
 
 ktl::Awaitable<ktl::StatusCode> LogManager::DeleteLogicalLogAndMaybeDeletePhysicalLog(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    IPhysicalLogHandle& physicalLogHandle,
-    KtlLogContainer& container,
-    KString const & containerPath,
-    KGuid const & containerId,
-    KGuid const & logicalLogId,
-    ktl::CancellationToken const & cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ IPhysicalLogHandle& physicalLogHandle,
+    /* [in] */ KtlLogContainer& container,
+    /* [in] */ KString const & containerPath,
+    /* [in] */ KGuid const & containerId,
+    /* [in] */ KGuid const & logicalLogId,
+    /* [in] */ ktl::CancellationToken const & cancellationToken)
 {
     KCoService$ApiEntry(true);
 
@@ -1263,10 +1263,10 @@ ktl::Awaitable<ktl::StatusCode> LogManager::DeleteLogicalLogAndMaybeDeletePhysic
 }
 
 Awaitable<ktl::StatusCode> LogManager::OnDeletePhysicalLogAsync(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    KString const & pathToCommonPhysicalLog,
-    KGuid const & physicalLogId,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ KString const & pathToCommonPhysicalLog,
+    /* [in] */ KGuid const & physicalLogId,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     // close may be started but waiting for activities to be released
 
@@ -1324,9 +1324,9 @@ Awaitable<ktl::StatusCode> LogManager::OnDeletePhysicalLogAsync(
 }
 
 Awaitable<ktl::StatusCode> LogManager::OnPhysicalLogHandleClose(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    IPhysicalLogHandle& toClose,
-    CancellationToken const& cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ IPhysicalLogHandle& toClose,
+    /* [in] */ CancellationToken const& cancellationToken)
 {
     // close may be started but waiting for activities to be released
     
@@ -1387,9 +1387,9 @@ Awaitable<ktl::StatusCode> LogManager::OnPhysicalLogHandleClose(
 }
 
 Awaitable<ktl::StatusCode> LogManager::OnLogicalLogClose(
-    Data::Utilities::PartitionedReplicaId const & prId,
-    ILogicalLog& toClose,
-    CancellationToken const & cancellationToken)
+    /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+    /* [in] */ ILogicalLog& toClose,
+    /* [in] */ CancellationToken const & cancellationToken)
 {
     // close may be started but waiting for activities to be released
 

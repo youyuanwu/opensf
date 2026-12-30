@@ -53,7 +53,7 @@ namespace Hosting2
             HostingSubsystemHolder const & hostingHolder,
             ApplicationHostIsolationContext const & isolationContext,
             CodePackageInstanceSPtr const & codePackageInstance,
-            ApplicationHostProxySPtr & applicationHostProxy);
+            /* [out] */ ApplicationHostProxySPtr & applicationHostProxy);
 
         virtual Common::AsyncOperationSPtr BeginActivateCodePackage(
             CodePackageInstanceSPtr const & codePackage,
@@ -63,8 +63,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            CodePackageActivationId & activationId,
-            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) = 0;
+            /* [out] */ CodePackageActivationId & activationId,
+            /* [out] */ CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -95,7 +95,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            std::wstring & containerInfo) = 0;
+            /* [out] */ std::wstring & containerInfo) = 0;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -153,7 +153,7 @@ namespace Hosting2
         Common::ErrorCode AddHostContextAndRuntimeConnection(Common::EnvironmentMap & envMap);
 
         Common::ErrorCode GetCurrentProcessEnvironmentVariables(
-            Common::EnvironmentMap &  envMap,
+            /* [in] */ Common::EnvironmentMap &  envMap,
             std::wstring const & tempDirectory,
             std::wstring const & fabricBinFolder);
 
@@ -163,7 +163,7 @@ namespace Hosting2
         bool removeServiceFabricRuntimeAccess_;
     
     private:
-        Common::ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(Common::EnvironmentMap & envMap);
+        Common::ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(/* [in][out] */ Common::EnvironmentMap & envMap);
 
         std::wstring ApplicationHostProxy::GetWellKnownValue(std::wstring const &value);
 

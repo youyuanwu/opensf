@@ -72,8 +72,8 @@ ErrorCode RollingUpgradeMonitoringPolicy::FromPublicApi(FABRIC_ROLLING_UPGRADE_M
 }
 
 void RollingUpgradeMonitoringPolicy::ToPublicApi(
-    ScopedHeap & heap,
-    FABRIC_ROLLING_UPGRADE_MONITORING_POLICY & description) const
+    /* [in] */ ScopedHeap & heap,
+    /* [out] */ FABRIC_ROLLING_UPGRADE_MONITORING_POLICY & description) const
 {
     static_cast<void>(heap);
 
@@ -123,7 +123,7 @@ void RollingUpgradeMonitoringPolicy::Modify(RollingUpgradeUpdateDescription cons
     }
 }
 
-bool RollingUpgradeMonitoringPolicy::TryValidate(std::wstring & validationErrorMessage) const
+bool RollingUpgradeMonitoringPolicy::TryValidate(/* [out] */ std::wstring & validationErrorMessage) const
 {
     // Check here instead of FromPublicApi() in order to get an error message in the traces
     if (failureAction_ == MonitoredUpgradeFailureAction::Invalid)

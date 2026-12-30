@@ -78,7 +78,7 @@ namespace Hosting2
         Common::ErrorCode AnalyzeApplicationUpgrade(
             ServiceModel::ServicePackageVersionInstance const & toVersionInstance,
             ServiceModel::ServicePackageDescription const & toPackageDescription,
-            CaseInsensitiveStringSet & affectedRuntimeIds);
+            /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
         
         uint32 GetFailureCount() const;
 
@@ -89,7 +89,7 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             ServicePackageInstanceIdentifier const & servicePackageInstanceId);
 
-        Common::ErrorCode IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent);
+        Common::ErrorCode IsCodePackageLockFilePresent(/* [out] */ bool & isCodePackageLockFilePresent);
 
         Common::AsyncOperationSPtr BeginRestartCodePackageInstance(
             std::wstring const & codePackageName,
@@ -125,7 +125,7 @@ namespace Hosting2
 
         Common::ErrorCode EndTerminateFabricTypeHostCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            int64 & instanceId);
+            /* [out] */ int64 & instanceId);
 
         void OnServiceTypesUnregistered(
             std::vector<ServiceTypeInstanceIdentifier> const & serviceTypeInstanceIds);
@@ -214,8 +214,8 @@ namespace Hosting2
         void InitializeOnDemandActivationInfo();
 
         void GetCurrentVersionInstanceAndPackageDescription(
-            ServiceModel::ServicePackageVersionInstance & versionInstance,
-            ServiceModel::ServicePackageDescription & packageDescription);
+            /* [out] */ ServiceModel::ServicePackageVersionInstance & versionInstance,
+            /* [out] */ ServiceModel::ServicePackageDescription & packageDescription);
 
         Common::ErrorCode WriteCurrentPackageFile(
             ServiceModel::ServicePackageVersion const & packageVersion);
@@ -225,23 +225,23 @@ namespace Hosting2
             ServiceModel::ServicePackageDescription const & packageDescription,
             ServicePackageInstanceEnvironmentContextSPtr const & envContext,
             bool onlyActivatorCodePackage,
-            CodePackageMap & codePackages);
+            /* [out] */ CodePackageMap & codePackages);
 
         void GetUserId(
             std::wstring const & codePackageName,
             ServiceModel::RunAsPolicyDescription const & runAsPolicyDesc,
             bool isSetupRunAsPolicy,
-            std::wstring & userId);
+            /* [out] */ std::wstring & userId);
 
         void GetProcessDebugParams(
             ServiceModel::DigestedCodePackageDescription const & dcpDesc,
-            ProcessDebugParameters & debugParams);
+            /* [out] */ ProcessDebugParameters & debugParams);
 
         std::wstring GetImplicitTypeHostName();
 
         Common::ErrorCode GetActivatorCodePackageInstanceId(
             std::wstring const & codePackageName,
-            int64 & instanceId);
+            /* [out] */ int64 & instanceId);
 
         int64 GetActivatorCodePackageInstanceId();
         Common::ErrorCode GetActivatorCodePackage(CodePackageSPtr & activatorCodePackage);
@@ -252,7 +252,7 @@ namespace Hosting2
             std::vector<GuestServiceTypeInfo> const & serviceTypes,
             ServicePackageInstanceEnvironmentContextSPtr const & envContext,
             bool useSFReplicatedStore,
-            CodePackageSPtr & typeHostCodePackage);
+            /* [out] */ CodePackageSPtr & typeHostCodePackage);
 
         void ActivateCodePackagesAsync(
             CodePackageMap const & codePackages,
@@ -304,8 +304,8 @@ namespace Hosting2
             ServicePackageInstanceEnvironmentContextSPtr const &);
 
         Common::ErrorCode TryGetPackageSecurityPrincipalInfo(
-            std::wstring const & name,
-            SecurityPrincipalInformationSPtr & info);
+            /* [in] */ std::wstring const & name,
+            /* [out] */ SecurityPrincipalInformationSPtr & info);
 
         Common::ErrorCode RegisterEventWaitOperation(Common::AsyncOperationSPtr const & operation, bool isActivateOperation = true);
         void UnregisterEventWaitOperation(bool isActivateOperation = true);

@@ -33,25 +33,25 @@ class KChecksum {
         static
         std::uint32_t
         Crc32(
-            /* Size bytes */ const void* Source,
-            std::uint32_t Size,
-            std::uint32_t InitialCrc = 0
+            /* [in][byte_count(Size)] */ const void* Source,
+            /* [in] */ std::uint32_t Size,
+            /* [in] */ std::uint32_t InitialCrc = 0
             );
 
         static
         std::uint64_t
         Crc64(
-            /* Size bytes */ const void* Source,
-            std::uint32_t Size,
-            std::uint64_t InitialCrc = 0
+            /* [in][byte_count(Size)] */ const void* Source,
+            /* [in] */ std::uint32_t Size,
+            /* [in] */ std::uint64_t InitialCrc = 0
             );
 
         static
         std::uint64_t
         Hash64(
-            /* Size bytes */ const void* Source,
-            std::uint32_t Size,
-            std::uint64_t InitialHash = LargePrime1*LargePrime2
+            /* [in][byte_count(Size)] */ const void* Source,
+            /* [in] */ std::uint32_t Size,
+            /* [in] */ std::uint64_t InitialHash = LargePrime1*LargePrime2
             );
 
 };

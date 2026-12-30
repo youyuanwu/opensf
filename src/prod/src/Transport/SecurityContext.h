@@ -32,7 +32,7 @@ namespace Transport
             std::wstring const & targetName,
             ListenInstance localListenInstance);
 
-        SecurityStatus NegotiateSecurityContext(MessageUPtr const & input, MessageUPtr & output);
+        SecurityStatus NegotiateSecurityContext(MessageUPtr const & input, /* [out] */ MessageUPtr & output);
         bool NegotiationSucceeded() const { return negotiationState_ == SEC_E_OK; }
         bool ShouldCheckVerificationHeaders() const { return NegotiationSucceeded() && shouldCheckVerificationHeaders_; }
 
@@ -47,13 +47,13 @@ namespace Transport
         bool ConnectionAuthorizationSucceeded() const { return connectionAuthorizationState_ == SEC_E_OK; }
         bool ConnectionAuthorizationFailed() const { return connectionAuthorizationState_ < 0; }
 
-        virtual SecurityStatus EncodeMessage(MessageUPtr & message) = 0;
+        virtual SecurityStatus EncodeMessage(/* [in][out] */ MessageUPtr & message) = 0;
         virtual SecurityStatus EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) = 0;
 
-        virtual SecurityStatus DecodeMessage(MessageUPtr & message) = 0;
+        virtual SecurityStatus DecodeMessage(/* [in][out] */ MessageUPtr & message) = 0;
         virtual SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) = 0;
         virtual SecurityStatus ProcessClaimsMessage(MessageUPtr & message) = 0;
 
@@ -84,10 +84,10 @@ namespace Transport
 
     protected:
         bool NegotiationStarted() const;
-        SecurityStatus QueryAttributes(Common::Win32ULong ulAttribute, void* pBuffer);
+        SecurityStatus QueryAttributes(Common::Win32ULong ulAttribute, /* [out] */ void* pBuffer);
         wchar_t* TargetName() const;
 
-        MessageUPtr CreateSecurityNegoMessage(PSecBufferDesc pBuffers);
+        MessageUPtr CreateSecurityNegoMessage(/* [in] */ PSecBufferDesc pBuffers);
         static void FreeSecurityBuffers(std::vector<Common::const_buffer> const & buffers, void *);
         static void FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state);
         static void FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state);
@@ -104,9 +104,9 @@ namespace Transport
         void SetNegotiationStartIfNeeded();
 
         virtual SecurityStatus OnNegotiateSecurityContext(
-            MessageUPtr const & inputMessage,
-            PSecBufferDesc pOutput,
-            MessageUPtr & outputMessage) = 0;
+            /* [in] */ MessageUPtr const & inputMessage,
+            /* [in][out][optional] */ PSecBufferDesc pOutput,
+            /* [out] */ MessageUPtr & outputMessage) = 0;
 
         virtual SecurityStatus OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) = 0;
 

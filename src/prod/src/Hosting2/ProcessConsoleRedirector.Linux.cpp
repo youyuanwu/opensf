@@ -88,7 +88,7 @@ ErrorCode ProcessConsoleRedirector::CreateOutputRedirector(
     int maxRetentionCount,
     int32 maxFileSizeInKb,
     int & stdoutPipeHandle,
-    ProcessConsoleRedirectorSPtr & stdoutProcessRedirector)
+    /* [out] */ ProcessConsoleRedirectorSPtr & stdoutProcessRedirector)
 {
     return Create(
         redirectedFileLocation,
@@ -106,7 +106,7 @@ ErrorCode ProcessConsoleRedirector::CreateErrorRedirector(
     int maxRetentionCount,
     int32 maxFileSizeInKb,
     int & stderrPipeHandle,
-    ProcessConsoleRedirectorSPtr & stderrProcessRedirector)
+    /* [out] */ ProcessConsoleRedirectorSPtr & stderrProcessRedirector)
     
 {
     return Create(
@@ -126,7 +126,7 @@ ErrorCode ProcessConsoleRedirector::Create(
     int maxRetentionCount,
     int32 maxFileSizeInKb,
     int & pipeHandle,
-    ProcessConsoleRedirectorSPtr & processRedirector)
+    /* [out] */ ProcessConsoleRedirectorSPtr & processRedirector)
 {
     processRedirector = make_shared<ProcessConsoleRedirector>(
             pipeHandle,

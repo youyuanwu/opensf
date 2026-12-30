@@ -21,10 +21,10 @@ namespace TStoreTests
 
     public:
         static ktl::StatusCode Create(
-            IComparer<TKey> & keyComparer,
-            IComparer<TValue> & valueComparer,
-            KAllocator & allocator,
-            SPtr & result)
+            /* [in] */ IComparer<TKey> & keyComparer,
+            /* [in] */ IComparer<TValue> & valueComparer,
+            /* [in] */ KAllocator & allocator,
+            /* [out] */ SPtr & result)
         {
             ktl::StatusCode status;
 
@@ -47,11 +47,11 @@ namespace TStoreTests
 
     public: // IDictionaryChangeHandler methods
         ktl::Awaitable<void> OnAddedAsync(
-            TxnReplicator::TransactionBase const& replicatorTransaction,
-            TKey key,
-            TValue value,
-            std::int64_t sequenceNumber,
-            bool isPrimary) noexcept override
+            /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+            /* [in] */ TKey key,
+            /* [in] */ TValue value,
+            /* [in] */ std::int64_t sequenceNumber,
+            /* [in] */ bool isPrimary) noexcept override
         {
             (void)isPrimary;
 
@@ -66,11 +66,11 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> OnUpdatedAsync(
-            TxnReplicator::TransactionBase const& replicatorTransaction,
-            TKey key,
-            TValue value,
-            std::int64_t sequenceNumber,
-            bool isPrimary) noexcept override
+            /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+            /* [in] */ TKey key,
+            /* [in] */ TValue value,
+            /* [in] */ std::int64_t sequenceNumber,
+            /* [in] */ bool isPrimary) noexcept override
         {
             (void)isPrimary;
 
@@ -85,10 +85,10 @@ namespace TStoreTests
         }
 
         ktl::Awaitable<void> OnRemovedAsync(
-            TxnReplicator::TransactionBase const& replicatorTransaction,
-            TKey key,
-            std::int64_t sequenceNumber,
-            bool isPrimary) noexcept override
+            /* [in] */ TxnReplicator::TransactionBase const& replicatorTransaction,
+            /* [in] */ TKey key,
+            /* [in] */ std::int64_t sequenceNumber,
+            /* [in] */ bool isPrimary) noexcept override
         {
             (void)sequenceNumber;
             (void)isPrimary;
@@ -103,7 +103,7 @@ namespace TStoreTests
             co_await suspend_never();
         }
 
-        ktl::Awaitable<void> OnRebuiltAsync(Data::IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept override
+        ktl::Awaitable<void> OnRebuiltAsync(/* [in] */ Data::IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>> & enumerableState) noexcept override
         {
             rebuildCallCount_++;
 
@@ -138,10 +138,10 @@ namespace TStoreTests
 
     public:
         void AddToExpected(
-            StoreModificationType::Enum operation,
-            TKey key,
-            TValue value,
-            std::int64_t sequenceNumber)
+            /* [in] */ StoreModificationType::Enum operation,
+            /* [in] */ TKey key,
+            /* [in] */ TValue value,
+            /* [in] */ std::int64_t sequenceNumber)
         {
             Notification n;
             n.Operation = operation;
@@ -152,7 +152,7 @@ namespace TStoreTests
             expectedNotifications_->Append(n);
         }
 
-        void AddToExpectedRebuild(TKey key, TValue value, std::int64_t sequenceNumber)
+        void AddToExpectedRebuild(/* [in] */ TKey key, /* [in] */ TValue value, /* [in] */ std::int64_t sequenceNumber)
         {
             KeyValuePair<std::int64_t, TValue> item(sequenceNumber, value);
             KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> pair(key, item);
@@ -169,7 +169,7 @@ namespace TStoreTests
             rebuildCallCount_ = 0;
         }
 
-        void Validate(bool testSequenceNumbers = true)
+        void Validate(/* [in][optional] */ bool testSequenceNumbers = true)
         {
             Validate(*expectedNotifications_, *actualNotifications_, testSequenceNumbers);
         }
@@ -186,16 +186,16 @@ namespace TStoreTests
 
     private:
         std::int32_t KeyValueCompareFunc(
-            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> const & itemOne,
-            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> const & itemTwo)
+            /* [in] */ KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> const & itemOne,
+            /* [in] */ KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> const & itemTwo)
         {
             return keyComparerSPtr_->Compare(itemOne.Key, itemTwo.Key);
         }
 
         void Validate(
-            KSharedArray<Notification> & expected,
-            KSharedArray<Notification> & actual,
-            bool testSequenceNumbers = true)
+            /* [in] */ KSharedArray<Notification> & expected,
+            /* [in] */ KSharedArray<Notification> & actual,
+            /* [in][optional] */ bool testSequenceNumbers = true)
         {
             CODING_ERROR_ASSERT(actual.Count() == expected.Count());
 
@@ -212,7 +212,7 @@ namespace TStoreTests
         }
 
     private:
-        TestDictionaryChangeHandler(IComparer<TKey> & keyComparer, IComparer<TValue> & valueComparer);
+        TestDictionaryChangeHandler(/* [in] */ IComparer<TKey> & keyComparer, /* [in] */ IComparer<TValue> & valueComparer);
         KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
         KSharedPtr<IComparer<TValue>> valueComparerSPtr_;
         
@@ -224,7 +224,7 @@ namespace TStoreTests
     };
     
     template<typename TKey, typename TValue>
-    TestDictionaryChangeHandler<TKey, TValue>::TestDictionaryChangeHandler(IComparer<TKey> & keyComparer, IComparer<TValue> & valueComparer) :
+    TestDictionaryChangeHandler<TKey, TValue>::TestDictionaryChangeHandler(/* [in] */ IComparer<TKey> & keyComparer, /* [in] */ IComparer<TValue> & valueComparer) :
         keyComparerSPtr_(&keyComparer),
         valueComparerSPtr_(&valueComparer)
     {

@@ -35,7 +35,7 @@ ResourceDataItem::ResourceDataItem(ResourceIdentifier const & resourceId)
 {
 }
 
-void ResourceDataItem::WriteTo(TextWriter & w, FormatOptions const & options) const
+void ResourceDataItem::WriteTo(/* [in] */ TextWriter & w, FormatOptions const & options) const
 {
 	(void)options;
 

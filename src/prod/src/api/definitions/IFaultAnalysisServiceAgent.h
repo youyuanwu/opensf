@@ -18,7 +18,7 @@ namespace Api
             ::FABRIC_PARTITION_ID,
             ::FABRIC_REPLICA_ID,
             IFaultAnalysisServicePtr const &,
-            std::wstring & serviceAddress) = 0;
+            /* [out] */ std::wstring & serviceAddress) = 0;
 
         virtual void UnregisterFaultAnalysisService(
             ::FABRIC_PARTITION_ID,

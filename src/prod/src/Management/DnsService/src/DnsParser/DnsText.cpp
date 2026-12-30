@@ -18,19 +18,19 @@ const ULONG MAX_DNS_LABEL_SIZE = 63;
 const ULONG MAX_DNS_NAME_SIZE = 255;
 
 bool ReadDnsText(
-    KStringA::SPtr& spText,
-    KAllocator& allocator,
-    BinaryReader& reader
+    /* [out] */ KStringA::SPtr& spText,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ BinaryReader& reader
 );
 
 bool WriteDnsLabel(
-    KStringA::SPtr& spAsciiText,
-    const KStringView& text,
-    DnsTextEncodingType encodingType
+    /* [out] */ KStringA::SPtr& spAsciiText,
+    /* [in] */ const KStringView& text,
+    /* [in] */ DnsTextEncodingType encodingType
 );
 
 bool DnsText::Skip(
-    BinaryReader& reader
+    /* [in] */ BinaryReader& reader
 )
 {
     char length = 1;
@@ -66,10 +66,10 @@ bool DnsText::Skip(
 }
 
 bool DnsText::Deserialize(
-    KString::SPtr& spText,
-    DnsTextEncodingType& encodingType,
-    KAllocator& allocator,
-    BinaryReader& reader
+    /* [out] */ KString::SPtr& spText,
+    /* [out] */ DnsTextEncodingType& encodingType,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ BinaryReader& reader
 )
 {
     encodingType = DnsTextEncodingTypeInvalid;
@@ -116,10 +116,10 @@ bool DnsText::Deserialize(
 }
 
 bool DnsText::Serialize(
-    KStringA::SPtr& spResult,
-    KAllocator& allocator,
-    const KStringView& text,
-    DnsTextEncodingType encodingType
+    /* [out] */ KStringA::SPtr& spResult,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ const KStringView& text,
+    /* [in] */ DnsTextEncodingType encodingType
 )
 {
     KStringA::Create(/*out*/spResult, allocator);
@@ -165,9 +165,9 @@ bool DnsText::Serialize(
 }
 
 bool ReadDnsText(
-    KStringA::SPtr& spAsciiText,
-    KAllocator& allocator,
-    BinaryReader& reader
+    /* [out] */ KStringA::SPtr& spAsciiText,
+    /* [in] */ KAllocator& allocator,
+    /* [in] */ BinaryReader& reader
 )
 {
     char length;
@@ -219,9 +219,9 @@ bool ReadDnsText(
 }
 
 bool WriteDnsLabel(
-    KStringA::SPtr& spAsciiText,
-    const KStringView& text,
-    DnsTextEncodingType encodingType
+    /* [out] */ KStringA::SPtr& spAsciiText,
+    /* [in] */ const KStringView& text,
+    /* [in] */ DnsTextEncodingType encodingType
 )
 {
     if (text.Length() == 0)

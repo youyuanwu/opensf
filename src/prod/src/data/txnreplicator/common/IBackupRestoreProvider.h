@@ -16,19 +16,19 @@ namespace TxnReplicator
         virtual ktl::Awaitable<ktl::StatusCode> CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
-            IBackupFolderInfo const * const backupFolderInfoPtr,
-            RecoveryInformation & recoveryInformation) noexcept = 0;
+            /* [in][optional] */ IBackupFolderInfo const * const backupFolderInfoPtr,
+            /* [out] */ RecoveryInformation & recoveryInformation) noexcept = 0;
 
-        virtual ktl::Awaitable<ktl::StatusCode> PerformRecoveryAsync(TxnReplicator::RecoveryInformation const & recoveryInfo) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> PerformRecoveryAsync(/* [in] */ TxnReplicator::RecoveryInformation const & recoveryInfo) noexcept = 0;
 
-        virtual ktl::Awaitable<ktl::StatusCode> BecomePrimaryAsync(bool isForRestore) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> BecomePrimaryAsync(/* [in] */ bool isForRestore) noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> CloseAsync() noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> PrepareForRestoreAsync() noexcept = 0;
 
         virtual ktl::Awaitable<ktl::StatusCode> PerformUpdateEpochAsync(
-            TxnReplicator::Epoch const & epoch,
-            FABRIC_SEQUENCE_NUMBER previousEpochLastLsn) noexcept = 0;
+            /* [in] */ TxnReplicator::Epoch const & epoch,
+            /* [in] */ FABRIC_SEQUENCE_NUMBER previousEpochLastLsn) noexcept = 0;
     };
 }

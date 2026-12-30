@@ -22,10 +22,10 @@ FlushedRecordInfo::FlushedRecordInfo(FlushedRecordInfo && other)
 }
 
 FlushedRecordInfo::FlushedRecordInfo(
-    LogRecordType::Enum const & recordType,
-    FABRIC_SEQUENCE_NUMBER LSN,
-    FABRIC_SEQUENCE_NUMBER PSN,
-    std::uint64_t recordPosition)
+    /* [in] */ LogRecordType::Enum const & recordType,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER LSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER PSN,
+    /* [in] */ std::uint64_t recordPosition)
     : recordType_(recordType)
     , lsn_(LSN)
     , psn_(PSN)
@@ -34,10 +34,10 @@ FlushedRecordInfo::FlushedRecordInfo(
 }
 
 void FlushedRecordInfo::Update(
-    LogRecordType::Enum const & recordType,
-    FABRIC_SEQUENCE_NUMBER LSN,
-    FABRIC_SEQUENCE_NUMBER PSN,
-    std::uint64_t recordPosition)
+    /* [in] */ LogRecordType::Enum const & recordType,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER LSN,
+    /* [in] */ FABRIC_SEQUENCE_NUMBER PSN,
+    /* [in] */ std::uint64_t recordPosition)
 {
     recordType_ = recordType;
     lsn_ = LSN;

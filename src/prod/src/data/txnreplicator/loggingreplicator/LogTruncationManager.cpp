@@ -25,9 +25,9 @@ std::uint32_t const LogTruncationManager::NumberOfIndexRecordsPerCheckpoint = 50
 TimeSpan const LogTruncationManager::ConfigUpdateIntervalInSeconds = TimeSpan::FromSeconds(30);
 
 LogTruncationManager::LogTruncationManager(
-    PartitionedReplicaId const & traceId,
-    ReplicatedLogManager const & replicatedLogManager,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ReplicatedLogManager const & replicatedLogManager,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -92,10 +92,10 @@ LogTruncationManager::~LogTruncationManager()
 }
 
 LogTruncationManager::SPtr LogTruncationManager::Create(
-    PartitionedReplicaId const & traceId,
-    ReplicatedLogManager const & replicatedLogManager,
-    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    KAllocator & allocator)
+    /* [in] */ PartitionedReplicaId const & traceId,
+    /* [in] */ ReplicatedLogManager const & replicatedLogManager,
+    /* [in] */ TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    /* [in] */ KAllocator & allocator)
 {
     LogTruncationManager * pointer = _new(LOGTRUNCATIONMANAGER_TAG, allocator)LogTruncationManager(
         traceId, 
@@ -106,7 +106,7 @@ LogTruncationManager::SPtr LogTruncationManager::Create(
     return LogTruncationManager::SPtr(pointer);
 }
 
-Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(std::int64_t lastStableLsn)
+Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(/* [in] */ std::int64_t lastStableLsn)
 {
     RefreshConfigurationValues();
 
@@ -167,7 +167,7 @@ Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(std::int64_t la
     co_return;
 }
 
-KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTransactions(TransactionMap & transactionMap)
+KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTransactions(/* [in] */ TransactionMap & transactionMap)
 {
     RefreshConfigurationValues();
     std::uint64_t tail = GetCurrentTailPosition();
@@ -191,7 +191,7 @@ KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTra
     return oldTransactions;
 }
 
-bool LogTruncationManager::IsGoodLogHeadCandidate(IndexingLogRecord & proposedLogHead)
+bool LogTruncationManager::IsGoodLogHeadCandidate(/* [in] */ IndexingLogRecord & proposedLogHead)
 {
     RefreshConfigurationValues();
 
@@ -242,14 +242,14 @@ bool LogTruncationManager::ShouldBlockOperationsOnPrimary()
 }
 
 bool LogTruncationManager::ShouldCheckpointOnPrimary(
-    TransactionMap & transactionMap,
-    KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
+    /* [in] */ TransactionMap & transactionMap,
+    /* [out] */ KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
 {
     return ShouldCheckpoint(transactionMap, abortTxList);
 }
 
 bool LogTruncationManager::ShouldCheckpointOnSecondary(
-    TransactionMap & transactionMap)
+    /* [in] */ TransactionMap & transactionMap)
 {
     // The first checkpoint is always initiated by copy
     if (replicatedLogManager_->LastCompletedBeginCheckpointRecord == nullptr)
@@ -320,7 +320,7 @@ bool LogTruncationManager::ShouldTruncateHead()
     return true;
 }
 
-std::uint64_t LogTruncationManager::GetBytesUsed(LogRecord const & startingRecord)
+std::uint64_t LogTruncationManager::GetBytesUsed(/* [in] */ LogRecord const & startingRecord)
 {
     ASSERT_IFNOT(&startingRecord != nullptr, "{0} GetBytesUsedFromRecord: Record Cannot be null", TraceId);
     ASSERT_IF(
@@ -370,15 +370,15 @@ std::uint64_t LogTruncationManager::GetCurrentTailPosition()
     return logTail->RecordPosition + logTail->RecordSize + (std::uint64_t)bufferedBytes + (std::uint64_t)pendingFlushBytes;
 }
 
-std::uint64_t LogTruncationManager::GetMinTruncationAmountInBytes(std::uint64_t checkpointThresholdInBytes)
+std::uint64_t LogTruncationManager::GetMinTruncationAmountInBytes(/* [in] */ std::uint64_t checkpointThresholdInBytes)
 {
     return checkpointThresholdInBytes / MinTruncationFactor;
 }
 
 std::uint64_t LogTruncationManager::GetThrottleThresholdInBytes(
-    int64 throttleThresholdFactor,
-    std::uint64_t checkpointThresholdInBytes,
-    std::uint64_t minLogSizeInBytes)
+    /* [in] */ int64 throttleThresholdFactor,
+    /* [in] */ std::uint64_t checkpointThresholdInBytes,
+    /* [in] */ std::uint64_t minLogSizeInBytes)
 {
     std::uint64_t throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInBytes * throttleThresholdFactor;
     std::uint64_t throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInBytes * throttleThresholdFactor;
@@ -387,8 +387,8 @@ std::uint64_t LogTruncationManager::GetThrottleThresholdInBytes(
 }
 
 bool LogTruncationManager::ShouldCheckpoint(
-    TransactionMap & transactionMap,
-    KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
+    /* [in] */ TransactionMap & transactionMap,
+    /* [out] */ KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
 {
     RefreshConfigurationValues();
 
@@ -493,9 +493,9 @@ bool LogTruncationManager::ShouldInitiatePeriodicTruncation()
 }
 
 void LogTruncationManager::OnCheckpointCompleted(
-    ktl::StatusCode status,
-    Data::LogRecordLib::CheckpointState::Enum checkpointState,
-    bool isRecoveredCheckpoint)
+    /* [in] */ ktl::StatusCode status,
+    /* [in] */ Data::LogRecordLib::CheckpointState::Enum checkpointState,
+    /* [in] */ bool isRecoveredCheckpoint)
 {
     if (!isRecoveredCheckpoint && periodicCheckpointTruncationState_ != PeriodicCheckpointTruncationState::CheckpointStarted)
     {
@@ -575,8 +575,8 @@ void LogTruncationManager::InitiatePeriodicCheckpoint()
 */
 
 void LogTruncationManager::Recover(
-    std::int64_t recoveredCheckpointTime,
-    std::int64_t recoveredTruncationTime)
+    /* [in] */ std::int64_t recoveredCheckpointTime,
+    /* [in] */ std::int64_t recoveredTruncationTime)
 {
     bool truncationIncomplete = recoveredTruncationTime < recoveredCheckpointTime;
     if (truncationIncomplete)

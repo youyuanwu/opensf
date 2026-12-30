@@ -16,7 +16,7 @@ namespace Management
         public:
 
             CleanupAsyncOperation(
-                RepairManagerServiceReplica & owner,
+                /* [in] */ RepairManagerServiceReplica & owner,
                 Store::ReplicaActivityId const & activityId,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);

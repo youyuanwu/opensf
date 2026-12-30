@@ -78,8 +78,8 @@ public:
     static NTSTATUS Create(
         PartitionedReplicaTraceComponent const & trace,
         wstring const & workDirectory,
-        KAllocator & allocator,
-        KSharedPtr<ComTransactionalReplicatorRuntimeConfigurations> & result)
+        /* [in] */ KAllocator & allocator,
+        /* [out] */ KSharedPtr<ComTransactionalReplicatorRuntimeConfigurations> & result)
     {
         KString::SPtr kWorkDirectory;
         auto status = KString::Create(kWorkDirectory, allocator, workDirectory.c_str());
@@ -129,7 +129,7 @@ private:
     ComStateProviderFactory(
         PartitionedReplicaTraceComponent const & trace,
         Data::TStore::StoreStateProviderFactory::SPtr const & factory,
-        KAllocator & allocator)
+        /* [in] */ KAllocator & allocator)
         : PartitionedReplicaTraceComponent(trace)
         , innerFactory_(factory)
         , allocator_(allocator)
@@ -156,8 +156,8 @@ public:
 
     static NTSTATUS Create(
         PartitionedReplicaTraceComponent const & trace,
-        KAllocator & allocator,
-        KSharedPtr<ComStateProviderFactory> & result)
+        /* [in] */ KAllocator & allocator,
+        /* [out] */ KSharedPtr<ComStateProviderFactory> & result)
     {
         auto factory = StoreStateProviderFactory::CreateStringUTF16BufferFactory(allocator);
         auto * pointer = _new(COM_STATE_PROVIDER_FACTORY_TAG, allocator) ComStateProviderFactory(trace, factory, allocator);
@@ -232,7 +232,7 @@ class TSReplicatedStore::OpenAsyncOperation : public AsyncOperation
 {
 public:
     OpenAsyncOperation(
-        TSReplicatedStore & owner,
+        /* [in] */ TSReplicatedStore & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent, true) //skipCompleteOnCancel_
@@ -242,7 +242,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, ComPointer<IFabricReplicator> & result)
+    static ErrorCode End(AsyncOperationSPtr const & operation, /* [out] */ ComPointer<IFabricReplicator> & result)
     {
         auto casted = AsyncOperation::End<OpenAsyncOperation>(operation);
 
@@ -322,7 +322,7 @@ class TSReplicatedStore::ChangeRoleAsyncOperation : public AsyncOperation
 {
 public:
     ChangeRoleAsyncOperation(
-        TSReplicatedStore & owner,
+        /* [in] */ TSReplicatedStore & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -356,7 +356,7 @@ class TSReplicatedStore::CloseAsyncOperation : public AsyncOperation
 {
 public:
     CloseAsyncOperation(
-        TSReplicatedStore & owner,
+        /* [in] */ TSReplicatedStore & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -443,7 +443,7 @@ TSReplicatedStore::~TSReplicatedStore()
     return FABRIC_TRANSACTION_ISOLATION_LEVEL_SNAPSHOT;
 }
 
-ErrorCode TSReplicatedStore::CreateTransaction(TransactionSPtr & txSPtr)
+ErrorCode TSReplicatedStore::CreateTransaction(/* [out] */ TransactionSPtr & txSPtr)
 {
     if (!this->HasReadStatus() && !this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -482,10 +482,10 @@ FILETIME TSReplicatedStore::GetStoreUtcFILETIME()
 }
 
 ErrorCode TSReplicatedStore::CreateEnumerationByTypeAndKey(
-    TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & key,
-    EnumerationSPtr & enumSPtr)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ wstring const & type,
+    /* [in] */ wstring const & key,
+    /* [out] */ EnumerationSPtr & enumSPtr)
 {
     if (!this->HasReadStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -511,23 +511,23 @@ ErrorCode TSReplicatedStore::CreateEnumerationByTypeAndKey(
 }
 
 ErrorCode TSReplicatedStore::ReadExact(
-    TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & key,
-    vector<::byte> & value,
-    int64 & operationLsn)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ wstring const & type,
+    /* [in] */ wstring const & key,
+    /* [out] */ vector<::byte> & value,
+    /* [out] */ int64 & operationLsn)
 {
     FILETIME unusedLastModified;
     return ReadExact(txSPtr, type, key, value, operationLsn, unusedLastModified);
 }
 
 ErrorCode TSReplicatedStore::ReadExact(
-    TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & key,
-    vector<::byte> & value,
-    int64 & operationLsn,
-    FILETIME & lastModified)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ wstring const & type,
+    /* [in] */ wstring const & key,
+    /* [out] */ vector<::byte> & value,
+    /* [out] */ int64 & operationLsn,
+    /* [out] */ FILETIME & lastModified)
 {
     // TODO: Not supported by V2 stack
     lastModified = {0};
@@ -568,7 +568,7 @@ bool TSReplicatedStore::GetIsActivePrimary() const
     return (replicaRole_ == FABRIC_REPLICA_ROLE_PRIMARY && isActive_.load());
 }
 
-ErrorCode TSReplicatedStore::GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER & result)
+ErrorCode TSReplicatedStore::GetLastCommittedSequenceNumber(/* [out] */ FABRIC_SEQUENCE_NUMBER & result)
 {
     TxnReplicator::ITransactionalReplicator::SPtr txReplicator;
     auto error = this->TryGetTxReplicator(txReplicator);
@@ -585,17 +585,17 @@ ErrorCode TSReplicatedStore::GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMB
 }
 
 ErrorCode TSReplicatedStore::CreateSimpleTransaction(
-    TransactionSPtr & txSPtr)
+    /* [out] */ TransactionSPtr & txSPtr)
 {
     return this->CreateTransaction(txSPtr);
 }
 
 ErrorCode TSReplicatedStore::Insert(
-    TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & key,
-    void const * value,
-    size_t valueSize)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ wstring const & type,
+    /* [in] */ wstring const & key,
+    /* [in] */ void const * value,
+    /* [in] */ size_t valueSize)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -626,13 +626,13 @@ ErrorCode TSReplicatedStore::Insert(
 }
 
 ErrorCode TSReplicatedStore::Update(
-    TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & key,
-    int64 checkSequenceNumber,
-    wstring const &,
-    void const * value,
-    size_t valueSize)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ wstring const & type,
+    /* [in] */ wstring const & key,
+    /* [in] */ int64 checkSequenceNumber,
+    /* [in] */ wstring const &,
+    /* [in][optional] */ void const * value,
+    /* [in] */ size_t valueSize)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -685,10 +685,10 @@ ErrorCode TSReplicatedStore::Update(
 }
 
 ErrorCode TSReplicatedStore::Delete(
-    TransactionSPtr const & txSPtr,
-    wstring const & type,
-    wstring const & key,
-    int64 checkSequenceNumber)
+    /* [in] */ TransactionSPtr const & txSPtr,
+    /* [in] */ wstring const & type,
+    /* [in] */ wstring const & key,
+    /* [in] */ int64 checkSequenceNumber)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -743,7 +743,7 @@ ErrorCode TSReplicatedStore::SetThrottleCallback(ThrottleCallback const &)
     return ErrorCodeValue::Success;
 }
 
-ErrorCode TSReplicatedStore::GetCurrentEpoch(FABRIC_EPOCH & epoch) const
+ErrorCode TSReplicatedStore::GetCurrentEpoch(/* [out] */ FABRIC_EPOCH & epoch) const
 {
     TxnReplicator::ITransactionalReplicator::SPtr txReplicator;
     auto error = this->TryGetTxReplicator(txReplicator);
@@ -799,7 +799,7 @@ ErrorCode TSReplicatedStore::UpdateReplicatorSettings(ReplicatorSettingsUPtr con
     return ErrorCode::FromHResult(hr);
 }
 
-ErrorCode TSReplicatedStore::GetQueryStatus(Api::IStatefulServiceReplicaStatusResultPtr & result)
+ErrorCode TSReplicatedStore::GetQueryStatus(/* [out] */ Api::IStatefulServiceReplicaStatusResultPtr & result)
 {
     wstring queryStatusDetails;
     shared_ptr<MigrationQueryResult> migrationDetails;
@@ -887,7 +887,7 @@ AsyncOperationSPtr TSReplicatedStore::BeginOpen(
 
 ErrorCode TSReplicatedStore::EndOpen(
     AsyncOperationSPtr const & operation, 
-    ComPointer<::IFabricReplicator> & replicator)
+    /* [out] */ ComPointer<::IFabricReplicator> & replicator)
 {
     return OpenAsyncOperation::End(operation, replicator);
 }
@@ -907,7 +907,7 @@ AsyncOperationSPtr TSReplicatedStore::BeginChangeRole(
 
 ErrorCode TSReplicatedStore::EndChangeRole(
     AsyncOperationSPtr const & operation, 
-    wstring & result)
+    /* [out] */ wstring & result)
 {
     (void)result;
     return ChangeRoleAsyncOperation::End(operation);
@@ -943,8 +943,8 @@ void TSReplicatedStore::Abort()
 }
 
 AsyncOperationSPtr TSReplicatedStore::BeginOnDataLoss(
-    AsyncCallback const & callback,
-    AsyncOperationSPtr const & parent)
+    /* [in] */ AsyncCallback const & callback,
+    /* [in] */ AsyncOperationSPtr const & parent)
 {
     if (storeEventHandler_.get() != nullptr)
     {
@@ -962,8 +962,8 @@ AsyncOperationSPtr TSReplicatedStore::BeginOnDataLoss(
 }
 
 ErrorCode TSReplicatedStore::EndOnDataLoss(
-    AsyncOperationSPtr const & operation,
-    bool & isStateChanged)
+    /* [in] */ AsyncOperationSPtr const & operation,
+    /* [out] */ bool & isStateChanged)
 {
     if (storeEventHandler_.get() != nullptr)
     {
@@ -1000,7 +1000,7 @@ KAllocator & TSReplicatedStore::GetAllocator()
     return ktlSystem_->PagedAllocator();
 }
 
-ErrorCode TSReplicatedStore::InitializeReplicator(ComPointer<IFabricReplicator> & replicatorResult)
+ErrorCode TSReplicatedStore::InitializeReplicator(/* [in][out] */ ComPointer<IFabricReplicator> & replicatorResult)
 {
     auto partition = this->TryGetPartition();
     if (partition.GetRawPointer() == nullptr)
@@ -1393,7 +1393,7 @@ void TSReplicatedStore::TransientFault(wstring const & message, ErrorCode const 
     partition_->ReportFault(FABRIC_FAULT_TYPE_TRANSIENT);
 }
 
-ErrorCode TSReplicatedStore::OnOpen(ComPointer<IFabricReplicator> & replicatorResult)
+ErrorCode TSReplicatedStore::OnOpen(/* [in][out] */ ComPointer<IFabricReplicator> & replicatorResult)
 {
     WriteInfo(
         TraceComponent,
@@ -1551,7 +1551,7 @@ IKvsTransaction::SPtr TSReplicatedStore::GetTStoreTransaction(TransactionSPtr co
     return castedTx->GetTStoreTransaction();
 }
 
-ErrorCode TSReplicatedStore::TryGetTxReplicator(TxnReplicator::ITransactionalReplicator::SPtr & txReplicator) const
+ErrorCode TSReplicatedStore::TryGetTxReplicator(/* [out] */ TxnReplicator::ITransactionalReplicator::SPtr & txReplicator) const
 {
     AcquireReadLock lock(txReplicatorLock_);
 
@@ -1568,7 +1568,7 @@ ErrorCode TSReplicatedStore::TryGetTxReplicator(TxnReplicator::ITransactionalRep
 }
 
 FABRIC_REPLICATOR_SETTINGS const * TSReplicatedStore::CreateReplicatorSettings(
-    ScopedHeap & heap,
+    /* [in] */ ScopedHeap & heap,
     Reliability::ReplicationComponent::ReplicatorSettingsUPtr const & inputSettings)
 {
     auto resultSettings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS>();
@@ -1591,7 +1591,7 @@ FABRIC_REPLICATOR_SETTINGS const * TSReplicatedStore::CreateReplicatorSettings(
     return resultSettings.GetRawPointer();
 }
 
-ErrorCode TSReplicatedStore::CreateKey(std::wstring const & type, std::wstring const & key, KString::SPtr & result)
+ErrorCode TSReplicatedStore::CreateKey(std::wstring const & type, std::wstring const & key, /* [out] */ KString::SPtr & result)
 {
     return TSComponent::CreateKey(type, key, this->GetAllocator(), result);
 }
@@ -1599,7 +1599,7 @@ ErrorCode TSReplicatedStore::CreateKey(std::wstring const & type, std::wstring c
 ErrorCode TSReplicatedStore::CreateBuffer(
     void const * value,
     size_t valueSize,
-    KBuffer::SPtr & result)
+    /* [out] */ KBuffer::SPtr & result)
 {
     // TODO: This can be optimized if KBuffer can be initialized with just the pointer 
     //       and size without copying the bytes since the caller is just passing the

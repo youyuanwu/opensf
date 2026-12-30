@@ -44,36 +44,36 @@ namespace Data
             
         public:
 
-            static ktl::StatusCode Create(KAllocator& allocator, LogManager::SPtr& logManager);
+            static ktl::StatusCode Create(/* [in] */ KAllocator& allocator, /* [out] */ LogManager::SPtr& logManager);
 
             Common::AsyncOperationSPtr BeginOpen(
-                Common::AsyncCallback const & callback,
-                Common::AsyncOperationSPtr const & parent,
-                ktl::CancellationToken const & cancellationToken,
-                KtlLogger::SharedLogSettingsSPtr sharedLogSettings = nullptr,
-                KtlLoggerMode ktlLoggerMode = KtlLoggerMode::Default);
-            Common::ErrorCode EndOpen(Common::AsyncOperationSPtr const & asyncOperation);
+                /* [in] */ Common::AsyncCallback const & callback,
+                /* [in] */ Common::AsyncOperationSPtr const & parent,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [in][optional] */ KtlLogger::SharedLogSettingsSPtr sharedLogSettings = nullptr,
+                /* [in][optional] */ KtlLoggerMode ktlLoggerMode = KtlLoggerMode::Default);
+            Common::ErrorCode EndOpen(/* [in] */ Common::AsyncOperationSPtr const & asyncOperation);
 
             ktl::Awaitable<ktl::StatusCode> OpenAsync(
-                ktl::CancellationToken const & cancellationToken,
-                KtlLogger::SharedLogSettingsSPtr sharedLogSettings = nullptr,
-                KtlLoggerMode ktlLoggerMode = KtlLoggerMode::Default);
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [in][optional] */ KtlLogger::SharedLogSettingsSPtr sharedLogSettings = nullptr,
+                /* [in][optional] */ KtlLoggerMode ktlLoggerMode = KtlLoggerMode::Default);
 
             Common::AsyncOperationSPtr BeginClose(
-                Common::AsyncCallback const & callback,
-                Common::AsyncOperationSPtr const & parent,
-                ktl::CancellationToken const & cancellationToken);
-            Common::ErrorCode EndClose(Common::AsyncOperationSPtr const & asyncOperation);
+                /* [in] */ Common::AsyncCallback const & callback,
+                /* [in] */ Common::AsyncOperationSPtr const & parent,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
+            Common::ErrorCode EndClose(/* [in] */ Common::AsyncOperationSPtr const & asyncOperation);
 
-            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken);
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(/* [in] */ ktl::CancellationToken const & cancellationToken);
 
             void Abort();
 
             ktl::Awaitable<ktl::StatusCode> GetHandle(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                const opensf::utf16::code_unit* workDirectory,
-                ktl::CancellationToken const & cancellationToken,
-                ILogManagerHandle::SPtr& handle);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ const opensf::utf16::code_unit* workDirectory,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ ILogManagerHandle::SPtr& handle);
 
             // Debugging Breadcrumbs - try to catch the corruption during open
             __forceinline void SetBeginOpenStarted()
@@ -134,52 +134,52 @@ namespace Data
             ktl::Task AbortTask();
 
             ktl::Awaitable<ktl::StatusCode> OnCloseHandle(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                ILogManagerHandle& toClose,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ ILogManagerHandle& toClose,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode> OnCreateAndOpenPhysicalLogAsync(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                KString const & pathToCommonContainer,
-                KGuid const & physicalLogId,
-                std::int64_t containerSize,
-                std::uint32_t maximumNumberStreams,
-                std::uint32_t maximumLogicalLogBlockSize,
-                LogCreationFlags creationFlags,
-                ktl::CancellationToken const & cancellationToken,
-                IPhysicalLogHandle::SPtr& physicalLog);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ KString const & pathToCommonContainer,
+                /* [in] */ KGuid const & physicalLogId,
+                /* [in] */ std::int64_t containerSize,
+                /* [in] */ std::uint32_t maximumNumberStreams,
+                /* [in] */ std::uint32_t maximumLogicalLogBlockSize,
+                /* [in] */ LogCreationFlags creationFlags,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ IPhysicalLogHandle::SPtr& physicalLog);
 
             ktl::Awaitable<ktl::StatusCode> OnOpenPhysicalLogAsync(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                KString const & pathToCommonContainer,
-                KGuid const & physicalLogId,
-                ktl::CancellationToken const & cancellationToken,
-                IPhysicalLogHandle::SPtr& physicalLog);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ KString const & pathToCommonContainer,
+                /* [in] */ KGuid const & physicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken,
+                /* [out] */ IPhysicalLogHandle::SPtr& physicalLog);
 
             ktl::Awaitable<ktl::StatusCode> OnDeletePhysicalLogAsync(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                KString const & pathToCommonPhysicalLog,
-                KGuid const & physicalLogId,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ KString const & pathToCommonPhysicalLog,
+                /* [in] */ KGuid const & physicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode> OnPhysicalLogHandleClose(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                IPhysicalLogHandle& toClose,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ IPhysicalLogHandle& toClose,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode> OnLogicalLogClose(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                ILogicalLog& toClose,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ ILogicalLog& toClose,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
             ktl::Awaitable<ktl::StatusCode> DeleteLogicalLogAndMaybeDeletePhysicalLog(
-                Data::Utilities::PartitionedReplicaId const & prId,
-                IPhysicalLogHandle& physicalLogHandle,
-                KtlLogContainer& container,
-                KString const & containerPath,
-                KGuid const & containerId,
-                KGuid const & logicalLogId,
-                ktl::CancellationToken const & cancellationToken);
+                /* [in] */ Data::Utilities::PartitionedReplicaId const & prId,
+                /* [in] */ IPhysicalLogHandle& physicalLogHandle,
+                /* [in] */ KtlLogContainer& container,
+                /* [in] */ KString const & containerPath,
+                /* [in] */ KGuid const & containerId,
+                /* [in] */ KGuid const & logicalLogId,
+                /* [in] */ ktl::CancellationToken const & cancellationToken);
 
         private:
 

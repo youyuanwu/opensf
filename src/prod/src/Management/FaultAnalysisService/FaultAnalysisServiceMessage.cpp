@@ -20,7 +20,7 @@ using namespace Management::FaultAnalysisService;
 
 GlobalWString FaultAnalysisServiceMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
 
-void FaultAnalysisServiceMessage::WrapForFaultAnalysisService(Message & message)
+void FaultAnalysisServiceMessage::WrapForFaultAnalysisService(/* [in][out] */ Message & message)
 {
     ServiceRoutingAgentMessage::WrapForRoutingAgent(
         message,

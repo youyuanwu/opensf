@@ -36,41 +36,41 @@ namespace DNS
         END_STATEMACHINE_DEFINITION
 
         virtual void OnBeforeStateChange(
-            LPCWSTR fromState,
-            LPCWSTR toState
+            /* [in] */ LPCWSTR fromState,
+            /* [in] */ LPCWSTR toState
             ) override;
 
     public:
-        typedef KDelegate<void(KBuffer&, ULONG, PVOID)> DnsRemoteQueryOpCallback;
+        typedef KDelegate<void(/* [in] */ KBuffer&, /* [in] */ ULONG, /* [in][optional] */ PVOID)> DnsRemoteQueryOpCallback;
 
     public:
         static void Create(
-            DnsRemoteQueryOp::SPtr& spRemoteQueryOp,
-            KAllocator& allocator,
-            IDnsTracer& tracer,
-            INetIoManager& netIoManager,
-            IDnsParser& dnsParser,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [out] */ DnsRemoteQueryOp::SPtr& spRemoteQueryOp,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     private:
         DnsRemoteQueryOp(
-            IDnsTracer& tracer,
-            INetIoManager& netIoManager,
-            IDnsParser& dnsParser,
-            INetworkParams& networkParams,
-            const DnsServiceParams& params
+            /* [in] */ IDnsTracer& tracer,
+            /* [in] */ INetIoManager& netIoManager,
+            /* [in] */ IDnsParser& dnsParser,
+            /* [in] */ INetworkParams& networkParams,
+            /* [in] */ const DnsServiceParams& params
         );
 
     public:
         void StartRemoteQuery(
-            KAsyncContextBase* const parent,
-            KStringView& activityId,
-            KBuffer& buffer,
-            IDnsMessage& message,
-            DnsRemoteQueryOpCallback callback,
-            PVOID context = nullptr
+            /* [in][optional] */ KAsyncContextBase* const parent,
+            /* [in] */ KStringView& activityId,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ IDnsMessage& message,
+            /* [in] */ DnsRemoteQueryOpCallback callback,
+            /* [in][optional] */ PVOID context = nullptr
         );
 
     private:
@@ -84,23 +84,23 @@ namespace DNS
 
     private:
         void OnRecurseCompleted(
-            IDnsRecord& question,
-            KArray<KUri::SPtr>& arrResults
+            /* [in] */ IDnsRecord& question,
+            /* [in] */ KArray<KUri::SPtr>& arrResults
         );
 
         void OnRemoteDnsQueryCompleted(
-            NTSTATUS status,
-            KBuffer& buffer,
-            ULONG bytesRead
+            /* [in] */ NTSTATUS status,
+            /* [in] */ KBuffer& buffer,
+            /* [in] */ ULONG bytesRead
         );
 
         void OnDnsQueryCompleted(
-            NTSTATUS status,
-            ULONG bytesSent
+            /* [in] */ NTSTATUS status,
+            /* [in] */ ULONG bytesSent
         );
 
         void OnUdpListenerClosed(
-            NTSTATUS status
+            /* [in] */ NTSTATUS status
         );
 
     private:

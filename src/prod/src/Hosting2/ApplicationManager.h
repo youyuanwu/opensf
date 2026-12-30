@@ -19,7 +19,7 @@ namespace Hosting2
         DENY_COPY(ApplicationManager)
 
     public:
-        ApplicationManager(Common::ComponentRoot const & root, HostingSubsystem & hosting);
+        ApplicationManager(Common::ComponentRoot const & root, /* [in] */ HostingSubsystem & hosting);
         virtual ~ApplicationManager();
 
         Common::AsyncOperationSPtr BeginDownloadAndActivate(
@@ -41,7 +41,7 @@ namespace Hosting2
 
         Common::ErrorCode EndDownloadApplication(
             Common::AsyncOperationSPtr const & operation,
-            OperationStatusMapSPtr & appDownloadStatus);
+            /* [out] */ OperationStatusMapSPtr & appDownloadStatus);
 
         Common::AsyncOperationSPtr BeginUpgradeApplication(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
@@ -53,7 +53,7 @@ namespace Hosting2
 
         Common::ErrorCode AnalyzeApplicationUpgrade(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
-            CaseInsensitiveStringSet & affectedRuntimeIds);
+            /* [out] */ CaseInsensitiveStringSet & affectedRuntimeIds);
 
         void ScheduleForDeactivationIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, bool & hasReplica);
         void ScheduleForDeactivationIfNotUsed(ServiceModel::ApplicationIdentifier const & applicationId, bool & hasReplica);
@@ -68,7 +68,7 @@ namespace Hosting2
         Common::ErrorCode Contains(ServiceModel::ApplicationIdentifier const & appId, bool & contains);
 
         // Note: The continuation token is expected to be the application name
-        Common::ErrorCode GetApplications(std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName = L"", std::wstring const & continuationToken = L"");
+        Common::ErrorCode GetApplications(/* [out] */ std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName = L"", std::wstring const & continuationToken = L"");
 
         bool IsCodePackageLockFilePresent(ServicePackageInstanceIdentifier const & servicePackageInstanceId) const;
 
@@ -121,7 +121,7 @@ namespace Hosting2
             ServiceModel::ApplicationIdentifier const & appId,
             std::wstring const & servicePackageName,
             ServiceModel::RolloutVersion const & packageRolloutVersion,
-            ServiceModel::ServicePackageDescription & packageDescription);
+            /* [out] */ ServiceModel::ServicePackageDescription & packageDescription);
 
         void OnRootContainerTerminated(Common::EventArgs const & eventArgs);
 

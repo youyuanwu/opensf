@@ -19,24 +19,24 @@ namespace DNS
 
     public:
         static void Create(
-            FabricResolve::SPtr& spResolveOp,
-            KAllocator& allocator,
-            const KString::SPtr& spServiceName,
-            const IDnsTracer::SPtr& spTracer,
-            const IFabricData::SPtr& spData,
-            const IDnsCache::SPtr& spCache,
-            IFabricServiceManagementClient* pFabricServiceClient,
-            IFabricPropertyManagementClient* pFabricPropertyClient
+            /* [out] */ FabricResolve::SPtr& spResolveOp,
+            /* [in] */ KAllocator& allocator,
+            /* [in] */ const KString::SPtr& spServiceName,
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ const IFabricData::SPtr& spData,
+            /* [in] */ const IDnsCache::SPtr& spCache,
+            /* [in] */ IFabricServiceManagementClient* pFabricServiceClient,
+            /* [in] */ IFabricPropertyManagementClient* pFabricPropertyClient
         );
 
     private:
         FabricResolve(
-            const KString::SPtr& spServiceName,
-            const IDnsTracer::SPtr& spTracer,
-            const IFabricData::SPtr& spData,
-            const IDnsCache::SPtr& spCache,
-            IFabricServiceManagementClient* pFabricServiceClient,
-            IFabricPropertyManagementClient* pFabricPropertyClient
+            /* [in] */ const KString::SPtr& spServiceName,
+            /* [in] */ const IDnsTracer::SPtr& spTracer,
+            /* [in] */ const IFabricData::SPtr& spData,
+            /* [in] */ const IDnsCache::SPtr& spCache,
+            /* [in] */ IFabricServiceManagementClient* pFabricServiceClient,
+            /* [in] */ IFabricPropertyManagementClient* pFabricPropertyClient
         );
 
     private:
@@ -51,21 +51,21 @@ namespace DNS
     public:
         // IFabricResolve Impl.
         virtual void Open(
-            KAsyncContextBase* const parent
+            /* [in] */ KAsyncContextBase* const parent
         ) override;
 
         virtual void CloseAsync() override;
 
         virtual IFabricResolveOp::SPtr CreateResolveOp(
-            ULONG fabricQueryTimeoutInSeconds,
-            const KString::SPtr& spStrPartitionPrefix,
-            const KString::SPtr& spStrPartitionSuffix,
-            bool fIsPartitionedQueryEnabled
+            /* [in] */ ULONG fabricQueryTimeoutInSeconds,
+            /* [in] */ const KString::SPtr& spStrPartitionPrefix,
+            /* [in] */ const KString::SPtr& spStrPartitionSuffix,
+            /* [in] */ bool fIsPartitionedQueryEnabled
         ) const override;
 
         virtual void NotifyServiceChanged(
-            KString& serviceName,
-            bool fServiceDeleted
+            /* [in] */ KString& serviceName,
+            /* [in] */ bool fServiceDeleted
         ) override;
 
     private:

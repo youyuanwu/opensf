@@ -34,7 +34,7 @@ namespace Api
             Common::AsyncOperationSPtr const &);
         virtual Common::ErrorCode EndCreateOrUpdateGatewayResource(
             Common::AsyncOperationSPtr const &,
-            IFabricStringResult ** resourceDescription);
+            /* [out] */ IFabricStringResult ** resourceDescription);
 
         virtual Common::AsyncOperationSPtr BeginGetGatewayResourceList(
             std::wstring const & queryDescription,
@@ -76,7 +76,7 @@ class ComProxyGatewayResourceManager::CreateGatewayResourceAsyncOperation : publ
 
 public:
     CreateGatewayResourceAsyncOperation(
-        IFabricGatewayResourceManager & comImpl,
+        /* [in] */ IFabricGatewayResourceManager & comImpl,
         wstring const & resourceDescription,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -129,7 +129,7 @@ class ComProxyGatewayResourceManager::DeleteGatewayResourceAsyncOperation : publ
 
 public:
     DeleteGatewayResourceAsyncOperation(
-        IFabricGatewayResourceManager & comImpl,
+        /* [in] */ IFabricGatewayResourceManager & comImpl,
         wstring const & resourceName,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -177,7 +177,7 @@ class ComProxyGatewayResourceManager::ProcessQueryAsyncOperation : public ComPro
 
 public:
     ProcessQueryAsyncOperation(
-        IFabricGatewayResourceManager & comImpl,
+        /* [in] */ IFabricGatewayResourceManager & comImpl,
         wstring const & queryDescription,
         TimeSpan const & timeout,
         AsyncCallback const & callback,

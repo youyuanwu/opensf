@@ -83,8 +83,8 @@ ErrorCode StoppedEvent::FromPublicApi(
 }
 
 ErrorCode StoppedEvent::ToPublicApi(
-    Common::ScopedHeap & heap,
-    FABRIC_CHAOS_EVENT & result) const
+    /* [in] */ Common::ScopedHeap & heap,
+    /* [out] */ FABRIC_CHAOS_EVENT & result) const
 {
     auto publicStoppedEvent = heap.AddItem<FABRIC_STOPPED_EVENT>();
     publicStoppedEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);

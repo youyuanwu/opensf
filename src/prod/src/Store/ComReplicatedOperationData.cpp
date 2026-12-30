@@ -43,7 +43,7 @@ namespace Store
         initialized_ = error;
     }
        
-    HRESULT STDMETHODCALLTYPE ComReplicatedOperationData::GetData(ULONG * count, FABRIC_OPERATION_DATA_BUFFER const ** buffers)
+    HRESULT STDMETHODCALLTYPE ComReplicatedOperationData::GetData(/* [out] */ ULONG * count, /* [out] */ FABRIC_OPERATION_DATA_BUFFER const ** buffers)
     {
         if (count == NULL || buffers == NULL)
         {

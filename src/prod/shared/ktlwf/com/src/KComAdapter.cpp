@@ -44,7 +44,7 @@ Ktl::Com::FabricOperationDataKArray::~FabricOperationDataKArray()
 }
 
 HRESULT 
-Ktl::Com::FabricOperationDataKArray::Create(KArray<KBuffer::SPtr>& BackingBuffers, IFabricOperationData** Result)
+Ktl::Com::FabricOperationDataKArray::Create(/* [in] */ KArray<KBuffer::SPtr>& BackingBuffers, /* [out] */ IFabricOperationData** Result)
 {
     if (nullptr == Result)
     {
@@ -72,7 +72,7 @@ Ktl::Com::FabricOperationDataKArray::Create(KArray<KBuffer::SPtr>& BackingBuffer
 }
 
 HRESULT STDMETHODCALLTYPE
-Ktl::Com::FabricOperationDataKArray::GetData(ULONG* Count, const FABRIC_OPERATION_DATA_BUFFER** Buffers)
+Ktl::Com::FabricOperationDataKArray::GetData(/* [out] */ ULONG* Count, /* [out] */ const FABRIC_OPERATION_DATA_BUFFER** Buffers)
 {
     if ((nullptr == Buffers) || (nullptr == Count))
     {
@@ -101,16 +101,16 @@ class Ktl::Com::KFabricOperationDataArray::FODKBuffer : public KBuffer
 
 public:
     static NTSTATUS Create(
-        KAllocator& Allocator,
-        FABRIC_OPERATION_DATA_BUFFER const& BufferToWrap,
-        KBuffer::SPtr& Result);
+        /* [in] */ KAllocator& Allocator,
+        /* [in] */ FABRIC_OPERATION_DATA_BUFFER const& BufferToWrap,
+        /* [out] */ KBuffer::SPtr& Result);
 
 private:
     NTSTATUS
     SetSize(
-        ULONG NewSize,
-        bool PreserveOldContents = false,
-        ULONG AllocationTag = KTL_TAG_BUFFER) override;
+        /* [in] */ ULONG NewSize,
+        /* [in] */ bool PreserveOldContents = false,
+        /* [in] */ ULONG AllocationTag = KTL_TAG_BUFFER) override;
 
     VOID* 
     GetBuffer() override;
@@ -125,26 +125,26 @@ private:
     Zero() override;
 
     VOID 
-    Zero(ULONG Offset, ULONG Length) override;
+    Zero(/* [in] */ ULONG Offset, /* [in] */ ULONG Length) override;
 
     VOID
     CopyFrom(
-        ULONG TargetOffset,
-        KBuffer const& SourceBuffer,
-        ULONG SourceOffset,
-        ULONG Length) override;
+        /* [in] */ ULONG TargetOffset,
+        /* [in] */ KBuffer const& SourceBuffer,
+        /* [in] */ ULONG SourceOffset,
+        /* [in] */ ULONG Length) override;
 
     NTSTATUS
-    CloneFrom(KBuffer const& SourceBuffer, ULONG AllocationTag = KTL_TAG_BUFFER) override;
+    CloneFrom(/* [in] */ KBuffer const& SourceBuffer, /* [in] */ ULONG AllocationTag = KTL_TAG_BUFFER) override;
 
     VOID
-    Move(ULONG TargetOffset, ULONG SourceOffset, ULONG Length) override;
+    Move(/* [in] */ ULONG TargetOffset, /* [in] */ ULONG SourceOffset, /* [in] */ ULONG Length) override;
 
     bool
-    operator==(KBuffer const& Right) override;
+    operator==(/* [in] */ KBuffer const& Right) override;
         
     bool
-    operator!=(KBuffer const& Right) override;
+    operator!=(/* [in] */ KBuffer const& Right) override;
 
 private:
     FODKBuffer(FABRIC_OPERATION_DATA_BUFFER const& BackingState);
@@ -155,8 +155,8 @@ private:
 
 
 Ktl::Com::KFabricOperationDataArray::KFabricOperationDataArray(
-    KAllocator& Allocator,
-    IFabricOperationData& BackingState)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ IFabricOperationData& BackingState)
     :   KArray<KBuffer::SPtr>(Allocator, 0)
 {
     _BackingArrayState.SetAndAddRef(&BackingState);      // Take ref on backing store
@@ -209,9 +209,9 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::~FODKBuffer()
 
 NTSTATUS 
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::Create(
-    KAllocator& Allocator,
-    FABRIC_OPERATION_DATA_BUFFER const& BufferToWrap,
-    KBuffer::SPtr& Result)
+    /* [in] */ KAllocator& Allocator,
+    /* [in] */ FABRIC_OPERATION_DATA_BUFFER const& BufferToWrap,
+    /* [out] */ KBuffer::SPtr& Result)
 {
     Result = _new(KTL_TAG_BUFFER, Allocator) FODKBuffer(BufferToWrap);
 
@@ -243,9 +243,9 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::QuerySize() const
 
 NTSTATUS
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::SetSize(
-    ULONG NewSize,
-    bool PreserveOldContents,
-    ULONG AllocationTag)
+    /* [in] */ ULONG NewSize,
+    /* [in] */ bool PreserveOldContents,
+    /* [in] */ ULONG AllocationTag)
 {
     (void)NewSize;
     (void)PreserveOldContents;
@@ -263,7 +263,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Zero()
 }
 
 VOID
-Ktl::Com::KFabricOperationDataArray::FODKBuffer::Zero(ULONG Offset, ULONG Length)
+Ktl::Com::KFabricOperationDataArray::FODKBuffer::Zero(/* [in] */ ULONG Offset, /* [in] */ ULONG Length)
 {
     KFatal(Offset <= _BackingState.BufferSize);
     KFatal(_BackingState.BufferSize - Offset >= Length);
@@ -275,10 +275,10 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Zero(ULONG Offset, ULONG Length
 
 VOID
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::CopyFrom(
-    ULONG TargetOffset,
-    KBuffer const& SourceBuffer,
-    ULONG SourceOffset,
-    ULONG Length)
+    /* [in] */ ULONG TargetOffset,
+    /* [in] */ KBuffer const& SourceBuffer,
+    /* [in] */ ULONG SourceOffset,
+    /* [in] */ ULONG Length)
 {
     KFatal(TargetOffset <= _BackingState.BufferSize);
     KFatal(_BackingState.BufferSize - TargetOffset >= Length);
@@ -296,8 +296,8 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::CopyFrom(
 
 NTSTATUS
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::CloneFrom(
-    KBuffer const& SourceBuffer,
-    ULONG AllocationTag)
+    /* [in] */ KBuffer const& SourceBuffer,
+    /* [in] */ ULONG AllocationTag)
 {
     (void)SourceBuffer;
     (void)AllocationTag;
@@ -306,9 +306,9 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::CloneFrom(
 
 VOID
 Ktl::Com::KFabricOperationDataArray::FODKBuffer::Move(
-    ULONG TargetOffset,
-    ULONG SourceOffset,
-    ULONG Length)
+    /* [in] */ ULONG TargetOffset,
+    /* [in] */ ULONG SourceOffset,
+    /* [in] */ ULONG Length)
 {
     KFatal(SourceOffset <= _BackingState.BufferSize);
     KFatal((_BackingState.BufferSize - SourceOffset) >= Length);
@@ -321,7 +321,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Move(
 }
 
 bool
-Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(KBuffer const& Right)
+Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(/* [in] */ KBuffer const& Right)
 {
     if (QuerySize() != Right.QuerySize())
     {
@@ -332,7 +332,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(KBuffer const& Right
 }
 
 bool
-Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator!=(KBuffer const& Right)
+Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator!=(/* [in] */ KBuffer const& Right)
 {
     return !(*this == Right);
 }

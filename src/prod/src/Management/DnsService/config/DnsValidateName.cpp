@@ -8,7 +8,7 @@
 import std;
 import opensf.dns.text;
 
-DNS::DNSNAME_STATUS DNS::IsDnsNameValid(wchar_t const * name)
+DNS::DNSNAME_STATUS DNS::IsDnsNameValid(/* [in] */ wchar_t const * name)
 {
     if (!name) return DNSNAME_INVALID_NAME;
     auto bytes = opensf::dns::to_utf8(name, 255);

@@ -15,7 +15,7 @@ namespace Client
     using namespace Transport;
     using namespace Naming;
 
-    ServiceAddressTrackerManager::ServiceAddressTrackerManager(FabricClientImpl & client)
+    ServiceAddressTrackerManager::ServiceAddressTrackerManager(/* [in] */ FabricClientImpl & client)
         : RootedObject(client)
         , hasPendingRequest_(false)
         , lock_()
@@ -60,7 +60,7 @@ namespace Client
         Api::ServicePartitionResolutionChangeCallback const &handler,
         NamingUri const& name,
         PartitionKey const& partitionKey,
-        int64 & handlerId)
+        /* [out] */ int64 & handlerId)
     {
         // For service groups, extract the base name which is actually resolved.
         // The full name is used to see whether the locations pertain to this service.
@@ -149,7 +149,7 @@ namespace Client
     void ServiceAddressTrackerManager::AddRequestDataCallerHoldsLock(
         ServiceAddressTrackerSPtr const & tracker,
         FabricActivityHeader const & activityHeader,
-        std::vector<ServiceAddressTrackerPollRequests> & batchedPollRequests)
+        /* [in] */ std::vector<ServiceAddressTrackerPollRequests> & batchedPollRequests)
     {
         ServiceLocationNotificationRequestData pendingRequest = move(tracker->CreateRequestData());
         size_t pendingRequestSize = pendingRequest.EstimateSize();

@@ -36,18 +36,18 @@ namespace Common
         static Common::ErrorCode DeleteUsersWithCommentPrefix(std::wstring const & commentPrefix);
         static Common::ErrorCode DeleteGroupWithCommentPrefix(std::wstring const & commentPrefix);
 
-        static Common::ErrorCode GetMembership(std::wstring const & accountName, std::vector<std::wstring> & memberOf);
-        static Common::ErrorCode GetMembers(std::wstring const & accountName, std::vector<std::wstring> & members);
+        static Common::ErrorCode GetMembership(std::wstring const & accountName, /* [out] */ std::vector<std::wstring> & memberOf);
+        static Common::ErrorCode GetMembers(std::wstring const & accountName, /* [out] */ std::vector<std::wstring> & members);
 
-        static Common::ErrorCode GetGroupComment(std::wstring const & accountName, std::wstring & comment);
-        static Common::ErrorCode GetUserComment(std::wstring const & accountName, std::wstring & comment);
+        static Common::ErrorCode GetGroupComment(std::wstring const & accountName, /* [out] */ std::wstring & comment);
+        static Common::ErrorCode GetUserComment(std::wstring const & accountName, /* [out] */ std::wstring & comment);
 
         static Common::ErrorCode UpdateGroupComment(std::wstring const & accountName, std::wstring const& comment);
         static Common::ErrorCode UpdateUserComment(std::wstring const & accountName, std::wstring const& comment);
 
         static std::wstring GetMembershipString(std::vector<std::wstring> const& membership);
 
-        static Common::ErrorCode AcquireMutex(std::wstring const& mutexName, Common::MutexHandleUPtr & mutex);
+        static Common::ErrorCode AcquireMutex(std::wstring const& mutexName, /* [out] */ Common::MutexHandleUPtr & mutex);
 
     private:
         static std::string LookupName(std::wstring const & name);

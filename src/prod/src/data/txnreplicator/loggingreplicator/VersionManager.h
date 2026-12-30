@@ -35,33 +35,33 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IVersionManager)
 
         public:
-            static SPtr Create(KAllocator & allocator);
+            static SPtr Create(/* [in] */ KAllocator & allocator);
 
-            void Initialize(TxnReplicator::IVersionProvider & versionProvider) override;
+            void Initialize(/* [in] */ TxnReplicator::IVersionProvider & versionProvider) override;
 
             void Reuse() override;
 
-            void UpdateDispatchingBarrierTask(TxnReplicator::CompletionTask & barrierTask) override;
+            void UpdateDispatchingBarrierTask(/* [in] */ TxnReplicator::CompletionTask & barrierTask) override;
 
             ktl::Awaitable<ktl::StatusCode> TryRemoveCheckpointAsync(
-                FABRIC_SEQUENCE_NUMBER checkpointLsnToBeRemoved,
-                FABRIC_SEQUENCE_NUMBER nextCheckpointLsn) noexcept override;
+                /* [in] */ FABRIC_SEQUENCE_NUMBER checkpointLsnToBeRemoved,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER nextCheckpointLsn) noexcept override;
 
             ktl::StatusCode TryRemoveVersion(
-                std::int64_t stateProviderId,
-                FABRIC_SEQUENCE_NUMBER commitLsn,
-                FABRIC_SEQUENCE_NUMBER nextCommitLsn,
-                TxnReplicator::TryRemoveVersionResult::SPtr & result) noexcept override;
+                /* [in] */ std::int64_t stateProviderId,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER commitLsn,
+                /* [in] */ FABRIC_SEQUENCE_NUMBER nextCommitLsn,
+                /* [out] */ TxnReplicator::TryRemoveVersionResult::SPtr & result) noexcept override;
 
-            ktl::Awaitable<ktl::StatusCode> RegisterAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> RegisterAsync(/* [out] */ FABRIC_SEQUENCE_NUMBER & vsn) noexcept override;
 
-            ktl::StatusCode UnRegister(FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept override;
+            ktl::StatusCode UnRegister(/* [in] */ FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept override;
 
         public: // Test only methods.
             bool Test_VerifyState(
-                std::int32_t versionCount,
-                std::int32_t notificationCount,
-                std::int32_t registeredNotificationsCount);
+                /* [in] */ std::int32_t versionCount,
+                /* [in] */ std::int32_t notificationCount,
+                /* [in] */ std::int32_t registeredNotificationsCount);
 
         private: // Private methods.
             struct Readers
@@ -73,8 +73,8 @@ namespace Data
             Versions::const_iterator FirstBlockingReader(std::int64_t version, std::int64_t nextVersion) const;
 
             ktl::Task ProcessNotificationTask(
-                ktl::AwaitableCompletionSource<std::int64_t> & acs,
-                NotificationKey & key);
+                /* [in] */ ktl::AwaitableCompletionSource<std::int64_t> & acs,
+                /* [in] */ NotificationKey & key);
 
         private: // Private variables
             Versions versions_;

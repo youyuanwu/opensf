@@ -52,48 +52,48 @@ namespace Reliability
             Common::ErrorCode Enqueue(
                 Common::ComPointer<IFabricOperationData> && comOperationPointer,
                 FABRIC_EPOCH const & epoch,
-                ComOperationCPtr & operationRawPtr);
+                /* [out] */ ComOperationCPtr & operationRawPtr);
                 
             FABRIC_SEQUENCE_NUMBER GetCurrentProgress() const;
             FABRIC_SEQUENCE_NUMBER GetCatchUpCapability() const;
             FABRIC_SEQUENCE_NUMBER GetLastSequenceNumber() const;
             
             Common::ErrorCode GetReplicationQueueCounters(
-                FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
+                /* [out] */ FABRIC_INTERNAL_REPLICATION_QUEUE_COUNTERS & counters);
 
             Common::ErrorCode GetReplicatorStatus(
-                std::vector<ReplicationSessionSPtr> inBuildReplicas,
-                std::vector<ReplicationSessionSPtr> readyReplicas,
-                ServiceModel::ReplicatorStatusQueryResultSPtr & result);
+                /* [in] */ std::vector<ReplicationSessionSPtr> inBuildReplicas,
+                /* [in] */ std::vector<ReplicationSessionSPtr> readyReplicas,
+                /* [out] */ ServiceModel::ReplicatorStatusQueryResultSPtr & result);
 
             void UpdateQueue(
                 FABRIC_SEQUENCE_NUMBER committedLSN,
                 FABRIC_SEQUENCE_NUMBER completedLSN,
-                FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
-                FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
-                bool & removedItemsFromQueue);
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & oldCommittedLSN,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & newCommittedLSN,
+                /* [out] */ bool & removedItemsFromQueue);
 
             void UpdateCatchupCompletionLSN();
                 
             void CheckWithCatchupLsn(
-                FABRIC_SEQUENCE_NUMBER & sequenceNumber);
+                /* [in][out] */ FABRIC_SEQUENCE_NUMBER & sequenceNumber);
 
             void GetQueueProgressForCatchup(
                 FABRIC_SEQUENCE_NUMBER replicasCommitted,
                 FABRIC_SEQUENCE_NUMBER replicasCompleted,
-                FABRIC_SEQUENCE_NUMBER & committed,
-                FABRIC_SEQUENCE_NUMBER & completed,
-                FABRIC_SEQUENCE_NUMBER & last,
-                FABRIC_SEQUENCE_NUMBER & previousLast) const;
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & committed,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & completed,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & last,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & previousLast) const;
 
             bool GetOperations(
                 FABRIC_SEQUENCE_NUMBER start,
-                ComOperationRawPtrVector & pendingOperations) const;
+                /* [out] */ ComOperationRawPtrVector & pendingOperations) const;
 
             bool GetPendingOperationsToSendDuringBuild(
-                bool stateproviderSupportsBuildUntilLatestLsn,
-                FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
-                ComOperationRawPtrVector & pendingOperations) const;
+                /* [in] */ bool stateproviderSupportsBuildUntilLatestLsn,
+                /* [out] */ FABRIC_SEQUENCE_NUMBER & fromSequenceNumber,
+                /* [out] */ ComOperationRawPtrVector & pendingOperations) const;
             
         private:
 
