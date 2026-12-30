@@ -240,7 +240,7 @@ public:
             transactionalReplicatorSettings,
             ktlloggerSharedSettings,
             runtimeConfigurations,
-            TRUE, // hasPersistedState
+            true, // hasPersistedState
             nullptr, // TODO: healthClient
             stateProviderFactory,
             dataLossHandler,
@@ -874,11 +874,11 @@ ErrorCode TSLocalStore::Insert(
     std::wstring const & key,
     void const * value,
     size_t valueSizeInBytes,
-    _int64 operationNumber,
+    int64 operationNumber,
     FILETIME const * lastModifiedOnPrimaryUtc)
 {
-    UNREFERENCED_PARAMETER(operationNumber);
-    UNREFERENCED_PARAMETER(lastModifiedOnPrimaryUtc);
+    (void)operationNumber;
+    (void)lastModifiedOnPrimaryUtc;
 
     TRY_GET_STORE_ROOT()
 
@@ -889,15 +889,15 @@ ErrorCode TSLocalStore::Update(
     __in TransactionSPtr const & transaction,
     __in std::wstring const & type,
     __in std::wstring const & key,
-    __in _int64 checkOperationNumber,
+    __in int64 checkOperationNumber,
     __in std::wstring const & newKey,
     __in_opt void const * newValue,
     __in size_t valueSizeInBytes,
-    __in _int64 operationNumber,
+    __in int64 operationNumber,
     __in FILETIME const * lastModifiedOnPrimaryUtc)
 {
-    UNREFERENCED_PARAMETER(operationNumber);
-    UNREFERENCED_PARAMETER(lastModifiedOnPrimaryUtc);
+    (void)operationNumber;
+    (void)lastModifiedOnPrimaryUtc;
 
     TRY_GET_STORE_ROOT()
 
@@ -908,7 +908,7 @@ ErrorCode TSLocalStore::Delete(
     __in TransactionSPtr const & transaction,
     __in std::wstring const & type,
     __in std::wstring const & key,
-    __in _int64 checkOperationNumber)
+    __in int64 checkOperationNumber)
 {
     TRY_GET_STORE_ROOT()
 
@@ -931,7 +931,7 @@ ErrorCode TSLocalStore::UpdateOperationLSN(
 
 ErrorCode TSLocalStore::CreateEnumerationByOperationLSN(
     TransactionSPtr const &,
-    _int64,
+    int64,
     __out EnumerationSPtr &)
 {
     WriteWarning(

@@ -24,7 +24,7 @@ namespace Naming
         MockOperationContext() { }
 
         BOOLEAN STDMETHODCALLTYPE IsCompleted() { Common::Assert::CodingError("IsCompleted() not implemented"); }
-        BOOLEAN STDMETHODCALLTYPE CompletedSynchronously() { return TRUE; }
+        BOOLEAN STDMETHODCALLTYPE CompletedSynchronously() { return true; }
         HRESULT STDMETHODCALLTYPE get_Callback(IFabricAsyncOperationCallback **) { Common::Assert::CodingError("CallbackState() not implemented"); }
         HRESULT STDMETHODCALLTYPE Cancel() { Common::Assert::CodingError("Cancel() not implemented"); }
     };

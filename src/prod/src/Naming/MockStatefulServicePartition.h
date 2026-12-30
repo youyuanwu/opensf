@@ -101,15 +101,15 @@ namespace Naming
 
         HRESULT STDMETHODCALLTYPE ReportLoad(__in ULONG metricCount, __in ::FABRIC_LOAD_METRIC const * metrics)
         {
-            UNREFERENCED_PARAMETER(metricCount);
-            UNREFERENCED_PARAMETER(metrics);
+            (void)metricCount;
+            (void)metrics;
 
             return E_NOTIMPL;
         }
 
         HRESULT STDMETHODCALLTYPE ReportFault(__in ::FABRIC_FAULT_TYPE faultType)
         {
-            UNREFERENCED_PARAMETER(faultType);
+            (void)faultType;
 
             return E_NOTIMPL;
         }

@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "KeyValueReplicaTypes.h"
 #include "TSReplicaTypes.h"
+#include "KeyValueReplicaTypes.h"
 #include "Common/Path.h"
 #include "Common/StringUtility.h"
 #include "Common/X509StoreLocation.h"
@@ -338,9 +338,9 @@ IReplicatedStoreUPtr KeyValueStoreReplica::CreateForUnitTests(
     ComponentRoot const & root)
 {
 #ifdef PLATFORM_UNIX
-    UNREFERENCED_PARAMETER(partitionId);
-    UNREFERENCED_PARAMETER(replicaId);
-    UNREFERENCED_PARAMETER(root);
+    (void)partitionId;
+    (void)replicaId;
+    (void)root;
 
     return TSUnitTestStore::Create(eseSettings.DbFolderPath);
 #else
@@ -630,14 +630,14 @@ ErrorCode KeyValueStoreReplica::InitializeReplicatedStore_V1(
     bool allowRepairUpToQuorum)
 {
 #ifdef PLATFORM_UNIX
-    UNREFERENCED_PARAMETER(replicatorSettings);
-    UNREFERENCED_PARAMETER(replicatedStoreSettings);
-    UNREFERENCED_PARAMETER(eseSettings);
-    UNREFERENCED_PARAMETER(storeEventHandler);
-    UNREFERENCED_PARAMETER(secondaryEventHandler);
-    UNREFERENCED_PARAMETER(clientFactory);
-    UNREFERENCED_PARAMETER(serviceName);
-    UNREFERENCED_PARAMETER(allowRepairUpToQuorum);
+    (void)replicatorSettings;
+    (void)replicatedStoreSettings;
+    (void)eseSettings;
+    (void)storeEventHandler;
+    (void)secondaryEventHandler;
+    (void)clientFactory;
+    (void)serviceName;
+    (void)allowRepairUpToQuorum;
 
     CODING_ASSERT("{0} KVS/ESE not supported in Linux", this->TraceId);
 #else

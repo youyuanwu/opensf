@@ -67,14 +67,14 @@ namespace Store
             __in std::wstring const & type,
             __in std::wstring const & keyStart,
             __out std::vector<byte> & value,
-            __out __int64 & operationLsn) override;
+            __out int64 & operationLsn) override;
 
         virtual Common::ErrorCode ReadExact(
             __in TransactionSPtr const & tx,
             __in std::wstring const & type,
             __in std::wstring const & keyStart,
             __out std::vector<byte> & value,
-            __out __int64 & operationLsn,
+            __out int64 & operationLsn,
             __out FILETIME & lastModified) override;
 
     public:
@@ -100,7 +100,7 @@ namespace Store
             __in TransactionSPtr const & transaction,
             __in std::wstring const & type,
             __in std::wstring const & key,
-            __in _int64 checkOperationNumber,
+            __in int64 checkOperationNumber,
             __in std::wstring const & newKey,
             __in_opt void const * newValue,
             __in size_t valueSizeInBytes) override;
@@ -109,7 +109,7 @@ namespace Store
             __in TransactionSPtr const & transaction,
             __in std::wstring const & type,
             __in std::wstring const & key,
-            __in _int64 checkOperationNumber = ILocalStore::SequenceNumberIgnore) override;
+            __in int64 checkOperationNumber = ILocalStore::SequenceNumberIgnore) override;
 
         virtual Common::ErrorCode SetThrottleCallback(ThrottleCallback const &) override;
 

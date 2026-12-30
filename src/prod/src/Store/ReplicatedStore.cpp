@@ -3,8 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
+#include <sal.h>
+#include <Unknwn.h>
+#include <winerror.h>
+import opensf.fabrictypes.internal;
+import opensf.storage.contracts;
 #include "TransactionTypes.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComUnknownBase.h"
@@ -803,7 +806,7 @@ namespace Store
         __in std::wstring const & type,
         __in std::wstring const & key,
         __out std::vector<byte> & value,
-        __out __int64 & operationLsn)
+        __out int64 & operationLsn)
     {
         EnumerationSPtr enumSPtr;
         auto error = this->InternalCreateEnumerationByTypeAndKey(tx, type, key, enumSPtr);
@@ -945,7 +948,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        _int64 checkSequenceNumber,
+        int64 checkSequenceNumber,
         std::wstring const & newKey,
         __in_opt void const * newValue,
         size_t valueSizeInBytes)
@@ -961,7 +964,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        _int64 checkSequenceNumber,
+        int64 checkSequenceNumber,
         std::wstring const & newKey,
         __in_opt void const * newValue,
         size_t valueSizeInBytes)
@@ -1031,7 +1034,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        _int64 checkSequenceNumber)
+        int64 checkSequenceNumber)
     {
         auto error = this->CheckWriteAccess(txSPtr, type);
 
@@ -1044,7 +1047,7 @@ namespace Store
         IStoreBase::TransactionSPtr const & txSPtr,
         std::wstring const & type,
         std::wstring const & key,
-        _int64 checkSequenceNumber)
+        int64 checkSequenceNumber)
     {
         ReplicatedStore::TransactionBase & castedTx = CastTransaction<ReplicatedStore::TransactionBase>(txSPtr);
 
@@ -5858,7 +5861,7 @@ namespace Store
 
     bool ReplicatedStore::ShouldMigrateKey(std::wstring const & type, std::wstring const & key)
     {
-        UNREFERENCED_PARAMETER(key);
+        (void)key;
 
         return !IsStoreMetadataType(type);
     }

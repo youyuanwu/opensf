@@ -5,6 +5,7 @@
 
 #include "Common/DateTimeInterop.h"
 #include "TSReplicaTypes.h"
+#include <winerror.h>
 #include "Common/Threadpool.h"
 #include "api/definitions/IKeyValueStoreItemMetadataResult.h"
 #include "api/definitions/IKeyValueStoreItemResult.h"
@@ -58,7 +59,7 @@ class TSChangeHandler::StoreItemMetadata
 {
 private:
     StoreItemMetadata(
-        _int64 lsn,
+        int64 lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -78,7 +79,7 @@ public:
     virtual ~StoreItemMetadata() { }
 
     static IStoreItemMetadataPtr Create(
-        _int64 lsn,
+        int64 lsn,
         wstring && type,
         wstring && key,
         DateTime fileTime,
@@ -102,7 +103,7 @@ public:
     // IStoreItemMetadata
     //
 
-    _int64 GetOperationLSN() const override { return lsn_; }
+    int64 GetOperationLSN() const override { return lsn_; }
     std::wstring const & GetType() const override { return type_; }
     std::wstring const & GetKey() const override { return key_; }
     Common::DateTime GetLastModifiedUtc() const override { return fileTime_; }
@@ -122,7 +123,7 @@ public:
     }
 
 private:
-    _int64 lsn_;
+    int64 lsn_;
     wstring type_;
     wstring key_;
     DateTime fileTime_;
@@ -168,7 +169,7 @@ public:
     // IStoreItemMetadata
     //
 
-    _int64 GetOperationLSN() const override { return metadata_->GetOperationLSN(); }
+    int64 GetOperationLSN() const override { return metadata_->GetOperationLSN(); }
     std::wstring const & GetType() const override { return metadata_->GetType(); }
     std::wstring const & GetKey() const override { return metadata_->GetKey(); }
     Common::DateTime GetLastModifiedUtc() const override { return metadata_->GetLastModifiedUtc(); }
@@ -525,7 +526,7 @@ public:
         wstring && type,
         wstring && key,
         KBuffer::SPtr const & value,
-        _int64 lsn,
+        int64 lsn,
         bool isDelete)
         : type_(move(type))
         , key_(move(key))
@@ -538,20 +539,20 @@ public:
     __declspec(property(get=get_Type)) wstring const & Type;
     __declspec(property(get=get_Key)) wstring const & Key;
     __declspec(property(get=get_Value)) KBuffer::SPtr const & Value;
-    __declspec(property(get=get_Lsn)) _int64 Lsn;
+    __declspec(property(get=get_Lsn)) int64 Lsn;
     __declspec(property(get=get_IsDelete)) bool IsDelete;
     
     wstring const & get_Type() const { return type_; }
     wstring const & get_Key() const { return key_; }
     KBuffer::SPtr const & get_Value() const { return value_; }
-    _int64 get_Lsn() const { return lsn_; }
+    int64 get_Lsn() const { return lsn_; }
     bool get_IsDelete() const { return isDelete_; }
 
 private:
     wstring type_;
     wstring key_;
     KBuffer::SPtr value_;
-    _int64 lsn_;
+    int64 lsn_;
     bool isDelete_;
 };
 
@@ -852,7 +853,7 @@ void TSChangeHandler::OnRebuilt(
 {
     // We only use a single transactional replicator
     //
-    UNREFERENCED_PARAMETER(source);
+    (void)source;
 
     while (stateProviders.MoveNext())
     {
@@ -864,7 +865,7 @@ void TSChangeHandler::OnRebuilt(
             this->TraceId,
             ToWString(*current.Key));
 
-        if (TSReplicatedStore::TStoreProviderName->Compare(*current.Key) == TRUE)
+        if (TSReplicatedStore::TStoreProviderName->Compare(*current.Key) == true)
         {
             this->TryRegister(*current.Value);
 
@@ -885,7 +886,7 @@ void TSChangeHandler::OnAdded(
         this->TraceId,
         ToWString(stateProviderName));
 
-    if (TSReplicatedStore::TStoreProviderName->Compare(stateProviderName) == TRUE)
+    if (TSReplicatedStore::TStoreProviderName->Compare(stateProviderName) == true)
     {
         this->TryRegister(stateProvider);
     }
@@ -903,7 +904,7 @@ void TSChangeHandler::OnRemoved(
         this->TraceId,
         ToWString(stateProviderName));
 
-    if (TSReplicatedStore::TStoreProviderName->Compare(stateProviderName) == TRUE)
+    if (TSReplicatedStore::TStoreProviderName->Compare(stateProviderName) == true)
     {
         this->TryUnregister();
     }
@@ -916,8 +917,8 @@ ktl::Awaitable<void> TSChangeHandler::OnAddedAsync(
     __in LONG64 sequenceNumber,
     __in bool isPrimary) noexcept
 {
-    UNREFERENCED_PARAMETER(replicatorTransaction);
-    UNREFERENCED_PARAMETER(isPrimary);
+    (void)replicatorTransaction;
+    (void)isPrimary;
 
     if (this->ShouldIgnore()) { co_return; }
 
@@ -967,8 +968,8 @@ ktl::Awaitable<void> TSChangeHandler::OnUpdatedAsync(
     __in LONG64 sequenceNumber,
     __in bool isPrimary) noexcept
 {
-    UNREFERENCED_PARAMETER(replicatorTransaction);
-    UNREFERENCED_PARAMETER(isPrimary);
+    (void)replicatorTransaction;
+    (void)isPrimary;
 
     if (this->ShouldIgnore()) { co_return; }
 
@@ -1015,8 +1016,8 @@ ktl::Awaitable<void> TSChangeHandler::OnRemovedAsync(
     __in LONG64 sequenceNumber,
     __in bool isPrimary) noexcept
 {
-    UNREFERENCED_PARAMETER(replicatorTransaction);
-    UNREFERENCED_PARAMETER(isPrimary);
+    (void)replicatorTransaction;
+    (void)isPrimary;
 
     if (this->ShouldIgnore()) { co_return; }
 

@@ -516,7 +516,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     __in wstring const & type,
     __in wstring const & key,
     __out vector<::byte> & value,
-    __out __int64 & operationLsn)
+    __out int64 & operationLsn)
 {
     FILETIME unusedLastModified;
     return ReadExact(txSPtr, type, key, value, operationLsn, unusedLastModified);
@@ -527,7 +527,7 @@ ErrorCode TSReplicatedStore::ReadExact(
     __in wstring const & type,
     __in wstring const & key,
     __out vector<::byte> & value,
-    __out __int64 & operationLsn,
+    __out int64 & operationLsn,
     __out FILETIME & lastModified)
 {
     // TODO: Not supported by V2 stack
@@ -630,7 +630,7 @@ ErrorCode TSReplicatedStore::Update(
     __in TransactionSPtr const & txSPtr,
     __in wstring const & type,
     __in wstring const & key,
-    __in _int64 checkSequenceNumber,
+    __in int64 checkSequenceNumber,
     __in wstring const &,
     __in_opt void const * value,
     __in size_t valueSize)
@@ -689,7 +689,7 @@ ErrorCode TSReplicatedStore::Delete(
     __in TransactionSPtr const & txSPtr,
     __in wstring const & type,
     __in wstring const & key,
-    __in _int64 checkSequenceNumber)
+    __in int64 checkSequenceNumber)
 {
     if (!this->HasWriteStatus()) { return ErrorCodeValue::NotPrimary; }
 
@@ -872,7 +872,7 @@ AsyncOperationSPtr TSReplicatedStore::BeginOpen(
     AsyncCallback const & callback, 
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(openMode);
+    (void)openMode;
     
     {
         AcquireWriteLock lock(partitionLock_);
@@ -910,7 +910,7 @@ ErrorCode TSReplicatedStore::EndChangeRole(
     AsyncOperationSPtr const & operation, 
     __out wstring & result)
 {
-    UNREFERENCED_PARAMETER(result);
+    (void)result;
     return ChangeRoleAsyncOperation::End(operation);
 }
 
@@ -1086,7 +1086,7 @@ ErrorCode TSReplicatedStore::InitializeReplicator(__inout ComPointer<IFabricRepl
     if (storeSettings_->NotificationMode != SecondaryNotificationMode::None)
     {
         txnReplicatorSettings.Flags = FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_SECONDARY_COMMIT_APPLY_ACKNOWLEDGEMENT;
-        txnReplicatorSettings.EnableSecondaryCommitApplyAcknowledgement = TRUE;
+        txnReplicatorSettings.EnableSecondaryCommitApplyAcknowledgement = true;
     }
 
     ComPointer<IFabricPrimaryReplicator> primaryReplicator;
@@ -1585,7 +1585,7 @@ FABRIC_REPLICATOR_SETTINGS const * TSReplicatedStore::CreateReplicatorSettings(
 
             // Not supported by v2 replicator yet
             //
-            ex2->UseStreamFaultsAndEndOfStreamOperationAck = FALSE;
+            ex2->UseStreamFaultsAndEndOfStreamOperationAck = false;
         }
     }
 

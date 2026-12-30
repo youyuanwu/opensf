@@ -3,7 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricRuntime.h>
+#include <sal.h>
+#include <Unknwn.h>
+#include <winerror.h>
+import opensf.storage.operations;
 #include "ReplicatedStoreTypes.h"
 #include "Common/ComponentConfig.h"
 #include "Common/FabricSerializer.h"
@@ -260,7 +263,7 @@ ErrorCode ReplicatedStore::HealthTracker::CreateHealthInformation(
     auto healthInfo = EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(
         const_cast<Guid&>(this->PartitionId),
         const_cast<FABRIC_REPLICA_ID&>(this->ReplicaId),
-        FABRIC_INVALID_REPLICA_ID);
+        opensf::invalid_replica_id);
 
     auto internalReport = HealthReport::CreateSystemHealthReport(
         reportCode,
