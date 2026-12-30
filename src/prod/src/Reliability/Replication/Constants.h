@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent

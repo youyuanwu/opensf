@@ -19,15 +19,15 @@ namespace Reliability
             {}
 
             ReplicationOperationBodyHeader(
-                ULONG replicationOperationBodyHeaderSize)
+                Common::Win32ULong replicationOperationBodyHeaderSize)
                 : replicationOperationBodyHeaderSize_(replicationOperationBodyHeaderSize)
             {
             }
 
-            __declspec(property(get = get_ReplicationOperationBodyHeaderSize)) ULONG ReplicationOperationBodyHeaderSize;
-            ULONG get_ReplicationOperationBodyHeaderSize() const { return replicationOperationBodyHeaderSize_; }
+            __declspec(property(get = get_ReplicationOperationBodyHeaderSize)) Common::Win32ULong ReplicationOperationBodyHeaderSize;
+            Common::Win32ULong get_ReplicationOperationBodyHeaderSize() const { return replicationOperationBodyHeaderSize_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("ReplicationOperationBodyHeaderSize = {0}", replicationOperationBodyHeaderSize_);
             }
@@ -35,7 +35,7 @@ namespace Reliability
             FABRIC_FIELDS_01(replicationOperationBodyHeaderSize_);
 
         private:
-            ULONG replicationOperationBodyHeaderSize_;
+            Common::Win32ULong replicationOperationBodyHeaderSize_;
         };
     }
 }

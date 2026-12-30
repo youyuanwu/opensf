@@ -25,11 +25,11 @@ namespace Reliability
                 FABRIC_OPERATION_METADATA operationMetadata,
                 FABRIC_EPOCH const & primaryEpoch,
                 FABRIC_EPOCH const & operationEpoch,
-                std::vector<ULONG> && segmentSizes,
+                std::vector<Common::Win32ULong> && segmentSizes,
                 FABRIC_SEQUENCE_NUMBER firstSequenceNumber,
                 FABRIC_SEQUENCE_NUMBER lastSequenceNumber,
                 FABRIC_SEQUENCE_NUMBER lastSequenceNumberInBatch,
-                std::vector<ULONG> && bufferCounts,
+                std::vector<Common::Win32ULong> && bufferCounts,
                 FABRIC_SEQUENCE_NUMBER completedSequenceNumber)
                 : operationMetadata_(operationMetadata)
                 , primaryEpoch_(primaryEpoch)
@@ -52,11 +52,11 @@ namespace Reliability
             __declspec(property(get=get_OperationEpoch)) FABRIC_EPOCH const & OperationEpoch;
             FABRIC_EPOCH const & get_OperationEpoch() const { return operationEpoch_; }
 
-            __declspec(property(get=get_SegmentSizes)) std::vector<ULONG> const & SegmentSizes;
-            std::vector<ULONG> const & get_SegmentSizes() const { return segmentSizes_; }
+            __declspec(property(get=get_SegmentSizes)) std::vector<Common::Win32ULong> const & SegmentSizes;
+            std::vector<Common::Win32ULong> const & get_SegmentSizes() const { return segmentSizes_; }
 
-            __declspec(property(get=get_BufferCounts)) std::vector<ULONG> const & BufferCounts;
-            std::vector<ULONG> const & get_BufferCounts() const { return bufferCounts_; }
+            __declspec(property(get=get_BufferCounts)) std::vector<Common::Win32ULong> const & BufferCounts;
+            std::vector<Common::Win32ULong> const & get_BufferCounts() const { return bufferCounts_; }
 
             __declspec(property(get=get_FirstSequenceNumber)) FABRIC_SEQUENCE_NUMBER FirstSequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_FirstSequenceNumber() const { return firstSequenceNumber_; }
@@ -70,18 +70,18 @@ namespace Reliability
             __declspec(property(get=get_CompletedSequenceNumber)) FABRIC_SEQUENCE_NUMBER CompletedSequenceNumber;
             FABRIC_SEQUENCE_NUMBER get_CompletedSequenceNumber() const { return completedSequenceNumber_; }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const 
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
             {
                 w.Write("{0} (PrimaryEpoch = {1}, OperationEpoch = {2}, Sizes:", operationMetadata_, primaryEpoch_, operationEpoch_);
 
-                for (ULONG size : segmentSizes_)
+                for (Common::Win32ULong size : segmentSizes_)
                 {
                     w.Write(" {0}", size);
                 }
 
                 w.Write(") firstSequenceNumber = {0}, lastSequenceNumber = {1}, lastSequenceNumberInBatch = {2}, BufferCounts: ", firstSequenceNumber_, lastSequenceNumber_, lastSequenceNumberInBatch_);
 
-                for (ULONG count : bufferCounts_)
+                for (Common::Win32ULong count : bufferCounts_)
                 {
                     w.Write(" {0}", count);
                 }
@@ -102,11 +102,11 @@ namespace Reliability
             FABRIC_OPERATION_METADATA operationMetadata_;
             FABRIC_EPOCH primaryEpoch_;
             FABRIC_EPOCH operationEpoch_;
-            std::vector<ULONG> segmentSizes_;
+            std::vector<Common::Win32ULong> segmentSizes_;
             FABRIC_SEQUENCE_NUMBER firstSequenceNumber_;
             FABRIC_SEQUENCE_NUMBER lastSequenceNumber_;
             FABRIC_SEQUENCE_NUMBER lastSequenceNumberInBatch_;
-            std::vector<ULONG> bufferCounts_;
+            std::vector<Common::Win32ULong> bufferCounts_;
             FABRIC_SEQUENCE_NUMBER completedSequenceNumber_;
         };
     }

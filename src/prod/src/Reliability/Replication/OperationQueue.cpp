@@ -4,10 +4,12 @@
 // ------------------------------------------------------------
 
 #include "QueueTypes.h"
+#include "Common/Stopwatch.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.replication.events;
+import opensf.replication.operations;
 
 namespace Reliability {
 namespace ReplicationComponent {
@@ -30,11 +32,11 @@ using std::vector;
 OperationQueue::OperationQueue(
     Common::Guid const & partitionId, 
     std::wstring const & description,
-    ULONGLONG initialSize,
-    ULONGLONG maxSize,
-    ULONGLONG maxMemorySize,
-    ULONGLONG maxCompletedOperationsCount,
-    ULONGLONG maxCompletedOperationsMemorySize,
+    uint64 initialSize,
+    uint64 maxSize,
+    uint64 maxMemorySize,
+    uint64 maxCompletedOperationsCount,
+    uint64 maxCompletedOperationsMemorySize,
     bool requireServiceAck,
     bool cleanOnComplete,
     bool ignoreCommit,
@@ -97,11 +99,11 @@ OperationQueue::OperationQueue(
 OperationQueue::OperationQueue(
     wstring const & newDescription,
     OperationQueue && other,
-    ULONGLONG initialSize,
-    ULONGLONG maxSize,
-    ULONGLONG maxMemorySize,
-    ULONGLONG maxCompletedOperationsCount,
-    ULONGLONG maxCompletedOperationsMemorySize,
+    uint64 initialSize,
+    uint64 maxSize,
+    uint64 maxMemorySize,
+    uint64 maxCompletedOperationsCount,
+    uint64 maxCompletedOperationsMemorySize,
     bool cleanOnComplete,
     REPerformanceCountersSPtr const & perfCounters)
     :   initialSize_(initialSize),
@@ -245,13 +247,13 @@ size_t OperationQueue::GetPosition(FABRIC_SEQUENCE_NUMBER sequenceNumber, FABRIC
     return SafeConvert<size_t>(sequenceNumber & mask);
 }
 
-ULONGLONG OperationQueue::get_ConvergentCapacity() const
+uint64 OperationQueue::get_ConvergentCapacity() const
 { 
     if (convergentCapacity_ == 0)
     {
         // Cache the value so next time it won't be computed. 
         // The value is invalidated when the sum and change count are modified
-        convergentCapacity_ = GetCeilingPowerOf2(static_cast<ULONGLONG>(capacitySum_ / capacityChangeCount_));
+        convergentCapacity_ = GetCeilingPowerOf2(static_cast<uint64>(capacitySum_ / capacityChangeCount_));
     }
 
     return convergentCapacity_; 
@@ -259,7 +261,7 @@ ULONGLONG OperationQueue::get_ConvergentCapacity() const
       
 ErrorCode OperationQueue::MakeRoomForOperations(
     FABRIC_SEQUENCE_NUMBER lastSequenceNumber,
-    ULONGLONG totalDataSize)
+    uint64 totalDataSize)
 {
     if (maxMemorySize_ > 0)
     {
@@ -269,7 +271,7 @@ ErrorCode OperationQueue::MakeRoomForOperations(
             if (lastSequenceNumber < tail_)
             {
                 FABRIC_SEQUENCE_NUMBER lsnDropStart = tail_ - 1;
-                ULONGLONG memoryAfterDrop = totalMemorySize_ - completedMemorySize_ + totalDataSize;
+                uint64 memoryAfterDrop = totalMemorySize_ - completedMemorySize_ + totalDataSize;
                 while (lsnDropStart > lastSequenceNumber && memoryAfterDrop > maxMemorySize_)
                 {
                     memoryAfterDrop -= queue_[GetPosition(lsnDropStart)]->DataSize;
@@ -307,7 +309,7 @@ ErrorCode OperationQueue::MakeRoomForOperations(
                 return ErrorCode(Common::ErrorCodeValue::REQueueFull);
             }
         }
-        ULONGLONG newMemorySize = totalMemorySize_ + totalDataSize;
+        uint64 newMemorySize = totalMemorySize_ + totalDataSize;
         if (newMemorySize > maxMemorySize_)
         {
             // Try to remove some completed operations to make room for this new operation.
@@ -461,7 +463,7 @@ ComOperationRawPtr OperationQueue::GetOperation(
 
 bool OperationQueue::GetOperations(
     FABRIC_SEQUENCE_NUMBER first,
-    __out ComOperationRawPtrVector & operations) const
+    ComOperationRawPtrVector & operations) const
 {
     if (first >= tail_)
     {
@@ -503,10 +505,10 @@ bool OperationQueue::GetOperations(
     return true;
 }
 
-bool OperationQueue::Expand(ULONGLONG activeItemsCount)
+bool OperationQueue::Expand(uint64 activeItemsCount)
 {
     ASSERT_IFNOT(activeItemsCount >= capacity_, "Queue {0}: Expand is only needed if there is not enough room", ToString());
-    ULONGLONG newCapacity;
+    uint64 newCapacity;
     if (ConvergentCapacity > activeItemsCount)
     {
         // Increase the capacity directly to the convergent value
@@ -572,7 +574,7 @@ void OperationQueue::ClearCompleted(FABRIC_SEQUENCE_NUMBER sequenceNumber)
     CheckQueueInvariants();
 }
     
-bool OperationQueue::Shrink(ULONGLONG activeItemsCount, bool clearCompleted)
+bool OperationQueue::Shrink(uint64 activeItemsCount, bool clearCompleted)
 {
     if (!expandedLast_)
     {
@@ -580,7 +582,7 @@ bool OperationQueue::Shrink(ULONGLONG activeItemsCount, bool clearCompleted)
     }
 
     // Determine the correct size based on the number of active items
-    ULONGLONG newCapacity = initialSize_;
+    uint64 newCapacity = initialSize_;
     while(newCapacity < capacity_ && newCapacity < activeItemsCount)
     {
         // Increase the capacity until all active items have room
@@ -1289,13 +1291,13 @@ void OperationQueue::DiscardPendingOperations(
         
 void OperationQueue::RemoveItem(
     FABRIC_SEQUENCE_NUMBER sequenceNumber, 
-    __out TimeSpan & elapsedTime)
+    TimeSpan & elapsedTime)
 {
     size_t pos = GetPosition(sequenceNumber);
 
     if (queue_[pos])
     {
-        ULONGLONG dataSize = queue_[pos]->DataSize; 
+        uint64 dataSize = queue_[pos]->DataSize;
         operationCount_ -= 1;
         totalMemorySize_ -= dataSize;
         if (sequenceNumber < head_)
@@ -1338,7 +1340,7 @@ void OperationQueue::UpdatePerfCounter(
 }
 
 void OperationQueue::UpdateRatePerfCounters(
-    ULONGLONG dataSize) const
+    uint64 dataSize) const
 {
     if(perfCounters_)
     {
@@ -1403,7 +1405,7 @@ wstring OperationQueue::ToString() const
     return content;
 }
         
-void OperationQueue::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void OperationQueue::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << description_ << " [" << completedHead_ << ", " << head_ << ", " << committedHead_ << ", " << tail_ << "] totalMemorySize=" << totalMemorySize_ << "; completedMemorySize=" << completedMemorySize_ << "; completedOperationCount=" << completedOperationCount_ << "; maxMemorySize = " << maxMemorySize_;
 }
@@ -1411,14 +1413,14 @@ void OperationQueue::WriteTo(__in Common::TextWriter & w, Common::FormatOptions 
 /*******************************************************
 * Helper Methods
 *******************************************************/
-ULONGLONG OperationQueue::GetCeilingPowerOf2(ULONGLONG n)
+uint64 OperationQueue::GetCeilingPowerOf2(uint64 n)
 {
     if (IsPowerOf2(n))
     {
         return n;
     }
 
-    ULONGLONG x = n - 1;
+    uint64 x = n - 1;
     x |= x >> 1;
     x |= x >> 2;
     x |= x >> 4;
@@ -1427,7 +1429,7 @@ ULONGLONG OperationQueue::GetCeilingPowerOf2(ULONGLONG n)
     return ++x;
 }
 
-bool OperationQueue::IsPowerOf2(ULONGLONG n)
+bool OperationQueue::IsPowerOf2(uint64 n)
 {
     // n is always greater than 1
     return (n & (n - 1)) == 0;

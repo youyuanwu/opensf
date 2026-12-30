@@ -3154,7 +3154,14 @@ settings, ACK sender, monitoring, counters, Store settings and related
 health and trace tests are checked for transitive SDK headers and full COM
 pointer definitions by `check_modules.py`.
 
-`Replication.Test` scans all 17 sources without a PCH. Use
+`QueueTypes.h` and `TransportTypes.h` use opaque operation pointers. Import
+`opensf.replication.operations` in the queue, sender and transport
+implementations for the COM operation definitions, not in these headers.
+The module uses the public `FabricRuntime.h`, not `FabricRuntime_.h`.
+`NativeQueueTransport.Test.cpp` exercises queue reset, start-copy and ACK
+messages without either runtime header or the operations module.
+
+`Replication.Test` scans all 18 sources without a PCH. Use
 `TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
 transport and replica tests use the corresponding production type headers.
 The suite covers role changes,

@@ -190,6 +190,8 @@ NATIVE_REPLICATION_OBJECTS = (
     "/AckSender.cpp.o", "/objects_replication.dir/__/ApiMonitoringWrapper.cpp.o",
     "/BatchedHealthReporter.cpp.o", "/REInternalSettings.cpp.o", "/REPerformanceCounters.cpp.o",
     "/BatchedHealthReporter.Test.cpp.o", "/SecondaryTraceHandler.Test.cpp.o", "/ReplicatedStoreSettings.cpp.o",
+    "/OperationQueue.cpp.o", "/ReliableOperationSender.cpp.o", "/ReplicationTransport.cpp.o",
+    "/NativeQueueTransport.Test.cpp.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + NATIVE_REPLICATION_OBJECTS + (
     "/objects_Common.dir/__/Trace.cpp.o", "/TextTraceWriter.cpp.o", "/TraceTextFileSink.cpp.o",
@@ -325,6 +327,8 @@ def check_map(build, obj, sdk_imports, target):
     mapping = map_path.read_text().splitlines()
     files = dict(line.removeprefix("-fmodule-file=").split("=", 1)
                  for line in mapping if line.startswith("-fmodule-file="))
+    if obj.endswith("/NativeQueueTransport.Test.cpp.o") and "opensf.replication.operations" in files:
+        yield f"{obj}: native queue and transport interfaces depend on COM operations"
     if target in SDK_HEADER_FREE_TARGETS:
         allowed = set() if target in SDK_FREE_TARGETS else {"opensf.fabrictypes", "opensf.win32types"}
         if target in SDK_INTERNAL_TYPES_ONLY_TARGETS:
@@ -470,8 +474,11 @@ def main():
         if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
             forbidden += ("/Common/CryptoUtility.h",)
         if obj.endswith(NATIVE_REPLICATION_OBJECTS):
-            forbidden += ("/Replication/RuntimeTypes.h", "/FabricRuntime.h", "/FabricRuntime_.h",
+            forbidden += ("/Replication/RuntimeTypes.h", "/Replication/OperationTypes.h",
+                          "/Replication/ComOperation.h", "/FabricRuntime.h", "/FabricRuntime_.h",
                           "/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+        if obj.endswith("/replication/operations.cppm.o"):
+            forbidden += ("/FabricRuntime_.h", "/Replication/RuntimeTypes.h", "/Replication/ReplicatorTypes.h")
         if obj.endswith("/servicemodel/manifest.cppm.o"):
             forbidden += ("/Common/CryptoUtility.h", "/Common/CryptoUtility.Linux.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):

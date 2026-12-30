@@ -1,6 +1,7 @@
 #pragma once
 
 #include "HealthTypes.h"
+#include "OperationTypes.h"
 #include "QueueTypes.h"
 #include "ComProxyStatefulServicePartition.h"
 #include "ComProxyAsyncEnumOperation.h"

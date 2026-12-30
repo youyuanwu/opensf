@@ -87,8 +87,10 @@ if(BUILD_SF_NATIVE)
         FILES
             "${replication_modules}/diagnostics.cppm"
             "${replication_modules}/engine.cppm"
-            "${replication_modules}/events.cppm")
+            "${replication_modules}/events.cppm"
+            "${replication_modules}/operations.cppm")
     set_source_files_properties("${replication_modules}/diagnostics.cppm" "${replication_modules}/events.cppm"
+        "${replication_modules}/operations.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET objects_replication PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(../ComOperationStream.cpp ../ComOperationStream.GetOperationOperation.cpp)

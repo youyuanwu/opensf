@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <list>
 #include "Common/DateTime.h"
 
 namespace Reliability
@@ -18,8 +19,8 @@ namespace Reliability
         public:
             ReliableOperationSender(
                 REInternalSettingsSPtr const & config,
-                ULONGLONG startSendWindowSize,
-                ULONGLONG maxSendWindowSize,
+                uint64 startSendWindowSize,
+                uint64 maxSendWindowSize,
                 Common::Guid const & partitionId,
                 std::wstring const & purpose,
                 ReplicationEndpointId const & endpointUniqueId,
@@ -30,7 +31,7 @@ namespace Reliability
 
             ~ReliableOperationSender();
 
-            static ULONGLONG const DEFAULT_MAX_SWS_WHEN_0;
+            static uint64 const DEFAULT_MAX_SWS_WHEN_0;
             static int const DEFAULT_MAX_SWS_FACTOR_WHEN_0;
 
             __declspec (property(get=get_LastAckedSequenceNumber)) FABRIC_SEQUENCE_NUMBER LastAckedSequenceNumber;
@@ -62,10 +63,10 @@ namespace Reliability
 
             // Use a single method to get both these at the same time as there could be inconsistent values if read separately
             void GetProgress(
-                __out FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
-                __out FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
-                __out Common::DateTime & lastAckProcessedTime,
-                __in FABRIC_SEQUENCE_NUMBER completedLsn = Constants::InvalidLSN);
+                FABRIC_SEQUENCE_NUMBER & lastAckedReceivedSequenceNumber,
+                FABRIC_SEQUENCE_NUMBER & lastAckedQuorumSequenceNumber,
+                Common::DateTime & lastAckProcessedTime,
+                FABRIC_SEQUENCE_NUMBER completedLsn = Constants::InvalidLSN);
 
             void UpdateCompletedLsnCallerHoldsLock(FABRIC_SEQUENCE_NUMBER completedLsn);
 
@@ -92,15 +93,15 @@ namespace Reliability
             
             std::wstring ToString() const;
             // Never call from under lock_
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             void FillEventData(Common::TraceEventContext & context) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
             // CIT only
             void Test_GetPendingOperationsCopy(
-                __out std::list<std::pair<ComOperationRawPtr, Common::DateTime>> & ops,
-                __out bool & timerActive,
-                __out size_t & sendWindowSize);
+                std::list<std::pair<ComOperationRawPtr, Common::DateTime>> & ops,
+                bool & timerActive,
+                size_t & sendWindowSize);
  
             // Ascending Sorted List of LSN's with the respective operations' receive ACK and apply ACK duration
             // OnAck() is invoked on every ACK and is hence expected to be fast
@@ -127,8 +128,8 @@ namespace Reliability
                     FABRIC_SEQUENCE_NUMBER applyAck);
 
                 void ComputeAverageAckDuration(
-                    __out Common::TimeSpan & receiveAckDuration,
-                    __out Common::TimeSpan & applyAckDuration);
+                    Common::TimeSpan & receiveAckDuration,
+                    Common::TimeSpan & applyAckDuration);
 
                 void Clear();
 
@@ -149,8 +150,8 @@ namespace Reliability
             void OnTimerCallback();
             void RemoveOperationsCallerHoldsLock(FABRIC_SEQUENCE_NUMBER lastReceivedLSN);
             void GetNextSendAndSetTimerCallerHoldsLock(
-                __out bool & requestAck,
-                __out std::vector<ComOperationCPtr> & operations);
+                bool & requestAck,
+                std::vector<ComOperationCPtr> & operations);
             
             FABRIC_SEQUENCE_NUMBER NotReceivedCountCallerHoldsLock() const;
             FABRIC_SEQUENCE_NUMBER ReceivedAndNotAppliedCountCallerHoldsLock() const;
@@ -158,7 +159,7 @@ namespace Reliability
             REInternalSettingsSPtr const config_;
             ReplicationEndpointId const endpointUniqueId_;
             FABRIC_REPLICA_ID const replicaId_;
-            ULONGLONG maxSendWindowSize_;
+            uint64 maxSendWindowSize_;
             Common::Guid const partitionId_;
             std::wstring const & purpose_;
 
